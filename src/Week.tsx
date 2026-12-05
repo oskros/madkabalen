@@ -10,7 +10,8 @@ import { ratingOptions, ReviewSheet } from './Notifications'
 import { Chat } from './Chat'
 import { GroceryList, type GroceryState } from './Grocery'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
-import { missingIncludes, seasonInPlan, weekDiets } from './planner'
+import { missingIncludes, weekDiets } from './planner'
+import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './avoid'
 import { Sheet } from './Sheet'
@@ -245,9 +246,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
             </ol>
           )}
 
-          {plan && !past && seasonInPlan(plan.slots).length > 0 && (
-            <p className="basket">I sæson: <strong>{seasonInPlan(plan.slots).join(', ')}</strong></p>
-          )}
+          {plan && !past && <SeasonLine slots={plan.slots} />}
 
           {editable && plan && (
             <div className="actions week-actions">
