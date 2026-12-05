@@ -1,0 +1,13 @@
+.star-rating { display: grid; gap: 4px; margin-top: 8px; justify-items: start; }
+.stars { display: flex; gap: 2px; }
+.star {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 10px;
+  background: none; color: var(--muted); cursor: pointer;
+}
+.star svg { width: 28px; height: 28px; }
+.star.on { color: var(--beet); }
+.star:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.star:focus-visible { outline: 2px solid var(--beet); outline-offset: 1px; }
+.star-effect { font-size: 0.85rem; color: var(--muted); }
+.stars-shown { display: inline-flex; gap: 1px; color: var(--beet); vertical-align: -2px; }
+.stars-shown svg { width: 13px; height: 13px; }
