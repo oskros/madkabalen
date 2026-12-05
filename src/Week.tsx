@@ -31,12 +31,13 @@ const categoryIcon: Record<Category, ComponentType> = {
   pork: Pig, meat: Steak, poultry: Drumstick, fish: Fish, vegetarian: Sprout, vegan: Leaf, other: Plate,
 }
 
-export function CategoryBadge({ recipe }: { recipe: Recipe }) {
+export function CategoryBadge({ recipe, extrasOnly = false }: { recipe: Recipe; extrasOnly?: boolean }) {
   const [c, ...others] = proteinsOf(recipe)
   const Icon = categoryIcon[c]
+  if (extrasOnly && others.length === 0) return null
   return (
     <span className="cat-badges">
-      <span className={`cat-badge cat-${c}`}><Icon />{categoryLabel[c]}</span>
+      {!extrasOnly && <span className={`cat-badge cat-${c}`}><Icon />{categoryLabel[c]}</span>}
       {others.map((o) => {
         const Other = categoryIcon[o]
         const label = `Også ${categoryLabel[o].toLowerCase()}`
@@ -474,11 +475,17 @@ export function RecipeSheet(props: {
     api.rate(props.household.id, recipe.id, n, null).catch(() => setRating(recipe.rating))
   }
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: i.item })), props.household.servings) : []
+  const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
+  const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet">
       {props.header}
-      <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
+      {props.header ? (
+        proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>
+      ) : (
+        <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
+      )}
       <h2>{displayName(recipe.name)}</h2>
       <div className="recipe-meta">
         {minutes(recipe) && <span><Clock />{minutes(recipe)} aktiv{recipe.passive_minutes ? `, + ${recipe.passive_minutes} min i ovn eller gryde` : ''}</span>}
@@ -520,13 +527,14 @@ export function RecipeSheet(props: {
           {lines.length > 0 && (
             <section className="ing">
               <h3>Ingredienser</h3>
-              <table>
+              <table className={hasAmounts ? undefined : 'no-amounts'}>
                 <tbody>
                   {lines.map((l, n) => {
-                    const heading = /:\s*$/.test(l.raw) && !/^\d/.test(l.raw)
-                    if (heading) return <tr key={n} className="ing-group"><th colSpan={2}>{l.raw.replace(/:\s*$/, '')}</th></tr>
+                    if (isHeading(l.raw)) return <tr key={n} className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{l.raw.replace(/:\s*$/, '')}</th></tr>
                     const { amount, item } = splitAmount(l.raw)
-                    return <tr key={n}><td className="amt">{amount}</td><td className="item">{item}</td></tr>
+                    return hasAmounts
+                      ? <tr key={n}><td className="amt">{amount}</td><td className="item">{item}</td></tr>
+                      : <tr key={n}><td className="item">{l.raw.trim()}</td></tr>
                   })}
                 </tbody>
               </table>

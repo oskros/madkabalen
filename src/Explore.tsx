@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import './explore.css'
 import * as api from './api'
 import type { BrowseQuery, Household } from './api'
-import { Loader, Search } from './icons'
+import { categoryOf } from './category'
+import { Clock, Loader, Search } from './icons'
 import type { Recipe } from './types'
-import { displayName, RecipeSheet, Tabs } from './Week'
+import { CategoryBadge, displayName, host, RecipeSheet, Tabs } from './Week'
 
 const mealTypes = [
   { value: '', label: 'Alle' },
@@ -16,6 +18,24 @@ const mealTypes = [
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
 const mealLabel: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
 const PAGE = 48
+const sorts = [
+  { value: 'suggested', label: 'Forslag' },
+  { value: 'name', label: 'Navn' },
+  { value: 'time', label: 'Hurtigst først' },
+  { value: 'rating', label: 'Jeres bedømmelse' },
+]
+
+function Pill({ label, value, options, onChange, on = Boolean(value) }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; on?: boolean }) {
+  return (
+    <label className={`pill${on ? ' on' : ''}`}>
+      <span>{label}</span>
+      <b>{options.find((o) => o.value === value)?.label ?? value}</b>
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      </select>
+    </label>
+  )
+}
 
 function useDebounced<T>(value: T, ms = 300): T {
   const [v, setV] = useState(value)
@@ -29,7 +49,7 @@ function useDebounced<T>(value: T, ms = 300): T {
 export function Explore({ household, pick }: { household: Household; pick?: { day: number; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
   const [ingredientText, setIngredientText] = useState('')
-  const [f, setF] = useState<Omit<BrowseQuery, 'query' | 'ingredient'>>({ mealType: pick ? 'main' : '', sort: 'name' })
+  const [f, setF] = useState<Omit<BrowseQuery, 'query' | 'ingredient'>>({ mealType: pick ? 'main' : '', sort: 'suggested' })
   const [diet, setDiet] = useState<'' | 'vegetar' | 'vegansk'>('')
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
   const [suggestions, setSuggestions] = useState<string[]>([])
@@ -88,6 +108,12 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
 
   const set = (patch: Partial<BrowseQuery>) => setF((x) => ({ ...x, ...patch }))
   const showDishes = !f.mealType || f.mealType === 'main'
+  const filtered = Boolean(ingredientText || f.source || f.maxMinutes || diet || f.dish)
+  const reset = () => {
+    setIngredientText('')
+    setDiet('')
+    setF((x) => ({ ...x, source: '', maxMinutes: null, dish: undefined }))
+  }
 
   return (
     <div className={pick ? 'picker' : undefined}>
@@ -96,57 +122,36 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
         {pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
       </div>
 
-      <label className="search">
-        <Search />
-        <input type="search" placeholder="Søg i navn, ingredienser og tags" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoFocus={Boolean(pick)} />
-      </label>
-
-      <div className="filters">
-        <div className="toggle" role="group" aria-label="Type">
-          {mealTypes.map((m) => (
-            <button key={m.value} aria-pressed={(f.mealType ?? '') === m.value} onClick={() => set({ mealType: m.value, dish: m.value && m.value !== 'main' ? undefined : f.dish })}>
-              {m.label}
-            </button>
-          ))}
+      <div className="explore-top">
+        <label className="search">
+          <Search />
+          <input type="search" placeholder="Søg i navn, ingredienser og tags" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoFocus={Boolean(pick)} />
+        </label>
+        <div className="filters">
+          <div className="toggle" role="group" aria-label="Type">
+            {mealTypes.map((m) => (
+              <button key={m.value} aria-pressed={(f.mealType ?? '') === m.value} onClick={() => set({ mealType: m.value, dish: m.value && m.value !== 'main' ? undefined : f.dish })}>
+                {m.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      <div className="selects">
-        <label className="select-field">
+      <div className="pill-row">
+        <label className={`pill${ingredient ? ' on' : ''}`}>
           <span>Ingrediens</span>
-          <input list="ingredient-names" placeholder="fx aubergine" value={ingredientText} onChange={(e) => setIngredientText(e.target.value)} maxLength={60} />
+          <input list="ingredient-names" placeholder="alle" value={ingredientText} onChange={(e) => setIngredientText(e.target.value)} maxLength={60} />
           <datalist id="ingredient-names">{suggestions.map((s) => <option key={s} value={s} />)}</datalist>
         </label>
-        <label className="select-field">
-          <span>Kilde</span>
-          <select value={f.source ?? ''} onChange={(e) => set({ source: e.target.value })}>
-            <option value="">Alle</option>
-            {sources.map((s) => <option key={s.host} value={s.host}>{s.host} ({s.recipes})</option>)}
-          </select>
-        </label>
-        <label className="select-field">
-          <span>Tid</span>
-          <select value={String(f.maxMinutes ?? '')} onChange={(e) => set({ maxMinutes: e.target.value ? Number(e.target.value) : null })}>
-            <option value="">Al tid</option>
-            {[15, 30, 45, 60].map((m) => <option key={m} value={m}>Højst {m} min</option>)}
-          </select>
-        </label>
-        <label className="select-field">
-          <span>Kost</span>
-          <select value={diet} onChange={(e) => setDiet(e.target.value as typeof diet)}>
-            <option value="">Alt</option>
-            <option value="vegetar">Vegetar</option>
-            <option value="vegansk">Vegansk</option>
-          </select>
-        </label>
-        <label className="select-field">
-          <span>Sortér</span>
-          <select value={f.sort} onChange={(e) => set({ sort: e.target.value as BrowseQuery['sort'] })}>
-            <option value="name">Navn</option>
-            <option value="time">Hurtigst først</option>
-            <option value="rating">Jeres bedømmelse</option>
-          </select>
-        </label>
+        <Pill label="Kilde" value={f.source ?? ''} onChange={(v) => set({ source: v })}
+          options={[{ value: '', label: 'Alle' }, ...sources.map((x) => ({ value: x.host, label: x.host }))]} />
+        <Pill label="Tid" value={String(f.maxMinutes ?? '')} onChange={(v) => set({ maxMinutes: v ? Number(v) : null })}
+          options={[{ value: '', label: 'Al tid' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
+        <Pill label="Kost" value={diet} onChange={(v) => setDiet(v as typeof diet)}
+          options={[{ value: '', label: 'Alt' }, { value: 'vegetar', label: 'Vegetar' }, { value: 'vegansk', label: 'Vegansk' }]} />
+        <Pill label="Sortér" value={f.sort ?? 'suggested'} on={false} onChange={(v) => set({ sort: v as BrowseQuery['sort'] })} options={sorts} />
+        {filtered && <button className="link-btn reset" onClick={reset}>Nulstil</button>}
       </div>
       {ingredientTyped.length >= 2 && !ingredient && suggestions.length > 0 && <p className="hint">Vælg en ingrediens fra listen.</p>}
       {ingredientTyped.length >= 2 && suggestions.length === 0 && <p className="hint">Ingen ingrediens hedder sådan.</p>}
@@ -170,14 +175,17 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
           <ul className="recipe-grid">
             {results.map((r) => (
               <li key={r.id}>
-                <button className="recipe-card" onClick={() => setOpen(r)}>
-                  <span className="recipe-name">{displayName(r.name)}</span>
-                  <span className="meta">
-                    {!f.mealType && r.meal_type && <span>{mealLabel[r.meal_type] ?? r.meal_type}</span>}
-                    <span>{r.active_minutes ? `${r.active_minutes} min` : 'Tid ukendt'}</span>
-                    {r.is_vegan ? <span>Vegansk</span> : r.is_vegetarian ? <span>Vegetar</span> : null}
-                    {r.rating === 5 && <span className="season">Lav igen</span>}
-                    {r.rating === 1 && <span>Nej tak</span>}
+                <button className={`rcard cat-${categoryOf(r)}`} onClick={() => setOpen(r)}>
+                  <span className="rcard-top">
+                    <CategoryBadge recipe={r} />
+                    {!f.mealType && r.meal_type && <span className="rcard-type">{mealLabel[r.meal_type] ?? r.meal_type}</span>}
+                  </span>
+                  <span className="rcard-name">{displayName(r.name)}</span>
+                  <span className="rcard-foot">
+                    <span className="time"><Clock />{r.active_minutes ? `${r.active_minutes} min` : 'Tid ukendt'}</span>
+                    {host(r.source_url) && <span className="source">{host(r.source_url)}</span>}
+                    {r.rating === 5 && <span className="rcard-mark good">Lav igen</span>}
+                    {r.rating === 1 && <span className="rcard-mark">Nej tak</span>}
                   </span>
                 </button>
               </li>
