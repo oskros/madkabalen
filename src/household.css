@@ -1,0 +1,5 @@
+.household-stack { max-width: 34rem; }
+.page-head .logout {
+  position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 68px; z-index: 5;
+  border-color: var(--line); background: var(--raised);
+}
