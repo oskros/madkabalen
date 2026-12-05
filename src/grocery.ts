@@ -133,6 +133,9 @@ const substitutes: { key: string; members: string[]; buy: (present: Set<string>)
   { key: 'mælk', members: ['mælk', 'sødmælk', 'letmælk', 'minimælk', 'skummetmælk'], buy: () => 'mælk' },
 ]
 
+// A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
+const wholeJoint = /(steg|lammekølle|kalkun|^hel kylling|^and|^gås|^hamburgerryg)$/
+
 // Danish tap water is drinkable, so water is never bought.
 const tapWater = /^((kogende|koldt|iskoldt|lunkent|lunt|varmt) )?vand$|^(hanevand|isvand)$/
 
@@ -222,6 +225,9 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       }
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
       if (!named || tapWater.test(named)) continue
+      if (wholeJoint.test(named) && amount.qty !== null && (amount.unit === null || amount.unit === 'stk') && factor > 1) {
+        amount.qty = Math.max(amount.qty / factor, Math.floor(amount.qty))
+      }
       const group = substitutes.find((g) => g.members.includes(named))
       const name = group ? group.key : named
       if (group) groupMembers.set(group.key, new Set([...(groupMembers.get(group.key) ?? []), named]))

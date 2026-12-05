@@ -45,3 +45,15 @@ describe('water and spoons', () => {
     expect(combineMeasures([{ qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }])).toEqual([{ qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }])
   })
 })
+
+describe('whole roasts', () => {
+  const meat = (raw: string, name: string): Line => ({ ...line('a', 0, raw, name), category: 'meat', recipe_servings: '2' })
+  it('keeps one roast for a household bigger than the recipe', () => {
+    const items = buildList([meat('1 ribbensteg, nok til 2 dage', 'ribbensteg')], 3, new Map([['a', 1]]))
+    expect(formatAmounts(items[0].amounts)).toBe('1')
+  })
+  it('still scales pieces like drumsticks', () => {
+    const items = buildList([meat('4 kyllingekøller', 'kyllingekølle')], 3, new Map([['a', 1]]))
+    expect(formatAmounts(items[0].amounts)).toBe('6')
+  })
+})
