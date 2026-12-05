@@ -7,6 +7,27 @@ const line = (recipe_id: string, i: number, raw: string, name: string): Line => 
 })
 const list = (lines: Line[]) => buildList(lines, 4, new Map([['a', 1], ['b', 2]]))
 
+describe('shopping list names', () => {
+  const named = (recipe_id: string, i: number, raw: string, name: string, list_name: string | null): Line => ({ ...line(recipe_id, i, raw, name), list_name })
+  it('shows things bought by the piece in the plural, keyed on the ingredient', () => {
+    const items = list([named('a', 0, '1 burgerbolle', 'burgerbolle', 'burgerboller'), named('b', 0, '3 burgerboller', 'burgerbolle', 'burgerboller')])
+    expect(items.map((i) => [i.key, i.name])).toEqual([['burgerbolle', 'burgerboller']])
+    expect(formatAmounts(items[0].amounts)).toBe('4')
+  })
+  it('keeps the name of things without a plural', () => {
+    const items = list([named('a', 0, '2 dl fløde', 'fløde', null), named('a', 1, '200 g spinat', 'spinat', null)])
+    expect(items.map((i) => i.name)).toEqual(['piskefløde', 'spinat'])
+  })
+  it('finds the plural on any line of the ingredient', () => {
+    const items = list([line('a', 0, '2 tomater', 'tomat'), named('b', 0, '1 tomat', 'tomat', 'tomater')])
+    expect(items.map((i) => [i.key, i.name])).toEqual([['tomat', 'tomater']])
+  })
+  it('sorts by the name the list shows', () => {
+    const items = list([named('a', 0, '2 æbler', 'æble', 'æbler'), named('a', 1, '1 agurk', 'agurk', 'agurker')])
+    expect(items.map((i) => i.name)).toEqual(['agurker', 'æbler'])
+  })
+})
+
 describe('products bought as one', () => {
   it('buys whipping cream for both cream and cooking cream', () => {
     const items = list([line('a', 0, '1½ dl fløde', 'fløde'), line('b', 0, '1½ dl madlavningsfløde', 'madlavningsfløde')])
