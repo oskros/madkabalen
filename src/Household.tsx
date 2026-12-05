@@ -24,6 +24,12 @@ export function Household({ household, onChange }: { household: H; onChange: () 
   const [name, setName] = useState(household.name)
   const [code, setCode] = useState(household.invite_code)
   const [msg, setMsg] = useState<string | null>(null)
+  const [codeMsg, setCodeMsg] = useState<string | null>(null)
+  useEffect(() => {
+    if (!codeMsg) return
+    const t = setTimeout(() => setCodeMsg(null), 4000)
+    return () => clearTimeout(t)
+  }, [codeMsg])
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [typed, setTyped] = useState('')
   const [adults, setAdults] = useState(household.adults)
@@ -179,6 +185,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
               ? 'Koden er udløbet. Lav en ny.'
               : `Gælder til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}.`}
           </p>
+          {codeMsg && <p className="hint code-msg" role="status" style={{ margin: 0 }}>{codeMsg}</p>}
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button className="btn primary small" onClick={share} disabled={expired}>Del link</button>
             <button
@@ -186,7 +193,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
               onClick={async () => {
                 setCode(await api.newInviteCode())
                 setExpires(new Date(Date.now() + 7 * 864e5).toISOString())
-                setMsg('Den gamle kode virker ikke mere.')
+                setCodeMsg('Den gamle kode virker ikke mere.')
               }}
             >
               Ny kode

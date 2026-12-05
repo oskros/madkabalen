@@ -444,12 +444,15 @@ export function RecipeSheet(props: {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
   const [rating, setRating] = useState(recipe.rating)
+  const [hadIt, setHadIt] = useState(false)
   useEffect(() => {
     setDetail(null)
     setRating(recipe.rating)
+    setHadIt(false)
     let live = true
     document.querySelector('.recipe-sheet .sheet-scroll')?.scrollTo({ top: 0 })
     api.recipeDetail(recipe.id).then((d) => live && setDetail(d)).catch(() => {})
+    if (props.browse && recipe.rating == null) api.hadInPlan(recipe.id, isoWeek()).then((had) => live && setHadIt(had)).catch(() => {})
     return () => {
       live = false
     }
@@ -499,7 +502,7 @@ export function RecipeSheet(props: {
         </div>
       </div>
 
-      {(props.ready || props.browse) && (
+      {(props.ready || (props.browse && (recipe.rating != null || hadIt))) && (
         <div className="recipe-rating">
           <span className="field-label">Hvad syntes I?</span>
           <div className="rating">
