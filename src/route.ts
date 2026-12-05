@@ -13,3 +13,9 @@ export function parseHash(hash: string): { tab: Tab; view?: WeekView; replace?: 
 export function storedView(value: string | null): WeekView {
   return value === 'liste' ? 'liste' : 'plan'
 }
+
+export const weekKey = 'madplan-week'
+
+export function storedWeek(stored: string | null, current: string): string {
+  return stored && /^\d{4}-W\d{2}$/.test(stored) ? stored : current
+}

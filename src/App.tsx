@@ -11,7 +11,7 @@ import { usePlan } from './usePlan'
 import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from './Notifications'
 import { Week, type SavedWeek } from './Week'
 import { isoWeek } from './week'
-import { parseHash, storedView, type Tab, type WeekView } from './route'
+import { parseHash, storedView, storedWeek, weekKey, type Tab, type WeekView } from './route'
 
 const viewKey = 'week-view'
 
@@ -92,7 +92,11 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
   const { tab, view, setView } = useRoute()
-  const [week, setWeek] = useState(isoWeek())
+  const [week, setWeekState] = useState(() => storedWeek(sessionStorage.getItem(weekKey), isoWeek()))
+  const setWeek = (w: string) => {
+    sessionStorage.setItem(weekKey, w)
+    setWeekState(w)
+  }
   const state = usePlan(household.id, week, household.avoid)
   const grocery = useGrocery(state.plan, household.servings)
   const [saved, setSaved] = useState<SavedWeek[]>([])

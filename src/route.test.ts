@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseHash, storedView } from './route'
+import { parseHash, storedView, storedWeek } from './route'
 
 describe('route', () => {
   it('sends old Indkøb links to the list view in Uge', () => {
@@ -20,5 +20,11 @@ describe('route', () => {
     expect(storedView(null)).toBe('plan')
     expect(storedView('liste')).toBe('liste')
     expect(storedView('x')).toBe('plan')
+  })
+
+  it('keeps the week from before a reload and starts on this week otherwise', () => {
+    expect(storedWeek('2026-W49', '2026-W50')).toBe('2026-W49')
+    expect(storedWeek(null, '2026-W50')).toBe('2026-W50')
+    expect(storedWeek('rubbish', '2026-W50')).toBe('2026-W50')
   })
 })

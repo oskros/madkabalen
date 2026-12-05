@@ -124,6 +124,34 @@ export type Item = { key: string; name: string; category: string; amounts: Amoun
 
 const junk = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
 
+type CitrusPart = 'whole' | 'juice' | 'zest' | 'slice'
+const citrusParts: Record<string, [string, CitrusPart]> = {
+  citron: ['citron', 'whole'], citronsaft: ['citron', 'juice'], citronjuice: ['citron', 'juice'],
+  citronskal: ['citron', 'zest'], citronskræl: ['citron', 'zest'], citronskive: ['citron', 'slice'],
+  lime: ['lime', 'whole'], limefrugt: ['lime', 'whole'], limesaft: ['lime', 'juice'], limejuice: ['lime', 'juice'],
+  limeskal: ['lime', 'zest'], limeskiver: ['lime', 'slice'],
+  appelsin: ['appelsin', 'whole'], appelsinsaft: ['appelsin', 'juice'], appelsinskal: ['appelsin', 'zest'],
+}
+// What one fruit gives, in tablespoons of juice and of grated zest, and slices.
+const fruitYield: Record<string, { juice: number; zest: number; slice: number; bottled: boolean }> = {
+  citron: { juice: 3, zest: 1, slice: 8, bottled: false },
+  lime: { juice: 2, zest: 2 / 3, slice: 8, bottled: false },
+  appelsin: { juice: 6, zest: 2, slice: 10, bottled: true },
+}
+const spoons: Record<string, number> = { spsk: 1, tsk: 1 / 3, dl: 20 / 3, cl: 2 / 3, ml: 1 / 15, l: 200 / 3 }
+
+/** How many whole fruits an amount of a citrus part takes: null for an amount without a number, undefined when it can't be told. */
+export function citrusFruits(fruit: string, part: CitrusPart, a: Amount): number | null | undefined {
+  if (a.qty === null) return a.unit === null || a.unit === 'stk' ? null : undefined
+  const y = fruitYield[fruit]
+  if (a.unit === null || a.unit === 'stk') return part === 'slice' ? a.qty / y.slice : a.qty
+  if (part === 'slice' && a.unit === 'skive') return a.qty / y.slice
+  const tbsp = spoons[a.unit]
+  if (tbsp === undefined || part === 'whole' || part === 'slice') return undefined
+  if (part === 'juice' && y.bottled && tbsp * a.qty > 3 * y.juice) return undefined
+  return (a.qty * tbsp) / (part === 'juice' ? y.juice : y.zest)
+}
+
 export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>): Item[] {
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
@@ -132,6 +160,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   }
 
   const items = new Map<string, Item>()
+  const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; vague: boolean; category: string; days: number[]; lines: string[] }>()
   for (const [recipeId, recipeLines] of byRecipe) {
     const sorted = [...recipeLines].sort((a, b) => a.ingredient_index - b.ingredient_index)
     const variant = isVariantRecipe(sorted)
@@ -151,15 +180,39 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       }
       const name = l.name ?? itemText.split(',')[0].trim().toLowerCase()
       if (!name) continue
+      const day = dayOf.get(recipeId)
+      const citrus = citrusParts[name]
+      const fruits = citrus ? citrusFruits(citrus[0], citrus[1], amount) : undefined
+      if (citrus && fruits !== undefined) {
+        const [fruit, part] = citrus
+        const acc = fruitNeeds.get(fruit) ?? { whole: 0, juice: 0, zest: 0, vague: false, category: 'fruit', days: [], lines: [] }
+        if (fruits === null) acc.vague = true
+        else acc[part === 'slice' ? 'whole' : part] += fruits
+        if (part === 'whole') acc.category = l.category
+        if (day && !acc.days.includes(day)) acc.days.push(day)
+        acc.lines.push(l.raw)
+        fruitNeeds.set(fruit, acc)
+        continue
+      }
       const item = items.get(name) ?? { key: name, name, category: l.category, amounts: [], days: [], lines: [] }
       const same = item.amounts.find((a) => a.unit === amount.unit && a.qty !== null && amount.qty !== null)
       if (same && amount.qty !== null) same.qty! += amount.qty
       else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
-      const day = dayOf.get(recipeId)
       if (day && !item.days.includes(day)) item.days.push(day)
       item.lines.push(l.raw)
       items.set(name, item)
     }
+  }
+
+  for (const [fruit, need] of fruitNeeds) {
+    const item = items.get(fruit) ?? { key: fruit, name: fruit, category: need.category, amounts: [], days: [], lines: [] }
+    // Zest and juice can come from the same fruit; slices and whole fruit can't.
+    const count = Math.ceil(need.whole + Math.max(need.juice, need.zest) - 1e-9)
+    if (count > 0) item.amounts.unshift({ qty: count, unit: 'stk' })
+    else if (need.vague) item.amounts.unshift({ qty: null, unit: null })
+    item.days = [...new Set([...item.days, ...need.days])]
+    item.lines.push(...need.lines)
+    items.set(fruit, item)
   }
 
   for (const item of items.values()) {
