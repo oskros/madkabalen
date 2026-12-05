@@ -16,6 +16,8 @@ export type RecipeDetail = {
   ingredients: { item: string }[] | null
   instructions: string[] | null
   image_url: string | null
+  pre_prep_minutes: number | null
+  pre_prep_note: string | null
 }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
@@ -198,10 +200,16 @@ export async function recipeDetail(id: string): Promise<RecipeDetail> {
   return check(
     await supabase
       .from('recipes')
-      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, image_url')
+      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, image_url, pre_prep_minutes, pre_prep_note')
       .eq('id', id)
       .single(),
   )
+}
+
+export async function prePrep(ids: string[]): Promise<Record<string, number>> {
+  if (ids.length === 0) return {}
+  const rows = check(await supabase.from('recipes').select('id, pre_prep_minutes').in('id', ids).gt('pre_prep_minutes', 0)) as { id: string; pre_prep_minutes: number }[]
+  return Object.fromEntries(rows.map((r) => [r.id, r.pre_prep_minutes]))
 }
 
 export async function groceryLines(planId: string): Promise<GroceryLine[]> {

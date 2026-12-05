@@ -35,6 +35,7 @@ export type Settings = {
   pescDays: number
   avoid: string[]
   include: string[]
+  sides?: 'needed' | 'always'
 }
 
 export type Pools = {

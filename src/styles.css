@@ -354,6 +354,8 @@ textarea { min-height: 96px; resize: vertical; }
 .day-foot .source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .time { display: inline-flex; align-items: center; gap: 4px; }
 .time svg { width: 13px; height: 13px; }
+.pre-prep-mark { display: inline-flex; align-items: center; color: var(--beet); vertical-align: -2px; }
+.pre-prep-mark svg { width: 14px; height: 14px; }
 .day-actions { display: flex; gap: 4px; }
 .day-actions .icon-btn { width: 34px; height: 34px; }
 .day-actions .icon-btn svg { width: 17px; height: 17px; }
@@ -488,6 +490,8 @@ textarea { min-height: 96px; resize: vertical; }
 .recipe-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; color: var(--muted); font-size: 0.88rem; }
 .recipe-meta > * { display: inline-flex; align-items: center; gap: 5px; }
 .recipe-meta svg { width: 14px; height: 14px; }
+.pre-prep { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 0; padding: 8px 10px; border-radius: 8px; background: var(--beet-soft); color: var(--ink); font-size: 0.88rem; line-height: 1.4; }
+.pre-prep svg { flex: none; width: 15px; height: 15px; margin-top: 2px; color: var(--beet); }
 .recipe-meta a { color: var(--ink); font-weight: 600; text-decoration: none; }
 .recipe-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .recipe-actions .btn { min-height: 36px; padding: 0 12px; font-size: 0.88rem; }

@@ -33,6 +33,7 @@ export function SettingsLine({ settings, householdAvoid, onOpen }: { settings: S
     ['Dage', String(settings.days)],
     ['Tid pr. aften', settings.maxMinutes ? `Højst ${settings.maxMinutes} min` : 'Ingen grænse'],
     ['Kost', dietSummary(settings)],
+    ['Tilbehør', settings.sides === 'always' ? 'Hver dag' : 'Når retten mangler noget'],
     ...(settings.include.length ? [['Bruger', short(settings.include)]] : []),
     ['Undgår', avoid.length ? short(avoid) : 'Intet'],
   ]
@@ -101,7 +102,18 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
             </button>
           ))}
         </div>
-        <p className="hint">Kun tiden du står ved komfuret. Ovntid tæller ikke.</p>
+        <p className="hint">Kun arbejdstiden. Tid i ovnen eller gryden tæller ikke.</p>
+      </div>
+
+      <div className="field">
+        <span className="field-label">Tilbehør</span>
+        <div className="segmented">
+          {([['needed', 'Når retten mangler noget'], ['always', 'Hver dag']] as const).map(([v, label]) => (
+            <button key={v} className={`chip${(s.sides ?? 'needed') === v ? ' on' : ''}`} aria-pressed={(s.sides ?? 'needed') === v} onClick={() => set({ ...s, sides: v })}>
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="field">

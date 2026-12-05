@@ -107,6 +107,14 @@ describe('fillPlan', () => {
     expect(plan[0].main?.id).toBe('keep')
     expect(plan[1].side?.id).toBe('side-ok')
   })
+
+  it('gives every day a side when the week asks for sides every day', () => {
+    const mains = [r({ heroes: ['a'] }), r({ heroes: ['b'] })]
+    const sides = [r({ heroes: ['c'] }), r({ heroes: ['d'] })]
+    const pools: Pools = { mains, veg: [], sides }
+    expect(fillPlan(emptySlots(2), pools, { ...settings, days: 2 }).every((s) => s.side === null)).toBe(true)
+    expect(fillPlan(emptySlots(2), pools, { ...settings, days: 2, sides: 'always' }).every((s) => s.side !== null)).toBe(true)
+  })
 })
 
 describe('reshuffleDay', () => {
