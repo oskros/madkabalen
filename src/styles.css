@@ -570,3 +570,4 @@ html { scrollbar-gutter: stable; }
   }
 }
 .app:has(.chat-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 168px); }
+body:has(.scrim) :is(.chat-fab, .chat-panel), body:has(.picker-layer) :is(.chat-fab, .chat-panel) { display: none; }

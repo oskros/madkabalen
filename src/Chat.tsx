@@ -53,9 +53,9 @@ export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: 
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.scrim') && setOpen(false)
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
   }, [open])
 
   const left = budget ? budgetLeftPct(budget.spent, budget.budget) : null
