@@ -9,9 +9,11 @@ import { ratingOptions, ReviewSheet } from './Notifications'
 import { Chat } from './Chat'
 import { GroceryList, type GroceryState } from './Grocery'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
-import { seasonInPlan } from './planner'
+import { missingIncludes, seasonInPlan } from './planner'
+import { listText } from './avoid'
 import { Sheet } from './Sheet'
 import { WeekNav } from './WeekNav'
+import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
 import type { Tab, WeekView } from './route'
 import type { usePlan } from './usePlan'
@@ -19,15 +21,6 @@ import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
 type PlanState = ReturnType<typeof usePlan>
 export type SavedWeek = { week: string; status: 'draft' | 'locked' }
-
-const avoidOptions = [
-  { value: 'fisk', label: 'Fisk' },
-  { value: 'kød', label: 'Kød' },
-  { value: 'grisekød', label: 'Gris' },
-  { value: 'pasta', label: 'Pasta' },
-  { value: 'svampe', label: 'Svampe' },
-  { value: 'koriander', label: 'Koriander' },
-]
 
 const categoryIcon: Record<Category, ComponentType> = {
   pork: Pig, meat: Steak, poultry: Drumstick, fish: Fish, vegetarian: Sprout, vegan: Leaf, other: Plate,
@@ -149,8 +142,11 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
         <>
           {editable && plan && (
             <section className="plan-tools" aria-label="Planen">
-              <SettingsLine settings={plan.settings} onOpen={() => setSheet('settings')} />
+              <SettingsLine settings={plan.settings} householdAvoid={household.avoid} onOpen={() => setSheet('settings')} />
             </section>
+          )}
+          {editable && plan && missingIncludes(plan.slots, plan.settings.include).length > 0 && (
+            <p className="hint include-miss" role="status">Ingen ret med {listText(missingIncludes(plan.slots, plan.settings.include), 'eller')} passer til ugens ønsker.</p>
           )}
           {plan && error && <p className="error">{error}</p>}
 
@@ -252,6 +248,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
       {sheet === 'settings' && plan && (
         <SettingsSheet
           settings={plan.settings}
+          householdAvoid={household.avoid}
           title="Tilpas ugen"
           onClose={() => setSheet(null)}
           onApply={(s) => {
@@ -263,6 +260,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
       {sheet && typeof sheet === 'object' && 'create' in sheet && (
         <SettingsSheet
           settings={sheet.create}
+          householdAvoid={household.avoid}
           title={`Plan for uge ${weekNumber(week)}`}
           hint="Vælg hvor mange dage I skal bruge aftensmad, og hvad der skal tages hensyn til."
           applyLabel="Lav planen"
@@ -349,29 +347,6 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   )
 }
 
-function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
-  const avoid = settings.avoid.map((a) => avoidOptions.find((o) => o.value === a)?.label.toLowerCase() ?? a)
-  const facts = [
-    ['Dage', String(settings.days)],
-    ['Tid pr. aften', settings.maxMinutes ? `Højst ${settings.maxMinutes} min` : 'Ingen grænse'],
-    ['Vegetardage', String(settings.vegDays)],
-    ['Undgår', avoid.length ? avoid.join(', ') : 'Intet'],
-  ]
-  return (
-    <div className="wishes">
-      <button className="btn small" onClick={onOpen}><Sliders />Tilpas ugen</button>
-      <dl className="facts">
-        {facts.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
-    </div>
-  )
-}
-
 export function Tabs({ current }: { current: Tab }) {
   const tabs = [
     { id: 'uge', label: 'Uge', Icon: Calendar },
@@ -387,77 +362,6 @@ export function Tabs({ current }: { current: Tab }) {
         </a>
       ))}
     </nav>
-  )
-}
-
-function SettingsSheet({ settings, onClose, onApply, title = 'Ugens ønsker', hint = 'Retter du beholder, bliver ikke byttet.', applyLabel = 'Lav nye forslag' }: { settings: Settings; onClose: () => void; onApply: (s: Settings) => void; title?: string; hint?: string; applyLabel?: string }) {
-  const [s, set] = useState(settings)
-  const [custom, setCustom] = useState('')
-  const toggleAvoid = (v: string) => set({ ...s, avoid: s.avoid.includes(v) ? s.avoid.filter((x) => x !== v) : [...s.avoid, v] })
-  const extra = s.avoid.filter((a) => !avoidOptions.some((o) => o.value === a))
-  return (
-    <Sheet onClose={onClose} label={title}>
-      <h2>{title}</h2>
-      <p className="hint">{hint}</p>
-
-      <div className="field">
-        <span className="field-label">Dage</span>
-        <div className="stepper">
-          <button className="icon-btn" aria-label="Færre dage" onClick={() => set({ ...s, days: Math.max(1, s.days - 1), vegDays: Math.min(s.vegDays, Math.max(1, s.days - 1)) })}>−</button>
-          <output>{s.days}</output>
-          <button className="icon-btn" aria-label="Flere dage" onClick={() => set({ ...s, days: Math.min(7, s.days + 1) })}>+</button>
-        </div>
-      </div>
-
-      <div className="field">
-        <span className="field-label">Tid pr. aften</span>
-        <div className="segmented">
-          {[30, 45, 60, null].map((m) => (
-            <button key={String(m)} className={`chip${s.maxMinutes === m ? ' on' : ''}`} aria-pressed={s.maxMinutes === m} onClick={() => set({ ...s, maxMinutes: m })}>
-              {m ? `${m} min` : 'Ingen grænse'}
-            </button>
-          ))}
-        </div>
-        <p className="hint">Kun tiden du står ved komfuret. Ovntid tæller ikke.</p>
-      </div>
-
-      <div className="field">
-        <span className="field-label">Vegetardage</span>
-        <div className="stepper">
-          <button className="icon-btn" aria-label="Færre vegetardage" onClick={() => set({ ...s, vegDays: Math.max(0, s.vegDays - 1) })}>−</button>
-          <output>{s.vegDays}</output>
-          <button className="icon-btn" aria-label="Flere vegetardage" onClick={() => set({ ...s, vegDays: Math.min(s.days, s.vegDays + 1) })}>+</button>
-        </div>
-      </div>
-
-      <div className="field">
-        <span className="field-label">Undgå</span>
-        <div className="segmented">
-          {[...avoidOptions, ...extra.map((e) => ({ value: e, label: e }))].map((o) => (
-            <button key={o.value} className={`chip${s.avoid.includes(o.value) ? ' on' : ''}`} aria-pressed={s.avoid.includes(o.value)} onClick={() => toggleAvoid(o.value)}>
-              {o.label}
-            </button>
-          ))}
-        </div>
-        <form
-          style={{ display: 'flex', gap: 8, marginTop: 10 }}
-          onSubmit={(e) => {
-            e.preventDefault()
-            const v = custom.trim().toLowerCase()
-            if (v && !s.avoid.includes(v)) set({ ...s, avoid: [...s.avoid, v] })
-            setCustom('')
-          }}
-        >
-          <input className="text-input" placeholder="Andet, fx oliven" value={custom} onChange={(e) => setCustom(e.target.value)} />
-          <button className="btn small" type="submit">Tilføj</button>
-        </form>
-      </div>
-
-      <div className="actions" style={{ marginTop: 28 }}>
-        <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
-      </div>
-    </Sheet>
   )
 }
 

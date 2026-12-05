@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H, Member } from './api'
+import { avoidCategories } from './avoid'
 import { childPortion, formatQty, portions } from './grocery'
+import { IngredientPicker } from './IngredientPicker'
 import './household.css'
 import { LogOut } from './icons'
 import { supabase } from './supabase'
@@ -33,6 +35,20 @@ export function Household({ household, onChange }: { household: H; onChange: () 
     onChange()
   }
   const total = portions(adults, ages)
+  const [avoid, setAvoid] = useState<string[]>(household.avoid)
+  const [avoidFailed, setAvoidFailed] = useState(false)
+  const saveAvoid = async (next: string[]) => {
+    const before = avoid
+    setAvoid(next)
+    try {
+      await api.updateHousehold(household.id, { avoid: next })
+      setAvoidFailed(false)
+      onChange()
+    } catch {
+      setAvoid(before)
+      setAvoidFailed(true)
+    }
+  }
 
   useEffect(() => {
     loadPeople()
@@ -106,6 +122,13 @@ export function Household({ household, onChange }: { household: H; onChange: () 
           {ages.length < 10 && (
             <button className="link-btn" style={{ justifySelf: 'start' }} onClick={() => savePeople(adults, [...ages, 5])}>Tilføj barn</button>
           )}
+        </div>
+
+        <div className="card stack">
+          <strong>Undgår altid</strong>
+          <p className="hint" style={{ margin: 0 }}>Kommer aldrig med på planen, uanset uge.</p>
+          <IngredientPicker label="Undgår altid" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
+          {avoidFailed && <p className="hint" role="alert" style={{ margin: 0 }}>Kunne ikke gemme. Prøv igen.</p>}
         </div>
         </div>
 

@@ -13,6 +13,7 @@ export type Recipe = {
   heroes: string[]
   season_hits: string[]
   rating: number | null
+  ingredient_names?: string[]
   meal_type?: string
 }
 
@@ -28,12 +29,14 @@ export type Settings = {
   maxMinutes: number | null
   vegDays: number
   avoid: string[]
+  include: string[]
 }
 
 export type Pools = {
   mains: Recipe[]
   veg: Recipe[]
   sides: Recipe[]
+  include?: Record<string, { mains: Recipe[]; sides: Recipe[] }>
 }
 
-export const defaultSettings: Settings = { days: 5, maxMinutes: 45, vegDays: 0, avoid: [] }
+export const defaultSettings: Settings = { days: 5, maxMinutes: 45, vegDays: 0, avoid: [], include: [] }

@@ -1,0 +1,161 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import * as api from './api'
+import { ingredientLabel } from './avoid'
+import { Close, Plus } from './icons'
+import './ingredientPicker.css'
+
+type Option = { value: string; label: string }
+
+export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12 }: {
+  label: string
+  selected: string[]
+  onChange: (next: string[]) => void
+  fixed?: string[]
+  fixedNote?: string
+  quick?: Option[]
+  taken?: string[]
+  max?: number
+}) {
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [active, setActive] = useState(0)
+  const input = useRef<HTMLInputElement>(null)
+  const plus = useRef<HTMLButtonElement>(null)
+  const id = useId()
+  const shown = new Set([...selected, ...fixed])
+  const query = text.trim().toLowerCase()
+
+  useEffect(() => {
+    if (!open) return
+    let stale = false
+    setLoading(true)
+    const t = setTimeout(() => {
+      api.ingredientNames(query, query ? 12 : 16)
+        .then((names) => !stale && (setResult({ query, names }), setFailed(false)))
+        .catch(() => !stale && (setResult({ query, names: [] }), setFailed(true)))
+        .finally(() => !stale && setLoading(false))
+    }, query ? 200 : 0)
+    return () => {
+      stale = true
+      clearTimeout(t)
+    }
+  }, [query, open])
+
+  const found = result?.query === query ? result.names : []
+  const quickHits = quick.filter((q) => !query || q.label.toLowerCase().startsWith(query) || q.value.startsWith(query))
+  const options: Option[] = [
+    ...quickHits,
+    ...found.filter((n) => !quickHits.some((q) => q.value === n)).map((n) => ({ value: n, label: n })),
+  ].filter((o) => !shown.has(o.value) && !taken.includes(o.value))
+  const full = selected.length >= max
+
+  useEffect(() => setActive(0), [query, found.length])
+
+  const close = (focusPlus = true) => {
+    setOpen(false)
+    setText('')
+    if (focusPlus) requestAnimationFrame(() => plus.current?.focus())
+  }
+
+  const add = (value: string) => {
+    if (!shown.has(value)) onChange([...selected, value])
+    setText('')
+    if (selected.length + 1 >= max) close()
+    else input.current?.focus()
+  }
+
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault()
+      setActive((a) => Math.min(a + 1, options.length - 1))
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault()
+      setActive((a) => Math.max(a - 1, 0))
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      if (options[active]) add(options[active].value)
+    } else if (e.key === 'Escape') {
+      e.preventDefault()
+      e.stopPropagation()
+      close()
+    }
+  }
+
+  return (
+    <div className="ipick">
+      <div className="ipick-chips" role="list" aria-label={label}>
+        {fixed.map((v) => (
+          <span key={`f-${v}`} className="ipick-chip fixed" role="listitem" title={fixedNote}>
+            {ingredientLabel(v)}
+            {fixedNote && <small>{fixedNote}</small>}
+          </span>
+        ))}
+        {selected.map((v) => (
+          <span key={v} className="ipick-chip" role="listitem">
+            {ingredientLabel(v)}
+            <button type="button" aria-label={`Fjern ${ingredientLabel(v)}`} onClick={() => onChange(selected.filter((x) => x !== v))}>
+              <Close />
+            </button>
+          </span>
+        ))}
+        {!full && (
+          <button
+            ref={plus}
+            type="button"
+            className="ipick-add"
+            aria-label={`Tilføj til ${label.toLowerCase()}`}
+            aria-expanded={open}
+            onClick={() => (open ? close() : setOpen(true))}
+          >
+            <Plus />
+          </button>
+        )}
+      </div>
+      {open && (
+        <div className="ipick-panel">
+          <input
+            ref={input}
+            autoFocus
+            className="text-input ipick-input"
+            role="combobox"
+            aria-expanded="true"
+            aria-controls={`${id}-list`}
+            aria-activedescendant={options[active] ? `${id}-${active}` : undefined}
+            aria-autocomplete="list"
+            aria-label={`Søg ingrediens til ${label.toLowerCase()}`}
+            placeholder="Søg ingrediens"
+            value={text}
+            maxLength={40}
+            autoComplete="off"
+            enterKeyHint="done"
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={onKey}
+          />
+          <ul className="ipick-list" id={`${id}-list`} role="listbox" aria-label="Ingredienser">
+            {options.map((o, i) => (
+              <li
+                key={o.value}
+                id={`${id}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                className={quick.some((q) => q.value === o.value) ? 'quick' : undefined}
+                onMouseDown={(e) => e.preventDefault()}
+                onMouseMove={() => i !== active && setActive(i)}
+                onClick={() => add(o.value)}
+              >
+                {o.label}
+              </li>
+            ))}
+            {options.length === 0 && (
+              <li className="ipick-empty" role="presentation">{loading ? 'Henter…' : failed ? 'Kunne ikke hente ingredienser.' : query ? 'Ingen ingrediens hedder sådan.' : 'Ikke flere forslag.'}</li>
+            )}
+          </ul>
+          <button type="button" className="link-btn ipick-done" onClick={() => close()}>Færdig</button>
+        </div>
+      )}
+    </div>
+  )
+}

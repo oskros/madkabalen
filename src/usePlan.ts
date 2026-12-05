@@ -6,25 +6,26 @@ import { isoWeek } from './week'
 import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
 
-export function usePlan(householdId: string, week: string) {
+export function usePlan(householdId: string, week: string, householdAvoid: string[] = []) {
   const [plan, setPlan] = useState<Plan | null>(null)
   const [busy, setBusy] = useState(false)
   const [loadedWeek, setLoadedWeek] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [swapped, setSwapped] = useState<Set<number>>(new Set())
   const pools = useRef<{ key: string; pools: Pools } | null>(null)
+  const avoidKey = householdAvoid.join('|')
   const seen = useRef<Set<string>>(new Set())
   const lastSave = useRef(0)
   const currentWeek = useRef(week)
   currentWeek.current = week
 
   const getPools = useCallback(async (settings: Settings, fresh = false) => {
-    const key = JSON.stringify(settings)
+    const key = JSON.stringify([settings, avoidKey])
     if (!fresh && pools.current?.key === key) return pools.current.pools
     const p = await api.loadPools(settings, fresh ? [...seen.current] : [])
     pools.current = { key, pools: p }
     return p
-  }, [])
+  }, [avoidKey])
 
   const persist = useCallback(
     async (next: Plan) => {

@@ -12,7 +12,7 @@ const RESULTS = 15
 const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)|fisk|laks|torsk|rejer|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos/
 
 export type SlotRow = { day: number; main_id: string | null; side_id: string | null; locked: boolean }
-export type Settings = { maxMinutes?: number | null; avoid?: string[]; vegDays?: number | null }
+export type Settings = { maxMinutes?: number | null; avoid?: string[]; include?: string[]; vegDays?: number | null }
 type Row = {
   id: string; name: string; source_url: string | null; active_minutes: number | null
   proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null
@@ -170,7 +170,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const context = [
     `Ugeplan:\n${weekSummary(week, original)}`,
     `Dage der kan ændres: ${week.filter((d) => !d.locked).map((d) => d.day).join(', ') || 'ingen'}`,
-    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.vegDays ? `; mindst ${settings.vegDays} vegetardage` : ''}.`,
+    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.vegDays ? `; mindst ${settings.vegDays} vegetardage` : ''}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')

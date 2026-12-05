@@ -1,0 +1,44 @@
+.ipick-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ipick-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px;
+  padding: 0 4px 0 12px; border-radius: 999px; font-size: 0.92rem;
+  border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
+}
+.ipick-chip button {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: inherit;
+}
+.ipick-chip button svg { width: 15px; height: 15px; }
+.ipick-chip.fixed {
+  padding: 0 12px; background: var(--raised); color: var(--ink); border-color: var(--line); border-style: dashed;
+}
+.ipick-chip.fixed small { color: var(--muted); font-size: 0.74rem; font-weight: 600; }
+.ipick-add {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border-radius: 50%; border: 1px dashed var(--muted); background: none; color: var(--ink);
+}
+.ipick-add svg { width: 18px; height: 18px; }
+.ipick-add[aria-expanded='true'] { border-style: solid; border-color: var(--ink); background: var(--line); }
+.ipick-panel {
+  margin-top: 10px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-s);
+  background: var(--raised); display: grid; gap: 6px;
+}
+.ipick-input { padding: 10px 12px; }
+.ipick-input:focus { outline: 2px solid var(--ink); outline-offset: -1px; }
+.ipick-list {
+  list-style: none; margin: 0; padding: 0; max-height: 15rem; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start;
+}
+.ipick-list [role='option'] {
+  padding: 7px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--paper);
+  font-size: 0.9rem; cursor: pointer; user-select: none;
+}
+.ipick-list [role='option'].quick { font-weight: 600; border-color: var(--muted); }
+.ipick-list [role='option'][aria-selected='true'] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.ipick-empty { color: var(--muted); font-size: 0.88rem; padding: 6px 2px; }
+.ipick-done { justify-self: end; padding: 4px 2px; }
+@media (hover: hover) {
+  .ipick-add:hover { border-color: var(--ink); background: var(--line); }
+  .ipick-chip button:hover { background: color-mix(in srgb, var(--paper) 22%, transparent); }
+  .ipick-list [role='option']:hover { border-color: var(--muted); }
+}

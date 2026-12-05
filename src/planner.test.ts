@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptySlots, fillPlan, reshuffleDay, reshufflePart, vegDayNumbers } from './planner'
+import { emptySlots, fillPlan, missingIncludes, reshuffleDay, reshufflePart, vegDayNumbers } from './planner'
 import type { Pools, Recipe } from './types'
 
 let n = 0
@@ -12,7 +12,7 @@ function r(p: Partial<Recipe>): Recipe {
   }
 }
 
-const settings = { days: 5, maxMinutes: 45, vegDays: 0, avoid: [] }
+const settings = { days: 5, maxMinutes: 45, vegDays: 0, avoid: [], include: [] as string[] }
 
 describe('vegDayNumbers', () => {
   it('spreads vegetarian days through the week', () => {
@@ -103,5 +103,69 @@ describe('reshufflePart', () => {
 
   it('returns the same slots when nothing else fits', () => {
     expect(reshufflePart(slots, 1, 'side', { ...pools, sides: [sides[0]] }, one, new Set())).toBe(slots)
+  })
+})
+
+describe('included ingredients', () => {
+  const filler = () => Array.from({ length: 10 }, (_, i) => r({ heroes: [`f${i}`], ingredient_names: [`f${i}`, 'salt'] }))
+
+  it('puts a dish using each included ingredient in the week, even as a minor ingredient', () => {
+    const koriander = r({ id: 'kor', heroes: ['kylling'], ingredient_names: ['kylling', 'koriander'] })
+    const kapers = r({ id: 'kap', heroes: ['laks'], ingredient_names: ['laks', 'kapers'] })
+    const pools: Pools = { mains: filler(), veg: [], sides: [], include: { koriander: { mains: [koriander], sides: [] }, kapers: { mains: [kapers], sides: [] } } }
+    const plan = fillPlan(emptySlots(5), pools, { ...settings, include: ['koriander', 'kapers'] })
+    const ids = plan.map((s) => s.main?.id)
+    expect(ids).toContain('kor')
+    expect(ids).toContain('kap')
+    expect(missingIncludes(plan, ['koriander', 'kapers'])).toEqual([])
+    expect(plan.every((s) => s.main)).toBe(true)
+  })
+
+  it('counts a kept day that already uses the ingredient', () => {
+    const kept = r({ id: 'keep', ingredient_names: ['rødkål'] })
+    const slots = emptySlots(3)
+    slots[1] = { day: 2, main: kept, side: null, locked: true }
+    const other = r({ id: 'other', ingredient_names: ['rødkål'] })
+    const pools: Pools = { mains: filler(), veg: [], sides: [], include: { rødkål: { mains: [other], sides: [] } } }
+    const plan = fillPlan(slots, pools, { ...settings, days: 3, include: ['rødkål'] })
+    expect(plan.map((s) => s.main?.id)).not.toContain('other')
+    expect(missingIncludes(plan, ['rødkål'])).toEqual([])
+  })
+
+  it('only puts a vegetarian include dish on a vegetarian day', () => {
+    const meaty = r({ id: 'meaty', ingredient_names: ['porre', 'bacon'] })
+    const veggie = r({ id: 'veggie', is_vegetarian: true, ingredient_names: ['porre'] })
+    const pools: Pools = { mains: filler(), veg: filler().map((x) => ({ ...x, is_vegetarian: true })), sides: [], include: { porre: { mains: [meaty, veggie], sides: [] } } }
+    const all = fillPlan(emptySlots(2), pools, { ...settings, days: 2, vegDays: 2, include: ['porre'] })
+    expect(all.find((s) => s.main?.id === 'meaty')).toBeUndefined()
+    expect(all.find((s) => s.main?.id === 'veggie')).toBeDefined()
+  })
+
+  it('uses a side when no main with the ingredient fits', () => {
+    const mains = filler().map((x) => ({ ...x, needs_side: true }))
+    const side = r({ id: 'rk', ingredient_names: ['rødkål'] })
+    const pools: Pools = { mains, veg: [], sides: [r({ heroes: ['s'] })], include: { rødkål: { mains: [], sides: [side] } } }
+    const plan = fillPlan(emptySlots(3), pools, { ...settings, days: 3, include: ['rødkål'] })
+    expect(plan.map((s) => s.side?.id)).toContain('rk')
+  })
+
+  it('reports an ingredient no recipe could carry and still fills the week', () => {
+    const pools: Pools = { mains: filler(), veg: [], sides: [], include: { safran: { mains: [], sides: [] } } }
+    const plan = fillPlan(emptySlots(5), pools, { ...settings, include: ['safran'] })
+    expect(plan.every((s) => s.main)).toBe(true)
+    expect(missingIncludes(plan, ['safran'])).toEqual(['safran'])
+  })
+
+  it('keeps the ingredient when the day carrying it is reshuffled', () => {
+    const a = r({ id: 'a', ingredient_names: ['fennikel'] })
+    const b = r({ id: 'b', ingredient_names: ['fennikel'] })
+    const pools: Pools = { mains: filler(), veg: [], sides: [], include: { fennikel: { mains: [a, b], sides: [] } } }
+    const s3 = { ...settings, days: 3, include: ['fennikel'] }
+    const plan = fillPlan(emptySlots(3), pools, s3)
+    const day = plan.find((s) => s.main?.id === 'a')!.day
+    const after = reshuffleDay(plan, day, pools, s3, new Set(['a']))
+    expect(after.find((s) => s.day === day)!.main!.id).toBe('b')
+    const swapped = reshufflePart(after, day, 'main', pools, s3, new Set(['a', 'b']))
+    expect(missingIncludes(swapped, ['fennikel'])).toEqual([])
   })
 })
