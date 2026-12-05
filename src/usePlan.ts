@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
-import { fillPlan, pickSide, replaceHidden, reshuffleDay, reshufflePart, weekDiets } from './planner'
+import { fillPlan, pickSide, replaceHidden, reshuffleDay, reshufflePart, wantsSide, weekDiets } from './planner'
 import { hiddenParts } from './hidden'
 import { isoWeek } from './week'
 import { supabase } from './supabase'
@@ -184,7 +184,7 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
       const p = await getPools(plan.settings)
       const slots = plan.slots.map((s) => (s.day === day ? { ...s, main: recipe, side: null, locked: true } : s))
       const slot = slots.find((s) => s.day === day)!
-      if (recipe.needs_side) slot.side = pickSide(p, day, slots, recipe, seen.current, false, weekDiets(slots, plan.settings).get(day))
+      if (wantsSide(recipe, plan.settings)) slot.side = pickSide(p, day, slots, recipe, seen.current, true, weekDiets(slots, plan.settings).get(day))
       remember(slots)
       markSwapped([day])
       await persist({ ...plan, slots })
@@ -205,13 +205,13 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
     lastSave.current = Date.now()
     const loaded = await api.loadPlan(week)
     if (week !== currentWeek.current) return
-    const needsSide = loaded.slots.filter((s) => changedDays.includes(s.day) && s.main?.needs_side && !s.side)
+    const needsSide = loaded.slots.filter((s) => changedDays.includes(s.day) && s.main && wantsSide(s.main, loaded.settings) && !s.side)
     if (needsSide.length > 0) {
       const p = await getPools(loaded.settings)
       const slots = loaded.slots.map((s) => ({ ...s }))
       const diets = weekDiets(slots, loaded.settings)
       for (const s of slots) {
-        if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, slots, s.main!, seen.current, false, diets.get(s.day))
+        if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, slots, s.main!, seen.current, true, diets.get(s.day))
       }
       remember(slots)
       await persist({ ...loaded, slots })

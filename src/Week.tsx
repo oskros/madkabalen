@@ -4,7 +4,7 @@ import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } from './category'
 import { splitSteps } from './steps'
 import { Explore } from './Explore'
-import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ReviewSheet } from './Notifications'
 import { StarRating, StarsShown } from './Stars'
@@ -82,6 +82,17 @@ function minutes(r: Recipe) {
   return r.active_minutes ? `${r.active_minutes} min` : null
 }
 
+function timeText(r: Recipe) {
+  if (!r.active_minutes) return null
+  return r.passive_minutes ? `${r.active_minutes} min arbejdstid, ${r.active_minutes + r.passive_minutes} min i alt` : `${r.active_minutes} min arbejdstid`
+}
+
+function duration(m: number) {
+  if (m < 60) return `${m} min`
+  const h = Math.round(m / 30) / 2
+  return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
+}
+
 export function host(url: string | null) {
   return safeUrl(url)?.hostname.replace(/^www\./, '') ?? null
 }
@@ -119,6 +130,8 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   const editable = Boolean(plan) && !ready && !past
   const diets = plan ? weekDiets(plan.slots, plan.settings) : null
   const hidden = plan ? hiddenParts(plan.slots) : []
+  const mainIds = plan ? plan.slots.map((s) => s.main?.id).filter((x): x is string => Boolean(x)) : []
+  const prePrep = usePrePrep(mainIds)
   const hiddenKey = hiddenDismissKey(week, hidden)
   const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
   const showHiddenBanner = editable && hidden.length > 0 && hiddenSeen !== hiddenKey && !localStorage.getItem(hiddenKey)
@@ -238,6 +251,11 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                     <div className="day-foot">
                       <span className="meta">
                         {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
+                        {s.main && prePrep[s.main.id] && (
+                          <span className="pre-prep-mark" title={`Skal forberedes ${duration(prePrep[s.main.id])} i forvejen`} aria-label={`Skal forberedes ${duration(prePrep[s.main.id])} i forvejen`}>
+                            <Hourglass />
+                          </span>
+                        )}
                         {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
                         {s.main?.rating != null && <StarsShown value={s.main.rating} />}
                       </span>
@@ -491,11 +509,14 @@ export function RecipeSheet(props: {
           )}
           <h2>{displayName(recipe.name)}</h2>
           <div className="recipe-meta">
-            {minutes(recipe) && <span><Clock />{minutes(recipe)} aktiv{recipe.passive_minutes ? `, + ${recipe.passive_minutes} min i ovn eller gryde` : ''}</span>}
+            {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
             {servings && <span>Til {servings} personer</span>}
             {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
             {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
           </div>
+          {detail?.id === recipe.id && detail.pre_prep_minutes ? (
+            <p className="pre-prep"><Hourglass /><span><strong>Forbered {duration(detail.pre_prep_minutes)} i forvejen.</strong> {detail.pre_prep_note}</span></p>
+          ) : null}
           {props.notice}
 
           {(props.onUse || props.editable) && (
@@ -553,4 +574,17 @@ export function RecipeSheet(props: {
       )}
     </Sheet>
   )
+}
+
+function usePrePrep(ids: string[]): Record<string, number> {
+  const [map, setMap] = useState<Record<string, number>>({})
+  const key = [...ids].sort().join(',')
+  useEffect(() => {
+    let live = true
+    api.prePrep(key ? key.split(',') : []).then((m) => live && setMap(m)).catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [key])
+  return map
 }

@@ -74,6 +74,8 @@ function pickSideFrom(sides: Recipe[], day: number, slots: Slot[], main: Recipe,
   return sides.find((r) => ok(r, 0)) ?? sides.find((r) => ok(r, 1)) ?? null
 }
 
+export const wantsSide = (main: Recipe, settings: Settings) => settings.sides === 'always' || main.needs_side
+
 export function pickSide(pools: Pools, day: number, slots: Slot[], main: Recipe, skip: Set<string>, force = false, diet?: Diet): Recipe | null {
   if (!main.needs_side && !force) return null
   return pickSideFrom(pools.sides, day, slots, main, skip, diet)
@@ -140,7 +142,7 @@ function carriesAlone(slots: Slot[], slot: Slot, part: 'main' | 'side', include:
 function placeIncludeSides(slots: Slot[], pools: Pools, settings: Settings, diets: Map<number, Diet>, skip: Set<string>) {
   const include = settings.include ?? []
   for (const ingredient of missingIncludes(slots, include)) {
-    const open = slots.filter((s) => !s.locked && s.main?.needs_side && !carriesAlone(slots, s, 'side', include))
+    const open = slots.filter((s) => !s.locked && s.main && wantsSide(s.main, settings) && !carriesAlone(slots, s, 'side', include))
     const pool = sidesWith(pools, ingredient)
     placing: for (const avoid of [skip, new Set<string>()]) {
       for (const slot of open) {
@@ -173,7 +175,7 @@ export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip =
     const diet = diets.get(slot.day)
     const main = slot.main ?? pickMain(pools, slot.day, next, diet, skip)
     slot.main = main
-    slot.side = main ? pickSide(pools, slot.day, next, main, skip, false, diet) : null
+    slot.side = main ? pickSide(pools, slot.day, next, main, skip, wantsSide(main, settings), diet) : null
   }
   placeIncludeSides(next, pools, settings, diets, skip)
   return next
@@ -187,7 +189,7 @@ export function reshuffleDay(slots: Slot[], day: number, pools: Pools, settings:
   const main = keepingIncludes(pools, day, others, diet, seen, current, lost) ?? pickMain(pools, day, others, diet, seen)
   const target = others.find((s) => s.day === day)!
   target.main = main
-  target.side = main ? pickSide(pools, day, others, main, seen, false, diet) : null
+  target.side = main ? pickSide(pools, day, others, main, seen, wantsSide(main, settings), diet) : null
   return others
 }
 
