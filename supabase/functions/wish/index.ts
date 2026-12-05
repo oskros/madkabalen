@@ -141,7 +141,7 @@ async function handle(req: Request) {
   const adminDb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
 
   const { data: household, error: householdError } = await userDb.rpc('my_household')
-  if (householdError) throw householdError
+  if (householdError) return json(401, { error: 'Log ind igen.' })
   if (!household) return json(403, { error: 'Du er ikke med i en husstand.' })
 
   const raw = await req.text()
