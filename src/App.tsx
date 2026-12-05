@@ -42,14 +42,37 @@ function SignedIn() {
   const [household, setHousehold] = useState<H | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
-    api.myHousehold().then(setHousehold).catch((e) => setError(e.message))
+    api.myHousehold().then(setHousehold).catch((e) => {
+      console.error(e)
+      setError(String(e))
+    })
   }, [])
   useEffect(load, [load])
 
-  if (error) return <main className="app center"><p className="error">{error}</p></main>
+  if (error) return <main className="app center"><p className="error">Kunne ikke hente din husstand. Tjek forbindelsen og prøv igen.</p></main>
   if (household === undefined) return null
-  if (!household || pendingJoinCode()) return <Onboarding onDone={load} />
+  if (!household) return <Onboarding onDone={load} />
+  if (pendingJoinCode()) return <AlreadyMember household={household} onDone={load} />
   return <Planner household={household} reload={load} />
+}
+
+function AlreadyMember({ household, onDone }: { household: H; onDone: () => void }) {
+  return (
+    <main className="app center">
+      <h1 className="brand">Madplan</h1>
+      <p className="brand-sub">Du er allerede med i {household.name}. Vil du skifte, så forlad husstanden under Husstand først.</p>
+      <button
+        className="btn primary"
+        style={{ marginTop: 16 }}
+        onClick={() => {
+          history.replaceState(null, '', location.pathname)
+          onDone()
+        }}
+      >
+        Fortsæt
+      </button>
+    </main>
+  )
 }
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {

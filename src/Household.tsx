@@ -9,6 +9,7 @@ export function inviteLink(code: string) {
 }
 
 export function Household({ household, onChange }: { household: H; onChange: () => void }) {
+  const [peopleFailed, setPeopleFailed] = useState(false)
   const [people, setPeople] = useState<Member[]>([])
   const [name, setName] = useState(household.name)
   const [code, setCode] = useState(household.invite_code)
@@ -22,7 +23,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
   }
 
   useEffect(() => {
-    api.members().then(setPeople).catch(() => {})
+    api.members().then(setPeople).catch(() => setPeopleFailed(true))
   }, [household.id])
 
   const share = async () => {
@@ -93,7 +94,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
             <button className="btn danger" onClick={() => setConfirmLeave(true)}>Forlad husstanden</button>
           ) : (
             <div className="card stack">
-              <span>{people.length === 1 ? 'Du er den sidste. Husstanden og alle dens planer bliver slettet.' : 'Du mister adgang til husstandens planer.'}</span>
+              <span>{peopleFailed ? 'Er du den sidste, bliver husstanden og alle dens planer slettet.' : people.length === 1 ? 'Du er den sidste. Husstanden og alle dens planer bliver slettet.' : 'Du mister adgang til husstandens planer.'}</span>
               <div style={{ display: 'flex', gap: 8 }}>
                 <button className="btn" onClick={() => setConfirmLeave(false)}>Annuller</button>
                 <button

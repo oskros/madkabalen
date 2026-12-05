@@ -60,7 +60,12 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       history.replaceState(null, '', location.pathname)
       onDone()
     } catch (err) {
-      setError(err instanceof Error && err.message === 'unknown invite code' ? 'Koden findes ikke. Tjek den, eller bed om en ny.' : String(err))
+      const known: Record<string, string> = {
+        'unknown invite code': 'Koden findes ikke. Tjek den, eller bed om en ny.',
+        'already in a household': 'Du er allerede med i en husstand.',
+      }
+      console.error(err)
+      setError(known[err instanceof Error ? err.message : ''] ?? 'Det gik ikke. Prøv igen.')
     }
   }
   const invited = Boolean(pendingJoinCode())

@@ -156,13 +156,12 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
 }
 
 export async function groceryChecks(planId: string): Promise<Set<string>> {
-  const rows = check(await supabase.from('grocery_checks').select('item').eq('plan_id', planId))
+  const rows = check(await supabase.from('grocery_checks').select('item').eq('plan_id', planId).eq('checked', true))
   return new Set(rows.map((r) => r.item))
 }
 
 export async function setGroceryCheck(planId: string, item: string, checked: boolean) {
-  if (checked) check(await supabase.from('grocery_checks').upsert({ plan_id: planId, item }))
-  else check(await supabase.from('grocery_checks').delete().eq('plan_id', planId).eq('item', item))
+  check(await supabase.from('grocery_checks').upsert({ plan_id: planId, item, checked }, { onConflict: 'plan_id,item' }))
 }
 
 export async function rate(householdId: string, recipeId: string, rating: number, lastMade: string | null) {

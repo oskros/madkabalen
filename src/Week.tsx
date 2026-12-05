@@ -24,8 +24,13 @@ export function displayName(name: string) {
   return name.replace(/\s*\(\d+\s*pers\.?\)\s*$/i, '')
 }
 
-function domain(url: string | null) {
-  return url?.match(/https?:\/\/(?:www\.)?([^/]+)/)?.[1] ?? null
+function safeUrl(url: string | null) {
+  try {
+    const u = new URL(url ?? '')
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u : null
+  } catch {
+    return null
+  }
 }
 
 function minutes(r: Recipe) {
@@ -298,7 +303,7 @@ function RecipeSheet(props: {
   useEffect(() => {
     api.recipeDetail(recipe.id).then(setDetail).catch(() => {})
   }, [recipe.id])
-  const site = domain(recipe.source_url)
+  const link = safeUrl(recipe.source_url)
   const saveRating = (n: number) => {
     setRating(n)
     api.rate(props.household.id, recipe.id, n, new Date().toISOString().slice(0, 10)).catch(() => setRating(recipe.rating))
@@ -320,7 +325,7 @@ function RecipeSheet(props: {
             <button className="btn" onClick={props.onLock}>{props.dayLocked ? <><Unlock />Lås op</> : <><Lock />Lås</>}</button>
           </>
         )}
-        {recipe.source_url && <a className="btn" href={recipe.source_url} target="_blank" rel="noreferrer">{site ?? 'Opskrift'}</a>}
+        {link && <a className="btn" href={link.href} target="_blank" rel="noreferrer">{link.hostname.replace(/^www\./, '')}</a>}
       </div>
 
       {props.locked && (

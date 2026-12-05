@@ -5,13 +5,18 @@ on:
     - cron: "17 6 * * 1,4"
   workflow_dispatch:
 
+permissions: {}
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
       - name: Refresh recipe facts
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
-          curl --fail-with-body -sS -X POST "${{ vars.SUPABASE_URL }}/rest/v1/rpc/refresh_recipe_facts" \
-            -H "apikey: ${{ secrets.SUPABASE_SECRET_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_SECRET_KEY }}" \
+          curl --fail-with-body -sS -o /dev/null -X POST "$SUPABASE_URL/rest/v1/rpc/refresh_recipe_facts" \
+            -H "apikey: $SUPABASE_SECRET_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
             -H "Content-Type: application/json" -d '{}'
