@@ -1,12 +1,12 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useReducer, useState } from 'react'
 import './grocery.css'
 import * as api from './api'
-import type { GroceryLine, Household, Plan } from './api'
+import type { Plan } from './api'
 import { buildList, formatAmounts, type Item } from './grocery'
+import { createGroceryCache } from './groceryCache'
 import { supabase } from './supabase'
-import { displayName, Tabs, type SavedWeek } from './Week'
-import { WeekNav } from './WeekNav'
-import { weekNumber, weekRange } from './week'
+import { displayName } from './Week'
+import { weekNumber } from './week'
 
 const groups: { label: string; tone: string; categories: string[] }[] = [
   { label: 'Frugt og grønt', tone: 'produce', categories: ['vegetable', 'fruit'] },
@@ -18,6 +18,67 @@ const groups: { label: string; tone: string; categories: string[] }[] = [
 
 const staples = new Set(['salt', 'peber', 'sort peber', 'flagesalt', 'vand', 'olie', 'olivenolie', 'rapsolie', 'sukker'])
 
+const cache = createGroceryCache({ lines: api.groceryLines, checks: api.groceryChecks })
+
+export function useGrocery(plan: Plan | null, servings: number) {
+  const planId = plan?.id ?? null
+  const slotKey = plan?.slots.map((s) => `${s.main?.id}/${s.side?.id}`).join(',') ?? ''
+  const [, rerender] = useReducer((n: number) => n + 1, 0)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => cache.subscribe(rerender), [])
+
+  useEffect(() => {
+    setError(null)
+    if (planId) cache.refresh(planId, slotKey).catch((e) => setError(e.message))
+  }, [planId, slotKey])
+
+  useEffect(() => {
+    if (!planId) return
+    const channel = supabase
+      .channel(`checks-${planId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'grocery_checks', filter: `plan_id=eq.${planId}` }, () => {
+        cache.refreshChecks(planId).catch(() => {})
+      })
+      .subscribe()
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [planId])
+
+  const data = planId ? cache.peek(planId, slotKey) : null
+  const lines = data?.lines ?? null
+  const checked = data?.checked ?? new Set<string>()
+
+  const items = useMemo(() => (lines ? buildList(lines, servings, new Map()) : []), [lines, servings])
+  const dishes = useMemo(() => {
+    if (!lines || !plan) return []
+    return plan.slots
+      .filter((s) => s.main || s.side)
+      .map((s) => ({
+        day: s.day,
+        parts: [s.main, s.side]
+          .filter((r) => r !== null)
+          .map((r) => ({ recipe: r, items: buildList(lines.filter((l) => l.recipe_id === r.id), servings, new Map()) })),
+      }))
+  }, [lines, plan, servings])
+
+  const toBuy = items.filter((i) => !staples.has(i.key))
+  const pantry = items.filter((i) => staples.has(i.key))
+  const done = toBuy.filter((i) => checked.has(i.key)).length
+
+  const toggle = (key: string) => {
+    if (!planId) return
+    const on = !checked.has(key)
+    cache.setChecked(planId, key, on)
+    api.setGroceryCheck(planId, key, on).catch((e) => setError(e.message))
+  }
+
+  return { loaded: lines !== null, items, toBuy, pantry, done, dishes, checked, toggle, error }
+}
+
+export type GroceryState = ReturnType<typeof useGrocery>
+
 type View = 'kategori' | 'ret'
 
 function useView(): [View, (v: View) => void] {
@@ -28,86 +89,19 @@ function useView(): [View, (v: View) => void] {
   }]
 }
 
-export function Grocery({ plan, household, week, setWeek, saved }: {
+export function GroceryList({ grocery, plan, week, past, onMakePlan }: {
+  grocery: GroceryState
   plan: Plan | null
-  household: Household
   week: string
-  setWeek: (w: string) => void
-  saved: SavedWeek[]
+  past: boolean
+  onMakePlan: () => void
 }) {
-  const [lines, setLines] = useState<GroceryLine[] | null>(null)
-  const [checked, setChecked] = useState<Set<string>>(new Set())
-  const [error, setError] = useState<string | null>(null)
   const [view, setView] = useView()
-  const planId = plan?.id ?? null
-  const slotKey = plan?.slots.map((s) => `${s.main?.id}/${s.side?.id}`).join(',')
-
-  useEffect(() => {
-    setLines(null)
-    setChecked(new Set())
-    setError(null)
-    if (!planId) return
-    Promise.all([api.groceryLines(planId), api.groceryChecks(planId)])
-      .then(([l, c]) => {
-        setLines(l)
-        setChecked(c)
-      })
-      .catch((e) => setError(e.message))
-    const channel = supabase
-      .channel(`checks-${planId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'grocery_checks', filter: `plan_id=eq.${planId}` }, () => {
-        api.groceryChecks(planId).then(setChecked).catch(() => {})
-      })
-      .subscribe()
-    return () => {
-      supabase.removeChannel(channel)
-    }
-  }, [planId, slotKey])
-
-  const items = useMemo(() => (lines ? buildList(lines, household.servings, new Map()) : []), [lines, household.servings])
-  const dishes = useMemo(() => {
-    if (!lines || !plan) return []
-    return plan.slots
-      .filter((s) => s.main || s.side)
-      .map((s) => ({
-        day: s.day,
-        parts: [s.main, s.side]
-          .filter((r) => r !== null)
-          .map((r) => ({ recipe: r, items: buildList(lines.filter((l) => l.recipe_id === r.id), household.servings, new Map()) })),
-      }))
-  }, [lines, plan, household.servings])
-
-  const toBuy = items.filter((i) => !staples.has(i.key))
-  const pantry = items.filter((i) => staples.has(i.key))
-  const done = toBuy.filter((i) => checked.has(i.key)).length
-
-  const toggle = (key: string) => {
-    if (!planId) return
-    const on = !checked.has(key)
-    setChecked((c) => {
-      const n = new Set(c)
-      if (on) n.add(key)
-      else n.delete(key)
-      return n
-    })
-    api.setGroceryCheck(planId, key, on).catch((e) => setError(e.message))
-  }
+  const { items, toBuy, pantry, done, dishes, checked, toggle, error, loaded } = grocery
 
   return (
     <>
-      <header className="week-header">
-        <div className="grocery-head">
-          <div>
-            <h1 className="week-title">Indkøb</h1>
-            <p className="week-sub">
-              Uge {weekNumber(week)}, {weekRange(week)}
-              {plan?.id && plan.status === 'draft' ? ' Planen er ikke færdig endnu.' : ''}
-            </p>
-          </div>
-        </div>
-        <WeekNav week={week} setWeek={setWeek} saved={saved} />
-      </header>
-
+      {plan?.id && plan.status === 'draft' && !past && <p className="hint grocery-note">Planen er ikke færdig endnu, så listen kan ændre sig.</p>}
       {items.length > 0 && (
         <div className="grocery-tools">
           {toBuy.length > 0 && (
@@ -125,12 +119,12 @@ export function Grocery({ plan, household, week, setWeek, saved }: {
 
       {!plan?.id && (
         <div className="grocery-empty">
-          <p>Der er ingen plan for uge {weekNumber(week)} endnu.</p>
-          <a className="btn primary" href="#uge">Lav en plan</a>
+          <p>{past ? `Der blev ikke lavet en plan for uge ${weekNumber(week)}.` : `Der er ingen plan for uge ${weekNumber(week)} endnu.`}</p>
+          {!past && <button className="btn primary compact" onClick={onMakePlan}>Lav en plan</button>}
         </div>
       )}
       {error && <p className="error">{error}</p>}
-      {plan?.id && !lines && !error && <p className="hint">Henter varer…</p>}
+      {plan?.id && !loaded && !error && <p className="hint">Henter varer…</p>}
 
       <div className="grocery-grid">
         {view === 'kategori' && (
@@ -172,12 +166,6 @@ export function Grocery({ plan, household, week, setWeek, saved }: {
               ))}
             </section>
           ))}
-      </div>
-
-      <div className="bar">
-        <div className="bar-inner">
-          <Tabs current="indkob" />
-        </div>
       </div>
     </>
   )
