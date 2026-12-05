@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
 
-export type Household = { id: string; name: string; servings: number; invite_code: string; invite_expires_at: string; llm_enabled: boolean }
+export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; invite_code: string; invite_expires_at: string; llm_enabled: boolean }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type Plan = { id: string | null; week: string; status: 'draft' | 'locked'; settings: Settings; slots: Slot[] }
 export type RecipeDetail = {
@@ -25,7 +25,7 @@ function check<T>(res: { data: T; error: { message: string } | null }): NonNulla
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, invite_code, invite_expires_at, llm_enabled').limit(1))
+  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, invite_code, invite_expires_at, llm_enabled').limit(1))
   return rows[0] ?? null
 }
 
@@ -53,7 +53,7 @@ export async function newInviteCode(): Promise<string> {
   return check(await supabase.rpc('new_invite_code'))
 }
 
-export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'servings'>>) {
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages'>>) {
   check(await supabase.from('households').update(patch).eq('id', id))
 }
 

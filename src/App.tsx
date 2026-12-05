@@ -80,7 +80,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   const [week, setWeek] = useState(isoWeek())
   const state = usePlan(household.id, week)
   return (
-    <main className="app">
+    <main className={`app${tab === 'indkob' ? ' wide' : ''}`}>
       {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} />}
       {tab === 'indkob' && <Grocery plan={state.plan} household={household} />}
       {tab === 'husstand' && <Household household={household} onChange={reload} />}

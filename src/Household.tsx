@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H, Member } from './api'
+import { childPortion, formatQty, portions } from './grocery'
 import { supabase } from './supabase'
 import { Tabs } from './Week'
 
@@ -20,12 +21,16 @@ export function Household({ household, onChange }: { household: H; onChange: () 
   const [code, setCode] = useState(household.invite_code)
   const [msg, setMsg] = useState<string | null>(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
-  const [servings, setServings] = useState(household.servings)
-  const saveServings = async (n: number) => {
-    setServings(n)
-    await api.updateHousehold(household.id, { servings: n })
+  const [typed, setTyped] = useState('')
+  const [adults, setAdults] = useState(household.adults)
+  const [ages, setAges] = useState<number[]>(household.child_ages)
+  const savePeople = async (a: number, kids: number[]) => {
+    setAdults(a)
+    setAges(kids)
+    await api.updateHousehold(household.id, { adults: a, child_ages: kids })
     onChange()
   }
+  const total = portions(adults, ages)
 
   useEffect(() => {
     loadPeople()
@@ -43,8 +48,10 @@ export function Household({ household, onChange }: { household: H; onChange: () 
 
   return (
     <>
-      <h1 className="page-title">Husstand</h1>
-      <p className="week-sub">{people.length === 1 ? 'Kun dig indtil videre' : `${people.length} personer deler planen`}</p>
+      <div className="page-head">
+        <h1 className="page-title">Husstand</h1>
+        <button className="link-btn" onClick={() => supabase.auth.signOut()}>Log ud</button>
+      </div>
 
       <div className="stack" style={{ marginTop: 24 }}>
         <form
@@ -64,13 +71,38 @@ export function Household({ household, onChange }: { household: H; onChange: () 
         </form>
 
         <div className="card stack">
-          <strong>Antal personer</strong>
-          <div className="stepper">
-            <button className="icon-btn" aria-label="Færre personer" disabled={servings <= 1} onClick={() => saveServings(servings - 1)}>−</button>
-            <output>{servings}</output>
-            <button className="icon-btn" aria-label="Flere personer" disabled={servings >= 12} onClick={() => saveServings(servings + 1)}>+</button>
+          <div className="person-head">
+            <strong>Hvem spiser med</strong>
+            <span className="portions">{formatQty(total)} {total === 1 ? 'portion' : 'portioner'}</span>
           </div>
-          <p className="hint" style={{ margin: 0 }}>Indkøbslisten regner mængderne ud fra det.</p>
+          <div className="person-row">
+            <span>Voksne</span>
+            <div className="stepper">
+              <button className="icon-btn" aria-label="Færre voksne" disabled={adults <= 1} onClick={() => savePeople(adults - 1, ages)}>−</button>
+              <output>{adults}</output>
+              <button className="icon-btn" aria-label="Flere voksne" disabled={adults >= 12} onClick={() => savePeople(adults + 1, ages)}>+</button>
+            </div>
+          </div>
+          {ages.map((age, i) => (
+            <div className="person-row" key={i}>
+              <span>Barn</span>
+              <div className="child">
+                <select
+                  className="age"
+                  aria-label={`Alder på barn ${i + 1}`}
+                  value={age}
+                  onChange={(e) => savePeople(adults, ages.map((a, j) => (j === i ? Number(e.target.value) : a)))}
+                >
+                  {Array.from({ length: 18 }, (_, n) => <option key={n} value={n}>{n} år</option>)}
+                </select>
+                <span className="child-portion">{formatQty(childPortion(age))}</span>
+                <button className="icon-btn small" aria-label={`Fjern barn ${i + 1}`} onClick={() => savePeople(adults, ages.filter((_, j) => j !== i))}>×</button>
+              </div>
+            </div>
+          ))}
+          {ages.length < 10 && (
+            <button className="link-btn" style={{ justifySelf: 'start' }} onClick={() => savePeople(adults, [...ages, 5])}>Tilføj barn</button>
+          )}
         </div>
 
         {people.length > 0 && (
@@ -136,26 +168,36 @@ export function Household({ household, onChange }: { household: H; onChange: () 
 
         {msg && <p className="hint" role="status">{msg}</p>}
 
-        <div className="stack" style={{ marginTop: 12 }}>
-          <button className="btn" onClick={() => supabase.auth.signOut()}>Log ud</button>
+        <div className="danger-zone stack">
           {!confirmLeave ? (
-            <button className="btn danger" onClick={() => setConfirmLeave(true)}>Forlad husstanden</button>
+            <button className="link-btn" style={{ color: 'var(--danger)', justifySelf: 'start' }} onClick={() => setConfirmLeave(true)}>
+              Forlad husstanden
+            </button>
           ) : (
-            <div className="card stack">
-              <span>{peopleFailed ? 'Er du den sidste, bliver husstanden og alle dens planer slettet.' : people.length === 1 ? 'Du er den sidste. Husstanden og alle dens planer bliver slettet.' : 'Du mister adgang til husstandens planer.'}</span>
+            <form
+              className="card stack"
+              onSubmit={async (e) => {
+                e.preventDefault()
+                if (typed.trim() !== household.name) return
+                await api.leaveHousehold()
+                onChange()
+              }}
+            >
+              <strong>Forlad {household.name}</strong>
+              <span>
+                {peopleFailed
+                  ? 'Er du den sidste, bliver husstanden og alle dens planer slettet.'
+                  : people.length === 1
+                    ? 'Du er den sidste. Husstanden og alle dens planer bliver slettet, og det kan ikke fortrydes.'
+                    : 'Du mister adgang til husstandens planer og skal inviteres igen for at komme tilbage.'}
+              </span>
+              <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
+              <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
               <div style={{ display: 'flex', gap: 8 }}>
-                <button className="btn" onClick={() => setConfirmLeave(false)}>Annuller</button>
-                <button
-                  className="btn danger"
-                  onClick={async () => {
-                    await api.leaveHousehold()
-                    onChange()
-                  }}
-                >
-                  Forlad
-                </button>
+                <button type="button" className="btn" onClick={() => { setConfirmLeave(false); setTyped('') }}>Annuller</button>
+                <button type="submit" className="btn danger" disabled={typed.trim() !== household.name}>Forlad</button>
               </div>
-            </div>
+            </form>
           )}
         </div>
       </div>

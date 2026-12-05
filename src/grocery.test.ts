@@ -69,3 +69,18 @@ describe('buildList', () => {
     expect(formatAmounts(buildList(lines, 4, new Map())[0].amounts)).toBe('2 stk + 100 g')
   })
 })
+
+describe('messy recipe data', () => {
+  it('treats 0 people as unknown instead of dividing by zero', () => {
+    const items = buildList([line('r', 0, '2 stk løg', { recipe_servings: '0' })], 2, new Map())
+    expect(formatAmounts(items[0].amounts)).toBe('1 stk')
+  })
+  it('drops zero amounts and link lines', () => {
+    const items = buildList(
+      [line('r', 0, '0  peber'), line('r', 1, 'LÆS MERE: Prøv flere salater, se dem her'), line('r', 2, 'Til dressingen:')],
+      2,
+      new Map(),
+    )
+    expect(items.map((i) => [i.name, formatAmounts(i.amounts)])).toEqual([['peber', '']])
+  })
+})

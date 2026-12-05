@@ -38,7 +38,8 @@ export function parseLine(raw: string): Parsed {
   const text = raw.trim().replace(/\s+/g, ' ')
   const m = text.match(/^((?:\d+(?:[.,]\d+)?|\d+\/\d+)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*((?:\d+(?:[.,]\d+)?)))?\s*(.*)$/)
   if (!m) return { qty: null, unit: null, item: text }
-  const qty = number(m[2] ?? m[1])
+  const n = number(m[2] ?? m[1])
+  const qty = n ? n : null
   let rest = m[3]
   let unit: string | null = null
   const word = rest.match(/^([a-zæøå.]+)\s+(.*)$/i)
@@ -49,9 +50,17 @@ export function parseLine(raw: string): Parsed {
   return { qty, unit, item: rest.trim() }
 }
 
+export function childPortion(age: number): number {
+  return age <= 2 ? 0.25 : age <= 6 ? 0.5 : age <= 11 ? 0.75 : 1
+}
+
+export function portions(adults: number, childAges: number[]): number {
+  return adults + childAges.reduce((n, a) => n + childPortion(a), 0)
+}
+
 export function recipeServings(s: string | null): number {
-  const m = s?.match(/\d+/)
-  return m ? Number(m[0]) : 4
+  const n = Number(s?.match(/\d+/)?.[0] ?? 0)
+  return n > 0 ? n : 4
 }
 
 export function pickServingVariants<T extends { raw: string }>(lines: T[], servings: number): T[] {
@@ -68,7 +77,7 @@ export function pickServingVariants<T extends { raw: string }>(lines: T[], servi
     const qtys = idx.map((i) => parseLine(lines[i].raw).qty!)
     const ascending = qtys.every((q, i) => i === 0 || q > qtys[i - 1])
     if (!ascending) continue
-    const keep = idx[Math.min(servings, idx.length) - 1]
+    const keep = idx[Math.min(Math.max(1, Math.ceil(servings)), idx.length) - 1]
     for (const i of idx) if (i !== keep) drop.add(i)
   }
   return lines.filter((_, i) => !drop.has(i))
@@ -105,10 +114,12 @@ export function formatQty(qty: number): string {
 export type Amount = { qty: number | null; unit: string | null }
 export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; lines: string[] }
 
+const junk = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
+
 export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>): Item[] {
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
-    if (!l.raw?.trim()) continue
+    if (!l.raw?.trim() || junk.test(l.raw.trim())) continue
     byRecipe.set(l.recipe_id, [...(byRecipe.get(l.recipe_id) ?? []), l])
   }
 
@@ -122,7 +133,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       let amount: Amount
       let itemText: string
       if (l.parsed_item && !variant) {
-        const q = l.parsed_quantity === null ? null : Number(l.parsed_quantity)
+        const q = l.parsed_quantity === null || Number(l.parsed_quantity) === 0 ? null : Number(l.parsed_quantity)
         amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: l.parsed_unit ? units[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null }
         itemText = l.parsed_item
       } else {

@@ -314,7 +314,7 @@ function RecipeSheet(props: {
       <div className="meta">
         <span>{minutes(recipe)} aktiv</span>
         {recipe.passive_minutes ? <span>+ {recipe.passive_minutes} min i ovn eller gryde</span> : null}
-        {detail && <span>Til {detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? props.household.servings : recipeServings(detail.servings)}</span>}
+        {detail && <span>Til {detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)}</span>}
         {recipe.season_hits.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
       </div>
 
