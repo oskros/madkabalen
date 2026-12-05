@@ -34,3 +34,14 @@ describe('combineMeasures', () => {
     expect(combineMeasures([{ qty: 500, unit: 'ml' }, { qty: 2, unit: 'stk' }])).toEqual([{ qty: 500, unit: 'ml' }, { qty: 2, unit: 'stk' }])
   })
 })
+
+describe('water and spoons', () => {
+  it('never puts tap water on the list', () => {
+    const items = list([line('a', 0, '4 dl vand', 'vand'), line('a', 1, '2 dl kogende vand', 'kogende vand'), line('b', 0, '1 l danskvand', 'danskvand')])
+    expect(items.map((i) => i.name)).toEqual(['danskvand'])
+  })
+  it('folds spoons into dl when the item is also measured in dl', () => {
+    expect(combineMeasures([{ qty: 8.5, unit: 'spsk' }, { qty: 1, unit: 'dl' }])).toEqual([{ qty: 2.275, unit: 'dl' }])
+    expect(combineMeasures([{ qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }])).toEqual([{ qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }])
+  })
+})

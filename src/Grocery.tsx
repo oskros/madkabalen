@@ -18,7 +18,7 @@ const groups: { label: string; tone: string; categories: string[] }[] = [
   { label: 'Krydderier og olie', tone: 'spice', categories: ['spice', 'oil'] },
 ]
 
-const staples = new Set(['salt', 'peber', 'sort peber', 'flagesalt', 'vand', 'olie', 'olivenolie', 'rapsolie', 'sukker'])
+const staples = new Set(['salt', 'peber', 'sort peber', 'flagesalt', 'olie', 'olivenolie', 'rapsolie', 'sukker'])
 
 const cache = createGroceryCache({ lines: api.groceryLines, checks: api.groceryChecks })
 

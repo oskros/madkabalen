@@ -133,20 +133,33 @@ const substitutes: { key: string; members: string[]; buy: (present: Set<string>)
   { key: 'mælk', members: ['mælk', 'sødmælk', 'letmælk', 'minimælk', 'skummetmælk'], buy: () => 'mælk' },
 ]
 
+// Danish tap water is drinkable, so water is never bought.
+const tapWater = /^((kogende|koldt|iskoldt|lunkent|lunt|varmt) )?vand$|^(hanevand|isvand)$/
+
 const measures: Record<string, [string, number]> = { g: ['g', 1], kg: ['g', 1000], ml: ['dl', 0.01], cl: ['dl', 0.1], dl: ['dl', 1], l: ['dl', 10] }
+const spoonsInDl: Record<string, number> = { spsk: 0.15, tsk: 0.05 }
 
 export function combineMeasures(amounts: Amount[]): Amount[] {
+  const metricVolume = amounts.some((a) => a.qty !== null && a.unit && measures[a.unit]?.[0] === 'dl')
+  const base = (a: Amount): [string, number] | undefined => {
+    if (a.qty === null || !a.unit) return undefined
+    if (measures[a.unit]) return measures[a.unit]
+    return metricVolume && spoonsInDl[a.unit] ? ['dl', spoonsInDl[a.unit]] : undefined
+  }
+  const count = new Map<string, number>()
+  for (const a of amounts) {
+    const m = base(a)
+    if (m) count.set(m[0], (count.get(m[0]) ?? 0) + 1)
+  }
   const out: Amount[] = []
   const totals = new Map<string, number>()
-  const count = new Map<string, number>()
-  for (const a of amounts) if (a.qty !== null && a.unit && measures[a.unit]) count.set(measures[a.unit][0], (count.get(measures[a.unit][0]) ?? 0) + 1)
   for (const a of amounts) {
-    const m = a.qty !== null && a.unit ? measures[a.unit] : undefined
+    const m = base(a)
     if (!m || (count.get(m[0]) ?? 0) < 2) out.push(a)
     else totals.set(m[0], (totals.get(m[0]) ?? 0) + a.qty! * m[1])
   }
-  for (const [base, qty] of totals) {
-    if (base === 'g') out.push(qty >= 1000 ? { qty: qty / 1000, unit: 'kg' } : { qty, unit: 'g' })
+  for (const [unit, qty] of totals) {
+    if (unit === 'g') out.push(qty >= 1000 ? { qty: qty / 1000, unit: 'kg' } : { qty, unit: 'g' })
     else out.push(qty >= 10 ? { qty: qty / 10, unit: 'l' } : { qty, unit: 'dl' })
   }
   return out
@@ -208,7 +221,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         itemText = p.item
       }
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
-      if (!named) continue
+      if (!named || tapWater.test(named)) continue
       const group = substitutes.find((g) => g.members.includes(named))
       const name = group ? group.key : named
       if (group) groupMembers.set(group.key, new Set([...(groupMembers.get(group.key) ?? []), named]))
