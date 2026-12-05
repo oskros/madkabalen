@@ -201,7 +201,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   }
 
   const items = new Map<string, Item>()
-  const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; vague: boolean; category: string; days: number[]; lines: string[] }>()
+  const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; slice: number; vague: boolean; category: string; days: number[]; lines: string[] }>()
   const groupMembers = new Map<string, Set<string>>()
   for (const [recipeId, recipeLines] of byRecipe) {
     const sorted = [...recipeLines].sort((a, b) => a.ingredient_index - b.ingredient_index)
@@ -230,9 +230,9 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       const fruits = citrus ? citrusFruits(citrus[0], citrus[1], amount) : undefined
       if (citrus && fruits !== undefined) {
         const [fruit, part] = citrus
-        const acc = fruitNeeds.get(fruit) ?? { whole: 0, juice: 0, zest: 0, vague: false, category: 'fruit', days: [], lines: [] }
+        const acc = fruitNeeds.get(fruit) ?? { whole: 0, juice: 0, zest: 0, slice: 0, vague: false, category: 'fruit', days: [], lines: [] }
         if (fruits === null) acc.vague = true
-        else acc[part === 'slice' ? 'whole' : part] += fruits
+        else acc[part] += fruits
         if (part === 'whole') acc.category = l.category
         if (day && !acc.days.includes(day)) acc.days.push(day)
         acc.lines.push(l.raw)
@@ -251,8 +251,8 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
 
   for (const [fruit, need] of fruitNeeds) {
     const item = items.get(fruit) ?? { key: fruit, name: fruit, category: need.category, amounts: [], days: [], lines: [] }
-    // Zest and juice can come from the same fruit; slices and whole fruit can't.
-    const count = Math.ceil(need.whole + Math.max(need.juice, need.zest) - 1e-9)
+    // Any fruit not sliced can give its peel, so zest comes from the whole and juiced fruit.
+    const count = Math.ceil(need.slice + Math.max(need.whole + need.juice, need.zest) - 1e-9)
     if (count > 0) item.amounts.unshift({ qty: count, unit: 'stk' })
     else if (need.vague) item.amounts.unshift({ qty: null, unit: null })
     item.days = [...new Set([...item.days, ...need.days])]
