@@ -342,6 +342,14 @@ textarea { min-height: 96px; resize: vertical; }
 .day-actions .icon-btn { width: 34px; height: 34px; }
 .day-actions .icon-btn svg { width: 17px; height: 17px; }
 .empty-day { color: var(--muted); font-style: italic; }
+.hidden-note {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 0; padding: 6px 10px;
+  border-radius: var(--radius-s); background: var(--beet-soft); font-size: 0.82rem; line-height: 1.35;
+}
+.hidden-note span { flex: 1 1 12rem; }
+.hidden-note .link-btn { padding: 0; color: var(--beet); font-size: 0.82rem; font-weight: 600; }
+.hidden-note.sheet-note { align-items: center; margin: 10px 0 4px; padding: 8px 10px 8px 12px; font-size: 0.9rem; }
+.hidden-banner .btn { flex: none; }
 .swapped .dish, .swapped .side { animation: swap 380ms cubic-bezier(.2,.8,.2,1); }
 @keyframes swap { from { opacity: 0; transform: translateX(12px); } }
 .day.kept { border-color: color-mix(in srgb, var(--beet) 45%, var(--line)); border-left-color: var(--cat); }

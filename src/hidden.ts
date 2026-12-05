@@ -1,0 +1,30 @@
+import type { Recipe, Slot } from './types'
+
+export type HiddenPart = { day: number; part: 'main' | 'side'; recipe: Recipe }
+
+const reasonText: Record<string, string> = {
+  source_gone: 'Opskriften findes ikke længere hos kilden og mangler mængder.',
+  meal_kit: 'Retten kræver en måltidskasse.',
+}
+
+export function hiddenText(r: Recipe | null | undefined): string | null {
+  if (!r?.hidden) return null
+  return reasonText[r.hidden_reason ?? ''] ?? 'Retten er taget ud af opskrifterne.'
+}
+
+export function hiddenParts(slots: Slot[]): HiddenPart[] {
+  const out: HiddenPart[] = []
+  for (const s of slots) {
+    if (s.main?.hidden) out.push({ day: s.day, part: 'main', recipe: s.main })
+    if (s.side?.hidden) out.push({ day: s.day, part: 'side', recipe: s.side })
+  }
+  return out
+}
+
+export function hiddenCountText(n: number): string {
+  return n === 1 ? '1 ret i ugen bør skiftes' : `${n} retter i ugen bør skiftes`
+}
+
+export function hiddenDismissKey(week: string, parts: HiddenPart[]): string {
+  return `madplan-hidden-seen:${week}:${parts.map((p) => p.recipe.id).sort().join(',')}`
+}
