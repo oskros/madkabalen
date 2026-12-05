@@ -1,10 +1,10 @@
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyText, hostOf, replaceDish, toolStatus, weekIds, weekSummary,
+  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyDishes, historyText, hostOf, replaceDish, toolStatus, weekIds, weekSummary,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Snap, type Usage,
 } from './logic.ts'
-import { dietDays, type Diet } from './diet.ts'
+import { clampDiet } from './diet.ts'
 
 export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
@@ -34,15 +34,16 @@ type Client = { messages: { create(params: unknown): Promise<Anthropic.Message> 
 
 export class Refused extends Error {}
 
-const SYSTEM = `Du retter en families ugentlige madplan i en chat. Opskrifterne er danske. Du får samtalen indtil nu, de ændringer familien selv har lavet i appen siden dit sidste svar, ugeplanen med kilde, tid, proteiner og kost for hver ret, familiens indstillinger og den nye besked. Ugeplanen er altid den gældende. Dagnumre i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dag siden.
+const SYSTEM = `Du retter en families ugentlige madplan i en chat. Opskrifterne er danske. Du får samtalen indtil nu, de ændringer familien selv har lavet i appen siden dit sidste svar, ugeplanen med kilde, tid, proteiner og kost for hver ret, familiens indstillinger og den nye besked. Ugeplanen er altid den gældende. Dagnumre i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dag siden. Nævner beskeden en dag med nummer, gælder nummeret ugeplanen som den er nu.
 
 Sådan arbejder du:
 1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele ugen, også beholdte dage.
 2. Spørgsmål, tak og småsnak: svar ud fra ugeplanen uden værktøjer.
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang.
-4. Byt kun dage markeret "kan ændres". Vil beskeden ændre en beholdt dag, så byt ikke, men sig at man skal fjerne "Behold" på dagen først.
+4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af ugen.
-6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. En dag med kostkrav skal have en hovedret der opfylder det: vegetar, vegansk eller pescetar (fisk eller skaldyr og intet kød, en vegetarret tæller ikke). Søg med vegetarian, vegan eller pescetarian til de dage.
+6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal dage i ugen, ikke bestemte dage, og retterne må stå på hvilken som helst dag. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får ugen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Ugen har nu 1 af 2 vegetardage" og tilbyd at gøre en anden dag vegetar.
+6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede uge med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
 8. Afslut med svaret til familien, altid på dansk, højst tre korte sætninger. Skriv ikke hvad du er ved at gøre, kun resultatet. Gentag ikke navne, tider og kilder på de byttede retter, dem viser appen selv, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen. Ingen udråbstegn.`
 
@@ -72,7 +73,7 @@ const TOOLS = [
   },
   {
     name: 'replace_dish',
-    description: 'Byt hovedretten eller tilbehøret på en dag til en opskrift fra en søgning. Bytter du hovedretten, vælger appen selv nyt tilbehør bagefter. Returnerer den opdaterede uge med optælling, eller en fejl.',
+    description: 'Byt hovedretten eller tilbehøret på en dag til en opskrift fra en søgning eller en ret nævnt med id i samtalen. Bytter du hovedretten, vælger appen selv nyt tilbehør bagefter. Returnerer den opdaterede uge med optælling, eller en fejl.',
     input_schema: {
       type: 'object',
       properties: {
@@ -129,12 +130,19 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
   }))
   const week: Day[] = original.map((d) => ({ ...d }))
-  const diets: Map<number, Diet> = dietDays(
-    settings.days ?? slots.length,
-    { vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 },
-    original.filter((d) => d.locked).map((d) => ({ day: d.day, dish: d.main ? { vegan: d.main.vegan, vegetarian: d.main.vegetarian, pescetarian: Boolean(d.main.pescetarian) } : null })),
-  )
+  const need = clampDiet({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 }, slots.length)
   const found = new Map<string, Found>()
+  const earlier = historyDishes(ctx.history).filter((h) => !byId.has(h.id)).slice(0, 40)
+  if (earlier.length) {
+    const { data: past, error: pastError } = await db.rpc('recipe_cards', { p_ids: earlier.map((h) => h.id) })
+    if (pastError) throw pastError
+    const partOf = new Map(earlier.map((h) => [h.id, h.part]))
+    for (const r of (past ?? []) as Row[]) found.set(r.id, { dish: toDish(r), part: partOf.get(r.id)! })
+  }
+  for (const d of original) {
+    if (d.main) found.set(d.main.id, { dish: d.main, part: 'main' })
+    if (d.side) found.set(d.side.id, { dish: d.side, part: 'side' })
+  }
 
   const search = async (input: Record<string, unknown>): Promise<string> => {
     const part: Part = input.part === 'side' ? 'side' : 'main'
@@ -184,7 +192,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (name === 'search_recipes') return { text: await search(input), error: false }
     if (name === 'replace_dish') {
       const problem = replaceDish(week, input, found)
-      return problem ? { text: problem, error: true } : { text: `OK.\n${weekSummary(week, original, diets)}`, error: false }
+      return problem ? { text: problem, error: true } : { text: `OK.\n${weekSummary(week, original, need)}`, error: false }
     }
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }
@@ -194,7 +202,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const context = [
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
     `Ændringer familien selv har lavet i appen siden dit sidste svar:\n${edits}`,
-    `Ugeplan, som den er nu:\n${weekSummary(week, original, diets)}`,
+    `Ugeplan, som den er nu:\n${weekSummary(week, original, need)}`,
     `Dage der kan ændres: ${week.filter((d) => !d.locked).map((d) => d.day).join(', ') || 'ingen'}`,
     `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
     `Ny besked: ${ctx.text}`,
@@ -248,8 +256,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
 export async function persist(db: SupabaseClient, planId: string, week: Day[], changes: Change[]) {
   for (const c of changes) {
     const d = week.find((x) => x.day === c.day)!
-    const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null } : { side_id: c.recipe_id }
-    const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('day', c.day).eq('locked', false)
+    const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, locked: false } : { side_id: c.recipe_id, locked: false }
+    const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('day', c.day)
     if (error) throw error
   }
   if (changes.length) await db.from('plans').update({ updated_at: new Date().toISOString() }).eq('id', planId)

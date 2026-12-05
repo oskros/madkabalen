@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyText, replaceDish, toolStatus, weekSummary,
+  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyDishes, historyText, replaceDish, toolStatus, weekSummary,
   type Day, type Dish, type Found,
 } from '../supabase/functions/chat/logic'
 
@@ -39,9 +39,15 @@ describe('replaceDish', () => {
     expect(week[1].main?.id).toBe('b')
     expect(week[1].side?.id).toBe('s2')
   })
-  it('refuses kept days, unknown days, unsearched recipes, wrong part and duplicates', () => {
+  it('replaces a kept day when asked and drops its Behold', () => {
     const week = plan()
-    expect(replaceDish(week, { day: 1, part: 'main', recipe_id: 'v' }, found)).toMatch(/beholdt/)
+    expect(replaceDish(week, { day: 1, part: 'main', recipe_id: 'v' }, found)).toBeNull()
+    expect(week[0]).toMatchObject({ locked: false, main: { id: 'v' } })
+    expect(weekSummary(week, plan())).toContain('Dag 1 (kan ændres, Behold fjernet)')
+    expect(changesBetween(plan(), week)).toEqual([{ day: 1, part: 'main', recipe_id: 'v', from: 'Ret a', from_id: 'a', to: 'Ret v' }])
+  })
+  it('refuses unknown days, unsearched recipes, wrong part and duplicates', () => {
+    const week = plan()
     expect(replaceDish(week, { day: 9, part: 'main', recipe_id: 'v' }, found)).toMatch(/findes ikke/)
     expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'zzz' }, found)).toMatch(/Ukendt/)
     expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 's2' }, found)).toMatch(/tilbehør/)
@@ -60,6 +66,11 @@ describe('weekSummary', () => {
     expect(text).toContain('Dag 3 (kan ændres)')
     expect(text).toContain('vælges af appen')
     expect(text).toContain('kilder: skagenfood.dk 2, nemlig.com 1. Vegetar: 1.')
+  })
+  it('states diet needs as week counts, not fixed days', () => {
+    const text = weekSummary(plan(), plan(), { vegDays: 2, veganDays: 0, pescDays: 1 })
+    expect(text).toContain('Kostkrav for ugen (antal dage, ikke bestemte dage): vegetar (veganske tæller med) mindst 2, har 0; pescetar mindst 1, har 0.')
+    expect(text).not.toMatch(/skal være/)
   })
 })
 
@@ -93,6 +104,12 @@ describe('historyText', () => {
     const text = historyText(lines, 10)
     expect(text.split('\n')).toHaveLength(10)
     expect(text.startsWith('Bruger: besked 2')).toBe(true)
+  })
+  it('names swapped dishes with ids so an earlier dish can be put back', () => {
+    const changes = [{ day: 1, part: 'main' as const, recipe_id: 'b2', from: 'Wraps', from_id: 'w1', to: 'Burger' }]
+    const lines = [{ role: 'user' as const, content: 'burger' }, { role: 'assistant' as const, content: 'Done', changes }]
+    expect(historyText(lines)).toContain('Claude: Done [Byttet: dag 1 hovedret: Wraps (id w1) blev til Burger (id b2)]')
+    expect(historyDishes(lines)).toEqual([{ id: 'b2', part: 'main' }, { id: 'w1', part: 'main' }])
   })
 })
 
