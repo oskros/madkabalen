@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildList, combineMeasures, formatAmounts, type Line } from './grocery'
+import { buildList, combineMeasures, formatAmounts, roundQty, type Line } from './grocery'
 
 const line = (recipe_id: string, i: number, raw: string, name: string): Line => ({
   recipe_id, ingredient_index: i, raw, name, category: 'dairy',
@@ -42,7 +42,70 @@ describe('water and spoons', () => {
   })
   it('folds spoons into dl when the item is also measured in dl', () => {
     expect(combineMeasures([{ qty: 8.5, unit: 'spsk' }, { qty: 1, unit: 'dl' }])).toEqual([{ qty: 2.275, unit: 'dl' }])
-    expect(combineMeasures([{ qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }])).toEqual([{ qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }])
+  })
+})
+
+const amountOf = (lines: Line[], name: string) => {
+  const item = list(lines).find((i) => i.name === name)
+  return item ? formatAmounts(item.amounts) : undefined
+}
+
+describe('spoons without a metric volume', () => {
+  it('adds teaspoons to tablespoons', () => {
+    const lines = [line('a', 0, '1½ tsk sukker', 'sukker'), line('b', 0, '3 spsk sukker', 'sukker')]
+    expect(amountOf(lines, 'sukker')).toBe('3½ spsk')
+  })
+  it('shows teaspoons when the total is under a tablespoon', () => {
+    const [a, more] = combineMeasures([{ qty: 1, unit: 'tsk' }, { qty: 0.25, unit: 'spsk' }])
+    expect(more).toBeUndefined()
+    expect(a.unit).toBe('tsk')
+    expect(a.qty).toBeCloseTo(1.75)
+  })
+  it('shows a whole tablespoon as tablespoons', () => {
+    const [a] = combineMeasures([{ qty: 3, unit: 'tsk' }, { qty: 2, unit: 'spsk' }])
+    expect(a.unit).toBe('spsk')
+    expect(a.qty).toBeCloseTo(3)
+  })
+})
+
+describe('spoons next to a pack', () => {
+  it('takes a few spoons of tomato paste from the can already on the list', () => {
+    const lines = [line('a', 0, '1 dåse tomatpuré', 'tomatpuré'), line('b', 0, '3 tsk tomatpuré', 'tomatpuré')]
+    expect(amountOf(lines, 'tomatpuré')).toBe('1 dåse')
+  })
+  it('buys another can when the spoons add up to a whole can', () => {
+    const lines = [line('a', 0, '1 dåse tomatpuré', 'tomatpuré'), line('b', 0, '5 spsk tomatpuré', 'tomatpuré')]
+    expect(amountOf(lines, 'tomatpuré')).toBe('2 dåse')
+  })
+  it('folds spoons into any pack unit', () => {
+    expect(combineMeasures([{ qty: 1, unit: 'glas' }, { qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }], 'kapers')).toEqual([{ qty: 1, unit: 'glas' }])
+  })
+  it('leaves spoons alone when two different packs make it unclear', () => {
+    expect(combineMeasures([{ qty: 1, unit: 'glas' }, { qty: 1, unit: 'dåse' }, { qty: 2, unit: 'spsk' }], 'x')).toEqual([
+      { qty: 1, unit: 'glas' }, { qty: 1, unit: 'dåse' }, { qty: 2, unit: 'spsk' },
+    ])
+  })
+})
+
+describe('fresh herbs', () => {
+  it('counts a handful of parsley as half a bundle', () => {
+    const lines = [line('a', 0, '1 håndfuld persille', 'persille'), line('b', 0, '1½ bundt persille', 'persille')]
+    expect(amountOf(lines, 'persille')).toBe('2 bundt')
+  })
+  it('rounds handfuls up to half bundles for every fresh herb', () => {
+    for (const herb of ['dild', 'mynte', 'basilikum', 'koriander', 'purløg', 'bredbladet persille']) {
+      const [a] = combineMeasures([{ qty: 3, unit: 'håndfuld' }], herb)
+      expect(a.unit).toBe('bundt')
+      expect(roundQty(a.qty!, a.unit)).toBe(1.5)
+    }
+  })
+  it('takes chopped spoonfuls from the bundle', () => {
+    const lines = [line('a', 0, '1 bundt dild', 'dild'), line('b', 0, '2 spsk hakket dild', 'dild')]
+    expect(amountOf(lines, 'dild')).toBe('1 bundt')
+  })
+  it('leaves handfuls of other things alone', () => {
+    expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], 'spinat')).toEqual([{ qty: 1, unit: 'håndfuld' }])
+    expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], 'tørret timian')).toEqual([{ qty: 1, unit: 'håndfuld' }])
   })
 })
 
