@@ -60,6 +60,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
   const [diet, setDiet] = useState<'' | 'vegetar' | 'vegansk'>('')
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
   const [results, setResults] = useState<Recipe[] | null>(null)
+  const [searching, setSearching] = useState(false)
   const [total, setTotal] = useState(0)
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -83,7 +84,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
   useEffect(() => {
     const id = ++latest.current
     setError(null)
-    setResults(null)
+    setSearching(true)
     api
       .browse(JSON.parse(key), 0, PAGE)
       .then((r) => {
@@ -92,6 +93,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
         setTotal(r.total)
       })
       .catch((e) => id === latest.current && setError(e.message))
+      .finally(() => id === latest.current && setSearching(false))
   }, [key])
 
   const more = () => {
@@ -222,7 +224,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
           <div className="filter-actions">
             <button className="btn" onClick={reset} disabled={active.length === 0}>Nulstil</button>
             <button className="btn primary" onClick={() => setShowFilters(false)}>
-              {results ? `Vis ${countText(total)}` : <><Loader />Søger…</>}
+              {results && !searching ? `Vis ${countText(total)}` : <><Loader />Søger…</>}
             </button>
           </div>
         </Sheet>
@@ -230,11 +232,11 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
 
       {error && <p className="error">{error}</p>}
       {!results && !error && <p className="hint"><Loader /> Søger…</p>}
-      {results && <p className="hint result-count">{total === 0 ? 'Ingen opskrifter passer. Prøv et andet ord eller færre filtre.' : countText(total)}</p>}
+      {results && <p className="hint result-count">{searching && <Loader />}{total === 0 ? 'Ingen opskrifter passer. Prøv et andet ord eller færre filtre.' : countText(total)}</p>}
 
       {results && results.length > 0 && (
         <>
-          <ul className="recipe-grid">
+          <ul className={`recipe-grid${searching ? ' stale' : ''}`} aria-busy={searching}>
             {results.map((r) => (
               <li key={r.id}>
                 <button className={`rcard cat-${categoryOf(r)}`} onClick={() => setOpen(r)}>
