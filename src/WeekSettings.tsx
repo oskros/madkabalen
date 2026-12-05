@@ -133,7 +133,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
           taken={s.include}
           max={20}
         />
-        {householdAvoid.length > 0 && <p className="hint">Familiens fravalg retter du under Familie.</p>}
+        {householdAvoid.length > 0 && <p className="hint">Familiens fravalg retter du under Indstillinger.</p>}
       </div>
 
       <div className="actions" style={{ marginTop: 28 }}>

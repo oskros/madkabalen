@@ -67,7 +67,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
   return (
     <>
       <div className="page-head">
-        <h1 className="page-title">Familie</h1>
+        <h1 className="page-title">Indstillinger</h1>
         <button className="icon-btn logout" aria-label="Log ud" title="Log ud" onClick={() => supabase.auth.signOut()}><LogOut /></button>
       </div>
 
@@ -82,7 +82,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
             onChange()
           }}
         >
-          <label className="field-label" htmlFor="hname" style={{ margin: 0 }}>Navn</label>
+          <label className="field-label" htmlFor="hname" style={{ margin: 0 }}>Familiens navn</label>
           <div style={{ display: 'flex', gap: 8 }}>
             <input id="hname" className="text-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
             <button className="btn small" type="submit" disabled={name.trim() === household.name}>Gem</button>
@@ -233,7 +233,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
 
       <div className="bar">
         <div className="bar-inner">
-          <Tabs current="familie" />
+          <Tabs current="indstillinger" />
         </div>
       </div>
     </>
