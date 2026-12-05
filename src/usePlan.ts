@@ -85,10 +85,9 @@ export function usePlan(householdId: string, week: string) {
     setPlan(loaded.slots.length > 0 ? loaded : null)
   }, [week])
 
-  const create = () =>
+  const create = (settings: Settings) =>
     run(async () => {
       if (week < isoWeek()) return
-      const settings = await api.lastSettings()
       const base: Plan = { id: null, week, status: 'draft', settings, slots: [] }
       await generate(base, settings)
     })

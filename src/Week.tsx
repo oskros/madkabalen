@@ -7,7 +7,7 @@ import { Basket, Book, Calendar, Clock, Close, Drumstick, Fish, House, Leaf, Lef
 import { isVariantRecipe, pickServingVariants, recipeServings } from './grocery'
 import { seasonInPlan } from './planner'
 import { Sheet } from './Sheet'
-import type { Recipe, Settings } from './types'
+import { defaultSettings, type Recipe, type Settings } from './types'
 import type { usePlan } from './usePlan'
 import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
@@ -74,7 +74,7 @@ export function Week({ state, week, setWeek, household, saved, toReview, onRevie
   onReviewed: () => void
 }) {
   const { plan, busy, error, swapped } = state
-  const [sheet, setSheet] = useState<null | 'settings' | 'wish' | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
+  const [sheet, setSheet] = useState<null | 'settings' | 'wish' | { create: Settings } | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
   const [picking, setPicking] = useState<number | null>(null)
   const ready = plan?.status === 'locked'
   const past = week < isoWeek()
@@ -136,7 +136,7 @@ export function Week({ state, week, setWeek, household, saved, toReview, onRevie
       {!plan && !busy && !error && (
         <div className="empty-week">
           <p>{past ? `Der blev ikke lavet en plan for uge ${weekNumber(week)}.` : `Der er ingen plan for uge ${weekNumber(week)} endnu.`}</p>
-          {!past && <button className="btn primary compact" onClick={state.create}><Shuffle />Lav en plan</button>}
+          {!past && <button className="btn primary compact" onClick={() => api.lastSettings().then((s) => setSheet({ create: s })).catch(() => setSheet({ create: defaultSettings }))}><Sliders />Lav en plan</button>}
         </div>
       )}
       {plan && (
@@ -224,6 +224,19 @@ export function Week({ state, week, setWeek, household, saved, toReview, onRevie
           onApply={(s) => {
             setSheet(null)
             state.changeSettings(s)
+          }}
+        />
+      )}
+      {sheet && typeof sheet === 'object' && 'create' in sheet && (
+        <SettingsSheet
+          settings={sheet.create}
+          title={`Plan for uge ${weekNumber(week)}`}
+          hint="Vælg hvor mange dage I skal bruge aftensmad, og hvad der skal tages hensyn til."
+          applyLabel="Lav planen"
+          onClose={() => setSheet(null)}
+          onApply={(s) => {
+            setSheet(null)
+            state.create(s)
           }}
         />
       )}
@@ -332,15 +345,15 @@ export function Tabs({ current }: { current: 'uge' | 'opskrifter' | 'indkob' | '
   )
 }
 
-function SettingsSheet({ settings, onClose, onApply }: { settings: Settings; onClose: () => void; onApply: (s: Settings) => void }) {
+function SettingsSheet({ settings, onClose, onApply, title = 'Tilpas ugen', hint = 'Retter du beholder, bliver ikke byttet.', applyLabel = 'Lav nye forslag' }: { settings: Settings; onClose: () => void; onApply: (s: Settings) => void; title?: string; hint?: string; applyLabel?: string }) {
   const [s, set] = useState(settings)
   const [custom, setCustom] = useState('')
   const toggleAvoid = (v: string) => set({ ...s, avoid: s.avoid.includes(v) ? s.avoid.filter((x) => x !== v) : [...s.avoid, v] })
   const extra = s.avoid.filter((a) => !avoidOptions.some((o) => o.value === a))
   return (
-    <Sheet onClose={onClose} label="Tilpas ugen">
-      <h2>Tilpas ugen</h2>
-      <p className="hint">Retter du beholder, bliver ikke byttet.</p>
+    <Sheet onClose={onClose} label={title}>
+      <h2>{title}</h2>
+      <p className="hint">{hint}</p>
 
       <div className="field">
         <span className="field-label">Dage</span>
@@ -397,7 +410,7 @@ function SettingsSheet({ settings, onClose, onApply }: { settings: Settings; onC
 
       <div className="actions" style={{ marginTop: 28 }}>
         <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" onClick={() => onApply(s)}>Lav nye forslag</button>
+        <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
       </div>
     </Sheet>
   )
