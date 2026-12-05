@@ -82,7 +82,4 @@ export const Trash = () => (
 export const Send = () => (
   <svg {...base}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
 )
-export const Ban = () => (
-  <svg {...base}><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg>
-)
 export const Down = () => <svg {...base}><path d="m6 9 6 6 6-6" /></svg>
