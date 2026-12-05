@@ -13,7 +13,7 @@ function csp(supabaseUrl: string | undefined): Plugin {
         "default-src 'self'",
         "script-src 'self'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:",
+        "img-src 'self' data: https:",
         "font-src 'self'",
         `connect-src 'self' ${origin} ${origin.replace(/^http/, 'ws')}`,
         "object-src 'none'",
