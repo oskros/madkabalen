@@ -4,7 +4,7 @@ import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } from './category'
 import { splitSteps } from './steps'
 import { Explore } from './Explore'
-import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ReviewSheet } from './Notifications'
 import { StarRating, StarsShown } from './Stars'
@@ -204,9 +204,20 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                       {s.main ? (
                         <>
                           <button className="dish" onClick={() => setSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
-                          {s.side && (
-                            <button className="side" onClick={() => setSheet({ day: s.day, tab: 'side' })}>
-                              <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                          {s.side ? (
+                            <div className="side-row">
+                              <button className="side" onClick={() => setSheet({ day: s.day, tab: 'side' })}>
+                                <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                              </button>
+                              {editable && (
+                                <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør fra dag ${s.day}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
+                                  <Close />
+                                </button>
+                              )}
+                            </div>
+                          ) : editable && (
+                            <button className="add-side" disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+                              <Plus />Tilbehør
                             </button>
                           )}
                           {hidden.filter((h) => h.day === s.day).map((h) => (

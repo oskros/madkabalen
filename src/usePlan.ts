@@ -150,7 +150,8 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
         p = await getPools(plan.settings, true)
         slots = reshufflePart(plan.slots, day, part, p, plan.settings, seen.current)
       }
-      if (slots === plan.slots) throw new Error(part === 'side' ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke en anden ret.')
+      const hadSide = Boolean(plan.slots.find((s) => s.day === day)?.side)
+      if (slots === plan.slots) throw new Error(part === 'main' ? 'Fandt ikke en anden ret.' : hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
       remember(slots)
       markSwapped([day])
       await persist({ ...plan, slots })
@@ -170,6 +171,9 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
       markSwapped(only ? [only.day] : hiddenParts(plan.slots).map((h) => h.day))
       await persist({ ...plan, slots })
     })
+
+  const removeSide = (day: number) =>
+    plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, side: null } : s)) }))
 
   const toggleLock = (day: number) =>
     plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, locked: !s.locked } : s)) }))
@@ -219,5 +223,5 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
   }
 
   const current = plan && plan.week === week ? plan : null
-  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, swapHidden, create, remove, changeSettings, setStatus, afterChat, reload: () => run(load) }
+  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, swapHidden, create, remove, changeSettings, setStatus, afterChat, reload: () => run(load) }
 }
