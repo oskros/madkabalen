@@ -258,6 +258,6 @@ export async function recipeSources(): Promise<{ host: string; recipes: number }
 }
 
 export async function ingredientNames(prefix: string): Promise<string[]> {
-  const rows = check(await supabase.from('ingredients').select('name').ilike('name', `${prefix.replace(/[%_\\]/g, '')}%`).order('name').limit(12))
+  const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, 40), p_limit: 12 })) as { name: string }[]
   return rows.map((r) => r.name)
 }
