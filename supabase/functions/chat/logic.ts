@@ -133,6 +133,37 @@ export function changesBetween(original: Day[], week: Day[]): Change[] {
   return out
 }
 
+export type Snap = { day: number; id: string | null; name: string | null; locked: boolean }
+
+export const snapshot = (week: Day[]): Snap[] =>
+  week.map((d) => ({ day: d.day, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
+
+export function editsSince(before: Snap[], now: Day[]): string[] {
+  const lines: string[] = []
+  if (before.length !== now.length) lines.push(`Planen har nu ${now.length} dage, før ${before.length}.`)
+  const was = new Map(before.filter((b) => b.id).map((b) => [b.id as string, b]))
+  const nowIds = new Set(now.map((d) => d.main?.id).filter(Boolean))
+  for (const d of now) {
+    const old = before.find((b) => b.day === d.day)
+    const replaced = old?.name && old.id && !nowIds.has(old.id) ? old.name : null
+    if (!d.main) {
+      if (replaced) lines.push(`Dag ${d.day}: ${replaced} er fjernet.`)
+      continue
+    }
+    const b = was.get(d.main.id)
+    if (!b) {
+      lines.push(`Dag ${d.day}: ${d.main.name} er sat ind${replaced ? ` i stedet for ${replaced}` : ''}.`)
+      continue
+    }
+    if (b.day !== d.day) lines.push(`${d.main.name} er flyttet fra dag ${b.day} til dag ${d.day}.`)
+    if (b.locked !== d.locked) lines.push(`${d.main.name} ${d.locked ? 'beholdes nu' : 'beholdes ikke længere'}.`)
+  }
+  for (const b of before) {
+    if (b.id && b.name && b.day > now.length && !nowIds.has(b.id)) lines.push(`${b.name} er fjernet sammen med dag ${b.day}.`)
+  }
+  return lines
+}
+
 export type ChatLine = { role: 'user' | 'assistant'; content: string }
 
 export function historyText(lines: ChatLine[], max = 10, maxChars = 400): string {

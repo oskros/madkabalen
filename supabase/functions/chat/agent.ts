@@ -1,8 +1,8 @@
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, historyText, hostOf, replaceDish, weekIds, weekSummary,
-  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Usage,
+  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyText, hostOf, replaceDish, weekIds, weekSummary,
+  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Snap, type Usage,
 } from './logic.ts'
 import { dietDays, type Diet } from './diet.ts'
 
@@ -34,7 +34,7 @@ type Client = { messages: { create(params: unknown): Promise<Anthropic.Message> 
 
 export class Refused extends Error {}
 
-const SYSTEM = `Du retter en families ugentlige madplan i en chat. Opskrifterne er danske. Du får ugeplanen med kilde, tid, proteiner og kost for hver ret, familiens indstillinger, samtalen og den nye besked.
+const SYSTEM = `Du retter en families ugentlige madplan i en chat. Opskrifterne er danske. Du får samtalen indtil nu, de ændringer familien selv har lavet i appen siden dit sidste svar, ugeplanen med kilde, tid, proteiner og kost for hver ret, familiens indstillinger og den nye besked. Ugeplanen er altid den gældende. Dagnumre i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dag siden.
 
 Sådan arbejder du:
 1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele ugen, også beholdte dage.
@@ -110,6 +110,7 @@ export type Converse = {
   text: string
   settings: Settings
   history: ChatLine[]
+  before?: Snap[] | null
   usage: { total: Usage }
   thinking?: unknown
   effort?: string
@@ -188,11 +189,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   }
 
   const avoidText = settings.avoid?.length ? settings.avoid.join(', ') : 'intet'
+  const edits = ctx.before ? editsSince(ctx.before, original).join('\n') || '(ingen)' : '(ukendt, stol på ugeplanen)'
   const context = [
-    `Ugeplan:\n${weekSummary(week, original, diets)}`,
+    `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
+    `Ændringer familien selv har lavet i appen siden dit sidste svar:\n${edits}`,
+    `Ugeplan, som den er nu:\n${weekSummary(week, original, diets)}`,
     `Dage der kan ændres: ${week.filter((d) => !d.locked).map((d) => d.day).join(', ') || 'ingen'}`,
     `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
-    `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')
 
