@@ -128,6 +128,7 @@ type CandidateQuery = {
   maxMinutes?: number | null
   vegetarian?: boolean
   vegan?: boolean
+  pescetarian?: boolean
   avoid?: string[]
   dish?: string[]
   include?: string[]
@@ -152,26 +153,32 @@ export async function candidates(q: CandidateQuery): Promise<Recipe[]> {
       p_month: new Date().getMonth() + 1,
       p_limit: q.limit ?? 150,
       p_require: q.require ?? null,
+      p_pescetarian: q.pescetarian ?? false,
     }),
   ) as Recipe[]
 }
 
 export async function loadPools(settings: Settings, exclude: string[] = []): Promise<Pools> {
-  const { maxMinutes, avoid, include } = settings
-  const allVeg = settings.vegDays >= settings.days
-  const [mains, veg, sides, ...required] = await Promise.all([
+  const { maxMinutes, avoid, include, days, vegDays, veganDays, pescDays } = settings
+  const allDiet = {
+    vegan: veganDays >= days,
+    vegetarian: vegDays + veganDays >= days,
+    pescetarian: pescDays >= days,
+  }
+  const none = Promise.resolve([] as Recipe[])
+  const [mains, veg, vegan, pesc, sides, ...required] = await Promise.all([
     candidates({ maxMinutes, avoid, include, exclude }),
-    settings.vegDays > 0
-      ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 })
-      : Promise.resolve([]),
+    vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 }) : none,
+    veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, limit: 60 }) : none,
+    pescDays > 0 ? candidates({ maxMinutes, avoid, include, pescetarian: true, exclude, limit: 60 }) : none,
     candidates({ mealType: 'side', maxMinutes: 30, avoid, include, exclude, limit: 60 }),
     ...include.flatMap((name) => [
-      candidates({ maxMinutes, avoid, vegetarian: allVeg, require: name, exclude, limit: 40 }),
+      candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, limit: 40 }),
       candidates({ mealType: 'side', maxMinutes: 30, avoid, require: name, exclude, limit: 20 }),
     ]),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
-  return { mains, veg, sides, include: byIngredient }
+  return { mains, veg, vegan, pesc, sides, include: byIngredient }
 }
 
 export async function recipeDetail(id: string): Promise<RecipeDetail> {
@@ -269,6 +276,10 @@ export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ 
 
 export async function recipeSources(): Promise<{ host: string; recipes: number }[]> {
   return check(await supabase.rpc('recipe_sources')) as { host: string; recipes: number }[]
+}
+
+export async function includeSuggestions(limit = 16): Promise<{ name: string; in_season: boolean }[]> {
+  return check(await supabase.rpc('include_suggestions', { p_limit: limit })) as { name: string; in_season: boolean }[]
 }
 
 export async function ingredientNames(prefix: string, limit = 12): Promise<string[]> {

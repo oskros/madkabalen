@@ -1,3 +1,11 @@
+import type { Diet } from './diet.ts'
+
+const dietRule: Record<Diet, string> = {
+  veg: 'skal være vegetar',
+  vegan: 'skal være vegansk',
+  pesc: 'skal være pescetar: fisk eller skaldyr og intet kød',
+}
+
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
 
 const PRICE = {
@@ -28,6 +36,7 @@ export type Dish = {
   proteins: string[]
   vegetarian: boolean
   vegan: boolean
+  pescetarian?: boolean
 }
 
 export type Day = { day: number; locked: boolean; main: Dish | null; side: Dish | null }
@@ -86,17 +95,18 @@ export function replaceDish(week: Day[], input: unknown, found: Map<string, Foun
 }
 
 function dishLine(d: Dish): string {
-  const diet = d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : null
+  const diet = d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : null
   const facts = [d.host ?? 'ukendt kilde', d.minutes ? `${d.minutes} min` : 'tid ukendt', diet, d.proteins.length ? `proteiner: ${d.proteins.slice(0, 3).join(', ')}` : null]
   return `${d.name} [${facts.filter(Boolean).join(', ')}]`
 }
 
-export function weekSummary(week: Day[], original: Day[]): string {
+export function weekSummary(week: Day[], original: Day[], diets?: Map<number, Diet>): string {
   const lines = week.map((d) => {
     const before = original.find((o) => o.day === d.day)
     const mainChanged = before?.main?.id !== d.main?.id
     const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
-    return `Dag ${d.day} (${d.locked ? 'beholdt' : 'kan ændres'}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
+    const rule = diets?.get(d.day)
+    return `Dag ${d.day} (${d.locked ? 'beholdt' : 'kan ændres'}${rule ? `, ${dietRule[rule]}` : ''}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
   })
   const mains = week.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()
@@ -104,7 +114,8 @@ export function weekSummary(week: Day[], original: Day[]): string {
   const hostText = [...hosts].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} ${n}`).join(', ')
   const veg = mains.filter((m) => m.vegetarian).length
   const vegan = mains.filter((m) => m.vegan).length
-  lines.push(`Optælling af hovedretter i hele ugen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}.`)
+  const pesc = mains.filter((m) => m.pescetarian).length
+  lines.push(`Optælling af hovedretter i hele ugen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}. Pescetar: ${pesc}.`)
   return lines.join('\n')
 }
 
