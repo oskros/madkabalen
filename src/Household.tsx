@@ -55,7 +55,8 @@ export function Household({ household, onChange }: { household: H; onChange: () 
         <button className="icon-btn logout" aria-label="Log ud" title="Log ud" onClick={() => supabase.auth.signOut()}><LogOut /></button>
       </div>
 
-      <div className="stack household-stack" style={{ marginTop: 24 }}>
+      <div className="household-grid" style={{ marginTop: 24 }}>
+        <div className="stack">
         <form
           className="card stack"
           onSubmit={async (e) => {
@@ -106,7 +107,9 @@ export function Household({ household, onChange }: { household: H; onChange: () 
             <button className="link-btn" style={{ justifySelf: 'start' }} onClick={() => savePeople(adults, [...ages, 5])}>Tilføj barn</button>
           )}
         </div>
+        </div>
 
+        <div className="stack">
         {people.length > 0 && (
           <div className="card stack">
             <strong>Med i familien</strong>
@@ -167,10 +170,11 @@ export function Household({ household, onChange }: { household: H; onChange: () 
             </button>
           </div>
         </div>
+        </div>
 
-        {msg && <p className="hint" role="status">{msg}</p>}
+        {msg && <p className="hint household-wide" role="status">{msg}</p>}
 
-        <div className="danger-zone stack">
+        <div className="danger-zone stack household-wide">
           {!confirmLeave ? (
             <button className="link-btn" style={{ color: 'var(--danger)', justifySelf: 'start' }} onClick={() => setConfirmLeave(true)}>
               Forlad familien

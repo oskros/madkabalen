@@ -1,4 +1,9 @@
-.household-stack { max-width: 34rem; }
+.household-grid { display: grid; gap: 16px; align-items: start; }
+.household-grid > .stack { min-width: 0; }
+@media (min-width: 900px) {
+  .household-grid { grid-template-columns: 1fr 1fr; gap: 20px; }
+  .household-wide { grid-column: 1 / -1; }
+}
 .page-head .logout {
   position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 68px; z-index: 5;
   border-color: var(--line); background: var(--raised);
