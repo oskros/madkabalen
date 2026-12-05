@@ -258,7 +258,7 @@ export async function chat(planId: string, text: string): Promise<ChatResult> {
 
 export type BrowseQuery = {
   query?: string
-  ingredient?: string
+  ingredients?: string[]
   source?: string
   mealType?: string
   maxMinutes?: number | null
@@ -272,7 +272,7 @@ export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ 
   const rows = check(
     await supabase.rpc('browse_recipes', {
       p_query: q.query || null,
-      p_ingredient: q.ingredient || null,
+      p_ingredients: q.ingredients?.length ? q.ingredients : null,
       p_source: q.source || null,
       p_meal_type: q.mealType || null,
       p_max_minutes: q.maxMinutes ?? null,

@@ -648,7 +648,7 @@ body:has(.scrim) :is(.chat-fab, .chat-panel), body:has(.picker-layer) :is(.chat-
   .toggle button[aria-pressed='true'] .view-count { color: inherit; opacity: 0.75; }
   .tab[aria-current='page'] { color: var(--beet); }
   .sheet, .chat-panel { background: var(--raised); }
-  :is(.sheet, .card, .chat-panel) :is(.text-input, .chip, .ipick-panel, .steps p, .search, .age, .chat-field, .chat-msg.assistant), :is(.sheet, .card) textarea { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
+  :is(.sheet, .card, .chat-panel) :is(.text-input, .chip, .pill, .ipick-panel, .steps p, .search, .age, .chat-field, .chat-msg.assistant), :is(.sheet, .card) textarea { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
   .sheet .dish-tab { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
   .sheet .dish-tab[aria-selected='true'] { background: var(--cat-soft); }
   .sheet .chip.on { background: var(--ink); }
