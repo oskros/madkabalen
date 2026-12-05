@@ -25,6 +25,14 @@ const accent = /bacon|pancetta|guanciale|chorizo|skinke|salami|ansjos/
 
 const ignore = /bouillon|fond|sky\b|fedt$/
 
+const mainCategory: Record<NonNullable<Recipe['main_protein']>, Category | undefined> = {
+  pork: 'pork',
+  red_meat: 'meat',
+  poultry: 'poultry',
+  fish: 'fish',
+  none: undefined,
+}
+
 function categoryOfName(name: string): Category | null {
   return rules.find(([, rx]) => rx.test(name))?.[0] ?? null
 }
@@ -50,9 +58,12 @@ export function proteinsOf(r: Recipe): Category[] {
   if (r.is_vegan) return ['vegan']
   if (r.is_vegetarian) return ['vegetarian']
   const score = proteinScores(r)
-  if (score.size === 0) return [categoryOfName(r.name.toLowerCase()) ?? 'other']
+  const main = r.main_protein ? mainCategory[r.main_protein] : undefined
   const order = rules.map(([cat]) => cat)
-  return [...score.keys()].sort((x, y) => score.get(y)! - score.get(x)! || order.indexOf(x) - order.indexOf(y))
+  const ranked = [...score.keys()].sort((x, y) => score.get(y)! - score.get(x)! || order.indexOf(x) - order.indexOf(y))
+  if (main) return [main, ...ranked.filter((c) => c !== main)]
+  if (ranked.length === 0) return [categoryOfName(r.name.toLowerCase()) ?? 'other']
+  return ranked
 }
 
 export function categoryOf(r: Recipe): Category {

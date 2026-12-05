@@ -10,6 +10,7 @@ export type Recipe = {
   is_vegetarian: boolean
   is_vegan: boolean
   is_pescetarian?: boolean
+  main_protein?: 'pork' | 'red_meat' | 'poultry' | 'fish' | 'none' | null
   proteins: string[]
   heroes: string[]
   season_hits: string[]
