@@ -1,6 +1,6 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
-import { costMicroUsd, noUsage, type ChatLine, type Change } from './logic.ts'
+import { costMicroUsd, noUsage, snapshot, type ChatLine, type Change, type Snap } from './logic.ts'
 import { converse, persist, Refused, type SlotRow } from './agent.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
@@ -91,14 +91,17 @@ async function handle(req: Request) {
 
   const { data: past } = await userDb.from('chat_messages').select('role, content').eq('plan_id', planId).order('created_at', { ascending: false }).limit(10)
   const history = ((past ?? []) as ChatLine[]).reverse()
+  const { data: lastReply } = await userDb.from('chat_messages').select('plan_after').eq('plan_id', planId).eq('role', 'assistant')
+    .not('plan_after', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle()
+  const before = (lastReply?.plan_after ?? null) as Snap[] | null
   const client = new Anthropic({ apiKey, maxRetries: 1 })
 
   const usage = { total: noUsage }
-  let result: { reply: string; changes: Change[] }
+  let result: { reply: string; changes: Change[]; after: Snap[] }
   try {
-    const out = await converse({ db: userDb, client, planId, slots, text, settings, history, usage })
+    const out = await converse({ db: userDb, client, planId, slots, text, settings, history, before, usage })
     await persist(userDb, planId, out.week, out.changes)
-    result = { reply: out.reply, changes: out.changes }
+    result = { reply: out.reply, changes: out.changes, after: snapshot(out.week) }
   } finally {
     const { error } = await adminDb.rpc('record_llm_usage', {
       p_user: userId, p_household: household, p_input: usage.total.input, p_output: usage.total.output,
@@ -108,8 +111,8 @@ async function handle(req: Request) {
   }
   const { error: insertError } = await adminDb.from('chat_messages').insert([
     { plan_id: planId, household_id: household, user_id: userId, role: 'user', content: text, changes: [] },
-    { plan_id: planId, household_id: household, user_id: userId, role: 'assistant', content: result.reply, changes: result.changes },
+    { plan_id: planId, household_id: household, user_id: userId, role: 'assistant', content: result.reply, changes: result.changes, plan_after: result.after },
   ])
   if (insertError) throw insertError
-  return json(200, { ...result, budget: await budgetOf(userDb) })
+  return json(200, { reply: result.reply, changes: result.changes, budget: await budgetOf(userDb) })
 }
