@@ -1,0 +1,3 @@
+.grocery-tools.grocery-tools { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 14px 0 16px; }
+.grocery-tools .progress-row { flex: 1; min-width: 0; margin: 0; }
+.grocery-tools .toggle { flex: none; margin-left: auto; }

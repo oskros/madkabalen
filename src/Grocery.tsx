@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import './grocery.css'
 import * as api from './api'
 import type { GroceryLine, Household, Plan } from './api'
 import { buildList, formatAmounts, type Item } from './grocery'
@@ -109,6 +110,12 @@ export function Grocery({ plan, household, week, setWeek, saved }: {
 
       {items.length > 0 && (
         <div className="grocery-tools">
+          {toBuy.length > 0 && (
+            <div className="progress-row">
+              <div className="progress" aria-hidden><div style={{ width: `${(done / toBuy.length) * 100}%` }} /></div>
+              <span>{done === toBuy.length ? 'Alt er i kurven' : `${done} af ${toBuy.length}`}</span>
+            </div>
+          )}
           <div className="toggle" role="group" aria-label="Vis efter">
             <button aria-pressed={view === 'kategori'} onClick={() => setView('kategori')}>Kategori</button>
             <button aria-pressed={view === 'ret'} onClick={() => setView('ret')}>Ret</button>
@@ -124,13 +131,6 @@ export function Grocery({ plan, household, week, setWeek, saved }: {
       )}
       {error && <p className="error">{error}</p>}
       {plan?.id && !lines && !error && <p className="hint">Henter varer…</p>}
-
-      {toBuy.length > 0 && (
-        <div className="progress-row">
-          <div className="progress" aria-hidden><div style={{ width: `${(done / toBuy.length) * 100}%` }} /></div>
-          <span>{done === toBuy.length ? 'Alt er i kurven' : `${done} af ${toBuy.length}`}</span>
-        </div>
-      )}
 
       <div className="grocery-grid">
         {view === 'kategori' && (
