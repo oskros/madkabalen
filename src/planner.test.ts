@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptySlots, fillPlan, reshuffleDay, vegDayNumbers } from './planner'
+import { emptySlots, fillPlan, reshuffleDay, reshufflePart, vegDayNumbers } from './planner'
 import type { Pools, Recipe } from './types'
 
 let n = 0
@@ -79,5 +79,29 @@ describe('reshuffleDay', () => {
     expect(after[1].main!.id).not.toBe(before)
     expect(after[0].main!.id).toBe(plan[0].main!.id)
     expect(after[2].main!.id).toBe(plan[2].main!.id)
+  })
+})
+
+describe('reshufflePart', () => {
+  const mains = [r({ id: 'm1', needs_side: true, heroes: ['a'] }), r({ id: 'm2', needs_side: true, heroes: ['b'] })]
+  const sides = [r({ id: 's1', heroes: ['x'] }), r({ id: 's2', heroes: ['y'] })]
+  const pools: Pools = { mains, veg: [], sides }
+  const slots = [{ day: 1, main: mains[0], side: sides[0], locked: false }]
+  const one = { ...settings, days: 1 }
+
+  it('swaps only the side and keeps the main', () => {
+    const next = reshufflePart(slots, 1, 'side', pools, one, new Set())
+    expect(next[0].main?.id).toBe('m1')
+    expect(next[0].side?.id).toBe('s2')
+  })
+
+  it('swaps only the main and keeps the side', () => {
+    const next = reshufflePart(slots, 1, 'main', pools, one, new Set())
+    expect(next[0].main?.id).toBe('m2')
+    expect(next[0].side?.id).toBe('s1')
+  })
+
+  it('returns the same slots when nothing else fits', () => {
+    expect(reshufflePart(slots, 1, 'side', { ...pools, sides: [sides[0]] }, one, new Set())).toBe(slots)
   })
 })

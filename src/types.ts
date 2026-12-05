@@ -13,6 +13,7 @@ export type Recipe = {
   heroes: string[]
   season_hits: string[]
   rating: number | null
+  meal_type?: string
 }
 
 export type Slot = {

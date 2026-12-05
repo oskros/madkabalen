@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
-import { fillPlan, pickSide, reshuffleDay } from './planner'
+import { fillPlan, pickSide, reshuffleDay, reshufflePart } from './planner'
 import { isoWeek } from './week'
 import { supabase } from './supabase'
-import type { Pools, Settings, Slot } from './types'
+import type { Pools, Recipe, Settings, Slot } from './types'
 
 export function usePlan(householdId: string, week: string) {
   const [plan, setPlan] = useState<Plan | null>(null)
@@ -82,10 +82,16 @@ export function usePlan(householdId: string, week: string) {
     const loaded = await api.loadPlan(week)
     if (week !== currentWeek.current) return
     remember(loaded.slots)
-    if (loaded.slots.length > 0) setPlan(loaded)
-    else if (week >= isoWeek()) await generate(loaded, loaded.settings)
-    else setPlan(null)
-  }, [week, generate])
+    setPlan(loaded.slots.length > 0 ? loaded : null)
+  }, [week])
+
+  const create = () =>
+    run(async () => {
+      if (week < isoWeek()) return
+      const settings = await api.lastSettings()
+      const base: Plan = { id: null, week, status: 'draft', settings, slots: [] }
+      await generate(base, settings)
+    })
 
   useEffect(() => {
     setPlan(null)
@@ -127,8 +133,35 @@ export function usePlan(householdId: string, week: string) {
       await persist({ ...plan, slots })
     })
 
+  const shufflePart = (day: number, part: 'main' | 'side') =>
+    plan &&
+    run(async () => {
+      let p = await getPools(plan.settings)
+      let slots = reshufflePart(plan.slots, day, part, p, plan.settings, seen.current)
+      if (slots === plan.slots) {
+        p = await getPools(plan.settings, true)
+        slots = reshufflePart(plan.slots, day, part, p, plan.settings, seen.current)
+      }
+      if (slots === plan.slots) throw new Error(part === 'side' ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke en anden ret.')
+      remember(slots)
+      markSwapped([day])
+      await persist({ ...plan, slots })
+    })
+
   const toggleLock = (day: number) =>
     plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, locked: !s.locked } : s)) }))
+
+  const setMain = (day: number, recipe: Recipe) =>
+    plan &&
+    run(async () => {
+      const p = await getPools(plan.settings)
+      const slots = plan.slots.map((s) => (s.day === day ? { ...s, main: recipe, side: null, locked: true } : s))
+      const slot = slots.find((s) => s.day === day)!
+      if (recipe.needs_side) slot.side = pickSide(p, day, slots, recipe, seen.current)
+      remember(slots)
+      markSwapped([day])
+      await persist({ ...plan, slots })
+    })
 
   const setStatus = (status: 'draft' | 'locked') => plan && run(() => persist({ ...plan, status }))
 
@@ -154,5 +187,5 @@ export function usePlan(householdId: string, week: string) {
       setWishesLeft(res.remaining)
     })
 
-  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
+  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
 }

@@ -45,8 +45,8 @@ export function pickMain(pools: Pools, day: number, slots: Slot[], mustVeg: bool
   return null
 }
 
-export function pickSide(pools: Pools, day: number, slots: Slot[], main: Recipe, skip: Set<string>): Recipe | null {
-  if (!main.needs_side) return null
+export function pickSide(pools: Pools, day: number, slots: Slot[], main: Recipe, skip: Set<string>, force = false): Recipe | null {
+  if (!main.needs_side && !force) return null
   const used = usedIds(slots)
   const taken = new Set([...slots.filter((s) => s.day !== day).flatMap(slotHeroes), ...main.heroes])
   const ok = (r: Recipe, maxOverlap: number) =>
@@ -85,6 +85,22 @@ export function reshuffleDay(slots: Slot[], day: number, pools: Pools, settings:
   target.main = main
   target.side = main ? pickSide(pools, day, others, main, seen) : null
   return others
+}
+
+export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side', pools: Pools, settings: Settings, seen: Set<string>): Slot[] {
+  const current = slots.find((s) => s.day === day)
+  if (!current) return slots
+  const skip = new Set([...seen, ...[current.main?.id, current.side?.id].filter((x): x is string => Boolean(x))])
+  if (part === 'side') {
+    if (!current.main) return slots
+    const others = slots.map((s) => (s.day === day ? { ...s, side: null } : s))
+    const side = pickSide(pools, day, others, current.main, skip, true)
+    return side ? others.map((s) => (s.day === day ? { ...s, side } : s)) : slots
+  }
+  const mustVeg = vegDayNumbers(settings.days, settings.vegDays).has(day)
+  const others = slots.map((s) => (s.day === day ? { ...s, main: null } : s))
+  const main = pickMain(pools, day, others, mustVeg, skip)
+  return main ? others.map((s) => (s.day === day ? { ...s, main } : s)) : slots
 }
 
 export function seasonInPlan(slots: Slot[]): string[] {

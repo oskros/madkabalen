@@ -90,7 +90,7 @@ export function Grocery({ plan, household }: { plan: Plan | null; household: Hou
           {plan && (
             <p className="week-sub">
               Uge {weekNumber(plan.week)}
-              {plan.status === 'draft' ? '. Planen er ikke låst endnu.' : ''}
+              {plan.status === 'draft' ? '. Planen er ikke færdig endnu.' : ''}
             </p>
           )}
         </div>

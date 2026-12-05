@@ -67,6 +67,11 @@ export async function savedWeeks(): Promise<{ week: string; status: 'draft' | 'l
   return check(await supabase.from('plans').select('week, status').order('week', { ascending: false }))
 }
 
+export async function lastSettings(): Promise<Settings> {
+  const rows = check(await supabase.from('plans').select('settings').order('week', { ascending: false }).limit(1))
+  return { ...defaultSettings, ...(rows[0]?.settings ?? {}) }
+}
+
 export async function loadPlan(week: string): Promise<Plan> {
   const plans = check(await supabase.from('plans').select('id, week, status, settings').eq('week', week).limit(1))
   const plan = plans[0]
@@ -197,4 +202,44 @@ export async function wish(text: string, plan: Plan): Promise<WishResult> {
     throw new Error(body?.error ?? error.message)
   }
   return data as WishResult
+}
+
+export type BrowseQuery = {
+  query?: string
+  ingredient?: string
+  source?: string
+  mealType?: string
+  maxMinutes?: number | null
+  vegetarian?: boolean
+  vegan?: boolean
+  dish?: string
+  sort?: 'name' | 'time' | 'rating'
+}
+
+export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ recipes: Recipe[]; total: number }> {
+  const rows = check(
+    await supabase.rpc('browse_recipes', {
+      p_query: q.query || null,
+      p_ingredient: q.ingredient || null,
+      p_source: q.source || null,
+      p_meal_type: q.mealType || null,
+      p_max_minutes: q.maxMinutes ?? null,
+      p_vegetarian: q.vegetarian ?? false,
+      p_vegan: q.vegan ?? false,
+      p_dish: q.dish || null,
+      p_sort: q.sort ?? 'name',
+      p_limit: limit,
+      p_offset: offset,
+    }),
+  ) as (Recipe & { total: number })[]
+  return { recipes: rows, total: rows[0]?.total ?? 0 }
+}
+
+export async function recipeSources(): Promise<{ host: string; recipes: number }[]> {
+  return check(await supabase.rpc('recipe_sources')) as { host: string; recipes: number }[]
+}
+
+export async function ingredientNames(prefix: string): Promise<string[]> {
+  const rows = check(await supabase.from('ingredients').select('name').ilike('name', `${prefix.replace(/[%_\\]/g, '')}%`).order('name').limit(12))
+  return rows.map((r) => r.name)
 }

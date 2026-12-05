@@ -35,3 +35,31 @@ export const Search = () => (
 export const Book = () => (
   <svg {...base}><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" /></svg>
 )
+export const Drumstick = () => (
+  <svg {...base}><path d="M15.5 13.5c3-1 5-3.6 4.5-6.7A4.9 4.9 0 0 0 15.2 3c-3.1-.5-5.7 1.5-6.7 4.5-.5 1.4-.4 3 .3 4.3L5.6 15a2.2 2.2 0 1 0-1.3 3.2 2.2 2.2 0 1 0 3.2-1.3l3.2-3.2c1.3.7 2.9.8 4.3.3Z" /></svg>
+)
+export const Pig = () => (
+  <svg {...base}><path d="M19 9.5c.8-.5 1.5-1.4 1.5-2.5-1.3 0-2.2.4-2.8 1A7.6 7.6 0 0 0 12 6c-4.4 0-8 2.7-8 6.5 0 1.8.8 3.4 2 4.6V20h3v-1.6c.9.3 1.9.4 3 .4s2.1-.1 3-.4V20h3v-2.9c.9-.8 1.6-1.8 1.9-2.9H21v-3.5h-1.2c-.2-.4-.5-.8-.8-1.2Z" /><circle cx="15.5" cy="11" r=".6" fill="currentColor" /></svg>
+)
+export const Steak = () => (
+  <svg {...base}><path d="M16.5 4C12 4 10.5 6.5 7.5 8 4.7 9.4 3 11.4 3 14c0 3.6 3.4 6 8 6 6 0 10-4.2 10-10 0-3.5-1.8-6-4.5-6Z" /><circle cx="15" cy="9.5" r="2" /></svg>
+)
+export const Fish = () => (
+  <svg {...base}><path d="M6.5 12c2-3.5 5.2-5.5 8.5-5.5 3.5 0 6 2.8 6.5 5.5-.5 2.7-3 5.5-6.5 5.5-3.3 0-6.5-2-8.5-5.5Z" /><path d="M6.5 12 2.5 8.5v7Z" /><circle cx="17" cy="11" r=".6" fill="currentColor" /></svg>
+)
+export const Leaf = () => (
+  <svg {...base}><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z" /><path d="M2 21c0-3 1.9-5.4 5.1-6 2.4-.5 4.9-2 5.9-4" /></svg>
+)
+export const Sprout = () => (
+  <svg {...base}><path d="M12 21v-9" /><path d="M12 12c0-3.9-3.1-7-7-7 0 3.9 3.1 7 7 7Z" /><path d="M12 14c0-3.3 2.7-6 6-6 0 3.3-2.7 6-6 6Z" /></svg>
+)
+export const Plate = () => (
+  <svg {...base}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /></svg>
+)
+export const Pin = () => (
+  <svg {...base}><path d="M12 17v5" /><path d="M9 10.8V4h6v6.8l2.5 3.2V17h-11v-3Z" /></svg>
+)
+export const Clock = () => (
+  <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+)
+export const Close = () => <svg {...base}><path d="M18 6 6 18M6 6l12 12" /></svg>

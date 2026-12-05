@@ -1,7 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
-import { Left, Loader, Lock, Right, Shuffle, Sliders, Spark, Unlock } from './icons'
+import { categoryLabel, categoryOf, type Category } from './category'
+import { Explore } from './Explore'
+import { Basket, Book, Calendar, Clock, Close, Drumstick, Fish, House, Leaf, Left, Loader, Pig, Pin, Plate, Right, Search, Shuffle, Sliders, Spark, Sprout, Steak } from './icons'
 import { isVariantRecipe, pickServingVariants, recipeServings } from './grocery'
 import { seasonInPlan } from './planner'
 import { Sheet } from './Sheet'
@@ -10,6 +12,7 @@ import type { usePlan } from './usePlan'
 import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
 type PlanState = ReturnType<typeof usePlan>
+export type SavedWeek = { week: string; status: 'draft' | 'locked' }
 
 const avoidOptions = [
   { value: 'fisk', label: 'Fisk' },
@@ -19,6 +22,16 @@ const avoidOptions = [
   { value: 'svampe', label: 'Svampe' },
   { value: 'koriander', label: 'Koriander' },
 ]
+
+const categoryIcon: Record<Category, ComponentType> = {
+  pork: Pig, meat: Steak, poultry: Drumstick, fish: Fish, vegetarian: Sprout, vegan: Leaf, other: Plate,
+}
+
+export function CategoryBadge({ recipe }: { recipe: Recipe }) {
+  const c = categoryOf(recipe)
+  const Icon = categoryIcon[c]
+  return <span className={`cat-badge cat-${c}`}><Icon />{categoryLabel[c]}</span>
+}
 
 export function displayName(name: string) {
   return name.replace(/\s*\(\d+(?:\s*-\s*\d+)?\s*pers\.?\)\s*$/i, '')
@@ -34,112 +47,176 @@ function safeUrl(url: string | null) {
 }
 
 function minutes(r: Recipe) {
-  return r.active_minutes ? `${r.active_minutes} min` : 'Tid ukendt'
+  return r.active_minutes ? `${r.active_minutes} min` : null
 }
 
-export function Week({ state, week, setWeek, household }: { state: PlanState; week: string; setWeek: (w: string) => void; household: Household }) {
+export function navWeeks(saved: SavedWeek[]): string[] {
+  const now = isoWeek()
+  return [...new Set([...saved.map((w) => w.week), now, shiftWeek(now, 1)])].sort()
+}
+
+function weekLabel(w: string) {
+  const now = isoWeek()
+  return w === now ? 'Denne uge' : w === shiftWeek(now, 1) ? 'Næste uge' : weekRange(w)
+}
+
+export function reviewedKey(householdId: string, week: string) {
+  return `reviewed-${householdId}-${week}`
+}
+
+export function Week({ state, week, setWeek, household, saved, toReview, onReviewed }: {
+  state: PlanState
+  week: string
+  setWeek: (w: string) => void
+  household: Household
+  saved: SavedWeek[]
+  toReview: string | null
+  onReviewed: () => void
+}) {
   const { plan, busy, error, swapped } = state
-  const [sheet, setSheet] = useState<null | 'settings' | 'wish' | 'weeks' | { recipe: Recipe; day: number }>(null)
-  const locked = plan?.status === 'locked'
+  const [sheet, setSheet] = useState<null | 'settings' | 'wish' | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
+  const [picking, setPicking] = useState<number | null>(null)
+  const ready = plan?.status === 'locked'
+  const past = week < isoWeek()
+  const editable = Boolean(plan) && !ready && !past
+  const nav = navWeeks(saved)
+  const prev = [...nav].reverse().find((w) => w < week)
+  const next = nav.find((w) => w > week)
+  const strip = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    strip.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+  }, [week])
 
   return (
     <>
       <header className="week-head">
-        <button className="week-title-btn" onClick={() => setSheet('weeks')} aria-label="Vælg en gemt uge">
+        <div>
           <h1 className="week-title">Uge {weekNumber(week)}</h1>
-          <p className="week-sub">{weekRange(week)}{locked ? ', låst' : ''}</p>
-        </button>
+          <p className="week-sub">{weekRange(week)}{ready && !past ? '. Planen er klar.' : ''}</p>
+        </div>
         <div className="week-nav">
-          <button className="icon-btn quiet" aria-label="Forrige uge" onClick={() => setWeek(shiftWeek(week, -1))}><Left /></button>
-          <button className="icon-btn quiet" aria-label="Næste uge" onClick={() => setWeek(shiftWeek(week, 1))}><Right /></button>
+          <button className="icon-btn quiet" aria-label="Forrige plan" disabled={!prev} onClick={() => prev && setWeek(prev)}><Left /></button>
+          <button className="icon-btn quiet" aria-label="Næste plan" disabled={!next} onClick={() => next && setWeek(next)}><Right /></button>
         </div>
       </header>
 
-      {plan && !locked && <Chips settings={plan.settings} onOpen={() => setSheet('settings')} />}
-      {plan && !locked && household.llm_enabled && (
+      {nav.length > 2 && (
+        <div className="week-strip" ref={strip} role="group" aria-label="Uger med en plan">
+          {nav.map((w) => (
+            <button key={w} aria-current={w === week ? 'true' : undefined} onClick={() => setWeek(w)}>
+              <strong>Uge {weekNumber(w)}</strong>
+              <span>{weekLabel(w)}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {toReview && week === isoWeek() && (
+        <div className="notice" role="status">
+          <span>Hvordan var uge {weekNumber(toReview)}?</span>
+          <button className="btn small" onClick={() => setSheet({ review: toReview })}>Bedøm retterne</button>
+          <button className="icon-btn small quiet" aria-label="Spring over" onClick={() => {
+            localStorage.setItem(reviewedKey(household.id, toReview), '1')
+            onReviewed()
+          }}><Close /></button>
+        </div>
+      )}
+
+      {editable && plan && <SettingsLine settings={plan.settings} onOpen={() => setSheet('settings')} />}
+      {editable && household.llm_enabled && (
         <button className="wish-field" onClick={() => setSheet('wish')} disabled={busy}>
           <Spark />
           <span>Spørg Claude, fx noget asiatisk til dag 3</span>
         </button>
       )}
-      <Review week={shiftWeek(week, -1)} household={household} />
 
       {!plan && busy && <p className="hint">Finder retter…</p>}
       {!plan && !busy && error && <p className="error">{error}</p>}
       {!plan && !busy && !error && (
         <div className="empty-week">
-          <p>Ingen plan for uge {weekNumber(week)}.</p>
-          <button className="link-btn" onClick={() => setSheet('weeks')}>Se gemte uger</button>
+          <p>{past ? `Der blev ikke lavet en plan for uge ${weekNumber(week)}.` : `Der er ingen plan for uge ${weekNumber(week)} endnu.`}</p>
+          {!past && <button className="btn primary compact" onClick={state.create}><Shuffle />Lav en plan</button>}
         </div>
       )}
       {plan && (
-        <ol className="days">
-          {plan.slots.map((s) => (
-            <li key={s.day} className={`day${s.locked ? ' locked' : ''}${swapped.has(s.day) ? ' swapped' : ''}`}>
-              <span className="day-num" aria-label={`Dag ${s.day}`}>{s.day}</span>
-              <div className="day-body">
-                {s.main ? (
-                  <>
-                    <button className="dish" onClick={() => setSheet({ recipe: s.main!, day: s.day })}>{displayName(s.main.name)}</button>
-                    {s.side && <button className="side" onClick={() => setSheet({ recipe: s.side!, day: s.day })}>{displayName(s.side.name)}</button>}
-                    <div className="meta">
-                      <span>{minutes(s.main)}</span>
-                      {s.main.is_vegetarian && <span>Vegetar</span>}
-                      {s.main.rating === 5 && <span>Favorit</span>}
-                    </div>
-                  </>
-                ) : (
-                  <span className="empty-day">Ingen ret passer. Løsn kravene, eller byt igen.</span>
-                )}
-              </div>
-              {!locked && (
-                <div className="day-actions">
-                  <button className="icon-btn" aria-pressed={s.locked} aria-label={s.locked ? `Lås dag ${s.day} op` : `Lås dag ${s.day}`} onClick={() => state.toggleLock(s.day)}>
-                    {s.locked ? <Lock /> : <Unlock />}
-                  </button>
-                  <button className="icon-btn" aria-label={`Byt dag ${s.day}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
-                    <Shuffle />
-                  </button>
+        <ol className={`days${editable ? '' : ' readonly'}`}>
+          {plan.slots.map((s) => {
+            const cat = s.main ? categoryOf(s.main) : 'other'
+            return (
+              <li key={s.day} className={`day cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}`}>
+                <div className="day-top">
+                  <span className="day-num">Dag {s.day}</span>
+                  {s.main && <CategoryBadge recipe={s.main} />}
+                  {s.locked && editable && <span className="kept-badge"><Pin />Beholdes</span>}
                 </div>
-              )}
-            </li>
-          ))}
+                <div className="day-body">
+                  {s.main ? (
+                    <>
+                      <button className="dish" onClick={() => setSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
+                      {s.side && (
+                        <button className="side" onClick={() => setSheet({ day: s.day, tab: 'side' })}>
+                          <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <span className="empty-day">Ingen ret passer. Løsn kravene, eller byt igen.</span>
+                  )}
+                </div>
+                <div className="day-foot">
+                  <span className="meta">
+                    {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
+                    {s.main?.rating === 5 && <span className="season">Lav igen</span>}
+                  </span>
+                  {editable && (
+                    <span className="day-actions">
+                      <button className="icon-btn" aria-pressed={s.locked} title={s.locked ? 'Behold ikke' : 'Behold retten'} aria-label={s.locked ? `Behold ikke dag ${s.day}` : `Behold dag ${s.day}`} onClick={() => state.toggleLock(s.day)}>
+                        <Pin />
+                      </button>
+                      <button className="icon-btn" title="Find en anden selv" aria-label={`Find en ret til dag ${s.day}`} disabled={busy} onClick={() => setPicking(s.day)}>
+                        <Search />
+                      </button>
+                      <button className="icon-btn" title="Byt til et nyt forslag" aria-label={`Byt dag ${s.day}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
+                        <Shuffle />
+                      </button>
+                    </span>
+                  )}
+                </div>
+              </li>
+            )
+          })}
         </ol>
       )}
 
-      {plan && seasonInPlan(plan.slots).length > 0 && (
+      {plan && !past && seasonInPlan(plan.slots).length > 0 && (
         <p className="basket">I sæson: <strong>{seasonInPlan(plan.slots).join(', ')}</strong></p>
       )}
       {plan && error && <p className="error">{error}</p>}
 
-      <div className="bar">
-        <div className="bar-inner">
-          {plan && !locked && (
-            <div className="actions">
-              <button className="btn" onClick={state.shuffleRest} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Bland resten</button>
-              <button className="btn primary" onClick={() => state.setStatus('locked')} disabled={busy || plan.slots.some((s) => !s.main)}><Lock />Lås ugen</button>
+          {editable && plan && (
+            <div className="actions week-actions">
+              <button className="btn" onClick={state.shuffleRest} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
+              <button className="btn primary" onClick={() => state.setStatus('locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Planen er klar</button>
             </div>
           )}
-          {plan && locked && (
-            <div className="actions">
-              <button className="btn" onClick={() => state.setStatus('draft')} disabled={busy}><Unlock />Lås op</button>
+          {plan && ready && !past && (
+            <div className="actions week-actions">
+              <button className="btn" onClick={() => state.setStatus('draft')} disabled={busy}>Ret i planen</button>
               <a className="btn primary" href="#indkob">Indkøbsliste</a>
             </div>
           )}
+          {plan && past && plan.slots.some((s) => s.main) && (
+            <div className="actions week-actions">
+              <button className="btn" onClick={() => setSheet({ review: week })}>Bedøm retterne</button>
+            </div>
+          )}
+      <div className="bar">
+        <div className="bar-inner">
           <Tabs current="uge" />
         </div>
       </div>
 
-      {sheet === 'weeks' && (
-        <WeeksSheet
-          current={week}
-          onPick={(w) => {
-            setWeek(w)
-            setSheet(null)
-          }}
-          onClose={() => setSheet(null)}
-        />
-      )}
       {sheet === 'settings' && plan && (
         <SettingsSheet
           settings={plan.settings}
@@ -159,56 +236,68 @@ export function Week({ state, week, setWeek, household }: { state: PlanState; we
           }}
         />
       )}
-      {sheet && typeof sheet === 'object' && plan && (
+      {sheet && typeof sheet === 'object' && 'review' in sheet && (
+        <ReviewSheet week={sheet.review} household={household} onClose={() => {
+          localStorage.setItem(reviewedKey(household.id, sheet.review), '1')
+          setSheet(null)
+          onReviewed()
+        }} />
+      )}
+      {sheet && typeof sheet === 'object' && 'tab' in sheet && plan && (() => {
+        const slot = plan.slots.find((s) => s.day === sheet.day)
+        const recipe = sheet.tab === 'side' && slot?.side ? slot.side : slot?.main
+        if (!recipe) return null
+        return (
         <RecipeSheet
-          recipe={sheet.recipe}
+          recipe={recipe}
+          header={slot?.side ? (
+            <div className="toggle sheet-tabs" role="tablist">
+              <button role="tab" aria-pressed={recipe === slot.main} aria-selected={recipe === slot.main} onClick={() => setSheet({ day: sheet.day, tab: 'main' })}>Ret</button>
+              <button role="tab" aria-pressed={recipe === slot.side} aria-selected={recipe === slot.side} onClick={() => setSheet({ day: sheet.day, tab: 'side' })}>Tilbehør</button>
+            </div>
+          ) : undefined}
           household={household}
-          locked={locked}
-          dayLocked={plan.slots.find((s) => s.day === sheet.day)?.locked ?? false}
+          ready={ready || past}
+          editable={editable}
+          kept={plan.slots.find((s) => s.day === sheet.day)?.locked ?? false}
           onClose={() => setSheet(null)}
-          onShuffle={() => {
+          shuffleLabel={sheet.tab === 'side' && slot?.side ? 'Nyt tilbehør' : 'Ny ret'}
+          onShuffle={() => state.shufflePart(sheet.day, sheet.tab === 'side' && slot?.side ? 'side' : 'main')}
+          onShuffleDay={slot?.side ? () => {
             setSheet(null)
             state.shuffle(sheet.day)
+          } : undefined}
+          onKeep={() => state.toggleLock(sheet.day)}
+          onSearch={() => {
+            setSheet(null)
+            setPicking(sheet.day)
           }}
-          onLock={() => state.toggleLock(sheet.day)}
         />
+        )
+      })()}
+      {picking !== null && (
+        <div className="picker-layer">
+          <div className="app wide">
+            <Explore
+              household={household}
+              pick={{
+                day: picking,
+                onClose: () => setPicking(null),
+                onPick: (r) => {
+                  setPicking(null)
+                  state.setMain(picking, r)
+                },
+              }}
+            />
+          </div>
+        </div>
       )}
       {state.note && <Toast text={state.note} onDone={state.clearNote} />}
     </>
   )
 }
 
-function WeeksSheet({ current, onPick, onClose }: { current: string; onPick: (w: string) => void; onClose: () => void }) {
-  const [weeks, setWeeks] = useState<{ week: string; status: 'draft' | 'locked' }[] | null>(null)
-  useEffect(() => {
-    api.savedWeeks().then(setWeeks).catch(() => setWeeks([]))
-  }, [])
-  const thisWeek = isoWeek()
-  const list = weeks && !weeks.some((w) => w.week === thisWeek) ? [{ week: thisWeek, status: null }, ...weeks] : weeks
-  return (
-    <Sheet onClose={onClose} label="Gemte uger">
-      <h2>Gemte uger</h2>
-      {!list && <p className="hint">Henter…</p>}
-      <ul className="week-list">
-        {list?.map((w) => (
-          <li key={w.week}>
-            <button onClick={() => onPick(w.week)} aria-current={w.week === current ? 'true' : undefined}>
-              <span>
-                Uge {weekNumber(w.week)}
-                <span className="hint" style={{ marginLeft: 8 }}>{weekRange(w.week)}{w.week.slice(0, 4) !== thisWeek.slice(0, 4) ? ` ${w.week.slice(0, 4)}` : ''}</span>
-              </span>
-              <span className={`status${w.status === 'locked' ? ' locked' : ''}`}>
-                {w.week === thisWeek ? 'Denne uge' : w.status === 'locked' ? 'Låst' : 'Kladde'}
-              </span>
-            </button>
-          </li>
-        ))}
-      </ul>
-    </Sheet>
-  )
-}
-
-function Chips({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
+function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
   const avoid = settings.avoid.map((a) => avoidOptions.find((o) => o.value === a)?.label.toLowerCase() ?? a)
   const parts = [
     `${settings.days} dage`,
@@ -226,26 +315,21 @@ function Chips({ settings, onOpen }: { settings: Settings; onOpen: () => void })
 
 export function Tabs({ current }: { current: 'uge' | 'opskrifter' | 'indkob' | 'familie' }) {
   const tabs = [
-    { id: 'uge', label: 'Uge', icon: 'calendar' },
-    { id: 'opskrifter', label: 'Opskrifter', icon: 'book' },
-    { id: 'indkob', label: 'Indkøb', icon: 'basket' },
-    { id: 'familie', label: 'Familie', icon: 'house' },
+    { id: 'uge', label: 'Uge', Icon: Calendar },
+    { id: 'opskrifter', label: 'Opskrifter', Icon: Book },
+    { id: 'indkob', label: 'Indkøb', Icon: Basket },
+    { id: 'familie', label: 'Familie', Icon: House },
   ] as const
   return (
     <nav className="tabs">
-      {tabs.map((t) => (
-        <a key={t.id} className="tab" href={`#${t.id}`} aria-current={current === t.id ? 'page' : undefined} style={{ textDecoration: 'none' }}>
-          <TabIcon name={t.icon} />
-          {t.label}
+      {tabs.map(({ id, label, Icon }) => (
+        <a key={id} className="tab" href={`#${id}`} aria-current={current === id ? 'page' : undefined} style={{ textDecoration: 'none' }}>
+          <Icon />
+          {label}
         </a>
       ))}
     </nav>
   )
-}
-
-import { Basket, Book, Calendar, House } from './icons'
-function TabIcon({ name }: { name: 'calendar' | 'book' | 'basket' | 'house' }) {
-  return name === 'calendar' ? <Calendar /> : name === 'book' ? <Book /> : name === 'basket' ? <Basket /> : <House />
 }
 
 function SettingsSheet({ settings, onClose, onApply }: { settings: Settings; onClose: () => void; onApply: (s: Settings) => void }) {
@@ -256,7 +340,7 @@ function SettingsSheet({ settings, onClose, onApply }: { settings: Settings; onC
   return (
     <Sheet onClose={onClose} label="Tilpas ugen">
       <h2>Tilpas ugen</h2>
-      <p className="hint">Låste dage bliver ikke rørt.</p>
+      <p className="hint">Retter du beholder, bliver ikke byttet.</p>
 
       <div className="field">
         <span className="field-label">Dage</span>
@@ -313,7 +397,7 @@ function SettingsSheet({ settings, onClose, onApply }: { settings: Settings; onC
 
       <div className="actions" style={{ marginTop: 28 }}>
         <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" onClick={() => onApply(s)}>Bland resten</button>
+        <button className="btn primary" onClick={() => onApply(s)}>Lav nye forslag</button>
       </div>
     </Sheet>
   )
@@ -325,7 +409,7 @@ function WishSheet({ onClose, onWish, left }: { onClose: () => void; onWish: (te
     <Sheet onClose={onClose} label="Spørg Claude">
       <h2 className="ai-title"><Spark />Spørg Claude</h2>
       <p className="hint">
-        Claude bytter retter på de ulåste dage ud fra det, du skriver.
+        Claude bytter retter ud fra det, du skriver. Retter du beholder, bliver ikke rørt.
         {left !== null ? ` ${left} ${left === 1 ? 'forespørgsel' : 'forespørgsler'} tilbage i dag.` : ''}
       </p>
       <form
@@ -343,58 +427,72 @@ function WishSheet({ onClose, onWish, left }: { onClose: () => void; onWish: (te
   )
 }
 
+
 export function RecipeSheet(props: {
   recipe: Recipe
   household: Household
   browse?: boolean
-  locked?: boolean
-  dayLocked?: boolean
+  ready?: boolean
+  editable?: boolean
+  kept?: boolean
   onClose: () => void
   onShuffle?: () => void
-  onLock?: () => void
+  shuffleLabel?: string
+  onShuffleDay?: () => void
+  onKeep?: () => void
+  onSearch?: () => void
+  onUse?: () => void
+  useLabel?: string
+  header?: ReactNode
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
   const [rating, setRating] = useState(recipe.rating)
   useEffect(() => {
-    api.recipeDetail(recipe.id).then(setDetail).catch(() => {})
-  }, [recipe.id])
+    setDetail(null)
+    setRating(recipe.rating)
+    let live = true
+    api.recipeDetail(recipe.id).then((d) => live && setDetail(d)).catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [recipe.id, recipe.rating])
   const link = safeUrl(recipe.source_url)
   const saveRating = (n: number) => {
     setRating(n)
-    api.rate(props.household.id, recipe.id, n, new Date().toISOString().slice(0, 10)).catch(() => setRating(recipe.rating))
+    api.rate(props.household.id, recipe.id, n, null).catch(() => setRating(recipe.rating))
   }
   return (
     <Sheet onClose={props.onClose} label={recipe.name}>
+      {props.header}
+      <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
       <h2>{displayName(recipe.name)}</h2>
       <div className="meta">
-        <span>{minutes(recipe)} aktiv</span>
+        {minutes(recipe) && <span>{minutes(recipe)} aktiv</span>}
         {recipe.passive_minutes ? <span>+ {recipe.passive_minutes} min i ovn eller gryde</span> : null}
         {detail && <span>Til {detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)}</span>}
-        {recipe.season_hits.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
+        {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
       </div>
 
-      <div className="actions" style={{ marginTop: 16 }}>
-        {!props.locked && !props.browse && (
+      <div className="actions wrap" style={{ marginTop: 16 }}>
+        {props.onUse && <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>}
+        {props.editable && (
           <>
-            <button className="btn" onClick={props.onShuffle} disabled={props.dayLocked}><Shuffle />Byt</button>
-            <button className="btn" onClick={props.onLock}>{props.dayLocked ? <><Unlock />Lås op</> : <><Lock />Lås</>}</button>
+            <button className="btn" onClick={props.onKeep} aria-pressed={props.kept}><Pin />{props.kept ? 'Behold ikke' : 'Behold'}</button>
+            <button className="btn" onClick={props.onSearch}><Search />Find selv</button>
+            <button className="btn" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel ?? 'Nyt forslag'}</button>
+            {props.onShuffleDay && <button className="btn" onClick={props.onShuffleDay} disabled={props.kept}><Shuffle />Hele dagen</button>}
           </>
         )}
         {link && <a className="btn" href={link.href} target="_blank" rel="noreferrer">{link.hostname.replace(/^www\./, '')}</a>}
       </div>
 
-      {(props.locked || props.browse) && (
+      {(props.ready || props.browse) && (
         <div className="field">
-          <span className="field-label">Hvordan var den?</span>
+          <span className="field-label">Hvad syntes I?</span>
           <div className="rating">
-            {[
-              [5, 'Lav igen'],
-              [4, 'God'],
-              [3, 'Ok'],
-              [1, 'Nej tak'],
-            ].map(([n, label]) => (
-              <button key={n} className={`chip${rating === n ? ' on' : ''}`} aria-pressed={rating === n} onClick={() => saveRating(n as number)}>
+            {ratingOptions.map(([n, label]) => (
+              <button key={n} className={`chip${rating === n ? ' on' : ''}`} aria-pressed={rating === n} onClick={() => saveRating(n)}>
                 {label}
               </button>
             ))}
@@ -423,49 +521,48 @@ export function RecipeSheet(props: {
   )
 }
 
-function Review({ week, household }: { week: string; household: Household }) {
-  const key = `reviewed-${household.id}-${week}`
-  const [done, setDone] = useState(() => localStorage.getItem(key) === '1')
+const ratingOptions: [number, string][] = [
+  [5, 'Lav igen'],
+  [4, 'God'],
+  [3, 'Ok'],
+  [1, 'Nej tak'],
+]
+
+function ReviewSheet({ week, household, onClose }: { week: string; household: Household; onClose: () => void }) {
   const [plan, setPlan] = useState<api.Plan | null>(null)
   const [given, setGiven] = useState<Record<string, number>>({})
   useEffect(() => {
-    if (!done) api.loadPlan(week).then(setPlan).catch(() => {})
-  }, [week, done])
-  if (done || !plan || plan.status !== 'locked') return null
-  const dishes = plan.slots.map((s) => s.main).filter((r): r is Recipe => Boolean(r) && !r!.rating)
-  if (dishes.length === 0) return null
-  const finish = () => {
-    localStorage.setItem(key, '1')
-    setDone(true)
-  }
+    api.loadPlan(week).then(setPlan).catch(() => {})
+  }, [week])
+  const dishes = plan ? plan.slots.map((s) => s.main).filter((r): r is Recipe => Boolean(r)) : []
   const give = (r: Recipe, n: number) => {
     setGiven((g) => ({ ...g, [r.id]: n }))
-    if (n > 0) api.rate(household.id, r.id, n, null).catch(() => {})
+    api.rate(household.id, r.id, n, null).catch(() => {})
   }
   return (
-    <section className="review card">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <strong>Hvordan var uge {weekNumber(week)}?</strong>
-        <button className="btn small" style={{ border: 0, background: 'none' }} onClick={finish}>{Object.keys(given).length ? 'Færdig' : 'Spring over'}</button>
-      </div>
+    <Sheet onClose={onClose} label={`Bedøm uge ${weekNumber(week)}`}>
+      <h2>Hvordan var uge {weekNumber(week)}?</h2>
+      <p className="hint">Retter I gerne vil have igen, dukker oftere op. "Nej tak" bliver aldrig foreslået igen.</p>
+      {!plan && <p className="hint">Henter…</p>}
       {dishes.map((r) => (
         <div className="review-row" key={r.id}>
           <div className="review-name">{displayName(r.name)}</div>
           <div className="rating">
-            {[
-              [5, 'Lav igen'],
-              [3, 'Ok'],
-              [1, 'Nej tak'],
-              [0, 'Lavede den ikke'],
-            ].map(([n, label]) => (
-              <button key={n} className={`chip${given[r.id] === n ? ' on' : ''}`} aria-pressed={given[r.id] === n} onClick={() => give(r, n as number)}>
-                {label}
-              </button>
-            ))}
+            {ratingOptions.map(([n, label]) => {
+              const on = (given[r.id] ?? r.rating) === n
+              return (
+                <button key={n} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => give(r, n)}>
+                  {label}
+                </button>
+              )
+            })}
           </div>
         </div>
       ))}
-    </section>
+      <div className="actions" style={{ marginTop: 20 }}>
+        <button className="btn primary" onClick={onClose}>Færdig</button>
+      </div>
+    </Sheet>
   )
 }
 
