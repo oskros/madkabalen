@@ -9,6 +9,7 @@ export type Line = {
   parsed_unit: string | null
   quantity_basis: string | null
   recipe_servings: string | null
+  list_name?: string | null
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }
@@ -224,10 +225,10 @@ const citrusParts: Record<string, [string, CitrusPart]> = {
   appelsin: ['appelsin', 'whole'], appelsinsaft: ['appelsin', 'juice'], appelsinskal: ['appelsin', 'zest'],
 }
 // What one fruit gives, in tablespoons of juice and of grated zest, and slices.
-const fruitYield: Record<string, { juice: number; zest: number; slice: number; bottled: boolean }> = {
-  citron: { juice: 3, zest: 1, slice: 8, bottled: false },
-  lime: { juice: 2, zest: 2 / 3, slice: 8, bottled: false },
-  appelsin: { juice: 6, zest: 2, slice: 10, bottled: true },
+const fruitYield: Record<string, { juice: number; zest: number; slice: number; bottled: boolean; plural: string }> = {
+  citron: { juice: 3, zest: 1, slice: 8, bottled: false, plural: 'citroner' },
+  lime: { juice: 2, zest: 2 / 3, slice: 8, bottled: false, plural: 'limefrugter' },
+  appelsin: { juice: 6, zest: 2, slice: 10, bottled: true, plural: 'appelsiner' },
 }
 const spoons: Record<string, number> = { spsk: 1, tsk: 1 / 3, dl: 20 / 3, cl: 2 / 3, ml: 1 / 15, l: 200 / 3 }
 
@@ -253,6 +254,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   const items = new Map<string, Item>()
   const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; slice: number; vague: boolean; category: string; days: number[]; lines: string[] }>()
   const groupMembers = new Map<string, Set<string>>()
+  const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
     const sorted = [...recipeLines].sort((a, b) => a.ingredient_index - b.ingredient_index)
     const variant = isVariantRecipe(sorted)
@@ -272,6 +274,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       }
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
       if (!named || tapWater.test(named)) continue
+      if (l.list_name && !labels.has(named)) labels.set(named, l.list_name)
       if (wholeJoint.test(named) && amount.qty !== null && (amount.unit === null || amount.unit === 'stk') && factor > 1) {
         amount.qty = Math.max(amount.qty / factor, Math.floor(amount.qty))
       }
@@ -304,6 +307,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
 
   for (const [fruit, need] of fruitNeeds) {
     const item = items.get(fruit) ?? { key: fruit, name: fruit, category: need.category, amounts: [], days: [], lines: [] }
+    item.name = fruitYield[fruit].plural
     // Any fruit not sliced can give its peel, so zest comes from the whole and juiced fruit.
     const count = Math.ceil(need.slice + Math.max(need.whole + need.juice, need.zest) - 1e-9)
     if (count > 0) item.amounts.unshift({ qty: count, unit: 'stk' })
@@ -320,6 +324,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   }
 
   for (const item of items.values()) {
+    item.name = labels.get(item.name) ?? item.name
     item.amounts = combineMeasures(item.amounts, item.key)
     item.days.sort((a, b) => a - b)
     item.amounts = item.amounts.map((a) => (a.qty === null ? a : { ...a, qty: roundQty(a.qty, a.unit) }))
