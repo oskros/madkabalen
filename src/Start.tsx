@@ -1,0 +1,92 @@
+import { useState } from 'react'
+import * as api from './api'
+import { isLocal, supabase } from './supabase'
+
+export function pendingJoinCode(): string | null {
+  return new URLSearchParams(location.search).get('join')
+}
+
+export function Login() {
+  const [error, setError] = useState<string | null>(null)
+  const google = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: location.href },
+    })
+    if (error) setError(error.message)
+  }
+  return (
+    <main className="app center">
+      <h1 className="brand">Madplan</h1>
+      <p className="brand-sub">Aftensmad til hele ugen, og en indkøbsliste der passer.</p>
+      <button className="btn primary" onClick={google} style={{ marginTop: 16 }}>Fortsæt med Google</button>
+      {pendingJoinCode() && <p className="hint">Du er inviteret. Log ind for at komme med.</p>}
+      {error && <p className="error">{error}</p>}
+      {isLocal && <LocalLogin />}
+    </main>
+  )
+}
+
+function LocalLogin() {
+  const [email, setEmail] = useState('oskar@local.test')
+  const [error, setError] = useState<string | null>(null)
+  const go = async () => {
+    const password = 'local-password'
+    const res = await supabase.auth.signInWithPassword({ email, password })
+    if (res.error) {
+      const up = await supabase.auth.signUp({ email, password })
+      if (up.error) setError(up.error.message)
+    }
+  }
+  return (
+    <div className="stack" style={{ marginTop: 24 }}>
+      <span className="hint">Lokal test</span>
+      <input className="text-input" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <button className="btn" onClick={go}>Log ind lokalt</button>
+      {error && <p className="error">{error}</p>}
+    </div>
+  )
+}
+
+export function Onboarding({ onDone }: { onDone: () => void }) {
+  const [name, setName] = useState('')
+  const [code, setCode] = useState(pendingJoinCode() ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const act = (fn: () => Promise<void>) => async (e: React.FormEvent) => {
+    e.preventDefault()
+    setError(null)
+    try {
+      await fn()
+      history.replaceState(null, '', location.pathname)
+      onDone()
+    } catch (err) {
+      setError(err instanceof Error && err.message === 'unknown invite code' ? 'Koden findes ikke. Tjek den, eller bed om en ny.' : String(err))
+    }
+  }
+  const invited = Boolean(pendingJoinCode())
+  const join = (
+    <form className="card stack" onSubmit={act(() => api.joinHousehold(code))}>
+      <strong>{invited ? 'Du er inviteret' : 'Har du en kode?'}</strong>
+      <input className="text-input" placeholder="Kode fra invitationen" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
+      <button className={`btn${invited ? ' primary' : ''}`} type="submit" disabled={!code.trim()}>Kom med</button>
+    </form>
+  )
+  const create = (
+    <form className="card stack" onSubmit={act(() => api.createHousehold(name.trim()))}>
+      <strong>Start en ny husstand</strong>
+      <input className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+      <button className={`btn${invited ? '' : ' primary'}`} type="submit" disabled={!name.trim()}>Opret</button>
+    </form>
+  )
+  return (
+    <main className="app">
+      <h1 className="brand" style={{ marginTop: 24 }}>Madplan</h1>
+      <p className="brand-sub" style={{ marginTop: 8 }}>En husstand deler plan og indkøbsliste.</p>
+      <div className="stack" style={{ marginTop: 28 }}>
+        {invited ? join : create}
+        {invited ? create : join}
+        {error && <p className="error">{error}</p>}
+      </div>
+    </main>
+  )
+}

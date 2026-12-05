@@ -1,0 +1,38 @@
+export type Recipe = {
+  id: string
+  name: string
+  source_url: string | null
+  active_minutes: number
+  passive_minutes: number | null
+  tags: string[] | null
+  dish_type: string[] | null
+  needs_side: boolean
+  is_vegetarian: boolean
+  is_vegan: boolean
+  proteins: string[]
+  heroes: string[]
+  season_hits: string[]
+  rating: number | null
+}
+
+export type Slot = {
+  day: number
+  main: Recipe | null
+  side: Recipe | null
+  locked: boolean
+}
+
+export type Settings = {
+  days: number
+  maxMinutes: number | null
+  vegDays: number
+  avoid: string[]
+}
+
+export type Pools = {
+  mains: Recipe[]
+  veg: Recipe[]
+  sides: Recipe[]
+}
+
+export const defaultSettings: Settings = { days: 5, maxMinutes: 45, vegDays: 0, avoid: [] }

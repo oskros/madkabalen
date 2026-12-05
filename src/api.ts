@@ -1,0 +1,191 @@
+import { supabase } from './supabase'
+import type { Pools, Recipe, Settings, Slot } from './types'
+import { defaultSettings } from './types'
+
+export type Household = { id: string; name: string; servings: number; invite_code: string }
+export type Member = { user_id: string; joined_at: string }
+export type Plan = { id: string | null; week: string; status: 'draft' | 'locked'; settings: Settings; slots: Slot[] }
+export type RecipeDetail = {
+  id: string
+  name: string
+  source_url: string | null
+  servings: string | null
+  prep_minutes: number | null
+  cook_minutes: number | null
+  passive_minutes: number | null
+  ingredients: { item: string }[] | null
+  instructions: string[] | null
+}
+export type { Line as GroceryLine } from './grocery'
+import type { Line as GroceryLine } from './grocery'
+
+function check<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
+  if (res.error) throw new Error(res.error.message)
+  return res.data as NonNullable<T>
+}
+
+export async function myHousehold(): Promise<Household | null> {
+  const rows = check(await supabase.from('households').select('id, name, servings, invite_code').limit(1))
+  return rows[0] ?? null
+}
+
+export async function members(): Promise<Member[]> {
+  return check(await supabase.from('household_members').select('user_id, joined_at').order('joined_at'))
+}
+
+export async function createHousehold(name: string) {
+  check(await supabase.rpc('create_household', { p_name: name }))
+}
+
+export async function joinHousehold(code: string) {
+  check(await supabase.rpc('join_household', { p_code: code }))
+}
+
+export async function leaveHousehold() {
+  check(await supabase.rpc('leave_household'))
+}
+
+export async function newInviteCode(): Promise<string> {
+  return check(await supabase.rpc('new_invite_code'))
+}
+
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'servings'>>) {
+  check(await supabase.from('households').update(patch).eq('id', id))
+}
+
+export async function recipeCards(ids: string[]): Promise<Map<string, Recipe>> {
+  if (ids.length === 0) return new Map()
+  const rows = check(await supabase.rpc('recipe_cards', { p_ids: ids })) as Recipe[]
+  return new Map(rows.map((r) => [r.id, r]))
+}
+
+export async function loadPlan(week: string): Promise<Plan> {
+  const plans = check(await supabase.from('plans').select('id, week, status, settings').eq('week', week).limit(1))
+  const plan = plans[0]
+  if (!plan) return { id: null, week, status: 'draft', settings: defaultSettings, slots: [] }
+  const rows = check(
+    await supabase.from('plan_slots').select('day, main_id, side_id, locked').eq('plan_id', plan.id).order('day'),
+  )
+  const cards = await recipeCards(rows.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))
+  return {
+    id: plan.id,
+    week,
+    status: plan.status,
+    settings: { ...defaultSettings, ...plan.settings },
+    slots: rows.map((s) => ({
+      day: s.day,
+      main: s.main_id ? cards.get(s.main_id) ?? null : null,
+      side: s.side_id ? cards.get(s.side_id) ?? null : null,
+      locked: s.locked,
+    })),
+  }
+}
+
+export async function savePlan(householdId: string, plan: Plan): Promise<string> {
+  const saved = check(
+    await supabase
+      .from('plans')
+      .upsert(
+        { household_id: householdId, week: plan.week, status: plan.status, settings: plan.settings, updated_at: new Date().toISOString() },
+        { onConflict: 'household_id,week' },
+      )
+      .select('id')
+      .single(),
+  )
+  check(
+    await supabase.from('plan_slots').upsert(
+      plan.slots.map((s) => ({ plan_id: saved.id, day: s.day, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked })),
+    ),
+  )
+  check(await supabase.from('plan_slots').delete().eq('plan_id', saved.id).gt('day', plan.slots.length))
+  return saved.id
+}
+
+type CandidateQuery = {
+  mealType?: 'main' | 'side'
+  maxMinutes?: number | null
+  vegetarian?: boolean
+  avoid?: string[]
+  dish?: string[]
+  include?: string[]
+  keywords?: string[]
+  exclude?: string[]
+  limit?: number
+}
+
+export async function candidates(q: CandidateQuery): Promise<Recipe[]> {
+  return check(
+    await supabase.rpc('plan_candidates', {
+      p_meal_type: q.mealType ?? 'main',
+      p_max_minutes: q.maxMinutes ?? null,
+      p_vegetarian: q.vegetarian ?? false,
+      p_avoid: q.avoid?.length ? q.avoid : null,
+      p_dish: q.dish?.length ? q.dish : null,
+      p_include: q.include?.length ? q.include : null,
+      p_keywords: q.keywords?.length ? q.keywords : null,
+      p_exclude: q.exclude ?? [],
+      p_month: new Date().getMonth() + 1,
+      p_limit: q.limit ?? 150,
+    }),
+  ) as Recipe[]
+}
+
+export async function loadPools(settings: Settings, exclude: string[] = []): Promise<Pools> {
+  const [mains, veg, sides] = await Promise.all([
+    candidates({ maxMinutes: settings.maxMinutes, avoid: settings.avoid, exclude }),
+    settings.vegDays > 0
+      ? candidates({ maxMinutes: settings.maxMinutes, avoid: settings.avoid, vegetarian: true, exclude, limit: 80 })
+      : Promise.resolve([]),
+    candidates({ mealType: 'side', maxMinutes: 30, avoid: settings.avoid, exclude, limit: 60 }),
+  ])
+  return { mains, veg, sides }
+}
+
+export async function recipeDetail(id: string): Promise<RecipeDetail> {
+  return check(
+    await supabase
+      .from('recipes')
+      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions')
+      .eq('id', id)
+      .single(),
+  )
+}
+
+export async function groceryLines(planId: string): Promise<GroceryLine[]> {
+  return check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
+}
+
+export async function groceryChecks(planId: string): Promise<Set<string>> {
+  const rows = check(await supabase.from('grocery_checks').select('item').eq('plan_id', planId))
+  return new Set(rows.map((r) => r.item))
+}
+
+export async function setGroceryCheck(planId: string, item: string, checked: boolean) {
+  if (checked) check(await supabase.from('grocery_checks').upsert({ plan_id: planId, item }))
+  else check(await supabase.from('grocery_checks').delete().eq('plan_id', planId).eq('item', item))
+}
+
+export async function rate(householdId: string, recipeId: string, rating: number, lastMade: string | null) {
+  check(
+    await supabase
+      .from('recipe_feedback')
+      .upsert({ household_id: householdId, recipe_id: recipeId, rating, last_made: lastMade }, { onConflict: 'household_id,recipe_id' }),
+  )
+}
+
+export type WishResult = { slots: { day: number; main_id: string; side_id: string | null }[]; note: string; remaining: number }
+
+export async function wish(text: string, plan: Plan): Promise<WishResult> {
+  const { data, error } = await supabase.functions.invoke('wish', {
+    body: {
+      text,
+      settings: plan.settings,
+      slots: plan.slots.map((s) => ({ day: s.day, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked })),
+    },
+  })
+  if (error) {
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null)
+    throw new Error(body?.error ?? error.message)
+  }
+  return data as WishResult
+}

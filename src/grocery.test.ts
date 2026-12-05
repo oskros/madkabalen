@@ -1,0 +1,71 @@
+import { describe, expect, it } from 'vitest'
+import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty, type Line } from './grocery'
+
+function line(recipe_id: string, i: number, raw: string, extra: Partial<Line> = {}): Line {
+  return {
+    recipe_id, ingredient_index: i, raw, name: null, category: 'other',
+    parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4', ...extra,
+  }
+}
+
+describe('parseLine', () => {
+  it('reads quantity, unit and item', () => {
+    expect(parseLine('150 g kyllingeinderfileter')).toEqual({ qty: 150, unit: 'g', item: 'kyllingeinderfileter' })
+    expect(parseLine('0.5 fed hvidløg')).toEqual({ qty: 0.5, unit: 'fed', item: 'hvidløg' })
+    expect(parseLine('1,5 dl fløde')).toEqual({ qty: 1.5, unit: 'dl', item: 'fløde' })
+    expect(parseLine('½ citron')).toEqual({ qty: 0.5, unit: null, item: 'citron' })
+    expect(parseLine('2-3 gulerødder')).toEqual({ qty: 3, unit: null, item: 'gulerødder' })
+    expect(parseLine('Salt og peber')).toEqual({ qty: null, unit: null, item: 'Salt og peber' })
+  })
+})
+
+describe('pickServingVariants', () => {
+  it('keeps only the variant for the chosen number of people', () => {
+    const lines = ['130 g mørksej', '260 g mørksej', '390 g mørksej', '520 g mørksej', '1 citron'].map((raw) => ({ raw }))
+    expect(pickServingVariants(lines, 2).map((l) => l.raw)).toEqual(['260 g mørksej', '1 citron'])
+  })
+
+  it('leaves normal recipes alone', () => {
+    const lines = ['1 løg', '2 fed hvidløg', '1 løg'].map((raw) => ({ raw }))
+    expect(pickServingVariants(lines, 2)).toHaveLength(3)
+  })
+})
+
+describe('rounding and formatting', () => {
+  it('rounds to amounts you can buy', () => {
+    expect(roundQty(137, 'g')).toBe(150)
+    expect(roundQty(1.2, null)).toBe(2)
+    expect(roundQty(1.2, 'dl')).toBe(1.5)
+  })
+  it('writes Danish numbers', () => {
+    expect(formatQty(1.5)).toBe('1½')
+    expect(formatQty(0.25)).toBe('¼')
+    expect(formatQty(2.4)).toBe('2,4')
+  })
+})
+
+describe('buildList', () => {
+  it('scales to the household and merges across days', () => {
+    const lines = [
+      line('a', 0, '400 g løg', { name: 'løg', category: 'vegetable' }),
+      line('b', 0, '200 g løg', { name: 'løg', category: 'vegetable', recipe_servings: '2' }),
+    ]
+    const list = buildList(lines, 2, new Map([['a', 1], ['b', 3]]))
+    expect(list).toHaveLength(1)
+    expect(formatAmounts(list[0].amounts)).toBe('400 g')
+    expect(list[0].days).toEqual([1, 3])
+  })
+
+  it('uses the right variant and does not scale it again', () => {
+    const lines = ['130 g mørksej', '260 g mørksej', '390 g mørksej', '520 g mørksej'].map((raw, i) =>
+      line('a', i, raw, { name: 'mørksej', category: 'fish' }),
+    )
+    const list = buildList(lines, 2, new Map([['a', 1]]))
+    expect(formatAmounts(list[0].amounts)).toBe('300 g')
+  })
+
+  it('keeps different units side by side', () => {
+    const lines = [line('a', 0, '2 stk løg', { name: 'løg' }), line('a', 1, '100 g løg', { name: 'løg' })]
+    expect(formatAmounts(buildList(lines, 4, new Map())[0].amounts)).toBe('2 stk + 100 g')
+  })
+})

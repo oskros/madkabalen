@@ -1,0 +1,149 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import * as api from './api'
+import type { Plan } from './api'
+import { fillPlan, pickSide, reshuffleDay } from './planner'
+import { supabase } from './supabase'
+import type { Pools, Settings, Slot } from './types'
+
+export function usePlan(householdId: string, week: string) {
+  const [plan, setPlan] = useState<Plan | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [swapped, setSwapped] = useState<Set<number>>(new Set())
+  const [note, setNote] = useState<string | null>(null)
+  const pools = useRef<{ key: string; pools: Pools } | null>(null)
+  const seen = useRef<Set<string>>(new Set())
+  const lastSave = useRef(0)
+
+  const getPools = useCallback(async (settings: Settings, fresh = false) => {
+    const key = JSON.stringify(settings)
+    if (!fresh && pools.current?.key === key) return pools.current.pools
+    const p = await api.loadPools(settings, fresh ? [...seen.current] : [])
+    pools.current = { key, pools: p }
+    return p
+  }, [])
+
+  const persist = useCallback(
+    async (next: Plan) => {
+      setPlan(next)
+      lastSave.current = Date.now()
+      const id = await api.savePlan(householdId, next)
+      if (!next.id) setPlan((p) => (p && p.week === next.week ? { ...p, id } : p))
+    },
+    [householdId],
+  )
+
+  const run = useCallback(async (fn: () => Promise<void>) => {
+    setBusy(true)
+    setError(null)
+    try {
+      await fn()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    } finally {
+      setBusy(false)
+    }
+  }, [])
+
+  const markSwapped = (days: number[]) => {
+    setSwapped(new Set(days))
+    setTimeout(() => setSwapped(new Set()), 500)
+  }
+
+  const remember = (slots: Slot[]) => {
+    for (const s of slots) {
+      if (s.main) seen.current.add(s.main.id)
+      if (s.side) seen.current.add(s.side.id)
+    }
+  }
+
+  const generate = useCallback(
+    async (base: Plan, settings: Settings) => {
+      let p = await getPools(settings)
+      const skip = new Set(seen.current)
+      let slots = fillPlan(base.slots, p, settings, skip)
+      if (slots.some((s) => !s.main)) {
+        p = await getPools(settings, true)
+        slots = fillPlan(base.slots, p, settings, skip)
+      }
+      remember(slots)
+      markSwapped(slots.filter((s) => !s.locked).map((s) => s.day))
+      await persist({ ...base, settings, slots })
+    },
+    [getPools, persist],
+  )
+
+  const load = useCallback(async () => {
+    const loaded = await api.loadPlan(week)
+    remember(loaded.slots)
+    if (loaded.slots.length === 0) await generate(loaded, loaded.settings)
+    else setPlan(loaded)
+  }, [week, generate])
+
+  useEffect(() => {
+    setPlan(null)
+    seen.current = new Set()
+    run(load)
+  }, [load, run])
+
+  useEffect(() => {
+    if (!plan?.id) return
+    const reloadIfRemote = () => {
+      if (Date.now() - lastSave.current > 2000) api.loadPlan(week).then(setPlan).catch(() => {})
+    }
+    const channel = supabase
+      .channel(`plan-${plan.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_slots', filter: `plan_id=eq.${plan.id}` }, reloadIfRemote)
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'plans', filter: `id=eq.${plan.id}` }, reloadIfRemote)
+      .subscribe()
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [plan?.id, week])
+
+  const shuffleRest = () => plan && run(() => generate(plan, plan.settings))
+
+  const changeSettings = (settings: Settings) => plan && run(() => generate(plan, settings))
+
+  const shuffle = (day: number) =>
+    plan &&
+    run(async () => {
+      let p = await getPools(plan.settings)
+      let slots = reshuffleDay(plan.slots, day, p, plan.settings, seen.current)
+      if (!slots.find((s) => s.day === day)?.main) {
+        p = await getPools(plan.settings, true)
+        slots = reshuffleDay(plan.slots, day, p, plan.settings, seen.current)
+      }
+      remember(slots)
+      markSwapped([day])
+      await persist({ ...plan, slots })
+    })
+
+  const toggleLock = (day: number) =>
+    plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, locked: !s.locked } : s)) }))
+
+  const setStatus = (status: 'draft' | 'locked') => plan && run(() => persist({ ...plan, status }))
+
+  const applyWish = (text: string) =>
+    plan &&
+    run(async () => {
+      const res = await api.wish(text, plan)
+      const cards = await api.recipeCards(res.slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))
+      const changed = new Set(res.slots.map((s) => s.day))
+      const p = await getPools(plan.settings)
+      const slots = plan.slots.map((s) => {
+        const hit = res.slots.find((r) => r.day === s.day)
+        const main = hit ? cards.get(hit.main_id) : undefined
+        return main ? { ...s, main, side: null } : s
+      })
+      for (const s of slots) {
+        if (changed.has(s.day) && s.main) s.side = pickSide(p, s.day, slots, s.main, seen.current)
+      }
+      remember(slots)
+      markSwapped([...changed])
+      await persist({ ...plan, slots })
+      setNote(res.note)
+    })
+
+  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, changeSettings, setStatus, applyWish, note, clearNote: () => setNote(null), reload: () => run(load) }
+}
