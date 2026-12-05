@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { BackCloses } from './Sheet'
 import * as api from './api'
 import type { Budget, ChatMessage } from './api'
 import { Close, Send, Spark } from './icons'
@@ -97,6 +98,7 @@ export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: 
 
   return (
     <section className="chat-panel" role="dialog" aria-label="Ret planen med Claude">
+      <BackCloses onClose={() => setOpen(false)} />
       <header className="chat-head">
         <Spark />
         <h2>Ret planen med Claude</h2>
