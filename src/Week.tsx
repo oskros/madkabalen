@@ -1,7 +1,8 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
-import { categoryLabel, categoryOf, type Category } from './category'
+import { categoryLabel, categoryOf, proteinsOf, type Category } from './category'
+import { splitSteps } from './steps'
 import { Explore } from './Explore'
 import { Basket, Book, Calendar, Clock, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { ratingOptions, ReviewSheet } from './Notifications'
@@ -31,9 +32,34 @@ const categoryIcon: Record<Category, ComponentType> = {
 }
 
 export function CategoryBadge({ recipe }: { recipe: Recipe }) {
-  const c = categoryOf(recipe)
+  const [c, ...others] = proteinsOf(recipe)
   const Icon = categoryIcon[c]
-  return <span className={`cat-badge cat-${c}`}><Icon />{categoryLabel[c]}</span>
+  return (
+    <span className="cat-badges">
+      <span className={`cat-badge cat-${c}`}><Icon />{categoryLabel[c]}</span>
+      {others.map((o) => {
+        const Other = categoryIcon[o]
+        const label = `Også ${categoryLabel[o].toLowerCase()}`
+        return <span key={o} className={`cat-badge cat-extra cat-${o}`} title={label} aria-label={label} role="img"><Other /></span>
+      })}
+    </span>
+  )
+}
+
+function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
+  return (
+    <div className="dish-tabs" role="tablist" aria-label="Retter">
+      {([['main', 'Ret', main], ['side', 'Tilbehør', side]] as const).map(([key, label, r]) => {
+        const Icon = categoryIcon[categoryOf(r)]
+        return (
+          <button key={key} role="tab" aria-selected={tab === key} className={`dish-tab cat-${categoryOf(r)}`} onClick={() => onTab(key)}>
+            <span className="dish-tab-label"><Icon />{label}</span>
+            <span className="dish-tab-name">{displayName(r.name)}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
 }
 
 export function displayName(name: string) {
@@ -119,7 +145,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
           {plan.slots.map((s) => {
             const cat = s.main ? categoryOf(s.main) : 'other'
             return (
-              <li key={s.day} className={`day cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}`}>
+              <li key={s.day} className={`day${s.main ? ' clickable' : ''} cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}`}>
                 <div className="day-top">
                   <span className="day-num">Dag {s.day}</span>
                   {s.main && <CategoryBadge recipe={s.main} />}
@@ -249,11 +275,13 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
         return (
         <RecipeSheet
           recipe={recipe}
-          header={slot?.side ? (
-            <div className="toggle sheet-tabs" role="tablist">
-              <button role="tab" aria-pressed={recipe === slot.main} aria-selected={recipe === slot.main} onClick={() => setSheet({ day: sheet.day, tab: 'main' })}>Ret</button>
-              <button role="tab" aria-pressed={recipe === slot.side} aria-selected={recipe === slot.side} onClick={() => setSheet({ day: sheet.day, tab: 'side' })}>Tilbehør</button>
-            </div>
+          header={slot?.side && slot.main ? (
+            <SheetTabs main={slot.main} side={slot.side} tab={recipe === slot.side ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} />
+          ) : undefined}
+          footer={slot?.side && recipe === slot.main ? (
+            <button className="link-btn next-dish" onClick={() => setSheet({ day: sheet.day, tab: 'side' })}>
+              Se tilbehøret: <strong>{displayName(slot.side.name)}</strong>
+            </button>
           ) : undefined}
           household={household}
           ready={ready || past}
@@ -425,6 +453,7 @@ export function RecipeSheet(props: {
   onUse?: () => void
   useLabel?: string
   header?: ReactNode
+  footer?: ReactNode
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
@@ -433,6 +462,7 @@ export function RecipeSheet(props: {
     setDetail(null)
     setRating(recipe.rating)
     let live = true
+    document.querySelector('.recipe-sheet .sheet-scroll')?.scrollTo({ top: 0 })
     api.recipeDetail(recipe.id).then((d) => live && setDetail(d)).catch(() => {})
     return () => {
       live = false
@@ -506,8 +536,9 @@ export function RecipeSheet(props: {
             <section className="method">
               <h3>Sådan gør du</h3>
               <ol className="steps">
-                {detail.instructions.map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
+                {splitSteps(detail.instructions).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
               </ol>
+              {props.footer}
             </section>
           )}
         </div>
