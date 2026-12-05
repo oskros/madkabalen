@@ -64,6 +64,18 @@ export async function recipeCards(ids: string[]): Promise<Map<string, Recipe>> {
   return new Map(rows.map((r) => [r.id, r]))
 }
 
+export async function hadInPlan(recipeId: string, beforeWeek: string): Promise<boolean> {
+  const rows = check(
+    await supabase
+      .from('plan_slots')
+      .select('plan_id, plans!inner(week)')
+      .or(`main_id.eq.${recipeId},side_id.eq.${recipeId}`)
+      .lt('plans.week', beforeWeek)
+      .limit(1),
+  )
+  return rows.length > 0
+}
+
 export async function savedWeeks(): Promise<{ week: string; status: 'draft' | 'locked' }[]> {
   return check(await supabase.from('plans').select('week, status').order('week', { ascending: false }))
 }
