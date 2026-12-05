@@ -41,7 +41,7 @@ export type Dish = {
 
 export type Day = { day: number; locked: boolean; main: Dish | null; side: Dish | null }
 
-export type Change = { day: number; part: Part; recipe_id: string; from: string | null; to: string }
+export type Change = { day: number; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
 
 export type Found = { dish: Dish; part: Part }
 
@@ -125,12 +125,35 @@ export function changesBetween(original: Day[], week: Day[]): Change[] {
     const o = original.find((x) => x.day === d.day)
     if (!o || d.locked) continue
     if (d.main && o.main?.id !== d.main.id) {
-      out.push({ day: d.day, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, to: d.main.name })
+      out.push({ day: d.day, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, from_id: o.main?.id ?? null, to: d.main.name })
     } else if (d.side && o.side?.id !== d.side.id) {
-      out.push({ day: d.day, part: 'side', recipe_id: d.side.id, from: o.side?.name ?? null, to: d.side.name })
+      out.push({ day: d.day, part: 'side', recipe_id: d.side.id, from: o.side?.name ?? null, from_id: o.side?.id ?? null, to: d.side.name })
     }
   }
   return out
+}
+
+function listed(words: string[]): string {
+  return words.length > 1 ? `${words.slice(0, -1).join(', ')} og ${words[words.length - 1]}` : words[0]
+}
+
+export function toolStatus(name: string, input: unknown): string {
+  const i = (input ?? {}) as Record<string, unknown>
+  if (name === 'search_recipes') {
+    const words = cleanWords(i.words, 3)
+    if (words.length) return `Søger efter ${listed(words)}…`
+    if (i.vegan === true) return 'Søger veganske retter…'
+    if (i.vegetarian === true) return 'Søger vegetarretter…'
+    if (i.pescetarian === true) return 'Søger fiskeretter…'
+    if (i.part === 'side') return 'Søger tilbehør…'
+    return 'Søger opskrifter…'
+  }
+  if (name === 'replace_dish') {
+    const day = Number.isInteger(i.day) ? (i.day as number) : null
+    if (!day) return 'Bytter en ret…'
+    return i.part === 'side' ? `Bytter tilbehør på dag ${day}…` : `Bytter dag ${day}…`
+  }
+  return 'Tænker…'
 }
 
 export type Snap = { day: number; id: string | null; name: string | null; locked: boolean }

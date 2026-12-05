@@ -68,7 +68,7 @@ export function SettingsLine({ settings, householdAvoid, onOpen }: { settings: S
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ugens ønsker', hint = 'Retter du beholder, bliver ikke byttet.', applyLabel = 'Lav nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ugens ønsker', hint = 'Retter du beholder, bliver ikke byttet.', applyLabel = 'Lav nye forslag', minDays = 1, editing = false }: {
   settings: Settings
   householdAvoid: string[]
   onClose: () => void
@@ -76,18 +76,22 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
   title?: string
   hint?: string
   applyLabel?: string
+  minDays?: number
+  editing?: boolean
 }) {
-  const [s, set] = useState<Settings>({ ...settings, avoid: settings.avoid.filter((a) => !householdAvoid.includes(a)) })
+  const [initial] = useState<Settings>(() => ({ ...settings, avoid: settings.avoid.filter((a) => !householdAvoid.includes(a)) }))
+  const [s, set] = useState<Settings>(initial)
+  const shownHint = editing && s.days < initial.days ? 'Dage uden "Behold" fjernes fra enden af ugen.' : hint
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
   return (
     <Sheet onClose={onClose} label={title}>
       <h2>{title}</h2>
-      <p className="hint">{hint}</p>
+      <p className="hint">{shownHint}</p>
 
       <div className="field">
         <span className="field-label">Dage</span>
         <div className="stepper">
-          <button className="icon-btn" aria-label="Færre dage" disabled={s.days <= 1} onClick={() => set({ ...s, ...clampDiet(s, s.days - 1), days: s.days - 1 })}>−</button>
+          <button className="icon-btn" aria-label="Færre dage" disabled={s.days <= Math.max(1, minDays)} onClick={() => set({ ...s, ...clampDiet(s, s.days - 1), days: s.days - 1 })}>−</button>
           <output>{s.days}</output>
           <button className="icon-btn" aria-label="Flere dage" disabled={s.days >= 7} onClick={() => set({ ...s, days: s.days + 1 })}>+</button>
         </div>
@@ -133,7 +137,6 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
             </div>
           ))}
         </div>
-        <p className="hint diet-rest">{s.days - dietTotal === 0 ? 'Alle dage har et kostvalg.' : `${dayWord(s.days - dietTotal)} uden krav: kød, fisk eller grønt.`}</p>
       </div>
 
       <div className="field">

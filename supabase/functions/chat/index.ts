@@ -29,13 +29,18 @@ Deno.serve(async (req) => {
     return await handle(req)
   } catch (e) {
     console.error('chat failed', e)
-    if (e instanceof Refused) return json(422, { error: 'Claude ville ikke svare på det. Prøv at skrive det anderledes.' })
-    if (e instanceof Anthropic.RateLimitError) return json(503, { error: 'Claude har travlt. Prøv igen om lidt.' })
-    if (e instanceof Anthropic.AuthenticationError) return json(500, { error: 'Claude er ikke sat op endnu.' })
-    if (e instanceof Anthropic.APIError) return json(502, { error: 'Claude svarede ikke. Prøv igen.' })
-    return json(500, { error: 'Det gik galt. Prøv at skrive det anderledes.' })
+    const f = failure(e)
+    return json(f.status, { error: f.error })
   }
 })
+
+function failure(e: unknown): { status: number; error: string } {
+  if (e instanceof Refused) return { status: 422, error: 'Claude ville ikke svare på det. Prøv at skrive det anderledes.' }
+  if (e instanceof Anthropic.RateLimitError) return { status: 503, error: 'Claude har travlt. Prøv igen om lidt.' }
+  if (e instanceof Anthropic.AuthenticationError) return { status: 500, error: 'Claude er ikke sat op endnu.' }
+  if (e instanceof Anthropic.APIError) return { status: 502, error: 'Claude svarede ikke. Prøv igen.' }
+  return { status: 500, error: 'Det gik galt. Prøv at skrive det anderledes.' }
+}
 
 async function budgetOf(db: SupabaseClient) {
   const { data } = await db.rpc('my_llm_budget')
@@ -96,23 +101,63 @@ async function handle(req: Request) {
   const before = (lastReply?.plan_after ?? null) as Snap[] | null
   const client = new Anthropic({ apiKey, maxRetries: 1 })
 
-  const usage = { total: noUsage }
-  let result: { reply: string; changes: Change[]; after: Snap[] }
-  try {
-    const out = await converse({ db: userDb, client, planId, slots, text, settings, history, before, usage })
-    await persist(userDb, planId, out.week, out.changes)
-    result = { reply: out.reply, changes: out.changes, after: snapshot(out.week) }
-  } finally {
-    const { error } = await adminDb.rpc('record_llm_usage', {
-      p_user: userId, p_household: household, p_input: usage.total.input, p_output: usage.total.output,
-      p_cache_read: usage.total.cacheRead, p_cache_write: usage.total.cacheWrite, p_cost: costMicroUsd(usage.total),
-    })
-    if (error) console.error('usage not recorded', error)
+  const work = async (onStatus: (text: string) => void) => {
+    const usage = { total: noUsage }
+    let result: { reply: string; changes: Change[]; after: Snap[] }
+    try {
+      const out = await converse({ db: userDb, client, planId, slots, text, settings, history, before, usage, onStatus })
+      await persist(userDb, planId, out.week, out.changes)
+      result = { reply: out.reply, changes: out.changes, after: snapshot(out.week) }
+    } finally {
+      const { error } = await adminDb.rpc('record_llm_usage', {
+        p_user: userId, p_household: household, p_input: usage.total.input, p_output: usage.total.output,
+        p_cache_read: usage.total.cacheRead, p_cache_write: usage.total.cacheWrite, p_cost: costMicroUsd(usage.total),
+      })
+      if (error) console.error('usage not recorded', error)
+    }
+    const { error: insertError } = await adminDb.from('chat_messages').insert([
+      { plan_id: planId, household_id: household, user_id: userId, role: 'user', content: text, changes: [] },
+      { plan_id: planId, household_id: household, user_id: userId, role: 'assistant', content: result.reply, changes: result.changes, plan_after: result.after },
+    ])
+    if (insertError) throw insertError
+    return { reply: result.reply, changes: result.changes, budget: await budgetOf(userDb) }
   }
-  const { error: insertError } = await adminDb.from('chat_messages').insert([
-    { plan_id: planId, household_id: household, user_id: userId, role: 'user', content: text, changes: [] },
-    { plan_id: planId, household_id: household, user_id: userId, role: 'assistant', content: result.reply, changes: result.changes, plan_after: result.after },
-  ])
-  if (insertError) throw insertError
-  return json(200, { reply: result.reply, changes: result.changes, budget: await budgetOf(userDb) })
+
+  const encoder = new TextEncoder()
+  let listening = true
+  let done: Promise<void> = Promise.resolve()
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      const send = (event: Record<string, unknown>) => {
+        if (!listening) return
+        try {
+          controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`))
+        } catch {
+          listening = false
+        }
+      }
+      done = (async () => {
+        try {
+          const res = await work((status) => send({ type: 'status', text: status }))
+          send({ type: 'done', ...res })
+        } catch (e) {
+          console.error('chat failed', e)
+          send({ type: 'error', error: failure(e).error, budget: await budgetOf(userDb).catch(() => null) })
+        } finally {
+          if (listening) {
+            try {
+              controller.close()
+            } catch {
+              listening = false
+            }
+          }
+        }
+      })()
+    },
+    cancel() {
+      listening = false
+    },
+  })
+  ;(globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(done)
+  return new Response(stream, { headers: { ...corsFor(req), 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache' } })
 }

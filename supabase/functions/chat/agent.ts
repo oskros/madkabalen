@@ -1,7 +1,7 @@
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyText, hostOf, replaceDish, weekIds, weekSummary,
+  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyText, hostOf, replaceDish, toolStatus, weekIds, weekSummary,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Snap, type Usage,
 } from './logic.ts'
 import { dietDays, type Diet } from './diet.ts'
@@ -114,6 +114,7 @@ export type Converse = {
   usage: { total: Usage }
   thinking?: unknown
   effort?: string
+  onStatus?: (text: string) => void
 }
 
 export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; turns: number; week: Day[] }> {
@@ -202,6 +203,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const messages: unknown[] = [{ role: 'user', content: [{ type: 'text', text: context, cache_control: { type: 'ephemeral' } }] }]
   let reply = ''
   let turns = 0
+  ctx.onStatus?.('Tænker…')
   for (let turn = 1; turn <= MAX_TURNS; turn++) {
     turns = turn
     const res = await ctx.client.messages.create({
@@ -230,6 +232,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     }
     const results: unknown[] = []
     for (const call of calls) {
+      ctx.onStatus?.(toolStatus(call.name, call.input))
       const out = await run(call.name, (call.input ?? {}) as Record<string, unknown>)
       results.push({ type: 'tool_result', tool_use_id: call.id, content: out.text, ...(out.error ? { is_error: true } : {}) })
     }
