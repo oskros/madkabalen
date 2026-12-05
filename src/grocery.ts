@@ -124,7 +124,35 @@ export type Item = { key: string; name: string; category: string; amounts: Amoun
 
 const junk = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
 
-type CitrusPart = 'whole' | 'juice' | 'zest' | 'slice'
+// Products close enough to buy as one: the list shows the one that covers every recipe in the group.
+const substitutes: { key: string; members: string[]; buy: (present: Set<string>) => string }[] = [
+  {
+    key: 'fløde', members: ['piskefløde', 'fløde', 'madlavningsfløde', 'madfløde', 'kaffefløde'],
+    buy: (p) => (p.has('piskefløde') || p.has('fløde') ? 'piskefløde' : p.has('madlavningsfløde') || p.has('madfløde') ? 'madlavningsfløde' : 'kaffefløde'),
+  },
+  { key: 'mælk', members: ['mælk', 'sødmælk', 'letmælk', 'minimælk', 'skummetmælk'], buy: () => 'mælk' },
+]
+
+const measures: Record<string, [string, number]> = { g: ['g', 1], kg: ['g', 1000], ml: ['dl', 0.01], cl: ['dl', 0.1], dl: ['dl', 1], l: ['dl', 10] }
+
+export function combineMeasures(amounts: Amount[]): Amount[] {
+  const out: Amount[] = []
+  const totals = new Map<string, number>()
+  const count = new Map<string, number>()
+  for (const a of amounts) if (a.qty !== null && a.unit && measures[a.unit]) count.set(measures[a.unit][0], (count.get(measures[a.unit][0]) ?? 0) + 1)
+  for (const a of amounts) {
+    const m = a.qty !== null && a.unit ? measures[a.unit] : undefined
+    if (!m || (count.get(m[0]) ?? 0) < 2) out.push(a)
+    else totals.set(m[0], (totals.get(m[0]) ?? 0) + a.qty! * m[1])
+  }
+  for (const [base, qty] of totals) {
+    if (base === 'g') out.push(qty >= 1000 ? { qty: qty / 1000, unit: 'kg' } : { qty, unit: 'g' })
+    else out.push(qty >= 10 ? { qty: qty / 10, unit: 'l' } : { qty, unit: 'dl' })
+  }
+  return out
+}
+
+type CitrusPart ='whole' | 'juice' | 'zest' | 'slice'
 const citrusParts: Record<string, [string, CitrusPart]> = {
   citron: ['citron', 'whole'], citronsaft: ['citron', 'juice'], citronjuice: ['citron', 'juice'],
   citronskal: ['citron', 'zest'], citronskræl: ['citron', 'zest'], citronskive: ['citron', 'slice'],
@@ -161,6 +189,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
 
   const items = new Map<string, Item>()
   const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; vague: boolean; category: string; days: number[]; lines: string[] }>()
+  const groupMembers = new Map<string, Set<string>>()
   for (const [recipeId, recipeLines] of byRecipe) {
     const sorted = [...recipeLines].sort((a, b) => a.ingredient_index - b.ingredient_index)
     const variant = isVariantRecipe(sorted)
@@ -178,8 +207,11 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         amount = { qty: p.qty === null ? null : p.qty * factor, unit: p.unit }
         itemText = p.item
       }
-      const name = l.name ?? itemText.split(',')[0].trim().toLowerCase()
-      if (!name) continue
+      const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
+      if (!named) continue
+      const group = substitutes.find((g) => g.members.includes(named))
+      const name = group ? group.key : named
+      if (group) groupMembers.set(group.key, new Set([...(groupMembers.get(group.key) ?? []), named]))
       const day = dayOf.get(recipeId)
       const citrus = citrusParts[name]
       const fruits = citrus ? citrusFruits(citrus[0], citrus[1], amount) : undefined
@@ -215,7 +247,14 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
     items.set(fruit, item)
   }
 
+  for (const [key, members] of groupMembers) {
+    const item = items.get(key)
+    const group = substitutes.find((g) => g.key === key)
+    if (item && group) item.name = group.buy(members)
+  }
+
   for (const item of items.values()) {
+    item.amounts = combineMeasures(item.amounts)
     item.days.sort((a, b) => a - b)
     item.amounts = item.amounts.map((a) => (a.qty === null ? a : { ...a, qty: roundQty(a.qty, a.unit) }))
   }
