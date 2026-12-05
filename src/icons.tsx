@@ -84,3 +84,4 @@ export const Send = () => (
   <svg {...base}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
 )
 export const Down = () => <svg {...base}><path d="m6 9 6 6 6-6" /></svg>
+export const Arrow = () => <svg {...base}><path d="M5 12h14M13 6l6 6-6 6" /></svg>

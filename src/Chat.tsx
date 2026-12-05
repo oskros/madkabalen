@@ -1,21 +1,123 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { BackCloses } from './Sheet'
 import * as api from './api'
-import type { Budget, ChatMessage } from './api'
-import { Close, Send, Spark } from './icons'
+import type { Budget, ChatChange, ChatMessage } from './api'
+import { Arrow, Close, Send, Spark } from './icons'
 import { budgetLeftPct } from '../supabase/functions/chat/logic'
+import { undoState } from './chatUndo'
+import { displayName } from './Week'
+import type { Slot } from './types'
 
 const suggestions = ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']
+const desktop = () => window.matchMedia('(min-width: 760px)').matches
 
-export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: number[]) => Promise<void> }) {
+function useKeyboardInset(panel: RefObject<HTMLElement | null>, open: boolean) {
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!open || !vv) return
+    const update = () => {
+      const el = panel.current
+      if (!el) return
+      const zoomed = Math.abs(vv.scale - 1) > 0.01
+      const inset = zoomed || desktop() ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+      el.style.setProperty('--kb', `${inset}px`)
+      el.style.setProperty('--vvh', `${Math.round(zoomed ? window.innerHeight : vv.height)}px`)
+    }
+    update()
+    vv.addEventListener('resize', update)
+    vv.addEventListener('scroll', update)
+    return () => {
+      vv.removeEventListener('resize', update)
+      vv.removeEventListener('scroll', update)
+    }
+  }, [panel, open])
+}
+
+function useDragToClose(panel: RefObject<HTMLElement | null>, close: () => void) {
+  const drag = useRef<{ id: number; y: number; t: number; dy: number; v: number } | null>(null)
+  const onPointerDown = (e: ReactPointerEvent<HTMLElement>) => {
+    if (desktop() || (e.target as HTMLElement).closest('button')) return
+    drag.current = { id: e.pointerId, y: e.clientY, t: e.timeStamp, dy: 0, v: 0 }
+    e.currentTarget.setPointerCapture(e.pointerId)
+    panel.current?.classList.add('dragging')
+  }
+  const onPointerMove = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current
+    if (!d || d.id !== e.pointerId) return
+    const dy = Math.max(0, e.clientY - d.y)
+    const dt = Math.max(1, e.timeStamp - d.t)
+    d.v = 0.7 * ((dy - d.dy) / dt) + 0.3 * d.v
+    d.dy = dy
+    d.t = e.timeStamp
+    if (panel.current) panel.current.style.transform = dy ? `translateY(${dy}px)` : ''
+  }
+  const onPointerUp = (e: ReactPointerEvent<HTMLElement>) => {
+    const d = drag.current
+    if (!d || d.id !== e.pointerId) return
+    drag.current = null
+    const el = panel.current
+    if (!el) return
+    el.classList.remove('dragging')
+    const height = el.getBoundingClientRect().height
+    if (d.dy > height * 0.25 || (d.v > 0.6 && d.dy > 24)) {
+      el.style.transform = 'translateY(100%)'
+      setTimeout(close, 160)
+    } else {
+      el.style.transform = ''
+    }
+  }
+  return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp }
+}
+
+function ChangeCard({ change, slots, busy, onUndo, onShow }: {
+  change: ChatChange
+  slots: Slot[]
+  busy: boolean
+  onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
+  onShow: (day: number) => void
+}) {
+  const state = undoState(change, slots)
+  const day = state.kind === 'undo' || state.kind === 'kept' ? state.day : change.day
+  return (
+    <li className={`change-card ${state.kind}`}>
+      <button type="button" className="change-body" onClick={() => onShow(day)}>
+        <span className="change-day">Dag {day}{change.part === 'side' ? ', tilbehør' : ''}</span>
+        <span className="change-names">
+          {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
+          <span className="change-to">{displayName(change.to)}</span>
+        </span>
+      </button>
+      {state.kind === 'undo' && (
+        <button type="button" className="change-undo" disabled={busy} onClick={() => onUndo(state.day, change.part, change.from_id!)}>Fortryd</button>
+      )}
+      {state.kind === 'undone' && <span className="change-note">Fortrudt</span>}
+      {state.kind === 'changed' && <span className="change-note">Ændret siden</span>}
+    </li>
+  )
+}
+
+export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
+  planId: string
+  slots: Slot[]
+  busy: boolean
+  onChanged: (days: number[]) => Promise<void>
+  onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
+  onShow: (day: number) => void
+}) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
+  const [status, setStatus] = useState('Tænker…')
   const [error, setError] = useState<string | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLElement>(null)
+  const atBottom = useRef(true)
+  const close = () => setOpen(false)
+  const drag = useDragToClose(panel, close)
+  useKeyboardInset(panel, open)
 
   useEffect(() => {
     setMessages(null)
@@ -28,6 +130,7 @@ export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: 
     Promise.all([api.chatMessages(planId), api.llmBudget()])
       .then(([m, b]) => {
         if (!live) return
+        atBottom.current = true
         setMessages(m)
         setBudget(b)
       })
@@ -38,12 +141,13 @@ export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: 
   }, [open, messages, planId])
 
   useEffect(() => {
-    if (open) field.current?.focus()
+    if (open) atBottom.current = true
+    if (open && window.matchMedia('(hover: hover)').matches) field.current?.focus()
   }, [open])
 
   useLayoutEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight })
-  }, [messages, sending, open])
+    if (atBottom.current) list.current?.scrollTo({ top: list.current.scrollHeight })
+  }, [messages, sending, status, open, error])
 
   useLayoutEffect(() => {
     const el = field.current
@@ -66,26 +170,34 @@ export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: 
     const message = text.trim()
     if (!message || sending || spent) return
     setSending(true)
+    setStatus('Tænker…')
     setError(null)
+    atBottom.current = true
     const mine: ChatMessage = { id: `local-${Date.now()}`, role: 'user', content: message, changes: [], created_at: new Date().toISOString() }
     setMessages((m) => [...(m ?? []), mine])
     setText('')
+    let res: api.ChatResult
     try {
-      const res = await api.chat(planId, message)
-      setMessages((m) => [
-        ...(m ?? []),
-        { id: `local-${Date.now()}-a`, role: 'assistant', content: res.reply, changes: res.changes, created_at: new Date().toISOString() },
-      ])
-      if (res.budget) setBudget(res.budget)
-      await onChanged([...new Set(res.changes.map((c) => c.day))])
+      res = await api.chat(planId, message, setStatus)
     } catch (e) {
       setMessages((m) => (m ?? []).filter((x) => x.id !== mine.id))
       setText(message)
       setError(e instanceof Error ? e.message : String(e))
       if (e instanceof api.ChatError && e.budget) setBudget(e.budget)
-    } finally {
       setSending(false)
+      return
     }
+    if (res.budget) setBudget(res.budget)
+    try {
+      await onChanged([...new Set(res.changes.map((c) => c.day))])
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+    }
+    setMessages((m) => [
+      ...(m ?? []),
+      { id: `local-${Date.now()}-a`, role: 'assistant', content: res.reply, changes: res.changes, created_at: new Date().toISOString() },
+    ])
+    setSending(false)
   }
 
   if (!open) {
@@ -97,15 +209,24 @@ export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: 
   }
 
   return (
-    <section className="chat-panel" role="dialog" aria-label="Ret planen med Claude">
-      <BackCloses onClose={() => setOpen(false)} />
-      <header className="chat-head">
+    <section ref={panel} className="chat-panel" role="dialog" aria-label="Ret planen med Claude">
+      <BackCloses onClose={close} />
+      <header className="chat-head" {...drag}>
+        <span className="chat-grip" aria-hidden="true" />
         <Spark />
         <h2>Ret planen med Claude</h2>
-        <button className="icon-btn quiet" aria-label="Luk" onClick={() => setOpen(false)}><Close /></button>
+        <button className="icon-btn quiet" aria-label="Luk" onClick={close}><Close /></button>
       </header>
 
-      <div className="chat-list" ref={list} aria-live="polite">
+      <div
+        className="chat-list"
+        ref={list}
+        aria-live="polite"
+        onScroll={(e) => {
+          const el = e.currentTarget
+          atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 64
+        }}
+      >
         {messages === null && !error && <p className="chat-hint">Henter samtalen…</p>}
         {messages?.length === 0 && !spent && (
           <div className="chat-intro">
@@ -126,22 +247,28 @@ export function Chat({ planId, onChanged }: { planId: string; onChanged: (days: 
             {m.changes.length > 0 && (
               <ul className="chat-changes">
                 {m.changes.map((c) => (
-                  <li key={`${c.day}-${c.part}`}>
-                    <strong>Dag {c.day}{c.part === 'side' ? ', tilbehør' : ''}:</strong> {c.from ? <><s>{c.from}</s> → </> : null}{c.to}
-                  </li>
+                  <ChangeCard
+                    key={`${c.day}-${c.part}`}
+                    change={c}
+                    slots={slots}
+                    busy={busy || sending}
+                    onUndo={onUndo}
+                    onShow={(day) => {
+                      close()
+                      onShow(day)
+                    }}
+                  />
                 ))}
               </ul>
             )}
           </div>
         ))}
         {sending && (
-          <div className="chat-msg assistant typing" aria-label="Claude skriver">
-            <span /><span /><span />
-          </div>
+          <p className="chat-status" role="status"><span className="chat-pulse" aria-hidden="true" />{status}</p>
         )}
+        {error && <p className="error chat-error">{error}</p>}
       </div>
 
-      {error && <p className="error chat-error">{error}</p>}
       {spent && !error && <p className="chat-spent">Du har brugt dagens Claude-forbrug. Det nulstilles i morgen.</p>}
 
       <form

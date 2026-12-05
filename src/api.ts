@@ -1,6 +1,7 @@
 import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
+import { splitEvents } from './chatStream'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; invite_code: string; invite_expires_at: string; llm_enabled: boolean }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -233,7 +234,7 @@ export async function rate(householdId: string, recipeId: string, rating: number
   )
 }
 
-export type ChatChange = { day: number; part: 'main' | 'side'; recipe_id: string; from: string | null; to: string }
+export type ChatChange = { day: number; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string }
 export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string }
 export type Budget = { spent: number; budget: number }
 export type ChatResult = { reply: string; changes: ChatChange[]; budget: Budget | null }
@@ -255,13 +256,43 @@ export async function llmBudget(): Promise<Budget | null> {
   return rows[0] ? { spent: Number(rows[0].spent_micro_usd), budget: Number(rows[0].budget_micro_usd) } : null
 }
 
-export async function chat(planId: string, text: string): Promise<ChatResult> {
-  const { data, error } = await supabase.functions.invoke('chat', { body: { plan_id: planId, text } })
-  if (error) {
-    const body = await (error as { context?: Response }).context?.json?.().catch(() => null)
-    throw new ChatError(body?.error ?? 'Claude svarede ikke. Prøv igen.', body?.budget ?? null)
+const noAnswer = 'Claude svarede ikke. Prøv igen.'
+
+export async function chat(planId: string, text: string, onStatus: (text: string) => void = () => {}): Promise<ChatResult> {
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
+  const { data: { session } } = await supabase.auth.getSession()
+  let res: Response
+  try {
+    res = await fetch(`${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${session?.access_token ?? key}` },
+      body: JSON.stringify({ plan_id: planId, text }),
+    })
+  } catch {
+    throw new ChatError(noAnswer, null)
   }
-  return data as ChatResult
+  if (!res.ok || (res.headers.get('Content-Type') ?? '').includes('application/json')) {
+    const body = await res.json().catch(() => null)
+    if (!res.ok || !body) throw new ChatError(body?.error ?? noAnswer, body?.budget ?? null)
+    return body as ChatResult
+  }
+  if (!res.body) throw new ChatError(noAnswer, null)
+  const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
+  let buffer = ''
+  for (;;) {
+    const { value, done } = await reader.read().catch(() => ({ value: undefined, done: true }))
+    const { events, rest } = splitEvents(done ? `${buffer}\n` : buffer + (value ?? ''))
+    buffer = rest
+    for (const e of events) {
+      if (e.type === 'status') onStatus(e.text)
+      if (e.type === 'error') throw new ChatError(e.error || noAnswer, (e.budget as Budget | null) ?? null)
+      if (e.type === 'done') {
+        reader.cancel().catch(() => {})
+        return { reply: e.reply, changes: e.changes as ChatChange[], budget: (e.budget as Budget | null) ?? null }
+      }
+    }
+    if (done) throw new ChatError(noAnswer, null)
+  }
 }
 
 export type BrowseQuery = {
@@ -306,4 +337,9 @@ export async function includeSuggestions(limit = 16): Promise<{ name: string; in
 export async function ingredientNames(prefix: string, limit = 12): Promise<string[]> {
   const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, 40), p_limit: limit })) as { name: string }[]
   return rows.map((r) => r.name)
+}
+
+export async function avoidHits(ids: string[], avoid: string[]): Promise<Set<string>> {
+  const rows = check(await supabase.rpc('avoid_hits', { p_ids: ids, p_avoid: avoid })) as string[]
+  return new Set(rows)
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyText, replaceDish, weekSummary,
+  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyText, replaceDish, toolStatus, weekSummary,
   type Day, type Dish, type Found,
 } from '../supabase/functions/chat/logic'
 
@@ -69,8 +69,8 @@ describe('changesBetween', () => {
     replaceDish(week, { day: 2, part: 'side', recipe_id: 's2' }, found)
     replaceDish(week, { day: 3, part: 'main', recipe_id: 'v' }, found)
     expect(changesBetween(plan(), week)).toEqual([
-      { day: 2, part: 'side', recipe_id: 's2', from: 'Ret s1', to: 'Ret s2' },
-      { day: 3, part: 'main', recipe_id: 'v', from: 'Ret c', to: 'Ret v' },
+      { day: 2, part: 'side', recipe_id: 's2', from: 'Ret s1', from_id: 's1', to: 'Ret s2' },
+      { day: 3, part: 'main', recipe_id: 'v', from: 'Ret c', from_id: 'c', to: 'Ret v' },
     ])
   })
 })
@@ -102,5 +102,25 @@ describe('budgetLeftPct', () => {
     expect(budgetLeftPct(19_000, 50_000)).toBe(62)
     expect(budgetLeftPct(60_000, 50_000)).toBe(0)
     expect(budgetLeftPct(10, 0)).toBe(0)
+  })
+})
+
+describe('toolStatus', () => {
+  it('names the first three search words', () => {
+    expect(toolStatus('search_recipes', { part: 'main', words: ['laks', 'Torsk', 'rejer', 'sild'] })).toBe('Søger efter laks, torsk og rejer…')
+    expect(toolStatus('search_recipes', { part: 'main', words: ['fisk'] })).toBe('Søger efter fisk…')
+  })
+  it('falls back to diet, part and a plain search', () => {
+    expect(toolStatus('search_recipes', { part: 'main', vegetarian: true })).toBe('Søger vegetarretter…')
+    expect(toolStatus('search_recipes', { part: 'main', vegan: true, vegetarian: true })).toBe('Søger veganske retter…')
+    expect(toolStatus('search_recipes', { part: 'main', pescetarian: true, words: [] })).toBe('Søger fiskeretter…')
+    expect(toolStatus('search_recipes', { part: 'side' })).toBe('Søger tilbehør…')
+    expect(toolStatus('search_recipes', null)).toBe('Søger opskrifter…')
+  })
+  it('names the day being swapped', () => {
+    expect(toolStatus('replace_dish', { day: 3, part: 'main', recipe_id: 'x' })).toBe('Bytter dag 3…')
+    expect(toolStatus('replace_dish', { day: 2, part: 'side', recipe_id: 'x' })).toBe('Bytter tilbehør på dag 2…')
+    expect(toolStatus('replace_dish', { day: 'tre' })).toBe('Bytter en ret…')
+    expect(toolStatus('mystery', {})).toBe('Tænker…')
   })
 })

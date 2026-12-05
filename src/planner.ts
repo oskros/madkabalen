@@ -1,4 +1,4 @@
-import { dietDays, fitsDiet, type Diet } from '../supabase/functions/chat/diet'
+import { dietDays, fitsDiet, spreadDays, type Diet } from '../supabase/functions/chat/diet'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { hiddenParts } from './hidden'
 
@@ -161,10 +161,55 @@ export function emptySlots(days: number): Slot[] {
 }
 
 export function resize(slots: Slot[], days: number): Slot[] {
-  const kept = slots.filter((s) => s.day <= days)
-  for (let d = kept.length + 1; d <= days; d++) kept.push({ day: d, main: null, side: null, locked: false })
-  return kept
+  let drop = Math.max(0, slots.length - days)
+  const kept: Slot[] = []
+  for (let i = slots.length - 1; i >= 0; i--) {
+    if (drop > 0 && !slots[i].locked) drop--
+    else kept.unshift(slots[i])
+  }
+  const out = kept.map((s, i) => ({ ...s, day: i + 1 }))
+  for (let d = out.length + 1; d <= days; d++) out.push({ day: d, main: null, side: null, locked: false })
+  return out
 }
+
+export type Repairs = { mains: Set<number>; sides: Set<number> }
+
+/** Days whose dish no longer fits the week after its wishes changed; everything else stays as it is. */
+export function settingsRepairs(slots: Slot[], before: Settings, after: Settings, avoidHits: Set<string>): Repairs {
+  const sized = resize(slots, after.days)
+  const mains = new Set<number>()
+  const sides = new Set<number>()
+  const open = (s: Slot) => !s.locked && Boolean(s.main) && !mains.has(s.day)
+  const limit = after.maxMinutes
+  const tighter = limit !== null && (before.maxMinutes === null || limit < before.maxMinutes)
+  for (const s of sized) {
+    if (s.locked || !s.main) continue
+    if ((tighter && s.main.active_minutes > limit) || avoidHits.has(s.main.id)) mains.add(s.day)
+    else if (s.side && avoidHits.has(s.side.id)) sides.add(s.day)
+  }
+
+  const counts = { vegDays: after.vegDays ?? 0, veganDays: after.veganDays ?? 0, pescDays: after.pescDays ?? 0 }
+  const kept = sized.filter((s) => s.main && !mains.has(s.day)).map((s) => ({ day: s.day, dish: dishDiet(s.main!) }))
+  const diets = dietDays(after.days, counts, kept)
+  const short = counts.vegDays + counts.veganDays + counts.pescDays - diets.size
+  if (short > 0) for (const d of spreadDays(sized.filter((s) => open(s) && !diets.has(s.day)).map((s) => s.day), short)) mains.add(d)
+
+  const added = (after.include ?? []).filter((i) => !(before.include ?? []).includes(i))
+  const remaining = sized.map((s) => (mains.has(s.day) ? { ...s, main: null, side: null } : s))
+  const free = remaining.filter((s) => !s.locked && !s.main).length
+  const need = missingIncludes(remaining, added).length - free
+  if (need > 0) {
+    const order = [...sized.filter((s) => open(s) && !diets.has(s.day)), ...sized.filter((s) => open(s) && diets.has(s.day))]
+    for (const s of order.slice(0, need)) mains.add(s.day)
+  }
+
+  if (after.sides === 'always' && before.sides !== 'always') {
+    for (const s of sized) if (open(s) && !s.side) sides.add(s.day)
+  }
+  return { mains, sides }
+}
+
+export const lockedCount = (slots: Slot[]) => slots.filter((s) => s.locked).length
 
 export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip = new Set<string>()): Slot[] {
   const next: Slot[] = resize(slots, settings.days).map((s) => (s.locked ? s : { ...s, main: null, side: null }))

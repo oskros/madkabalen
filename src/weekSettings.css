@@ -5,4 +5,3 @@
 .diet-row small { color: var(--muted); font-size: 0.8rem; }
 .diet-row .stepper { gap: 10px; }
 .diet-row .stepper output { font-size: 1.15rem; }
-.diet-rest { margin-top: 8px; }

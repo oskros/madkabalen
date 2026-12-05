@@ -12,7 +12,7 @@ import { StarRating, StarsShown } from './Stars'
 import { Chat } from './Chat'
 import { GroceryList, type GroceryState } from './Grocery'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
-import { missingIncludes, weekDiets } from './planner'
+import { lockedCount, missingIncludes, weekDiets } from './planner'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './avoid'
@@ -126,6 +126,14 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   const { plan, loading, busy, error, swapped } = state
   const [sheet, setSheet] = useState<null | 'settings' | 'delete' | { create: Settings } | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
   const [picking, setPicking] = useState<number | null>(null)
+  const [flash, setFlash] = useState<number | null>(null)
+  const showDay = (day: number) => {
+    setTimeout(() => {
+      document.querySelector(`.days > li[data-day="${day}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      setFlash(day)
+      setTimeout(() => setFlash((f) => (f === day ? null : f)), 1600)
+    }, 60)
+  }
   const ready = plan?.status === 'locked'
   const past = week < isoWeek()
   const editable = Boolean(plan) && !ready && !past
@@ -209,7 +217,8 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                 return (
                   <li
                     key={s.day}
-                    className={`day${s.main ? ' clickable' : ''} cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
+                    data-day={s.day}
+                    className={`day${flash === s.day ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
                     style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
                   >
                     <div className="day-top">
@@ -323,6 +332,10 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           settings={plan.settings}
           householdAvoid={household.avoid}
           title="Tilpas ugen"
+          hint="Kun retter der ikke længere passer, bliver byttet."
+          applyLabel="Gem"
+          editing
+          minDays={lockedCount(plan.slots)}
           onClose={() => setSheet(null)}
           onApply={(s) => {
             setSheet(null)
@@ -425,7 +438,16 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           </div>
         </div>
       )}
-      {!list && editable && plan?.id && household.llm_enabled && <Chat planId={plan.id} onChanged={state.afterChat} />}
+      {!list && editable && plan?.id && household.llm_enabled && (
+        <Chat
+          planId={plan.id}
+          slots={plan.slots}
+          busy={busy}
+          onChanged={state.afterChat}
+          onUndo={(day, part, recipeId) => state.putBack(day, part, recipeId)}
+          onShow={showDay}
+        />
+      )}
     </>
   )
 }
