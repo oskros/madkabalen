@@ -12,15 +12,15 @@ const amountOf = (lines: Line[], name: string) => {
 }
 
 describe('citrus in the shopping list', () => {
-  it('turns juice and zest into whole lemons, sharing a lemon between juice and zest', () => {
+  it('turns juice and zest into whole lemons, taking the zest from lemons bought for other uses', () => {
     const lines = [
       line('a', 0, '2 citroner', 'citron'),
-      line('b', 0, 'saft af 1 citron', 'citronsaft'),
+      line('b', 0, '1 citron, saften', 'citronsaft'),
       line('c', 0, '1½ spsk revet citronskal', 'citronskal'),
     ]
     const items = list(lines)
     expect(items.map((i) => i.name)).toEqual(['citron'])
-    expect(formatAmounts(items[0].amounts)).toBe('4 stk')
+    expect(formatAmounts(items[0].amounts)).toBe('3 stk')
     expect(items[0].days).toEqual([1, 2, 3])
     expect(items[0].lines).toHaveLength(3)
   })
@@ -36,5 +36,9 @@ describe('citrus in the shopping list', () => {
     const items = list([line('a', 0, 'citronsaft', 'citronsaft')])
     expect(items.map((i) => i.name)).toEqual(['citron'])
     expect(items[0].amounts).toEqual([{ qty: null, unit: null }])
+  })
+  it('cannot take zest from sliced lemons', () => {
+    const lines = [line('a', 0, '8 citronskiver', 'citronskive'), line('b', 0, '1 spsk citronskal', 'citronskal')]
+    expect(amountOf(lines, 'citron')).toBe('2 stk')
   })
 })
