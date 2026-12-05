@@ -409,6 +409,16 @@ export function Tabs({ current }: { current: Tab }) {
   )
 }
 
+function DishPhoto({ src, alt }: { src: string; alt: string }) {
+  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading')
+  if (state === 'failed' || !src.startsWith('https://')) return null
+  return (
+    <div className={`dish-photo${state === 'loaded' ? ' loaded' : ''}`}>
+      <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setState('loaded')} onError={() => setState('failed')} />
+    </div>
+  )
+}
+
 export function RecipeSheet(props: {
   recipe: Recipe
   household: Household
@@ -453,6 +463,7 @@ export function RecipeSheet(props: {
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet">
       {props.header}
+      {detail?.id === recipe.id && detail.image_url && <DishPhoto key={detail.image_url} src={detail.image_url} alt={displayName(recipe.name)} />}
       {props.header ? (
         proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>
       ) : (

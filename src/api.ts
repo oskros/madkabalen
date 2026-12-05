@@ -15,6 +15,7 @@ export type RecipeDetail = {
   passive_minutes: number | null
   ingredients: { item: string }[] | null
   instructions: string[] | null
+  image_url: string | null
 }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
@@ -185,7 +186,7 @@ export async function recipeDetail(id: string): Promise<RecipeDetail> {
   return check(
     await supabase
       .from('recipes')
-      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions')
+      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, image_url')
       .eq('id', id)
       .single(),
   )
