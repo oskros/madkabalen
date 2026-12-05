@@ -1,4 +1,5 @@
 import type { Recipe } from './types'
+import type { Diet } from '../supabase/functions/chat/diet'
 
 export type Category = 'pork' | 'meat' | 'poultry' | 'fish' | 'vegetarian' | 'vegan' | 'other'
 
@@ -56,4 +57,10 @@ export function proteinsOf(r: Recipe): Category[] {
 
 export function categoryOf(r: Recipe): Category {
   return proteinsOf(r)[0]
+}
+
+const dietCategory: Record<Diet, Category> = { veg: 'vegetarian', vegan: 'vegan', pesc: 'fish' }
+
+export function dietDiffers(diet: Diet | undefined, category: Category): boolean {
+  return diet !== undefined && dietCategory[diet] !== category
 }

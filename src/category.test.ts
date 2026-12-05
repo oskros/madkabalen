@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryOf, proteinsOf } from './category'
+import { categoryOf, dietDiffers, proteinsOf } from './category'
 import type { Recipe } from './types'
 
 function r(name: string, proteins: string[], heroes: string[] = [], veg = false): Recipe {
@@ -48,5 +48,22 @@ describe('proteinsOf', () => {
 
   it('gives vegetarian dishes a single category', () => {
     expect(proteinsOf(r('Linsesuppe', [], [], true))).toEqual(['vegetarian'])
+  })
+})
+
+describe('dietDiffers', () => {
+  it('is quiet when the dish matches the day rule or there is no rule', () => {
+    expect(dietDiffers('veg', 'vegetarian')).toBe(false)
+    expect(dietDiffers('vegan', 'vegan')).toBe(false)
+    expect(dietDiffers('pesc', 'fish')).toBe(false)
+    for (const c of ['pork', 'meat', 'poultry', 'fish', 'vegetarian', 'vegan', 'other'] as const) expect(dietDiffers(undefined, c)).toBe(false)
+  })
+
+  it('flags a dish whose tag is not the day rule', () => {
+    expect(dietDiffers('veg', 'vegan')).toBe(true)
+    expect(dietDiffers('pesc', 'vegetarian')).toBe(true)
+    expect(dietDiffers('pesc', 'vegan')).toBe(true)
+    expect(dietDiffers('vegan', 'vegetarian')).toBe(true)
+    expect(dietDiffers('veg', 'fish')).toBe(true)
   })
 })
