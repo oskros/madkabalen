@@ -11,6 +11,11 @@ export function inviteLink(code: string) {
 export function Household({ household, onChange }: { household: H; onChange: () => void }) {
   const [peopleFailed, setPeopleFailed] = useState(false)
   const [people, setPeople] = useState<Member[]>([])
+  const [removing, setRemoving] = useState<Member | null>(null)
+  const [expires, setExpires] = useState(household.invite_expires_at)
+  const loadPeople = () => api.members().then(setPeople).catch(() => setPeopleFailed(true))
+  const amCreator = people.some((p) => p.is_me && p.is_creator)
+  const expired = new Date(expires) < new Date()
   const [name, setName] = useState(household.name)
   const [code, setCode] = useState(household.invite_code)
   const [msg, setMsg] = useState<string | null>(null)
@@ -23,7 +28,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
   }
 
   useEffect(() => {
-    api.members().then(setPeople).catch(() => setPeopleFailed(true))
+    loadPeople()
   }, [household.id])
 
   const share = async () => {
@@ -68,17 +73,60 @@ export function Household({ household, onChange }: { household: H; onChange: () 
           <p className="hint" style={{ margin: 0 }}>Indkøbslisten regner mængderne ud fra det.</p>
         </div>
 
+        {people.length > 0 && (
+          <div className="card stack">
+            <strong>Med i husstanden</strong>
+            {people.map((p) => (
+              <div key={p.user_id} className="person">
+                <span>
+                  {p.name}
+                  {p.is_me ? ' (dig)' : ''}
+                </span>
+                {amCreator && !p.is_me && (
+                  <button className="btn small" onClick={() => setRemoving(p)}>Fjern</button>
+                )}
+              </div>
+            ))}
+            {removing && (
+              <div className="stack">
+                <span>Fjern {removing.name}? De mister adgang til planer og indkøbsliste, og invitationskoden skiftes.</span>
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button className="btn" onClick={() => setRemoving(null)}>Annuller</button>
+                  <button
+                    className="btn danger"
+                    onClick={async () => {
+                      await api.removeMember(removing.user_id)
+                      setRemoving(null)
+                      setMsg(`${removing.name} er fjernet. Invitationskoden er skiftet.`)
+                      loadPeople()
+                      onChange()
+                    }}
+                  >
+                    Fjern
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         <div className="card stack">
           <strong>Inviter nogen</strong>
           <p className="hint" style={{ margin: 0 }}>Dem du inviterer, ser og retter i samme plan og indkøbsliste.</p>
           <div className="code">{code}</div>
+          <p className="hint" style={{ margin: 0 }}>
+            {expired
+              ? 'Koden er udløbet. Lav en ny.'
+              : `Virker til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}.`}
+          </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn primary small" onClick={share}>Del link</button>
+            <button className="btn primary small" onClick={share} disabled={expired}>Del link</button>
             <button
               className="btn small"
               onClick={async () => {
                 setCode(await api.newInviteCode())
-                setMsg('Den gamle kode virker ikke længere.')
+                setExpires(new Date(Date.now() + 7 * 864e5).toISOString())
+                setMsg('Ny kode. Den gamle virker ikke længere.')
               }}
             >
               Ny kode

@@ -191,6 +191,8 @@ textarea { min-height: 96px; resize: vertical; }
 .brand-sub { color: var(--muted); margin: 0; }
 .stack { display: grid; gap: 12px; }
 .card { background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 18px; }
+.person { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 36px; }
+.person + .person { border-top: 1px solid var(--line); padding-top: 8px; }
 .code { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 .toast {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 150px); transform: translateX(-50%);

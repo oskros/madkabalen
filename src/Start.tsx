@@ -6,8 +6,17 @@ export function pendingJoinCode(): string | null {
   return new URLSearchParams(location.search).get('join')
 }
 
+function signInError() {
+  const params = new URLSearchParams(location.search + '&' + location.hash.slice(1))
+  const description = params.get('error_description')
+  if (!description) return null
+  return description.includes('saving new user')
+    ? 'Din konto er ikke på listen endnu. Bed den der inviterede dig om at tilføje den.'
+    : 'Login mislykkedes. Prøv igen.'
+}
+
 export function Login() {
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(signInError)
   const google = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -63,6 +72,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       const known: Record<string, string> = {
         'unknown invite code': 'Koden findes ikke. Tjek den, eller bed om en ny.',
         'already in a household': 'Du er allerede med i en husstand.',
+        'invite code expired': 'Linket er udløbet. Bed om et nyt.',
       }
       console.error(err)
       setError(known[err instanceof Error ? err.message : ''] ?? 'Det gik ikke. Prøv igen.')

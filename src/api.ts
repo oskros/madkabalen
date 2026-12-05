@@ -2,8 +2,8 @@ import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
 
-export type Household = { id: string; name: string; servings: number; invite_code: string; llm_enabled: boolean }
-export type Member = { user_id: string; joined_at: string }
+export type Household = { id: string; name: string; servings: number; invite_code: string; invite_expires_at: string; llm_enabled: boolean }
+export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type Plan = { id: string | null; week: string; status: 'draft' | 'locked'; settings: Settings; slots: Slot[] }
 export type RecipeDetail = {
   id: string
@@ -25,12 +25,12 @@ function check<T>(res: { data: T; error: { message: string } | null }): NonNulla
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, invite_code, llm_enabled').limit(1))
+  const rows = check(await supabase.from('households').select('id, name, servings, invite_code, invite_expires_at, llm_enabled').limit(1))
   return rows[0] ?? null
 }
 
 export async function members(): Promise<Member[]> {
-  return check(await supabase.from('household_members').select('user_id, joined_at').order('joined_at'))
+  return check(await supabase.rpc('household_people')) as Member[]
 }
 
 export async function createHousehold(name: string) {
@@ -39,6 +39,10 @@ export async function createHousehold(name: string) {
 
 export async function joinHousehold(code: string) {
   check(await supabase.rpc('join_household', { p_code: code }))
+}
+
+export async function removeMember(userId: string) {
+  check(await supabase.rpc('remove_member', { p_user: userId }))
 }
 
 export async function leaveHousehold() {
