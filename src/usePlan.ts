@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
 import { fillPlan, pickSide, reshuffleDay } from './planner'
+import { isoWeek } from './week'
 import { supabase } from './supabase'
 import type { Pools, Settings, Slot } from './types'
 
@@ -11,9 +12,12 @@ export function usePlan(householdId: string, week: string) {
   const [error, setError] = useState<string | null>(null)
   const [swapped, setSwapped] = useState<Set<number>>(new Set())
   const [note, setNote] = useState<string | null>(null)
+  const [wishesLeft, setWishesLeft] = useState<number | null>(null)
   const pools = useRef<{ key: string; pools: Pools } | null>(null)
   const seen = useRef<Set<string>>(new Set())
   const lastSave = useRef(0)
+  const currentWeek = useRef(week)
+  currentWeek.current = week
 
   const getPools = useCallback(async (settings: Settings, fresh = false) => {
     const key = JSON.stringify(settings)
@@ -25,6 +29,7 @@ export function usePlan(householdId: string, week: string) {
 
   const persist = useCallback(
     async (next: Plan) => {
+      if (next.week !== currentWeek.current) return
       setPlan(next)
       lastSave.current = Date.now()
       const id = await api.savePlan(householdId, next)
@@ -75,9 +80,11 @@ export function usePlan(householdId: string, week: string) {
 
   const load = useCallback(async () => {
     const loaded = await api.loadPlan(week)
+    if (week !== currentWeek.current) return
     remember(loaded.slots)
-    if (loaded.slots.length === 0) await generate(loaded, loaded.settings)
-    else setPlan(loaded)
+    if (loaded.slots.length > 0) setPlan(loaded)
+    else if (week >= isoWeek()) await generate(loaded, loaded.settings)
+    else setPlan(null)
   }, [week, generate])
 
   useEffect(() => {
@@ -89,7 +96,8 @@ export function usePlan(householdId: string, week: string) {
   useEffect(() => {
     if (!plan?.id) return
     const reloadIfRemote = () => {
-      if (Date.now() - lastSave.current > 2000) api.loadPlan(week).then(setPlan).catch(() => {})
+      if (Date.now() - lastSave.current > 2000)
+        api.loadPlan(week).then((p) => week === currentWeek.current && setPlan(p)).catch(() => {})
     }
     const channel = supabase
       .channel(`plan-${plan.id}`)
@@ -142,8 +150,9 @@ export function usePlan(householdId: string, week: string) {
       remember(slots)
       markSwapped([...changed])
       await persist({ ...plan, slots })
-      setNote(res.note)
+      setNote(`Claude: ${res.note}`)
+      setWishesLeft(res.remaining)
     })
 
-  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, changeSettings, setStatus, applyWish, note, clearNote: () => setNote(null), reload: () => run(load) }
+  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
 }

@@ -49,7 +49,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
   return (
     <>
       <div className="page-head">
-        <h1 className="page-title">Husstand</h1>
+        <h1 className="page-title">Familie</h1>
         <button className="link-btn" onClick={() => supabase.auth.signOut()}>Log ud</button>
       </div>
 
@@ -107,7 +107,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
 
         {people.length > 0 && (
           <div className="card stack">
-            <strong>Med i husstanden</strong>
+            <strong>Med i familien</strong>
             {people.map((p) => (
               <div key={p.user_id} className="person">
                 <span>
@@ -171,7 +171,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
         <div className="danger-zone stack">
           {!confirmLeave ? (
             <button className="link-btn" style={{ color: 'var(--danger)', justifySelf: 'start' }} onClick={() => setConfirmLeave(true)}>
-              Forlad husstanden
+              Forlad familien
             </button>
           ) : (
             <form
@@ -186,10 +186,10 @@ export function Household({ household, onChange }: { household: H; onChange: () 
               <strong>Forlad {household.name}</strong>
               <span>
                 {peopleFailed
-                  ? 'Er du den sidste, bliver husstanden og alle dens planer slettet.'
+                  ? 'Er du den sidste, bliver familien og alle dens planer slettet.'
                   : people.length === 1
-                    ? 'Du er den sidste. Husstanden og alle dens planer bliver slettet, og det kan ikke fortrydes.'
-                    : 'Du mister adgang til husstandens planer og skal inviteres igen for at komme tilbage.'}
+                    ? 'Du er den sidste. Familien og alle dens planer bliver slettet, og det kan ikke fortrydes.'
+                    : 'Du mister adgang til familiens planer og skal inviteres igen for at komme tilbage.'}
               </span>
               <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
               <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
@@ -204,7 +204,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
 
       <div className="bar">
         <div className="bar-inner">
-          <Tabs current="husstand" />
+          <Tabs current="familie" />
         </div>
       </div>
     </>

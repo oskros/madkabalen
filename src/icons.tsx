@@ -12,7 +12,7 @@ export const Shuffle = () => (
 export const Left = () => <svg {...base}><path d="m15 18-6-6 6-6" /></svg>
 export const Right = () => <svg {...base}><path d="m9 18 6-6-6-6" /></svg>
 export const Spark = () => (
-  <svg {...base}><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6" /></svg>
+  <svg {...base}><path d="M10 3.5 11.8 8.2 16.5 10 11.8 11.8 10 16.5 8.2 11.8 3.5 10 8.2 8.2Z" /><path d="M18 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" /></svg>
 )
 export const Calendar = () => (
   <svg {...base}><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></svg>
@@ -25,4 +25,13 @@ export const House = () => (
 )
 export const Loader = () => (
   <svg {...base} className="spin"><path d="M12 3a9 9 0 1 0 9 9" /></svg>
+)
+export const Sliders = () => (
+  <svg {...base}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
+)
+export const Search = () => (
+  <svg {...base}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+)
+export const Book = () => (
+  <svg {...base}><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z" /><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3" /></svg>
 )

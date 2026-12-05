@@ -141,7 +141,7 @@ export function Grocery({ plan, household }: { plan: Plan | null; household: Hou
 
         {view === 'ret' &&
           dishes.map((d) => (
-            <section className="gcard dish" key={d.day}>
+            <section className="gcard dish-card" key={d.day}>
               {d.parts.map((p, i) => (
                 <div key={p.recipe.id} className="dish-part">
                   <h2>

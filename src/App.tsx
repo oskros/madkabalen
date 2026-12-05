@@ -2,6 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H } from './api'
+import { Explore } from './Explore'
 import { Grocery } from './Grocery'
 import { Household } from './Household'
 import { Login, Onboarding, pendingJoinCode } from './Start'
@@ -10,10 +11,10 @@ import { usePlan } from './usePlan'
 import { Week } from './Week'
 import { isoWeek } from './week'
 
-type Tab = 'uge' | 'indkob' | 'husstand'
+type Tab = 'uge' | 'opskrifter' | 'indkob' | 'familie'
 
 function useTab(): Tab {
-  const read = () => (['uge', 'indkob', 'husstand'].includes(location.hash.slice(1)) ? (location.hash.slice(1) as Tab) : 'uge')
+  const read = () => (['uge', 'opskrifter', 'indkob', 'familie'].includes(location.hash.slice(1)) ? (location.hash.slice(1) as Tab) : 'uge')
   const [tab, setTab] = useState<Tab>(read)
   useEffect(() => {
     const on = () => {
@@ -49,7 +50,7 @@ function SignedIn() {
   }, [])
   useEffect(load, [load])
 
-  if (error) return <main className="app center"><p className="error">Kunne ikke hente din husstand. Tjek forbindelsen og prøv igen.</p></main>
+  if (error) return <main className="app center"><p className="error">Kunne ikke hente din familie. Tjek forbindelsen og prøv igen.</p></main>
   if (household === undefined) return null
   if (!household) return <Onboarding onDone={load} />
   if (pendingJoinCode()) return <AlreadyMember household={household} onDone={load} />
@@ -60,7 +61,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
   return (
     <main className="app center">
       <h1 className="brand">Madplan</h1>
-      <p className="brand-sub">Du er allerede med i {household.name}. Vil du skifte, så forlad husstanden under Husstand først.</p>
+      <p className="brand-sub">Du er allerede med i {household.name}. Vil du skifte, så forlad familien under Familie først.</p>
       <button
         className="btn primary"
         style={{ marginTop: 16 }}
@@ -80,10 +81,11 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   const [week, setWeek] = useState(isoWeek())
   const state = usePlan(household.id, week)
   return (
-    <main className={`app${tab === 'indkob' ? ' wide' : ''}`}>
+    <main className={`app${tab !== 'familie' ? ' wide' : ''}`}>
       {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} />}
+      {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indkob' && <Grocery plan={state.plan} household={household} />}
-      {tab === 'husstand' && <Household household={household} onChange={reload} />}
+      {tab === 'familie' && <Household household={household} onChange={reload} />}
     </main>
   )
 }

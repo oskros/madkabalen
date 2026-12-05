@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
-import { Left, Loader, Lock, Right, Shuffle, Spark, Unlock } from './icons'
+import { Left, Loader, Lock, Right, Shuffle, Sliders, Spark, Unlock } from './icons'
 import { isVariantRecipe, pickServingVariants, recipeServings } from './grocery'
 import { seasonInPlan } from './planner'
 import { Sheet } from './Sheet'
 import type { Recipe, Settings } from './types'
 import type { usePlan } from './usePlan'
-import { shiftWeek, weekNumber, weekRange } from './week'
+import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
 type PlanState = ReturnType<typeof usePlan>
 
@@ -21,7 +21,7 @@ const avoidOptions = [
 ]
 
 export function displayName(name: string) {
-  return name.replace(/\s*\(\d+\s*pers\.?\)\s*$/i, '')
+  return name.replace(/\s*\(\d+(?:\s*-\s*\d+)?\s*pers\.?\)\s*$/i, '')
 }
 
 function safeUrl(url: string | null) {
@@ -39,16 +39,16 @@ function minutes(r: Recipe) {
 
 export function Week({ state, week, setWeek, household }: { state: PlanState; week: string; setWeek: (w: string) => void; household: Household }) {
   const { plan, busy, error, swapped } = state
-  const [sheet, setSheet] = useState<null | 'settings' | 'wish' | { recipe: Recipe; day: number }>(null)
+  const [sheet, setSheet] = useState<null | 'settings' | 'wish' | 'weeks' | { recipe: Recipe; day: number }>(null)
   const locked = plan?.status === 'locked'
 
   return (
     <>
       <header className="week-head">
-        <div>
+        <button className="week-title-btn" onClick={() => setSheet('weeks')} aria-label="Vælg en gemt uge">
           <h1 className="week-title">Uge {weekNumber(week)}</h1>
           <p className="week-sub">{weekRange(week)}{locked ? ', låst' : ''}</p>
-        </div>
+        </button>
         <div className="week-nav">
           <button className="icon-btn quiet" aria-label="Forrige uge" onClick={() => setWeek(shiftWeek(week, -1))}><Left /></button>
           <button className="icon-btn quiet" aria-label="Næste uge" onClick={() => setWeek(shiftWeek(week, 1))}><Right /></button>
@@ -59,12 +59,19 @@ export function Week({ state, week, setWeek, household }: { state: PlanState; we
       {plan && !locked && household.llm_enabled && (
         <button className="wish-field" onClick={() => setSheet('wish')} disabled={busy}>
           <Spark />
-          <span>Ønske, fx noget asiatisk til dag 3</span>
+          <span>Spørg Claude, fx noget asiatisk til dag 3</span>
         </button>
       )}
       <Review week={shiftWeek(week, -1)} household={household} />
 
-      {!plan && <p className="hint">{busy ? 'Finder retter…' : error}</p>}
+      {!plan && busy && <p className="hint">Finder retter…</p>}
+      {!plan && !busy && error && <p className="error">{error}</p>}
+      {!plan && !busy && !error && (
+        <div className="empty-week">
+          <p>Ingen plan for uge {weekNumber(week)}.</p>
+          <button className="link-btn" onClick={() => setSheet('weeks')}>Se gemte uger</button>
+        </div>
+      )}
       {plan && (
         <ol className="days">
           {plan.slots.map((s) => (
@@ -123,6 +130,16 @@ export function Week({ state, week, setWeek, household }: { state: PlanState; we
         </div>
       </div>
 
+      {sheet === 'weeks' && (
+        <WeeksSheet
+          current={week}
+          onPick={(w) => {
+            setWeek(w)
+            setSheet(null)
+          }}
+          onClose={() => setSheet(null)}
+        />
+      )}
       {sheet === 'settings' && plan && (
         <SettingsSheet
           settings={plan.settings}
@@ -134,7 +151,7 @@ export function Week({ state, week, setWeek, household }: { state: PlanState; we
         />
       )}
       {sheet === 'wish' && plan && (
-        <WishSheet
+        <WishSheet left={state.wishesLeft}
           onClose={() => setSheet(null)}
           onWish={(text) => {
             setSheet(null)
@@ -161,23 +178,58 @@ export function Week({ state, week, setWeek, household }: { state: PlanState; we
   )
 }
 
+function WeeksSheet({ current, onPick, onClose }: { current: string; onPick: (w: string) => void; onClose: () => void }) {
+  const [weeks, setWeeks] = useState<{ week: string; status: 'draft' | 'locked' }[] | null>(null)
+  useEffect(() => {
+    api.savedWeeks().then(setWeeks).catch(() => setWeeks([]))
+  }, [])
+  const thisWeek = isoWeek()
+  const list = weeks && !weeks.some((w) => w.week === thisWeek) ? [{ week: thisWeek, status: null }, ...weeks] : weeks
+  return (
+    <Sheet onClose={onClose} label="Gemte uger">
+      <h2>Gemte uger</h2>
+      {!list && <p className="hint">Henter…</p>}
+      <ul className="week-list">
+        {list?.map((w) => (
+          <li key={w.week}>
+            <button onClick={() => onPick(w.week)} aria-current={w.week === current ? 'true' : undefined}>
+              <span>
+                Uge {weekNumber(w.week)}
+                <span className="hint" style={{ marginLeft: 8 }}>{weekRange(w.week)}{w.week.slice(0, 4) !== thisWeek.slice(0, 4) ? ` ${w.week.slice(0, 4)}` : ''}</span>
+              </span>
+              <span className={`status${w.status === 'locked' ? ' locked' : ''}`}>
+                {w.week === thisWeek ? 'Denne uge' : w.status === 'locked' ? 'Låst' : 'Kladde'}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
+  )
+}
+
 function Chips({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
   const avoid = settings.avoid.map((a) => avoidOptions.find((o) => o.value === a)?.label.toLowerCase() ?? a)
+  const parts = [
+    `${settings.days} dage`,
+    settings.maxMinutes ? `højst ${settings.maxMinutes} min` : null,
+    settings.vegDays ? `${settings.vegDays} vegetar` : null,
+    avoid.length ? `uden ${avoid.join(', ')}` : null,
+  ].filter(Boolean)
   return (
-    <div className="chips">
-      <button className="chip" onClick={onOpen}>{settings.days} dage</button>
-      <button className="chip" onClick={onOpen}>{settings.maxMinutes ? `Højst ${settings.maxMinutes} min` : 'Ingen tidsgrænse'}</button>
-      <button className={`chip${settings.vegDays ? ' on' : ''}`} onClick={onOpen}>{settings.vegDays ? `${settings.vegDays} vegetar` : 'Vegetar'}</button>
-      <button className={`chip${avoid.length ? ' on' : ''}`} onClick={onOpen}>{avoid.length ? `Undgå ${avoid.join(', ')}` : 'Undgå'}</button>
+    <div className="settings-line">
+      <span>{parts.join(', ')}</span>
+      <button className="link-btn with-icon" onClick={onOpen}><Sliders />Tilpas</button>
     </div>
   )
 }
 
-export function Tabs({ current }: { current: 'uge' | 'indkob' | 'husstand' }) {
+export function Tabs({ current }: { current: 'uge' | 'opskrifter' | 'indkob' | 'familie' }) {
   const tabs = [
     { id: 'uge', label: 'Uge', icon: 'calendar' },
+    { id: 'opskrifter', label: 'Opskrifter', icon: 'book' },
     { id: 'indkob', label: 'Indkøb', icon: 'basket' },
-    { id: 'husstand', label: 'Husstand', icon: 'house' },
+    { id: 'familie', label: 'Familie', icon: 'house' },
   ] as const
   return (
     <nav className="tabs">
@@ -191,9 +243,9 @@ export function Tabs({ current }: { current: 'uge' | 'indkob' | 'husstand' }) {
   )
 }
 
-import { Basket, Calendar, House } from './icons'
-function TabIcon({ name }: { name: 'calendar' | 'basket' | 'house' }) {
-  return name === 'calendar' ? <Calendar /> : name === 'basket' ? <Basket /> : <House />
+import { Basket, Book, Calendar, House } from './icons'
+function TabIcon({ name }: { name: 'calendar' | 'book' | 'basket' | 'house' }) {
+  return name === 'calendar' ? <Calendar /> : name === 'book' ? <Book /> : name === 'basket' ? <Basket /> : <House />
 }
 
 function SettingsSheet({ settings, onClose, onApply }: { settings: Settings; onClose: () => void; onApply: (s: Settings) => void }) {
@@ -267,12 +319,15 @@ function SettingsSheet({ settings, onClose, onApply }: { settings: Settings; onC
   )
 }
 
-function WishSheet({ onClose, onWish }: { onClose: () => void; onWish: (text: string) => void }) {
+function WishSheet({ onClose, onWish, left }: { onClose: () => void; onWish: (text: string) => void; left: number | null }) {
   const [text, setText] = useState('')
   return (
-    <Sheet onClose={onClose} label="Ønske">
-      <h2>Hvad har I lyst til?</h2>
-      <p className="hint">Skriv det, som du ville sige det. Låste dage bliver ikke rørt.</p>
+    <Sheet onClose={onClose} label="Spørg Claude">
+      <h2 className="ai-title"><Spark />Spørg Claude</h2>
+      <p className="hint">
+        Claude bytter retter på de ulåste dage ud fra det, du skriver.
+        {left !== null ? ` ${left} ${left === 1 ? 'forespørgsel' : 'forespørgsler'} tilbage i dag.` : ''}
+      </p>
       <form
         className="stack"
         style={{ marginTop: 16 }}
@@ -282,20 +337,21 @@ function WishSheet({ onClose, onWish }: { onClose: () => void; onWish: (text: st
         }}
       >
         <textarea autoFocus placeholder="Fx noget asiatisk til dag 3, eller suppe i et par dage" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} />
-        <button className="btn primary" type="submit" disabled={!text.trim()}><Spark />Find retter</button>
+        <button className="btn primary" type="submit" disabled={!text.trim()}><Spark />Spørg Claude</button>
       </form>
     </Sheet>
   )
 }
 
-function RecipeSheet(props: {
+export function RecipeSheet(props: {
   recipe: Recipe
   household: Household
-  locked: boolean
-  dayLocked: boolean
+  browse?: boolean
+  locked?: boolean
+  dayLocked?: boolean
   onClose: () => void
-  onShuffle: () => void
-  onLock: () => void
+  onShuffle?: () => void
+  onLock?: () => void
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
@@ -319,7 +375,7 @@ function RecipeSheet(props: {
       </div>
 
       <div className="actions" style={{ marginTop: 16 }}>
-        {!props.locked && (
+        {!props.locked && !props.browse && (
           <>
             <button className="btn" onClick={props.onShuffle} disabled={props.dayLocked}><Shuffle />Byt</button>
             <button className="btn" onClick={props.onLock}>{props.dayLocked ? <><Unlock />Lås op</> : <><Lock />Lås</>}</button>
@@ -328,7 +384,7 @@ function RecipeSheet(props: {
         {link && <a className="btn" href={link.href} target="_blank" rel="noreferrer">{link.hostname.replace(/^www\./, '')}</a>}
       </div>
 
-      {props.locked && (
+      {(props.locked || props.browse) && (
         <div className="field">
           <span className="field-label">Hvordan var den?</span>
           <div className="rating">

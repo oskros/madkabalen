@@ -63,6 +63,10 @@ export async function recipeCards(ids: string[]): Promise<Map<string, Recipe>> {
   return new Map(rows.map((r) => [r.id, r]))
 }
 
+export async function savedWeeks(): Promise<{ week: string; status: 'draft' | 'locked' }[]> {
+  return check(await supabase.from('plans').select('week, status').order('week', { ascending: false }))
+}
+
 export async function loadPlan(week: string): Promise<Plan> {
   const plans = check(await supabase.from('plans').select('id, week, status, settings').eq('week', week).limit(1))
   const plan = plans[0]
@@ -109,6 +113,7 @@ type CandidateQuery = {
   mealType?: 'main' | 'side'
   maxMinutes?: number | null
   vegetarian?: boolean
+  vegan?: boolean
   avoid?: string[]
   dish?: string[]
   include?: string[]
@@ -123,6 +128,7 @@ export async function candidates(q: CandidateQuery): Promise<Recipe[]> {
       p_meal_type: q.mealType ?? 'main',
       p_max_minutes: q.maxMinutes ?? null,
       p_vegetarian: q.vegetarian ?? false,
+      p_vegan: q.vegan ?? false,
       p_avoid: q.avoid?.length ? q.avoid : null,
       p_dish: q.dish?.length ? q.dish : null,
       p_include: q.include?.length ? q.include : null,

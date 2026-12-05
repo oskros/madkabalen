@@ -71,7 +71,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     } catch (err) {
       const known: Record<string, string> = {
         'unknown invite code': 'Koden findes ikke. Tjek den, eller bed om en ny.',
-        'already in a household': 'Du er allerede med i en husstand.',
+        'already in a household': 'Du er allerede med i en familie.',
         'invite code expired': 'Linket er udløbet. Bed om et nyt.',
       }
       console.error(err)
@@ -88,7 +88,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   )
   const create = (
     <form className="card stack" onSubmit={act(() => api.createHousehold(name.trim()))}>
-      <strong>Start en ny husstand</strong>
+      <strong>Start en ny familie</strong>
       <input className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
       <button className={`btn${invited ? '' : ' primary'}`} type="submit" disabled={!name.trim()}>Opret</button>
     </form>
@@ -96,7 +96,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   return (
     <main className="app">
       <h1 className="brand" style={{ marginTop: 24 }}>Madplan</h1>
-      <p className="brand-sub" style={{ marginTop: 8 }}>En husstand deler plan og indkøbsliste.</p>
+      <p className="brand-sub" style={{ marginTop: 8 }}>En familie deler plan og indkøbsliste.</p>
       <div className="stack" style={{ marginTop: 28 }}>
         {invited ? join : create}
         {invited ? create : join}

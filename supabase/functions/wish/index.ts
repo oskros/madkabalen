@@ -142,7 +142,7 @@ async function handle(req: Request) {
 
   const { data: household, error: householdError } = await userDb.rpc('my_household')
   if (householdError) return json(401, { error: 'Log ind igen.' })
-  if (!household) return json(403, { error: 'Du er ikke med i en husstand.' })
+  if (!household) return json(403, { error: 'Du er ikke med i en familie.' })
 
   const raw = await req.text()
   if (raw.length > 8000) return json(413, { error: 'Ønsket er for langt.' })
@@ -164,7 +164,7 @@ async function handle(req: Request) {
 
   const { data: reserved, error: reserveError } = await adminDb.rpc('reserve_wish', { p_household: household })
   if (reserveError) throw reserveError
-  if (reserved === -1) return json(403, { error: 'Ønsker er ikke slået til for jeres husstand.' })
+  if (reserved === -1) return json(403, { error: 'Ønsker er ikke slået til for jeres familie.' })
   if (reserved === -2) return json(429, { error: 'Der er brugt for mange ønsker i dag. Prøv igen i morgen.' })
   if (reserved === -3) return json(429, { error: `I har brugt dagens ${DAILY_LIMIT} ønsker. Prøv igen i morgen.` })
   const remaining = Math.max(0, DAILY_LIMIT - (reserved as number))

@@ -7,9 +7,9 @@ https://oskros.github.io/madplan/
 ## Sådan virker det
 
 - Appen er en statisk side (Vite, React, PWA) på GitHub Pages.
-- Data ligger i Supabase. Opskrifterne er fælles, mens planer, indkøbslister og vurderinger hører til en husstand. Row level security sørger for, at en husstand kun ser sine egne rækker.
+- Data ligger i Supabase. Opskrifterne er fælles, mens planer, indkøbslister og vurderinger hører til en familie. Row level security sørger for, at en familie kun ser sine egne rækker.
 - Ugeplanen laves af `src/planner.ts` ud fra kandidater fra databasefunktionen `plan_candidates`.
-- Fritekst-ønsker går gennem edge-funktionen `supabase/functions/wish`, der bruger Claude. Hver husstand har 20 ønsker om dagen.
+- Fritekst-ønsker går gennem edge-funktionen `supabase/functions/wish`, der bruger Claude. Hver familie har 20 ønsker om dagen.
 - Databaseskemaet ligger i et privat repo og migreres med Alembic.
 
 ## Lokalt
