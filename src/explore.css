@@ -106,3 +106,5 @@
   .result-count { margin-top: 10px; }
   .recipe-grid { margin-top: 10px; gap: 8px; }
 }
+
+.recipe-grid.stale { opacity: 0.55; transition: opacity 150ms ease 120ms; }
