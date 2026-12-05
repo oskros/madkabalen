@@ -85,6 +85,10 @@ async function handle(req: Request) {
   if (started === -2) return json(429, { error: 'Claude er brugt meget i dag. Prøv igen i morgen.', budget: await budgetOf(userDb) })
   if (started === -3) return json(429, { error: 'Du har brugt dagens Claude-forbrug. Prøv igen i morgen.', budget: await budgetOf(userDb) })
 
+  const { data: home } = await userDb.from('households').select('avoid').eq('id', household).maybeSingle()
+  const planSettings = plan.settings ?? {}
+  const settings = { ...planSettings, avoid: [...new Set([...(home?.avoid ?? []), ...(planSettings.avoid ?? [])])] }
+
   const { data: past } = await userDb.from('chat_messages').select('role, content').eq('plan_id', planId).order('created_at', { ascending: false }).limit(10)
   const history = ((past ?? []) as ChatLine[]).reverse()
   const client = new Anthropic({ apiKey, maxRetries: 1 })
@@ -92,7 +96,7 @@ async function handle(req: Request) {
   const usage = { total: noUsage }
   let result: { reply: string; changes: Change[] }
   try {
-    const out = await converse({ db: userDb, client, planId, slots, text, settings: plan.settings ?? {}, history, usage })
+    const out = await converse({ db: userDb, client, planId, slots, text, settings, history, usage })
     await persist(userDb, planId, out.week, out.changes)
     result = { reply: out.reply, changes: out.changes }
   } finally {
