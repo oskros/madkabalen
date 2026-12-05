@@ -141,8 +141,55 @@ const tapWater = /^((kogende|koldt|iskoldt|lunkent|lunt|varmt) )?vand$|^(hanevan
 
 const measures: Record<string, [string, number]> = { g: ['g', 1], kg: ['g', 1000], ml: ['dl', 0.01], cl: ['dl', 0.1], dl: ['dl', 1], l: ['dl', 10] }
 const spoonsInDl: Record<string, number> = { spsk: 0.15, tsk: 0.05 }
+const spoonsInTbsp: Record<string, number> = { spsk: 1, tsk: 1 / 3 }
 
-export function combineMeasures(amounts: Amount[]): Amount[] {
+// Fresh herbs are sold by the bundle; a handful picked from one is about half of it.
+const freshHerb = /^(?!tørret )(.* )?(persille|bladpersille|kruspersille|dild|mynte|pebermynte|basilikum|thaibasilikum|koriander|purløg|estragon|kørvel|timian|citrontimian|rosmarin|salvie|oregano|merian|citronmelisse|løvstikke)$/
+const bundtPerHandful = 0.5
+
+// Spoonfuls of something bought in packs come out of a pack already on the list.
+const packUnits = new Set(['dåse', 'pakke', 'glas', 'bundt', 'tube', 'pose', 'flaske', 'bakke'])
+// Tablespoons in one pack, for packs small enough that spoonfuls can use one up: a small can of tomato paste is about 70 g.
+// Spoonfuls short of a whole pack fit in the leftovers of the packs already bought.
+const tbspPerPack: Record<string, number> = { tomatpuré: 4 }
+
+function herbBundles(amounts: Amount[], name: string): Amount[] {
+  if (!freshHerb.test(name) || !amounts.some((a) => a.qty !== null && a.unit === 'håndfuld')) return amounts
+  let bundt = 0
+  const out: Amount[] = []
+  for (const a of amounts) {
+    if (a.qty !== null && a.unit === 'håndfuld') bundt += a.qty * bundtPerHandful
+    else if (a.qty !== null && a.unit === 'bundt') bundt += a.qty
+    else out.push(a)
+  }
+  return [{ qty: bundt, unit: 'bundt' }, ...out]
+}
+
+function foldSpoons(amounts: Amount[], name: string): Amount[] {
+  const isSpoon = (a: Amount) => a.qty !== null && a.unit !== null && spoonsInTbsp[a.unit] !== undefined
+  const spoonAmounts = amounts.filter(isSpoon)
+  if (spoonAmounts.length === 0) return amounts
+  const tbsp = spoonAmounts.reduce((n, a) => n + a.qty! * spoonsInTbsp[a.unit!], 0)
+  const rest = amounts.filter((a) => !isSpoon(a))
+  const packs = new Set(rest.filter((a) => a.qty !== null && a.unit && packUnits.has(a.unit)).map((a) => a.unit))
+  if (packs.size === 1) {
+    const extra = tbspPerPack[name] ? Math.floor(tbsp / tbspPerPack[name] + 1e-9) : 0
+    let added = false
+    return rest.map((a) => {
+      if (added || a.qty === null || !a.unit || !packs.has(a.unit)) return a
+      added = true
+      return { ...a, qty: a.qty + extra }
+    })
+  }
+  if (spoonAmounts.length < 2) return amounts
+  return [...rest, tbsp >= 1 - 1e-9 ? { qty: tbsp, unit: 'spsk' } : { qty: tbsp * 3, unit: 'tsk' }]
+}
+
+export function combineMeasures(amounts: Amount[], name = ''): Amount[] {
+  return foldSpoons(combineMetric(herbBundles(amounts, name)), name)
+}
+
+function combineMetric(amounts: Amount[]): Amount[] {
   const metricVolume = amounts.some((a) => a.qty !== null && a.unit && measures[a.unit]?.[0] === 'dl')
   const base = (a: Amount): [string, number] | undefined => {
     if (a.qty === null || !a.unit) return undefined
@@ -273,7 +320,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   }
 
   for (const item of items.values()) {
-    item.amounts = combineMeasures(item.amounts)
+    item.amounts = combineMeasures(item.amounts, item.key)
     item.days.sort((a, b) => a - b)
     item.amounts = item.amounts.map((a) => (a.qty === null ? a : { ...a, qty: roundQty(a.qty, a.unit) }))
   }
