@@ -38,8 +38,8 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Madplan',
         description: 'Ugens aftensmad, klar på et øjeblik.',
         lang: 'da',
-        theme_color: '#F6F8F5',
-        background_color: '#F6F8F5',
+        theme_color: '#0B1210',
+        background_color: '#0B1210',
         display: 'standalone',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
