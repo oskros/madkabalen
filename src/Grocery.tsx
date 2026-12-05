@@ -7,6 +7,8 @@ import { createGroceryCache } from './groceryCache'
 import { supabase } from './supabase'
 import { displayName } from './Week'
 import { weekNumber } from './week'
+import { hiddenParts, withoutHidden } from './hidden'
+import type { Recipe } from './types'
 
 const groups: { label: string; tone: string; categories: string[] }[] = [
   { label: 'Frugt og grønt', tone: 'produce', categories: ['vegetable', 'fruit'] },
@@ -47,20 +49,22 @@ export function useGrocery(plan: Plan | null, servings: number) {
   }, [planId])
 
   const data = planId ? cache.peek(planId, slotKey) : null
-  const lines = data?.lines ?? null
+  const allLines = data?.lines ?? null
+  const lines = useMemo(() => (allLines && plan ? withoutHidden(allLines, plan.slots) : allLines), [allLines, plan])
+  const hidden = plan ? hiddenParts(plan.slots).map((h) => h.recipe) : []
   const checked = data?.checked ?? new Set<string>()
 
   const items = useMemo(() => (lines ? buildList(lines, servings, new Map()) : []), [lines, servings])
   const dishes = useMemo(() => {
     if (!lines || !plan) return []
     return plan.slots
-      .filter((s) => s.main || s.side)
       .map((s) => ({
         day: s.day,
         parts: [s.main, s.side]
-          .filter((r) => r !== null)
+          .filter((r): r is Recipe => r !== null && !r.hidden)
           .map((r) => ({ recipe: r, items: buildList(lines.filter((l) => l.recipe_id === r.id), servings, new Map()) })),
       }))
+      .filter((d) => d.parts.length > 0)
   }, [lines, plan, servings])
 
   const toBuy = items.filter((i) => !staples.has(i.key))
@@ -74,7 +78,7 @@ export function useGrocery(plan: Plan | null, servings: number) {
     api.setGroceryCheck(planId, key, on).catch((e) => setError(e.message))
   }
 
-  return { loaded: lines !== null, items, toBuy, pantry, done, dishes, checked, toggle, error }
+  return { loaded: lines !== null, items, toBuy, pantry, done, dishes, hidden, checked, toggle, error }
 }
 
 export type GroceryState = ReturnType<typeof useGrocery>
@@ -97,11 +101,17 @@ export function GroceryList({ grocery, plan, week, past, onMakePlan }: {
   onMakePlan: () => void
 }) {
   const [view, setView] = useView()
-  const { items, toBuy, pantry, done, dishes, checked, toggle, error, loaded } = grocery
+  const { items, toBuy, pantry, done, dishes, hidden, checked, toggle, error, loaded } = grocery
 
   return (
     <>
       {plan?.id && plan.status === 'draft' && !past && <p className="hint grocery-note">Planen er ikke færdig endnu, så listen kan ændre sig.</p>}
+      {hidden.map((r) => (
+        <p key={r.id} className="hidden-note grocery-hidden">
+          <span>{displayName(r.name)} er ikke med på listen.</span>
+          {!past && <button className="link-btn" onClick={onMakePlan}>Skift retten i Madplan</button>}
+        </p>
+      ))}
       {items.length > 0 && (
         <div className="grocery-tools">
           {toBuy.length > 0 && (

@@ -21,6 +21,11 @@ export function hiddenParts(slots: Slot[]): HiddenPart[] {
   return out
 }
 
+export function withoutHidden<T extends { recipe_id: string }>(lines: T[], slots: Slot[]): T[] {
+  const ids = new Set(hiddenParts(slots).map((h) => h.recipe.id))
+  return ids.size ? lines.filter((l) => !ids.has(l.recipe_id)) : lines
+}
+
 export function hiddenCountText(n: number): string {
   return n === 1 ? '1 ret i ugen bør skiftes' : `${n} retter i ugen bør skiftes`
 }
