@@ -3,15 +3,13 @@ import { Loader, Send, Spark } from './icons'
 
 const suggestions = ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']
 
-export function ClaudePrompt({ onSend, busy, error, left }: {
+export function ClaudePrompt({ onSend, busy, left }: {
   onSend: (text: string) => Promise<boolean> | null
   busy: boolean
-  error: string | null
   left: number | null
 }) {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
-  const [failed, setFailed] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
 
   useLayoutEffect(() => {
@@ -25,11 +23,9 @@ export function ClaudePrompt({ onSend, busy, error, left }: {
     const wish = text.trim()
     if (!wish || busy) return
     setSending(true)
-    setFailed(false)
     const ok = await onSend(wish)
     setSending(false)
     if (ok) setText('')
-    else setFailed(true)
   }
 
   return (
@@ -78,7 +74,6 @@ export function ClaudePrompt({ onSend, busy, error, left }: {
           ))}
         </div>
       )}
-      {failed && error && <p className="error">{error}</p>}
     </div>
   )
 }

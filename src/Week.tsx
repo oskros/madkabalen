@@ -102,10 +102,11 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
         <section className="plan-tools" aria-label="Planen">
           <SettingsLine settings={plan.settings} onOpen={() => setSheet('settings')} />
           {household.llm_enabled && (
-            <ClaudePrompt onSend={state.applyWish} busy={busy} error={state.error} left={state.wishesLeft} />
+            <ClaudePrompt onSend={state.applyWish} busy={busy} left={state.wishesLeft} />
           )}
         </section>
       )}
+      {plan && error && <p className="error">{error}</p>}
 
       {!plan && busy && <p className="hint">Finder retter…</p>}
       {!plan && !busy && error && <p className="error">{error}</p>}
@@ -169,7 +170,6 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
       {plan && !past && seasonInPlan(plan.slots).length > 0 && (
         <p className="basket">I sæson: <strong>{seasonInPlan(plan.slots).join(', ')}</strong></p>
       )}
-      {plan && error && <p className="error">{error}</p>}
 
           {editable && plan && (
             <div className="actions week-actions">
