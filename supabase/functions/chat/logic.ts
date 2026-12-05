@@ -18,22 +18,106 @@ export function addUsage(a: Usage, b: Usage): Usage {
 
 export const noUsage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
 
-export type Pick = { day: number; recipe_id: string }
+export type Part = 'main' | 'side'
 
-export function validPicks(picks: unknown, days: number[], candidates: Set<string>): Pick[] {
-  if (!Array.isArray(picks)) return []
-  const usedDays = new Set<number>()
-  const usedIds = new Set<string>()
-  const out: Pick[] = []
-  for (const p of picks as Record<string, unknown>[]) {
-    if (!p || typeof p !== 'object') continue
-    const day = p.day
-    const id = p.recipe_id
-    if (typeof day !== 'number' || typeof id !== 'string') continue
-    if (!days.includes(day) || usedDays.has(day) || !candidates.has(id) || usedIds.has(id)) continue
-    usedDays.add(day)
-    usedIds.add(id)
-    out.push({ day, recipe_id: id })
+export type Dish = {
+  id: string
+  name: string
+  host: string | null
+  minutes: number | null
+  proteins: string[]
+  vegetarian: boolean
+  vegan: boolean
+}
+
+export type Day = { day: number; locked: boolean; main: Dish | null; side: Dish | null }
+
+export type Change = { day: number; part: Part; recipe_id: string; from: string | null; to: string }
+
+export type Found = { dish: Dish; part: Part }
+
+export function hostOf(url: string | null | undefined): string | null {
+  if (!url) return null
+  try {
+    return new URL(url).hostname.replace(/^www\./, '').toLowerCase()
+  } catch {
+    return null
+  }
+}
+
+export function cleanWords(xs: unknown, max: number): string[] {
+  if (!Array.isArray(xs)) return []
+  const out = xs
+    .filter((x): x is string => typeof x === 'string')
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => x.length >= 2 && x.length <= 40)
+  return [...new Set(out)].slice(0, max)
+}
+
+export function cleanHost(x: unknown): string | null {
+  if (typeof x !== 'string') return null
+  const h = x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')
+  return /^[a-z0-9.-]{3,60}$/.test(h) && h.includes('.') ? h : null
+}
+
+export function weekIds(week: Day[]): Set<string> {
+  return new Set(week.flatMap((d) => [d.main?.id, d.side?.id]).filter((x): x is string => Boolean(x)))
+}
+
+export function replaceDish(week: Day[], input: unknown, found: Map<string, Found>): string | null {
+  const i = (input ?? {}) as Record<string, unknown>
+  const part: Part = i.part === 'side' ? 'side' : 'main'
+  const day = week.find((d) => d.day === i.day)
+  if (!day) return `Dag ${String(i.day)} findes ikke på planen.`
+  if (day.locked) return `Dag ${day.day} er beholdt og kan ikke ændres.`
+  const hit = typeof i.recipe_id === 'string' ? found.get(i.recipe_id) : undefined
+  if (!hit) return 'Ukendt opskrift. Brug et id fra en søgning.'
+  if (hit.part !== part) return part === 'main' ? 'Opskriften er tilbehør, ikke en hovedret.' : 'Opskriften er en hovedret, ikke tilbehør.'
+  const current = part === 'main' ? day.main : day.side
+  if (current?.id === hit.dish.id) return null
+  if (weekIds(week).has(hit.dish.id)) return 'Retten er allerede på planen.'
+  if (part === 'main') {
+    day.main = hit.dish
+    day.side = null
+  } else {
+    day.side = hit.dish
+  }
+  return null
+}
+
+function dishLine(d: Dish): string {
+  const diet = d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : null
+  const facts = [d.host ?? 'ukendt kilde', d.minutes ? `${d.minutes} min` : 'tid ukendt', diet, d.proteins.length ? `proteiner: ${d.proteins.slice(0, 3).join(', ')}` : null]
+  return `${d.name} [${facts.filter(Boolean).join(', ')}]`
+}
+
+export function weekSummary(week: Day[], original: Day[]): string {
+  const lines = week.map((d) => {
+    const before = original.find((o) => o.day === d.day)
+    const mainChanged = before?.main?.id !== d.main?.id
+    const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
+    return `Dag ${d.day} (${d.locked ? 'beholdt' : 'kan ændres'}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
+  })
+  const mains = week.map((d) => d.main).filter((x): x is Dish => Boolean(x))
+  const hosts = new Map<string, number>()
+  for (const m of mains) hosts.set(m.host ?? 'ukendt', (hosts.get(m.host ?? 'ukendt') ?? 0) + 1)
+  const hostText = [...hosts].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} ${n}`).join(', ')
+  const veg = mains.filter((m) => m.vegetarian).length
+  const vegan = mains.filter((m) => m.vegan).length
+  lines.push(`Optælling af hovedretter i hele ugen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}.`)
+  return lines.join('\n')
+}
+
+export function changesBetween(original: Day[], week: Day[]): Change[] {
+  const out: Change[] = []
+  for (const d of week) {
+    const o = original.find((x) => x.day === d.day)
+    if (!o || d.locked) continue
+    if (d.main && o.main?.id !== d.main.id) {
+      out.push({ day: d.day, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, to: d.main.name })
+    } else if (d.side && o.side?.id !== d.side.id) {
+      out.push({ day: d.day, part: 'side', recipe_id: d.side.id, from: o.side?.name ?? null, to: d.side.name })
+    }
   }
   return out
 }

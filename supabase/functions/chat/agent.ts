@@ -1,0 +1,229 @@
+import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
+import {
+  addUsage, changesBetween, cleanHost, cleanWords, historyText, hostOf, replaceDish, weekIds, weekSummary,
+  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Usage,
+} from './logic.ts'
+
+export const MODEL = 'claude-haiku-5-5'
+const MAX_TURNS = 6
+const MAX_TOKENS = 1600
+const RESULTS = 15
+const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)|fisk|laks|torsk|rejer|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos/
+
+export type SlotRow = { day: number; main_id: string | null; side_id: string | null; locked: boolean }
+export type Settings = { maxMinutes?: number | null; avoid?: string[]; vegDays?: number | null }
+type Row = {
+  id: string; name: string; source_url: string | null; active_minutes: number | null
+  proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null
+}
+type Client = { messages: { create(params: unknown): Promise<Anthropic.Message> } }
+
+export class Refused extends Error {}
+
+const SYSTEM = `Du retter en families ugentlige madplan i en chat. Opskrifterne er danske. Du får ugeplanen med kilde, tid, proteiner og kost for hver ret, familiens indstillinger, samtalen og den nye besked.
+
+Sådan arbejder du:
+1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele ugen, også beholdte dage.
+2. Spørgsmål, tak og småsnak: svar ud fra ugeplanen uden værktøjer.
+3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang.
+4. Byt kun dage markeret "kan ændres". Vil beskeden ændre en beholdt dag, så byt ikke, men sig at man skal fjerne "Behold" på dagen først.
+5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af ugen.
+6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet.
+7. Efter hvert byt får du den opdaterede uge med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
+8. Afslut med svaret til familien, altid på dansk, højst tre korte sætninger. Skriv ikke hvad du er ved at gøre, kun resultatet. Gentag ikke navne, tider og kilder på de byttede retter, dem viser appen selv, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen. Ingen udråbstegn.`
+
+const TOOLS = [
+  {
+    name: 'search_recipes',
+    description: `Søg i opskriftsbiblioteket. Returnerer op til ${RESULTS} opskrifter som linjer: id | navn | kilde | tid | kost | proteiner. Retter der allerede er på planen er udeladt, og familiens fravalg er altid med.`,
+    input_schema: {
+      type: 'object',
+      properties: {
+        part: { type: 'string', enum: ['main', 'side'], description: 'main = hovedret, side = tilbehør' },
+        words: {
+          type: 'array', items: { type: 'string' },
+          description: '0-8 danske ord der kan stå i navn, tags eller hovedingredienser. Én match er nok. Fx for asiatisk: wok, karry, nudler, ingefær, soja, thai. Udelad hvis kun kost, tid eller kilde betyder noget.',
+        },
+        vegetarian: { type: 'boolean' },
+        vegan: { type: 'boolean' },
+        max_minutes: { type: 'integer', description: 'Højeste aktive tid i minutter. Udelad for at bruge familiens grænse.' },
+        source: { type: 'string', description: 'Kun opskrifter fra denne kilde, fx nemlig.com' },
+        exclude_sources: { type: 'array', items: { type: 'string' }, description: 'Udelad opskrifter fra disse kilder, fx ["skagenfood.dk"]' },
+        avoid: { type: 'array', items: { type: 'string' }, description: 'Ord der ikke må indgå, fx svampe, fisk, kød, pasta' },
+      },
+      required: ['part'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'replace_dish',
+    description: 'Byt hovedretten eller tilbehøret på en dag til en opskrift fra en søgning. Bytter du hovedretten, vælger appen selv nyt tilbehør bagefter. Returnerer den opdaterede uge med optælling, eller en fejl.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        day: { type: 'integer' },
+        part: { type: 'string', enum: ['main', 'side'] },
+        recipe_id: { type: 'string' },
+      },
+      required: ['day', 'part', 'recipe_id'],
+      additionalProperties: false,
+    },
+  },
+]
+
+function toDish(r: Row): Dish {
+  return {
+    id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
+    proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan),
+  }
+}
+
+function shuffle<T>(xs: T[]): T[] {
+  const a = [...xs]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
+}
+
+export type Converse = {
+  db: SupabaseClient
+  client: Client
+  planId: string
+  slots: SlotRow[]
+  text: string
+  settings: Settings
+  history: ChatLine[]
+  usage: { total: Usage }
+  thinking?: unknown
+  effort?: string
+}
+
+export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; turns: number; week: Day[] }> {
+  const { db, slots, settings, usage } = ctx
+  const ids = slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x))
+  const { data: cards, error: cardsError } = await db.rpc('recipe_cards', { p_ids: ids })
+  if (cardsError) throw cardsError
+  const byId = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
+  const original: Day[] = slots.map((s) => ({
+    day: s.day, locked: s.locked,
+    main: s.main_id ? byId.get(s.main_id) ?? null : null,
+    side: s.side_id ? byId.get(s.side_id) ?? null : null,
+  }))
+  const week: Day[] = original.map((d) => ({ ...d }))
+  const found = new Map<string, Found>()
+
+  const search = async (input: Record<string, unknown>): Promise<string> => {
+    const part: Part = input.part === 'side' ? 'side' : 'main'
+    const words = cleanWords(input.words, 8)
+    const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], 20)
+    const asked = Number.isInteger(input.max_minutes) && (input.max_minutes as number) >= 5 ? Math.min(input.max_minutes as number, 300) : null
+    const maxMinutes = asked ?? (part === 'side' ? 30 : settings.maxMinutes ?? null)
+    const source = cleanHost(input.source)
+    const exclude = new Set((Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean))
+    const inWeek = weekIds(week)
+    let rows: Row[]
+    if (source) {
+      const { data, error } = await db.rpc('browse_recipes', {
+        p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
+        p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true, p_sort: 'rating', p_limit: 60,
+      })
+      if (error) throw error
+      rows = shuffle((data ?? []) as Row[]).filter((r) => {
+        const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
+        return !avoid.some((a) => text.includes(a))
+      })
+    } else {
+      const { data, error } = await db.rpc('plan_candidates', {
+        p_meal_type: part, p_max_minutes: maxMinutes, p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true,
+        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...inWeek].slice(0, 200), p_limit: 80,
+      })
+      if (error) throw error
+      rows = (data ?? []) as Row[]
+    }
+    const meatless = input.vegetarian === true || input.vegan === true
+    const hits = rows
+      .filter((r) => !inWeek.has(r.id) && !exclude.has(hostOf(r.source_url)))
+      .filter((r) => !meatless || !ANIMAL.test(`${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()))
+      .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
+      .slice(0, RESULTS)
+      .map(toDish)
+    if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
+    for (const d of hits) found.set(d.id, { dish: d, part })
+    return hits
+      .map((d) => [d.id, d.name, d.host ?? '?', d.minutes ? `${d.minutes} min` : '? min', d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : '-', d.proteins.slice(0, 3).join(', ') || '-'].join(' | '))
+      .join('\n')
+  }
+
+  const run = async (name: string, input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
+    if (name === 'search_recipes') return { text: await search(input), error: false }
+    if (name === 'replace_dish') {
+      const problem = replaceDish(week, input, found)
+      return problem ? { text: problem, error: true } : { text: `OK.\n${weekSummary(week, original)}`, error: false }
+    }
+    return { text: `Ukendt værktøj: ${name}`, error: true }
+  }
+
+  const avoidText = settings.avoid?.length ? settings.avoid.join(', ') : 'intet'
+  const context = [
+    `Ugeplan:\n${weekSummary(week, original)}`,
+    `Dage der kan ændres: ${week.filter((d) => !d.locked).map((d) => d.day).join(', ') || 'ingen'}`,
+    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.vegDays ? `; mindst ${settings.vegDays} vegetardage` : ''}.`,
+    `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
+    `Ny besked: ${ctx.text}`,
+  ].join('\n\n')
+
+  const messages: unknown[] = [{ role: 'user', content: [{ type: 'text', text: context, cache_control: { type: 'ephemeral' } }] }]
+  let reply = ''
+  let turns = 0
+  for (let turn = 1; turn <= MAX_TURNS; turn++) {
+    turns = turn
+    const res = await ctx.client.messages.create({
+      model: MODEL,
+      max_tokens: MAX_TOKENS,
+      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+      tools: TOOLS,
+      tool_choice: { type: turn === MAX_TURNS ? 'none' : 'auto' },
+      thinking: ctx.thinking ?? { type: 'adaptive' },
+      output_config: { effort: ctx.effort ?? 'low' },
+      messages,
+    })
+    const u = res.usage as unknown as Record<string, number | null>
+    usage.total = addUsage(usage.total, {
+      input: u.input_tokens ?? 0,
+      output: u.output_tokens ?? 0,
+      cacheRead: u.cache_read_input_tokens ?? 0,
+      cacheWrite: u.cache_creation_input_tokens ?? 0,
+    })
+    if (res.stop_reason === 'refusal') throw new Refused()
+    messages.push({ role: 'assistant', content: res.content })
+    const calls = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use')
+    if (!calls.length) {
+      reply = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join(' ').trim()
+      break
+    }
+    const results: unknown[] = []
+    for (const call of calls) {
+      const out = await run(call.name, (call.input ?? {}) as Record<string, unknown>)
+      results.push({ type: 'tool_result', tool_use_id: call.id, content: out.text, ...(out.error ? { is_error: true } : {}) })
+    }
+    if (turn + 1 === MAX_TURNS) results.push({ type: 'text', text: 'Du kan ikke bruge flere værktøjer nu. Skriv svaret, og sig ærligt hvad der ikke nåede at blive gjort.' })
+    messages.push({ role: 'user', content: results })
+  }
+
+  const changes = changesBetween(original, week)
+  if (!reply) reply = changes.length ? 'Jeg nåede kun en del af det. Se hvad der er byttet, og skriv igen hvis noget mangler.' : 'Jeg kunne ikke finde ud af det. Prøv at skrive det anderledes.'
+  return { reply: reply.replace(/\s+/g, ' ').slice(0, 600), changes, turns, week }
+}
+
+export async function persist(db: SupabaseClient, planId: string, week: Day[], changes: Change[]) {
+  for (const c of changes) {
+    const d = week.find((x) => x.day === c.day)!
+    const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null } : { side_id: c.recipe_id }
+    const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('day', c.day).eq('locked', false)
+    if (error) throw error
+  }
+  if (changes.length) await db.from('plans').update({ updated_at: new Date().toISOString() }).eq('id', planId)
+}

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { budgetLeftPct, costMicroUsd, historyText, validPicks } from '../supabase/functions/chat/logic'
+import {
+  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyText, replaceDish, weekSummary,
+  type Day, type Dish, type Found,
+} from '../supabase/functions/chat/logic'
 
 describe('costMicroUsd', () => {
   it('prices Haiku 5.5 tokens in micro-USD', () => {
@@ -12,23 +15,75 @@ describe('costMicroUsd', () => {
   })
 })
 
-describe('validPicks', () => {
-  const candidates = new Set(['a', 'b', 'c'])
-  it('keeps one valid candidate per allowed day', () => {
-    expect(validPicks([{ day: 2, recipe_id: 'a' }, { day: 3, recipe_id: 'b' }], [2, 3], candidates)).toEqual([
-      { day: 2, recipe_id: 'a' },
-      { day: 3, recipe_id: 'b' },
+const dish = (id: string, host: string, veg = false): Dish => ({ id, name: `Ret ${id}`, host, minutes: 30, proteins: [], vegetarian: veg, vegan: false })
+const plan = (): Day[] => [
+  { day: 1, locked: true, main: dish('a', 'skagenfood.dk'), side: null },
+  { day: 2, locked: false, main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
+  { day: 3, locked: false, main: dish('c', 'valdemarsro.dk'), side: null },
+]
+const found = new Map<string, Found>([
+  ['v', { dish: dish('v', 'nemlig.com', true), part: 'main' }],
+  ['s2', { dish: dish('s2', 'nemlig.com'), part: 'side' }],
+])
+
+describe('replaceDish', () => {
+  it('replaces an open main and clears its side', () => {
+    const week = plan()
+    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'v' }, found)).toBeNull()
+    expect(week[1].main?.id).toBe('v')
+    expect(week[1].side).toBeNull()
+  })
+  it('replaces a side only', () => {
+    const week = plan()
+    expect(replaceDish(week, { day: 2, part: 'side', recipe_id: 's2' }, found)).toBeNull()
+    expect(week[1].main?.id).toBe('b')
+    expect(week[1].side?.id).toBe('s2')
+  })
+  it('refuses kept days, unknown days, unsearched recipes, wrong part and duplicates', () => {
+    const week = plan()
+    expect(replaceDish(week, { day: 1, part: 'main', recipe_id: 'v' }, found)).toMatch(/beholdt/)
+    expect(replaceDish(week, { day: 9, part: 'main', recipe_id: 'v' }, found)).toMatch(/findes ikke/)
+    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'zzz' }, found)).toMatch(/Ukendt/)
+    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 's2' }, found)).toMatch(/tilbehør/)
+    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'v' }, found)).toBeNull()
+    expect(replaceDish(week, { day: 3, part: 'main', recipe_id: 'v' }, found)).toMatch(/allerede/)
+    expect(week[0].main?.id).toBe('a')
+  })
+})
+
+describe('weekSummary', () => {
+  it('counts sources and vegetarian mains across the whole week', () => {
+    const week = plan()
+    replaceDish(week, { day: 3, part: 'main', recipe_id: 'v' }, found)
+    const text = weekSummary(week, plan())
+    expect(text).toContain('Dag 1 (beholdt)')
+    expect(text).toContain('Dag 3 (kan ændres)')
+    expect(text).toContain('vælges af appen')
+    expect(text).toContain('kilder: skagenfood.dk 2, nemlig.com 1. Vegetar: 1.')
+  })
+})
+
+describe('changesBetween', () => {
+  it('reports main changes before side changes and skips untouched days', () => {
+    const week = plan()
+    replaceDish(week, { day: 2, part: 'side', recipe_id: 's2' }, found)
+    replaceDish(week, { day: 3, part: 'main', recipe_id: 'v' }, found)
+    expect(changesBetween(plan(), week)).toEqual([
+      { day: 2, part: 'side', recipe_id: 's2', from: 'Ret s1', to: 'Ret s2' },
+      { day: 3, part: 'main', recipe_id: 'v', from: 'Ret c', to: 'Ret v' },
     ])
   })
-  it('drops locked days, unknown recipes, repeats and junk', () => {
-    expect(
-      validPicks(
-        [{ day: 1, recipe_id: 'a' }, { day: 2, recipe_id: 'x' }, { day: 2, recipe_id: 'a' }, { day: 2, recipe_id: 'b' }, { day: 3, recipe_id: 'a' }, null, 'junk'],
-        [2, 3],
-        candidates,
-      ),
-    ).toEqual([{ day: 2, recipe_id: 'a' }])
-    expect(validPicks('nope', [2], candidates)).toEqual([])
+})
+
+describe('cleanHost and cleanWords', () => {
+  it('normalises hosts', () => {
+    expect(cleanHost('https://www.Skagenfood.dk/opskrift')).toBe('skagenfood.dk')
+    expect(cleanHost('skagenfood')).toBeNull()
+    expect(cleanHost(3)).toBeNull()
+  })
+  it('keeps short, unique, lower-case words', () => {
+    expect(cleanWords([' Svampe ', 'svampe', 'x', 4, 'fisk'], 5)).toEqual(['svampe', 'fisk'])
+    expect(cleanWords('nope', 5)).toEqual([])
   })
 })
 
