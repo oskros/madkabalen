@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
-import { emptySlots, fillPlan, missingIncludes, reshuffleDay, reshufflePart, weekDiets } from './planner'
+import { emptySlots, fillPlan, missingIncludes, replaceHidden, reshuffleDay, reshufflePart, weekDiets } from './planner'
+import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import type { Pools, Recipe } from './types'
 
 let n = 0
@@ -134,6 +135,39 @@ describe('reshufflePart', () => {
 
   it('returns the same slots when nothing else fits', () => {
     expect(reshufflePart(slots, 1, 'side', { ...pools, sides: [sides[0]] }, one, new Set())).toBe(slots)
+  })
+})
+
+describe('hidden dishes', () => {
+  const mains = [r({ id: 'm1', needs_side: true, heroes: ['a'], hidden: true, hidden_reason: 'source_gone' }), r({ id: 'm2', heroes: ['b'] }), r({ id: 'm3', heroes: ['c'] })]
+  const sides = [r({ id: 's1', heroes: ['x'], hidden: true, hidden_reason: 'meal_kit' }), r({ id: 's2', heroes: ['y'] })]
+  const slots = [
+    { day: 1, main: mains[0], side: sides[0], locked: false },
+    { day: 2, main: mains[2], side: null, locked: true },
+  ]
+  const two = { ...settings, days: 2 }
+
+  it('lists every hidden main and side with a calm reason', () => {
+    expect(hiddenParts(slots).map((p) => [p.day, p.part])).toEqual([[1, 'main'], [1, 'side']])
+    expect(hiddenText(mains[0])).toBe('Opskriften findes ikke længere hos kilden og mangler mængder.')
+    expect(hiddenText(sides[0])).toBe('Retten kræver en måltidskasse.')
+    expect(hiddenText(mains[1])).toBeNull()
+    expect(hiddenCountText(1)).toBe('1 ret i ugen bør skiftes')
+    expect(hiddenCountText(2)).toBe('2 retter i ugen bør skiftes')
+  })
+
+  it('swaps every hidden part and leaves the rest of the week alone', () => {
+    const pools: Pools = { mains: [mains[1]], veg: [], sides: [sides[1]] }
+    const next = replaceHidden(slots, pools, two, new Set())
+    expect(hiddenParts(next)).toEqual([])
+    expect(next[1]).toBe(slots[1])
+    expect(next[0].main?.id).toBe('m2')
+  })
+
+  it('remembers which hidden dishes were already pointed out', () => {
+    const a = hiddenDismissKey('2026-W49', hiddenParts(slots))
+    expect(a).toBe(hiddenDismissKey('2026-W49', hiddenParts([...slots].reverse())))
+    expect(a).not.toBe(hiddenDismissKey('2026-W49', hiddenParts([slots[0]]).slice(1)))
   })
 })
 

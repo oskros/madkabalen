@@ -4,7 +4,8 @@ import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, proteinsOf, type Category } from './category'
 import { splitSteps } from './steps'
 import { Explore } from './Explore'
-import { Book, Calendar, Clock, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { Book, Calendar, Clock, Close, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ratingOptions, ReviewSheet } from './Notifications'
 import { Chat } from './Chat'
 import { GroceryList, type GroceryState } from './Grocery'
@@ -114,6 +115,14 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   const past = week < isoWeek()
   const editable = Boolean(plan) && !ready && !past
   const diets = plan ? weekDiets(plan.slots, plan.settings) : null
+  const hidden = plan ? hiddenParts(plan.slots) : []
+  const hiddenKey = hiddenDismissKey(week, hidden)
+  const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
+  const showHiddenBanner = editable && hidden.length > 0 && hiddenSeen !== hiddenKey && !localStorage.getItem(hiddenKey)
+  const closeHiddenBanner = () => {
+    localStorage.setItem(hiddenKey, '1')
+    setHiddenSeen(hiddenKey)
+  }
   const list = view === 'liste'
   const openList = () => {
     setView('liste')
@@ -152,6 +161,16 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           {editable && plan && missingIncludes(plan.slots, plan.settings.include).length > 0 && (
             <p className="hint include-miss" role="status">Ingen ret med {listText(missingIncludes(plan.slots, plan.settings.include), 'eller')} passer til ugens ønsker.</p>
           )}
+          {showHiddenBanner && (
+            <div className="notice hidden-banner" role="status">
+              <span>{hiddenCountText(hidden.length)}.</span>
+              <button className="btn small primary" disabled={busy} onClick={() => {
+                closeHiddenBanner()
+                state.swapHidden()
+              }}><Shuffle />{hidden.length === 1 ? 'Skift den' : 'Skift dem'}</button>
+              <button className="icon-btn quiet" aria-label="Luk" onClick={closeHiddenBanner}><Close /></button>
+            </div>
+          )}
           {plan && error && <p className="error">{error}</p>}
 
           {!plan && loading && <p className="hint quiet-load">Henter planen…</p>}
@@ -185,6 +204,16 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                               <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
                             </button>
                           )}
+                          {hidden.filter((h) => h.day === s.day).map((h) => (
+                            <p key={h.part} className="hidden-note">
+                              <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
+                              {editable && (
+                                <button className="link-btn" disabled={busy} onClick={() => state.shufflePart(s.day, h.part)}>
+                                  {h.part === 'side' ? 'Nyt tilbehør' : 'Ny ret'}
+                                </button>
+                              )}
+                            </p>
+                          ))}
                         </>
                       ) : (
                         <span className="empty-day">Ingen ret passer. Løsn kravene, eller byt igen.</span>
@@ -317,6 +346,16 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           editable={editable}
           kept={plan.slots.find((s) => s.day === sheet.day)?.locked ?? false}
           onClose={() => setSheet(null)}
+          notice={hiddenText(recipe) && (
+            <p className="hidden-note sheet-note">
+              <span>{hiddenText(recipe)}</span>
+              {editable && slot?.locked && (
+                <button className="btn small" disabled={busy} onClick={() => state.shufflePart(sheet.day, recipe === slot?.side ? 'side' : 'main')}>
+                  <Shuffle />{recipe === slot?.side ? 'Nyt tilbehør' : 'Ny ret'}
+                </button>
+              )}
+            </p>
+          )}
           shuffleLabel={sheet.tab === 'side' && slot?.side ? 'Nyt tilbehør' : 'Ny ret'}
           onShuffle={() => state.shufflePart(sheet.day, sheet.tab === 'side' && slot?.side ? 'side' : 'main')}
           onShuffleDay={slot?.side ? () => {
@@ -388,6 +427,7 @@ export function RecipeSheet(props: {
   useLabel?: string
   header?: ReactNode
   footer?: ReactNode
+  notice?: ReactNode
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
@@ -426,6 +466,7 @@ export function RecipeSheet(props: {
         {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
         {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
       </div>
+      {props.notice}
 
       {(props.onUse || props.editable) && (
         <div className="recipe-actions">

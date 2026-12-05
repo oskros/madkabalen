@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
-import { fillPlan, pickSide, reshuffleDay, reshufflePart, weekDiets } from './planner'
+import { fillPlan, pickSide, replaceHidden, reshuffleDay, reshufflePart, weekDiets } from './planner'
+import { hiddenParts } from './hidden'
 import { isoWeek } from './week'
 import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
@@ -155,6 +156,21 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
       await persist({ ...plan, slots })
     })
 
+  const swapHidden = () =>
+    plan &&
+    run(async () => {
+      let p = await getPools(plan.settings)
+      let slots = replaceHidden(plan.slots, p, plan.settings, seen.current)
+      if (hiddenParts(slots).length > 0) {
+        p = await getPools(plan.settings, true)
+        slots = replaceHidden(slots, p, plan.settings, seen.current)
+      }
+      if (slots === plan.slots) throw new Error('Fandt ikke andre retter.')
+      remember(slots)
+      markSwapped(hiddenParts(plan.slots).map((h) => h.day))
+      await persist({ ...plan, slots })
+    })
+
   const toggleLock = (day: number) =>
     plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, locked: !s.locked } : s)) }))
 
@@ -203,5 +219,5 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
   }
 
   const current = plan && plan.week === week ? plan : null
-  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, remove, changeSettings, setStatus, afterChat, reload: () => run(load) }
+  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, swapHidden, create, remove, changeSettings, setStatus, afterChat, reload: () => run(load) }
 }

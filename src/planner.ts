@@ -1,5 +1,6 @@
 import { dietDays, fitsDiet, type Diet } from '../supabase/functions/chat/diet'
 import type { Pools, Recipe, Settings, Slot } from './types'
+import { hiddenParts } from './hidden'
 
 function dishDiet(r: Recipe) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -217,6 +218,12 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
   const others = slots.map((s) => (s.day === day ? { ...s, main: null } : s))
   const main = keepingIncludes(pools, day, others, diet, skip, dayIds(slots, day), lost) ?? pickMain(pools, day, others, diet, skip)
   return main ? others.map((s) => (s.day === day ? { ...s, main } : s)) : slots
+}
+
+export function replaceHidden(slots: Slot[], pools: Pools, settings: Settings, seen: Set<string>): Slot[] {
+  let next = slots
+  for (const { day, part } of hiddenParts(slots)) next = reshufflePart(next, day, part, pools, settings, seen)
+  return next
 }
 
 export function seasonInPlan(slots: Slot[]): string[] {
