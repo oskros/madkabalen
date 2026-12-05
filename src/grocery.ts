@@ -16,7 +16,7 @@ export type Parsed = { qty: number | null; unit: string | null; item: string }
 const fractions: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 }
 
 const units: Record<string, string> = {
-  g: 'g', gram: 'g', kg: 'kg', ml: 'ml', cl: 'cl', dl: 'dl', l: 'l', liter: 'l',
+  g: 'g', gr: 'g', gram: 'g', kg: 'kg', ml: 'ml', cl: 'cl', dl: 'dl', l: 'l', liter: 'l',
   stk: 'stk', 'stk.': 'stk', spsk: 'spsk', 'spsk.': 'spsk', tsk: 'tsk', 'tsk.': 'tsk',
   fed: 'fed', bundt: 'bundt', bdt: 'bundt', 'bdt.': 'bundt', dåse: 'dåse', dåser: 'dåse', ds: 'dåse', 'ds.': 'dåse',
   pakke: 'pakke', pakker: 'pakke', pk: 'pakke', 'pk.': 'pakke', håndfuld: 'håndfuld', håndfulde: 'håndfuld',
@@ -34,35 +34,28 @@ function number(s: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+function takeUnit(rest: string): { unit: string | null; rest: string } {
+  const word = rest.match(/^([a-zæøå]+)\s*\.?(?:\s*,\s*|\s+)(.*)$/i)
+  const unit = word && units[word[1].toLowerCase()]
+  return unit ? { unit, rest: word[2] } : { unit: null, rest }
+}
+
 export function parseLine(raw: string): Parsed {
   const text = raw.trim().replace(/\s+/g, ' ')
-  const m = text.match(/^((?:\d+(?:[.,]\d+)?|\d+\/\d+)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*((?:\d+(?:[.,]\d+)?)))?\s*(.*)$/)
+  const m = text.match(/^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*((?:\d+(?:[.,]\d+)?)))?\s*(.*)$/)
   if (!m) return { qty: null, unit: null, item: text }
   const n = number(m[2] ?? m[1])
-  const qty = n ? n : null
-  let rest = m[3]
-  let unit: string | null = null
-  const word = rest.match(/^([a-zæøå.]+)\s+(.*)$/i)
-  if (word && units[word[1].toLowerCase()]) {
-    unit = units[word[1].toLowerCase()]
-    rest = word[2]
-  }
-  return { qty, unit, item: rest.trim() }
+  const { unit, rest } = takeUnit(m[3])
+  return { qty: n ? n : null, unit, item: rest.trim() }
 }
 
 export function splitAmount(raw: string): { amount: string; item: string } {
   const text = raw.trim().replace(/\s+/g, ' ')
-  const m = text.match(/^((?:\d+(?:[.,]\d+)?|\d+\/\d+)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*\d+(?:[.,]\d+)?)?(?=\s)/)
+  const m = text.match(/^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*\d+(?:[.,]\d+)?)?(?=\s)/)
   if (!m) return { amount: '', item: text }
-  let amount = m[0].replace(/(\d)\.(\d)/g, '$1,$2')
-  let rest = text.slice(m[0].length).trim()
-  const word = rest.match(/^([a-zæøå]+)\s*\.?\s+(.*)$/i)
-  const unit = word && units[word[1].toLowerCase()]
-  if (unit) {
-    amount += ` ${unit}`
-    rest = word[2]
-  }
-  return { amount, item: rest }
+  const amount = m[0].replace(/(\d)\.(\d)/g, '$1,$2')
+  const { unit, rest } = takeUnit(text.slice(m[0].length).trim())
+  return { amount: unit ? `${amount} ${unit}` : amount, item: rest }
 }
 
 export function childPortion(age: number): number {

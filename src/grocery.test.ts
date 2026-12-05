@@ -18,6 +18,20 @@ describe('parseLine', () => {
     expect(parseLine('2-3 gulerødder')).toEqual({ qty: 3, unit: null, item: 'gulerødder' })
     expect(parseLine('Salt og peber')).toEqual({ qty: null, unit: null, item: 'Salt og peber' })
   })
+
+  it('keeps the unit when it has a dot or comma after it', () => {
+    expect(parseLine('100 g. frisk spinat')).toEqual({ qty: 100, unit: 'g', item: 'frisk spinat' })
+    expect(parseLine('2 dl. hvidvin')).toEqual({ qty: 2, unit: 'dl', item: 'hvidvin' })
+    expect(parseLine('400 ml. kokosmælk')).toEqual({ qty: 400, unit: 'ml', item: 'kokosmælk' })
+    expect(parseLine('500 g, i tern, tomater')).toEqual({ qty: 500, unit: 'g', item: 'i tern, tomater' })
+    expect(parseLine('125 gr. sukker')).toEqual({ qty: 125, unit: 'g', item: 'sukker' })
+  })
+
+  it('reads slash fractions', () => {
+    expect(parseLine('1/2 dl eddike')).toEqual({ qty: 0.5, unit: 'dl', item: 'eddike' })
+    expect(parseLine('1/4 tsk. salt')).toEqual({ qty: 0.25, unit: 'tsk', item: 'salt' })
+    expect(parseLine('1/3 agurk')).toEqual({ qty: 1 / 3, unit: null, item: 'agurk' })
+  })
 })
 
 describe('pickServingVariants', () => {
@@ -69,6 +83,14 @@ describe('buildList', () => {
     const lines = [line('a', 0, '2 stk løg', { name: 'løg' }), line('a', 1, '100 g løg', { name: 'løg' })]
     expect(formatAmounts(buildList(lines, 4, new Map())[0].amounts)).toBe('2 stk + 100 g')
   })
+
+  it('shows grams for lines written as g.', () => {
+    const lines = [line('a', 0, '100 g. frisk spinat', { name: 'spinat' }), line('b', 0, '150 g. mascarpone', { name: 'mascarpone' })]
+    expect(buildList(lines, 4, new Map()).map((i) => [i.name, formatAmounts(i.amounts)])).toEqual([
+      ['mascarpone', '150 g'],
+      ['spinat', '100 g'],
+    ])
+  })
 })
 
 describe('messy recipe data', () => {
@@ -96,5 +118,7 @@ describe('splitAmount', () => {
     expect(splitAmount('4 stk. æg')).toEqual({ amount: '4 stk', item: 'æg' })
     expect(splitAmount('200 G. frisk spinat')).toEqual({ amount: '200 g', item: 'frisk spinat' })
     expect(splitAmount('2 stk . aubergine')).toEqual({ amount: '2 stk', item: 'aubergine' })
+    expect(splitAmount('500 g, i tern, tomater')).toEqual({ amount: '500 g', item: 'i tern, tomater' })
+    expect(splitAmount('125 gr. sukker')).toEqual({ amount: '125 g', item: 'sukker' })
   })
 })
