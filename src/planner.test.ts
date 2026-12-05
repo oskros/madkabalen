@@ -47,6 +47,14 @@ describe('diet days', () => {
     expect(dietDays(5, { ...none, vegDays: 1 }, [{ day: 3, dish: meat }]).has(3)).toBe(false)
   })
 
+  it('lets a dish that fits only one rule claim it before a more flexible dish', () => {
+    const vegan = { vegan: true, vegetarian: true, pescetarian: false }
+    const veg = { vegan: false, vegetarian: true, pescetarian: false }
+    const d = dietDays(2, { ...none, vegDays: 1, veganDays: 1 }, [{ day: 1, dish: vegan }, { day: 2, dish: veg }])
+    expect(d.get(1)).toBe('vegan')
+    expect(d.get(2)).toBe('veg')
+  })
+
   it('trims vegan, then pescetarian, then vegetarian when days shrink', () => {
     expect(clampDiet({ vegDays: 2, veganDays: 2, pescDays: 2 }, 5)).toEqual({ vegDays: 2, veganDays: 1, pescDays: 2 })
     expect(clampDiet({ vegDays: 2, veganDays: 2, pescDays: 2 }, 2)).toEqual({ vegDays: 2, veganDays: 0, pescDays: 0 })
@@ -268,6 +276,33 @@ describe('fillPlan with diet days', () => {
       if (d === 'vegan') expect(slot.main?.is_vegan).toBe(true)
       if (d === 'veg') expect(slot.main?.is_vegetarian).toBe(true)
     }
+  })
+
+  it('keeps each day rule on its dish when a day is pinned', () => {
+    const veg = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, heroes: [`v${i}`] }))
+    const vegan = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, is_vegan: true, heroes: [`g${i}`] }))
+    const pesc = Array.from({ length: 3 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
+    const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
+    const s = { ...settings, days: 5, vegDays: 2, veganDays: 2, pescDays: 1 }
+    const plan = fillPlan(emptySlots(5), pools, s)
+    const before = weekDiets(plan, s)
+    for (const day of [1, 2, 3, 4, 5]) {
+      const pinned = plan.map((slot) => (slot.day === day ? { ...slot, locked: true } : slot))
+      expect(weekDiets(pinned, s)).toEqual(before)
+    }
+  })
+
+  it('gives a reshuffled day the rule the other dishes leave over', () => {
+    const veg = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, heroes: [`v${i}`] }))
+    const vegan = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, is_vegan: true, heroes: [`g${i}`] }))
+    const pesc = Array.from({ length: 3 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
+    const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
+    const s = { ...settings, days: 5, vegDays: 2, veganDays: 2, pescDays: 1 }
+    const plan = fillPlan(emptySlots(5), pools, s)
+    const fishDay = plan.find((slot) => slot.main?.is_pescetarian)!.day
+    expect(weekDiets(plan, s, fishDay).get(fishDay)).toBe('pesc')
+    const next = reshuffleDay(plan, fishDay, pools, s, new Set())
+    expect(next.find((slot) => slot.day === fishDay)!.main?.is_pescetarian).toBe(true)
   })
 
   it('does not count a vegetarian dish as pescetarian', () => {

@@ -31,7 +31,8 @@ export function dietDays(days: number, counts: DietCounts, kept: { day: number; 
   const left: Record<Diet, number> = { vegan: counts.veganDays, veg: counts.vegDays, pesc: counts.pescDays }
   const out = new Map<number, Diet>()
   const keptDays = new Set(kept.map((k) => k.day))
-  for (const k of [...kept].sort((a, b) => a.day - b.day)) {
+  const fits = (k: (typeof kept)[number]) => (k.dish ? (['vegan', 'veg', 'pesc'] as Diet[]).filter((d) => left[d] > 0 && fitsDiet(k.dish!, d)).length : 0)
+  for (const k of [...kept].sort((a, b) => fits(a) - fits(b) || a.day - b.day)) {
     if (!k.dish || k.day > days) continue
     const diet = (['vegan', 'veg', 'pesc'] as Diet[]).find((d) => left[d] > 0 && fitsDiet(k.dish!, d))
     if (diet) {

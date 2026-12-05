@@ -6,8 +6,8 @@ function dishDiet(r: Recipe) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
 }
 
-export function weekDiets(slots: Slot[], settings: Settings): Map<number, Diet> {
-  const kept = slots.filter((s) => s.locked).map((s) => ({ day: s.day, dish: s.main ? dishDiet(s.main) : null }))
+export function weekDiets(slots: Slot[], settings: Settings, open?: number): Map<number, Diet> {
+  const kept = slots.filter((s) => s.main && s.day !== open).map((s) => ({ day: s.day, dish: dishDiet(s.main!) }))
   return dietDays(settings.days, { vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 }, kept)
 }
 
@@ -180,7 +180,7 @@ export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip =
 }
 
 export function reshuffleDay(slots: Slot[], day: number, pools: Pools, settings: Settings, seen: Set<string>): Slot[] {
-  const diet = weekDiets(slots, settings).get(day)
+  const diet = weekDiets(slots, settings, day).get(day)
   const lost = onlyHere(slots, day, settings.include ?? [])
   const current = dayIds(slots, day)
   const others = slots.map((s) => (s.day === day ? { ...s, main: null, side: null } : s))
@@ -206,7 +206,7 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
   if (!current) return slots
   const skip = new Set([...seen, ...[current.main?.id, current.side?.id].filter((x): x is string => Boolean(x))])
   const lost = onlyHere(slots, day, settings.include ?? []).filter((i) => !uses(part === 'side' ? current.main : current.side, i))
-  const diet = weekDiets(slots, settings).get(day)
+  const diet = weekDiets(slots, settings, part === 'main' ? day : undefined).get(day)
   if (part === 'side') {
     if (!current.main) return slots
     const others = slots.map((s) => (s.day === day ? { ...s, side: null } : s))
