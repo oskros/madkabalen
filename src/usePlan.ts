@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
+import { moved } from './reorder'
 import { fillPlan, pickSide, replaceHidden, reshuffleDay, reshufflePart, wantsSide, weekDiets } from './planner'
 import { hiddenParts } from './hidden'
 import { isoWeek } from './week'
@@ -175,6 +176,14 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
   const removeSide = (day: number) =>
     plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, side: null } : s)) }))
 
+  const moveDay = (from: number, to: number) => {
+    if (!plan) return
+    const contents = moved(plan.slots.map(({ main, side, locked }) => ({ main, side, locked })), from, to)
+    const slots = plan.slots.map((s, i) => ({ ...contents[i], day: s.day }))
+    markSwapped(slots.filter((s, i) => s.main?.id !== plan.slots[i].main?.id).map((s) => s.day))
+    return run(() => persist({ ...plan, slots }))
+  }
+
   const toggleLock = (day: number) =>
     plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, locked: !s.locked } : s)) }))
 
@@ -223,5 +232,5 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
   }
 
   const current = plan && plan.week === week ? plan : null
-  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, swapHidden, create, remove, changeSettings, setStatus, afterChat, reload: () => run(load) }
+  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, moveDay, swapHidden, create, remove, changeSettings, setStatus, afterChat, reload: () => run(load) }
 }

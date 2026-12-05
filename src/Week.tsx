@@ -7,6 +7,7 @@ import { Explore } from './Explore'
 import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ReviewSheet } from './Notifications'
+import { useReorder } from './reorder'
 import { StarRating, StarsShown } from './Stars'
 import { Chat } from './Chat'
 import { GroceryList, type GroceryState } from './Grocery'
@@ -132,6 +133,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   const hidden = plan ? hiddenParts(plan.slots) : []
   const mainIds = plan ? plan.slots.map((s) => s.main?.id).filter((x): x is string => Boolean(x)) : []
   const prePrep = usePrePrep(mainIds)
+  const { listRef, drag } = useReorder(editable && !busy, (from, to) => state.moveDay(from, to))
   const hiddenKey = hiddenDismissKey(week, hidden)
   const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
   const showHiddenBanner = editable && hidden.length > 0 && hiddenSeen !== hiddenKey && !localStorage.getItem(hiddenKey)
@@ -200,12 +202,16 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
             </div>
           )}
           {plan && (
-            <ol className={`days${editable ? '' : ' readonly'}`}>
-              {plan.slots.map((s) => {
+            <ol ref={listRef} className={`days${editable ? '' : ' readonly'}${drag ? ' dragging-active' : ''}`}>
+              {plan.slots.map((s, i) => {
                 const cat = s.main ? categoryOf(s.main) : 'other'
                 const diet = diets?.get(s.day)
                 return (
-                  <li key={s.day} className={`day${s.main ? ' clickable' : ''} cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}`}>
+                  <li
+                    key={s.day}
+                    className={`day${s.main ? ' clickable' : ''} cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
+                    style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
+                  >
                     <div className="day-top">
                       <span className="day-num">Dag {s.day}</span>
                       {diet && <span className="diet-day">{dietDayLabel[diet]}</span>}
