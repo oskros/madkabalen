@@ -172,12 +172,12 @@ export function Household({ household, onChange }: { household: H; onChange: () 
 
         <div className="card stack">
           <strong>Inviter nogen</strong>
-          <p className="hint" style={{ margin: 0 }}>Dem du inviterer, ser og retter i samme plan og indkøbsliste.</p>
+          <p className="hint" style={{ margin: 0 }}>Send koden til dem, du vil lave madplan og indkøbsliste sammen med.</p>
           <div className="code">{code}</div>
           <p className="hint" style={{ margin: 0 }}>
             {expired
               ? 'Koden er udløbet. Lav en ny.'
-              : `Virker til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}.`}
+              : `Gælder til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}.`}
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button className="btn primary small" onClick={share} disabled={expired}>Del link</button>
@@ -186,7 +186,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
               onClick={async () => {
                 setCode(await api.newInviteCode())
                 setExpires(new Date(Date.now() + 7 * 864e5).toISOString())
-                setMsg('Ny kode. Den gamle virker ikke længere.')
+                setMsg('Den gamle kode virker ikke mere.')
               }}
             >
               Ny kode
@@ -215,10 +215,10 @@ export function Household({ household, onChange }: { household: H; onChange: () 
               <strong>Forlad {household.name}</strong>
               <span>
                 {peopleFailed
-                  ? 'Er du den sidste, bliver familien og alle dens planer slettet.'
+                  ? 'Er du den eneste tilbage, slettes familien og alle planerne for altid.'
                   : people.length === 1
-                    ? 'Du er den sidste. Familien og alle dens planer bliver slettet, og det kan ikke fortrydes.'
-                    : 'Du mister adgang til familiens planer og skal inviteres igen for at komme tilbage.'}
+                    ? 'Du er den eneste tilbage, så familien og alle planerne slettes for altid.'
+                    : 'Du kan ikke se familiens planer, før nogen inviterer dig igen.'}
               </span>
               <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
               <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
