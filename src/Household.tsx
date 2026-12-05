@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H, Member } from './api'
 import { childPortion, formatQty, portions } from './grocery'
+import './household.css'
+import { LogOut } from './icons'
 import { supabase } from './supabase'
 import { Tabs } from './Week'
 
@@ -50,10 +52,10 @@ export function Household({ household, onChange }: { household: H; onChange: () 
     <>
       <div className="page-head">
         <h1 className="page-title">Familie</h1>
-        <button className="link-btn" onClick={() => supabase.auth.signOut()}>Log ud</button>
+        <button className="icon-btn logout" aria-label="Log ud" title="Log ud" onClick={() => supabase.auth.signOut()}><LogOut /></button>
       </div>
 
-      <div className="stack" style={{ marginTop: 24 }}>
+      <div className="stack household-stack" style={{ marginTop: 24 }}>
         <form
           className="card stack"
           onSubmit={async (e) => {
