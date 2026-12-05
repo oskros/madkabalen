@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Left, Right } from './icons'
+import { Down, Left, Right } from './icons'
 import { navWeeks, type SavedWeek } from './Week'
 import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
@@ -14,13 +14,23 @@ function neighbours(week: string, saved: SavedWeek[]) {
 }
 
 export function WeekTitle({ week, setWeek, saved, note }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[]; note?: string }) {
-  const { prev, next } = neighbours(week, saved)
+  const { nav, prev, next } = neighbours(week, saved)
   const label = weekLabel(week)
   return (
     <div className="week-compact">
       <div className="week-compact-row">
         <button className="icon-btn quiet" aria-label="Forrige plan" disabled={!prev} onClick={() => prev && setWeek(prev)}><Left /></button>
-        <h1 className="week-compact-title">Uge {weekNumber(week)}</h1>
+        <h1 className="week-compact-title">
+          <span aria-hidden>Uge {weekNumber(week)}</span>
+          <Down />
+          <select aria-label="Vælg uge" value={week} onChange={(e) => setWeek(e.target.value)}>
+            {nav.map((w) => (
+              <option key={w} value={w}>
+                Uge {weekNumber(w)}, {weekLabel(w).toLowerCase()}
+              </option>
+            ))}
+          </select>
+        </h1>
         <button className="icon-btn quiet" aria-label="Næste plan" disabled={!next} onClick={() => next && setWeek(next)}><Right /></button>
       </div>
       <p className="week-compact-sub">
