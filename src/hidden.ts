@@ -5,6 +5,7 @@ export type HiddenPart = { day: number; part: 'main' | 'side'; recipe: Recipe }
 const reasonText: Record<string, string> = {
   source_gone: 'Opskriften findes ikke længere hos kilden og mangler mængder.',
   meal_kit: 'Retten kræver en måltidskasse.',
+  incomplete: 'Opskriften mangler ingredienser eller fremgangsmåde.',
 }
 
 export function hiddenText(r: Recipe | null | undefined): string | null {
