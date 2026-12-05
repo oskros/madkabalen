@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryOf } from './category'
+import { categoryOf, proteinsOf } from './category'
 import type { Recipe } from './types'
 
 function r(name: string, proteins: string[], heroes: string[] = [], veg = false): Recipe {
@@ -34,5 +34,19 @@ describe('categoryOf', () => {
 
   it('trusts the vegetarian flag first', () => {
     expect(categoryOf(r('Linsesuppe', [], [], true))).toBe('vegetarian')
+  })
+})
+
+describe('proteinsOf', () => {
+  it('lists every protein, main one first', () => {
+    expect(proteinsOf(r('Marineret filet royal af kuller på toast med spidskål, bønner og kørvel', ['bacon', 'kuller'], ['bønner', 'kuller', 'toastbrød']))).toEqual(['fish', 'pork'])
+  })
+
+  it('ignores stock when listing proteins', () => {
+    expect(proteinsOf(r('Risotto med svampe og kylling', ['kylling', 'hønsebouillon', 'oksefond']))).toEqual(['poultry'])
+  })
+
+  it('gives vegetarian dishes a single category', () => {
+    expect(proteinsOf(r('Linsesuppe', [], [], true))).toEqual(['vegetarian'])
   })
 })

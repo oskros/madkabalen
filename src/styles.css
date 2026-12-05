@@ -571,3 +571,36 @@ html { scrollbar-gutter: stable; }
 }
 .app:has(.chat-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 168px); }
 body:has(.scrim) :is(.chat-fab, .chat-panel), body:has(.picker-layer) :is(.chat-fab, .chat-panel) { display: none; }
+
+/* secondary proteins */
+.cat-badges { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.cat-badge.cat-extra { padding: 3px; }
+.cat-badge.cat-extra svg { width: 13px; height: 13px; }
+
+/* clickable day cards */
+.day { position: relative; }
+.day.clickable .dish::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.day.clickable .dish:focus-visible { outline: none; }
+.day.clickable:has(.dish:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
+.day .side, .day .day-actions { position: relative; z-index: 1; }
+.day.clickable { cursor: pointer; }
+@media (hover: hover) {
+  .day.clickable { transition: border-color 150ms, box-shadow 150ms; }
+  .day.clickable:hover { box-shadow: 0 2px 10px rgb(0 0 0 / 0.06); }
+  .day.clickable:hover .dish { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  .day .side:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* dish tabs in the recipe sheet */
+.dish-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 0 16px; }
+.dish-tab {
+  min-width: 0; display: grid; gap: 2px; text-align: left; padding: 9px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+}
+.dish-tab[aria-selected='true'] { border: 2px solid var(--cat); padding: 8px 11px; background: var(--cat-soft); color: var(--ink); }
+.dish-tab-label { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 700; color: var(--cat-ink); }
+.dish-tab-label svg { width: 14px; height: 14px; }
+.dish-tab-name { font-weight: 650; font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (hover: hover) { .dish-tab:not([aria-selected='true']):hover { border-color: var(--muted); color: var(--ink); } }
+.next-dish { margin-top: 14px; display: inline-block; color: var(--ink); text-align: left; }
+.next-dish strong { font-weight: 650; }

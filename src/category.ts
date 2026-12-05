@@ -28,9 +28,7 @@ function categoryOfName(name: string): Category | null {
   return rules.find(([, rx]) => rx.test(name))?.[0] ?? null
 }
 
-export function categoryOf(r: Recipe): Category {
-  if (r.is_vegan) return 'vegan'
-  if (r.is_vegetarian) return 'vegetarian'
+function proteinScores(r: Recipe): Map<Category, number> {
   const title = r.name.toLowerCase()
   const heroes = new Set((r.heroes ?? []).map((h) => h.toLowerCase()))
   const score = new Map<Category, number>()
@@ -44,15 +42,18 @@ export function categoryOf(r: Recipe): Category {
     if (title.includes(name)) s *= 4
     score.set(cat, (score.get(cat) ?? 0) + s)
   }
-  if (score.size === 0) return categoryOfName(title) ?? 'other'
-  let best: Category = 'other'
-  let top = 0
-  for (const [cat] of rules) {
-    const s = score.get(cat) ?? 0
-    if (s > top) {
-      best = cat
-      top = s
-    }
-  }
-  return best
+  return score
+}
+
+export function proteinsOf(r: Recipe): Category[] {
+  if (r.is_vegan) return ['vegan']
+  if (r.is_vegetarian) return ['vegetarian']
+  const score = proteinScores(r)
+  if (score.size === 0) return [categoryOfName(r.name.toLowerCase()) ?? 'other']
+  const order = rules.map(([cat]) => cat)
+  return [...score.keys()].sort((x, y) => score.get(y)! - score.get(x)! || order.indexOf(x) - order.indexOf(y))
+}
+
+export function categoryOf(r: Recipe): Category {
+  return proteinsOf(r)[0]
 }
