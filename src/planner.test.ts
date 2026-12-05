@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { emptySlots, fillPlan, missingIncludes, reshuffleDay, reshufflePart, vegDayNumbers } from './planner'
+import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
+import { emptySlots, fillPlan, missingIncludes, reshuffleDay, reshufflePart, weekDiets } from './planner'
 import type { Pools, Recipe } from './types'
 
 let n = 0
@@ -12,13 +13,43 @@ function r(p: Partial<Recipe>): Recipe {
   }
 }
 
-const settings = { days: 5, maxMinutes: 45, vegDays: 0, avoid: [], include: [] as string[] }
+const settings = { days: 5, maxMinutes: 45, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] as string[] }
 
-describe('vegDayNumbers', () => {
-  it('spreads vegetarian days through the week', () => {
-    expect([...vegDayNumbers(5, 2)]).toEqual([2, 4])
-    expect([...vegDayNumbers(5, 1)]).toEqual([3])
-    expect(vegDayNumbers(3, 5).size).toBe(3)
+describe('diet days', () => {
+  const week = [1, 2, 3, 4, 5]
+  const none = { vegDays: 0, veganDays: 0, pescDays: 0 }
+
+  it('spreads diet days through the week', () => {
+    expect(spreadDays(week, 2)).toEqual([2, 4])
+    expect(spreadDays(week, 1)).toEqual([3])
+    expect(spreadDays([1, 2, 3], 5)).toEqual([1, 2, 3])
+    expect([...dietDays(5, { ...none, vegDays: 2 }).keys()].sort()).toEqual([2, 4])
+  })
+
+  it('gives each kind its own days without repeating a kind next to itself', () => {
+    const d = dietDays(7, { vegDays: 2, veganDays: 1, pescDays: 2 })
+    const kinds = [...d.entries()].sort((a, b) => a[0] - b[0]).map((e) => e[1])
+    expect(kinds.filter((k) => k === 'veg')).toHaveLength(2)
+    expect(kinds.filter((k) => k === 'pesc')).toHaveLength(2)
+    expect(kinds.filter((k) => k === 'vegan')).toHaveLength(1)
+    for (let i = 1; i < kinds.length; i++) expect(kinds[i]).not.toBe(kinds[i - 1])
+    expect(dietDays(7, { vegDays: 2, veganDays: 1, pescDays: 2 })).toEqual(d)
+  })
+
+  it('counts a kept dish that matches toward its quota', () => {
+    const fish = { vegan: false, vegetarian: false, pescetarian: true }
+    const d = dietDays(5, { ...none, pescDays: 1, vegDays: 1 }, [{ day: 1, dish: fish }])
+    expect(d.get(1)).toBe('pesc')
+    expect([...d.values()].filter((k) => k === 'pesc')).toHaveLength(1)
+    expect([...d.values()].filter((k) => k === 'veg')).toHaveLength(1)
+    const meat = { vegan: false, vegetarian: false, pescetarian: false }
+    expect(dietDays(5, { ...none, vegDays: 1 }, [{ day: 3, dish: meat }]).has(3)).toBe(false)
+  })
+
+  it('trims vegan, then pescetarian, then vegetarian when days shrink', () => {
+    expect(clampDiet({ vegDays: 2, veganDays: 2, pescDays: 2 }, 5)).toEqual({ vegDays: 2, veganDays: 1, pescDays: 2 })
+    expect(clampDiet({ vegDays: 2, veganDays: 2, pescDays: 2 }, 2)).toEqual({ vegDays: 2, veganDays: 0, pescDays: 0 })
+    expect(clampDiet({ vegDays: 3, veganDays: 0, pescDays: 0 }, 1)).toEqual({ vegDays: 1, veganDays: 0, pescDays: 0 })
   })
 })
 
@@ -167,5 +198,53 @@ describe('included ingredients', () => {
     expect(after.find((s) => s.day === day)!.main!.id).toBe('b')
     const swapped = reshufflePart(after, day, 'main', pools, s3, new Set(['a', 'b']))
     expect(missingIncludes(swapped, ['fennikel'])).toEqual([])
+  })
+})
+
+describe('fillPlan with diet days', () => {
+  const meat = () => Array.from({ length: 10 }, (_, i) => r({ heroes: [`m${i}`], proteins: [`p${i}`] }))
+
+  it('puts strictly pescetarian, vegan and vegetarian dishes on their days', () => {
+    const veg = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, heroes: [`v${i}`] }))
+    const vegan = Array.from({ length: 3 }, (_, i) => r({ is_vegetarian: true, is_vegan: true, heroes: [`g${i}`] }))
+    const pesc = Array.from({ length: 3 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
+    const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
+    const s = { ...settings, days: 6, vegDays: 1, veganDays: 1, pescDays: 2 }
+    const plan = fillPlan(emptySlots(6), pools, s)
+    const diets = weekDiets(plan, s)
+    expect(diets.size).toBe(4)
+    for (const slot of plan) {
+      const d = diets.get(slot.day)
+      if (d === 'pesc') expect(slot.main?.is_pescetarian).toBe(true)
+      if (d === 'vegan') expect(slot.main?.is_vegan).toBe(true)
+      if (d === 'veg') expect(slot.main?.is_vegetarian).toBe(true)
+    }
+  })
+
+  it('does not count a vegetarian dish as pescetarian', () => {
+    const veg = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, heroes: [`v${i}`] }))
+    const plan = fillPlan(emptySlots(1), { mains: veg, veg, sides: [] }, { ...settings, days: 1, pescDays: 1 })
+    expect(plan[0].main).toBeNull()
+  })
+
+  it('places an included ingredient on a diet day only with a dish that fits it', () => {
+    const lentilMeat = r({ id: 'meaty', ingredient_names: ['linser', 'bacon'] })
+    const lentilVegan = r({ id: 'vegan', is_vegetarian: true, is_vegan: true, ingredient_names: ['linser'] })
+    const vegan = Array.from({ length: 3 }, (_, i) => r({ is_vegetarian: true, is_vegan: true, heroes: [`g${i}`] }))
+    const pools: Pools = { mains: meat(), veg: [], vegan, sides: [], include: { linser: { mains: [lentilMeat, lentilVegan], sides: [] } } }
+    const plan = fillPlan(emptySlots(2), pools, { ...settings, days: 2, veganDays: 2, include: ['linser'] })
+    expect(plan.map((s) => s.main?.id)).not.toContain('meaty')
+    expect(plan.map((s) => s.main?.id)).toContain('vegan')
+  })
+
+  it('keeps the diet of a day when it is reshuffled', () => {
+    const pesc = Array.from({ length: 4 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
+    const pools: Pools = { mains: meat(), veg: [], pesc, sides: [] }
+    const s = { ...settings, days: 3, pescDays: 1 }
+    const plan = fillPlan(emptySlots(3), pools, s)
+    const day = plan.find((x) => x.main?.is_pescetarian)!.day
+    const after = reshuffleDay(plan, day, pools, s, new Set([plan[day - 1].main!.id]))
+    expect(after[day - 1].main?.is_pescetarian).toBe(true)
+    expect(after[day - 1].main?.id).not.toBe(plan[day - 1].main!.id)
   })
 })

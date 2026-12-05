@@ -9,6 +9,7 @@ export type Recipe = {
   needs_side: boolean
   is_vegetarian: boolean
   is_vegan: boolean
+  is_pescetarian?: boolean
   proteins: string[]
   heroes: string[]
   season_hits: string[]
@@ -28,6 +29,8 @@ export type Settings = {
   days: number
   maxMinutes: number | null
   vegDays: number
+  veganDays: number
+  pescDays: number
   avoid: string[]
   include: string[]
 }
@@ -35,8 +38,10 @@ export type Settings = {
 export type Pools = {
   mains: Recipe[]
   veg: Recipe[]
+  vegan?: Recipe[]
+  pesc?: Recipe[]
   sides: Recipe[]
   include?: Record<string, { mains: Recipe[]; sides: Recipe[] }>
 }
 
-export const defaultSettings: Settings = { days: 5, maxMinutes: 45, vegDays: 0, avoid: [], include: [] }
+export const defaultSettings: Settings = { days: 5, maxMinutes: 45, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }

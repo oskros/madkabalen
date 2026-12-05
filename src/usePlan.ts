@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
-import { fillPlan, pickSide, reshuffleDay, reshufflePart } from './planner'
+import { fillPlan, pickSide, reshuffleDay, reshufflePart, weekDiets } from './planner'
 import { isoWeek } from './week'
 import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
@@ -164,7 +164,7 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
       const p = await getPools(plan.settings)
       const slots = plan.slots.map((s) => (s.day === day ? { ...s, main: recipe, side: null, locked: true } : s))
       const slot = slots.find((s) => s.day === day)!
-      if (recipe.needs_side) slot.side = pickSide(p, day, slots, recipe, seen.current)
+      if (recipe.needs_side) slot.side = pickSide(p, day, slots, recipe, seen.current, false, weekDiets(slots, plan.settings).get(day))
       remember(slots)
       markSwapped([day])
       await persist({ ...plan, slots })
@@ -189,8 +189,9 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
     if (needsSide.length > 0) {
       const p = await getPools(loaded.settings)
       const slots = loaded.slots.map((s) => ({ ...s }))
+      const diets = weekDiets(slots, loaded.settings)
       for (const s of slots) {
-        if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, slots, s.main!, seen.current)
+        if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, slots, s.main!, seen.current, false, diets.get(s.day))
       }
       remember(slots)
       await persist({ ...loaded, slots })

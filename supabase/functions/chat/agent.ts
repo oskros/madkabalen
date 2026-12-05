@@ -4,6 +4,7 @@ import {
   addUsage, changesBetween, cleanHost, cleanWords, historyText, hostOf, replaceDish, weekIds, weekSummary,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Usage,
 } from './logic.ts'
+import { dietDays, type Diet } from './diet.ts'
 
 export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
@@ -11,11 +12,23 @@ const MAX_TOKENS = 1600
 const RESULTS = 15
 const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)|fisk|laks|torsk|rejer|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos/
 
+const FISH = /fisk|laks|torsk|rejer|reje|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos|hummer|kulmule|sej\b|rogn|blæksprutte/
+const MEAT = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)/
+
+function isPescetarian(r: Row): boolean {
+  if (typeof r.is_pescetarian === 'boolean') return r.is_pescetarian
+  const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
+  return FISH.test(text) && !MEAT.test(text)
+}
+
 export type SlotRow = { day: number; main_id: string | null; side_id: string | null; locked: boolean }
-export type Settings = { maxMinutes?: number | null; avoid?: string[]; include?: string[]; vegDays?: number | null }
+export type Settings = {
+  days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]
+  vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
+}
 type Row = {
   id: string; name: string; source_url: string | null; active_minutes: number | null
-  proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null
+  proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
 }
 type Client = { messages: { create(params: unknown): Promise<Anthropic.Message> } }
 
@@ -29,7 +42,7 @@ Sådan arbejder du:
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang.
 4. Byt kun dage markeret "kan ændres". Vil beskeden ændre en beholdt dag, så byt ikke, men sig at man skal fjerne "Behold" på dagen først.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af ugen.
-6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet.
+6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. En dag med kostkrav skal have en hovedret der opfylder det: vegetar, vegansk eller pescetar (fisk eller skaldyr og intet kød, en vegetarret tæller ikke). Søg med vegetarian, vegan eller pescetarian til de dage.
 7. Efter hvert byt får du den opdaterede uge med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
 8. Afslut med svaret til familien, altid på dansk, højst tre korte sætninger. Skriv ikke hvad du er ved at gøre, kun resultatet. Gentag ikke navne, tider og kilder på de byttede retter, dem viser appen selv, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen. Ingen udråbstegn.`
 
@@ -47,6 +60,7 @@ const TOOLS = [
         },
         vegetarian: { type: 'boolean' },
         vegan: { type: 'boolean' },
+        pescetarian: { type: 'boolean', description: 'Kun retter med fisk eller skaldyr og intet kød' },
         max_minutes: { type: 'integer', description: 'Højeste aktive tid i minutter. Udelad for at bruge familiens grænse.' },
         source: { type: 'string', description: 'Kun opskrifter fra denne kilde, fx nemlig.com' },
         exclude_sources: { type: 'array', items: { type: 'string' }, description: 'Udelad opskrifter fra disse kilder, fx ["skagenfood.dk"]' },
@@ -75,7 +89,7 @@ const TOOLS = [
 function toDish(r: Row): Dish {
   return {
     id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
-    proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan),
+    proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
   }
 }
 
@@ -113,6 +127,11 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
   }))
   const week: Day[] = original.map((d) => ({ ...d }))
+  const diets: Map<number, Diet> = dietDays(
+    settings.days ?? slots.length,
+    { vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 },
+    original.filter((d) => d.locked).map((d) => ({ day: d.day, dish: d.main ? { vegan: d.main.vegan, vegetarian: d.main.vegetarian, pescetarian: Boolean(d.main.pescetarian) } : null })),
+  )
   const found = new Map<string, Found>()
 
   const search = async (input: Record<string, unknown>): Promise<string> => {
@@ -138,6 +157,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     } else {
       const { data, error } = await db.rpc('plan_candidates', {
         p_meal_type: part, p_max_minutes: maxMinutes, p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true,
+        p_pescetarian: input.pescetarian === true,
         p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...inWeek].slice(0, 200), p_limit: 80,
       })
       if (error) throw error
@@ -148,12 +168,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       .filter((r) => !inWeek.has(r.id) && !exclude.has(hostOf(r.source_url)))
       .filter((r) => !meatless || !ANIMAL.test(`${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()))
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
+      .filter((r) => input.pescetarian !== true || isPescetarian(r))
       .slice(0, RESULTS)
       .map(toDish)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
     for (const d of hits) found.set(d.id, { dish: d, part })
     return hits
-      .map((d) => [d.id, d.name, d.host ?? '?', d.minutes ? `${d.minutes} min` : '? min', d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : '-', d.proteins.slice(0, 3).join(', ') || '-'].join(' | '))
+      .map((d) => [d.id, d.name, d.host ?? '?', d.minutes ? `${d.minutes} min` : '? min', d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : '-', d.proteins.slice(0, 3).join(', ') || '-'].join(' | '))
       .join('\n')
   }
 
@@ -161,16 +182,16 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (name === 'search_recipes') return { text: await search(input), error: false }
     if (name === 'replace_dish') {
       const problem = replaceDish(week, input, found)
-      return problem ? { text: problem, error: true } : { text: `OK.\n${weekSummary(week, original)}`, error: false }
+      return problem ? { text: problem, error: true } : { text: `OK.\n${weekSummary(week, original, diets)}`, error: false }
     }
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }
 
   const avoidText = settings.avoid?.length ? settings.avoid.join(', ') : 'intet'
   const context = [
-    `Ugeplan:\n${weekSummary(week, original)}`,
+    `Ugeplan:\n${weekSummary(week, original, diets)}`,
     `Dage der kan ændres: ${week.filter((d) => !d.locked).map((d) => d.day).join(', ') || 'ingen'}`,
-    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.vegDays ? `; mindst ${settings.vegDays} vegetardage` : ''}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
+    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')

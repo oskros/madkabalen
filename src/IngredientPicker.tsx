@@ -1,12 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { Fragment, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import * as api from './api'
 import { ingredientLabel } from './avoid'
 import { Close, Plus } from './icons'
 import './ingredientPicker.css'
 
-type Option = { value: string; label: string }
+type Option = { value: string; label: string; season?: boolean }
 
-export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12 }: {
+export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12, suggest = 'usage' }: {
   label: string
   selected: string[]
   onChange: (next: string[]) => void
@@ -15,10 +15,11 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
   quick?: Option[]
   taken?: string[]
   max?: number
+  suggest?: 'usage' | 'season'
 }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
-  const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
+  const [result, setResult] = useState<{ query: string; names: string[]; season: Set<string> } | null>(null)
   const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(false)
   const [active, setActive] = useState(0)
@@ -33,22 +34,25 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
     let stale = false
     setLoading(true)
     const t = setTimeout(() => {
-      api.ingredientNames(query, query ? 12 : 16)
-        .then((names) => !stale && (setResult({ query, names }), setFailed(false)))
-        .catch(() => !stale && (setResult({ query, names: [] }), setFailed(true)))
+      const request = !query && suggest === 'season'
+        ? api.includeSuggestions(16).then((rows) => ({ names: rows.map((r) => r.name), season: new Set(rows.filter((r) => r.in_season).map((r) => r.name)) }))
+        : api.ingredientNames(query, query ? 12 : 16).then((names) => ({ names, season: new Set<string>() }))
+      request
+        .then((r) => !stale && (setResult({ query, ...r }), setFailed(false)))
+        .catch(() => !stale && (setResult({ query, names: [], season: new Set() }), setFailed(true)))
         .finally(() => !stale && setLoading(false))
     }, query ? 200 : 0)
     return () => {
       stale = true
       clearTimeout(t)
     }
-  }, [query, open])
+  }, [query, open, suggest])
 
   const found = result?.query === query ? result.names : []
   const quickHits = quick.filter((q) => !query || q.label.toLowerCase().startsWith(query) || q.value.startsWith(query))
   const options: Option[] = [
     ...quickHits,
-    ...found.filter((n) => !quickHits.some((q) => q.value === n)).map((n) => ({ value: n, label: n })),
+    ...found.filter((n) => !quickHits.some((q) => q.value === n)).map((n) => ({ value: n, label: n, season: result?.season.has(n) })),
   ].filter((o) => !shown.has(o.value) && !taken.includes(o.value))
   const full = selected.length >= max
 
@@ -136,18 +140,22 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
           />
           <ul className="ipick-list" id={`${id}-list`} role="listbox" aria-label="Ingredienser">
             {options.map((o, i) => (
-              <li
-                key={o.value}
-                id={`${id}-${i}`}
-                role="option"
-                aria-selected={i === active}
-                className={quick.some((q) => q.value === o.value) ? 'quick' : undefined}
-                onMouseDown={(e) => e.preventDefault()}
-                onMouseMove={() => i !== active && setActive(i)}
-                onClick={() => add(o.value)}
-              >
-                {o.label}
-              </li>
+              <Fragment key={o.value}>
+                {o.season && !options[i - 1]?.season && <li className="ipick-group" role="presentation">I sæson nu</li>}
+                {!o.season && options[i - 1]?.season && <li className="ipick-group" role="presentation">Andre gode bud</li>}
+                <li
+                  id={`${id}-${i}`}
+                  role="option"
+                  aria-selected={i === active}
+                  aria-description={o.season ? 'i sæson' : undefined}
+                  className={quick.some((q) => q.value === o.value) ? 'quick' : undefined}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onMouseMove={() => i !== active && setActive(i)}
+                  onClick={() => add(o.value)}
+                >
+                  {o.label}
+                </li>
+              </Fragment>
             ))}
             {options.length === 0 && (
               <li className="ipick-empty" role="presentation">{loading ? 'Henter…' : failed ? 'Kunne ikke hente ingredienser.' : query ? 'Ingen ingrediens hedder sådan.' : 'Ikke flere forslag.'}</li>
