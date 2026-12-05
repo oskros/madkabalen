@@ -94,7 +94,7 @@ async function handle(req: Request) {
   const planSettings = plan.settings ?? {}
   const settings = { ...planSettings, avoid: [...new Set([...(home?.avoid ?? []), ...(planSettings.avoid ?? [])])] }
 
-  const { data: past } = await userDb.from('chat_messages').select('role, content').eq('plan_id', planId).order('created_at', { ascending: false }).limit(10)
+  const { data: past } = await userDb.from('chat_messages').select('role, content, changes').eq('plan_id', planId).order('created_at', { ascending: false }).limit(10)
   const history = ((past ?? []) as ChatLine[]).reverse()
   const { data: lastReply } = await userDb.from('chat_messages').select('plan_after').eq('plan_id', planId).eq('role', 'assistant')
     .not('plan_after', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle()

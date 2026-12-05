@@ -1,10 +1,4 @@
-import type { Diet } from './diet.ts'
-
-const dietRule: Record<Diet, string> = {
-  veg: 'skal være vegetar',
-  vegan: 'skal være vegansk',
-  pesc: 'skal være pescetar: fisk eller skaldyr og intet kød',
-}
+import type { DietCounts } from './diet.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
 
@@ -78,7 +72,6 @@ export function replaceDish(week: Day[], input: unknown, found: Map<string, Foun
   const part: Part = i.part === 'side' ? 'side' : 'main'
   const day = week.find((d) => d.day === i.day)
   if (!day) return `Dag ${String(i.day)} findes ikke på planen.`
-  if (day.locked) return `Dag ${day.day} er beholdt og kan ikke ændres.`
   const hit = typeof i.recipe_id === 'string' ? found.get(i.recipe_id) : undefined
   if (!hit) return 'Ukendt opskrift. Brug et id fra en søgning.'
   if (hit.part !== part) return part === 'main' ? 'Opskriften er tilbehør, ikke en hovedret.' : 'Opskriften er en hovedret, ikke tilbehør.'
@@ -91,6 +84,7 @@ export function replaceDish(week: Day[], input: unknown, found: Map<string, Foun
   } else {
     day.side = hit.dish
   }
+  day.locked = false
   return null
 }
 
@@ -100,13 +94,13 @@ function dishLine(d: Dish): string {
   return `${d.name} [${facts.filter(Boolean).join(', ')}]`
 }
 
-export function weekSummary(week: Day[], original: Day[], diets?: Map<number, Diet>): string {
+export function weekSummary(week: Day[], original: Day[], need?: DietCounts): string {
   const lines = week.map((d) => {
     const before = original.find((o) => o.day === d.day)
     const mainChanged = before?.main?.id !== d.main?.id
     const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
-    const rule = diets?.get(d.day)
-    return `Dag ${d.day} (${d.locked ? 'beholdt' : 'kan ændres'}${rule ? `, ${dietRule[rule]}` : ''}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
+    const unlocked = before?.locked && !d.locked ? ', Behold fjernet' : ''
+    return `Dag ${d.day} (${d.locked ? 'beholdt' : 'kan ændres'}${unlocked}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
   })
   const mains = week.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()
@@ -116,14 +110,23 @@ export function weekSummary(week: Day[], original: Day[], diets?: Map<number, Di
   const vegan = mains.filter((m) => m.vegan).length
   const pesc = mains.filter((m) => m.pescetarian).length
   lines.push(`Optælling af hovedretter i hele ugen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}. Pescetar: ${pesc}.`)
+  if (need) lines.push(dietNeed(need, { veg, vegan, pesc }))
   return lines.join('\n')
+}
+
+export function dietNeed(need: DietCounts, have: { veg: number; vegan: number; pesc: number }): string {
+  const parts: string[] = []
+  if (need.veganDays) parts.push(`vegansk mindst ${need.veganDays}, har ${have.vegan}`)
+  if (need.vegDays || need.veganDays) parts.push(`vegetar (veganske tæller med) mindst ${need.vegDays + need.veganDays}, har ${have.veg}`)
+  if (need.pescDays) parts.push(`pescetar mindst ${need.pescDays}, har ${have.pesc}`)
+  return parts.length ? `Kostkrav for ugen (antal dage, ikke bestemte dage): ${parts.join('; ')}.` : 'Kostkrav for ugen: ingen.'
 }
 
 export function changesBetween(original: Day[], week: Day[]): Change[] {
   const out: Change[] = []
   for (const d of week) {
     const o = original.find((x) => x.day === d.day)
-    if (!o || d.locked) continue
+    if (!o) continue
     if (d.main && o.main?.id !== d.main.id) {
       out.push({ day: d.day, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, from_id: o.main?.id ?? null, to: d.main.name })
     } else if (d.side && o.side?.id !== d.side.id) {
@@ -187,13 +190,32 @@ export function editsSince(before: Snap[], now: Day[]): string[] {
   return lines
 }
 
-export type ChatLine = { role: 'user' | 'assistant'; content: string }
+export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: Change[] | null }
+
+const partName: Record<Part, string> = { main: 'hovedret', side: 'tilbehør' }
+
+function changeText(c: Change): string {
+  const from = c.from ? `${c.from}${c.from_id ? ` (id ${c.from_id})` : ''}` : 'ingen'
+  return `dag ${c.day} ${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
+}
 
 export function historyText(lines: ChatLine[], max = 10, maxChars = 400): string {
   return lines
     .slice(-max)
-    .map((l) => `${l.role === 'user' ? 'Bruger' : 'Claude'}: ${l.content.replace(/\s+/g, ' ').slice(0, maxChars)}`)
+    .map((l) => {
+      const said = `${l.role === 'user' ? 'Bruger' : 'Claude'}: ${l.content.replace(/\s+/g, ' ').slice(0, maxChars)}`
+      return l.changes?.length ? `${said} [Byttet: ${l.changes.map(changeText).join('; ')}]` : said
+    })
     .join('\n')
+}
+
+export function historyDishes(lines: ChatLine[]): { id: string; part: Part }[] {
+  const out = new Map<string, Part>()
+  for (const c of lines.flatMap((l) => l.changes ?? [])) {
+    out.set(c.recipe_id, c.part)
+    if (c.from_id) out.set(c.from_id, c.part)
+  }
+  return [...out].map(([id, part]) => ({ id, part }))
 }
 
 export function budgetLeftPct(spent: number, budget: number): number {
