@@ -3,8 +3,9 @@ import * as api from './api'
 import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, type Category } from './category'
 import { Explore } from './Explore'
-import { Basket, Book, Calendar, Clock, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Spark, Sprout, Steak, Trash } from './icons'
+import { Basket, Book, Calendar, Clock, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { ratingOptions, ReviewSheet } from './Notifications'
+import { ClaudePrompt } from './ClaudePrompt'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
 import { seasonInPlan } from './planner'
 import { Sheet } from './Sheet'
@@ -79,7 +80,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
   onRated: () => void
 }) {
   const { plan, busy, error, swapped } = state
-  const [sheet, setSheet] = useState<null | 'settings' | 'wish' | 'delete' | { create: Settings } | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
+  const [sheet, setSheet] = useState<null | 'settings' | 'delete' | { create: Settings } | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
   const [picking, setPicking] = useState<number | null>(null)
   const ready = plan?.status === 'locked'
   const past = week < isoWeek()
@@ -101,14 +102,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
         <section className="plan-tools" aria-label="Planen">
           <SettingsLine settings={plan.settings} onOpen={() => setSheet('settings')} />
           {household.llm_enabled && (
-            <button className="claude-bar" onClick={() => setSheet('wish')} disabled={busy}>
-              <Spark />
-              <span className="claude-text">
-                <strong>Ret planen med Claude</strong>
-                <span>Skriv hvad der skal ændres, fx "noget asiatisk på dag 3" eller "mere fisk"</span>
-              </span>
-              <span className="claude-go">Skriv</span>
-            </button>
+            <ClaudePrompt onSend={state.applyWish} busy={busy} error={state.error} left={state.wishesLeft} />
           )}
         </section>
       )}
@@ -209,6 +203,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
       {sheet === 'settings' && plan && (
         <SettingsSheet
           settings={plan.settings}
+          title="Tilpas ugen"
           onClose={() => setSheet(null)}
           onApply={(s) => {
             setSheet(null)
@@ -226,15 +221,6 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
           onApply={(s) => {
             setSheet(null)
             state.create(s)
-          }}
-        />
-      )}
-      {sheet === 'wish' && plan && (
-        <WishSheet left={state.wishesLeft}
-          onClose={() => setSheet(null)}
-          onWish={(text) => {
-            setSheet(null)
-            state.applyWish(text)
           }}
         />
       )}
@@ -322,10 +308,7 @@ function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen: () => 
   ]
   return (
     <div className="wishes">
-      <div className="wishes-head">
-        <h2>Ugens ønsker</h2>
-        <button className="btn small" onClick={onOpen}><Sliders />Ændr ønsker</button>
-      </div>
+      <button className="btn small" onClick={onOpen}><Sliders />Tilpas ugen</button>
       <dl className="facts">
         {facts.map(([k, v]) => (
           <div key={k}>
@@ -427,31 +410,6 @@ function SettingsSheet({ settings, onClose, onApply, title = 'Ugens ønsker', hi
     </Sheet>
   )
 }
-
-function WishSheet({ onClose, onWish, left }: { onClose: () => void; onWish: (text: string) => void; left: number | null }) {
-  const [text, setText] = useState('')
-  return (
-    <Sheet onClose={onClose} label="Ret planen med Claude">
-      <h2 className="ai-title"><Spark />Ret planen med Claude</h2>
-      <p className="hint">
-        Skriv hvad der skal ændres. Claude bytter retter i planen, men ikke dem du beholder.
-        {left !== null ? ` ${left} ${left === 1 ? 'forespørgsel' : 'forespørgsler'} tilbage i dag.` : ''}
-      </p>
-      <form
-        className="stack"
-        style={{ marginTop: 16 }}
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (text.trim()) onWish(text.trim())
-        }}
-      >
-        <textarea autoFocus placeholder="Fx noget asiatisk til dag 3, eller suppe i et par dage" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} />
-        <button className="btn primary" type="submit" disabled={!text.trim()}><Spark />Ret planen</button>
-      </form>
-    </Sheet>
-  )
-}
-
 
 export function RecipeSheet(props: {
   recipe: Recipe

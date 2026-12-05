@@ -72,3 +72,6 @@ export const External = () => (
 export const Trash = () => (
   <svg {...base}><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
 )
+export const Send = () => (
+  <svg {...base}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
+)
