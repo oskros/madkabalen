@@ -9,7 +9,8 @@ import { ratingOptions, ReviewSheet } from './Notifications'
 import { Chat } from './Chat'
 import { GroceryList, type GroceryState } from './Grocery'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
-import { missingIncludes, seasonInPlan } from './planner'
+import { missingIncludes, seasonInPlan, weekDiets } from './planner'
+import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './avoid'
 import { Sheet } from './Sheet'
 import { WeekNav } from './WeekNav'
@@ -25,6 +26,8 @@ export type SavedWeek = { week: string; status: 'draft' | 'locked' }
 const categoryIcon: Record<Category, ComponentType> = {
   pork: Pig, meat: Steak, poultry: Drumstick, fish: Fish, vegetarian: Sprout, vegan: Leaf, other: Plate,
 }
+
+const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
 export function CategoryBadge({ recipe, extrasOnly = false }: { recipe: Recipe; extrasOnly?: boolean }) {
   const [c, ...others] = proteinsOf(recipe)
@@ -110,6 +113,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   const ready = plan?.status === 'locked'
   const past = week < isoWeek()
   const editable = Boolean(plan) && !ready && !past
+  const diets = plan ? weekDiets(plan.slots, plan.settings) : null
   const list = view === 'liste'
   const openList = () => {
     setView('liste')
@@ -163,10 +167,12 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
             <ol className={`days${editable ? '' : ' readonly'}`}>
               {plan.slots.map((s) => {
                 const cat = s.main ? categoryOf(s.main) : 'other'
+                const diet = diets?.get(s.day)
                 return (
                   <li key={s.day} className={`day${s.main ? ' clickable' : ''} cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}`}>
                     <div className="day-top">
                       <span className="day-num">Dag {s.day}</span>
+                      {diet && <span className="diet-day">{dietDayLabel[diet]}</span>}
                       {s.main && <CategoryBadge recipe={s.main} />}
                       {s.locked && editable && <span className="kept-badge"><Pin />Beholdes</span>}
                     </div>
