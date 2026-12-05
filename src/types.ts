@@ -17,7 +17,7 @@ export type Recipe = {
   ingredient_names?: string[]
   meal_type?: string
   hidden?: boolean
-  hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | null
+  hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | 'no_steps' | null
 }
 
 export type Slot = {
