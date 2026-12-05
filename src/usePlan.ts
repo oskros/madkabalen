@@ -12,8 +12,6 @@ export function usePlan(householdId: string, week: string) {
   const [loadedWeek, setLoadedWeek] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [swapped, setSwapped] = useState<Set<number>>(new Set())
-  const [note, setNote] = useState<string | null>(null)
-  const [wishesLeft, setWishesLeft] = useState<number | null>(null)
   const pools = useRef<{ key: string; pools: Pools } | null>(null)
   const seen = useRef<Set<string>>(new Set())
   const lastSave = useRef(0)
@@ -181,28 +179,27 @@ export function usePlan(householdId: string, week: string) {
 
   const setStatus = (status: 'draft' | 'locked') => plan && run(() => persist({ ...plan, status }))
 
-  const applyWish = (text: string) =>
-    plan &&
-    run(async () => {
-      const res = await api.wish(text, plan)
-      const cards = await api.recipeCards(res.slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))
-      const changed = new Set(res.slots.map((s) => s.day))
-      const p = await getPools(plan.settings)
-      const slots = plan.slots.map((s) => {
-        const hit = res.slots.find((r) => r.day === s.day)
-        const main = hit ? cards.get(hit.main_id) : undefined
-        return main ? { ...s, main, side: null } : s
-      })
+  const afterChat = async (changedDays: number[]) => {
+    if (changedDays.length === 0) return
+    lastSave.current = Date.now()
+    const loaded = await api.loadPlan(week)
+    if (week !== currentWeek.current) return
+    const needsSide = loaded.slots.filter((s) => changedDays.includes(s.day) && s.main?.needs_side && !s.side)
+    if (needsSide.length > 0) {
+      const p = await getPools(loaded.settings)
+      const slots = loaded.slots.map((s) => ({ ...s }))
       for (const s of slots) {
-        if (changed.has(s.day) && s.main) s.side = pickSide(p, s.day, slots, s.main, seen.current)
+        if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, slots, s.main!, seen.current)
       }
       remember(slots)
-      markSwapped([...changed])
-      await persist({ ...plan, slots })
-      setNote(`Claude: ${res.note}`)
-      setWishesLeft(res.remaining)
-    })
+      await persist({ ...loaded, slots })
+    } else {
+      remember(loaded.slots)
+      setPlan(loaded)
+    }
+    markSwapped(changedDays)
+  }
 
   const current = plan && plan.week === week ? plan : null
-  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, remove, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
+  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, remove, changeSettings, setStatus, afterChat, reload: () => run(load) }
 }

@@ -191,21 +191,35 @@ export async function rate(householdId: string, recipeId: string, rating: number
   )
 }
 
-export type WishResult = { slots: { day: number; main_id: string; side_id: string | null }[]; note: string; remaining: number }
+export type ChatChange = { day: number; part: 'main' | 'side'; recipe_id: string; from: string | null; to: string }
+export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string }
+export type Budget = { spent: number; budget: number }
+export type ChatResult = { reply: string; changes: ChatChange[]; budget: Budget | null }
 
-export async function wish(text: string, plan: Plan): Promise<WishResult> {
-  const { data, error } = await supabase.functions.invoke('wish', {
-    body: {
-      text,
-      settings: plan.settings,
-      slots: plan.slots.map((s) => ({ day: s.day, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked })),
-    },
-  })
+export class ChatError extends Error {
+  constructor(message: string, readonly budget: Budget | null) {
+    super(message)
+  }
+}
+
+export async function chatMessages(planId: string): Promise<ChatMessage[]> {
+  return check(
+    await supabase.from('chat_messages').select('id, role, content, changes, created_at').eq('plan_id', planId).order('created_at').limit(200),
+  ) as ChatMessage[]
+}
+
+export async function llmBudget(): Promise<Budget | null> {
+  const rows = check(await supabase.rpc('my_llm_budget')) as { spent_micro_usd: number; budget_micro_usd: number }[]
+  return rows[0] ? { spent: Number(rows[0].spent_micro_usd), budget: Number(rows[0].budget_micro_usd) } : null
+}
+
+export async function chat(planId: string, text: string): Promise<ChatResult> {
+  const { data, error } = await supabase.functions.invoke('chat', { body: { plan_id: planId, text } })
   if (error) {
     const body = await (error as { context?: Response }).context?.json?.().catch(() => null)
-    throw new Error(body?.error ?? error.message)
+    throw new ChatError(body?.error ?? 'Claude svarede ikke. Prøv igen.', body?.budget ?? null)
   }
-  return data as WishResult
+  return data as ChatResult
 }
 
 export type BrowseQuery = {

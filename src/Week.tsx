@@ -5,7 +5,7 @@ import { categoryLabel, categoryOf, type Category } from './category'
 import { Explore } from './Explore'
 import { Basket, Book, Calendar, Clock, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { ratingOptions, ReviewSheet } from './Notifications'
-import { ClaudePrompt } from './ClaudePrompt'
+import { Chat } from './Chat'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
 import { seasonInPlan } from './planner'
 import { Sheet } from './Sheet'
@@ -101,9 +101,6 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
       {editable && plan && (
         <section className="plan-tools" aria-label="Planen">
           <SettingsLine settings={plan.settings} onOpen={() => setSheet('settings')} />
-          {household.llm_enabled && (
-            <ClaudePrompt onSend={state.applyWish} busy={busy} left={state.wishesLeft} />
-          )}
         </section>
       )}
       {plan && error && <p className="error">{error}</p>}
@@ -294,7 +291,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
           </div>
         </div>
       )}
-      {state.note && <Toast text={state.note} onDone={state.clearNote} />}
+      {editable && plan?.id && household.llm_enabled && <Chat planId={plan.id} onChanged={state.afterChat} />}
     </>
   )
 }
@@ -517,12 +514,4 @@ export function RecipeSheet(props: {
       )}
     </Sheet>
   )
-}
-
-function Toast({ text, onDone }: { text: string; onDone: () => void }) {
-  useEffect(() => {
-    const t = setTimeout(onDone, 4000)
-    return () => clearTimeout(t)
-  }, [text, onDone])
-  return <div className="toast" role="status">{text}</div>
 }
