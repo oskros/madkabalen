@@ -3,19 +3,12 @@ import * as api from './api'
 import type { Household } from './api'
 import { Bell } from './icons'
 import { Sheet } from './Sheet'
+import { StarRating, StarsShown } from './Stars'
 import type { Recipe } from './types'
 import { isoWeek, weekNumber, weekRange } from './week'
 import { displayName, type SavedWeek } from './Week'
 
 export type WeekReview = { week: string; dishes: Recipe[]; rated: number; dismissed: boolean }
-
-export const ratingOptions: [number, string][] = [
-  [5, 'Lav igen'],
-  [4, 'God'],
-  [3, 'Ok'],
-  [1, 'Nej tak'],
-]
-const ratingLabel = Object.fromEntries(ratingOptions)
 
 const dismissKey = (householdId: string, week: string) => `review-dismissed-${householdId}-${week}`
 
@@ -95,7 +88,7 @@ export function NotificationsSheet({ reviews, onReview, onDismiss, onClose }: {
                   <span className="hint">{r.rated === r.dishes.length ? 'Alle retter bedømt' : `Afvist, ${r.rated} af ${r.dishes.length} bedømt`}</span>
                   <span className="notif-ratings">
                     {r.dishes.filter((d) => d.rating !== null).map((d) => (
-                      <span key={d.id}>{displayName(d.name)}: <em>{ratingLabel[d.rating!] ?? d.rating}</em></span>
+                      <span key={d.id}>{displayName(d.name)}: <StarsShown value={d.rating!} /></span>
                     ))}
                   </span>
                 </button>
@@ -122,21 +115,12 @@ export function ReviewSheet({ week, household, onClose }: { week: string; househ
   return (
     <Sheet onClose={onClose} label={`Bedøm uge ${weekNumber(week)}`}>
       <h2>Hvordan var uge {weekNumber(week)}?</h2>
-      <p className="hint">Retter I gerne vil have igen, dukker oftere op. "Nej tak" bliver aldrig foreslået igen.</p>
+      <p className="hint">Flere stjerner, oftere i planen. Én stjerne, og retten kommer ikke igen.</p>
       {!plan && <p className="hint">Henter…</p>}
       {dishes.map((r) => (
         <div className="review-row" key={r.id}>
           <div className="review-name">{displayName(r.name)}</div>
-          <div className="rating">
-            {ratingOptions.map(([n, label]) => {
-              const on = (given[r.id] ?? r.rating) === n
-              return (
-                <button key={n} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => give(r, n)}>
-                  {label}
-                </button>
-              )
-            })}
-          </div>
+          <StarRating value={given[r.id] ?? r.rating} onChange={(n) => give(r, n)} label={`Bedøm ${displayName(r.name)}`} />
         </div>
       ))}
       <div className="actions" style={{ marginTop: 20 }}>

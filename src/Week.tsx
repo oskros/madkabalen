@@ -6,7 +6,8 @@ import { splitSteps } from './steps'
 import { Explore } from './Explore'
 import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
-import { ratingOptions, ReviewSheet } from './Notifications'
+import { ReviewSheet } from './Notifications'
+import { StarRating, StarsShown } from './Stars'
 import { Chat } from './Chat'
 import { GroceryList, type GroceryState } from './Grocery'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
@@ -227,7 +228,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                       <span className="meta">
                         {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
                         {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
-                        {s.main?.rating === 5 && <span className="season">Lav igen</span>}
+                        {s.main?.rating != null && <StarsShown value={s.main.rating} />}
                       </span>
                       {editable && (
                         <span className="day-actions">
@@ -505,13 +506,7 @@ export function RecipeSheet(props: {
       {(props.ready || (props.browse && (recipe.rating != null || hadIt))) && (
         <div className="recipe-rating">
           <span className="field-label">Hvad syntes I?</span>
-          <div className="rating">
-            {ratingOptions.map(([n, label]) => (
-              <button key={n} className={`chip${rating === n ? ' on' : ''}`} aria-pressed={rating === n} onClick={() => saveRating(n)}>
-                {label}
-              </button>
-            ))}
-          </div>
+          <StarRating value={rating} onChange={saveRating} label="Hvad syntes I?" />
         </div>
       )}
 
