@@ -9,6 +9,7 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 export function usePlan(householdId: string, week: string) {
   const [plan, setPlan] = useState<Plan | null>(null)
   const [busy, setBusy] = useState(false)
+  const [loadedWeek, setLoadedWeek] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [swapped, setSwapped] = useState<Set<number>>(new Set())
   const [note, setNote] = useState<string | null>(null)
@@ -85,6 +86,7 @@ export function usePlan(householdId: string, week: string) {
     if (week !== currentWeek.current) return
     remember(loaded.slots)
     setPlan(loaded.slots.length > 0 ? loaded : null)
+    setLoadedWeek(week)
   }, [week])
 
   const create = (settings: Settings) =>
@@ -97,8 +99,13 @@ export function usePlan(householdId: string, week: string) {
   useEffect(() => {
     setPlan(null)
     seen.current = new Set()
-    run(load)
-  }, [load, run])
+    setError(null)
+    load().catch((e) => {
+      if (week !== currentWeek.current) return
+      setError(e instanceof Error ? e.message : String(e))
+      setLoadedWeek(week)
+    })
+  }, [load, week])
 
   useEffect(() => {
     if (!plan?.id) return
@@ -196,5 +203,6 @@ export function usePlan(householdId: string, week: string) {
       setWishesLeft(res.remaining)
     })
 
-  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, remove, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
+  const current = plan && plan.week === week ? plan : null
+  return { plan: current, loading: loadedWeek !== week, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, remove, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
 }

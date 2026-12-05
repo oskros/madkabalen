@@ -79,7 +79,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
   saved: SavedWeek[]
   onRated: () => void
 }) {
-  const { plan, busy, error, swapped } = state
+  const { plan, loading, busy, error, swapped } = state
   const [sheet, setSheet] = useState<null | 'settings' | 'delete' | { create: Settings } | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
   const [picking, setPicking] = useState<number | null>(null)
   const ready = plan?.status === 'locked'
@@ -108,9 +108,10 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
       )}
       {plan && error && <p className="error">{error}</p>}
 
-      {!plan && busy && <p className="hint">Finder retter…</p>}
-      {!plan && !busy && error && <p className="error">{error}</p>}
-      {!plan && !busy && !error && (
+      {!plan && loading && <p className="hint quiet-load">Henter planen…</p>}
+      {!plan && !loading && busy && <p className="hint">Finder retter…</p>}
+      {!plan && !loading && !busy && error && <p className="error">{error}</p>}
+      {!plan && !loading && !busy && !error && (
         <div className="empty-week">
           <p>{past ? `Der blev ikke lavet en plan for uge ${weekNumber(week)}.` : `Der er ingen plan for uge ${weekNumber(week)} endnu.`}</p>
           {!past && <button className="btn primary compact" onClick={() => api.lastSettings().then((s) => setSheet({ create: s })).catch(() => setSheet({ create: defaultSettings }))}><Sliders />Lav en plan</button>}
