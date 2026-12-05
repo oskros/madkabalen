@@ -16,7 +16,7 @@ import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './avoid'
 import { Sheet } from './Sheet'
 import { sizedImage } from './image'
-import { WeekNav } from './WeekNav'
+import { WeekNav, WeekTitle } from './WeekNav'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
 import type { Tab, WeekView } from './route'
@@ -134,6 +134,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   return (
     <>
       <header className="week-header">
+        <WeekTitle week={week} setWeek={setWeek} saved={saved} note={ready && !past ? 'Planen er klar' : undefined} />
         <div className="week-head">
           <div>
             <h1 className="week-title">Uge {weekNumber(week)}</h1>
