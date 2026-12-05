@@ -217,7 +217,7 @@ export async function setGroceryCheck(planId: string, item: string, checked: boo
   check(await supabase.from('grocery_checks').upsert({ plan_id: planId, item, checked }, { onConflict: 'plan_id,item' }))
 }
 
-export async function rate(householdId: string, recipeId: string, rating: number, lastMade: string | null) {
+export async function rate(householdId: string, recipeId: string, rating: number | null, lastMade: string | null) {
   check(
     await supabase
       .from('recipe_feedback')

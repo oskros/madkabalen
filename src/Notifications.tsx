@@ -103,12 +103,12 @@ export function NotificationsSheet({ reviews, onReview, onDismiss, onClose }: {
 
 export function ReviewSheet({ week, household, onClose }: { week: string; household: Household; onClose: () => void }) {
   const [plan, setPlan] = useState<api.Plan | null>(null)
-  const [given, setGiven] = useState<Record<string, number>>({})
+  const [given, setGiven] = useState<Record<string, number | null>>({})
   useEffect(() => {
     api.loadPlan(week).then(setPlan).catch(() => {})
   }, [week])
   const dishes = plan ? plan.slots.map((s) => s.main).filter((r): r is Recipe => Boolean(r)) : []
-  const give = (r: Recipe, n: number) => {
+  const give = (r: Recipe, n: number | null) => {
     setGiven((g) => ({ ...g, [r.id]: n }))
     api.rate(household.id, r.id, n, null).catch(() => {})
   }
@@ -120,7 +120,7 @@ export function ReviewSheet({ week, household, onClose }: { week: string; househ
       {dishes.map((r) => (
         <div className="review-row" key={r.id}>
           <div className="review-name">{displayName(r.name)}</div>
-          <StarRating value={given[r.id] ?? r.rating} onChange={(n) => give(r, n)} label={`Bedøm ${displayName(r.name)}`} />
+          <StarRating value={r.id in given ? given[r.id] : r.rating} onChange={(n) => give(r, n)} label={`Bedøm ${displayName(r.name)}`} />
         </div>
       ))}
       <div className="actions" style={{ marginTop: 20 }}>
