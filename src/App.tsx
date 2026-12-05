@@ -75,7 +75,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
   return (
     <main className="app center">
       <h1 className="brand">Madplan</h1>
-      <p className="brand-sub">Du er allerede med i {household.name}. Vil du skifte, så forlad familien under Familie først.</p>
+      <p className="brand-sub">Du er allerede med i {household.name}. Vil du skifte, så forlad familien under Indstillinger først.</p>
       <button
         className="btn primary"
         style={{ marginTop: 16 }}
@@ -107,7 +107,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
     <main className="app wide">
       {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} onRated={reloadReviews} view={view} setView={setView} grocery={grocery} />}
       {tab === 'opskrifter' && <Explore household={household} />}
-      {tab === 'familie' && <Household household={household} onChange={reload} />}
+      {tab === 'indstillinger' && <Household household={household} onChange={reload} />}
       <BellButton count={reviews.filter(isOpen).length} onClick={() => setShowNotifs(true)} />
       {showNotifs && (
         <NotificationsSheet

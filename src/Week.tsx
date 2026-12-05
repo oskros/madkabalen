@@ -4,7 +4,7 @@ import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, proteinsOf, type Category } from './category'
 import { splitSteps } from './steps'
 import { Explore } from './Explore'
-import { Book, Calendar, Clock, Close, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ratingOptions, ReviewSheet } from './Notifications'
 import { Chat } from './Chat'
@@ -396,7 +396,7 @@ export function Tabs({ current }: { current: Tab }) {
   const tabs = [
     { id: 'uge', label: 'Uge', Icon: Calendar },
     { id: 'opskrifter', label: 'Opskrifter', Icon: Book },
-    { id: 'familie', label: 'Familie', Icon: House },
+    { id: 'indstillinger', label: 'Indstillinger', Icon: Gear },
   ] as const
   return (
     <nav className="tabs">

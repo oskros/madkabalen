@@ -1,11 +1,12 @@
-export type Tab = 'uge' | 'opskrifter' | 'familie'
+export type Tab = 'uge' | 'opskrifter' | 'indstillinger'
 export type WeekView = 'plan' | 'liste'
 
-const tabs: Tab[] = ['uge', 'opskrifter', 'familie']
+const tabs: Tab[] = ['uge', 'opskrifter', 'indstillinger']
 
 export function parseHash(hash: string): { tab: Tab; view?: WeekView; replace?: string } {
   const h = hash.replace(/^#/, '')
   if (h === 'indkob') return { tab: 'uge', view: 'liste', replace: '#uge' }
+  if (h === 'familie') return { tab: 'indstillinger', replace: '#indstillinger' }
   return { tab: tabs.includes(h as Tab) ? (h as Tab) : 'uge' }
 }
 
