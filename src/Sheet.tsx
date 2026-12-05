@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react'
+import './sheet.css'
 
 export function Sheet({ onClose, label, children, className }: { onClose: () => void; label: string; children: ReactNode; className?: string }) {
   useEffect(() => {
@@ -14,8 +15,10 @@ export function Sheet({ onClose, label, children, className }: { onClose: () => 
     <>
       <div className="scrim" onClick={onClose} />
       <div className={`sheet${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={label}>
-        <div className="sheet-grip" />
-        {children}
+        <div className="sheet-scroll">
+          <div className="sheet-grip" />
+          {children}
+        </div>
       </div>
     </>
   )
