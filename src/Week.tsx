@@ -55,14 +55,18 @@ export function host(url: string | null) {
   return safeUrl(url)?.hostname.replace(/^www\./, '') ?? null
 }
 
-export function navWeeks(saved: SavedWeek[]): string[] {
-  const now = isoWeek()
-  return [...new Set([...saved.map((w) => w.week), now, shiftWeek(now, 1)])].sort()
-}
+export const maxWeeksAhead = 12
 
-function weekLabel(w: string) {
-  const now = isoWeek()
-  return w === now ? 'Denne uge' : w === shiftWeek(now, 1) ? 'Næste uge' : weekRange(w)
+export function navWeeks(saved: SavedWeek[], selected?: string, now = isoWeek()): string[] {
+  const limit = shiftWeek(now, maxWeeksAhead)
+  const weeks = new Set([...saved.map((w) => w.week), now, shiftWeek(now, 1)])
+  const lastSaved = saved.map((w) => w.week).filter((w) => w >= now).sort().at(-1)
+  if (lastSaved) {
+    const following = shiftWeek(lastSaved, 1)
+    if (following <= limit) weeks.add(following)
+  }
+  if (selected && selected >= now && selected <= limit) weeks.add(selected)
+  return [...weeks].sort()
 }
 
 export function Week({ state, week, setWeek, household, saved, onRated }: {
@@ -79,14 +83,6 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
   const ready = plan?.status === 'locked'
   const past = week < isoWeek()
   const editable = Boolean(plan) && !ready && !past
-  const nav = navWeeks(saved)
-  const prev = [...nav].reverse().find((w) => w < week)
-  const next = nav.find((w) => w > week)
-  const strip = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    strip.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  }, [week])
 
   return (
     <>
@@ -97,18 +93,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
             <p className="week-sub">{weekRange(week)}{ready && !past ? '. Planen er klar.' : ''}</p>
           </div>
         </div>
-        <div className="week-nav-row">
-          <button className="icon-btn quiet" aria-label="Forrige plan" disabled={!prev} onClick={() => prev && setWeek(prev)}><Left /></button>
-          <div className="week-strip" ref={strip} role="group" aria-label="Uger med en plan">
-            {nav.map((w) => (
-              <button key={w} aria-current={w === week ? 'true' : undefined} onClick={() => setWeek(w)}>
-                <strong>Uge {weekNumber(w)}</strong>
-                <span>{weekLabel(w)}</span>
-              </button>
-            ))}
-          </div>
-          <button className="icon-btn quiet" aria-label="Næste plan" disabled={!next} onClick={() => next && setWeek(next)}><Right /></button>
-        </div>
+        <WeekNav week={week} setWeek={setWeek} saved={saved} />
       </header>
 
       {editable && plan && (
