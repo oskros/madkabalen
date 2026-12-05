@@ -93,7 +93,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
     <main className={`app${tab !== 'familie' ? ' wide' : ''}`}>
       {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} onRated={reloadReviews} />}
       {tab === 'opskrifter' && <Explore household={household} />}
-      {tab === 'indkob' && <Grocery plan={state.plan} household={household} />}
+      {tab === 'indkob' && <Grocery plan={state.plan} household={household} week={week} setWeek={setWeek} saved={saved} />}
       {tab === 'familie' && <Household household={household} onChange={reload} />}
       <BellButton count={reviews.filter(isOpen).length} onClick={() => setShowNotifs(true)} />
       {showNotifs && (

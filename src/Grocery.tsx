@@ -3,8 +3,9 @@ import * as api from './api'
 import type { GroceryLine, Household, Plan } from './api'
 import { buildList, formatAmounts, type Item } from './grocery'
 import { supabase } from './supabase'
-import { displayName, Tabs } from './Week'
-import { weekNumber } from './week'
+import { displayName, Tabs, type SavedWeek } from './Week'
+import { WeekNav } from './WeekNav'
+import { weekNumber, weekRange } from './week'
 
 const groups: { label: string; tone: string; categories: string[] }[] = [
   { label: 'Frugt og grønt', tone: 'produce', categories: ['vegetable', 'fruit'] },
@@ -26,7 +27,13 @@ function useView(): [View, (v: View) => void] {
   }]
 }
 
-export function Grocery({ plan, household }: { plan: Plan | null; household: Household }) {
+export function Grocery({ plan, household, week, setWeek, saved }: {
+  plan: Plan | null
+  household: Household
+  week: string
+  setWeek: (w: string) => void
+  saved: SavedWeek[]
+}) {
   const [lines, setLines] = useState<GroceryLine[] | null>(null)
   const [checked, setChecked] = useState<Set<string>>(new Set())
   const [error, setError] = useState<string | null>(null)
@@ -35,6 +42,9 @@ export function Grocery({ plan, household }: { plan: Plan | null; household: Hou
   const slotKey = plan?.slots.map((s) => `${s.main?.id}/${s.side?.id}`).join(',')
 
   useEffect(() => {
+    setLines(null)
+    setChecked(new Set())
+    setError(null)
     if (!planId) return
     Promise.all([api.groceryLines(planId), api.groceryChecks(planId)])
       .then(([l, c]) => {
@@ -84,25 +94,34 @@ export function Grocery({ plan, household }: { plan: Plan | null; household: Hou
 
   return (
     <>
-      <div className="grocery-head">
-        <div>
-          <h1 className="page-title">Indkøb</h1>
-          {plan && (
+      <header className="week-header">
+        <div className="grocery-head">
+          <div>
+            <h1 className="week-title">Indkøb</h1>
             <p className="week-sub">
-              Uge {weekNumber(plan.week)}
-              {plan.status === 'draft' ? '. Planen er ikke færdig endnu.' : ''}
+              Uge {weekNumber(week)}, {weekRange(week)}
+              {plan?.id && plan.status === 'draft' ? ' Planen er ikke færdig endnu.' : ''}
             </p>
-          )}
+          </div>
         </div>
-        {items.length > 0 && (
+        <WeekNav week={week} setWeek={setWeek} saved={saved} />
+      </header>
+
+      {items.length > 0 && (
+        <div className="grocery-tools">
           <div className="toggle" role="group" aria-label="Vis efter">
             <button aria-pressed={view === 'kategori'} onClick={() => setView('kategori')}>Kategori</button>
             <button aria-pressed={view === 'ret'} onClick={() => setView('ret')}>Ret</button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
-      {!plan?.id && <p className="hint">Der er ingen plan for ugen endnu.</p>}
+      {!plan?.id && (
+        <div className="grocery-empty">
+          <p>Der er ingen plan for uge {weekNumber(week)} endnu.</p>
+          <a className="btn primary" href="#uge">Lav en plan</a>
+        </div>
+      )}
       {error && <p className="error">{error}</p>}
       {plan?.id && !lines && !error && <p className="hint">Henter varer…</p>}
 

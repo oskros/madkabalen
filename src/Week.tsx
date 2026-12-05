@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, type Category } from './category'
 import { Explore } from './Explore'
-import { Basket, Book, Calendar, Clock, Drumstick, External, Fish, House, Leaf, Left, Loader, Pig, Pin, Plate, Right, Search, Shuffle, Sliders, Spark, Sprout, Steak, Trash } from './icons'
+import { Basket, Book, Calendar, Clock, Drumstick, External, Fish, House, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Spark, Sprout, Steak, Trash } from './icons'
 import { ratingOptions, ReviewSheet } from './Notifications'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
 import { seasonInPlan } from './planner'
 import { Sheet } from './Sheet'
+import { WeekNav } from './WeekNav'
 import { defaultSettings, type Recipe, type Settings } from './types'
 import type { usePlan } from './usePlan'
 import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
@@ -69,11 +70,6 @@ export function navWeeks(saved: SavedWeek[], selected?: string, now = isoWeek())
   return [...weeks].sort()
 }
 
-function weekLabel(w: string) {
-  const now = isoWeek()
-  return w === now ? 'Denne uge' : w === shiftWeek(now, 1) ? 'Næste uge' : weekRange(w)
-}
-
 export function Week({ state, week, setWeek, household, saved, onRated }: {
   state: PlanState
   week: string
@@ -88,14 +84,6 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
   const ready = plan?.status === 'locked'
   const past = week < isoWeek()
   const editable = Boolean(plan) && !ready && !past
-  const nav = navWeeks(saved, week)
-  const prev = [...nav].reverse().find((w) => w < week)
-  const next = nav.find((w) => w > week)
-  const strip = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    strip.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' })
-  }, [week, nav.length])
 
   return (
     <>
@@ -103,21 +91,10 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
         <div className="week-head">
           <div>
             <h1 className="week-title">Uge {weekNumber(week)}</h1>
-            <p className="week-sub">{weekRange(week)}{ready && !past ? '. Planen er klar.' : ''}</p>
+            <p className="week-sub">{weekRange(week)}{ready && !past ? ' Planen er klar.' : ''}</p>
           </div>
         </div>
-        <div className="week-nav-row">
-          <button className="icon-btn quiet" aria-label="Forrige plan" disabled={!prev} onClick={() => prev && setWeek(prev)}><Left /></button>
-          <div className="week-strip" ref={strip} role="group" aria-label="Uger med en plan">
-            {nav.map((w) => (
-              <button key={w} aria-current={w === week ? 'true' : undefined} onClick={() => setWeek(w)}>
-                <strong>Uge {weekNumber(w)}</strong>
-                <span>{weekLabel(w)}</span>
-              </button>
-            ))}
-          </div>
-          <button className="icon-btn quiet" aria-label="Næste plan" disabled={!next} onClick={() => next && setWeek(next)}><Right /></button>
-        </div>
+        <WeekNav week={week} setWeek={setWeek} saved={saved} />
       </header>
 
       {editable && plan && (

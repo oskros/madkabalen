@@ -514,3 +514,8 @@ textarea { min-height: 96px; resize: vertical; }
 .wishes + .claude-bar { margin-top: 2px; }
 @media (hover: hover) { .claude-bar:not(:disabled):hover { border-color: var(--beet); } }
 @media (max-width: 759px) { .claude-text span { white-space: normal; } .claude-go { display: none; } }
+
+.grocery-tools { display: flex; justify-content: flex-end; margin-top: 14px; }
+.grocery-empty { margin-top: 24px; display: grid; justify-items: start; gap: 12px; }
+.grocery-empty p { margin: 0; color: var(--muted); }
+.grocery-empty .btn { text-decoration: none; }
