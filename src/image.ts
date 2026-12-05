@@ -7,7 +7,7 @@ const cdns: [RegExp, Cdn][] = [
     w: 'w', drop: ['h', 'ar', 'fit', 'crop', 'fp-x', 'fp-y', 'fp-z', 'rect'], set: (p) => p.set('auto', 'format,compress'),
   }],
   [/^content-images\.digital\.rema1000\.dk$|^images\.ctfassets\.net$/, { w: 'w', drop: ['h', 'fit', 'f'], set: (p) => p.set('fm', 'webp') }],
-  [/^opskrifteradmin\.coop\.dk$/, { w: 'width', drop: ['height', 'mode', 'anchor', 'rxy', 'center'], set: (p) => p.set('format', 'webp') }],
+  [/^opskrifteradmin\.coop\.dk$|^recipes\.skagenfood\.dk$/, { w: 'width', drop: ['height', 'mode', 'anchor', 'rxy', 'center'], set: (p) => p.set('format', 'webp') }],
 ]
 
 export function sizedImage(src: string, width = WIDTH): string {
