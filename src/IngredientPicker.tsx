@@ -6,6 +6,11 @@ import './ingredientPicker.css'
 
 type Option = { value: string; label: string; season?: boolean }
 
+export function ingredientName(value: string): string {
+  const label = ingredientLabel(value)
+  return label.charAt(0).toUpperCase() + label.slice(1)
+}
+
 export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12, suggest = 'usage' }: {
   label: string
   selected: string[]
@@ -52,7 +57,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
   const quickHits = quick.filter((q) => !query || q.label.toLowerCase().startsWith(query) || q.value.startsWith(query))
   const options: Option[] = [
     ...quickHits,
-    ...found.filter((n) => !quickHits.some((q) => q.value === n)).map((n) => ({ value: n, label: n, season: result?.season.has(n) })),
+    ...found.filter((n) => !quickHits.some((q) => q.value === n)).map((n) => ({ value: n, label: ingredientName(n), season: result?.season.has(n) })),
   ].filter((o) => !shown.has(o.value) && !taken.includes(o.value))
   const full = selected.length >= max
 
@@ -93,14 +98,14 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
       <div className="ipick-chips" role="list" aria-label={label}>
         {fixed.map((v) => (
           <span key={`f-${v}`} className="ipick-chip fixed" role="listitem" title={fixedNote}>
-            {ingredientLabel(v)}
+            {ingredientName(v)}
             {fixedNote && <small>{fixedNote}</small>}
           </span>
         ))}
         {selected.map((v) => (
           <span key={v} className="ipick-chip" role="listitem">
-            {ingredientLabel(v)}
-            <button type="button" aria-label={`Fjern ${ingredientLabel(v)}`} onClick={() => onChange(selected.filter((x) => x !== v))}>
+            {ingredientName(v)}
+            <button type="button" aria-label={`Fjern ${ingredientName(v)}`} onClick={() => onChange(selected.filter((x) => x !== v))}>
               <Close />
             </button>
           </span>
