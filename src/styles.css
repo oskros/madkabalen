@@ -429,9 +429,11 @@ textarea { min-height: 96px; resize: vertical; }
   display: grid; gap: 12px;
 }
 .wishes { display: grid; gap: 12px; justify-items: start; }
-.wishes .facts { margin: 0; width: 100%; }
+.wishes .facts { margin: 0; width: 100%; display: flex; flex-wrap: wrap; gap: 10px 28px; }
+.wishes .facts > div { max-width: 100%; }
 @media (min-width: 760px) {
   .wishes { grid-template-columns: auto 1fr; align-items: center; column-gap: 28px; }
+  .wishes .facts { justify-content: space-between; }
 }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 10px 16px; margin: 10px 0 0; }
 .facts div { min-width: 0; }
