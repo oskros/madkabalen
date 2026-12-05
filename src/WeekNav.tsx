@@ -8,10 +8,30 @@ function weekLabel(w: string) {
   return w === now ? 'Denne uge' : w === shiftWeek(now, 1) ? 'Næste uge' : weekRange(w)
 }
 
-export function WeekNav({ week, setWeek, saved }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[] }) {
+function neighbours(week: string, saved: SavedWeek[]) {
   const nav = navWeeks(saved, week)
-  const prev = [...nav].reverse().find((w) => w < week)
-  const next = nav.find((w) => w > week)
+  return { nav, prev: [...nav].reverse().find((w) => w < week), next: nav.find((w) => w > week) }
+}
+
+export function WeekTitle({ week, setWeek, saved, note }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[]; note?: string }) {
+  const { prev, next } = neighbours(week, saved)
+  const label = weekLabel(week)
+  return (
+    <div className="week-compact">
+      <div className="week-compact-row">
+        <button className="icon-btn quiet" aria-label="Forrige plan" disabled={!prev} onClick={() => prev && setWeek(prev)}><Left /></button>
+        <h1 className="week-compact-title">Uge {weekNumber(week)}</h1>
+        <button className="icon-btn quiet" aria-label="Næste plan" disabled={!next} onClick={() => next && setWeek(next)}><Right /></button>
+      </div>
+      <p className="week-compact-sub">
+        {weekRange(week)}{label !== weekRange(week) ? `, ${label.toLowerCase()}` : ''}{note ? `. ${note}` : ''}
+      </p>
+    </div>
+  )
+}
+
+export function WeekNav({ week, setWeek, saved }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[] }) {
+  const { nav, prev, next } = neighbours(week, saved)
   const strip = useRef<HTMLDivElement>(null)
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { clampDiet } from '../supabase/functions/chat/diet'
 import { avoidCategories, ingredientLabel, listText } from './avoid'
-import { Sliders } from './icons'
+import { Right, Sliders } from './icons'
 import { IngredientPicker } from './IngredientPicker'
 import { Sheet } from './Sheet'
 import './weekSettings.css'
@@ -13,9 +13,9 @@ function short(items: string[]): string {
 }
 
 const dietFields = [
-  { key: 'vegDays', label: 'Vegetardage', hint: 'Uden kød og fisk', short: 'vegetar' },
-  { key: 'veganDays', label: 'Veganske dage', hint: 'Helt uden animalske varer', short: 'vegansk' },
-  { key: 'pescDays', label: 'Fiskedage', hint: 'Pescetar: fisk eller skaldyr, intet kød', short: 'fisk' },
+  { key: 'vegDays', label: 'Vegetardage', hint: 'Uden kød og fisk', short: 'vegetar', tiny: 'veg' },
+  { key: 'veganDays', label: 'Veganske dage', hint: 'Helt uden animalske varer', short: 'vegansk', tiny: 'vegan' },
+  { key: 'pescDays', label: 'Fiskedage', hint: 'Pescetar: fisk eller skaldyr, intet kød', short: 'fisk', tiny: 'fisk' },
 ] as const
 
 export function dietSummary(s: Settings): string {
@@ -36,8 +36,18 @@ export function SettingsLine({ settings, householdAvoid, onOpen }: { settings: S
     ...(settings.include.length ? [['Bruger', short(settings.include)]] : []),
     ['Undgår', avoid.length ? short(avoid) : 'Intet'],
   ]
+  const summary = [
+    dayWord(settings.days),
+    settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen tidsgrænse',
+    ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
+  ].join(', ')
   return (
     <div className="wishes">
+      <button className="settings-summary" onClick={onOpen} aria-label={`Tilpas ugen: ${summary}`}>
+        <Sliders />
+        <span>{summary}</span>
+        <Right />
+      </button>
       <button className="btn small" onClick={onOpen}><Sliders />Tilpas ugen</button>
       <dl className="facts">
         {facts.map(([k, v]) => (
