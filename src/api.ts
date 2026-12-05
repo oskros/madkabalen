@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
 
-export type Household = { id: string; name: string; servings: number; invite_code: string }
+export type Household = { id: string; name: string; servings: number; invite_code: string; llm_enabled: boolean }
 export type Member = { user_id: string; joined_at: string }
 export type Plan = { id: string | null; week: string; status: 'draft' | 'locked'; settings: Settings; slots: Slot[] }
 export type RecipeDetail = {
@@ -25,7 +25,7 @@ function check<T>(res: { data: T; error: { message: string } | null }): NonNulla
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, invite_code').limit(1))
+  const rows = check(await supabase.from('households').select('id, name, servings, invite_code, llm_enabled').limit(1))
   return rows[0] ?? null
 }
 

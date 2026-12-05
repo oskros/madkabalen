@@ -51,7 +51,7 @@ export function Week({ state, week, setWeek, household }: { state: PlanState; we
       </header>
 
       {plan && !locked && <Chips settings={plan.settings} onOpen={() => setSheet('settings')} />}
-      {plan && !locked && (
+      {plan && !locked && household.llm_enabled && (
         <button className="wish-field" onClick={() => setSheet('wish')} disabled={busy}>
           <Spark />
           <span>Ønske, fx noget asiatisk til dag 3</span>

@@ -2,6 +2,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@^1.17'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const DAILY_LIMIT = 20
+const GLOBAL_DAILY_LIMIT = 100
 const MODEL = 'claude-opus-5-5'
 
 const cors = {
@@ -100,7 +101,13 @@ Deno.serve(async (req) => {
   const open = body.slots.filter((s) => !s.locked).map((s) => s.day)
   if (open.length === 0) return json(400, { error: 'Alle dage er låst. Lås en dag op først.' })
 
+  const { data: access } = await adminDb.from('households').select('llm_enabled').eq('id', household).single()
+  if (!access?.llm_enabled) return json(403, { error: 'Ønsker er ikke slået til for jeres husstand.' })
+
   const today = new Date().toISOString().slice(0, 10)
+  const { data: allToday } = await adminDb.from('wish_usage').select('count').eq('day', today)
+  const totalToday = (allToday ?? []).reduce((n: number, r: { count: number }) => n + r.count, 0)
+  if (totalToday >= GLOBAL_DAILY_LIMIT) return json(429, { error: 'Der er brugt for mange ønsker i dag. Prøv igen i morgen.' })
   const { data: usage } = await adminDb.from('wish_usage').select('count').eq('household_id', household).eq('day', today).maybeSingle()
   const used = usage?.count ?? 0
   if (used >= DAILY_LIMIT) return json(429, { error: `I har brugt dagens ${DAILY_LIMIT} ønsker. Prøv igen i morgen.` })
