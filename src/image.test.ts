@@ -26,6 +26,10 @@ describe('sizedImage', () => {
     expect(params(sizedImage('https://opskrifteradmin.coop.dk/media/1/x.jpg?width=1040&height=585&mode=crop&format=jpeg'))).toEqual({ width: '900', format: 'webp' })
   })
 
+  it('caps skagenfood photos at 900 wide', () => {
+    expect(params(sizedImage('https://recipes.skagenfood.dk/media/5771/x.jpg?width=1920&mode=max')).width).toBe('900')
+  })
+
   it('leaves other hosts and unparseable values untouched', () => {
     const wp = 'https://mummum.dk/wp-content/uploads/2025/12/x-1200x1200.jpg'
     expect(sizedImage(wp)).toBe(wp)
