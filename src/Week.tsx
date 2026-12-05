@@ -1,7 +1,7 @@
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
-import { categoryLabel, categoryOf, proteinsOf, type Category } from './category'
+import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } from './category'
 import { splitSteps } from './steps'
 import { Explore } from './Explore'
 import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Leaf, Loader, Pig, Pin, Plate, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
@@ -196,6 +196,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                       <span className="day-num">Dag {s.day}</span>
                       {diet && <span className="diet-day">{dietDayLabel[diet]}</span>}
                       {s.main && <CategoryBadge recipe={s.main} />}
+                      {s.main && diet && dietDiffers(diet, cat) && <span className="diet-note">({dietDayLabel[diet].toLowerCase()})</span>}
                       {s.locked && editable && <span className="kept-badge"><Pin />Beholdes</span>}
                     </div>
                     <div className="day-body">
