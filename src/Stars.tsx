@@ -1,11 +1,11 @@
 import './stars.css'
 
 const effect: Record<number, string> = {
-  1: 'Planlægges ikke igen',
-  2: 'Planlægges 0,5× så ofte',
-  3: 'Planlægges 1× så ofte',
-  4: 'Planlægges 1,3× så ofte',
-  5: 'Planlægges 1,6× så ofte',
+  1: 'Vælges ikke igen',
+  2: 'Vælges 0,5× så ofte',
+  3: 'Vælges 1× så ofte',
+  4: 'Vælges 1,3× så ofte',
+  5: 'Vælges 1,6× så ofte',
 }
 
 export const ratingEffect = (n: number | null | undefined) => (n ? effect[n] ?? '' : '')
