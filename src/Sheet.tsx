@@ -1,7 +1,48 @@
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import './sheet.css'
 
+type SheetState = { sheet: string; sheetDepth: number }
+const depthOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheetDepth ?? 0
+const sheetOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheet
+const live = new Set<string>()
+
+function useBackCloses(onClose: () => void) {
+  const close = useRef(onClose)
+  close.current = onClose
+  const id = useRef(Math.random().toString(36).slice(2))
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    mounted.current = true
+    const me = id.current
+    live.add(me)
+    const top = sheetOf(history.state)
+    if (top && top !== me && !live.has(top)) {
+      history.replaceState({ ...history.state, sheet: me }, '')
+    } else if (top !== me) {
+      history.pushState({ ...history.state, sheet: me, sheetDepth: depthOf(history.state) + 1 }, '')
+    }
+    const depth = depthOf(history.state)
+    const onPop = (e: PopStateEvent) => depthOf(e.state) < depth && close.current()
+    window.addEventListener('popstate', onPop)
+    return () => {
+      mounted.current = false
+      live.delete(me)
+      window.removeEventListener('popstate', onPop)
+      setTimeout(() => {
+        if (!mounted.current && sheetOf(history.state) === me) history.back()
+      })
+    }
+  }, [])
+}
+
+export function BackCloses({ onClose }: { onClose: () => void }) {
+  useBackCloses(onClose)
+  return null
+}
+
 export function Sheet({ onClose, label, children, className }: { onClose: () => void; label: string; children: ReactNode; className?: string }) {
+  useBackCloses(onClose)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
