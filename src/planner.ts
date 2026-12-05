@@ -220,9 +220,13 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
   return main ? others.map((s) => (s.day === day ? { ...s, main } : s)) : slots
 }
 
-export function replaceHidden(slots: Slot[], pools: Pools, settings: Settings, seen: Set<string>): Slot[] {
+export function replaceHidden(slots: Slot[], pools: Pools, settings: Settings, seen: Set<string>, only?: { day: number; part: 'main' | 'side' }): Slot[] {
   let next = slots
-  for (const { day, part } of hiddenParts(slots)) next = reshufflePart(next, day, part, pools, settings, seen)
+  for (const { day, part } of hiddenParts(slots)) {
+    if (only && (only.day !== day || only.part !== part)) continue
+    const swapped = reshufflePart(next, day, part, pools, settings, seen)
+    if (swapped !== next) next = swapped.map((s) => (s.day === day ? { ...s, locked: false } : s))
+  }
   return next
 }
 

@@ -207,8 +207,8 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                           {hidden.filter((h) => h.day === s.day).map((h) => (
                             <p key={h.part} className="hidden-note">
                               <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
-                              {editable && (
-                                <button className="link-btn" disabled={busy} onClick={() => state.shufflePart(s.day, h.part)}>
+                              {!past && (
+                                <button className="link-btn" disabled={busy} onClick={() => state.swapHidden({ day: s.day, part: h.part })}>
                                   {h.part === 'side' ? 'Nyt tilbehør' : 'Ny ret'}
                                 </button>
                               )}
@@ -349,8 +349,8 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           notice={hiddenText(recipe) && (
             <p className="hidden-note sheet-note">
               <span>{hiddenText(recipe)}</span>
-              {editable && slot?.locked && (
-                <button className="btn small" disabled={busy} onClick={() => state.shufflePart(sheet.day, recipe === slot?.side ? 'side' : 'main')}>
+              {!past && (ready || slot?.locked) && (
+                <button className="btn small" disabled={busy} onClick={() => state.swapHidden({ day: sheet.day, part: recipe === slot?.side ? 'side' : 'main' })}>
                   <Shuffle />{recipe === slot?.side ? 'Nyt tilbehør' : 'Ny ret'}
                 </button>
               )}

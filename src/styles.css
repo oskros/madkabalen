@@ -583,7 +583,7 @@ body:has(.scrim) :is(.chat-fab, .chat-panel), body:has(.picker-layer) :is(.chat-
 .day.clickable .dish::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .day.clickable .dish:focus-visible { outline: none; }
 .day.clickable:has(.dish:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
-.day .side, .day .day-actions { position: relative; z-index: 1; }
+.day .side, .day .day-actions, .day .hidden-note .link-btn { position: relative; z-index: 1; }
 .day.clickable { cursor: pointer; }
 @media (hover: hover) {
   .day.clickable { transition: border-color 150ms, box-shadow 150ms; }

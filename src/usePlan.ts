@@ -156,18 +156,18 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
       await persist({ ...plan, slots })
     })
 
-  const swapHidden = () =>
+  const swapHidden = (only?: { day: number; part: 'main' | 'side' }) =>
     plan &&
     run(async () => {
       let p = await getPools(plan.settings)
-      let slots = replaceHidden(plan.slots, p, plan.settings, seen.current)
-      if (hiddenParts(slots).length > 0) {
+      let slots = replaceHidden(plan.slots, p, plan.settings, seen.current, only)
+      if (slots === plan.slots || (!only && hiddenParts(slots).length > 0)) {
         p = await getPools(plan.settings, true)
-        slots = replaceHidden(slots, p, plan.settings, seen.current)
+        slots = replaceHidden(slots, p, plan.settings, seen.current, only)
       }
-      if (slots === plan.slots) throw new Error('Fandt ikke andre retter.')
+      if (slots === plan.slots) throw new Error('Fandt ikke en anden ret.')
       remember(slots)
-      markSwapped(hiddenParts(plan.slots).map((h) => h.day))
+      markSwapped(only ? [only.day] : hiddenParts(plan.slots).map((h) => h.day))
       await persist({ ...plan, slots })
     })
 
