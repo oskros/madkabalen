@@ -30,6 +30,10 @@ describe('sizedImage', () => {
     expect(params(sizedImage('https://recipes.skagenfood.dk/media/5771/x.jpg?width=1920&mode=max')).width).toBe('900')
   })
 
+  it('asks nemlig\'s image server for the whole photo as webp at 900', () => {
+    expect(params(sizedImage('https://media.umbraco.io/nemlig3/a/850x478_x.jpg?mode=crop&anchor=center&width=912&height=513'))).toEqual({ width: '900', format: 'webp' })
+  })
+
   it('leaves other hosts and unparseable values untouched', () => {
     const wp = 'https://mummum.dk/wp-content/uploads/2025/12/x-1200x1200.jpg'
     expect(sizedImage(wp)).toBe(wp)
