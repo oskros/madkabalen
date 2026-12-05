@@ -46,4 +46,4 @@ export type Pools = {
   include?: Record<string, { mains: Recipe[]; sides: Recipe[] }>
 }
 
-export const defaultSettings: Settings = { days: 5, maxMinutes: 45, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }
+export const defaultSettings: Settings = { days: 5, maxMinutes: null, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }

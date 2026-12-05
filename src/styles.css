@@ -279,7 +279,8 @@ textarea { min-height: 96px; resize: vertical; }
   .wish-field:not(:disabled):hover { border-color: var(--beet); color: var(--ink); background: var(--beet-soft); }
   .week-list button:hover { background: color-mix(in srgb, var(--raised) 70%, transparent); }
   .week-title-btn:hover .week-title::after { color: var(--ink); }
-  .dish:hover, .side:hover { color: var(--beet); }
+  .dish:hover, .side:hover, .add-side:not(:disabled):hover { color: var(--beet); }
+  .side-remove:not(:disabled):hover { color: var(--ink); background: var(--line); }
   .row label:hover .row-name { color: var(--tone-ink, var(--ink)); }
   .row label:hover { background: color-mix(in srgb, var(--tone-soft, var(--line)) 45%, transparent); }
   .age:hover, .text-input:hover, textarea:hover, .search:hover { border-color: var(--muted); }
@@ -336,6 +337,18 @@ textarea { min-height: 96px; resize: vertical; }
   color: var(--ink); font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .side-label { color: var(--muted); font-size: 0.78rem; font-weight: 600; margin-right: 6px; }
+.side-row { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
+.side-row .side { margin-top: 0; flex: 1; min-width: 0; }
+.side-remove {
+  flex: none; width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
+  background: none; border: 0; border-radius: 6px; color: var(--muted);
+}
+.side-remove svg { width: 14px; height: 14px; }
+.add-side {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; padding: 2px 0;
+  background: none; border: 0; color: var(--muted); font-size: 0.82rem; font-weight: 600;
+}
+.add-side svg { width: 13px; height: 13px; }
 .day-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
 .day-foot .meta { margin: 0; min-width: 0; }
 .day-foot .source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -586,7 +599,7 @@ body:has(.scrim) :is(.chat-fab, .chat-panel), body:has(.picker-layer) :is(.chat-
 .day.clickable .dish::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .day.clickable .dish:focus-visible { outline: none; }
 .day.clickable:has(.dish:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
-.day .side, .day .day-actions, .day .hidden-note .link-btn { position: relative; z-index: 1; }
+.day .side, .day .side-remove, .day .add-side, .day .day-actions, .day .hidden-note .link-btn { position: relative; z-index: 1; }
 .day.clickable { cursor: pointer; }
 @media (hover: hover) {
   .day.clickable { transition: border-color 150ms, box-shadow 150ms; }
