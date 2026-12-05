@@ -13,31 +13,45 @@ export const categoryLabel: Record<Category, string> = {
 }
 
 const rules: [Category, RegExp][] = [
-  ['poultry', /kylling|kalkun|\band\b|andebryst|andelår|høne|perlehøne|fasan|due|gås/],
-  ['pork', /gris|svin|bacon|skinke|kotelet|chorizo|pølse|flæsk|ribben|salami|pancetta|medister|mørbrad|nakkefilet|spareribs|guanciale|leverpostej/],
-  ['fish', /laks|torsk|kuller|rødspætte|sej|reje|kulmule|tun|lange|fisk|skærising|muslin|hummer|krabbe|sild|makrel|ørred|hellefisk|helleflynder|blæksprutte|kammusling|rogn|ansjos|pighvar|havtaske|søtunge|skrubbe|multe|havbars|brasen|caviar|kaviar|østers|tigerrej/],
-  ['meat', /okse|kalv|lam|vildt|hjort|krondyr|rådyr|dådyr|vildsvin|bøf|entrecote|culotte|tykkam|mørbrad|hakket|kød|steak|ribeye|tenderloin|gede|kanin|hare/],
+  ['fish', /laks|torsk|kuller|rødspætte|sej|reje|kulmule|tun|lange|fisk|skærising|muslin|hummer|krabbe|sild|makrel|ørred|hellefisk|helleflynder|blæksprutte|kammusling|rogn|ansjos|pighvar|havtaske|søtunge|skrubbe|multe|havbars|brasen|caviar|kaviar|østers/],
+  ['poultry', /kylling|kalkun|\band\b|andebryst|andelår|andesteg|høne|perlehøne|fasan|due|gås/],
+  ['pork', /gris|svin|bacon|skinke|kotelet|chorizo|pølse|flæsk|ribben|salami|pancetta|medister|mørbrad|nakkefilet|spareribs|guanciale/],
+  ['meat', /okse|kalv|lam|vildt|hjort|krondyr|rådyr|dådyr|vildsvin|bøf|entrecote|culotte|tykkam|hakket|kød|steak|ribeye|gede|kanin|hare/],
 ]
 
+// Cured pork and sausage usually flavour a dish rather than carry it.
+const accent = /bacon|pancetta|guanciale|chorizo|skinke|salami|ansjos/
+
 const ignore = /bouillon|fond|sky\b|fedt$/
+
+function categoryOfName(name: string): Category | null {
+  return rules.find(([, rx]) => rx.test(name))?.[0] ?? null
+}
 
 export function categoryOf(r: Recipe): Category {
   if (r.is_vegan) return 'vegan'
   if (r.is_vegetarian) return 'vegetarian'
-  const counts = new Map<Category, number>()
+  const title = r.name.toLowerCase()
+  const heroes = new Set((r.heroes ?? []).map((h) => h.toLowerCase()))
+  const score = new Map<Category, number>()
   for (const p of r.proteins ?? []) {
     const name = p.toLowerCase()
     if (ignore.test(name)) continue
-    const hit = rules.find(([, rx]) => rx.test(name))
-    if (hit) counts.set(hit[0], (counts.get(hit[0]) ?? 0) + 1)
+    const cat = categoryOfName(name)
+    if (!cat) continue
+    let s = accent.test(name) ? 0.5 : 1
+    if (heroes.has(name)) s *= 2
+    if (title.includes(name)) s *= 4
+    score.set(cat, (score.get(cat) ?? 0) + s)
   }
+  if (score.size === 0) return categoryOfName(title) ?? 'other'
   let best: Category = 'other'
-  let n = 0
+  let top = 0
   for (const [cat] of rules) {
-    const c = counts.get(cat) ?? 0
-    if (c > n) {
+    const s = score.get(cat) ?? 0
+    if (s > top) {
       best = cat
-      n = c
+      top = s
     }
   }
   return best

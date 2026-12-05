@@ -429,3 +429,88 @@ textarea { min-height: 96px; resize: vertical; }
 @media (min-width: 760px) { .week-actions { justify-content: flex-end; } .week-actions .btn { flex: 0 0 15rem; } }
 .bar { padding-top: 6px; }
 .empty-week .btn { margin-top: 12px; }
+
+/* week header and plan tools */
+.app { position: relative; }
+.bell { position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 16px; z-index: 5; border-color: var(--line); background: var(--raised); }
+.bell .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #e0322b; box-shadow: 0 0 0 2px var(--raised); }
+.week-head, .page-head, .grocery-head { padding-right: 56px; }
+.week-header { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.week-nav-row { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
+.week-nav-row .week-strip { flex: 1; margin: 0; padding: 2px; }
+.plan-tools {
+  margin-top: 16px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--raised);
+  display: grid; gap: 12px;
+}
+.wishes-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wishes-head h2 { font-size: 1rem; margin: 0; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 10px 16px; margin: 10px 0 0; }
+.facts div { min-width: 0; }
+.facts dt { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+.facts dd { margin: 1px 0 0; font-weight: 700; font-size: 0.98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.facts dd::first-letter { text-transform: uppercase; }
+.plan-tools .wish-field { margin: 0; max-width: none; background: var(--paper); }
+@media (min-width: 760px) {
+  .plan-tools { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: end; column-gap: 24px; }
+}
+.source { color: var(--muted); }
+.delete-row { margin-top: 8px; display: flex; justify-content: flex-end; }
+.link-btn.danger, .link-btn.with-icon.danger { color: var(--danger); font-weight: 500; font-size: 0.86rem; }
+.btn.danger-fill { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* notifications */
+.notif-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.notif { border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+.notif.new { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-left: 4px solid #e0322b; }
+.notif.new > div:first-child { display: grid; gap: 2px; }
+.notif .hint { margin: 0; }
+.notif-actions { display: flex; gap: 6px; }
+.notif-done { width: 100%; text-align: left; background: none; border: 0; padding: 12px 14px; display: grid; gap: 4px; }
+.notif-ratings { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.84rem; color: var(--muted); }
+.notif-ratings em { font-style: normal; color: var(--ink); font-weight: 600; }
+
+/* recipe sheet */
+.recipe-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; color: var(--muted); font-size: 0.88rem; }
+.recipe-meta > * { display: inline-flex; align-items: center; gap: 5px; }
+.recipe-meta svg { width: 14px; height: 14px; }
+.recipe-meta a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.recipe-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.recipe-actions .btn { min-height: 36px; padding: 0 12px; font-size: 0.88rem; }
+.recipe-actions .btn svg { width: 15px; height: 15px; }
+.recipe-actions .btn[aria-pressed='true'] { border-color: var(--beet); color: var(--beet); }
+.recipe-rating { margin-top: 14px; }
+.recipe-body { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 24px; }
+.recipe-body h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.ing table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+.ing td { padding: 5px 0; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+.ing td.amt { width: 6.5rem; padding-right: 12px; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ing td.item::first-letter { text-transform: uppercase; }
+.ing-group th { text-align: left; padding: 14px 0 4px; font-size: 0.92rem; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.steps li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; margin: 0; max-width: none; }
+.steps li:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: -8px; width: 2px; background: var(--line); }
+.step-num {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: var(--kale); color: #fff; font-size: 0.82rem; font-weight: 700;
+}
+.steps p { margin: 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); line-height: 1.5; font-size: 0.94rem; }
+@media (min-width: 760px) {
+  .sheet.recipe-sheet { width: min(64rem, calc(100vw - 48px)); max-width: none; }
+  .recipe-body { grid-template-columns: minmax(16rem, 20rem) 1fr; gap: 32px; }
+  .recipe-body .ing { position: sticky; top: 0; align-self: start; }
+}
+
+.claude-bar {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 10px 10px 10px 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--beet) 35%, var(--line));
+  background: var(--beet-soft); color: var(--ink);
+}
+.claude-bar > svg { width: 22px; height: 22px; color: var(--beet); flex: none; }
+.claude-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.claude-text strong { font-size: 0.95rem; }
+.claude-text span { color: var(--muted); font-size: 0.86rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.claude-go { flex: none; padding: 6px 14px; border-radius: 999px; background: var(--beet); color: #fff; font-weight: 600; font-size: 0.86rem; }
+.plan-tools { grid-template-columns: 1fr !important; }
+.wishes + .claude-bar { margin-top: 2px; }
+@media (hover: hover) { .claude-bar:not(:disabled):hover { border-color: var(--beet); } }
+@media (max-width: 759px) { .claude-text span { white-space: normal; } .claude-go { display: none; } }

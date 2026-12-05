@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest'
+import { categoryOf } from './category'
+import type { Recipe } from './types'
+
+function r(name: string, proteins: string[], heroes: string[] = [], veg = false): Recipe {
+  return {
+    id: name, name, source_url: null, active_minutes: 30, passive_minutes: null, tags: [], dish_type: [],
+    needs_side: false, is_vegetarian: veg, is_vegan: false, proteins, heroes, season_hits: [], rating: null,
+  }
+}
+
+describe('categoryOf', () => {
+  it('lets the fish in the title win over bacon used for flavour', () => {
+    expect(categoryOf(r('Marineret filet royal af kuller på toast med spidskål, bønner og kørvel', ['bacon', 'kuller'], ['bønner', 'kuller', 'toastbrød']))).toBe('fish')
+  })
+
+  it('prefers the main ingredient when the title names no protein', () => {
+    expect(categoryOf(r('Pasta carbonara', ['bacon']))).toBe('pork')
+    expect(categoryOf(r('Gryderet med rodfrugter', ['bacon', 'oksekød'], ['oksekød']))).toBe('meat')
+  })
+
+  it('counts chicken wrapped in bacon as poultry', () => {
+    expect(categoryOf(r('Kyllingebryst svøbt i bacon', ['kylling', 'bacon'], ['kylling']))).toBe('poultry')
+  })
+
+  it('falls back to the title when no protein was mapped', () => {
+    expect(categoryOf(r('Stegt rødspætte med persillesovs', []))).toBe('fish')
+    expect(categoryOf(r('Gnocchi med tomat', []))).toBe('other')
+  })
+
+  it('ignores stock and fat', () => {
+    expect(categoryOf(r('Risotto med svampe', ['hønsebouillon']))).toBe('other')
+  })
+
+  it('trusts the vegetarian flag first', () => {
+    expect(categoryOf(r('Linsesuppe', [], [], true))).toBe('vegetarian')
+  })
+})

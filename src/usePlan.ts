@@ -162,6 +162,14 @@ export function usePlan(householdId: string, week: string) {
       await persist({ ...plan, slots })
     })
 
+  const remove = () =>
+    plan?.id &&
+    run(async () => {
+      lastSave.current = Date.now()
+      await api.deletePlan(plan.id!)
+      setPlan(null)
+    })
+
   const setStatus = (status: 'draft' | 'locked') => plan && run(() => persist({ ...plan, status }))
 
   const applyWish = (text: string) =>
@@ -186,5 +194,5 @@ export function usePlan(householdId: string, week: string) {
       setWishesLeft(res.remaining)
     })
 
-  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
+  return { plan, busy, error, swapped, shuffle, shuffleRest, toggleLock, setMain, shufflePart, create, remove, changeSettings, setStatus, applyWish, wishesLeft, note, clearNote: () => setNote(null), reload: () => run(load) }
 }

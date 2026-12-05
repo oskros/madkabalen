@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H } from './api'
 import { Explore } from './Explore'
@@ -8,7 +8,8 @@ import { Household } from './Household'
 import { Login, Onboarding, pendingJoinCode } from './Start'
 import { supabase } from './supabase'
 import { usePlan } from './usePlan'
-import { reviewedKey, Week, type SavedWeek } from './Week'
+import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from './Notifications'
+import { Week, type SavedWeek } from './Week'
 import { isoWeek } from './week'
 
 type Tab = 'uge' | 'opskrifter' | 'indkob' | 'familie'
@@ -81,22 +82,38 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   const [week, setWeek] = useState(isoWeek())
   const state = usePlan(household.id, week)
   const [saved, setSaved] = useState<SavedWeek[]>([])
-  const [reviewTick, setReviewTick] = useState(0)
   const planKey = `${state.plan?.id}/${state.plan?.status}`
   useEffect(() => {
     api.savedWeeks().then(setSaved).catch(() => {})
   }, [planKey])
-  const now = isoWeek()
-  const toReview = useMemo(
-    () => saved.find((w) => w.week < now && w.status === 'locked' && !localStorage.getItem(reviewedKey(household.id, w.week)))?.week ?? null,
-    [saved, now, household.id, reviewTick],
-  )
+  const { reviews, reload: reloadReviews, dismiss } = useReviews(household, saved)
+  const [showNotifs, setShowNotifs] = useState(false)
+  const [reviewing, setReviewing] = useState<string | null>(null)
   return (
     <main className={`app${tab !== 'familie' ? ' wide' : ''}`}>
-      {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} toReview={toReview} onReviewed={() => setReviewTick((n) => n + 1)} />}
+      {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} onRated={reloadReviews} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indkob' && <Grocery plan={state.plan} household={household} />}
       {tab === 'familie' && <Household household={household} onChange={reload} />}
+      <BellButton count={reviews.filter(isOpen).length} onClick={() => setShowNotifs(true)} />
+      {showNotifs && (
+        <NotificationsSheet
+          reviews={reviews}
+          onReview={(w) => {
+            setShowNotifs(false)
+            setReviewing(w)
+          }}
+          onDismiss={dismiss}
+          onClose={() => setShowNotifs(false)}
+        />
+      )}
+      {reviewing && (
+        <ReviewSheet week={reviewing} household={household} onClose={() => {
+          setReviewing(null)
+          reloadReviews()
+          if (reviewing === week) state.reload()
+        }} />
+      )}
     </main>
   )
 }

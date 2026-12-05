@@ -50,6 +50,21 @@ export function parseLine(raw: string): Parsed {
   return { qty, unit, item: rest.trim() }
 }
 
+export function splitAmount(raw: string): { amount: string; item: string } {
+  const text = raw.trim().replace(/\s+/g, ' ')
+  const m = text.match(/^((?:\d+(?:[.,]\d+)?|\d+\/\d+)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*\d+(?:[.,]\d+)?)?(?=\s)/)
+  if (!m) return { amount: '', item: text }
+  let amount = m[0].replace(/(\d)\.(\d)/g, '$1,$2')
+  let rest = text.slice(m[0].length).trim()
+  const word = rest.match(/^([a-zæøå]+)\s*\.?\s+(.*)$/i)
+  const unit = word && units[word[1].toLowerCase()]
+  if (unit) {
+    amount += ` ${unit}`
+    rest = word[2]
+  }
+  return { amount, item: rest }
+}
+
 export function childPortion(age: number): number {
   return age <= 2 ? 0.25 : age <= 6 ? 0.5 : age <= 11 ? 0.75 : 1
 }

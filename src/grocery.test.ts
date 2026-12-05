@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty, type Line } from './grocery'
+import { splitAmount } from './grocery'
 
 function line(recipe_id: string, i: number, raw: string, extra: Partial<Line> = {}): Line {
   return {
@@ -82,5 +83,18 @@ describe('messy recipe data', () => {
       new Map(),
     )
     expect(items.map((i) => [i.name, formatAmounts(i.amounts)])).toEqual([['peber', '']])
+  })
+})
+
+describe('splitAmount', () => {
+  it('splits amount and unit from the ingredient', () => {
+    expect(splitAmount('250 g friske lasagneplader')).toEqual({ amount: '250 g', item: 'friske lasagneplader' })
+    expect(splitAmount('0.5 dl olivenolie')).toEqual({ amount: '0,5 dl', item: 'olivenolie' })
+    expect(splitAmount('1-2 fed hvidløg')).toEqual({ amount: '1-2 fed', item: 'hvidløg' })
+    expect(splitAmount('½ citron')).toEqual({ amount: '½', item: 'citron' })
+    expect(splitAmount('salt og peber')).toEqual({ amount: '', item: 'salt og peber' })
+    expect(splitAmount('4 stk. æg')).toEqual({ amount: '4 stk', item: 'æg' })
+    expect(splitAmount('200 G. frisk spinat')).toEqual({ amount: '200 g', item: 'frisk spinat' })
+    expect(splitAmount('2 stk . aubergine')).toEqual({ amount: '2 stk', item: 'aubergine' })
   })
 })

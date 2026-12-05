@@ -67,6 +67,10 @@ export async function savedWeeks(): Promise<{ week: string; status: 'draft' | 'l
   return check(await supabase.from('plans').select('week, status').order('week', { ascending: false }))
 }
 
+export async function deletePlan(id: string) {
+  check(await supabase.from('plans').delete().eq('id', id))
+}
+
 export async function lastSettings(): Promise<Settings> {
   const rows = check(await supabase.from('plans').select('settings').order('week', { ascending: false }).limit(1))
   return { ...defaultSettings, ...(rows[0]?.settings ?? {}) }
