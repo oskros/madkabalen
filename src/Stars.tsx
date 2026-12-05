@@ -16,7 +16,7 @@ const Star = ({ on }: { on: boolean }) => (
   </svg>
 )
 
-export function StarRating({ value, onChange, label }: { value: number | null | undefined; onChange: (n: number) => void; label: string }) {
+export function StarRating({ value, onChange, label }: { value: number | null | undefined; onChange: (n: number | null) => void; label: string }) {
   return (
     <div className="star-rating">
       <div className="stars" role="radiogroup" aria-label={label}>
@@ -28,13 +28,13 @@ export function StarRating({ value, onChange, label }: { value: number | null | 
             aria-checked={value === n}
             aria-label={`${n} ${n === 1 ? 'stjerne' : 'stjerner'}: ${effect[n]}`}
             className={`star${value != null && n <= value ? ' on' : ''}`}
-            onClick={() => onChange(n)}
+            onClick={() => onChange(value === n ? null : n)}
           >
             <Star on={value != null && n <= value} />
           </button>
         ))}
       </div>
-      <span className="star-effect">{value ? effect[value] : 'Tryk på en stjerne'}</span>
+      <span className="star-effect">{value ? `${effect[value]}. Tryk igen for at fjerne.` : 'Tryk på en stjerne'}</span>
     </div>
   )
 }

@@ -459,7 +459,7 @@ export function RecipeSheet(props: {
     }
   }, [recipe.id, recipe.rating])
   const link = safeUrl(recipe.source_url)
-  const saveRating = (n: number) => {
+  const saveRating = (n: number | null) => {
     setRating(n)
     api.rate(props.household.id, recipe.id, n, null).catch(() => setRating(recipe.rating))
   }
