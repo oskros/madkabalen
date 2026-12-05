@@ -218,7 +218,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                   <li
                     key={s.day}
                     data-day={s.day}
-                    className={`day${flash === s.day ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${s.locked && editable ? ' kept' : ''}${swapped.has(s.day) ? ' swapped' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
+                    className={`day${flash === s.day ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped.has(s.day) ? ' swapped' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
                     style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
                   >
                     <div className="day-top">
@@ -226,7 +226,6 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                       {diet && <span className="diet-day">{dietDayLabel[diet]}</span>}
                       {s.main && <CategoryBadge recipe={s.main} />}
                       {s.main && diet && dietDiffers(diet, cat) && <span className="diet-note">({dietDayLabel[diet].toLowerCase()})</span>}
-                      {s.locked && editable && <span className="kept-badge"><Pin />Beholdes</span>}
                     </div>
                     <div className="day-body">
                       {s.main ? (
