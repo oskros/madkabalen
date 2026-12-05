@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { clampDiet } from '../supabase/functions/chat/diet'
 import { avoidCategories, ingredientLabel, listText } from './avoid'
-import { Ban, Plus, Right, Sliders } from './icons'
+import { Right, Sliders } from './icons'
 import { IngredientPicker } from './IngredientPicker'
 import { Sheet } from './Sheet'
 import './weekSettings.css'
@@ -41,17 +41,17 @@ export function SettingsLine({ settings, householdAvoid, onOpen }: { settings: S
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen tidsgrænse',
     ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
   ].join(', ')
-  const includeText = settings.include.length === 1 ? '1 ingrediens med' : `${settings.include.length} ingredienser med`
   const weekAvoid = settings.avoid.filter((a) => !householdAvoid.includes(a))
-  const avoidText = `${weekAvoid.length} fravalgt`
-  const marks = [settings.include.length > 0 && includeText, weekAvoid.length > 0 && avoidText].filter(Boolean)
+  const label = [
+    summary,
+    ...(settings.include.length ? [`bruger ${listText(settings.include.map((i) => ingredientLabel(i).toLowerCase()))}`] : []),
+    ...(weekAvoid.length ? [`undgår ${listText(weekAvoid.map((i) => ingredientLabel(i).toLowerCase()))}`] : []),
+  ].join(', ')
   return (
     <div className="wishes">
-      <button className="settings-summary" onClick={onOpen} aria-label={`Tilpas ugen: ${[summary, ...marks].join(', ')}`}>
+      <button className="settings-summary" onClick={onOpen} aria-label={`Tilpas ugen: ${label}`}>
         <Sliders />
-        <span className="summary-text">{summary}</span>
-        {settings.include.length > 0 && <span className="summary-mark" title={includeText}><Plus />{settings.include.length}</span>}
-        {weekAvoid.length > 0 && <span className="summary-mark" title={avoidText}><Ban />{weekAvoid.length}</span>}
+        <span className="summary-text">Tilpas ugen</span>
         <Right />
       </button>
       <button className="btn small" onClick={onOpen}><Sliders />Tilpas ugen</button>
