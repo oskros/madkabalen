@@ -15,6 +15,7 @@ import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './avoid'
 import { Sheet } from './Sheet'
+import { sizedImage } from './image'
 import { WeekNav } from './WeekNav'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
@@ -414,7 +415,7 @@ function DishPhoto({ src, alt }: { src: string; alt: string }) {
   if (state === 'failed' || !src.startsWith('https://')) return null
   return (
     <div className={`dish-photo${state === 'loaded' ? ' loaded' : ''}`}>
-      <img src={src} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setState('loaded')} onError={() => setState('failed')} />
+      <img src={sizedImage(src)} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setState('loaded')} onError={() => setState('failed')} />
     </div>
   )
 }
@@ -463,34 +464,38 @@ export function RecipeSheet(props: {
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet">
       {props.header}
-      {detail?.id === recipe.id && detail.image_url && <DishPhoto key={detail.image_url} src={detail.image_url} alt={displayName(recipe.name)} />}
-      {props.header ? (
-        proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>
-      ) : (
-        <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
-      )}
-      <h2>{displayName(recipe.name)}</h2>
-      <div className="recipe-meta">
-        {minutes(recipe) && <span><Clock />{minutes(recipe)} aktiv{recipe.passive_minutes ? `, + ${recipe.passive_minutes} min i ovn eller gryde` : ''}</span>}
-        {servings && <span>Til {servings} personer</span>}
-        {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
-        {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
-      </div>
-      {props.notice}
+      <div className="sheet-head">
+        {detail?.id === recipe.id && detail.image_url && <DishPhoto key={detail.image_url} src={detail.image_url} alt={displayName(recipe.name)} />}
+        <div className="sheet-head-text">
+          {props.header ? (
+            proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>
+          ) : (
+            <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
+          )}
+          <h2>{displayName(recipe.name)}</h2>
+          <div className="recipe-meta">
+            {minutes(recipe) && <span><Clock />{minutes(recipe)} aktiv{recipe.passive_minutes ? `, + ${recipe.passive_minutes} min i ovn eller gryde` : ''}</span>}
+            {servings && <span>Til {servings} personer</span>}
+            {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
+            {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
+          </div>
+          {props.notice}
 
-      {(props.onUse || props.editable) && (
-        <div className="recipe-actions">
-          {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
-          {props.editable && (
-            <>
-              <button className="btn small" onClick={props.onKeep} aria-pressed={props.kept}><Pin />{props.kept ? 'Behold ikke' : 'Behold'}</button>
-              <button className="btn small" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel ?? 'Nyt forslag'}</button>
-              {props.onShuffleDay && <button className="btn small" onClick={props.onShuffleDay} disabled={props.kept}><Shuffle />Hele dagen</button>}
-              <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
-            </>
+          {(props.onUse || props.editable) && (
+            <div className="recipe-actions">
+              {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
+              {props.editable && (
+                <>
+                  <button className="btn small" onClick={props.onKeep} aria-pressed={props.kept}><Pin />{props.kept ? 'Behold ikke' : 'Behold'}</button>
+                  <button className="btn small" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel ?? 'Nyt forslag'}</button>
+                  {props.onShuffleDay && <button className="btn small" onClick={props.onShuffleDay} disabled={props.kept}><Shuffle />Hele dagen</button>}
+                  <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
+                </>
+              )}
+            </div>
           )}
         </div>
-      )}
+      </div>
 
       {(props.ready || props.browse) && (
         <div className="recipe-rating">
