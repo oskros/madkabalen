@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { partsText, rowTotal, type Block, type ListItem, type Row } from './lists'
+import { isOptionalRow, partsText, rowTotal, type Block, type ListItem, type Row } from './lists'
 
 const settleMs = 1500
 
@@ -106,7 +106,7 @@ export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
       >
         <span className="tick" aria-hidden><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         <span className="item-text">
-          <span className="row-name"><span className="strike">{row.name}</span></span>
+          <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-evt">evt.</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
         </span>
         <span className="row-qty">{rowTotal(row)}</span>

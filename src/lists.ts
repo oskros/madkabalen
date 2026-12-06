@@ -1,5 +1,6 @@
 import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item } from './grocery'
 import { frozenSuffix, isFrozenName } from './frozen'
+import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
 import { capitalise, formatAmount, listText } from './text'
 
@@ -108,10 +109,14 @@ export function amountOf(item: Pick<ListItem, 'qty' | 'unit' | 'amount_text'>): 
   return formatAmount(item.qty, item.unit)
 }
 
+export const optionalAmount = 'evt.'
+
+export const isOptionalRow = (row: Row) => row.parts.every((p) => p.amount_text === optionalAmount)
+
 export function totalOf(parts: ListItem[]): string {
   const counted = parts.filter((p) => !p.amount_text && p.qty !== null)
   const summed = counted.length > 1 ? describeAmounts(parts[0].key, sumAmounts(counted, parts[0].key)) : counted.map(amountOf).join('')
-  return [summed, ...parts.filter((p) => p.amount_text).map(amountOf)].filter(Boolean).join(' + ')
+  return [summed, ...parts.filter((p) => p.amount_text && p.amount_text !== optionalAmount).map(amountOf)].filter(Boolean).join(' + ')
 }
 
 export function buildRows(items: ListItem[], byStore: boolean): Row[] {
@@ -313,6 +318,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
     const plain = single && text === formatAmount(single.qty, single.unit)
     const words = vague.has(i.key) ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
     const note = [dayLabel(i.days, dishOf), words].filter(Boolean).join(' · ')
+    const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
     return {
       plan_id: planId,
       plan_day: i.days[0] ?? null,
@@ -321,7 +327,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
       category: frozen.has(i.key) ? 'frozen' : i.category,
       qty: plain ? single.qty : null,
       unit: plain ? single.unit : null,
-      amount_text: plain || !text ? null : text.slice(0, 60),
+      amount_text: optional ? optionalAmount : plain || !text ? null : text.slice(0, 60),
       note: note ? note.slice(0, 300) : null,
     }
   })
