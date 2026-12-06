@@ -1,9 +1,12 @@
 :root {
-  --paper: #e7eee9;
-  --raised: #fafcfa;
+  --paper: #dce8e0;
+  --raised: #ffffff;
   --ink: #173a30;
-  --muted: #5b6f65;
-  --line: #d2ddd6;
+  --muted: #55695f;
+  --line: #c9d8cf;
+  --bar: #173a30;
+  --bar-ink: #b5cbbf;
+  --bar-active: #ffa8cc;
   --beet: #b02a66;
   --beet-soft: #f5dfe9;
   --kale: #3e6b48;
@@ -29,6 +32,9 @@
     --line: #34463f;
     --beet: #e0679a;
     --beet-soft: #3d1f2d;
+    --bar: #16221e;
+    --bar-ink: #9fb0a8;
+    --bar-active: #e0679a;
     --kale: #8cc497;
     --danger: #f08a73;
     --on-accent: #0b1210;
@@ -86,9 +92,8 @@ a { color: inherit; }
 /* bottom bar */
 .bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  background: color-mix(in srgb, var(--paper) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid var(--line);
+  background: var(--bar);
+  box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
   padding: 10px 20px calc(env(safe-area-inset-bottom) + 8px);
 }
 .bar-inner { max-width: 34rem; margin: 0 auto; }
@@ -107,11 +112,11 @@ a { color: inherit; }
 .btn.danger { color: var(--danger); }
 .tabs { display: flex; justify-content: space-around; }
 .tab {
-  background: none; border: 0; padding: 6px 12px; font-size: 0.86rem; color: var(--muted);
+  background: none; border: 0; padding: 6px 12px; font-size: 0.86rem; color: var(--bar-ink);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
 .tab svg { width: 22px; height: 22px; }
-.tab[aria-current='page'] { color: var(--beet); font-weight: 600; }
+.tab[aria-current='page'] { color: var(--bar-active); font-weight: 600; }
 
 /* sheet */
 .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.35); z-index: 20; animation: fade 160ms; }
@@ -273,7 +278,7 @@ textarea { min-height: 96px; resize: vertical; }
   .icon-btn[aria-pressed='true']:not(:disabled):hover { background: color-mix(in srgb, var(--beet) 85%, #000); }
   .chip:hover { border-color: var(--muted); }
   .chip.on:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 85%, var(--raised)); }
-  .tab:hover { color: var(--ink); }
+  .tab:hover { color: #fff; }
   .toggle button:not([aria-pressed='true']):hover { color: var(--ink); background: color-mix(in srgb, var(--raised) 50%, transparent); }
   .link-btn:hover { color: var(--ink); }
   .link-btn.with-icon:hover { color: var(--beet); }
@@ -768,3 +773,6 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
 @media (min-width: 1600px) {
   .app.wide { max-width: 92rem; }
 }
+
+.day { box-shadow: 0 1px 2px rgb(23 58 48 / 0.06), 0 4px 14px rgb(23 58 48 / 0.05); }
+@media (prefers-color-scheme: dark) { .day { box-shadow: none; } }
