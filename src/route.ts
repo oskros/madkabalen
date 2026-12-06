@@ -2,9 +2,16 @@ export type Tab = 'uge' | 'lister' | 'opskrifter' | 'indstillinger'
 
 const tabs: Tab[] = ['uge', 'lister', 'opskrifter', 'indstillinger']
 
-export function parseHash(hash: string): { tab: Tab; replace?: string } {
+export type Route = { tab: Tab; list?: string; replace?: string }
+
+export const planList = 'indkob'
+export const listHash = (id: string) => `#lister/${id}`
+
+export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '')
-  if (h === 'indkob') return { tab: 'lister', replace: '#lister' }
+  if (h === 'indkob') return { tab: 'lister', list: planList, replace: listHash(planList) }
+  const open = h.match(/^lister\/(.*)$/)
+  if (open) return open[1] ? { tab: 'lister', list: decodeURIComponent(open[1]) } : { tab: 'lister' }
   if (h === 'familie') return { tab: 'indstillinger', replace: '#indstillinger' }
   return { tab: tabs.includes(h as Tab) ? (h as Tab) : 'uge' }
 }

@@ -21,7 +21,7 @@ import { sizedImage } from './image'
 import { WeekNav, WeekTitle } from './WeekNav'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
-import type { Tab } from './route'
+import { listHash, planList, type Tab } from './route'
 import type { usePlan } from './usePlan'
 import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
@@ -306,7 +306,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
       {plan && ready && !past && (
         <div className="actions week-actions">
           <button className="btn" onClick={() => state.setStatus('draft')} disabled={busy}>Ret i planen</button>
-          <a className="btn primary" href="#lister">Indkøbsliste</a>
+          <a className="btn primary" href={listHash(planList)}>Indkøbsliste</a>
         </div>
       )}
       {plan && past && plan.slots.some((s) => s.main) && (
