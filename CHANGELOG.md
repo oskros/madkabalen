@@ -11,6 +11,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Undgår altid hedder nu Ekskluderede ingredienser.
 - Fanerne nederst er lige brede.
 - Lister åbner på en oversigt over alle lister med fremskridt.
+- Nyt app-ikon i appens grønne og lyserøde farver.
 
 ### Rettet
 - Forslag kommer med det samme og hopper ikke rundt, også offline.
