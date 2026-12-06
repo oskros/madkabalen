@@ -46,7 +46,6 @@
   .settings-nav button:hover { background: var(--raised); color: var(--ink); }
 }
 .group .row.switch-line { flex-wrap: nowrap; cursor: pointer; }
-.row.switch-line .switch { width: 48px; height: 28px; }
 .row-title { display: inline-flex; align-items: center; gap: 2px; }
 .info-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 .info-btn svg { width: 17px; height: 17px; }

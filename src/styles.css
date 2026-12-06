@@ -207,9 +207,6 @@ textarea { min-height: 96px; resize: vertical; }
 .dish-day.plus { font-size: 1.1rem; color: var(--muted); }
 
 .rows { list-style: none; margin: 0; padding: 0; }
-.row label { display: grid; grid-template-columns: 20px 1fr auto; gap: 10px; align-items: center; padding: 7px 0; cursor: pointer; font-size: 0.95rem; }
-.row + .row label { border-top: 1px solid var(--line); }
-.row input { width: 18px; height: 18px; margin: 0; accent-color: var(--tone, var(--kale)); }
 .row-name::first-letter { text-transform: uppercase; }
 .row-qty { color: var(--muted); font-size: 0.86rem; white-space: nowrap; text-align: right; }
 .row.done .row-name { text-decoration: line-through; color: var(--muted); }
@@ -269,7 +266,7 @@ textarea { min-height: 96px; resize: vertical; }
 
 /* hover */
 .btn, .icon-btn, .chip, .tab, .toggle button, .link-btn, .wish-field, .week-list button,
-.dish, .side, .row label, .age, .search {
+.dish, .side, .age, .search {
   transition: background-color 120ms, border-color 120ms, color 120ms, box-shadow 120ms;
 }
 @media (hover: hover) {
@@ -288,11 +285,8 @@ textarea { min-height: 96px; resize: vertical; }
   .week-title-btn:hover .week-title::after { color: var(--ink); }
   .dish:hover, .side:hover, .add-side:not(:disabled):hover { color: var(--beet); }
   .side-remove:not(:disabled):hover { color: var(--ink); background: var(--line); }
-  .row label:hover .row-name { color: var(--tone-ink, var(--ink)); }
-  .row label:hover { background: color-mix(in srgb, var(--tone-soft, var(--line)) 45%, transparent); }
   .age:hover, .text-input:hover, textarea:hover, .search:hover { border-color: var(--muted); }
 }
-.row label { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 6px; }
 @media (max-width: 420px) { .bar { padding-inline: 12px; } .tab { font-size: 0.8rem; } }
 @media (max-width: 360px) { .bar { padding-inline: 6px; } .tab { padding-inline: 0; font-size: 0.74rem; letter-spacing: -0.01em; } }
 
@@ -736,9 +730,6 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
 
 @media (prefers-color-scheme: dark) {
   .toggle button[aria-pressed='true'] { background: #3e5249; color: var(--ink); }
-  .row input:not(:checked, .switch) {
-    appearance: none; border: 1.5px solid var(--muted); border-radius: 4px; background: transparent;
-  }
 }
 
 /* desktop week: header in two rows, all days side by side */

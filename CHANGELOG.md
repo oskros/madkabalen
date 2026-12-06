@@ -14,6 +14,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Sidetitlen står samme sted og i samme størrelse på alle faner.
 
 ### Rettet
+- Navnefeltet under Indstillinger har samme stil som de andre felter i mørk tilstand.
 - Forslag kommer med det samme og hopper ikke rundt, også offline.
 - Tilføj blinker ikke længere, når den åbner.
 - Chiliflager og flagesalt samles under ét navn på listen.
