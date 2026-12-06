@@ -8,6 +8,7 @@ import {
   awaitingCheck, blocks, buildRows, checkedRows, groupOf, guessByStore, listProgress, listView, onList, partLabel, partsText, rowTotal, sections, storeGroups,
   type Block, type ListItem, type Row, type ShoppingList,
 } from './lists'
+import { PageHeader } from './PageHeader'
 import { listHash, planList } from './route'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
@@ -155,25 +156,35 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   return (
     <>
       {list ? (
-        <div className="page-head lists-head list-head">
-          {!solo &&<button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
-          <h1 className="page-title list-title">{list.name}</h1>
-          {syncLine}
-          {wide && !inPantry && (
-            <button ref={addBtn} type="button" className="btn small primary add-btn" title="Tryk / for at tilføje" aria-keyshortcuts="/" onClick={() => setAdding('')}>
-              <Plus />Tilføj
-            </button>
-          )}
-          <button type="button" className="icon-btn quiet" aria-label={`Mere for ${list.name}`} onClick={() => setSheet({ menu: list })}><More /></button>
-        </div>
+        <PageHeader
+          className="lists-head list-head"
+          lead={!solo && <button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
+          title={list.name}
+          trail={
+            <>
+              {syncLine}
+              {wide && !inPantry && (
+                <button ref={addBtn} type="button" className="btn small primary add-btn" title="Tryk / for at tilføje" aria-keyshortcuts="/" onClick={() => setAdding('')}>
+                  <Plus />Tilføj
+                </button>
+              )}
+              <button type="button" className="icon-btn quiet" aria-label={`Mere for ${list.name}`} onClick={() => setSheet({ menu: list })}><More /></button>
+            </>
+          }
+        />
       ) : (
-        <div className="page-head lists-head">
-          <h1 className="page-title">Lister</h1>
-          {syncLine}
-          {wide && view.kind === 'overview' && (
-            <button type="button" className="btn small primary add-btn" onClick={() => setSheet('new')}><Plus />Ny liste</button>
-          )}
-        </div>
+        <PageHeader
+          className="lists-head"
+          title="Lister"
+          trail={
+            <>
+              {syncLine}
+              {wide && view.kind === 'overview' && (
+                <button type="button" className="btn small primary add-btn" onClick={() => setSheet('new')}><Plus />Ny liste</button>
+              )}
+            </>
+          }
+        />
       )}
 
       {error && <p className="error">{error}</p>}

@@ -90,18 +90,13 @@
 .filter-actions .btn:first-child { flex: none; }
 @media (prefers-color-scheme: dark) { .filter-actions { background: var(--raised); } }
 @media (min-width: 760px) {
-  .phone-only, .filter-btn { display: none; }
+  .filter-btn { display: none; }
 }
 @media (min-width: 900px) {
   .explore-top .search-row { flex: 1; max-width: 30rem; }
   .explore-top .search-row .search { max-width: none; }
 }
 @media (max-width: 759px) {
-  .desk-only { display: none; }
-  .explore-head .page-title {
-    font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: -2px 0 0;
-    min-height: 40px; display: flex; align-items: center;
-  }
   .explore-top { margin-top: 10px; }
   .result-count { margin-top: 10px; }
   .recipe-grid { margin-top: 10px; gap: 8px; }

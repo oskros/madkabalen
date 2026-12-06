@@ -5,6 +5,7 @@ import type { BrowseQuery, Household } from './api'
 import { categoryOf } from './category'
 import { Clock, Close, Loader, Search, Sliders } from './icons'
 import { IngredientPicker, ingredientName } from './IngredientPicker'
+import { PageHeader } from './PageHeader'
 import { Sheet } from './Sheet'
 import { StarsShown } from './Stars'
 import type { Recipe } from './types'
@@ -157,10 +158,10 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
 
   return (
     <div className={pick ? 'picker' : undefined}>
-      <div className="page-head explore-head">
-        <h1 className="page-title">{pick ? `Find en ret til dag ${pick.day}` : 'Opskrifter'}</h1>
-        {pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
-      </div>
+      <PageHeader
+        title={pick ? `Find en ret til dag ${pick.day}` : 'Opskrifter'}
+        trail={pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
+      />
 
       <div className="explore-top">
         <div className="search-row">

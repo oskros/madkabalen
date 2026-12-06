@@ -7,6 +7,7 @@ import { IngredientPicker } from './IngredientPicker'
 import './household.css'
 import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
+import { PageHeader } from './PageHeader'
 import { levelOf, sourceLevels, withLevel, type SourceWeights } from './sources'
 import { supabase } from './supabase'
 import { Tabs } from './Week'
@@ -80,9 +81,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
 
   return (
     <>
-      <div className="page-head">
-        <h1 className="page-title">Indstillinger</h1>
-      </div>
+      <PageHeader title="Indstillinger" />
       <button type="button" className="news-pill" onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
 
       <div className="settings">
