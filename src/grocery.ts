@@ -377,6 +377,8 @@ const fillets: Record<string, { grams?: number; perTin?: number }> = {
 const tinContents: Record<string, [string, number]> = {
   'hakkede tomater': ['g', 400], 'flåede tomater': ['g', 400], tomatpuré: ['g', 70], 'kondenseret mælk': ['g', 400],
   kikærter: ['g', 240], bønner: ['g', 240], kidneybønner: ['g', 240], butterbønner: ['g', 240], majs: ['g', 285],
+  'sorte bønner': ['g', 240], 'hvide bønner': ['g', 240], cannellinibønner: ['g', 240], borlottibønner: ['g', 240],
+  pintobønner: ['g', 240], 'black eye bønner': ['g', 240],
   kokosmælk: ['dl', 4],
 }
 

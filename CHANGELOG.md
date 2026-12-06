@@ -8,6 +8,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Dåser og gram af samme vare lægges sammen, fx "2 dåser, ca. 700 g" hakkede tomater.
 - Flåede og mosede tomater står under Kolonial, ikke ved friske tomater.
 - Flere pakker står i flertal, fx "2 dåser".
+- Bønner står efter slags, fx sorte, hvide og kidneybønner.
+- Intet mellemrum før komma i mængder.
 
 ### Ændret
 - Nyheder er delt i farvede afsnit for Nyt, Ændret og Rettet.
