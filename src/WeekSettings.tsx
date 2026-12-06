@@ -106,7 +106,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
             </button>
           ))}
         </div>
-        <p className="hint">Kun arbejdstiden. Tid i ovnen eller gryden tæller ikke.</p>
+        <p className="hint">Kun arbejdstid, ikke tid i ovn eller gryde.</p>
       </div>
 
       <div className="field">
@@ -149,7 +149,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
           suggest="season"
           max={6}
         />
-        <p className="hint">Mindst én ret i ugen bruger hver af dem.</p>
+        <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>
 
       <div className="field">
@@ -164,7 +164,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
           taken={s.include}
           max={20}
         />
-        {householdAvoid.length > 0 && <p className="hint">Familiens fravalg retter du under Indstillinger.</p>}
+        {householdAvoid.length > 0 && <p className="hint">Familiens fravalg ændres under Indstillinger.</p>}
       </div>
 
       <div className="actions" style={{ marginTop: 28 }}>

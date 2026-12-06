@@ -129,7 +129,7 @@ export function ReviewSheet({ week, household, onClose }: { week: string; househ
   return (
     <Sheet onClose={onClose} label={`Bedøm uge ${weekNumber(week)}`}>
       <h2>Hvordan var uge {weekNumber(week)}?</h2>
-      <p className="hint">Flere stjerner, oftere i planen. Én stjerne, og retten kommer ikke igen.</p>
+      <p className="hint">Flere stjerner: oftere i planen. Én stjerne: aldrig igen.</p>
       {!plan && <p className="hint">Henter…</p>}
       {dishes.map((r) => (
         <div className="review-row" key={r.id}>
