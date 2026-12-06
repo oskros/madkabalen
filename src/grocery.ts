@@ -63,6 +63,12 @@ export function splitAmount(raw: string): { amount: string; item: string } {
   return { amount: unit ? `${amount} ${unit}` : amount, item: rest }
 }
 
+export function sentenceCase(heading: string): string {
+  const text = heading.trim()
+  const shouted = text === text.toUpperCase() ? text.toLowerCase() : text
+  return shouted.charAt(0).toUpperCase() + shouted.slice(1)
+}
+
 export function childPortion(age: number): number {
   return age <= 2 ? 0.25 : age <= 6 ? 0.5 : age <= 11 ? 0.75 : 1
 }

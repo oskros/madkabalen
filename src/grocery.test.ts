@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty, type Line } from './grocery'
-import { splitAmount } from './grocery'
+import { sentenceCase, splitAmount } from './grocery'
+
+describe('sentenceCase', () => {
+  it('quiets an all-caps heading and keeps a written one as is', () => {
+    expect(sentenceCase('MØRDEJ')).toBe('Mørdej')
+    expect(sentenceCase('Mynte Creme')).toBe('Mynte Creme')
+    expect(sentenceCase('til servering')).toBe('Til servering')
+  })
+})
 
 function line(recipe_id: string, i: number, raw: string, extra: Partial<Line> = {}): Line {
   return {
