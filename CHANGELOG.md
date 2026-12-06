@@ -5,6 +5,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Opskriften har et mindre billede ved siden af titlen, så ingredienser og fremgangsmåde kommer op uden tom plads. På telefonen fylder billedet kun toppen.
+- Linket til tilbehøret hedder kort "Tilbehør: ...".
 - Knapper og valg har tydeligere kant og skygge, så de skiller sig ud fra baggrunden.
 - På en computer er boksen med ugens ønsker erstattet af en "Tilpas ugen"-knap, som på telefonen.
 - Tørrede, syltede og konserverede varer som soltørrede tomater, hakkede tomater, oliven, rosiner og marmelade står under Kolonial, som i butikken.
