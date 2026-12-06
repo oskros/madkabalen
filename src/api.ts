@@ -6,7 +6,8 @@ import { cleanWeights, type SourceWeights } from './sources'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
-export type Plan = { id: string | null; week: string; status: 'draft' | 'locked'; settings: Settings; slots: Slot[] }
+export type PlanStatus = 'draft' | 'locked'
+export type Plan = { id: string | null; week: string; status: PlanStatus; settings: Settings; slots: Slot[] }
 export type RecipeDetail = {
   id: string
   name: string
@@ -80,7 +81,7 @@ export async function hadInPlan(recipeId: string, beforeWeek: string): Promise<b
   return rows.length > 0
 }
 
-export async function savedWeeks(): Promise<{ week: string; status: 'draft' | 'locked' }[]> {
+export async function savedWeeks(): Promise<{ week: string; status: PlanStatus }[]> {
   return check(await supabase.from('plans').select('week, status').order('week', { ascending: false }))
 }
 
