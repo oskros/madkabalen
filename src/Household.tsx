@@ -5,7 +5,7 @@ import { avoidCategories } from './avoid'
 import { childPortion, formatQty, portions } from './grocery'
 import { IngredientPicker } from './IngredientPicker'
 import './household.css'
-import { LogOut } from './icons'
+import { Info, LogOut } from './icons'
 import { levelOf, sourceLevels, withLevel, type SourceWeights } from './sources'
 import { supabase } from './supabase'
 import { Tabs } from './Week'
@@ -279,6 +279,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
 function FrozenFish({ household, onChange }: { household: H; onChange: () => void }) {
   const [on, setOn] = useState(household.frozen_fish)
   const [failed, setFailed] = useState(false)
+  const [info, setInfo] = useState(false)
   const save = async (next: boolean) => {
     setOn(next)
     try {
@@ -294,9 +295,16 @@ function FrozenFish({ household, onChange }: { household: H; onChange: () => voi
     <>
       <div className="group-head"><h3>Indkøb</h3></div>
       <div className="group">
-        <label className="row switch-line">
-          <span>Køb fisk på frost<small className="row-sub">Laks, torsk, sej og rejer på frost. Påmindelse om at tø dem op.</small></span>
-          <input type="checkbox" role="switch" className="switch" checked={on} onChange={(e) => save(e.target.checked)} />
+        <label className="row switch-line" htmlFor="frozen-switch">
+          <span>
+            <span className="row-title">
+              <span id="frozen-title">Fisk fra frost</span>
+              <button type="button" className="info-btn" aria-label="Hvad betyder det?" aria-expanded={info} aria-controls="frozen-info"
+                onClick={(e) => { e.preventDefault(); setInfo((v) => !v) }}><Info /></button>
+            </span>
+            {info && <small id="frozen-info" className="row-sub">Laks, torsk, sej og rejer på frost. Påmindelse om at tø dem op.</small>}
+          </span>
+          <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby="frozen-title" aria-describedby={info ? 'frozen-info' : undefined} checked={on} onChange={(e) => save(e.target.checked)} />
         </label>
       </div>
       {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
