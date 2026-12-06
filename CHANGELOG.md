@@ -6,6 +6,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ### Nyt
 - Ingredienser i opskrifter er delt op som på siden, fx "Chiliolie" og "Wrap".
+- Valgfrie varer uden mængde er markeret med evt. på indkøbslisten.
 
 ### Ændret
 - Info-ikoner åbner en lille boks i stedet for at skubbe teksten ned.

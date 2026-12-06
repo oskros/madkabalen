@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Plus, Trash } from './icons'
 import { Family } from './ListRows'
-import { blocks, buildRows, groupOf, guessByStore, partLabel, partsText, rowTotal, sections, storeGroups, type Block, type ListItem, type Row, type ShoppingList } from './lists'
+import { blocks, buildRows, groupOf, guessByStore, isOptionalRow, partLabel, partsText, rowTotal, sections, storeGroups, type Block, type ListItem, type Row, type ShoppingList } from './lists'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
 
@@ -66,7 +66,7 @@ export function PantryStep({ items, state, onDone }: { items: ListItem[]; state:
       <button type="button" aria-pressed={have(r)} className="item-tap" onClick={() => state.actions.toggleHave(r)}>
         <span className="have-mark" aria-hidden>{have(r) ? 'Har' : ''}</span>
         <span className="item-text">
-          <span className="row-name">{r.name}</span>
+          <span className="row-name">{r.name}{isOptionalRow(r) && <span className="row-evt">evt.</span>}</span>
           <small className="row-hint">{partsText(r.parts, label)}</small>
         </span>
         <span className="row-qty">{rowTotal(r)}</span>

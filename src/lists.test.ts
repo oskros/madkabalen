@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, guessByStore, listProgress, listView, mergePatches, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
+import { blocks, buildRows, guessByStore, isOptionalRow, listProgress, listView, mergePatches, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
 
 function item(over: Partial<ListItem>): ListItem {
   return {
@@ -55,6 +55,13 @@ describe('rows', () => {
     expect(totalOf([item({ qty: 1, unit: 'l' }), item({ qty: 5, unit: 'dl' })])).toBe('1½ l')
     expect(totalOf([item({ qty: 0.5, unit: 'kg' }), item({ qty: 400, unit: 'g' })])).toBe('900 g')
     expect(totalOf([item({ qty: null }), item({ amount_text: '1 pose + 200 g' })])).toBe('1 pose + 200 g')
+    expect(totalOf([item({ qty: 1, unit: 'l' }), item({ amount_text: 'evt.' })])).toBe('1 l')
+  })
+  it('shows a row as optional only when every part of it is', () => {
+    const plan = { plan_id: 'P', amount_text: 'evt.' }
+    expect(isOptionalRow(buildRows([item(plan), item({ ...plan, plan_id: 'Q' })], true)[0])).toBe(true)
+    expect(isOptionalRow(buildRows([item(plan), item({ qty: 1, unit: 'l' })], true)[0])).toBe(false)
+    expect(rowTotal(buildRows([item(plan)], true)[0])).toBe('')
   })
   it('keeps a bought row apart from an open one', () => {
     const rows = buildRows([item({ checked_at: '2026-12-06T11:00:00Z' }), item({})], true)
@@ -172,6 +179,13 @@ describe('planLines', () => {
     const [t] = week([line('a', 0, '400 g hakkede tomater', 'hakkede tomater', 'preserved'), line('b', 0, '1 dåse hakkede tomater', 'hakkede tomater', 'preserved')])
     expect(t.qty).toBeNull()
     expect(t.amount_text).toMatch(/^2 dåser/)
+  })
+  it('marks an item evt. only when every recipe in the plan can do without it and gives no amount', () => {
+    expect(week([line('a', 0, 'evt. persille', 'persille'), line('b', 0, 'persille (kan udelades)', 'persille')])[0].amount_text).toBe('evt.')
+    expect(week([line('a', 0, 'evt. persille', 'persille'), line('b', 0, 'persille', 'persille')])[0].amount_text).toBeNull()
+    expect(week([line('a', 0, 'evt. persille', 'persille'), line('b', 0, '1 bundt persille', 'persille')])[0]).toMatchObject({ qty: 1, unit: 'bundt', amount_text: null })
+    expect(week([line('a', 0, '1 tsk chili (kan udelades)', 'chili')])[0]).toMatchObject({ qty: 1, unit: 'tsk', amount_text: null })
+    expect(week([line('a', 0, 'salt og peber efter smag', 'salt', 'spice')])[0].amount_text).toBeNull()
   })
   it('keeps the recipe words for vague items', () => {
     const [l] = week([line('c', 0, 'krydderurter efter eget valg', 'krydderurter')])
