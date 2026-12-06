@@ -100,7 +100,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
     setWeekState(w)
   }
   const state = usePlan(household.id, week, household.avoid, weightsKey(household.source_weights))
-  const grocery = useGrocery(state.plan, household.servings)
+  const grocery = useGrocery(state.plan, household.servings, household.adults + household.child_ages.length)
   const [saved, setSaved] = useState<SavedWeek[]>([])
   const planKey = `${state.plan?.id}/${state.plan?.status}`
   useEffect(() => {

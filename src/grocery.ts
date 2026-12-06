@@ -260,7 +260,13 @@ export function citrusFruits(fruit: string, part: CitrusPart, a: Amount): number
   return (a.qty * tbsp) / (part === 'juice' ? y.juice : y.zest)
 }
 
-export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>): Item[] {
+// Everyone at the table gets a whole bun or wrap, children included, so bread follows the number of people rather than portions.
+const onePerPerson = new Set([
+  'burgerbolle', 'burgerboller', 'fladbrød', 'tortilla', 'tortillas', 'pitabrød', 'wrap', 'wraps', 'hotdogbrød', 'pølsebrød',
+  'naanbrød', 'naan', 'bagel', 'bagels', 'sandwichbolle', 'sandwichboller', 'briochebolle', 'briocheboller',
+])
+
+export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>, people?: number): Item[] {
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
     if (!l.raw?.trim() || junk.test(l.raw.trim())) continue
@@ -301,6 +307,9 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       if (l.list_name && !labels.has(named)) labels.set(named, l.list_name)
       if (wholeJoint.test(named) && amount.qty !== null && (amount.unit === null || amount.unit === 'stk') && factor > 1) {
         amount.qty = Math.max(amount.qty / factor, Math.floor(amount.qty))
+      }
+      if (people && !variant && onePerPerson.has(named) && amount.qty !== null && (amount.unit === null || amount.unit === 'stk')) {
+        amount.qty = Math.ceil(amount.qty * people / servings - 1e-9)
       }
       const group = substitutes.find((g) => g.members.includes(named))
       const name = group ? group.key : named
