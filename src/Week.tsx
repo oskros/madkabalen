@@ -399,7 +399,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           ) : undefined}
           footer={slot?.side && recipe === slot.main ? (
             <button className="link-btn next-dish" onClick={() => setSheet({ day: sheet.day, tab: 'side' })}>
-              Se tilbehøret: <strong>{displayName(slot.side.name)}</strong>
+              Tilbehør: <strong>{displayName(slot.side.name)}</strong>
             </button>
           ) : undefined}
           household={household}
