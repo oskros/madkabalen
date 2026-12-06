@@ -12,6 +12,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Fanerne nederst er lige brede.
 - Lister åbner på en oversigt over alle lister med fremskridt.
 - Sidetitlen står samme sted og i samme størrelse på alle faner.
+- Knapperne nederst i vinduerne har samme afstand til indholdet overalt.
 
 ### Rettet
 - Når du rydder én købt vare, står der "1 vare ryddet", ikke "1 varer".

@@ -58,8 +58,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
   const shownHint = editing && s.days < initial.days ? 'Dage uden "Behold" fjernes fra enden af ugen.' : hint
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
   return (
-    <Sheet onClose={onClose} label={title}>
-      <h2>{title}</h2>
+    <Sheet onClose={onClose} title={title}>
       <p className="hint">{shownHint}</p>
 
       <div className="field">
@@ -141,7 +140,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
         {householdAvoid.length > 0 && <p className="hint">Familiens fravalg ændres under Indstillinger.</p>}
       </div>
 
-      <div className="actions" style={{ marginTop: 28 }}>
+      <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
         <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
       </div>

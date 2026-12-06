@@ -203,8 +203,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
       </div>
 
       {showFilters && (
-        <Sheet onClose={() => setShowFilters(false)} label="Filtre" className="filter-sheet">
-          <h2>Filtre</h2>
+        <Sheet onClose={() => setShowFilters(false)} title="Filtre" className="filter-sheet">
           <div className="field">
             <span className="field-label">Type</span>
             <div className="sheet-type">{typeSwitch}</div>
