@@ -2,8 +2,14 @@ import { describe, expect, it } from 'vitest'
 import { parseHash, storedWeek } from './route'
 
 describe('route', () => {
-  it('sends old Indkøb links to Lister', () => {
-    expect(parseHash('#indkob')).toEqual({ tab: 'lister', replace: '#lister' })
+  it('sends old Indkøb links to the meal plan list', () => {
+    expect(parseHash('#indkob')).toEqual({ tab: 'lister', list: 'indkob', replace: '#lister/indkob' })
+  })
+
+  it('reads an open list from the hash', () => {
+    expect(parseHash('#lister/abc-123')).toEqual({ tab: 'lister', list: 'abc-123' })
+    expect(parseHash('#lister/indkob')).toEqual({ tab: 'lister', list: 'indkob' })
+    expect(parseHash('#lister/')).toEqual({ tab: 'lister' })
   })
 
   it('reads known tabs and falls back to Uge', () => {

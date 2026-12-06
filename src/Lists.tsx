@@ -3,16 +3,16 @@ import './lists.css'
 import { flushSync } from 'react-dom'
 import { AddSheet, useWide } from './AddSheet'
 import { checkCatalog } from './catalog'
-import { Down, Gear, Plus } from './icons'
+import { Back, Down, More, Plus, Trash } from './icons'
 import {
-  awaitingCheck, blocks, buildRows, checkedRows, groupOf, guessByStore, onList, partLabel, partsText, rowTotal, sections, storeGroups,
+  awaitingCheck, blocks, buildRows, checkedRows, groupOf, guessByStore, listProgress, listView, onList, partLabel, partsText, rowTotal, sections, storeGroups,
   type Block, type ListItem, type Row, type ShoppingList,
 } from './lists'
+import { listHash, planList } from './route'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
 import { Tabs } from './Week'
 
-const selectedKey = 'madplan-list'
 const settleMs = 1500
 const toastMs = 4000
 const tones: Record<string, string> = { produce: 'produce', meat: 'meat', dairy: 'dairy', pantry: 'pantry', bread: 'pantry', frozen: 'dairy', chilled: 'dairy', cheese: 'dairy' }
@@ -20,16 +20,28 @@ const tones: Record<string, string> = { produce: 'produce', meat: 'meat', dairy:
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 type Toast = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
+type SheetState = null | 'new' | { menu: ShoppingList } | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
-export function Lists({ state }: { state: ListsState }) {
+export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const { lists, items, actions, loaded, error, sync, waiting } = state
-  const [selected, setSelected] = useState(() => localStorage.getItem(selectedKey))
-  const list = lists.find((l) => l.id === selected) ?? lists[0]
-  const select = (id: string) => {
-    localStorage.setItem(selectedKey, id)
-    setSelected(id)
+  const view = listView(lists, open, loaded, planList)
+  const list = view.kind === 'list' ? view.list : undefined
+  const solo = view.kind === 'list' && view.solo
+  const fromOverview = useRef(false)
+  const stale = open !== undefined && open !== planList && view.kind !== 'loading' && list?.id !== open
+  useEffect(() => {
+    if (stale) location.replace('#lister')
+  }, [stale])
+  const goBack = () => {
+    if (fromOverview.current) history.back()
+    else location.replace('#lister')
   }
-  const [sheet, setSheet] = useState<null | 'new' | 'edit' | { row: Row } | { family: Block & { kind: 'family' } }>(null)
+  const show = (id: string) => {
+    fromOverview.current = true
+    location.hash = listHash(id)
+  }
+
+  const [sheet, setSheet] = useState<SheetState>(null)
   const [pantry, setPantry] = useState(false)
   const [adding, setAdding] = useState<string | null>(null)
   const addBtn = useRef<HTMLButtonElement>(null)
@@ -37,6 +49,11 @@ export function Lists({ state }: { state: ListsState }) {
   const wide = useWide()
   const [toast, setToast] = useState<Toast | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    if (view.kind !== 'overview') return
+    fromOverview.current = false
+    setPantry(false)
+  }, [view.kind])
 
   const showToast = (t: Toast) => {
     clearTimeout(toastTimer.current)
@@ -68,15 +85,17 @@ export function Lists({ state }: { state: ListsState }) {
     if (wide) addBtn.current?.focus()
   }
 
+  const planTarget = lists.find((l) => l.is_default)
+  const waitingItems = useMemo(() => items.filter((i) => i.list_id === planTarget?.id && awaitingCheck(i)), [items, planTarget?.id])
+  const newCount = buildRows(waitingItems, true).length
   const mine = useMemo(() => items.filter((i) => i.list_id === list?.id), [items, list?.id])
   const visible = useMemo(() => mine.filter(onList), [mine])
-  const waitingItems = useMemo(() => mine.filter(awaitingCheck), [mine])
   const rows = useMemo(() => buildRows(visible, list?.by_store ?? true), [visible, list?.by_store])
   const bought = checkedRows(rows)
   const groups = list?.by_store
     ? sections(rows, {}, false)
     : [{ id: 'all', label: '', rows: rows.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)
-  const newCount = buildRows(waitingItems, true).length
+  const inPantry = pantry && !!list?.is_default
 
   const queue = useRef<{ row: Row; el: HTMLElement }[]>([])
   const collapsing = useRef(false)
@@ -118,55 +137,91 @@ export function Lists({ state }: { state: ListsState }) {
   }
 
   const label = (p: ListItem) => partLabel(p, state.who)
+  const syncLine = (
+    <span className={`sync sync-${sync}`} role="status">
+      {sync === 'offline' ? `Offline${waiting ? `, ${waiting} venter` : ''}` : sync === 'saving' ? 'Gemmer' : 'Opdateret'}
+    </span>
+  )
+  const planNews = newCount > 0 && planTarget && (
+    <div className="notice plan-news" role="status">
+      <span>{newCount === 1 ? '1 ny vare' : `${newCount} nye varer`} fra madplanen</span>
+      <button className="btn small primary" onClick={() => {
+        setPantry(true)
+        if (list?.id !== planTarget.id) show(planTarget.id)
+      }}>Se dem</button>
+    </div>
+  )
 
   return (
     <>
-      <div className="page-head lists-head">
-        <h1 className="page-title">Lister</h1>
-        <span className={`sync sync-${sync}`} role="status">
-          {sync === 'offline' ? `Offline${waiting ? `, ${waiting} venter` : ''}` : sync === 'saving' ? 'Gemmer' : 'Opdateret'}
-        </span>
-      </div>
+      {list ? (
+        <div className="page-head lists-head list-head">
+          {!solo &&<button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
+          <h1 className="page-title list-title">{list.name}</h1>
+          {syncLine}
+          {wide && !inPantry && (
+            <button ref={addBtn} type="button" className="btn small primary add-btn" title="Tryk / for at tilføje" aria-keyshortcuts="/" onClick={() => setAdding('')}>
+              <Plus />Tilføj
+            </button>
+          )}
+          <button type="button" className="icon-btn quiet" aria-label={`Mere for ${list.name}`} onClick={() => setSheet({ menu: list })}><More /></button>
+        </div>
+      ) : (
+        <div className="page-head lists-head">
+          <h1 className="page-title">Lister</h1>
+          {syncLine}
+          {wide && view.kind === 'overview' && (
+            <button type="button" className="btn small primary add-btn" onClick={() => setSheet('new')}><Plus />Ny liste</button>
+          )}
+        </div>
+      )}
 
-      {pantry && list ? (
+      {error && <p className="error">{error}</p>}
+      {view.kind === 'loading' && <p className="hint">Henter lister…</p>}
+
+      {view.kind === 'overview' && (
+        <>
+          {planNews}
+          <ul className="list-cards">
+            {lists.map((l) => {
+              const p = listProgress(items, l)
+              return (
+                <li key={l.id} className="list-card">
+                  <a className="list-card-open" href={listHash(l.id)} onClick={() => {
+                    fromOverview.current = true
+                  }}>
+                    <span className="list-card-name">
+                      {l.name}
+                      {l.is_default && newCount > 0 && <span className="chip-badge" aria-label={`${newCount} nye fra madplanen`}>{newCount}</span>}
+                    </span>
+                    <span className="list-card-progress">
+                      <span className="progress" aria-hidden><div style={{ width: `${p.total ? (p.checked / p.total) * 100 : 0}%` }} /></span>
+                      <span className="list-card-count" aria-label={p.total ? `${p.checked} af ${p.total} købt` : undefined}>{p.total ? `${p.checked}/${p.total}` : 'Tom'}</span>
+                    </span>
+                  </a>
+                  <button type="button" className="icon-btn quiet list-card-more" aria-label={`Mere for ${l.name}`} onClick={() => setSheet({ menu: l })}><More /></button>
+                </li>
+              )
+            })}
+          </ul>
+          {!wide && <button type="button" className="add-fab" onClick={() => setSheet('new')}><Plus />Ny liste</button>}
+        </>
+      )}
+
+      {list && (inPantry ? (
         <PantryStep items={waitingItems} state={state} onDone={() => setPantry(false)} />
       ) : (
         <>
-          <div className="list-switch">
-            <div className="chips list-chips" role="tablist" aria-label="Lister">
-              {lists.map((l) => (
-                <button key={l.id} role="tab" aria-selected={l.id === list?.id} className={`chip${l.id === list?.id ? ' on' : ''}`} onClick={() => select(l.id)}>
-                  {l.name}
-                  {l.is_default && newCount > 0 && <span className="chip-badge">{newCount}</span>}
-                </button>
-              ))}
-              <button className="chip add-chip" onClick={() => setSheet('new')}><Plus />Ny liste</button>
-            </div>
-            {list && wide && (
-              <button ref={addBtn} type="button" className="btn small primary add-btn" title="Tryk / for at tilføje" aria-keyshortcuts="/" onClick={() => setAdding('')}>
-                <Plus />Tilføj
-              </button>
-            )}
-            {list && <button className="icon-btn" aria-label={`Indstillinger for ${list.name}`} title="Ret listen" onClick={() => setSheet('edit')}><Gear /></button>}
-          </div>
+          {list.is_default && planNews}
 
-          {list?.is_default && newCount > 0 && (
-            <div className="notice plan-news" role="status">
-              <span>{newCount === 1 ? '1 ny vare' : `${newCount} nye varer`} fra madplanen</span>
-              <button className="btn small primary" onClick={() => setPantry(true)}>Se dem</button>
-            </div>
-          )}
-
-          {error && <p className="error">{error}</p>}
-          {!loaded && !list && <p className="hint">Henter lister…</p>}
-          {list && loaded && groups.length === 0 && bought.length === 0 && <p className="hint list-empty">Listen er tom.</p>}
+          {loaded && groups.length === 0 && bought.length === 0 && <p className="hint list-empty">Listen er tom.</p>}
 
           <div className="grocery-grid lists-grid">
             {groups.map((s) => (
               <section key={s.id} className={`gcard${tones[s.id] ? ` tone-${tones[s.id]}` : ''}`}>
                 {s.label && <h2><span>{s.label}</span><span className="gcount">{s.rows.length}</span></h2>}
                 <ul className="rows">
-                  {(list?.by_store ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
+                  {(list.by_store ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
                     ? <ItemRow key={b.row.key} row={b.row} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
                     : (
                       <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
@@ -197,7 +252,7 @@ export function Lists({ state }: { state: ListsState }) {
             )}
           </div>
         </>
-      )}
+      ))}
 
       {toast && (
         <div className="toast" role="status">
@@ -209,7 +264,7 @@ export function Lists({ state }: { state: ListsState }) {
         </div>
       )}
 
-      {list && !wide && !pantry && (
+      {list && !wide && !inPantry && (
         <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding('')}><Plus />Tilføj</button>
       )}
       {adding !== null && list && <AddSheet state={state} listId={list.id} listName={list.name} initial={adding} wide={wide} onClose={closeAdd} />}
@@ -220,22 +275,31 @@ export function Lists({ state }: { state: ListsState }) {
         </div>
       </div>
 
-      {sheet === 'new' && (
-        <ListSheet onClose={() => setSheet(null)} onSave={(name, byStore) => {
-          select(actions.createList(name, byStore))
-          setSheet(null)
-        }} />
-      )}
-      {sheet === 'edit' && list && (
-        <ListSheet
-          list={list}
+      {sheet && typeof sheet === 'object' && 'menu' in sheet && (
+        <ListMenu
+          list={sheet.menu}
           onClose={() => setSheet(null)}
-          onSave={(name, byStore) => {
-            actions.updateList(list.id, { name, by_store: byStore })
+          onEdit={() => setSheet({ edit: sheet.menu })}
+          onNew={solo ?() => setSheet('new') : undefined}
+          onDelete={() => {
+            actions.deleteList(sheet.menu.id)
             setSheet(null)
           }}
-          onDelete={() => {
-            actions.deleteList(list.id)
+        />
+      )}
+      {sheet === 'new' && (
+        <ListSheet onClose={() => setSheet(null)} onSave={(name, byStore) => {
+          const id = actions.createList(name, byStore)
+          setSheet(null)
+          show(id)
+        }} />
+      )}
+      {sheet && typeof sheet === 'object' && 'edit' in sheet && (
+        <ListSheet
+          list={sheet.edit}
+          onClose={() => setSheet(null)}
+          onSave={(name, byStore) => {
+            actions.updateList(sheet.edit.id, { name, by_store: byStore })
             setSheet(null)
           }}
         />
@@ -272,6 +336,32 @@ export function Lists({ state }: { state: ListsState }) {
         />
       )}
     </>
+  )
+}
+
+function ListMenu({ list, onClose, onEdit, onNew, onDelete }: {
+  list: ShoppingList
+  onClose: () => void
+  onEdit: () => void
+  onNew?: () => void
+  onDelete: () => void
+}) {
+  const [confirm, setConfirm] = useState(false)
+  return (
+    <Sheet onClose={onClose} label={list.name}>
+      <h2>{list.name}</h2>
+      <ul className="merge-pick list-menu">
+        <li><button type="button" onClick={onEdit}><span>Ret listen</span><small>Navn og sortering</small></button></li>
+        {onNew && <li><button type="button" onClick={onNew}><span>Ny liste</span><Plus /></button></li>}
+        {!list.is_default && (
+          <li>
+            {confirm
+              ? <button type="button" className="danger-fill" onClick={onDelete}><span>Slet {list.name}</span><Trash /></button>
+              : <button type="button" className="danger" onClick={() => setConfirm(true)}><span>Slet listen</span><Trash /></button>}
+          </li>
+        )}
+      </ul>
+    </Sheet>
   )
 }
 
@@ -441,16 +531,14 @@ function PantryStep({ items, state, onDone }: { items: ListItem[]; state: ListsS
   )
 }
 
-function ListSheet({ list, onClose, onSave, onDelete }: {
+function ListSheet({ list, onClose, onSave }: {
   list?: ShoppingList
   onClose: () => void
   onSave: (name: string, byStore: boolean) => void
-  onDelete?: () => void
 }) {
   const [name, setName] = useState(list?.name ?? '')
   const [byStore, setByStore] = useState<boolean | null>(list ? list.by_store : null)
   const shownByStore = byStore ?? guessByStore(name)
-  const [confirm, setConfirm] = useState(false)
   return (
     <Sheet onClose={onClose} label={list ? 'Ret listen' : 'Ny liste'}>
       <h2>{list ? 'Ret listen' : 'Ny liste'}</h2>
@@ -474,13 +562,6 @@ function ListSheet({ list, onClose, onSave, onDelete }: {
           <button className="btn primary" disabled={!name.trim()}>{list ? 'Gem' : 'Opret'}</button>
         </div>
       </form>
-      {list && onDelete && !list.is_default && (
-        <div className="delete-row">
-          {confirm
-            ? <button className="btn danger-fill" onClick={onDelete}>Slet {list.name}</button>
-            : <button className="link-btn danger" onClick={() => setConfirm(true)}>Slet listen</button>}
-        </div>
-      )}
     </Sheet>
   )
 }

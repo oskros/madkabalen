@@ -13,27 +13,27 @@ import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from 
 import { NewsSheet, useNews } from './News'
 import { Week, type SavedWeek } from './Week'
 import { isoWeek } from './week'
-import { parseHash, storedWeek, weekKey, type Tab } from './route'
+import { parseHash, storedWeek, weekKey, type Route } from './route'
 import { Lists } from './Lists'
 import { useLists, usePlanFeed } from './useLists'
 
-function applyHash(): Tab {
+function applyHash(): Route {
   const r = parseHash(location.hash)
   if (r.replace) history.replaceState(null, '', r.replace)
-  return r.tab
+  return r
 }
 
 function useRoute() {
-  const [tab, setTab] = useState<Tab>(applyHash)
+  const [route, setRoute] = useState<Route>(applyHash)
   useEffect(() => {
     const on = () => {
-      setTab(applyHash())
+      setRoute(applyHash())
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return tab
+  return route
 }
 
 export default function App() {
@@ -86,7 +86,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 }
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
-  const tab = useRoute()
+  const { tab, list: openList } = useRoute()
   const [week, setWeekState] = useState(() => storedWeek(sessionStorage.getItem(weekKey), localStorage.getItem(weekKey), isoWeek()))
   const setWeek = (w: string) => {
     sessionStorage.setItem(weekKey, w)
@@ -115,7 +115,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   return (
     <main className="app wide">
       {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} thaw={grocery.thaw} onRated={reloadReviews} />}
-      {tab === 'lister' && <Lists state={lists} />}
+      {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
       <BellButton count={reviews.filter(isOpen).length + (news.fresh ? 1 : 0)} onClick={() => setShowNotifs(true)} />

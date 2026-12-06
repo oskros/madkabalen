@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, guessByStore, mergePatches, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine } from './lists'
+import { blocks, buildRows, guessByStore, listProgress, listView, mergePatches, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
 
 function item(over: Partial<ListItem>): ListItem {
   return {
@@ -241,5 +241,48 @@ describe('families', () => {
     expect(r.update).toEqual([{ id: merged.id, patch: { qty: 3, unit: null, amount_text: null, note: 'dag 4', plan_day: 4 } }])
     expect(r.insert.map((i) => i.key)).toEqual(['tomat'])
     expect(r.insert[0]).not.toHaveProperty('merged_into_key')
+  })
+})
+
+describe('listView', () => {
+  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: false, deleted_at: null, ...over })
+  const home = list({ id: 'home', is_default: true })
+  const diy = list({ id: 'diy', name: 'Byggemarked', position: 1 })
+
+  it('opens on the overview when the family has several lists', () => {
+    expect(listView([home, diy], undefined, true, 'indkob')).toEqual({ kind: 'overview' })
+  })
+
+  it('opens the only list directly, with nothing to go back to', () => {
+    expect(listView([home], undefined, true, 'indkob')).toEqual({ kind: 'list', list: home, solo: true })
+  })
+
+  it('opens the list named in the hash', () => {
+    expect(listView([home, diy], 'diy', true, 'indkob')).toEqual({ kind: 'list', list: diy, solo: false })
+  })
+
+  it('opens the meal plan list from meal plan links', () => {
+    expect(listView([diy, home], 'indkob', true, 'indkob')).toEqual({ kind: 'list', list: home, solo: false })
+  })
+
+  it('falls back to the overview when the list is gone, and waits while lists load', () => {
+    expect(listView([home, diy], 'gone', true, 'indkob')).toEqual({ kind: 'overview' })
+    expect(listView([home], 'gone', true, 'indkob')).toEqual({ kind: 'list', list: home, solo: true })
+    expect(listView([home, diy], 'gone', false, 'indkob')).toEqual({ kind: 'loading' })
+    expect(listView([], undefined, false, 'indkob')).toEqual({ kind: 'loading' })
+  })
+})
+
+describe('listProgress', () => {
+  it('counts bought and total rows on one list, leaving out cleared and unreviewed items', () => {
+    const shop: ShoppingList = { id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: true, deleted_at: null }
+    const items = [
+      item({ name: 'Mælk', key: 'mælk', checked_at: '2026-12-06T11:00:00Z' }),
+      item({ name: 'Æg', key: 'æg' }),
+      item({ name: 'Smør', key: 'smør', cleared_at: '2026-12-06T12:00:00Z', checked_at: '2026-12-06T11:00:00Z' }),
+      item({ name: 'Løg', key: 'løg', pending: true }),
+      item({ name: 'Skruer', key: 'skruer', list_id: 'other' }),
+    ]
+    expect(listProgress(items, shop)).toEqual({ checked: 1, total: 2 })
   })
 })
