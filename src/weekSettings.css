@@ -4,4 +4,3 @@
 .diet-row > span { display: grid; gap: 1px; }
 .diet-row .stepper { gap: 10px; }
 .diet-row .stepper output { font-size: 1.15rem; }
-.field-label .info-text { display: block; margin-top: 4px; }

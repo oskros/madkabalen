@@ -88,7 +88,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                 onChange()
               }}
             >
-              <div className="row">
+              <div className="row name-row">
                 <label htmlFor="hname">Navn</label>
                 <div className="row-end">
                   <input id="hname" className="text-input inline" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />

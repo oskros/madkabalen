@@ -29,6 +29,9 @@
 .row-buttons { justify-content: flex-start !important; }
 .group .code { font-size: 1.15rem; letter-spacing: 0.06em; }
 .text-input.inline { width: 14rem; max-width: 100%; min-height: 40px; padding: 6px 10px; }
+.name-row { flex-wrap: nowrap; }
+.name-row .row-end { flex: 1; min-width: 0; justify-content: flex-end; }
+.name-row .text-input.inline { flex: 1; min-width: 0; }
 .group-note { margin: 2px 6px 0; color: var(--muted); font-size: 0.84rem; }
 .source-rules { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
 .sources .row { padding-block: 6px; }
@@ -50,4 +53,3 @@
 .info-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 .info-btn svg { width: 17px; height: 17px; }
 .info-btn[aria-expanded="true"] { color: var(--ink); }
-.group-head .info-text { flex-basis: 100%; margin: 0 2px; }

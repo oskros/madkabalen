@@ -83,7 +83,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
 
       <div className="field">
         <div className="field-label">
-          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun til retter, der ikke er et helt måltid. Hver dag: til alle retter." />
+          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun når retten er kød eller fisk uden andet til, fx bagt torsk eller stegt kotelet. Hver dag: til alle retter." />
         </div>
         <div className="segmented">
           {([['needed', 'Efter behov'], ['always', 'Hver dag']] as const).map(([v, label]) => (
