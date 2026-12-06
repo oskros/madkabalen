@@ -5,7 +5,8 @@ import { avoidCategories } from './avoid'
 import { childPortion, formatQty, portions } from './grocery'
 import { IngredientPicker } from './IngredientPicker'
 import './household.css'
-import { Info, LogOut } from './icons'
+import { LogOut } from './icons'
+import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { levelOf, sourceLevels, withLevel, type SourceWeights } from './sources'
 import { supabase } from './supabase'
 import { Tabs } from './Week'
@@ -209,9 +210,11 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
 
           <section id="s-madplan" className="settings-section">
             <h2>Madplan</h2>
-            <div className="group-head"><h3>Undgår altid</h3></div>
+            <div className="group-head">
+              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Gælder alle uger: madplanen og chatten foreslår aldrig retter med dem. Retterne findes stadig under Opskrifter." />
+            </div>
             <div className="group group-pad">
-              <IngredientPicker label="Undgår altid" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
+              <IngredientPicker label="Ekskluderede ingredienser" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
             </div>
             {avoidFailed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
 
@@ -297,14 +300,9 @@ function FrozenFish({ household, onChange }: { household: H; onChange: () => voi
       <div className="group">
         <label className="row switch-line" htmlFor="frozen-switch">
           <span>
-            <span className="row-title">
-              <span id="frozen-title">Fisk fra frost</span>
-              <button type="button" className="info-btn" aria-label="Hvad betyder det?" aria-expanded={info} aria-controls="frozen-info"
-                onClick={(e) => { e.preventDefault(); setInfo((v) => !v) }}><Info /></button>
-            </span>
-            {info && <small id="frozen-info" className="row-sub">Laks, torsk, sej og rejer på frost. Påmindelse om at tø dem op.</small>}
+            <InfoTitle id="frozen" title="Fisk fra frost" info="Laks, torsk, sej og rejer på frost. Påmindelse om at tø dem op." onToggle={setInfo} />
           </span>
-          <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby="frozen-title" aria-describedby={info ? 'frozen-info' : undefined} checked={on} onChange={(e) => save(e.target.checked)} />
+          <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby={infoTitleId('frozen')} aria-describedby={info ? infoTextId('frozen') : undefined} checked={on} onChange={(e) => save(e.target.checked)} />
         </label>
       </div>
       {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
@@ -334,7 +332,20 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
   if (!sources.length) return null
   return (
     <>
-      <div className="group-head"><h3>Opskriftskilder</h3></div>
+      <div className="group-head">
+        <InfoTitle
+          id="sources"
+          heading
+          title="Opskriftskilder"
+          info={
+            <ul className="source-rules">
+              <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 9 gange så mange opskrifter giver 3 gange så mange forslag.</li>
+              <li>Mere: 2 gange så mange. Mindre: 0,4 gange så mange.</li>
+              <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
+            </ul>
+          }
+        />
+      </div>
       <ul className="group sources">
         {sources.map((x) => {
           const level = levelOf(weights, x.host)
@@ -354,11 +365,6 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
             </li>
           )
         })}
-      </ul>
-      <ul className="group-note source-rules">
-        <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 9 gange så mange opskrifter giver 3 gange så mange forslag.</li>
-        <li>Mere: 2 gange så mange. Mindre: 0,4 gange så mange.</li>
-        <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
       </ul>
       {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
     </>
