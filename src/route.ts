@@ -11,6 +11,9 @@ export function parseHash(hash: string): { tab: Tab; replace?: string } {
 
 export const weekKey = 'madplan-week'
 
-export function storedWeek(stored: string | null, current: string): string {
-  return stored && /^\d{4}-W\d{2}$/.test(stored) ? stored : current
+const isWeek = (w: string | null): w is string => !!w && /^\d{4}-W\d{2}$/.test(w)
+
+export function storedWeek(session: string | null, last: string | null, current: string): string {
+  if (isWeek(session)) return session
+  return isWeek(last) && last > current ? last : current
 }

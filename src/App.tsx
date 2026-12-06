@@ -87,9 +87,10 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
   const tab = useRoute()
-  const [week, setWeekState] = useState(() => storedWeek(sessionStorage.getItem(weekKey), isoWeek()))
+  const [week, setWeekState] = useState(() => storedWeek(sessionStorage.getItem(weekKey), localStorage.getItem(weekKey), isoWeek()))
   const setWeek = (w: string) => {
     sessionStorage.setItem(weekKey, w)
+    localStorage.setItem(weekKey, w)
     setWeekState(w)
   }
   const state = usePlan(household.id, week, household.avoid, weightsKey(household.source_weights))
