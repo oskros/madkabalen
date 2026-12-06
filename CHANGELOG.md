@@ -2,7 +2,18 @@
 
 Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https://semver.org/lang/da/). Appen er i test (UAT), så den bliver på 0.x, indtil den er klar til brug for alle. Imens kan en ny version godt ændre noget, du er vant til.
 
+## Næste version
+
+## 0.7.0 - 2026-12-06
+
+Appen fortæller selv, når der er kommet noget nyt.
+
+### Nyt
+- **Nyheder**: klokken viser, når der er en ny version, og et tryk viser hvad der er nyt. Alle versioner kan også ses under Indstillinger.
+
 ## 0.6.0 - 2026-12-06
+
+Vælg selv, hvor tit hver opskriftsside kommer med i forslagene.
 
 ### Nyt
 - **Opskriftskilder** under Indstillinger: vælg Aldrig, Mindre, Normal eller Mere for hver opskriftsside. Store sider fylder ikke længere mest i forslagene, bare fordi de har flest opskrifter. Aldrig gælder forslag og chat; retterne kan stadig findes under Opskrifter.
@@ -15,6 +26,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Opskrifterne er gået igennem: rettede mængder (fx 150 kg hindbær), rene ingrediens- og fremgangsmådelister, kopier og sider uden opskrift er skjult, og 131 femina-retter er tilbage.
 
 ## 0.5.0 - 2026-12-06
+
+En ny chat, der viser hvad den laver, og en klogere indkøbsliste.
 
 ### Nyt
 - Chatten åbner som et højt ark, viser hvad den laver undervejs, og hver ændring kan fortrydes for sig.
@@ -31,6 +44,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## 0.4.0 - 2026-12-05
 
+Stjerner til retterne, tilbehør på hver dag, og dage der kan flyttes rundt.
+
 ### Nyt
 - Giv retter 1-5 stjerner. Stjernerne styrer, hvor tit retten kommer med.
 - Tilføj eller fjern tilbehør på hver dag, eller vælg tilbehør hver dag.
@@ -44,6 +59,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## 0.3.0 - 2026-12-05
 
+Kostdage, forslag til hvad der er i sæson, og billeder af retterne.
+
 ### Nyt
 - Vegetar-, vegansk- og fiskedage, og forslag til hvad der er i sæson.
 - Vælg ingredienser, ugen skal bruge eller undgå.
@@ -53,6 +70,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Mere kompakt ugeoversigt på telefonen og mørkere tema.
 
 ## 0.2.0 - 2026-12-05
+
+Søg i alle opskrifter, og planlæg ugen sammen med Claude.
 
 ### Nyt
 - Opskrifter: søg i hele biblioteket med farvekodede kort og filtre.

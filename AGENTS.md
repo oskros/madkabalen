@@ -1,0 +1,22 @@
+# Madplan
+
+## Status: UAT
+
+The app is in user acceptance testing with a small group of invited families. Breaking changes are allowed: UI, settings, data shapes and behaviour can change without keeping backwards compatibility or migrating old client state. Say what changed in the changelog. This ends at 1.0.0.
+
+## Changelog: every change
+
+Every push to `main` deploys, so users get a change as soon as it is pushed. In the same commit as any change a user can notice, add a bullet under `## Næste version` at the top of `CHANGELOG.md`, in a `### Nyt` or `### Rettet` group. This includes database and chat changes users notice, even though the schema lives in another repo.
+
+Write in Danish for the families testing the app: what they notice, not how it was built. Short, plain, one bullet per change. Changes nobody notices (refactors, tests, tooling) get no entry.
+
+## Releases: when it is worth announcing
+
+The app reads `CHANGELOG.md` at build time. A release shows every user a notification under the bell and lists the notes under Nyheder, so cut one when the collected changes are worth interrupting people for, not after every fix. Until then, entries wait under `## Næste version`, which the app does not show.
+
+To release:
+
+1. Rename `## Næste version` to `## X.Y.Z - YYYY-MM-DD` and put a fresh empty `## Næste version` above it.
+2. Under the new heading, write a one-sentence summary before the first `###`. The notification shows it, so it should say why the release matters.
+3. Set `version` in `package.json` and `package-lock.json` to X.Y.Z (SemVer; while on 0.x, minor for features, patch for fixes only). `src/changelog.test.ts` fails if the newest release and the package version differ, or a release has no summary.
+4. Commit, push, and once the Pages deploy succeeds, tag it: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
