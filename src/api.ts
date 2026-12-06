@@ -2,8 +2,9 @@ import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
 import { splitEvents } from './chatStream'
+import { cleanWeights, type SourceWeights } from './sources'
 
-export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; invite_code: string; invite_expires_at: string; llm_enabled: boolean }
+export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type Plan = { id: string | null; week: string; status: 'draft' | 'locked'; settings: Settings; slots: Slot[] }
 export type RecipeDetail = {
@@ -29,8 +30,8 @@ function check<T>(res: { data: T; error: { message: string } | null }): NonNulla
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid, invite_code, invite_expires_at, llm_enabled').limit(1))
-  return rows[0] ? { ...rows[0], avoid: rows[0].avoid ?? [] } : null
+  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid, source_weights, invite_code, invite_expires_at, llm_enabled').limit(1))
+  return rows[0] ? { ...rows[0], avoid: rows[0].avoid ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
 }
 
 export async function members(): Promise<Member[]> {
@@ -57,7 +58,7 @@ export async function newInviteCode(): Promise<string> {
   return check(await supabase.rpc('new_invite_code'))
 }
 
-export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid'>>) {
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid' | 'source_weights'>>) {
   check(await supabase.from('households').update(patch).eq('id', id))
 }
 

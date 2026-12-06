@@ -7,6 +7,8 @@ const reasonText: Record<string, string> = {
   meal_kit: 'Retten kræver en måltidskasse.',
   incomplete: 'Opskriften mangler ingredienser eller fremgangsmåde.',
   no_steps: 'Opskriften mangler fremgangsmåde.',
+  duplicate: 'Retten findes allerede i opskrifterne som en anden kopi.',
+  not_a_recipe: 'Siden er ikke en opskrift.',
 }
 
 export function hiddenText(r: Recipe | null | undefined): string | null {

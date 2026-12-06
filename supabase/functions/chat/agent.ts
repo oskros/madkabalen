@@ -1,7 +1,7 @@
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyDishes, historyText, hostOf, replaceDish, toolStatus, weekIds, weekSummary,
+  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyDishes, historyText, hostOf, replaceDish, toolStatus, weekIds, weekSummary, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Snap, type Usage,
 } from './logic.ts'
 import { clampDiet } from './diet.ts'
@@ -23,7 +23,7 @@ function isPescetarian(r: Row): boolean {
 
 export type SlotRow = { day: number; main_id: string | null; side_id: string | null; locked: boolean }
 export type Settings = {
-  days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]
+  days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
 }
 type Row = {
@@ -50,7 +50,7 @@ Sådan arbejder du:
 const TOOLS = [
   {
     name: 'search_recipes',
-    description: `Søg i opskriftsbiblioteket. Returnerer op til ${RESULTS} opskrifter som linjer: id | navn | kilde | tid | kost | proteiner. Retter der allerede er på planen er udeladt, og familiens fravalg er altid med.`,
+    description: `Søg i opskriftsbiblioteket. Returnerer op til ${RESULTS} opskrifter som linjer: id | navn | kilde | tid | kost | proteiner. Retter der allerede er på planen er udeladt, og familiens fravalg, også fravalgte kilder, er altid med.`,
     input_schema: {
       type: 'object',
       properties: {
@@ -137,7 +137,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const { data: past, error: pastError } = await db.rpc('recipe_cards', { p_ids: earlier.map((h) => h.id) })
     if (pastError) throw pastError
     const partOf = new Map(earlier.map((h) => [h.id, h.part]))
-    for (const r of (past ?? []) as Row[]) found.set(r.id, { dish: toDish(r), part: partOf.get(r.id)! })
+    for (const dish of withoutOffSources(((past ?? []) as Row[]).map(toDish), settings.offSources)) found.set(dish.id, { dish, part: partOf.get(dish.id)! })
   }
   for (const d of original) {
     if (d.main) found.set(d.main.id, { dish: d.main, part: 'main' })
@@ -151,8 +151,10 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const asked = Number.isInteger(input.max_minutes) && (input.max_minutes as number) >= 5 ? Math.min(input.max_minutes as number, 300) : null
     const maxMinutes = asked ?? (part === 'side' ? 30 : settings.maxMinutes ?? null)
     const source = cleanHost(input.source)
-    const exclude = new Set((Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean))
+    const off = new Set(settings.offSources ?? [])
+    const exclude = new Set([...(Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean), ...off])
     const inWeek = weekIds(week)
+    if (source && off.has(source)) return `Familien har slået ${source} fra i Indstillinger, så retter derfra kan ikke vælges. Søg i andre kilder.`
     let rows: Row[]
     if (source) {
       const { data, error } = await db.rpc('browse_recipes', {
@@ -198,13 +200,14 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   }
 
   const avoidText = settings.avoid?.length ? settings.avoid.join(', ') : 'intet'
+  const offText = settings.offSources?.length ? `; fravalgte kilder: ${settings.offSources.join(', ')}` : ''
   const edits = ctx.before ? editsSince(ctx.before, original).join('\n') || '(ingen)' : '(ukendt, stol på ugeplanen)'
   const context = [
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
     `Ændringer familien selv har lavet i appen siden dit sidste svar:\n${edits}`,
     `Ugeplan, som den er nu:\n${weekSummary(week, original, need)}`,
     `Dage der kan ændres: ${week.filter((d) => !d.locked).map((d) => d.day).join(', ') || 'ingen'}`,
-    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
+    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')
 

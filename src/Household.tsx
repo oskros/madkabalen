@@ -6,6 +6,7 @@ import { childPortion, formatQty, portions } from './grocery'
 import { IngredientPicker } from './IngredientPicker'
 import './household.css'
 import { LogOut } from './icons'
+import { levelOf, sourceLevels, withLevel, type SourceWeights } from './sources'
 import { supabase } from './supabase'
 import { Tabs } from './Week'
 
@@ -136,6 +137,8 @@ export function Household({ household, onChange }: { household: H; onChange: () 
           <IngredientPicker label="Undgår altid" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
           {avoidFailed && <p className="hint" role="alert" style={{ margin: 0 }}>Kunne ikke gemme. Prøv igen.</p>}
         </div>
+
+        <Sources household={household} onChange={onChange} />
         </div>
 
         <div className="stack">
@@ -244,5 +247,54 @@ export function Household({ household, onChange }: { household: H; onChange: () 
         </div>
       </div>
     </>
+  )
+}
+
+function Sources({ household, onChange }: { household: H; onChange: () => void }) {
+  const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
+  const [weights, setWeights] = useState<SourceWeights>(household.source_weights)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    api.recipeSources().then(setSources).catch(() => {})
+  }, [])
+  const save = async (next: SourceWeights) => {
+    const before = weights
+    setWeights(next)
+    try {
+      await api.updateHousehold(household.id, { source_weights: next })
+      setFailed(false)
+      onChange()
+    } catch {
+      setWeights(before)
+      setFailed(true)
+    }
+  }
+  if (!sources.length) return null
+  return (
+    <div className="card stack">
+      <strong>Kilder i forslag</strong>
+      <p className="hint" style={{ margin: 0 }}>Hvor tit hver side kommer med, når vi foreslår retter. Store sider fylder ikke mere, bare fordi de har flest opskrifter. Aldrig gælder kun forslag, så I kan stadig finde retterne under Opskrifter.</p>
+      <ul className="sources">
+        {sources.map((s) => {
+          const level = levelOf(weights, s.host)
+          return (
+            <li key={s.host} className={level === 'aldrig' ? 'off' : undefined}>
+              <span className="source-name">
+                {s.host}
+                <small>{s.recipes.toLocaleString('da-DK')} opskrifter</small>
+              </span>
+              <div className="toggle" role="group" aria-label={`Hvor tit ${s.host} kommer med`}>
+                {sourceLevels.map((l) => (
+                  <button key={l.value} aria-pressed={level === l.value} onClick={() => level !== l.value && save(withLevel(weights, s.host, l.value))}>
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {failed && <p className="hint" role="alert" style={{ margin: 0 }}>Kunne ikke gemme. Prøv igen.</p>}
+    </div>
   )
 }

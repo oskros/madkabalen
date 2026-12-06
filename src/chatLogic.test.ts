@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyDishes, historyText, replaceDish, toolStatus, weekSummary,
+  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyDishes, historyText, offSources, replaceDish, toolStatus, weekSummary, withoutOffSources,
   type Day, type Dish, type Found,
 } from '../supabase/functions/chat/logic'
 
@@ -139,5 +139,27 @@ describe('toolStatus', () => {
     expect(toolStatus('replace_dish', { day: 2, part: 'side', recipe_id: 'x' })).toBe('Bytter tilbehør på dag 2…')
     expect(toolStatus('replace_dish', { day: 'tre' })).toBe('Bytter en ret…')
     expect(toolStatus('mystery', {})).toBe('Tænker…')
+  })
+})
+
+describe('offSources', () => {
+  it('lists only the sources the family turned off', () => {
+    expect(offSources({ 'mummum.dk': 'aldrig', 'nemlig.com': 'mere', 'femina.dk': 'mindre' })).toEqual(['mummum.dk'])
+    expect(offSources({ 'WWW.Mummum.dk': 'aldrig' })).toEqual(['mummum.dk'])
+  })
+
+  it('tolerates a missing or malformed setting', () => {
+    expect(offSources(null)).toEqual([])
+    expect(offSources(undefined)).toEqual([])
+    expect(offSources(['mummum.dk'])).toEqual([])
+    expect(offSources({ 'ikke en kilde': 'aldrig' })).toEqual([])
+  })
+})
+
+describe('withoutOffSources', () => {
+  it('drops dishes from sources the family turned off', () => {
+    const dishes = [{ id: 'a', host: 'mummum.dk' }, { id: 'b', host: 'nemlig.com' }, { id: 'c', host: null }]
+    expect(withoutOffSources(dishes, ['mummum.dk']).map((d) => d.id)).toEqual(['b', 'c'])
+    expect(withoutOffSources(dishes, undefined)).toEqual(dishes)
   })
 })
