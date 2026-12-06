@@ -5,7 +5,7 @@ import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } fro
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
 import { Explore } from './Explore'
-import { Basket, Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { Clock, Close, Drumstick, External, Fish, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ReviewSheet } from './Notifications'
 import { useReorder } from './reorder'
@@ -21,7 +21,7 @@ import { sizedImage } from './image'
 import { WeekHeader } from './WeekNav'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
-import { listHash, planList, type Tab } from './route'
+import { listHash, planList } from './route'
 import type { usePlan } from './usePlan'
 import { isoWeek, shiftWeek, weekNumber } from './week'
 
@@ -311,11 +311,6 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
         </div>
       )}
 
-      <div className="bar">
-        <div className="bar-inner">
-          <Tabs current="uge" />
-        </div>
-      </div>
 
       {sheet === 'settings' && plan && (
         <SettingsSheet
@@ -440,25 +435,6 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
         />
       )}
     </>
-  )
-}
-
-export function Tabs({ current }: { current: Tab }) {
-  const tabs = [
-    { id: 'uge', label: 'Uge', Icon: Calendar },
-    { id: 'lister', label: 'Lister', Icon: Basket },
-    { id: 'opskrifter', label: 'Opskrifter', Icon: Book },
-    { id: 'indstillinger', label: 'Indstillinger', Icon: Gear },
-  ] as const
-  return (
-    <nav className="tabs">
-      {tabs.map(({ id, label, Icon }) => (
-        <a key={id} className="tab" href={`#${id}`} aria-current={current === id ? 'page' : undefined} style={{ textDecoration: 'none' }}>
-          <Icon />
-          {label}
-        </a>
-      ))}
-    </nav>
   )
 }
 

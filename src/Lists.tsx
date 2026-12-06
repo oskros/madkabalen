@@ -12,7 +12,6 @@ import { PageHeader } from './PageHeader'
 import { listHash, planList } from './route'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
-import { Tabs } from './Week'
 
 const settleMs = 1500
 const toastMs = 4000
@@ -280,11 +279,6 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       )}
       {adding !== null && list && <AddSheet state={state} listId={list.id} listName={list.name} initial={adding} wide={wide} onClose={closeAdd} />}
 
-      <div className="bar">
-        <div className="bar-inner">
-          <Tabs current="lister" />
-        </div>
-      </div>
 
       {sheet && typeof sheet === 'object' && 'menu' in sheet && (
         <ListMenu

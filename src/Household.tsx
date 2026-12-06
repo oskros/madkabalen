@@ -10,7 +10,6 @@ import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
 import { levelOf, sourceLevels, withLevel, type SourceWeights } from './sources'
 import { supabase } from './supabase'
-import { Tabs } from './Week'
 
 export function inviteLink(code: string) {
   return `${location.origin}${import.meta.env.BASE_URL}?join=${code}`
@@ -269,11 +268,6 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
         </div>
       </div>
 
-      <div className="bar">
-        <div className="bar-inner">
-          <Tabs current="indstillinger" />
-        </div>
-      </div>
     </>
   )
 }
