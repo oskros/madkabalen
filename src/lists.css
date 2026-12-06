@@ -95,6 +95,7 @@
 }
 .switch:checked { background: var(--kale); border-color: var(--kale); }
 .switch:checked::after { transform: translateX(20px); }
+@media (prefers-color-scheme: dark) { .switch:not(:checked)::after { background: var(--muted); } }
 
 @media (prefers-reduced-motion: reduce) {
   .strike, .tick, .tick svg, .item-row, .switch, .switch::after { transition: none; }
