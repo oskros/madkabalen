@@ -213,7 +213,6 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <div className="group group-pad">
               <IngredientPicker label="Undgår altid" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
             </div>
-            <p className="group-note">Kommer aldrig med på planen.</p>
             {avoidFailed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
 
             <Sources household={household} onChange={onChange} />
@@ -319,7 +318,7 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
         })}
       </ul>
       <ul className="group-note source-rules">
-        <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 4 gange så mange opskrifter giver 2 gange så mange forslag.</li>
+        <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 9 gange så mange opskrifter giver 3 gange så mange forslag.</li>
         <li>Mere: 2 gange så mange. Mindre: 0,4 gange så mange.</li>
         <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
       </ul>

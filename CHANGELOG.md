@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Kortere hjælpetekster i Tilpas ugen, ved sletning af en uge og ved bedømmelser.
 - Opskriften har et mindre billede ved siden af titlen, så ingredienser og fremgangsmåde kommer op uden tom plads. På telefonen fylder billedet kun toppen.
 - Linket til tilbehøret hedder kort "Tilbehør: ...".
 - Knapper og valg har tydeligere kant og skygge, så de skiller sig ud fra baggrunden.
