@@ -387,3 +387,23 @@ export function release(planId: string, existing: ListItem[]): string[] {
     .filter((i) => i.plan_id === planId && i.pending && i.cleared_at === null && i.checked_at === null && i.have_at === null)
     .map((i) => i.id)
 }
+
+export type ListView = { kind: 'loading' } | { kind: 'overview' } | { kind: 'list'; list: ShoppingList; solo: boolean }
+
+export function listView(lists: ShoppingList[], param: string | undefined, loaded: boolean, planList: string): ListView {
+  const solo = lists.length === 1
+  if (param === planList) {
+    const list = lists.find((l) => l.is_default) ?? lists[0]
+    return list ? { kind: 'list', list, solo } : { kind: loaded ? 'overview' : 'loading' }
+  }
+  const asked = param ? lists.find((l) => l.id === param) : undefined
+  if (asked) return { kind: 'list', list: asked, solo }
+  if (param && !loaded) return { kind: 'loading' }
+  if (solo) return { kind: 'list', list: lists[0], solo }
+  return { kind: lists.length === 0 && !loaded ? 'loading' : 'overview' }
+}
+
+export function listProgress(items: ListItem[], list: ShoppingList): { checked: number; total: number } {
+  const rows = buildRows(items.filter((i) => i.list_id === list.id && onList(i)), list.by_store)
+  return { checked: rows.filter((r) => r.checked).length, total: rows.length }
+}

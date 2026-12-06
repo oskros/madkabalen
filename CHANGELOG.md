@@ -10,6 +10,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Indstillinger: forklaringer bag info-ikoner, fx ved Fisk fra frost og Opskriftskilder.
 - Undgår altid hedder nu Ekskluderede ingredienser.
 - Fanerne nederst er lige brede.
+- Lister åbner på en oversigt over alle lister med fremskridt.
 
 ### Rettet
 - Forslag kommer med det samme og hopper ikke rundt, også offline.
