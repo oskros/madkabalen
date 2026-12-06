@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest'
+import { amountLabel, amountVariants, boughtWith, fold, matches, rank, related, summarise, tier, type Past } from './addSearch'
+
+let n = 0
+function past(over: Partial<Past>): Past {
+  return {
+    id: String(n++), list_id: 'L', name: 'Sødmælk', key: 'sødmælk', category: 'dairy', qty: null, unit: null, family: null,
+    plan_id: null, created_at: '2026-11-01T10:00:00Z', checked_at: null, ...over,
+  }
+}
+
+describe('tier', () => {
+  it('ranks prefix, then word start, then inside the word', () => {
+    expect(tier('Sødmælk', 'sødm')).toBe(0)
+    expect(tier('Hakket oksekød', 'okse')).toBe(1)
+    expect(tier('Letmælk', 'mælk')).toBe(2)
+    expect(tier('Yoghurt', 'sødm')).toBe(-1)
+  })
+  it('ignores case and keeps æøå apart', () => {
+    expect(tier('ÆBLER', fold('æb'))).toBe(0)
+    expect(tier('Øko æg', fold('ØKO'))).toBe(0)
+    expect(tier('Abrikos', fold('å'))).toBe(-1)
+    expect(tier('Ål', fold('å'))).toBe(0)
+  })
+})
+
+describe('rank', () => {
+  it('drops catalog names that only match through an alias (sødm gave Yoghurt)', () => {
+    const got = rank('sødm', [], ['yoghurt', 'sødmælk'])
+    expect(got.map((k) => k.name)).toEqual(['Sødmælk'])
+  })
+  it('puts prefix matches before word starts, then by how often and how lately it was bought', () => {
+    const known = summarise([
+      past({ name: 'Letmælk', key: 'letmælk' }),
+      past({ name: 'Letmælk', key: 'letmælk' }),
+      past({ name: 'Mælk', key: 'mælk' }),
+      past({ name: 'Mælkechokolade', key: 'mælkechokolade', created_at: '2026-11-20T10:00:00Z' }),
+      past({ name: 'Kondenseret mælk', key: 'kondenseret mælk' }),
+    ])
+    expect(rank('mælk', known, []).map((k) => k.key)).toEqual(['mælkechokolade', 'mælk', 'kondenseret mælk', 'letmælk'])
+  })
+  it('prefers often bought over recently bought within a tier', () => {
+    const known = summarise([
+      past({ name: 'Mælk', key: 'mælk' }),
+      past({ name: 'Mælk', key: 'mælk' }),
+      past({ name: 'Mælkechokolade', key: 'mælkechokolade', created_at: '2026-11-20T10:00:00Z' }),
+    ])
+    expect(rank('mæ', known, []).map((k) => k.key)).toEqual(['mælk', 'mælkechokolade'])
+  })
+  it('puts household history ahead of catalog names', () => {
+    const known = summarise([past({ name: 'Sødmælk', key: 'sødmælk' })])
+    expect(rank('sød', known, ['sød kartoffel', 'sødmælk']).map((k) => k.key)).toEqual(['sødmælk', 'sød kartoffel'])
+  })
+  it('treats items typed without a key by their name', () => {
+    const known = summarise([past({ name: 'Opvasketabs', key: '' })])
+    expect(rank('opv', known, []).map((k) => k.key)).toEqual(['opvasketabs'])
+  })
+})
+
+describe('amount variants', () => {
+  const known = summarise([
+    past({ qty: 2, unit: 'l' }),
+    past({ qty: 2, unit: 'l' }),
+    past({ qty: 1, unit: 'l', created_at: '2026-11-03T10:00:00Z' }),
+    past({ qty: 6, unit: 'l' }),
+    past({ qty: 3, unit: 'dl', plan_id: 'P' }),
+    past({ qty: 3, unit: 'dl', plan_id: 'P' }),
+    past({ qty: 3, unit: 'dl', plan_id: 'P' }),
+  ])
+  it('keeps the one or two most common amounts the household typed, not recipe amounts', () => {
+    expect(amountVariants(known[0]).map(amountLabel)).toEqual(['2 l', '1 l'])
+  })
+  it('come right after their plain row', () => {
+    const { hits } = matches('sødm', known, [], false)
+    expect(hits.map((h) => `${h.name}${h.qty ? `, ${amountLabel(h)}` : ''}`)).toEqual(['Sødmælk', 'Sødmælk, 2 l', 'Sødmælk, 1 l'])
+  })
+  it('are left out when an amount is typed', () => {
+    expect(matches('sødm', known, [], true).hits).toHaveLength(1)
+  })
+})
+
+describe('related', () => {
+  it('suggests the rest of the milk group and other milks the household knows', () => {
+    const known = summarise([past({}), past({ name: 'Kondenseret mælk', key: 'kondenseret mælk' })])
+    const got = related(known[0], known, [], [], new Set())
+    expect(got.map((h) => h.key)).toEqual(['mælk', 'letmælk', 'minimælk', 'skummetmælk', 'kondenseret mælk'])
+  })
+  it('uses the produce family', () => {
+    const known = summarise([
+      past({ name: 'Cherrytomat', key: 'cherrytomat', family: 'tomat' }),
+      past({ name: 'Bøftomat', key: 'bøftomat', family: 'tomat' }),
+      past({ name: 'Agurk', key: 'agurk' }),
+    ])
+    expect(related(known[0], known, [], [], new Set()).map((h) => h.key)).toEqual(['bøftomat'])
+  })
+  it('adds what is often bought on the same trip, and skips what the matches already show', () => {
+    const rows = [
+      past({ name: 'Rugbrød', key: 'rugbrød', checked_at: '2026-11-01T10:00:00Z' }),
+      past({ name: 'Smør', key: 'smør', checked_at: '2026-11-01T10:05:00Z' }),
+      past({ name: 'Æg', key: 'æg', checked_at: '2026-11-01T10:06:00Z' }),
+      past({ name: 'Rugbrød', key: 'rugbrød', checked_at: '2026-11-08T10:00:00Z' }),
+      past({ name: 'Smør', key: 'smør', checked_at: '2026-11-08T10:01:00Z' }),
+      past({ name: 'Æg', key: 'æg', checked_at: '2026-11-08T14:00:00Z' }),
+      past({ name: 'Æg', key: 'æg', list_id: 'other', checked_at: '2026-11-08T10:00:00Z' }),
+    ]
+    expect([...boughtWith('rugbrød', rows)]).toEqual([['smør', 2], ['æg', 1]])
+    const known = summarise(rows)
+    const bread = known.find((k) => k.key === 'rugbrød')!
+    expect(related(bread, known, [], rows, new Set()).map((h) => h.key)).toEqual(['smør', 'æg'])
+    expect(related(bread, known, [], rows, new Set(['smør'])).map((h) => h.key)).toEqual(['æg'])
+  })
+  it('keeps to five', () => {
+    const known = summarise([past({}), ...['a', 'b', 'c'].map((x) => past({ name: `${x} mælk`, key: `${x} mælk` }))])
+    expect(related(known[0], known, [], [], new Set())).toHaveLength(5)
+  })
+})

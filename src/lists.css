@@ -26,12 +26,6 @@
 .add-field:focus-within { border-color: var(--beet); }
 .add-field > svg { width: 20px; height: 20px; color: var(--beet); flex: none; }
 .add-input { flex: 1; min-width: 0; border: 0; background: none; padding: 12px 0; outline: none; font-size: 1rem; }
-.suggest {
-  position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 5; list-style: none; margin: 0; padding: 4px;
-  background: var(--raised); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
-}
-.suggest button { width: 100%; text-align: left; padding: 10px 12px; border: 0; background: none; border-radius: 10px; }
-.suggest button:active, .suggest button:hover { background: var(--paper); }
 .list-empty { margin-top: 20px; }
 
 .lists-grid { margin-top: 4px; }

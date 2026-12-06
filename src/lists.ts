@@ -1,4 +1,5 @@
 import { combineMeasures, describeAmounts, formatQty, roundQty, type Amount, type Item } from './grocery'
+import { frozenSuffix, isFrozenName } from './frozen'
 import { isStaple } from './staples'
 
 export type ShoppingList = {
@@ -317,8 +318,9 @@ export function dayLabel(days: number[], dishOf: Map<number, string>): string {
   return `dag ${andList(days.map(String))}${dishes.length ? `: ${dishes.join(', ')}` : ''}`
 }
 
-export function planLines(planId: string, items: Item[], dishOf: Map<number, string>): PlanLine[] {
+export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
   return items.map((i) => {
+    const name = frozen.has(i.key) ? `${capitalise(i.name.slice(0, 120 - frozenSuffix.length))}${frozenSuffix}` : capitalise(i.name.slice(0, 120))
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(i.key, amounts)
     const single = amounts.length === 1 ? amounts[0] : null
@@ -329,8 +331,8 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
       plan_id: planId,
       plan_day: i.days[0] ?? null,
       key: i.key,
-      name: capitalise(i.name.slice(0, 120)),
-      category: i.category,
+      name,
+      category: frozen.has(i.key) ? 'frozen' : i.category,
       qty: plain ? single.qty : null,
       unit: plain ? single.unit : null,
       amount_text: plain || !text ? null : text.slice(0, 60),
@@ -369,9 +371,13 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
       continue
     }
     if (item.checked_at !== null) continue
+    const patch: Partial<ListItem> = {}
     if (item.qty !== line.qty || item.unit !== line.unit || item.amount_text !== line.amount_text || item.note !== line.note || item.plan_day !== line.plan_day) {
-      out.update.push({ id: item.id, patch: { qty: line.qty, unit: line.unit, amount_text: line.amount_text, note: line.note, plan_day: line.plan_day } })
+      Object.assign(patch, { qty: line.qty, unit: line.unit, amount_text: line.amount_text, note: line.note, plan_day: line.plan_day })
     }
+    if (item.name !== line.name) patch.name = line.name
+    if (isFrozenName(item.name) !== isFrozenName(line.name)) patch.category = line.category
+    if (Object.keys(patch).length) out.update.push({ id: item.id, patch })
   }
   return out
 }

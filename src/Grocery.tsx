@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
 import { buildList } from './grocery'
+import { frozenKeys, thawRecipes } from './frozen'
 import { createGroceryCache } from './groceryCache'
 import { withoutHidden } from './hidden'
 import type { Recipe } from './types'
@@ -9,7 +10,7 @@ import { displayName } from './Week'
 
 const cache = createGroceryCache({ lines: api.groceryLines, checks: async () => new Set<string>() })
 
-export function useGrocery(plan: Plan | null, servings: number, people: number) {
+export function useGrocery(plan: Plan | null, servings: number, people: number, frozenFish = false) {
   const planId = plan?.id ?? null
   const slotKey = plan?.slots.map((s) => `${s.main?.id}/${s.side?.id}`).join(',') ?? ''
   const [, rerender] = useReducer((n: number) => n + 1, 0)
@@ -42,5 +43,12 @@ export function useGrocery(plan: Plan | null, servings: number, people: number) 
     return names
   }, [plan])
 
-  return { loaded: lines !== null, items, dishOf, error }
+  const frozen = useMemo(() => {
+    if (!frozenFish || !lines || !plan) return { keys: new Set<string>(), thaw: new Set<string>() }
+    const names = new Map(plan.slots.flatMap((s) => [s.main, s.side]).filter((r): r is Recipe => r !== null).map((r) => [r.id, r.name]))
+    const keys = frozenKeys(lines, (id) => names.get(id) ?? '')
+    return { keys, thaw: thawRecipes(lines, keys) }
+  }, [frozenFish, lines, plan])
+
+  return { loaded: lines !== null, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, error }
 }

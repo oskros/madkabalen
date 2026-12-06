@@ -93,6 +93,8 @@ function duration(m: number) {
   return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
 }
 
+const thawText = 'Tø fisken op natten over'
+
 function startWhen(m: number) {
   const a = ahead(m)
   return a.charAt(0).toLowerCase() + a.slice(1)
@@ -125,12 +127,13 @@ export function navWeeks(saved: SavedWeek[], selected?: string, now = isoWeek())
   return [...weeks].sort()
 }
 
-export function Week({ state, week, setWeek, household, saved, onRated }: {
+export function Week({ state, week, setWeek, household, saved, thaw = new Set(), onRated }: {
   state: PlanState
   week: string
   setWeek: (w: string) => void
   household: Household
   saved: SavedWeek[]
+  thaw?: Set<string>
   onRated: () => void
 }) {
   const { plan, loading, busy, error, swapped } = state
@@ -262,8 +265,9 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
                   <span className="meta">
                     {(() => {
                       const prep = ([['Retten', s.main], ['Tilbehøret', s.side]] as const).filter(([, r]) => r && prePrep[r.id])
-                      if (prep.length === 0) return null
-                      const text = prep.map(([what, r]) => `${what}: start ${startWhen(prePrep[r!.id])}`).join('. ')
+                      const thawing = !past && [s.main, s.side].some((r) => r && !r.hidden && thaw.has(r.id))
+                      if (prep.length === 0 && !thawing) return null
+                      const text = [...(thawing ? [thawText] : []), ...prep.map(([what, r]) => `${what}: start ${startWhen(prePrep[r!.id])}`)].join('. ')
                       return <span className="pre-prep-mark" title={text} aria-label={text}><Hourglass /></span>
                     })()}
                     {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
@@ -387,6 +391,7 @@ export function Week({ state, week, setWeek, household, saved, onRated }: {
             </button>
           ) : undefined}
           household={household}
+          thaw={!past && thaw.has(recipe.id)}
           ready={ready || past}
           editable={editable}
           kept={plan.slots.find((s) => s.day === sheet.day)?.locked ?? false}
@@ -478,6 +483,7 @@ function DishPhoto({ src, alt }: { src: string; alt: string }) {
 export function RecipeSheet(props: {
   recipe: Recipe
   household: Household
+  thaw?: boolean
   browse?: boolean
   ready?: boolean
   editable?: boolean
@@ -582,9 +588,12 @@ export function RecipeSheet(props: {
               </table>
             </section>
           )}
-          {((detail.instructions && detail.instructions.length > 0) || detail.pre_prep_note) && (
+          {((detail.instructions && detail.instructions.length > 0) || detail.pre_prep_note || props.thaw) && (
             <section className="method">
               <h3>Sådan gør du</h3>
+              {props.thaw && (
+                <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Læg fisken i køleskabet til optøning.</p></div></div>
+              )}
               {detail.pre_prep_minutes && detail.pre_prep_note ? (
                 <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
               ) : null}
