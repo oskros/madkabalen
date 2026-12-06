@@ -9,7 +9,7 @@ import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
 import { useTimedValue } from './Toast'
-import { levelOf, sourceLevels, withLevel, type SourceWeights } from './sources'
+import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
 
 export function inviteLink(code: string) {
@@ -39,20 +39,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
     onChange()
   }
   const total = portions(adults, ages)
-  const [avoid, setAvoid] = useState<string[]>(household.avoid)
-  const [avoidFailed, setAvoidFailed] = useState(false)
-  const saveAvoid = async (next: string[]) => {
-    const before = avoid
-    setAvoid(next)
-    try {
-      await api.updateHousehold(household.id, { avoid: next })
-      setAvoidFailed(false)
-      onChange()
-    } catch {
-      setAvoid(before)
-      setAvoidFailed(true)
-    }
-  }
+  const [avoid, saveAvoid, avoidFailed] = useHouseholdField(household, 'avoid', onChange)
 
   useEffect(() => {
     loadPeople()
@@ -210,7 +197,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <div className="group group-pad">
               <IngredientPicker label="Ekskluderede ingredienser" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
             </div>
-            {avoidFailed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
+            {avoidFailed && <SaveError />}
 
             <FrozenFish household={household} onChange={onChange} />
 
@@ -268,21 +255,33 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   )
 }
 
-function FrozenFish({ household, onChange }: { household: H; onChange: () => void }) {
-  const [on, setOn] = useState(household.frozen_fish)
+type Saved = 'avoid' | 'frozen_fish' | 'source_weights'
+
+function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () => void) {
+  const [value, setValue] = useState<H[K]>(household[key])
   const [failed, setFailed] = useState(false)
-  const [info, setInfo] = useState(false)
-  const save = async (next: boolean) => {
-    setOn(next)
+  const save = async (next: H[K]) => {
+    const before = value
+    setValue(next)
     try {
-      await api.updateHousehold(household.id, { frozen_fish: next })
+      await api.updateHousehold(household.id, { [key]: next })
       setFailed(false)
       onChange()
     } catch {
-      setOn(!next)
+      setValue(before)
       setFailed(true)
     }
   }
+  return [value, save, failed] as const
+}
+
+function SaveError() {
+  return <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>
+}
+
+function FrozenFish({ household, onChange }: { household: H; onChange: () => void }) {
+  const [on, save, failed] = useHouseholdField(household, 'frozen_fish', onChange)
+  const [info, setInfo] = useState(false)
   return (
     <>
       <div className="group-head"><h3>Indkøb</h3></div>
@@ -294,30 +293,17 @@ function FrozenFish({ household, onChange }: { household: H; onChange: () => voi
           <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby={infoTitleId('frozen')} aria-describedby={info ? infoTextId('frozen') : undefined} checked={on} onChange={(e) => save(e.target.checked)} />
         </label>
       </div>
-      {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
+      {failed && <SaveError />}
     </>
   )
 }
 
 function Sources({ household, onChange }: { household: H; onChange: () => void }) {
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
-  const [weights, setWeights] = useState<SourceWeights>(household.source_weights)
-  const [failed, setFailed] = useState(false)
+  const [weights, save, failed] = useHouseholdField(household, 'source_weights', onChange)
   useEffect(() => {
     api.recipeSources().then(setSources).catch(() => {})
   }, [])
-  const save = async (next: SourceWeights) => {
-    const before = weights
-    setWeights(next)
-    try {
-      await api.updateHousehold(household.id, { source_weights: next })
-      setFailed(false)
-      onChange()
-    } catch {
-      setWeights(before)
-      setFailed(true)
-    }
-  }
   if (!sources.length) return null
   return (
     <>
@@ -355,7 +341,7 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
           )
         })}
       </ul>
-      {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
+      {failed && <SaveError />}
     </>
   )
 }
