@@ -3,6 +3,7 @@ import * as api from './api'
 import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } from './category'
 import { splitSteps } from './steps'
+import { fixSpelling } from './spelling'
 import { Explore } from './Explore'
 import { Basket, Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
@@ -521,7 +522,7 @@ export function RecipeSheet(props: {
     setRating(n)
     api.rate(props.household.id, recipe.id, n, null).catch(() => setRating(recipe.rating))
   }
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: i.item })), props.household.servings) : []
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item) })), props.household.servings) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
@@ -598,7 +599,7 @@ export function RecipeSheet(props: {
                 <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
               ) : null}
               <ol className="steps">
-                {splitSteps(detail.instructions ?? []).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
+                {splitSteps((detail.instructions ?? []).map(fixSpelling)).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
               </ol>
               {props.footer}
             </section>
