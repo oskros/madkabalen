@@ -1,11 +1,13 @@
-import { type CSSProperties, useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { type CSSProperties, useEffect, useState, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
-import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } from './category'
+import { CategoryBadge, categoryIcon } from './CategoryBadge'
+import { categoryOf, dietDiffers, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
 import { Explore } from './Explore'
-import { Clock, Close, Drumstick, External, Fish, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { Clock, Close, External, Hourglass, Loader, Pin, Plus, Search, Shuffle, Sliders, Trash } from './icons'
+import { ahead, displayName, host, minutes, safeUrl, startWhen, thawText, timeText } from './recipeText'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ReviewSheet } from './Notifications'
 import { useReorder } from './reorder'
@@ -23,32 +25,11 @@ import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
 import { listHash, planList } from './route'
 import type { usePlan } from './usePlan'
-import { isoWeek, shiftWeek, weekNumber } from './week'
+import { isoWeek, weekNumber, type SavedWeek } from './week'
 
 type PlanState = ReturnType<typeof usePlan>
-export type SavedWeek = { week: string; status: 'draft' | 'locked' }
-
-const categoryIcon: Record<Category, ComponentType> = {
-  pork: Pig, meat: Steak, poultry: Drumstick, fish: Fish, vegetarian: Sprout, vegan: Leaf, other: Plate,
-}
 
 const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
-
-export function CategoryBadge({ recipe, extrasOnly = false }: { recipe: Recipe; extrasOnly?: boolean }) {
-  const [c, ...others] = proteinsOf(recipe)
-  const Icon = categoryIcon[c]
-  if (extrasOnly && others.length === 0) return null
-  return (
-    <span className="cat-badges">
-      {!extrasOnly && <span className={`cat-badge cat-${c}`}><Icon />{categoryLabel[c]}</span>}
-      {others.map((o) => {
-        const Other = categoryIcon[o]
-        const label = `Også ${categoryLabel[o].toLowerCase()}`
-        return <span key={o} className={`cat-badge cat-extra cat-${o}`} title={label} aria-label={label} role="img"><Other /></span>
-      })}
-    </span>
-  )
-}
 
 function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -64,68 +45,6 @@ function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab
       })}
     </div>
   )
-}
-
-export function displayName(name: string) {
-  return name.replace(/\s*\(\d+(?:\s*-\s*\d+)?\s*pers\.?\)\s*$/i, '')
-}
-
-function safeUrl(url: string | null) {
-  try {
-    const u = new URL(url ?? '')
-    return u.protocol === 'https:' || u.protocol === 'http:' ? u : null
-  } catch {
-    return null
-  }
-}
-
-function minutes(r: Recipe) {
-  return r.active_minutes ? `${r.active_minutes} min` : null
-}
-
-function timeText(r: Recipe) {
-  if (!r.active_minutes) return null
-  return r.passive_minutes ? `${r.active_minutes} min arbejdstid, ${r.active_minutes + r.passive_minutes} min i alt` : `${r.active_minutes} min arbejdstid`
-}
-
-function duration(m: number) {
-  if (m < 60) return `${m} min`
-  const h = Math.round(m / 30) / 2
-  return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
-}
-
-const thawText = 'Tø fisken op natten over'
-
-function startWhen(m: number) {
-  const a = ahead(m)
-  return a.charAt(0).toLowerCase() + a.slice(1)
-}
-
-function ahead(m: number) {
-  if (m === 720) return 'Natten over'
-  if (m >= 1440) {
-    const d = Math.round(m / 1440)
-    return d === 1 ? 'Dagen før' : `${d} dage før`
-  }
-  return `${duration(m)} før`
-}
-
-export function host(url: string | null) {
-  return safeUrl(url)?.hostname.replace(/^www\./, '') ?? null
-}
-
-export const maxWeeksAhead = 12
-
-export function navWeeks(saved: SavedWeek[], selected?: string, now = isoWeek()): string[] {
-  const limit = shiftWeek(now, maxWeeksAhead)
-  const weeks = new Set([...saved.map((w) => w.week), now, shiftWeek(now, 1)])
-  const lastSaved = saved.map((w) => w.week).filter((w) => w >= now).sort().at(-1)
-  if (lastSaved) {
-    const following = shiftWeek(lastSaved, 1)
-    if (following <= limit) weeks.add(following)
-  }
-  if (selected && selected >= now && selected <= limit) weeks.add(selected)
-  return [...weeks].sort()
 }
 
 export function Week({ state, week, setWeek, household, saved, thaw = new Set(), onRated }: {
