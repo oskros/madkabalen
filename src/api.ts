@@ -155,7 +155,7 @@ type CandidateQuery = {
   limit?: number
 }
 
-export async function candidates(q: CandidateQuery): Promise<Recipe[]> {
+async function candidates(q: CandidateQuery): Promise<Recipe[]> {
   return check(
     await supabase.rpc('plan_candidates', {
       p_meal_type: q.mealType ?? 'main',

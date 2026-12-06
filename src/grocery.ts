@@ -257,7 +257,7 @@ const fruitYield: Record<string, { juice: number; zest: number; slice: number; b
 const spoons: Record<string, number> = { spsk: 1, tsk: 1 / 3, dl: 20 / 3, cl: 2 / 3, ml: 1 / 15, l: 200 / 3 }
 
 /** How many whole fruits an amount of a citrus part takes: null for an amount without a number, undefined when it can't be told. */
-export function citrusFruits(fruit: string, part: CitrusPart, a: Amount): number | null | undefined {
+function citrusFruits(fruit: string, part: CitrusPart, a: Amount): number | null | undefined {
   if (a.qty === null) return a.unit === null || a.unit === 'stk' ? null : undefined
   const y = fruitYield[fruit]
   if (a.unit === null || a.unit === 'stk') return part === 'slice' ? a.qty / y.slice : a.qty

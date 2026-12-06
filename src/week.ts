@@ -7,7 +7,7 @@ export function isoWeek(date = new Date()): string {
   return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`
 }
 
-export function weekStart(week: string): Date {
+function weekStart(week: string): Date {
   const [y, w] = week.split('-W').map(Number)
   const jan4 = new Date(Date.UTC(y, 0, 4))
   const monday = new Date(jan4)

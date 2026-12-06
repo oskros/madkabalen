@@ -87,7 +87,7 @@ export function groupOf(category: string): StoreGroup {
   return storeGroups.find((g) => g.categories.includes(category)) ?? storeGroups.find((g) => g.id === 'pantry')!
 }
 
-export function orderGroups(order: Record<string, number>): StoreGroup[] {
+function orderGroups(order: Record<string, number>): StoreGroup[] {
   const preset = new Map(storeGroups.map((g, i) => [g.id, i]))
   return [...storeGroups].sort((a, b) => (order[a.id] ?? preset.get(a.id)!) - (order[b.id] ?? preset.get(b.id)!))
 }
@@ -150,7 +150,7 @@ const familyLabels: Record<string, string> = {
   æble: 'Æbler', pære: 'Pærer', vindruer: 'Vindruer', melon: 'Meloner',
 }
 
-export const familyLabel = (family: string) => familyLabels[family] ?? capitalise(family)
+const familyLabel = (family: string) => familyLabels[family] ?? capitalise(family)
 
 export type Block = { kind: 'row'; row: Row } | { kind: 'family'; family: string; label: string; rows: Row[] }
 
@@ -298,7 +298,7 @@ export type PlanLine = {
 // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
 const vague = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'krydderier', 'dressing', 'topping', 'pynt'])
 
-export function dayLabel(days: number[], dishOf: Map<number, string>): string {
+function dayLabel(days: number[], dishOf: Map<number, string>): string {
   if (days.length === 0) return ''
   const dishes = [...new Set(days.map((d) => dishOf.get(d)).filter((x): x is string => Boolean(x)))]
   return `dag ${listText(days.map(String))}${dishes.length ? `: ${dishes.join(', ')}` : ''}`
@@ -333,7 +333,7 @@ function sumAmounts(amounts: Amount[], name: string): Amount[] {
   return combineMeasures([...byUnit].map(([unit, qty]) => ({ qty: Math.round(qty * 100) / 100, unit })), name)
 }
 
-export const startsAsHave = (l: { key: string; category: string }) => l.category === 'equipment' || isStaple(l)
+const startsAsHave = (l: { key: string; category: string }) => l.category === 'equipment' || isStaple(l)
 
 export type Reconcile = {
   insert: (PlanLine & { have: boolean })[]
