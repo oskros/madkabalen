@@ -1,34 +1,33 @@
 import { useState } from 'react'
 import { clampDiet } from '../supabase/functions/chat/diet'
-import { avoidCategories, ingredientLabel } from './avoid'
+import { ingredientLabel } from './avoid'
 import { listText } from './text'
 import { Right, Sliders } from './icons'
 import { IngredientPicker } from './IngredientPicker'
+import { InfoTitle } from './InfoTitle'
 import { Sheet } from './Sheet'
 import './weekSettings.css'
 import type { Settings } from './types'
 
 const dietFields = [
-  { key: 'vegDays', label: 'Vegetardage', hint: 'Uden kød og fisk', tiny: 'veg' },
-  { key: 'veganDays', label: 'Veganske dage', hint: 'Helt uden animalske varer', tiny: 'vegan' },
-  { key: 'pescDays', label: 'Fiskedage', hint: 'Pescetar: fisk eller skaldyr, intet kød', tiny: 'fisk' },
+  { key: 'vegDays', label: 'Vegetardage', tiny: 'veg' },
+  { key: 'veganDays', label: 'Veganske dage', tiny: 'vegan' },
+  { key: 'pescDays', label: 'Pescetardage', tiny: 'pescetar' },
 ] as const
 
 function dayWord(n: number) {
   return n === 1 ? '1 dag' : `${n} dage`
 }
 
-export function SettingsLine({ settings, householdAvoid, onOpen }: { settings: Settings; householdAvoid: string[]; onOpen: () => void }) {
+export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
   const summary = [
     dayWord(settings.days),
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen tidsgrænse',
     ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
   ].join(', ')
-  const weekAvoid = settings.avoid.filter((a) => !householdAvoid.includes(a))
   const label = [
     summary,
     ...(settings.include.length ? [`bruger ${listText(settings.include.map((i) => ingredientLabel(i).toLowerCase()))}`] : []),
-    ...(weekAvoid.length ? [`undgår ${listText(weekAvoid.map((i) => ingredientLabel(i).toLowerCase()))}`] : []),
   ].join(', ')
   return (
     <div className="wishes">
@@ -53,7 +52,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
   minDays?: number
   editing?: boolean
 }) {
-  const [initial] = useState<Settings>(() => ({ ...settings, avoid: settings.avoid.filter((a) => !householdAvoid.includes(a)) }))
+  const [initial] = useState<Settings>(() => ({ ...settings, avoid: [] }))
   const [s, set] = useState<Settings>(initial)
   const shownHint = editing && s.days < initial.days ? 'Dage uden "Behold" fjernes fra enden af ugen.' : hint
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
@@ -71,7 +70,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
       </div>
 
       <div className="field">
-        <span className="field-label">Tid pr. aften</span>
+        <span className="field-label">Maks tid pr. aften</span>
         <div className="segmented">
           {[30, 45, 60, null].map((m) => (
             <button key={String(m)} className={`chip${s.maxMinutes === m ? ' on' : ''}`} aria-pressed={s.maxMinutes === m} onClick={() => set({ ...s, maxMinutes: m })}>
@@ -79,11 +78,13 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
             </button>
           ))}
         </div>
-        <p className="hint">Kun arbejdstid, ikke tid i ovn eller gryde.</p>
+        <p className="hint">Kun aktiv tid, ikke ventetid.</p>
       </div>
 
       <div className="field">
-        <span className="field-label">Tilbehør</span>
+        <div className="field-label">
+          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun til retter, der ikke er et helt måltid. Hver dag: til alle retter." />
+        </div>
         <div className="segmented">
           {([['needed', 'Efter behov'], ['always', 'Hver dag']] as const).map(([v, label]) => (
             <button key={v} className={`chip${(s.sides ?? 'needed') === v ? ' on' : ''}`} aria-pressed={(s.sides ?? 'needed') === v} onClick={() => set({ ...s, sides: v })}>
@@ -98,10 +99,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
         <div className="diet-rows">
           {dietFields.map((f) => (
             <div className="diet-row" key={f.key}>
-              <span>
-                {f.label}
-                <small>{f.hint}</small>
-              </span>
+              <span>{f.label}</span>
               <div className="stepper">
                 <button className="icon-btn small" aria-label={`Færre ${f.label.toLowerCase()}`} disabled={s[f.key] <= 0} onClick={() => set({ ...s, [f.key]: s[f.key] - 1 })}>−</button>
                 <output aria-label={f.label}>{s[f.key]}</output>
@@ -113,31 +111,16 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
       </div>
 
       <div className="field">
-        <span className="field-label">Brug denne uge</span>
+        <span className="field-label">Inkluderede ingredienser</span>
         <IngredientPicker
-          label="Brug denne uge"
+          label="Inkluderede ingredienser"
           selected={s.include}
           onChange={(include) => set({ ...s, include })}
-          taken={[...s.avoid, ...householdAvoid]}
+          taken={householdAvoid}
           suggest="season"
           max={6}
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
-      </div>
-
-      <div className="field">
-        <span className="field-label">Undgå</span>
-        <IngredientPicker
-          label="Undgå"
-          selected={s.avoid}
-          onChange={(avoid) => set({ ...s, avoid })}
-          fixed={householdAvoid}
-          fixedNote="Familie"
-          quick={avoidCategories}
-          taken={s.include}
-          max={20}
-        />
-        {householdAvoid.length > 0 && <p className="hint">Familiens fravalg ændres under Indstillinger.</p>}
       </div>
 
       <div className="actions sheet-actions">

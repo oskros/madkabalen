@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Ny plan: kortere tekster, info om tilbehør, Pescetardage og Inkluderede ingredienser. Ugens fravalg er væk; fravalg sættes under Indstillinger.
 - Tilføj-knappen og søgningen virker også på computer; tryk / for at tilføje.
 - Tilføjede varer bliver stående i søgeresultaterne med et tydeligt flueben; ny Færdig-knap.
 - Indstillinger: forklaringer bag info-ikoner, fx ved Fisk fra frost og Opskriftskilder.
