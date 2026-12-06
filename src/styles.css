@@ -734,7 +734,7 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
 
 @media (prefers-color-scheme: dark) {
   .toggle button[aria-pressed='true'] { background: #3e5249; color: var(--ink); }
-  .row input:not(:checked) {
+  .row input:not(:checked, .switch) {
     appearance: none; border: 1.5px solid var(--muted); border-radius: 4px; background: transparent;
   }
 }
