@@ -121,6 +121,9 @@ export function formatQty(qty: number): string {
 }
 
 export type Amount = { qty: number | null; unit: string | null }
+// One ingredient name covers both the dried spice and the fresh herb; only a recipe that asks for it fresh sends it to the produce aisle.
+const driedOrFresh = new Set(['timian', 'rosmarin', 'oregano', 'merian'])
+
 export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; lines: string[] }
 
 const junk = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
@@ -301,6 +304,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
       if (day && !item.days.includes(day)) item.days.push(day)
       item.lines.push(l.raw)
+      if (driedOrFresh.has(name) && /\bfrisk/i.test(l.raw)) item.category = 'vegetable'
       items.set(name, item)
     }
   }
