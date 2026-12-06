@@ -1,17 +1,12 @@
-export type Tab = 'uge' | 'opskrifter' | 'indstillinger'
-export type WeekView = 'plan' | 'liste'
+export type Tab = 'uge' | 'lister' | 'opskrifter' | 'indstillinger'
 
-const tabs: Tab[] = ['uge', 'opskrifter', 'indstillinger']
+const tabs: Tab[] = ['uge', 'lister', 'opskrifter', 'indstillinger']
 
-export function parseHash(hash: string): { tab: Tab; view?: WeekView; replace?: string } {
+export function parseHash(hash: string): { tab: Tab; replace?: string } {
   const h = hash.replace(/^#/, '')
-  if (h === 'indkob') return { tab: 'uge', view: 'liste', replace: '#uge' }
+  if (h === 'indkob') return { tab: 'lister', replace: '#lister' }
   if (h === 'familie') return { tab: 'indstillinger', replace: '#indstillinger' }
   return { tab: tabs.includes(h as Tab) ? (h as Tab) : 'uge' }
-}
-
-export function storedView(value: string | null): WeekView {
-  return value === 'liste' ? 'liste' : 'plan'
 }
 
 export const weekKey = 'madplan-week'

@@ -163,6 +163,9 @@ const spoonsInTbsp: Record<string, number> = { spsk: 1, tsk: 1 / 3 }
 // Fresh herbs are sold by the bundle; a handful picked from one is about half of it.
 const freshHerb = /^(?!tørret )(.* )?(persille|bladpersille|kruspersille|dild|mynte|pebermynte|basilikum|thaibasilikum|koriander|purløg|estragon|kørvel|timian|citrontimian|rosmarin|salvie|oregano|merian|citronmelisse|løvstikke)$/
 const bundtPerHandful = 0.5
+// Stems, sprigs and leaves counted out when another recipe needs the herb by the spoon or bundle: one bundle holds about ten.
+const herbPieces = new Set([null, 'stk', 'stilk'])
+const piecesPerBundt = 10
 
 // Spoonfuls of something bought in packs come out of a pack already on the list.
 const packUnits = new Set(['dåse', 'pakke', 'glas', 'bundt', 'tube', 'pose', 'flaske', 'bakke'])
@@ -171,12 +174,17 @@ const packUnits = new Set(['dåse', 'pakke', 'glas', 'bundt', 'tube', 'pose', 'f
 const tbspPerPack: Record<string, number> = { tomatpuré: 4 }
 
 function herbBundles(amounts: Amount[], name: string): Amount[] {
-  if (!freshHerb.test(name) || !amounts.some((a) => a.qty !== null && a.unit === 'håndfuld')) return amounts
+  if (!freshHerb.test(name)) return amounts
+  const has = (test: (u: string | null) => boolean) => amounts.some((a) => a.qty !== null && test(a.unit))
+  const pieces = has((u) => herbPieces.has(u))
+  const measured = has((u) => u === 'bundt' || (u !== null && spoonsInTbsp[u] !== undefined))
+  if (!has((u) => u === 'håndfuld') && !(pieces && measured)) return amounts
   let bundt = 0
   const out: Amount[] = []
   for (const a of amounts) {
     if (a.qty !== null && a.unit === 'håndfuld') bundt += a.qty * bundtPerHandful
     else if (a.qty !== null && a.unit === 'bundt') bundt += a.qty
+    else if (a.qty !== null && pieces && measured && herbPieces.has(a.unit)) bundt += a.qty / piecesPerBundt
     else out.push(a)
   }
   return [{ qty: bundt, unit: 'bundt' }, ...out]

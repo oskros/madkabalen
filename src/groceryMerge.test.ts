@@ -124,6 +124,13 @@ describe('fresh herbs', () => {
     const lines = [line('a', 0, '1 bundt dild', 'dild'), line('b', 0, '2 spsk hakket dild', 'dild')]
     expect(amountOf(lines, 'dild')).toBe('1 bundt')
   })
+  it('buys stems and leaves as part of a bundle when another recipe uses the herb by the spoon', () => {
+    expect(amountOf([line('a', 0, '1 spsk hakket dild', 'dild'), line('b', 0, '4 stilke dild', 'dild')], 'dild')).toBe('½ bundt')
+    expect(amountOf([line('a', 0, '1 tsk basilikum', 'basilikum'), line('b', 0, '5 blade basilikum', 'basilikum')], 'basilikum')).toBe('½ bundt')
+  })
+  it('leaves counted stems alone when nothing else needs the herb', () => {
+    expect(amountOf([line('a', 0, '4 stilke dild', 'dild')], 'dild')).toBe('4 stilk')
+  })
   it('leaves handfuls of other things alone', () => {
     expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], 'spinat')).toEqual([{ qty: 1, unit: 'håndfuld' }])
     expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], 'tørret timian')).toEqual([{ qty: 1, unit: 'håndfuld' }])

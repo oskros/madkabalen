@@ -1,0 +1,244 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import * as api from './api'
+import type { Plan } from './api'
+import { parseInput, planLines, reconcile, release, guessByStore, type ListItem, type PlanLine, type Row, type ShoppingList } from './lists'
+import type { Item } from './grocery'
+import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, withQueue, type Data, type Op, type Table } from './listSync'
+import { supabase } from './supabase'
+
+type Result = { data: unknown; error: { message: string; code?: string } | null }
+type Suggestion = { name: string; key: string; category: string }
+
+const listCols = 'id, name, by_store, position, is_default, deleted_at'
+
+async function send(op: Op): Promise<Result> {
+  const t = supabase.from(op.table)
+  if (op.type === 'insert') return t.insert(op.row).select().maybeSingle()
+  if (op.type === 'update') return t.update(op.patch).eq('id', op.id).select().maybeSingle()
+  if (op.type === 'delete') return t.delete().eq('id', op.id)
+  return supabase.rpc(op.fn, op.args)
+}
+
+const now = () => new Date().toISOString()
+
+export function useLists(householdId: string) {
+  const cacheKey = `madplan-lists:${householdId}`
+  const queueKey = `madplan-list-queue:${householdId}`
+  const peopleKey = `madplan-people:${householdId}`
+  const [server, setServer] = useState<Data>(() => readJson(localStorage, cacheKey, emptyData))
+  const [queue, setQueueState] = useState<Op[]>(() => readJson(localStorage, queueKey, []))
+  const queueRef = useRef(queue)
+  const [online, setOnline] = useState(navigator.onLine)
+  const [loaded, setLoaded] = useState(server.lists.length > 0)
+  const [error, setError] = useState<string | null>(null)
+  const [people, setPeople] = useState<{ me: string | null; names: Record<string, string> }>(() => readJson(localStorage, peopleKey, { me: null, names: {} }))
+  const [history, setHistory] = useState<Suggestion[]>([])
+  const flushing = useRef(false)
+
+  const setQueue = useCallback((fn: (q: Op[]) => Op[]) => {
+    queueRef.current = fn(queueRef.current)
+    localStorage.setItem(queueKey, JSON.stringify(queueRef.current))
+    setQueueState(queueRef.current)
+  }, [queueKey])
+
+  useEffect(() => {
+    localStorage.setItem(cacheKey, JSON.stringify(cacheable(server)))
+  }, [cacheKey, server])
+
+  const load = useCallback(async () => {
+    try {
+      const { error: e } = await supabase.rpc('ensure_default_list')
+      if (e) throw new Error(e.message)
+      const lists = await supabase.from('shopping_lists').select(listCols).is('deleted_at', null).order('position')
+      if (lists.error) throw new Error(lists.error.message)
+      const ids = (lists.data as ShoppingList[]).map((l) => l.id)
+      const items = await supabase.from('list_items').select('*').in('list_id', ids).is('cleared_at', null)
+      if (items.error) throw new Error(items.error.message)
+      setServer({ lists: lists.data as ShoppingList[], items: items.data as ListItem[] })
+      setLoaded(true)
+      setError(null)
+    } catch (e) {
+      if (!isNetworkError(String(e), navigator.onLine)) setError(String(e))
+    }
+  }, [])
+
+  const flush = useCallback(async () => {
+    if (flushing.current) return
+    flushing.current = true
+    try {
+      while (queueRef.current.length > 0) {
+        const op = queueRef.current[0]
+        const res = await send(op)
+        if (res.error && isNetworkError(res.error.message, navigator.onLine)) {
+          setOnline(false)
+          return
+        }
+        setQueue((q) => q.filter((o) => o !== op))
+        if (res.error && !isDuplicate(res.error.code)) {
+          console.error(res.error)
+          setError('En ændring kunne ikke gemmes.')
+          load()
+          continue
+        }
+        setOnline(true)
+        const row = res.data as Record<string, unknown> | null
+        setServer((d) => (op.type !== 'delete' && op.type !== 'rpc' && row?.id ? applyChange(d, op.table, 'UPDATE', row, null) : applyOp(d, op)))
+      }
+    } finally {
+      flushing.current = false
+    }
+  }, [load, setQueue])
+
+  const run = useCallback((ops: Op[]) => {
+    if (ops.length === 0) return
+    setQueue((q) => [...q, ...ops])
+    flush()
+  }, [flush, setQueue])
+
+  useEffect(() => {
+    load().then(flush)
+    supabase.auth.getSession().then(({ data }) => {
+      const me = data.session?.user.id ?? null
+      api.members().then((m) => {
+        const next = { me, names: Object.fromEntries(m.map((x) => [x.user_id, x.name])) }
+        localStorage.setItem(peopleKey, JSON.stringify(next))
+        setPeople(next)
+      }).catch(() => setPeople((p) => ({ ...p, me })))
+    })
+    supabase.from('list_items').select('name, key, category').order('created_at', { ascending: false }).limit(500).then(({ data }) => {
+      const seen = new Set<string>()
+      setHistory(((data ?? []) as Suggestion[]).filter((s) => !seen.has(s.key) && seen.add(s.key)))
+    })
+    const back = () => {
+      setOnline(true)
+      flush().then(load)
+    }
+    const gone = () => setOnline(false)
+    window.addEventListener('online', back)
+    window.addEventListener('offline', gone)
+    const retry = setInterval(() => queueRef.current.length > 0 && flush(), 15000)
+    return () => {
+      window.removeEventListener('online', back)
+      window.removeEventListener('offline', gone)
+      clearInterval(retry)
+    }
+  }, [load, flush, peopleKey])
+
+  const listIds = server.lists.map((l) => l.id).sort().join(',')
+  useEffect(() => {
+    if (!listIds) return
+    const on = (table: Table) => (p: { eventType: 'INSERT' | 'UPDATE' | 'DELETE'; new: object; old: object }) =>
+      setServer((d) => applyChange(d, table, p.eventType, p.new as Record<string, unknown>, p.old as Record<string, unknown>))
+    const channel = supabase
+      .channel(`lists-${householdId}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items', filter: `list_id=in.(${listIds})` }, on('list_items'))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_lists', filter: `household_id=eq.${householdId}` }, on('shopping_lists'))
+      .subscribe()
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [householdId, listIds])
+
+  const data = useMemo(() => withQueue(server, queue), [server, queue])
+  const lists = useMemo(() => data.lists.filter((l) => !l.deleted_at).sort((a, b) => Number(b.is_default) - Number(a.is_default) || a.position - b.position), [data.lists])
+
+
+  const patchParts = (parts: ListItem[], patch: Partial<ListItem>): Op[] =>
+    parts.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch }))
+
+  const actions = {
+    add(listId: string, text: string, picked?: Suggestion) {
+      const parsed = parseInput(text)
+      if (!parsed.name) return
+      const name = picked ? picked.name[0].toLocaleUpperCase('da-DK') + picked.name.slice(1) : parsed.name
+      const known = history.find((h) => h.key === (picked?.key ?? name.toLowerCase()))
+      const row: ListItem = {
+        id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,
+        key: picked?.key ?? '', category: known?.category ?? picked?.category ?? 'other', position: Date.now() / 1000,
+        checked_at: null, checked_by: null, added_by: people.me, created_at: now(), plan_id: null, plan_day: null,
+        recipe_id: null, cleared_at: null, pending: false, have_at: null,
+      }
+      run([{ type: 'insert', table: 'list_items', id: row.id, row }])
+    },
+    toggle(row: Row) {
+      run(patchParts(row.parts, row.checked ? { checked_at: null, checked_by: null } : { checked_at: now(), checked_by: people.me }))
+    },
+    uncheck(parts: ListItem[]) {
+      run(patchParts(parts, { checked_at: null, checked_by: null }))
+    },
+    clear(parts: ListItem[]) {
+      run(patchParts(parts, { cleared_at: now() }))
+    },
+    restore(parts: ListItem[]) {
+      run(patchParts(parts, { cleared_at: null }))
+    },
+    remove(row: Row) {
+      run(row.parts.map((p) => ({ type: 'delete', table: 'list_items', id: p.id })))
+    },
+    setCategory(row: Row, category: string) {
+      run(row.parts.map((p) => ({ type: 'rpc', table: 'list_items', id: p.id, fn: 'set_item_category', args: { p_item: p.id, p_category: category }, patch: { category } })))
+    },
+    toggleHave(row: Row) {
+      const have = row.parts.every((p) => p.have_at !== null)
+      run(patchParts(row.parts, { have_at: have ? null : now() }))
+    },
+    acceptPending(items: ListItem[], all: boolean) {
+      run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null } : { pending: false }))
+    },
+    createList(name: string, byStore = guessByStore(name)): string {
+      const row: ShoppingList = { id: crypto.randomUUID(), name: name.trim().slice(0, 60), by_store: byStore, position: Date.now() / 1000, is_default: false, deleted_at: null }
+      run([{ type: 'insert', table: 'shopping_lists', id: row.id, row }])
+      return row.id
+    },
+    updateList(id: string, patch: Partial<Pick<ShoppingList, 'name' | 'by_store'>>) {
+      run([{ type: 'update', table: 'shopping_lists', id, patch }])
+    },
+    deleteList(id: string) {
+      run([{ type: 'update', table: 'shopping_lists', id, patch: { deleted_at: now() } }])
+    },
+  }
+
+  const who = (userId: string | null) => (userId && userId === people.me ? 'dig' : (userId && people.names[userId]) || 'en anden')
+  const sync: 'offline' | 'saving' | 'live' = !online ? 'offline' : queue.length > 0 ? 'saving' : 'live'
+
+  return { lists, items: data.items, loaded, error, sync, waiting: queue.length, history, who, actions, reload: load }
+}
+
+export type ListsState = ReturnType<typeof useLists>
+
+async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean> {
+  const res = await supabase.from('list_items').select('*').eq('plan_id', planId)
+  if (res.error) throw new Error(res.error.message)
+  const existing = res.data as ListItem[]
+  if (!wanted) {
+    const ids = release(planId, existing)
+    if (ids.length) await supabase.from('list_items').delete().in('id', ids)
+    return ids.length > 0
+  }
+  const r = reconcile(planId, wanted, existing)
+  if (r.remove.length) await supabase.from('list_items').delete().in('id', r.remove)
+  for (const u of r.update) await supabase.from('list_items').update(u.patch).eq('id', u.id)
+  if (r.insert.length > 0) {
+    const list = await supabase.rpc('ensure_default_list')
+    if (list.error) throw new Error(list.error.message)
+    const rows = r.insert.map(({ have, ...l }) => ({ ...l, list_id: list.data as string, pending: true, have_at: have ? now() : null }))
+    const all = await supabase.from('list_items').insert(rows)
+    if (all.error && isDuplicate(all.error.code)) {
+      for (const row of rows) await supabase.from('list_items').insert(row)
+    } else if (all.error) throw new Error(all.error.message)
+  }
+  return r.insert.length + r.update.length + r.remove.length > 0
+}
+
+export function usePlanFeed(plan: Plan | null, items: Item[], dishOf: Map<number, string>, loaded: boolean, past: boolean, onChange: () => void) {
+  const planId = plan?.id ?? null
+  const locked = plan?.status === 'locked'
+  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf) : null), [planId, locked, loaded, items, dishOf])
+  const signature = JSON.stringify(wanted)
+  const changed = useRef(onChange)
+  changed.current = onChange
+  useEffect(() => {
+    if (!planId || past || (locked && !wanted)) return
+    feed(planId, wanted).then((c) => c && changed.current()).catch((e) => console.error(e))
+  }, [planId, locked, past, signature])
+}
