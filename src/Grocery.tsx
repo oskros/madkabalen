@@ -67,8 +67,9 @@ export function useGrocery(plan: Plan | null, servings: number) {
       .filter((d) => d.parts.length > 0)
   }, [lines, plan, servings])
 
-  const toBuy = items.filter((i) => !staples.has(i.key))
+  const toBuy = items.filter((i) => !staples.has(i.key) && i.category !== 'equipment')
   const pantry = items.filter((i) => staples.has(i.key))
+  const tools = items.filter((i) => i.category === 'equipment')
   const done = toBuy.filter((i) => checked.has(i.key)).length
 
   const toggle = (key: string) => {
@@ -78,7 +79,7 @@ export function useGrocery(plan: Plan | null, servings: number) {
     api.setGroceryCheck(planId, key, on).catch((e) => setError(e.message))
   }
 
-  return { loaded: lines !== null, items, toBuy, pantry, done, dishes, hidden, checked, toggle, error }
+  return { loaded: lines !== null, items, toBuy, pantry, tools, done, dishes, hidden, checked, toggle, error }
 }
 
 export type GroceryState = ReturnType<typeof useGrocery>
@@ -101,7 +102,7 @@ export function GroceryList({ grocery, plan, week, past, onMakePlan }: {
   onMakePlan: () => void
 }) {
   const [view, setView] = useView()
-  const { items, toBuy, pantry, done, dishes, hidden, checked, toggle, error, loaded } = grocery
+  const { items, toBuy, pantry, tools, done, dishes, hidden, checked, toggle, error, loaded } = grocery
 
   return (
     <>
@@ -157,6 +158,12 @@ export function GroceryList({ grocery, plan, week, past, onMakePlan }: {
               <section className="gcard tone-staple">
                 <h2><span>Har du nok af?</span></h2>
                 <ItemList items={pantry} checked={checked} toggle={toggle} />
+              </section>
+            )}
+            {tools.length > 0 && (
+              <section className="gcard tone-staple">
+                <h2><span>Har du det i køkkenet?</span></h2>
+                <ItemList items={tools} checked={checked} toggle={toggle} />
               </section>
             )}
           </>
