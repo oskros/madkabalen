@@ -4,6 +4,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Nyt
+- Ingredienser i opskrifter er delt op som på siden, fx "Chiliolie" og "Wrap".
+
 ### Ændret
 - Info-ikoner åbner en lille boks i stedet for at skubbe teksten ned.
 - Ny plan: kortere tekster, info om tilbehør, Pescetardage og Inkluderede ingredienser. Ugens fravalg er væk; fravalg sættes under Indstillinger.
