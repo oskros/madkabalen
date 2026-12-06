@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Appen henter selv den nyeste version, når du vender tilbage til den, også hvis fanen har stået åben.
 - Lyst tema har fået en tydeligere grøn baggrund og hvide kort, og menuen i bunden er mørkegrøn, så den skiller sig ud.
 - På en computer står Madplan og Indkøbsliste lige ved siden af ugerne i stedet for ude i hjørnet.
 - Det, der skal forberedes i forvejen, står nu som første punkt under "Sådan gør du", og tiden står ved opskriftens øvrige tider.
