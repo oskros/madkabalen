@@ -6,6 +6,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ### Ændret
 - Nye afsnit på listen: Køl, Ost og Frost, fx butterdej, feta og ærter.
+- Tættere rækker på listen; retterne står på én linje.
 
 ## 0.10.0 - 2026-12-06
 
