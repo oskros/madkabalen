@@ -1,0 +1,73 @@
+import { useState } from 'react'
+import changelog from '../CHANGELOG.md?raw'
+import { boldParts, parseChangelog, unseen, type Release } from './changelog'
+import { Sheet } from './Sheet'
+import './news.css'
+
+export const releases = parseChangelog(changelog)
+const seenKey = 'madplan-news-seen'
+
+export function useNews() {
+  const [seen, setSeen] = useState(() => localStorage.getItem(seenKey))
+  const latest = releases[0] ?? null
+  const fresh = latest && unseen(releases, seen).length > 0 ? latest : null
+  const markSeen = () => {
+    if (!latest) return
+    localStorage.setItem(seenKey, latest.version)
+    setSeen(latest.version)
+  }
+  return { fresh, markSeen }
+}
+
+function Rich({ text }: { text: string }) {
+  return <>{boldParts(text).map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}</>
+}
+
+const dateText = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' })
+
+function ReleaseBody({ r }: { r: Release }) {
+  return (
+    <>
+      <p className="news-summary"><Rich text={r.summary} /></p>
+      {r.sections.map((s) => (
+        <section key={s.title} className="news-section">
+          <h4>{s.title}</h4>
+          <ul>
+            {s.items.map((item, i) => <li key={i}><Rich text={item} /></li>)}
+          </ul>
+        </section>
+      ))}
+    </>
+  )
+}
+
+export function NewsSheet({ onClose }: { onClose: () => void }) {
+  const [latest, ...older] = releases
+  return (
+    <Sheet onClose={onClose} label="Nyheder">
+      <h2>Nyheder</h2>
+      {!latest && <p className="hint">Der er ikke noget nyt.</p>}
+      {latest && (
+        <article className="news-latest">
+          <p className="news-meta">Version {latest.version}, {dateText(latest.date)}</p>
+          <ReleaseBody r={latest} />
+        </article>
+      )}
+      {older.length > 0 && (
+        <div className="news-older">
+          <h3>Tidligere versioner</h3>
+          {older.map((r) => (
+            <details key={r.version} className="news-release">
+              <summary>
+                <span className="news-version">{r.version}</span>
+                <span className="news-gist"><Rich text={r.summary} /></span>
+              </summary>
+              <ReleaseBody r={r} />
+            </details>
+          ))}
+        </div>
+      )}
+      <p className="hint news-foot">Appen er i test, så ting kan ændre sig fra version til version.</p>
+    </Sheet>
+  )
+}

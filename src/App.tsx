@@ -10,6 +10,7 @@ import { supabase } from './supabase'
 import { usePlan } from './usePlan'
 import { weightsKey } from './sources'
 import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from './Notifications'
+import { NewsSheet, useNews } from './News'
 import { Week, type SavedWeek } from './Week'
 import { isoWeek } from './week'
 import { parseHash, storedView, storedWeek, weekKey, type Tab, type WeekView } from './route'
@@ -107,16 +108,25 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   }, [planKey])
   const { reviews, reload: reloadReviews, dismiss } = useReviews(household, saved)
   const [showNotifs, setShowNotifs] = useState(false)
+  const news = useNews()
+  const [showNews, setShowNews] = useState(false)
+  const openNews = () => {
+    setShowNotifs(false)
+    setShowNews(true)
+    news.markSeen()
+  }
   const [reviewing, setReviewing] = useState<string | null>(null)
   return (
     <main className="app wide">
       {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} onRated={reloadReviews} view={view} setView={setView} grocery={grocery} />}
       {tab === 'opskrifter' && <Explore household={household} />}
-      {tab === 'indstillinger' && <Household household={household} onChange={reload} />}
-      <BellButton count={reviews.filter(isOpen).length} onClick={() => setShowNotifs(true)} />
+      {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
+      <BellButton count={reviews.filter(isOpen).length + (news.fresh ? 1 : 0)} onClick={() => setShowNotifs(true)} />
       {showNotifs && (
         <NotificationsSheet
           reviews={reviews}
+          news={news.fresh}
+          onNews={openNews}
           onReview={(w) => {
             setShowNotifs(false)
             setReviewing(w)
@@ -125,6 +135,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
           onClose={() => setShowNotifs(false)}
         />
       )}
+      {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
       {reviewing && (
         <ReviewSheet week={reviewing} household={household} onClose={() => {
           setReviewing(null)

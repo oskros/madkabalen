@@ -14,7 +14,7 @@ export function inviteLink(code: string) {
   return `${location.origin}${import.meta.env.BASE_URL}?join=${code}`
 }
 
-export function Household({ household, onChange }: { household: H; onChange: () => void }) {
+export function Household({ household, onChange, onNews }: { household: H; onChange: () => void; onNews: () => void }) {
   const [peopleFailed, setPeopleFailed] = useState(false)
   const [people, setPeople] = useState<Member[]>([])
   const [removing, setRemoving] = useState<Member | null>(null)
@@ -242,7 +242,7 @@ export function Household({ household, onChange }: { household: H; onChange: () 
       </div>
 
       <p className="hint app-version">
-        Version {__APP_VERSION__}, testversion. <a href="https://github.com/oskros/madplan/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Se hvad der er nyt</a>
+        Version {__APP_VERSION__}, testversion. <button type="button" className="version-link" onClick={onNews}>Se hvad der er nyt</button>
       </p>
 
       <div className="bar">

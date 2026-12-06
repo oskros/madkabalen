@@ -5,6 +5,7 @@ import { Bell } from './icons'
 import { Sheet } from './Sheet'
 import { StarRating, StarsShown } from './Stars'
 import type { Recipe } from './types'
+import type { Release } from './changelog'
 import { isoWeek, weekNumber, weekRange } from './week'
 import { displayName, type SavedWeek } from './Week'
 
@@ -51,8 +52,10 @@ export function BellButton({ count, onClick }: { count: number; onClick: () => v
   )
 }
 
-export function NotificationsSheet({ reviews, onReview, onDismiss, onClose }: {
+export function NotificationsSheet({ reviews, news, onNews, onReview, onDismiss, onClose }: {
   reviews: WeekReview[]
+  news: Release | null
+  onNews: () => void
   onReview: (week: string) => void
   onDismiss: (week: string) => void
   onClose: () => void
@@ -62,8 +65,19 @@ export function NotificationsSheet({ reviews, onReview, onDismiss, onClose }: {
   return (
     <Sheet onClose={onClose} label="Notifikationer">
       <h2>Notifikationer</h2>
-      {open.length === 0 && <p className="hint">Der er ikke noget nyt.</p>}
+      {open.length === 0 && !news && <p className="hint">Der er ikke noget nyt.</p>}
       <ul className="notif-list">
+        {news && (
+          <li className="notif new news">
+            <div>
+              <strong>Nyt i version {news.version}</strong>
+              <span className="hint">{news.summary}</span>
+            </div>
+            <div className="notif-actions">
+              <button className="btn small primary" onClick={onNews}>Se nyt</button>
+            </div>
+          </li>
+        )}
         {open.map((r) => (
           <li key={r.week} className="notif new">
             <div>
