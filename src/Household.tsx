@@ -71,180 +71,200 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
     }
   }
 
+  const sections = [
+    { id: 'familie', label: 'Familie' },
+    { id: 'madplan', label: 'Madplan' },
+    { id: 'appen', label: 'Appen' },
+  ]
+
   return (
     <>
       <div className="page-head">
         <h1 className="page-title">Indstillinger</h1>
-        <button className="icon-btn logout" aria-label="Log ud" title="Log ud" onClick={() => supabase.auth.signOut()}><LogOut /></button>
       </div>
       <button type="button" className="news-pill" onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
 
-      <div className="household-grid" style={{ marginTop: 20 }}>
-        <div className="stack">
-        <form
-          className="card stack"
-          onSubmit={async (e) => {
-            e.preventDefault()
-            await api.updateHousehold(household.id, { name: name.trim() || household.name })
-            setMsg('Navnet er gemt.')
-            onChange()
-          }}
-        >
-          <label className="field-label" htmlFor="hname" style={{ margin: 0 }}>Familiens navn</label>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <input id="hname" className="text-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
-            <button className="btn small" type="submit" disabled={name.trim() === household.name}>Gem</button>
-          </div>
-        </form>
-
-        <div className="card stack">
-          <div className="person-head">
-            <strong>Hvem spiser med</strong>
-            <span className="portions">{formatQty(total)} {total === 1 ? 'portion' : 'portioner'}</span>
-          </div>
-          <div className="person-row">
-            <span>Voksne</span>
-            <div className="stepper">
-              <button className="icon-btn" aria-label="Færre voksne" disabled={adults <= 1} onClick={() => savePeople(adults - 1, ages)}>−</button>
-              <output>{adults}</output>
-              <button className="icon-btn" aria-label="Flere voksne" disabled={adults >= 12} onClick={() => savePeople(adults + 1, ages)}>+</button>
-            </div>
-          </div>
-          {ages.map((age, i) => (
-            <div className="person-row" key={i}>
-              <span>Barn</span>
-              <div className="child">
-                <select
-                  className="age"
-                  aria-label={`Alder på barn ${i + 1}`}
-                  value={age}
-                  onChange={(e) => savePeople(adults, ages.map((a, j) => (j === i ? Number(e.target.value) : a)))}
-                >
-                  {Array.from({ length: 18 }, (_, n) => <option key={n} value={n}>{n} år</option>)}
-                </select>
-                <span className="child-portion">{formatQty(childPortion(age))}</span>
-                <button className="icon-btn small" aria-label={`Fjern barn ${i + 1}`} onClick={() => savePeople(adults, ages.filter((_, j) => j !== i))}>×</button>
-              </div>
-            </div>
+      <div className="settings">
+        <nav className="settings-nav" aria-label="Afsnit">
+          {sections.map((x) => (
+            <button key={x.id} type="button" onClick={() => document.getElementById(`s-${x.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+              {x.label}
+            </button>
           ))}
-          {ages.length < 10 && (
-            <button className="link-btn" style={{ justifySelf: 'start' }} onClick={() => savePeople(adults, [...ages, 5])}>Tilføj barn</button>
-          )}
-        </div>
+        </nav>
 
-        <div className="card stack">
-          <strong>Undgår altid</strong>
-          <p className="hint" style={{ margin: 0 }}>Kommer aldrig med på planen, uanset uge.</p>
-          <IngredientPicker label="Undgår altid" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
-          {avoidFailed && <p className="hint" role="alert" style={{ margin: 0 }}>Kunne ikke gemme. Prøv igen.</p>}
-        </div>
+        <div className="settings-main">
+          <section id="s-familie" className="settings-section">
+            <h2>Familie</h2>
 
-        <Sources household={household} onChange={onChange} />
-        </div>
-
-        <div className="stack">
-        {people.length > 0 && (
-          <div className="card stack">
-            <strong>Med i familien</strong>
-            {people.map((p) => (
-              <div key={p.user_id} className="person">
-                <span>
-                  {p.name}
-                  {p.is_me ? ' (dig)' : ''}
-                </span>
-                {amCreator && !p.is_me && (
-                  <button className="btn small" onClick={() => setRemoving(p)}>Fjern</button>
-                )}
-              </div>
-            ))}
-            {removing && (
-              <div className="stack">
-                <span>Fjern {removing.name}? De mister adgang til planer og indkøbsliste, og invitationskoden skiftes.</span>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button className="btn" onClick={() => setRemoving(null)}>Annuller</button>
-                  <button
-                    className="btn danger"
-                    onClick={async () => {
-                      await api.removeMember(removing.user_id)
-                      setRemoving(null)
-                      setMsg(`${removing.name} er fjernet. Invitationskoden er skiftet.`)
-                      loadPeople()
-                      onChange()
-                    }}
-                  >
-                    Fjern
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        <div className="card stack">
-          <strong>Inviter nogen</strong>
-          <p className="hint" style={{ margin: 0 }}>Send koden til dem, du vil lave madplan og indkøbsliste sammen med.</p>
-          <div className="code">{code}</div>
-          <p className="hint" style={{ margin: 0 }}>
-            {expired
-              ? 'Koden er udløbet. Lav en ny.'
-              : `Gælder til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}.`}
-          </p>
-          {codeMsg && <p className="hint code-msg" role="status" style={{ margin: 0 }}>{codeMsg}</p>}
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn primary small" onClick={share} disabled={expired}>Del link</button>
-            <button
-              className="btn small"
-              onClick={async () => {
-                setCode(await api.newInviteCode())
-                setExpires(new Date(Date.now() + 7 * 864e5).toISOString())
-                setCodeMsg('Den gamle kode virker ikke mere.')
-              }}
-            >
-              Ny kode
-            </button>
-          </div>
-        </div>
-        </div>
-
-        {msg && <p className="hint household-wide" role="status">{msg}</p>}
-
-        <div className="danger-zone stack household-wide">
-          {!confirmLeave ? (
-            <button className="link-btn" style={{ color: 'var(--danger)', justifySelf: 'start' }} onClick={() => setConfirmLeave(true)}>
-              Forlad familien
-            </button>
-          ) : (
             <form
-              className="card stack"
+              className="group"
               onSubmit={async (e) => {
                 e.preventDefault()
-                if (typed.trim() !== household.name) return
-                await api.leaveHousehold()
+                await api.updateHousehold(household.id, { name: name.trim() || household.name })
+                setMsg('Navnet er gemt.')
                 onChange()
               }}
             >
-              <strong>Forlad {household.name}</strong>
-              <span>
-                {peopleFailed
-                  ? 'Er du den eneste tilbage, slettes familien og alle planerne for altid.'
-                  : people.length === 1
-                    ? 'Du er den eneste tilbage, så familien og alle planerne slettes for altid.'
-                    : 'Du kan ikke se familiens planer, før nogen inviterer dig igen.'}
-              </span>
-              <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
-              <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
-              <div style={{ display: 'flex', gap: 8 }}>
-                <button type="button" className="btn" onClick={() => { setConfirmLeave(false); setTyped('') }}>Annuller</button>
-                <button type="submit" className="btn danger" disabled={typed.trim() !== household.name}>Forlad</button>
+              <div className="row">
+                <label htmlFor="hname">Navn</label>
+                <div className="row-end">
+                  <input id="hname" className="text-input inline" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+                  {name.trim() !== household.name && <button className="btn small" type="submit">Gem</button>}
+                </div>
               </div>
             </form>
-          )}
+
+            <div className="group-head">
+              <h3>Hvem spiser med</h3>
+              <span className="portions">{formatQty(total)} {total === 1 ? 'portion' : 'portioner'}</span>
+            </div>
+            <div className="group">
+              <div className="row">
+                <span>Voksne</span>
+                <div className="stepper">
+                  <button className="icon-btn" aria-label="Færre voksne" disabled={adults <= 1} onClick={() => savePeople(adults - 1, ages)}>−</button>
+                  <output>{adults}</output>
+                  <button className="icon-btn" aria-label="Flere voksne" disabled={adults >= 12} onClick={() => savePeople(adults + 1, ages)}>+</button>
+                </div>
+              </div>
+              {ages.map((age, i) => (
+                <div className="row" key={i}>
+                  <span>Barn {ages.length > 1 ? i + 1 : ''}<small className="row-sub">{formatQty(childPortion(age))} portion</small></span>
+                  <div className="row-end">
+                    <select
+                      className="age"
+                      aria-label={`Alder på barn ${i + 1}`}
+                      value={age}
+                      onChange={(e) => savePeople(adults, ages.map((a, j) => (j === i ? Number(e.target.value) : a)))}
+                    >
+                      {Array.from({ length: 18 }, (_, n) => <option key={n} value={n}>{n} år</option>)}
+                    </select>
+                    <button className="icon-btn small" aria-label={`Fjern barn ${i + 1}`} onClick={() => savePeople(adults, ages.filter((_, j) => j !== i))}>×</button>
+                  </div>
+                </div>
+              ))}
+              {ages.length < 10 && (
+                <button className="row row-action" onClick={() => savePeople(adults, [...ages, 5])}>+ Tilføj barn</button>
+              )}
+            </div>
+
+            {people.length > 0 && (
+              <>
+                <div className="group-head"><h3>Medlemmer</h3></div>
+                <div className="group">
+                  {people.map((p) => (
+                    <div key={p.user_id} className="row">
+                      <span>{p.name}{p.is_me && <small className="row-sub">dig</small>}</span>
+                      {amCreator && !p.is_me && <button className="btn small" onClick={() => setRemoving(p)}>Fjern</button>}
+                    </div>
+                  ))}
+                  {removing && (
+                    <div className="row row-confirm">
+                      <span>Fjern {removing.name}? De mister adgang, og invitationskoden skiftes.</span>
+                      <div className="row-end">
+                        <button className="btn small" onClick={() => setRemoving(null)}>Annuller</button>
+                        <button
+                          className="btn small danger"
+                          onClick={async () => {
+                            await api.removeMember(removing.user_id)
+                            setRemoving(null)
+                            setMsg(`${removing.name} er fjernet. Invitationskoden er skiftet.`)
+                            loadPeople()
+                            onChange()
+                          }}
+                        >
+                          Fjern
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                  <div className="row invite">
+                    <span>
+                      Invitationskode
+                      <small className="row-sub">
+                        {expired ? 'Udløbet. Lav en ny.' : `Gælder til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}`}
+                      </small>
+                    </span>
+                    <span className="code">{code}</span>
+                  </div>
+                  <div className="row row-buttons">
+                    <button className="btn primary small" onClick={share} disabled={expired}>Del link</button>
+                    <button
+                      className="btn small"
+                      onClick={async () => {
+                        setCode(await api.newInviteCode())
+                        setExpires(new Date(Date.now() + 7 * 864e5).toISOString())
+                        setCodeMsg('Den gamle kode virker ikke mere.')
+                      }}
+                    >
+                      Ny kode
+                    </button>
+                  </div>
+                </div>
+                {codeMsg && <p className="group-note" role="status">{codeMsg}</p>}
+              </>
+            )}
+          </section>
+
+          <section id="s-madplan" className="settings-section">
+            <h2>Madplan</h2>
+            <div className="group-head"><h3>Undgår altid</h3></div>
+            <div className="group group-pad">
+              <IngredientPicker label="Undgår altid" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
+            </div>
+            <p className="group-note">Kommer aldrig med på planen.</p>
+            {avoidFailed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
+
+            <Sources household={household} onChange={onChange} />
+          </section>
+
+          <section id="s-appen" className="settings-section">
+            <h2>Appen</h2>
+            <div className="group">
+              <button className="row row-link" onClick={onNews}>
+                <span>Nyt i appen<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
+                <span aria-hidden="true">›</span>
+              </button>
+              <button className="row row-link" onClick={() => supabase.auth.signOut()}>
+                <span>Log ud</span>
+                <LogOut />
+              </button>
+              {!confirmLeave ? (
+                <button className="row row-link danger" onClick={() => setConfirmLeave(true)}>
+                  <span>Forlad familien</span>
+                </button>
+              ) : (
+                <form
+                  className="row row-confirm"
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    if (typed.trim() !== household.name) return
+                    await api.leaveHousehold()
+                    onChange()
+                  }}
+                >
+                  <span>
+                    {peopleFailed
+                      ? 'Er du den eneste tilbage, slettes familien og alle planerne for altid.'
+                      : people.length === 1
+                        ? 'Du er den eneste tilbage, så familien og alle planerne slettes for altid.'
+                        : 'Du kan ikke se familiens planer, før nogen inviterer dig igen.'}
+                  </span>
+                  <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
+                  <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+                  <div className="row-end">
+                    <button type="button" className="btn small" onClick={() => { setConfirmLeave(false); setTyped('') }}>Annuller</button>
+                    <button type="submit" className="btn small danger" disabled={typed.trim() !== household.name}>Forlad</button>
+                  </div>
+                </form>
+              )}
+            </div>
+          </section>
+
+          {msg && <p className="group-note" role="status">{msg}</p>}
         </div>
       </div>
-
-      <p className="hint app-version">
-        Version {__APP_VERSION__}, testversion.
-      </p>
 
       <div className="bar">
         <div className="bar-inner">
@@ -276,25 +296,20 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
   }
   if (!sources.length) return null
   return (
-    <div className="card stack">
-      <strong>Opskriftskilder</strong>
-      <ul className="hint source-rules">
-        <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 4 gange så mange opskrifter giver 2 gange så mange forslag.</li>
-        <li>Mere: 2 gange så mange. Mindre: 0,4 gange så mange.</li>
-        <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
-      </ul>
-      <ul className="sources">
-        {sources.map((s) => {
-          const level = levelOf(weights, s.host)
+    <>
+      <div className="group-head"><h3>Opskriftskilder</h3></div>
+      <ul className="group sources">
+        {sources.map((x) => {
+          const level = levelOf(weights, x.host)
           return (
-            <li key={s.host} className={level === 'aldrig' ? 'off' : undefined}>
+            <li key={x.host} className={`row${level === 'aldrig' ? ' off' : ''}`}>
               <span className="source-name">
-                {s.host}
-                <small>{s.recipes.toLocaleString('da-DK')} opskrifter</small>
+                {x.host}
+                <small className="row-sub">{x.recipes.toLocaleString('da-DK')} opskrifter</small>
               </span>
-              <div className="toggle" role="group" aria-label={`Hvor tit ${s.host} kommer med`}>
+              <div className="toggle" role="group" aria-label={`Hvor tit ${x.host} kommer med`}>
                 {sourceLevels.map((l) => (
-                  <button key={l.value} aria-pressed={level === l.value} onClick={() => level !== l.value && save(withLevel(weights, s.host, l.value))}>
+                  <button key={l.value} aria-pressed={level === l.value} onClick={() => level !== l.value && save(withLevel(weights, x.host, l.value))}>
                     {l.label}
                   </button>
                 ))}
@@ -303,7 +318,12 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
           )
         })}
       </ul>
-      {failed && <p className="hint" role="alert" style={{ margin: 0 }}>Kunne ikke gemme. Prøv igen.</p>}
-    </div>
+      <ul className="group-note source-rules">
+        <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 4 gange så mange opskrifter giver 2 gange så mange forslag.</li>
+        <li>Mere: 2 gange så mange. Mindre: 0,4 gange så mange.</li>
+        <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
+      </ul>
+      {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
+    </>
   )
 }
