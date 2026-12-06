@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Info-ikoner åbner en lille boks i stedet for at skubbe teksten ned.
 - Ny plan: kortere tekster, info om tilbehør, Pescetardage og Inkluderede ingredienser. Ugens fravalg er væk; fravalg sættes under Indstillinger.
 - Tilføj-knappen og søgningen virker også på computer; tryk / for at tilføje.
 - Tilføjede varer bliver stående i søgeresultaterne med et tydeligt flueben; ny Færdig-knap.
@@ -17,6 +18,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Navigationen har nye ikoner og viser kun navnet på den fane, du er på.
 
 ### Rettet
+- Navnefeltet under Familie står på samme linje som Navn på smalle skærme.
 - Valgte knapper og chips er tydelige i mørk tilstand, ens overalt.
 - Når du rydder én købt vare, står der "1 vare ryddet", ikke "1 varer".
 - Navnefeltet under Indstillinger har samme stil som de andre felter i mørk tilstand.
