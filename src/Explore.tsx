@@ -12,7 +12,7 @@ import type { Recipe } from './types'
 import { CategoryBadge } from './CategoryBadge'
 import { displayName, host } from './recipeText'
 import { capitalise } from './text'
-import { RecipeSheet } from './Week'
+import { RecipeSheet } from './RecipeSheet'
 
 const mealTypes = [
   { value: '', label: 'Alle' },
