@@ -4,9 +4,9 @@ import { flushSync } from 'react-dom'
 import { AddSheet } from './AddSheet'
 import { useWide } from './media'
 import { checkCatalog } from './catalog'
-import { Back, Down, More, Plus } from './icons'
+import { Back, Down, Lock, More, Plus } from './icons'
 import {
-  awaitingCheck, blocks, buildRows, checkedRows, listProgress, listView, onList, partLabel, sections,
+  awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, listProgress, listView, onList, partLabel, sections,
   type Block, type ListItem, type Row, type Section, type ShoppingList,
 } from './lists'
 import { PageHeader } from './PageHeader'
@@ -21,15 +21,16 @@ type SheetState = null | 'new' | { menu: ShoppingList } | { edit: ShoppingList }
 
 export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const { lists, items, actions, loaded, error, sync, waiting } = state
-  const view = listView(lists, open, loaded, planList)
+  const [browsing, setBrowsing] = useState(false)
+  const view = listView(lists, open, loaded, planList, !browsing)
   const list = view.kind === 'list' ? view.list : undefined
-  const solo = view.kind === 'list' && view.solo
   const fromOverview = useRef(false)
   const stale = open !== undefined && open !== planList && view.kind !== 'loading' && list?.id !== open
   useEffect(() => {
     if (stale) location.replace('#lister')
   }, [stale])
   const goBack = () => {
+    setBrowsing(true)
     if (fromOverview.current) history.back()
     else location.replace('#lister')
   }
@@ -126,7 +127,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       {list ? (
         <PageHeader
           className="lists-head list-head"
-          lead={!solo && <button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
+          lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
           title={list.name}
           trail={
             <>
@@ -136,7 +137,6 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
                   <Plus />Tilføj
                 </button>
               )}
-              <button type="button" className="icon-btn quiet" aria-label={`Mere for ${list.name}`} onClick={() => setSheet({ menu: list })}><More /></button>
             </>
           }
         />
@@ -171,6 +171,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
                   }}>
                     <span className="list-card-name">
                       {l.name}
+                      {l.private && <span className="list-card-lock" role="img" aria-label="Privat"><Lock /></span>}
                       {l.is_default && newCount > 0 && <span className="chip-badge" aria-label={`${newCount} nye fra madplanen`}>{newCount}</span>}
                     </span>
                     <span className="list-card-progress">
@@ -249,7 +250,6 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
           list={sheet.menu}
           onClose={() => setSheet(null)}
           onEdit={() => setSheet({ edit: sheet.menu })}
-          onNew={solo ?() => setSheet('new') : undefined}
           onDelete={() => {
             actions.deleteList(sheet.menu.id)
             setSheet(null)
@@ -257,8 +257,8 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
         />
       )}
       {sheet === 'new' && (
-        <ListSheet onClose={() => setSheet(null)} onSave={(name, byStore) => {
-          const id = actions.createList(name, byStore)
+        <ListSheet me={state.me} onClose={() => setSheet(null)} onSave={(name, byStore, isPrivate) => {
+          const id = actions.createList(name, byStore, isPrivate)
           setSheet(null)
           show(id)
         }} />
@@ -266,9 +266,11 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       {sheet && typeof sheet === 'object' && 'edit' in sheet && (
         <ListSheet
           list={sheet.edit}
+          me={state.me}
           onClose={() => setSheet(null)}
-          onSave={(name, byStore) => {
-            actions.updateList(sheet.edit.id, { name, by_store: byStore })
+          onSave={(name, byStore, isPrivate) => {
+            const changed = isPrivate !== sheet.edit.private && canChangePrivacy(sheet.edit, state.me)
+            actions.updateList(sheet.edit.id, changed ? { name, by_store: byStore, private: isPrivate } : { name, by_store: byStore })
             setSheet(null)
           }}
         />

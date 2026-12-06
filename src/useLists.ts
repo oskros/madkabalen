@@ -2,16 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
 import type { Past } from './addSearch'
 import type { Plan } from './api'
-import { mergePatches, parseInput, planLines, reconcile, release, guessByStore, splitPatches, type ListItem, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
+import { mergePatches, newList, parseInput, planLines, reconcile, release, guessByStore, splitPatches, type ListItem, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
 import type { Item } from './grocery'
 import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, withQueue, type Data, type Op, type Table } from './listSync'
+import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { capitalise } from './text'
 
 type Result = { data: unknown; error: { message: string; code?: string } | null }
 type Suggestion = { name: string; key: string; category: string }
 
-const listCols = 'id, name, by_store, position, is_default, deleted_at'
+const listCols = 'id, name, by_store, position, is_default, private, created_by, deleted_at'
 
 async function send(op: Op): Promise<Result> {
   const t = supabase.from(op.table)
@@ -40,6 +41,7 @@ export function useLists(householdId: string) {
     return past.filter((s) => !seen.has(s.key) && seen.add(s.key)) as Suggestion[]
   }, [past])
   const flushing = useRef(false)
+  const channelRef = useRef<RealtimeChannel | null>(null)
 
   const setQueue = useCallback((fn: (q: Op[]) => Op[]) => {
     queueRef.current = fn(queueRef.current)
@@ -87,6 +89,9 @@ export function useLists(householdId: string) {
           continue
         }
         setOnline(true)
+        if (op.type === 'update' && op.table === 'shopping_lists' && 'private' in op.patch) {
+          channelRef.current?.send({ type: 'broadcast', event: 'lists', payload: {} })
+        }
         const row = res.data as Record<string, unknown> | null
         setServer((d) => (op.type !== 'delete' && op.type !== 'rpc' && row?.id ? applyChange(d, op.table, 'UPDATE', row, null) : applyOp(d, op)))
       }
@@ -118,12 +123,15 @@ export function useLists(householdId: string) {
       flush().then(load)
     }
     const gone = () => setOnline(false)
+    const seen = () => document.visibilityState === 'visible' && load()
     window.addEventListener('online', back)
     window.addEventListener('offline', gone)
+    document.addEventListener('visibilitychange', seen)
     const retry = setInterval(() => queueRef.current.length > 0 && flush(), 15000)
     return () => {
       window.removeEventListener('online', back)
       window.removeEventListener('offline', gone)
+      document.removeEventListener('visibilitychange', seen)
       clearInterval(retry)
     }
   }, [load, flush, peopleKey])
@@ -137,11 +145,14 @@ export function useLists(householdId: string) {
       .channel(`lists-${householdId}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items', filter: `list_id=in.(${listIds})` }, on('list_items'))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_lists', filter: `household_id=eq.${householdId}` }, on('shopping_lists'))
+      .on('broadcast', { event: 'lists' }, () => load())
       .subscribe()
+    channelRef.current = channel
     return () => {
+      channelRef.current = null
       supabase.removeChannel(channel)
     }
-  }, [householdId, listIds])
+  }, [householdId, listIds, load])
 
   const data = useMemo(() => withQueue(server, queue), [server, queue])
   const lists = useMemo(() => data.lists.filter((l) => !l.deleted_at).sort((a, b) => Number(b.is_default) - Number(a.is_default) || a.position - b.position), [data.lists])
@@ -200,12 +211,12 @@ export function useLists(householdId: string) {
     acceptPending(items: ListItem[], all: boolean) {
       run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null } : { pending: false }))
     },
-    createList(name: string, byStore = guessByStore(name)): string {
-      const row: ShoppingList = { id: crypto.randomUUID(), name: name.trim().slice(0, 60), by_store: byStore, position: Date.now() / 1000, is_default: false, deleted_at: null }
+    createList(name: string, byStore = guessByStore(name), isPrivate = true): string {
+      const row = newList(name, byStore, isPrivate, people.me, crypto.randomUUID(), Date.now())
       run([{ type: 'insert', table: 'shopping_lists', id: row.id, row }])
       return row.id
     },
-    updateList(id: string, patch: Partial<Pick<ShoppingList, 'name' | 'by_store'>>) {
+    updateList(id: string, patch: Partial<Pick<ShoppingList, 'name' | 'by_store' | 'private'>>) {
       run([{ type: 'update', table: 'shopping_lists', id, patch }])
     },
     deleteList(id: string) {
@@ -216,7 +227,7 @@ export function useLists(householdId: string) {
   const who = (userId: string | null) => (userId && userId === people.me ? 'dig' : (userId && people.names[userId]) || 'en anden')
   const sync: 'offline' | 'saving' | 'live' = !online ? 'offline' : queue.length > 0 ? 'saving' : 'live'
 
-  return { lists, items: data.items, loaded, error, sync, waiting: queue.length, history, past, who, actions, reload: load }
+  return { lists, items: data.items, me: people.me, loaded, error, sync, waiting: queue.length, history, past, who, actions, reload: load }
 }
 
 export type ListsState = ReturnType<typeof useLists>

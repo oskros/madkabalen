@@ -10,6 +10,8 @@ export type ShoppingList = {
   by_store: boolean
   position: number
   is_default: boolean
+  private: boolean
+  created_by?: string | null
   deleted_at: string | null
 }
 
@@ -380,19 +382,27 @@ export function release(planId: string, existing: ListItem[]): string[] {
     .map((i) => i.id)
 }
 
-export type ListView = { kind: 'loading' } | { kind: 'overview' } | { kind: 'list'; list: ShoppingList; solo: boolean }
+export type ListView = { kind: 'loading' } | { kind: 'overview' } | { kind: 'list'; list: ShoppingList }
 
-export function listView(lists: ShoppingList[], param: string | undefined, loaded: boolean, planList: string): ListView {
-  const solo = lists.length === 1
+export function listView(lists: ShoppingList[], param: string | undefined, loaded: boolean, planList: string, autoOpen = true): ListView {
   if (param === planList) {
     const list = lists.find((l) => l.is_default) ?? lists[0]
-    return list ? { kind: 'list', list, solo } : { kind: loaded ? 'overview' : 'loading' }
+    return list ? { kind: 'list', list } : { kind: loaded ? 'overview' : 'loading' }
   }
   const asked = param ? lists.find((l) => l.id === param) : undefined
-  if (asked) return { kind: 'list', list: asked, solo }
+  if (asked) return { kind: 'list', list: asked }
   if (param && !loaded) return { kind: 'loading' }
-  if (solo) return { kind: 'list', list: lists[0], solo }
+  if (autoOpen && lists.length === 1) return { kind: 'list', list: lists[0] }
   return { kind: lists.length === 0 && !loaded ? 'loading' : 'overview' }
+}
+
+export function newList(name: string, byStore: boolean, isPrivate: boolean, me: string | null, id: string, now: number): ShoppingList {
+  const row: ShoppingList = { id, name: name.trim().slice(0, 60), by_store: byStore, position: now / 1000, is_default: false, private: isPrivate, deleted_at: null }
+  return me ? { ...row, created_by: me } : row
+}
+
+export function canChangePrivacy(list: ShoppingList, me: string | null): boolean {
+  return !list.is_default && !!me && list.created_by === me
 }
 
 export function listProgress(items: ListItem[], list: ShoppingList): { checked: number; total: number } {

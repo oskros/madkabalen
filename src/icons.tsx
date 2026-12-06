@@ -78,5 +78,6 @@ export const Send = () => (
 )
 export const Back = () => <svg {...base}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
 export const More = () => <svg {...base}><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg>
+export const Lock = () => <svg {...base}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 export const Down = () => <svg {...base}><path d="m6 9 6 6 6-6" /></svg>
 export const Arrow = () => <svg {...base}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
