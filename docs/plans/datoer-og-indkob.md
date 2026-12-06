@@ -2,7 +2,7 @@
 
 Goal: a meal plan is a set of dinners on real dates, not one plan per ISO week with dag 1-7. Plans can be any length, skip days, and be changed after they are made. Every dinner has a date, which push reminders (thaw, pre-prep) build on.
 
-Status: design, not built. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once, with no compatibility layer.
+Status: parked after Phase 0 (2026-12-06). Phase 0 failed its acceptance bar (section 10), and the owner wants more UAT before deciding whether dated plans and shelf-life notes are worth the complexity. Revisit with section 10 in hand. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once, with no compatibility layer.
 
 The Week.tsx and Lists.tsx refactor has landed: shared PageHeader and TabBar, RecipeSheet in its own file, and Lists split into ListRows and ListSheets. File:line references below are from before the refactor; follow the code to its new home.
 
@@ -283,3 +283,27 @@ Every push to `main` deploys, so each phase must ship on its own. The riskiest a
 - Push before phase 2 is stable; a reminder on the wrong date is worse than none.
 - Freezing advice beyond the existing frozen-fish setting.
 - Prices.
+
+## 10. Phase 0 findings (2026-12-06)
+
+Full report: `docs/plans/datoer-phase0-report.md`. Code: branch `shelf-phase0` (`src/shelf.ts`, `src/shelfData.ts`, tests, `scripts/shelf-report.ts`), not merged.
+
+**Verdict: acceptance fails, and the notes are right, not noisy.** With one shopping trip, a 7-dinner plan really has about 6-7 perishable rows that will not keep until their dinner.
+
+- Live data is too thin: 2 locked plans, both from one household with frozen fish on, none with 7 dinners (4 dinners: 0 "holder ikke"; 6 dinners: 6).
+- 200 synthetic 7-dinner plans (random mains from `recipe_browse`, no planner weighting): median "holder ikke" 7 (6 with frozen fish); only 1-3% of plans meet the bar of 2 or fewer. "Køb den hård" median 1.
+- Levers: hiding `confidence = 'low'` changes nothing (Q14 can stay yes); anchor +1 day gives median 5, -1 day gives 10. Neither reaches the bar.
+- Top causes, all plausibly perishable: koriander, kylling, oksekød, tomat (hard), svinekød, avocado, dild, laks, agurk, spinat, broccoli. Meat alone is about 1 note per plan.
+
+**The premise in section 3 ("late items are rare") is wrong.** Options when revisiting, none chosen:
+- Accept the count and group notes per dinner ("Til lør.: 3 varer holder ikke"): about 4 dinners in a typical plan instead of 7 rows; meat and fish could say "læg i fryseren".
+- Hide meat notes.
+- Drop shelf-life notes and build only dated plans plus reminders.
+- Reconsider a second shopping trip (rejected earlier as over-engineered).
+
+**Decided on 2026-12-06, apply when building:**
+- Meat category default raised from 2 to 4 days to match the pack-date choice; rows added for spegeskinke (30) and ostepølse (10). Done in the shelf-life CSVs in oar_configs.
+- Frozen fish: only fish the app suggests buying frozen (`frozenKeys`) is exempt; fresh fish still gets notes. The Phase 4 acceptance line "a household with frozen fish gets no fish notes" is wrong and should read "no notes for fish bought frozen".
+- Unripe fruit keeps longer: a line asking for green, hard or unripe fruit gets ripening days plus ripe days, instead of the ripe `keeps_days` the 3.2 rule currently uses.
+
+**Small gaps found:** `oksuppe` (from "oksesuppe", 2 recipe lines) is filed under category meat instead of with the broths in spice; the analysis treats late over hard when one row has both.
