@@ -16,4 +16,14 @@ describe('describeAmounts', () => {
   it('leaves other items alone', () => {
     expect(describeAmounts('løg', [{ qty: 2, unit: 'stk' }])).toBe('2 stk')
   })
+
+  it('adds loose weight to whole tins of the same thing', () => {
+    expect(describeAmounts('hakkede tomater', [{ qty: 1, unit: 'dåse' }, { qty: 300, unit: 'g' }])).toBe('2 dåser, ca. 700 g')
+    expect(describeAmounts('hakkede tomater', [{ qty: 1, unit: 'dåse' }, { qty: 400, unit: 'g' }])).toBe('2 dåser')
+    expect(describeAmounts('tomatpuré', [{ qty: 1, unit: 'dåse' }, { qty: 20, unit: 'g' }])).toBe('2 dåser, ca. 90 g')
+    expect(describeAmounts('kokosmælk', [{ qty: 1, unit: 'dåse' }, { qty: 2, unit: 'dl' }])).toBe('2 dåser, ca. 6 dl')
+  })
+  it('leaves loose weight alone when there is no tin to add it to', () => {
+    expect(describeAmounts('kikærter', [{ qty: 75, unit: 'g' }])).toBe('75 g')
+  })
 })

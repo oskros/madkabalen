@@ -373,20 +373,45 @@ const fillets: Record<string, { grams?: number; perTin?: number }> = {
   ørred: { grams: 125 }, ansjos: { perTin: 10 },
 }
 
+// What one standard Danish tin holds, drained for beans and corn, as recipes that weigh them mean the drained contents.
+const tinContents: Record<string, [string, number]> = {
+  'hakkede tomater': ['g', 400], 'flåede tomater': ['g', 400], tomatpuré: ['g', 70], 'kondenseret mælk': ['g', 400],
+  kikærter: ['g', 240], bønner: ['g', 240], kidneybønner: ['g', 240], butterbønner: ['g', 240], majs: ['g', 285],
+  kokosmælk: ['dl', 4],
+}
+
+function describeTins(key: string, amounts: Amount[]): string | null {
+  const tin = tinContents[key]
+  if (!tin) return null
+  const isTin = (a: Amount) => a.qty !== null && a.unit === 'dåse'
+  const isLoose = (a: Amount) => a.qty !== null && a.unit !== null && measures[a.unit]?.[0] === tin[0]
+  if (!amounts.some(isTin) || !amounts.some(isLoose)) return null
+  const total = amounts.reduce((t, a) => t + (isTin(a) ? a.qty! * tin[1] : isLoose(a) ? a.qty! * measures[a.unit!][1] : 0), 0)
+  const tins = Math.ceil(total / tin[1] - 0.05)
+  const exact = Math.abs(total - tins * tin[1]) < 1e-6
+  const loose = tin[0] === 'g' ? `${Math.round(total / 10) * 10} g` : `${formatQty(roundQty(total, 'dl'))} dl`
+  const rest = formatAmounts(amounts.filter((a) => !isTin(a) && !isLoose(a)))
+  return [`${formatAmounts([{ qty: tins, unit: 'dåse' }])}${exact ? '' : `, ca. ${loose}`}`, rest].filter(Boolean).join(' + ')
+}
+
 export function describeAmounts(key: string, amounts: Amount[]): string {
+  const tins = describeTins(key, amounts)
+  if (tins) return tins
   const f = fillets[key]
   const pieces = amounts.filter((a) => a.qty !== null && (a.unit === null || a.unit === 'stk'))
   if (!f || pieces.length === 0) return formatAmounts(amounts)
   const n = pieces.reduce((t, a) => t + a.qty!, 0)
   const count = `${formatQty(n)} ${n === 1 ? 'filet' : 'fileter'}`
-  const hint = f.grams ? `ca. ${roundQty(n * f.grams, 'g')} g` : `ca. ${Math.max(1, Math.ceil(n / f.perTin!))} ${Math.ceil(n / f.perTin!) > 1 ? 'dåser' : 'dåse'}`
+  const hint = f.grams ? `ca. ${roundQty(n * f.grams, 'g')} g` : `ca. ${formatAmounts([{ qty: Math.max(1, Math.ceil(n / f.perTin!)), unit: 'dåse' }])}`
   const rest = formatAmounts(amounts.filter((a) => !pieces.includes(a)))
   return [`${count}, ${hint}`, rest].filter(Boolean).join(' + ')
 }
 
+const packPlural: Record<string, string> = { dåse: 'dåser', pakke: 'pakker', pose: 'poser', flaske: 'flasker', bakke: 'bakker', tube: 'tuber' }
+
 export function formatAmounts(amounts: Amount[]): string {
   return amounts
     .filter((a) => a.qty !== null)
-    .map((a) => `${formatQty(a.qty!)}${a.unit ? ` ${a.unit}` : ''}`)
+    .map((a) => `${formatQty(a.qty!)}${a.unit ? ` ${a.qty! > 1 && packPlural[a.unit] ? packPlural[a.unit] : a.unit}` : ''}`)
     .join(' + ')
 }

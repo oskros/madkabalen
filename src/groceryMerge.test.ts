@@ -96,7 +96,7 @@ describe('spoons next to a pack', () => {
   })
   it('buys another can when the spoons add up to a whole can', () => {
     const lines = [line('a', 0, '1 dåse tomatpuré', 'tomatpuré'), line('b', 0, '5 spsk tomatpuré', 'tomatpuré')]
-    expect(amountOf(lines, 'tomatpuré')).toBe('2 dåse')
+    expect(amountOf(lines, 'tomatpuré')).toBe('2 dåser')
   })
   it('folds spoons into any pack unit', () => {
     expect(combineMeasures([{ qty: 1, unit: 'glas' }, { qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }], 'kapers')).toEqual([{ qty: 1, unit: 'glas' }])

@@ -30,7 +30,7 @@ function ReleaseBody({ r }: { r: Release }) {
     <>
       <p className="news-summary"><Rich text={r.summary} /></p>
       {r.sections.map((s) => (
-        <section key={s.title} className="news-section">
+        <section key={s.title} className="news-section" data-kind={s.title.toLowerCase()}>
           <h4>{s.title}</h4>
           <ul>
             {s.items.map((item, i) => <li key={i}><Rich text={item} /></li>)}

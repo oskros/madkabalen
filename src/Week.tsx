@@ -263,12 +263,6 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                               <Plus />Tilbehør
                             </button>
                           )}
-                          {!past && ([['main', s.main], ['side', s.side]] as const).map(([part, r]) => r && prePrep[r.id] ? (
-                            <button key={part} className="prep-alert" onClick={() => setSheet({ day: s.day, tab: part })}>
-                              <Hourglass />
-                              <span>{part === 'side' ? 'Tilbehøret: start ' : 'Start '}<strong>{startWhen(prePrep[r.id])}</strong></span>
-                            </button>
-                          ) : null)}
                           {hidden.filter((h) => h.day === s.day).map((h) => (
                             <p key={h.part} className="hidden-note">
                               <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
@@ -286,6 +280,12 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                     </div>
                     <div className="day-foot">
                       <span className="meta">
+                        {(() => {
+                          const prep = ([['Retten', s.main], ['Tilbehøret', s.side]] as const).filter(([, r]) => r && prePrep[r.id])
+                          if (prep.length === 0) return null
+                          const text = prep.map(([what, r]) => `${what}: start ${startWhen(prePrep[r!.id])}`).join('. ')
+                          return <span className="pre-prep-mark" title={text} aria-label={text}><Hourglass /></span>
+                        })()}
                         {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
                         {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
                         {s.main?.rating != null && <StarsShown value={s.main.rating} />}
