@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { clampDiet } from '../supabase/functions/chat/diet'
-import { avoidCategories, ingredientLabel, listText } from './avoid'
+import { avoidCategories, ingredientLabel } from './avoid'
+import { listText } from './text'
 import { Right, Sliders } from './icons'
 import { IngredientPicker } from './IngredientPicker'
 import { Sheet } from './Sheet'

@@ -11,6 +11,7 @@ import { StarsShown } from './Stars'
 import type { Recipe } from './types'
 import { CategoryBadge } from './CategoryBadge'
 import { displayName, host } from './recipeText'
+import { capitalise } from './text'
 import { RecipeSheet } from './Week'
 
 const mealTypes = [
@@ -23,7 +24,6 @@ const mealTypes = [
 ]
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
 const mealLabel: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
-const dishLabel = (d: string) => d[0].toUpperCase() + d.slice(1)
 const dietLabel = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
 const PAGE = 48
 const sorts = [
@@ -116,7 +116,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
     ...((f.mealType ?? '') !== defaultType ? [{ key: 'type', label: mealLabel[f.mealType ?? ''] ?? 'Alle typer', remove: () => set({ mealType: defaultType }) }] : []),
     ...ingredients.map((i) => ({ key: `i-${i}`, label: ingredientName(i), remove: () => setIngredients((xs) => xs.filter((x) => x !== i)) })),
     ...(diet ? [{ key: 'diet', label: dietLabel[diet], remove: () => setDiet('') }] : []),
-    ...(f.dish ? [{ key: 'dish', label: dishLabel(f.dish), remove: () => set({ dish: undefined }) }] : []),
+    ...(f.dish ? [{ key: 'dish', label: capitalise(f.dish), remove: () => set({ dish: undefined }) }] : []),
     ...(f.source ? [{ key: 'source', label: f.source, remove: () => set({ source: '' }) }] : []),
     ...(f.maxMinutes ? [{ key: 'time', label: `Højst ${f.maxMinutes} min`, remove: () => set({ maxMinutes: null }) }] : []),
   ]
@@ -152,7 +152,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
     <div className="dish-filter" role="group" aria-label="Slags ret">
       {dishes.map((d) => (
         <button key={d} className={`chip${f.dish === d ? ' on' : ''}`} aria-pressed={f.dish === d} onClick={() => set({ dish: f.dish === d ? undefined : d })}>
-          {dishLabel(d)}
+          {capitalise(d)}
         </button>
       ))}
     </div>
