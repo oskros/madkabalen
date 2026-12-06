@@ -4,6 +4,15 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+## 0.8.0 - 2026-12-06
+
+Roligere farver, og på en computer ser du hele ugen på én gang.
+
+### Ændret
+- Lyst tema har fået samme grønne og pink farver som mørkt tema.
+- Kostfarverne på dagene er dæmpet til en tynd kant og et lille mærke.
+- På en bred skærm står alle dage side om side, så du ser hele ugen uden at scrolle.
+
 ### Rettet
 - Burgerboller, fladbrød, pitabrød og tortillas følger antallet af personer, så børn også får en hel bolle.
 - Mængder skrevet som "ca. 200 g" eller "1 strøget spsk." kommer med på indkøbslisten.
