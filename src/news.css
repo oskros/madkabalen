@@ -30,7 +30,8 @@
 
 .notif.news { border-left-color: var(--beet); }
 
-.version-link {
-  background: none; border: 0; padding: 0; color: inherit; font: inherit; text-decoration: underline;
-  text-underline-offset: 3px; cursor: pointer;
+.news-pill {
+  margin-top: 6px; padding: 6px 14px; border: 0; border-radius: 999px;
+  background: var(--beet-soft); color: var(--beet); font: inherit; font-size: 0.86rem; font-weight: 600; white-space: nowrap;
 }
+.news-pill:hover { background: color-mix(in srgb, var(--beet) 18%, var(--beet-soft)); }

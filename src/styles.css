@@ -776,3 +776,4 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
 
 .day { box-shadow: 0 1px 2px rgb(23 58 48 / 0.06), 0 4px 14px rgb(23 58 48 / 0.05); }
 @media (prefers-color-scheme: dark) { .day { box-shadow: none; } }
+.source-rules { margin: 0; padding-left: 1.1em; display: grid; gap: 2px; }
