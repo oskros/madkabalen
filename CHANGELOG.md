@@ -13,6 +13,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Tilføj blinker ikke længere, når den åbner.
 - Chiliflager og flagesalt samles under ét navn på listen.
 - Kokosmælk og kondenseret mælk ligger under Kolonial.
+- Appen åbner på den kommende uge, du sidst så på.
 - Stavefejl i opskrifter rettet i visningen, fx "chiliflager".
 
 ## 0.11.0 - 2026-12-06

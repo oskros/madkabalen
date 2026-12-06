@@ -18,8 +18,15 @@ describe('route', () => {
   })
 
   it('keeps the week from before a reload and starts on this week otherwise', () => {
-    expect(storedWeek('2026-W49', '2026-W50')).toBe('2026-W49')
-    expect(storedWeek(null, '2026-W50')).toBe('2026-W50')
-    expect(storedWeek('rubbish', '2026-W50')).toBe('2026-W50')
+    expect(storedWeek('2026-W49', null, '2026-W50')).toBe('2026-W49')
+    expect(storedWeek(null, null, '2026-W50')).toBe('2026-W50')
+    expect(storedWeek('rubbish', null, '2026-W50')).toBe('2026-W50')
+  })
+
+  it('reopens on the upcoming week last viewed, but never on a week that has passed', () => {
+    expect(storedWeek(null, '2026-W50', '2026-W49')).toBe('2026-W50')
+    expect(storedWeek(null, '2026-W50', '2026-W50')).toBe('2026-W50')
+    expect(storedWeek(null, '2026-W48', '2026-W49')).toBe('2026-W49')
+    expect(storedWeek(null, '2027-W01', '2026-W52')).toBe('2027-W01')
   })
 })
