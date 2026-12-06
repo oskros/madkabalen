@@ -94,6 +94,11 @@ function duration(m: number) {
   return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
 }
 
+function startWhen(m: number) {
+  const a = ahead(m)
+  return a.charAt(0).toLowerCase() + a.slice(1)
+}
+
 function ahead(m: number) {
   if (m === 720) return 'Natten over'
   if (m >= 1440) {
@@ -148,8 +153,8 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
   const editable = Boolean(plan) && !ready && !past
   const diets = plan ? weekDiets(plan.slots, plan.settings) : null
   const hidden = plan ? hiddenParts(plan.slots) : []
-  const mainIds = plan ? plan.slots.map((s) => s.main?.id).filter((x): x is string => Boolean(x)) : []
-  const prePrep = usePrePrep(mainIds)
+  const dishIds = plan ? plan.slots.flatMap((s) => [s.main?.id, s.side?.id]).filter((x): x is string => Boolean(x)) : []
+  const prePrep = usePrePrep(dishIds)
   const { listRef, drag } = useReorder(editable && !busy, (from, to) => state.moveDay(from, to))
   const hiddenKey = hiddenDismissKey(week, hidden)
   const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
@@ -258,6 +263,12 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                               <Plus />Tilbehør
                             </button>
                           )}
+                          {!past && ([['main', s.main], ['side', s.side]] as const).map(([part, r]) => r && prePrep[r.id] ? (
+                            <button key={part} className="prep-alert" onClick={() => setSheet({ day: s.day, tab: part })}>
+                              <Hourglass />
+                              <span>{part === 'side' ? 'Tilbehøret: start ' : 'Start '}<strong>{startWhen(prePrep[r.id])}</strong></span>
+                            </button>
+                          ) : null)}
                           {hidden.filter((h) => h.day === s.day).map((h) => (
                             <p key={h.part} className="hidden-note">
                               <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
@@ -276,11 +287,6 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
                     <div className="day-foot">
                       <span className="meta">
                         {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
-                        {s.main && prePrep[s.main.id] && (
-                          <span className="pre-prep-mark" title={`Skal forberedes ${duration(prePrep[s.main.id])} i forvejen`} aria-label={`Skal forberedes ${duration(prePrep[s.main.id])} i forvejen`}>
-                            <Hourglass />
-                          </span>
-                        )}
                         {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
                         {s.main?.rating != null && <StarsShown value={s.main.rating} />}
                       </span>

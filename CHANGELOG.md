@@ -4,25 +4,34 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+## 0.9.0 - 2026-12-06
+
+Det, der skal forberedes i forvejen, er svært at overse, og lyst tema, indstillinger og indkøbslisten er gjort klarere.
+
+### Nyt
+- Det, der skal forberedes i forvejen, står tydeligt på dagens kort, også for tilbehøret, fx "Tilbehøret: start natten over". Tryk for at se, hvad du skal gøre.
+- "Nyt i version" står øverst under Indstillinger og under Appen.
+- Appen henter selv den nyeste version, når du vender tilbage til den, også hvis fanen har stået åben.
+
 ### Ændret
 - Kortere hjælpetekster i Tilpas ugen, ved sletning af en uge og ved bedømmelser.
 - Opskriften har et mindre billede ved siden af titlen, så ingredienser og fremgangsmåde kommer op uden tom plads. På telefonen fylder billedet kun toppen.
 - Linket til tilbehøret hedder kort "Tilbehør: ...".
 - Knapper og valg har tydeligere kant og skygge, så de skiller sig ud fra baggrunden.
 - På en computer er boksen med ugens ønsker erstattet af en "Tilpas ugen"-knap, som på telefonen.
-- Tørrede, syltede og konserverede varer som soltørrede tomater, hakkede tomater, oliven, rosiner og marmelade står under Kolonial, som i butikken.
-- Indkøbslisten efter ret står i dagenes rækkefølge, række for række, så dag 4 ikke havner under dag 3.
 - Fisk talt i stykker står som fileter med en vægt at bede om, fx "3 fileter, ca. 400 g" laks og "8 fileter, ca. 1 dåse" ansjoser.
 - Uspecifikke varer som krydderurter, salat og grøntsager viser opskriftens egne ord, fx "efter eget valg", så du kan vælge i butikken.
 - Indstillinger er samlet i tre afsnit, Familie, Madplan og Appen, med kompakte rækker. På en computer kan du hoppe mellem afsnittene i venstre side. Log ud ligger nu under Appen.
 - "Har du nok af?" samler nu krydderier, olie, eddike, bouillon og fond, honning, hvidløg og tahin, så indkøbslisten kun viser det, du skal købe.
-- Noterne om, hvad der skal forberedes i forvejen, er korte og til at skimme, og stavefejl som "Råsyl" er rettet.
-- "Nyt i version" står øverst under Indstillinger og under Appen.
 - Opskriftskilder forklarer reglen præcist: en sides andel af forslagene følger kvadratroden af dens antal opskrifter.
-- Appen henter selv den nyeste version, når du vender tilbage til den, også hvis fanen har stået åben.
 - Lyst tema har fået en tydeligere grøn baggrund og hvide kort, og menuen i bunden er mørkegrøn, så den skiller sig ud.
 - På en computer står Madplan og Indkøbsliste lige ved siden af ugerne i stedet for ude i hjørnet.
 - Det, der skal forberedes i forvejen, står nu som første punkt under "Sådan gør du", og tiden står ved opskriftens øvrige tider.
+
+### Rettet
+- Indkøbslisten efter ret står i dagenes rækkefølge, række for række, så dag 4 ikke havner under dag 3.
+- Noterne om, hvad der skal forberedes i forvejen, er korte og til at skimme, og stavefejl som "Råsyl" er rettet.
+- Tørrede, syltede og konserverede varer som soltørrede tomater, hakkede tomater, oliven, rosiner og marmelade står under Kolonial, som i butikken.
 
 ## 0.8.0 - 2026-12-06
 

@@ -6,7 +6,7 @@ The app is in user acceptance testing with a small group of invited families. Br
 
 ## Changelog: every change
 
-Every push to `main` deploys, so users get a change as soon as it is pushed. In the same commit as any change a user can notice, add a bullet under `## Næste version` at the top of `CHANGELOG.md`, in a `### Nyt` or `### Rettet` group. This includes database and chat changes users notice, even though the schema lives in another repo.
+Every push to `main` deploys, so users get a change as soon as it is pushed. In the same commit as any change a user can notice, add a bullet under `## Næste version` at the top of `CHANGELOG.md`, in a `### Nyt`, `### Ændret` or `### Rettet` group. This includes database and chat changes users notice, even though the schema lives in another repo.
 
 Write in Danish for the families testing the app: what they notice, not how it was built. Short, plain, one bullet per change. Changes nobody notices (refactors, tests, tooling) get no entry.
 
