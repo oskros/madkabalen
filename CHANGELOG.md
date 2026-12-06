@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Rettet
+- Burgerboller, fladbrød, pitabrød og tortillas følger antallet af personer, så børn også får en hel bolle.
 - Mængder skrevet som "ca. 200 g" eller "1 strøget spsk." kommer med på indkøbslisten.
 - Ribs er bær, ikke kød: retter med ribs kan være vegetariske, og ribs står under frugt og grønt.
 - Paprika står under krydderier, og røget og sød paprika står hver for sig. Grønne bønner står under frugt og grønt, og belugalinser, røde, grønne og gule linser står hver for sig.

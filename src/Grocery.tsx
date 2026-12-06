@@ -22,7 +22,7 @@ const staples = new Set(['salt', 'peber', 'sort peber', 'flagesalt', 'olie', 'ol
 
 const cache = createGroceryCache({ lines: api.groceryLines, checks: api.groceryChecks })
 
-export function useGrocery(plan: Plan | null, servings: number) {
+export function useGrocery(plan: Plan | null, servings: number, people: number) {
   const planId = plan?.id ?? null
   const slotKey = plan?.slots.map((s) => `${s.main?.id}/${s.side?.id}`).join(',') ?? ''
   const [, rerender] = useReducer((n: number) => n + 1, 0)
@@ -54,7 +54,7 @@ export function useGrocery(plan: Plan | null, servings: number) {
   const hidden = plan ? hiddenParts(plan.slots).map((h) => h.recipe) : []
   const checked = data?.checked ?? new Set<string>()
 
-  const items = useMemo(() => (lines ? buildList(lines, servings, new Map()) : []), [lines, servings])
+  const items = useMemo(() => (lines ? buildList(lines, servings, new Map(), people) : []), [lines, servings, people])
   const dishes = useMemo(() => {
     if (!lines || !plan) return []
     return plan.slots
@@ -62,10 +62,10 @@ export function useGrocery(plan: Plan | null, servings: number) {
         day: s.day,
         parts: [s.main, s.side]
           .filter((r): r is Recipe => r !== null && !r.hidden)
-          .map((r) => ({ recipe: r, items: buildList(lines.filter((l) => l.recipe_id === r.id), servings, new Map()) })),
+          .map((r) => ({ recipe: r, items: buildList(lines.filter((l) => l.recipe_id === r.id), servings, new Map(), people) })),
       }))
       .filter((d) => d.parts.length > 0)
-  }, [lines, plan, servings])
+  }, [lines, plan, servings, people])
 
   const toBuy = items.filter((i) => !staples.has(i.key) && i.category !== 'equipment')
   const pantry = items.filter((i) => staples.has(i.key))
