@@ -133,7 +133,7 @@ export type Item = { key: string; name: string; category: string; amounts: Amoun
 const junk = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
 
 // Products close enough to buy as one: the list shows the one that covers every recipe in the group.
-const substitutes: { key: string; members: string[]; buy: (present: Set<string>) => string }[] = [
+export const substitutes: { key: string; members: string[]; buy: (present: Set<string>) => string }[] = [
   {
     key: 'fløde', members: ['piskefløde', 'fløde', 'madlavningsfløde', 'madfløde', 'kaffefløde'],
     buy: (p) => (p.has('piskefløde') || p.has('fløde') ? 'piskefløde' : p.has('madlavningsfløde') || p.has('madfløde') ? 'madlavningsfløde' : 'kaffefløde'),

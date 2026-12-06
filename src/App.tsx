@@ -93,9 +93,9 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
     setWeekState(w)
   }
   const state = usePlan(household.id, week, household.avoid, weightsKey(household.source_weights))
-  const grocery = useGrocery(state.plan, household.servings, household.adults + household.child_ages.length)
+  const grocery = useGrocery(state.plan, household.servings, household.adults + household.child_ages.length, household.frozen_fish)
   const lists = useLists(household.id)
-  usePlanFeed(state.plan, grocery.items, grocery.dishOf, grocery.loaded, week < isoWeek(), lists.reload)
+  usePlanFeed(state.plan, grocery.items, grocery.dishOf, grocery.frozen, grocery.loaded, week < isoWeek(), lists.reload)
   const [saved, setSaved] = useState<SavedWeek[]>([])
   const planKey = `${state.plan?.id}/${state.plan?.status}`
   useEffect(() => {
@@ -113,7 +113,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   const [reviewing, setReviewing] = useState<string | null>(null)
   return (
     <main className="app wide">
-      {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} onRated={reloadReviews} />}
+      {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} thaw={grocery.thaw} onRated={reloadReviews} />}
       {tab === 'lister' && <Lists state={lists} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}

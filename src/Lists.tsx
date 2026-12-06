@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import './lists.css'
-import * as api from './api'
-import { Close, Gear, Plus } from './icons'
+import { AddInline, AddSheet, useWide } from './AddSheet'
+import { Down, Gear, Plus } from './icons'
 import {
-  awaitingCheck, blocks, buildRows, checkedRows, groupOf, guessByStore, onList, parseInput, partLabel, partsText, rowTotal, sections, storeGroups,
+  awaitingCheck, blocks, buildRows, checkedRows, groupOf, guessByStore, onList, partLabel, partsText, rowTotal, sections, storeGroups,
   type Block, type ListItem, type Row, type ShoppingList,
 } from './lists'
 import { Sheet } from './Sheet'
@@ -29,6 +29,9 @@ export function Lists({ state }: { state: ListsState }) {
   }
   const [sheet, setSheet] = useState<null | 'new' | 'edit' | { row: Row } | { family: Block & { kind: 'family' } }>(null)
   const [pantry, setPantry] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [boughtOpen, setBoughtOpen] = useState(false)
+  const wide = useWide()
   const [toast, setToast] = useState<Toast | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
 
@@ -123,7 +126,7 @@ export function Lists({ state }: { state: ListsState }) {
             </div>
           )}
 
-          {list && <AddBar key={list.id} history={state.history} onAdd={(text, picked) => actions.add(list.id, text, picked)} />}
+          {list && wide && <AddInline key={list.id} state={state} listId={list.id} />}
           {error && <p className="error">{error}</p>}
           {!loaded && !list && <p className="hint">Henter lister…</p>}
           {list && loaded && groups.length === 0 && bought.length === 0 && <p className="hint list-empty">Listen er tom.</p>}
@@ -146,16 +149,20 @@ export function Lists({ state }: { state: ListsState }) {
               </section>
             ))}
             {bought.length > 0 && (
-              <section className="gcard bought">
+              <section className={`gcard bought${boughtOpen ? '' : ' closed'}`}>
                 <h2>
-                  <span>Købt</span>
+                  <button type="button" className="bought-toggle" aria-expanded={boughtOpen} onClick={() => setBoughtOpen((o) => !o)}>
+                    <Down />Købt ({bought.length})
+                  </button>
                   <button className="link-btn" onClick={clearBought}>Ryd købte</button>
                 </h2>
-                <ul className="rows">
-                  {bought.map((r) => (
-                    <ItemRow key={r.key} row={r} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
-                  ))}
-                </ul>
+                {boughtOpen && (
+                  <ul className="rows">
+                    {bought.map((r) => (
+                      <ItemRow key={r.key} row={r} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
+                    ))}
+                  </ul>
+                )}
               </section>
             )}
           </div>
@@ -171,6 +178,11 @@ export function Lists({ state }: { state: ListsState }) {
           }}>Fortryd</button>
         </div>
       )}
+
+      {list && !wide && !pantry && (
+        <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding(true)}><Plus />Tilføj</button>
+      )}
+      {adding && list && !wide && <AddSheet state={state} listId={list.id} listName={list.name} onClose={() => setAdding(false)} />}
 
       <div className="bar">
         <div className="bar-inner">
@@ -345,72 +357,6 @@ function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family
         ))}
       </ul>
     </Sheet>
-  )
-}
-
-type Suggestion = ListsState['history'][number]
-
-function AddBar({ history, onAdd }: { history: Suggestion[]; onAdd: (text: string, picked?: Suggestion) => void }) {
-  const [text, setText] = useState('')
-  const [catalog, setCatalog] = useState<string[]>([])
-  const [focus, setFocus] = useState(false)
-  const name = parseInput(text).name.toLowerCase()
-  useEffect(() => {
-    if (name.length < 2) return setCatalog([])
-    let live = true
-    const t = setTimeout(() => api.ingredientNames(name, 6).then((n) => live && setCatalog(n)).catch(() => {}), 150)
-    return () => {
-      live = false
-      clearTimeout(t)
-    }
-  }, [name])
-  const suggestions = useMemo(() => {
-    if (name.length < 1) return []
-    const fromHistory = history.filter((h) => h.name.toLowerCase().startsWith(name) || h.key.startsWith(name))
-    const seen = new Set(fromHistory.map((h) => h.key))
-    const fromCatalog = catalog.filter((c) => !seen.has(c)).map((c) => ({ name: c, key: c, category: 'other' }))
-    return [...fromHistory, ...fromCatalog].filter((s) => s.key !== name || s.name.toLowerCase() !== name).slice(0, 6)
-  }, [history, catalog, name])
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    if (!text.trim()) return
-    onAdd(text)
-    setText('')
-  }
-  const pick = (s: Suggestion) => {
-    const p = parseInput(text)
-    onAdd(p.qty !== null ? `${p.qty} ${p.unit ?? ''} ${s.name}` : s.name, s)
-    setText('')
-  }
-
-  return (
-    <form className="add-bar" onSubmit={submit}>
-      <div className="add-field">
-        <Plus />
-        <input
-          className="add-input"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setTimeout(() => setFocus(false), 150)}
-          placeholder="Tilføj, fx 2 l mælk"
-          aria-label="Tilføj vare"
-          enterKeyHint="done"
-          autoComplete="off"
-        />
-        {text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" onClick={() => setText('')}><Close /></button>}
-      </div>
-      {focus && suggestions.length > 0 && (
-        <ul className="suggest" role="listbox">
-          {suggestions.map((s) => (
-            <li key={s.key}>
-              <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(s)}>{s.name[0].toLocaleUpperCase('da-DK') + s.name.slice(1)}</button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </form>
   )
 }
 

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
+import type { Past } from './addSearch'
 import type { Plan } from './api'
 import { mergePatches, parseInput, planLines, reconcile, release, guessByStore, splitPatches, type ListItem, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
 import type { Item } from './grocery'
@@ -32,7 +33,11 @@ export function useLists(householdId: string) {
   const [loaded, setLoaded] = useState(server.lists.length > 0)
   const [error, setError] = useState<string | null>(null)
   const [people, setPeople] = useState<{ me: string | null; names: Record<string, string> }>(() => readJson(localStorage, peopleKey, { me: null, names: {} }))
-  const [history, setHistory] = useState<Suggestion[]>([])
+  const [past, setPast] = useState<Past[]>([])
+  const history = useMemo(() => {
+    const seen = new Set<string>()
+    return past.filter((s) => !seen.has(s.key) && seen.add(s.key)) as Suggestion[]
+  }, [past])
   const flushing = useRef(false)
 
   const setQueue = useCallback((fn: (q: Op[]) => Op[]) => {
@@ -105,10 +110,8 @@ export function useLists(householdId: string) {
         setPeople(next)
       }).catch(() => setPeople((p) => ({ ...p, me })))
     })
-    supabase.from('list_items').select('name, key, category').order('created_at', { ascending: false }).limit(500).then(({ data }) => {
-      const seen = new Set<string>()
-      setHistory(((data ?? []) as Suggestion[]).filter((s) => !seen.has(s.key) && seen.add(s.key)))
-    })
+    supabase.from('list_items').select('id, list_id, name, key, category, qty, unit, family, plan_id, created_at, checked_at')
+      .order('created_at', { ascending: false }).limit(3000).then(({ data }) => setPast((data ?? []) as Past[]))
     const back = () => {
       setOnline(true)
       flush().then(load)
@@ -212,7 +215,7 @@ export function useLists(householdId: string) {
   const who = (userId: string | null) => (userId && userId === people.me ? 'dig' : (userId && people.names[userId]) || 'en anden')
   const sync: 'offline' | 'saving' | 'live' = !online ? 'offline' : queue.length > 0 ? 'saving' : 'live'
 
-  return { lists, items: data.items, loaded, error, sync, waiting: queue.length, history, who, actions, reload: load }
+  return { lists, items: data.items, loaded, error, sync, waiting: queue.length, history, past, who, actions, reload: load }
 }
 
 export type ListsState = ReturnType<typeof useLists>
@@ -241,10 +244,10 @@ async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean>
   return r.insert.length + r.update.length + r.remove.length > 0
 }
 
-export function usePlanFeed(plan: Plan | null, items: Item[], dishOf: Map<number, string>, loaded: boolean, past: boolean, onChange: () => void) {
+export function usePlanFeed(plan: Plan | null, items: Item[], dishOf: Map<number, string>, frozen: Set<string>, loaded: boolean, past: boolean, onChange: () => void) {
   const planId = plan?.id ?? null
   const locked = plan?.status === 'locked'
-  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf) : null), [planId, locked, loaded, items, dishOf])
+  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf, frozen) : null), [planId, locked, loaded, items, dishOf, frozen])
   const signature = JSON.stringify(wanted)
   const changed = useRef(onChange)
   changed.current = onChange

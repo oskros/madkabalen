@@ -215,6 +215,8 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             </div>
             {avoidFailed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
 
+            <FrozenFish household={household} onChange={onChange} />
+
             <Sources household={household} onChange={onChange} />
           </section>
 
@@ -270,6 +272,34 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
           <Tabs current="indstillinger" />
         </div>
       </div>
+    </>
+  )
+}
+
+function FrozenFish({ household, onChange }: { household: H; onChange: () => void }) {
+  const [on, setOn] = useState(household.frozen_fish)
+  const [failed, setFailed] = useState(false)
+  const save = async (next: boolean) => {
+    setOn(next)
+    try {
+      await api.updateHousehold(household.id, { frozen_fish: next })
+      setFailed(false)
+      onChange()
+    } catch {
+      setOn(!next)
+      setFailed(true)
+    }
+  }
+  return (
+    <>
+      <div className="group-head"><h3>Indkøb</h3></div>
+      <div className="group">
+        <label className="row switch-line">
+          <span>Køb fisk på frost<small className="row-sub">Laks, torsk, sej og rejer på frost. Påmindelse om at tø dem op.</small></span>
+          <input type="checkbox" role="switch" className="switch" checked={on} onChange={(e) => save(e.target.checked)} />
+        </label>
+      </div>
+      {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
     </>
   )
 }

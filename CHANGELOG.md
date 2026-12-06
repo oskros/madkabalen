@@ -4,12 +4,26 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+## 0.11.0 - 2026-12-06
+
+Hurtigere at tilføje varer, sorter samlet på listen, nye afsnit for Køl, Ost og Frost, og fisk på frost.
+
 ### Nyt
 - Sorter af samme vare står samlet, fx tomater, og kan købes som én slags.
+- Indstilling: køb fisk på frost, med påmindelse om at tø dem op.
 
 ### Ændret
 - Nye afsnit på listen: Køl, Ost og Frost, fx butterdej, feta og ærter.
 - Tættere rækker på listen; retterne står på én linje.
+- Tilføj-knap nederst og søgning i fuld skærm, som bliver åben, så du kan tilføje flere varer i træk.
+- Forslag viser, hvad der allerede er på listen; tryk igen for at fjerne.
+- Forslag med jeres sædvanlige mængde, fx "Sødmælk, 2 l".
+- Relaterede varer under forslagene, fx letmælk til sødmælk.
+- Forslag sorteres efter, hvad I oftest køber.
+- Købt er foldet sammen; tryk på en købt vare for at sætte den på igen.
+
+### Rettet
+- Forslag viser kun varer, der passer til det, du skriver, fx ikke yoghurt for "sødm".
 
 ## 0.10.0 - 2026-12-06
 
