@@ -1,4 +1,4 @@
-import { combineMeasures, describeAmounts, formatQty, type Amount, type Item } from './grocery'
+import { combineMeasures, describeAmounts, formatQty, roundQty, type Amount, type Item } from './grocery'
 import { isStaple } from './staples'
 
 export type ShoppingList = {
@@ -31,6 +31,9 @@ export type ListItem = {
   cleared_at: string | null
   pending: boolean
   have_at: string | null
+  family: string | null
+  merged_into_key: string | null
+  merged_into_name: string | null
 }
 
 const units = ['kg', 'g', 'l', 'dl', 'cl', 'ml', 'stk', 'pk', 'pakke', 'pakker', 'pose', 'poser', 'dåse', 'dåser', 'ds', 'bundt', 'bdt', 'glas', 'flaske', 'flasker', 'bakke', 'bakker', 'rulle', 'ruller', 'net', 'kasse', 'kasser']
@@ -104,6 +107,8 @@ export type Row = {
   parts: ListItem[]
   checked: boolean
   planOnly: boolean
+  family: string | null
+  merged: boolean
 }
 
 export function amountOf(item: Pick<ListItem, 'qty' | 'unit' | 'amount_text'>): string {
@@ -123,25 +128,123 @@ export function buildRows(items: ListItem[], byStore: boolean): Row[] {
     return items
       .slice()
       .sort((a, b) => a.position - b.position)
-      .map((i) => ({ key: i.id, name: i.name, category: i.category, parts: [i], checked: i.checked_at !== null, planOnly: i.plan_id !== null }))
+      .map((i) => ({ key: i.id, name: i.name, category: i.category, parts: [i], checked: i.checked_at !== null, planOnly: i.plan_id !== null, family: null, merged: false }))
   }
   const rows = new Map<string, ListItem[]>()
   for (const i of items) {
-    const k = `${i.checked_at ? 'x' : 'o'}|${i.key || i.name.toLowerCase()}`
+    const k = `${i.checked_at ? 'x' : 'o'}|${buyKey(i)}`
     rows.set(k, [...(rows.get(k) ?? []), i])
   }
-  return [...rows.values()].map((parts) => {
-    parts.sort((a, b) => Number(a.plan_id !== null) - Number(b.plan_id !== null) || a.created_at.localeCompare(b.created_at))
+  return [...rows].map(([key, parts]) => {
+    parts.sort((a, b) => Number(a.merged_into_key !== null) - Number(b.merged_into_key !== null) || Number(a.plan_id !== null) - Number(b.plan_id !== null) || a.created_at.localeCompare(b.created_at))
     const lead = parts[0]
     return {
-      key: `${lead.checked_at ? 'x' : 'o'}|${lead.key || lead.name}`,
-      name: lead.name,
+      key,
+      name: lead.merged_into_name ?? lead.name,
       category: lead.category,
       parts,
       checked: lead.checked_at !== null,
       planOnly: parts.every((p) => p.plan_id !== null),
+      family: parts.find((p) => p.family)?.family ?? null,
+      merged: parts.some((p) => p.merged_into_key !== null),
     }
   })
+}
+
+const buyKey = (i: ListItem) => i.merged_into_key ?? (i.key || i.name.toLowerCase())
+
+const familyLabels: Record<string, string> = {
+  tomat: 'Tomater', salat: 'Salat', spinat: 'Spinat', løg: 'Løg', peberfrugt: 'Peberfrugter', chili: 'Chili', kål: 'Kål',
+  kinakål: 'Kinakål', grønkål: 'Grønkål', svampe: 'Svampe', squash: 'Squash', græskar: 'Græskar', kartoffel: 'Kartofler',
+  æble: 'Æbler', pære: 'Pærer', vindruer: 'Vindruer', melon: 'Meloner',
+}
+
+export const familyLabel = (family: string) => familyLabels[family] ?? capitalise(family)
+
+export type Block = { kind: 'row'; row: Row } | { kind: 'family'; family: string; label: string; rows: Row[] }
+
+export function blocks(rows: Row[]): Block[] {
+  const byFamily = new Map<string, Row[]>()
+  for (const r of rows) if (r.family) byFamily.set(r.family, [...(byFamily.get(r.family) ?? []), r])
+  const out: Block[] = []
+  const seen = new Set<string>()
+  for (const r of rows) {
+    const kin = r.family ? byFamily.get(r.family)! : []
+    if (!r.family || (kin.length < 2 && !r.merged)) {
+      out.push({ kind: 'row', row: r })
+    } else if (!seen.has(r.family)) {
+      seen.add(r.family)
+      out.push({ kind: 'family', family: r.family, label: familyLabel(r.family), rows: [...kin].sort(byName) })
+    }
+  }
+  const name = (b: Block) => (b.kind === 'row' ? b.row.name : b.label)
+  return out.sort((a, b) => name(a).localeCompare(name(b), 'da'))
+}
+
+export type Patch = { id: string; patch: Partial<ListItem> }
+
+export function mergePatches(rows: Row[], target: Row): Patch[] {
+  const key = buyKey(target.parts[0])
+  return rows
+    .filter((r) => r !== target && !r.checked)
+    .flatMap((r) => r.parts)
+    .filter((p) => buyKey(p) !== key)
+    .map((p) => ({ id: p.id, patch: { merged_into_key: key, merged_into_name: target.name } }))
+}
+
+export function splitPatches(rows: Row[]): Patch[] {
+  return rows
+    .filter((r) => !r.checked)
+    .flatMap((r) => r.parts)
+    .filter((p) => p.merged_into_key !== null)
+    .map((p) => ({ id: p.id, patch: { merged_into_key: null, merged_into_name: null } }))
+}
+
+// About what one piece weighs, so varieties counted in pieces and in grams can be added up when bought as one kind.
+const pieceGrams: Record<string, number> = {
+  tomat: 100, cherrytomat: 15, bøftomat: 250, cocktailtomat: 30, blommetomat: 80, daddeltomater: 15, flasketomat: 80,
+  kryddertomat: 20, stilktomat: 90, babytomat: 10, 'små tomater': 30,
+  løg: 120, 'gult løg': 120, rødløg: 120, skalotteløg: 30, bananskalotteløg: 60, salatløg: 200,
+  peberfrugt: 180, 'rød peberfrugt': 180, 'gul peberfrugt': 180, 'grøn peberfrugt': 180, snackpeberfrugt: 30, 'rød snackpeberfrugt': 30,
+  kartoffel: 100, babykartoffel: 30, 'små kartoffel': 40, bagekartoffel: 250, spisekartoffel: 100,
+  squash: 300, courgette: 300, æble: 150, madæble: 200, pære: 170, conferencepære: 170,
+}
+
+const pieces = (unit: string | null) => unit === null || unit === 'stk'
+
+function amountsOf(p: ListItem): Amount[] | null {
+  if (!p.amount_text) return p.qty === null ? [] : [{ qty: p.qty, unit: p.unit }]
+  const out: Amount[] = []
+  for (const seg of p.amount_text.split(' + ')) {
+    const m = seg.trim().match(/^(\d+(?:,\d+)?)?([½¼¾])?(?:\s+(g|kg|stk))?$/)
+    if (!m || (!m[1] && !m[2])) return null
+    out.push({ qty: (m[1] ? toNumber(m[1]) : 0) + (m[2] ? toNumber(m[2]) : 0), unit: m[3] ?? null })
+  }
+  return out
+}
+
+function grams(key: string, a: Amount): number | null {
+  if (a.qty === null) return null
+  if (a.unit === 'g') return a.qty
+  if (a.unit === 'kg') return a.qty * 1000
+  if (pieces(a.unit) && pieceGrams[key]) return a.qty * pieceGrams[key]
+  return null
+}
+
+export function rowTotal(row: Row): string {
+  const plain = totalOf(row.parts)
+  if (!row.merged) return plain
+  const target = buyKey(row.parts[0])
+  const parts = row.parts.map((p) => ({ key: p.key, amounts: amountsOf(p), text: p.amount_text !== null }))
+  if (parts.some((p) => p.amounts === null)) return plain
+  const all = parts.flatMap((p) => p.amounts!.map((a) => ({ key: p.key, a })))
+  const units = new Set(all.map(({ a }) => (pieces(a.unit) ? 'stk' : a.unit === 'kg' ? 'g' : a.unit)))
+  const foreign = all.some(({ key }) => key !== target)
+  const summable = units.size < 2 && !units.has('stk') && !parts.some((p) => p.text)
+  if (!foreign || summable || all.some(({ key, a }) => grams(key, a) === null)) return plain
+  const total = all.reduce((n, { key, a }) => n + grams(key, a)!, 0)
+  if (pieceGrams[target] && all.some(({ key, a }) => key === target && pieces(a.unit))) return `ca. ${Math.ceil(total / pieceGrams[target] - 0.05)} stk`
+  return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
 export type Section = { id: string; label: string; rows: Row[] }
@@ -181,9 +284,10 @@ export function partLabel(p: ListItem, who: (userId: string | null) => string): 
 }
 
 export function partsText(parts: ListItem[], label: (p: ListItem) => string): string {
-  if (parts.length === 1) return label(parts[0])
+  const other = (p: ListItem) => p.merged_into_key !== null && p.merged_into_key !== p.key
+  if (parts.length === 1 && !other(parts[0])) return label(parts[0])
   return parts.map((p) => {
-    const amount = amountOf(p)
+    const amount = [amountOf(p), other(p) ? p.name.toLocaleLowerCase('da-DK') : ''].filter(Boolean).join(' ')
     return amount ? `${amount} (${label(p)})` : label(p)
   }).join(' + ')
 }

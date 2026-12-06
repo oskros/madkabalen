@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { buildRows, guessByStore, onList, parseInput, partsText, planLines, reconcile, release, sections, totalOf, type ListItem, type PlanLine } from './lists'
+import { blocks, buildRows, guessByStore, mergePatches, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine } from './lists'
 
 function item(over: Partial<ListItem>): ListItem {
   return {
     id: crypto.randomUUID(), list_id: 'L', name: 'Mælk', qty: null, unit: null, amount_text: null, note: null, key: 'mælk',
     category: 'dairy', position: 0, checked_at: null, checked_by: null, added_by: 'me', created_at: '2026-12-06T10:00:00Z',
-    plan_id: null, plan_day: null, recipe_id: null, cleared_at: null, pending: false, have_at: null, ...over,
+    plan_id: null, plan_day: null, recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null,
+    merged_into_key: null, merged_into_name: null, ...over,
   }
 }
 
@@ -176,5 +177,69 @@ describe('planLines', () => {
     const [l] = week([line('c', 0, 'krydderurter efter eget valg', 'krydderurter')])
     expect(l.note).toBe('dag 2: Quinoasalat · krydderurter efter eget valg')
     expect(l.amount_text).toBeNull()
+  })
+})
+
+describe('families', () => {
+  const veg = { category: 'vegetable', plan_id: 'P' }
+  const cherry = (over: Partial<ListItem> = {}) => item({ ...veg, name: 'Cherrytomater', key: 'cherrytomat', family: 'tomat', qty: 250, unit: 'g', note: 'dag 2', ...over })
+  const beef = (over: Partial<ListItem> = {}) => item({ ...veg, name: 'Bøftomater', key: 'bøftomat', family: 'tomat', qty: 2, unit: null, note: 'dag 4', ...over })
+  const onion = () => item({ ...veg, name: 'Rødløg', key: 'rødløg', family: 'løg', qty: 1 })
+  const label = (p: ListItem) => p.note ?? ''
+
+  it('puts two varieties of one kind under a heading and leaves a lone variety as a plain row', () => {
+    const b = blocks(buildRows([cherry(), beef(), onion(), item({ name: 'Agurk', key: 'agurk', category: 'vegetable' })], true))
+    expect(b.map((x) => (x.kind === 'row' ? x.row.name : `${x.label}: ${x.rows.map((r) => r.name).join(', ')}`)))
+      .toEqual(['Agurk', 'Rødløg', 'Tomater: Bøftomater, Cherrytomater'])
+  })
+
+  it('buys the other varieties as the one picked, showing each part', () => {
+    const items = [cherry(), beef()]
+    const rows = buildRows(items, true)
+    const target = rows.find((r) => r.name === 'Cherrytomater')!
+    const patches = mergePatches(rows, target)
+    expect(patches).toEqual([{ id: items[1].id, patch: { merged_into_key: 'cherrytomat', merged_into_name: 'Cherrytomater' } }])
+    const merged = buildRows(items.map((i) => ({ ...i, ...patches.find((p) => p.id === i.id)?.patch })), true)
+    expect(merged).toHaveLength(1)
+    expect(merged[0].name).toBe('Cherrytomater')
+    expect(partsText(merged[0].parts, label)).toBe('250 g (dag 2) + 2 bøftomater (dag 4)')
+    expect(rowTotal(merged[0])).toBe('ca. 750 g')
+    expect(blocks(merged)[0]).toMatchObject({ kind: 'family', label: 'Tomater' })
+  })
+
+  it('counts pieces of the variety picked when it is bought by the piece', () => {
+    const items = [cherry(), beef()]
+    const rows = buildRows(items, true)
+    const patches = mergePatches(rows, rows.find((r) => r.name === 'Bøftomater')!)
+    const [merged] = buildRows(items.map((i) => ({ ...i, ...patches.find((p) => p.id === i.id)?.patch })), true)
+    expect(rowTotal(merged)).toBe('ca. 3 stk')
+  })
+
+  it('adds plain amounts without guessing when the units already match', () => {
+    const [merged] = buildRows([cherry(), beef({ qty: 300, unit: 'g', merged_into_key: 'cherrytomat', merged_into_name: 'Cherrytomater' })], true)
+    expect(rowTotal(merged)).toBe('550 g')
+  })
+
+  it('reads mixed plan amounts when adding up varieties', () => {
+    const plain = item({ ...veg, name: 'Tomater', key: 'tomat', family: 'tomat', amount_text: '125 g + 2 stk', merged_into_key: 'cherrytomat', merged_into_name: 'Cherrytomater' })
+    const [merged] = buildRows([cherry(), plain], true)
+    expect(rowTotal(merged)).toBe('ca. 600 g')
+  })
+
+  it('splits a merged row back into its varieties', () => {
+    const items = [cherry(), beef({ merged_into_key: 'cherrytomat', merged_into_name: 'Cherrytomater' })]
+    expect(splitPatches(buildRows(items, true))).toEqual([{ id: items[1].id, patch: { merged_into_key: null, merged_into_name: null } }])
+  })
+
+  it('keeps the merge when the plan changes amounts, and brings a new variety in unmerged', () => {
+    const merged = beef({ plan_day: 4, merged_into_key: 'cherrytomat', merged_into_name: 'Cherrytomater' })
+    const wanted: PlanLine[] = [
+      { plan_id: 'P', plan_day: 4, key: 'bøftomat', name: 'Bøftomater', category: 'vegetable', qty: 3, unit: null, amount_text: null, note: 'dag 4' },
+      { plan_id: 'P', plan_day: 5, key: 'tomat', name: 'Tomater', category: 'vegetable', qty: 4, unit: null, amount_text: null, note: 'dag 5' },
+    ]
+    const r = reconcile('P', wanted, [merged])
+    expect(r.update).toEqual([{ id: merged.id, patch: { qty: 3, unit: null, amount_text: null, note: 'dag 4', plan_day: 4 } }])
+    expect(r.insert.map((i) => i.key)).toEqual(['tomat'])
+    expect(r.insert[0]).not.toHaveProperty('merged_into_key')
   })
 })
