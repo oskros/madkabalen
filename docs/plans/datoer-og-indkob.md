@@ -1,350 +1,285 @@
-# Datoer og indkøb
+# Datoer og madplaner
 
-Goal: a meal plan is a set of dinners on real dates, grouped by the shopping trip that feeds them, not one plan per ISO week with dag 1-7. This makes room for push reminders (thaw, pre-prep, shopping day), which need a date on every dinner.
+Goal: a meal plan is a set of dinners on real dates, not one plan per ISO week with dag 1-7. Plans can be any length, skip days, and be changed after they are made. Every dinner has a date, which push reminders (thaw, pre-prep) build on.
 
-Status: design, not built. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once and there is no compatibility layer.
+Status: design, not built. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once, with no compatibility layer.
 
-The Week.tsx and Lists.tsx refactor lands first: shared PageHeader and TabBar, RecipeSheet in its own file, Lists split into ListRows and ListSheets. References below to "Week.tsx" or "Lists.tsx" mean wherever that code lives after the refactor.
+The Week.tsx and Lists.tsx refactor has landed: shared PageHeader and TabBar, RecipeSheet in its own file, and Lists split into ListRows and ListSheets. File:line references below are from before the refactor; follow the code to its new home.
 
 ## 1. Concepts and words
 
 | Concept | Danish UI word | What it is |
 |---|---|---|
-| Dinner | **middag** | One dinner on one date: a main dish, maybe a side. At most one per date per household. |
-| Shopping trip | **indkøb** | A date when the household shops. It covers the dinners from its date up to the day before the next indkøb. |
-| Plan | **plan** | The dinners you made in one go, with their wishes (ønsker) and chat. Mostly internal; users see it only in "Ny plan" and "Ønsker til planen". |
-| Shopping list | **Indkøb** list (exists) | The default list. Plan items land on it, tagged with their indkøb. |
+| Dinner | **middag** | One dinner on one date: a main dish and maybe a side. A household has at most one dinner per date. |
+| Plan | **plan** | The dinners made in one go, with their wishes (ønsker) and chat. In practice this is what you shop for together, so the main tab groups by plan. |
+| Shopping list | **Indkøb** (exists) | The single default list. Plan items land on it when a plan is ready, next to the household's own items, as today. |
 
-How they relate:
-- A plan has many dinners. A dinner belongs to exactly one plan.
-- Dinners are grouped by indkøb from dates alone: a dinner belongs to the latest indkøb dated on or before it. There is no stored link from dinner to shop, so changing a shop's date or deleting a shop regroups everything with no bookkeeping.
-- An ingredient row on the list belongs to one indkøb. A single dinner can draw from two shops: rice from the first, fish from the second.
-- A plan can span two shops (a long plan with a second shop), and one shop can cover dinners from two plans (after "Flere dage", or two short plans).
+There is no separate shopping-trip concept. A plan has many dinners, and each dinner belongs to exactly one plan. Two plans never share a date.
 
-The UI says "indkøb", never "indkøbstur". Shopping is expressed with the verb: "Handl igen tor 17.", "Én gang er nok".
-
-Copy rules: terse, sentence case, no em dashes. Dates are written "ons 16. dec", with the month dropped when it's obvious ("ons 16."). Relative words: "I aften", "I morgen", and weekday names for the next 6 days.
-
-Statuses on an indkøb group:
-- **Forslag**: some of its dinners belong to a plan that isn't ready.
-- **På listen**: every dinner is ready, the rows are on the list, and nothing is bought yet. Shows "12 varer".
-- **Handlet**: `shopped_at` is set.
-- **Foreslået**: a suggested shop the user hasn't accepted. Drawn as a dashed header, never stored.
-- **I dag**: an accent on top of the status when the shop date is today.
+Copy rules: terse, sentence case, no em dashes. Dates are written "ons 16. dec", without the month when it is obvious ("ons 16."). For the coming days use "I aften", "I morgen", then weekday names. Plan headings use a date range: "6.-12. dec, 7 middage".
 
 ## 2. Data model
 
 ### 2.1 Today (what the design relies on)
-- `plans(id, household_id, week text 'YYYY-Www', status draft|locked, settings jsonb, updated_at)`, unique `(household_id, week)` (`a1f3c9d2e7b4:41-49`).
-- `plan_slots(plan_id, day 1..7, main_id, side_id, locked)`, primary key `(plan_id, day)` (`a1f3c9d2e7b4:51-58`).
-- `list_items.plan_id`, `plan_day smallint check 1..7` (`d3a9f1c5e7b2:51-52`). Unique index `(list_id, plan_id, key) where plan_id is not null` (`f2b6d8a4c9e1:30`).
+- `plans(id, household_id, week text 'YYYY-Www', status draft|locked, settings jsonb, updated_at)` is unique on `(household_id, week)` (`a1f3c9d2e7b4:41-49`).
+- `plan_slots(plan_id, day 1..7, main_id, side_id, locked)` has primary key `(plan_id, day)` (`a1f3c9d2e7b4:51-58`).
+- `list_items.plan_id` and `plan_day smallint check 1..7` (`d3a9f1c5e7b2:51-52`), with unique index `(list_id, plan_id, key) where plan_id is not null` (`f2b6d8a4c9e1:30`). There is one row per ingredient per plan, and `plan_day` is the first day that needs it.
 - RLS on `plan_slots` joins `plans` (`a1f3c9d2e7b4:105-107`).
-- Client: `savePlan` upserts plan by `(household_id, week)`, then deletes slots with `day > slots.length` (`src/api.ts:123-141`). `loadPlan(week)` (`src/api.ts:101-121`). `savedWeeks` (`src/api.ts:83-85`).
+- On the client: `savePlan` upserts the plan by `(household_id, week)`, then deletes slots with `day > slots.length` (`src/api.ts:123-141`). `loadPlan(week)` is at `src/api.ts:101-121`; `savedWeeks` at `src/api.ts:83-85`.
 
 ### 2.2 New shape
 
 ```sql
 -- plans: no longer tied to a week
 alter table plans add constraint plans_id_household unique (id, household_id);
-alter table plans alter column week drop not null;           -- dropped in the cleanup phase
 alter table plans drop constraint plans_household_id_week_key;
-alter table plans add column created_at timestamptz not null default now();
+alter table plans alter column week drop not null;            -- dropped in cleanup
+alter table plans add column created_at timestamptz not null default now(),
+                  add column ready_at date;                   -- set when status becomes 'locked', cleared on 'draft'
 
 -- plan_slots: a dinner on a date
 alter table plan_slots add column household_id uuid, add column date date;
 -- backfill (2.4), then:
 alter table plan_slots alter column household_id set not null, alter column date set not null;
 alter table plan_slots drop constraint plan_slots_pkey;
-alter table plan_slots add primary key (household_id, date);  -- the "one dinner per date" rule
+alter table plan_slots add primary key (household_id, date);   -- one dinner per date, enforced by the database
 alter table plan_slots add foreign key (plan_id, household_id) references plans(id, household_id) on delete cascade;
-alter table plan_slots drop constraint plan_slots_day_check;  -- day kept nullable until cleanup, then dropped
-alter table plan_slots alter column day drop not null;
+alter table plan_slots drop constraint plan_slots_day_check;
+alter table plan_slots alter column day drop not null;         -- dropped in cleanup
 create index plan_slots_plan_idx on plan_slots (plan_id, date);
 
--- shops: a shopping date
-create table shops (
-  id           uuid primary key default gen_random_uuid(),
-  household_id uuid not null references households(id) on delete cascade,
-  date         date not null,
-  shopped_at   timestamptz,
-  one_trip     boolean not null default false,  -- "Én gang er nok": stop suggesting a second shop for the dinners it covers
-  created_at   timestamptz not null default now(),
-  unique (household_id, date)
-);
-
--- list rows belong to a shop
-alter table list_items add column shop_id uuid references shops(id) on delete cascade,
-                       add column plan_date date;          -- first dinner date needing the item (replaces plan_day)
-alter table list_items drop constraint list_items_plan_day_check;
-drop index list_items_plan_line;
-create unique index list_items_shop_line on list_items (list_id, shop_id, key) where shop_id is not null;
+-- list rows: first dinner date instead of day number
+alter table list_items add column plan_date date;
+alter table list_items drop constraint list_items_plan_day_check;   -- plan_day dropped in cleanup
 ```
 
 Why these choices:
-- **The primary key `(household_id, date)` is the rule itself.** One dinner per date across all plans is enforced by the database, not the client. Moving a dinner is an update of `date`. The composite foreign key to `plans(id, household_id)` stops a slot from claiming another household's id.
-- **One shop per date.** Two trips on the same day are pointless, and the unique key keeps the "latest shop on or before d" lookup unambiguous.
-- **No `shop_id` on dinners**, because grouping is derived (section 1). Merge and split are then just "delete a shop" and "add a shop".
-- **Status stays on `plans`** (draft or locked) in this design. A shop's display status is derived (section 1) plus `shopped_at`.
-- **`list_items.plan_id` is kept** so a dish swap can still find its rows during the transition. Reconcile is keyed by `shop_id`.
+- **The primary key `(household_id, date)` is the "one dinner per date" rule.** The database enforces it, not the client. Moving a dinner is an update of `date`. The composite foreign key to `plans(id, household_id)` stops a slot from pointing at another household's plan.
+- **The list keeps its current shape.** One row per `(plan, key)` still works, and rows from two open plans with the same key already merge into one row by `buyKey` (`src/lists.ts:155`).
+- **`ready_at`** is the anchor for shelf-life notes (3.1).
 
-### 2.3 Shelf-life data (researched table, values are placeholders)
+### 2.3 Shelf-life data (from the research)
 
-A separate research agent is building the sourced table. This design fixes only its shape and how it's used.
+The research is done and committed in the oar_configs repo at `alembic/data/shelf_life/`: `shelf_life.csv` (432 ingredients), `category_defaults.csv` (22 categories) and `README.md` (method, sources, conflicts, confidence). Meat and fish use typical Danish supermarket pack dates by the user's choice; the original research values are kept in the `.researched.csv` files. The seeding migration reads `shelf_life.csv` and `category_defaults.csv`.
 
 ```sql
 create table ingredient_shelf_life (
-  ingredient_name text primary key references ingredients(name) on update cascade on delete cascade,
-  storage      text not null check (storage in ('fridge', 'room', 'pantry', 'freezer')),
-  fridge_days  smallint check (fridge_days between 0 and 365),
-  room_days    smallint check (room_days between 0 and 365),
-  ripens       boolean not null default false,
-  ripe_days    smallint,   -- keeps this many days once ripe (in its storage)
-  unripe_days  smallint,   -- days a hard one needs to become ripe
-  hint         text check (length(hint) <= 60),   -- shown on the list row, e.g. "Opbevares ikke i køleskab"
-  source       text,       -- citation from the research
-  note         text,
-  reviewed_at  date
+  name              text primary key references ingredients(name) on update cascade on delete cascade,
+  keeps_days        smallint not null check (keeps_days between 0 and 3650),
+  storage           text not null check (storage in ('fridge', 'room', 'pantry', 'freezer')),
+  ripens            boolean not null default false,
+  ripe_keeps_days   smallint check (ripe_keeps_days between 0 and 365),
+  unripe_keeps_days smallint check (unripe_keeps_days between 0 and 365),
+  list_hint         text check (length(list_hint) <= 120),
+  confidence        text not null check (confidence in ('high', 'medium', 'low')),
+  sources           text not null,
+  note              text,
+  check (not ripens or (ripe_keeps_days is not null and unripe_keeps_days is not null))
 );
 
 create table category_shelf_life (
-  category    text primary key,   -- ingredient category: vegetable, fruit, bread, meat, fish, chilled, cheese, dairy, egg, frozen, grain, legume, nut, preserved, spice, oil, other, drinks, ...
-  storage     text not null check (storage in ('fridge', 'room', 'pantry', 'freezer')),
-  fridge_days smallint,
-  room_days   smallint
+  category   text primary key,
+  keeps_days smallint not null,
+  storage    text not null check (storage in ('fridge', 'room', 'pantry', 'freezer')),
+  rationale  text,
+  sources    text
 );
 ```
 
-Effective keep, in one SQL function `shelf_life(p_name text, p_category text)` returning `(keeps_days, ripens, ripe_days, unripe_days, hint)`:
-- **Ingredient row present.** Days come from its `storage`: `fridge` gives `fridge_days`, `room` gives `room_days`, `pantry` and `freezer` give null (unlimited).
-- **Otherwise the category row** in the same way.
-- **Otherwise null** (treated as long-life).
-- **"Opbevares ikke i køleskab" is the researcher's call.** Storage at room temperature (basilikum is the user's example) is a storage choice, so the researcher sets `storage = 'room'` and writes the hint. No code knows about specific herbs.
+The columns match the CSV headers one to one.
 
-`keeps_days` means the largest allowed gap between shop date and dinner date: shop Saturday, keeps 2, so Monday's dinner is fine. The dinner on the shop's own date always fits.
+What the columns mean, per the research README:
+- `keeps_days` is the days after purchase that the item still has reliably good quality when stored as `storage` says.
+- For fruit that ripens, `ripe_keeps_days` is how long a ripe one lasts, and `unripe_keeps_days` is how far ahead a hard one can be bought. The 20 ripening rows are the tomato family, avocado, mango, banan, pære, stone fruit, kiwi, melons and passionsfrugt.
 
-Placeholder category defaults, to replace with the research. The groups follow `storeGroups` in `src/lists.ts:79-93`.
+Effective values come from one SQL function, `shelf_life(p_name text, p_category text)`, which returns `(keeps_days, ripens, ripe_keeps_days, unripe_keeps_days, list_hint)`:
+- If the ingredient has a row, use it.
+- Otherwise use the category row: `coalesce(i.keeps_days, c.keeps_days)`.
+- With neither, return null, which means long-life and never noted.
 
-| Store group | Categories | Placeholder |
-|---|---|---|
-| produce | vegetable, fruit | fridge 5 |
-| bread | bread | room 2 |
-| meat | meat | fridge 2 |
-| meat | fish | fridge 1 |
-| chilled | chilled | fridge 5 |
-| cheese | cheese | fridge 14 |
-| dairy | dairy 7, egg 21 | fridge |
-| frozen | frozen | freezer (unlimited) |
-| pantry | grain, legume, nut, preserved, spice, oil, other | pantry (unlimited) |
-| drinks, household, personal, kids, tools | | pantry (unlimited) |
+The research checked that names match `ingredients.name` exactly. The migration should still fail loudly on any unmatched name rather than skip it.
 
-The research table should cover, at least, the ingredients that most often force or prevent a second shop:
-- Fast herbs and the hardier ones, with the right storage (the user notes persille and mynte keep about a week, basilikum at room temperature, koriander and dild go quickly).
-- Leafy greens, mushrooms, berries, sprouts.
-- Ripening fruit: avocado, mango, pære, fersken, nektarin, banan, kiwi.
-- Minced and whole meat, poultry, fresh fish, shellfish, smoked fish.
-- Fresh cheeses: mozzarella, burrata, ricotta.
-- Long keepers that should not push anything: kartoffel, løg, gulerod, kål, citrus, æble, ingefær, squash, græskar.
-- Bread: fresh, rugbrød, tortilla.
-
-`grocery_items` (`a1f3c9d2e7b4:301-315`) is replaced by `dinner_lines(p_from date, p_to date)`. It returns today's columns plus `date`, `keeps_days`, `ripens`, `ripe_days`, `unripe_days` and `hint`. RLS: both shelf-life tables are readable by authenticated users and writable only by the service role, like `ingredients` (`a1f3c9d2e7b4:24`).
+`grocery_items` (`a1f3c9d2e7b4:301-315`) gets these five columns, plus the dinner date from `plan_slots`. Both shelf-life tables are readable by authenticated users and writable only by the service role, like `ingredients` (`a1f3c9d2e7b4:24`).
 
 ### 2.4 Migrating existing week plans
-- Dinner date: `date = to_date(p.week, 'IYYY-"W"IW') + (s.day - 1)`, which is the Monday of the ISO week plus n-1. Check `to_date` with the ISO pattern on a test row first, for example 2026-W01 and 2025-W53. The old unique week and the 1..7 day range mean no date conflicts are possible.
-- One shop per plan that has slots: `date = min(slot date) - 1`, the Sunday before. Set `shopped_at = now()` when the plan's last date is before today. Current and future locked plans become "På listen", drafts stay "Forslag".
-- `list_items.shop_id` comes from the plan's shop. `plan_date = Monday + plan_day - 1`.
-- Settings: drop `settings.days`, which is now derived from the dinner count. Keep `vegDays`, `veganDays` and `pescDays` as counts per plan.
-- Changelog under Ændret: "Planer følger datoer i stedet for uger." and "Uge-fanen viser middage samlet efter indkøb."
+- Each dinner's date is the Monday of the plan's ISO week plus `day - 1`: `date = to_date(p.week, 'IYYY-"W"IW') + (s.day - 1)`. Check `to_date` on 2026-W01 and 2025-W53 first. Conflicts are impossible because the old schema had one plan per week and days 1..7.
+- `ready_at`: for locked plans, use the plan's first date minus 1.
+- `list_items.plan_date` is the Monday plus `plan_day - 1`.
+- Settings: drop `settings.days`, which becomes the number of dinners. `vegDays`, `veganDays` and `pescDays` stay as counts per plan.
+- Changelog, under Ændret: "Planer følger datoer i stedet for uger." and "Uge-fanen hedder nu Madplan."
 
-### 2.5 RLS
-- `plan_slots`: `household_id = my_household()` directly, with no join. Faster, and realtime can filter on `household_id` (today it filters on `plan_id`, `src/usePlan.ts:128`).
-- `shops`: the "own household" policy, as on `shopping_lists` (`d3a9f1c5e7b2:125`). Add `shops` to the `supabase_realtime` publication.
-- `plan_candidates`, `dinner_lines` and `recipe_cards` stay security definer and keep their `my_household()` guard.
+### 2.5 RLS and realtime
+- `plan_slots`: `household_id = my_household()` directly, with no join. Realtime can then filter on `household_id`; today it filters on `plan_id` (`src/usePlan.ts:128`).
 - The chat edge function reads `plan_slots` with the user's client (`supabase/functions/chat/index.ts:80`), so the new policy applies there too.
 
-## 3. Algorithms
+## 3. Shelf-life notes (the only mechanic)
 
-All pure TypeScript in a new `src/shops.ts`, tested like `grocery.ts`. The server only stores dates.
+Everything lands on the Indkøb list when a plan is ready, as today. A row only gets an extra note when a dinner it serves is too far from the day you shop.
 
-### 3.1 Grouping dinners into shops
-`groupOf(dinnerDate) = shops.filter(s => s.date <= dinnerDate).maxBy(date)`. A dinner with no shop on or before it (cannot happen after create, but can after a delete) shows in a group headed "Mangler indkøb" with a "Handl ons 16." button.
+### 3.1 From which day
+`shopDay = max(first dinner date - 1, ready_at)`.
 
-### 3.2 Assigning ingredients to shops
-Input:
-- Needs: `{key, date, amount, keeps, ripens, ripe_days, unripe_days, frozen}` per recipe line, after the frozen-fish swap (3.4).
-- The household's open (not handlet) shops, plus any suggested ones.
+- The day before the first dinner is the latest likely shopping day, and it matches the create flow's defaults (plan on Monday, start Wednesday, shop Tuesday). Counting from there means a note appears only when the item would not keep even if you shop as late as is reasonable. That keeps the notes rare.
+- `ready_at` covers a plan made for tonight.
+- Both are stored values, so notes do not drift as the days pass.
 
-Rule: each need goes on the **earliest** shop `s` with `s.date <= date` and `date - s.date <= keeps`, where null means unlimited. Earliest means:
-- one pack of carrots instead of two,
-- the second trip stays small (only what would not keep),
-- long-life and pantry items fall on the first shop with no special case.
+### 3.2 Rule
+For each list row (an `Item` from `buildList`, `src/grocery.ts:277`, now carrying the dinner dates that need it), for each dinner date `d` with `k = d - shopDay`:
 
-Then merge per `(shop, key)` with today's `buildList` and `combineMeasures` (`src/grocery.ts:277`, `:213`). `Item.days` becomes `Item.dates`. The row note becomes "man, tor: Lasagne, Fiskefrikadeller" in place of "dag 1 og 3" (`dayLabel`, `src/lists.ts:315-319`).
+- **Long-life** (`keeps_days` null): no note.
+- **Not ripening:** if `k > keeps_days`, the row is late for `d`.
+- **Ripening:**
+  - If the recipe line says hård, fast, grøn or umoden (green mango salad), treat the item as not ripening.
+  - `k <= ripe_keeps_days`: fine, no note.
+  - `ripe_keeps_days < k <= unripe_keeps_days`: buy it hard for `d`.
+  - `k > unripe_keeps_days`: the row is late for `d`.
+- **Frozen fish:** if the household has frozen fish turned on and the row is frozen (`frozenKeys`, `src/frozen.ts:35-42`, name ends in ", frost"), add no note.
 
-Needs with no shop that fits are "uncovered" and feed 3.3. Shops that are handlet are left out, except for needs dated before the next open shop: those can only go on a handlet shop and show up as "N nye varer til i aften".
+Note text, added after the existing dish note from `dayLabel` (`src/lists.ts:315-319`, which becomes date-based: "man, tor: Lasagne, Fiskefrikadeller"). Only the earliest late or hard date is named:
+- Late: "Til tor 17., holder ikke så længe"
+- Hard: "Til lør 16.: køb den hård", or "Til lør 16.: køb dem faste" when `ingredients.family = 'tomat'`
+- If every dinner on the row is hard, the date is dropped: "Køb den hård"
 
-Ripening fruit, for a need at offset `k = date - shop.date`:
-- If the recipe line says hård, fast, grøn or umoden (green mango salad): treat it as not ripening and use `keeps_days`.
-- `k <= ripe_days`: buy ripe.
-- `unripe_days <= k <= unripe_days + ripe_days`: buy hard. It fits the same shop, so no second trip.
-- `ripe_days < k < unripe_days`: buy "næsten moden". It fits.
-- `k > unripe_days + ripe_days`: uncovered.
-- The word "moden" in the recipe line only confirms the fruit must be ripe on the day. A hard fruit bought `k >= unripe_days` ahead satisfies it.
-- List text: if every part of a row has the same ripeness, add a name suffix like the frost suffix (`src/lists.ts:323`): "Avocado, hård", "Mango, moden". If mixed, put it in the note: "2 modne til man, 2 hårde til lør". The storage `hint` from 2.3 is appended to the note.
+The note lives in `list_items.note`, which `planLines` already writes (`src/lists.ts:321-342`). `reconcile` already patches notes on unchecked rows (`src/lists.ts:375-377`). No new list fields or UI. The research's `list_hint` is not shown (Q8).
 
-### 3.3 When to suggest a second shop, and on which date
-- Uncovered needs are intervals `[date - keeps, date]`, where a shop inside the interval covers the need. Shops must also fall after the last existing open shop on or before `date`.
-- Minimum shops is the standard interval-stabbing greedy. Sort the uncovered intervals by right end. Take the earliest uncovered right end `d*` (the first dinner that would spoil) and cover every interval that contains a point in `[max(left ends covered), d*]`. Repeat. This gives the fewest trips.
-- Date for each new shop: the day before `d*` if it is still inside every interval it covers and not before today, otherwise `d*` itself.
-- After placing new shops, rerun 3.2 so items that keep still go on the first shop.
-- **No suggestion when:**
-  - the covering shop has `one_trip`;
-  - the only uncovered items have a freezer fallback (3.4) and the household chose one trip;
-  - every uncovered need is a long-life item (that would be a data bug; log it).
-- The suggestion shows what drives it: "Laks og dild holder ikke til lør. Handl igen tor 17.?" with buttons "Handl igen tor 17." (creates the shop) and "Én gang er nok" (sets `one_trip` on the earlier shop).
-- With `one_trip`, overflow items stay on the first shop with a note:
-  - meat and fish: "frys til lør", which creates a thaw reminder (section 6);
-  - others: "holder måske ikke til lør".
-
-### 3.4 Frozen fish and pantry check
-- **Frozen fish (`households.frozen_fish`).** `frozenKeys` (`src/frozen.ts:35-42`) already turns fish into ", frost" rows with category `frozen`. Category `frozen` has freezer storage (unlimited), so frozen fish never forces a second shop. The thaw set (`thawRecipes`, `src/frozen.ts:44-46`) becomes date-based: thaw the evening before the dinner date.
-- **"Hvad har I allerede?" per shop.** Plan rows land as waiting rows tagged with their shop, as today (`useLists.ts:238`, `pending: true`). The pantry step and the "N nye varer fra madplanen" banner cover only the next open shop. Later shops' rows wait until their shop is next, so you aren't asked about Thursday's dild on Saturday.
-- **"Har" carries over.** A key marked "Har" (`have_at`) on a shop within the last 14 days starts as "Har" on the next shop. Today `startsAsHave` (`src/lists.ts:350`) only covers staples and equipment.
+### 3.3 Where it is computed
+- In a pure function `shelfNotes(items, shopDay, today)` in a new `src/shelf.ts`, called from `planLines`, with unit tests in the style of `grocery.test.ts`.
+- `useGrocery` (`src/Grocery.tsx:76-81`) replaces its `dayOf` map with a date map.
 
 ## 4. Planner changes
 
 Current behaviour that has to change:
-- Slots are keyed by `day` 1..n. Neighbours are `Math.abs(s.day - day) === 1` (`src/planner.ts:36`). Variety looks only at slots in the same week (`:39`, `:71`). Diet days are placed by position 1..`settings.days` (`weekDiets`, `:9-12`, and `dietDays` in `supabase/functions/chat/diet.ts:30`). `resize` cuts days from the end (`:163-173`). `usePlan.create` refuses past weeks (`src/usePlan.ts:105`).
+- Slots are keyed by `day` 1..n, and neighbours are `Math.abs(s.day - day) === 1` (`src/planner.ts:36`).
+- Variety only looks at the slots of the same week (`:39`, `:71`).
+- Diet days are placed by position 1..`settings.days` (`weekDiets` at `:9-12`; `dietDays` in `supabase/functions/chat/diet.ts:30`).
+- `resize` cuts days from the end (`:163-173`).
+- `usePlan.create` refuses past weeks (`src/usePlan.ts:105`).
+- `plan_candidates` excludes recipes from plans saved in the last 28 days (`p.updated_at > now() - 28 days`, `b9c5d3e7a2f8:69-74`).
 
 New:
-- **Dinners keyed by date.** `Slot` gets `date: string` (YYYY-MM-DD) and loses `day`. A helper `dayNo(date)` turns a date into an epoch day number for arithmetic.
-- **Context dinners.** `fillPlan`, `reshuffleDay`, `reshufflePart` and `replaceHidden` take the plan's slots plus the other plans' dinners from first date minus 7 to last date plus 7, as read-only context, treated as locked and stripped before saving. So variety covers the dinners around the plan's dates, across plan boundaries.
-- **Neighbours.** The previous and next dinner in date order, when the gap is 2 days or less.
+- **Dates replace day numbers.** `Slot` gets `date: string` (YYYY-MM-DD) and loses `day`. A helper `dayNo(date)` gives an epoch day number for arithmetic.
+- **Context across plans.** `fillPlan`, `reshuffleDay`, `reshufflePart` and `replaceHidden` receive the plan's slots plus other plans' dinners from 7 days before the plan's first date to 7 days after its last date. These are read-only context: treated as kept and removed again before saving. Variety and protein spacing then work across plan boundaries.
+- **Neighbours.** The previous and next dinner in date order count as neighbours when the gap is 2 days or less. Wednesday and Friday with Thursday skipped are consecutive dinners at home.
 - **Diet days.** `planDiets(slots, settings)` maps dates to ordinals 1..n and calls `dietDays(n, counts, kept)` unchanged.
-- **Recent exclusion.** `plan_candidates` swaps `p.updated_at > now() - 28 days` (`b9c5d3e7a2f8:69-74`) for `s.date between current_date - 28 and current_date + 60`, plus `p_exclude` for the plan being generated. Only dinners of locked plans count, as today.
-- **`resize` becomes `setDates(slots, dates)`.** Dates tapped off remove their dinner (asking first if it's kept), and new dates get empty slots for `fillPlan`.
-- **Behold (`locked`) works as before**, keyed by date. Dinners in the past are never reshuffled; they can only be rated or removed.
-- **Adjusting:**
-  - `moveDay` (`src/usePlan.ts:196`) keeps its drag-reorder of contents across the plan's dates.
-  - New `moveTo(date, newDate)`: a free date moves the dinner and may extend the plan; a date taken in this or another plan swaps the two dishes.
+- **Recent recipes.** `plan_candidates` uses `s.date between current_date - 28 and current_date + 60` over locked plans, instead of `updated_at`. `p_exclude` still covers the plan being generated (`src/api.ts:169`).
+- **Picking dates.** `resize` becomes `setDates(slots, dates)`. A date tapped off removes its dinner; if the dinner was kept (Behold), the app asks first. New dates get empty slots for `fillPlan`.
+- **Behold (`locked`)** works as now, keyed by date. Past dinners are never reshuffled.
+- **Actions:**
+  - `moveDay` (`src/usePlan.ts:196`) keeps the drag-reorder of contents across the plan's dates.
+  - New `moveTo(date, newDate)`: to a free date, the dinner moves (this may extend the plan). To a date taken in this or another plan, the two dishes swap.
   - New `addDates(planId, dates)` and `removeDate(date)`.
 - **Chat.** `agent.ts` tools take `date` instead of `day` (`agent.ts:80`, `:263`), and the prompt lists "Dage der kan ændres: ons 9., fre 11." (`agent.ts:209`). `ChatChange.day` becomes `date` (`src/api.ts:229`).
 
 ## 5. UI
 
-### 5.1 Main tab (today "Uge")
-- **Tab.** Label "Plan" (Q1), Calendar icon. Hash `#plan`, with `#uge` as an alias in `parseHash`.
-- **Removed.** WeekNav and WeekTitle, `navWeeks` and `maxWeeksAhead`, "Denne uge"/"Næste uge", and the stored-week opening rule (`storedWeek` and `weekKey`).
-- **Opening view.** The page always opens scrolled to the group holding today's dinner, or the next upcoming dinner.
-- **Phone layout, top to bottom:**
-  - PageHeader "Plan" with the bell.
-  - **Open groups in date order.** Header row: "Indkøb lør 5. dec", status chip, "12 varer" linking to the list filtered to that shop, and a ⋯ menu ("Skift dato", "Slå sammen med forrige", "Slet indkøb").
-  - **Inside a group, one row per date from its first to its last dinner:** a dinner card as today with "Søn 6." instead of "Dag 1"; a date with no dinner is a thin row "Tir 8. Ingen middag" with a "Tilføj" link; tonight's card is marked "I aften".
-  - **Suggested shop.** A dashed header between dinners: "Foreslået: handl igen tor 17." with the two buttons from 3.3.
-  - **Bottom.** "Ny plan fra ons 16." (primary). For a draft plan the plan tools sit here as today.
-  - **"Tidligere indkøb", collapsed.** One line per past group: "Indkøb 21. nov, 7 middage, 5 af 7 bedømt". Tapping expands it read-only with stars. Load the last 5 groups, then "Vis ældre".
-- **Desktop.** Same groups. Inside a group the dinners lay out as today's grid, wrapping after 7. Empty dates are narrow placeholder tiles.
+### 5.1 Main tab "Madplan"
+- **Tab and route.** Label "Madplan" with the Calendar icon. In `route.ts`, tab id `madplan` and hash `#madplan`. `#uge` and empty hashes map to it.
+- **Removed:** WeekNav and WeekTitle, `navWeeks` and `maxWeeksAhead`, "Denne uge"/"Næste uge", and the stored-week opening rule (`storedWeek` and `weekKey`).
+- **Opening view.** The tab always opens scrolled to the plan holding tonight's dinner, or the next upcoming one. Nothing is remembered.
+- **Phone, top to bottom:**
+  - PageHeader "Madplan" with the bell.
+  - Open plans (any dinner today or later), ordered by first date. Each plan has a header with "6.-12. dec, 7 middage", a status as today ("Forslag" while draft; "Klar" plus a link "Indkøbsliste" once locked), and a ⋯ menu ("Ønsker til planen", "Slet planen").
+  - Inside a plan, one row per date from its first to its last dinner: a dinner card as today, headed "Søn 6." instead of "Dag 1"; a skipped date as a thin row "Tir 8. Ingen middag" with "Tilføj"; tonight's card marked "I aften".
+  - Under the last dinner: "Flere dage". For a draft plan the plan tools follow as today: SettingsLine, "Nye forslag", "Planen er klar".
+  - At the bottom: "Ny plan fra ons 16." (primary).
+  - "Tidligere planer", collapsed: one line per past plan, "21.-27. nov, 7 middage, 5 af 7 bedømt". Tapping expands it read-only with stars and "Bedøm". The last 5 load first, then "Vis ældre".
+- **Desktop.** The same plan groups. Inside each, dinners use today's grid, wrapping after 7. Skipped dates are narrow placeholder tiles.
 - **Empty state.** "Ingen middage planlagt." with "Lav en plan".
+- **Overlapping plans.** Plans are sorted by first date. A dinner added to a skipped date inside another plan's span joins that plan. The create strip starts after the last dinner, so overlap only happens on purpose.
 
 ### 5.2 Create flow ("Ny plan" sheet)
-- **Date strip.** Days shown as weekday letter plus date. It starts the day after the last planned dinner, or today if there are none, and is preselected with 7 days. Tapping a day toggles it, and the strip extends with arrows up to 4 weeks. A date that already has a dinner shows its dish name in small text. Selecting it asks: "Fre 18. har allerede Lasagne. Erstat den?" with "Erstat" and "Behold".
-- **Indkøb line:** "Indkøb tir 15." (the day before the first dinner, not before today). Tapping it opens a small date picker. If an open shop falls 2 days or less before the first dinner, the default is to join it ("Med i indkøbet lør 12.").
-- **Below:** today's wishes collapsed into the SettingsLine summary. The "Dage" stepper goes away.
-- **"Lav planen"** fills the dates. If a second shop is suggested, it appears in the group after generation, not as a question in the sheet.
-- **Save.** RPC `save_plan_dinners(p_plan uuid, p_settings jsonb, p_slots jsonb, p_replace date[])`, so replacing another plan's dinner, upserting and deleting happen in one transaction. A conflict on a date not listed in `p_replace` raises a typed error, and the client shows the replace question.
+- **Date strip:**
+  - Days shown as weekday letter plus date, with a quiet "uge 51" at each Monday.
+  - It starts the day after the last planned dinner (or today), with 7 days preselected.
+  - Tap a day to turn it off or on; arrows extend the strip to 28 days.
+  - A date that already has a dinner shows the dish in small text. Picking it asks "Fre 18. har allerede Lasagne. Erstat den?" with "Erstat" and "Behold".
+- **Wishes below the strip.** Veg, vegan and fish counts, time, avoid and include, folded into the SettingsLine summary. The "Dage" stepper goes away.
+- **"Lav planen"** fills the chosen dates.
+- **Saving.** A new RPC `save_plan_dinners(p_plan uuid, p_settings jsonb, p_slots jsonb, p_replace date[])` does everything in one transaction: delete the replaced dinners in other plans, upsert this plan's dinners, delete its dropped dates, and delete any plan left with no dinners. A date conflict not listed in `p_replace` raises a typed error, and the client then asks the replace question. This replaces the client-side upsert-then-delete in `savePlan`.
 
 ### 5.3 Adjusting
-- **Dinner card or recipe sheet:** Behold, Nyt forslag, Find selv (as today), plus "Flyt til en anden dag" (single-select date strip; a taken date swaps) and "Fjern middagen".
-- **Empty date row:** "Tilføj" adds a dinner to the plan whose dates are nearest and fills it with the planner.
-- **Extend:** "Flere dage" under a plan's last dinner adds the next free dates to the same plan.
-- **Shop ⋯ menu:** "Skift dato" (warns if a dinner moves to the previous group), "Slå sammen med forrige", "Del indkøbet". Handlet shops only offer "Ikke handlet endnu".
-- **Edits to ready or handlet shops are allowed without "Ret i planen".** Reconcile updates unchecked rows only. For a handlet shop, the new dish's items land on the next open shop, or reopen the handlet shop as "Mangler 3 varer" when the dinner comes before the next shop.
+- **Dinner card or recipe sheet:** Behold, Nyt forslag and Find selv as today, plus "Flyt til en anden dag" (the date strip in single-select; a taken date swaps the dishes) and "Fjern middagen".
+- **Skipped date:** "Tilføj" adds a dinner to the plan whose span holds the date (or the nearest earlier plan) and fills it.
+- **"Flere dage":** adds the next free dates to the same plan.
+- **Ready plans (Q6):** add, remove, move and swap work without "Ret i planen". `reconcile` updates only unchecked rows, and new items show as "N nye varer fra madplanen". "Ret i planen" stays as the way back to draft.
 
-### 5.4 Shopping list integration: one Indkøb list with a shop filter
-Keep the single default list. Each plan row carries `shop_id`. The list shows:
-- **"Næste indkøb"** (default): rows of the earliest open shop, plus manual rows (`shop_id is null` means "next trip"). The header reads "Til lør 5. dec".
-- **A chip row above the list**, only when 2 or more shops are open. Tapping a later chip shows its rows read-only, with their pending state.
-- **Checking the last open row of a shop** sets `shopped_at`, shows a toast "Indkøbet er handlet." with undo, and makes the next shop the default view.
-
-Why not one list per shop: it would spawn and delete lists every week, break the learned store order and the Lister overview, and duplicate manual items like milk.
-
-Plumbing:
-- **Feed every open shop.** `usePlanFeed` becomes `useShopFeed` and runs over all open shops, not the viewed week (`App.tsx:99`).
-- **Reconcile keyed by `(shop_id, key)`.** It keeps the "cleared means never re-add" rule.
-- **Grocery data.** `useGrocery` loads `dinner_lines(today - 1, last dinner)` once and splits per shop with `assignShops`.
+### 5.4 Shopping list
+- **No change to the list UI.** One Indkøb list, also used for general household items.
+- **Feed every plan that is ready and not entirely past, not just the plan on screen.** Today `usePlanFeed` runs only for the viewed week (`App.tsx:99`, `src/useLists.ts:247-258`), and that becomes visible once several plans are shown at once.
+- **Row notes use dates ("man, tor: ...") plus the shelf-life note from section 3.**
+- **The pantry step "Hvad har I allerede?"** is unchanged and runs per plan as rows arrive.
 
 ### 5.5 Ratings, Notifications, week numbers
-- **Review prompts move from per week to per indkøb group.** Due when the group's last dinner is past and its plan was ready. Text: "Hvordan var middagene 6.-12. dec?". Dismiss key per shop id.
-- **"Bedøm retterne"** sits on each past group.
+- **Review prompts become per plan instead of per week.** A plan is due once its last dinner is past and the plan was ready. Text: "Hvordan var middagene 6.-12. dec?". The dismiss key becomes `review-dismissed-{household}-{planId}`. `useReviews` loads the last 8 past plans' dinners in one query, and `ReviewSheet` takes a plan id.
 - **`hadInPlan(recipeId, beforeWeek)`** becomes `hadBefore(recipeId, today)` on `plan_slots.date < today`.
-- **Delete:** "Slet planen" moves to the plan's ⋯ ("Slet planen, 7 middage").
-- **Week numbers** disappear from headings. The date strip shows a quiet "uge 51" at each Monday.
+- **Delete copy** ("Slet planen for uge N") becomes "Slet planen (7 middage)?".
+- **Week numbers** appear only as the quiet "uge 51" in the date strip.
 
 ## 6. Push reminders on top
 
-Household time zone Europe/Copenhagen; new `households.dinner_time time default '17:30'`.
+Time zone is Europe/Copenhagen; add `households.dinner_time time default '17:30'`.
 
 | Reminder | When | Text (example) | Source |
 |---|---|---|---|
-| Thaw | 20:00 the evening before | "I morgen: tø laksen op." | frozen rows with a thaw recipe on that date |
-| Pre-prep | dinner time minus `pre_prep_minutes`; 720 or more: 20:00 the evening before; 1440·n: 20:00 n days before; under 720: same day, rounded to the half hour | "I morgen: læg kikærter i blød." | `recipes.pre_prep_minutes` and `pre_prep_note` |
-| Freeze overflow | 20:00 the evening before a "frys til lør" dinner | "I morgen: tag kødet ud af fryseren." | 3.3 overflow notes |
-| Shopping day | 09:00 on the shop date, only "På listen" shops | "I dag: indkøb til 5 middage, 18 varer." | shops plus list rows |
-| Suggested shop | 09:00 on the suggested date, only if accepted | as above | shops |
-| Someone added to a list | immediately | "Mette satte mælk på Indkøb." | list_items insert (Lister plan) |
+| Thaw | 20:00 the evening before | "I morgen: tø laksen op." | frozen rows and the thaw recipes for that date (`thawRecipes`, `src/frozen.ts:44-46`) |
+| Pre-prep | `dinner_time` minus `pre_prep_minutes`; 720 or more: 20:00 the evening before; 1440·n: 20:00 n days before; less than 720: the same day, rounded to the half hour | "I morgen: læg kikærter i blød." | `recipes.pre_prep_minutes` and `pre_prep_note` |
+| Plan starts (Q10) | 18:00 the day before the first dinner, only if the plan's rows are still unchecked | "I morgen starter madplanen. 18 varer på listen." | plan dates and list rows |
+| Someone added to a list | immediately | "Mette satte mælk på Indkøb." | `list_items` insert (already in the Lister plan) |
 
-Infrastructure still missing:
-- **Push subscriptions table:** `push_subscriptions(user_id, household_id, endpoint, p256dh, auth, created_at)` with RLS on the owner. VAPID keys in Supabase secrets.
-- **Service worker.** The PWA uses vite-plugin-pwa's default generated worker (`vite.config.ts:36-56`). Push needs `strategies: 'injectManifest'` with a custom worker handling `push` and `notificationclick`.
-- **Sender:** a `due_reminders(p_from, p_to)` SQL function computing reminders from dates; an edge function `send-reminders` run by `pg_cron` every 15 minutes; a `sent_reminders(kind, ref, date)` dedupe table, so moving a dinner reschedules naturally.
-- **Settings:** per-user on/off for each kind, plus dinner time per household.
-- **iPhone:** web push works only when the app is installed on the home screen. Show "Føj til hjemmeskærm for at få påmindelser" when not standalone.
-- **Permission prompt** only after a user action ("Slå påmindelser til"), never on load.
+Infrastructure still missing (the Lister plan's phase 5, `docs/plans/indkob.md`, only names the reminders):
+- **Subscriptions.** A `push_subscriptions(user_id, household_id, endpoint, p256dh, auth, created_at)` table with owner RLS. VAPID keys go in Supabase secrets.
+- **Service worker.** The PWA uses vite-plugin-pwa's generated worker (`vite.config.ts:36-56`). Push needs `strategies: 'injectManifest'` with a custom worker that handles `push` and `notificationclick` (opening `#madplan` at the date).
+- **Sender:** a SQL function `due_reminders(p_from, p_to)` that computes reminders from dates; an edge function `send-reminders` run by `pg_cron` every 15 minutes; a `sent_reminders(kind, ref, date)` dedupe table. Nothing is queued ahead, so moving a dinner moves its reminders.
+- **Settings.** Per-user on/off per kind (thaw and pre-prep, plan start, list changes), and dinner time per household, under Indstillinger.
+- **iPhone.** Push only works when the app is installed on the home screen. Show "Føj til hjemmeskærm for at få påmindelser" when not standalone.
+- **Permission.** Ask only after "Slå påmindelser til", never on load.
 
 ## 7. Phased delivery
 
-Riskiest assumptions first: (a) shelf-life suggestions would be noisy, (b) the migration loses or shifts data, (c) the main-tab grouping confuses people.
+Every push to `main` deploys, so each phase must ship on its own. The riskiest assumptions go first: (a) shelf-life notes would be noisy; (b) the migration loses or shifts data; (c) grouping by plan without week numbers confuses people.
 
-**Phase 0: Check the shop suggestion on real plans (no user change).** `src/shops.ts` with `assignShops` and `suggestShops`, unit tests, placeholder shelf-life fixtures, and a read-only script over every existing locked plan reporting how many 7-day plans would get a second shop and which items drive it. Acceptance: fewer than about 40% of 7-day plans get a suggestion, and every driving item is plausibly perishable.
+**Phase 0: Count the notes (no user change).** Write `src/shelf.ts` with `shelfNotes` and tests, using the research CSVs as fixtures. A read-only script runs it over every existing locked plan, using dates from the 2.4 rule and `shopDay` from 3.1, and reports per plan the rows with a "holder ikke" note, the rows with "køb den hård", and the top 20 ingredients causing notes. Acceptance: the median 7-dinner plan has 2 or fewer "holder ikke" notes, and the top causes are plausibly perishable. If not, adjust the anchor or hide notes for `confidence = 'low'` before building any UI.
 
-**Phase 1: Dates under the hood.** Migration 2.2 and 2.4 minus the shop UI. The client reads and writes dates; the UI still shows weeks and "Dag n". Acceptance: every existing plan renders identically; a second dinner on a used date fails in SQL; the shopping list is unchanged; tests pass; row counts match.
+**Phase 1: Dates under the hood.** Migration 2.2 and 2.4. The client reads and writes dates. The UI still shows weeks (derived from dates) and "Dag n". The chat keeps `day` in sync. Acceptance: every existing plan renders the same as before; a second dinner on a used date fails in SQL; the shopping list is unchanged; `plan_slots` row counts match; tests pass.
 
-**Phase 2: Dated plans, grouped by shop.** Main tab per 5.1, create flow per 5.2 (one shop per plan, no shelf life yet), list chips per 5.4, `useShopFeed`, planner context and neighbours, `plan_candidates` by date, reviews per group, WeekNav removed, `#plan` route, chat on dates. Acceptance: the Wednesday-to-Sunday-week-after example with Thursday and Tuesday off shows 10 dinners in one group; a new plan defaults to the day after the last dinner; a taken date asks to replace; the list shows only the next shop's rows plus manual rows; checking the last row sets "Handlet"; past groups collapse.
+**Phase 2: Dated plans on the Madplan tab.** Everything visible from section 5 except adjusting: 5.1, the 5.2 create flow and RPC, feeding all ready plans (5.4), and plan reviews (5.5). Section 4's planner context, neighbours and recent window. Chat on dates. WeekNav removed. `#madplan`. Acceptance: planned on a Monday, a plan for Wednesday to Sunday the week after, with Thursday and Tuesday off, shows 10 dinners in one group with two "Ingen middag" rows; a new plan defaults to the day after the last dinner; picking a taken date asks to replace; two ready plans both feed the list; past plans collapse; review prompts name date ranges. Changelog and a release.
 
-**Phase 3: Adjusting.** Move, add and remove a dinner; "Flere dage"; shop "Skift dato", "Slå sammen", "Del indkøbet"; edits to ready and handlet shops. Acceptance: at most one dinner per date, rows move to the right shop, checked rows are never touched.
+**Phase 3: Adjusting.** Move, add and remove a dinner, "Flere dage", and changes to ready plans without unlocking. Acceptance: after each action there is at most one dinner per date; only unchecked rows change; new items show as "nye varer".
 
-**Phase 4: Shelf life and second shop.** The researched tables, `shelf_life()`, `dinner_lines` with keep columns, earliest-valid assignment, suggestion UI, `one_trip`, ripeness texts, storage hints, freeze-overflow notes. Acceptance: fish on day 8 of a 10-dinner plan suggests "Handl igen" the day before; "Én gang er nok" removes it and adds "frys til ..."; frozen-fish households get no fish-driven suggestion; avocado for day 5 reads "Avocado, hård".
+**Phase 4: Shelf-life notes.** Seed the tables from 2.3. `shelf_life()`, extra `grocery_items` columns, and notes in `planLines`. Acceptance: koriander for a dinner 5 days after `shopDay` reads "Til ..., holder ikke så længe"; avocado 5 days out reads "køb den hård"; tomatoes read "køb dem faste"; a household with frozen fish gets no fish notes; phase 0's counts hold on live data.
 
-**Phase 5: Push.** Infrastructure per section 6, then thaw and pre-prep, then shopping day, then list changes. Acceptance: a reminder arrives once at the right local time; moving the dinner moves it; turning a kind off stops it; it works on an installed iPhone app.
+**Phase 5: Push.** Section 6 infrastructure, then thaw and pre-prep, then plan start, then list changes. Acceptance: a reminder arrives once, at the right local time; moving the dinner moves it; turning a kind off stops it; it works in an installed iPhone app.
 
-**Phase 6: Cleanup.** Drop `plans.week`, `plan_slots.day`, `list_items.plan_day`, and `plans.status` if Q6 says so. Delete the week helpers and `src/WeekNav.tsx`.
+**Phase 6: Cleanup.** Drop `plans.week`, `plan_slots.day` and `list_items.plan_day`. Delete the week helpers in `src/week.ts` and `src/WeekNav.tsx`.
 
 ## 8. Open questions (each with a recommended answer)
 
-1. **Tab name?** Recommend "Plan".
-2. **Ingredient on the earliest or latest shop that keeps it?** Recommend earliest.
-3. **Mark a shop "Handlet" automatically when its last row is checked?** Recommend yes, with undo and "Ikke handlet endnu".
-4. **Default shop date for a new plan?** Recommend the day before the first dinner, not before today; join an open shop 2 days or less before the first dinner.
-5. **Dinner time for reminders?** Recommend one household setting, default 17:30.
-6. **Keep "Planen er klar"?** Recommend keeping it in phases 2-3; revisit after phase 3.
-7. **Where do manual items go?** Recommend `shop_id null`, shown with the next shop.
-8. **Ripening fruit:** buy hard and mark it on the list rather than forcing a second shop. Recommend yes.
-9. **Neighbour rule over skipped days?** Recommend a gap of 2 days or less counts.
-10. **Can past dinners be edited?** Recommend rating and removing only.
-11. **Show week numbers anywhere?** Recommend only as a quiet "uge 51" in the date strip.
-12. **Maximum plan length?** Recommend a 28-day strip and no hard cap on dinners.
-13. **Freezer fallback for meat and fish with "Én gang er nok"?** Recommend yes, meat and fish only.
-14. **Learn the shopping weekday?** Recommend not now.
+1. **Dinner time for reminders?** Recommend one household setting, default 17:30, with no times per dinner.
+2. **Ripening fruit: note "køb den hård" for later dinners?** Recommend yes. Trust `unripe_keeps_days` as researched.
+3. **Neighbour rule over skipped days?** Recommend that a gap of 2 days or less counts as neighbours.
+4. **Can past dinners be edited?** Recommend only rate and remove; no shuffle or move.
+5. **Week numbers anywhere?** Recommend only the quiet "uge 51" in the date strip.
+6. **Can a ready plan be changed without "Ret i planen"?** Recommend yes for add, remove, move and swap, since only unchecked rows change. Keep "Ret i planen" for going back to draft.
+7. **Shelf-life anchor?** Recommend `max(first dinner - 1, ready_at)` (3.1). Revisit if phase 0 shows noise.
+8. **Show the research's storage tips (`list_hint`, e.g. "Opbevares ikke i køleskab") on list rows?** Recommend not yet. Store them for later.
+9. **Late fish in households without frozen fish: "Til tor 17.: køb den frossen" instead of "holder ikke så længe"?** Recommend yes, for fish in `soldFrozen` (`src/frozen.ts:4-9`).
+10. **"I morgen starter madplanen" push?** Recommend yes, in phase 5 after thaw and pre-prep.
+11. **Should a late item get its own list row with its own amount?** Recommend no. One row per ingredient per plan, with the note.
+12. **Date strip length?** Recommend 28 days and no cap on dinners.
+13. **Learn the household's shopping weekday to pick defaults?** Recommend no.
+14. **Use low-confidence rows (83 of 432) for notes?** Recommend yes. Phase 0 shows whether they add noise.
 
 ## 9. What we would not do
-- A month or calendar grid view; the grouped list is the calendar.
-- Lunches or more than one dinner per date.
-- A list per shop, or per-store routing of items.
+- **A shopping-trip entity** (indkøb dates, statuses, trip suggestions, per-trip list filters): the plan already is what people shop for together, and a note on the row covers late perishables.
+- A month or calendar grid view; the grouped plans are the calendar.
+- Lunches, or more than one dinner per date.
+- A second list for plan items, or per-store routing.
 - Fridge inventory or leftover tracking.
-- Per-household shelf-life overrides or learning from what spoiled.
+- Per-household shelf-life overrides, or learning from what spoiled.
 - Learning the shopping weekday, or reading the device calendar.
-- Server-side planning; the planner stays in the client.
-- Keeping week-based compatibility code (UAT allows the break).
+- Planning on the server; the planner stays in the client.
+- Keeping week-based compatibility code or old client state (UAT allows the break).
 - Time zones other than Europe/Copenhagen.
-- Push before phase 2 is stable; reminders on wrong dates are worse than none.
-- A stored dinner-to-shop link; grouping stays derived from dates.
-- Prices or "cheapest day to shop".
+- Push before phase 2 is stable; a reminder on the wrong date is worse than none.
+- Freezing advice beyond the existing frozen-fish setting.
+- Prices.
