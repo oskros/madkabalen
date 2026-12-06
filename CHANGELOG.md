@@ -21,6 +21,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Navigationen har nye ikoner og viser kun navnet på den fane, du er på.
 
 ### Rettet
+- Tid, antal og næring står ikke længere som ingredienser i ældre opskrifter.
 - Navnefeltet under Familie står på samme linje som Navn på smalle skærme.
 - Valgte knapper og chips er tydelige i mørk tilstand, ens overalt.
 - Når du rydder én købt vare, står der "1 vare ryddet", ikke "1 varer".

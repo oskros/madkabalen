@@ -136,6 +136,8 @@ const driedOrFresh = new Set(['timian', 'rosmarin', 'oregano', 'merian'])
 
 export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; lines: string[] }
 
+// Recipe articles mix cooking time, servings, nutrition and tips into the ingredient list.
+export const isMetaLine = (raw: string) => /^(tid|antal( personer)?|energi pr\.[^:]*|fordelt på|tip|prøv også)\s*:/i.test(raw.trim())
 const junk = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
 
 // Products close enough to buy as one: the list shows the one that covers every recipe in the group.
@@ -283,7 +285,7 @@ const onePerPerson = new Set([
 export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>, people?: number): Item[] {
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
-    if (!l.raw?.trim() || junk.test(l.raw.trim())) continue
+    if (!l.raw?.trim() || junk.test(l.raw.trim()) || isMetaLine(l.raw)) continue
     byRecipe.set(l.recipe_id, [...(byRecipe.get(l.recipe_id) ?? []), l])
   }
 
