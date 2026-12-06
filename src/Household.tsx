@@ -272,7 +272,7 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
   if (!sources.length) return null
   return (
     <div className="card stack">
-      <strong>Kilder i forslag</strong>
+      <strong>Opskriftskilder</strong>
       <p className="hint" style={{ margin: 0 }}>Hvor tit hver side kommer med, når vi foreslår retter. Store sider fylder ikke mere, bare fordi de har flest opskrifter. Aldrig gælder kun forslag, så I kan stadig finde retterne under Opskrifter.</p>
       <ul className="sources">
         {sources.map((s) => {
