@@ -5,6 +5,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- "Har du nok af?" samler nu krydderier, olie, eddike, bouillon og fond, honning, hvidløg og tahin, så indkøbslisten kun viser det, du skal købe.
+- Noterne om, hvad der skal forberedes i forvejen, er korte og til at skimme, og stavefejl som "Råsyl" er rettet.
 - "Nyt i version" står øverst under Indstillinger.
 - Opskriftskilder forklarer reglen præcist: en sides andel af forslagene følger kvadratroden af dens antal opskrifter.
 - Appen henter selv den nyeste version, når du vender tilbage til den, også hvis fanen har stået åben.

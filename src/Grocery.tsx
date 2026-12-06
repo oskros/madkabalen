@@ -8,6 +8,7 @@ import { supabase } from './supabase'
 import { displayName } from './Week'
 import { weekNumber } from './week'
 import { hiddenParts, withoutHidden } from './hidden'
+import { isStaple } from './staples'
 import type { Recipe } from './types'
 
 const groups: { label: string; tone: string; categories: string[] }[] = [
@@ -15,10 +16,7 @@ const groups: { label: string; tone: string; categories: string[] }[] = [
   { label: 'Kød og fisk', tone: 'meat', categories: ['meat', 'fish'] },
   { label: 'Mejeri og æg', tone: 'dairy', categories: ['dairy', 'egg'] },
   { label: 'Kolonial', tone: 'pantry', categories: ['grain', 'legume', 'nut', 'other'] },
-  { label: 'Krydderier og olie', tone: 'spice', categories: ['spice', 'oil'] },
 ]
-
-const staples = new Set(['salt', 'peber', 'sort peber', 'flagesalt', 'olie', 'olivenolie', 'rapsolie', 'sukker'])
 
 const cache = createGroceryCache({ lines: api.groceryLines, checks: api.groceryChecks })
 
@@ -67,8 +65,8 @@ export function useGrocery(plan: Plan | null, servings: number, people: number) 
       .filter((d) => d.parts.length > 0)
   }, [lines, plan, servings, people])
 
-  const toBuy = items.filter((i) => !staples.has(i.key) && i.category !== 'equipment')
-  const pantry = items.filter((i) => staples.has(i.key))
+  const toBuy = items.filter((i) => !isStaple(i) && i.category !== 'equipment')
+  const pantry = items.filter((i) => isStaple(i) && i.category !== 'equipment')
   const tools = items.filter((i) => i.category === 'equipment')
   const done = toBuy.filter((i) => checked.has(i.key)).length
 
@@ -192,7 +190,7 @@ function ItemList({ items, checked, toggle }: { items: Item[]; checked: Set<stri
   return (
     <ul className="rows">
       {items.map((i) => (
-        <li key={i.key} className={`row${checked.has(i.key) ? ' done' : ''}${staples.has(i.key) ? ' staple' : ''}`}>
+        <li key={i.key} className={`row${checked.has(i.key) ? ' done' : ''}${isStaple(i) ? ' staple' : ''}`}>
           <label>
             <input type="checkbox" checked={checked.has(i.key)} onChange={() => toggle(i.key)} />
             <span className="row-name">{i.name}</span>
