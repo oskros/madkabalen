@@ -16,7 +16,7 @@ export type RecipeDetail = {
   prep_minutes: number | null
   cook_minutes: number | null
   passive_minutes: number | null
-  ingredients: { item: string }[] | null
+  ingredients: { item: string; group?: string }[] | null
   instructions: string[] | null
   image_url: string | null
   pre_prep_minutes: number | null
