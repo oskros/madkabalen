@@ -5,11 +5,12 @@ import type { Budget, ChatChange, ChatMessage } from './api'
 import { Arrow, Close, Send, Spark } from './icons'
 import { budgetLeftPct } from '../supabase/functions/chat/logic'
 import { undoState } from './chatUndo'
+import { wideQuery } from './media'
 import { displayName } from './recipeText'
 import type { Slot } from './types'
 
 const suggestions = ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']
-const desktop = () => window.matchMedia('(min-width: 760px)').matches
+const desktop = () => window.matchMedia(wideQuery).matches
 
 function useKeyboardInset(panel: RefObject<HTMLElement | null>, open: boolean) {
   useEffect(() => {

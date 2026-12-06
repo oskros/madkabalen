@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import './lists.css'
 import { flushSync } from 'react-dom'
-import { AddSheet, useWide } from './AddSheet'
+import { AddSheet } from './AddSheet'
+import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { Back, Down, More, Plus, Trash } from './icons'
 import {
