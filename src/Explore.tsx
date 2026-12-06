@@ -159,7 +159,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
   return (
     <div className={pick ? 'picker' : undefined}>
       <PageHeader
-        title={pick ? `Find en ret til dag ${pick.day}` : 'Opskrifter'}
+        title={pick ? `Ret til dag ${pick.day}` : 'Opskrifter'}
         trail={pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
       />
 
