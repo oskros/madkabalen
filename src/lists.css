@@ -1,10 +1,8 @@
-.lists-head { min-height: 44px; padding-right: 56px; justify-content: flex-start; gap: 10px; }
-.lists-head .page-title { margin: 0; flex: 1; min-width: 0; }
-.list-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.list-head { gap: 6px; }
+.lists-head .page-head-row { gap: 10px; }
+.list-head .page-head-row { gap: 6px; }
+.list-head .page-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .back-btn { flex: none; margin-left: -10px; }
 @media (max-width: 759px) {
-  .list-head .list-title { font-size: 1.6rem; }
   .list-head .sync-live { font-size: 0; gap: 0; }
 }
 .lists-head .icon-btn.quiet { flex: none; }

@@ -57,10 +57,16 @@ a { color: inherit; }
   padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 96px);
 }
 
-/* header */
-.week-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.week-title { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin: 0; }
-.week-sub { color: var(--muted); margin: 6px 0 0; }
+/* page header */
+.page-head-row { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -2px; padding-right: 56px; }
+.page-title { flex: 1; min-width: 0; margin: 0; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.page-sub { margin: -2px 0 0; padding-right: 56px; color: var(--muted); font-size: 0.86rem; }
+@media (min-width: 760px) {
+  .page-title { font-size: 2.2rem; line-height: 1; }
+  .page-sub { margin-top: 6px; font-size: 1rem; }
+}
+@media (min-width: 760px) { .phone-only { display: none !important; } }
+@media (max-width: 759px) { .desk-only { display: none !important; } }
 .week-nav { display: flex; gap: 4px; }
 
 .icon-btn {
@@ -210,7 +216,6 @@ textarea { min-height: 96px; resize: vertical; }
 .row.staple .row-name { color: var(--muted); }
 
 /* household */
-.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .link-btn { background: none; border: 0; padding: 8px 0; color: var(--muted); font-size: 0.92rem; text-decoration: underline; text-underline-offset: 3px; }
 .danger-zone { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); }
 
@@ -377,7 +382,6 @@ textarea { min-height: 96px; resize: vertical; }
 @keyframes swap { from { opacity: 0; transform: translateX(12px); } }
 .empty-week { margin-top: 32px; color: var(--muted); }
 
-.week-title { font-size: 2.2rem; }
 .icon-btn:disabled { opacity: 0.35; cursor: default; }
 .week-strip { display: flex; gap: 6px; overflow-x: auto; margin: 14px -20px 0; padding: 0 20px 2px; scrollbar-width: none; }
 .week-strip button {
@@ -402,7 +406,6 @@ textarea { min-height: 96px; resize: vertical; }
 .result-count { margin-top: 14px; }
 
 @media (min-width: 760px) {
-  .week-title { font-size: 2.6rem; }
   .days {
     grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 12px; margin-top: 16px;
     grid-auto-rows: auto 1fr auto; min-height: 15rem;
@@ -447,7 +450,6 @@ textarea { min-height: 96px; resize: vertical; }
 .app { position: relative; }
 .bell { position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 16px; z-index: 5; border-color: var(--line); background: var(--raised); }
 .bell .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #e0322b; box-shadow: 0 0 0 2px var(--raised); }
-.week-head, .page-head, .grocery-head { padding-right: 56px; }
 .week-header { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .week-nav-row { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
 .week-nav-row .week-strip { flex: 1; margin: 0; padding: 2px; }
@@ -683,7 +685,7 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
 .next-dish strong { font-weight: 650; }
 
 /* compact week header and settings summary on phones */
-.week-compact, .settings-summary { display: none; }
+.settings-summary { display: none; }
 .day .diet-day { display: none; }
 .day .diet-note { margin-left: -3px; font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .settings-summary {
@@ -695,12 +697,11 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
 @media (hover: hover) { .settings-summary:hover { border-color: var(--muted); } }
 @media (max-width: 759px) {
   .week-header { padding-bottom: 0; border-bottom: 0; }
-  .week-header .week-head, .week-header .week-nav-row { display: none; }
-  .week-compact { display: block; padding-right: 56px; }
-  .week-compact-row { display: flex; align-items: center; margin: -2px 0 0 -10px; }
-  .week-compact-row .icon-btn { width: 40px; height: 40px; }
-  .week-compact-title { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin: 0; white-space: nowrap; }
-  .week-compact-sub { margin: -2px 0 0 30px; color: var(--muted); font-size: 0.86rem; }
+  .week-header .week-nav-row { display: none; }
+  .week-header .page-head-row { gap: 0; margin-left: -10px; }
+  .week-header .page-head-row .icon-btn { width: 40px; height: 40px; }
+  .week-header .page-title { flex: none; white-space: nowrap; }
+  .week-header .page-sub { margin-left: 30px; }
   .plan-tools { margin-top: 8px; padding: 0; border: 0; background: none; }
   .plan-tools .wishes { display: block; }
   .plan-tools .wishes > .btn, .plan-tools .facts { display: none; }
@@ -724,14 +725,14 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
   .scrim { background: rgb(0 0 0 / 0.6); }
 }
 
-.week-compact-title { position: relative; display: inline-flex; align-items: center; gap: 2px; border-radius: 8px; padding: 0 4px; }
-.week-compact-title svg { width: 18px; height: 18px; color: var(--muted); }
-.week-compact-title select {
+.week-pick { position: relative; display: inline-flex; align-items: center; gap: 2px; border-radius: 8px; padding: 0 4px; }
+.week-pick svg { width: 18px; height: 18px; color: var(--muted); }
+.week-pick select {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;
   font: inherit; font-size: 1rem; appearance: none; border: 0;
 }
-.week-compact-title:has(select:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
-@media (hover: hover) { .week-compact-title:hover svg { color: var(--ink); } }
+.week-pick:has(select:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
+@media (hover: hover) { .week-pick:hover svg { color: var(--ink); } }
 
 @media (prefers-color-scheme: dark) {
   .toggle button[aria-pressed='true'] { background: #3e5249; color: var(--ink); }
@@ -743,8 +744,7 @@ body.reordering { overscroll-behavior: none; cursor: grabbing; }
 /* desktop week: header in two rows, all days side by side */
 @media (min-width: 760px) {
   .week-header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 32px; padding-right: 56px; }
-  .week-header .week-head { padding-right: 0; }
-  .week-title { font-size: 2.2rem; }
+  .week-header :is(.page-head-row, .page-sub) { padding-right: 0; }
   .week-header .week-nav-row { flex: 0 1 auto; min-width: 0; margin-top: 0; }
   .week-header .week-nav-row .week-strip { flex: 0 1 auto; }
   .week-bar .plan-tools { margin-top: 14px; padding: 8px 14px; }

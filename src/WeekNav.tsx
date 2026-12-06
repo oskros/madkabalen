@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Down, Left, Right } from './icons'
+import { PageHeader } from './PageHeader'
 import { navWeeks, type SavedWeek } from './Week'
 import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
@@ -13,34 +14,44 @@ function neighbours(week: string, saved: SavedWeek[]) {
   return { nav, prev: [...nav].reverse().find((w) => w < week), next: nav.find((w) => w > week) }
 }
 
-export function WeekTitle({ week, setWeek, saved, note }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[]; note?: string }) {
+export function WeekHeader({ week, setWeek, saved, ready }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[]; ready: boolean }) {
   const { nav, prev, next } = neighbours(week, saved)
   const label = weekLabel(week)
+  const range = weekRange(week)
   return (
-    <div className="week-compact">
-      <div className="week-compact-row">
-        <button className="icon-btn quiet" aria-label="Forrige plan" disabled={!prev} onClick={() => prev && setWeek(prev)}><Left /></button>
-        <h1 className="week-compact-title">
-          <span aria-hidden>Uge {weekNumber(week)}</span>
-          <Down />
-          <select aria-label="Vælg uge" value={week} onChange={(e) => setWeek(e.target.value)}>
-            {nav.map((w) => (
-              <option key={w} value={w}>
-                Uge {weekNumber(w)}, {weekLabel(w).toLowerCase()}
-              </option>
-            ))}
-          </select>
-        </h1>
-        <button className="icon-btn quiet" aria-label="Næste plan" disabled={!next} onClick={() => next && setWeek(next)}><Right /></button>
-      </div>
-      <p className="week-compact-sub">
-        {weekRange(week)}{label !== weekRange(week) ? `, ${label.toLowerCase()}` : ''}{note ? `. ${note}` : ''}
-      </p>
+    <div className="week-header">
+      <PageHeader
+        lead={<button className="icon-btn quiet phone-only" aria-label="Forrige plan" disabled={!prev} onClick={() => prev && setWeek(prev)}><Left /></button>}
+        title={
+          <>
+            <span className="desk-only">Uge {weekNumber(week)}</span>
+            <span className="week-pick phone-only">
+              <span aria-hidden>Uge {weekNumber(week)}</span>
+              <Down />
+              <select aria-label="Vælg uge" value={week} onChange={(e) => setWeek(e.target.value)}>
+                {nav.map((w) => (
+                  <option key={w} value={w}>
+                    Uge {weekNumber(w)}, {weekLabel(w).toLowerCase()}
+                  </option>
+                ))}
+              </select>
+            </span>
+          </>
+        }
+        trail={<button className="icon-btn quiet phone-only" aria-label="Næste plan" disabled={!next} onClick={() => next && setWeek(next)}><Right /></button>}
+        sub={
+          <>
+            <span className="phone-only">{range}{label !== range ? `, ${label.toLowerCase()}` : ''}{ready ? '. Planen er klar' : ''}</span>
+            <span className="desk-only">{range}{ready ? ' Planen er klar.' : ''}</span>
+          </>
+        }
+      />
+      <WeekNav week={week} setWeek={setWeek} saved={saved} />
     </div>
   )
 }
 
-export function WeekNav({ week, setWeek, saved }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[] }) {
+function WeekNav({ week, setWeek, saved }: { week: string; setWeek: (w: string) => void; saved: SavedWeek[] }) {
   const { nav, prev, next } = neighbours(week, saved)
   const strip = useRef<HTMLDivElement>(null)
 

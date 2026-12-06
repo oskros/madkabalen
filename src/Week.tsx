@@ -18,12 +18,12 @@ import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './avoid'
 import { Sheet } from './Sheet'
 import { sizedImage } from './image'
-import { WeekNav, WeekTitle } from './WeekNav'
+import { WeekHeader } from './WeekNav'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
 import { listHash, planList, type Tab } from './route'
 import type { usePlan } from './usePlan'
-import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
+import { isoWeek, shiftWeek, weekNumber } from './week'
 
 type PlanState = ReturnType<typeof usePlan>
 export type SavedWeek = { week: string; status: 'draft' | 'locked' }
@@ -166,16 +166,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
 
   return (
     <>
-      <header className="week-header">
-        <WeekTitle week={week} setWeek={setWeek} saved={saved} note={ready && !past ? 'Planen er klar' : undefined} />
-        <div className="week-head">
-          <div>
-            <h1 className="week-title">Uge {weekNumber(week)}</h1>
-            <p className="week-sub">{weekRange(week)}{ready && !past ? ' Planen er klar.' : ''}</p>
-          </div>
-        </div>
-        <WeekNav week={week} setWeek={setWeek} saved={saved} />
-      </header>
+      <WeekHeader week={week} setWeek={setWeek} saved={saved} ready={ready && !past} />
 
       <div className="week-bar">
         {editable && plan && (
