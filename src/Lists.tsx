@@ -13,14 +13,14 @@ import { PageHeader } from './PageHeader'
 import { listHash, planList } from './route'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
+import { Toast, useTimedValue } from './Toast'
 
 const settleMs = 1500
-const toastMs = 4000
 const tones: Record<string, string> = { produce: 'produce', meat: 'meat', dairy: 'dairy', pantry: 'pantry', bread: 'pantry', frozen: 'dairy', chilled: 'dairy', cheese: 'dairy' }
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-type Toast = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
+type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { menu: ShoppingList } | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
 export function Lists({ state, open }: { state: ListsState; open?: string }) {
@@ -48,20 +48,13 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const addBtn = useRef<HTMLButtonElement>(null)
   const [boughtOpen, setBoughtOpen] = useState(false)
   const wide = useWide()
-  const [toast, setToast] = useState<Toast | null>(null)
-  const toastTimer = useRef<number | undefined>(undefined)
+  const [toast, showToast, hideToast] = useTimedValue<Bought>()
   useEffect(() => {
     if (view.kind !== 'overview') return
     fromOverview.current = false
     setPantry(false)
   }, [view.kind])
 
-  const showToast = (t: Toast) => {
-    clearTimeout(toastTimer.current)
-    setToast(t)
-    toastTimer.current = window.setTimeout(() => setToast(null), toastMs)
-  }
-  useEffect(() => () => clearTimeout(toastTimer.current), [])
   useEffect(() => {
     checkCatalog()
   }, [])
@@ -119,14 +112,12 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
     }
     actionsRef.current.toggle(job.row)
     setTimeout(() => anim?.cancel(), 60)
-    setToast((prev) => {
+    showToast((prev) => {
       const fresh = prev && prev.names.length > 0 ? prev : null
       const names = [...(fresh?.names ?? []), job.row.name]
       const parts = [...(fresh?.parts ?? []), ...job.row.parts]
       return { names, parts, text: `${names.length === 1 ? names[0] : `${names.length} varer`} købt.`, undo: () => actionsRef.current.uncheck(parts) }
     })
-    clearTimeout(toastTimer.current)
-    toastTimer.current = window.setTimeout(() => setToast(null), toastMs)
     collapsing.current = false
     collapseNext()
   }
@@ -134,7 +125,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const clearBought = () => {
     const parts = bought.flatMap((r) => r.parts)
     actions.clear(parts)
-    showToast({ text: `${parts.length === 1 ? '1 vare' : `${bought.length} varer`} ryddet.`, undo: () => actions.restore(parts), names: [], parts: [] })
+    showToast({ text: `${bought.length === 1 ? '1 vare' : `${bought.length} varer`} ryddet.`, undo: () => actions.restore(parts), names: [], parts: [] })
   }
 
   const label = (p: ListItem) => partLabel(p, state.who)
@@ -265,15 +256,10 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
         </>
       ))}
 
-      {toast && (
-        <div className="toast" role="status">
-          <span>{toast.text}</span>
-          <button onClick={() => {
-            toast.undo()
-            setToast(null)
-          }}>Fortryd</button>
-        </div>
-      )}
+      {toast && <Toast text={toast.text} onUndo={() => {
+        toast.undo()
+        hideToast()
+      }} />}
 
       {list && !wide && !inPantry && (
         <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding('')}><Plus />Tilføj</button>

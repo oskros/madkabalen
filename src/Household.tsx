@@ -8,6 +8,7 @@ import './household.css'
 import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
+import { useTimedValue } from './Toast'
 import { levelOf, sourceLevels, withLevel, type SourceWeights } from './sources'
 import { supabase } from './supabase'
 
@@ -26,12 +27,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   const [name, setName] = useState(household.name)
   const [code, setCode] = useState(household.invite_code)
   const [msg, setMsg] = useState<string | null>(null)
-  const [codeMsg, setCodeMsg] = useState<string | null>(null)
-  useEffect(() => {
-    if (!codeMsg) return
-    const t = setTimeout(() => setCodeMsg(null), 4000)
-    return () => clearTimeout(t)
-  }, [codeMsg])
+  const [codeMsg, setCodeMsg] = useTimedValue<string>()
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [typed, setTyped] = useState('')
   const [adults, setAdults] = useState(household.adults)
