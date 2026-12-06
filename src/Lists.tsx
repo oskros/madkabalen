@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import './lists.css'
-import { AddInline, AddSheet, useWide } from './AddSheet'
+import { flushSync } from 'react-dom'
+import { AddSheet, useWide } from './AddSheet'
+import { checkCatalog } from './catalog'
 import { Down, Gear, Plus } from './icons'
 import {
   awaitingCheck, blocks, buildRows, checkedRows, groupOf, guessByStore, onList, partLabel, partsText, rowTotal, sections, storeGroups,
@@ -29,7 +31,8 @@ export function Lists({ state }: { state: ListsState }) {
   }
   const [sheet, setSheet] = useState<null | 'new' | 'edit' | { row: Row } | { family: Block & { kind: 'family' } }>(null)
   const [pantry, setPantry] = useState(false)
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState<string | null>(null)
+  const addBtn = useRef<HTMLButtonElement>(null)
   const [boughtOpen, setBoughtOpen] = useState(false)
   const wide = useWide()
   const [toast, setToast] = useState<Toast | null>(null)
@@ -41,6 +44,29 @@ export function Lists({ state }: { state: ListsState }) {
     toastTimer.current = window.setTimeout(() => setToast(null), toastMs)
   }
   useEffect(() => () => clearTimeout(toastTimer.current), [])
+  useEffect(() => {
+    checkCatalog()
+  }, [])
+
+  const canType = wide && !!list && !pantry && adding === null && sheet === null
+  useEffect(() => {
+    if (!canType) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.defaultPrevented) return
+      if (e.key.length !== 1 || e.key === ' ') return
+      const el = document.activeElement
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable)) return
+      if (document.querySelector('[aria-modal="true"]')) return
+      e.preventDefault()
+      flushSync(() => setAdding(e.key === '/' ? '' : e.key))
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [canType])
+  const closeAdd = () => {
+    setAdding(null)
+    if (wide) addBtn.current?.focus()
+  }
 
   const mine = useMemo(() => items.filter((i) => i.list_id === list?.id), [items, list?.id])
   const visible = useMemo(() => mine.filter(onList), [mine])
@@ -116,6 +142,11 @@ export function Lists({ state }: { state: ListsState }) {
               ))}
               <button className="chip add-chip" onClick={() => setSheet('new')}><Plus />Ny liste</button>
             </div>
+            {list && wide && (
+              <button ref={addBtn} type="button" className="btn small primary add-btn" title="Tryk / for at tilføje" aria-keyshortcuts="/" onClick={() => setAdding('')}>
+                <Plus />Tilføj
+              </button>
+            )}
             {list && <button className="icon-btn" aria-label={`Indstillinger for ${list.name}`} title="Ret listen" onClick={() => setSheet('edit')}><Gear /></button>}
           </div>
 
@@ -126,7 +157,6 @@ export function Lists({ state }: { state: ListsState }) {
             </div>
           )}
 
-          {list && wide && <AddInline key={list.id} state={state} listId={list.id} />}
           {error && <p className="error">{error}</p>}
           {!loaded && !list && <p className="hint">Henter lister…</p>}
           {list && loaded && groups.length === 0 && bought.length === 0 && <p className="hint list-empty">Listen er tom.</p>}
@@ -180,9 +210,9 @@ export function Lists({ state }: { state: ListsState }) {
       )}
 
       {list && !wide && !pantry && (
-        <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding(true)}><Plus />Tilføj</button>
+        <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding('')}><Plus />Tilføj</button>
       )}
-      {adding && list && !wide && <AddSheet state={state} listId={list.id} listName={list.name} onClose={() => setAdding(false)} />}
+      {adding !== null && list && <AddSheet state={state} listId={list.id} listName={list.name} initial={adding} wide={wide} onClose={closeAdd} />}
 
       <div className="bar">
         <div className="bar-inner">

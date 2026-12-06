@@ -66,6 +66,7 @@ export const Hourglass = () => <svg {...base}><path d="M6 3h12M6 21h12M7 3c0 5 1
 export const Clock = () => (
   <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 )
+export const Check = () => <svg {...base}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 export const Close = () => <svg {...base}><path d="M18 6 6 18M6 6l12 12" /></svg>
 export const Plus = () => <svg {...base}><path d="M12 5v14M5 12h14" /></svg>
 export const Bell = () => (

@@ -4,6 +4,15 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Ændret
+- Tilføj-knappen og søgningen virker også på computer; tryk / for at tilføje.
+- Tilføjede varer bliver stående i søgeresultaterne med et tydeligt flueben; ny Færdig-knap.
+
+### Rettet
+- Forslag kommer med det samme og hopper ikke rundt, også offline.
+- Tilføj blinker ikke længere, når den åbner.
+- Chiliflager og flagesalt samles under ét navn på listen.
+
 ## 0.11.0 - 2026-12-06
 
 Hurtigere at tilføje varer, sorter samlet på listen, nye afsnit for Køl, Ost og Frost, og fisk på frost.
