@@ -5,7 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Nyt
-- Lister kan være private eller delte med familien.
+- Lister kan være private eller delte; private følger med, hvis du skifter familie.
 
 ### Ændret
 - Ingredienser i opskrifter er lettere at overskue, med tydelige grupper.
