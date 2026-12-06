@@ -340,8 +340,7 @@ function ListMenu({ list, onClose, onEdit, onNew, onDelete }: {
 }) {
   const [confirm, setConfirm] = useState(false)
   return (
-    <Sheet onClose={onClose} label={list.name}>
-      <h2>{list.name}</h2>
+    <Sheet onClose={onClose} title={list.name}>
       <ul className="merge-pick list-menu">
         <li><button type="button" onClick={onEdit}><span>Ret listen</span><small>Navn og sortering</small></button></li>
         {onNew && <li><button type="button" onClick={onNew}><span>Ny liste</span><Plus /></button></li>}
@@ -455,8 +454,7 @@ function Family({ block, onMerge, onSplit, children }: { block: Block & { kind: 
 
 function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
   return (
-    <Sheet onClose={onClose} label={`Køb én slags ${block.label.toLocaleLowerCase('da-DK')}`}>
-      <h2>Køb én slags</h2>
+    <Sheet onClose={onClose} label={`Køb én slags ${block.label.toLocaleLowerCase('da-DK')}`} title="Køb én slags">
       <p className="hint">Resten af {block.label.toLocaleLowerCase('da-DK')} lægges sammen med den, I vælger.</p>
       <ul className="merge-pick">
         {block.rows.map((r) => (
@@ -532,8 +530,7 @@ function ListSheet({ list, onClose, onSave }: {
   const [byStore, setByStore] = useState<boolean | null>(list ? list.by_store : null)
   const shownByStore = byStore ?? guessByStore(name)
   return (
-    <Sheet onClose={onClose} label={list ? 'Ret listen' : 'Ny liste'}>
-      <h2>{list ? 'Ret listen' : 'Ny liste'}</h2>
+    <Sheet onClose={onClose} title={list ? 'Ret listen' : 'Ny liste'}>
       <form onSubmit={(e) => {
         e.preventDefault()
         if (name.trim()) onSave(name.trim(), shownByStore)
@@ -549,7 +546,7 @@ function ListSheet({ list, onClose, onSave }: {
           </span>
           <input type="checkbox" role="switch" className="switch" checked={shownByStore} onChange={(e) => setByStore(e.target.checked)} />
         </label>
-        <div className="actions" style={{ marginTop: 20 }}>
+        <div className="actions sheet-actions">
           <button type="button" className="btn" onClick={onClose}>Annuller</button>
           <button className="btn primary" disabled={!name.trim()}>{list ? 'Gem' : 'Opret'}</button>
         </div>
@@ -569,8 +566,7 @@ function RowSheet({ row, byStore, label, onClose, onCategory, onRemove, onSplit 
 }) {
   const current = groupOf(row.category).id
   return (
-    <Sheet onClose={onClose} label={row.name}>
-      <h2>{row.name}</h2>
+    <Sheet onClose={onClose} title={row.name}>
       <p className="hint">{[rowTotal(row), partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
       {byStore && (
         <div className="field">
@@ -582,7 +578,7 @@ function RowSheet({ row, byStore, label, onClose, onCategory, onRemove, onSplit 
           </div>
         </div>
       )}
-      <div className="actions" style={{ marginTop: 24 }}>
+      <div className="actions sheet-actions">
         {onSplit && <button className="btn" onClick={onSplit}>Del op</button>}
         <button className="btn danger" onClick={onRemove}>Fjern fra listen</button>
       </div>

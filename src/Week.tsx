@@ -269,10 +269,9 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
         }} />
       )}
       {sheet === 'delete' && plan && (
-        <Sheet onClose={() => setSheet(null)} label="Slet planen">
-          <h2>Slet planen for uge {weekNumber(week)}?</h2>
+        <Sheet onClose={() => setSheet(null)} label="Slet planen" title={`Slet planen for uge ${weekNumber(week)}?`}>
           <p className="hint">Sletter ugens retter og indkøbsliste. Bedømmelser bevares.</p>
-          <div className="actions" style={{ marginTop: 20 }}>
+          <div className="actions sheet-actions">
             <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
             <button className="btn danger-fill" onClick={() => {
               setSheet(null)

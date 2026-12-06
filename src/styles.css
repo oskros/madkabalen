@@ -99,6 +99,7 @@ a { color: inherit; }
 }
 .bar-inner { max-width: 34rem; margin: 0 auto; }
 .actions { display: flex; gap: 8px; margin-bottom: 10px; }
+.sheet-actions { margin-top: 24px; }
 .btn {
   flex: 1; min-height: 48px; padding: 0 16px; border-radius: 999px;
   border: 1px solid var(--line); background: var(--raised); font-weight: 600;
