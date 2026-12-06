@@ -2,6 +2,6 @@
 .diet-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
 .diet-row + .diet-row { border-top: 1px solid var(--line); }
 .diet-row > span { display: grid; gap: 1px; }
-.diet-row small { color: var(--muted); font-size: 0.8rem; }
 .diet-row .stepper { gap: 10px; }
 .diet-row .stepper output { font-size: 1.15rem; }
+.field-label .info-text { display: block; margin-top: 4px; }

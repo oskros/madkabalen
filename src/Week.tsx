@@ -71,7 +71,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
       <div className="week-bar">
         {editable && plan && (
           <section className="plan-tools" aria-label="Planen">
-            <SettingsLine settings={plan.settings} householdAvoid={household.avoid} onOpen={() => setSheet('settings')} />
+            <SettingsLine settings={plan.settings} onOpen={() => setSheet('settings')} />
           </section>
         )}
       </div>
@@ -97,7 +97,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
       {!plan && !loading && !busy && !error && (
         <div className="empty-week">
           <p>{past ? `Der blev ikke lavet en plan for uge ${weekNumber(week)}.` : `Der er ingen plan for uge ${weekNumber(week)} endnu.`}</p>
-          {!past && <button className="btn primary compact" onClick={() => api.lastSettings().then((s) => setSheet({ create: s })).catch(() => setSheet({ create: defaultSettings }))}><Sliders />Lav en plan</button>}
+          {!past && <button className="btn primary compact" onClick={() => api.lastSettings().then((s) => setSheet({ create: s })).catch(() => setSheet({ create: defaultSettings }))}><Sliders />Opret madplan</button>}
         </div>
       )}
       {plan && (
@@ -234,7 +234,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
           householdAvoid={household.avoid}
           title={`Plan for uge ${weekNumber(week)}`}
           hint="Vælg hvor mange dage I skal bruge aftensmad, og hvad der skal tages hensyn til."
-          applyLabel="Lav planen"
+          applyLabel="Generér"
           onClose={() => setSheet(null)}
           onApply={(s) => {
             setSheet(null)
