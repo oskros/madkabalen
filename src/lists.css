@@ -53,7 +53,7 @@
 .tick svg { width: 16px; height: 16px; fill: none; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 150ms ease-out 40ms; }
 .item-tap[aria-checked='true'] .tick { background: var(--kale); border-color: var(--kale); }
 .item-tap[aria-checked='true'] .tick svg { stroke-dashoffset: 0; }
-.gcard.bought { --tone: var(--line); }
+.gcard.bought { --tone: var(--line); border-top-width: 1px; }
 .gcard.bought h2 .link-btn { padding: 0; font-size: 0.84rem; font-weight: 500; }
 
 .toast {

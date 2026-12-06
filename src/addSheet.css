@@ -79,6 +79,7 @@
 }
 .bought-toggle svg { width: 18px; height: 18px; transition: transform 160ms; }
 .bought-toggle[aria-expanded='false'] svg { transform: rotate(-90deg); }
+.gcard.bought.closed { padding-bottom: 12px; }
 .gcard.bought.closed h2 { margin-bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) {
