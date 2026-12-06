@@ -1,6 +1,6 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
-import { costMicroUsd, noUsage, snapshot, type ChatLine, type Change, type Snap } from './logic.ts'
+import { costMicroUsd, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap } from './logic.ts'
 import { converse, persist, Refused, type SlotRow } from './agent.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
@@ -90,9 +90,13 @@ async function handle(req: Request) {
   if (started === -2) return json(429, { error: 'Claude er brugt meget i dag. Prøv igen i morgen.', budget: await budgetOf(userDb) })
   if (started === -3) return json(429, { error: 'Du har brugt dagens Claude-forbrug. Prøv igen i morgen.', budget: await budgetOf(userDb) })
 
-  const { data: home } = await userDb.from('households').select('avoid').eq('id', household).maybeSingle()
+  const { data: home } = await userDb.from('households').select('avoid, source_weights').eq('id', household).maybeSingle()
   const planSettings = plan.settings ?? {}
-  const settings = { ...planSettings, avoid: [...new Set([...(home?.avoid ?? []), ...(planSettings.avoid ?? [])])] }
+  const settings = {
+    ...planSettings,
+    avoid: [...new Set([...(home?.avoid ?? []), ...(planSettings.avoid ?? [])])],
+    offSources: offSources(home?.source_weights),
+  }
 
   const { data: past } = await userDb.from('chat_messages').select('role, content, changes').eq('plan_id', planId).order('created_at', { ascending: false }).limit(10)
   const history = ((past ?? []) as ChatLine[]).reverse()

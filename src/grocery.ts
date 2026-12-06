@@ -143,6 +143,15 @@ const wholeJoint = /(steg|lammekølle|kalkun|^hel kylling|^and|^gås|^hamburgerr
 // Danish tap water is drinkable, so water is never bought.
 const tapWater = /^((kogende|koldt|iskoldt|lunkent|lunt|varmt) )?vand$|^(hanevand|isvand)$/
 
+// Recipes list the kitchen tools they need alongside the food; tools are already in the kitchen, not bought per meal.
+const equipment = new Set([
+  'kødsnor', 'husholdningssnor', 'bambusspyd', 'trætandstikker', 'træspyd', 'tandstikker', 'tærteform', 'bagepapir',
+  'spyd', 'muffinform', 'gryde', 'trægrillspyd', 'bradepande', 'alufolie', 'glas', 'sylteglas', 'cocktailpinde', 'skål',
+  'grillpande', 'støbejernsgryde', 'bambuspind', 'grillspyd', 'isforme', 'ispinde', 'ispindeform', 'isterningebakke',
+  'isterningspose', 'papirforme', 'papirmuffinform', 'runde forme', 'snobrødspinde', 'sprøjtepose', 'form', 'bageform',
+  'køkkenrulle', 'pande', 'springform', 'sukkertermometer',
+])
+
 const measures: Record<string, [string, number]> = { g: ['g', 1], kg: ['g', 1000], ml: ['dl', 0.01], cl: ['dl', 0.1], dl: ['dl', 1], l: ['dl', 10] }
 const spoonsInDl: Record<string, number> = { spsk: 0.15, tsk: 0.05 }
 const spoonsInTbsp: Record<string, number> = { spsk: 1, tsk: 1 / 3 }
@@ -276,7 +285,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         itemText = p.item
       }
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
-      if (!named || tapWater.test(named)) continue
+      if (!named || tapWater.test(named) || (l.name && equipment.has(l.name))) continue
       if (l.list_name && !labels.has(named)) labels.set(named, l.list_name)
       if (wholeJoint.test(named) && amount.qty !== null && (amount.unit === null || amount.unit === 'stk') && factor > 1) {
         amount.qty = Math.max(amount.qty / factor, Math.floor(amount.qty))

@@ -8,3 +8,13 @@
   position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 68px; z-index: 5;
   border-color: var(--line); background: var(--raised);
 }
+.sources { list-style: none; margin: 0; padding: 0; display: grid; }
+.sources li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px;
+  padding: 10px 0; border-top: 1px solid var(--line);
+}
+.sources li:first-child { border-top: 0; padding-top: 2px; }
+.source-name { display: grid; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.source-name small { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+.sources li.off .source-name { color: var(--muted); }
+.sources .toggle button { padding: 6px 11px; }

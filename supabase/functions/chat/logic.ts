@@ -63,6 +63,16 @@ export function cleanHost(x: unknown): string | null {
   return /^[a-z0-9.-]{3,60}$/.test(h) && h.includes('.') ? h : null
 }
 
+export function offSources(weights: unknown): string[] {
+  if (!weights || typeof weights !== 'object' || Array.isArray(weights)) return []
+  return Object.entries(weights).filter(([, v]) => v === 'aldrig').map(([h]) => cleanHost(h)).filter((h): h is string => Boolean(h))
+}
+
+export function withoutOffSources<T extends { host: string | null }>(dishes: T[], off: string[] | undefined): T[] {
+  const skip = new Set(off ?? [])
+  return dishes.filter((d) => !d.host || !skip.has(d.host))
+}
+
 export function weekIds(week: Day[]): Set<string> {
   return new Set(week.flatMap((d) => [d.main?.id, d.side?.id]).filter((x): x is string => Boolean(x)))
 }

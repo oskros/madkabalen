@@ -8,6 +8,7 @@ import { Household } from './Household'
 import { Login, Onboarding, pendingJoinCode } from './Start'
 import { supabase } from './supabase'
 import { usePlan } from './usePlan'
+import { weightsKey } from './sources'
 import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from './Notifications'
 import { Week, type SavedWeek } from './Week'
 import { isoWeek } from './week'
@@ -97,7 +98,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
     sessionStorage.setItem(weekKey, w)
     setWeekState(w)
   }
-  const state = usePlan(household.id, week, household.avoid)
+  const state = usePlan(household.id, week, household.avoid, weightsKey(household.source_weights))
   const grocery = useGrocery(state.plan, household.servings)
   const [saved, setSaved] = useState<SavedWeek[]>([])
   const planKey = `${state.plan?.id}/${state.plan?.status}`
