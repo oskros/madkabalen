@@ -8,7 +8,7 @@ import { fixSpelling } from './spelling'
 import { Clock, External, Hourglass, Pin, Search, Shuffle } from './icons'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
 import { StarRating } from './Stars'
-import { isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
+import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
 import { sizedImage } from './image'
 import type { Recipe } from './types'
@@ -81,8 +81,11 @@ export function RecipeSheet(props: {
     setRating(n)
     api.rate(props.household.id, recipe.id, n, null).catch(() => setRating(recipe.rating))
   }
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings) : []
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
+  const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
+  const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
+  const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   return (
@@ -139,11 +142,11 @@ export function RecipeSheet(props: {
                 <tbody>
                   {lines.map((l, n) => {
                     const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
-                    if (isHeading(l.raw)) return <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment>
+                    if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
                     const { amount, item } = splitAmount(l.raw)
                     return (
                       <Fragment key={n}>
-                        {l.group && l.group !== lines[n - 1]?.group && heading(sentenceCase(l.group))}
+                        {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
                         {hasAmounts
                           ? <tr><td className="amt">{amount}</td><td className="item">{item}</td></tr>
                           : <tr><td className="item">{l.raw.trim()}</td></tr>}

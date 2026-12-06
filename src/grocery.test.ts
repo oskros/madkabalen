@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty, type Line } from './grocery'
-import { sentenceCase, splitAmount } from './grocery'
+import { isMetaLine, sentenceCase, splitAmount } from './grocery'
 
 describe('sentenceCase', () => {
   it('quiets an all-caps heading and keeps a written one as is', () => {
@@ -139,5 +139,16 @@ describe('amount words around the number', () => {
   it('keeps the spoon when it is levelled or heaped', () => {
     expect(parseLine('1 strøget spsk. tahin (sesampasta)')).toMatchObject({ qty: 1, unit: 'spsk', item: 'tahin (sesampasta)' })
     expect(parseLine('2 topfyldte tsk bagepulver')).toMatchObject({ qty: 2 })
+  })
+})
+
+describe('isMetaLine', () => {
+  it('flags article metadata mixed into ingredients', () => {
+    for (const raw of ['Tid: 25 minutter', 'Antal personer: 4-6.', 'Antal: 16 stk.', 'Energi pr. person: 350 kcal.', 'Fordelt på: protein 22%,', 'TIP: Brug ørred', 'Prøv også:'])
+      expect(isMetaLine(raw), raw).toBe(true)
+  })
+  it('keeps real ingredients and group headings', () => {
+    for (const raw of ['Tilbehør: Ris', 'Agurkecreme:', '2 tsk timian', 'Tranebærkompot:'])
+      expect(isMetaLine(raw), raw).toBe(false)
   })
 })
