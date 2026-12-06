@@ -77,8 +77,9 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
         <h1 className="page-title">Indstillinger</h1>
         <button className="icon-btn logout" aria-label="Log ud" title="Log ud" onClick={() => supabase.auth.signOut()}><LogOut /></button>
       </div>
+      <button type="button" className="news-pill" onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
 
-      <div className="household-grid" style={{ marginTop: 24 }}>
+      <div className="household-grid" style={{ marginTop: 20 }}>
         <div className="stack">
         <form
           className="card stack"
@@ -242,7 +243,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
       </div>
 
       <p className="hint app-version">
-        Version {__APP_VERSION__}, testversion. <button type="button" className="version-link" onClick={onNews}>Se hvad der er nyt</button>
+        Version {__APP_VERSION__}, testversion.
       </p>
 
       <div className="bar">
@@ -277,7 +278,11 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
   return (
     <div className="card stack">
       <strong>Opskriftskilder</strong>
-      <p className="hint" style={{ margin: 0 }}>Hvor tit hver side kommer med, når vi foreslår retter. Store sider fylder ikke mere, bare fordi de har flest opskrifter. Aldrig gælder kun forslag, så I kan stadig finde retterne under Opskrifter.</p>
+      <ul className="hint source-rules">
+        <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 4 gange så mange opskrifter giver 2 gange så mange forslag.</li>
+        <li>Mere: 2 gange så mange. Mindre: 0,4 gange så mange.</li>
+        <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
+      </ul>
       <ul className="sources">
         {sources.map((s) => {
           const level = levelOf(weights, s.host)
