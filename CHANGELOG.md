@@ -4,6 +4,10 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Ændret
+- På en computer står Madplan og Indkøbsliste lige ved siden af ugerne i stedet for ude i hjørnet.
+- Det, der skal forberedes i forvejen, står nu som første punkt under "Sådan gør du", og tiden står ved opskriftens øvrige tider.
+
 ## 0.8.0 - 2026-12-06
 
 Roligere farver, og på en computer ser du hele ugen på én gang.

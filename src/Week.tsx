@@ -94,6 +94,15 @@ function duration(m: number) {
   return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
 }
 
+function ahead(m: number) {
+  if (m === 720) return 'Natten over'
+  if (m >= 1440) {
+    const d = Math.round(m / 1440)
+    return d === 1 ? 'Dagen før' : `${d} dage før`
+  }
+  return `${duration(m)} før`
+}
+
 export function host(url: string | null) {
   return safeUrl(url)?.hostname.replace(/^www\./, '') ?? null
 }
@@ -539,13 +548,11 @@ export function RecipeSheet(props: {
           <h2>{displayName(recipe.name)}</h2>
           <div className="recipe-meta">
             {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
+            {detail?.id === recipe.id && detail.pre_prep_minutes ? <span className="prep-meta"><Hourglass />{ahead(detail.pre_prep_minutes)}</span> : null}
             {servings && <span>Til {servings} personer</span>}
             {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
             {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
           </div>
-          {detail?.id === recipe.id && detail.pre_prep_minutes ? (
-            <p className="pre-prep"><Hourglass /><span><strong>Forbered {duration(detail.pre_prep_minutes)} i forvejen.</strong> {detail.pre_prep_note}</span></p>
-          ) : null}
           {props.notice}
 
           {(props.onUse || props.editable) && (
@@ -590,11 +597,14 @@ export function RecipeSheet(props: {
               </table>
             </section>
           )}
-          {detail.instructions && detail.instructions.length > 0 && (
+          {((detail.instructions && detail.instructions.length > 0) || detail.pre_prep_note) && (
             <section className="method">
               <h3>Sådan gør du</h3>
+              {detail.pre_prep_minutes && detail.pre_prep_note ? (
+                <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
+              ) : null}
               <ol className="steps">
-                {splitSteps(detail.instructions).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
+                {splitSteps(detail.instructions ?? []).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
               </ol>
               {props.footer}
             </section>
