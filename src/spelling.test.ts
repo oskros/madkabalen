@@ -7,6 +7,11 @@ describe('fixSpelling', () => {
     expect(fixSpelling('50 g spæde saltblade')).toBe('50 g spæde salatblade')
   })
 
+  it('uses the plural for kerner and kikærter, which are bought by weight', () => {
+    expect(fixSpelling('50 g pinjekerne')).toBe('50 g pinjekerner')
+    expect(fixSpelling('1 dåse kikærte')).toBe('1 dåse kikærter')
+  })
+
   it('keeps the case of the original word', () => {
     expect(fixSpelling('Chiliflage')).toBe('Chiliflager')
     expect(fixSpelling('Saltblade og MOZARELLA')).toBe('Salatblade og MOZZARELLA')
