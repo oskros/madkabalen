@@ -4,6 +4,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Nyt
+- Valgfrie varer uden mængde er markeret med evt. på indkøbslisten.
+
 ### Ændret
 - Info-ikoner åbner en lille boks i stedet for at skubbe teksten ned.
 - Ny plan: kortere tekster, info om tilbehør, Pescetardage og Inkluderede ingredienser. Ugens fravalg er væk; fravalg sættes under Indstillinger.
