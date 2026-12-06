@@ -8,6 +8,7 @@
   --bar-ink: #b5cbbf;
   --bar-active: #ffa8cc;
   --beet: #b02a66;
+  --on-beet: #ffffff;
   --beet-soft: #f5dfe9;
   --kale: #3e6b48;
   --danger: #a33a24;
@@ -31,6 +32,7 @@
     --muted: #9fb0a8;
     --line: #34463f;
     --beet: #e0679a;
+    --on-beet: #2a0f1c;
     --beet-soft: #3d1f2d;
     --bar: #16221e;
     --bar-ink: #9fb0a8;
@@ -354,8 +356,13 @@ textarea { min-height: 96px; resize: vertical; }
 .day-foot .source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .time { display: inline-flex; align-items: center; gap: 4px; }
 .time svg { width: 13px; height: 13px; }
-.pre-prep-mark { display: inline-flex; align-items: center; color: var(--beet); vertical-align: -2px; }
-.pre-prep-mark svg { width: 14px; height: 14px; }
+.prep-alert {
+  display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0; padding: 7px 10px;
+  border: 0; border-radius: var(--radius-s);
+  background: var(--beet); color: var(--on-beet); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
+}
+.prep-alert svg { flex: none; width: 18px; height: 18px; }
+.prep-alert strong { font-weight: 700; }
 .day-actions { display: flex; gap: 4px; }
 .day-actions .icon-btn { width: 34px; height: 34px; }
 .day-actions .icon-btn svg { width: 17px; height: 17px; }
