@@ -120,7 +120,7 @@ a { color: inherit; }
 .btn.danger { color: var(--danger); }
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tab {
-  min-width: 0; background: none; border: 0; padding: 6px 2px; font-size: 0.86rem; color: var(--bar-ink);
+  min-width: 0; text-decoration: none; background: none; border: 0; padding: 6px 2px; font-size: 0.86rem; color: var(--bar-ink);
   display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; white-space: nowrap;
 }
 .tab svg { width: 22px; height: 22px; }

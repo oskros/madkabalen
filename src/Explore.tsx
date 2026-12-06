@@ -9,7 +9,7 @@ import { PageHeader } from './PageHeader'
 import { Sheet } from './Sheet'
 import { StarsShown } from './Stars'
 import type { Recipe } from './types'
-import { CategoryBadge, displayName, host, RecipeSheet, Tabs } from './Week'
+import { CategoryBadge, displayName, host, RecipeSheet } from './Week'
 
 const mealTypes = [
   { value: '', label: 'Alle' },
@@ -263,14 +263,6 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
             </div>
           )}
         </>
-      )}
-
-      {!pick && (
-        <div className="bar">
-          <div className="bar-inner">
-            <Tabs current="opskrifter" />
-          </div>
-        </div>
       )}
 
       {open && (
