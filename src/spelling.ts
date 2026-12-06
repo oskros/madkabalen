@@ -117,7 +117,6 @@ export const corrections: Record<string, string> = {
   karameliserede: 'karamelliserede',
   karameliseret: 'karamelliseret',
   kernemælk: 'kærnemælk',
-  kikærte: 'kikærter',
   kokosflage: 'kokosflager',
   kokus: 'kokos',
   koncentereret: 'koncentreret',
