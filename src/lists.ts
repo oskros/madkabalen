@@ -76,6 +76,8 @@ export const storeGroups: StoreGroup[] = [
   { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'] },
   { id: 'bread', label: 'Brød', categories: ['bread'] },
   { id: 'meat', label: 'Kød og fisk', categories: ['meat', 'fish'] },
+  { id: 'chilled', label: 'Køl', categories: ['chilled'] },
+  { id: 'cheese', label: 'Ost', categories: ['cheese'] },
   { id: 'dairy', label: 'Mejeri og æg', categories: ['dairy', 'egg'] },
   { id: 'frozen', label: 'Frost', categories: ['frozen'] },
   { id: 'pantry', label: 'Kolonial', categories: ['grain', 'legume', 'nut', 'preserved', 'spice', 'oil', 'other'] },

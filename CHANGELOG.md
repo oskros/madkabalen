@@ -4,6 +4,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Ændret
+- Nye afsnit på listen: Køl, Ost og Frost, fx butterdej, feta og ærter.
+
 ## 0.10.0 - 2026-12-06
 
 Lister erstatter indkøbslisten: flere lister, delt live, og madplanen lægger selv varerne på.
