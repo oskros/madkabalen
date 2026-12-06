@@ -218,15 +218,6 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
 }
 
-export async function groceryChecks(planId: string): Promise<Set<string>> {
-  const rows = check(await supabase.from('grocery_checks').select('item').eq('plan_id', planId).eq('checked', true))
-  return new Set(rows.map((r) => r.item))
-}
-
-export async function setGroceryCheck(planId: string, item: string, checked: boolean) {
-  check(await supabase.from('grocery_checks').upsert({ plan_id: planId, item, checked }, { onConflict: 'plan_id,item' }))
-}
-
 export async function rate(householdId: string, recipeId: string, rating: number | null, lastMade: string | null) {
   check(
     await supabase

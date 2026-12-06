@@ -4,15 +4,36 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+## 0.10.0 - 2026-12-06
+
+Lister erstatter indkøbslisten: flere lister, delt live, og madplanen lægger selv varerne på.
+
+### Nyt
+- Lister: flere indkøbslister, fx Indkøb og Byggemarked.
+- Skriv "2 l mælk", og listen forstår mængden.
+- Forslag fra det, I plejer at købe.
+- Se hvem der tilføjede og købte en vare.
+- Fortryd, når du har krydset af eller ryddet købte.
+- Listen opdateres live og virker uden net.
+- Madplanen lægger varer på Indkøb, når planen er klar.
+- "Hvad har I allerede?": vælg det, I har, før resten kommer på listen.
+- Byttes en ret, vises kun de nye varer.
+
+### Ændret
+- Nyheder er delt i farvede afsnit for Nyt, Ændret og Rettet.
+- Lister har sin egen fane. Skiftet mellem Madplan og Indkøbsliste i Uge er væk.
+- Varer fra madplanen viser dagene og retterne, fx "dag 1 og 5: Paneret torsk, Grønne deller".
+- Det, du selv har skrevet, lægges sammen med madplanens vare på én linje.
+
 ### Rettet
 - Dåser og gram af samme vare lægges sammen, fx "2 dåser, ca. 700 g" hakkede tomater.
 - Flåede og mosede tomater står under Kolonial, ikke ved friske tomater.
 - Flere pakker står i flertal, fx "2 dåser".
 - Bønner står efter slags, fx sorte, hvide og kidneybønner.
 - Intet mellemrum før komma i mængder.
-
-### Ændret
-- Nyheder er delt i farvede afsnit for Nyt, Ændret og Rettet.
+- Varer står i ental eller flertal som i butikken, fx Agurk og Kartofler.
+- Tørrede og kogte kikærter og bønner står hver for sig.
+- En skefuld dild eller basilikum og nogle stilke bliver til ét bundt.
 
 ## 0.9.0 - 2026-12-06
 

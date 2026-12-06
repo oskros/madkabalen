@@ -13,34 +13,27 @@ import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from 
 import { NewsSheet, useNews } from './News'
 import { Week, type SavedWeek } from './Week'
 import { isoWeek } from './week'
-import { parseHash, storedView, storedWeek, weekKey, type Tab, type WeekView } from './route'
-
-const viewKey = 'week-view'
+import { parseHash, storedWeek, weekKey, type Tab } from './route'
+import { Lists } from './Lists'
+import { useLists, usePlanFeed } from './useLists'
 
 function applyHash(): Tab {
   const r = parseHash(location.hash)
-  if (r.view) localStorage.setItem(viewKey, r.view)
   if (r.replace) history.replaceState(null, '', r.replace)
   return r.tab
 }
 
 function useRoute() {
   const [tab, setTab] = useState<Tab>(applyHash)
-  const [view, setViewState] = useState<WeekView>(() => storedView(localStorage.getItem(viewKey)))
   useEffect(() => {
     const on = () => {
       setTab(applyHash())
-      setViewState(storedView(localStorage.getItem(viewKey)))
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  const setView = useCallback((v: WeekView) => {
-    localStorage.setItem(viewKey, v)
-    setViewState(v)
-  }, [])
-  return { tab, view, setView }
+  return tab
 }
 
 export default function App() {
@@ -93,7 +86,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 }
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
-  const { tab, view, setView } = useRoute()
+  const tab = useRoute()
   const [week, setWeekState] = useState(() => storedWeek(sessionStorage.getItem(weekKey), isoWeek()))
   const setWeek = (w: string) => {
     sessionStorage.setItem(weekKey, w)
@@ -101,6 +94,8 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   }
   const state = usePlan(household.id, week, household.avoid, weightsKey(household.source_weights))
   const grocery = useGrocery(state.plan, household.servings, household.adults + household.child_ages.length)
+  const lists = useLists(household.id)
+  usePlanFeed(state.plan, grocery.items, grocery.dishOf, grocery.loaded, week < isoWeek(), lists.reload)
   const [saved, setSaved] = useState<SavedWeek[]>([])
   const planKey = `${state.plan?.id}/${state.plan?.status}`
   useEffect(() => {
@@ -118,7 +113,8 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   const [reviewing, setReviewing] = useState<string | null>(null)
   return (
     <main className="app wide">
-      {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} onRated={reloadReviews} view={view} setView={setView} grocery={grocery} />}
+      {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} onRated={reloadReviews} />}
+      {tab === 'lister' && <Lists state={lists} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
       <BellButton count={reviews.filter(isOpen).length + (news.fresh ? 1 : 0)} onClick={() => setShowNotifs(true)} />

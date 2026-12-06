@@ -4,13 +4,12 @@ import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } from './category'
 import { splitSteps } from './steps'
 import { Explore } from './Explore'
-import { Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
+import { Basket, Book, Calendar, Clock, Close, Drumstick, External, Fish, Gear, Hourglass, Leaf, Loader, Pig, Pin, Plate, Plus, Search, Shuffle, Sliders, Sprout, Steak, Trash } from './icons'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { ReviewSheet } from './Notifications'
 import { useReorder } from './reorder'
 import { StarRating, StarsShown } from './Stars'
 import { Chat } from './Chat'
-import { GroceryList, type GroceryState } from './Grocery'
 import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } from './grocery'
 import { lockedCount, missingIncludes, weekDiets } from './planner'
 import { SeasonLine } from './SeasonLine'
@@ -21,7 +20,7 @@ import { sizedImage } from './image'
 import { WeekNav, WeekTitle } from './WeekNav'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Recipe, type Settings } from './types'
-import type { Tab, WeekView } from './route'
+import type { Tab } from './route'
 import type { usePlan } from './usePlan'
 import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
 
@@ -126,16 +125,13 @@ export function navWeeks(saved: SavedWeek[], selected?: string, now = isoWeek())
   return [...weeks].sort()
 }
 
-export function Week({ state, week, setWeek, household, saved, onRated, view, setView, grocery }: {
+export function Week({ state, week, setWeek, household, saved, onRated }: {
   state: PlanState
   week: string
   setWeek: (w: string) => void
   household: Household
   saved: SavedWeek[]
   onRated: () => void
-  view: WeekView
-  setView: (v: WeekView) => void
-  grocery: GroceryState
 }) {
   const { plan, loading, busy, error, swapped } = state
   const [sheet, setSheet] = useState<null | 'settings' | 'delete' | { create: Settings } | { review: string } | { day: number; tab: 'main' | 'side' }>(null)
@@ -163,11 +159,6 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
     localStorage.setItem(hiddenKey, '1')
     setHiddenSeen(hiddenKey)
   }
-  const list = view === 'liste'
-  const openList = () => {
-    setView('liste')
-    window.scrollTo(0, 0)
-  }
 
   return (
     <>
@@ -180,161 +171,148 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           </div>
         </div>
         <WeekNav week={week} setWeek={setWeek} saved={saved} />
-        <div className="toggle view-switch" role="group" aria-label="Vis">
-          <button aria-pressed={!list} onClick={() => setView('plan')}>Madplan</button>
-          <button aria-pressed={list} onClick={openList}>
-            Indkøbsliste
-            {grocery.toBuy.length > 0 && <span className="view-count">{grocery.done}/{grocery.toBuy.length}</span>}
-          </button>
-        </div>
       </header>
 
       <div className="week-bar">
-        {!list && editable && plan && (
+        {editable && plan && (
           <section className="plan-tools" aria-label="Planen">
             <SettingsLine settings={plan.settings} householdAvoid={household.avoid} onOpen={() => setSheet('settings')} />
           </section>
         )}
       </div>
 
-      {list && <GroceryList grocery={grocery} plan={plan} week={week} past={past} onMakePlan={() => setView('plan')} />}
+      {editable && plan && missingIncludes(plan.slots, plan.settings.include).length > 0 && (
+        <p className="hint include-miss" role="status">Ingen ret med {listText(missingIncludes(plan.slots, plan.settings.include), 'eller')} passer til ugens ønsker.</p>
+      )}
+      {showHiddenBanner && (
+        <div className="notice hidden-banner" role="status">
+          <span>{hiddenCountText(hidden.length)}.</span>
+          <button className="btn small primary" disabled={busy} onClick={() => {
+            closeHiddenBanner()
+            state.swapHidden()
+          }}><Shuffle />{hidden.length === 1 ? 'Skift den' : 'Skift dem'}</button>
+          <button className="icon-btn quiet" aria-label="Luk" onClick={closeHiddenBanner}><Close /></button>
+        </div>
+      )}
+      {plan && error && <p className="error">{error}</p>}
 
-      {!list && (
-        <>
-          {editable && plan && missingIncludes(plan.slots, plan.settings.include).length > 0 && (
-            <p className="hint include-miss" role="status">Ingen ret med {listText(missingIncludes(plan.slots, plan.settings.include), 'eller')} passer til ugens ønsker.</p>
-          )}
-          {showHiddenBanner && (
-            <div className="notice hidden-banner" role="status">
-              <span>{hiddenCountText(hidden.length)}.</span>
-              <button className="btn small primary" disabled={busy} onClick={() => {
-                closeHiddenBanner()
-                state.swapHidden()
-              }}><Shuffle />{hidden.length === 1 ? 'Skift den' : 'Skift dem'}</button>
-              <button className="icon-btn quiet" aria-label="Luk" onClick={closeHiddenBanner}><Close /></button>
-            </div>
-          )}
-          {plan && error && <p className="error">{error}</p>}
-
-          {!plan && loading && <p className="hint quiet-load">Henter planen…</p>}
-          {!plan && !loading && busy && <p className="hint">Finder retter…</p>}
-          {!plan && !loading && !busy && error && <p className="error">{error}</p>}
-          {!plan && !loading && !busy && !error && (
-            <div className="empty-week">
-              <p>{past ? `Der blev ikke lavet en plan for uge ${weekNumber(week)}.` : `Der er ingen plan for uge ${weekNumber(week)} endnu.`}</p>
-              {!past && <button className="btn primary compact" onClick={() => api.lastSettings().then((s) => setSheet({ create: s })).catch(() => setSheet({ create: defaultSettings }))}><Sliders />Lav en plan</button>}
-            </div>
-          )}
-          {plan && (
-            <ol ref={listRef} className={`days ${plan.slots.length <= 6 ? 'row-6' : 'row-7'}${editable ? '' : ' readonly'}${drag ? ' dragging-active' : ''}`} style={{ '--n': plan.slots.length } as CSSProperties}>
-              {plan.slots.map((s, i) => {
-                const cat = s.main ? categoryOf(s.main) : 'other'
-                const diet = diets?.get(s.day)
-                return (
-                  <li
-                    key={s.day}
-                    data-day={s.day}
-                    className={`day${flash === s.day ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped.has(s.day) ? ' swapped' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
-                    style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
-                  >
-                    <div className="day-top">
-                      <span className="day-num">Dag {s.day}</span>
-                      {diet && <span className="diet-day">{dietDayLabel[diet]}</span>}
-                      {s.main && <CategoryBadge recipe={s.main} />}
-                      {s.main && diet && dietDiffers(diet, cat) && <span className="diet-note">({dietDayLabel[diet].toLowerCase()})</span>}
-                    </div>
-                    <div className="day-body">
-                      {s.main ? (
-                        <>
-                          <button className="dish" onClick={() => setSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
-                          {s.side ? (
-                            <div className="side-row">
-                              <button className="side" onClick={() => setSheet({ day: s.day, tab: 'side' })}>
-                                <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
-                              </button>
-                              {editable && (
-                                <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør fra dag ${s.day}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
-                                  <Close />
-                                </button>
-                              )}
-                            </div>
-                          ) : editable && (
-                            <button className="add-side" disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
-                              <Plus />Tilbehør
+      {!plan && loading && <p className="hint quiet-load">Henter planen…</p>}
+      {!plan && !loading && busy && <p className="hint">Finder retter…</p>}
+      {!plan && !loading && !busy && error && <p className="error">{error}</p>}
+      {!plan && !loading && !busy && !error && (
+        <div className="empty-week">
+          <p>{past ? `Der blev ikke lavet en plan for uge ${weekNumber(week)}.` : `Der er ingen plan for uge ${weekNumber(week)} endnu.`}</p>
+          {!past && <button className="btn primary compact" onClick={() => api.lastSettings().then((s) => setSheet({ create: s })).catch(() => setSheet({ create: defaultSettings }))}><Sliders />Lav en plan</button>}
+        </div>
+      )}
+      {plan && (
+        <ol ref={listRef} className={`days ${plan.slots.length <= 6 ? 'row-6' : 'row-7'}${editable ? '' : ' readonly'}${drag ? ' dragging-active' : ''}`} style={{ '--n': plan.slots.length } as CSSProperties}>
+          {plan.slots.map((s, i) => {
+            const cat = s.main ? categoryOf(s.main) : 'other'
+            const diet = diets?.get(s.day)
+            return (
+              <li
+                key={s.day}
+                data-day={s.day}
+                className={`day${flash === s.day ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped.has(s.day) ? ' swapped' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
+                style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
+              >
+                <div className="day-top">
+                  <span className="day-num">Dag {s.day}</span>
+                  {diet && <span className="diet-day">{dietDayLabel[diet]}</span>}
+                  {s.main && <CategoryBadge recipe={s.main} />}
+                  {s.main && diet && dietDiffers(diet, cat) && <span className="diet-note">({dietDayLabel[diet].toLowerCase()})</span>}
+                </div>
+                <div className="day-body">
+                  {s.main ? (
+                    <>
+                      <button className="dish" onClick={() => setSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
+                      {s.side ? (
+                        <div className="side-row">
+                          <button className="side" onClick={() => setSheet({ day: s.day, tab: 'side' })}>
+                            <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                          </button>
+                          {editable && (
+                            <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør fra dag ${s.day}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
+                              <Close />
                             </button>
                           )}
-                          {hidden.filter((h) => h.day === s.day).map((h) => (
-                            <p key={h.part} className="hidden-note">
-                              <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
-                              {!past && (
-                                <button className="link-btn" disabled={busy} onClick={() => state.swapHidden({ day: s.day, part: h.part })}>
-                                  {h.part === 'side' ? 'Nyt tilbehør' : 'Ny ret'}
-                                </button>
-                              )}
-                            </p>
-                          ))}
-                        </>
-                      ) : (
-                        <span className="empty-day">Ingen ret passer. Løsn kravene, eller byt igen.</span>
+                        </div>
+                      ) : editable && (
+                        <button className="add-side" disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+                          <Plus />Tilbehør
+                        </button>
                       )}
-                    </div>
-                    <div className="day-foot">
-                      <span className="meta">
-                        {(() => {
-                          const prep = ([['Retten', s.main], ['Tilbehøret', s.side]] as const).filter(([, r]) => r && prePrep[r.id])
-                          if (prep.length === 0) return null
-                          const text = prep.map(([what, r]) => `${what}: start ${startWhen(prePrep[r!.id])}`).join('. ')
-                          return <span className="pre-prep-mark" title={text} aria-label={text}><Hourglass /></span>
-                        })()}
-                        {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
-                        {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
-                        {s.main?.rating != null && <StarsShown value={s.main.rating} />}
-                      </span>
-                      {editable && (
-                        <span className="day-actions">
-                          <button className="icon-btn" aria-pressed={s.locked} title={s.locked ? 'Behold ikke' : 'Behold retten'} aria-label={s.locked ? `Behold ikke dag ${s.day}` : `Behold dag ${s.day}`} onClick={() => state.toggleLock(s.day)}>
-                            <Pin />
-                          </button>
-                          <button className="icon-btn" title="Find en anden selv" aria-label={`Find en ret til dag ${s.day}`} disabled={busy} onClick={() => setPicking(s.day)}>
-                            <Search />
-                          </button>
-                          <button className="icon-btn" title="Byt til et nyt forslag" aria-label={`Byt dag ${s.day}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
-                            <Shuffle />
-                          </button>
-                        </span>
-                      )}
-                    </div>
-                  </li>
-                )
-              })}
-            </ol>
-          )}
+                      {hidden.filter((h) => h.day === s.day).map((h) => (
+                        <p key={h.part} className="hidden-note">
+                          <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
+                          {!past && (
+                            <button className="link-btn" disabled={busy} onClick={() => state.swapHidden({ day: s.day, part: h.part })}>
+                              {h.part === 'side' ? 'Nyt tilbehør' : 'Ny ret'}
+                            </button>
+                          )}
+                        </p>
+                      ))}
+                    </>
+                  ) : (
+                    <span className="empty-day">Ingen ret passer. Løsn kravene, eller byt igen.</span>
+                  )}
+                </div>
+                <div className="day-foot">
+                  <span className="meta">
+                    {(() => {
+                      const prep = ([['Retten', s.main], ['Tilbehøret', s.side]] as const).filter(([, r]) => r && prePrep[r.id])
+                      if (prep.length === 0) return null
+                      const text = prep.map(([what, r]) => `${what}: start ${startWhen(prePrep[r!.id])}`).join('. ')
+                      return <span className="pre-prep-mark" title={text} aria-label={text}><Hourglass /></span>
+                    })()}
+                    {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
+                    {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
+                    {s.main?.rating != null && <StarsShown value={s.main.rating} />}
+                  </span>
+                  {editable && (
+                    <span className="day-actions">
+                      <button className="icon-btn" aria-pressed={s.locked} title={s.locked ? 'Behold ikke' : 'Behold retten'} aria-label={s.locked ? `Behold ikke dag ${s.day}` : `Behold dag ${s.day}`} onClick={() => state.toggleLock(s.day)}>
+                        <Pin />
+                      </button>
+                      <button className="icon-btn" title="Find en anden selv" aria-label={`Find en ret til dag ${s.day}`} disabled={busy} onClick={() => setPicking(s.day)}>
+                        <Search />
+                      </button>
+                      <button className="icon-btn" title="Byt til et nyt forslag" aria-label={`Byt dag ${s.day}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
+                        <Shuffle />
+                      </button>
+                    </span>
+                  )}
+                </div>
+              </li>
+            )
+          })}
+        </ol>
+      )}
 
-          {plan && !past && <SeasonLine slots={plan.slots} />}
+      {plan && !past && <SeasonLine slots={plan.slots} />}
 
-          {editable && plan && (
-            <div className="actions week-actions">
-              <button className="btn" onClick={state.shuffleRest} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
-              <button className="btn primary" onClick={() => state.setStatus('locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Planen er klar</button>
-            </div>
-          )}
-          {plan && ready && !past && (
-            <div className="actions week-actions">
-              <button className="btn" onClick={() => state.setStatus('draft')} disabled={busy}>Ret i planen</button>
-              <button className="btn primary" onClick={openList}>Indkøbsliste</button>
-            </div>
-          )}
-          {plan && past && plan.slots.some((s) => s.main) && (
-            <div className="actions week-actions">
-              <button className="btn" onClick={() => setSheet({ review: week })}>Bedøm retterne</button>
-            </div>
-          )}
-          {plan?.id && (
-            <div className="delete-row">
-              <button className="link-btn with-icon danger" onClick={() => setSheet('delete')}><Trash />Slet planen for uge {weekNumber(week)}</button>
-            </div>
-          )}
-        </>
+      {editable && plan && (
+        <div className="actions week-actions">
+          <button className="btn" onClick={state.shuffleRest} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
+          <button className="btn primary" onClick={() => state.setStatus('locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Planen er klar</button>
+        </div>
+      )}
+      {plan && ready && !past && (
+        <div className="actions week-actions">
+          <button className="btn" onClick={() => state.setStatus('draft')} disabled={busy}>Ret i planen</button>
+          <a className="btn primary" href="#lister">Indkøbsliste</a>
+        </div>
+      )}
+      {plan && past && plan.slots.some((s) => s.main) && (
+        <div className="actions week-actions">
+          <button className="btn" onClick={() => setSheet({ review: week })}>Bedøm retterne</button>
+        </div>
+      )}
+      {plan?.id && (
+        <div className="delete-row">
+          <button className="link-btn with-icon danger" onClick={() => setSheet('delete')}><Trash />Slet planen for uge {weekNumber(week)}</button>
+        </div>
       )}
 
       <div className="bar">
@@ -454,7 +432,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           </div>
         </div>
       )}
-      {!list && editable && plan?.id && household.llm_enabled && (
+      {editable && plan?.id && household.llm_enabled && (
         <Chat
           planId={plan.id}
           slots={plan.slots}
@@ -471,6 +449,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
 export function Tabs({ current }: { current: Tab }) {
   const tabs = [
     { id: 'uge', label: 'Uge', Icon: Calendar },
+    { id: 'lister', label: 'Lister', Icon: Basket },
     { id: 'opskrifter', label: 'Opskrifter', Icon: Book },
     { id: 'indstillinger', label: 'Indstillinger', Icon: Gear },
   ] as const
