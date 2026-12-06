@@ -2,7 +2,7 @@
 .ipick-chip {
   display: inline-flex; align-items: center; gap: 4px; min-height: 36px;
   padding: 0 4px 0 12px; border-radius: 999px; font-size: 0.92rem;
-  border: 1px solid var(--ink); background: var(--ink); color: var(--paper);
+  border: 1px solid var(--selected); background: var(--selected); color: var(--on-selected);
 }
 .ipick-chip button {
   display: grid; place-items: center; width: 28px; height: 28px; padding: 0;

@@ -17,6 +17,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Navigationen har nye ikoner og viser kun navnet på den fane, du er på.
 
 ### Rettet
+- Valgte knapper og chips er tydelige i mørk tilstand, ens overalt.
 - Når du rydder én købt vare, står der "1 vare ryddet", ikke "1 varer".
 - Navnefeltet under Indstillinger har samme stil som de andre felter i mørk tilstand.
 - Forslag kommer med det samme og hopper ikke rundt, også offline.
