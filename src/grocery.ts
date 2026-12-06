@@ -366,6 +366,24 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   return [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'da'))
 }
 
+// A recipe counting fish in pieces means fillets; a portion fillet is about 125 g, and a tin holds about 10 anchovy fillets.
+const fillets: Record<string, { grams?: number; perTin?: number }> = {
+  laks: { grams: 125 }, torsk: { grams: 125 }, torskefilet: { grams: 125 }, sej: { grams: 125 }, kuller: { grams: 125 },
+  rødspætte: { grams: 125 }, hellefisk: { grams: 125 }, havkat: { grams: 125 }, kulmule: { grams: 125 }, pangasius: { grams: 125 },
+  ørred: { grams: 125 }, ansjos: { perTin: 10 },
+}
+
+export function describeAmounts(key: string, amounts: Amount[]): string {
+  const f = fillets[key]
+  const pieces = amounts.filter((a) => a.qty !== null && (a.unit === null || a.unit === 'stk'))
+  if (!f || pieces.length === 0) return formatAmounts(amounts)
+  const n = pieces.reduce((t, a) => t + a.qty!, 0)
+  const count = `${formatQty(n)} ${n === 1 ? 'filet' : 'fileter'}`
+  const hint = f.grams ? `ca. ${roundQty(n * f.grams, 'g')} g` : `ca. ${Math.max(1, Math.ceil(n / f.perTin!))} ${Math.ceil(n / f.perTin!) > 1 ? 'dåser' : 'dåse'}`
+  const rest = formatAmounts(amounts.filter((a) => !pieces.includes(a)))
+  return [`${count}, ${hint}`, rest].filter(Boolean).join(' + ')
+}
+
 export function formatAmounts(amounts: Amount[]): string {
   return amounts
     .filter((a) => a.qty !== null)

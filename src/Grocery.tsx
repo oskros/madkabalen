@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react'
 import './grocery.css'
 import * as api from './api'
 import type { Plan } from './api'
-import { buildList, formatAmounts, type Item } from './grocery'
+import { buildList, describeAmounts, type Item } from './grocery'
 import { createGroceryCache } from './groceryCache'
 import { supabase } from './supabase'
 import { displayName } from './Week'
@@ -186,6 +186,9 @@ export function GroceryList({ grocery, plan, week, past, onMakePlan }: {
   )
 }
 
+// Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
+const vague = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'krydderier', 'dressing', 'topping', 'pynt'])
+
 function ItemList({ items, checked, toggle }: { items: Item[]; checked: Set<string>; toggle: (k: string) => void }) {
   return (
     <ul className="rows">
@@ -193,8 +196,11 @@ function ItemList({ items, checked, toggle }: { items: Item[]; checked: Set<stri
         <li key={i.key} className={`row${checked.has(i.key) ? ' done' : ''}${isStaple(i) ? ' staple' : ''}`}>
           <label>
             <input type="checkbox" checked={checked.has(i.key)} onChange={() => toggle(i.key)} />
-            <span className="row-name">{i.name}</span>
-            <span className="row-qty">{formatAmounts(i.amounts)}</span>
+            <span className="row-name">
+              {i.name}
+              {vague.has(i.key) && i.lines.length > 0 && <small className="row-hint">{[...new Set(i.lines.map((l) => l.trim()))].join(' · ')}</small>}
+            </span>
+            <span className="row-qty">{describeAmounts(i.key, i.amounts)}</span>
           </label>
         </li>
       ))}

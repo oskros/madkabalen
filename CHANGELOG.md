@@ -5,6 +5,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Fisk talt i stykker står som fileter med en vægt at bede om, fx "3 fileter, ca. 400 g" laks og "8 fileter, ca. 1 dåse" ansjoser.
+- Uspecifikke varer som krydderurter, salat og grøntsager viser opskriftens egne ord, fx "efter eget valg", så du kan vælge i butikken.
 - Indstillinger er samlet i tre afsnit, Familie, Madplan og Appen, med kompakte rækker. På en computer kan du hoppe mellem afsnittene i venstre side. Log ud ligger nu under Appen.
 - "Har du nok af?" samler nu krydderier, olie, eddike, bouillon og fond, honning, hvidløg og tahin, så indkøbslisten kun viser det, du skal købe.
 - Noterne om, hvad der skal forberedes i forvejen, er korte og til at skimme, og stavefejl som "Råsyl" er rettet.
