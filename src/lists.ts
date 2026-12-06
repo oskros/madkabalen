@@ -64,17 +64,18 @@ export function guessByStore(name: string): boolean {
   return shopNames.test(name)
 }
 
-export type StoreGroup = { id: string; label: string; categories: string[] }
+export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone }
+export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry'
 
 export const storeGroups: StoreGroup[] = [
-  { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'] },
-  { id: 'bread', label: 'Brød', categories: ['bread'] },
-  { id: 'meat', label: 'Kød og fisk', categories: ['meat', 'fish'] },
-  { id: 'chilled', label: 'Køl', categories: ['chilled'] },
-  { id: 'cheese', label: 'Ost', categories: ['cheese'] },
-  { id: 'dairy', label: 'Mejeri og æg', categories: ['dairy', 'egg'] },
-  { id: 'frozen', label: 'Frost', categories: ['frozen'] },
-  { id: 'pantry', label: 'Kolonial', categories: ['grain', 'legume', 'nut', 'preserved', 'spice', 'oil', 'other'] },
+  { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'], tone: 'produce' },
+  { id: 'bread', label: 'Brød', categories: ['bread'], tone: 'pantry' },
+  { id: 'meat', label: 'Kød og fisk', categories: ['meat', 'fish'], tone: 'meat' },
+  { id: 'chilled', label: 'Køl', categories: ['chilled'], tone: 'dairy' },
+  { id: 'cheese', label: 'Ost', categories: ['cheese'], tone: 'dairy' },
+  { id: 'dairy', label: 'Mejeri og æg', categories: ['dairy', 'egg'], tone: 'dairy' },
+  { id: 'frozen', label: 'Frost', categories: ['frozen'], tone: 'dairy' },
+  { id: 'pantry', label: 'Kolonial', categories: ['grain', 'legume', 'nut', 'preserved', 'spice', 'oil', 'other'], tone: 'pantry' },
   { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'] },
   { id: 'household', label: 'Husholdning', categories: ['household'] },
   { id: 'personal', label: 'Personlig pleje', categories: ['personal'] },
@@ -237,7 +238,7 @@ export function rowTotal(row: Row): string {
   return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
-export type Section = { id: string; label: string; rows: Row[] }
+export type Section = { id: string; label: string; rows: Row[]; tone?: Tone }
 
 const askHave = (r: Row) => r.planOnly && r.category !== 'equipment' && isStaple(r)
 const askTool = (r: Row) => r.planOnly && r.category === 'equipment'
@@ -248,7 +249,7 @@ export function sections(rows: Row[], order: Record<string, number>, askPantry =
   const tools = askPantry ? open.filter(askTool) : []
   const rest = open.filter((r) => !pantry.includes(r) && !tools.includes(r))
   const out: Section[] = orderGroups(order)
-    .map((g) => ({ id: g.id, label: g.label, rows: rest.filter((r) => groupOf(r.category).id === g.id).sort(byName) }))
+    .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: rest.filter((r) => groupOf(r.category).id === g.id).sort(byName) }))
     .filter((s) => s.rows.length > 0)
   if (pantry.length) out.push({ id: 'pantry-check', label: 'Har du nok af?', rows: pantry.sort(byName) })
   if (tools.length) out.push({ id: 'tools-check', label: 'Har du det i køkkenet?', rows: tools.sort(byName) })
