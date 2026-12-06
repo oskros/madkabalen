@@ -18,13 +18,8 @@
 
 .plan-news { margin-top: 12px; }
 
-.add-bar { position: relative; margin: 14px 0 14px; max-width: 34rem; }
-.add-field {
-  display: flex; align-items: center; gap: 8px; padding: 0 6px 0 14px; min-height: 50px;
-  border-radius: 999px; border: 1px solid var(--control-edge); background: var(--raised); box-shadow: var(--control-shadow);
-}
-.add-field:focus-within { border-color: var(--beet); }
-.add-field > svg { width: 20px; height: 20px; color: var(--beet); flex: none; }
+.list-switch .add-btn { padding: 0 18px 0 14px; }
+.list-switch .add-btn svg { width: 20px; height: 20px; }
 .add-input { flex: 1; min-width: 0; border: 0; background: none; padding: 12px 0; outline: none; font-size: 1rem; }
 .list-empty { margin-top: 20px; }
 

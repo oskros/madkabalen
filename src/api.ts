@@ -326,6 +326,22 @@ export async function includeSuggestions(limit = 16): Promise<{ name: string; in
   return check(await supabase.rpc('include_suggestions', { p_limit: limit })) as { name: string; in_season: boolean }[]
 }
 
+type CatalogRow = { name: string; recipes: number; family: string | null }
+
+export async function ingredientCatalog(): Promise<CatalogRow[]> {
+  const page = 1000
+  const rows: CatalogRow[] = []
+  for (;;) {
+    const got = check(await supabase.rpc('ingredient_catalog').range(rows.length, rows.length + page - 1)) as CatalogRow[]
+    rows.push(...got)
+    if (got.length < page) return rows
+  }
+}
+
+export async function ingredientCatalogVersion(): Promise<string> {
+  return check(await supabase.rpc('ingredient_catalog_version')) as string
+}
+
 export async function ingredientNames(prefix: string, limit = 12): Promise<string[]> {
   const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, 40), p_limit: limit })) as { name: string }[]
   return rows.map((r) => r.name)

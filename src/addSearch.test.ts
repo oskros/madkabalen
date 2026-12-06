@@ -51,6 +51,27 @@ describe('rank', () => {
     const known = summarise([past({ name: 'Sødmælk', key: 'sødmælk' })])
     expect(rank('sød', known, ['sød kartoffel', 'sødmælk']).map((k) => k.key)).toEqual(['sødmælk', 'sød kartoffel'])
   })
+  it('ranks history first, then catalog names by how many recipes use them (sød gave Sød paprika before Sødmælk)', () => {
+    const known = summarise([past({ name: 'Sødmælk', key: 'sødmælk' })])
+    const catalog = [
+      { name: 'sød kartoffel', recipes: 40, family: null },
+      { name: 'sød paprika', recipes: 210, family: null },
+      { name: 'sødmælk', recipes: 90, family: 'mælk' },
+      { name: 'kartoffel', recipes: 500, family: null },
+    ]
+    expect(rank('sød', known, catalog).map((k) => k.key)).toEqual(['sødmælk', 'sød paprika', 'sød kartoffel'])
+    expect(rank('sød', [], catalog).map((k) => k.key)).toEqual(['sød paprika', 'sødmælk', 'sød kartoffel'])
+  })
+  it('gives the same order on every keystroke for a few thousand catalog names', () => {
+    const known = summarise([past({ name: 'Sødmælk', key: 'sødmælk' }), past({ name: 'Smør', key: 'smør' })])
+    const catalog = Array.from({ length: 3000 }, (_, i) => ({ name: `sød vare ${i}`, recipes: i % 97, family: null }))
+    const first = rank('sød', known, catalog).map((k) => k.key)
+    expect(first[0]).toBe('sødmælk')
+    expect(rank('sød', known, [...catalog].reverse()).map((k) => k.key)).toEqual(first)
+    const t = performance.now()
+    for (const q of ['s', 'sø', 'sød', 'sødm']) matches(q, known, catalog, false)
+    expect((performance.now() - t) / 4).toBeLessThan(50)
+  })
   it('treats items typed without a key by their name', () => {
     const known = summarise([past({ name: 'Opvasketabs', key: '' })])
     expect(rank('opv', known, []).map((k) => k.key)).toEqual(['opvasketabs'])

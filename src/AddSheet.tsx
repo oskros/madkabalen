@@ -1,27 +1,45 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { amountLabel, fold, keyOf, matches, related, summarise, type Hit, type Known } from './addSearch'
-import { Close, Left, Plus } from './icons'
+import { amountLabel, fold, keyOf, matches, related, summarise, tier, type Hit, type Known } from './addSearch'
+import { useCatalog } from './catalog'
+import { Check, Close, Left, Plus } from './icons'
 import { onList, parseInput, type ListItem } from './lists'
 import { BackCloses } from './Sheet'
 import type { ListsState } from './useLists'
 
 type Undo = { text: string; run: () => void }
+type Shown = { hits: Hit[]; related: Hit[]; often: boolean }
 
-function useAdd(state: ListsState, listId: string) {
-  const [text, setText] = useState('')
-  const [catalog, setCatalog] = useState<string[]>([])
+function useAdd(state: ListsState, listId: string, initial: string) {
+  const [text, setTyped] = useState(initial)
+  const [held, setHeld] = useState<{ results: Shown; qty: number | null; unit: string | null } | null>(null)
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
+  const catalog = useCatalog()
+  const [extra, setExtra] = useState<{ q: string; names: string[] }>({ q: '', names: [] })
   const [undo, setUndo] = useState<Undo | null>(null)
   const undoTimer = useRef<number | undefined>(undefined)
   useEffect(() => () => clearTimeout(undoTimer.current), [])
 
+  const setText = (t: string) => {
+    setHeld(null)
+    setTyped(t)
+  }
+  const mark = (keys: string[], on: boolean) => setFresh((prev) => {
+    const next = new Set(prev)
+    for (const k of keys) {
+      if (on) next.add(k)
+      else next.delete(k)
+    }
+    return next
+  })
+
   const parsed = parseInput(text)
   const q = fold(parsed.name)
   useEffect(() => {
-    if (q.length < 2) return setCatalog([])
+    if (q.length < 2) return
     let live = true
-    const t = setTimeout(() => api.ingredientNames(q, 8).then((n) => live && setCatalog(n)).catch(() => {}), 150)
+    const t = setTimeout(() => api.ingredientNames(q, 8).then((names) => live && setExtra({ q, names })).catch(() => {}), 150)
     return () => {
       live = false
       clearTimeout(t)
@@ -39,18 +57,34 @@ function useAdd(state: ListsState, listId: string) {
     return m
   }, [items, listId])
 
-  const results = useMemo(() => {
+  const local = useMemo((): Shown => {
     if (!q) {
       const often = [...known].filter((k) => k.count > 1).sort((a, b) => b.count - a.count || b.last.localeCompare(a.last)).slice(0, 8)
-      return { hits: often.map(asHit), related: [] as Hit[], often: true }
+      return { hits: often.map(asHit), related: [], often: true }
     }
     const { hits, best } = matches(q, known, catalog, parsed.qty !== null)
     const rel = best ? related(best, known, catalog, past, new Set(hits.map((h) => h.key))) : []
     return { hits, related: rel, often: false }
   }, [q, known, catalog, past, parsed.qty])
+  const live = useMemo((): Shown => {
+    if (extra.q !== q || local.often) return local
+    const taken = new Set([...local.hits, ...local.related].map((h) => h.key))
+    const more = extra.names.map((n) => asHit({ key: fold(n), name: n[0].toLocaleUpperCase('da-DK') + n.slice(1), category: 'other', family: null, count: 0, last: '', amounts: [] }))
+      .filter((h) => tier(h.name, q) >= 0 && !taken.has(h.key) && taken.add(h.key))
+      .slice(0, Math.max(0, 8 - local.hits.length))
+    return more.length ? { ...local, hits: [...local.hits, ...more] } : local
+  }, [local, extra, q])
+  const results = held?.results ?? live
+  const typedQty = held ?? { qty: parsed.qty, unit: parsed.unit }
+
+  const settle = () => {
+    setHeld({ results, ...typedQty })
+    setTyped('')
+  }
 
   const partsOf = (h: Hit) => (open.get(h.key) ?? []).filter((i) => h.qty === null || (Number(i.qty) === h.qty && i.unit === h.unit))
   const isOn = (h: Hit) => partsOf(h).length > 0
+  const isFresh = (h: Hit) => fresh.has(h.id) || fresh.has(h.key)
 
   const flash = (u: Undo) => {
     clearTimeout(undoTimer.current)
@@ -60,38 +94,43 @@ function useAdd(state: ListsState, listId: string) {
   const addTyped = () => {
     if (!parsed.name) return
     state.actions.add(listId, text)
-    setText('')
+    mark([fold(parsed.name)], true)
+    settle()
   }
   const tapHit = (h: Hit) => {
     const parts = partsOf(h)
     if (parts.length > 0) {
       state.actions.clear(parts)
+      mark([h.id, h.key], false)
       flash({ text: `${h.name} fjernet.`, run: () => state.actions.restore(parts) })
       return
     }
-    const qty = h.qty !== null ? { qty: h.qty, unit: h.unit } : parsed.qty !== null ? { qty: parsed.qty, unit: parsed.unit } : null
+    const qty = h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
     const amount = qty ? `${amountLabel(qty)} ` : ''
     state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category })
+    mark([h.id], true)
+    settle()
   }
 
-  return { text, setText, parsed, results, isOn, addTyped, tapHit, undo, setUndo }
+  return { text, setText, parsed, results, isOn, isFresh, addTyped, tapHit, undo, setUndo }
 }
 
 const asHit = (k: Known): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
 
 type AddState = ReturnType<typeof useAdd>
 
-function Results({ add, keepFocus }: { add: AddState; keepFocus?: boolean }) {
-  const { text, parsed, results, isOn, addTyped, tapHit } = add
-  const hold = keepFocus ? { onMouseDown: (e: MouseEvent) => e.preventDefault() } : {}
+const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
+
+function Results({ add }: { add: AddState }) {
+  const { text, parsed, results, isOn, isFresh, addTyped, tapHit } = add
   const row = (h: Hit) => {
     const on = isOn(h)
     const amount = amountLabel(h)
     return (
-      <li key={h.id} className={`add-row${on ? ' on' : ''}`}>
+      <li key={h.id} className={`add-row${on ? ' on' : ''}${on && isFresh(h) ? ' fresh' : ''}`}>
         <button type="button" className="add-hit" {...hold} onClick={() => tapHit(h)} aria-pressed={on}
           aria-label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}>
-          <span className="add-mark" aria-hidden>{on ? <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg> : <Plus />}</span>
+          <span className="add-mark" aria-hidden>{on ? <Check /> : <Plus />}</span>
           <span className="add-name">{h.name}{amount && <span className="add-amount">, {amount}</span>}</span>
         </button>
         {on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${h.name}`} onClick={() => tapHit(h)}><Close /></button>}
@@ -100,16 +139,16 @@ function Results({ add, keepFocus }: { add: AddState; keepFocus?: boolean }) {
   }
   return (
     <div className="add-results">
-      <ul className="add-list">
-        {parsed.name && (
+      {parsed.name && (
+        <ul className="add-list">
           <li className="add-row typed">
             <button type="button" className="add-hit" {...hold} onClick={addTyped}>
               <span className="add-mark" aria-hidden><Plus /></span>
               <span className="add-name">{text.trim()}</span>
             </button>
           </li>
-        )}
-      </ul>
+        </ul>
+      )}
       {results.often && results.hits.length > 0 && <h3 className="add-head">Ofte købt</h3>}
       <ul className="add-list">{results.hits.map(row)}</ul>
       {results.related.length > 0 && (
@@ -128,7 +167,7 @@ function UndoBar({ add }: { add: AddState }) {
   return (
     <div className="toast add-undo" role="status">
       <span>{u.text}</span>
-      <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => {
+      <button type="button" {...hold} onClick={() => {
         u.run()
         add.setUndo(null)
       }}>Fortryd</button>
@@ -136,10 +175,10 @@ function UndoBar({ add }: { add: AddState }) {
   )
 }
 
-function useViewportHeight(el: RefObject<HTMLElement | null>) {
+function useViewportHeight(el: RefObject<HTMLElement | null>, enabled: boolean) {
   useEffect(() => {
     const vv = window.visualViewport
-    if (!vv) return
+    if (!vv || !enabled) return
     const update = () => {
       if (!el.current) return
       el.current.style.height = `${Math.round(vv.height)}px`
@@ -152,16 +191,27 @@ function useViewportHeight(el: RefObject<HTMLElement | null>) {
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
     }
-  }, [el])
+  }, [el, enabled])
 }
 
-export function AddSheet({ state, listId, listName, onClose }: { state: ListsState; listId: string; listName: string; onClose: () => void }) {
-  const add = useAdd(state, listId)
+export function AddSheet({ state, listId, listName, initial = '', wide = false, onClose }: {
+  state: ListsState
+  listId: string
+  listName: string
+  initial?: string
+  wide?: boolean
+  onClose: () => void
+}) {
+  const add = useAdd(state, listId, initial)
   const panel = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  useViewportHeight(panel)
-  useEffect(() => {
-    input.current?.focus()
+  useViewportHeight(panel, !wide)
+  useLayoutEffect(() => {
+    const el = input.current
+    if (el) {
+      el.focus()
+      el.setSelectionRange(el.value.length, el.value.length)
+    }
     document.body.style.overflow = 'hidden'
     return () => {
       document.body.style.overflow = ''
@@ -172,69 +222,58 @@ export function AddSheet({ state, listId, listName, onClose }: { state: ListsSta
     add.addTyped()
     input.current?.focus()
   }
-  return (
-    <div ref={panel} className="add-sheet" role="dialog" aria-modal="true" aria-label={`Tilføj til ${listName}`}>
-      <BackCloses onClose={onClose} />
-      <form className="add-sheet-head" onSubmit={submit}>
-        <button type="button" className="icon-btn quiet" aria-label="Tilbage" onClick={onClose}><Left /></button>
-        <input
-          ref={input}
-          className="add-input"
-          value={add.text}
-          onChange={(e) => add.setText(e.target.value)}
-          onKeyDown={(e) => e.key === 'Escape' && onClose()}
-          placeholder={`Tilføj til ${listName}, fx 2 l mælk`}
-          aria-label="Tilføj vare"
-          enterKeyHint="done"
-          autoComplete="off"
-        />
-        {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" onClick={() => {
-          add.setText('')
-          input.current?.focus()
-        }}><Close /></button>}
-      </form>
-      <div className="add-sheet-body"><Results add={add} /></div>
-      <UndoBar add={add} />
-    </div>
-  )
-}
-
-export function AddInline({ state, listId }: { state: ListsState; listId: string }) {
-  const add = useAdd(state, listId)
-  const [focus, setFocus] = useState(false)
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    add.addTyped()
+  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape') {
+      e.preventDefault()
+      onClose()
+      return
+    }
+    if (e.key !== 'Tab' || !wide || !panel.current) return
+    const stops = [...panel.current.querySelectorAll<HTMLElement>('input, button:not(:disabled)')]
+    const first = stops[0]
+    const last = stops[stops.length - 1]
+    const at = document.activeElement
+    if (e.shiftKey && (at === first || at === panel.current)) {
+      e.preventDefault()
+      last.focus()
+    } else if (!e.shiftKey && (at === last || at === panel.current)) {
+      e.preventDefault()
+      first.focus()
+    }
   }
-  const key = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Escape') (e.target as HTMLInputElement).blur()
-  }
-  const showing = focus && (add.parsed.name !== '' || add.results.hits.length > 0)
   return (
-    <form className="add-bar" onSubmit={submit}>
-      <div className="add-field">
-        <Plus />
-        <input
-          className="add-input"
-          value={add.text}
-          onChange={(e) => add.setText(e.target.value)}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-          onKeyDown={key}
-          placeholder="Tilføj, fx 2 l mælk"
-          aria-label="Tilføj vare"
-          enterKeyHint="done"
-          autoComplete="off"
-        />
-        {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" onMouseDown={(e) => e.preventDefault()} onClick={() => add.setText('')}><Close /></button>}
-      </div>
-      {showing && (
-        <div className="add-drop">
-          <Results add={add} keepFocus />
+    <>
+      {wide && <div className="scrim" onClick={onClose} />}
+      <div ref={panel} className={`add-sheet${wide ? ' add-modal' : ''}`} role="dialog" aria-modal="true" aria-label={`Tilføj til ${listName}`}
+        tabIndex={wide ? -1 : undefined} onKeyDown={keys}>
+        <BackCloses onClose={onClose} />
+        <form className="add-sheet-head" onSubmit={submit}>
+          {wide
+            ? <span className="add-lead" aria-hidden><Plus /></span>
+            : <button type="button" className="icon-btn quiet" aria-label="Tilbage" onClick={onClose}><Left /></button>}
+          <input
+            ref={input}
+            className="add-input"
+            value={add.text}
+            onChange={(e) => add.setText(e.target.value)}
+            placeholder={`Tilføj til ${listName}, fx 2 l mælk`}
+            aria-label="Tilføj vare"
+            enterKeyHint="done"
+            autoComplete="off"
+          />
+          {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => {
+            add.setText('')
+            input.current?.focus()
+          }}><Close /></button>}
+        </form>
+        <div className="add-sheet-body"><Results add={add} /></div>
+        <div className="add-foot">
+          {wide && <span className="add-hint">Enter tilføjer, Esc lukker</span>}
+          <button type="button" className="btn small primary add-done" {...hold} onClick={onClose}><Check />Færdig</button>
         </div>
-      )}
-      <UndoBar add={add} />
-    </form>
+        <UndoBar add={add} />
+      </div>
+    </>
   )
 }
 

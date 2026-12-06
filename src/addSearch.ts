@@ -33,6 +33,8 @@ export type Hit = {
   unit: string | null
 }
 
+export type Entry = string | { name: string; recipes: number; family: string | null }
+
 export const fold = (s: string) => s.normalize('NFC').toLocaleLowerCase('da-DK').trim().replace(/\s+/g, ' ')
 export const keyOf = (i: { key: string; name: string }) => fold(i.key || i.name)
 const cap = (s: string) => (s ? s[0].toLocaleUpperCase('da-DK') + s.slice(1) : s)
@@ -85,20 +87,49 @@ export const amountLabel = (h: Pick<Hit, 'qty' | 'unit'>) => (h.qty === null ? '
 
 const plain = (k: Pick<Known, 'key' | 'name' | 'category'>): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
 
-export function rank(q: string, known: Known[], catalog: string[]): Known[] {
+const entryOf = (c: Entry) => (typeof c === 'string' ? { name: c, recipes: 0, family: null } : c)
+const fromEntry = (c: Entry): Known => {
+  const e = entryOf(c)
+  return { key: fold(e.name), name: cap(e.name), category: 'other', family: e.family, count: 0, last: '', amounts: [] }
+}
+
+type Prepared = { list: Known[]; recipes: Map<string, number> }
+const preparedCache = new WeakMap<Entry[], Prepared>()
+function prepare(catalog: Entry[]): Prepared {
+  let p = preparedCache.get(catalog)
+  if (!p) {
+    const byKey = new Map<string, Known>()
+    const recipes = new Map<string, number>()
+    for (const c of catalog) {
+      const k = fromEntry(c)
+      recipes.set(k.key, Math.max(recipes.get(k.key) ?? 0, entryOf(c).recipes))
+      if (!byKey.has(k.key)) byKey.set(k.key, k)
+    }
+    p = { list: [...byKey.values()], recipes }
+    preparedCache.set(catalog, p)
+  }
+  return p
+}
+
+export function rank(q: string, known: Known[], catalog: Entry[]): Known[] {
   const f = fold(q)
+  if (!f) return []
+  const { list, recipes } = prepare(catalog)
   const seen = new Set(known.map((k) => k.key))
-  const fromCatalog = catalog
-    .map((c) => ({ key: fold(c), name: cap(c), category: 'other', family: null, count: 0, last: '', amounts: [] }))
-    .filter((c) => !seen.has(c.key) && seen.add(c.key))
-  return [...known, ...fromCatalog]
-    .map((k) => ({ k, t: Math.min(...[tier(k.name, f), tier(k.key, f)].map((t) => (t < 0 ? 9 : t))) }))
-    .filter((x) => x.t < 9)
-    .sort((a, b) => a.t - b.t || b.k.count - a.k.count || b.k.last.localeCompare(a.k.last))
+  const out: { k: Known; t: number }[] = []
+  const consider = (k: Known) => {
+    const t = Math.min(...[tier(k.name, f), tier(k.key, f)].map((t) => (t < 0 ? 9 : t)))
+    if (t < 9) out.push({ k, t })
+  }
+  known.forEach(consider)
+  for (const k of list) if (!seen.has(k.key) && k.key.includes(f)) consider(k)
+  const used = (k: Known) => recipes.get(k.key) ?? 0
+  return out
+    .sort((a, b) => a.t - b.t || b.k.count - a.k.count || b.k.last.localeCompare(a.k.last) || used(b.k) - used(a.k) || (a.k.key < b.k.key ? -1 : a.k.key > b.k.key ? 1 : 0))
     .map((x) => x.k)
 }
 
-export function matches(q: string, known: Known[], catalog: string[], typedQty: boolean, max = 8): { hits: Hit[]; best: Known | null } {
+export function matches(q: string, known: Known[], catalog: Entry[], typedQty: boolean, max = 8): { hits: Hit[]; best: Known | null } {
   const ranked = rank(q, known, catalog)
   const hits: Hit[] = []
   ranked.forEach((k, i) => {
@@ -124,10 +155,10 @@ export function boughtWith(key: string, past: Past[]): Map<string, number> {
   return out
 }
 
-export function related(best: Known, known: Known[], catalog: string[], past: Past[], exclude: Set<string>, max = 5): Hit[] {
+export function related(best: Known, known: Known[], catalog: Entry[], past: Past[], exclude: Set<string>, max = 5): Hit[] {
   const all = new Map<string, Known>()
   for (const k of known) all.set(k.key, k)
-  for (const c of catalog) if (!all.has(fold(c))) all.set(fold(c), { key: fold(c), name: cap(c), category: 'other', family: null, count: 0, last: '', amounts: [] })
+  for (const k of prepare(catalog).list) if (!all.has(k.key)) all.set(k.key, k)
   const pick = (key: string): Known => all.get(key) ?? { key, name: cap(key), category: 'other', family: null, count: 0, last: '', amounts: [] }
   const byUse = (a: Known, b: Known) => b.count - a.count || a.name.localeCompare(b.name, 'da')
 
