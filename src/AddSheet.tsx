@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { amountLabel, fold, keyOf, matches, related, summarise, tier, type Hit, type Known } from './addSearch'
+import { fold, keyOf, matches, related, summarise, tier, type Hit, type Known } from './addSearch'
 import { useCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
 import { onList, parseInput, type ListItem } from './lists'
+import { capitalise, formatAmount } from './text'
+import { Toast, useTimedValue } from './Toast'
 import { BackCloses } from './Sheet'
 import type { ListsState } from './useLists'
 
@@ -17,9 +19,7 @@ function useAdd(state: ListsState, listId: string, initial: string) {
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
   const catalog = useCatalog()
   const [extra, setExtra] = useState<{ q: string; names: string[] }>({ q: '', names: [] })
-  const [undo, setUndo] = useState<Undo | null>(null)
-  const undoTimer = useRef<number | undefined>(undefined)
-  useEffect(() => () => clearTimeout(undoTimer.current), [])
+  const [undo, flash, clearUndo] = useTimedValue<Undo>()
 
   const setText = (t: string) => {
     setHeld(null)
@@ -69,7 +69,7 @@ function useAdd(state: ListsState, listId: string, initial: string) {
   const live = useMemo((): Shown => {
     if (extra.q !== q || local.often) return local
     const taken = new Set([...local.hits, ...local.related].map((h) => h.key))
-    const more = extra.names.map((n) => asHit({ key: fold(n), name: n[0].toLocaleUpperCase('da-DK') + n.slice(1), category: 'other', family: null, count: 0, last: '', amounts: [] }))
+    const more = extra.names.map((n) => asHit({ key: fold(n), name: capitalise(n), category: 'other', family: null, count: 0, last: '', amounts: [] }))
       .filter((h) => tier(h.name, q) >= 0 && !taken.has(h.key) && taken.add(h.key))
       .slice(0, Math.max(0, 8 - local.hits.length))
     return more.length ? { ...local, hits: [...local.hits, ...more] } : local
@@ -86,11 +86,6 @@ function useAdd(state: ListsState, listId: string, initial: string) {
   const isOn = (h: Hit) => partsOf(h).length > 0
   const isFresh = (h: Hit) => fresh.has(h.id) || fresh.has(h.key)
 
-  const flash = (u: Undo) => {
-    clearTimeout(undoTimer.current)
-    setUndo(u)
-    undoTimer.current = window.setTimeout(() => setUndo(null), 4000)
-  }
   const addTyped = () => {
     if (!parsed.name) return
     state.actions.add(listId, text)
@@ -106,13 +101,13 @@ function useAdd(state: ListsState, listId: string, initial: string) {
       return
     }
     const qty = h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
-    const amount = qty ? `${amountLabel(qty)} ` : ''
+    const amount = qty ? `${formatAmount(qty.qty, qty.unit)} ` : ''
     state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category })
     mark([h.id], true)
     settle()
   }
 
-  return { text, setText, parsed, results, isOn, isFresh, addTyped, tapHit, undo, setUndo }
+  return { text, setText, parsed, results, isOn, isFresh, addTyped, tapHit, undo, clearUndo }
 }
 
 const asHit = (k: Known): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
@@ -125,7 +120,7 @@ function Results({ add }: { add: AddState }) {
   const { text, parsed, results, isOn, isFresh, addTyped, tapHit } = add
   const row = (h: Hit) => {
     const on = isOn(h)
-    const amount = amountLabel(h)
+    const amount = formatAmount(h.qty, h.unit)
     return (
       <li key={h.id} className={`add-row${on ? ' on' : ''}${on && isFresh(h) ? ' fresh' : ''}`}>
         <button type="button" className="add-hit" {...hold} onClick={() => tapHit(h)} aria-pressed={on}
@@ -164,15 +159,10 @@ function Results({ add }: { add: AddState }) {
 function UndoBar({ add }: { add: AddState }) {
   if (!add.undo) return null
   const u = add.undo
-  return (
-    <div className="toast add-undo" role="status">
-      <span>{u.text}</span>
-      <button type="button" {...hold} onClick={() => {
-        u.run()
-        add.setUndo(null)
-      }}>Fortryd</button>
-    </div>
-  )
+  return <Toast className="add-undo" keepFocus text={u.text} onUndo={() => {
+    u.run()
+    add.clearUndo()
+  }} />
 }
 
 function useViewportHeight(el: RefObject<HTMLElement | null>, enabled: boolean) {
@@ -275,16 +265,4 @@ export function AddSheet({ state, listId, listName, initial = '', wide = false, 
       </div>
     </>
   )
-}
-
-export function useWide() {
-  const query = '(min-width: 760px)'
-  const [wide, setWide] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const m = window.matchMedia(query)
-    const on = () => setWide(m.matches)
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
-  }, [])
-  return wide
 }

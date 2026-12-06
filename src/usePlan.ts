@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
-import type { Plan } from './api'
+import type { Plan, PlanStatus } from './api'
 import { moved } from './reorder'
 import { fillPlan, pickSide, replaceHidden, reshuffleDay, reshufflePart, resize, settingsRepairs, wantsSide, weekDiets, type Repairs } from './planner'
 import { hiddenParts } from './hidden'
@@ -224,7 +224,7 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
       setPlan(null)
     })
 
-  const setStatus = (status: 'draft' | 'locked') => plan && run(() => persist({ ...plan, status }))
+  const setStatus = (status: PlanStatus) => plan && run(() => persist({ ...plan, status }))
 
   const afterChat = async (changedDays: number[]) => {
     if (changedDays.length === 0) return

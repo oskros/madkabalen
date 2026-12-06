@@ -6,8 +6,8 @@ import { Sheet } from './Sheet'
 import { StarRating, StarsShown } from './Stars'
 import type { Recipe } from './types'
 import type { Release } from './changelog'
-import { isoWeek, weekNumber, weekRange } from './week'
-import { displayName, type SavedWeek } from './Week'
+import { displayName } from './recipeText'
+import { isoWeek, weekNumber, weekRange, type SavedWeek } from './week'
 
 export type WeekReview = { week: string; dishes: Recipe[]; rated: number; dismissed: boolean }
 
@@ -63,8 +63,7 @@ export function NotificationsSheet({ reviews, news, onNews, onReview, onDismiss,
   const open = reviews.filter(isOpen)
   const done = reviews.filter((r) => !isOpen(r))
   return (
-    <Sheet onClose={onClose} label="Notifikationer">
-      <h2>Notifikationer</h2>
+    <Sheet onClose={onClose} title="Notifikationer">
       {open.length === 0 && !news && <p className="hint">Der er ikke noget nyt.</p>}
       <ul className="notif-list">
         {news && (
@@ -127,8 +126,7 @@ export function ReviewSheet({ week, household, onClose }: { week: string; househ
     api.rate(household.id, r.id, n, null).catch(() => {})
   }
   return (
-    <Sheet onClose={onClose} label={`Bedøm uge ${weekNumber(week)}`}>
-      <h2>Hvordan var uge {weekNumber(week)}?</h2>
+    <Sheet onClose={onClose} label={`Bedøm uge ${weekNumber(week)}`} title={`Hvordan var uge ${weekNumber(week)}?`}>
       <p className="hint">Flere stjerner: oftere i planen. Én stjerne: aldrig igen.</p>
       {!plan && <p className="hint">Henter…</p>}
       {dishes.map((r) => (
@@ -137,7 +135,7 @@ export function ReviewSheet({ week, household, onClose }: { week: string; househ
           <StarRating value={r.id in given ? given[r.id] : r.rating} onChange={(n) => give(r, n)} label={`Bedøm ${displayName(r.name)}`} />
         </div>
       ))}
-      <div className="actions" style={{ marginTop: 20 }}>
+      <div className="actions sheet-actions">
         <button className="btn primary" onClick={onClose}>Færdig</button>
       </div>
     </Sheet>

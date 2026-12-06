@@ -1,42 +1,24 @@
 import { useState } from 'react'
 import { clampDiet } from '../supabase/functions/chat/diet'
-import { avoidCategories, ingredientLabel, listText } from './avoid'
+import { avoidCategories, ingredientLabel } from './avoid'
+import { listText } from './text'
 import { Right, Sliders } from './icons'
 import { IngredientPicker } from './IngredientPicker'
 import { Sheet } from './Sheet'
 import './weekSettings.css'
 import type { Settings } from './types'
 
-function short(items: string[]): string {
-  const names = items.map((i) => ingredientLabel(i).toLowerCase())
-  return names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3}` : names.join(', ')
-}
-
 const dietFields = [
-  { key: 'vegDays', label: 'Vegetardage', hint: 'Uden kød og fisk', short: 'vegetar', tiny: 'veg' },
-  { key: 'veganDays', label: 'Veganske dage', hint: 'Helt uden animalske varer', short: 'vegansk', tiny: 'vegan' },
-  { key: 'pescDays', label: 'Fiskedage', hint: 'Pescetar: fisk eller skaldyr, intet kød', short: 'fisk', tiny: 'fisk' },
+  { key: 'vegDays', label: 'Vegetardage', hint: 'Uden kød og fisk', tiny: 'veg' },
+  { key: 'veganDays', label: 'Veganske dage', hint: 'Helt uden animalske varer', tiny: 'vegan' },
+  { key: 'pescDays', label: 'Fiskedage', hint: 'Pescetar: fisk eller skaldyr, intet kød', tiny: 'fisk' },
 ] as const
-
-export function dietSummary(s: Settings): string {
-  const parts = dietFields.filter((f) => s[f.key] > 0).map((f) => `${s[f.key]} ${f.short}`)
-  return parts.length ? listText(parts) : 'Ingen'
-}
 
 function dayWord(n: number) {
   return n === 1 ? '1 dag' : `${n} dage`
 }
 
 export function SettingsLine({ settings, householdAvoid, onOpen }: { settings: Settings; householdAvoid: string[]; onOpen: () => void }) {
-  const avoid = [...householdAvoid, ...settings.avoid.filter((a) => !householdAvoid.includes(a))]
-  const facts = [
-    ['Dage', String(settings.days)],
-    ['Tid pr. aften', settings.maxMinutes ? `Højst ${settings.maxMinutes} min` : 'Ingen grænse'],
-    ['Kost', dietSummary(settings)],
-    ['Tilbehør', settings.sides === 'always' ? 'Hver dag' : 'Efter behov'],
-    ...(settings.include.length ? [['Bruger', short(settings.include)]] : []),
-    ['Undgår', avoid.length ? short(avoid) : 'Intet'],
-  ]
   const summary = [
     dayWord(settings.days),
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen tidsgrænse',
@@ -56,14 +38,6 @@ export function SettingsLine({ settings, householdAvoid, onOpen }: { settings: S
         <Right />
       </button>
       <button className="btn small" onClick={onOpen}><Sliders />Tilpas ugen</button>
-      <dl className="facts">
-        {facts.map(([k, v]) => (
-          <div key={k}>
-            <dt>{k}</dt>
-            <dd>{v}</dd>
-          </div>
-        ))}
-      </dl>
     </div>
   )
 }
@@ -84,8 +58,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
   const shownHint = editing && s.days < initial.days ? 'Dage uden "Behold" fjernes fra enden af ugen.' : hint
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
   return (
-    <Sheet onClose={onClose} label={title}>
-      <h2>{title}</h2>
+    <Sheet onClose={onClose} title={title}>
       <p className="hint">{shownHint}</p>
 
       <div className="field">
@@ -167,7 +140,7 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
         {householdAvoid.length > 0 && <p className="hint">Familiens fravalg ændres under Indstillinger.</p>}
       </div>
 
-      <div className="actions" style={{ marginTop: 28 }}>
+      <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
         <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
       </div>

@@ -5,10 +5,14 @@ import type { BrowseQuery, Household } from './api'
 import { categoryOf } from './category'
 import { Clock, Close, Loader, Search, Sliders } from './icons'
 import { IngredientPicker, ingredientName } from './IngredientPicker'
+import { PageHeader } from './PageHeader'
 import { Sheet } from './Sheet'
 import { StarsShown } from './Stars'
 import type { Recipe } from './types'
-import { CategoryBadge, displayName, host, RecipeSheet, Tabs } from './Week'
+import { CategoryBadge } from './CategoryBadge'
+import { displayName, host } from './recipeText'
+import { capitalise } from './text'
+import { RecipeSheet } from './RecipeSheet'
 
 const mealTypes = [
   { value: '', label: 'Alle' },
@@ -20,7 +24,6 @@ const mealTypes = [
 ]
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
 const mealLabel: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
-const dishLabel = (d: string) => d[0].toUpperCase() + d.slice(1)
 const dietLabel = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
 const PAGE = 48
 const sorts = [
@@ -113,7 +116,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
     ...((f.mealType ?? '') !== defaultType ? [{ key: 'type', label: mealLabel[f.mealType ?? ''] ?? 'Alle typer', remove: () => set({ mealType: defaultType }) }] : []),
     ...ingredients.map((i) => ({ key: `i-${i}`, label: ingredientName(i), remove: () => setIngredients((xs) => xs.filter((x) => x !== i)) })),
     ...(diet ? [{ key: 'diet', label: dietLabel[diet], remove: () => setDiet('') }] : []),
-    ...(f.dish ? [{ key: 'dish', label: dishLabel(f.dish), remove: () => set({ dish: undefined }) }] : []),
+    ...(f.dish ? [{ key: 'dish', label: capitalise(f.dish), remove: () => set({ dish: undefined }) }] : []),
     ...(f.source ? [{ key: 'source', label: f.source, remove: () => set({ source: '' }) }] : []),
     ...(f.maxMinutes ? [{ key: 'time', label: `Højst ${f.maxMinutes} min`, remove: () => set({ maxMinutes: null }) }] : []),
   ]
@@ -149,7 +152,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
     <div className="dish-filter" role="group" aria-label="Slags ret">
       {dishes.map((d) => (
         <button key={d} className={`chip${f.dish === d ? ' on' : ''}`} aria-pressed={f.dish === d} onClick={() => set({ dish: f.dish === d ? undefined : d })}>
-          {dishLabel(d)}
+          {capitalise(d)}
         </button>
       ))}
     </div>
@@ -157,10 +160,10 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
 
   return (
     <div className={pick ? 'picker' : undefined}>
-      <div className="page-head explore-head">
-        <h1 className="page-title">{pick ? `Find en ret til dag ${pick.day}` : 'Opskrifter'}</h1>
-        {pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
-      </div>
+      <PageHeader
+        title={pick ? `Ret til dag ${pick.day}` : 'Opskrifter'}
+        trail={pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
+      />
 
       <div className="explore-top">
         <div className="search-row">
@@ -200,8 +203,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
       </div>
 
       {showFilters && (
-        <Sheet onClose={() => setShowFilters(false)} label="Filtre" className="filter-sheet">
-          <h2>Filtre</h2>
+        <Sheet onClose={() => setShowFilters(false)} title="Filtre" className="filter-sheet">
           <div className="field">
             <span className="field-label">Type</span>
             <div className="sheet-type">{typeSwitch}</div>
@@ -262,14 +264,6 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
             </div>
           )}
         </>
-      )}
-
-      {!pick && (
-        <div className="bar">
-          <div className="bar-inner">
-            <Tabs current="opskrifter" />
-          </div>
-        </div>
       )}
 
       {open && (

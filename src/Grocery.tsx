@@ -6,9 +6,9 @@ import { frozenKeys, thawRecipes } from './frozen'
 import { createGroceryCache } from './groceryCache'
 import { withoutHidden } from './hidden'
 import type { Recipe } from './types'
-import { displayName } from './Week'
+import { displayName } from './recipeText'
 
-const cache = createGroceryCache({ lines: api.groceryLines, checks: async () => new Set<string>() })
+const cache = createGroceryCache(api.groceryLines)
 
 export function useGrocery(plan: Plan | null, servings: number, people: number, frozenFish = false) {
   const planId = plan?.id ?? null
@@ -23,8 +23,7 @@ export function useGrocery(plan: Plan | null, servings: number, people: number, 
     if (planId) cache.refresh(planId, slotKey).catch((e) => setError(e.message))
   }, [planId, slotKey])
 
-  const data = planId ? cache.peek(planId, slotKey) : null
-  const allLines = data?.lines ?? null
+  const allLines = planId ? cache.peek(planId, slotKey) : null
   const lines = useMemo(() => (allLines && plan ? withoutHidden(allLines, plan.slots) : allLines), [allLines, plan])
 
   const items = useMemo(() => {
