@@ -141,3 +141,11 @@ describe('whole roasts', () => {
     expect(formatAmounts(items[0].amounts)).toBe('6')
   })
 })
+
+describe('fresh or dried herbs', () => {
+  const herb = (recipe_id: string, i: number, raw: string) => ({ ...line(recipe_id, i, raw, 'timian'), category: 'spice' })
+  it('puts timian with produce only when a recipe asks for it fresh', () => {
+    expect(list([herb('a', 0, '2 kviste frisk timian')]).find((i) => i.key === 'timian')?.category).toBe('vegetable')
+    expect(list([herb('a', 0, '1 tsk timian')]).find((i) => i.key === 'timian')?.category).toBe('spice')
+  })
+})
