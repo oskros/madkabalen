@@ -15,7 +15,7 @@ const groups: { label: string; tone: string; categories: string[] }[] = [
   { label: 'Frugt og grønt', tone: 'produce', categories: ['vegetable', 'fruit'] },
   { label: 'Kød og fisk', tone: 'meat', categories: ['meat', 'fish'] },
   { label: 'Mejeri og æg', tone: 'dairy', categories: ['dairy', 'egg'] },
-  { label: 'Kolonial', tone: 'pantry', categories: ['grain', 'legume', 'nut', 'other'] },
+  { label: 'Kolonial', tone: 'pantry', categories: ['grain', 'legume', 'nut', 'preserved', 'other'] },
 ]
 
 const cache = createGroceryCache({ lines: api.groceryLines, checks: api.groceryChecks })
