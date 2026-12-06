@@ -115,11 +115,13 @@ a { color: inherit; }
 .btn.danger { color: var(--danger); }
 .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tab {
-  min-width: 0; text-decoration: none; background: none; border: 0; padding: 6px 2px; font-size: 0.86rem; color: var(--bar-ink);
+  min-width: 0; text-decoration: none; background: none; border: 0; padding: 6px 2px 4px; color: var(--bar-ink);
   display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; white-space: nowrap;
 }
-.tab svg { width: 22px; height: 22px; }
-.tab[aria-current='page'] { color: var(--bar-active); font-weight: 600; }
+.tab svg { width: 24px; height: 24px; }
+.tab-label { height: 16px; font-size: 0.75rem; line-height: 16px; font-weight: 600; opacity: 0; transform: translateY(-3px); transition: opacity 160ms, transform 160ms; }
+.tab[aria-current='page'] { color: var(--bar-active); }
+.tab[aria-current='page'] .tab-label { opacity: 1; transform: none; }
 
 /* sheet */
 .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.35); z-index: 20; animation: fade 160ms; }
@@ -255,8 +257,8 @@ textarea { min-height: 96px; resize: vertical; }
   .side-remove:not(:disabled):hover { color: var(--ink); background: var(--line); }
   .age:hover, .text-input:hover, textarea:hover, .search:hover { border-color: var(--muted); }
 }
-@media (max-width: 420px) { .bar { padding-inline: 12px; } .tab { font-size: 0.8rem; } }
-@media (max-width: 360px) { .bar { padding-inline: 6px; } .tab { padding-inline: 0; font-size: 0.74rem; letter-spacing: -0.01em; } }
+@media (max-width: 420px) { .bar { padding-inline: 12px; } }
+@media (max-width: 360px) { .bar { padding-inline: 6px; } .tab { padding-inline: 0; } }
 
 /* categories */
 .cat-pork       { --cat: #c2477a; --cat-soft: #fbe6ef; --cat-ink: #8f2655; }
