@@ -112,10 +112,10 @@ a { color: inherit; }
 .btn:disabled { opacity: 0.5; cursor: default; }
 .btn.small { flex: none; min-height: 40px; }
 .btn.danger { color: var(--danger); }
-.tabs { display: flex; justify-content: space-around; }
+.tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tab {
-  background: none; border: 0; padding: 6px 12px; font-size: 0.86rem; color: var(--bar-ink);
-  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 0; background: none; border: 0; padding: 6px 2px; font-size: 0.86rem; color: var(--bar-ink);
+  display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; white-space: nowrap;
 }
 .tab svg { width: 22px; height: 22px; }
 .tab[aria-current='page'] { color: var(--bar-active); font-weight: 600; }
@@ -288,7 +288,8 @@ textarea { min-height: 96px; resize: vertical; }
   .age:hover, .text-input:hover, textarea:hover, .search:hover { border-color: var(--muted); }
 }
 .row label { margin: 0 -8px; padding-left: 8px; padding-right: 8px; border-radius: 6px; }
-@media (max-width: 420px) { .tab { padding: 6px 4px; font-size: 0.8rem; } }
+@media (max-width: 420px) { .bar { padding-inline: 12px; } .tab { font-size: 0.8rem; } }
+@media (max-width: 360px) { .bar { padding-inline: 6px; } .tab { padding-inline: 0; font-size: 0.74rem; letter-spacing: -0.01em; } }
 
 /* categories */
 .cat-pork       { --cat: #c2477a; --cat-soft: #fbe6ef; --cat-ink: #8f2655; }

@@ -7,7 +7,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ### Ændret
 - Tilføj-knappen og søgningen virker også på computer; tryk / for at tilføje.
 - Tilføjede varer bliver stående i søgeresultaterne med et tydeligt flueben; ny Færdig-knap.
-- Indstillingen hedder nu Fisk fra frost, med forklaring bag et info-ikon.
+- Indstillinger: forklaringer bag info-ikoner, fx ved Fisk fra frost og Opskriftskilder.
+- Undgår altid hedder nu Ekskluderede ingredienser.
+- Fanerne nederst er lige brede.
 
 ### Rettet
 - Forslag kommer med det samme og hopper ikke rundt, også offline.
