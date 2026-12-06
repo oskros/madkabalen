@@ -12,7 +12,7 @@ import { useTimedValue } from './Toast'
 import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
 
-export function inviteLink(code: string) {
+function inviteLink(code: string) {
   return `${location.origin}${import.meta.env.BASE_URL}?join=${code}`
 }
 

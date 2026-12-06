@@ -56,7 +56,7 @@ function poolFor(pools: Pools, diet: Diet | undefined): Recipe[] {
   return pools.mains
 }
 
-export function pickMain(pools: Pools, day: number, slots: Slot[], diet: Diet | undefined, skip: Set<string>): Recipe | null {
+function pickMain(pools: Pools, day: number, slots: Slot[], diet: Diet | undefined, skip: Set<string>): Recipe | null {
   return pickFrom(poolFor(pools, diet), day, slots, diet, skip)
 }
 
