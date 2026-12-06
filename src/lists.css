@@ -38,12 +38,13 @@
 .item-row { list-style: none; }
 .item-tap {
   display: grid; grid-template-columns: 22px 1fr auto; gap: 12px; align-items: center; width: 100%;
-  padding: 9px 0; border: 0; background: none; text-align: left; font-size: 0.98rem; touch-action: manipulation;
+  padding: 6px 0; border: 0; background: none; text-align: left; font-size: 0.98rem; touch-action: manipulation;
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .row + .row .item-tap { border-top: 1px solid var(--line); }
 .item-text { min-width: 0; }
 .item-text .row-name { display: block; }
+.item-text .row-hint { display: block; margin-top: 1px; font-size: 0.8rem; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .strike {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0% 1.5px;
   transition: background-size 250ms ease-out;
