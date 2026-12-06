@@ -34,3 +34,19 @@ export function weekRange(week: string): string {
 export function weekNumber(week: string): number {
   return Number(week.split('-W')[1])
 }
+
+export type SavedWeek = { week: string; status: 'draft' | 'locked' }
+
+const maxWeeksAhead = 12
+
+export function navWeeks(saved: SavedWeek[], selected?: string, now = isoWeek()): string[] {
+  const limit = shiftWeek(now, maxWeeksAhead)
+  const weeks = new Set([...saved.map((w) => w.week), now, shiftWeek(now, 1)])
+  const lastSaved = saved.map((w) => w.week).filter((w) => w >= now).sort().at(-1)
+  if (lastSaved) {
+    const following = shiftWeek(lastSaved, 1)
+    if (following <= limit) weeks.add(following)
+  }
+  if (selected && selected >= now && selected <= limit) weeks.add(selected)
+  return [...weeks].sort()
+}

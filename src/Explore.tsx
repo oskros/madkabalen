@@ -9,7 +9,9 @@ import { PageHeader } from './PageHeader'
 import { Sheet } from './Sheet'
 import { StarsShown } from './Stars'
 import type { Recipe } from './types'
-import { CategoryBadge, displayName, host, RecipeSheet } from './Week'
+import { CategoryBadge } from './CategoryBadge'
+import { displayName, host } from './recipeText'
+import { RecipeSheet } from './Week'
 
 const mealTypes = [
   { value: '', label: 'Alle' },

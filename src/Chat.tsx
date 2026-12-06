@@ -5,7 +5,7 @@ import type { Budget, ChatChange, ChatMessage } from './api'
 import { Arrow, Close, Send, Spark } from './icons'
 import { budgetLeftPct } from '../supabase/functions/chat/logic'
 import { undoState } from './chatUndo'
-import { displayName } from './Week'
+import { displayName } from './recipeText'
 import type { Slot } from './types'
 
 const suggestions = ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']

@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Down, Left, Right } from './icons'
 import { PageHeader } from './PageHeader'
-import { navWeeks, type SavedWeek } from './Week'
-import { isoWeek, shiftWeek, weekNumber, weekRange } from './week'
+import { isoWeek, navWeeks, shiftWeek, weekNumber, weekRange, type SavedWeek } from './week'
 
 function weekLabel(w: string) {
   const now = isoWeek()

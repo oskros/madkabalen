@@ -6,8 +6,8 @@ import { Sheet } from './Sheet'
 import { StarRating, StarsShown } from './Stars'
 import type { Recipe } from './types'
 import type { Release } from './changelog'
-import { isoWeek, weekNumber, weekRange } from './week'
-import { displayName, type SavedWeek } from './Week'
+import { displayName } from './recipeText'
+import { isoWeek, weekNumber, weekRange, type SavedWeek } from './week'
 
 export type WeekReview = { week: string; dishes: Recipe[]; rated: number; dismissed: boolean }
 

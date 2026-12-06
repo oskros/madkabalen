@@ -6,7 +6,7 @@ import { frozenKeys, thawRecipes } from './frozen'
 import { createGroceryCache } from './groceryCache'
 import { withoutHidden } from './hidden'
 import type { Recipe } from './types'
-import { displayName } from './Week'
+import { displayName } from './recipeText'
 
 const cache = createGroceryCache({ lines: api.groceryLines, checks: async () => new Set<string>() })
 
