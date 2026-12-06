@@ -4,16 +4,19 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+## 0.12.0 - 2026-12-06
+
+Opskrifter delt op som på siden, ny oversigt over lister, nyt app-ikon og en roligere ny plan.
+
 ### Nyt
 - Ingredienser i opskrifter er delt op som på siden, fx "Chiliolie" og "Wrap".
 - Valgfrie varer uden mængde er markeret med evt. på indkøbslisten.
 
 ### Ændret
-- Info-ikoner åbner en lille boks i stedet for at skubbe teksten ned.
 - Ny plan: kortere tekster, info om tilbehør, Pescetardage og Inkluderede ingredienser. Ugens fravalg er væk; fravalg sættes under Indstillinger.
 - Tilføj-knappen og søgningen virker også på computer; tryk / for at tilføje.
 - Tilføjede varer bliver stående i søgeresultaterne med et tydeligt flueben; ny Færdig-knap.
-- Indstillinger: forklaringer bag info-ikoner, fx ved Fisk fra frost og Opskriftskilder.
+- Forklaringer ligger bag info-ikoner, der åbner en lille boks, fx ved Fisk fra frost.
 - Undgår altid hedder nu Ekskluderede ingredienser.
 - Lister åbner på en oversigt over alle lister med fremskridt.
 - Nyt app-ikon i appens grønne og lyserøde farver.
