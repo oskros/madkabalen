@@ -4,6 +4,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Ændret
+- Ingredienser i opskrifter er lettere at overskue, med tydelige grupper.
+
 ## 0.12.0 - 2026-12-06
 
 Opskrifter delt op som på siden, ny oversigt over lister, nyt app-ikon og en roligere ny plan.
