@@ -4,6 +4,12 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Rettet
+- Mængder skrevet som "ca. 200 g" eller "1 strøget spsk." kommer med på indkøbslisten.
+- Ribs er bær, ikke kød: retter med ribs kan være vegetariske, og ribs står under frugt og grønt.
+- Paprika står under krydderier, og røget og sød paprika står hver for sig. Grønne bønner står under frugt og grønt, og belugalinser, røde, grønne og gule linser står hver for sig.
+- En kvist timian, rosmarin, oregano eller merian står under frugt og grønt.
+
 ## 0.7.0 - 2026-12-06
 
 Appen fortæller selv, når der er kommet noget nyt.

@@ -35,14 +35,18 @@ function number(s: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+const approximately = /^(?:ca\.?|cirka|omkring|godt|knap)\s+(?=[\d½¼¾⅓⅔])/i
+const spoonSize = /^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfyldte|knap|knappe|godt|gode|rundet)\s+/i
+
 function takeUnit(rest: string): { unit: string | null; rest: string } {
+  rest = rest.replace(spoonSize, '')
   const word = rest.match(/^([a-zæøå]+)\s*\.?(?:\s*,\s*|\s+)(.*)$/i)
   const unit = word && units[word[1].toLowerCase()]
   return unit ? { unit, rest: word[2] } : { unit: null, rest }
 }
 
 export function parseLine(raw: string): Parsed {
-  const text = raw.trim().replace(/\s+/g, ' ')
+  const text = raw.trim().replace(/\s+/g, ' ').replace(approximately, '')
   const m = text.match(/^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*((?:\d+(?:[.,]\d+)?)))?\s*(.*)$/)
   if (!m) return { qty: null, unit: null, item: text }
   const n = number(m[2] ?? m[1])
@@ -51,7 +55,7 @@ export function parseLine(raw: string): Parsed {
 }
 
 export function splitAmount(raw: string): { amount: string; item: string } {
-  const text = raw.trim().replace(/\s+/g, ' ')
+  const text = raw.trim().replace(/\s+/g, ' ').replace(approximately, '')
   const m = text.match(/^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*\d+(?:[.,]\d+)?)?(?=\s)/)
   if (!m) return { amount: '', item: text }
   const amount = m[0].replace(/(\d)\.(\d)/g, '$1,$2')
@@ -321,7 +325,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
       if (day && !item.days.includes(day)) item.days.push(day)
       item.lines.push(l.raw)
-      if (driedOrFresh.has(name) && /\bfrisk/i.test(l.raw)) item.category = 'vegetable'
+      if (driedOrFresh.has(name) && /\b(frisk|kvist)/i.test(l.raw)) item.category = 'vegetable'
       items.set(name, item)
     }
   }
