@@ -17,7 +17,7 @@ import { isVariantRecipe, pickServingVariants, recipeServings, splitAmount } fro
 import { lockedCount, missingIncludes, weekDiets } from './planner'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
-import { listText } from './avoid'
+import { listText } from './text'
 import { Sheet } from './Sheet'
 import { sizedImage } from './image'
 import { WeekHeader } from './WeekNav'

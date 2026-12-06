@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { amountLabel, amountVariants, boughtWith, fold, matches, rank, related, summarise, tier, type Past } from './addSearch'
+import { formatAmount } from './text'
+import { amountVariants, boughtWith, fold, matches, rank, related, summarise, tier, type Past } from './addSearch'
 
 let n = 0
 function past(over: Partial<Past>): Past {
@@ -89,11 +90,11 @@ describe('amount variants', () => {
     past({ qty: 3, unit: 'dl', plan_id: 'P' }),
   ])
   it('keeps the one or two most common amounts the household typed, not recipe amounts', () => {
-    expect(amountVariants(known[0]).map(amountLabel)).toEqual(['2 l', '1 l'])
+    expect(amountVariants(known[0]).map((a) => formatAmount(a.qty, a.unit))).toEqual(['2 l', '1 l'])
   })
   it('come right after their plain row', () => {
     const { hits } = matches('sødm', known, [], false)
-    expect(hits.map((h) => `${h.name}${h.qty ? `, ${amountLabel(h)}` : ''}`)).toEqual(['Sødmælk', 'Sødmælk, 2 l', 'Sødmælk, 1 l'])
+    expect(hits.map((h) => `${h.name}${h.qty ? `, ${formatAmount(h.qty, h.unit)}` : ''}`)).toEqual(['Sødmælk', 'Sødmælk, 2 l', 'Sødmælk, 1 l'])
   })
   it('are left out when an amount is typed', () => {
     expect(matches('sødm', known, [], true).hits).toHaveLength(1)

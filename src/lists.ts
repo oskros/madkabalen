@@ -1,6 +1,7 @@
-import { combineMeasures, describeAmounts, formatQty, roundQty, type Amount, type Item } from './grocery'
+import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item } from './grocery'
 import { frozenSuffix, isFrozenName } from './frozen'
 import { isStaple } from './staples'
+import { capitalise, formatAmount, listText } from './text'
 
 export type ShoppingList = {
   id: string
@@ -43,29 +44,18 @@ const num = '(\\d+(?:[.,]\\d+)?|½|¼|¾)'
 const leading = new RegExp(`^${num}\\s*(?:x\\s+)?(?:${unitPart}\\s+)?(.+)$`, 'i')
 const trailing = new RegExp(`^(.+?)\\s+(?:x\\s*)?${num}\\s*(?:${unitPart})?$`, 'i')
 
-function toNumber(s: string): number {
-  if (s === '½') return 0.5
-  if (s === '¼') return 0.25
-  if (s === '¾') return 0.75
-  return Number(s.replace(',', '.'))
-}
-
 export function parseInput(text: string): { name: string; qty: number | null; unit: string | null } {
   const t = text.trim().replace(/\s+/g, ' ')
   const lead = t.match(leading)
-  if (lead && lead[3]) return clean(lead[3], toNumber(lead[1]), lead[2] ?? null)
+  if (lead && lead[3]) return clean(lead[3], parseNumber(lead[1]), lead[2] ?? null)
   const trail = t.match(trailing)
-  if (trail) return clean(trail[1], toNumber(trail[2]), trail[3] ?? null)
+  if (trail) return clean(trail[1], parseNumber(trail[2]), trail[3] ?? null)
   return { name: capitalise(t), qty: null, unit: null }
 }
 
-function clean(name: string, qty: number, unit: string | null) {
-  if (!Number.isFinite(qty) || qty <= 0) return { name: capitalise(name), qty: null, unit: null }
+function clean(name: string, qty: number | null, unit: string | null) {
+  if (qty === null || qty <= 0) return { name: capitalise(name), qty: null, unit: null }
   return { name: capitalise(name.trim()), qty, unit: unit ? unit.toLowerCase() : null }
-}
-
-function capitalise(s: string) {
-  return s ? s[0].toLocaleUpperCase('da-DK') + s.slice(1) : s
 }
 
 const shopNames = /(indkøb|handle|netto|rema|føtex|lidl|bilka|meny|irma|coop|kvickly|aldi|brugsen|superbrugsen|365|lóvbjerg|løvbjerg|spar|dagligvare|supermarked|apotek|matas|normal)/i
@@ -114,8 +104,7 @@ export type Row = {
 
 export function amountOf(item: Pick<ListItem, 'qty' | 'unit' | 'amount_text'>): string {
   if (item.amount_text) return item.amount_text
-  if (item.qty === null) return ''
-  return `${formatQty(item.qty)}${item.unit ? ` ${item.unit}` : ''}`
+  return formatAmount(item.qty, item.unit)
 }
 
 export function totalOf(parts: ListItem[]): string {
@@ -219,7 +208,7 @@ function amountsOf(p: ListItem): Amount[] | null {
   for (const seg of p.amount_text.split(' + ')) {
     const m = seg.trim().match(/^(\d+(?:,\d+)?)?([½¼¾])?(?:\s+(g|kg|stk))?$/)
     if (!m || (!m[1] && !m[2])) return null
-    out.push({ qty: (m[1] ? toNumber(m[1]) : 0) + (m[2] ? toNumber(m[2]) : 0), unit: m[3] ?? null })
+    out.push({ qty: (m[1] ? parseNumber(m[1])! : 0) + (m[2] ? parseNumber(m[2])! : 0), unit: m[3] ?? null })
   }
   return out
 }
@@ -308,14 +297,10 @@ export type PlanLine = {
 // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
 const vague = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'krydderier', 'dressing', 'topping', 'pynt'])
 
-function andList(words: string[]): string {
-  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} og ${words.at(-1)}`
-}
-
 export function dayLabel(days: number[], dishOf: Map<number, string>): string {
   if (days.length === 0) return ''
   const dishes = [...new Set(days.map((d) => dishOf.get(d)).filter((x): x is string => Boolean(x)))]
-  return `dag ${andList(days.map(String))}${dishes.length ? `: ${dishes.join(', ')}` : ''}`
+  return `dag ${listText(days.map(String))}${dishes.length ? `: ${dishes.join(', ')}` : ''}`
 }
 
 export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
@@ -324,7 +309,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(i.key, amounts)
     const single = amounts.length === 1 ? amounts[0] : null
-    const plain = single && text === `${formatQty(single.qty!)}${single.unit ? ` ${single.unit}` : ''}`
+    const plain = single && text === formatAmount(single.qty, single.unit)
     const words = vague.has(i.key) ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
     const note = [dayLabel(i.days, dishOf), words].filter(Boolean).join(' · ')
     return {

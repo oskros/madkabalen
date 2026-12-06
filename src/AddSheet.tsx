@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { amountLabel, fold, keyOf, matches, related, summarise, tier, type Hit, type Known } from './addSearch'
+import { fold, keyOf, matches, related, summarise, tier, type Hit, type Known } from './addSearch'
 import { useCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
 import { onList, parseInput, type ListItem } from './lists'
+import { capitalise, formatAmount } from './text'
 import { BackCloses } from './Sheet'
 import type { ListsState } from './useLists'
 
@@ -69,7 +70,7 @@ function useAdd(state: ListsState, listId: string, initial: string) {
   const live = useMemo((): Shown => {
     if (extra.q !== q || local.often) return local
     const taken = new Set([...local.hits, ...local.related].map((h) => h.key))
-    const more = extra.names.map((n) => asHit({ key: fold(n), name: n[0].toLocaleUpperCase('da-DK') + n.slice(1), category: 'other', family: null, count: 0, last: '', amounts: [] }))
+    const more = extra.names.map((n) => asHit({ key: fold(n), name: capitalise(n), category: 'other', family: null, count: 0, last: '', amounts: [] }))
       .filter((h) => tier(h.name, q) >= 0 && !taken.has(h.key) && taken.add(h.key))
       .slice(0, Math.max(0, 8 - local.hits.length))
     return more.length ? { ...local, hits: [...local.hits, ...more] } : local
@@ -106,7 +107,7 @@ function useAdd(state: ListsState, listId: string, initial: string) {
       return
     }
     const qty = h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
-    const amount = qty ? `${amountLabel(qty)} ` : ''
+    const amount = qty ? `${formatAmount(qty.qty, qty.unit)} ` : ''
     state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category })
     mark([h.id], true)
     settle()
@@ -125,7 +126,7 @@ function Results({ add }: { add: AddState }) {
   const { text, parsed, results, isOn, isFresh, addTyped, tapHit } = add
   const row = (h: Hit) => {
     const on = isOn(h)
-    const amount = amountLabel(h)
+    const amount = formatAmount(h.qty, h.unit)
     return (
       <li key={h.id} className={`add-row${on ? ' on' : ''}${on && isFresh(h) ? ' fresh' : ''}`}>
         <button type="button" className="add-hit" {...hold} onClick={() => tapHit(h)} aria-pressed={on}

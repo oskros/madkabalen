@@ -3,12 +3,12 @@ import * as api from './api'
 import { ingredientLabel } from './avoid'
 import { Close, Plus } from './icons'
 import './ingredientPicker.css'
+import { capitalise } from './text'
 
 type Option = { value: string; label: string; season?: boolean }
 
 export function ingredientName(value: string): string {
-  const label = ingredientLabel(value)
-  return label.charAt(0).toUpperCase() + label.slice(1)
+  return capitalise(ingredientLabel(value))
 }
 
 export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12, suggest = 'usage' }: {

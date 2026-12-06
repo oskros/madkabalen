@@ -6,6 +6,7 @@ import { mergePatches, parseInput, planLines, reconcile, release, guessByStore, 
 import type { Item } from './grocery'
 import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, withQueue, type Data, type Op, type Table } from './listSync'
 import { supabase } from './supabase'
+import { capitalise } from './text'
 
 type Result = { data: unknown; error: { message: string; code?: string } | null }
 type Suggestion = { name: string; key: string; category: string }
@@ -153,7 +154,7 @@ export function useLists(householdId: string) {
     add(listId: string, text: string, picked?: Suggestion) {
       const parsed = parseInput(text)
       if (!parsed.name) return
-      const name = picked ? picked.name[0].toLocaleUpperCase('da-DK') + picked.name.slice(1) : parsed.name
+      const name = picked ? capitalise(picked.name) : parsed.name
       const known = history.find((h) => h.key === (picked?.key ?? name.toLowerCase()))
       const row: ListItem = {
         id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,

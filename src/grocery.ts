@@ -24,7 +24,7 @@ const units: Record<string, string> = {
   skive: 'skive', skiver: 'skive', stilk: 'stilk', stilke: 'stilk', knivspids: 'knivspids', nip: 'nip',
 }
 
-function number(s: string): number | null {
+export function parseNumber(s: string): number | null {
   const t = s.trim()
   if (fractions[t] !== undefined) return fractions[t]
   const mixed = t.match(/^(\d+)\s*([½¼¾⅓⅔])$/)
@@ -49,7 +49,7 @@ export function parseLine(raw: string): Parsed {
   const text = raw.trim().replace(/\s+/g, ' ').replace(approximately, '')
   const m = text.match(/^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*((?:\d+(?:[.,]\d+)?)))?\s*(.*)$/)
   if (!m) return { qty: null, unit: null, item: text }
-  const n = number(m[2] ?? m[1])
+  const n = parseNumber(m[2] ?? m[1])
   const { unit, rest } = takeUnit(m[3])
   return { qty: n ? n : null, unit, item: rest.trim() }
 }
