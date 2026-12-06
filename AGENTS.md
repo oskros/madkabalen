@@ -16,7 +16,8 @@ The app reads `CHANGELOG.md` at build time. A release shows every user a notific
 
 To release:
 
-1. Rename `## Næste version` to `## X.Y.Z - YYYY-MM-DD` and put a fresh empty `## Næste version` above it.
-2. Under the new heading, write a one-sentence summary before the first `###`. The notification shows it, so it should say why the release matters.
-3. Set `version` in `package.json` and `package-lock.json` to X.Y.Z (SemVer; while on 0.x, minor for features, patch for fixes only). `src/changelog.test.ts` fails if the newest release and the package version differ, or a release has no summary.
-4. Commit, push, and once the Pages deploy succeeds, tag it: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
+1. Catch what was missed: read `git log <last tag>..HEAD` here, and, if you have the private oar_configs repo, the migrations added to its `alembic/versions/` since the last tag's date. Add bullets under `## Næste version` for anything users notice that has none.
+2. Rename `## Næste version` to `## X.Y.Z - YYYY-MM-DD` and put a fresh empty `## Næste version` above it.
+3. Under the new heading, write a one-sentence summary before the first `###`. The notification shows it, so it should say why the release matters.
+4. Set `version` in `package.json` and `package-lock.json` to X.Y.Z (SemVer; while on 0.x, minor for features, patch for fixes only). `src/changelog.test.ts` fails if the newest release and the package version differ, or a release has no summary.
+5. Commit, push, and once the Pages deploy succeeds, tag it: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
