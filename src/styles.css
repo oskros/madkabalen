@@ -206,7 +206,7 @@ textarea { min-height: 96px; resize: vertical; }
 .row + .row label { border-top: 1px solid var(--line); }
 .row input { width: 18px; height: 18px; margin: 0; accent-color: var(--tone, var(--kale)); }
 .row-name::first-letter { text-transform: uppercase; }
-.row-qty { color: var(--muted); font-size: 0.86rem; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.row-qty { color: var(--muted); font-size: 0.86rem; white-space: nowrap; text-align: right; }
 .row.done .row-name { text-decoration: line-through; color: var(--muted); }
 .row.staple .row-name { color: var(--muted); }
 
@@ -507,7 +507,7 @@ textarea { min-height: 96px; resize: vertical; }
 .recipe-body h3 { margin: 0 0 10px; font-size: 1.05rem; }
 .ing table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
 .ing td { padding: 5px 0; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
-.ing td.amt { width: 6.5rem; padding-right: 12px; font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ing td.amt { width: 6.5rem; padding-right: 12px; font-weight: 650; white-space: nowrap; }
 .ing td.item::first-letter { text-transform: uppercase; }
 .ing-group th { text-align: left; padding: 14px 0 4px; font-size: 0.92rem; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
