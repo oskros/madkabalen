@@ -276,15 +276,3 @@ export function AddSheet({ state, listId, listName, initial = '', wide = false, 
     </>
   )
 }
-
-export function useWide() {
-  const query = '(min-width: 760px)'
-  const [wide, setWide] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
-    const m = window.matchMedia(query)
-    const on = () => setWide(m.matches)
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
-  }, [])
-  return wide
-}
