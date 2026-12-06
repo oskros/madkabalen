@@ -12,6 +12,7 @@
   --beet-soft: #f5dfe9;
   --kale: #3e6b48;
   --danger: #a33a24;
+  --alert: #e0322b;
   --on-accent: #fff;
   --radius-s: 8px;
   --radius-l: 18px;
@@ -403,7 +404,7 @@ textarea { min-height: 96px; resize: vertical; }
 
 /* week header and plan tools */
 .bell { position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 16px; z-index: 5; border-color: var(--line); background: var(--raised); }
-.bell .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: #e0322b; box-shadow: 0 0 0 2px var(--raised); }
+.bell .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--alert); box-shadow: 0 0 0 2px var(--raised); }
 .week-header { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .week-nav-row { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
 .week-nav-row .week-strip { flex: 1; margin: 0; padding: 2px; }
@@ -417,7 +418,7 @@ textarea { min-height: 96px; resize: vertical; }
 /* notifications */
 .notif-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .notif { border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
-.notif.new { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-left: 4px solid #e0322b; }
+.notif.new { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-left: 4px solid var(--alert); }
 .notif.new > div:first-child { display: grid; gap: 2px; }
 .notif .hint { margin: 0; }
 .notif-actions { display: flex; gap: 6px; }

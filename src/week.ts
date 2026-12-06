@@ -1,3 +1,5 @@
+import type { PlanStatus } from './api'
+
 export function isoWeek(date = new Date()): string {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
   const day = d.getUTCDay() || 7
@@ -35,7 +37,7 @@ export function weekNumber(week: string): number {
   return Number(week.split('-W')[1])
 }
 
-export type SavedWeek = { week: string; status: 'draft' | 'locked' }
+export type SavedWeek = { week: string; status: PlanStatus }
 
 const maxWeeksAhead = 12
 
