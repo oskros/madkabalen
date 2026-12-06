@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Indkøbslisten efter ret står i dagenes rækkefølge, række for række, så dag 4 ikke havner under dag 3.
 - Fisk talt i stykker står som fileter med en vægt at bede om, fx "3 fileter, ca. 400 g" laks og "8 fileter, ca. 1 dåse" ansjoser.
 - Uspecifikke varer som krydderurter, salat og grøntsager viser opskriftens egne ord, fx "efter eget valg", så du kan vælge i butikken.
 - Indstillinger er samlet i tre afsnit, Familie, Madplan og Appen, med kompakte rækker. På en computer kan du hoppe mellem afsnittene i venstre side. Log ud ligger nu under Appen.

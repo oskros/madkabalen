@@ -135,7 +135,7 @@ export function GroceryList({ grocery, plan, week, past, onMakePlan }: {
       {error && <p className="error">{error}</p>}
       {plan?.id && !loaded && !error && <p className="hint">Henter varer…</p>}
 
-      <div className="grocery-grid">
+      <div className={`grocery-grid${view === 'ret' ? ' by-dish' : ''}`}>
         {view === 'kategori' && (
           <>
             {groups.map((g) => {
