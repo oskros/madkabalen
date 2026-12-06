@@ -1,8 +1,5 @@
-import { describe, expect, it, vi } from 'vitest'
-
-vi.mock('./supabase', () => ({ supabase: {} }))
-
-const { navWeeks } = await import('./Week')
+import { describe, expect, it } from 'vitest'
+import { navWeeks } from './week'
 
 const saved = (...weeks: string[]) => weeks.map((week) => ({ week, status: 'draft' as const }))
 

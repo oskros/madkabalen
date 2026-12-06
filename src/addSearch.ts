@@ -1,4 +1,5 @@
-import { formatQty, substitutes } from './grocery'
+import { substitutes } from './grocery'
+import { capitalise } from './text'
 
 export type Past = {
   id: string
@@ -37,7 +38,6 @@ export type Entry = string | { name: string; recipes: number; family: string | n
 
 export const fold = (s: string) => s.normalize('NFC').toLocaleLowerCase('da-DK').trim().replace(/\s+/g, ' ')
 export const keyOf = (i: { key: string; name: string }) => fold(i.key || i.name)
-const cap = (s: string) => (s ? s[0].toLocaleUpperCase('da-DK') + s.slice(1) : s)
 
 export function summarise(past: Past[]): Known[] {
   const byKey = new Map<string, Known>()
@@ -46,13 +46,13 @@ export function summarise(past: Past[]): Known[] {
     if (!key) continue
     let k = byKey.get(key)
     if (!k) {
-      k = { key, name: cap(p.name), category: p.category, family: p.family, count: 0, last: '', amounts: [] }
+      k = { key, name: capitalise(p.name), category: p.category, family: p.family, count: 0, last: '', amounts: [] }
       byKey.set(key, k)
     }
     k.count++
     if (p.created_at > k.last) {
       k.last = p.created_at
-      k.name = cap(p.name)
+      k.name = capitalise(p.name)
       k.category = p.category
     }
     k.family ??= p.family
@@ -83,14 +83,13 @@ export function amountVariants(k: Known, max = 2): Hit[] {
     .map((a) => ({ id: `${k.key}|${a.qty}|${a.unit ?? ''}`, key: k.key, name: k.name, category: k.category, qty: a.qty, unit: a.unit }))
 }
 
-export const amountLabel = (h: Pick<Hit, 'qty' | 'unit'>) => (h.qty === null ? '' : `${formatQty(h.qty)}${h.unit ? ` ${h.unit}` : ''}`)
 
 const plain = (k: Pick<Known, 'key' | 'name' | 'category'>): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
 
 const entryOf = (c: Entry) => (typeof c === 'string' ? { name: c, recipes: 0, family: null } : c)
 const fromEntry = (c: Entry): Known => {
   const e = entryOf(c)
-  return { key: fold(e.name), name: cap(e.name), category: 'other', family: e.family, count: 0, last: '', amounts: [] }
+  return { key: fold(e.name), name: capitalise(e.name), category: 'other', family: e.family, count: 0, last: '', amounts: [] }
 }
 
 type Prepared = { list: Known[]; recipes: Map<string, number> }
@@ -159,7 +158,7 @@ export function related(best: Known, known: Known[], catalog: Entry[], past: Pas
   const all = new Map<string, Known>()
   for (const k of known) all.set(k.key, k)
   for (const k of prepare(catalog).list) if (!all.has(k.key)) all.set(k.key, k)
-  const pick = (key: string): Known => all.get(key) ?? { key, name: cap(key), category: 'other', family: null, count: 0, last: '', amounts: [] }
+  const pick = (key: string): Known => all.get(key) ?? { key, name: capitalise(key), category: 'other', family: null, count: 0, last: '', amounts: [] }
   const byUse = (a: Known, b: Known) => b.count - a.count || a.name.localeCompare(b.name, 'da')
 
   const kin: Known[] = []

@@ -1,10 +1,8 @@
-.lists-head { min-height: 44px; padding-right: 56px; justify-content: flex-start; gap: 10px; }
-.lists-head .page-title { margin: 0; flex: 1; min-width: 0; }
-.list-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.list-head { gap: 6px; }
+.lists-head .page-head-row { gap: 10px; }
+.list-head .page-head-row { gap: 6px; }
+.list-head .page-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .back-btn { flex: none; margin-left: -10px; }
 @media (max-width: 759px) {
-  .list-head .list-title { font-size: 1.6rem; }
   .list-head .sync-live { font-size: 0; gap: 0; }
 }
 .lists-head .icon-btn.quiet { flex: none; }
@@ -72,17 +70,6 @@
 .gcard.bought { --tone: var(--line); border-top-width: 1px; }
 .gcard.bought h2 .link-btn { padding: 0; font-size: 0.84rem; font-weight: 500; }
 
-.toast {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 12;
-  bottom: calc(env(safe-area-inset-bottom) + 84px); width: min(calc(100% - 32px), 30rem);
-  display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 999px;
-  background: var(--ink); color: var(--paper); box-shadow: 0 6px 20px rgb(0 0 0 / 0.2); font-size: 0.94rem;
-  animation: toast-in 200ms ease-out;
-}
-.toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toast button { border: 0; background: none; color: var(--bar-active); font-weight: 700; padding: 10px 14px; border-radius: 999px; }
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
-
 .pantry-step { margin-top: 4px; }
 .pantry-step .lists-grid { margin-top: 0; }
 .pantry-title { font-size: 1.6rem; line-height: 1.2; margin: 4px 0 0; letter-spacing: -0.01em; }
@@ -100,23 +87,9 @@
 }
 @media (min-width: 760px) { .pantry-actions { justify-content: flex-end; } .pantry-actions .btn { flex: 0 0 15rem; } }
 
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; cursor: pointer; }
-.switch-row .hint { display: block; margin-top: 2px; }
-.switch {
-  appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 14px; position: relative;
-  background: var(--line); border: 1px solid var(--control-edge); transition: background-color 150ms; cursor: pointer;
-}
-.switch::after {
-  content: ''; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--raised); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 150ms;
-}
-.switch:checked { background: var(--kale); border-color: var(--kale); }
-.switch:checked::after { transform: translateX(20px); }
-@media (prefers-color-scheme: dark) { .switch:not(:checked)::after { background: var(--muted); } }
-
 @media (prefers-reduced-motion: reduce) {
-  .strike, .tick, .tick svg, .item-row, .switch, .switch::after { transition: none; }
-  .item-row.done, .toast { animation: none; }
+  .strike, .tick, .tick svg, .item-row { transition: none; }
+  .item-row.done { animation: none; }
 }
 .item-row .row-hint { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lists-grid { padding-bottom: 56px; }

@@ -9,11 +9,15 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Tilføjede varer bliver stående i søgeresultaterne med et tydeligt flueben; ny Færdig-knap.
 - Indstillinger: forklaringer bag info-ikoner, fx ved Fisk fra frost og Opskriftskilder.
 - Undgår altid hedder nu Ekskluderede ingredienser.
-- Fanerne nederst er lige brede.
 - Lister åbner på en oversigt over alle lister med fremskridt.
 - Nyt app-ikon i appens grønne og lyserøde farver.
+- Sidetitlen står samme sted og i samme størrelse på alle faner.
+- Knapperne nederst i vinduerne har samme afstand til indholdet overalt.
+- Navigationen har nye ikoner og viser kun navnet på den fane, du er på.
 
 ### Rettet
+- Når du rydder én købt vare, står der "1 vare ryddet", ikke "1 varer".
+- Navnefeltet under Indstillinger har samme stil som de andre felter i mørk tilstand.
 - Forslag kommer med det samme og hopper ikke rundt, også offline.
 - Tilføj blinker ikke længere, når den åbner.
 - Chiliflager og flagesalt samles under ét navn på listen.

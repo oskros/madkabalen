@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import './sheet.css'
 
 type SheetState = { sheet: string; sheetDepth: number }
@@ -41,8 +41,9 @@ export function BackCloses({ onClose }: { onClose: () => void }) {
   return null
 }
 
-export function Sheet({ onClose, label, children, className }: { onClose: () => void; label: string; children: ReactNode; className?: string }) {
+export function Sheet({ onClose, title, label, children, className }: { onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string }) {
   useBackCloses(onClose)
+  const titleId = useId()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -55,9 +56,10 @@ export function Sheet({ onClose, label, children, className }: { onClose: () => 
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <div className={`sheet${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={label}>
+      <div className={`sheet${className ? ` ${className}` : ''}`} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
         <div className="sheet-scroll">
           <div className="sheet-grip" />
+          {title && <h2 id={titleId}>{title}</h2>}
           {children}
         </div>
       </div>

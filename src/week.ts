@@ -1,3 +1,5 @@
+import type { PlanStatus } from './api'
+
 export function isoWeek(date = new Date()): string {
   const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()))
   const day = d.getUTCDay() || 7
@@ -7,7 +9,7 @@ export function isoWeek(date = new Date()): string {
   return `${d.getUTCFullYear()}-W${String(week).padStart(2, '0')}`
 }
 
-export function weekStart(week: string): Date {
+function weekStart(week: string): Date {
   const [y, w] = week.split('-W').map(Number)
   const jan4 = new Date(Date.UTC(y, 0, 4))
   const monday = new Date(jan4)
@@ -33,4 +35,20 @@ export function weekRange(week: string): string {
 
 export function weekNumber(week: string): number {
   return Number(week.split('-W')[1])
+}
+
+export type SavedWeek = { week: string; status: PlanStatus }
+
+const maxWeeksAhead = 12
+
+export function navWeeks(saved: SavedWeek[], selected?: string, now = isoWeek()): string[] {
+  const limit = shiftWeek(now, maxWeeksAhead)
+  const weeks = new Set([...saved.map((w) => w.week), now, shiftWeek(now, 1)])
+  const lastSaved = saved.map((w) => w.week).filter((w) => w >= now).sort().at(-1)
+  if (lastSaved) {
+    const following = shiftWeek(lastSaved, 1)
+    if (following <= limit) weeks.add(following)
+  }
+  if (selected && selected >= now && selected <= limit) weeks.add(selected)
+  return [...weeks].sort()
 }

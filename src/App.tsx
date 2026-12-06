@@ -11,10 +11,11 @@ import { usePlan } from './usePlan'
 import { weightsKey } from './sources'
 import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from './Notifications'
 import { NewsSheet, useNews } from './News'
-import { Week, type SavedWeek } from './Week'
-import { isoWeek } from './week'
+import { Week } from './Week'
+import { isoWeek, type SavedWeek } from './week'
 import { parseHash, storedWeek, weekKey, type Route } from './route'
 import { Lists } from './Lists'
+import { TabBar } from './TabBar'
 import { useLists, usePlanFeed } from './useLists'
 
 function applyHash(): Route {
@@ -118,6 +119,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
+      <TabBar current={tab} />
       <BellButton count={reviews.filter(isOpen).length + (news.fresh ? 1 : 0)} onClick={() => setShowNotifs(true)} />
       {showNotifs && (
         <NotificationsSheet
