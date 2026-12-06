@@ -122,3 +122,14 @@ describe('splitAmount', () => {
     expect(splitAmount('125 gr. sukker')).toEqual({ amount: '125 g', item: 'sukker' })
   })
 })
+
+describe('amount words around the number', () => {
+  it('reads an approximate amount', () => {
+    expect(parseLine('Ca. 200 g ærter')).toEqual({ qty: 200, unit: 'g', item: 'ærter' })
+    expect(parseLine('cirka 2 dl fløde')).toEqual({ qty: 2, unit: 'dl', item: 'fløde' })
+  })
+  it('keeps the spoon when it is levelled or heaped', () => {
+    expect(parseLine('1 strøget spsk. tahin (sesampasta)')).toMatchObject({ qty: 1, unit: 'spsk', item: 'tahin (sesampasta)' })
+    expect(parseLine('2 topfyldte tsk bagepulver')).toMatchObject({ qty: 2 })
+  })
+})
