@@ -8,7 +8,7 @@ The app is in user acceptance testing with a small group of invited families. Br
 
 Every push to `main` deploys, so users get a change as soon as it is pushed. In the same commit as any change a user can notice, add a bullet under `## Næste version` at the top of `CHANGELOG.md`, in a `### Nyt`, `### Ændret` or `### Rettet` group. This includes database and chat changes users notice, even though the schema lives in another repo.
 
-Write in Danish for the families testing the app: what they notice, not how it was built. Short, plain, one bullet per change. Changes nobody notices (refactors, tests, tooling) get no entry.
+Write in Danish for the families testing the app: what they notice, not how it was built. One bullet per change, written as a terse release note: lead with the thing that changed, at most about 12 words, no explaining why, no addressing the reader. Example: "Tydeligere knapper." not "Knapper og valg har tydeligere kant og skygge, så de skiller sig ud." The release summary is one or two short sentences in the same style. Changes nobody notices (refactors, tests, tooling) get no entry.
 
 ## Releases: when it is worth announcing
 

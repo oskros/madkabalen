@@ -356,13 +356,11 @@ textarea { min-height: 96px; resize: vertical; }
 .day-foot .source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .time { display: inline-flex; align-items: center; gap: 4px; }
 .time svg { width: 13px; height: 13px; }
-.prep-alert {
-  display: flex; align-items: center; gap: 8px; width: 100%; margin: 10px 0 0; padding: 7px 10px;
-  border: 0; border-radius: var(--radius-s);
-  background: var(--beet); color: var(--on-beet); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
+.pre-prep-mark {
+  display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--beet); color: var(--on-beet); box-shadow: 0 0 0 3px var(--beet-soft);
 }
-.prep-alert svg { flex: none; width: 18px; height: 18px; }
-.prep-alert strong { font-weight: 700; }
+.pre-prep-mark svg { width: 14px; height: 14px; }
 .day-actions { display: flex; gap: 4px; }
 .day-actions .icon-btn { width: 34px; height: 34px; }
 .day-actions .icon-btn svg { width: 17px; height: 17px; }
