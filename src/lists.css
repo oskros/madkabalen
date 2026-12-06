@@ -112,3 +112,8 @@
 }
 .merge-pick button:active, .merge-pick button:hover { border-color: var(--beet); }
 .merge-pick small { color: var(--muted); font-size: 0.86rem; white-space: nowrap; }
+.list-card-lock { display: inline-flex; color: var(--muted); }
+.list-card-lock svg { width: 15px; height: 15px; }
+.privacy-field { margin-top: 12px; }
+.privacy-field .hint { display: block; margin-top: 6px; }
+.privacy-field .chip:disabled { opacity: 0.5; cursor: default; }

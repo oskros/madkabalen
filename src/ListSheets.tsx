@@ -1,23 +1,21 @@
 import { useEffect, useState } from 'react'
-import { Plus, Trash } from './icons'
+import { Trash } from './icons'
 import { Family } from './ListRows'
-import { blocks, buildRows, groupOf, guessByStore, isOptionalRow, partLabel, partsText, rowTotal, sections, storeGroups, type Block, type ListItem, type Row, type ShoppingList } from './lists'
+import { blocks, buildRows, canChangePrivacy, groupOf, guessByStore, isOptionalRow, partLabel, partsText, rowTotal, sections, storeGroups, type Block, type ListItem, type Row, type ShoppingList } from './lists'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
 
-export function ListMenu({ list, onClose, onEdit, onNew, onDelete }: {
+export function ListMenu({ list, onClose, onEdit, onDelete }: {
   list: ShoppingList
   onClose: () => void
   onEdit: () => void
-  onNew?: () => void
   onDelete: () => void
 }) {
   const [confirm, setConfirm] = useState(false)
   return (
     <Sheet onClose={onClose} title={list.name}>
       <ul className="merge-pick list-menu">
-        <li><button type="button" onClick={onEdit}><span>Ret listen</span><small>Navn og sortering</small></button></li>
-        {onNew && <li><button type="button" onClick={onNew}><span>Ny liste</span><Plus /></button></li>}
+        <li><button type="button" onClick={onEdit}><span>Ret listen</span><small>Navn, deling og sortering</small></button></li>
         {!list.is_default && (
           <li>
             {confirm
@@ -99,24 +97,38 @@ export function PantryStep({ items, state, onDone }: { items: ListItem[]; state:
   )
 }
 
-export function ListSheet({ list, onClose, onSave }: {
+export function ListSheet({ list, me, onClose, onSave }: {
   list?: ShoppingList
+  me: string | null
   onClose: () => void
-  onSave: (name: string, byStore: boolean) => void
+  onSave: (name: string, byStore: boolean, isPrivate: boolean) => void
 }) {
   const [name, setName] = useState(list?.name ?? '')
   const [byStore, setByStore] = useState<boolean | null>(list ? list.by_store : null)
+  const [isPrivate, setPrivate] = useState(list ? list.private : true)
   const shownByStore = byStore ?? guessByStore(name)
+  const canShare = !list || canChangePrivacy(list, me)
+  const shareHint = list?.is_default ? 'Madplanens liste er altid delt.' : canShare ? null : 'Kun den, der lavede listen, kan ændre det.'
   return (
     <Sheet onClose={onClose} title={list ? 'Ret listen' : 'Ny liste'}>
       <form onSubmit={(e) => {
         e.preventDefault()
-        if (name.trim()) onSave(name.trim(), shownByStore)
+        if (name.trim()) onSave(name.trim(), shownByStore, isPrivate)
       }}>
         <label className="field">
           <span className="field-label">Navn</span>
           <input className="text-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Fx Byggemarked" autoFocus={!list} />
         </label>
+        <div className="field privacy-field" role="group" aria-label="Hvem kan se listen">
+          <div className="segmented">
+            {([true, false] as const).map((p) => (
+              <button key={String(p)} type="button" className={`chip${isPrivate === p ? ' on' : ''}`} aria-pressed={isPrivate === p} disabled={!canShare} onClick={() => setPrivate(p)}>
+                {p ? 'Privat' : 'Delt'}
+              </button>
+            ))}
+          </div>
+          <small className="hint">{shareHint ?? (isPrivate ? 'Andre i familien kan ikke se den.' : 'Hele familien kan se den.')}</small>
+        </div>
         <label className="switch-row">
           <span>
             <strong>Sortér efter butik</strong>

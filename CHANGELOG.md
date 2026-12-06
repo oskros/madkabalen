@@ -4,8 +4,12 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Nyt
+- Lister kan være private eller delte med familien.
+
 ### Ændret
 - Ingredienser i opskrifter er lettere at overskue, med tydelige grupper.
+- Tilbage til listerne vises altid; menuen øverst i en liste er væk.
 
 ## 0.12.0 - 2026-12-06
 

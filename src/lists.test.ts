@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, guessByStore, isOptionalRow, listProgress, listView, mergePatches, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
+import { blocks, buildRows, guessByStore, isOptionalRow, canChangePrivacy, listProgress, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
 
 function item(over: Partial<ListItem>): ListItem {
   return {
@@ -259,7 +259,7 @@ describe('families', () => {
 })
 
 describe('listView', () => {
-  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: false, deleted_at: null, ...over })
+  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: false, private: false, deleted_at: null, ...over })
   const home = list({ id: 'home', is_default: true })
   const diy = list({ id: 'diy', name: 'Byggemarked', position: 1 })
 
@@ -267,29 +267,55 @@ describe('listView', () => {
     expect(listView([home, diy], undefined, true, 'indkob')).toEqual({ kind: 'overview' })
   })
 
-  it('opens the only list directly, with nothing to go back to', () => {
-    expect(listView([home], undefined, true, 'indkob')).toEqual({ kind: 'list', list: home, solo: true })
+  it('opens the only list directly, unless the person went back to the overview', () => {
+    expect(listView([home], undefined, true, 'indkob')).toEqual({ kind: 'list', list: home })
+    expect(listView([home], undefined, true, 'indkob', false)).toEqual({ kind: 'overview' })
   })
 
   it('opens the list named in the hash', () => {
-    expect(listView([home, diy], 'diy', true, 'indkob')).toEqual({ kind: 'list', list: diy, solo: false })
+    expect(listView([home, diy], 'diy', true, 'indkob')).toEqual({ kind: 'list', list: diy })
   })
 
   it('opens the meal plan list from meal plan links', () => {
-    expect(listView([diy, home], 'indkob', true, 'indkob')).toEqual({ kind: 'list', list: home, solo: false })
+    expect(listView([diy, home], 'indkob', true, 'indkob')).toEqual({ kind: 'list', list: home })
   })
 
   it('falls back to the overview when the list is gone, and waits while lists load', () => {
     expect(listView([home, diy], 'gone', true, 'indkob')).toEqual({ kind: 'overview' })
-    expect(listView([home], 'gone', true, 'indkob')).toEqual({ kind: 'list', list: home, solo: true })
+    expect(listView([home], 'gone', true, 'indkob')).toEqual({ kind: 'list', list: home })
     expect(listView([home, diy], 'gone', false, 'indkob')).toEqual({ kind: 'loading' })
     expect(listView([], undefined, false, 'indkob')).toEqual({ kind: 'loading' })
   })
 })
 
+describe('newList', () => {
+  it('makes new lists private to the person creating them by default', () => {
+    expect(newList(' Gaver ', false, true, 'me', 'L', 1000)).toEqual({ id: 'L', name: 'Gaver', by_store: false, position: 1, is_default: false, private: true, created_by: 'me', deleted_at: null })
+  })
+
+  it('leaves the creator to the database until the person is known', () => {
+    expect(newList('Gaver', true, false, null, 'L', 1000)).not.toHaveProperty('created_by')
+  })
+})
+
+describe('canChangePrivacy', () => {
+  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Gaver', by_store: true, position: 0, is_default: false, private: true, created_by: 'me', deleted_at: null, ...over })
+
+  it('lets only the person who made the list change who sees it', () => {
+    expect(canChangePrivacy(list({}), 'me')).toBe(true)
+    expect(canChangePrivacy(list({ private: false }), 'other')).toBe(false)
+    expect(canChangePrivacy(list({ created_by: null }), 'me')).toBe(false)
+    expect(canChangePrivacy(list({}), null)).toBe(false)
+  })
+
+  it('keeps the meal-plan list shared', () => {
+    expect(canChangePrivacy(list({ is_default: true, private: false }), 'me')).toBe(false)
+  })
+})
+
 describe('listProgress', () => {
   it('counts bought and total rows on one list, leaving out cleared and unreviewed items', () => {
-    const shop: ShoppingList = { id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: true, deleted_at: null }
+    const shop: ShoppingList = { id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: true, private: false, deleted_at: null }
     const items = [
       item({ name: 'Mælk', key: 'mælk', checked_at: '2026-12-06T11:00:00Z' }),
       item({ name: 'Æg', key: 'æg' }),
