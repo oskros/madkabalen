@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
-import { parseInput, planLines, reconcile, release, guessByStore, type ListItem, type PlanLine, type Row, type ShoppingList } from './lists'
+import { mergePatches, parseInput, planLines, reconcile, release, guessByStore, splitPatches, type ListItem, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
 import type { Item } from './grocery'
 import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, withQueue, type Data, type Op, type Table } from './listSync'
 import { supabase } from './supabase'
@@ -156,7 +156,7 @@ export function useLists(householdId: string) {
         id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,
         key: picked?.key ?? '', category: known?.category ?? picked?.category ?? 'other', position: Date.now() / 1000,
         checked_at: null, checked_by: null, added_by: people.me, created_at: now(), plan_id: null, plan_day: null,
-        recipe_id: null, cleared_at: null, pending: false, have_at: null,
+        recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null,
       }
       run([{ type: 'insert', table: 'list_items', id: row.id, row }])
     },
@@ -181,6 +181,17 @@ export function useLists(householdId: string) {
     toggleHave(row: Row) {
       const have = row.parts.every((p) => p.have_at !== null)
       run(patchParts(row.parts, { have_at: have ? null : now() }))
+    },
+    merge(rows: Row[], target: Row): Patch[] {
+      const patches = mergePatches(rows, target)
+      run(patches.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
+      return patches
+    },
+    split(rows: Row[]) {
+      run(splitPatches(rows).map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
+    },
+    unmerge(ids: string[]) {
+      run(ids.map((id) => ({ type: 'update', table: 'list_items', id, patch: { merged_into_key: null, merged_into_name: null } })))
     },
     acceptPending(items: ListItem[], all: boolean) {
       run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null } : { pending: false }))

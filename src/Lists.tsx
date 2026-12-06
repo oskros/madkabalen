@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import './lists.css'
 import * as api from './api'
 import { Close, Gear, Plus } from './icons'
 import {
-  awaitingCheck, buildRows, checkedRows, groupOf, guessByStore, onList, parseInput, partLabel, partsText, sections, storeGroups, totalOf,
-  type ListItem, type Row, type ShoppingList,
+  awaitingCheck, blocks, buildRows, checkedRows, groupOf, guessByStore, onList, parseInput, partLabel, partsText, rowTotal, sections, storeGroups,
+  type Block, type ListItem, type Row, type ShoppingList,
 } from './lists'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
@@ -27,7 +27,7 @@ export function Lists({ state }: { state: ListsState }) {
     localStorage.setItem(selectedKey, id)
     setSelected(id)
   }
-  const [sheet, setSheet] = useState<null | 'new' | 'edit' | { row: Row }>(null)
+  const [sheet, setSheet] = useState<null | 'new' | 'edit' | { row: Row } | { family: Block & { kind: 'family' } }>(null)
   const [pantry, setPantry] = useState(false)
   const [toast, setToast] = useState<Toast | null>(null)
   const toastTimer = useRef<number | undefined>(undefined)
@@ -133,9 +133,15 @@ export function Lists({ state }: { state: ListsState }) {
               <section key={s.id} className={`gcard${tones[s.id] ? ` tone-${tones[s.id]}` : ''}`}>
                 {s.label && <h2><span>{s.label}</span><span className="gcount">{s.rows.length}</span></h2>}
                 <ul className="rows">
-                  {s.rows.map((r) => (
-                    <ItemRow key={r.key} row={r} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
-                  ))}
+                  {(list?.by_store ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
+                    ? <ItemRow key={b.row.key} row={b.row} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
+                    : (
+                      <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
+                        {b.rows.map((r) => (
+                          <ItemRow key={r.key} row={r} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
+                        ))}
+                      </Family>
+                    ))}
                 </ul>
               </section>
             ))}
@@ -192,7 +198,18 @@ export function Lists({ state }: { state: ListsState }) {
           }}
         />
       )}
-      {sheet && typeof sheet === 'object' && (
+      {sheet && typeof sheet === 'object' && 'family' in sheet && (
+        <MergeSheet
+          block={sheet.family}
+          onClose={() => setSheet(null)}
+          onPick={(target) => {
+            const patches = actions.merge(sheet.family.rows, target)
+            setSheet(null)
+            showToast({ text: `Køber ${target.name.toLocaleLowerCase('da-DK')}.`, undo: () => actions.unmerge(patches.map((p) => p.id)), names: [], parts: [] })
+          }}
+        />
+      )}
+      {sheet && typeof sheet === 'object' && 'row' in sheet && (
         <RowSheet
           row={sheet.row}
           byStore={list?.by_store ?? true}
@@ -206,6 +223,10 @@ export function Lists({ state }: { state: ListsState }) {
             actions.remove(sheet.row)
             setSheet(null)
           }}
+          onSplit={sheet.row.merged ? () => {
+            actions.split([sheet.row])
+            setSheet(null)
+          } : undefined}
         />
       )}
     </>
@@ -268,7 +289,7 @@ function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
   const on = row.checked || settling
   const sub = subText(row, label, who)
   return (
-    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}`}>
+    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}`}>
       <button
         type="button"
         role="checkbox"
@@ -289,9 +310,41 @@ function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
           <span className="row-name"><span className="strike">{row.name}</span></span>
           {sub && <small className="row-hint">{sub}</small>}
         </span>
-        <span className="row-qty">{totalOf(row.parts)}</span>
+        <span className="row-qty">{rowTotal(row)}</span>
       </button>
     </li>
+  )
+}
+
+function Family({ block, onMerge, onSplit, children }: { block: Block & { kind: 'family' }; onMerge?: () => void; onSplit?: () => void; children: ReactNode }) {
+  return (
+    <li className="family">
+      <div className="family-head">
+        <span>{block.label}</span>
+        {onSplit && <button type="button" className="link-btn" onClick={onSplit}>Del op</button>}
+        {onMerge && <button type="button" className="link-btn" onClick={onMerge}>Køb én slags</button>}
+      </div>
+      <ul className="rows family-rows">{children}</ul>
+    </li>
+  )
+}
+
+function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
+  return (
+    <Sheet onClose={onClose} label={`Køb én slags ${block.label.toLocaleLowerCase('da-DK')}`}>
+      <h2>Køb én slags</h2>
+      <p className="hint">Resten af {block.label.toLocaleLowerCase('da-DK')} lægges sammen med den, I vælger.</p>
+      <ul className="merge-pick">
+        {block.rows.map((r) => (
+          <li key={r.key}>
+            <button type="button" onClick={() => onPick(r)}>
+              <span>{r.name}</span>
+              <small>{rowTotal(r)}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Sheet>
   )
 }
 
@@ -374,6 +427,18 @@ function PantryStep({ items, state, onDone }: { items: ListItem[]; state: ListsS
   useEffect(() => {
     if (items.length === 0) onDone()
   }, [items.length, onDone])
+  const haveRow = (r: Row) => (
+    <li key={r.key} className={`row have-row${have(r) ? ' have' : ''}`}>
+      <button type="button" aria-pressed={have(r)} className="item-tap" onClick={() => state.actions.toggleHave(r)}>
+        <span className="have-mark" aria-hidden>{have(r) ? 'Har' : ''}</span>
+        <span className="item-text">
+          <span className="row-name">{r.name}</span>
+          <small className="row-hint">{partsText(r.parts, label)}</small>
+        </span>
+        <span className="row-qty">{rowTotal(r)}</span>
+      </button>
+    </li>
+  )
 
   return (
     <div className="pantry-step">
@@ -385,17 +450,8 @@ function PantryStep({ items, state, onDone }: { items: ListItem[]; state: ListsS
           <section key={s.id} className={`gcard${tones[s.id] ? ` tone-${tones[s.id]}` : ' tone-staple'}`}>
             <h2><span>{s.label}</span></h2>
             <ul className="rows">
-              {s.rows.map((r) => (
-                <li key={r.key} className={`row have-row${have(r) ? ' have' : ''}`}>
-                  <button type="button" aria-pressed={have(r)} className="item-tap" onClick={() => state.actions.toggleHave(r)}>
-                    <span className="have-mark" aria-hidden>{have(r) ? 'Har' : ''}</span>
-                    <span className="item-text">
-                      <span className="row-name">{r.name}</span>
-                      <small className="row-hint">{partsText(r.parts, label)}</small>
-                    </span>
-                    <span className="row-qty">{totalOf(r.parts)}</span>
-                  </button>
-                </li>
+              {blocks(s.rows).map((b) => b.kind === 'row' ? haveRow(b.row) : (
+                <Family key={b.family} block={b}>{b.rows.map(haveRow)}</Family>
               ))}
             </ul>
           </section>
@@ -453,19 +509,20 @@ function ListSheet({ list, onClose, onSave, onDelete }: {
   )
 }
 
-function RowSheet({ row, byStore, label, onClose, onCategory, onRemove }: {
+function RowSheet({ row, byStore, label, onClose, onCategory, onRemove, onSplit }: {
   row: Row
   byStore: boolean
   label: (p: ListItem) => string
   onClose: () => void
   onCategory: (c: string) => void
   onRemove: () => void
+  onSplit?: () => void
 }) {
   const current = groupOf(row.category).id
   return (
     <Sheet onClose={onClose} label={row.name}>
       <h2>{row.name}</h2>
-      <p className="hint">{[totalOf(row.parts), partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
+      <p className="hint">{[rowTotal(row), partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
       {byStore && (
         <div className="field">
           <span className="field-label">Afdeling</span>
@@ -477,6 +534,7 @@ function RowSheet({ row, byStore, label, onClose, onCategory, onRemove }: {
         </div>
       )}
       <div className="actions" style={{ marginTop: 24 }}>
+        {onSplit && <button className="btn" onClick={onSplit}>Del op</button>}
         <button className="btn danger" onClick={onRemove}>Fjern fra listen</button>
       </div>
     </Sheet>

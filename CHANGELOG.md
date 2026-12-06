@@ -4,6 +4,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Nyt
+- Sorter af samme vare står samlet, fx tomater, og kan købes som én slags.
+
 ### Ændret
 - Nye afsnit på listen: Køl, Ost og Frost, fx butterdej, feta og ærter.
 - Tættere rækker på listen; retterne står på én linje.

@@ -113,3 +113,21 @@
 }
 .item-row .row-hint { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .lists-grid { padding-bottom: 56px; }
+
+.family { list-style: none; }
+.item-row.merged .row-hint { white-space: normal; -webkit-line-clamp: 3; }
+.family-head {
+  display: flex; align-items: center; gap: 14px; padding: 10px 0 2px;
+  font-size: 0.9rem; font-weight: 700; color: var(--muted);
+}
+.family-head span { flex: 1; }
+.family-head .link-btn { padding: 4px 0; font-size: 0.82rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--beet); }
+.row + .family .family-head, .family + .family .family-head, .family + .row .item-tap { border-top: 1px solid var(--line); }
+.family-rows { margin: 0 0 2px; padding: 0 0 0 14px; border-left: 2px solid var(--tone-soft, var(--line)); }
+.merge-pick { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.merge-pick button {
+  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; text-align: left;
+  border-radius: 14px; border: 1px solid var(--control-edge); background: var(--raised); box-shadow: var(--control-shadow); font-size: 1rem;
+}
+.merge-pick button:active, .merge-pick button:hover { border-color: var(--beet); }
+.merge-pick small { color: var(--muted); font-size: 0.86rem; white-space: nowrap; }
