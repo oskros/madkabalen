@@ -4,6 +4,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Rettet
+- Stavefejl i opskrifter rettet i visningen, fx "chiliflager".
+
 ## 0.11.0 - 2026-12-06
 
 Hurtigere at tilføje varer, sorter samlet på listen, nye afsnit for Køl, Ost og Frost, og fisk på frost.
