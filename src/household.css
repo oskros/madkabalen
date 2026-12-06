@@ -18,3 +18,8 @@
 .source-name small { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
 .sources li.off .source-name { color: var(--muted); }
 .sources .toggle button { padding: 6px 11px; }
+
+.app-version {
+  margin: 32px 0 0;
+  text-align: center;
+}

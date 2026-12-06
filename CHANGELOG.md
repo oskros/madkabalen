@@ -1,0 +1,66 @@
+# Ændringer
+
+Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https://semver.org/lang/da/). Appen er i test (UAT), så den bliver på 0.x, indtil den er klar til brug for alle. Imens kan en ny version godt ændre noget, du er vant til.
+
+## 0.6.0 - 2026-12-06
+
+### Nyt
+- **Opskriftskilder** under Indstillinger: vælg Aldrig, Mindre, Normal eller Mere for hver opskriftsside. Store sider fylder ikke længere mest i forslagene, bare fordi de har flest opskrifter. Aldrig gælder forslag og chat; retterne kan stadig findes under Opskrifter.
+- Køkkengrej som bagepapir, kødsnor og springform står på en tjekliste, **Har du det i køkkenet?**, i stedet for på indkøbslisten.
+- En skjult ret forklarer, når den er en kopi af en anden ret, eller når siden ikke er en opskrift.
+
+### Rettet
+- Pescetar betyder fisk eller skaldyr, og resten skal være vegetarisk. Hønsebouillon, kødfond og gelatine udelukker en ret. Dashi og rejepasta tæller ikke som fisk, og ansjoser tæller kun, når retten er opkaldt efter dem.
+- Frisk timian, rosmarin, oregano og merian står under frugt og grønt; salvie står der altid.
+- Opskrifterne er gået igennem: rettede mængder (fx 150 kg hindbær), rene ingrediens- og fremgangsmådelister, kopier og sider uden opskrift er skjult, og 131 femina-retter er tilbage.
+
+## 0.5.0 - 2026-12-06
+
+### Nyt
+- Chatten åbner som et højt ark, viser hvad den laver undervejs, og hver ændring kan fortrydes for sig.
+- Nye indstillinger for ugen bytter kun de retter, der ikke længere passer.
+- Indkøbslisten skriver tællelige varer i flertal, fx burgerboller og citroner.
+- Citronsaft og -skal tæller som hele citroner, og fløde og mælk købes samlet.
+
+### Rettet
+- Chatten regner kostkrav som antal dage i ugen, bytter en beholdt dag, når du nævner den, og kan sætte en tidligere ret tilbage. Behold er fjernet.
+- Ugesiden siger hver ting én gang, og fanerne og Tilpas ugen står for sig selv.
+- Den installerede app har mørke systembjælker og startskærm.
+- Krydderurter lægges sammen i bundter, skeer samles i dl, og en hel steg fordobles ikke for en større familie.
+- En rets mærke følger dens hovedprotein.
+
+## 0.4.0 - 2026-12-05
+
+### Nyt
+- Giv retter 1-5 stjerner. Stjernerne styrer, hvor tit retten kommer med.
+- Tilføj eller fjern tilbehør på hver dag, eller vælg tilbehør hver dag.
+- Træk dagene rundt for at ændre rækkefølgen.
+- Arbejdstid og tid i alt, og en note når noget skal forberedes dagen før.
+- Filtrene under Opskrifter åbner i et ark på telefonen, og der kan vælges flere ingredienser.
+
+### Rettet
+- Tilbage-knappen lukker et åbent ark eller chatten i stedet for at forlade siden.
+- Mængder på indkøbslisten beholder deres enhed.
+
+## 0.3.0 - 2026-12-05
+
+### Nyt
+- Vegetar-, vegansk- og fiskedage, og forslag til hvad der er i sæson.
+- Vælg ingredienser, ugen skal bruge eller undgå.
+- Skjulte retter i en plan bliver vist og kan byttes med ét tryk.
+- Billede af retten fra opskriftssiden.
+- Fanen Familie hedder nu Indstillinger.
+- Mere kompakt ugeoversigt på telefonen og mørkere tema.
+
+## 0.2.0 - 2026-12-05
+
+### Nyt
+- Opskrifter: søg i hele biblioteket med farvekodede kort og filtre.
+- Indkøbslisten ligger under Uge og kan vises efter kategori eller ret.
+- Claude-chat til ugeplanen med et dagligt forbrug pr. person.
+- Planlæg op til 12 uger frem, og slet en uge.
+- Notifikationer.
+
+## 0.1.0 - 2026-12-05
+
+Første version: familier med invitationskode, ugeplan med aftensmad, indkøbsliste og ønsker til planen. Login kræver, at din e-mail er godkendt.

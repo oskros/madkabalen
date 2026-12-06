@@ -241,6 +241,10 @@ export function Household({ household, onChange }: { household: H; onChange: () 
         </div>
       </div>
 
+      <p className="hint app-version">
+        Version {__APP_VERSION__}, testversion. <a href="https://github.com/oskros/madplan/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Se hvad der er nyt</a>
+      </p>
+
       <div className="bar">
         <div className="bar-inner">
           <Tabs current="indstillinger" />
