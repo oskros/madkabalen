@@ -1,4 +1,4 @@
-import { useEffect, useState, type ComponentType, type ReactNode } from 'react'
+import { type CSSProperties, useEffect, useState, type ComponentType, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
 import { categoryLabel, categoryOf, dietDiffers, proteinsOf, type Category } from './category'
@@ -166,25 +166,27 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
           </div>
         </div>
         <WeekNav week={week} setWeek={setWeek} saved={saved} />
+        <div className="toggle view-switch" role="group" aria-label="Vis">
+          <button aria-pressed={!list} onClick={() => setView('plan')}>Madplan</button>
+          <button aria-pressed={list} onClick={openList}>
+            Indkøbsliste
+            {grocery.toBuy.length > 0 && <span className="view-count">{grocery.done}/{grocery.toBuy.length}</span>}
+          </button>
+        </div>
       </header>
 
-      <div className="toggle view-switch" role="group" aria-label="Vis">
-        <button aria-pressed={!list} onClick={() => setView('plan')}>Madplan</button>
-        <button aria-pressed={list} onClick={openList}>
-          Indkøbsliste
-          {grocery.toBuy.length > 0 && <span className="view-count">{grocery.done}/{grocery.toBuy.length}</span>}
-        </button>
+      <div className="week-bar">
+        {!list && editable && plan && (
+          <section className="plan-tools" aria-label="Planen">
+            <SettingsLine settings={plan.settings} householdAvoid={household.avoid} onOpen={() => setSheet('settings')} />
+          </section>
+        )}
       </div>
 
       {list && <GroceryList grocery={grocery} plan={plan} week={week} past={past} onMakePlan={() => setView('plan')} />}
 
       {!list && (
         <>
-          {editable && plan && (
-            <section className="plan-tools" aria-label="Planen">
-              <SettingsLine settings={plan.settings} householdAvoid={household.avoid} onOpen={() => setSheet('settings')} />
-            </section>
-          )}
           {editable && plan && missingIncludes(plan.slots, plan.settings.include).length > 0 && (
             <p className="hint include-miss" role="status">Ingen ret med {listText(missingIncludes(plan.slots, plan.settings.include), 'eller')} passer til ugens ønsker.</p>
           )}
@@ -210,7 +212,7 @@ export function Week({ state, week, setWeek, household, saved, onRated, view, se
             </div>
           )}
           {plan && (
-            <ol ref={listRef} className={`days${editable ? '' : ' readonly'}${drag ? ' dragging-active' : ''}`}>
+            <ol ref={listRef} className={`days ${plan.slots.length <= 6 ? 'row-6' : 'row-7'}${editable ? '' : ' readonly'}${drag ? ' dragging-active' : ''}`} style={{ '--n': plan.slots.length } as CSSProperties}>
               {plan.slots.map((s, i) => {
                 const cat = s.main ? categoryOf(s.main) : 'other'
                 const diet = diets?.get(s.day)
