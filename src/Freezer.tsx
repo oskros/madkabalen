@@ -23,7 +23,7 @@ export function FreezerLine({ chosen, onOpen }: { chosen: Meat[]; onOpen: () => 
   )
 }
 
-export function FreezerSheet({ meat, chosen, onChange, onClose }: { meat: Meat[]; chosen: string[]; onChange: (names: string[]) => void; onClose: () => void }) {
+export function FreezerSheet({ meat, chosen, onChange, onClose }: { meat: Meat[]; chosen: string[]; onChange: (keys: string[]) => void; onClose: () => void }) {
   const toggle = (key: string, on: boolean) => onChange(on ? [...chosen.filter((k) => k !== key), key] : chosen.filter((k) => k !== key))
   return (
     <Sheet onClose={onClose} label="Fra fryseren?" title="Fra fryseren?">

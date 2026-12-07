@@ -310,14 +310,14 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return plan && run(() => persist({ ...plan, status }))
   }
 
-  const setFreezer = async (planId: string, names: string[]) => {
+  const setFreezer = async (planId: string, keys: string[]) => {
     const plan = byId(planId)
     if (!plan) return
-    plansRef.current = plansRef.current.map((p) => (p.id === planId ? { ...p, freezer: names } : p))
+    plansRef.current = plansRef.current.map((p) => (p.id === planId ? { ...p, freezer: keys } : p))
     setPlans(plansRef.current)
     lastSave.current = Date.now()
     try {
-      await api.saveFreezer(planId, names)
+      await api.saveFreezer(planId, keys)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
       await load().catch(() => {})
