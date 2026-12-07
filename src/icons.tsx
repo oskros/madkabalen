@@ -53,7 +53,7 @@ export const Plate = () => (
 export const Pin = () => (
   <svg {...base}><path d="M12 17v5" /><path d="M9 10.8V4h6v6.8l2.5 3.2V17h-11v-3Z" /></svg>
 )
-export const Hourglass = () => <svg {...base}><path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9s10 4 10 9" /></svg>
+export const Hourglass = () => <svg {...base}><path d="M6 3h12M6 21h12M8 3v3c0 2.5 4 4 4 6s-4 3.5-4 6v3M16 3v3c0 2.5-4 4-4 6s4 3.5 4 6v3" /><path d="M9.5 20.5h5c0-1.6-1.6-2.8-2.5-3.3-.9.5-2.5 1.7-2.5 3.3zM10 7h4c-.6 1-1.4 1.6-2 2-.6-.4-1.4-1-2-2z" fill="currentColor" stroke="none" /></svg>
 export const Clock = () => (
   <svg {...base}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 )

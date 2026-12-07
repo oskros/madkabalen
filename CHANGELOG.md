@@ -93,6 +93,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Feltet Tilføj på lister er smallere og uden genvejstegn; begynd bare at skrive.
 - Læste notifikationer er nedtonede uden at miste farverne.
 - Spørg Claude-knappen forbliver synlig, når notifikationer er åbne på computer.
+- Tidligere middage viser stadig tid og kilde efter bedømmelse.
+- Timeglasset for forberedelse er tydeligere og uden lyserød ring.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 

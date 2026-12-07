@@ -695,8 +695,8 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
       <div className="day-foot">
         <span className="meta">
           {prepText && <span className="pre-prep-mark" title={prepText} aria-label={prepText}><Hourglass /></span>}
-          {!past && s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
-          {!past && s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
+          {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
+          {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
           {s.main?.rating != null && <StarsShown value={s.main.rating} />}
         </span>
         {past && s.main && s.main.rating == null && (
