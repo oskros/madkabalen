@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty, type Line } from './grocery'
+import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty } from './grocery'
 import { isMetaLine, sentenceCase, splitAmount } from './grocery'
+import { line } from './testFixtures'
 
 describe('sentenceCase', () => {
   it('quiets an all-caps heading and keeps a written one as is', () => {
@@ -9,13 +10,6 @@ describe('sentenceCase', () => {
     expect(sentenceCase('til servering')).toBe('Til servering')
   })
 })
-
-function line(recipe_id: string, i: number, raw: string, extra: Partial<Line> = {}): Line {
-  return {
-    recipe_id, ingredient_index: i, raw, name: null, category: 'other',
-    parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4', ...extra,
-  }
-}
 
 describe('parseLine', () => {
   it('reads quantity, unit and item', () => {

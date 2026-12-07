@@ -3,6 +3,7 @@ import * as api from './api'
 import { today as todayIn } from './dates'
 import { ratingEntries } from './ratingPrompt'
 import type { Slot } from './types'
+import { useLoaded } from './useLoaded'
 
 export function useMinute() {
   const [now, setNow] = useState(() => new Date())
@@ -18,7 +19,6 @@ const union = (a: Set<string>, b: Iterable<string>) => new Set([...a, ...b])
 export function useRatingPrompts(dinnerTime: string, version: unknown) {
   const now = useMinute()
   const today = todayIn(now)
-  const [data, setData] = useState<{ dinners: Slot[]; dismissed: Set<string>; seen: Set<string> } | null>(null)
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set())
   const [seen, setSeen] = useState<Set<string>>(() => new Set())
   const [tick, setTick] = useState(0)
@@ -36,13 +36,7 @@ export function useRatingPrompts(dinnerTime: string, version: unknown) {
     }
   }, [])
 
-  useEffect(() => {
-    let live = true
-    api.ratingDinners(today).then((d) => live && setData(d)).catch(() => {})
-    return () => {
-      live = false
-    }
-  }, [today, version, tick])
+  const data = useLoaded<{ dinners: Slot[]; dismissed: Set<string>; seen: Set<string> } | null>(() => api.ratingDinners(today), [today, version, tick], null)
 
   const dismiss = useCallback((dates: string[]) => {
     setDismissed((s) => union(s, dates))

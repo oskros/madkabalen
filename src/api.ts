@@ -8,28 +8,18 @@ import { cleanWeights, type SourceWeights } from './sources'
 import type { ReviewRow } from './ratings'
 import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
-import { DINNER_DEFAULT, type ChatContext, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from '../supabase/functions/chat/context'
-import { EXCLUDE_MAX, SIDE_MAX_MINUTES, WORD_MAX } from '../supabase/functions/chat/logic'
+import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
+import { EXCLUDE_MAX, isPlanChange, rowIds, SIDE_MAX_MINUTES, WORD_MAX, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
+
+export type { Budget }
+export { isPlanChange }
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the meat ingredients the household takes from its own freezer for this plan. */
 export type Plan = { id: string | null; status: PlanStatus; settings: Settings; slots: Slot[]; freezer?: string[] }
-export type RecipeDetail = {
-  id: string
-  name: string
-  source_url: string | null
-  servings: string | null
-  prep_minutes: number | null
-  cook_minutes: number | null
-  passive_minutes: number | null
-  ingredients: { item: string; group?: string }[] | null
-  instructions: string[] | null
-  image_url: string | null
-  pre_prep_minutes: number | null
-  pre_prep_note: string | null
-}
+export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 
@@ -107,7 +97,7 @@ type SlotRow = { plan_id: string; date: string; main_id: string | null; side_id:
 type PlanRow = { id: string; status: PlanStatus; settings: Partial<Settings> | null; freezer: string[] | null }
 
 async function plansFrom(planRows: PlanRow[], slotRows: SlotRow[]): Promise<Plan[]> {
-  const cards = await recipeCards([...new Set(slotRows.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))])
+  const cards = await recipeCards([...new Set(rowIds(slotRows))])
   return planRows
     .map((p) => {
       const rows = slotRows.filter((s) => s.plan_id === p.id).sort((a, b) => a.date.localeCompare(b.date))
@@ -197,7 +187,7 @@ export async function ratingDinners(through: string): Promise<{ dinners: Slot[];
   const dismissed = dates(skipRes)
   const seen = dates(seenRes)
   const open = rows.filter((r) => !dismissed.has(r.date))
-  const ids = [...new Set(open.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x)))]
+  const ids = [...new Set(rowIds(open))]
   const [cards, deletedRes] = await Promise.all([
     recipeCards(ids),
     ids.length ? supabase.from('recipe_ratings').select('recipe_id').not('deleted_at', 'is', null).in('recipe_id', ids) : null,
@@ -379,12 +369,9 @@ export async function setHidden(recipeId: string, hidden: boolean) {
   else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))
 }
 
-export type PlanChange = { kind?: undefined; date?: string; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string; plan_id?: string | null }
-export type ChatChange = PlanChange | ListChange | SettingChange | RecipeCard
+export type { StoredChange as PlanChange, AnyChange as ChatChange } from '../supabase/functions/chat/logic'
 export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string; context?: StoredContext | null; plan_id?: string | null }
-export type Budget = { spent: number; budget: number }
 export type ChatResult = { reply: string; changes: ChatChange[]; budget: Budget | null }
-export const isPlanChange = (c: ChatChange): c is PlanChange => !c.kind
 
 export class ChatError extends Error {
   constructor(message: string, readonly budget: Budget | null) {
@@ -401,7 +388,7 @@ export async function chatMessages(): Promise<ChatMessage[]> {
 
 export async function llmBudget(): Promise<Budget | null> {
   const rows = check(await supabase.rpc('my_llm_budget')) as { spent_micro_usd: number; budget_micro_usd: number }[]
-  return rows[0] ? { spent: Number(rows[0].spent_micro_usd), budget: Number(rows[0].budget_micro_usd) } : null
+  return budgetFrom(rows[0])
 }
 
 const noAnswer = 'Sous svarede ikke. Prøv igen.'

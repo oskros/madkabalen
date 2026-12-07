@@ -85,12 +85,16 @@ export function amountVariants(k: Known, max = 2): Hit[] {
 }
 
 
-const plain = (k: Pick<Known, 'key' | 'name' | 'category'>): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
+export const asHit = (k: Pick<Known, 'key' | 'name' | 'category'>): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
+
+export const knownName = (name: string, family: string | null = null): Known => ({ key: fold(name), name: capitalise(name), category: 'other', family, count: 0, last: '', amounts: [] })
+
+export const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 
 const entryOf = (c: Entry) => (typeof c === 'string' ? { name: c, recipes: 0, family: null } : c)
 const fromEntry = (c: Entry): Known => {
   const e = entryOf(c)
-  return { key: fold(e.name), name: capitalise(e.name), category: 'other', family: e.family, count: 0, last: '', amounts: [] }
+  return knownName(e.name, e.family)
 }
 
 type Prepared = { list: Known[]; recipes: Map<string, number> }
@@ -133,7 +137,7 @@ export function matches(q: string, known: Known[], catalog: Entry[], typedQty: b
   const ranked = rank(q, known, catalog)
   const hits: Hit[] = []
   ranked.forEach((k, i) => {
-    hits.push(plain(k))
+    hits.push(asHit(k))
     if (!typedQty && i < 2) hits.push(...amountVariants(k))
   })
   return { hits: hits.slice(0, max), best: ranked[0] ?? null }
@@ -181,7 +185,7 @@ export function related(best: Known, known: Known[], catalog: Entry[], past: Pas
     if (out.length >= max) break
     if (taken.has(k.key)) continue
     taken.add(k.key)
-    out.push(plain(k))
+    out.push(asHit(k))
   }
   return out
 }

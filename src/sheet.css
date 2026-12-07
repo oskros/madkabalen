@@ -70,7 +70,7 @@
 
 .wake-row {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px;
+  margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-m);
   font-size: 0.92rem; cursor: pointer;
 }
 @media (min-width: 760px) {

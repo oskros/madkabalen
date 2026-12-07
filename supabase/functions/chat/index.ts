@@ -4,7 +4,7 @@ import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
 import { NEIGHBOUR_DAYS, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
 import { converse, NEIGHBOURS_MAX, persist, Refused, SLOTS_MAX, TooLong, type Neighbour, type SlotRow } from './agent.ts'
 import type { Db } from './apptools.ts'
-import { DINNER_DEFAULT, fitChanges, MAX_BODY, MAX_TEXT, parseContext, readBody, storedContext, textList, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
+import { budgetFrom, DINNER_DEFAULT, fitChanges, MAX_BODY, MAX_TEXT, parseContext, readBody, storedContext, textList, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
 
@@ -54,8 +54,7 @@ function failure(e: unknown): { status: number; error: string } {
 
 async function budgetOf(db: SupabaseClient) {
   const { data } = await db.rpc('my_llm_budget')
-  const row = Array.isArray(data) ? data[0] : null
-  return row ? { spent: Number(row.spent_micro_usd), budget: Number(row.budget_micro_usd) } : null
+  return budgetFrom(Array.isArray(data) ? data[0] : null)
 }
 
 async function handle(req: Request, cors: Cors, json: Reply) {
