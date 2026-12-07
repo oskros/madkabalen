@@ -22,8 +22,8 @@ export function SeasonLine({ slots }: { slots: Slot[] }) {
   if (!planned || (now.length === 0 && hits.length === 0)) return null
   return (
     <p className="basket">
-      {now.length > 0 && <>I sæson nu: <strong>{now.join(', ')}</strong>. </>}
-      I planen: {hits.length > 0 ? <strong>{hits.join(', ')}</strong> : 'ingen'}.
+      {now.length > 0 && <>I sæson nu: <strong>{now.join(', ')}</strong><br /></>}
+      Inkluderet i planen: {hits.length > 0 ? <strong>{hits.join(', ')}</strong> : 'intet'}
     </p>
   )
 }
