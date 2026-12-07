@@ -1,8 +1,8 @@
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyDishes, historyText, hostOf, ratingsText, replaceDish, toolStatus, weekIds, weekSummary, withoutOffSources,
-  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Snap, type Usage,
+  addUsage, changesBetween, cleanHost, cleanWords, dateLabel, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, toolStatus, weekIds, withoutOffSources,
+  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
 import { clampDiet } from './diet.ts'
 
@@ -21,7 +21,8 @@ function isPescetarian(r: Row): boolean {
   return FISH.test(text) && !MEAT.test(text)
 }
 
-export type SlotRow = { day: number; main_id: string | null; side_id: string | null; locked: boolean }
+export type SlotRow = { date: string; day: number | null; main_id: string | null; side_id: string | null; locked: boolean }
+export type Neighbour = { date: string; main_id: string | null }
 export type Settings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
@@ -34,17 +35,17 @@ type Client = { messages: { create(params: unknown): Promise<Anthropic.Message> 
 
 export class Refused extends Error {}
 
-const SYSTEM = `Du retter en families ugentlige madplan i en chat. Opskrifterne er danske. Du får samtalen indtil nu, de ændringer familien selv har lavet i appen siden dit sidste svar, ugeplanen med kilde, tid, proteiner og kost for hver ret, familiens indstillinger og den nye besked. Ugeplanen er altid den gældende. Dagnumre i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dag siden. Nævner beskeden en dag med nummer, gælder nummeret ugeplanen som den er nu.
+const SYSTEM = `Du retter en families madplan i en chat. Opskrifterne er danske. Du får samtalen indtil nu, de ændringer familien selv har lavet i appen siden dit sidste svar, madplanen med kilde, tid, proteiner og kost for hver ret, familiens andre middage lige før og efter planen, familiens indstillinger og den nye besked. Madplanen er altid den gældende. Planen er middage på bestemte datoer, og datoer kan være sprunget over, så der ikke er middag den dag. Dage og datoer i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dato siden, og numre som "dag 2" i ældre beskeder hører til den gamle nummerering. Nævner den nye besked en ugedag eller en dato, gælder den madplanen som den er nu.
 
 Sådan arbejder du:
-1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele ugen, også beholdte dage.
-2. Spørgsmål, tak og småsnak: svar ud fra ugeplanen uden værktøjer.
+1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele planen, også beholdte dage.
+2. Spørgsmål, tak og småsnak: svar ud fra madplanen uden værktøjer.
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
-4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav.
-5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af ugen.
-6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal dage i ugen, ikke bestemte dage, og retterne må stå på hvilken som helst dag. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får ugen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Ugen har nu 1 af 2 vegetardage" og tilbyd at gøre en anden dag vegetar.
+4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav. Middage markeret "har været" er spist og kan aldrig byttes.
+5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter.
+6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
-7. Efter hvert byt får du den opdaterede uge med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
+7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
 8. Afslut med svaret til familien, altid på dansk, højst tre korte sætninger. Skriv ikke hvad du er ved at gøre, kun resultatet. Gentag ikke navne, tider og kilder på de byttede retter, dem viser appen selv, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen. Ingen udråbstegn.`
 
 const TOOLS = [
@@ -73,15 +74,15 @@ const TOOLS = [
   },
   {
     name: 'replace_dish',
-    description: 'Byt hovedretten eller tilbehøret på en dag til en opskrift fra en søgning eller en ret nævnt med id i samtalen. Bytter du hovedretten, vælger appen selv nyt tilbehør bagefter. Returnerer den opdaterede uge med optælling, eller en fejl.',
+    description: 'Byt hovedretten eller tilbehøret på en middag til en opskrift fra en søgning eller en ret nævnt med id i samtalen. Bytter du hovedretten, vælger appen selv nyt tilbehør bagefter. Returnerer den opdaterede plan med optælling, eller en fejl.',
     input_schema: {
       type: 'object',
       properties: {
-        day: { type: 'integer' },
+        date: { type: 'string', description: 'Middagens dato som ÅÅÅÅ-MM-DD, som den står i madplanen' },
         part: { type: 'string', enum: ['main', 'side'] },
         recipe_id: { type: 'string' },
       },
-      required: ['day', 'part', 'recipe_id'],
+      required: ['date', 'part', 'recipe_id'],
       additionalProperties: false,
     },
   },
@@ -120,10 +121,12 @@ export type Converse = {
   client: Client
   planId: string
   slots: SlotRow[]
+  today: string
+  neighbours?: Neighbour[]
   text: string
   settings: Settings
   history: ChatLine[]
-  before?: Snap[] | null
+  before?: unknown
   usage: { total: Usage }
   thinking?: unknown
   effort?: string
@@ -133,11 +136,14 @@ export type Converse = {
 export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; turns: number; week: Day[] }> {
   const { db, slots, settings, usage } = ctx
   const ids = slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x))
-  const { data: cards, error: cardsError } = await db.rpc('recipe_cards', { p_ids: ids })
+  const neighbours = (ctx.neighbours ?? []).filter((n): n is { date: string; main_id: string } => Boolean(n.main_id))
+  const nearIds = neighbours.map((n) => n.main_id)
+  const { data: cards, error: cardsError } = await db.rpc('recipe_cards', { p_ids: [...new Set([...ids, ...nearIds])] })
   if (cardsError) throw cardsError
-  const byId = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
-  const original: Day[] = slots.map((s) => ({
-    day: s.day, locked: s.locked,
+  const cardById = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
+  const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
+  const original: Day[] = slots.map((s, i) => ({
+    date: s.date, day: s.day ?? i + 1, locked: s.locked, past: s.date < ctx.today,
     main: s.main_id ? byId.get(s.main_id) ?? null : null,
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
   }))
@@ -190,7 +196,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const source = cleanHost(input.source)
     const off = new Set(settings.offSources ?? [])
     const exclude = new Set([...(Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean), ...off])
-    const inWeek = weekIds(week)
+    const inWeek = new Set([...weekIds(week), ...nearIds])
     if (source && off.has(source)) return `Familien har slået ${source} fra i Indstillinger, så retter derfra kan ikke vælges. Søg i andre kilder.`
     let rows: Row[]
     if (source) {
@@ -233,20 +239,23 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (name === 'recipe_ratings') return { text: await ratings(input), error: false }
     if (name === 'replace_dish') {
       const problem = replaceDish(week, input, found)
-      return problem ? { text: problem, error: true } : { text: `OK.\n${weekSummary(week, original, need)}`, error: false }
+      return problem ? { text: problem, error: true } : { text: `OK.\n${planSummary(week, original, need)}`, error: false }
     }
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }
 
   const avoidText = settings.avoid?.length ? settings.avoid.join(', ') : 'intet'
   const offText = settings.offSources?.length ? `; fravalgte kilder: ${settings.offSources.join(', ')}` : ''
-  const edits = ctx.before ? editsSince(ctx.before, original).join('\n') || '(ingen)' : '(ukendt, stol på ugeplanen)'
+  const sinceBefore = ctx.before ? editsSince(ctx.before, original) : null
+  const edits = sinceBefore ? sinceBefore.join('\n') || '(ingen)' : '(ukendt, stol på madplanen)'
+  const nearText = neighbours.map((n) => `${dateLabel(n.date)}: ${cardById.get(n.main_id)?.name ?? 'ukendt ret'}`).join('; ')
   const context = [
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
     `Ændringer familien selv har lavet i appen siden dit sidste svar:\n${edits}`,
-    `Ugeplan, som den er nu:\n${weekSummary(week, original, need)}`,
-    `Dage der kan ændres: ${week.filter((d) => !d.locked).map((d) => d.day).join(', ') || 'ingen'}`,
-    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i ugen` : ''}.`,
+    `Madplan, som den er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
+    `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
+    `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
+    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')
 
@@ -297,9 +306,9 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
 
 export async function persist(db: SupabaseClient, planId: string, week: Day[], changes: Change[]) {
   for (const c of changes) {
-    const d = week.find((x) => x.day === c.day)!
+    const d = week.find((x) => x.date === c.date)!
     const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, locked: false } : { side_id: c.recipe_id, locked: false }
-    const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('day', c.day)
+    const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('date', c.date)
     if (error) throw error
   }
   if (changes.length) await db.from('plans').update({ updated_at: new Date().toISOString() }).eq('id', planId)

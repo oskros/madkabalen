@@ -193,12 +193,14 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
           <section id="s-madplan" className="settings-section">
             <h2>Madplan</h2>
             <div className="group-head">
-              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Gælder alle uger: madplanen og chatten foreslår aldrig retter med dem. Retterne findes stadig under Opskrifter." />
+              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Gælder alle planer: madplanen og chatten foreslår aldrig retter med dem. Retterne findes stadig under Opskrifter." />
             </div>
             <div className="group group-pad">
               <IngredientPicker label="Ekskluderede ingredienser" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
             </div>
             {avoidFailed && <SaveError />}
+
+            <DinnerTime household={household} onChange={onChange} />
 
             <FrozenFish household={household} onChange={onChange} />
 
@@ -258,7 +260,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   )
 }
 
-type Saved = 'avoid' | 'frozen_fish' | 'source_weights'
+type Saved = 'avoid' | 'frozen_fish' | 'source_weights' | 'dinner_time'
 
 function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () => void) {
   const [value, setValue] = useState<H[K]>(household[key])
@@ -280,6 +282,29 @@ function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () =
 
 function SaveError() {
   return <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>
+}
+
+export const dinnerTimes = Array.from({ length: 13 }, (_, i) => `${String(16 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
+
+function DinnerTime({ household, onChange }: { household: H; onChange: () => void }) {
+  const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)
+  const times = dinnerTimes.includes(time) ? dinnerTimes : [...dinnerTimes, time].sort()
+  return (
+    <>
+      <div className="group-head"><h3>Aftensmad</h3></div>
+      <div className="group">
+        <label className="row switch-line" htmlFor="dinner-time">
+          <span>
+            <InfoTitle id="dinner-time" title="Vi spiser kl." info="Appen spørger, hvordan maden var, to timer efter." />
+          </span>
+          <select id="dinner-time" className="text-input dinner-time" value={time} onChange={(e) => save(e.target.value)}>
+            {times.map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
+          </select>
+        </label>
+      </div>
+      {failed && <SaveError />}
+    </>
+  )
 }
 
 function FrozenFish({ household, onChange }: { household: H; onChange: () => void }) {
