@@ -1,0 +1,498 @@
+import { useEffect, useRef, useState } from 'react'
+import * as api from './api'
+import type { Household, Plan } from './api'
+import { CategoryBadge } from './CategoryBadge'
+import { categoryOf, dietDiffers } from './category'
+import { Explore } from './Explore'
+import { Clock, Close, Hourglass, Loader, More, Pin, Plus, Search, Shuffle, Sliders, Trash } from './icons'
+import { displayName, host, minutes, startWhen, thawText } from './recipeText'
+import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
+import { useReorder } from './reorder'
+import { StarsShown } from './Stars'
+import { Chat } from './Chat'
+import { missingIncludes, planDiets } from './planner'
+import { SeasonLine } from './SeasonLine'
+import type { Diet } from '../supabase/functions/chat/diet'
+import { listText } from './text'
+import { Sheet } from './Sheet'
+import { PageHeader } from './PageHeader'
+import { RecipeSheet, SheetTabs } from './RecipeSheet'
+import { SettingsLine, SettingsSheet } from './WeekSettings'
+import type { Slot } from './types'
+import { listHash, planList } from './route'
+import type { PlansState } from './usePlan'
+import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
+import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
+import { CreateSheet } from './CreateSheet'
+import { RatingCard } from './RatingCard'
+import { PastPlans } from './PastPlans'
+import './madplan.css'
+
+const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
+
+type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' }
+
+export function Madplan({ state, household, thaw = new Set() }: { state: PlansState; household: Household; thaw?: Set<string> }) {
+  const { plans, loaded, busy, error } = state
+  const today = todayIn()
+  const open = plans.filter((p) => isOpenPlan(p, today))
+  const [sheet, setSheet] = useState<SheetState>(null)
+  const [picking, setPicking] = useState<number | null>(null)
+  const [flash, setFlash] = useState<number | null>(null)
+  const prePrep = usePrePrep(open.flatMap((p) => p.slots.flatMap((s) => [s.main?.id, s.side?.id])).filter((x): x is string => Boolean(x)))
+  const showDay = (day: number) => {
+    setTimeout(() => {
+      document.querySelector(`.days > li[data-day="${day}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      setFlash(day)
+      setTimeout(() => setFlash((f) => (f === day ? null : f)), 1600)
+    }, 60)
+  }
+  useOpeningScroll(loaded, open, today)
+  const start = defaultStart(plans, today)
+  const chatPlan = open.find((p) => p.status === 'draft' && p.id)
+  const find = (day: number) => {
+    for (const plan of plans) {
+      const slot = plan.slots.find((s) => s.day === day)
+      if (slot) return { plan, slot }
+    }
+    return null
+  }
+
+  return (
+    <>
+      <PageHeader title="Madplan" className="madplan-head" />
+      <RatingCard household={household} plans={plans} onDone={() => state.reload()} />
+
+      {error && <p className="error">{error}</p>}
+      {!loaded && <p className="hint quiet-load">Henter planerne…</p>}
+      {loaded && open.length === 0 && !busy && (
+        <div className="empty-week">
+          <p>Ingen middage planlagt.</p>
+          <button className="btn primary compact" onClick={() => setSheet({ create: true })}><Sliders />Lav en plan</button>
+        </div>
+      )}
+      {loaded && open.length === 0 && busy && <p className="hint">Finder retter…</p>}
+
+      {open.map((plan) => (
+        <PlanGroup
+          key={plan.id ?? 'new'}
+          plan={plan}
+          state={state}
+          today={today}
+          thaw={thaw}
+          prePrep={prePrep}
+          flash={flash}
+          onSheet={setSheet}
+          onPick={setPicking}
+        />
+      ))}
+
+      {loaded && open.length > 0 && (
+        <div className="actions new-plan">
+          <button className="btn primary" disabled={busy} onClick={() => setSheet({ create: true })}>
+            {busy ? <Loader /> : <Plus />}Ny plan fra {shortDate(start)}
+          </button>
+        </div>
+      )}
+
+      <PastPlans household={household} today={today} version={plans.map((p) => `${p.id}:${p.status}:${p.slots.length}`).join()} />
+
+      {sheet && 'create' in sheet && (
+        <CreateSheet
+          plans={plans}
+          today={today}
+          household={household}
+          onClose={() => setSheet(null)}
+          onCreate={(dates, settings, replace) => {
+            setSheet(null)
+            state.create(dates, settings, replace)
+          }}
+        />
+      )}
+      {sheet && 'settings' in sheet && (() => {
+        const plan = plans.find((p) => p.id === sheet.settings)
+        if (!plan) return null
+        return (
+          <SettingsSheet
+            settings={plan.settings}
+            householdAvoid={household.avoid}
+            hint="Kun retter der ikke længere passer, bliver byttet."
+            applyLabel="Gem"
+            onClose={() => setSheet(null)}
+            onApply={(s) => {
+              setSheet(null)
+              state.changeSettings(plan.id!, s)
+            }}
+          />
+        )
+      })()}
+      {sheet && 'delete' in sheet && (() => {
+        const plan = plans.find((p) => p.id === sheet.delete)
+        if (!plan) return null
+        return (
+          <Sheet onClose={() => setSheet(null)} label="Slet planen" title={`Slet planen (${dinnersText(plan.slots.length)})?`}>
+            <p className="hint">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Bedømmelser bevares.</p>
+            <div className="actions sheet-actions">
+              <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
+              <button className="btn danger-fill" onClick={() => {
+                setSheet(null)
+                state.remove(plan.id!)
+              }}>Slet planen</button>
+            </div>
+          </Sheet>
+        )
+      })()}
+      {sheet && 'tab' in sheet && (() => {
+        const hit = find(sheet.day)
+        if (!hit) return null
+        const { plan, slot } = hit
+        const recipe = sheet.tab === 'side' && slot.side ? slot.side : slot.main
+        if (!recipe) return null
+        const past = slot.date < today
+        const editable = plan.status === 'draft' && !past
+        const isSide = recipe === slot.side
+        return (
+          <RecipeSheet
+            recipe={recipe}
+            header={slot.side && slot.main ? (
+              <SheetTabs main={slot.main} side={slot.side} tab={isSide ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} />
+            ) : undefined}
+            footer={(
+              <>
+                {slot.side && recipe === slot.main && (
+                  <button className="link-btn next-dish" onClick={() => setSheet({ day: sheet.day, tab: 'side' })}>
+                    Tilbehør: <strong>{displayName(slot.side.name)}</strong>
+                  </button>
+                )}
+                {past && plan.status === 'draft' && (
+                  <button className="link-btn with-icon danger remove-dinner" onClick={() => {
+                    setSheet(null)
+                    state.removeDinner(slot.day)
+                  }}><Trash />Fjern middagen</button>
+                )}
+              </>
+            )}
+            household={household}
+            thaw={!past && thaw.has(recipe.id)}
+            ready={plan.status === 'locked' || past}
+            editable={editable}
+            kept={slot.locked}
+            onClose={() => setSheet(null)}
+            notice={hiddenText(recipe) && (
+              <p className="hidden-note sheet-note">
+                <span>{hiddenText(recipe)}</span>
+                {!past && plan.status === 'draft' && slot.locked && (
+                  <button className="btn small" disabled={busy} onClick={() => state.swapHidden(plan.id!, { day: sheet.day, part: isSide ? 'side' : 'main' })}>
+                    <Shuffle />{isSide ? 'Nyt tilbehør' : 'Ny ret'}
+                  </button>
+                )}
+              </p>
+            )}
+            shuffleLabel={sheet.tab === 'side' && slot.side ? 'Nyt tilbehør' : 'Ny ret'}
+            onShuffle={() => state.shufflePart(sheet.day, sheet.tab === 'side' && slot.side ? 'side' : 'main')}
+            onShuffleDay={slot.side ? () => {
+              setSheet(null)
+              state.shuffle(sheet.day)
+            } : undefined}
+            onKeep={() => state.toggleLock(sheet.day)}
+            onSearch={() => {
+              setSheet(null)
+              setPicking(sheet.day)
+            }}
+          />
+        )
+      })()}
+      {picking !== null && (() => {
+        const hit = find(picking)
+        return (
+          <div className="picker-layer">
+            <div className="app wide">
+              <Explore
+                household={household}
+                pick={{
+                  label: hit ? shortDate(hit.slot.date) : '',
+                  onClose: () => setPicking(null),
+                  onPick: (r) => {
+                    setPicking(null)
+                    state.setMain(picking, r)
+                  },
+                }}
+              />
+            </div>
+          </div>
+        )
+      })()}
+      {chatPlan && household.llm_enabled && (
+        <Chat
+          planId={chatPlan.id!}
+          slots={chatPlan.slots}
+          busy={busy}
+          onChanged={(changes) => state.afterChat(chatPlan.id!, changes)}
+          onUndo={(day, part, recipeId) => state.putBack(day, part, recipeId)}
+          onShow={showDay}
+        />
+      )}
+    </>
+  )
+}
+
+function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {
+  const done = useRef(false)
+  useEffect(() => {
+    if (!loaded || done.current || !open.length) return
+    done.current = true
+    const next = open.flatMap((p) => p.slots).find((s) => s.date >= today)
+    if (!next || open[0].slots[0]?.date >= today) return
+    setTimeout(() => document.querySelector(`.days > li[data-day="${next.day}"]`)?.scrollIntoView({ block: 'start' }), 50)
+  }, [loaded, open, today])
+}
+
+function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }: {
+  plan: Plan
+  state: PlansState
+  today: string
+  thaw: Set<string>
+  prePrep: Record<string, number>
+  flash: number | null
+  onSheet: (s: SheetState) => void
+  onPick: (day: number) => void
+}) {
+  const { busy, swapped } = state
+  const ready = plan.status === 'locked'
+  const draft = !ready
+  const rows = planRows(plan)
+  const diets = planDiets(plan.slots, plan.settings)
+  const hidden = hiddenParts(plan.slots).filter((h) => h.day >= dayNo(today))
+  const hiddenKey = hiddenDismissKey(plan.id ?? 'new', hidden)
+  const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
+  const [menu, setMenu] = useState(false)
+  const showHiddenBanner = draft && hidden.length > 0 && hiddenSeen !== hiddenKey && !localStorage.getItem(hiddenKey)
+  const closeHiddenBanner = () => {
+    localStorage.setItem(hiddenKey, '1')
+    setHiddenSeen(hiddenKey)
+  }
+  const chunks = chunkRows(rows, 7)
+  const canReorder = draft && !busy && chunks.length === 1 && rows.every((r) => r.slot && r.date >= today)
+  const { listRef, drag } = useReorder(canReorder, (from, to) => plan.id && state.moveDay(plan.id, from, to))
+  const missing = draft ? missingIncludes(plan.slots, plan.settings.include) : []
+  const { rated, total } = ratedCount({ ...plan, slots: plan.slots.filter((s) => s.date < today) })
+
+  return (
+    <section className={`plan-group${ready ? ' ready' : ''}`} aria-label={`Plan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
+      <header className="plan-head">
+        <div className="plan-title">
+          <h2>{rangeLabel(firstDate(plan), lastDate(plan))}<span className="plan-count">, {dinnersText(plan.slots.length)}</span></h2>
+          <span className={`plan-status${ready ? ' ready' : ''}`}>{ready ? 'Klar' : 'Forslag'}</span>
+          {ready && <a className="link-btn plan-list-link" href={listHash(planList)}>Indkøbsliste</a>}
+          {total > 0 && rated < total && <span className="plan-rated">{rated} af {total} bedømt</span>}
+        </div>
+        {plan.id && (
+          <div className="plan-menu">
+            <button className="icon-btn quiet" aria-label="Mere om planen" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><More /></button>
+            {menu && (
+              <>
+                <div className="menu-scrim" onClick={() => setMenu(false)} />
+                <div className="menu" role="menu">
+                  {draft && <button role="menuitem" onClick={() => { setMenu(false); onSheet({ settings: plan.id! }) }}><Sliders />Ønsker til planen</button>}
+                  <button role="menuitem" className="danger" onClick={() => { setMenu(false); onSheet({ delete: plan.id! }) }}><Trash />Slet planen</button>
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </header>
+
+      {draft && plan.id && (
+        <section className="plan-tools" aria-label="Planen">
+          <SettingsLine settings={plan.settings} onOpen={() => onSheet({ settings: plan.id! })} />
+        </section>
+      )}
+      {missing.length > 0 && (
+        <p className="hint include-miss" role="status">Ingen ret med {listText(missing, 'eller')} passer til planens ønsker.</p>
+      )}
+      {showHiddenBanner && plan.id && (
+        <div className="notice hidden-banner" role="status">
+          <span>{hiddenCountText(hidden.length)}.</span>
+          <button className="btn small primary" disabled={busy} onClick={() => {
+            closeHiddenBanner()
+            state.swapHidden(plan.id!)
+          }}><Shuffle />{hidden.length === 1 ? 'Skift den' : 'Skift dem'}</button>
+          <button className="icon-btn quiet" aria-label="Luk" onClick={closeHiddenBanner}><Close /></button>
+        </div>
+      )}
+
+      {chunks.map((chunk, ci) => {
+        const width = Math.max(6, chunks[0].filter((r) => r.slot).length)
+        const pad = width - chunk.filter((r) => r.slot).length
+        return (
+          <ol
+            key={ci}
+            ref={ci === 0 ? listRef : undefined}
+            className={`days dated ${width <= 6 ? 'row-6' : 'row-7'}${draft ? '' : ' readonly'}${drag ? ' dragging-active' : ''}`}
+            style={{ '--cols': [...chunk.map((r) => (r.slot ? 'minmax(0, 1fr)' : '2.6rem')), ...Array(pad).fill('minmax(0, 1fr)')].join(' ') } as React.CSSProperties}
+          >
+            {chunk.map((row) => {
+              if (!row.slot) {
+                return (
+                  <li key={row.date} className="day gap" data-date={row.date}>
+                    <span className="day-num">{dayHeading(row.date)}</span>
+                    <span className="gap-text">Ingen middag</span>
+                  </li>
+                )
+              }
+              const i = plan.slots.indexOf(row.slot)
+              return (
+                <DinnerCard
+                  key={row.date}
+                  slot={row.slot}
+                  index={i}
+                  today={today}
+                  draft={draft}
+                  busy={busy}
+                  diet={diets.get(row.slot.day)}
+                  prePrep={prePrep}
+                  thaw={thaw}
+                  swapped={swapped.has(row.slot.day)}
+                  flash={flash === row.slot.day}
+                  drag={drag}
+                  state={state}
+                  onSheet={onSheet}
+                  onPick={onPick}
+                />
+              )
+            })}
+          </ol>
+        )
+      })}
+
+      {draft && <SeasonLine slots={plan.slots.filter((s) => s.date >= today)} />}
+
+      {draft && plan.id && (
+        <div className="actions week-actions">
+          <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
+          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Planen er klar</button>
+        </div>
+      )}
+      {ready && (
+        <div className="actions week-actions">
+          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Ret i planen</button>
+          <a className="btn primary" href={listHash(planList)}>Indkøbsliste</a>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw, swapped, flash, drag, state, onSheet, onPick }: {
+  slot: Slot
+  index: number
+  today: string
+  draft: boolean
+  busy: boolean
+  diet: Diet | undefined
+  prePrep: Record<string, number>
+  thaw: Set<string>
+  swapped: boolean
+  flash: boolean
+  drag: ReturnType<typeof useReorder>['drag']
+  state: PlansState
+  onSheet: (s: SheetState) => void
+  onPick: (day: number) => void
+}) {
+  const past = s.date < today
+  const editable = draft && !past
+  const cat = s.main ? categoryOf(s.main) : 'other'
+  const when = s.date === today ? 'I aften' : null
+  const label = shortDate(s.date)
+  const prep = ([['Retten', s.main], ['Tilbehøret', s.side]] as const).filter(([, r]) => r && prePrep[r.id])
+  const thawing = !past && [s.main, s.side].some((r) => r && !r.hidden && thaw.has(r.id))
+  const prepText = [...(thawing ? [thawText] : []), ...prep.map(([what, r]) => `${what}: start ${startWhen(prePrep[r!.id])}`)].join('. ')
+  return (
+    <li
+      data-day={s.day}
+      className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${past ? ' past' : ''}${when ? ' tonight' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
+      style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
+    >
+      <div className="day-top">
+        <span className="day-num">{dayHeading(s.date)}</span>
+        {when && <span className="tonight-tag">{when}</span>}
+        {diet && !past && <span className="diet-day">{dietDayLabel[diet]}</span>}
+        {s.main && <CategoryBadge recipe={s.main} />}
+        {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({dietDayLabel[diet].toLowerCase()})</span>}
+      </div>
+      <div className="day-body">
+        {s.main ? (
+          <>
+            <button className="dish" onClick={() => onSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
+            {s.side ? (
+              <div className="side-row">
+                <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
+                  <span className="side-plus" aria-hidden="true"><Plus /></span><span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                </button>
+                {editable && (
+                  <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør ${label}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
+                    <Close />
+                  </button>
+                )}
+              </div>
+            ) : editable && (
+              <button className="add-side" disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+                <Plus />Tilbehør
+              </button>
+            )}
+            {!past && hiddenParts([s]).map((h) => (
+              <p key={h.part} className="hidden-note">
+                <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
+                {editable && (
+                  <button className="link-btn" disabled={busy} onClick={() => state.shufflePart(s.day, h.part)}>
+                    {h.part === 'side' ? 'Nyt tilbehør' : 'Ny ret'}
+                  </button>
+                )}
+              </p>
+            ))}
+          </>
+        ) : (
+          <span className="empty-day">Ingen ret passer. Løsn kravene, eller byt igen.</span>
+        )}
+      </div>
+      <div className="day-foot">
+        <span className="meta">
+          {prepText && <span className="pre-prep-mark" title={prepText} aria-label={prepText}><Hourglass /></span>}
+          {!past && s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
+          {!past && s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
+          {s.main?.rating != null && <StarsShown value={s.main.rating} />}
+        </span>
+        {past && s.main && s.main.rating == null && (
+          <button className="btn small rate-btn" onClick={() => onSheet({ day: s.day, tab: 'main' })}>Bedøm</button>
+        )}
+        {editable && (
+          <span className="day-actions">
+            <button className="icon-btn" aria-pressed={s.locked} title={s.locked ? 'Behold ikke' : 'Behold retten'} aria-label={s.locked ? `Behold ikke ${label}` : `Behold ${label}`} onClick={() => state.toggleLock(s.day)}>
+              <Pin />
+            </button>
+            <button className="icon-btn" title="Find en anden selv" aria-label={`Find en ret til ${label}`} disabled={busy} onClick={() => onPick(s.day)}>
+              <Search />
+            </button>
+            <button className="icon-btn" title="Byt til et nyt forslag" aria-label={`Byt ${label}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
+              <Shuffle />
+            </button>
+          </span>
+        )}
+      </div>
+    </li>
+  )
+}
+
+export function usePrePrep(ids: string[]): Record<string, number> {
+  const [map, setMap] = useState<Record<string, number>>({})
+  const key = [...new Set(ids)].sort().join(',')
+  useEffect(() => {
+    let live = true
+    api.prePrep(key ? key.split(',') : []).then((m) => live && setMap(m)).catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [key])
+  return map
+}
+

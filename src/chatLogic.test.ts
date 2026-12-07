@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyDishes, historyText, offSources, ratingsText, replaceDish, toolStatus, weekSummary, withoutOffSources,
+  addDays, budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, todayIn, toolStatus,
+  withoutOffSources,
   type Day, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
 
@@ -17,71 +18,102 @@ describe('costMicroUsd', () => {
 
 const dish = (id: string, host: string, veg = false): Dish => ({ id, name: `Ret ${id}`, host, minutes: 30, proteins: [], vegetarian: veg, vegan: false })
 const plan = (): Day[] => [
-  { day: 1, locked: true, main: dish('a', 'skagenfood.dk'), side: null },
-  { day: 2, locked: false, main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
-  { day: 3, locked: false, main: dish('c', 'valdemarsro.dk'), side: null },
+  { date: '2026-12-08', day: 1, locked: true, main: dish('a', 'skagenfood.dk'), side: null },
+  { date: '2026-12-09', day: 2, locked: false, main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
+  { date: '2026-12-11', day: 3, locked: false, main: dish('c', 'valdemarsro.dk'), side: null },
 ]
 const found = new Map<string, Found>([
   ['v', { dish: dish('v', 'nemlig.com', true), part: 'main' }],
   ['s2', { dish: dish('s2', 'nemlig.com'), part: 'side' }],
 ])
 
+describe('dates', () => {
+  it('labels dates in Danish', () => {
+    expect(dateLabel('2026-12-09')).toBe('ons 9. dec')
+    expect(dateLabel('2026-12-13')).toBe('søn 13. dec')
+    expect(dateLabel('2027-05-01')).toBe('lør 1. maj')
+    expect(dateLabel('2026-10-05')).toBe('man 5. okt')
+  })
+  it('validates ISO dates and adds days across months', () => {
+    expect(isIsoDate('2026-12-09')).toBe(true)
+    expect(isIsoDate('2026-02-30')).toBe(false)
+    expect(isIsoDate('9. dec')).toBe(false)
+    expect(isIsoDate(3)).toBe(false)
+    expect(addDays('2026-12-28', 7)).toBe('2027-01-04')
+    expect(addDays('2026-03-01', -7)).toBe('2026-02-22')
+  })
+  it('takes today from Copenhagen, not UTC', () => {
+    expect(todayIn('Europe/Copenhagen', new Date('2026-12-07T23:30:00Z'))).toBe('2026-12-08')
+    expect(todayIn('Europe/Copenhagen', new Date('2026-07-07T21:59:00Z'))).toBe('2026-07-07')
+    expect(todayIn('Europe/Copenhagen', new Date('2026-07-07T22:01:00Z'))).toBe('2026-07-08')
+  })
+})
+
 describe('replaceDish', () => {
   it('replaces an open main and clears its side', () => {
     const week = plan()
-    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'v' }, found)).toBeNull()
+    expect(replaceDish(week, { date: '2026-12-09', part: 'main', recipe_id: 'v' }, found)).toBeNull()
     expect(week[1].main?.id).toBe('v')
     expect(week[1].side).toBeNull()
   })
   it('replaces a side only', () => {
     const week = plan()
-    expect(replaceDish(week, { day: 2, part: 'side', recipe_id: 's2' }, found)).toBeNull()
+    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's2' }, found)).toBeNull()
     expect(week[1].main?.id).toBe('b')
     expect(week[1].side?.id).toBe('s2')
   })
   it('replaces a kept day when asked and drops its Behold', () => {
     const week = plan()
-    expect(replaceDish(week, { day: 1, part: 'main', recipe_id: 'v' }, found)).toBeNull()
+    expect(replaceDish(week, { date: '2026-12-08', part: 'main', recipe_id: 'v' }, found)).toBeNull()
     expect(week[0]).toMatchObject({ locked: false, main: { id: 'v' } })
-    expect(weekSummary(week, plan())).toContain('Dag 1 (kan ændres, Behold fjernet)')
-    expect(changesBetween(plan(), week)).toEqual([{ day: 1, part: 'main', recipe_id: 'v', from: 'Ret a', from_id: 'a', to: 'Ret v' }])
+    expect(planSummary(week, plan())).toContain('tir 8. dec (2026-12-08, kan ændres, Behold fjernet)')
+    expect(changesBetween(plan(), week)).toEqual([{ date: '2026-12-08', day: 1, part: 'main', recipe_id: 'v', from: 'Ret a', from_id: 'a', to: 'Ret v' }])
   })
-  it('refuses unknown days, unsearched recipes, wrong part and duplicates', () => {
+  it('refuses unknown dates, bad dates, unsearched recipes, wrong part and duplicates', () => {
     const week = plan()
-    expect(replaceDish(week, { day: 9, part: 'main', recipe_id: 'v' }, found)).toMatch(/findes ikke/)
-    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'zzz' }, found)).toMatch(/Ukendt/)
-    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 's2' }, found)).toMatch(/tilbehør/)
-    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'v' }, found)).toBeNull()
-    expect(replaceDish(week, { day: 3, part: 'main', recipe_id: 'v' }, found)).toMatch(/allerede/)
+    expect(replaceDish(week, { date: '2026-12-10', part: 'main', recipe_id: 'v' }, found)).toBe('Planen har ingen middag tor 10. dec.')
+    expect(replaceDish(week, { day: 2, part: 'main', recipe_id: 'v' }, found)).toMatch(/ÅÅÅÅ-MM-DD/)
+    expect(replaceDish(week, { date: '9. dec', part: 'main', recipe_id: 'v' }, found)).toMatch(/ÅÅÅÅ-MM-DD/)
+    expect(replaceDish(week, { date: '2026-12-09', part: 'main', recipe_id: 'zzz' }, found)).toMatch(/Ukendt/)
+    expect(replaceDish(week, { date: '2026-12-09', part: 'main', recipe_id: 's2' }, found)).toMatch(/tilbehør/)
+    expect(replaceDish(week, { date: '2026-12-09', part: 'main', recipe_id: 'v' }, found)).toBeNull()
+    expect(replaceDish(week, { date: '2026-12-11', part: 'main', recipe_id: 'v' }, found)).toMatch(/allerede/)
     expect(week[0].main?.id).toBe('a')
+  })
+  it('refuses a dinner that has been, even a kept one asked for by date', () => {
+    const week = plan()
+    week[0] = { ...week[0], past: true }
+    expect(replaceDish(week, { date: '2026-12-08', part: 'main', recipe_id: 'v' }, found)).toBe('Middagen tir 8. dec har været og kan ikke ændres.')
+    expect(week[0]).toMatchObject({ locked: true, main: { id: 'a' } })
+    expect(planSummary(week, week)).toContain('tir 8. dec (2026-12-08, har været)')
   })
 })
 
-describe('weekSummary', () => {
-  it('counts sources and vegetarian mains across the whole week', () => {
+describe('planSummary', () => {
+  it('counts sources and vegetarian mains across the whole plan', () => {
     const week = plan()
-    replaceDish(week, { day: 3, part: 'main', recipe_id: 'v' }, found)
-    const text = weekSummary(week, plan())
-    expect(text).toContain('Dag 1 (beholdt)')
-    expect(text).toContain('Dag 3 (kan ændres)')
+    replaceDish(week, { date: '2026-12-11', part: 'main', recipe_id: 'v' }, found)
+    const text = planSummary(week, plan())
+    expect(text).toContain('tir 8. dec (2026-12-08, beholdt)')
+    expect(text).toContain('fre 11. dec (2026-12-11, kan ændres)')
     expect(text).toContain('vælges af appen')
-    expect(text).toContain('kilder: skagenfood.dk 2, nemlig.com 1. Vegetar: 1.')
+    expect(text).toContain('Optælling af hovedretter i hele planen: kilder: skagenfood.dk 2, nemlig.com 1. Vegetar: 1.')
   })
-  it('states diet needs as week counts, not fixed days', () => {
-    const text = weekSummary(plan(), plan(), { vegDays: 2, veganDays: 0, pescDays: 1 })
-    expect(text).toContain('Kostkrav for ugen (antal dage, ikke bestemte dage): vegetar (veganske tæller med) mindst 2, har 0; pescetar mindst 1, har 0.')
+  it('states diet needs as counts of dinners in the plan, not fixed dates', () => {
+    const text = planSummary(plan(), plan(), { vegDays: 2, veganDays: 0, pescDays: 1 })
+    expect(text).toContain('Kostkrav for planen (antal middage i planen, ikke bestemte datoer): vegetar (veganske tæller med) mindst 2, har 0; pescetar mindst 1, har 0.')
     expect(text).not.toMatch(/skal være/)
   })
 })
 
 describe('changesBetween', () => {
-  it('reports main changes before side changes and skips untouched days', () => {
+  it('reports main changes before side changes and skips untouched days, with date and ordinal', () => {
     const week = plan()
-    replaceDish(week, { day: 2, part: 'side', recipe_id: 's2' }, found)
-    replaceDish(week, { day: 3, part: 'main', recipe_id: 'v' }, found)
+    replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's2' }, found)
+    replaceDish(week, { date: '2026-12-11', part: 'main', recipe_id: 'v' }, found)
     expect(changesBetween(plan(), week)).toEqual([
-      { day: 2, part: 'side', recipe_id: 's2', from: 'Ret s1', from_id: 's1', to: 'Ret s2' },
-      { day: 3, part: 'main', recipe_id: 'v', from: 'Ret c', from_id: 'c', to: 'Ret v' },
+      { date: '2026-12-09', day: 2, part: 'side', recipe_id: 's2', from: 'Ret s1', from_id: 's1', to: 'Ret s2' },
+      { date: '2026-12-11', day: 3, part: 'main', recipe_id: 'v', from: 'Ret c', from_id: 'c', to: 'Ret v' },
     ])
   })
 })
@@ -106,10 +138,14 @@ describe('historyText', () => {
     expect(text.startsWith('Bruger: besked 2')).toBe(true)
   })
   it('names swapped dishes with ids so an earlier dish can be put back', () => {
-    const changes = [{ day: 1, part: 'main' as const, recipe_id: 'b2', from: 'Wraps', from_id: 'w1', to: 'Burger' }]
+    const changes = [{ date: '2026-12-09', day: 2, part: 'main' as const, recipe_id: 'b2', from: 'Wraps', from_id: 'w1', to: 'Burger' }]
     const lines = [{ role: 'user' as const, content: 'burger' }, { role: 'assistant' as const, content: 'Done', changes }]
-    expect(historyText(lines)).toContain('Claude: Done [Byttet: dag 1 hovedret: Wraps (id w1) blev til Burger (id b2)]')
+    expect(historyText(lines)).toContain('Claude: Done [Byttet: ons 9. dec hovedret: Wraps (id w1) blev til Burger (id b2)]')
     expect(historyDishes(lines)).toEqual([{ id: 'b2', part: 'main' }, { id: 'w1', part: 'main' }])
+  })
+  it('keeps day numbers for changes saved before plans had dates', () => {
+    const changes = [{ day: 1, part: 'side' as const, recipe_id: 'r2', from: null, from_id: null, to: 'Ris' }]
+    expect(historyText([{ role: 'assistant' as const, content: 'Done', changes }])).toBe('Claude: Done [Byttet: dag 1 tilbehør: ingen blev til Ris (id r2)]')
   })
 })
 
@@ -134,10 +170,10 @@ describe('toolStatus', () => {
     expect(toolStatus('search_recipes', { part: 'side' })).toBe('Søger tilbehør…')
     expect(toolStatus('search_recipes', null)).toBe('Søger opskrifter…')
   })
-  it('names the day being swapped', () => {
-    expect(toolStatus('replace_dish', { day: 3, part: 'main', recipe_id: 'x' })).toBe('Bytter dag 3…')
-    expect(toolStatus('replace_dish', { day: 2, part: 'side', recipe_id: 'x' })).toBe('Bytter tilbehør på dag 2…')
-    expect(toolStatus('replace_dish', { day: 'tre' })).toBe('Bytter en ret…')
+  it('names the date being swapped', () => {
+    expect(toolStatus('replace_dish', { date: '2026-12-08', part: 'main', recipe_id: 'x' })).toBe('Bytter tir 8. dec…')
+    expect(toolStatus('replace_dish', { date: '2026-12-08', part: 'side', recipe_id: 'x' })).toBe('Bytter tilbehør tir 8. dec…')
+    expect(toolStatus('replace_dish', { day: 3 })).toBe('Bytter en ret…')
     expect(toolStatus('mystery', {})).toBe('Tænker…')
   })
 })

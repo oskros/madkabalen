@@ -3,6 +3,7 @@ import { frozenSuffix, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
 import { capitalise, formatAmount, listText } from './text'
+import { shortDate } from './dates'
 
 export type ShoppingList = {
   id: string
@@ -310,22 +311,25 @@ function byName(a: Row, b: Row) {
   return a.name.localeCompare(b.name, 'da')
 }
 
-const dayNote = /^dag ([\d, og]+?): (.+?)(?: · |$)/
-const noteDays = (note: string | null) => note?.match(/^dag ([\d, og]+?)(?=:| · |$)/)?.[1].split(/, | og /).map(Number) ?? []
+const dinnerToken = '(?:man|tir|ons|tor|fre|lør|søn) \\d{1,2}\\.'
+const dinnerList = `${dinnerToken}(?:(?:, | og )${dinnerToken})*`
+const dayNote = new RegExp(`^(${dinnerList}): (.+?)(?: · |$)`)
+const tokensOf = (head: string) => head.match(new RegExp(dinnerToken, 'g')) ?? []
+const noteDinners = (note: string | null) => tokensOf(note?.match(new RegExp(`^(${dinnerList})(?=:| · |$)`))?.[1] ?? '')
+const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // The card already names its own dinner, so a row only mentions the other dinners that need the same thing.
-function otherDinners(row: Row, planId: string, day: number, dish: Map<string, string>): string | undefined {
+function otherDinners(row: Row, planId: string, token: string, dish: Map<string, string>): string | undefined {
   if (row.parts.some((p) => p.plan_id === null)) return undefined
-  const days = [...new Set(row.parts.filter((p) => p.plan_id === planId).flatMap((p) => noteDays(p.note)))].filter((d) => d !== day).sort((a, b) => a - b)
-  if (days.length === 0) return ''
-  const names = [...new Set(days.map((d) => dish.get(`${planId}|${d}`)).filter((x): x is string => Boolean(x)))]
-  return `også dag ${listText(days.map(String))}${names.length ? `: ${names.join(', ')}` : ''}`
+  const tokens = [...new Set(row.parts.filter((p) => p.plan_id === planId).flatMap((p) => noteDinners(p.note)))].filter((t) => t !== token)
+  if (tokens.length === 0) return ''
+  const names = [...new Set(tokens.map((t) => dish.get(`${planId}|${t}`)).filter((x): x is string => Boolean(x)))]
+  return `også ${listText(tokens)}${names.length ? `: ${names.join(', ')}` : ''}`
 }
 
 function dinnerOf(row: Row, planRank: Map<string, number>): ListItem | null {
-  const planned = row.parts.filter((p) => p.plan_id !== null && p.plan_day !== null)
-  const rank = (p: ListItem) => planRank.get(p.plan_id!)! * 10 + p.plan_day!
-  return planned.sort((a, b) => rank(a) - rank(b))[0] ?? null
+  const planned = row.parts.filter((p) => p.plan_id !== null && p.plan_date !== null)
+  return planned.sort((a, b) => a.plan_date!.localeCompare(b.plan_date!) || planRank.get(a.plan_id!)! - planRank.get(b.plan_id!)!)[0] ?? null
 }
 
 // One card per dinner; an ingredient several dinners share is bought for the first of them.
@@ -339,11 +343,11 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
   for (const p of [...parts, ...listItems]) {
     const m = p.plan_id !== null ? p.note?.match(dayNote) : null
     if (!m) continue
-    const days = m[1].split(/, | og /).map(Number)
-    const names = days.length === 1 ? [m[2]] : m[2].split(', ')
-    if (names.length === days.length) days.forEach((d, i) => dish.set(`${p.plan_id}|${d}`, names[i]))
+    const tokens = tokensOf(m[1])
+    const names = tokens.length === 1 ? [m[2]] : m[2].split(', ')
+    if (names.length === tokens.length) tokens.forEach((t, i) => dish.set(`${p.plan_id}|${t}`, names[i]))
   }
-  const cards = new Map<string, { rank: number; label: string; rows: Row[]; subs: Map<string, string> }>()
+  const cards = new Map<string, { date: string; rank: number; label: string; rows: Row[]; subs: Map<string, string> }>()
   const rest: Row[] = []
   for (const r of open) {
     const d = dinnerOf(r, planRank)
@@ -351,17 +355,18 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
       rest.push(r)
       continue
     }
-    const id = `${d.plan_id}|${d.plan_day}`
-    const name = dish.get(id)
-    const card = cards.get(id) ?? { rank: planRank.get(d.plan_id!)! * 10 + d.plan_day!, label: `Dag ${d.plan_day}${name ? `: ${name}` : ''}`, rows: [], subs: new Map<string, string>() }
+    const id = `${d.plan_id}|${d.plan_date}`
+    const token = shortDate(d.plan_date!)
+    const name = dish.get(`${d.plan_id}|${token}`)
+    const card = cards.get(id) ?? { date: d.plan_date!, rank: planRank.get(d.plan_id!)!, label: `${capFirst(token)}${name ? `: ${name}` : ''}`, rows: [], subs: new Map<string, string>() }
     card.rows.push(r)
-    const sub = otherDinners(r, d.plan_id!, d.plan_day!, dish)
+    const sub = otherDinners(r, d.plan_id!, token, dish)
     if (sub !== undefined) card.subs.set(r.key, sub)
     cards.set(id, card)
   }
   const aisle = new Map(storeGroups.map((g, i) => [g.id, i]))
   const byAisle = (a: Row, b: Row) => aisle.get(groupOf(a.category).id)! - aisle.get(groupOf(b.category).id)! || byName(a, b)
-  const out: Section[] = [...cards].sort((a, b) => a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs }))
+  const out: Section[] = [...cards].sort((a, b) => a[1].date.localeCompare(b[1].date) || a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs }))
   if (rest.length) out.push({ id: 'other', label: 'Andet', rows: rest.sort(byName) })
   return out
 }
@@ -411,26 +416,30 @@ export type PlanLine = {
 // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
 const vague = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'krydderier', 'dressing', 'topping', 'pynt'])
 
-function dayLabel(days: number[], dishOf: Map<number, string>): string {
-  if (days.length === 0) return ''
-  const dishes = [...new Set(days.map((d) => dishOf.get(d)).filter((x): x is string => Boolean(x)))]
-  return `dag ${listText(days.map(String))}${dishes.length ? `: ${dishes.join(', ')}` : ''}`
+function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<number, string>): string {
+  const dated = [...days].sort((a, b) => a - b).filter((d) => dateOf.has(d))
+  if (dated.length === 0) return ''
+  const dishes = [...new Set(dated.map((d) => dishOf.get(d)).filter((x): x is string => Boolean(x)))]
+  return `${listText(dated.map((d) => shortDate(dateOf.get(d)!)))}${dishes.length ? `: ${dishes.join(', ')}` : ''}`
 }
 
+/** `days` in the items, `dishOf` and `dateOf` are keyed by the dinner's day number. */
 export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
+  const ordinal = new Map([...dateOf.keys()].sort((a, b) => a - b).map((d, i) => [d, i + 1]))
   return items.map((i) => {
+    const first = [...i.days].sort((a, b) => a - b)[0]
     const name = frozen.has(i.key) ? `${capitalise(i.name.slice(0, 120 - frozenSuffix.length))}${frozenSuffix}` : capitalise(i.name.slice(0, 120))
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(i.key, amounts)
     const single = amounts.length === 1 ? amounts[0] : null
     const plain = single && text === formatAmount(single.qty, single.unit)
     const words = vague.has(i.key) ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
-    const note = [dayLabel(i.days, dishOf), words].filter(Boolean).join(' · ')
+    const note = [dayLabel(i.days, dishOf, dateOf), words].filter(Boolean).join(' · ')
     const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
     return {
       plan_id: planId,
-      plan_day: i.days[0] ?? null,
-      plan_date: dateOf.get(i.days[0]) ?? null,
+      plan_day: first !== undefined ? ordinal.get(first) ?? null : null,
+      plan_date: first !== undefined ? dateOf.get(first) ?? null : null,
       key: i.key,
       name,
       category: frozen.has(i.key) ? 'frozen' : i.category,

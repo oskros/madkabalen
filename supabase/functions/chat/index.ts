@@ -1,7 +1,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
-import { costMicroUsd, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap } from './logic.ts'
-import { converse, persist, Refused, type SlotRow } from './agent.ts'
+import { addDays, costMicroUsd, noUsage, offSources, snapshot, todayIn, type ChatLine, type Change, type Snap } from './logic.ts'
+import { converse, persist, Refused, type Neighbour, type SlotRow } from './agent.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
 const MAX_TEXT = 500
@@ -77,9 +77,17 @@ async function handle(req: Request) {
   const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings').eq('id', planId).maybeSingle()
   if (planError) throw planError
   if (!plan || plan.household_id !== household) return json(404, { error: 'Planen findes ikke.' })
-  const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('day, main_id, side_id, locked').eq('plan_id', planId).order('day')
+  const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, day, main_id, side_id, locked').eq('plan_id', planId).order('date')
   if (slotsError) throw slotsError
   const slots = (slotRows ?? []) as SlotRow[]
+  const today = todayIn('Europe/Copenhagen')
+  let neighbours: Neighbour[] = []
+  if (slots.length) {
+    const { data: near, error: nearError } = await userDb.from('plan_slots').select('date, main_id').neq('plan_id', planId)
+      .gte('date', addDays(slots[0].date, -7)).lte('date', addDays(slots[slots.length - 1].date, 7)).order('date')
+    if (nearError) throw nearError
+    neighbours = (near ?? []) as Neighbour[]
+  }
 
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
   if (!apiKey) return json(503, { error: 'Claude er ikke sat op endnu.' })
@@ -102,14 +110,14 @@ async function handle(req: Request) {
   const history = ((past ?? []) as ChatLine[]).reverse()
   const { data: lastReply } = await userDb.from('chat_messages').select('plan_after').eq('plan_id', planId).eq('role', 'assistant')
     .not('plan_after', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle()
-  const before = (lastReply?.plan_after ?? null) as Snap[] | null
+  const before: unknown = lastReply?.plan_after ?? null
   const client = new Anthropic({ apiKey, maxRetries: 1 })
 
   const work = async (onStatus: (text: string) => void) => {
     const usage = { total: noUsage }
     let result: { reply: string; changes: Change[]; after: Snap[] }
     try {
-      const out = await converse({ db: userDb, client, planId, slots, text, settings, history, before, usage, onStatus })
+      const out = await converse({ db: userDb, client, planId, slots, today, neighbours, text, settings, history, before, usage, onStatus })
       await persist(userDb, planId, out.week, out.changes)
       result = { reply: out.reply, changes: out.changes, after: snapshot(out.week) }
     } finally {
