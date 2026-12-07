@@ -4,7 +4,7 @@ import type { Plan } from './api'
 import { buildList } from './grocery'
 import { freezerMeat, frozenKeys, thawNames } from './frozen'
 import { createGroceryCache } from './groceryCache'
-import { withoutHidden } from './hidden'
+import { withoutRetired } from './retired'
 import type { Recipe } from './types'
 import { displayName } from './recipeText'
 
@@ -22,7 +22,7 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
   }, [planId, slotKey])
 
   const allLines = planId ? cache.peek(planId, slotKey) : null
-  const lines = useMemo(() => (allLines ? withoutHidden(allLines, plan.slots) : allLines), [allLines, plan])
+  const lines = useMemo(() => (allLines ? withoutRetired(allLines, plan.slots) : allLines), [allLines, plan])
 
   const items = useMemo(() => {
     if (!lines) return []

@@ -19,7 +19,7 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
     setHidden(false)
     setHadIt(false)
     setShown(PAGE)
-    api.hiddenForUs(recipe.id).then((h) => live && setHidden(h)).catch(() => {})
+    api.isHiddenForHousehold(recipe.id).then((h) => live && setHidden(h)).catch(() => {})
     if (browse && recipe.rating == null) api.hadBefore(recipe.id, today()).then((had) => live && setHadIt(had)).catch(() => {})
     return () => {
       live = false
@@ -33,7 +33,7 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
   const avg = averageText(rows)
   const hide = (on: boolean) => {
     setHidden(on)
-    api.setHidden(recipe.id, on).catch(() => setHidden(!on))
+    api.setHiddenForHousehold(recipe.id, on).catch(() => setHidden(!on))
   }
 
   if (!canCompose && !mine && !hidden && board.length === 0 && review.mode !== 'edit') return null

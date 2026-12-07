@@ -1,8 +1,8 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
-import { emptySlots, fillPlan, missingIncludes, replaceHidden, reshuffleDay, reshufflePart, planDiets } from './planner'
-import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText, withoutHidden } from './hidden'
+import { emptySlots, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets } from './planner'
+import { retiredCountText, retiredDismissKey, retiredParts, retiredText, withoutRetired } from './retired'
 import type { Pools, Recipe } from './types'
 
 let n = 0
@@ -173,19 +173,19 @@ describe('hidden dishes', () => {
   const two = { ...settings, days: 2 }
 
   it('lists every hidden main and side with a calm reason', () => {
-    expect(hiddenParts(slots).map((p) => [p.day, p.part])).toEqual([[1, 'main'], [1, 'side']])
-    expect(hiddenText(mains[0])).toBe('Fjernet hos kilden. Mangler mængder.')
-    expect(hiddenText(sides[0])).toBe('Retten kræver en måltidskasse.')
-    expect(hiddenText(r({ id: 'i1', hidden: true, hidden_reason: 'incomplete' }))).toBe('Opskriften mangler ingredienser eller fremgangsmåde.')
-    expect(hiddenText(mains[1])).toBeNull()
-    expect(hiddenCountText(1)).toBe('1 ret bør skiftes')
-    expect(hiddenCountText(2)).toBe('2 retter bør skiftes')
+    expect(retiredParts(slots).map((p) => [p.day, p.part])).toEqual([[1, 'main'], [1, 'side']])
+    expect(retiredText(mains[0])).toBe('Fjernet hos kilden. Mangler mængder.')
+    expect(retiredText(sides[0])).toBe('Retten kræver en måltidskasse.')
+    expect(retiredText(r({ id: 'i1', hidden: true, hidden_reason: 'incomplete' }))).toBe('Opskriften mangler ingredienser eller fremgangsmåde.')
+    expect(retiredText(mains[1])).toBeNull()
+    expect(retiredCountText(1)).toBe('1 ret bør skiftes')
+    expect(retiredCountText(2)).toBe('2 retter bør skiftes')
   })
 
   it('swaps every hidden part and leaves the rest of the week alone', () => {
     const pools: Pools = { mains: [mains[1]], veg: [], sides: [sides[1]] }
-    const next = replaceHidden(slots, pools, two, new Set())
-    expect(hiddenParts(next)).toEqual([])
+    const next = replaceRetired(slots, pools, two, new Set())
+    expect(retiredParts(next)).toEqual([])
     expect(next[1]).toBe(slots[1])
     expect(next[0].main?.id).toBe('m2')
   })
@@ -193,7 +193,7 @@ describe('hidden dishes', () => {
   it('unlocks a kept day when its hidden dish is swapped, and can swap one part alone', () => {
     const pools: Pools = { mains: [mains[1]], veg: [], sides: [sides[1]] }
     const kept = [{ ...slots[0], locked: true }, slots[1]]
-    const sideOnly = replaceHidden(kept, pools, two, new Set(), { day: 1, part: 'side' })
+    const sideOnly = replaceRetired(kept, pools, two, new Set(), { day: 1, part: 'side' })
     expect(sideOnly[0].main?.id).toBe('m1')
     expect(sideOnly[0].side?.id).toBe('s2')
     expect(sideOnly[0].locked).toBe(false)
@@ -202,13 +202,13 @@ describe('hidden dishes', () => {
 
   it('leaves hidden dishes off the shopping list', () => {
     const lines = [{ recipe_id: 'm1', raw: 'a' }, { recipe_id: 's1', raw: 'b' }, { recipe_id: 'm3', raw: 'c' }]
-    expect(withoutHidden(lines, slots).map((l) => l.recipe_id)).toEqual(['m3'])
+    expect(withoutRetired(lines, slots).map((l) => l.recipe_id)).toEqual(['m3'])
   })
 
   it('remembers which hidden dishes were already pointed out', () => {
-    const a = hiddenDismissKey('2026-W49', hiddenParts(slots))
-    expect(a).toBe(hiddenDismissKey('2026-W49', hiddenParts([...slots].reverse())))
-    expect(a).not.toBe(hiddenDismissKey('2026-W49', hiddenParts([slots[0]]).slice(1)))
+    const a = retiredDismissKey('2026-W49', retiredParts(slots))
+    expect(a).toBe(retiredDismissKey('2026-W49', retiredParts([...slots].reverse())))
+    expect(a).not.toBe(retiredDismissKey('2026-W49', retiredParts([slots[0]]).slice(1)))
   })
 })
 
