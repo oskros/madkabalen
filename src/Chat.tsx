@@ -7,7 +7,7 @@ import { Arrow, Clock, Close, Send, Spark } from './icons'
 import { budgetLeftPct } from '../supabase/functions/chat/logic'
 import type { ListChange, RecipeCard, SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
-import { contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
+import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
 import { nextFab, type FabScroll } from './fabScroll'
 import { wideQuery } from './media'
@@ -118,27 +118,39 @@ function UndoTail({ state, busy, onUndo }: { state: SimpleUndoState | { kind: 'k
   return null
 }
 
-function PlanCard({ change, slots, elsewhere, busy, onUndo, onShow }: {
+function PlanCard({ change, slots, elsewhere, gone, busy, onUndo, onShow }: {
   change: PlanChange
   slots: Slot[]
   elsewhere: boolean
+  gone: boolean
   busy: boolean
   onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
   onShow: (day: number | null) => void
 }) {
-  const state = elsewhere ? { kind: 'kept' as const, day: null } : undoState(change, slots)
+  const state = elsewhere || gone ? { kind: 'kept' as const, day: null } : undoState(change, slots)
   const day = state.kind === 'undo' || (state.kind === 'kept' && state.day !== null) ? state.day : change.date ? dayNo(change.date) : null
   const side = change.part === 'side'
   const label = day !== null ? `${dayHeading(fromDayNo(day))}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : ''
+  const body = (
+    <>
+      <span className="change-day">{label}</span>
+      <span className="change-names">
+        {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
+        <span className="change-to">{displayName(change.to)}</span>
+      </span>
+    </>
+  )
+  if (gone) {
+    return (
+      <li className="change-card gone">
+        <div className="change-body">{body}</div>
+        <span className="change-note">Madplan slettet</span>
+      </li>
+    )
+  }
   return (
     <li className={`change-card ${state.kind}`}>
-      <button type="button" className="change-body" onClick={() => onShow(day)}>
-        <span className="change-day">{label}</span>
-        <span className="change-names">
-          {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
-          <span className="change-to">{displayName(change.to)}</span>
-        </span>
-      </button>
+      <button type="button" className="change-body" onClick={() => onShow(day)}>{body}</button>
       <UndoTail state={state} busy={busy} onUndo={() => state.kind === 'undo' && onUndo(state.day, change.part, change.from_id!)} />
     </li>
   )
@@ -379,18 +391,20 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
               {plan.length + others.length > 0 && (
                 <ul className="chat-changes">
                   {plan.map((c, n) => {
-                    const here = !c.plan_id || c.plan_id === place.planId
+                    const planId = changePlan(m, c)
+                    const here = planId !== null && planId === place.planId
                     return (
                       <PlanCard
                         key={`p-${c.date ?? n}-${c.part}`}
                         change={c}
                         slots={slots}
                         elsewhere={!here}
+                        gone={planId === null}
                         busy={busy || sending}
                         onUndo={onUndoPlan}
                         onShow={(day) => {
                           close()
-                          onShowPlan(c.plan_id ?? place.planId, here ? day : null)
+                          onShowPlan(planId, here ? day : null)
                         }}
                       />
                     )

@@ -353,7 +353,7 @@ export async function setHidden(recipeId: string, hidden: boolean) {
 
 export type PlanChange = { kind?: undefined; date?: string; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string; plan_id?: string | null }
 export type ChatChange = PlanChange | ListChange | SettingChange | RecipeCard
-export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string; context?: StoredContext | null }
+export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string; context?: StoredContext | null; plan_id?: string | null }
 export type Budget = { spent: number; budget: number }
 export type ChatResult = { reply: string; changes: ChatChange[]; budget: Budget | null }
 export const isPlanChange = (c: ChatChange): c is PlanChange => !c.kind
@@ -366,7 +366,7 @@ export class ChatError extends Error {
 
 export async function chatMessages(): Promise<ChatMessage[]> {
   const rows = check(
-    await supabase.from('chat_messages').select('id, role, content, changes, created_at, context').order('created_at', { ascending: false }).limit(200),
+    await supabase.from('chat_messages').select('id, role, content, changes, created_at, context, plan_id').order('created_at', { ascending: false }).limit(200),
   ) as ChatMessage[]
   return rows.reverse()
 }

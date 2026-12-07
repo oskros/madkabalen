@@ -27,6 +27,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slet din anmeldelse; efter en time står Anmeldelse slettet tilbage.
 
 ### Ændret
+- Madplaner viser hver madplan med retter, i aften og manglende varer.
 - Din samtale med Claude er kun din og samler alle faner.
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.
 - Middage flyttes med Flyt i stedet for at trække dem.
@@ -64,6 +65,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
+- Links til en slettet madplan eller liste viser, at den er væk.
+- Ændringer fra Claude i en slettet madplan åbner ikke en anden madplan.
 - Hovedretter som suppe med brød og falafel ligger under Aftensmad, ikke Andet.
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
 - Vi spiser kl. kan nu gemmes i indstillinger.

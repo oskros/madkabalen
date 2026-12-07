@@ -565,9 +565,10 @@ html { scrollbar-gutter: stable; }
 .change-undo:disabled { color: var(--muted); cursor: default; }
 .change-undo:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; }
 .change-note { flex: none; padding: 0 8px; color: var(--muted); font-size: 0.8rem; }
-.change-card.undone .change-to, .change-card.changed .change-to { font-weight: 400; color: var(--muted); }
+.change-card.gone .change-body { cursor: default; }
+.change-card.undone .change-to, .change-card.changed .change-to, .change-card.gone .change-to { font-weight: 400; color: var(--muted); }
 @media (hover: hover) {
-  .change-body:hover .change-to { text-decoration: underline; text-underline-offset: 2px; }
+  button.change-body:hover .change-to { text-decoration: underline; text-underline-offset: 2px; }
   .change-undo:not(:disabled):hover { border-color: var(--beet); }
 }
 .chat-status { display: flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-size: 0.94rem; }
