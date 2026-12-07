@@ -412,6 +412,7 @@ textarea { min-height: 96px; resize: vertical; }
 /* plan tools */
 .bell { position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 16px; z-index: 5; border-color: var(--line); background: var(--raised); }
 .bell .dot { position: absolute; top: 8px; right: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--alert); box-shadow: 0 0 0 2px var(--raised); }
+@media (min-width: 760px) { .bell { width: 52px; height: 52px; } .bell svg { width: 24px; height: 24px; } .bell .dot { top: 10px; right: 11px; width: 10px; height: 10px; } }
 .plan-tools { margin-top: 14px; }
 .wishes { display: grid; justify-items: start; }
 .source { color: var(--muted); }

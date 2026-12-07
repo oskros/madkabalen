@@ -1,8 +1,9 @@
 .settings { margin-top: 20px; }
 .settings-nav { display: none; }
-.settings-main { display: grid; gap: 28px; max-width: 46rem; }
+.settings-main { display: grid; gap: 32px; max-width: 46rem; }
+.settings-section + .settings-section { border-top: 2px solid var(--line); padding-top: 28px; }
 .settings-section { display: grid; gap: 8px; scroll-margin-top: 16px; }
-.settings-section > h2 { margin: 0 0 2px; font-size: 1.25rem; letter-spacing: -0.01em; }
+.settings-section > h2 { margin: 0 0 6px; font-size: 1.5rem; letter-spacing: -0.01em; }
 .group-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 12px; margin: 10px 4px 0; }
 .group-head h3 { margin: 0; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
 .group-head .portions { font-size: 0.86rem; }

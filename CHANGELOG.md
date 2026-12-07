@@ -71,6 +71,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Påmindelser slås til og fra med én kontakt øverst; resten er låst, når den er slået fra.
 - Kontakter i indstillinger skifter kun, når du trykker på selve kontakten.
 - Infobokse åbner, når du holder musen over dem på computer.
+- Afsnittene i indstillinger er tydeligere adskilt.
+- Klokken er lidt større på computer.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 
