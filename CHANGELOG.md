@@ -18,6 +18,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - På computer tilføjer du varer i feltet øverst på listen.
 - Sortér efter butik er erstattet af Gruppér efter.
 - Forslag kommer fra lister af samme type.
+- Opskrifter viser billedet stort øverst, og bedømmelsen står under fremgangsmåden.
 
 ## 0.13.0 - 2026-12-07
 
