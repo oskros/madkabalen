@@ -20,6 +20,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Anmeldelser i opskriften viser alles stjerner og tekst, nyeste først.
 - Ret din anmeldelse med Rediger; efter en time vises (redigeret).
 - Slet din anmeldelse; efter en time står Anmeldelse slettet tilbage.
+- Vælg kost under Indstillinger: alt, pescetar, vegetar eller vegansk.
+- Fravælg fisk, skaldyr, rødt kød, fjerkræ eller svinekød under Indstillinger.
 
 ### Ændret
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.
@@ -38,6 +40,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser portioner og sæson med ikoner.
 - På computer åbner notifikationer i en lille boks under klokken.
 - Klokken, ikke Madplan, beder jer bedømme middage fra den seneste uge.
+- Ekskluderede og inkluderede ingredienser søges som i Opskrifter.
+- Fisk, kød og gris er flyttet fra Ekskluderede ingredienser til Kost.
 - Bedømmelser under klokken viser middagens ugedag og dato.
 - Læste notifikationer bliver grå og står, til du fjerner dem.
 - Bedøm åbner et vindue med stjerner og kommentar til hver ret.

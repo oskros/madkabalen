@@ -2,14 +2,24 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import './addSheet.css'
 import * as api from './api'
 import { Check, Close, Plus } from './icons'
-import { ingredientName } from './IngredientPicker'
-import './ingredientPicker.css'
+import './ingredientSearch.css'
+import { capitalise } from './text'
 
 const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 const LEAVE_MS = 160
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-export function IngredientFilter({ selected, onToggle, max }: { selected: string[]; onToggle: (value: string) => void; max: number }) {
+export function ingredientName(value: string): string {
+  return capitalise(value)
+}
+
+export function IngredientSearch({ label, selected, onToggle, max, taken = [] }: {
+  label: string
+  selected: string[]
+  onToggle: (value: string) => void
+  max: number
+  taken?: string[]
+}) {
   const [text, setTyped] = useState('')
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
@@ -41,7 +51,7 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
   }, [query, open, held])
 
   const found = result?.query === query ? result.names : []
-  const options = held ?? found
+  const options = (held ?? found).filter((v) => !taken.includes(v))
   const dropped = open && Boolean(query || held)
   useEffect(() => setActive(0), [query, found.length])
 
@@ -115,11 +125,11 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
   }
 
   return (
-    <div className="ifilter" ref={root}>
+    <div className="isearch" ref={root}>
       {selected.length > 0 && (
-        <div className="ipick-chips" role="list" aria-label="Valgte ingredienser">
+        <div className="isearch-chips" role="list" aria-label={label}>
           {selected.map((v) => (
-            <span key={v} role="listitem" className={`ipick-chip${fresh.has(v) ? ' fresh' : ''}${leaving.has(v) ? ' leaving' : ''}`}>
+            <span key={v} role="listitem" className={`isearch-chip${fresh.has(v) ? ' fresh' : ''}${leaving.has(v) ? ' leaving' : ''}`}>
               {ingredientName(v)}
               <button type="button" aria-label={`Fjern ${ingredientName(v)}`} onClick={() => !leaving.has(v) && remove(v)}>
                 <Close />
@@ -142,7 +152,7 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
             onFocus={() => setOpen(true)}
             onKeyDown={onKey}
             placeholder={full ? `Højst ${max} ingredienser` : 'Søg ingrediens'}
-            aria-label="Søg ingrediens"
+            aria-label={`Søg ingrediens til ${label.toLowerCase()}`}
             aria-expanded={open}
             aria-controls={listId}
             maxLength={40}

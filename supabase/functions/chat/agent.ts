@@ -4,7 +4,7 @@ import {
   addUsage, changesBetween, cleanHost, cleanWords, dateLabel, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, toolStatus, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
-import { clampDiet } from './diet.ts'
+import { clampDiet, rulesText } from './diet.ts'
 
 export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
@@ -25,6 +25,7 @@ export type SlotRow = { date: string; main_id: string | null; side_id: string | 
 export type Neighbour = { date: string; main_id: string | null }
 export type Settings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
+  diet?: string; avoidGroups?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
 }
 type Row = {
@@ -202,14 +203,16 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (source) {
       const { data, error } = await db.rpc('browse_recipes', {
         p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
-        p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true, p_sort: 'suggested', p_limit: 60,
+        p_vegetarian: input.vegetarian === true || settings.diet === 'vegetarian', p_vegan: input.vegan === true || settings.diet === 'vegan',
+        p_sort: 'suggested', p_limit: 60,
       })
       if (error) throw error
       const hidden = await hiddenIds()
-      rows = shuffle((data ?? []) as Row[]).filter((r) => {
-        const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
-        return !hidden.has(r.id) && !avoid.some((a) => text.includes(a))
-      })
+      const pool = shuffle((data ?? []) as Row[]).filter((r) => !hidden.has(r.id)).slice(0, 40)
+      const { data: blocked, error: blockedError } = await db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: avoid.length ? avoid : null })
+      if (blockedError) throw blockedError
+      const out = new Set((blocked ?? []) as string[])
+      rows = pool.filter((r) => !out.has(r.id))
     } else {
       const { data, error } = await db.rpc('plan_candidates', {
         p_meal_type: part, p_max_minutes: maxMinutes, p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true,
@@ -244,7 +247,6 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }
 
-  const avoidText = settings.avoid?.length ? settings.avoid.join(', ') : 'intet'
   const offText = settings.offSources?.length ? `; fravalgte kilder: ${settings.offSources.join(', ')}` : ''
   const sinceBefore = ctx.before ? editsSince(ctx.before, original) : null
   const edits = sinceBefore ? sinceBefore.join('\n') || '(ingen)' : '(ukendt, stol på madplanen)'
@@ -255,7 +257,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     `Madplan, som den er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
     `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
     `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
-    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; undgår: ${avoidText}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
+    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; ${rulesText(settings.diet, settings.avoidGroups, settings.avoid)}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')
 

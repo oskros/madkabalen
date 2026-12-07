@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { ingredientLabel } from './avoid'
 import { listText } from './text'
 import { Right, Sliders } from './icons'
-import { IngredientPicker } from './IngredientPicker'
+import { toggled } from './exploreFilters'
+import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
 import { Sheet } from './Sheet'
 import './weekSettings.css'
@@ -21,7 +21,7 @@ export function settingsSummary(settings: Settings): string {
   ].join(', ')
   return [
     summary,
-    ...(settings.include.length ? [`bruger ${listText(settings.include.map((i) => ingredientLabel(i).toLowerCase()))}`] : []),
+    ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
   ].join(', ')
 }
 
@@ -109,12 +109,11 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid }: {
 
       <div className="field">
         <span className="field-label">Inkluderede ingredienser</span>
-        <IngredientPicker
+        <IngredientSearch
           label="Inkluderede ingredienser"
           selected={s.include}
-          onChange={(include) => set({ ...s, include })}
+          onToggle={(v) => set({ ...s, include: toggled(s.include, v, 6) })}
           taken={householdAvoid}
-          suggest="season"
           max={6}
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
