@@ -65,7 +65,6 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   const sections = [
     { id: 'familie', label: 'Familie' },
     { id: 'madplan', label: 'Madplan' },
-    { id: 'allergier', label: 'Allergier' },
     ...(pushConfigured() ? [{ id: 'paamindelser', label: 'Påmindelser' }] : []),
     { id: 'appen', label: 'Appen' },
   ]
@@ -203,6 +202,11 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <DietSettings household={household} onChange={onChange} />
 
             <div className="group-head">
+              <InfoTitle id="allergies" heading title="Allergier" info="Retter med dem foreslås aldrig i madplaner eller chat." />
+            </div>
+            <Allergies household={household} onChange={onChange} />
+
+            <div className="group-head">
               <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Foreslås aldrig i madplaner eller chat. Retterne findes stadig under Opskrifter." />
             </div>
             <div className="group group-pad group-search">
@@ -217,11 +221,6 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <Sources household={household} onChange={onChange} />
 
             <HiddenRecipes />
-          </section>
-
-          <section id="s-allergier" className="settings-section">
-            <h2>Allergier</h2>
-            <Allergies household={household} onChange={onChange} />
           </section>
 
           {pushConfigured() && (
