@@ -25,7 +25,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const [replace, setReplace] = useState<Set<string>>(new Set())
   const [asking, setAsking] = useState<DateChoice | null>(null)
   const [settings, setSettings] = useState<PlanSettings>(defaultPlanSettings)
-  const [wishes, setWishes] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   useEffect(() => {
     api.lastPlanSettings().then((s) => setSettings((cur) => ({ ...s, days: cur.days }))).catch(() => {})
   }, [])
@@ -82,12 +82,12 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
         {replace.size > 0 && ` ${dinnersText(replace.size)} erstattes.`}
       </p>
 
-      <button className="settings-summary create-wishes" aria-expanded={wishes} onClick={() => setWishes((w) => !w)}>
+      <button className="settings-summary create-plan-settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
         <Sliders />
         <span className="summary-text">Konfigurér madplan <span className="hint">{settingsSummary(sized)}</span></span>
         <Down />
       </button>
-      {wishes && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />}
+      {settingsOpen && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />}
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
