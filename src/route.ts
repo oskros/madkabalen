@@ -9,12 +9,12 @@ export const listHash = (id: string) => `#lister/${id}`
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '')
-  const open = h.match(/^lister\/(.*)$/)
-  if (open) return open[1] ? { tab: 'lister', list: decodeURIComponent(open[1]) } : { tab: 'lister' }
+  const open = h.match(/^lister(?:\/([\w-]*))?$/)
+  if (open) return open[1] ? { tab: 'lister', list: open[1] } : { tab: 'lister' }
   const dinner = h.match(/^madplan\/(\d{4}-\d{2}-\d{2})$/)
   if (dinner) return { tab: 'madplan', date: dinner[1], replace: '#madplan' }
-  const plan = h.match(/^madplan\/(.*)$/)
-  if (plan) return plan[1] ? { tab: 'madplan', plan: decodeURIComponent(plan[1]) } : { tab: 'madplan' }
+  const plan = h.match(/^madplan(?:\/([\w-]*))?$/)
+  if (plan) return plan[1] ? { tab: 'madplan', plan: plan[1] } : { tab: 'madplan' }
   return { tab: tabs.includes(h as Tab) ? (h as Tab) : 'madplan' }
 }
 
@@ -23,7 +23,7 @@ const lastKey = (tab: Tab) => `madplan-last-page:${tab}`
 
 /** Switching to a tab lands on the page last viewed there; tapping the tab already open goes to its start. */
 export function tabHref(tab: Tab, current: Tab, last: string | null): string {
-  if (tab === current || !remembered.includes(tab) || !last) return `#${tab}`
+  if (tab === current || !remembered.includes(tab) || !last?.startsWith('#')) return `#${tab}`
   const r = parseHash(last)
   return r.tab === tab && !r.replace ? last : `#${tab}`
 }

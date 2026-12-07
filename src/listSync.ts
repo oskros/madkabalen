@@ -57,6 +57,19 @@ export function isDuplicate(code: string | undefined): boolean {
   return code === '23505'
 }
 
+export function store(key: string, value: unknown) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    return
+  }
+}
+
+export function forgetLists(storage: Pick<Storage, 'length' | 'key' | 'removeItem'> = localStorage) {
+  const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k): k is string => Boolean(k?.match(/^madplan-(lists|people):/)))
+  keys.forEach((k) => storage.removeItem(k))
+}
+
 export function readJson<T>(storage: Pick<Storage, 'getItem'>, key: string, fallback: T): T {
   try {
     const raw = storage.getItem(key)
