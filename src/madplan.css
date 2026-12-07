@@ -86,8 +86,8 @@
 }
 .gone-page { margin-top: 18px; }
 .plan-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--beet); }
-.new-plan { margin-top: 26px; }
-@media (min-width: 760px) { .new-plan { justify-content: flex-start; } .new-plan .btn { flex: 0 0 auto; } }
+.new-plan { margin-top: 26px; justify-content: flex-start; }
+.new-plan .btn { flex: 0 0 auto; }
 
 @media (min-width: 760px) {
   .day.gap {
@@ -144,7 +144,8 @@
 .gap-add { font-size: 0.86rem; }
 .gap-add svg { width: 14px; height: 14px; }
 .add-day { margin-top: 10px; font-size: 0.9rem; }
-.add-day.top { margin: 0 0 10px; }
+.add-day.top { margin: 22px 0 0; }
+.add-day.top + .days { margin-top: 6px; }
 .add-day button:disabled { opacity: 0.45; cursor: not-allowed; }
 .empty-remove { margin-top: 6px; position: relative; z-index: 1; }
 .strip-day.from { border-color: var(--beet); border-style: solid; }
