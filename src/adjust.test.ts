@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDates, closeGap, dayBefore, earlierDay, moreDays, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDay, removeDinner, type Adjusted } from './adjust'
+import { addDates, closeGap, freeDayBefore, addDayBefore, addDaysAfter, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDinners, removeDinner, type Adjusted } from './adjust'
 import { dayNo } from './dates'
 import type { Slot } from './types'
 import { dinner, plan } from './testFixtures'
@@ -53,24 +53,24 @@ describe('moveChoices', () => {
   })
 })
 
-describe('pushDay', () => {
+describe('pushDinners', () => {
   it('pushes a dinner and every later one to the next dinner day, keeping the free day free', () => {
-    const r = ok(pushDay([a], a, '2026-12-09', today))
+    const r = ok(pushDinners([a], a, '2026-12-09', today))
     expect(shape(r.slots)).toEqual(['07:A', '08:B', '11:C', '12:D', '13:E'])
     expect(r.slots.some((s) => s.date === '2026-12-10')).toBe(false)
     expect(r.slots.find((s) => s.date === '2026-12-09')).toBeUndefined()
   })
   it('keeps the dishes before the pushed one where they are', () => {
-    const r = ok(pushDay([a], a, '2026-12-12', today))
+    const r = ok(pushDinners([a], a, '2026-12-12', today))
     expect(shape(r.slots)).toEqual(['07:A', '08:B', '09:C', '11:D', '13:E'])
   })
   it('refuses when the day after the plan is in the next plan', () => {
     const tight = plan('t', [slot('2026-12-12', 'P'), slot('2026-12-13', 'Q')])
-    expect(pushDay([tight, next], tight, '2026-12-12', today)).toEqual({ refused: 'Man 14. er i næste madplan.' })
+    expect(pushDinners([tight, next], tight, '2026-12-12', today)).toEqual({ refused: 'Man 14. er i næste madplan.' })
   })
   it('refuses past dinners and ready plans', () => {
-    expect(pushDay([a], a, '2026-12-07', '2026-12-08')).toHaveProperty('refused')
-    expect(pushDay([next], next, '2026-12-14', today)).toHaveProperty('refused')
+    expect(pushDinners([a], a, '2026-12-07', '2026-12-08')).toHaveProperty('refused')
+    expect(pushDinners([next], next, '2026-12-14', today)).toHaveProperty('refused')
   })
 })
 
@@ -169,20 +169,20 @@ describe('addDates', () => {
   })
 })
 
-describe('moreDays', () => {
+describe('addDaysAfter', () => {
   it('adds the next free date after the last dinner', () => {
-    const r = ok(moreDays([a, next], a, 1, today))
+    const r = ok(addDaysAfter([a, next], a, 1, today))
     expect(shape(r.slots).at(-1)).toBe('13:-')
   })
   it('stops before the next plan', () => {
-    const r = ok(moreDays([a, next], a, 3, today))
+    const r = ok(addDaysAfter([a, next], a, 3, today))
     expect(shape(r.slots).slice(-2)).toEqual(['12:E', '13:-'])
     const full = { ...a, slots: [...a.slots, slot('2026-12-13', 'F')] }
-    expect(moreDays([full, next], full, 1, today)).toEqual({ refused: 'Man 14. er i næste madplan.' })
+    expect(addDaysAfter([full, next], full, 1, today)).toEqual({ refused: 'Man 14. er i næste madplan.' })
   })
   it('starts today when the plan is all past', () => {
     const old = plan('o', [slot('2026-12-01', 'Z')])
-    expect(shape(ok(moreDays([old], old, 1, today)).slots)).toEqual(['01:Z', '07:-'])
+    expect(shape(ok(addDaysAfter([old], old, 1, today)).slots)).toEqual(['01:Z', '07:-'])
   })
 })
 
@@ -192,24 +192,24 @@ describe('removeDinner', () => {
   })
 })
 
-describe('earlierDay', () => {
+describe('addDayBefore', () => {
   const later = plan('l', [slot('2026-12-16', 'P'), slot('2026-12-17', 'Q')])
   it('adds the free date before the first dinner', () => {
-    expect(dayBefore([later], later, today)).toBe('2026-12-15')
-    expect(shape(ok(earlierDay([later], later, today)).slots)).toEqual(['15:-', '16:P', '17:Q'])
+    expect(freeDayBefore([later], later, today)).toBe('2026-12-15')
+    expect(shape(ok(addDayBefore([later], later, today)).slots)).toEqual(['15:-', '16:P', '17:Q'])
   })
   it('never goes into the past', () => {
-    expect(dayBefore([a], a, today)).toBeNull()
-    expect(earlierDay([a], a, today)).toEqual({ refused: 'Kan ikke tilføje en dag før.' })
+    expect(freeDayBefore([a], a, today)).toBeNull()
+    expect(addDayBefore([a], a, today)).toEqual({ refused: 'Kan ikke tilføje en dag før.' })
   })
   it('stops at a dinner in the previous plan', () => {
     const after = plan('b', [slot('2026-12-16', 'P')])
     const before = plan('p', [slot('2026-12-15', 'X')], 'locked')
-    expect(dayBefore([before, after], after, today)).toBeNull()
+    expect(freeDayBefore([before, after], after, today)).toBeNull()
   })
   it('only grows a draft', () => {
     const ready = plan('r', [slot('2026-12-16', 'P')], 'locked')
-    expect(dayBefore([ready], ready, today)).toBeNull()
+    expect(freeDayBefore([ready], ready, today)).toBeNull()
   })
 })
 
