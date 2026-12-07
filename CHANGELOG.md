@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Flere dage i planen.
 
 ### Ændret
+- Oversigt over planer.
 - Flyt erstatter træk.
 - Kortere tekster.
 - Nyt app-ikon.

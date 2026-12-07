@@ -92,7 +92,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 }
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
-  const { tab, list: openList } = useRoute()
+  const { tab, list: openList, plan: openPlan } = useRoute()
   const state = usePlans(household.id, household.avoid, weightsKey(household.source_weights))
   const lists = useLists(household.id)
   const today = todayIn()
@@ -115,7 +115,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   return (
     <main className="app wide">
       <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} thaw={thaw} openDinner={openDinner} onOpened={() => setOpenDinner(null)} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} pending={ratings.pending} thaw={thaw} openDinner={openDinner} onOpened={() => setOpenDinner(null)} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
