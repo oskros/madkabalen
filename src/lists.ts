@@ -103,8 +103,8 @@ export function groupOptions(list: Pick<ShoppingList, 'is_default'>): GroupBy[] 
   return list.is_default ? ['varegruppe', 'opskrift', 'ingen'] : ['varegruppe', 'ingen']
 }
 
-export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'> & { by_store?: boolean }): GroupBy {
-  const g = list.group_by ?? (list.by_store === false ? 'ingen' : 'varegruppe')
+export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'>): GroupBy {
+  const g = list.group_by ?? 'varegruppe'
   return groupOptions(list).includes(g) ? g : 'varegruppe'
 }
 

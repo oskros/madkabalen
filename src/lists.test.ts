@@ -348,10 +348,6 @@ describe('list kinds', () => {
     expect([...sameKindLists(lists, 'gaver')]).toEqual(['xmas', 'bday'])
   })
 
-  it('reads lists cached before grouping existed from by_store', () => {
-    expect(listGrouping({ is_default: false, by_store: false } as never)).toBe('ingen')
-    expect(listGrouping({ is_default: false, by_store: true } as never)).toBe('varegruppe')
-  })
 })
 
 describe('dinnerSections', () => {
