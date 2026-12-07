@@ -1,0 +1,30 @@
+.isearch { display: grid; gap: 10px; min-width: 0; }
+.isearch .add-field { margin-top: 0; min-width: 0; }
+.isearch .add-input { min-width: 0; }
+.isearch .add-drop { max-height: 18rem; padding: 0 12px 4px; }
+.isearch .add-drop .add-hint { padding: 10px 0 6px; border-top: 0; }
+.isearch .add-hit { padding: 9px 2px; }
+.isearch .add-hit:disabled { opacity: 0.45; }
+.isearch .add-row.hl .add-mark { border-color: var(--beet); }
+
+.isearch-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.isearch-chip {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; max-width: 100%;
+  padding: 0 4px 0 12px; border-radius: 999px; font-size: 0.92rem;
+  border: 1px solid var(--selected); background: var(--selected); color: var(--on-selected);
+}
+.isearch-chip button {
+  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: inherit;
+}
+.isearch-chip button svg { width: 15px; height: 15px; }
+.isearch-chip.fresh { animation: chip-in 260ms ease-out; }
+.isearch-chip.leaving { animation: chip-out 160ms ease-in forwards; pointer-events: none; }
+@keyframes chip-in { from { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.08); } }
+@keyframes chip-out { to { opacity: 0; transform: scale(0.6); } }
+@media (hover: hover) {
+  .isearch-chip button:hover { background: color-mix(in srgb, var(--paper) 22%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isearch-chip.fresh, .isearch-chip.leaving { animation: none; }
+}

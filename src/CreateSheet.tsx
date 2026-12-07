@@ -5,6 +5,7 @@ import { clampDiet } from '../supabase/functions/chat/diet'
 import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
 import { SettingsFields, settingsSummary } from './WeekSettings'
+import { forDiet } from './diet'
 import { defaultSettings, type Settings } from './types'
 import { addDays, dateLabel, dayHeading, dayOfMonth, datesFrom, isoWeekOf, rangeLabel, weekdayLetter, weekdayNo } from './dates'
 import { canReplace, dateStrip, dinnersText, initialPick, stripRange, type DateChoice } from './plans'
@@ -29,7 +30,8 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   }, [])
   const choices = dateStrip(plans, today, shown, today)
   const dates = [...picked].sort()
-  const sized = { ...settings, ...clampDiet(settings, dates.length), days: dates.length }
+  const fitted = forDiet(settings, household.diet)
+  const sized = { ...fitted, ...clampDiet(fitted, dates.length), days: dates.length }
 
   const toggle = (c: DateChoice) => {
     const next = new Set(picked)
@@ -93,7 +95,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
         <span className="summary-text">Ønsker <span className="hint">{settingsSummary(sized)}</span></span>
         <Down />
       </button>
-      {wishes && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} />}
+      {wishes && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdDiet={household.diet} />}
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>

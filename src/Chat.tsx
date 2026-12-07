@@ -7,6 +7,7 @@ import { Arrow, Clock, Close, Send, Spark } from './icons'
 import { budgetLeftPct } from '../supabase/functions/chat/logic'
 import type { ListChange, RecipeCard, SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
+import { diets, foodGroups } from './diet'
 import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
 import { nextFab, type FabScroll } from './fabScroll'
@@ -175,6 +176,8 @@ function settingValue(field: string, v: unknown): string {
   if (typeof v === 'boolean') return v ? 'Til' : 'Fra'
   if (field === 'dinner_time' && typeof v === 'string') return v.replace(':', '.')
   if (field === 'child_ages' && Array.isArray(v)) return v.length ? `${v.join(', ')} år` : 'Ingen'
+  if (field === 'diet') return diets.find((d) => d.value === v)?.label ?? String(v)
+  if (field === 'avoid_groups' && Array.isArray(v)) return v.length ? v.map((g) => foodGroups.find((f) => f.value === g)?.label ?? g).join(', ') : 'Intet'
   if (Array.isArray(v)) return v.length ? v.join(', ') : 'Ingen'
   return String(v)
 }

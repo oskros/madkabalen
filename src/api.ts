@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import type { Diet, FoodGroup } from './diet'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
 import { splitEvents } from './chatStream'
@@ -8,7 +9,7 @@ import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
 import type { ChatContext, ListChange, RecipeCard, SettingChange, StoredContext } from '../supabase/functions/chat/context'
 
-export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
+export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; diet: Diet; avoid_groups: FoodGroup[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 export type Plan = { id: string | null; status: PlanStatus; settings: Settings; slots: Slot[] }
@@ -35,8 +36,8 @@ function check<T>(res: { data: T; error: { message: string } | null }): NonNulla
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time').limit(1))
-  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? '18:00').slice(0, 5), avoid: rows[0].avoid ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
+  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, diet, avoid_groups, avoid, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time').limit(1))
+  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? '18:00').slice(0, 5), diet: rows[0].diet ?? 'all', avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
 }
 
 export async function members(): Promise<Member[]> {
@@ -63,7 +64,7 @@ export async function newInviteCode(): Promise<string> {
   return check(await supabase.rpc('new_invite_code'))
 }
 
-export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid' | 'source_weights' | 'frozen_fish' | 'dinner_time'>>) {
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'diet' | 'avoid_groups' | 'avoid' | 'source_weights' | 'frozen_fish' | 'dinner_time'>>) {
   check(await supabase.from('households').update(patch).eq('id', id))
 }
 

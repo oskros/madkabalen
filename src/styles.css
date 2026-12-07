@@ -699,7 +699,7 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
     --chat-head-bg: var(--beet-soft); --chat-head-ink: var(--ink); --chat-spark: var(--beet);
     outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); outline-offset: -1px;
   }
-  :is(.sheet, .card, .chat-panel) :is(.text-input, .chip:not(.on), .pill, .ipick-panel, .steps p, .search, .age, .chat-field, .change-card), :is(.sheet, .card) textarea { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
+  :is(.sheet, .card, .chat-panel) :is(.text-input, .chip:not(.on), .pill, .steps p, .search, .age, .chat-field, .change-card), :is(.sheet, .card) textarea { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
   .sheet .dish-tab { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
   .sheet .dish-tab[aria-selected='true'] { background: var(--cat-soft); }
   .scrim { background: rgb(0 0 0 / 0.6); }

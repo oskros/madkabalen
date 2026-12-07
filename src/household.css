@@ -60,3 +60,9 @@
 .info-btn[aria-expanded="true"] { color: var(--ink); }
 .hidden-name { min-width: 0; flex: 1; }
 .dinner-time { width: auto; min-width: 6rem; flex: none; }
+.group-search { overflow: visible; }
+.diet { display: grid; gap: 10px; justify-items: start; }
+.diet .toggle { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; max-width: 26rem; }
+.diet .toggle button { padding: 6px 4px; }
+.diet-label { margin-top: 4px; font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+.diet .chip:disabled { opacity: 0.6; }
