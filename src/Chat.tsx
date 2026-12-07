@@ -205,19 +205,19 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
 
   if (!open) {
     return (
-      <button className="chat-fab" aria-label="Ret planen med Claude" onClick={() => setOpen(true)}>
+      <button className="chat-fab" aria-label="Spørg Claude" onClick={() => setOpen(true)}>
         <Spark />
       </button>
     )
   }
 
   return (
-    <section ref={panel} className="chat-panel" role="dialog" aria-label="Ret planen med Claude">
+    <section ref={panel} className="chat-panel" role="dialog" aria-label="Spørg Claude">
       <BackCloses onClose={close} />
       <header className="chat-head" {...drag}>
         <span className="chat-grip" aria-hidden="true" />
         <Spark />
-        <h2>Ret planen med Claude</h2>
+        <h2>Spørg Claude</h2>
         <button className="icon-btn quiet" aria-label="Luk" onClick={close}><Close /></button>
       </header>
 

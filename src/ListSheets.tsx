@@ -185,7 +185,7 @@ export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onR
       <p className="hint">{[amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
       {aisles && (
         <div className="field">
-          <span className="field-label">Afdeling</span>
+          <span className="field-label">Varegruppe</span>
           <div className="segmented">
             {storeGroups.map((g) => (
               <button key={g.id} className={`chip${g.id === current ? ' on' : ''}`} onClick={() => onCategory(g.categories[0])}>{g.label}</button>

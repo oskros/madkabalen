@@ -95,7 +95,7 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
       {loaded && open.length === 0 && !busy && (
         <div className="empty-week">
           <p>Ingen middage planlagt.</p>
-          <button className="btn primary compact" onClick={() => setSheet({ create: true })}><Sliders />Opret madplan</button>
+          <button className="btn primary compact" onClick={() => setSheet({ create: true })}><Sliders />Ny madplan</button>
         </div>
       )}
       {loaded && open.length === 0 && busy && <p className="hint">Finder retter…</p>}
@@ -117,7 +117,7 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
       {loaded && open.length > 0 && (
         <div className="actions new-plan">
           <button className="btn primary" disabled={busy} onClick={() => setSheet({ create: true })}>
-            {busy ? <Loader /> : <Plus />}Ny plan fra {shortDate(start)}
+            {busy ? <Loader /> : <Plus />}Ny madplan fra {shortDate(start)}
           </button>
         </div>
       )}
