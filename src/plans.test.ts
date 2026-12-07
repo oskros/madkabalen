@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
-import { canReplace, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, stripRange } from './plans'
+import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, stripRange } from './plans'
 import { defaultPlanSettings } from './types'
 import { dinner, plan as planOf } from './testFixtures'
 
@@ -72,11 +72,11 @@ describe('skipped days', () => {
     const strip = dateStrip([longPlan()], '2026-12-07', 16, '2026-12-07')
     const at = (d: string) => strip.find((c) => c.date === d)!
     expect(at('2026-12-10')).toMatchObject({ taken: null, skipped: true })
-    expect(canReplace(at('2026-12-10'))).toBe(false)
-    expect(canReplace(at('2026-12-08'))).toBe(true)
-    expect(canReplace(at('2026-12-22'))).toBe(true)
+    expect(isPickable(at('2026-12-10'))).toBe(false)
+    expect(isPickable(at('2026-12-08'))).toBe(true)
+    expect(isPickable(at('2026-12-22'))).toBe(true)
     const ready = dateStrip([plan('r', ['2026-12-07', '2026-12-09'], 'locked')], '2026-12-07', 3, '2026-12-07')
-    expect(ready.map(canReplace)).toEqual([false, false, false])
+    expect(ready.map(isPickable)).toEqual([false, false, false])
   })
   it('ignores a past plan', () => {
     const old = plan('old', ['2026-12-01', '2026-12-06'])
@@ -92,9 +92,9 @@ describe('taken dates', () => {
     expect(strip.map((c) => c.taken?.dish ?? null)).toEqual([null, 'r-2026-12-08', 'r-2026-12-09', null, 'r-2026-12-11', null])
   })
   it('lets a draft dinner be replaced but not one in a ready plan', () => {
-    expect(canReplace(strip[1])).toBe(true)
-    expect(canReplace(strip[4])).toBe(false)
-    expect(canReplace(strip[0])).toBe(true)
+    expect(isPickable(strip[1])).toBe(true)
+    expect(isPickable(strip[4])).toBe(false)
+    expect(isPickable(strip[0])).toBe(true)
   })
 })
 

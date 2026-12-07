@@ -84,7 +84,7 @@ export function dateStrip(plans: Plan[], from: string, days: number, today: stri
 }
 
 /** Dates a person can pick for a new plan: free ones no plan skipped, and taken ones only in a draft plan from today on. */
-export const canReplace = (c: DateChoice) => !c.skipped && (!c.taken || (!c.taken.ready && !c.taken.past))
+export const isPickable = (c: DateChoice) => !c.skipped && (!c.taken || (!c.taken.ready && !c.taken.past))
 
 export function ratedCount(plan: Plan): { rated: number; total: number } {
   const mains = plan.slots.filter((s) => s.main)

@@ -9,7 +9,7 @@ import { forDiet } from './diet'
 import { defaultPlanSettings, type PlanSettings } from './types'
 import { dateLabel, dayHeading, rangeLabel } from './dates'
 import { DateStrip } from './DateStrip'
-import { canReplace, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
+import { isPickable, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
 import { displayName } from './recipeText'
 
 export function CreateSheet({ plans, today, household, onClose, onCreate }: {
@@ -57,7 +57,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
           on: picked.has(c.date),
           className: `${c.taken || c.skipped ? ' taken' : ''}${c.date === start ? ' start' : ''}`,
           label: `${dateLabel(c.date)}${c.taken ? `, har ${displayName(c.taken.dish ?? 'en middag')}` : c.skipped ? ', ingen middag i en madplan' : ''}`,
-          disabled: !canReplace(c),
+          disabled: !isPickable(c),
           note: <>
             {c.taken && <small>{displayName(c.taken.dish ?? 'Middag')}</small>}
             {c.skipped && <small aria-hidden>–</small>}
