@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode, type SyntheticEvent } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
 import { CategoryBadge, categoryIcon } from './CategoryBadge'
@@ -10,7 +10,7 @@ import { ahead, displayName, safeUrl, timeText } from './recipeText'
 import { RecipeRatings } from './RecipeRatings'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
-import { sizedImage } from './image'
+import { fillsSharply, sizedImage } from './image'
 import type { Recipe } from './types'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
@@ -29,12 +29,28 @@ export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Reci
   )
 }
 
+export function usePrefetchImages(ids: string[]) {
+  const key = [...ids].sort().join(',')
+  useEffect(() => {
+    if (key) api.prefetchImages(key.split(',')).catch(() => {})
+  }, [key])
+}
+
 function DishPhoto({ src, alt }: { src: string; alt: string }) {
-  const [state, setState] = useState<'loading' | 'loaded' | 'failed'>('loading')
+  const [state, setState] = useState<'loading' | 'sharp' | 'small' | 'failed'>('loading')
   if (state === 'failed' || !src.startsWith('https://')) return null
+  const sized = sizedImage(src, 1600)
+  const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget
+    const box = img.parentElement!.getBoundingClientRect()
+    setState(fillsSharply({ width: img.naturalWidth, height: img.naturalHeight }, box, window.devicePixelRatio) ? 'sharp' : 'small')
+  }
   return (
-    <div className={`dish-photo${state === 'loaded' ? ' loaded' : ''}`}>
-      <img src={sizedImage(src, 1600)} alt={alt} loading="lazy" decoding="async" referrerPolicy="no-referrer" onLoad={() => setState('loaded')} onError={() => setState('failed')} />
+    <div className={`dish-photo ${state}`}>
+      <div className="dish-photo-layers">
+        {state === 'small' && <img className="dish-photo-fill" src={sized} alt="" aria-hidden="true" referrerPolicy="no-referrer" />}
+        <img className="dish-photo-img" src={sized} alt={alt} decoding="async" referrerPolicy="no-referrer" onLoad={onLoad} onError={() => setState('failed')} />
+      </div>
     </div>
   )
 }
@@ -70,6 +86,7 @@ export function RecipeSheet(props: {
       live = false
     }
   }, [recipe.id])
+  const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
   const link = safeUrl(recipe.source_url)
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
@@ -81,7 +98,7 @@ export function RecipeSheet(props: {
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet">
       {props.header}
-      {detail?.id === recipe.id && detail.image_url && <DishPhoto key={detail.image_url} src={detail.image_url} alt={displayName(recipe.name)} />}
+      {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} />}
       <div className="sheet-head">
         {props.header ? (
           proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>

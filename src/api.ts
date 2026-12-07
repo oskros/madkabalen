@@ -209,13 +209,28 @@ export async function loadPools(settings: Settings, exclude: string[] = []): Pro
 }
 
 export async function recipeDetail(id: string): Promise<RecipeDetail> {
-  return check(
+  const detail = check(
     await supabase
       .from('recipes')
       .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, image_url, pre_prep_minutes, pre_prep_note')
       .eq('id', id)
       .single(),
   )
+  images.set(id, detail.image_url)
+  return detail
+}
+
+const images = new Map<string, string | null>()
+
+export function knownImage(id: string): string | null | undefined {
+  return images.get(id)
+}
+
+export async function prefetchImages(ids: string[]) {
+  const missing = [...new Set(ids)].filter((id) => !images.has(id))
+  if (missing.length === 0) return
+  const rows = check(await supabase.from('recipes').select('id, image_url').in('id', missing)) as { id: string; image_url: string | null }[]
+  rows.forEach((r) => images.set(r.id, r.image_url))
 }
 
 export async function prePrep(ids: string[]): Promise<Record<string, number>> {

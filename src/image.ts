@@ -4,10 +4,16 @@ type Cdn = { w: string; drop: string[]; set: (p: URLSearchParams) => void }
 
 const cdns: [RegExp, Cdn][] = [
   [/\.imgix\.net$|^imgix\.femina\.dk$/, {
-    w: 'w', drop: ['h', 'ar', 'fit', 'crop', 'fp-x', 'fp-y', 'fp-z', 'rect'], set: (p) => p.set('auto', 'format,compress'),
+    w: 'w', drop: ['h', 'ar', 'fit', 'crop', 'fp-x', 'fp-y', 'fp-z', 'rect'], set: (p) => {
+      p.set('fit', 'max')
+      p.set('auto', 'format,compress')
+    },
   }],
   [/^content-images\.digital\.rema1000\.dk$|^images\.ctfassets\.net$/, { w: 'w', drop: ['h', 'fit', 'f'], set: (p) => p.set('fm', 'webp') }],
-  [/^opskrifteradmin\.coop\.dk$|^recipes\.skagenfood\.dk$|^media\.umbraco\.io$/, { w: 'width', drop: ['height', 'mode', 'anchor', 'rxy', 'center'], set: (p) => p.set('format', 'webp') }],
+  [/^opskrifteradmin\.coop\.dk$|^recipes\.skagenfood\.dk$|^media\.umbraco\.io$/, { w: 'width', drop: ['height', 'mode', 'anchor', 'rxy', 'center'], set: (p) => {
+    p.set('rmode', 'min')
+    p.set('format', 'webp')
+  } }],
 ]
 
 export function sizedImage(src: string, width = WIDTH): string {
@@ -24,4 +30,11 @@ export function sizedImage(src: string, width = WIDTH): string {
   if ((Number(p.get(cdn.w)) || Infinity) > width) p.set(cdn.w, String(width))
   cdn.set(p)
   return url.toString()
+}
+
+type Size = { width: number; height: number }
+
+export function fillsSharply(natural: Size, box: Size, dpr = 1): boolean {
+  const need = Math.min(Math.max(dpr, 1), 2) * 0.8
+  return natural.width >= box.width * need && natural.height >= box.height * need
 }
