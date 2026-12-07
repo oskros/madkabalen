@@ -23,6 +23,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kortere og enklere tekster i hele appen.
 - Nyt app-ikon med en emaljegryde.
 - Ensartede navne i hele appen, fx Ny madplan og Spørg Claude.
+- Pilen tilbage siger Alle lister og Alle madplaner.
+- Bedømmelser, der ikke er gemt, huskes, til du trykker Gem.
 - Prikkerne ved en liste åbner Ret listen direkte.
 - Slet madplanen ligger nederst i madplanen, ikke under de tre prikker.
 - Spørg Claude har fået et tydeligere udseende med farvet top.
