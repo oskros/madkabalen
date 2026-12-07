@@ -7,6 +7,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ### Nyt
 - Bedømmelser er personlige, med en kort kommentar, og alle kan se dem.
 - Skjul en ret, I ikke vil have; den foreslås ikke igen.
+- Skjulte retter står under Indstillinger og kan vises igen.
 - Chatten kan finde jeres favoritter og undgå retter, nogen ikke kunne lide.
 
 ### Ændret
