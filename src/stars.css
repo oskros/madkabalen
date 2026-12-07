@@ -11,33 +11,10 @@
 .star-effect { font-size: 0.85rem; color: var(--muted); }
 .stars-shown { display: inline-flex; gap: 1px; color: var(--beet); vertical-align: -2px; }
 .stars-shown svg { width: 13px; height: 13px; }
-.ratings { display: grid; gap: 14px; margin-top: 14px; }
-.ratings .recipe-rating { margin-top: 0; }
-.rating-comment { display: flex; gap: 8px; margin-top: 8px; }
-.rating-comment .text-input { flex: 1; min-width: 0; padding: 9px 12px; font-size: 0.94rem; }
-.rating-comment .btn.small { min-height: 0; padding: 0 14px; font-size: 0.88rem; }
-.recipe-rating > .link-btn { display: block; padding: 8px 0 0; font-size: 0.86rem; }
+.ratings { display: grid; gap: 12px; margin-top: 14px; }
 .rating-hidden { margin: 0; }
 .rating-hidden .link-btn { padding: 0; font-size: inherit; color: var(--beet); font-weight: 600; text-decoration: none; }
-.others-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; }
-.others-avg { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-weight: 500; font-size: 0.9rem; }
-.others-avg svg { width: 13px; height: 13px; color: var(--beet); }
-.others-list { list-style: none; margin: 6px 0 0; padding: 0; }
-.others-list li { padding: 8px 0; border-top: 1px solid var(--line); }
-.others-list li:last-child { padding-bottom: 0; }
-.others-who { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--muted); }
-.others-who > span:first-child { font-weight: 600; color: var(--ink); }
-.others-list p { margin: 2px 0 0; font-size: 0.94rem; line-height: 1.4; overflow-wrap: anywhere; }
-.recipe-body > .ratings { margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line); gap: 12px; }
-.recipe-body .recipe-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
-.recipe-body .recipe-rating > .field-label { margin: 0; }
-.recipe-body .recipe-rating .star-rating { display: contents; }
-.recipe-body .recipe-rating .star { width: 34px; height: 34px; border-radius: 8px; }
-.recipe-body .recipe-rating .star svg { width: 24px; height: 24px; }
-.recipe-body .recipe-rating .stars { margin-left: -5px; }
-.recipe-body .recipe-rating :is(.rating-comment, > .link-btn) { flex-basis: 100%; }
-.recipe-body .recipe-rating .rating-comment { margin-top: 4px; }
-.recipe-body .recipe-rating > .link-btn { padding-top: 2px; }
+.recipe-body > .ratings { margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line); }
 @media (min-width: 760px) {
   .recipe-body:has(> .ing) > .ratings { grid-column: 2; }
 }

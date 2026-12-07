@@ -1,22 +1,19 @@
 import { cleanComment } from './ratings'
 
-/** What this person has stored for a dish. `comment` is undefined until their rating row is loaded. */
-export type Stored = { rating: number | null; comment?: string | null }
 export type Picked = { rating: number | null; comment: string }
-export type RateWrite = { rating: number | null; comment?: string | null }
 
-export function rateWrite(stored: Stored, picked: Picked): RateWrite | null {
+export const emptyPick: Picked = { rating: null, comment: '' }
+
+/** Whether the composer holds something not yet sent: anything at all for a new review, a difference for an edit. */
+export function changed(base: Picked | null, picked: Picked): boolean {
   const comment = cleanComment(picked.comment)
-  if (picked.rating == null) return stored.rating == null ? null : { rating: null }
-  const known = stored.comment !== undefined
-  if (!known && comment == null) return picked.rating === stored.rating ? null : { rating: picked.rating }
-  if (picked.rating === stored.rating && comment === (stored.comment ?? null)) return null
-  return { rating: picked.rating, comment }
+  if (!base) return picked.rating != null || comment != null
+  return picked.rating !== base.rating || comment !== cleanComment(base.comment)
 }
 
 type DraftStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
-export const draftKey = (scope: string, date: string, recipeId: string) => `madplan-rate-draft:${scope}:${date}:${recipeId}`
+export const draftKey = (scope: string, recipeId: string) => `madplan-review-draft:${scope}:${recipeId}`
 
 export function readDraft(storage: Pick<Storage, 'getItem'>, key: string): Picked | null {
   try {
@@ -28,15 +25,15 @@ export function readDraft(storage: Pick<Storage, 'getItem'>, key: string): Picke
   }
 }
 
-export function keepDraft(storage: DraftStore, key: string, stored: Stored, picked: Picked) {
+export function keepDraft(storage: DraftStore, key: string, base: Picked | null, picked: Picked) {
   try {
-    if (rateWrite(stored, picked)) storage.setItem(key, JSON.stringify(picked))
+    if (changed(base, picked)) storage.setItem(key, JSON.stringify(picked))
     else storage.removeItem(key)
   } catch {}
 }
 
-export function dropDrafts(storage: DraftStore, keys: string[]) {
+export function dropDraft(storage: DraftStore, key: string) {
   try {
-    keys.forEach((k) => storage.removeItem(k))
+    storage.removeItem(key)
   } catch {}
 }

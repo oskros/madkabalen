@@ -37,6 +37,7 @@ describe('what to ask about', () => {
     expect(needsRating(slot('2026-12-07', r(4), r(3)))).toBe(false)
     expect(needsRating(slot('2026-12-07', null))).toBe(false)
     expect(needsRating(undefined)).toBe(false)
+    expect(needsRating(slot('2026-12-07', { ...r(null), review_deleted: true }))).toBe(false)
   })
 })
 
