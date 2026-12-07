@@ -24,7 +24,6 @@ import type { PlansState } from './usePlan'
 import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
-import { RatingCard } from './RatingCard'
 import { PastPlans } from './PastPlans'
 import './madplan.css'
 
@@ -32,11 +31,38 @@ const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag'
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' }
 
-export function Madplan({ state, household, thaw = new Set() }: { state: PlansState; household: Household; thaw?: Set<string> }) {
+export type DinnerRequest = { day: number; tab: 'main' | 'side' }
+
+export function Madplan({ state, household, thaw = new Set(), openDinner, onOpened }: {
+  state: PlansState
+  household: Household
+  thaw?: Set<string>
+  openDinner?: DinnerRequest | null
+  onOpened?: () => void
+}) {
   const { plans, loaded, busy, error } = state
   const today = todayIn()
   const open = plans.filter((p) => isOpenPlan(p, today))
   const [sheet, setSheet] = useState<SheetState>(null)
+  useEffect(() => {
+    if (!openDinner) return
+    setSheet(openDinner)
+    onOpened?.()
+  }, [openDinner])
+  const rated = useRef(false)
+  useEffect(() => {
+    const on = () => {
+      rated.current = true
+    }
+    window.addEventListener(api.ratedEvent, on)
+    return () => window.removeEventListener(api.ratedEvent, on)
+  }, [])
+  useEffect(() => {
+    if (sheet && 'tab' in sheet) return
+    if (!rated.current) return
+    rated.current = false
+    state.reload()
+  }, [sheet])
   const [picking, setPicking] = useState<number | null>(null)
   const [flash, setFlash] = useState<number | null>(null)
   const dishIds = open.flatMap((p) => p.slots.flatMap((s) => [s.main?.id, s.side?.id])).filter((x): x is string => Boolean(x))
@@ -63,7 +89,6 @@ export function Madplan({ state, household, thaw = new Set() }: { state: PlansSt
   return (
     <>
       <PageHeader title="Madplan" className="madplan-head" />
-      <RatingCard household={household} plans={plans} onDone={() => state.reload()} />
 
       {error && <p className="error">{error}</p>}
       {!loaded && <p className="hint quiet-load">Henter planerne…</p>}
