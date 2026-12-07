@@ -33,7 +33,7 @@ export async function myHousehold(): Promise<Household | null> {
   return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? DINNER_DEFAULT).slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
 }
 
-export async function members(): Promise<Member[]> {
+export async function householdMembers(): Promise<Member[]> {
   return check(await supabase.rpc('household_people')) as Member[]
 }
 

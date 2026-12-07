@@ -32,12 +32,12 @@ const INVITE_DAYS = 7
 
 export function SettingsPage({ household, onChange, onNews }: { household: Household; onChange: () => void; onNews: () => void }) {
   const chatOff = useChatOff()
-  const [peopleFailed, setPeopleFailed] = useState(false)
-  const [people, setPeople] = useState<Member[]>([])
+  const [membersFailed, setMembersFailed] = useState(false)
+  const [members, setMembers] = useState<Member[]>([])
   const [removing, setRemoving] = useState<Member | null>(null)
   const [expires, setExpires] = useState(household.invite_expires_at)
-  const loadPeople = () => api.members().then(setPeople).catch(() => setPeopleFailed(true))
-  const amCreator = people.some((p) => p.is_me && p.is_creator)
+  const loadMembers = () => api.householdMembers().then(setMembers).catch(() => setMembersFailed(true))
+  const amCreator = members.some((p) => p.is_me && p.is_creator)
   const expired = new Date(expires) < new Date()
   const [name, setName] = useState(household.name)
   const [code, setCode] = useState(household.invite_code)
@@ -57,7 +57,7 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
   const [avoid, saveAvoid, avoidFailed] = useHouseholdField(household, 'avoid', onChange)
 
   useEffect(() => {
-    loadPeople()
+    loadMembers()
   }, [household.id])
 
   const share = async () => {
@@ -143,11 +143,11 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
               )}
             </div>
 
-            {people.length > 0 && (
+            {members.length > 0 && (
               <>
                 <div className="group-head"><h3>Medlemmer</h3></div>
                 <div className="group">
-                  {people.map((p) => (
+                  {members.map((p) => (
                     <div key={p.user_id} className="row">
                       <span>{p.name}{p.is_me && <small className="row-sub">dig</small>}</span>
                       {amCreator && !p.is_me && <button className="btn small" onClick={() => setRemoving(p)}>Fjern</button>}
@@ -164,7 +164,7 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
                             await api.removeMember(removing.user_id)
                             setRemoving(null)
                             setMsg(`${removing.name} fjernet. Ny invitationskode.`)
-                            loadPeople()
+                            loadMembers()
                             onChange()
                           }}
                         >
@@ -278,9 +278,9 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
                   }}
                 >
                   <span>
-                    {peopleFailed
+                    {membersFailed
                       ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
-                      : people.length === 1
+                      : members.length === 1
                         ? 'Du er den sidste. Familien og alle madplaner slettes for altid.'
                         : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
                   </span>
