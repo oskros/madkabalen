@@ -82,6 +82,12 @@ describe('run', () => {
     expect(calls.slice(2)).toEqual([['finish_reminders', { p_sent: [], p_retry: [rating] }]])
   })
 
+  it('marks a reminder done when every device is gone, so it is not retried', async () => {
+    const { result, calls } = await setup([rated], ['https://push.example/gone'], () => 410)
+    expect(result).toEqual({ due: 1, sent: 1, retry: 0, gone: 1 })
+    expect(calls[2]).toEqual(['finish_reminders', { p_sent: [rating], p_retry: [] }])
+  })
+
   it('sends reminders for the same dinner as one push and marks them all sent', async () => {
     const tomorrow: Dinner = { household_id: 'h1', plan_id: 'p1', status: 'locked', date: '2026-12-10', dishes: [dish('r2', 'Gryde', false, 720), dish('r3', 'Brød', true, 720)], done: [] }
     const { result, calls, posted } = await setup([tomorrow], ['https://push.example/live'], () => 201)

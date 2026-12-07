@@ -22,22 +22,27 @@ export async function run(db: Db, vapid: Vapid, now = new Date(), fetchFn: typeo
   await Promise.all(
     bundles(todo).map(async (group) => {
       const r = merge(group)
-      const delivered = await Promise.all(
+      const results = await Promise.all(
         input.subscriptions
           .filter((s) => s.user_id === r.user_id)
           .map(async (s) => {
             try {
               const status = await sendPush(s, { title: r.title, body: r.body, url: r.url, tag: r.tag }, vapid, fetchFn)
-              if (status === 404 || status === 410) gone.add(s.endpoint)
-              else if (status >= 300) console.error('push failed', status, new URL(s.endpoint).host)
-              return status < 300
+              if (status === 404 || status === 410) {
+                gone.add(s.endpoint)
+                return 'gone'
+              }
+              if (status < 300) return 'ok'
+              console.error('push failed', status, new URL(s.endpoint).host)
+              return 'failed'
             } catch (e) {
               console.error('push failed', e)
-              return false
+              return 'failed'
             }
           }),
       )
-      if (delivered.includes(true)) sent.push(...group)
+      // A reminder no live device can receive is done; only a device that may come back is worth a retry.
+      if (results.includes('ok') || !results.includes('failed')) sent.push(...group)
       else retry.push(...group)
     }),
   )
