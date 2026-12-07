@@ -5,7 +5,7 @@ import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { Down, Lock, More, Plus } from './icons'
 import {
-  awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listProgress, listView, onList, openSections, partLabel,
+  awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel,
   type Block, type ListItem, type Row, type Section, type ShoppingList,
 } from './lists'
 import { PageHeader } from './PageHeader'
@@ -163,34 +163,37 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
           {planNews}
           <ul className="list-cards">
             {lists.map((l) => {
-              const p = listProgress(items, l)
+              const s = listSummary(items, l)
               return (
                 <li key={l.id} className="list-card">
                   <a className="list-card-open" href={listHash(l.id)} onClick={() => {
                     fromOverview.current = true
                   }}>
-                    <span className="list-card-name">
-                      <span className="list-card-kind" aria-hidden><KindIcon kind={listKind(l)} /></span>
-                      {l.name}
-                      {l.private && <span className="list-card-lock" role="img" aria-label="Privat"><Lock /></span>}
-                      {l.is_default && newCount > 0 && <span className="chip-badge" aria-label={`${newCount} nye fra madplanen`}>{newCount}</span>}
+                    <span className="list-card-head">
+                      <span className="list-card-name">
+                        <span className="list-card-kind" aria-hidden><KindIcon kind={listKind(l)} /></span>
+                        <strong>{l.name}</strong>
+                        {l.private && <span className="list-card-lock" role="img" aria-label="Privat"><Lock /></span>}
+                      </span>
+                      <span className="list-card-notes">
+                        {s.notes.map((n) => <span key={n}>{n}</span>)}
+                      </span>
                     </span>
-                    <span className="list-card-progress">
-                      <span className="progress" aria-hidden><div style={{ width: `${p.total ? (p.checked / p.total) * 100 : 0}%` }} /></span>
-                      <span className="list-card-count" aria-label={p.total ? `${p.checked} af ${p.total} købt` : undefined}>{p.total ? `${p.checked}/${p.total}` : 'Tom'}</span>
-                    </span>
+                    {s.preview.length > 0 && (
+                      <span className="list-card-preview">
+                        {s.preview.map((name, i) => <span key={i} className="list-card-item">{name}</span>)}
+                        {s.more > 0 && <span className="list-card-item list-card-rest">+{s.more}</span>}
+                      </span>
+                    )}
                   </a>
                   <button type="button" className="icon-btn quiet list-card-more" aria-label={`Ret ${l.name}`} onClick={() => setSheet({ edit: l })}><More /></button>
                 </li>
               )
             })}
-            {wide && (
-              <li className="list-card list-card-new">
-                <button type="button" className="list-card-open" onClick={() => setSheet('new')}><Plus />Ny liste</button>
-              </li>
-            )}
           </ul>
-          {!wide && <button type="button" className="add-fab" onClick={() => setSheet('new')}><Plus />Ny liste</button>}
+          <div className="actions new-list">
+            <button type="button" className="btn primary" onClick={() => setSheet('new')}><Plus />Ny liste</button>
+          </div>
         </>
       )}
 
