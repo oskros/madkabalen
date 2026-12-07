@@ -1,9 +1,9 @@
 import { supabase } from './supabase'
 import { check } from './api'
 import { fromB64url } from '../supabase/functions/_shared/b64url'
-import { defaultOff, type Kind } from '../supabase/functions/send-reminders/reminders'
+import { defaultOff, type ReminderKind } from '../supabase/functions/send-reminders/reminders'
 
-export { defaultOff, type Kind }
+export { defaultOff, type ReminderKind }
 
 const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
 
@@ -49,11 +49,11 @@ export async function disablePush(): Promise<void> {
   await sub.unsubscribe()
 }
 
-export async function pushOff(): Promise<Kind[]> {
-  const rows = check(await supabase.from('push_prefs').select('off').limit(1)) as { off: Kind[] }[]
+export async function mutedReminders(): Promise<ReminderKind[]> {
+  const rows = check(await supabase.from('push_prefs').select('off').limit(1)) as { off: ReminderKind[] }[]
   return rows[0]?.off ?? defaultOff
 }
 
-export async function savePushOff(off: Kind[]) {
+export async function saveMutedReminders(off: ReminderKind[]) {
   check(await supabase.from('push_prefs').upsert({ off, updated_at: new Date().toISOString() }, { onConflict: 'user_id' }))
 }
