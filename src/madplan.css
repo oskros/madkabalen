@@ -96,3 +96,16 @@
 .past-dish { display: block; flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .remove-dinner { margin-top: 12px; }
 .days.dated .day-num { font-variant-numeric: normal; }
+
+/* adjusting a draft plan */
+.recipe-actions.day-moves { margin-top: 6px; }
+.gap-add { margin-left: auto; font-size: 0.86rem; }
+.gap-add svg { width: 14px; height: 14px; }
+.more-days { margin-top: 10px; font-size: 0.9rem; }
+.empty-remove { margin-top: 6px; position: relative; z-index: 1; }
+.strip-day.from { border-color: var(--beet); border-style: solid; }
+.toast.plan-refused { padding: 12px 18px; }
+@media (min-width: 760px) {
+  .gap-add { margin: 6px 0 0; padding: 4px; }
+  .gap-add span { display: none; }
+}

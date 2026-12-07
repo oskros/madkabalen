@@ -611,11 +611,6 @@ body:has(.scrim) :is(.chat-fab, .chat-panel), body:has(.picker-layer) :is(.chat-
 .day.clickable:has(.dish:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
 .day .side, .day .side-remove, .day .add-side, .day .day-actions, .day .hidden-note .link-btn { position: relative; z-index: 1; }
 .day.clickable { cursor: pointer; }
-.days:not(.readonly) .day { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-.day.dragging { z-index: 5; box-shadow: 0 12px 32px rgb(0 0 0 / 0.22); transition: none; cursor: grabbing; scale: 1.02; }
-.day.drop-target { outline: 2px dashed var(--beet); outline-offset: 3px; }
-.days.dragging-active .day:not(.dragging) { transition: outline-color 120ms; }
-body.reordering { overscroll-behavior: none; cursor: grabbing; }
 @media (hover: hover) {
   .day.clickable { transition: border-color 150ms, box-shadow 150ms; }
   .day.clickable:hover { border-color: var(--muted); box-shadow: 0 3px 12px rgb(0 0 0 / 0.08); }

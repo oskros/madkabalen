@@ -4,7 +4,15 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Nyt
+- Flyt eller byt middage.
+- Skub resten af planen en dag.
+- Fjern middagen i et forslag.
+- Tilføj middag på fri dag.
+- Flere dage i planen.
+
 ### Ændret
+- Flyt erstatter træk.
 - Kortere tekster i hele appen.
 - Nyt app-ikon.
 - Ensartede navne: Ny madplan, Lav madplan, Spørg Claude, Fremgangsmåde.

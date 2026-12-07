@@ -80,6 +80,7 @@ export function RecipeSheet(props: {
   header?: ReactNode
   footer?: ReactNode
   notice?: ReactNode
+  dayActions?: ReactNode
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
@@ -136,6 +137,7 @@ export function RecipeSheet(props: {
                 )}
               </div>
             )}
+            {props.dayActions && <div className="recipe-actions day-moves">{props.dayActions}</div>}
           </div>
 
           {!detail && (
