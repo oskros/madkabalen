@@ -29,6 +29,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vælg kost under Indstillinger: alt, pescetar, vegetar eller vegansk.
 - Fravælg fisk, skaldyr, rødt kød, fjerkræ eller svinekød under Indstillinger.
 - Bed Spørg Claude om at ændre kost og Spiser ikke.
+- Opskrifter viser forslag øverst: hurtige retter, retter i sæson og jeres favoritter.
 
 ### Ændret
 - Tider rundes op til nærmeste 5 minutter.

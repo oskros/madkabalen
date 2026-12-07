@@ -1,0 +1,66 @@
+import { describe, expect, it, vi } from 'vitest'
+vi.mock('./api', () => ({}))
+import { buildShelves, favouriteIds, seasonNote } from './shelves'
+import type { HouseholdRating } from './api'
+import type { Recipe } from './types'
+
+const recipe = (id: string, patch: Partial<Recipe> = {}): Recipe => ({
+  id, name: id, source_url: null, active_minutes: 45, passive_minutes: null, tags: null, dish_type: null, needs_side: false,
+  is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], season_hits: [], rating: null, ...patch,
+})
+const rating = (recipe_id: string, value: number, updated_at = '2026-12-01', meal_type: string | null = 'main'): HouseholdRating =>
+  ({ recipe_id, rating: value, updated_at, meal_type })
+
+describe('favouriteIds', () => {
+  it('keeps dinners the household rates 4 or more on average, best and newest first', () => {
+    const rows = [
+      rating('a', 5, '2026-11-01'), rating('a', 3, '2026-11-02'),
+      rating('b', 5, '2026-10-01'),
+      rating('c', 4, '2026-12-01'),
+      rating('d', 3),
+      rating('e', 5, '2026-12-05', 'dessert'),
+    ]
+    expect(favouriteIds(rows)).toEqual(['b', 'c', 'a'])
+  })
+
+  it('stops at twelve', () => {
+    expect(favouriteIds(Array.from({ length: 20 }, (_, i) => rating(`r${i}`, 5)))).toHaveLength(12)
+  })
+})
+
+describe('buildShelves', () => {
+  const quick = (id: string, min = 20) => recipe(id, { active_minutes: min })
+  const seasonal = (id: string, hits: string[]) => recipe(id, { season_hits: hits, heroes: hits })
+
+  it('takes quick dinners with a known time of at most 30 minutes', () => {
+    const shelves = buildShelves([quick('a'), quick('b', 0), quick('c', 31), quick('d', 30)], [])
+    expect(shelves.map((s) => s.key)).toEqual(['quick'])
+    expect(shelves[0].recipes.map((r) => r.id)).toEqual(['a', 'd'])
+  })
+
+  it('counts season produce only when it carries the dish, most first', () => {
+    const garnish = recipe('g', { season_hits: ['peberrod'], heroes: ['laks'] })
+    const shelves = buildShelves([garnish, seasonal('one', ['torsk']), seasonal('two', ['grønkål', 'pastinak'])], [])
+    expect(shelves[0].key).toBe('season')
+    expect(shelves[0].recipes.map((r) => r.id)).toEqual(['two', 'one'])
+  })
+
+  it('shows a recipe on one shelf only, favourites first', () => {
+    const both = recipe('x', { active_minutes: 20, season_hits: ['torsk'], heroes: ['torsk'] })
+    const favs = [both, recipe('f2'), recipe('f3')]
+    const shelves = buildShelves([both, quick('q'), seasonal('s', ['torsk'])], favs)
+    expect(Object.fromEntries(shelves.map((s) => [s.key, s.recipes.map((r) => r.id)]))).toEqual({ quick: ['q'], season: ['s'], favourites: ['x', 'f2', 'f3'] })
+  })
+
+  it('hides favourites below three and empty shelves', () => {
+    expect(buildShelves([], [recipe('a'), recipe('b')])).toEqual([])
+  })
+})
+
+describe('seasonNote', () => {
+  it('names the most common season produce', () => {
+    const rs = [recipe('a', { season_hits: ['torsk', 'grønkål'], heroes: ['torsk', 'grønkål'] }), recipe('b', { season_hits: ['torsk'], heroes: ['torsk'] })]
+    expect(seasonNote(rs)).toBe('Torsk, grønkål')
+    expect(seasonNote([])).toBeUndefined()
+  })
+})
