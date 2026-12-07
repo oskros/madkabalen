@@ -10,7 +10,6 @@ import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState
 import { diets, foodGroups } from './diet'
 import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
-import { nextFab, type FabScroll } from './fabScroll'
 import { wideQuery } from './media'
 import { displayName } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
@@ -40,40 +39,6 @@ function useKeyboardInset(panel: RefObject<HTMLElement | null>, open: boolean) {
       vv.removeEventListener('scroll', update)
     }
   }, [panel, open])
-}
-
-function useScrollAway(active: boolean) {
-  const [hidden, setHidden] = useState(false)
-  const state = useRef<FabScroll>({ hidden: false, anchor: 0 })
-  useEffect(() => {
-    if (!active) return
-    const scroller = () => (desktop() ? document.body : document.scrollingElement ?? document.documentElement)
-    state.current = { hidden: false, anchor: scroller().scrollTop }
-    let timer = 0
-    const apply = (idle: boolean) => {
-      const el = scroller()
-      const atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 2
-      state.current = nextFab(state.current, el.scrollTop, atBottom, idle)
-      setHidden(state.current.hidden)
-    }
-    const onScroll = (e: Event) => {
-      if (e.target !== document && e.target !== document.body) return
-      apply(false)
-      clearTimeout(timer)
-      timer = window.setTimeout(() => apply(true), 600)
-    }
-    document.addEventListener('scroll', onScroll, { capture: true, passive: true })
-    return () => {
-      document.removeEventListener('scroll', onScroll, true)
-      clearTimeout(timer)
-      setHidden(false)
-    }
-  }, [active])
-  const show = () => {
-    state.current = { ...state.current, hidden: false }
-    setHidden(false)
-  }
-  return { hidden, show }
 }
 
 function useDragToClose(panel: RefObject<HTMLElement | null>, close: () => void) {
@@ -248,7 +213,6 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
   const close = () => setOpen(false)
   const drag = useDragToClose(panel, close)
   useKeyboardInset(panel, open)
-  const away = useScrollAway(!open)
 
   const ask = useAskTick()
   const firstAsk = useRef(ask)
@@ -339,7 +303,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
 
   if (!open) {
     return (
-      <button className={`chat-fab${away.hidden ? ' away' : ''}`} aria-label="Spørg Claude" onFocus={away.show} onClick={() => { onOpen?.(); setOpen(true) }}>
+      <button className="chat-fab" aria-label="Spørg Claude" onClick={() => { onOpen?.(); setOpen(true) }}>
         <Spark />
         <span className="chat-fab-label" aria-hidden>Spørg Claude</span>
       </button>
