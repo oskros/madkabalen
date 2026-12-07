@@ -119,7 +119,11 @@ export function dayRefs(message: string, week: Day[], today: string): DayRef[] {
   const refs: DayRef[] = []
   const weekdayRefs = new Set<DayRef>()
   const add = (t: string, hits: string[]) => refs.push({ text: t.trim(), dates: [...new Set(hits)] })
-  for (const m of text.matchAll(/\b(?:dag|middag|aften)\s+(?:nr\.?\s*)?\d{1,2}\b|\b\d{1,2}\.\s*(?:dag|middag|aften)\b/g)) add(m[0], [])
+  const dinners = [...dates].sort()
+  for (const m of text.matchAll(/\b(?:dag|middag|aften)\s+(?:nr\.?\s*)?(\d{1,2})\b|\b(\d{1,2})\.\s*(?:dag|middag|aften)\b/g)) {
+    const n = Number(m[1] ?? m[2])
+    add(m[0], n >= 1 && n <= dinners.length ? [dinners[n - 1]] : [])
+  }
   for (const m of text.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) add(m[0], dates.filter((d) => d === m[0]))
   for (const m of text.matchAll(/\b(\d{1,2})\.?\s*(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)[a-zæøå]*\.?/g)) {
     const month = MONTHS.indexOf(m[2]) + 1
@@ -190,13 +194,14 @@ function dishLine(d: Dish): string {
 }
 
 export function planSummary(week: Day[], original: Day[], need?: DietCounts): string {
+  const order = week.map((d) => d.date).sort()
   const lines = week.map((d) => {
     const before = original.find((o) => o.date === d.date)
     const mainChanged = before?.main?.id !== d.main?.id
     const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
     const unlocked = before?.locked && !d.locked ? ', Behold fjernet' : ''
     const status = d.past ? 'har været' : d.locked ? 'beholdt' : 'kan ændres'
-    return `${dateLabel(d.date)} (${d.date}, ${status}${unlocked}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
+    return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}${unlocked}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
   })
   const mains = week.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()
