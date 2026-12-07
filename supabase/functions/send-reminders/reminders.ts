@@ -242,11 +242,15 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
 }
 
 /** Reminders for the same dinner that fall due together arrive as one notification. */
-export function bundle(reminders: Reminder[]): Reminder[] {
+export function bundles(reminders: Reminder[]): Reminder[][] {
   const groups = new Map<string, Reminder[]>()
   for (const x of reminders) {
     const k = `${x.user_id}|${x.url}`
     groups.set(k, [...(groups.get(k) ?? []), x])
   }
-  return [...groups.values()].map((g) => (g.length === 1 ? g[0] : { ...g[0], body: g.map((x) => x.body).filter(Boolean).join('\n') }))
+  return [...groups.values()]
 }
+
+export const merge = (g: Reminder[]): Reminder => (g.length === 1 ? g[0] : { ...g[0], body: g.map((x) => x.body).filter(Boolean).join('\n') })
+
+export const bundle = (reminders: Reminder[]): Reminder[] => bundles(reminders).map(merge)
