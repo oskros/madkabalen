@@ -4,6 +4,7 @@ import * as api from './api'
 import { Check, Close, Plus } from './icons'
 import './ingredientSearch.css'
 import { capitalise } from './text'
+import { umbrellaLabel, withUmbrellas } from './allergies'
 
 const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 const LEAVE_MS = 160
@@ -13,13 +14,15 @@ export function ingredientName(value: string): string {
   return capitalise(value)
 }
 
-export function IngredientSearch({ label, selected, onToggle, max, taken = [] }: {
+export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false }: {
   label: string
   selected: string[]
   onToggle: (value: string) => void
   max: number
   taken?: string[]
+  umbrellas?: boolean
 }) {
+  const nameOf = umbrellas ? umbrellaLabel : ingredientName
   const [text, setTyped] = useState('')
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
@@ -50,7 +53,8 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [] }:
     }
   }, [query, open, held])
 
-  const found = result?.query === query ? result.names : []
+  const hits = result?.query === query ? result.names : []
+  const found = umbrellas ? withUmbrellas(query, hits) : hits
   const options = (held ?? found).filter((v) => !taken.includes(v))
   const dropped = open && Boolean(query || held)
   useEffect(() => setActive(0), [query, found.length])
@@ -130,8 +134,8 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [] }:
         <div className="isearch-chips" role="list" aria-label={label}>
           {selected.map((v) => (
             <span key={v} role="listitem" className={`isearch-chip${fresh.has(v) ? ' fresh' : ''}${leaving.has(v) ? ' leaving' : ''}`}>
-              {ingredientName(v)}
-              <button type="button" aria-label={`Fjern ${ingredientName(v)}`} onClick={() => !leaving.has(v) && remove(v)}>
+              {nameOf(v)}
+              <button type="button" aria-label={`Fjern ${nameOf(v)}`} onClick={() => !leaving.has(v) && remove(v)}>
                 <Close />
               </button>
             </span>
@@ -169,9 +173,9 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [] }:
                 return (
                   <li key={v} className={`add-row${on ? ' on' : ''}${on && fresh.has(v) ? ' fresh' : ''}${i === active ? ' hl' : ''}`}>
                     <button type="button" className="add-hit" {...hold} onClick={() => tap(v)} onMouseMove={() => i !== active && setActive(i)}
-                      aria-pressed={on} disabled={!on && full} aria-label={`${on ? 'Fjern' : 'Tilføj'} ${ingredientName(v)}`}>
+                      aria-pressed={on} disabled={!on && full} aria-label={`${on ? 'Fjern' : 'Tilføj'} ${nameOf(v)}`}>
                       <span className="add-mark" aria-hidden>{on ? <Check /> : <Plus />}</span>
-                      <span className="add-name">{ingredientName(v)}</span>
+                      <span className="add-name">{nameOf(v)}</span>
                     </button>
                   </li>
                 )

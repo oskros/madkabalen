@@ -8,6 +8,7 @@ import { budgetLeftPct } from '../supabase/functions/chat/logic'
 import type { ListChange, RecipeCard, SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
 import { foodGroups, presets } from './diet'
+import { allergies } from './allergies'
 import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
 import { wideQuery } from './media'
@@ -143,6 +144,7 @@ function settingValue(field: string, v: unknown): string {
   if (field === 'child_ages' && Array.isArray(v)) return v.length ? `${v.join(', ')} år` : 'Ingen'
   if (field === 'diet') return presets.find((d) => d.value === v)?.label ?? String(v)
   if (field === 'avoid_groups' && Array.isArray(v)) return v.length ? v.map((g) => foodGroups.find((f) => f.value === g)?.label ?? g).join(', ') : 'Intet'
+  if (field === 'allergies' && Array.isArray(v)) return v.length ? v.map((a) => allergies.find((f) => f.value === a)?.label ?? a).join(', ') : 'Ingen'
   if (Array.isArray(v)) return v.length ? v.join(', ') : 'Ingen'
   return String(v)
 }

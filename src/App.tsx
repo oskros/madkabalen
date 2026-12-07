@@ -103,7 +103,7 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
   const draftScope = `${household.id}:${userId}`
   const route = useRoute()
   const { tab, list: openList, plan: openPlan } = route
-  const state = usePlans(household.id, [...household.avoid_groups, ...household.avoid], weightsKey(household.source_weights), household.avoid_groups)
+  const state = usePlans(household.id, [...household.avoid_groups, ...household.avoid, ...household.allergies.map((a) => `allergy:${a}`)], weightsKey(household.source_weights), household.avoid_groups)
   const lists = useLists(household.id)
   const today = todayIn()
   const [thaw, setThaw] = useState<Set<string>>(new Set())

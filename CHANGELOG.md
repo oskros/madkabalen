@@ -33,9 +33,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tilpas en kost under Spiser ikke, fx vegansk med honning.
 - Bed Spørg Claude om at ændre kost og Spiser ikke.
 - Opskrifter viser forslag øverst: hurtige retter, retter i sæson og jeres favoritter.
+- Vælg familiens allergier under Indstillinger, så madplaner og Claude aldrig foreslår retter med dem.
+- Ekskluder fx Nødder (alle slags) eller Ost (alle slags) for at undgå alle slags på én gang.
 
 ### Ændret
 - Sæsonlinjen viser altid, hvad der er i sæson, og hvad af det madplanen bruger.
+- Jeres favoritter viser ikke retter med jeres allergier, kost eller ekskluderede ingredienser.
 - Familiens navn står nu over feltet som Familienavn.
 - Tider rundes op til nærmeste 5 minutter.
 - Madplanens overskrift viser kun datoer, og Forslag indtil den er klar.

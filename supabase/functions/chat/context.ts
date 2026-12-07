@@ -1,3 +1,4 @@
+import { allergyOrder, allergyText, isAllergy, type Allergy } from './allergies.ts'
 import { foodGroupOrder, groupWords, isFoodGroup, orderedGroups, presetGroups, presetOf, presetWords, type Preset } from './diet.ts'
 
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
@@ -36,16 +37,16 @@ export const HELP = `Appen har fire faner.
 Madplan: "Ny madplan" laver forslag til valgte aftener ud fra ønsker (dage, tid pr. aften, kost, inkluderede ingredienser). Tryk på en ret for opskriften. "Behold" låser en ret, blandingsikonet giver et nyt forslag, "Find selv" vælger en ret fra Opskrifter, og en middag kan flyttes, fjernes eller skubbes en dag. "Madplanen er klar" låser planen og sender varerne til listen Indkøb. Efter aftensmaden spørger appen under klokken, hvordan maden var (Bedøm).
 Lister: Indkøb er familiens fælles liste og får varer fra madplaner, der er klar; dem bekræfter man under "Hvad har I?". "Ny liste" laver flere lister (fx Byggemarked). En liste er Privat (kun for den, der lavede den) eller Delt (for hele familien); det skiftes under ... ud for listen i oversigten Lister (kun den, der lavede listen). Tryk på en vare for at krydse den af, "Ryd købte" fjerner afkrydsede.
 Opskrifter: søg i biblioteket med filtre for type, tid, kost, kilde og ingredienser. En opskrift kan bedømmes med stjerner og skjules, så den ikke foreslås.
-Indstillinger: Familie (navn, hvem spiser med, medlemmer og "Del link" til at invitere), Madplan (kost, spiser ikke, ekskluderede ingredienser, Vi spiser kl., Fisk fra frost, kilder, skjulte opskrifter), Påmindelser og Appen (Nyheder, Log ud, Forlad familien).
+Indstillinger: Familie (navn, hvem spiser med, medlemmer og "Del link" til at invitere), Madplan (kost, spiser ikke, ekskluderede ingredienser, Vi spiser kl., Fisk fra frost, kilder, skjulte opskrifter), Allergier, Påmindelser og Appen (Nyheder, Log ud, Forlad familien).
 Spørg Claude findes på alle faner. Claude-forbruget er pr. person pr. dag.`
 
-export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'avoid_groups' | 'avoid'
+export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'avoid_groups' | 'avoid' | 'allergies'
 export type HouseholdSettings = {
-  dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; avoid_groups: string[]; avoid: string[]
+  dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; avoid_groups: string[]; avoid: string[]; allergies: string[]
 }
 export const settingNames: Record<Setting, string> = {
   dinner_time: 'Vi spiser kl.', adults: 'Voksne', child_ages: 'Børn', frozen_fish: 'Fisk fra frost', avoid_groups: 'Spiser ikke',
-  avoid: 'Ekskluderede ingredienser',
+  avoid: 'Ekskluderede ingredienser', allergies: 'Allergier',
 }
 
 export function settingsText(s: HouseholdSettings, offSources: string[] = []): string {
@@ -60,6 +61,7 @@ export function settingsText(s: HouseholdSettings, offSources: string[] = []): s
     `kost: ${preset ? presetWords[preset] : 'ingen af knapperne'}`,
     `spiser ikke: ${groups.length ? groups.map((g) => groupWords[g]).join(', ') : 'intet'}`,
     `ekskluderede ingredienser: ${s.avoid.length ? s.avoid.join(', ') : 'ingen'}`,
+    `allergier: ${allergyText(s.allergies)}`,
     ...(offSources.length ? [`fravalgte kilder: ${offSources.join(', ')}`] : []),
   ].join('; ')
 }
@@ -121,6 +123,12 @@ export function settingsPatch(
     const avoid = [...new Set([...current.avoid.filter((w) => !remove.has(w)), ...add.filter((w) => !unknown.includes(w))])]
     if (avoid.length > 20) problems.push('Højst 20 ekskluderede ingredienser.')
     else next.avoid = avoid
+  }
+  const allergiesAdd = Array.isArray(input.allergies_add) ? input.allergies_add : []
+  const allergiesRemove = Array.isArray(input.allergies_remove) ? input.allergies_remove : []
+  if (allergiesAdd.length || allergiesRemove.length) {
+    if (![...allergiesAdd, ...allergiesRemove].every(isAllergy)) problems.push(`Allergier er ${allergyOrder.join(', ')}.`)
+    else next.allergies = allergyOrder.filter((a: Allergy) => !allergiesRemove.includes(a) && (allergiesAdd.includes(a) || current.allergies.includes(a)))
   }
   const changes: SettingChange[] = []
   const patch: Partial<HouseholdSettings> = {}

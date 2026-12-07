@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H, Member } from './api'
+import { allergies, toggleAllergy } from './allergies'
 import { foodGroups, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
@@ -62,6 +63,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   const sections = [
     { id: 'familie', label: 'Familie' },
     { id: 'madplan', label: 'Madplan' },
+    { id: 'allergier', label: 'Allergier' },
     ...(pushConfigured() ? [{ id: 'paamindelser', label: 'Påmindelser' }] : []),
     { id: 'appen', label: 'Appen' },
   ]
@@ -202,7 +204,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
               <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Foreslås aldrig i madplaner eller chat. Retterne findes stadig under Opskrifter." />
             </div>
             <div className="group group-pad group-search">
-              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} />
+              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} umbrellas />
             </div>
             {avoidFailed && <SaveError />}
 
@@ -213,6 +215,11 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <Sources household={household} onChange={onChange} />
 
             <HiddenRecipes />
+          </section>
+
+          <section id="s-allergier" className="settings-section">
+            <h2>Allergier</h2>
+            <Allergies household={household} onChange={onChange} />
           </section>
 
           {pushConfigured() && (
@@ -276,7 +283,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   )
 }
 
-type Saved = 'avoid_groups' | 'avoid' | 'frozen_fish' | 'source_weights' | 'dinner_time'
+type Saved = 'avoid_groups' | 'avoid' | 'allergies' | 'frozen_fish' | 'source_weights' | 'dinner_time'
 
 function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () => void) {
   const [value, setValue] = useState<H[K]>(household[key])
@@ -322,6 +329,28 @@ function DietSettings({ household, onChange }: { household: H; onChange: () => v
           })}
         </div>
       </div>
+      {failed && <SaveError />}
+    </>
+  )
+}
+
+function Allergies({ household, onChange }: { household: H; onChange: () => void }) {
+  const [list, save, failed] = useHouseholdField(household, 'allergies', onChange)
+  return (
+    <>
+      <div className="group group-pad diet">
+        <div className="segmented" role="group" aria-label="Allergier">
+          {allergies.map((a) => {
+            const on = list.includes(a.value)
+            return (
+              <button key={a.value} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => save(toggleAllergy(list, a.value))}>
+                {a.label}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <p className="group-note">Ud fra opskrifternes ingredienser. Tjek altid varerne.</p>
       {failed && <SaveError />}
     </>
   )
