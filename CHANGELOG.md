@@ -4,15 +4,19 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.15.0 - 2026-12-07
+
+Sous, jeres nye souschef, hjælper på alle faner, og madplaner følger familiens kost og allergier.
+
 ### Nyt
 - Slå Sous fra under Indstillinger. Det gælder kun dig.
-- Tilføj dag findes nu både før og efter madplanens dage.
+- Tilføj dag findes både før og efter madplanens dage.
 - Hold skærmen tændt, mens du laver mad efter en opskrift.
 - Sous findes på alle faner og hjælper med det, der er åbent.
-- Claude finder opskrifter, som du kan åbne direkte fra chatten.
-- Claude tilføjer, fjerner og krydser varer af på dine lister, med Fortryd.
+- Sous finder opskrifter, som du kan åbne direkte fra chatten.
+- Sous tilføjer, fjerner og krydser varer af på dine lister, med Fortryd.
 - Spørg Sous om en åben opskrift, fx hvad fløde kan erstattes med.
-- Claude forklarer appen og ændrer indstillinger som spisetid, med Fortryd.
+- Sous forklarer appen og ændrer indstillinger som spisetid, med Fortryd.
 - Flyt en middag til en anden aften, eller byt to middage.
 - Træk en middag til en anden dag; de andre rykker sig.
 - Fjern en tom dag i madplanen, så de næste middage rykker en dag frem.
@@ -37,30 +41,29 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tilpas en kost under Spiser ikke, fx vegansk med honning.
 - Bed Sous om at ændre kost og Spiser ikke.
 - Opskrifter viser forslag øverst: hurtige retter, retter i sæson og jeres favoritter.
-- Vælg familiens allergier under Indstillinger, så madplaner og Claude aldrig foreslår retter med dem.
+- Vælg familiens allergier under Indstillinger, så madplaner og Sous aldrig foreslår retter med dem.
 - Ekskluder fx Nødder (alle slags) eller Ost (alle slags) for at undgå alle slags på én gang.
 - Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
 - Konfigurér madplan ligner en knap og har større skrift på telefonen.
-- Chatten hedder nu Sous, din souschef, og har en kokkehue.
+- Chatten hedder Sous, jeres souschef, og har en kokkehue.
 - Dage, der har været, er tydeligere nedtonet.
-- Chatten har sin egen safranfarve, så chatknappen ikke flyder sammen med andre knapper.
+- Sous har sin egen safranfarve, så knappen ikke flyder sammen med andre knapper.
 - Tid og kilde står under hver ret, også tilbehøret.
 - I aften står i stedet for datoen på dagens kort, og kortet har en tydeligere ramme.
-- Ønsker til madplanen hedder nu Konfigurér madplan, og Ret i madplanen hedder Redigér madplanen.
+- Ønsker til madplanen hedder Konfigurér madplan, og Ret i madplanen hedder Redigér madplanen.
 - Et klik på en ret i Madplaner åbner madplanen, ikke retten.
 - Sæsonlinjen viser altid, hvad der er i sæson, og hvad af det madplanen bruger.
 - Jeres favoritter viser ikke retter med jeres allergier, kost eller ekskluderede ingredienser.
-- Familiens navn står nu over feltet som Familienavn.
+- Familiens navn står over feltet som Familienavn.
 - Tider rundes op til nærmeste 5 minutter.
 - Madplanens overskrift viser kun datoer, og Forslag indtil den er klar.
 - Ny madplan vælger kun den næste ledige aften; tilføj selv flere.
 - En aften uden middag midt i en madplan kan ikke vælges til en ny madplan.
 - Madplaner viser hver madplan med retter, i aften og manglende varer.
-- Din samtale med Claude er kun din og samler alle faner.
+- Din samtale med Sous er kun din og samler alle faner.
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.
-- Middage flyttes med Flyt i stedet for at trække dem.
 - Kortere og enklere tekster i hele appen.
 - Nyt app-ikon med en emaljegryde.
 - Ensartede navne i hele appen, fx Ny madplan og Sous.
@@ -86,7 +89,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Bedømmelser under klokken viser middagens ugedag og dato.
 - Læste notifikationer bliver grå og står, til du fjerner dem.
 - Bedøm åbner et vindue med stjerner og kommentar til hver ret.
-- Chatknappen gemmer sig, mens du scroller ned.
 - Kategori vælges under Filtre i Opskrifter.
 - Ændringer i Filtre gælder først, når du trykker Vis.
 - Fjern en valgt ingrediens med krydset i Filtre.
@@ -102,22 +104,22 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
-- Chatten har mere kontrast i mørk tilstand, og overskriften flyder ikke sammen med beskederne.
+- Sous har mere kontrast i mørkt tema, og overskriften flyder ikke sammen med beskederne.
 - Lange navne på tilbehør ombrydes i stedet for at blive skåret af.
 - Byttes hovedretten til en vegetarisk, skiftes et tilbehør med kød også ud.
-- Chatten rammer den rigtige middag, når du skriver dag 4.
-- Chatten kan ikke sætte kød-tilbehør til en vegetarisk ret.
+- Sous rammer den rigtige middag, når du skriver dag 4.
+- Sous kan ikke sætte kød-tilbehør til en vegetarisk ret.
 - Sæsonlinjen står på to linjer: I sæson nu og Inkluderet i planen.
-- Tilføj dag øverst hører nu til dagene, ikke til Konfigurér madplan.
+- Tilføj dag øverst hører til dagene, ikke til Konfigurér madplan.
 - Tilbehørets bedømmelse vises på kortet, og Bedøm bliver, til begge retter er bedømt.
-- Hele kortet på Madplaner åbner nu madplanen.
+- Hele kortet på Madplaner åbner madplanen.
 - Links til en slettet madplan eller liste viser, at den er væk.
 - Ændringer fra Claude i en slettet madplan åbner ikke en anden madplan.
 - Hovedretter som suppe med brød og falafel ligger under Aftensmad, ikke Andet.
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
-- Vi spiser kl. kan nu gemmes i indstillinger.
+- Vi spiser kl. kan gemmes i indstillinger.
 - Opskrifter fylder altid hele rækker ud, før du trykker Vis flere.
-- Forklaringen ved Vi spiser kl. nævner nu også påmindelser om forberedelse.
+- Forklaringen ved Vi spiser kl. nævner også påmindelser om forberedelse.
 - Påmindelser slås til og fra med én kontakt øverst; resten er låst, når den er slået fra.
 - Kontakter i indstillinger skifter kun, når du trykker på selve kontakten.
 - Infobokse åbner, når du holder musen over dem på computer.
@@ -132,8 +134,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere middage viser stadig tid og kilde efter bedømmelse.
 - Timeglasset for forberedelse er tydeligere og uden lyserød ring.
 - Sous er en tydelig knap med tekst over menulinjen på computer, uden hvid kant.
-- Sous-knappen bliver stående, når du ruller på telefonen.
-- Sous har klarere farver i mørkt tema.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 
