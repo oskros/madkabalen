@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household as H } from './api'
 import { Explore } from './Explore'
@@ -21,7 +21,7 @@ import { needsRating } from './ratingPrompt'
 import { RateSheet } from './RateSheet'
 import { DraftScope } from './Reviews'
 import type { Slot } from './types'
-import { PlanFeeds } from './PlanFeeds'
+import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { dayNo, today as todayIn } from './dates'
 import { listHash, parseHash, planList, rememberPage, type Route } from './route'
@@ -108,7 +108,11 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
   const state = usePlans(household.id, [...household.avoid_groups, ...household.avoid, ...household.allergies.map((a) => `allergy:${a}`)], weightsKey(household.source_weights), household.avoid_groups)
   const lists = useLists(household.id)
   const today = todayIn()
-  const [thaw, setThaw] = useState<Map<string, string[]>>(new Map())
+  const [thawByPlan, setThawByPlan] = useState<Record<string, ThawEntries>>({})
+  const openPlans = state.plans.filter((p) => isOpenPlan(p, today))
+  const openIds = openPlans.map((p) => p.id).join(',')
+  const thaw = useMemo(() => new Map(openPlans.flatMap((p) => (p.id ? thawByPlan[p.id] ?? [] : []))), [thawByPlan, openIds])
+  const onThaw = useCallback((planId: string, entries: ThawEntries) => setThawByPlan((t) => ({ ...t, [planId]: entries })), [])
   const [showNotifs, setShowNotifs] = useState(false)
   const news = useNews()
   const [showNews, setShowNews] = useState(false)
@@ -158,7 +162,7 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
   return (
     <DraftScope.Provider value={draftScope}>
     <main className="app wide">
-      <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
+      <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} />
       {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}

@@ -3,7 +3,7 @@ import { freezerSuffix, frozenSuffix, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
 import { capitalise, formatAmount, listText } from './text'
-import { shortDate } from './dates'
+import { dayHeading, shortDate } from './dates'
 
 export type ShoppingList = {
   id: string
@@ -128,11 +128,6 @@ export const storeGroups: StoreGroup[] = [
 
 export function groupOf(category: string): StoreGroup {
   return storeGroups.find((g) => g.categories.includes(category)) ?? storeGroups.find((g) => g.id === 'pantry')!
-}
-
-function orderGroups(order: Record<string, number>): StoreGroup[] {
-  const preset = new Map(storeGroups.map((g, i) => [g.id, i]))
-  return [...storeGroups].sort((a, b) => (order[a.id] ?? preset.get(a.id)!) - (order[b.id] ?? preset.get(b.id)!))
 }
 
 export type Row = {
@@ -291,13 +286,13 @@ const askHave = (r: Row) => r.planOnly && r.category !== 'equipment' && isStaple
 const askTool = (r: Row) => r.planOnly && r.category === 'equipment'
 
 // Outside groceries an item nobody filed is not a pantry staple, so it gets its own card instead of landing in Kolonial.
-export function sections(rows: Row[], order: Record<string, number>, askPantry = true, grocery = true): Section[] {
+export function sections(rows: Row[], askPantry = true, grocery = true): Section[] {
   const open = rows.filter((r) => !r.checked)
   const pantry = askPantry ? open.filter(askHave) : []
   const tools = askPantry ? open.filter(askTool) : []
   const unfiled = grocery ? [] : open.filter((r) => r.category === 'other')
   const rest = open.filter((r) => !pantry.includes(r) && !tools.includes(r) && !unfiled.includes(r))
-  const out: Section[] = orderGroups(order)
+  const out: Section[] = storeGroups
     .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: rest.filter((r) => groupOf(r.category).id === g.id).sort(byName) }))
     .filter((s) => s.rows.length > 0)
   if (unfiled.length) out.push({ id: 'unfiled', label: 'Andet', rows: unfiled.sort(byName) })
@@ -315,7 +310,6 @@ const dinnerList = `${dinnerToken}(?:(?:, | og )${dinnerToken})*`
 const dayNote = new RegExp(`^(${dinnerList}): (.+?)(?: · |$)`)
 const tokensOf = (head: string) => head.match(new RegExp(dinnerToken, 'g')) ?? []
 const noteDinners = (note: string | null) => tokensOf(note?.match(new RegExp(`^(${dinnerList})(?=:| · |$)`))?.[1] ?? '')
-const capFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 // The card already names its own dinner, so a row only mentions the other dinners that need the same thing.
 function otherDinners(row: Row, planId: string, token: string, dish: Map<string, string>): string | undefined {
@@ -357,7 +351,7 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
     const id = `${d.plan_id}|${d.plan_date}`
     const token = shortDate(d.plan_date!)
     const name = dish.get(`${d.plan_id}|${token}`)
-    const card = cards.get(id) ?? { date: d.plan_date!, rank: planRank.get(d.plan_id!)!, label: `${capFirst(token)}${name ? `: ${name}` : ''}`, rows: [], subs: new Map<string, string>() }
+    const card = cards.get(id) ?? { date: d.plan_date!, rank: planRank.get(d.plan_id!)!, label: `${dayHeading(d.plan_date!)}${name ? `: ${name}` : ''}`, rows: [], subs: new Map<string, string>() }
     card.rows.push(r)
     const sub = otherDinners(r, d.plan_id!, token, dish)
     if (sub !== undefined) card.subs.set(r.key, sub)
@@ -372,7 +366,7 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
 
 export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = []): Section[] {
   if (grouping === 'opskrift') return dinnerSections(rows, listItems)
-  if (grouping === 'varegruppe') return sections(rows, {}, false, grocery)
+  if (grouping === 'varegruppe') return sections(rows, false, grocery)
   return [{ id: 'all', label: '', rows: rows.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)
 }
 

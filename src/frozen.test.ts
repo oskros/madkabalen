@@ -85,7 +85,7 @@ describe('frozen fish on the list', () => {
     const laks = frozen.find((l) => l.key === 'laks')!
     expect(laks).toMatchObject({ name: 'Laks, frost', category: 'frozen', amount_text: '4 fileter, ca. 500 g' })
     expect(frozen.find((l) => l.key === 'løg')).toMatchObject({ name: 'Løg', category: 'vegetable' })
-    const s = sections(buildRows(frozen.map((l) => row(l)), true), {})
+    const s = sections(buildRows(frozen.map((l) => row(l)), true))
     expect(s.find((x) => x.id === 'frozen')?.rows.map((r) => r.name)).toEqual(['Laks, frost'])
   })
   it('waits for the pantry check like other plan items', () => {

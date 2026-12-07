@@ -11,10 +11,6 @@ const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefa
 const LEAVE_MS = 160
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
-export function ingredientName(value: string): string {
-  return capitalise(value)
-}
-
 export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false }: {
   label: string
   selected: string[]
@@ -25,7 +21,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
   fitKeyboard?: boolean
   exclude?: boolean
 }) {
-  const nameOf = umbrellas ? umbrellaLabel : ingredientName
+  const nameOf = umbrellas ? umbrellaLabel : capitalise
   const [text, setTyped] = useState('')
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
