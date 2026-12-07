@@ -33,8 +33,12 @@
 @media (min-width: 760px) {
   .dish-photo { aspect-ratio: auto; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
   .recipe-main:has(> .dish-photo.portrait) {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 32px; align-items: end;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: center;
   }
+  .recipe-main:has(> .dish-photo.portrait) .sheet-head h2 { font-size: 2.1rem; line-height: 1.15; margin-top: 4px; }
+  .recipe-main:has(> .dish-photo.portrait) .recipe-meta { flex-direction: column; gap: 10px; margin-top: 20px; font-size: 1rem; }
+  .recipe-main:has(> .dish-photo.portrait) .recipe-meta svg { width: 17px; height: 17px; }
+  .recipe-main:has(> .dish-photo.portrait) .recipe-meta > * { gap: 10px; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-text { display: contents; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-text > :not(.sheet-head) { grid-column: 1 / -1; }
   .dish-photo.portrait {

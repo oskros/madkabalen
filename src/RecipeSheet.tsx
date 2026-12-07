@@ -5,7 +5,7 @@ import { CategoryBadge, categoryIcon } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
-import { Clock, External, Hourglass, Pin, Search, Shuffle } from './icons'
+import { Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Sprout } from './icons'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
 import { RecipeRatings } from './RecipeRatings'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
@@ -117,9 +117,9 @@ export function RecipeSheet(props: {
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {detail?.id === recipe.id && detail.pre_prep_minutes ? <span className="prep-meta"><Hourglass />{ahead(detail.pre_prep_minutes)}</span> : null}
-              {servings && <span>Til {servings} personer</span>}
+              {servings && <span><Plate />Til {servings} personer</span>}
               {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
-              {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
+              {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.join(', ')} i sæson</span>}
             </div>
             {props.notice}
 
