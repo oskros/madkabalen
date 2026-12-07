@@ -1,4 +1,4 @@
-import type { DietCounts } from './diet.ts'
+import { dietDays, sideFits, type Diet, type DietCounts, type DishDiet } from './diet.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
@@ -86,6 +86,15 @@ export function cleanWords(xs: unknown, max: number): string[] {
   return [...new Set(out)].slice(0, max)
 }
 
+const MIN_MINUTES = 5
+const MAX_MINUTES = 600
+
+export const cleanMaxMinutes = (x: unknown): number | null =>
+  Number.isInteger(x) && (x as number) >= MIN_MINUTES ? Math.min(x as number, MAX_MINUTES) : null
+
+/** plan_candidates refuses longer exclude lists. */
+export const EXCLUDE_MAX = 200
+
 export function cleanHost(x: unknown): string | null {
   if (typeof x !== 'string') return null
   const h = x.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '')
@@ -159,6 +168,16 @@ export function unclearTarget(refs: DayRef[], date: unknown): string | null {
   return null
 }
 
+const dishDiet = (d: Dish): DishDiet => ({ vegan: d.vegan, vegetarian: d.vegetarian, pescetarian: Boolean(d.pescetarian) })
+
+/** Diet days are counted per dinner in the plan, the same way the app's planner counts them. */
+function dayDiet(week: Day[], date: string, need?: DietCounts): Diet | undefined {
+  if (!need) return undefined
+  const order = [...week].sort((a, b) => a.date.localeCompare(b.date))
+  const kept = order.flatMap((d, i) => (d.main ? [{ day: i + 1, dish: dishDiet(d.main) }] : []))
+  return dietDays(order.length, need, kept).get(order.findIndex((d) => d.date === date) + 1)
+}
+
 export function replaceDish(week: Day[], input: unknown, found: Map<string, Found>, need?: DietCounts): string | null {
   const i = (input ?? {}) as Record<string, unknown>
   const part: Part = i.part === 'side' ? 'side' : 'main'
@@ -170,10 +189,12 @@ export function replaceDish(week: Day[], input: unknown, found: Map<string, Foun
   if (!hit) return 'Ukendt opskrift. Brug et id fra en søgning.'
   if (hit.part !== part) return part === 'main' ? 'Opskriften er tilbehør, ikke en hovedret.' : 'Opskriften er en hovedret, ikke tilbehør.'
   if (part === 'side' && day.main) {
-    const m = day.main, d = hit.dish
-    if (need?.veganDays && m.vegan && !d.vegan) return 'Hovedretten er vegansk, så tilbehøret skal også være vegansk.'
-    if (m.vegetarian && !d.vegetarian) return 'Hovedretten er vegetarisk, så tilbehøret skal også være vegetarisk.'
-    if (need?.pescDays && m.pescetarian && !d.vegetarian && !d.pescetarian) return 'Hovedretten er pescetarisk, så tilbehøret må ikke have kød.'
+    const diet = dayDiet(week, day.date, need)
+    if (!sideFits(dishDiet(day.main), dishDiet(hit.dish), diet)) {
+      if (diet === 'vegan') return 'Middagen er vegansk, så tilbehøret skal også være vegansk.'
+      if (day.main.vegetarian) return 'Hovedretten er vegetarisk, så tilbehøret skal også være vegetarisk.'
+      return 'Middagen er pescetarisk, så tilbehøret må ikke have kød.'
+    }
   }
   const current = part === 'main' ? day.main : day.side
   if (current?.id === hit.dish.id) return null

@@ -1,5 +1,5 @@
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, timeFact, toolStatus, weekIds, withoutOffSources,
+  addUsage, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, EXCLUDE_MAX, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, timeFact, toolStatus, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
@@ -237,7 +237,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const part: Part = input.part === 'side' ? 'side' : 'main'
     const words = cleanWords(input.words, 8)
     const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], 20)
-    const asked = Number.isInteger(input.max_minutes) && (input.max_minutes as number) >= 5 ? Math.min(input.max_minutes as number, 300) : null
+    const asked = cleanMaxMinutes(input.max_minutes)
     const maxMinutes = asked ?? (part === 'side' ? 30 : settings.maxMinutes ?? null)
     const source = cleanHost(input.source)
     const off = new Set(settings.offSources ?? [])
@@ -263,7 +263,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       const { data, error } = await db.rpc('plan_candidates', {
         p_meal_type: part, p_max_minutes: maxMinutes, p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true,
         p_pescetarian: input.pescetarian === true,
-        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...inWeek].slice(0, 200), p_limit: 80,
+        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...inWeek].slice(0, EXCLUDE_MAX), p_limit: 80,
       })
       if (error) throw error
       rows = (data ?? []) as Row[]

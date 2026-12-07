@@ -17,6 +17,7 @@ import { displayName } from './recipeText'
 import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
+import { dinnerTimes } from '../supabase/functions/chat/context'
 
 function inviteLink(code: string) {
   return `${location.origin}${import.meta.env.BASE_URL}?join=${code}`
@@ -374,8 +375,6 @@ function Allergies({ household, onChange }: { household: H; onChange: () => void
 function SaveError() {
   return <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>
 }
-
-export const dinnerTimes = Array.from({ length: 13 }, (_, i) => `${String(16 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`)
 
 function DinnerTime({ household, onChange }: { household: H; onChange: () => void }) {
   const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)

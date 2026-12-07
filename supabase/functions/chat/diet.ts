@@ -53,6 +53,14 @@ export function fitsDiet(d: DishDiet, diet: Diet | undefined): boolean {
   return true
 }
 
+/** The day's diet decides the side, and a vegetarian main never gets a side with meat or fish. */
+export function sideFits(main: DishDiet, side: DishDiet, diet: Diet | undefined): boolean {
+  if (main.vegetarian && !side.vegetarian) return false
+  if (diet === 'vegan') return side.vegan
+  if (diet === 'pesc') return side.vegetarian || side.pescetarian
+  return true
+}
+
 export function spreadDays(days: number[], n: number): number[] {
   const k = Math.min(n, days.length)
   return Array.from({ length: k }, (_, i) => days[Math.round(((i + 1) * (days.length + 1)) / (k + 1)) - 1])

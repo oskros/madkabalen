@@ -1,8 +1,8 @@
 import {
-  capitalise, cleanItemNames, listText, matchItems, parseAmount, pickList, recipeText, settingsPatch,
+  capitalise, cleanItemNames, dinnerRange, listText, matchItems, parseAmount, pickList, recipeText, settingsPatch,
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
-import { cleanHost, cleanWords, dateLabel, hostOf, timeFact, type Dish, type Found, type Part } from './logic.ts'
+import { cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, timeFact, type Dish, type Found, type Part } from './logic.ts'
 import { allergyOrder } from './allergies.ts'
 import { avoidsAll, foodGroupOrder, presetGroups } from './diet.ts'
 
@@ -108,7 +108,7 @@ export const APP_TOOLS = [
     input_schema: {
       type: 'object',
       properties: {
-        dinner_time: { type: 'string', description: 'Vi spiser kl., TT:MM i hele eller halve timer, 15:00-22:00' },
+        dinner_time: { type: 'string', description: `Vi spiser kl., TT:MM i hele eller halve timer, ${dinnerRange}` },
         adults: { type: 'integer', minimum: 1, maximum: 12 },
         child_ages: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 17 }, description: 'Alle børns alder i år, hele listen' },
         frozen_fish: { type: 'boolean', description: 'Fisk fra frost' },
@@ -182,7 +182,7 @@ export function appTools(env: AppEnv) {
     const query = typeof input.query === 'string' && input.query.trim().length >= 2 ? input.query.trim().toLowerCase().slice(0, 40) : null
     const ingredients = cleanWords(input.ingredients, 4)
     const mealType = MEAL_TYPES.includes(input.meal_type as string) ? (input.meal_type as string) : 'main'
-    const maxMinutes = Number.isInteger(input.max_minutes) && (input.max_minutes as number) >= 5 ? Math.min(input.max_minutes as number, 600) : null
+    const maxMinutes = cleanMaxMinutes(input.max_minutes)
     const source = cleanHost(input.source)
     if (source && env.offSources.includes(source)) return `Familien har slået ${source} fra i Indstillinger.`
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
