@@ -1,4 +1,4 @@
-import { dueReminders, type Input, type Reminder } from './reminders.ts'
+import { bundle, dueReminders, type Input, type Reminder } from './reminders.ts'
 import { sendPush, type Vapid } from './webpush.ts'
 
 export type Db = { rpc: (fn: string, args?: Record<string, unknown>) => Promise<unknown> }
@@ -20,7 +20,7 @@ export async function run(db: Db, vapid: Vapid, now = new Date(), fetchFn: typeo
   const gone = new Set<string>()
   let sent = 0
   await Promise.all(
-    todo.flatMap((r) =>
+    bundle(todo).flatMap((r) =>
       input.subscriptions
         .filter((s) => s.user_id === r.user_id)
         .map(async (s) => {

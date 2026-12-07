@@ -10,7 +10,7 @@ import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hi
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
-import { needsRating } from './ratingPrompt'
+import { isDue, needsRating } from './ratingPrompt'
 import { missingIncludes, planDiets } from './planner'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
@@ -24,6 +24,7 @@ import type { Recipe, Slot } from './types'
 import type { ListItem } from './lists'
 import type { PlansState } from './usePlan'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
+import { useMinute } from './useRatingPrompts'
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
@@ -53,7 +54,9 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
   onChatPlan?: ChatPlanReport
 }) {
   const { plans, loaded, busy, error } = state
-  const today = todayIn()
+  const now = useMinute()
+  const today = todayIn(now)
+  const eaten = isDue(today, now, household.dinner_time)
   const open = plans.filter((p) => isOpenPlan(p, today))
   const version = plans.map((p) => `${p.id}:${p.status}:${p.slots.length}`).join()
   const [pastTick, setPastTick] = useState(0)
@@ -225,6 +228,7 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
           plan={shown}
           state={state}
           today={today}
+          eaten={eaten}
           thaw={thaw}
           prePrep={prePrep}
           flash={flash}
@@ -496,10 +500,11 @@ function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {
   }, [loaded, open, today])
 }
 
-function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
+function PlanGroup({ plan, state, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
   plan: Plan
   state: PlansState
   today: string
+  eaten: boolean
   thaw: Set<string>
   prePrep: Record<string, number>
   flash: number | null
@@ -615,6 +620,7 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
                   key={row.date}
                   slot={row.slot}
                   today={today}
+                  eaten={eaten}
                   draft={draft}
                   busy={busy}
                   diet={diets.get(row.slot.day)}
@@ -664,9 +670,10 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
   )
 }
 
-function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped, flash, movable, dragClass, state, onSheet, onPick }: {
+function DinnerCard({ slot: s, today, eaten, draft, busy, diet, prePrep, thaw, swapped, flash, movable, dragClass, state, onSheet, onPick }: {
   slot: Slot
   today: string
+  eaten: boolean
   draft: boolean
   busy: boolean
   diet: Diet | undefined
@@ -680,10 +687,10 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
   onSheet: (s: SheetState) => void
   onPick: (day: number) => void
 }) {
-  const past = s.date < today
+  const past = s.date < today || (s.date === today && eaten)
   const editable = draft && !past
   const cat = s.main ? categoryOf(s.main) : 'other'
-  const when = s.date === today ? 'I aften' : null
+  const when = s.date === today && !past ? 'I aften' : null
   const label = shortDate(s.date)
   const prepOf = (r: Recipe) => [...(!past && !r.hidden && thaw.has(r.id) ? [thawText] : []), ...(prePrep[r.id] ? [`Start ${startWhen(prePrep[r.id])}`] : [])].join('. ')
   const drags = movable && !past
