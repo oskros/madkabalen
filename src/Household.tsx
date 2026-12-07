@@ -18,6 +18,7 @@ import { displayName } from './recipeText'
 import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
+import { forgetLists } from './listSync'
 import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, dinnerTimes } from '../supabase/functions/chat/context'
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
@@ -257,6 +258,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                 await disablePush().catch(() => {})
                 await supabase.auth.signOut()
                 resetChatPref()
+                forgetLists()
               }}>
                 <span>Log ud</span>
                 <LogOut />

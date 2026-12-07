@@ -68,6 +68,7 @@ export async function recipeCards(ids: string[]): Promise<Map<string, Recipe>> {
 }
 
 export async function hadBefore(recipeId: string, before: string): Promise<boolean> {
+  if (!/^[a-z0-9-]+$/.test(recipeId)) return false
   const rows = check(
     await supabase
       .from('plan_slots')

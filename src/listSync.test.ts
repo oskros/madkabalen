@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ListItem, ShoppingList } from './lists'
-import { applyChange, cacheable, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
+import { applyChange, cacheable, forgetLists, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
 
 const list: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 1, is_default: true, private: false, deleted_at: null }
 const milk = { id: 'a', list_id: 'L', name: 'Mælk', checked_at: null, cleared_at: null } as ListItem
@@ -48,5 +48,18 @@ describe('offline queue', () => {
 
   it('reads only a list as the queue', () => {
     expect(readQueue({ getItem: () => '{"not":"a list"}' }, 'k')).toEqual([])
+  })
+})
+
+describe('forgetLists', () => {
+  it('removes cached lists and member names, keeps everything else', () => {
+    const data = new Map([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-last-page:lister', '#lister']])
+    const storage = {
+      get length() { return data.size },
+      key: (i: number) => [...data.keys()][i] ?? null,
+      removeItem: (k: string) => { data.delete(k) },
+    }
+    forgetLists(storage)
+    expect([...data.keys()]).toEqual(['madplan-list-queue:h1', 'madplan-last-page:lister'])
   })
 })

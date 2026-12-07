@@ -4,7 +4,7 @@ import type { Past } from './addSearch'
 import type { Plan } from './api'
 import { mergePatches, newList, parseInput, planLines, reconcile, release, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
 import type { Item } from './grocery'
-import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, readQueue, withQueue, type Data, type Op, type Table } from './listSync'
+import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op, type Table } from './listSync'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { capitalise } from './text'
@@ -66,12 +66,12 @@ export function useLists(householdId: string) {
 
   const setQueue = useCallback((fn: (q: Op[]) => Op[]) => {
     queueRef.current = fn(queueRef.current)
-    localStorage.setItem(queueKey, JSON.stringify(queueRef.current))
+    store(queueKey, queueRef.current)
     setQueueState(queueRef.current)
   }, [queueKey])
 
   useEffect(() => {
-    localStorage.setItem(cacheKey, JSON.stringify(cacheable(server)))
+    store(cacheKey, cacheable(server))
   }, [cacheKey, server])
 
   const load = useCallback(async (): Promise<boolean> => {
@@ -136,7 +136,7 @@ export function useLists(householdId: string) {
       const me = data.session?.user.id ?? null
       api.members().then((m) => {
         const next = { me, names: Object.fromEntries(m.map((x) => [x.user_id, x.name])) }
-        localStorage.setItem(peopleKey, JSON.stringify(next))
+        store(peopleKey, next)
         setPeople(next)
       }).catch(() => setPeople((p) => ({ ...p, me })))
     })

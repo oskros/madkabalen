@@ -22,7 +22,7 @@ navigator.serviceWorker?.addEventListener('message', (e) => {
   if (e.data?.type === 'open') location.hash = safeHash(e.data.hash)
 })
 
-createRoot(document.getElementById('root')!).render(
+if (window.top === window.self) createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,

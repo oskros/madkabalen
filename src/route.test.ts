@@ -44,3 +44,13 @@ describe('tab links', () => {
     expect(tabHref('opskrifter', 'madplan', '#opskrifter')).toBe('#opskrifter')
   })
 })
+
+describe('hostile hashes', () => {
+  it('ignores ids outside the id alphabet', () => {
+    expect(parseHash('#lister/%E0%A4%A')).toEqual({ tab: 'madplan' })
+    expect(parseHash('#madplan/<img>')).toEqual({ tab: 'madplan' })
+  })
+  it('only returns a stored page that is a hash', () => {
+    expect(tabHref('lister', 'madplan', 'javascript:alert(1)')).toBe('#lister')
+  })
+})
