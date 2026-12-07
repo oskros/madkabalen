@@ -1,6 +1,7 @@
 import * as api from './api'
 import type { Household, HouseholdRating } from './api'
 import { today } from './dates'
+import { totalMinutes } from './recipeText'
 import { capitalise } from './text'
 import type { Recipe } from './types'
 
@@ -36,7 +37,7 @@ export function buildShelves(candidates: Recipe[], favourites: Recipe[]): Shelf[
     return picked
   }
   const fav = favourites.length >= MIN_FAVOURITES ? take(favourites) : []
-  const quick = take(candidates.filter((r) => r.active_minutes >= 1 && r.active_minutes + (r.passive_minutes ?? 0) <= QUICK_MINUTES && !r.pre_prep_minutes))
+  const quick = take(candidates.filter((r) => r.active_minutes >= 1 && totalMinutes(r) <= QUICK_MINUTES && !r.pre_prep_minutes))
   const season = take(
     candidates
       .map((r, i) => ({ r, i, n: seasonHeroes(r).length }))

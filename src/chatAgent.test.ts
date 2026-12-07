@@ -133,7 +133,7 @@ describe('converse on Lister', () => {
 
 describe('converse on Opskrifter', () => {
   const browse = () => [
-    { id: 'laks-i-ovn', name: 'Laks i ovn', source_url: 'https://www.valdemarsro.dk/laks', active_minutes: 20, proteins: ['laks'], heroes: [], is_vegetarian: false, is_vegan: false, meal_type: 'main' },
+    { id: 'laks-i-ovn', name: 'Laks i ovn', source_url: 'https://www.valdemarsro.dk/laks', active_minutes: 20, passive_minutes: 25, proteins: ['laks'], heroes: [], is_vegetarian: false, is_vegan: false, meal_type: 'main' },
     { id: 'svampe-risotto', name: 'Svampe risotto', source_url: null, active_minutes: 30, proteins: [], heroes: ['svampe'], is_vegetarian: true, is_vegan: false, meal_type: 'main' },
     { id: 'skjult', name: 'Skjult laks', source_url: null, active_minutes: 20, proteins: ['laks'], heroes: [], is_vegetarian: false, is_vegan: false, meal_type: 'main' },
   ]
@@ -147,7 +147,7 @@ describe('converse on Opskrifter', () => {
     const out = await converse(base(db, client, where({ tab: 'opskrifter' }), 'Noget med laks'))
     expect(calls.find((c) => c.table === 'rpc:browse_recipes')!.payload).toMatchObject({ p_query: 'laks', p_max_minutes: 30, p_meal_type: 'main' })
     const found = JSON.stringify(params[1].messages)
-    expect(found).toContain('laks-i-ovn | Laks i ovn | valdemarsro.dk | 20 min | pescetar')
+    expect(found).toContain('laks-i-ovn | Laks i ovn | valdemarsro.dk | 20 min arbejde, 45 min i alt | pescetar')
     expect(found).not.toContain('svampe-risotto')
     expect(found).not.toContain('Skjult laks')
     expect(out.extras).toEqual([{ kind: 'recipe', id: 'laks-i-ovn', name: 'Laks i ovn', minutes: 20, host: 'valdemarsro.dk', part: 'main' }])
@@ -233,6 +233,23 @@ describe('converse on Madplan', () => {
     })
     expect(out.changes).toEqual([{ date: '2026-12-09', part: 'main', recipe_id: 'c', from: 'Ret b', from_id: 'b', to: 'Ret c' }])
     expect(out.extras).toEqual([])
+  })
+
+  it('tells Sous the time limit counts total time and shows it per recipe', async () => {
+    const card = (id: string, name: string, passive: number | null = null) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 15, passive_minutes: passive, proteins: [], is_vegetarian: false, is_vegan: false })
+    const { db, calls } = fakeDb({ household_hidden_recipes: [] }, {
+      recipe_cards: () => [card('a', 'Ret a', 20), card('b', 'Ret b')],
+      plan_candidates: () => [card('c', 'Ret c', 25)],
+    })
+    const { client, params } = fakeClient([[tool('search_recipes', { part: 'main', words: ['karry'] })], [text('Svar.')]])
+    const msg = base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Noget med karry')
+    await converse({ ...msg, settings: { ...msg.settings, maxMinutes: 45 }, planId: 'p1', slots: [{ date: '2026-12-08', main_id: 'a', side_id: null, locked: false }, { date: '2026-12-09', main_id: 'b', side_id: null, locked: false }] })
+    expect(calls.find((c) => c.table === 'rpc:plan_candidates')!.payload).toMatchObject({ p_max_minutes: 45 })
+    const sent = JSON.stringify(params)
+    expect(sent).toContain('højst 45 min i alt (forberedelse dagen før tæller ikke)')
+    expect(sent).toContain('Ret a [nemlig.com, 15 min arbejde, 35 min i alt')
+    expect(sent).toContain('Ret b [nemlig.com, 15 min i alt')
+    expect(sent).toContain('c | Ret c | nemlig.com | 15 min arbejde, 40 min i alt |')
   })
 
   const card = (id: string, name: string) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 30, proteins: [], is_vegetarian: false, is_vegan: false })

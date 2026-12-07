@@ -21,6 +21,9 @@ export const roundMinutes = (m: number) => Math.ceil(m / 5) * 5
 
 export const minutesText = (m: number | null | undefined) => (m ? `${roundMinutes(m)} min` : null)
 
+/** Time from starting to cook until dinner is on the table; pre-prep the day before is not part of it. */
+export const totalMinutes = (r: Pick<Recipe, 'active_minutes' | 'passive_minutes'>) => r.active_minutes + (r.passive_minutes ?? 0)
+
 export function minutes(r: Recipe) {
   return minutesText(r.active_minutes)
 }

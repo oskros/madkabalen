@@ -1,5 +1,5 @@
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, toolStatus, weekIds, withoutOffSources,
+  addUsage, changesBetween, cleanHost, cleanWords, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, timeFact, toolStatus, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
@@ -31,7 +31,7 @@ export type Settings = {
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
 }
 type Row = {
-  id: string; name: string; source_url: string | null; active_minutes: number | null
+  id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null
   proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
 }
 type TextBlock = { type: 'text'; text: string }
@@ -85,7 +85,7 @@ const PLAN_TOOLS = [
         vegetarian: { type: 'boolean' },
         vegan: { type: 'boolean' },
         pescetarian: { type: 'boolean', description: 'Kun retter med fisk eller skaldyr og intet kød' },
-        max_minutes: { type: 'integer', description: 'Højeste aktive tid i minutter. Udelad for at bruge familiens grænse.' },
+        max_minutes: { type: 'integer', description: 'Højeste samlede tid i minutter, uden forberedelse dagen før. Udelad for at bruge familiens grænse.' },
         source: { type: 'string', description: 'Kun opskrifter fra denne kilde, fx nemlig.com' },
         exclude_sources: { type: 'array', items: { type: 'string' }, description: 'Udelad opskrifter fra disse kilder, fx ["skagenfood.dk"]' },
         avoid: { type: 'array', items: { type: 'string' }, description: 'Ord der ikke må indgå, fx svampe, fisk, kød, pasta' },
@@ -127,6 +127,7 @@ const TOOLS = [...PLAN_TOOLS, ...APP_TOOLS]
 function toDish(r: Row): Dish {
   return {
     id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
+    total: r.active_minutes ? r.active_minutes + (r.passive_minutes ?? 0) : null,
     proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
   }
 }
@@ -277,7 +278,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
     for (const d of hits) found.set(d.id, { dish: d, part })
     return hits
-      .map((d) => [d.id, d.name, d.host ?? '?', d.minutes ? `${d.minutes} min` : '? min', d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : '-', d.proteins.slice(0, 3).join(', ') || '-'].join(' | '))
+      .map((d) => [d.id, d.name, d.host ?? '?', timeFact(d.minutes, d.total) ?? '? min', d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : '-', d.proteins.slice(0, 3).join(', ') || '-'].join(' | '))
       .join('\n')
   }
 
@@ -318,7 +319,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       `Madplan-forslag, som det er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
       `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
-      `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; ${rulesText(settings.avoidGroups, settings.avoid)}${settings.allergies?.length ? `; allergier: ${allergyText(settings.allergies)}` : ''}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
+      `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min i alt (forberedelse dagen før tæller ikke)` : 'ingen'}; ${rulesText(settings.avoidGroups, settings.avoid)}${settings.allergies?.length ? `; allergier: ${allergyText(settings.allergies)}` : ''}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
     ]
     : [`Madplan-forslag: intet (i dag er ${dateLabel(ctx.today)}).`]
   const tab = where?.context.tab ?? 'madplan'
