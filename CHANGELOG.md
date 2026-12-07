@@ -27,6 +27,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slet din anmeldelse; efter en time står Anmeldelse slettet tilbage.
 - Vælg kost under Indstillinger: alt, pescetar, vegetar eller vegansk.
 - Fravælg fisk, skaldyr, rødt kød, fjerkræ eller svinekød under Indstillinger.
+- Bed Spørg Claude om at ændre kost og Spiser ikke.
 
 ### Ændret
 - Madplaner viser hver madplan med retter, i aften og manglende varer.
@@ -50,6 +51,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Klokken, ikke Madplan, beder jer bedømme middage fra den seneste uge.
 - Ekskluderede og inkluderede ingredienser søges som i Opskrifter.
 - Fisk, kød og gris er flyttet fra Ekskluderede ingredienser til Kost.
+- Kød fravalgt bliver til Pescetar: kun vegetar-, fiske- og skaldyrsretter.
+- Ønsker til madplanen skjuler kostdage, som familiens kost allerede dækker.
+- Spørg Claude spørger, hvilken middag du mener, hvis det er uklart.
+- Spørg Claude siger, hvilken dato og ret der blev byttet.
 - Bedømmelser under klokken viser middagens ugedag og dato.
 - Læste notifikationer bliver grå og står, til du fjerner dem.
 - Bedøm åbner et vindue med stjerner og kommentar til hver ret.

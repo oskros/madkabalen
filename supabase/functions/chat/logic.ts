@@ -105,6 +105,55 @@ export function weekIds(week: Day[]): Set<string> {
   return new Set(week.flatMap((d) => [d.main?.id, d.side?.id]).filter((x): x is string => Boolean(x)))
 }
 
+export type DayRef = { text: string; dates: string[] }
+
+const DAY_NAMES = ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag']
+const weekday = (iso: string) => new Date(`${iso}T00:00:00Z`).getUTCDay()
+const dayOfMonth = (iso: string) => Number(iso.slice(8, 10))
+const monthOf = (iso: string) => Number(iso.slice(5, 7))
+
+/** Every place the message points at a dinner by day or date, with the plan dates it can mean. */
+export function dayRefs(message: string, week: Day[], today: string): DayRef[] {
+  const text = message.toLowerCase()
+  const dates = week.map((d) => d.date)
+  const refs: DayRef[] = []
+  const weekdayRefs = new Set<DayRef>()
+  const add = (t: string, hits: string[]) => refs.push({ text: t.trim(), dates: [...new Set(hits)] })
+  for (const m of text.matchAll(/\b(?:dag|middag|aften)\s+(?:nr\.?\s*)?\d{1,2}\b|\b\d{1,2}\.\s*(?:dag|middag|aften)\b/g)) add(m[0], [])
+  for (const m of text.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) add(m[0], dates.filter((d) => d === m[0]))
+  for (const m of text.matchAll(/\b(\d{1,2})\.?\s*(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)[a-zæøå]*\.?/g)) {
+    const month = MONTHS.indexOf(m[2]) + 1
+    add(m[0], dates.filter((d) => dayOfMonth(d) === Number(m[1]) && monthOf(d) === month))
+  }
+  for (const m of text.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g)) add(m[0], dates.filter((d) => dayOfMonth(d) === Number(m[1]) && monthOf(d) === Number(m[2])))
+  for (const m of text.matchAll(/\b(?:den|d\.)\s*(\d{1,2})\.(?!\s*(?:\d|jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec|dag|middag|aften))/g)) {
+    add(m[0], dates.filter((d) => dayOfMonth(d) === Number(m[1])))
+  }
+  for (const m of text.matchAll(/(?<![\p{L}])(søndag|mandag|tirsdag|onsdag|torsdag|fredag|lørdag)(?:ens|en|s)?(?![\p{L}])/gu)) {
+    add(m[0], dates.filter((d) => weekday(d) === DAY_NAMES.indexOf(m[1])))
+    weekdayRefs.add(refs[refs.length - 1])
+  }
+  for (const [t, n] of [['i overmorgen', 2], ['i morgen', 1], ['i aften', 0], ['i dag', 0]] as const) {
+    if (new RegExp(`(?<![\\p{L}])${t}(?![\\p{L}])`, 'u').test(text)) add(t, dates.filter((d) => d === addDays(today, n)))
+  }
+  // "tirsdag den 15." names one dinner: the date settles which of the plan's Tuesdays.
+  const exact = new Set(refs.filter((r) => r.dates.length === 1).map((r) => r.dates[0]))
+  return refs.filter((r) => !(weekdayRefs.has(r) && r.dates.length > 1 && r.dates.some((d) => exact.has(d))))
+}
+
+/** Why a change to this date must wait for the family to say which dinner they mean, or null. */
+export function unclearTarget(refs: DayRef[], date: unknown): string | null {
+  const labels = (ds: string[]) => ds.map(dateLabel).join(', ')
+  const none = refs.find((r) => r.dates.length === 0)
+  if (none) return `Ikke byttet. "${none.text}" passer ikke på én middag i madplanen, som har middage på datoer. Spørg hvilken middag der menes, og nævn datoerne.`
+  const many = refs.find((r) => r.dates.length > 1)
+  if (many) return `Ikke byttet. "${many.text}" passer på flere middage: ${labels(many.dates)}. Spørg hvilken.`
+  if (refs.length && !refs.some((r) => r.dates.includes(date as string))) {
+    return `Ikke byttet. Beskeden peger på ${labels(refs.flatMap((r) => r.dates))}, ikke ${dateLabel(String(date))}. Byt kun den middag beskeden nævner, eller spørg.`
+  }
+  return null
+}
+
 export function replaceDish(week: Day[], input: unknown, found: Map<string, Found>): string | null {
   const i = (input ?? {}) as Record<string, unknown>
   const part: Part = i.part === 'side' ? 'side' : 'main'

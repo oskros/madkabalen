@@ -1,5 +1,5 @@
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, dateLabel, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, toolStatus, weekIds, withoutOffSources,
+  addUsage, changesBetween, cleanHost, cleanWords, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, toolStatus, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
 import { clampDiet, rulesText } from './diet.ts'
@@ -51,7 +51,7 @@ Regler for alt:
 - Appen viser hver ændring med Fortryd, så nævn ikke, at den kan fortrydes.
 - Svar altid på dansk og kort: højst tre korte sætninger, eller en kort liste, når det gælder ingredienser, mængder eller trin. Skriv ikke, hvad du er ved at gøre, kun resultatet. Ingen udråbstegn.
 
-Madplanen: Ret kun i madplan-forslaget i beskeden. Er der intet forslag, så sig, at et laves under Madplan med "Ny madplan". Madplanen er altid den gældende. Planen er middage på bestemte datoer, og datoer kan være sprunget over, så der ikke er middag den dag. Dage og datoer i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dato siden, og numre som "dag 2" i ældre beskeder hører til den gamle nummerering. Nævner den nye besked en ugedag eller en dato, gælder den madplanen som den er nu.
+Madplanen: Ret kun i madplan-forslaget i beskeden. Peger beskeden ikke på præcis én middag i planen, fx "dag 4" når middagene har datoer, en ugedag der findes to gange, eller en dato uden middag, så spørg hvilken middag der menes, og nævn datoerne, i stedet for at gætte. Er der intet forslag, så sig, at et laves under Madplan med "Ny madplan". Madplanen er altid den gældende. Planen er middage på bestemte datoer, og datoer kan være sprunget over, så der ikke er middag den dag. Dage og datoer i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dato siden, og numre som "dag 2" i ældre beskeder hører til den gamle nummerering. Nævner den nye besked en ugedag eller en dato, gælder den madplanen som den er nu.
 
 Sådan arbejder du med madplanen:
 1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele planen, også beholdte dage.
@@ -62,7 +62,7 @@ Sådan arbejder du med madplanen:
 6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
-8. Afslut med svaret til familien. Gentag ikke navne, tider og kilder på de byttede retter, dem viser appen selv, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen.
+8. Afslut med svaret til familien. Nævn for hvert byt datoen og retten der blev skiftet ud, fx "Tirsdag 9. dec: lasagnen er skiftet ud." Gentag ikke tider og kilder, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen.
 
 Om appen:
 ${HELP}`
@@ -275,6 +275,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
     household: where.household, offSources: settings.offSources ?? [], found,
   }) : null
+  const refs = dayRefs(ctx.text, week, ctx.today)
   const noPlan = 'Der er intet madplan-forslag at rette i. Et laves under Madplan med "Ny madplan".'
 
   const run = async (name: string, input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
@@ -283,8 +284,15 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (name === 'search_recipes') return { text: await search(input), error: false }
     if (name === 'recipe_ratings') return { text: await ratings(input), error: false }
     if (name === 'replace_dish') {
+      const unclear = unclearTarget(refs, input.date)
+      if (unclear) return { text: unclear, error: true }
+      const day = week.find((d) => d.date === input.date)
+      const before = day ? (input.part === 'side' ? day.side : day.main) : null
       const problem = replaceDish(week, input, found)
-      return problem ? { text: problem, error: true } : { text: `OK.\n${planSummary(week, original, need)}`, error: false }
+      if (problem) return { text: problem, error: true }
+      const now = input.part === 'side' ? day!.side : day!.main
+      const swap = before?.id === now?.id ? 'Uændret' : `Byttet ${dateLabel(day!.date)}: ${before?.name ?? 'ingen ret'} er skiftet ud med ${now?.name}`
+      return { text: `${swap}.\n${planSummary(week, original, need)}`, error: false }
     }
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }

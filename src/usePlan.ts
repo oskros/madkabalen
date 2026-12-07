@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
+import { forDiet, type Diet } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
 import { fillPlan, pickSide, planDiets, replaceHidden, reshuffleDay, reshufflePart, setDates, settingsRepairs, wantsSide, type Repairs } from './planner'
@@ -11,7 +12,7 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 
 const contextDays = 14
 
-export function usePlans(householdId: string, householdRules: string[] = [], sourcesKey = '') {
+export function usePlans(householdId: string, householdRules: string[] = [], sourcesKey = '', diet: Diet = 'all') {
   const [plans, setPlans] = useState<Plan[]>([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -40,12 +41,12 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
   }
 
   const load = useCallback(async () => {
-    const loadedPlans = sortPlans(await api.loadPlans(addDays(todayIn(), -contextDays)))
+    const loadedPlans = sortPlans(await api.loadPlans(addDays(todayIn(), -contextDays))).map((p) => ({ ...p, settings: forDiet(p.settings, diet) }))
     for (const p of loadedPlans) remember(p.slots)
     plansRef.current = loadedPlans
     setPlans(loadedPlans)
     setLoaded(true)
-  }, [])
+  }, [diet])
 
   useEffect(() => {
     load().catch((e) => {
