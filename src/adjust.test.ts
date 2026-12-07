@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
-import { addDates, closeGap, moreDays, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDay, removeDinner, type Adjusted } from './adjust'
+import { addDates, closeGap, dayBefore, earlierDay, moreDays, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDay, removeDinner, type Adjusted } from './adjust'
 import { dayNo } from './dates'
 import { defaultSettings, type Recipe, type Slot } from './types'
 
@@ -191,5 +191,26 @@ describe('moreDays', () => {
 describe('removeDinner', () => {
   it('drops only that date', () => {
     expect(shape(removeDinner(a, '2026-12-09'))).toEqual(['07:A', '08:B', '11:D', '12:E'])
+  })
+})
+
+describe('earlierDay', () => {
+  const later = plan('l', [slot('2026-12-16', 'P'), slot('2026-12-17', 'Q')])
+  it('adds the free date before the first dinner', () => {
+    expect(dayBefore([later], later, today)).toBe('2026-12-15')
+    expect(shape(ok(earlierDay([later], later, today)).slots)).toEqual(['15:-', '16:P', '17:Q'])
+  })
+  it('never goes into the past', () => {
+    expect(dayBefore([a], a, today)).toBeNull()
+    expect(earlierDay([a], a, today)).toEqual({ refused: 'Kan ikke tilføje en dag før.' })
+  })
+  it('stops at a dinner in the previous plan', () => {
+    const after = plan('b', [slot('2026-12-16', 'P')])
+    const before = plan('p', [slot('2026-12-15', 'X')], 'locked')
+    expect(dayBefore([before, after], after, today)).toBeNull()
+  })
+  it('only grows a draft', () => {
+    const ready = plan('r', [slot('2026-12-16', 'P')], 'locked')
+    expect(dayBefore([ready], ready, today)).toBeNull()
   })
 })
