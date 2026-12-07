@@ -5,6 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Hold skærmen tændt, mens du laver mad efter en opskrift.
 - Spørg Claude findes på alle faner og hjælper med det, der er åbent.
 - Claude finder opskrifter, som du kan åbne direkte fra chatten.
 - Claude tilføjer, fjerner og krydser varer af på dine lister, med Fortryd.
