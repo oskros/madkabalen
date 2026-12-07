@@ -5,8 +5,8 @@ export const Shuffle = () => (
 )
 export const Left = () => <svg {...base}><path d="m15 18-6-6 6-6" /></svg>
 export const Right = () => <svg {...base}><path d="m9 18 6-6-6-6" /></svg>
-export const Spark = () => (
-  <svg {...base}><path d="M10 3.5 11.8 8.2 16.5 10 11.8 11.8 10 16.5 8.2 11.8 3.5 10 8.2 8.2Z" /><path d="M18 14.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9Z" /></svg>
+export const ChefHat = () => (
+  <svg {...base}><path d="M7 14.5c-2.5-.5-4.2-2.5-4.2-4.9a4 4 0 0 1 5.3-3.8A4.6 4.6 0 0 1 12 2.8a4.6 4.6 0 0 1 3.9 3 4 4 0 0 1 5.3 3.8c0 2.4-1.7 4.4-4.2 4.9V21H7Z" /><path d="M7 17.5h10M10 12v5.5M14 12v5.5" /></svg>
 )
 export const Calendar = () => (
   <svg {...base}><rect x="3.5" y="5" width="17" height="16" rx="2.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>

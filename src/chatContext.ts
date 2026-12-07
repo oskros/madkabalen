@@ -25,7 +25,7 @@ export function placeholderFor(p: ChatPlace): string {
   if (p.tab === 'lister') return 'Tilføj, fjern eller spørg…'
   if (p.tab === 'opskrifter') return 'Hvad har I lyst til?'
   if (p.tab === 'indstillinger') return 'Spørg om appen…'
-  return p.planId ? 'Skriv hvad der skal ændres…' : 'Spørg Claude…'
+  return p.planId ? 'Skriv hvad der skal ændres…' : 'Spørg Sous…'
 }
 
 export function introFor(p: ChatPlace): string {

@@ -13,7 +13,7 @@ describe('chat place', () => {
   })
   it('adapts the placeholder and intro', () => {
     expect(placeholderFor(place({ tab: 'madplan', planId: 'p1' }))).toBe('Skriv hvad der skal ændres…')
-    expect(placeholderFor(place({ tab: 'madplan' }))).toBe('Spørg Claude…')
+    expect(placeholderFor(place({ tab: 'madplan' }))).toBe('Spørg Sous…')
     expect(placeholderFor(place({ tab: 'lister', recipeId: 'r' }))).toBe('Spørg om opskriften…')
     expect(introFor(place({ tab: 'madplan', planId: 'p1' }))).toMatch(/Beholdte retter/)
   })

@@ -5,13 +5,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Slå Spørg Claude fra under Indstillinger. Det gælder kun dig.
+- Slå Sous fra under Indstillinger. Det gælder kun dig.
 - Tilføj dag findes nu både før og efter madplanens dage.
 - Hold skærmen tændt, mens du laver mad efter en opskrift.
-- Spørg Claude findes på alle faner og hjælper med det, der er åbent.
+- Sous findes på alle faner og hjælper med det, der er åbent.
 - Claude finder opskrifter, som du kan åbne direkte fra chatten.
 - Claude tilføjer, fjerner og krydser varer af på dine lister, med Fortryd.
-- Spørg Claude om en åben opskrift, fx hvad fløde kan erstattes med.
+- Spørg Sous om en åben opskrift, fx hvad fløde kan erstattes med.
 - Claude forklarer appen og ændrer indstillinger som spisetid, med Fortryd.
 - Flyt en middag til en anden aften, eller byt to middage.
 - Træk en middag til en anden dag; de andre rykker sig.
@@ -35,13 +35,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vælg kost under Indstillinger: alt, pescetar, vegetar eller vegansk.
 - Fravælg fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg eller honning under Indstillinger.
 - Tilpas en kost under Spiser ikke, fx vegansk med honning.
-- Bed Spørg Claude om at ændre kost og Spiser ikke.
+- Bed Sous om at ændre kost og Spiser ikke.
 - Opskrifter viser forslag øverst: hurtige retter, retter i sæson og jeres favoritter.
 - Vælg familiens allergier under Indstillinger, så madplaner og Claude aldrig foreslår retter med dem.
 - Ekskluder fx Nødder (alle slags) eller Ost (alle slags) for at undgå alle slags på én gang.
 - Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
+- Chatten hedder nu Sous, din souschef, og har en kokkehue.
 - Dage, der har været, er tydeligere nedtonet.
 - Chatten har sin egen safranfarve, så chatknappen ikke flyder sammen med andre knapper.
 - Tid og kilde står under hver ret, også tilbehøret.
@@ -61,7 +62,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Middage flyttes med Flyt i stedet for at trække dem.
 - Kortere og enklere tekster i hele appen.
 - Nyt app-ikon med en emaljegryde.
-- Ensartede navne i hele appen, fx Ny madplan og Spørg Claude.
+- Ensartede navne i hele appen, fx Ny madplan og Sous.
 - Pilen tilbage siger Alle lister og Alle madplaner.
 - Roligere opskriftskort i Opskrifter: navnet først, resten på én linje.
 - En anmeldelse gemmes først, når du trykker Send, og låses derefter.
@@ -69,7 +70,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Prikkerne ved en liste åbner Ret listen direkte.
 - Oversigten over lister viser, hvad der mangler på hver liste.
 - Slet madplanen ligger nederst i madplanen, ikke under de tre prikker.
-- Spørg Claude har fået et tydeligere udseende med farvet top.
+- Sous har fået et tydeligere udseende med farvet top.
 - Høje opskriftsbilleder vises hele uden at blive beskåret.
 - På computer står høje billeder ved siden af opskriften.
 - Opskrifter viser portioner og sæson med ikoner.
@@ -79,8 +80,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fisk, kød og gris er flyttet fra Ekskluderede ingredienser til Kost.
 - Kød fravalgt bliver til Pescetar: intet rødt kød, fjerkræ eller svinekød.
 - Konfigurér madplan skjuler kostdage, som familiens kost allerede dækker.
-- Spørg Claude spørger, hvilken middag du mener, hvis det er uklart.
-- Spørg Claude siger, hvilken dato og ret der blev byttet.
+- Sous spørger, hvilken middag du mener, hvis det er uklart.
+- Sous siger, hvilken dato og ret der blev byttet.
 - Bedømmelser under klokken viser middagens ugedag og dato.
 - Læste notifikationer bliver grå og står, til du fjerner dem.
 - Bedøm åbner et vindue med stjerner og kommentar til hver ret.
@@ -126,12 +127,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kategorierne i filteret fylder hele bredden.
 - Feltet Tilføj på lister er smallere og uden genvejstegn; begynd bare at skrive.
 - Læste notifikationer er nedtonede uden at miste farverne.
-- Spørg Claude-knappen forbliver synlig, når notifikationer er åbne på computer.
+- Sous-knappen forbliver synlig, når notifikationer er åbne på computer.
 - Tidligere middage viser stadig tid og kilde efter bedømmelse.
 - Timeglasset for forberedelse er tydeligere og uden lyserød ring.
-- Spørg Claude er en tydelig knap med tekst over menulinjen på computer, uden hvid kant.
-- Spørg Claude-knappen bliver stående, når du ruller på telefonen.
-- Spørg Claude har klarere farver i mørkt tema.
+- Sous er en tydelig knap med tekst over menulinjen på computer, uden hvid kant.
+- Sous-knappen bliver stående, når du ruller på telefonen.
+- Sous har klarere farver i mørkt tema.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 

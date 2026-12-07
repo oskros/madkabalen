@@ -236,7 +236,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <div className="group">
               {household.llm_enabled && (
                 <div className="row switch-line">
-                  <span id="chat-pref-title">Spørg Claude<small className="row-sub">Kun for dig</small></span>
+                  <span id="chat-pref-title">Chat med Sous</span>
                   <input
                     type="checkbox"
                     role="switch"

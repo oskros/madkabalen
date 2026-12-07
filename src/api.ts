@@ -386,7 +386,7 @@ export async function llmBudget(): Promise<Budget | null> {
   return rows[0] ? { spent: Number(rows[0].spent_micro_usd), budget: Number(rows[0].budget_micro_usd) } : null
 }
 
-const noAnswer = 'Claude svarede ikke. Prøv igen.'
+const noAnswer = 'Sous svarede ikke. Prøv igen.'
 
 export async function chat(context: ChatContext, text: string, onStatus: (text: string) => void = () => {}): Promise<ChatResult> {
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string

@@ -3,7 +3,7 @@ import { BackCloses } from './Sheet'
 import * as api from './api'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange } from './api'
-import { Arrow, Clock, Close, Send, Spark } from './icons'
+import { Arrow, ChefHat, Clock, Close, Send } from './icons'
 import { budgetLeftPct } from '../supabase/functions/chat/logic'
 import type { ListChange, RecipeCard, SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
@@ -305,20 +305,20 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
 
   if (!open) {
     return (
-      <button className="chat-fab" aria-label="Spørg Claude" onClick={() => { onOpen?.(); setOpen(true) }}>
-        <Spark />
-        <span className="chat-fab-label" aria-hidden>Spørg Claude</span>
+      <button className="chat-fab" aria-label="Spørg Sous" onClick={() => { onOpen?.(); setOpen(true) }}>
+        <ChefHat />
+        <span className="chat-fab-label" aria-hidden>Spørg Sous</span>
       </button>
     )
   }
 
   return (
-    <section ref={panel} className="chat-panel" role="dialog" aria-label="Spørg Claude">
+    <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous">
       <BackCloses onClose={close} />
       <header className="chat-head" {...drag}>
         <span className="chat-grip" aria-hidden="true" />
-        <Spark />
-        <h2>Spørg Claude</h2>
+        <ChefHat />
+        <h2>Sous</h2>
         <span className="chat-where">{contextLabelOf(place)}</span>
         <button className="icon-btn quiet" aria-label="Luk" onClick={close}><Close /></button>
       </header>
@@ -335,7 +335,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
         {messages === null && !error && <p className="chat-hint">Henter samtalen…</p>}
         {messages?.length === 0 && !spent && (
           <div className="chat-intro">
-            <p>{introFor(place)}</p>
+            <p><strong>Hej, jeg er Sous, din souschef.</strong> {introFor(place)}</p>
             <div className="chat-chips">
               {suggestionsFor(place).map((s) => (
                 <button key={s} type="button" className="chip" onClick={() => {
@@ -402,7 +402,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
         {error && <p className="error chat-error">{error}</p>}
       </div>
 
-      {spent && !error && <p className="chat-spent">Dagens Claude-forbrug er brugt op. Prøv igen i morgen.</p>}
+      {spent && !error && <p className="chat-spent">Sous har fri resten af dagen. Prøv igen i morgen.</p>}
 
       <form
         className="chat-field"
@@ -417,7 +417,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
           value={text}
           maxLength={500}
           disabled={sending || spent}
-          aria-label="Besked til Claude"
+          aria-label="Besked til Sous"
           placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -427,7 +427,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
             }
           }}
         />
-        <button type="submit" className="chat-send" aria-label="Send til Claude" disabled={!text.trim() || sending || spent}>
+        <button type="submit" className="chat-send" aria-label="Send til Sous" disabled={!text.trim() || sending || spent}>
           <Send />
         </button>
       </form>
