@@ -21,7 +21,7 @@ function isPescetarian(r: Row): boolean {
   return FISH.test(text) && !MEAT.test(text)
 }
 
-export type SlotRow = { date: string; day: number | null; main_id: string | null; side_id: string | null; locked: boolean }
+export type SlotRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
 export type Neighbour = { date: string; main_id: string | null }
 export type Settings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
@@ -142,8 +142,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   if (cardsError) throw cardsError
   const cardById = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
   const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
-  const original: Day[] = slots.map((s, i) => ({
-    date: s.date, day: s.day ?? i + 1, locked: s.locked, past: s.date < ctx.today,
+  const original: Day[] = slots.map((s) => ({
+    date: s.date, locked: s.locked, past: s.date < ctx.today,
     main: s.main_id ? byId.get(s.main_id) ?? null : null,
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
   }))

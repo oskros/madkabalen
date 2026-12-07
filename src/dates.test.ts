@@ -1,12 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, copenhagenNow, dateLabel, dayHeading, dayNo, fromDayNo, isoWeekOf, mondayOf, rangeLabel, relativeHeading, shortDate, today } from './dates'
+import { addDays, copenhagenNow, dateLabel, dayHeading, dayNo, fromDayNo, isoWeekOf, rangeLabel, relativeHeading, shortDate, today } from './dates'
 
 describe('dates', () => {
-  it('starts an ISO week on its Monday, also across new year', () => {
-    expect(mondayOf('2026-W50')).toBe('2026-12-07')
-    expect(mondayOf('2026-W01')).toBe('2025-12-29')
-    expect(mondayOf('2026-W53')).toBe('2026-12-28')
-  })
   it('gives the ISO week of a date', () => {
     expect(isoWeekOf('2026-12-07')).toBe(50)
     expect(isoWeekOf('2026-12-06')).toBe(49)

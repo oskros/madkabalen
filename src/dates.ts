@@ -20,12 +20,6 @@ export function copenhagenNow(now = new Date()): { date: string; minutes: number
 
 export const today = (now = new Date()) => copenhagenNow(now).date
 
-export function mondayOf(week: string): string {
-  const [y, w] = week.split('-W').map(Number)
-  const jan4 = new Date(Date.UTC(y, 0, 4))
-  return addDays(fromDate(jan4), (w - 1) * 7 - ((jan4.getUTCDay() || 7) - 1))
-}
-
 export const weekdayNo = (date: string) => toDate(date).getUTCDay() || 7
 
 export function isoWeekOf(date: string): number {
