@@ -39,6 +39,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ekskluder fx Nødder (alle slags) eller Ost (alle slags) for at undgå alle slags på én gang.
 
 ### Ændret
+- Et klik på en ret i Madplaner åbner madplanen, ikke retten.
 - Sæsonlinjen viser altid, hvad der er i sæson, og hvad af det madplanen bruger.
 - Jeres favoritter viser ikke retter med jeres allergier, kost eller ekskluderede ingredienser.
 - Familiens navn står nu over feltet som Familienavn.
