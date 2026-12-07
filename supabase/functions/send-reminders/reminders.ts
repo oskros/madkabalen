@@ -1,4 +1,4 @@
-import { frozenKeys, thawRecipes, type FishLine } from '../_shared/frozen.ts'
+import { thawNames, type FishLine } from '../_shared/frozen.ts'
 
 export const kinds = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
 export type Kind = (typeof kinds)[number]
@@ -17,8 +17,8 @@ export type Dish = {
   cook_minutes?: number | null
   passive_minutes?: number | null
 }
-/** `done` holds the people who rated every dish of the dinner or skipped rating it. */
-export type Dinner = { household_id: string; plan_id: string; status: 'draft' | 'locked'; date: string; dishes: Dish[]; done: string[] }
+/** `done` holds the people who rated every dish of the dinner or skipped rating it; `freezer` the meat the household takes from its own freezer for the plan. */
+export type Dinner = { household_id: string; plan_id: string; status: 'draft' | 'locked'; date: string; dishes: Dish[]; done: string[]; freezer?: string[] }
 /** `rows` counts the plan's list rows still to buy; `checked` is true once any of them is bought. */
 export type PlanInfo = { plan_id: string; household_id: string; first: string; last: string; dinners: number; rows: number; checked: boolean }
 /** A ready plan someone else changed after the person last heard about it; `told` is true when the person already got a push about this plan. */
@@ -117,24 +117,16 @@ export function prepAt(date: string, minutes: number, dinnerTime: string, cook =
 const due = (when: number, now: number, until = Infinity) => when <= now && now < when + grace && now < until
 const settled = (iso: string, now: Date) => Date.parse(iso) <= now.getTime() - quiet * 60_000
 
-function thawFish(lines: ThawLine[]): Map<string, Map<string, string[]>> {
-  const byPlan = new Map<string, ThawLine[]>()
-  for (const l of lines) byPlan.set(l.plan_id, [...(byPlan.get(l.plan_id) ?? []), l])
-  const out = new Map<string, Map<string, string[]>>()
-  for (const [plan, ls] of byPlan) {
-    const dish = new Map(ls.map((l) => [l.recipe_id, l.dish]))
-    const keys = frozenKeys(ls, (id) => dish.get(id) ?? '')
-    const recipes = thawRecipes(ls, keys)
-    const fish = new Map<string, string[]>()
-    for (const l of ls) {
-      if (!recipes.has(l.recipe_id) || !l.name || !keys.has(l.name)) continue
-      const label = (l.label ?? l.name).toLowerCase()
-      const seen = fish.get(l.recipe_id) ?? []
-      if (!seen.includes(label)) fish.set(l.recipe_id, [...seen, label])
-    }
-    out.set(plan, fish)
-  }
+function byPlan(lines: ThawLine[]): Map<string, ThawLine[]> {
+  const out = new Map<string, ThawLine[]>()
+  for (const l of lines) out.set(l.plan_id, [...(out.get(l.plan_id) ?? []), l])
   return out
+}
+
+function thawFor(d: Dinner, lines: ThawLine[], fish: boolean): string[] {
+  const dish = new Map(lines.map((l) => [l.recipe_id, l.dish]))
+  const thaw = thawNames(lines, (id) => dish.get(id) ?? '', fish, new Set(d.freezer ?? []))
+  return [...new Set(d.dishes.flatMap((x) => thaw.get(x.id) ?? []))]
 }
 
 const dishNames = (d: Dinner) => listText(d.dishes.map((x) => x.name))
@@ -143,7 +135,7 @@ const mainName = (d: Dinner) => (d.dishes.find((x) => !x.side) ?? d.dishes[0])?.
 export function dueReminders(input: Input, now: Date): Reminder[] {
   const t = localMinutes(now)
   const out: Reminder[] = []
-  const fishByPlan = thawFish(input.lines)
+  const linesOf = byPlan(input.lines)
 
   for (const p of input.people) {
     const on = (k: Kind) => !p.off.includes(k)
@@ -151,9 +143,8 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
 
     for (const d of home) {
       const url = `#madplan/${d.date}`
-      if (d.status === 'locked' && on('thaw') && p.frozen_fish && due(at(addDays(d.date, -1), thawAt), t)) {
-        const fish = fishByPlan.get(d.plan_id)
-        const names = [...new Set(d.dishes.flatMap((x) => fish?.get(x.id) ?? []))]
+      if (d.status === 'locked' && on('thaw') && due(at(addDays(d.date, -1), thawAt), t)) {
+        const names = thawFor(d, linesOf.get(d.plan_id) ?? [], p.frozen_fish)
         if (names.length) out.push({ user_id: p.user_id, kind: 'thaw', ref: d.date, title: `I morgen: ${mainName(d)}`, body: `Tø ${listText(names)} op.`, url, tag: `thaw-${d.date}` })
       }
       const cook = cookMinutes(d.dishes)

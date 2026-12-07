@@ -226,7 +226,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
           {pushConfigured() && (
             <section id="s-paamindelser" className="settings-section">
               <h2>Påmindelser</h2>
-              <Reminders frozenFish={household.frozen_fish} />
+              <Reminders />
             </section>
           )}
 

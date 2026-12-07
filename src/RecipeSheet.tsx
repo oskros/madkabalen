@@ -9,6 +9,7 @@ import { ChefHat, Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Sprou
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
+import { listText } from './text'
 import { RecipeRatings } from './RecipeRatings'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
@@ -67,7 +68,7 @@ function DishPhoto({ src, alt }: { src: string; alt: string }) {
 export function RecipeSheet(props: {
   recipe: Recipe
   household: Household
-  thaw?: boolean
+  thaw?: string[]
   browse?: boolean
   ready?: boolean
   editable?: boolean
@@ -158,9 +159,9 @@ export function RecipeSheet(props: {
           )}
           {detail && (
             <div className="recipe-body">
-              {props.thaw && (
-                <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Tø fisken op i køleskabet.</p></div></div>
-              )}
+              {props.thaw?.length ? (
+                <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Tø {listText(props.thaw)} op i køleskabet.</p></div></div>
+              ) : null}
               {detail.pre_prep_minutes && detail.pre_prep_note ? (
                 <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
               ) : null}

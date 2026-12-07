@@ -44,3 +44,25 @@ export function frozenKeys(lines: FishLine[], dishOf: (recipeId: string) => stri
 export function thawRecipes(lines: FishLine[], keys: Set<string>): Set<string> {
   return new Set(lines.filter((l) => l.name && keys.has(l.name)).map((l) => l.recipe_id))
 }
+
+// Raw meat and poultry a household buys in bulk or from a butcher and freezes itself. Cured, smoked and dried meat,
+// cold cuts and bacon keep for weeks in the fridge, so nobody plans a dinner around thawing them.
+const keepsChilled = /skinke$|bacon|salami|pepperoni|chorizo|pancetta|guanciale|bresaola|prosciutto|parma|serrano|mortadella|nduja|ventricina|ventrèche|pastirma|pastrami|roastbeef|rullepølse|spegepølse|pålæg|postej|røget|spæk|sylte|saltkød|hamburgerryg|kassler|lardo|coppa|krydderi|suppe|fedt/
+
+export const freezerMeat = (name: string, category: string) => category === 'meat' && !keepsChilled.test(name)
+export const freezerSuffix = ', fryser'
+
+export type ThawSource = FishLine & { label?: string | null }
+
+/** What each recipe needs thawed, by its list label: fish the household buys frozen, and meat it takes from its own freezer. */
+export function thawNames(lines: ThawSource[], dishOf: (recipeId: string) => string, fish: boolean, freezer: Set<string>): Map<string, string[]> {
+  const fishKeys = fish ? frozenKeys(lines, dishOf) : new Set<string>()
+  const out = new Map<string, string[]>()
+  for (const l of lines) {
+    if (!l.name || !(fishKeys.has(l.name) || freezer.has(l.name))) continue
+    const label = (l.label ?? l.name).toLowerCase()
+    const seen = out.get(l.recipe_id) ?? []
+    if (!seen.includes(label)) out.set(l.recipe_id, [...seen, label])
+  }
+  return out
+}

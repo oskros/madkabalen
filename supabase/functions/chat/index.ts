@@ -83,13 +83,13 @@ async function handle(req: Request) {
   let neighbours: Neighbour[] = []
   let planSettings: Record<string, unknown> = {}
   if (ctx.planId) {
-    const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings').eq('id', ctx.planId).maybeSingle()
+    const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings, freezer').eq('id', ctx.planId).maybeSingle()
     if (planError) throw planError
     if (!plan || plan.household_id !== household) {
       if (legacy) return json(404, { error: 'Planen findes ikke.' })
       ctx.planId = null
     } else {
-      planSettings = plan.settings ?? {}
+      planSettings = { ...(plan.settings ?? {}), freezer: plan.freezer ?? [] }
       const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', ctx.planId).order('date')
       if (slotsError) throw slotsError
       slots = (slotRows ?? []) as SlotRow[]
