@@ -30,7 +30,7 @@ const sorts = [
   { value: 'suggested', label: 'Forslag' },
   { value: 'name', label: 'Navn' },
   { value: 'time', label: 'Hurtigst først' },
-  { value: 'rating', label: 'Jeres bedømmelse' },
+  { value: 'rating', label: 'Din bedømmelse' },
 ]
 
 function Pill({ label, value, options, onChange, on = Boolean(value) }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; on?: boolean }) {

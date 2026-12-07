@@ -136,7 +136,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
       {reviewing && (
-        <ReviewSheet week={reviewing} household={household} onClose={() => {
+        <ReviewSheet week={reviewing} onClose={() => {
           setReviewing(null)
           reloadReviews()
           if (reviewing === week) state.reload()

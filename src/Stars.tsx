@@ -1,14 +1,6 @@
 import './stars.css'
 
-const effect: Record<number, string> = {
-  1: 'Vælges ikke igen',
-  2: 'Vælges 0,5× så ofte',
-  3: 'Vælges 1× så ofte',
-  4: 'Vælges 1,3× så ofte',
-  5: 'Vælges 1,6× så ofte',
-}
-
-const Star = ({ on }: { on: boolean }) => (
+export const Star = ({ on }: { on: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
     <path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" />
   </svg>
@@ -24,7 +16,7 @@ export function StarRating({ value, onChange, label }: { value: number | null | 
             type="button"
             role="radio"
             aria-checked={value === n}
-            aria-label={`${n} ${n === 1 ? 'stjerne' : 'stjerner'}: ${effect[n]}`}
+            aria-label={`${n} ${n === 1 ? 'stjerne' : 'stjerner'}`}
             className={`star${value != null && n <= value ? ' on' : ''}`}
             onClick={() => onChange(value === n ? null : n)}
           >
@@ -32,7 +24,7 @@ export function StarRating({ value, onChange, label }: { value: number | null | 
           </button>
         ))}
       </div>
-      <span className="star-effect">{value ? `${effect[value]}. Tryk igen for at fjerne.` : 'Tryk på en stjerne'}</span>
+      <span className="star-effect">{value ? 'Tryk igen for at fjerne' : 'Tryk på en stjerne'}</span>
     </div>
   )
 }

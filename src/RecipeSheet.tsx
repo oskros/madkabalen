@@ -7,12 +7,11 @@ import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
 import { Clock, External, Hourglass, Pin, Search, Shuffle } from './icons'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
-import { StarRating } from './Stars'
+import { RecipeRatings } from './RecipeRatings'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
 import { sizedImage } from './image'
 import type { Recipe } from './types'
-import { isoWeek } from './week'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -62,25 +61,16 @@ export function RecipeSheet(props: {
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
-  const [rating, setRating] = useState(recipe.rating)
-  const [hadIt, setHadIt] = useState(false)
   useEffect(() => {
     setDetail(null)
-    setRating(recipe.rating)
-    setHadIt(false)
     let live = true
     document.querySelector('.recipe-sheet .sheet-scroll')?.scrollTo({ top: 0 })
     api.recipeDetail(recipe.id).then((d) => live && setDetail(d)).catch(() => {})
-    if (props.browse && recipe.rating == null) api.hadInPlan(recipe.id, isoWeek()).then((had) => live && setHadIt(had)).catch(() => {})
     return () => {
       live = false
     }
-  }, [recipe.id, recipe.rating])
+  }, [recipe.id])
   const link = safeUrl(recipe.source_url)
-  const saveRating = (n: number | null) => {
-    setRating(n)
-    api.rate(props.household.id, recipe.id, n, null).catch(() => setRating(recipe.rating))
-  }
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
@@ -125,12 +115,7 @@ export function RecipeSheet(props: {
         </div>
       </div>
 
-      {(props.ready || (props.browse && (recipe.rating != null || hadIt))) && (
-        <div className="recipe-rating">
-          <span className="field-label">Hvad syntes I?</span>
-          <StarRating value={rating} onChange={saveRating} label="Hvad syntes I?" />
-        </div>
-      )}
+      <RecipeRatings recipe={recipe} ready={props.ready} browse={props.browse} />
 
       {!detail && <p className="hint">Henter opskrift…</p>}
       {detail && (
