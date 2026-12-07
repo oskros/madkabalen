@@ -95,6 +95,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
+- Tilbehørets bedømmelse vises på kortet, og Bedøm bliver, til begge retter er bedømt.
 - Hele kortet på Madplaner åbner nu madplanen.
 - Links til en slettet madplan eller liste viser, at den er væk.
 - Ændringer fra Claude i en slettet madplan åbner ikke en anden madplan.

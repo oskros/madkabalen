@@ -119,9 +119,14 @@ describe('diet days on dates', () => {
 })
 
 describe('past plan line', () => {
-  it('counts rated dinners by their main dish', () => {
+  it('counts a dinner as rated when its main dish and side are rated', () => {
     const p = plan('p', ['2026-11-21', '2026-11-22', '2026-11-23'])
     p.slots[0].main!.rating = 4
     expect(ratedCount(p)).toEqual({ rated: 1, total: 3 })
+    p.slots[1].main!.rating = 5
+    p.slots[1].side = { ...p.slots[1].main!, id: 'side', rating: null }
+    expect(ratedCount(p)).toEqual({ rated: 1, total: 3 })
+    p.slots[1].side.rating = 3
+    expect(ratedCount(p)).toEqual({ rated: 2, total: 3 })
   })
 })
