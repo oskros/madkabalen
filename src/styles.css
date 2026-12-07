@@ -429,15 +429,18 @@ textarea { min-height: 96px; resize: vertical; }
 /* notifications */
 .notif-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .notif { border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
-.notif.new { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-left: 4px solid var(--alert); }
-.notif.new > div:first-child { display: grid; gap: 2px; }
+.notif.new, .notif.read { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 10px 14px; border-left: 4px solid var(--alert); }
+.notif > div:first-child { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.notif.read { border-left-color: var(--line); background: none; opacity: 0.6; }
+.notif.read strong { font-weight: 600; }
 .notif-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.notif-skip { flex: none; padding: 4px 0; font-size: 0.84rem; white-space: nowrap; }
 .notif .hint { margin: 0; }
-.notif-actions { display: flex; gap: 6px; }
-.notif-done { width: 100%; text-align: left; background: none; border: 0; padding: 12px 14px; display: grid; gap: 4px; }
-.notif-ratings { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.84rem; color: var(--muted); }
-.notif-ratings em { font-style: normal; color: var(--ink); font-weight: 600; }
+.notif-dish { white-space: nowrap; }
+.notif-dish .stars-shown { margin-left: 4px; }
+.notif-actions { display: flex; align-items: center; gap: 2px; }
+.notif-remove { flex: none; color: var(--muted); }
+.notif-remove svg { width: 16px; height: 16px; }
+.notif-clear { display: block; margin: 6px 0 0 auto; padding: 8px 0 0; font-size: 0.86rem; }
 
 /* recipe sheet */
 .recipe-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; color: var(--muted); font-size: 0.88rem; }

@@ -15,6 +15,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Notifikationer åbner under klokken på computer.
 - Bedøm opskrift ligger under klokken.
 - Klokken minder om ubedømte middage i en uge.
+- Læste notifikationer bliver, til du fjerner dem.
 - Chatknappen skjules ved scroll ned.
 - Kategori ligger under Filtre.
 - Filtre gælder først, når du trykker Vis.

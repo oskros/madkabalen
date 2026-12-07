@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
 import { today as todayIn } from './dates'
-import { pendingRatings } from './ratingPrompt'
+import { ratingEntries } from './ratingPrompt'
 import type { Slot } from './types'
 
 function useMinute() {
@@ -13,11 +13,14 @@ function useMinute() {
   return now
 }
 
+const union = (a: Set<string>, b: Iterable<string>) => new Set([...a, ...b])
+
 export function useRatingPrompts(dinnerTime: string, version: unknown) {
   const now = useMinute()
   const today = todayIn(now)
-  const [data, setData] = useState<{ dinners: Slot[]; skipped: Set<string> } | null>(null)
-  const [skipped, setSkipped] = useState<Set<string>>(() => new Set())
+  const [data, setData] = useState<{ dinners: Slot[]; dismissed: Set<string>; seen: Set<string> } | null>(null)
+  const [dismissed, setDismissed] = useState<Set<string>>(() => new Set())
+  const [seen, setSeen] = useState<Set<string>>(() => new Set())
   const [tick, setTick] = useState(0)
 
   useEffect(() => {
@@ -41,11 +44,16 @@ export function useRatingPrompts(dinnerTime: string, version: unknown) {
     }
   }, [today, version, tick])
 
-  const skip = useCallback((date: string) => {
-    setSkipped((s) => new Set(s).add(date))
-    api.skipRating(date).catch(() => {})
+  const dismiss = useCallback((dates: string[]) => {
+    setDismissed((s) => union(s, dates))
+    api.dismissRatings(dates).catch(() => {})
   }, [])
 
-  const pending = data ? pendingRatings(data.dinners, new Set([...data.skipped, ...skipped]), now, dinnerTime) : []
-  return { pending, today, skip }
+  const markSeen = useCallback((dates: string[]) => {
+    setSeen((s) => union(s, dates))
+    api.markRatingsSeen(dates).catch(() => {})
+  }, [])
+
+  const entries = data ? ratingEntries(data.dinners, union(data.dismissed, dismissed), union(data.seen, seen), now, dinnerTime) : []
+  return { entries, today, dismiss, markSeen }
 }
