@@ -6,7 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
-- Sous-knappen har en neutral skygge i stedet for et gult skær.
+- Sous-knappen er let hævet i stedet for at have et gult skær.
 
 ## 0.15.0 - 2026-12-07
 
