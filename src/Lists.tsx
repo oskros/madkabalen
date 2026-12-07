@@ -13,12 +13,12 @@ import { listHash, planList } from './route'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
-import { KindIcon, ListMenu, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListSheets'
+import { KindIcon, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListSheets'
 import { pullReady, pullThreshold, syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
-type SheetState = null | 'new' | { menu: ShoppingList } | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
+type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
 export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const { lists, items, actions, loaded, error, sync, waiting } = state
@@ -181,7 +181,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
                       <span className="list-card-count" aria-label={p.total ? `${p.checked} af ${p.total} købt` : undefined}>{p.total ? `${p.checked}/${p.total}` : 'Tom'}</span>
                     </span>
                   </a>
-                  <button type="button" className="icon-btn quiet list-card-more" aria-label={`Mere for ${l.name}`} onClick={() => setSheet({ menu: l })}><More /></button>
+                  <button type="button" className="icon-btn quiet list-card-more" aria-label={`Ret ${l.name}`} onClick={() => setSheet({ edit: l })}><More /></button>
                 </li>
               )
             })}
@@ -253,17 +253,6 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       {adding !== null && list && !wide && <AddSheet state={state} listId={list.id} listName={list.name} kind={kind} initial={adding} onClose={() => setAdding(null)} />}
 
 
-      {sheet && typeof sheet === 'object' && 'menu' in sheet && (
-        <ListMenu
-          list={sheet.menu}
-          onClose={() => setSheet(null)}
-          onEdit={() => setSheet({ edit: sheet.menu })}
-          onDelete={() => {
-            actions.deleteList(sheet.menu.id)
-            setSheet(null)
-          }}
-        />
-      )}
       {sheet === 'new' && (
         <ListSheet me={state.me} onClose={() => setSheet(null)} onSave={(f) => {
           const id = actions.createList(f.name, f.kind, f.groupBy, f.isPrivate)
@@ -280,6 +269,10 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
             const changed = f.isPrivate !== sheet.edit.private && canChangePrivacy(sheet.edit, state.me)
             const fields = sheet.edit.is_default ? { name: f.name, group_by: f.groupBy } : { name: f.name, kind: f.kind, group_by: f.groupBy }
             actions.updateList(sheet.edit.id, changed ? { ...fields, private: f.isPrivate } : fields)
+            setSheet(null)
+          }}
+          onDelete={() => {
+            actions.deleteList(sheet.edit.id)
             setSheet(null)
           }}
         />

@@ -6,6 +6,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ### Ændret
 - Nyt app-ikon: en tallerken med en dag i kalenderen.
+- De tre prikker ved en liste åbner nu direkte Ret listen; Slet listen ligger nederst.
 - Høje opskriftsbilleder beskæres ikke længere; hele retten kan ses.
 - På computer vises høje opskriftsbilleder ved siden af titlen.
 - På computer åbner notifikationer under klokken.

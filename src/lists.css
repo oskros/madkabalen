@@ -46,9 +46,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .list-card-more { flex: none; margin-right: 6px; }
 @media (hover: hover) { .list-card:hover { border-color: var(--muted); } }
 
-.list-menu svg { width: 18px; height: 18px; flex: none; }
-.list-menu .danger { color: var(--danger); }
-.list-menu .danger-fill { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
+.list-delete { display: flex; justify-content: center; margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .add-input { flex: 1; min-width: 0; border: 0; background: none; padding: 12px 0; outline: none; font-size: 1rem; }
 .list-empty { margin-top: 20px; }
 
