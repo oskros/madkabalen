@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
-import { addDates, moreDays, moveChoices, moveDinner, planForDate, pushDay, removeDinner, type Adjusted } from './adjust'
+import { addDates, closeGap, moreDays, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDay, removeDinner, type Adjusted } from './adjust'
 import { dayNo } from './dates'
 import { defaultSettings, type Recipe, type Slot } from './types'
 
@@ -73,6 +73,77 @@ describe('pushDay', () => {
   it('refuses past dinners and ready plans', () => {
     expect(pushDay([a], a, '2026-12-07', '2026-12-08')).toHaveProperty('refused')
     expect(pushDay([next], next, '2026-12-14', today)).toHaveProperty('refused')
+  })
+})
+
+describe('reorderDinners', () => {
+  it('drags right: the dinners in between move one dinner day earlier', () => {
+    const r = ok(reorderDinners([a, next], a, '2026-12-08', '2026-12-12', today))
+    expect(shape(r.slots)).toEqual(['07:A', '08:C', '09:D', '11:E', '12:B'])
+    expect(r.slots.every((s) => s.day === dayNo(s.date))).toBe(true)
+  })
+  it('drags left: the dinners in between move one dinner day later', () => {
+    const r = ok(reorderDinners([a, next], a, '2026-12-12', '2026-12-07', today))
+    expect(shape(r.slots)).toEqual(['07:E', '08:A', '09:B', '11:C', '12:D'])
+  })
+  it('swaps neighbours', () => {
+    expect(shape(ok(reorderDinners([a], a, '2026-12-07', '2026-12-08', today)).slots)).toEqual(['07:B', '08:A', '09:C', '11:D', '12:E'])
+    expect(shape(ok(reorderDinners([a], a, '2026-12-08', '2026-12-07', today)).slots)).toEqual(['07:B', '08:A', '09:C', '11:D', '12:E'])
+  })
+  it('skips free days, which stay free', () => {
+    const r = ok(reorderDinners([a], a, '2026-12-07', '2026-12-11', today))
+    expect(shape(r.slots)).toEqual(['07:B', '08:C', '09:D', '11:A', '12:E'])
+    expect(r.slots.some((s) => s.date === '2026-12-10')).toBe(false)
+  })
+  it('fills a free day it is dropped on and moves nothing else', () => {
+    const r = ok(reorderDinners([a, next], a, '2026-12-07', '2026-12-10', today))
+    expect(shape(r.slots)).toEqual(['08:B', '09:C', '10:A', '11:D', '12:E'])
+    expect(r.moved).toEqual([dayNo('2026-12-10')])
+  })
+  it('never moves past dinners', () => {
+    const r = ok(reorderDinners([a], a, '2026-12-12', '2026-12-08', '2026-12-08'))
+    expect(shape(r.slots)).toEqual(['07:A', '08:E', '09:B', '11:C', '12:D'])
+    expect(reorderDinners([a], a, '2026-12-09', '2026-12-07', '2026-12-08')).toHaveProperty('refused')
+    expect(reorderDinners([a], a, '2026-12-07', '2026-12-09', '2026-12-08')).toHaveProperty('refused')
+  })
+  it('keeps every slot whole, pin included', () => {
+    const r = ok(reorderDinners([a], a, '2026-12-08', '2026-12-12', today))
+    expect(r.slots.find((s) => s.date === '2026-12-12')).toMatchObject({ main: { name: 'B' }, locked: true })
+    expect(r.slots.filter((s) => s.locked)).toHaveLength(1)
+  })
+  it('refuses other plans, ready plans and the same day', () => {
+    expect(reorderDinners([a, next], a, '2026-12-12', '2026-12-14', today)).toHaveProperty('refused')
+    expect(reorderDinners([next], next, '2026-12-14', '2026-12-15', today)).toHaveProperty('refused')
+    expect(reorderDinners([a], a, '2026-12-08', '2026-12-08', today)).toHaveProperty('refused')
+  })
+  it('gives the same date changes as the drag preview', () => {
+    expect(reorderMoves([a], a, '2026-12-08', '2026-12-12', today)).toEqual({
+      moves: [['2026-12-09', '2026-12-08'], ['2026-12-11', '2026-12-09'], ['2026-12-12', '2026-12-11'], ['2026-12-08', '2026-12-12']],
+    })
+  })
+})
+
+describe('closeGap', () => {
+  it('closes a free day in the middle: every later dinner comes a day earlier', () => {
+    const r = ok(closeGap(a, '2026-12-10', today))
+    expect(shape(r.slots)).toEqual(['07:A', '08:B', '09:C', '10:D', '11:E'])
+    expect(r.slots.every((s) => s.day === dayNo(s.date))).toBe(true)
+  })
+  it('keeps a later free day in place relative to the dinners', () => {
+    const two = plan('t', [slot('2026-12-07', 'A'), slot('2026-12-09', 'B', true), slot('2026-12-11', 'C')])
+    const r = ok(closeGap(two, '2026-12-08', today))
+    expect(shape(r.slots)).toEqual(['07:A', '08:B', '10:C'])
+    expect(r.slots[1].locked).toBe(true)
+  })
+  it('closes a free day right before the last dinner', () => {
+    const end = plan('e', [slot('2026-12-07', 'A'), slot('2026-12-08', 'B'), slot('2026-12-10', 'C')])
+    expect(shape(ok(closeGap(end, '2026-12-09', today)).slots)).toEqual(['07:A', '08:B', '09:C'])
+  })
+  it('refuses a dinner, a day outside the plan, a past day and a ready plan', () => {
+    expect(closeGap(a, '2026-12-09', today)).toHaveProperty('refused')
+    expect(closeGap(a, '2026-12-13', today)).toHaveProperty('refused')
+    expect(closeGap(a, '2026-12-10', '2026-12-11')).toHaveProperty('refused')
+    expect(closeGap({ ...a, status: 'locked' }, '2026-12-10', today)).toHaveProperty('refused')
   })
 })
 
