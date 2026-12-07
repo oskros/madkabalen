@@ -28,6 +28,7 @@ import { listHash, parseHash, planList, rememberPage, type Route } from './route
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
+import { useChatOff } from './chatPref'
 
 function applyHash(): Route {
   const r = parseHash(location.hash)
@@ -100,6 +101,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 }
 
 function Planner({ household, userId, reload }: { household: H; userId: string; reload: () => void }) {
+  const chatOff = useChatOff()
   const draftScope = `${household.id}:${userId}`
   const route = useRoute()
   const { tab, list: openList, plan: openPlan } = route
@@ -188,7 +190,7 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
         />
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
-      {household.llm_enabled && (
+      {household.llm_enabled && !chatOff && (
         <Chat
           onOpen={() => setShowNotifs(false)}
           place={{

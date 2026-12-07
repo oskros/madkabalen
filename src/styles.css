@@ -653,7 +653,7 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
 @media (hover: hover) {
   .day.clickable { transition: border-color 150ms, box-shadow 150ms; }
   .day.clickable:hover { border-color: var(--muted); box-shadow: 0 3px 12px rgb(0 0 0 / 0.08); }
-  .day.clickable .dish:hover { color: inherit; }
+  .day.clickable:not(.past) .dish:hover { color: inherit; }
 }
 
 /* dish tabs in the recipe sheet */

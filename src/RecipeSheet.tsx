@@ -14,6 +14,7 @@ import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sente
 import { Sheet } from './Sheet'
 import { fillsSharply, isPortrait, sizedImage } from './image'
 import type { Recipe } from './types'
+import { useChatOff } from './chatPref'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -99,7 +100,8 @@ export function RecipeSheet(props: {
     setOpenRecipe({ id: recipe.id, name: recipe.name })
     return () => clearOpenRecipe(recipe.id)
   }, [recipe.id, recipe.name])
-  const ask = props.household.llm_enabled
+  const chatOff = useChatOff()
+  const ask = props.household.llm_enabled && !chatOff
   const [awake, setAwake] = useKeepScreenOn()
   const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
   const link = safeUrl(recipe.source_url)
