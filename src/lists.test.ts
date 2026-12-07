@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listProgress, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
+import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
 
 function item(over: Partial<ListItem>): ListItem {
   return {
@@ -302,17 +302,47 @@ describe('canChangePrivacy', () => {
   })
 })
 
-describe('listProgress', () => {
-  it('counts bought and total rows on one list, leaving out cleared and unreviewed items', () => {
-    const shop: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'andet', group_by: 'varegruppe', position: 0, is_default: true, private: false, deleted_at: null }
+describe('listSummary', () => {
+  const shop: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'andet', group_by: 'varegruppe', position: 0, is_default: true, private: false, deleted_at: null }
+  const gifts: ShoppingList = { id: 'G', name: 'Gaver', kind: 'gaver', group_by: 'ingen', position: 1, is_default: false, private: false, deleted_at: null }
+
+  it('counts what is missing and what the plan added, leaving out bought, cleared and other lists', () => {
     const items = [
       item({ name: 'Mælk', key: 'mælk', checked_at: '2026-12-06T11:00:00Z' }),
       item({ name: 'Æg', key: 'æg' }),
       item({ name: 'Smør', key: 'smør', cleared_at: '2026-12-06T12:00:00Z', checked_at: '2026-12-06T11:00:00Z' }),
-      item({ name: 'Løg', key: 'løg', pending: true }),
+      item({ name: 'Løg', key: 'løg', pending: true, plan_id: 'P' }),
       item({ name: 'Skruer', key: 'skruer', list_id: 'other' }),
     ]
-    expect(listProgress(items, shop)).toEqual({ checked: 1, total: 2 })
+    expect(listSummary(items, shop)).toEqual({ notes: ['1 mangler', '1 ny fra madplanen'], preview: ['Æg'], more: 0 })
+  })
+
+  it('previews in the order the list shows, by aisle on a grocery list', () => {
+    const items = [
+      item({ name: 'Mælk', key: 'mælk', category: 'dairy' }),
+      item({ name: 'Gulerødder', key: 'gulerødder', category: 'vegetable' }),
+    ]
+    expect(listSummary(items, shop).preview).toEqual(['Gulerødder', 'Mælk'])
+  })
+
+  it('previews in added order on a list without groups', () => {
+    const items = [
+      item({ list_id: 'G', name: 'Bog', key: 'bog', position: 2 }),
+      item({ list_id: 'G', name: 'Sokker', key: 'sokker', position: 1 }),
+    ]
+    expect(listSummary(items, gifts)).toEqual({ notes: ['2 mangler'], preview: ['Sokker', 'Bog'], more: 0 })
+  })
+
+  it('stops the preview early so the rest is always more than one', () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => item({ list_id: 'G', name: `Ting ${i}`, key: `ting${i}`, position: i }))
+    expect(listSummary(many(5), gifts, 5)).toMatchObject({ preview: ['Ting 0', 'Ting 1', 'Ting 2', 'Ting 3', 'Ting 4'], more: 0 })
+    expect(listSummary(many(6), gifts, 5)).toMatchObject({ preview: ['Ting 0', 'Ting 1', 'Ting 2', 'Ting 3'], more: 2 })
+  })
+
+  it('says everything is bought, or that the list is empty', () => {
+    expect(listSummary([item({ list_id: 'G', checked_at: '2026-12-06T11:00:00Z' })], gifts)).toEqual({ notes: ['Alt købt'], preview: [], more: 0 })
+    expect(listSummary([], gifts)).toEqual({ notes: ['Tom'], preview: [], more: 0 })
+    expect(listSummary([item({ pending: true, plan_id: 'P' }), item({ pending: true, plan_id: 'P', name: 'Løg', key: 'løg' })], shop).notes).toEqual(['2 nye fra madplanen'])
   })
 })
 

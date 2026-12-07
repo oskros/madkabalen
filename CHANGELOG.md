@@ -45,6 +45,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En anmeldelse gemmes først, når du trykker Send, og låses derefter.
 - Anmeldelser, der ikke er sendt, huskes, til du trykker Send.
 - Prikkerne ved en liste åbner Ret listen direkte.
+- Oversigten over lister viser, hvad der mangler på hver liste.
 - Slet madplanen ligger nederst i madplanen, ikke under de tre prikker.
 - Spørg Claude har fået et tydeligere udseende med farvet top.
 - Høje opskriftsbilleder vises hele uden at blive beskåret.
