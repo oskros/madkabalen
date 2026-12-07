@@ -125,7 +125,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
                       {s.side ? (
                         <div className="side-row">
                           <button className="side" onClick={() => setSheet({ day: s.day, tab: 'side' })}>
-                            <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                            <span className="side-plus" aria-hidden="true"><Plus /></span><span className="side-label">Tilbehør</span>{displayName(s.side.name)}
                           </button>
                           {editable && (
                             <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør fra dag ${s.day}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
