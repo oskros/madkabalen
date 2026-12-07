@@ -1,10 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from 'react'
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref, type RefObject } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { fold, keyOf, matches, related, summarise, tier, type Hit, type Known } from './addSearch'
+import { fold, historyFor, keyOf, matches, related, summarise, tier, type Entry, type Hit, type Known } from './addSearch'
 import { useCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
-import { onList, parseInput, type ListItem } from './lists'
+import { kindRules, onList, parseInput, type ListItem, type ListKind } from './lists'
 import { capitalise, formatAmount } from './text'
 import { Toast, useTimedValue } from './Toast'
 import { BackCloses } from './Sheet'
@@ -13,11 +13,15 @@ import type { ListsState } from './useLists'
 type Undo = { text: string; run: () => void }
 type Shown = { hits: Hit[]; related: Hit[]; often: boolean }
 
-function useAdd(state: ListsState, listId: string, initial: string) {
+const noCatalog: Entry[] = []
+
+function useAdd(state: ListsState, listId: string, initial: string, kind: ListKind) {
+  const rules = kindRules(kind)
   const [text, setTyped] = useState(initial)
   const [held, setHeld] = useState<{ results: Shown; qty: number | null; unit: string | null } | null>(null)
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
-  const catalog = useCatalog()
+  const fullCatalog = useCatalog()
+  const catalog = rules.grocery ? fullCatalog : noCatalog
   const [extra, setExtra] = useState<{ q: string; names: string[] }>({ q: '', names: [] })
   const [undo, flash, clearUndo] = useTimedValue<Undo>()
 
@@ -34,23 +38,22 @@ function useAdd(state: ListsState, listId: string, initial: string) {
     return next
   })
 
-  const parsed = parseInput(text)
+  const parsed = rules.amounts ? parseInput(text) : { name: text.trim(), qty: null, unit: null }
   const q = fold(parsed.name)
   useEffect(() => {
-    if (q.length < 2) return
+    if (q.length < 2 || !rules.grocery) return
     let live = true
     const t = setTimeout(() => api.ingredientNames(q, 8).then((names) => live && setExtra({ q, names })).catch(() => {}), 150)
     return () => {
       live = false
       clearTimeout(t)
     }
-  }, [q])
+  }, [q, rules.grocery])
 
-  const { past, items } = state
-  const known = useMemo(() => {
-    const ids = new Set(past.map((p) => p.id))
-    return summarise([...past, ...items.filter((i) => !ids.has(i.id))])
-  }, [past, items])
+  const { items } = state
+  const pool = useMemo(() => historyFor(state.past, items, rules.grocery ? null : listId), [state.past, items, rules.grocery, listId])
+  const past = rules.grocery ? state.past : pool
+  const known = useMemo(() => summarise(pool), [pool])
   const open = useMemo(() => {
     const m = new Map<string, ListItem[]>()
     for (const i of items) if (i.list_id === listId && onList(i) && i.checked_at === null) m.set(keyOf(i), [...(m.get(keyOf(i)) ?? []), i])
@@ -62,18 +65,18 @@ function useAdd(state: ListsState, listId: string, initial: string) {
       const often = [...known].filter((k) => k.count > 1).sort((a, b) => b.count - a.count || b.last.localeCompare(a.last)).slice(0, 8)
       return { hits: often.map(asHit), related: [], often: true }
     }
-    const { hits, best } = matches(q, known, catalog, parsed.qty !== null)
+    const { hits, best } = matches(q, known, catalog, parsed.qty !== null || !rules.amounts)
     const rel = best ? related(best, known, catalog, past, new Set(hits.map((h) => h.key))) : []
     return { hits, related: rel, often: false }
-  }, [q, known, catalog, past, parsed.qty])
+  }, [q, known, catalog, past, parsed.qty, rules.amounts])
   const live = useMemo((): Shown => {
-    if (extra.q !== q || local.often) return local
+    if (!rules.grocery || extra.q !== q || local.often) return local
     const taken = new Set([...local.hits, ...local.related].map((h) => h.key))
     const more = extra.names.map((n) => asHit({ key: fold(n), name: capitalise(n), category: 'other', family: null, count: 0, last: '', amounts: [] }))
       .filter((h) => tier(h.name, q) >= 0 && !taken.has(h.key) && taken.add(h.key))
       .slice(0, Math.max(0, 8 - local.hits.length))
     return more.length ? { ...local, hits: [...local.hits, ...more] } : local
-  }, [local, extra, q])
+  }, [local, extra, q, rules.grocery])
   const results = held?.results ?? live
   const typedQty = held ?? { qty: parsed.qty, unit: parsed.unit }
 
@@ -88,7 +91,7 @@ function useAdd(state: ListsState, listId: string, initial: string) {
 
   const addTyped = () => {
     if (!parsed.name) return
-    state.actions.add(listId, text)
+    state.actions.add(listId, text, undefined, rules.amounts)
     mark([fold(parsed.name)], true)
     settle()
   }
@@ -100,9 +103,9 @@ function useAdd(state: ListsState, listId: string, initial: string) {
       flash({ text: `${h.name} fjernet.`, run: () => state.actions.restore(parts) })
       return
     }
-    const qty = h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
+    const qty = !rules.amounts ? null : h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
     const amount = qty ? `${formatAmount(qty.qty, qty.unit)} ` : ''
-    state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category })
+    state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category }, rules.amounts)
     mark([h.id], true)
     settle()
   }
@@ -184,18 +187,18 @@ function useViewportHeight(el: RefObject<HTMLElement | null>, enabled: boolean) 
   }, [el, enabled])
 }
 
-export function AddSheet({ state, listId, listName, initial = '', wide = false, onClose }: {
+export function AddSheet({ state, listId, listName, kind, initial = '', onClose }: {
   state: ListsState
   listId: string
   listName: string
+  kind: ListKind
   initial?: string
-  wide?: boolean
   onClose: () => void
 }) {
-  const add = useAdd(state, listId, initial)
+  const add = useAdd(state, listId, initial, kind)
   const panel = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  useViewportHeight(panel, !wide)
+  useViewportHeight(panel, true)
   useLayoutEffect(() => {
     const el = input.current
     if (el) {
@@ -213,56 +216,98 @@ export function AddSheet({ state, listId, listName, initial = '', wide = false, 
     input.current?.focus()
   }
   const keys = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
-      e.preventDefault()
-      onClose()
-      return
-    }
-    if (e.key !== 'Tab' || !wide || !panel.current) return
-    const stops = [...panel.current.querySelectorAll<HTMLElement>('input, button:not(:disabled)')]
-    const first = stops[0]
-    const last = stops[stops.length - 1]
-    const at = document.activeElement
-    if (e.shiftKey && (at === first || at === panel.current)) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && (at === last || at === panel.current)) {
-      e.preventDefault()
-      first.focus()
-    }
+    if (e.key !== 'Escape') return
+    e.preventDefault()
+    onClose()
   }
   return (
-    <>
-      {wide && <div className="scrim" onClick={onClose} />}
-      <div ref={panel} className={`add-sheet${wide ? ' add-modal' : ''}`} role="dialog" aria-modal="true" aria-label={`Tilføj til ${listName}`}
-        tabIndex={wide ? -1 : undefined} onKeyDown={keys}>
-        <BackCloses onClose={onClose} />
-        <form className="add-sheet-head" onSubmit={submit}>
-          {wide
-            ? <span className="add-lead" aria-hidden><Plus /></span>
-            : <button type="button" className="icon-btn quiet" aria-label="Tilbage" onClick={onClose}><Left /></button>}
-          <input
-            ref={input}
-            className="add-input"
-            value={add.text}
-            onChange={(e) => add.setText(e.target.value)}
-            placeholder={`Tilføj til ${listName}, fx 2 l mælk`}
-            aria-label="Tilføj vare"
-            enterKeyHint="done"
-            autoComplete="off"
-          />
-          {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => {
-            add.setText('')
-            input.current?.focus()
-          }}><Close /></button>}
-        </form>
-        <div className="add-sheet-body"><Results add={add} /></div>
-        <div className="add-foot">
-          {wide && <span className="add-hint">Enter tilføjer, Esc lukker</span>}
-          <button type="button" className="btn small primary add-done" {...hold} onClick={onClose}><Check />Færdig</button>
-        </div>
-        <UndoBar add={add} />
+    <div ref={panel} className="add-sheet" role="dialog" aria-modal="true" aria-label={`Tilføj til ${listName}`} onKeyDown={keys}>
+      <BackCloses onClose={onClose} />
+      <form className="add-sheet-head" onSubmit={submit}>
+        <button type="button" className="icon-btn quiet" aria-label="Tilbage" onClick={onClose}><Left /></button>
+        <input
+          ref={input}
+          className="add-input"
+          value={add.text}
+          onChange={(e) => add.setText(e.target.value)}
+          placeholder={kindRules(kind).grocery ? `Tilføj til ${listName}, fx 2 l mælk` : `Tilføj til ${listName}`}
+          aria-label="Tilføj"
+          enterKeyHint="done"
+          autoComplete="off"
+        />
+        {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => {
+          add.setText('')
+          input.current?.focus()
+        }}><Close /></button>}
+      </form>
+      <div className="add-sheet-body"><Results add={add} /></div>
+      <div className="add-foot">
+        <button type="button" className="btn small primary add-done" {...hold} onClick={onClose}><Check />Færdig</button>
       </div>
-    </>
+      <UndoBar add={add} />
+    </div>
+  )
+}
+
+export type AddFieldHandle = { start: (text: string) => void }
+
+export function AddField({ state, listId, listName, kind, ref }: {
+  state: ListsState
+  listId: string
+  listName: string
+  kind: ListKind
+  ref?: Ref<AddFieldHandle>
+}) {
+  const add = useAdd(state, listId, '', kind)
+  const input = useRef<HTMLInputElement>(null)
+  const [open, setOpen] = useState(false)
+  const dropId = useId()
+  useImperativeHandle(ref, () => ({
+    start(text: string) {
+      add.setText(text)
+      setOpen(true)
+      input.current?.focus()
+    },
+  }))
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    add.addTyped()
+  }
+  const keys = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Escape') return
+    e.preventDefault()
+    add.setText('')
+    input.current?.blur()
+  }
+  return (
+    <div className={`add-field${open ? ' open' : ''}`} onKeyDown={keys}>
+      <form className="add-field-bar" onSubmit={submit}>
+        <span className="add-lead" aria-hidden><Plus /></span>
+        <input
+          ref={input}
+          className="add-input"
+          value={add.text}
+          onChange={(e) => add.setText(e.target.value)}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          placeholder="Tilføj"
+          aria-label={`Tilføj til ${listName}`}
+          aria-keyshortcuts="/"
+          aria-expanded={open}
+          aria-controls={dropId}
+          autoComplete="off"
+        />
+        {add.text
+          ? <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => add.setText('')}><Close /></button>
+          : !open && <kbd className="add-kbd" aria-hidden>/</kbd>}
+      </form>
+      {open && (
+        <div className="add-drop" id={dropId} {...hold}>
+          <Results add={add} />
+          <p className="add-hint">Enter tilføjer, Esc lukker</p>
+        </div>
+      )}
+      <UndoBar add={add} />
+    </div>
   )
 }

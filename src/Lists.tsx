@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import './lists.css'
-import { flushSync } from 'react-dom'
-import { AddSheet } from './AddSheet'
+import { AddField, AddSheet, type AddFieldHandle } from './AddSheet'
 import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { Back, Down, Lock, More, Plus } from './icons'
 import {
-  awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, listProgress, listView, onList, partLabel, sections,
+  awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listProgress, listView, onList, openSections, partLabel,
   type Block, type ListItem, type Row, type Section, type ShoppingList,
 } from './lists'
 import { PageHeader } from './PageHeader'
@@ -14,7 +13,7 @@ import { listHash, planList } from './route'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
-import { ListMenu, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListSheets'
+import { KindIcon, ListMenu, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListSheets'
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { menu: ShoppingList } | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
@@ -42,7 +41,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const [sheet, setSheet] = useState<SheetState>(null)
   const [pantry, setPantry] = useState(false)
   const [adding, setAdding] = useState<string | null>(null)
-  const addBtn = useRef<HTMLButtonElement>(null)
+  const addField = useRef<AddFieldHandle>(null)
   const [boughtOpen, setBoughtOpen] = useState(false)
   const wide = useWide()
   const [toast, showToast, hideToast] = useTimedValue<Bought>()
@@ -56,7 +55,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
     checkCatalog()
   }, [])
 
-  const canType = wide && !!list && !pantry && adding === null && sheet === null
+  const canType = wide && !!list && !pantry && sheet === null
   useEffect(() => {
     if (!canType) return
     const onKey = (e: KeyboardEvent) => {
@@ -66,26 +65,23 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement || (el instanceof HTMLElement && el.isContentEditable)) return
       if (document.querySelector('[aria-modal="true"]')) return
       e.preventDefault()
-      flushSync(() => setAdding(e.key === '/' ? '' : e.key))
+      addField.current?.start(e.key === '/' ? '' : e.key)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
   }, [canType])
-  const closeAdd = () => {
-    setAdding(null)
-    if (wide) addBtn.current?.focus()
-  }
 
   const planTarget = lists.find((l) => l.is_default)
   const waitingItems = useMemo(() => items.filter((i) => i.list_id === planTarget?.id && awaitingCheck(i)), [items, planTarget?.id])
   const newCount = buildRows(waitingItems, true).length
   const mine = useMemo(() => items.filter((i) => i.list_id === list?.id), [items, list?.id])
   const visible = useMemo(() => mine.filter(onList), [mine])
-  const rows = useMemo(() => buildRows(visible, list?.by_store ?? true), [visible, list?.by_store])
+  const grouping = list ? listGrouping(list) : 'varegruppe'
+  const kind = list ? listKind(list) : 'dagligvarer'
+  const rules = kindRules(kind)
+  const rows = useMemo(() => buildRows(visible, grouping !== 'ingen'), [visible, grouping])
   const bought = checkedRows(rows)
-  const groups: Section[] = list?.by_store
-    ? sections(rows, {}, false)
-    : [{ id: 'all', label: '', rows: rows.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)
+  const groups: Section[] = openSections(rows, grouping, rules.grocery, mine)
   const inPantry = pantry && !!list?.is_default
 
   const actionsRef = useRef(actions)
@@ -129,29 +125,13 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
           className="lists-head list-head"
           lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
           title={list.name}
-          trail={
-            <>
-              {syncLine}
-              {wide && !inPantry && (
-                <button ref={addBtn} type="button" className="btn small primary add-btn" title="Tryk / for at tilføje" aria-keyshortcuts="/" onClick={() => setAdding('')}>
-                  <Plus />Tilføj
-                </button>
-              )}
-            </>
-          }
+          trail={syncLine}
         />
       ) : (
         <PageHeader
           className="lists-head"
           title="Lister"
-          trail={
-            <>
-              {syncLine}
-              {wide && view.kind === 'overview' && (
-                <button type="button" className="btn small primary add-btn" onClick={() => setSheet('new')}><Plus />Ny liste</button>
-              )}
-            </>
-          }
+          trail={syncLine}
         />
       )}
 
@@ -170,6 +150,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
                     fromOverview.current = true
                   }}>
                     <span className="list-card-name">
+                      <span className="list-card-kind" aria-hidden><KindIcon kind={listKind(l)} /></span>
                       {l.name}
                       {l.private && <span className="list-card-lock" role="img" aria-label="Privat"><Lock /></span>}
                       {l.is_default && newCount > 0 && <span className="chip-badge" aria-label={`${newCount} nye fra madplanen`}>{newCount}</span>}
@@ -183,6 +164,11 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
                 </li>
               )
             })}
+            {wide && (
+              <li className="list-card list-card-new">
+                <button type="button" className="list-card-open" onClick={() => setSheet('new')}><Plus />Ny liste</button>
+              </li>
+            )}
           </ul>
           {!wide && <button type="button" className="add-fab" onClick={() => setSheet('new')}><Plus />Ny liste</button>}
         </>
@@ -192,6 +178,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
         <PantryStep items={waitingItems} state={state} onDone={() => setPantry(false)} />
       ) : (
         <>
+          {wide && <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} />}
           {list.is_default && planNews}
 
           {loaded && groups.length === 0 && bought.length === 0 && <p className="hint list-empty">Listen er tom.</p>}
@@ -201,12 +188,12 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
               <section key={s.id} className={`gcard${s.tone ? ` tone-${s.tone}` : ''}`}>
                 {s.label && <h2><span>{s.label}</span><span className="gcount">{s.rows.length}</span></h2>}
                 <ul className="rows">
-                  {(list.by_store ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
-                    ? <ItemRow key={b.row.key} row={b.row} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
+                  {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
+                    ? <ItemRow key={b.row.key} row={b.row} amounts={rules.amounts} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
                     : (
                       <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
                         {b.rows.map((r) => (
-                          <ItemRow key={r.key} row={r} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
+                          <ItemRow key={r.key} row={r} amounts={rules.amounts} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
                         ))}
                       </Family>
                     ))}
@@ -224,7 +211,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
                 {boughtOpen && (
                   <ul className="rows">
                     {bought.map((r) => (
-                      <ItemRow key={r.key} row={r} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
+                      <ItemRow key={r.key} row={r} amounts={rules.amounts} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
                     ))}
                   </ul>
                 )}
@@ -242,7 +229,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       {list && !wide && !inPantry && (
         <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding('')}><Plus />Tilføj</button>
       )}
-      {adding !== null && list && <AddSheet state={state} listId={list.id} listName={list.name} initial={adding} wide={wide} onClose={closeAdd} />}
+      {adding !== null && list && !wide && <AddSheet state={state} listId={list.id} listName={list.name} kind={kind} initial={adding} onClose={() => setAdding(null)} />}
 
 
       {sheet && typeof sheet === 'object' && 'menu' in sheet && (
@@ -257,8 +244,8 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
         />
       )}
       {sheet === 'new' && (
-        <ListSheet me={state.me} onClose={() => setSheet(null)} onSave={(name, byStore, isPrivate) => {
-          const id = actions.createList(name, byStore, isPrivate)
+        <ListSheet me={state.me} onClose={() => setSheet(null)} onSave={(f) => {
+          const id = actions.createList(f.name, f.kind, f.groupBy, f.isPrivate)
           setSheet(null)
           show(id)
         }} />
@@ -268,9 +255,10 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
           list={sheet.edit}
           me={state.me}
           onClose={() => setSheet(null)}
-          onSave={(name, byStore, isPrivate) => {
-            const changed = isPrivate !== sheet.edit.private && canChangePrivacy(sheet.edit, state.me)
-            actions.updateList(sheet.edit.id, changed ? { name, by_store: byStore, private: isPrivate } : { name, by_store: byStore })
+          onSave={(f) => {
+            const changed = f.isPrivate !== sheet.edit.private && canChangePrivacy(sheet.edit, state.me)
+            const fields = sheet.edit.is_default ? { name: f.name, group_by: f.groupBy } : { name: f.name, kind: f.kind, group_by: f.groupBy }
+            actions.updateList(sheet.edit.id, changed ? { ...fields, private: f.isPrivate } : fields)
             setSheet(null)
           }}
         />
@@ -289,7 +277,8 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       {sheet && typeof sheet === 'object' && 'row' in sheet && (
         <RowSheet
           row={sheet.row}
-          byStore={list?.by_store ?? true}
+          aisles={grouping === 'varegruppe'}
+          amounts={rules.amounts}
           label={label}
           onClose={() => setSheet(null)}
           onCategory={(c) => {

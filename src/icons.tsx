@@ -81,3 +81,33 @@ export const More = () => <svg {...base}><circle cx="12" cy="5" r="1" /><circle 
 export const Lock = () => <svg {...base}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 export const Down = () => <svg {...base}><path d="m6 9 6 6 6-6" /></svg>
 export const Arrow = () => <svg {...base}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+export const Bag = () => (
+  <svg {...base}><path d="M5 8h14l-1 11.2a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8Z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /></svg>
+)
+export const Gift = () => (
+  <svg {...base}><rect x="3.5" y="8" width="17" height="4" rx="1" /><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M12 8v13" /><path d="M12 8c-1-3.5-6-4-6-1.5C6 8 9 8 12 8Zm0 0c1-3.5 6-4 6-1.5C18 8 15 8 12 8Z" /></svg>
+)
+export const Pill = () => (
+  <svg {...base}><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)" /><path d="m9.2 9.2 5.6 5.6" /></svg>
+)
+export const Hammer = () => (
+  <svg {...base}><path d="M12.4 3.1 19.7 10.4 20.9 13.6 19 15.5 15.9 14.2 8.5 6.9Z" /><path d="M12.4 10.7 4.1 19" /></svg>
+)
+export const Shirt = () => (
+  <svg {...base}><path d="M9 3.5 3.5 6l1.8 4.2L7.5 9.5V20.5h9V9.5l2.2.7L20.5 6 15 3.5c-.4 1.5-1.6 2.5-3 2.5S9.4 5 9 3.5Z" /></svg>
+)
+export const Party = () => (
+  <svg {...base}><path d="M3.5 20.5 8 8.5l7.5 7.5Z" /><path d="M14 10c1.5-1.5 3.3-1.8 5-1M14 10c1-2.2.8-4.2-.2-6" /><path d="M17 4h.01M20.5 12.5h.01M10.5 3.5h.01M20 4.5h.01" /></svg>
+)
+export const Suitcase = () => (
+  <svg {...base}><rect x="3.5" y="7" width="17" height="13" rx="2.5" /><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2M8 7v13M16 7v13" /></svg>
+)
+export const House = () => (
+  <svg {...base}><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19Z" /><path d="M10 20.5V15h4v5.5" /></svg>
+)
+export const Garden = () => (
+  <svg {...base}><path d="M4 20.5h16M12 20.5V11" /><path d="M12 11C12 7.7 9.3 5 6 5c0 3.3 2.7 6 6 6Z" /><path d="M12 13.5c0-2.8 2.2-5 5-5 0 2.8-2.2 5-5 5Z" /></svg>
+)
+export const ListLines = () => (
+  <svg {...base}><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>
+)
