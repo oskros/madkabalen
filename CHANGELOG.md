@@ -4,6 +4,10 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+## 0.14.0 - 2026-12-07
+
+Planerne følger nu datoer, og du bedømmer hver middag bagefter.
+
 ### Nyt
 - Bedømmelser er personlige, med en kort kommentar, og alle kan se dem.
 - Skjul en ret, I ikke vil have; den foreslås ikke igen.
@@ -16,23 +20,23 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Ny plan: vælg aftenerne i en kalender.
 - Vælg en aften, der allerede har en middag, og erstat den.
 - Alle planer der er klar, kommer på indkøbslisten.
-- Efter aftensmaden kan du bedømme retten direkte på Madplan. Middage du ikke har bedømt, venter, til du bedømmer dem eller springer over.
+- Bedøm aftensmaden direkte på Madplan; ubedømte middage venter.
 - Vælg under Indstillinger, hvornår I spiser.
 - Tidligere planer kan foldes ud og bedømmes.
 
 ### Ændret
 - På computer er filtrene i Opskrifter samlet bag knappen Filtre.
 - Ingredienser i filtrene vælges fra en søgeliste.
-- Opskrifter åbner i fuld højde, så teksten ikke hopper, når ingredienserne kommer.
+- Opskrifter hopper ikke længere, mens de henter.
 - På computer står navnene altid under ikonerne i bundmenuen.
-- På mobil står tilbehøret nu under en streg med et plus foran, så man kan se, hvilke retter der har tilbehør.
+- Tilbehør er tydeligere på mobilen.
 - Stjerner påvirker ikke længere forslagene.
 - På computer tilføjer du varer i feltet øverst på listen.
 - Sortér efter butik er erstattet af Gruppér efter.
 - Forslag kommer fra lister af samme type.
 - Listerne viser kun status, når noget er galt, fx offline.
 - Opskrifter viser billedet stort øverst, og bedømmelsen står under fremgangsmåden.
-- Opskriftsbilledet har sin plads fra start, og små billeder vises skarpt i stedet for strakt.
+- Små opskriftsbilleder vises skarpt i stedet for strakt.
 - Uge-fanen hedder nu Madplan.
 - Planer følger datoer i stedet for uger.
 - Madplan viser alle kommende planer under hinanden, uden ugevælger.
@@ -41,7 +45,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Forslag tager højde for middagene i planerne før og efter.
 
 ### Rettet
-- På computer stopper rullebjælken over bundmenuen, og bundmenuen går helt ud til kanten.
+- Bundmenuen på computer går helt ud til kanten.
 - Listerne genopretter forbindelsen selv og henter ændringer, du gik glip af.
 
 ## 0.13.0 - 2026-12-07
