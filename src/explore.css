@@ -1,8 +1,8 @@
 .explore-top { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; }
-.explore-top .search { flex: 1 1 14rem; min-width: 0; max-width: 30rem; margin: 0; }
-.explore-top .toggle button { white-space: nowrap; }
+.explore-top .search { flex: 1 1 0; min-width: 0; max-width: 30rem; margin: 0; }
 @media (min-width: 760px) {
-  .explore-top { flex-wrap: wrap; gap: 10px 12px; }
+  .explore-top { gap: 10px 12px; }
+  .explore-top .search { min-width: 18rem; }
 }
 
 .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
@@ -63,6 +63,9 @@
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; display: grid; place-items: center;
   background: var(--ink); color: var(--paper); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums;
 }
+.explore-top { flex-wrap: wrap; }
+.explore-top .active-filters { flex: 1 1 100%; margin: 2px 0 0; }
+@media (min-width: 760px) { .explore-top .active-filters { flex: 0 1 auto; margin: 0; } }
 .active-filters { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .active-chip {
   display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 8px 0 12px; border-radius: 999px;
@@ -83,6 +86,7 @@
 @media (prefers-color-scheme: dark) { .filter-actions { background: var(--raised); } }
 @media (min-width: 760px) {
   .filter-sheet .sheet-scroll { padding-bottom: 0; }
+  .sheet.filter-sheet { margin-top: 7dvh; }
   .filter-actions { bottom: 0; padding-bottom: 20px; }
 }
 @media (max-width: 759px) {
@@ -92,3 +96,18 @@
 }
 
 .recipe-grid.stale { opacity: 0.55; transition: opacity 150ms ease 120ms; }
+
+.ifilter { display: grid; gap: 10px; }
+.ifilter .add-field { margin-top: 0; z-index: auto; }
+.ifilter .add-drop.inline { position: static; max-height: 18rem; box-shadow: none; padding: 0 12px 4px; }
+.ifilter .add-drop.inline .add-hint { padding: 10px 0 6px; border-top: 0; }
+.ifilter .add-hit { padding: 9px 2px; }
+.ifilter .add-hit:disabled { opacity: 0.45; }
+.ifilter .add-row.hl .add-mark { border-color: var(--beet); }
+.ifilter .ipick-chip.fresh { animation: chip-in 260ms ease-out; }
+.ifilter .ipick-chip.leaving { animation: chip-out 160ms ease-in forwards; pointer-events: none; }
+@keyframes chip-in { from { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.08); } }
+@keyframes chip-out { to { opacity: 0; transform: scale(0.6); } }
+@media (prefers-reduced-motion: reduce) {
+  .ifilter .ipick-chip.fresh, .ifilter .ipick-chip.leaving { animation: none; }
+}

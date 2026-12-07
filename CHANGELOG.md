@@ -14,6 +14,9 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Notifikationer åbner under klokken på computer.
 - Bedøm opskrift ligger under klokken.
 - Klokken minder om ubedømte middage i en uge.
+- Kategori ligger under Filtre.
+- Filtre gælder først, når du trykker Vis.
+- Valgte ingredienser fjernes med krydset i Filtre.
 
 ## 0.14.0 - 2026-12-07
 
