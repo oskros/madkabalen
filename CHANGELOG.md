@@ -82,6 +82,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
+- Hele kortet på Madplaner åbner nu madplanen.
 - Links til en slettet madplan eller liste viser, at den er væk.
 - Ændringer fra Claude i en slettet madplan åbner ikke en anden madplan.
 - Hovedretter som suppe med brød og falafel ligger under Aftensmad, ikke Andet.
