@@ -30,6 +30,7 @@ function useRoute() {
     const on = () => {
       setRoute(applyHash())
       window.scrollTo(0, 0)
+      document.body.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
