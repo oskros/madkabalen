@@ -12,6 +12,13 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Lister har en type med et lille ikon, fx Gaver eller Husprojekter.
 - Indkøb kan grupperes efter opskrift, så I kan handle én ret ad gangen.
 - Træk ned for at opdatere listerne på mobilen.
+- Planer kan have lige så mange middage, I vil, og springe aftener over.
+- Ny plan: vælg aftenerne i en kalender.
+- Vælg en aften, der allerede har en middag, og erstat den.
+- Alle planer der er klar, kommer på indkøbslisten.
+- Efter aftensmaden kan du bedømme retten direkte på Madplan. Middage du ikke har bedømt, venter, til du bedømmer dem eller springer over.
+- Vælg under Indstillinger, hvornår I spiser.
+- Tidligere planer kan foldes ud og bedømmes.
 
 ### Ændret
 - På computer er filtrene i Opskrifter samlet bag knappen Filtre.
@@ -26,6 +33,12 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Listerne viser kun status, når noget er galt, fx offline.
 - Opskrifter viser billedet stort øverst, og bedømmelsen står under fremgangsmåden.
 - Opskriftsbilledet har sin plads fra start, og små billeder vises skarpt i stedet for strakt.
+- Uge-fanen hedder nu Madplan.
+- Planer følger datoer i stedet for uger.
+- Madplan viser alle kommende planer under hinanden, uden ugevælger.
+- Indkøbslisten nævner dagene ved navn, fx tor 10.
+- Bedøm ugen er erstattet af bedømmelse efter hver middag.
+- Forslag tager højde for middagene i planerne før og efter.
 
 ### Rettet
 - På computer stopper rullebjælken over bundmenuen, og bundmenuen går helt ud til kanten.

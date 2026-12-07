@@ -2,7 +2,7 @@ import { Book, Calendar, Checklist, Gear } from './icons'
 import type { Tab } from './route'
 
 const tabs = [
-  { id: 'uge', label: 'Uge', Icon: Calendar },
+  { id: 'madplan', label: 'Madplan', Icon: Calendar },
   { id: 'lister', label: 'Lister', Icon: Checklist },
   { id: 'opskrifter', label: 'Opskrifter', Icon: Book },
   { id: 'indstillinger', label: 'Indstillinger', Icon: Gear },

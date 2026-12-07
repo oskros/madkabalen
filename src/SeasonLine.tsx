@@ -23,7 +23,7 @@ export function SeasonLine({ slots }: { slots: Slot[] }) {
   if (!empty || now.length === 0) return null
   return (
     <p className="basket">
-      Ingen råvarer i sæson i ugens retter. I sæson nu: <strong>{now.join(', ')}</strong>
+      Ingen råvarer i sæson i planens retter. I sæson nu: <strong>{now.join(', ')}</strong>
     </p>
   )
 }

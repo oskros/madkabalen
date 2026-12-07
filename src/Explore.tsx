@@ -55,7 +55,7 @@ function useDebounced<T>(value: T, ms = 300): T {
   return v
 }
 
-export function Explore({ household, pick }: { household: Household; pick?: { day: number; onPick: (r: Recipe) => void; onClose: () => void } }) {
+export function Explore({ household, pick }: { household: Household; pick?: { label: string; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
   const [ingredients, setIngredients] = useState<string[]>([])
   const defaultType = pick ? 'main' : ''
@@ -163,7 +163,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
   return (
     <div className={pick ? 'picker' : undefined}>
       <PageHeader
-        title={pick ? `Ret til dag ${pick.day}` : 'Opskrifter'}
+        title={pick ? `Ret til ${pick.label}` : 'Opskrifter'}
         trail={pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
       />
 
@@ -263,7 +263,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
           browse
           onClose={() => setOpen(null)}
           onUse={pick ? () => pick.onPick(open) : undefined}
-          useLabel={pick ? `Brug på dag ${pick.day}` : undefined}
+          useLabel={pick ? `Brug til ${pick.label}` : undefined}
         />
       )}
     </div>

@@ -3,20 +3,21 @@ import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H } from './api'
 import { Explore } from './Explore'
-import { useGrocery } from './Grocery'
 import { Household } from './Household'
 import { Login, Onboarding, pendingJoinCode } from './Start'
 import { supabase } from './supabase'
-import { usePlan } from './usePlan'
+import { usePlans } from './usePlan'
 import { weightsKey } from './sources'
-import { BellButton, isOpen, NotificationsSheet, ReviewSheet, useReviews } from './Notifications'
+import { BellButton, NotificationsSheet } from './Notifications'
 import { NewsSheet, useNews } from './News'
-import { Week } from './Week'
-import { isoWeek, type SavedWeek } from './week'
-import { parseHash, storedWeek, weekKey, type Route } from './route'
+import { Madplan } from './Madplan'
+import { PlanFeeds } from './PlanFeeds'
+import { isOpenPlan } from './plans'
+import { today as todayIn } from './dates'
+import { parseHash, type Route } from './route'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
-import { useLists, usePlanFeed } from './useLists'
+import { useLists } from './useLists'
 
 function applyHash(): Route {
   const r = parseHash(location.hash)
@@ -89,22 +90,10 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
   const { tab, list: openList } = useRoute()
-  const [week, setWeekState] = useState(() => storedWeek(sessionStorage.getItem(weekKey), localStorage.getItem(weekKey), isoWeek()))
-  const setWeek = (w: string) => {
-    sessionStorage.setItem(weekKey, w)
-    localStorage.setItem(weekKey, w)
-    setWeekState(w)
-  }
-  const state = usePlan(household.id, week, household.avoid, weightsKey(household.source_weights))
-  const grocery = useGrocery(state.plan, household.servings, household.adults + household.child_ages.length, household.frozen_fish)
+  const state = usePlans(household.id, household.avoid, weightsKey(household.source_weights))
   const lists = useLists(household.id)
-  usePlanFeed(state.plan, grocery.items, grocery.dishOf, grocery.frozen, grocery.loaded, week < isoWeek(), lists.reload)
-  const [saved, setSaved] = useState<SavedWeek[]>([])
-  const planKey = `${state.plan?.id}/${state.plan?.status}`
-  useEffect(() => {
-    api.savedWeeks().then(setSaved).catch(() => {})
-  }, [planKey])
-  const { reviews, reload: reloadReviews, dismiss } = useReviews(household, saved)
+  const today = todayIn()
+  const [thaw, setThaw] = useState<Set<string>>(new Set())
   const [showNotifs, setShowNotifs] = useState(false)
   const news = useNews()
   const [showNews, setShowNews] = useState(false)
@@ -113,36 +102,17 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
     setShowNews(true)
     news.markSeen()
   }
-  const [reviewing, setReviewing] = useState<string | null>(null)
   return (
     <main className="app wide">
-      {tab === 'uge' && <Week state={state} week={week} setWeek={setWeek} household={household} saved={saved} thaw={grocery.thaw} onRated={reloadReviews} />}
+      <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
+      {tab === 'madplan' && <Madplan state={state} household={household} thaw={thaw} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
       <TabBar current={tab} />
-      <BellButton count={reviews.filter(isOpen).length + (news.fresh ? 1 : 0)} onClick={() => setShowNotifs(true)} />
-      {showNotifs && (
-        <NotificationsSheet
-          reviews={reviews}
-          news={news.fresh}
-          onNews={openNews}
-          onReview={(w) => {
-            setShowNotifs(false)
-            setReviewing(w)
-          }}
-          onDismiss={dismiss}
-          onClose={() => setShowNotifs(false)}
-        />
-      )}
+      <BellButton count={news.fresh ? 1 : 0} onClick={() => setShowNotifs(true)} />
+      {showNotifs && <NotificationsSheet news={news.fresh} onNews={openNews} onClose={() => setShowNotifs(false)} />}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
-      {reviewing && (
-        <ReviewSheet week={reviewing} onClose={() => {
-          setReviewing(null)
-          reloadReviews()
-          if (reviewing === week) state.reload()
-        }} />
-      )}
     </main>
   )
 }
