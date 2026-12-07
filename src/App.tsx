@@ -6,7 +6,7 @@ import { Explore } from './Explore'
 import { Household } from './Household'
 import { Login, Onboarding, pendingJoinCode } from './Start'
 import { supabase } from './supabase'
-import { usePlans } from './usePlan'
+import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet, newsKey } from './Notifications'
 import { NewsSheet, useNews } from './News'
@@ -78,7 +78,7 @@ function SignedIn({ userId }: { userId: string }) {
   if (household === undefined) return null
   if (!household) return <Onboarding onDone={load} />
   if (pendingJoinCode()) return <AlreadyMember household={household} onDone={load} />
-  return <Planner household={household} userId={userId} reload={load} />
+  return <HouseholdApp household={household} userId={userId} reload={load} />
 }
 
 function AlreadyMember({ household, onDone }: { household: H; onDone: () => void }) {
@@ -100,7 +100,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
   )
 }
 
-function Planner({ household, userId, reload }: { household: H; userId: string; reload: () => void }) {
+function HouseholdApp({ household, userId, reload }: { household: H; userId: string; reload: () => void }) {
   const chatOff = useChatOff()
   const draftScope = `${household.id}:${userId}`
   const route = useRoute()
