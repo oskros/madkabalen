@@ -341,6 +341,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
     return (
       <button className={`chat-fab${away.hidden ? ' away' : ''}`} aria-label="Spørg Claude" onFocus={away.show} onClick={() => { onOpen?.(); setOpen(true) }}>
         <Spark />
+        <span className="chat-fab-label" aria-hidden>Spørg Claude</span>
       </button>
     )
   }
