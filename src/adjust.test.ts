@@ -214,3 +214,17 @@ describe('earlierDay', () => {
     expect(dayBefore([ready], ready, today)).toBeNull()
   })
 })
+
+describe("another plan's free evening", () => {
+  const b = plan('b', [slot('2026-12-16', 'P'), slot('2026-12-17', 'Q')])
+  it('takes no dinner moved, added or pushed onto it', () => {
+    expect(moveDinner([a, b], b, '2026-12-16', '2026-12-10', today)).toHaveProperty('refused')
+    expect(reorderMoves([a, b], b, '2026-12-16', '2026-12-10', today)).toHaveProperty('refused')
+    expect(addDates([a, b], b, ['2026-12-10'], today)).toHaveProperty('refused')
+    expect(moveChoices([a, b], b, '2026-12-16', today, 7).find((c) => c.date === '2026-12-10')!.ok).toBe(false)
+  })
+  it('stays open to the plan it belongs to', () => {
+    expect(shape(ok(addDates([a, b], a, ['2026-12-10'], today)).slots)).toContain('10:-')
+    expect(moveChoices([a, b], a, '2026-12-07', today, 7).find((c) => c.date === '2026-12-10')!.ok).toBe(true)
+  })
+})
