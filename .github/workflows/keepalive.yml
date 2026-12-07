@@ -8,15 +8,14 @@ on:
 permissions: {}
 
 jobs:
-  refresh:
+  ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Refresh recipe facts
+      - name: Read one recipe
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
-          curl --fail-with-body -sS -o /dev/null -X POST "$SUPABASE_URL/rest/v1/rpc/refresh_recipe_facts" \
+          curl --fail-with-body -sS -o /dev/null "$SUPABASE_URL/rest/v1/recipes?select=id&limit=1" \
             -H "apikey: $SUPABASE_SECRET_KEY" \
-            -H "Authorization: Bearer $SUPABASE_SECRET_KEY" \
-            -H "Content-Type: application/json" -d '{}'
+            -H "Authorization: Bearer $SUPABASE_SECRET_KEY"
