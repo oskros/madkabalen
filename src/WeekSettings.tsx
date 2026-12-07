@@ -30,17 +30,17 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
   const label = settingsSummary(settings)
   return (
     <div className="wishes">
-      <button className="settings-summary" onClick={onOpen} aria-label={`Ønsker til madplanen: ${label}`}>
+      <button className="settings-summary" onClick={onOpen} aria-label={`Krav til madplanen: ${label}`}>
         <Sliders />
-        <span className="summary-text">Ønsker til madplanen</span>
+        <span className="summary-text">Krav til madplanen</span>
         <Right />
       </button>
-      <button className="btn small" onClick={onOpen}><Sliders />Ønsker til madplanen</button>
+      <button className="btn small" onClick={onOpen}><Sliders />Krav til madplanen</button>
     </div>
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply, title = 'Ønsker til madplanen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply, title = 'Krav til madplanen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
   settings: Settings
   householdAvoid: string[]
   householdGroups: FoodGroup[]

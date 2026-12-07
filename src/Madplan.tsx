@@ -547,7 +547,7 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
         </section>
       )}
       {missing.length > 0 && (
-        <p className="hint include-miss" role="status">Ingen ret med {listText(missing, 'eller')} passer til ønskerne.</p>
+        <p className="hint include-miss" role="status">Ingen ret med {listText(missing, 'eller')} passer til kravene.</p>
       )}
       {showHiddenBanner && plan.id && (
         <div className="notice hidden-banner" role="status">
@@ -647,7 +647,7 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
       )}
       {ready && !closed && (
         <div className="actions week-actions">
-          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Ret i madplanen</button>
+          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
         </div>
       )}
     </section>
@@ -727,7 +727,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           </>
         ) : (
           <>
-            <span className="empty-day">Ingen ret passer. Løsn ønskerne.</span>
+            <span className="empty-day">Ingen ret passer. Løsn kravene.</span>
             {draft && (
               <button className="link-btn with-icon danger empty-remove" disabled={busy} onClick={() => state.removeDinner(s.day)}><Trash />Fjern middagen</button>
             )}

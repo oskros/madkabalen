@@ -103,7 +103,7 @@ export function planForDate(plans: Plan[], date: string): Plan | null {
 
 /** Adds empty dinners on the given free dates; the planner fills them. */
 export function addDates(plans: Plan[], plan: Plan, dates: string[], today: string): Adjusted {
-  if (plan.status !== 'draft') return { refused: 'Ret i madplanen først.' }
+  if (plan.status !== 'draft') return { refused: 'Redigér madplanen først.' }
   for (const date of dates) {
     if (date < today) return { refused: 'Dagen er gået.' }
     if (dinnerOn(plans, date)) return { refused: `${capital(shortDate(date))} har allerede en middag.` }
