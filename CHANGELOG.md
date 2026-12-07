@@ -49,9 +49,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-søgning viser først ingredienser, hvis navn passer.
 - Valgte filtre står på deres egen linje under søgefeltet, med en tydeligere Nulstil-knap.
 - Ikonet i browserfanen er større og har ikke længere en lys baggrund.
+- Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
+- Opskrifter fylder altid hele rækker ud, før du trykker Vis flere.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 

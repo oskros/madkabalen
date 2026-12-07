@@ -100,9 +100,9 @@
 .recipe-grid.stale { opacity: 0.55; transition: opacity 150ms ease 120ms; }
 
 .ifilter { display: grid; gap: 10px; }
-.ifilter .add-field { margin-top: 0; z-index: auto; }
-.ifilter .add-drop.inline { position: static; max-height: 18rem; box-shadow: none; padding: 0 12px 4px; }
-.ifilter .add-drop.inline .add-hint { padding: 10px 0 6px; border-top: 0; }
+.ifilter .add-field { margin-top: 0; }
+.ifilter .add-drop { max-height: 18rem; padding: 0 12px 4px; }
+.ifilter .add-drop .add-hint { padding: 10px 0 6px; border-top: 0; }
 .ifilter .add-hit { padding: 9px 2px; }
 .ifilter .add-hit:disabled { opacity: 0.45; }
 .ifilter .add-row.hl .add-mark { border-color: var(--beet); }

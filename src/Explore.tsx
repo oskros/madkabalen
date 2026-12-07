@@ -25,7 +25,7 @@ const mealTypes = [
   { value: 'other', label: 'Andet' },
 ]
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
-const PAGE = 48
+const PAGE = 60
 const MAX_INGREDIENTS = 6
 const sorts = [
   { value: 'suggested', label: 'Forslag' },
