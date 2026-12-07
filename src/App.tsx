@@ -16,7 +16,7 @@ import { useRatingPrompts } from './useRatingPrompts'
 import type { Slot } from './types'
 import { PlanFeeds } from './PlanFeeds'
 import { isOpenPlan } from './plans'
-import { today as todayIn } from './dates'
+import { dayNo, today as todayIn } from './dates'
 import { parseHash, type Route } from './route'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
@@ -92,7 +92,8 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 }
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
-  const { tab, list: openList } = useRoute()
+  const route = useRoute()
+  const { tab, list: openList } = route
   const state = usePlans(household.id, household.avoid, weightsKey(household.source_weights))
   const lists = useLists(household.id)
   const today = todayIn()
@@ -107,6 +108,9 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   }
   const ratings = useRatingPrompts(household.dinner_time, state.plans)
   const [openDinner, setOpenDinner] = useState<DinnerRequest | null>(null)
+  useEffect(() => {
+    if (route.date) setOpenDinner({ day: dayNo(route.date), tab: 'main' })
+  }, [route])
   const openRating = (slot: Slot) => {
     setShowNotifs(false)
     setOpenDinner({ day: slot.day, tab: ratingTab(slot) })

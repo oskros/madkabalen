@@ -36,6 +36,9 @@ export default defineConfig(({ mode }) => ({
     csp(loadEnv(mode, process.cwd()).VITE_SUPABASE_URL),
     VitePWA({
       registerType: 'autoUpdate',
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.ts',
       includeAssets: ['icon.svg', 'favicon-16.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Madplan',
@@ -50,9 +53,6 @@ export default defineConfig(({ mode }) => ({
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-      },
-      workbox: {
-        navigateFallback: '/madplan/index.html',
       },
     }),
   ],
