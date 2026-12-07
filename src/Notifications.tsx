@@ -11,7 +11,7 @@ export function BellButton({ count, onClick }: { count: number; onClick: () => v
   return (
     <button className="icon-btn bell" onClick={onClick} aria-label={count ? `Notifikationer, ${count} nye` : 'Notifikationer'}>
       <Bell />
-      {count > 0 && <span className="dot" aria-hidden />}
+      {count > 0 && <span className="dot" aria-hidden>{count > 9 ? '9+' : count}</span>}
     </button>
   )
 }

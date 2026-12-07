@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous-knappen er let hævet i stedet for at have et gult skær.
 - Infobokse er cremefarvede.
 - Allergier står under Madplan i indstillinger, mellem Kost og Ekskluderede ingredienser.
+- Klokken er større og tydeligere, og antallet af nye notifikationer står på den.
 
 ## 0.15.0 - 2026-12-07
 
