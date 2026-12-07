@@ -34,32 +34,32 @@
   .pill:has(select)::after { right: 10px; }
 }
 
-.rcard {
+.recipe-card {
   width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px;
   padding: 14px 16px; border-radius: var(--radius-m); border: 1px solid var(--card-edge); box-shadow: var(--card-lift);
   background: var(--raised); color: var(--ink);
   transition: border-color 120ms, box-shadow 120ms;
 }
-.rcard-name {
+.recipe-card-name {
   flex: 1; font-size: 1.06rem; font-weight: 700; letter-spacing: -0.012em; line-height: 1.28; text-wrap: pretty;
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
-.rcard-meta {
+.recipe-card-meta {
   display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; margin-left: -14px; clip-path: inset(0 0 0 14px);
   font-size: 0.8rem; color: var(--muted); white-space: nowrap;
 }
-.rcard-meta > span { display: inline-flex; align-items: center; min-width: 0; }
-.rcard-meta > span:not(.rcard-rating)::before { content: '·' / ''; flex: none; width: 14px; text-align: center; opacity: 0.7; }
-.rcard-dot { width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--cat); flex: none; }
-.rcard-dot + .rcard-dot { margin-left: -2px; }
-.rcard-prep { display: inline-flex; margin-right: 3px; color: var(--beet); }
-.rcard-prep svg { width: 13px; height: 13px; }
-.rcard-source { overflow: hidden; text-overflow: ellipsis; }
-.rcard-rating { gap: 2px; margin-left: auto; padding-left: 8px; color: var(--ink); font-weight: 600; }
-.rcard-rating svg { width: 12px; height: 12px; color: var(--beet); }
-.rcard:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; border-radius: var(--radius-m); }
+.recipe-card-meta > span { display: inline-flex; align-items: center; min-width: 0; }
+.recipe-card-meta > span:not(.recipe-card-rating)::before { content: '·' / ''; flex: none; width: 14px; text-align: center; opacity: 0.7; }
+.recipe-card-dot { width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; background: var(--cat); flex: none; }
+.recipe-card-dot + .recipe-card-dot { margin-left: -2px; }
+.recipe-card-prep { display: inline-flex; margin-right: 3px; color: var(--beet); }
+.recipe-card-prep svg { width: 13px; height: 13px; }
+.recipe-card-source { overflow: hidden; text-overflow: ellipsis; }
+.recipe-card-rating { gap: 2px; margin-left: auto; padding-left: 8px; color: var(--ink); font-weight: 600; }
+.recipe-card-rating svg { width: 12px; height: 12px; color: var(--beet); }
+.recipe-card:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; border-radius: var(--radius-m); }
 @media (hover: hover) {
-  .rcard:hover { border-color: var(--muted); box-shadow: 0 3px 10px rgb(0 0 0 / 0.07); }
+  .recipe-card:hover { border-color: var(--muted); box-shadow: 0 3px 10px rgb(0 0 0 / 0.07); }
 }
 
 .filter-btn { flex: none; min-height: 46px; padding: 0 14px; gap: 6px; }

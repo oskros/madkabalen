@@ -206,8 +206,8 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
 
           <div className="grocery-grid lists-grid">
             {groups.map((s) => (
-              <section key={s.id} className={`gcard${s.tone ? ` tone-${s.tone}` : ''}`}>
-                {s.label && <h2><span>{s.label}</span><span className="gcount">{s.rows.length}</span></h2>}
+              <section key={s.id} className={`section-card${s.tone ? ` tone-${s.tone}` : ''}`}>
+                {s.label && <h2><span>{s.label}</span><span className="section-count">{s.rows.length}</span></h2>}
                 <ul className="rows">
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
                     ? <ItemRow key={b.row.key} row={b.row} amounts={rules.amounts} sub={s.subs?.get(b.row.key)} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
@@ -222,7 +222,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
               </section>
             ))}
             {bought.length > 0 && (
-              <section className={`gcard bought${boughtOpen ? '' : ' closed'}`}>
+              <section className={`section-card bought${boughtOpen ? '' : ' closed'}`}>
                 <h2>
                   <button type="button" className="bought-toggle" aria-expanded={boughtOpen} onClick={() => setBoughtOpen((o) => !o)}>
                     <Down />Købt ({bought.length})

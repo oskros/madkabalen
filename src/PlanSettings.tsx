@@ -29,7 +29,7 @@ export function settingsSummary(settings: PlanSettings): string {
 export function SettingsLine({ settings, onOpen }: { settings: PlanSettings; onOpen: () => void }) {
   const label = settingsSummary(settings)
   return (
-    <div className="wishes">
+    <div className="plan-settings">
       <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan: ${label}`}>
         <Sliders />
         <span className="summary-text">Konfigurér madplan</span>

@@ -13,12 +13,12 @@ const render = (items: ListItem[]) =>
 describe('ItemRow', () => {
   it('shows evt. after the name of an item every recipe can do without', () => {
     const html = render([item({ amount_text: 'evt.' })])
-    expect(html).toContain('<span class="strike">Persille</span><span class="row-evt">evt.</span>')
+    expect(html).toContain('<span class="strike">Persille</span><span class="row-optional">evt.</span>')
     expect(html).toContain('<span class="row-qty"></span>')
   })
   it('shows no evt. when another part needs it', () => {
     const html = render([item({ amount_text: 'evt.' }), item({ plan_id: null, qty: 1, unit: 'bundt' })])
-    expect(html).not.toContain('row-evt')
+    expect(html).not.toContain('row-optional')
     expect(html).toContain('<span class="row-qty">1 bundt</span>')
   })
 })

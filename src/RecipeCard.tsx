@@ -9,21 +9,21 @@ export function RecipeCard({ recipe: r, showType, onOpen }: { recipe: Recipe; sh
   const prep = prePrepText(r.pre_prep_minutes)
   const proteins = proteinsOf(r)
   return (
-    <button className={`rcard cat-${proteins[0]}`} onClick={() => onOpen(r)}>
-      <span className="rcard-name">{displayName(r.name)}</span>
-      <span className="rcard-meta">
+    <button className={`recipe-card cat-${proteins[0]}`} onClick={() => onOpen(r)}>
+      <span className="recipe-card-name">{displayName(r.name)}</span>
+      <span className="recipe-card-meta">
         {showType && r.meal_type && <span>{mealLabel[r.meal_type] ?? r.meal_type}</span>}
-        <span className="rcard-protein">
-          {proteins.map((c, i) => <span key={c} className={`rcard-dot cat-${c}`} {...(i > 0 && { role: 'img', 'aria-label': `Også ${categoryLabel[c].toLowerCase()}`, title: `Også ${categoryLabel[c].toLowerCase()}` })} />)}
+        <span className="recipe-card-protein">
+          {proteins.map((c, i) => <span key={c} className={`recipe-card-dot cat-${c}`} {...(i > 0 && { role: 'img', 'aria-label': `Også ${categoryLabel[c].toLowerCase()}`, title: `Også ${categoryLabel[c].toLowerCase()}` })} />)}
           {categoryLabel[proteins[0]]}
         </span>
-        <span className="rcard-time">
-          {prep && <span className="rcard-prep" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
+        <span className="recipe-card-time">
+          {prep && <span className="recipe-card-prep" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
           {minutes(r) ?? 'Tid ukendt'}
         </span>
-        {host(r.source_url) && <span className="rcard-source">{host(r.source_url)}</span>}
+        {host(r.source_url) && <span className="recipe-card-source">{host(r.source_url)}</span>}
         {r.rating != null && (
-          <span className="rcard-rating" role="img" aria-label={`${r.rating} af 5 stjerner`}><Star on />{r.rating}</span>
+          <span className="recipe-card-rating" role="img" aria-label={`${r.rating} af 5 stjerner`}><Star on />{r.rating}</span>
         )}
       </span>
     </button>
