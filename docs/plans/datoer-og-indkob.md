@@ -2,7 +2,7 @@
 
 Goal: a meal plan is a set of dinners on real dates, not one plan per ISO week with dag 1-7. Plans can be any length, skip days, and be changed after they are made. Every dinner has a date, which push reminders (thaw, pre-prep) build on.
 
-Status: parked after Phase 0 (2026-12-06). Phase 0 failed its acceptance bar (section 10), and the owner wants more UAT before deciding whether dated plans and shelf-life notes are worth the complexity. Revisit with section 10 in hand. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once, with no compatibility layer.
+Status (2026-12-07): building phases 1-3 and 5 (dated plans, then push). Phase 4 (shelf-life notes) stays parked: Phase 0 failed its acceptance bar (section 10) and the owner wants more UAT before deciding on notes. Starts after the shopping-list rework (list types, grouping by recipe) is merged, since that touches `list_items.plan_day`. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once, with no compatibility layer.
 
 The Week.tsx and Lists.tsx refactor has landed: shared PageHeader and TabBar, RecipeSheet in its own file, and Lists split into ListRows and ListSheets. File:line references below are from before the refactor; follow the code to its new home.
 
@@ -307,3 +307,13 @@ Full report: `docs/plans/datoer-phase0-report.md`. Code: branch `shelf-phase0` (
 - Unripe fruit keeps longer: a line asking for green, hard or unripe fruit gets ripening days plus ripe days, instead of the ripe `keeps_days` the 3.2 rule currently uses.
 
 **Small gaps found:** `oksuppe` (from "oksesuppe", 2 recipe lines) is filed under category meat instead of with the broths in spice; the analysis treats late over hard when one row has both.
+
+## 11. Decisions for the build (2026-12-07)
+
+- **Dinner time:** one household setting under Indstillinger, default **18:00** (replaces Q1's 17:30). Reminders are timed from it.
+- **Ready plans:** changed **only via "Ret i planen"** (replaces Q6's recommendation). A ready plan is locked until reopened; phase 3's "changes to ready plans without unlocking" is dropped.
+- **Past dinners:** rate and remove only (Q4 as recommended).
+- **Push reminders, each can be turned off per person:** thaw, pre-prep, "I morgen starter madplanen", and **"someone in the household changed the meal plan"**.
+- **List-change notifications:** bundled per shared list, e.g. "Signe tilføjede 3 varer til Indkøb", sent after about 10 minutes of quiet so a shopping session becomes one push. Never for your own changes or private lists. **On by default**, can be turned off per person.
+- **To scope after this build (owner asked to be reminded):** thawing for meat the household freezes itself: minced meat bought in bulk and frozen in 400-500 g portions, and frozen boxes of mixed cuts bought on offer and used over months. Today's frozen-fish setting only covers fish the app suggests buying frozen.
+- Other open questions in section 8 take their recommended answers unless revisited (Q3 neighbours over gaps of 2 days or less, Q5 only "uge 51" in the date strip, Q12 28-day strip, Q13 no shopping-weekday learning). Q2, Q7, Q8, Q9, Q11, Q14 belong to the parked phase 4.
