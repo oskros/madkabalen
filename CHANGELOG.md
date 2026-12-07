@@ -97,6 +97,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
+- Chatten har mere kontrast i mørk tilstand, og overskriften flyder ikke sammen med beskederne.
 - Lange navne på tilbehør ombrydes i stedet for at blive skåret af.
 - Byttes hovedretten til en vegetarisk, skiftes et tilbehør med kød også ud.
 - Chatten kan ikke sætte kød-tilbehør til en vegetarisk ret.
