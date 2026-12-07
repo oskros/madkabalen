@@ -4,6 +4,10 @@
 
 The app is in user acceptance testing with a small group of invited families. Breaking changes are allowed: UI, settings, data shapes and behaviour can change without keeping backwards compatibility or migrating old client state. Say what changed in the changelog. This ends at 1.0.0.
 
+## UI copy: short and plain
+
+All text in the app is Danish and as short as it can be while staying clear. Name the action or the thing, nothing more: "Bedøm opskrift", not "Bedøm aftensmaden fra i går"; "Intet nyt.", not "Der er ikke noget nyt." Buttons are a verb plus an object at most ("Slet planen", "Se nyt"). Headings and labels are a few words. Hints are one short sentence. No explaining why, no addressing the reader with "du" unless the sentence fails without it, no filler words ("nu", "her", "bare"). Sentence case, no all caps, no em dashes. When unsure, cut words until it stops making sense, then add one back.
+
 ## Changelog: every change
 
 Every push to `main` deploys, so users get a change as soon as it is pushed. In the same commit as any change a user can notice, add a bullet under `## Næste version` at the top of `CHANGELOG.md`, in a `### Nyt`, `### Ændret` or `### Rettet` group. This includes database and chat changes users notice, even though the schema lives in another repo.

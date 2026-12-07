@@ -3,7 +3,7 @@ import { Bell } from './icons'
 import { Sheet } from './Sheet'
 import type { Release } from './changelog'
 import { displayName } from './recipeText'
-import { ratingTitle } from './ratingPrompt'
+import { dinnerDay } from './ratingPrompt'
 import type { Slot } from './types'
 
 export function BellButton({ count, onClick }: { count: number; onClick: () => void }) {
@@ -32,17 +32,8 @@ export function NotificationsSheet({ news, ratings, today, onNews, onRate, onSki
 }) {
   return (
     <Sheet onClose={onClose} title="Notifikationer" className="pop" style={bellAnchor()}>
-      {!news && ratings.length === 0 && <p className="hint">Der er ikke noget nyt.</p>}
+      {!news && ratings.length === 0 && <p className="hint">Intet nyt.</p>}
       <ul className="notif-list">
-        {ratings.map((slot) => (
-          <li key={slot.date} className="notif new rate">
-            <button className="notif-open" onClick={() => onRate(slot)}>
-              <strong>{ratingTitle(slot.date, today)}</strong>
-              <span className="hint">{[slot.main, slot.side].filter((r) => r !== null).map((r) => displayName(r.name)).join(' + ')}</span>
-            </button>
-            <button className="link-btn notif-skip" onClick={() => onSkip(slot.date)}>Spring over</button>
-          </li>
-        ))}
         {news && (
           <li className="notif new news">
             <div>
@@ -54,6 +45,15 @@ export function NotificationsSheet({ news, ratings, today, onNews, onRate, onSki
             </div>
           </li>
         )}
+        {ratings.map((slot) => (
+          <li key={slot.date} className="notif new rate">
+            <button className="notif-open" onClick={() => onRate(slot)}>
+              <strong>Bedøm opskrift</strong>
+              <span className="hint">{dinnerDay(slot.date, today)}: {[slot.main, slot.side].filter((r) => r !== null).map((r) => displayName(r.name)).join(' + ')}</span>
+            </button>
+            <button className="link-btn notif-skip" onClick={() => onSkip(slot.date)}>Spring over</button>
+          </li>
+        ))}
       </ul>
     </Sheet>
   )

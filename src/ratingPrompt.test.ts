@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDue, needsRating, pendingRatings, ratingTab, ratingTitle } from './ratingPrompt'
+import { isDue, needsRating, pendingRatings, ratingTab, dinnerDay } from './ratingPrompt'
 import type { Recipe, Slot } from './types'
 
 const at = (iso: string) => new Date(iso)
@@ -67,13 +67,13 @@ describe('pending ratings', () => {
 
 describe('bell entry', () => {
   it('names the dinner by how long ago it was', () => {
-    expect(ratingTitle('2026-12-08', '2026-12-08')).toBe('Bedøm aftensmaden fra i aften')
-    expect(ratingTitle('2026-12-07', '2026-12-08')).toBe('Bedøm aftensmaden fra i går')
-    expect(ratingTitle('2026-12-06', '2026-12-08')).toBe('Bedøm aftensmaden fra søndag')
-    expect(ratingTitle('2026-12-02', '2026-12-08')).toBe('Bedøm aftensmaden fra onsdag')
+    expect(dinnerDay('2026-12-08', '2026-12-08')).toBe('I aften')
+    expect(dinnerDay('2026-12-07', '2026-12-08')).toBe('I går')
+    expect(dinnerDay('2026-12-06', '2026-12-08')).toBe('Søndag')
+    expect(dinnerDay('2026-12-02', '2026-12-08')).toBe('Onsdag')
   })
   it('says last week when the weekday is the same as today', () => {
-    expect(ratingTitle('2026-12-01', '2026-12-08')).toBe('Bedøm aftensmaden fra sidste tirsdag')
+    expect(dinnerDay('2026-12-01', '2026-12-08')).toBe('Sidste tirsdag')
   })
   it('opens the side when only the side is left', () => {
     expect(ratingTab(slot('2026-12-07', r(null), r(null)))).toBe('main')
