@@ -5,320 +5,319 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Flyt eller byt middage.
-- Skub resten af planen en dag.
-- Fjern middagen i et forslag.
-- Tilføj middag på fri dag.
-- Flere dage i planen.
-- Påmindelser under Indstillinger.
-- Påmindelse om optøning og forberedelse.
-- Påmindelse dagen før madplanen.
-- Påmindelse om at bedømme aftensmad.
-- Besked om ændret madplan.
-- Besked om nye varer.
+- Flyt en middag til en anden aften, eller byt to middage.
+- Skub en dag rykker middagen og resten af madplanen en aften.
+- Fjern en middag fra en madplan, der ikke er klar endnu.
+- Tilføj en middag på en fri aften i madplanen.
+- Flere dage forlænger en madplan med flere aftener.
+- Slå påmindelser på telefonen til og fra under Indstillinger.
+- Påmindelse, når fisk skal tø op, eller en ret skal forberedes.
+- Påmindelse dagen før en madplan starter, hvis intet er købt.
+- Påmindelse om at bedømme aftensmaden to timer efter spisetid.
+- Besked, når en anden gør en madplan klar.
+- Besked, når andre tilføjer varer til fælles lister.
 
 ### Ændret
-- Oversigt over planer.
-- Flyt erstatter træk.
-- Kortere tekster.
-- Nyt app-ikon.
-- Ensartede navne, fx Ny madplan og Spørg Claude.
-- Ret listen åbner fra prikkerne.
-- Slet planen ligger under Ret.
-- Tydeligere chat.
-- Høje billeder beskæres ikke.
-- Høje billeder ved siden af opskriften på computer.
-- Ikoner for portioner og sæson i opskrifter.
-- Notifikationer under klokken på computer.
-- Bedøm opskrift ligger under klokken.
-- Påmindelser om middage fra den seneste uge.
-- Bedømmelser viser ugedag og dato.
-- Læste notifikationer gemmes til de fjernes.
-- Chatknappen skjules ved scroll.
-- Kategori ligger under Filtre.
-- Filtre gælder først ved Vis.
-- Fjern ingredienser med krydset i Filtre.
-- Nyt bedømmelsesvindue.
+- Pilen tilbage på Madplan viser en oversigt over alle madplaner.
+- Middage flyttes med Flyt i stedet for at trække dem.
+- Kortere og enklere tekster i hele appen.
+- Nyt app-ikon med en tallerken.
+- Ensartede navne i hele appen, fx Ny madplan og Spørg Claude.
+- Prikkerne ved en liste åbner Ret listen direkte.
+- Slet planen ligger nederst i madplanen, når du trykker Ret i planen.
+- Spørg Claude har fået et tydeligere udseende med farvet top.
+- Høje opskriftsbilleder vises hele uden at blive beskåret.
+- På computer står høje billeder ved siden af opskriften.
+- Opskrifter viser portioner og sæson med ikoner.
+- På computer åbner notifikationer i en lille boks under klokken.
+- Klokken, ikke Madplan, beder jer bedømme middage fra den seneste uge.
+- Bedømmelser under klokken viser middagens ugedag og dato.
+- Læste notifikationer bliver grå og står, til du fjerner dem.
+- Bedøm åbner et vindue med stjerner og kommentar til hver ret.
+- Chatknappen gemmer sig, mens du scroller ned.
+- Kategori vælges under Filtre i Opskrifter.
+- Ændringer i Filtre gælder først, når du trykker Vis.
+- Fjern en valgt ingrediens med krydset i Filtre.
 
 ## 0.14.0 - 2026-12-07
 
-Planer på datoer og bedømmelse efter hver middag.
+Madplaner ligger på datoer, og hver middag kan bedømmes bagefter.
 
 ### Nyt
-- Personlige bedømmelser med kommentar.
-- Skjul retter.
-- Skjulte retter under Indstillinger.
-- Chatten kender jeres favoritter.
-- Listetyper med ikon, fx Gaver.
-- Gruppér indkøb efter opskrift.
-- Træk ned for at opdatere lister.
-- Planer med valgfrit antal middage.
-- Vælg aftener i en kalender.
-- Erstat en middag.
-- Alle klar planer på indkøbslisten.
-- Bedøm middage på Madplan.
-- Spisetid under Indstillinger.
-- Bedøm tidligere planer.
+- Bedøm retter hver for sig med en kort kommentar, som familien kan se.
+- Skjul en ret, så den ikke bliver foreslået igen.
+- Skjulte retter står under Indstillinger og kan vises igen.
+- Chatten kender jeres favoritter og undgår retter, nogen ikke kunne lide.
+- Lister har en type med ikon, fx Gaver eller Husprojekter.
+- Indkøbslisten kan grupperes efter opskrift, så I handler én ret ad gangen.
+- Træk ned på mobilen for at opdatere listerne.
+- En madplan kan have så mange middage, I vil, og springe aftener over.
+- Vælg aftenerne til en ny madplan i en kalender.
+- Ny madplan kan erstatte middagen på en aften, der allerede er planlagt.
+- Indkøbslisten samler varer fra alle madplaner, der er klar.
+- Bedøm aftensmaden direkte på Madplan.
+- Vælg under Indstillinger, hvornår I spiser.
+- Fold tidligere madplaner ud og bedøm deres middage.
 
 ### Ændret
-- Planer følger datoer, ikke uger.
-- Uge hedder Madplan.
-- Kommende planer under hinanden.
-- Dage ved navn på indkøbslisten, fx tor 10.
-- Bedømmelse efter hver middag, ikke hver uge.
-- Forslag tjekker planerne før og efter.
-- Stjerner styrer ikke forslag.
-- Filtre samlet under Filtre på computer.
-- Søg ingredienser i filtrene.
-- Stort billede øverst i opskrifter.
-- Bedømmelse under fremgangsmåden.
-- Små billeder vises skarpt.
-- Opskrifter hopper ikke under indlæsning.
-- Tydeligere tilbehør på mobil.
-- Faste navne i bundmenuen på computer.
-- Tilføj varer øverst på listen på computer.
-- Gruppér efter erstatter Sortér efter butik.
-- Forslag fra lister af samme type.
-- Listestatus kun ved fejl.
+- Madplaner ligger på datoer i stedet for uger.
+- Fanen Uge hedder Madplan.
+- Madplan viser alle kommende madplaner under hinanden, uden ugevælger.
+- Indkøbslisten nævner dagene ved navn og dato, fx tor 10.
+- Hver middag bedømmes for sig i stedet for hele ugen.
+- Forslag til en ny madplan tager højde for madplanerne før og efter.
+- Stjerner påvirker ikke længere, hvilke retter der bliver foreslået.
+- På computer er filtrene i Opskrifter samlet bag knappen Filtre.
+- Ingredienser i filtrene vælges fra en søgeliste.
+- Opskrifter viser billedet stort øverst.
+- Bedømmelsen står under fremgangsmåden i opskriften.
+- Små opskriftsbilleder vises skarpt i stedet for strakt.
+- Opskrifter hopper ikke længere rundt, mens de henter.
+- Tilbehør er tydeligere på dagens kort på mobilen.
+- På computer står navnene altid under ikonerne i bundmenuen.
+- På computer tilføjer du varer i feltet øverst på listen.
+- Gruppér efter i Ret listen erstatter Sortér efter butik.
+- Forslag til varer kommer fra lister af samme type.
+- Listerne viser kun status, når noget er galt, fx uden net.
 
 ### Rettet
-- Bundmenuen går ud til kanten.
-- Lister genopretter forbindelsen selv.
+- Bundmenuen på computer går helt ud til kanten.
+- Listerne genopretter selv forbindelsen og henter ændringer, du gik glip af.
 
 ## 0.13.0 - 2026-12-07
 
-Private lister og mere overskuelige opskrifter.
+Private lister, som kun du kan se, og opskrifter der er lettere at læse.
 
 ### Nyt
-- Private lister.
+- Lister kan være private eller delte, og private følger med dig.
 
 ### Ændret
-- Tydeligere ingrediensgrupper.
-- Tilbage-pil altid på listen.
-- Ret, del og slet fra oversigten.
+- Ingredienser i opskrifter står i tydelige grupper.
+- Pilen tilbage til oversigten står altid øverst på en liste.
+- Ret, del og slet en liste direkte fra oversigten over lister.
 
 ## 0.12.0 - 2026-12-06
 
-Ingrediensgrupper, listeoversigt og nyt app-ikon.
+Ingredienser i grupper, en oversigt over lister og nyt app-ikon.
 
 ### Nyt
-- Ingrediensgrupper som på opskriftssiden.
-- Valgfrie varer markeret med evt.
-- Oversigt over alle lister.
+- Ingredienser i opskrifter er delt op som på siden, fx Chiliolie og Wrap.
+- Valgfrie varer uden mængde står med evt. på indkøbslisten.
+- Lister åbner på en oversigt over alle lister med fremskridt.
 
 ### Ændret
-- Kortere tekster i Ny plan.
-- Fravalg kun under Indstillinger.
-- Tilføj virker på computer; tryk /.
-- Tilføjede varer bliver stående med flueben.
-- Forklaringer bag info-ikoner.
+- Ny plan har kortere tekster og info om tilbehør.
+- Ugens fravalg er væk fra Ny plan; fravalg sættes under Indstillinger.
+- Tilføj og søgning virker også på computer; tryk / for at tilføje.
+- Tilføjede varer bliver stående i søgningen med et flueben.
+- Forklaringer ligger bag små info-ikoner, fx ved Fisk fra frost.
 - Undgår altid hedder Ekskluderede ingredienser.
-- Nyt app-ikon.
-- Ens sidetitler på alle faner.
-- Nye ikoner i bundmenuen.
+- Nyt app-ikon i appens grønne og lyserøde farver.
+- Sidetitlen står samme sted og i samme størrelse på alle faner.
+- Bundmenuen har nye ikoner og viser kun navnet på den valgte fane.
 
 ### Rettet
-- Tid og antal vises ikke som ingredienser.
-- Ens knapper i mørk tilstand.
-- Felter og kontakter i mørk tilstand.
-- "1 vare ryddet", ikke "1 varer".
-- Forslag hopper ikke, også offline.
-- Tilføj blinker ikke.
-- Chiliflager og flagesalt samlet.
-- Kokosmælk under Kolonial.
-- Appen åbner på sidst sete uge.
-- Stavefejl i opskrifter.
-- Navnefeltet på smalle skærme.
+- Tid og antal står ikke længere som ingredienser i ældre opskrifter.
+- Valgte knapper er tydelige og ens i mørk tilstand.
+- Felter og kontakter ser rigtige ud i mørk tilstand.
+- Rydder du én købt vare, står der "1 vare ryddet", ikke "1 varer".
+- Forslag kommer med det samme og hopper ikke rundt, også uden net.
+- Tilføj blinker ikke længere, når den åbner.
+- Chiliflager og flagesalt samles under ét navn på listen.
+- Kokosmælk og kondenseret mælk ligger under Kolonial.
+- Appen åbner på den kommende uge, du sidst så.
+- Stavefejl i opskrifter er rettet, fx "chiliflager".
+- Navnefeltet i Indstillinger står rigtigt på smalle skærme.
 
 ## 0.11.0 - 2026-12-06
 
-Hurtigere tilføjelse og nye afsnit på listen.
+Hurtigere at tilføje varer, nye afsnit på listen og fisk på frost.
 
 ### Nyt
-- Sorter af samme vare samlet.
-- Fisk på frost med optø-påmindelse.
+- Sorter af samme vare står samlet på listen, fx tomater.
+- Indstilling for fisk på frost, med påmindelse om at tø dem op.
 
 ### Ændret
-- Nye afsnit: Køl, Ost og Frost.
-- Tættere rækker.
-- Tilføj i fuld skærm, flere varer i træk.
-- Forslag viser, hvad der er på listen.
-- Forslag med jeres sædvanlige mængde.
-- Relaterede varer i forslag.
-- Forslag efter hvad I oftest køber.
-- Købt foldet sammen.
+- Nye afsnit på listen: Køl, Ost og Frost.
+- Tættere rækker på listen, med retterne på én linje.
+- Tilføj åbner i fuld skærm og bliver åben, så du kan tilføje flere varer.
+- Forslag viser, hvad der allerede er på listen; tryk igen for at fjerne.
+- Forslag har jeres sædvanlige mængde, fx "Sødmælk, 2 l".
+- Forslag viser relaterede varer, fx letmælk til sødmælk.
+- Forslag sorteres efter, hvad I oftest køber.
+- Købte varer foldes sammen; tryk på en for at sætte den på igen.
 
 ### Rettet
-- Forslag passer til det skrevne.
+- Forslag passer til det, du skriver, fx ikke yoghurt for "sødm".
 
 ## 0.10.0 - 2026-12-06
 
-Lister erstatter indkøbslisten, delt live.
+Lister erstatter indkøbslisten, med flere lister der deles live.
 
 ### Nyt
-- Flere lister, fx Indkøb og Byggemarked.
-- Mængder forstås, fx "2 l mælk".
-- Forslag fra det, I plejer at købe.
-- Se hvem der tilføjede og købte.
-- Fortryd afkrydsning og rydning.
-- Lister virker live og offline.
-- Madplanens varer kommer på Indkøb.
-- Vælg det, I allerede har.
-- Byttede retter giver kun nye varer.
+- Lav flere lister, fx Indkøb og Byggemarked.
+- Skriv "2 l mælk", og listen forstår mængden.
+- Forslag til varer ud fra det, I plejer at købe.
+- Se hvem der tilføjede og købte hver vare.
+- Fortryd, når du har krydset af eller ryddet købte varer.
+- Listerne opdateres live hos alle og virker uden net.
+- Madplanens varer kommer på listen Indkøb, når planen er klar.
+- Vælg det, I allerede har, før resten kommer på listen.
+- Byttes en ret, kommer kun de nye varer på listen.
 
 ### Ændret
-- Nyheder i farvede afsnit.
-- Lister har egen fane.
-- Varer viser dag og ret.
-- Egne og madplanens varer på én linje.
+- Nyheder er delt i farvede afsnit for Nyt, Ændret og Rettet.
+- Lister har sin egen fane i stedet for et skift under Uge.
+- Varer fra madplanen viser dagene og retterne, de skal bruges til.
+- Egne varer lægges sammen med madplanens samme vare på én linje.
 
 ### Rettet
-- Dåser og gram lagt sammen.
-- Flåede tomater under Kolonial.
-- Flertal ved flere pakker.
-- Bønner efter slags.
-- Intet mellemrum før komma.
-- Ental og flertal som i butikken.
-- Tørrede og kogte bælgfrugter hver for sig.
-- Krydderurter samlet i bundter.
+- Dåser og gram af samme vare lægges sammen, fx hakkede tomater.
+- Flåede og mosede tomater står under Kolonial.
+- Flere pakker står i flertal, fx "2 dåser".
+- Bønner står efter slags, fx sorte, hvide og kidneybønner.
+- Intet mellemrum før komma i mængder.
+- Varer står i ental eller flertal som i butikken, fx Agurk og Kartofler.
+- Tørrede og kogte kikærter og bønner står hver for sig.
+- Lidt dild eller basilikum bliver til ét bundt på listen.
 
 ## 0.9.0 - 2026-12-06
 
-Forberedelse på dagens kort og grønnere tema.
+Forberedelse står på dagens kort, og det lyse tema er grønnere.
 
 ### Nyt
-- Timeglas ved forberedelse.
-- Nyheder øverst i Indstillinger.
-- Appen opdaterer sig selv.
+- Timeglas på dagens kort, når retten eller tilbehøret skal forberedes.
+- Nyheder om appen står øverst i Indstillinger.
+- Appen opdaterer sig selv, når du åbner den igen.
 
 ### Ændret
-- Kortere hjælpetekster.
-- Mindre opskriftsbillede.
-- Kortere tilbehørslink.
-- Tydeligere knapper.
-- Tilpas ugen som knap på computer.
-- Fisk som fileter med vægt.
-- Opskriftens ord ved uspecifikke varer.
-- Indstillinger: Familie, Madplan og Appen.
-- Flere basisvarer under Har du nok af.
-- Kildevægt forklaret.
-- Grønnere lyst tema.
-- Visningsskift ved ugerne på computer.
-- Forberedelse som første trin.
+- Hjælpetekster i appen er kortere.
+- Mindre billede i opskriften, ved siden af titlen.
+- Link til tilbehøret står som "Tilbehør: ...".
+- Knapper og valg har tydeligere kant og skygge.
+- På computer er boksen med ønsker blevet til knappen Tilpas ugen.
+- Fisk vises som fileter med vægt, fx "3 fileter, ca. 400 g".
+- Uspecifikke varer som krydderurter viser opskriftens egne ord.
+- Indstillinger er delt i Familie, Madplan og Appen.
+- Har du nok af? omfatter flere basisvarer, fx olie, bouillon og hvidløg.
+- Opskriftskilder forklarer, hvordan vægten af hver side regnes ud.
+- Det lyse tema har grønnere baggrund, hvide kort og mørkegrøn menu.
+- På computer står skiftet mellem Madplan og Indkøbsliste ved ugerne.
+- Forberedelse står som første trin i opskriftens fremgangsmåde.
 
 ### Rettet
-- Liste efter ret i dagenes rækkefølge.
-- Stavefejl i forberedelsesnoter.
-- Konserves under Kolonial.
+- Indkøbslisten efter ret følger dagenes rækkefølge.
+- Stavefejl i forberedelsesnoter er rettet, fx "Råsyl".
+- Konserves som soltørrede tomater står under Kolonial.
 
 ## 0.8.0 - 2026-12-06
 
-Roligere farver og hele ugen på computer.
+Roligere farver, og på computer ser du hele ugen på én gang.
 
 ### Ændret
-- Grønt og pink lyst tema.
-- Dæmpede kostfarver.
-- Hele ugen på én række på computer.
+- Lyst tema har fået de samme grønne og pink farver som mørkt tema.
+- Kostfarverne på dagene er dæmpet til en tynd kant og et lille mærke.
+- På computer står alle ugens dage side om side.
 
 ### Rettet
-- Boller og brød efter antal personer.
-- "ca." og "strøget" mængder på indkøbslisten.
-- Ribs er bær.
-- Paprika under krydderier.
-- Linser og bønner hver for sig.
-- Kviste af krydderurter under frugt og grønt.
+- Boller og brød følger antal personer, så børn også får en hel.
+- Mængder som "ca. 200 g" og "1 strøget spsk." kommer med på indkøbslisten.
+- Ribs er bær, ikke kød, og står under frugt og grønt.
+- Paprika står under krydderier, og røget og sød paprika hver for sig.
+- Linser og bønner står hver for sig efter slags.
+- En kvist timian, rosmarin eller oregano står under frugt og grønt.
 
 ## 0.7.0 - 2026-12-06
 
-Appen viser, hvad der er nyt.
+Appen fortæller selv, når der er kommet noget nyt.
 
 ### Nyt
-- **Nyheder** under klokken og i Indstillinger.
+- **Nyheder**: klokken viser nye versioner, og alle versioner står i Indstillinger.
 
 ## 0.6.0 - 2026-12-06
 
-Vælg, hvor tit hver opskriftsside foreslås.
+Vælg selv, hvor tit hver opskriftsside kommer med i forslagene.
 
 ### Nyt
-- **Opskriftskilder** under Indstillinger.
-- Tjekliste for køkkengrej.
-- Forklaring på skjulte retter.
+- **Opskriftskilder** under Indstillinger: Aldrig, Mindre, Normal eller Mere for hver side.
+- Køkkengrej som bagepapir står på en tjekliste i stedet for på indkøbslisten.
+- En skjult ret forklarer, hvorfor den er skjult, fx fordi den er en kopi.
 
 ### Rettet
-- Strengere pescetar.
-- Friske krydderurter under frugt og grønt.
-- Opskrifter gennemgået og rettet.
+- Pescetar betyder fisk eller skaldyr, og resten skal være vegetarisk.
+- Frisk timian, rosmarin og salvie står under frugt og grønt.
+- Opskrifterne er gået igennem for forkerte mængder, kopier og sider uden opskrift.
 
 ## 0.5.0 - 2026-12-06
 
-Ny chat og klogere indkøbsliste.
+En ny chat, der viser hvad den laver, og en klogere indkøbsliste.
 
 ### Nyt
-- Chatten viser fremskridt.
-- Fortryd hver ændring.
-- Nye indstillinger bytter kun det nødvendige.
-- Tællelige varer i flertal.
-- Citronsaft tæller som citroner.
-- Fløde og mælk købt samlet.
+- Chatten viser undervejs, hvad den laver.
+- Hver ændring fra chatten kan fortrydes for sig.
+- Nye indstillinger for ugen bytter kun de retter, der ikke længere passer.
+- Indkøbslisten skriver tællelige varer i flertal, fx citroner.
+- Citronsaft og -skal tæller som hele citroner på indkøbslisten.
+- Fløde og mælk købes samlet på indkøbslisten.
 
 ### Rettet
-- Chatten forstår kostkrav pr. uge.
-- Chatten kan bytte en beholdt dag.
-- Roligere ugeside.
-- Mørke systembjælker.
-- Krydderurter i bundter, skeer i dl.
-- Hele stege fordobles ikke.
-- Mærke efter hovedprotein.
-- Valgt uge huskes.
+- Chatten regner kostkrav som antal dage i ugen.
+- Chatten kan bytte en beholdt dag, når du nævner den.
+- Ugesiden siger hver ting én gang og er roligere.
+- Den installerede app har mørke systembjælker og startskærm.
+- Krydderurter samles i bundter, og skeer lægges sammen i dl.
+- En hel steg fordobles ikke for en større familie.
+- En rets mærke følger dens hovedprotein.
+- Appen husker den valgte uge, når siden genindlæses.
 
 ## 0.4.0 - 2026-12-05
 
-Stjerner, tilbehør og dage der kan flyttes.
+Stjerner til retterne, tilbehør på hver dag og dage, der kan flyttes.
 
 ### Nyt
-- 1-5 stjerner.
-- Tilbehør pr. dag.
-- Træk dage rundt.
-- Arbejdstid og tid i alt.
-- Note ved forberedelse.
-- Flere ingredienser i filtre.
+- Giv retter 1-5 stjerner, som styrer, hvor tit retten kommer med.
+- Tilføj eller fjern tilbehør på hver dag i ugen.
+- Træk dagene rundt for at ændre rækkefølgen.
+- Opskrifter viser arbejdstid og tid i alt.
+- En note fortæller, når noget skal forberedes dagen før.
+- Vælg flere ingredienser i filtrene under Opskrifter.
 
 ### Ændret
-- Filtre i ark på mobil.
+- Filtrene under Opskrifter åbner i et ark på mobilen.
 
 ### Rettet
-- Tilbage lukker ark og chat.
-- Mængder beholder enhed.
-- Søgeresultater bliver stående.
+- Tilbage-knappen lukker et åbent ark eller chatten i stedet for at forlade siden.
+- Mængder på indkøbslisten beholder deres enhed.
+- Søgeresultater bliver stående, mens en ny søgning henter.
 
 ## 0.3.0 - 2026-12-05
 
-Kostdage, sæsonforslag og billeder.
+Kostdage, forslag efter sæson og billeder af retterne.
 
 ### Nyt
-- Vegetar-, vegan- og fiskedage.
-- Sæsonforslag.
-- Ingredienser at bruge eller undgå.
-- Skjulte retter kan byttes.
-- Billeder af retterne.
+- Vælg vegetar-, vegan- og fiskedage i ugen.
+- Forslag til retter med det, der er i sæson.
+- Vælg ingredienser, ugen skal bruge eller undgå.
+- Skjulte retter i en plan vises og kan byttes med ét tryk.
+- Billede af hver ret fra opskriftssiden.
 
 ### Ændret
-- Familie hedder Indstillinger.
-- Kompakt ugeoversigt på mobil.
+- Fanen Familie hedder Indstillinger.
+- Mere kompakt ugeoversigt på mobilen.
 - Mørkere tema.
 
 ## 0.2.0 - 2026-12-05
 
-Søg opskrifter og planlæg med Claude.
+Søg i alle opskrifter, og planlæg ugen sammen med Claude.
 
 ### Nyt
-- Søg i alle opskrifter.
-- Indkøbsliste under Uge.
-- Claude-chat.
-- Planlæg 12 uger frem.
-- Slet en uge.
-- Notifikationer.
+- Søg i alle opskrifter med filtre under Opskrifter.
+- Indkøbslisten ligger under Uge og kan vises efter kategori eller ret.
+- Planlæg ugen i en chat med Claude.
+- Planlæg op til 12 uger frem.
+- Slet en planlagt uge.
+- Notifikationer under klokken.
 
 ## 0.1.0 - 2026-12-05
 
-Første version: familier, ugeplan og indkøbsliste.
+Første version: familier, ugeplan med aftensmad og indkøbsliste.
