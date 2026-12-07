@@ -4,6 +4,15 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Nyt
+- Bedømmelser er personlige, med en kort kommentar, og alle kan se dem.
+- Skjul en ret, I ikke vil have; den foreslås ikke igen.
+- Chatten kan finde jeres favoritter og undgå retter, nogen ikke kunne lide.
+
+### Ændret
+- Stjerner påvirker ikke længere forslagene; brug Skjul til retter, I ikke vil have.
+- Retter med én stjerne er skjult, og gamle bedømmelser er nulstillet.
+
 ## 0.13.0 - 2026-12-07
 
 Private lister, som kun du kan se, og opskrifter der er lettere at læse.

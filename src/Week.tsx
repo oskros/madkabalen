@@ -243,7 +243,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
         />
       )}
       {sheet && typeof sheet === 'object' && 'review' in sheet && (
-        <ReviewSheet week={sheet.review} household={household} onClose={() => {
+        <ReviewSheet week={sheet.review} onClose={() => {
           setSheet(null)
           onRated()
           state.reload()

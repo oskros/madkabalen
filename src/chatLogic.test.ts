@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyDishes, historyText, offSources, replaceDish, toolStatus, weekSummary, withoutOffSources,
-  type Day, type Dish, type Found,
+  budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, historyDishes, historyText, offSources, ratingsText, replaceDish, toolStatus, weekSummary, withoutOffSources,
+  type Day, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
 
 describe('costMicroUsd', () => {
@@ -161,5 +161,37 @@ describe('withoutOffSources', () => {
     const dishes = [{ id: 'a', host: 'mummum.dk' }, { id: 'b', host: 'nemlig.com' }, { id: 'c', host: null }]
     expect(withoutOffSources(dishes, ['mummum.dk']).map((d) => d.id)).toEqual(['b', 'c'])
     expect(withoutOffSources(dishes, undefined)).toEqual(dishes)
+  })
+})
+
+describe('ratingsText', () => {
+  const line = (p: Partial<RatingLine>): RatingLine => ({
+    recipe_id: 'r', recipe_name: 'Ret', meal_type: 'main', name: 'Anna', rating: 3, comment: null, avg_rating: '3.0', rating_count: 1, ...p,
+  })
+  const rows = [
+    line({ recipe_id: 'lasagne', recipe_name: 'Lasagne', name: 'Anna', rating: 5, comment: 'Børnene   elskede den', avg_rating: '4.33', rating_count: 6 }),
+    line({ recipe_id: 'lasagne', recipe_name: 'Lasagne', name: 'Bo', rating: 4, avg_rating: '4.33', rating_count: 6 }),
+    line({ recipe_id: 'ris', recipe_name: 'Ris', meal_type: 'side', name: 'Bo', rating: 4 }),
+    line({ recipe_id: 'kage', recipe_name: 'Kage', meal_type: 'dessert', name: 'Anna', rating: 4 }),
+    line({ recipe_id: 'lever', recipe_name: 'Lever', name: 'Bo', rating: 1, comment: 'Aldrig igen' }),
+  ]
+  it('groups each dish with every member, the comment and the public average', () => {
+    const { text } = ratingsText(rows, {})
+    expect(text.split('\n')[0]).toBe('lasagne | Lasagne | hovedret | Anna 5★ "Børnene elskede den", Bo 4★ | alle: 4,3 (6)')
+    expect(text.split('\n')).toHaveLength(4)
+  })
+  it('keeps only favourites or only dislikes when asked', () => {
+    expect(ratingsText(rows, { min_stars: 4 }).picked.map((p) => p.id)).toEqual(['lasagne', 'ris'])
+    expect(ratingsText(rows, { max_stars: 2 }).text).toBe('lever | Lever | hovedret | Bo 1★ "Aldrig igen" | alle: 3,0 (1)')
+  })
+  it('offers only mains and sides for replace_dish', () => {
+    expect(ratingsText(rows, {}).picked).toEqual([{ id: 'lasagne', part: 'main' }, { id: 'ris', part: 'side' }, { id: 'lever', part: 'main' }])
+  })
+  it('ignores nonsense star limits and says when nothing matches', () => {
+    expect(ratingsText(rows, { min_stars: 9 }).picked).toHaveLength(3)
+    expect(ratingsText([], {}).text).toBe('Ingen i familien har bedømt retter, der passer.')
+  })
+  it('has its own status line', () => {
+    expect(toolStatus('recipe_ratings', {})).toBe('Ser på jeres bedømmelser…')
   })
 })

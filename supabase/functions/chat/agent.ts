@@ -1,8 +1,8 @@
 import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyDishes, historyText, hostOf, replaceDish, toolStatus, weekIds, weekSummary, withoutOffSources,
-  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type Snap, type Usage,
+  addUsage, changesBetween, cleanHost, cleanWords, editsSince, historyDishes, historyText, hostOf, ratingsText, replaceDish, toolStatus, weekIds, weekSummary, withoutOffSources,
+  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Snap, type Usage,
 } from './logic.ts'
 import { clampDiet } from './diet.ts'
 
@@ -39,7 +39,7 @@ const SYSTEM = `Du retter en families ugentlige madplan i en chat. Opskrifterne 
 Sådan arbejder du:
 1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele ugen, også beholdte dage.
 2. Spørgsmål, tak og småsnak: svar ud fra ugeplanen uden værktøjer.
-3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang.
+3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
 4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af ugen.
 6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal dage i ugen, ikke bestemte dage, og retterne må stå på hvilken som helst dag. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får ugen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Ugen har nu 1 af 2 vegetardage" og tilbyd at gøre en anden dag vegetar.
@@ -82,6 +82,18 @@ const TOOLS = [
         recipe_id: { type: 'string' },
       },
       required: ['day', 'part', 'recipe_id'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'recipe_ratings',
+    description: 'Familiemedlemmernes egne bedømmelser (1-5 stjerner) og kommentarer, med snit og antal fra alle brugere. Brug kun værktøjet når beskeden spørger efter favoritter, noget "vi har elsket", eller vil undgå retter nogen ikke kunne lide. Ellers planlæg som normalt uden det; bedømmelser styrer ikke forslagene. Returnerer linjer: id | navn | hovedret/tilbehør | navn og stjerner med kommentar | alle: snit (antal). Retterne kan bruges direkte i replace_dish.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        min_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav mindst så mange stjerner, fx 4 for favoritter' },
+        max_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav højst så mange stjerner, fx 2 for retter der skal undgås' },
+      },
       additionalProperties: false,
     },
   },
@@ -144,6 +156,31 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (d.side) found.set(d.side.id, { dish: d.side, part: 'side' })
   }
 
+  let hiddenSet: Set<string> | null = null
+  const hiddenIds = async (): Promise<Set<string>> => {
+    if (hiddenSet) return hiddenSet
+    const { data, error } = await db.from('household_hidden_recipes').select('recipe_id')
+    if (error) throw error
+    hiddenSet = new Set(((data ?? []) as { recipe_id: string }[]).map((r) => r.recipe_id))
+    return hiddenSet
+  }
+
+  const ratings = async (input: Record<string, unknown>): Promise<string> => {
+    const { data, error } = await db.rpc('household_recipe_ratings')
+    if (error) throw error
+    const { text, picked } = ratingsText((data ?? []) as RatingLine[], input)
+    const fresh = picked.filter((p) => !found.has(p.id))
+    if (fresh.length) {
+      const { data: cards, error: cardsError } = await db.rpc('recipe_cards', { p_ids: fresh.map((p) => p.id) })
+      if (cardsError) throw cardsError
+      const hidden = await hiddenIds()
+      const partOf = new Map(fresh.map((p) => [p.id, p.part]))
+      const usable = ((cards ?? []) as (Row & { hidden?: boolean })[]).filter((r) => !r.hidden && !hidden.has(r.id)).map(toDish)
+      for (const dish of withoutOffSources(usable, settings.offSources)) found.set(dish.id, { dish, part: partOf.get(dish.id)! })
+    }
+    return text
+  }
+
   const search = async (input: Record<string, unknown>): Promise<string> => {
     const part: Part = input.part === 'side' ? 'side' : 'main'
     const words = cleanWords(input.words, 8)
@@ -159,12 +196,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (source) {
       const { data, error } = await db.rpc('browse_recipes', {
         p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
-        p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true, p_sort: 'rating', p_limit: 60,
+        p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true, p_sort: 'suggested', p_limit: 60,
       })
       if (error) throw error
+      const hidden = await hiddenIds()
       rows = shuffle((data ?? []) as Row[]).filter((r) => {
         const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
-        return !avoid.some((a) => text.includes(a))
+        return !hidden.has(r.id) && !avoid.some((a) => text.includes(a))
       })
     } else {
       const { data, error } = await db.rpc('plan_candidates', {
@@ -192,6 +230,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
 
   const run = async (name: string, input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
     if (name === 'search_recipes') return { text: await search(input), error: false }
+    if (name === 'recipe_ratings') return { text: await ratings(input), error: false }
     if (name === 'replace_dish') {
       const problem = replaceDish(week, input, found)
       return problem ? { text: problem, error: true } : { text: `OK.\n${weekSummary(week, original, need)}`, error: false }

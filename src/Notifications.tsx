@@ -114,7 +114,7 @@ export function NotificationsSheet({ reviews, news, onNews, onReview, onDismiss,
   )
 }
 
-export function ReviewSheet({ week, household, onClose }: { week: string; household: Household; onClose: () => void }) {
+export function ReviewSheet({ week, onClose }: { week: string; onClose: () => void }) {
   const [plan, setPlan] = useState<api.Plan | null>(null)
   const [given, setGiven] = useState<Record<string, number | null>>({})
   useEffect(() => {
@@ -123,11 +123,11 @@ export function ReviewSheet({ week, household, onClose }: { week: string; househ
   const dishes = plan ? plan.slots.map((s) => s.main).filter((r): r is Recipe => Boolean(r)) : []
   const give = (r: Recipe, n: number | null) => {
     setGiven((g) => ({ ...g, [r.id]: n }))
-    api.rate(household.id, r.id, n, null).catch(() => {})
+    api.rate(r.id, n).catch(() => {})
   }
   return (
     <Sheet onClose={onClose} label={`Bedøm uge ${weekNumber(week)}`} title={`Hvordan var uge ${weekNumber(week)}?`}>
-      <p className="hint">Flere stjerner: oftere i planen. Én stjerne: aldrig igen.</p>
+      <p className="hint">Din egen bedømmelse. Alle kan se den.</p>
       {!plan && <p className="hint">Henter…</p>}
       {dishes.map((r) => (
         <div className="review-row" key={r.id}>

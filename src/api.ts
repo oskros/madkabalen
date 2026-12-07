@@ -3,6 +3,7 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
+import type { RatingRow } from './ratings'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -219,12 +220,30 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
 }
 
-export async function rate(householdId: string, recipeId: string, rating: number | null, lastMade: string | null) {
+export async function rate(recipeId: string, rating: number | null, comment?: string | null) {
+  if (rating == null) {
+    check(await supabase.from('recipe_ratings').delete().eq('recipe_id', recipeId))
+    return
+  }
   check(
     await supabase
-      .from('recipe_feedback')
-      .upsert({ household_id: householdId, recipe_id: recipeId, rating, last_made: lastMade }, { onConflict: 'household_id,recipe_id' }),
+      .from('recipe_ratings')
+      .upsert({ recipe_id: recipeId, rating, ...(comment !== undefined ? { comment } : {}) }, { onConflict: 'user_id,recipe_id' }),
   )
+}
+
+export async function ratingsFor(recipeId: string): Promise<RatingRow[]> {
+  return check(await supabase.rpc('recipe_ratings_for', { p_recipe: recipeId })) as RatingRow[]
+}
+
+export async function hiddenForUs(recipeId: string): Promise<boolean> {
+  const rows = check(await supabase.from('household_hidden_recipes').select('recipe_id').eq('recipe_id', recipeId).limit(1))
+  return rows.length > 0
+}
+
+export async function setHidden(recipeId: string, hidden: boolean) {
+  if (hidden) check(await supabase.from('household_hidden_recipes').upsert({ recipe_id: recipeId }, { onConflict: 'household_id,recipe_id', ignoreDuplicates: true }))
+  else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))
 }
 
 export type ChatChange = { day: number; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string }
