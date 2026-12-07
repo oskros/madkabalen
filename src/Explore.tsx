@@ -11,7 +11,9 @@ import { Sheet } from './Sheet'
 import { Shelves } from './Shelves'
 import type { Recipe } from './types'
 import { capitalise } from './text'
+import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
+import { QUERY_MAX } from './limits'
 
 const mealTypes = [
   { value: '', label: 'Alle' },
@@ -22,7 +24,7 @@ const mealTypes = [
   { value: 'other', label: 'Andet' },
 ]
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
-const PAGE = 60
+const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
 const sorts = [
   { value: 'suggested', label: 'Forslag' },
@@ -203,7 +205,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       <div className="explore-top">
         <label className="search">
           <Search />
-          <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoFocus={Boolean(pick)} />
+          <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={QUERY_MAX} autoFocus={Boolean(pick)} />
         </label>
         <button className="btn filter-btn" onClick={() => setDraft(applied)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
           <Sliders />Filtre

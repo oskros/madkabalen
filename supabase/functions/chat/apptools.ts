@@ -1,9 +1,10 @@
 import {
-  capitalise, cleanItemNames, dinnerRange, listText, matchItems, parseAmount, pickList, recipeText, settingsPatch,
+  ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, dinnerRange, listText, matchItems, parseAmount, pickList, recipeId, recipeText, settingsPatch,
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
-import { cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, timeFact, type Dish, type Found, type Part } from './logic.ts'
+import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, listVerb, timeFact, WORD_MAX, WORD_MIN, type Dish, type Found, type Part } from './logic.ts'
 import { allergyOrder } from './allergies.ts'
+import { capitalise } from '../_shared/text.ts'
 import { avoidsAll, foodGroupOrder, presetGroups } from './diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
@@ -109,8 +110,8 @@ export const APP_TOOLS = [
       type: 'object',
       properties: {
         dinner_time: { type: 'string', description: `Vi spiser kl., TT:MM i hele eller halve timer, ${dinnerRange}` },
-        adults: { type: 'integer', minimum: 1, maximum: 12 },
-        child_ages: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 17 }, description: 'Alle børns alder i år, hele listen' },
+        adults: { type: 'integer', minimum: 1, maximum: ADULTS_MAX },
+        child_ages: { type: 'array', items: { type: 'integer', minimum: 0, maximum: CHILD_AGE_MAX }, description: 'Alle børns alder i år, hele listen' },
         frozen_fish: { type: 'boolean', description: 'Fisk fra frost' },
         diet: {
           type: 'string', enum: ['all', 'pescetarian', 'vegetarian', 'vegan'],
@@ -177,7 +178,7 @@ export function appTools(env: AppEnv) {
   }
 
   const findRecipes = async (input: Record<string, unknown>): Promise<string> => {
-    const query = typeof input.query === 'string' && input.query.trim().length >= 2 ? input.query.trim().toLowerCase().slice(0, 40) : null
+    const query = typeof input.query === 'string' && input.query.trim().length >= WORD_MIN ? input.query.trim().toLowerCase().slice(0, WORD_MAX) : null
     const ingredients = cleanWords(input.ingredients, 4)
     const mealType = MEAL_TYPES.includes(input.meal_type as string) ? (input.meal_type as string) : 'main'
     const maxMinutes = cleanMaxMinutes(input.max_minutes)
@@ -186,7 +187,7 @@ export function appTools(env: AppEnv) {
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
       p_query: query, p_ingredients: ingredients.length ? ingredients : null, p_source: source, p_meal_type: mealType, p_max_minutes: maxMinutes,
       p_vegetarian: input.vegetarian === true || avoidsAll(env.household.avoid_groups, presetGroups.vegetarian),
-      p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, presetGroups.vegan), p_sort: 'suggested', p_limit: 60,
+      p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, presetGroups.vegan), p_sort: 'suggested', p_limit: BROWSE_MAX,
     }))
     const skip = await hiddenIds()
     const off = new Set(env.offSources)
@@ -230,7 +231,7 @@ export function appTools(env: AppEnv) {
   }
 
   const recipeDetails = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
-    const id = typeof input.id === 'string' && /^[a-z0-9-]{1,200}$/.test(input.id) ? input.id : null
+    const id = recipeId(input.id)
     if (!id) return { text: 'Angiv et opskrifts-id.', error: true }
     const r = await must<(RecipeDetailRow & { meal_type: string | null }) | null>(
       db.from('recipes').select('id, name, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, source_url, meal_type').eq('id', id).maybeSingle(),
@@ -317,14 +318,14 @@ export function appTools(env: AppEnv) {
     const patch = op === 'remove' ? { cleared_at: now() } : op === 'check' ? { checked_at: now(), checked_by: env.userId } : { checked_at: null, checked_by: null }
     const changed = ids.size ? await must<{ id: string; name: string }[]>(db.from('list_items').update(patch).in('id', [...ids]).eq('list_id', list.id).select('id, name')) : []
     record(op, list, changed)
-    const verb = op === 'remove' ? 'Fjernet' : op === 'check' ? 'Krydset af' : 'Mangler igen'
+    const verb = capitalise(listVerb[op])
     const parts = [changed.length ? `${verb} på ${list.name}: ${[...new Set(changed.map((c) => c.name))].join(', ')}.` : 'Intet ændret.']
     if (unknown.length) parts.push(`Står ikke på listen: ${unknown.join(', ')}.`)
     return { text: parts.join(' '), error: !changed.length && unknown.length > 0 }
   }
 
   const updateSettings = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
-    const add = cleanWords(input.avoid_add, 20)
+    const add = cleanWords(input.avoid_add, AVOID_MAX)
     const ingredients = add.length ? new Set((await must<{ name: string }[]>(db.from('ingredients').select('name').in('name', add))).map((r) => r.name)) : new Set<string>()
     const { patch, changes, problems } = settingsPatch(env.household, input, (w) => ingredients.has(w))
     if (problems.length) return { text: `Ikke gemt. ${problems.join(' ')}`, error: true }

@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { InfoTitle, infoTitleId } from './InfoTitle'
+import { startAt, thawAt } from '../supabase/functions/send-reminders/reminders'
 import { defaultOff, disablePush, enablePush, pushOff, pushState, savePushOff, type Kind, type PushState } from './push'
 
 const rows: { kind: Kind; title: string; info: string }[] = [
-  { kind: 'thaw', title: 'Tø op', info: 'Fisk fra frost og kød fra fryseren, aftenen før kl. 20.' },
+  { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og kød fra fryseren, aftenen før kl. ${thawAt / 60}.` },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
   { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
-  { kind: 'start', title: 'Madplanen starter', info: 'Dagen før kl. 18, hvis intet er købt.' },
+  { kind: 'start', title: 'Madplanen starter', info: `Dagen før kl. ${startAt / 60}, hvis intet er købt.` },
   { kind: 'plan', title: 'Ændret madplan', info: 'Når en anden gør en madplan klar.' },
   { kind: 'rating', title: 'Bedøm aftensmad', info: 'To timer efter spisetid.' },
   { kind: 'list', title: 'Nye varer', info: 'Når andre tilføjer til fælles lister.' },

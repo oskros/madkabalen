@@ -9,7 +9,7 @@ import type { ReviewRow } from './ratings'
 import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
 import { DINNER_DEFAULT, type ChatContext, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from '../supabase/functions/chat/context'
-import { EXCLUDE_MAX } from '../supabase/functions/chat/logic'
+import { EXCLUDE_MAX, SIDE_MAX_MINUTES, WORD_MAX } from '../supabase/functions/chat/logic'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -33,7 +33,7 @@ export type RecipeDetail = {
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 
-function check<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
+export function check<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
   if (res.error) throw new Error(res.error.message)
   return res.data as NonNullable<T>
 }
@@ -275,10 +275,10 @@ export async function loadPools(settings: Settings, exclude: string[] = []): Pro
     vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 }) : none,
     veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, limit: 60 }) : none,
     pescDays > 0 ? candidates({ maxMinutes, avoid, include, pescetarian: true, exclude, limit: 60 }) : none,
-    candidates({ mealType: 'side', maxMinutes: 30, avoid, include, exclude, limit: 60 }),
+    candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, include, exclude, limit: 60 }),
     ...include.flatMap((name) => [
       candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, limit: 40 }),
-      candidates({ mealType: 'side', maxMinutes: 30, avoid, require: name, exclude, limit: 20 }),
+      candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, limit: 20 }),
     ]),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
@@ -500,7 +500,7 @@ export async function ingredientCatalogVersion(): Promise<string> {
 }
 
 export async function ingredientNames(prefix: string, limit = 12): Promise<string[]> {
-  const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, 40), p_limit: limit })) as { name: string }[]
+  const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, WORD_MAX), p_limit: limit })) as { name: string }[]
   return rows.map((r) => r.name)
 }
 

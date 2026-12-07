@@ -1,11 +1,11 @@
 import {
-  addUsage, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, EXCLUDE_MAX, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, timeFact, toolStatus, weekIds, withoutOffSources,
+  addUsage, changesBetween, cleanHost, BROWSE_MAX, cleanMaxMinutes, cleanWords, EXCLUDE_MAX, SIDE_MAX_MINUTES, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, timeFact, toolStatus, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, presetGroups, rulesText } from './diet.ts'
 import { APP_TOOLS, appTools, type Db, type Extra } from './apptools.ts'
-import { HELP, recipeText, settingsText, tabNames, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
+import { AVOID_MAX, HELP, recipeText, settingsText, tabNames, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
@@ -236,9 +236,9 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const search = async (input: Record<string, unknown>): Promise<string> => {
     const part: Part = input.part === 'side' ? 'side' : 'main'
     const words = cleanWords(input.words, 8)
-    const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], 20)
+    const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], AVOID_MAX)
     const asked = cleanMaxMinutes(input.max_minutes)
-    const maxMinutes = asked ?? (part === 'side' ? 30 : settings.maxMinutes ?? null)
+    const maxMinutes = asked ?? (part === 'side' ? SIDE_MAX_MINUTES : settings.maxMinutes ?? null)
     const source = cleanHost(input.source)
     const off = new Set(settings.offSources ?? [])
     const exclude = new Set([...(Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean), ...off])
@@ -250,7 +250,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
         p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
         p_vegetarian: input.vegetarian === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegetarian),
         p_vegan: input.vegan === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegan),
-        p_sort: 'suggested', p_limit: 60,
+        p_sort: 'suggested', p_limit: BROWSE_MAX,
       })
       if (error) throw error
       const hidden = await hiddenIds()

@@ -15,6 +15,8 @@ const dietFields = [
   { key: 'pescDays', label: 'Pescetardage', tiny: 'pescetar' },
 ] as const
 
+const INCLUDE_MAX = 6
+
 export function settingsSummary(settings: Settings): string {
   return [
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen grænse',
@@ -113,9 +115,9 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
         <IngredientSearch
           label="Inkluderede ingredienser"
           selected={s.include}
-          onToggle={(v) => set({ ...s, include: toggled(s.include, v, 6) })}
+          onToggle={(v) => set({ ...s, include: toggled(s.include, v, INCLUDE_MAX) })}
           taken={householdAvoid}
-          max={6}
+          max={INCLUDE_MAX}
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>

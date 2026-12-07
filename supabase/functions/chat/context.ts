@@ -5,11 +5,13 @@ export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
 export const tabs: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
 export const tabNames: Record<Tab, string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
 
+export const MAX_TEXT = 500
+
 export type ChatContext = { tab: Tab; listId: string | null; recipeId: string | null; planId: string | null }
 export type StoredContext = { tab: Tab; label?: string; recipe_id?: string; list_id?: string }
 
 const uuid = (x: unknown): string | null => (typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x) ? x : null)
-const recipeId = (x: unknown): string | null => (typeof x === 'string' && /^[a-z0-9-]{1,200}$/.test(x) ? x : null)
+export const recipeId = (x: unknown): string | null => (typeof x === 'string' && /^[a-z0-9-]{1,200}$/.test(x) ? x : null)
 
 export function parseContext(body: unknown): ChatContext {
   const b = (body ?? {}) as Record<string, unknown>
@@ -69,6 +71,12 @@ export type SettingChange = { kind: 'setting'; field: Setting; label: string; fr
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
+export const ADULTS_MAX = 12
+export const CHILDREN_MAX = 10
+export const CHILD_AGE_MAX = 17
+/** plan_candidates and avoid_hits refuse more avoided ingredients. */
+export const AVOID_MAX = 20
+
 const DINNER_FIRST = 16 * 60
 const DINNER_LAST = 22 * 60
 const DINNER_STEP = 30
@@ -96,13 +104,13 @@ export function settingsPatch(
     else problems.push(`Tidspunktet skal være hel eller halv time mellem ${dinnerTimes[0]} og ${dinnerTimes[dinnerTimes.length - 1]}.`)
   }
   if (input.adults !== undefined) {
-    if (Number.isInteger(input.adults) && (input.adults as number) >= 1 && (input.adults as number) <= 12) next.adults = input.adults as number
-    else problems.push('Antal voksne skal være 1-12.')
+    if (Number.isInteger(input.adults) && (input.adults as number) >= 1 && (input.adults as number) <= ADULTS_MAX) next.adults = input.adults as number
+    else problems.push(`Antal voksne skal være 1-${ADULTS_MAX}.`)
   }
   if (input.child_ages !== undefined) {
     const ages = Array.isArray(input.child_ages) ? input.child_ages : null
-    if (ages && ages.length <= 10 && ages.every((a) => Number.isInteger(a) && a >= 0 && a <= 17)) next.child_ages = ages as number[]
-    else problems.push('Børns alder skal være hele år 0-17, højst 10 børn.')
+    if (ages && ages.length <= CHILDREN_MAX && ages.every((a) => Number.isInteger(a) && a >= 0 && a <= CHILD_AGE_MAX)) next.child_ages = ages as number[]
+    else problems.push(`Børns alder skal være hele år 0-${CHILD_AGE_MAX}, højst ${CHILDREN_MAX} børn.`)
   }
   if (input.frozen_fish !== undefined) {
     if (typeof input.frozen_fish === 'boolean') next.frozen_fish = input.frozen_fish
@@ -126,7 +134,7 @@ export function settingsPatch(
     const unknown = add.filter((w) => !known(w))
     if (unknown.length) problems.push(`Ukendte ingredienser: ${unknown.join(', ')}. Brug navne fra ingredienslisten, fx "svampe". Hele fødevaregrupper og kost ændres med groups_add og diet.`)
     const avoid = [...new Set([...current.avoid.filter((w) => !remove.has(w)), ...add.filter((w) => !unknown.includes(w))])]
-    if (avoid.length > 20) problems.push('Højst 20 ekskluderede ingredienser.')
+    if (avoid.length > AVOID_MAX) problems.push(`Højst ${AVOID_MAX} ekskluderede ingredienser.`)
     else next.avoid = avoid
   }
   const allergiesAdd = Array.isArray(input.allergies_add) ? input.allergies_add : []
@@ -181,7 +189,7 @@ export function listText(list: ListRef, items: ItemRow[], recipeName: (id: strin
   return [head, 'navn | mængde | status | til ret', ...lines, ...(items.length > max ? [`(${items.length - max} flere)`] : [])].join('\n')
 }
 
-const units = ['kg', 'g', 'l', 'dl', 'cl', 'ml', 'stk', 'pk', 'pakke', 'pakker', 'pose', 'poser', 'dåse', 'dåser', 'bundt', 'glas', 'flaske', 'flasker', 'bakke', 'bakker']
+export const units = ['kg', 'g', 'l', 'dl', 'cl', 'ml', 'stk', 'pk', 'pakke', 'pakker', 'pose', 'poser', 'dåse', 'dåser', 'ds', 'bundt', 'bdt', 'glas', 'flaske', 'flasker', 'bakke', 'bakker', 'rulle', 'ruller', 'net', 'kasse', 'kasser']
 
 export function parseAmount(x: unknown): { qty: number | null; unit: string | null; amount_text: string | null } {
   if (typeof x !== 'string' || !x.trim()) return { qty: null, unit: null, amount_text: null }
@@ -193,8 +201,6 @@ export function parseAmount(x: unknown): { qty: number | null; unit: string | nu
   }
   return { qty: null, unit: null, amount_text: x.trim().slice(0, 30) }
 }
-
-export const capitalise = (s: string) => (s ? s[0].toLocaleUpperCase('da-DK') + s.slice(1) : s)
 
 export function cleanItemNames(xs: unknown, max = 25): string[] {
   if (!Array.isArray(xs)) return []

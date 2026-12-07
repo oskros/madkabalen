@@ -7,6 +7,7 @@ import {
 } from './lists'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
+import { NAME_MAX } from './limits'
 
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
   return (
@@ -116,7 +117,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
       }}>
         <label className="field">
           <span className="field-label">Navn</span>
-          <input className="text-input" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} placeholder="Fx Byggemarked" autoFocus={!list} />
+          <input className="text-input" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} placeholder="Fx Byggemarked" autoFocus={!list} />
         </label>
         <div className="field privacy-field" role="group" aria-label="Hvem kan se listen">
           <div className="segmented">

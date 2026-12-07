@@ -1,4 +1,5 @@
 import './stars.css'
+import { count } from './text'
 
 export const Star = ({ on }: { on: boolean }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
@@ -16,7 +17,7 @@ export function StarRating({ value, onChange, label }: { value: number | null | 
             type="button"
             role="radio"
             aria-checked={value === n}
-            aria-label={`${n} ${n === 1 ? 'stjerne' : 'stjerner'}`}
+            aria-label={count(n, 'stjerne', 'stjerner')}
             className={`star${value != null && n <= value ? ' on' : ''}`}
             onClick={() => onChange(value === n ? null : n)}
           >

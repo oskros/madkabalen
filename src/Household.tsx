@@ -17,11 +17,16 @@ import { displayName } from './recipeText'
 import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
-import { dinnerTimes } from '../supabase/functions/chat/context'
+import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, dinnerTimes } from '../supabase/functions/chat/context'
+import { NAME_MAX } from './limits'
+import { DAY_MS } from './dates'
 
 function inviteLink(code: string) {
   return `${location.origin}${import.meta.env.BASE_URL}?join=${code}`
 }
+
+/** Invite codes expire after a week, as invite_expires_at does in the database. */
+const INVITE_DAYS = 7
 
 export function Household({ household, onChange, onNews }: { household: H; onChange: () => void; onNews: () => void }) {
   const chatOff = useChatOff()
@@ -101,7 +106,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                 <label htmlFor="hname">Familienavn</label>
               </div>
               <div className="name-field">
-                <input id="hname" className="text-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+                <input id="hname" className="text-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} />
                 {name.trim() !== household.name && <button className="btn" type="submit">Gem</button>}
               </div>
             </form>
@@ -116,7 +121,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                 <div className="stepper">
                   <button className="icon-btn" aria-label="Færre voksne" disabled={adults <= 1} onClick={() => savePeople(adults - 1, ages)}>−</button>
                   <output>{adults}</output>
-                  <button className="icon-btn" aria-label="Flere voksne" disabled={adults >= 12} onClick={() => savePeople(adults + 1, ages)}>+</button>
+                  <button className="icon-btn" aria-label="Flere voksne" disabled={adults >= ADULTS_MAX} onClick={() => savePeople(adults + 1, ages)}>+</button>
                 </div>
               </div>
               {ages.map((age, i) => (
@@ -129,13 +134,13 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                       value={age}
                       onChange={(e) => savePeople(adults, ages.map((a, j) => (j === i ? Number(e.target.value) : a)))}
                     >
-                      {Array.from({ length: 18 }, (_, n) => <option key={n} value={n}>{n} år</option>)}
+                      {Array.from({ length: CHILD_AGE_MAX + 1 }, (_, n) => <option key={n} value={n}>{n} år</option>)}
                     </select>
                     <button className="icon-btn small" aria-label={`Fjern barn ${i + 1}`} onClick={() => savePeople(adults, ages.filter((_, j) => j !== i))}>×</button>
                   </div>
                 </div>
               ))}
-              {ages.length < 10 && (
+              {ages.length < CHILDREN_MAX && (
                 <button className="row row-action" onClick={() => savePeople(adults, [...ages, 5])}>+ Tilføj barn</button>
               )}
             </div>
@@ -185,7 +190,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                       className="btn small"
                       onClick={async () => {
                         setCode(await api.newInviteCode())
-                        setExpires(new Date(Date.now() + 7 * 864e5).toISOString())
+                        setExpires(new Date(Date.now() + INVITE_DAYS * DAY_MS).toISOString())
                         setCodeMsg('Den gamle kode virker ikke mere.')
                       }}
                     >
@@ -211,7 +216,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
               <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
             </div>
             <div className="group group-pad group-search">
-              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} umbrellas fitKeyboard exclude />
+              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, AVOID_MAX))} max={AVOID_MAX} umbrellas fitKeyboard exclude />
             </div>
             {avoidFailed && <SaveError />}
 

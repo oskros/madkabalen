@@ -1,4 +1,6 @@
 import { dietDays, sideFits, type Diet, type DietCounts, type DishDiet } from './diet.ts'
+import { addDays, dateLabel as dayLabel, monthsShort } from '../_shared/dates.ts'
+import { listText } from '../_shared/text.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
@@ -41,30 +43,13 @@ export type Change = { date: string; part: Part; recipe_id: string; from: string
 
 export type StoredChange = Omit<Change, 'date'> & { date?: string; kind?: undefined; plan_id?: string | null }
 
-const WEEKDAYS = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør']
-const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
-
 export function isIsoDate(x: unknown): x is string {
   if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false
   const d = new Date(`${x}T00:00:00Z`)
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === x
 }
 
-export function dateLabel(iso: string): string {
-  if (!isIsoDate(iso)) return iso
-  const d = new Date(`${iso}T00:00:00Z`)
-  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}`
-}
-
-export function addDays(iso: string, n: number): string {
-  const d = new Date(`${iso}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + n)
-  return d.toISOString().slice(0, 10)
-}
-
-export function todayIn(timeZone: string, now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
-}
+export const dateLabel = (iso: string): string => (isIsoDate(iso) ? dayLabel(iso) : iso)
 
 export type Found = { dish: Dish; part: Part }
 
@@ -77,15 +62,6 @@ export function hostOf(url: string | null | undefined): string | null {
   }
 }
 
-export function cleanWords(xs: unknown, max: number): string[] {
-  if (!Array.isArray(xs)) return []
-  const out = xs
-    .filter((x): x is string => typeof x === 'string')
-    .map((x) => x.trim().toLowerCase())
-    .filter((x) => x.length >= 2 && x.length <= 40)
-  return [...new Set(out)].slice(0, max)
-}
-
 const MIN_MINUTES = 5
 const MAX_MINUTES = 600
 
@@ -94,6 +70,24 @@ export const cleanMaxMinutes = (x: unknown): number | null =>
 
 /** plan_candidates refuses longer exclude lists. */
 export const EXCLUDE_MAX = 200
+/** A side dish is quick: it cooks while the main does. */
+export const SIDE_MAX_MINUTES = 30
+/** The ingredient RPCs accept words of this length. */
+export const WORD_MIN = 2
+export const WORD_MAX = 40
+/** browse_recipes returns at most this many rows per call. */
+export const BROWSE_MAX = 60
+/** Dinners this many days around a plan count for variety. */
+export const NEIGHBOUR_DAYS = 7
+
+export function cleanWords(xs: unknown, max: number): string[] {
+  if (!Array.isArray(xs)) return []
+  const out = xs
+    .filter((x): x is string => typeof x === 'string')
+    .map((x) => x.trim().toLowerCase())
+    .filter((x) => x.length >= WORD_MIN && x.length <= WORD_MAX)
+  return [...new Set(out)].slice(0, max)
+}
 
 export function cleanHost(x: unknown): string | null {
   if (typeof x !== 'string') return null
@@ -136,7 +130,7 @@ export function dayRefs(message: string, week: Day[], today: string): DayRef[] {
   }
   for (const m of text.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) add(m[0], dates.filter((d) => d === m[0]))
   for (const m of text.matchAll(/\b(\d{1,2})\.?\s*(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)[a-zæøå]*\.?/g)) {
-    const month = MONTHS.indexOf(m[2]) + 1
+    const month = monthsShort.indexOf(m[2]) + 1
     add(m[0], dates.filter((d) => dayOfMonth(d) === Number(m[1]) && monthOf(d) === month))
   }
   for (const m of text.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g)) add(m[0], dates.filter((d) => dayOfMonth(d) === Number(m[1]) && monthOf(d) === Number(m[2])))
@@ -262,15 +256,11 @@ export function changesBetween(original: Day[], week: Day[]): Change[] {
   return out
 }
 
-function listed(words: string[]): string {
-  return words.length > 1 ? `${words.slice(0, -1).join(', ')} og ${words[words.length - 1]}` : words[0]
-}
-
 export function toolStatus(name: string, input: unknown): string {
   const i = (input ?? {}) as Record<string, unknown>
   if (name === 'search_recipes') {
     const words = cleanWords(i.words, 3)
-    if (words.length) return `Søger efter ${listed(words)}…`
+    if (words.length) return `Søger efter ${listText(words)}…`
     if (i.vegan === true) return 'Søger veganske retter…'
     if (i.vegetarian === true) return 'Søger vegetarretter…'
     if (i.pescetarian === true) return 'Søger fiskeretter…'
@@ -284,7 +274,7 @@ export function toolStatus(name: string, input: unknown): string {
   if (name === 'recipe_ratings') return 'Ser på jeres bedømmelser…'
   if (name === 'find_recipes') {
     const words = [typeof i.query === 'string' ? i.query.trim().toLowerCase() : '', ...cleanWords(i.ingredients, 2)].filter(Boolean)
-    return words.length ? `Søger efter ${listed(words.slice(0, 3))}…` : 'Søger opskrifter…'
+    return words.length ? `Søger efter ${listText(words.slice(0, 3))}…` : 'Søger opskrifter…'
   }
   if (name === 'show_recipes') return 'Finder opskrifterne frem…'
   if (name === 'recipe_details') return 'Læser opskriften…'
@@ -368,7 +358,7 @@ function changeText(c: StoredChange): string {
   return `${when}${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
 }
 
-const listVerb: Record<ListChange['op'], string> = { add: 'tilføjet', remove: 'fjernet', check: 'krydset af', uncheck: 'mangler igen' }
+export const listVerb: Record<ListChange['op'], string> = { add: 'tilføjet', remove: 'fjernet', check: 'krydset af', uncheck: 'mangler igen' }
 const shownValue = (v: unknown) => (Array.isArray(v) ? v.join(', ') || 'ingen' : typeof v === 'boolean' ? (v ? 'til' : 'fra') : String(v))
 
 export const isPlanChange = (c: AnyChange): c is StoredChange => !c.kind

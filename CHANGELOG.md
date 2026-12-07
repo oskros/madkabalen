@@ -35,6 +35,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nye forslag fejler ikke, når familien har mange madplaner.
 - Browserens topbjælke har samme farve som appen i lys tilstand.
 - Sous kalder sin knap Spørg Sous.
+- Sous forstår de samme mængder som listerne, fx 2 net løg.
 
 ## 0.15.0 - 2026-12-07
 

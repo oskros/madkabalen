@@ -1,4 +1,5 @@
 import type { Recipe, Slot } from './types'
+import { count } from './text'
 
 export type HiddenPart = { day: number; part: 'main' | 'side'; recipe: Recipe }
 
@@ -31,7 +32,7 @@ export function withoutHidden<T extends { recipe_id: string }>(lines: T[], slots
 }
 
 export function hiddenCountText(n: number): string {
-  return n === 1 ? '1 ret bør skiftes' : `${n} retter bør skiftes`
+  return `${count(n, 'ret', 'retter')} bør skiftes`
 }
 
 export function hiddenDismissKey(planId: string, parts: HiddenPart[]): string {
