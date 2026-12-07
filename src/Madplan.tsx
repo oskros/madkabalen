@@ -20,7 +20,7 @@ import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
-import type { Slot } from './types'
+import type { Recipe, Slot } from './types'
 import type { ListItem } from './lists'
 import type { PlansState } from './usePlan'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
@@ -699,18 +699,14 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           <>
             <button className="dish" onClick={() => onSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
             {s.main.rating != null && <span className="dish-rating"><StarsShown value={s.main.rating} /></span>}
-            {(minutes(s.main) || host(s.main.source_url)) && (
-              <span className="meta dish-meta">
-                {minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
-                {host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
-              </span>
-            )}
+            <DishMeta recipe={s.main} />
             {s.side ? (
               <div className="side-row">
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
                   <span className="side-plus" aria-hidden="true"><Plus /></span><span className="side-label">Tilbehør</span>{displayName(s.side.name)}
                 </button>
                 {s.side.rating != null && <StarsShown value={s.side.rating} />}
+                <DishMeta recipe={s.side} />
                 {editable && (
                   <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør ${label}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
                     <Close />
@@ -767,6 +763,18 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
         )}
       </div>}
     </li>
+  )
+}
+
+function DishMeta({ recipe }: { recipe: Recipe }) {
+  const time = minutes(recipe)
+  const source = host(recipe.source_url)
+  if (!time && !source) return null
+  return (
+    <span className="meta dish-meta">
+      {time && <span className="time"><Clock />{time}</span>}
+      {source && <span className="source">{source}</span>}
+    </span>
   )
 }
 
