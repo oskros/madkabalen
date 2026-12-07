@@ -280,7 +280,7 @@ export function AddField({ state, listId, listName, kind, ref }: {
     input.current?.blur()
   }
   return (
-    <div className={`add-field${open ? ' open' : ''}`} onKeyDown={keys}>
+    <div className={`add-field list-add${open ? ' open' : ''}`} onKeyDown={keys}>
       <form className="add-field-bar" onSubmit={submit}>
         <span className="add-lead" aria-hidden><Plus /></span>
         <input
@@ -297,9 +297,7 @@ export function AddField({ state, listId, listName, kind, ref }: {
           aria-controls={dropId}
           autoComplete="off"
         />
-        {add.text
-          ? <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => add.setText('')}><Close /></button>
-          : !open && <kbd className="add-kbd" aria-hidden>/</kbd>}
+        {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => add.setText('')}><Close /></button>}
       </form>
       {open && (
         <div className="add-drop" id={dropId} {...hold}>
