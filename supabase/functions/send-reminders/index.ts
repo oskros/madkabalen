@@ -30,6 +30,6 @@ Deno.serve(async (req) => {
     return Response.json(result)
   } catch (e) {
     console.error('send-reminders failed', e)
-    return Response.json({ error: String(e) }, { status: 500 })
+    return Response.json({ error: 'failed' }, { status: 500 })
   }
 })

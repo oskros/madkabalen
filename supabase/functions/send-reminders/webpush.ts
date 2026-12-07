@@ -63,10 +63,35 @@ export async function vapidAuthorization(endpoint: string, vapid: Vapid, now = n
   return `vapid t=${unsigned}.${toB64url(sig)}, k=${vapid.publicKey}`
 }
 
+/** Browser push services: Chrome and Android, Firefox, Safari, Edge on Windows. */
+export function isPushService(endpoint: string): boolean {
+  let url: URL
+  try {
+    url = new URL(endpoint)
+  } catch {
+    return false
+  }
+  if (url.protocol !== 'https:' || url.port !== '') return false
+  const host = url.hostname
+  return host === 'fcm.googleapis.com' || host === 'updates.push.services.mozilla.com' || host.endsWith('.push.apple.com') || host.endsWith('.notify.windows.com')
+}
+
+export const hostOf = (endpoint: string): string => {
+  try {
+    return new URL(endpoint).host
+  } catch {
+    return '(invalid)'
+  }
+}
+
+export const PUSH_TIMEOUT_MS = 10_000
+
 export async function sendPush(target: PushTarget, message: object, vapid: Vapid, fetchFn: typeof fetch = fetch, ttl = 12 * 3600): Promise<number> {
   const body = await encrypt(text(JSON.stringify(message)), target)
   const res = await fetchFn(target.endpoint, {
     method: 'POST',
+    redirect: 'manual',
+    signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
     headers: {
       Authorization: await vapidAuthorization(target.endpoint, vapid),
       'Content-Encoding': 'aes128gcm',
