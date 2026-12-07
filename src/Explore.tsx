@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, initialFilters, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
-import { Close, Loader, Search, Sliders } from './icons'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
 import { IngredientSearch, ingredientName } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
 import { RecipeCard } from './RecipeCard'
@@ -67,6 +67,12 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
+  const [byDiet, setByDiet] = useState(() => Boolean(pick) || readByDiet(sessionStorage))
+  const diet = hasDiet(household)
+  const toggleDiet = () => {
+    if (!pick) keepByDiet(sessionStorage, !byDiet)
+    setByDiet(!byDiet)
+  }
   const latest = useRef(0)
   const query = useDebounced(text.trim())
   usePrefetchImages(results?.map((r) => r.id) ?? [])
@@ -75,7 +81,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     api.recipeSources().then(setSources).catch(() => {})
   }, [])
 
-  const q: BrowseQuery = toQuery(applied, query)
+  const q: BrowseQuery = toQuery(applied, query, diet && byDiet)
   const key = JSON.stringify(q)
 
   useEffect(() => {
@@ -93,7 +99,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       .finally(() => id === latest.current && setSearching(false))
   }, [key])
 
-  const draftKey = draft && JSON.stringify(toQuery(draft, query))
+  const draftKey = draft && JSON.stringify(toQuery(draft, query, diet && byDiet))
   useEffect(() => {
     if (!draftKey || draftKey === key) return
     let live = true
@@ -123,6 +129,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   }
 
   const active = activeFilters(applied, defaultType, ingredientName)
+  const notice = allergyNotice(household, byDiet)
   const discard = useCallback(() => setDraft(null), [])
   const apply = () => {
     if (draft) setApplied(draft)
@@ -202,14 +209,21 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           <Sliders />Filtre
           {active.length > 0 && <span className="filter-badge" aria-hidden>{active.length}</span>}
         </button>
-        {active.length > 0 && (
+        {(active.length > 0 || diet) && (
           <ul className="active-filters" aria-label="Valgte filtre">
+            {diet && (
+              <li>
+                <button className={`active-chip diet-chip${byDiet ? ' on' : ''}`} aria-pressed={byDiet} onClick={toggleDiet}>
+                  {byDiet ? <Check /> : <Plus />}Efter jeres kost
+                </button>
+              </li>
+            )}
             {active.map((a) => (
               <li key={a.key}>
                 <button className="active-chip" onClick={() => setApplied((f) => withoutFilter(f, a.key, defaultType))} aria-label={`Fjern ${a.label}`}>{a.label}<Close /></button>
               </li>
             ))}
-            <li><button className="link-btn" onClick={() => setApplied((f) => resetFilters(f, defaultType))}>Nulstil</button></li>
+            {active.length > 0 && <li><button className="link-btn" onClick={() => setApplied((f) => resetFilters(f, defaultType))}>Nulstil</button></li>}
           </ul>
         )}
       </div>
@@ -219,6 +233,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       {!text.trim() && active.length === 0 && <Shelves household={household} onOpen={setOpen} />}
 
       {error && <p className="error">{error}</p>}
+      {notice && <p className="hint diet-notice">{notice}</p>}
       {!results && !error && <p className="hint"><Loader /> Søger…</p>}
       {results && <p className="hint result-count">{searching && <Loader />}{total === 0 ? 'Ingen opskrifter passer.' : countText(total)}</p>}
 
