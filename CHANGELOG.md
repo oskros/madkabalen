@@ -31,6 +31,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Bed Spørg Claude om at ændre kost og Spiser ikke.
 
 ### Ændret
+- Tider rundes op til nærmeste 5 minutter.
+- Madplanens overskrift viser kun datoer, og Forslag indtil den er klar.
 - Ny madplan vælger kun den næste ledige aften; tilføj selv flere.
 - En aften uden middag midt i en madplan kan ikke vælges til en ny madplan.
 - Madplaner viser hver madplan med retter, i aften og manglende varer.

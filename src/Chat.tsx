@@ -11,7 +11,7 @@ import { diets, foodGroups } from './diet'
 import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
 import { wideQuery } from './media'
-import { displayName } from './recipeText'
+import { displayName, minutesText } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './lists'
 import type { Slot } from './types'
@@ -171,7 +171,7 @@ function RecipeCards({ cards, onOpen }: { cards: RecipeCard[]; onOpen: (card: Re
           <button type="button" className="chat-recipe" onClick={() => onOpen(c)}>
             <span className="chat-recipe-name">{displayName(c.name)}</span>
             <span className="chat-recipe-meta">
-              {c.minutes ? <span className="time"><Clock />{c.minutes} min</span> : null}
+              {c.minutes ? <span className="time"><Clock />{minutesText(c.minutes)}</span> : null}
               {c.host && <span className="source">{c.host}</span>}
             </span>
           </button>

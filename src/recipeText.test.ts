@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ahead, displayName, host, prePrepText, startWhen, timeText } from './recipeText'
+import { ahead, displayName, host, minutesText, prePrepText, startWhen, timeText } from './recipeText'
 import type { Recipe } from './types'
 
 describe('recipe text', () => {
@@ -38,5 +38,14 @@ describe('recipe text', () => {
     expect(timeText(r)).toBe('20 min arbejdstid, 60 min i alt')
     expect(timeText({ ...r, passive_minutes: null })).toBe('20 min arbejdstid')
     expect(timeText({ ...r, active_minutes: 0 })).toBeNull()
+  })
+})
+
+describe('minutesText', () => {
+  it('rounds up to whole 5 minutes', () => {
+    expect(minutesText(42)).toBe('45 min')
+    expect(minutesText(30)).toBe('30 min')
+    expect(minutesText(31)).toBe('35 min')
+    expect(minutesText(null)).toBeNull()
   })
 })

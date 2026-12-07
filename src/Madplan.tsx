@@ -21,7 +21,6 @@ import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import type { Slot } from './types'
 import type { ListItem } from './lists'
-import { listHash, planList } from './route'
 import type { PlansState } from './usePlan'
 import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
@@ -521,9 +520,8 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
     <section className={`plan-group${ready ? ' ready' : ''}`} aria-label={`Madplan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
       <header className="plan-head">
         <div className="plan-title">
-          <h2>{rangeLabel(firstDate(plan), lastDate(plan))}<span className="plan-count">, {dinnersText(plan.slots.length)}</span></h2>
-          <span className={`plan-status${ready ? ' ready' : ''}`}>{ready ? 'Klar' : 'Forslag'}</span>
-          {ready && !closed && <a className="link-btn plan-list-link" href={listHash(planList)}>Indkøbsliste</a>}
+          <h2>{rangeLabel(firstDate(plan), lastDate(plan))}</h2>
+          {draft && <span className="plan-status">Forslag</span>}
           {total > 0 && rated < total && <span className="plan-rated">{rated} af {total} bedømt</span>}
         </div>
       </header>

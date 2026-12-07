@@ -6,13 +6,12 @@
 .plan-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .plan-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
 .plan-title h2 { margin: 0; font-size: 1.15rem; font-weight: 750; letter-spacing: -0.01em; }
-.plan-count { font-weight: 500; color: var(--muted); }
 .plan-status {
   padding: 1px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
   background: color-mix(in srgb, var(--muted) 14%, transparent); color: var(--muted);
 }
 .plan-status.ready { background: color-mix(in srgb, var(--kale) 18%, transparent); color: var(--kale); }
-.plan-list-link, .plan-rated { font-size: 0.86rem; }
+.plan-rated { font-size: 0.86rem; }
 .plan-rated { color: var(--muted); }
 
 .plan-delete { display: flex; justify-content: center; margin-top: 18px; }

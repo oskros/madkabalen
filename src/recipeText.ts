@@ -17,13 +17,17 @@ export function host(url: string | null) {
   return safeUrl(url)?.hostname.replace(/^www\./, '') ?? null
 }
 
+export const roundMinutes = (m: number) => Math.ceil(m / 5) * 5
+
+export const minutesText = (m: number | null | undefined) => (m ? `${roundMinutes(m)} min` : null)
+
 export function minutes(r: Recipe) {
-  return r.active_minutes ? `${r.active_minutes} min` : null
+  return minutesText(r.active_minutes)
 }
 
 export function timeText(r: Recipe) {
   if (!r.active_minutes) return null
-  return r.passive_minutes ? `${r.active_minutes} min arbejdstid, ${r.active_minutes + r.passive_minutes} min i alt` : `${r.active_minutes} min arbejdstid`
+  return r.passive_minutes ? `${minutesText(r.active_minutes)} arbejdstid, ${minutesText(r.active_minutes + r.passive_minutes)} i alt` : `${minutesText(r.active_minutes)} arbejdstid`
 }
 
 function duration(m: number) {
