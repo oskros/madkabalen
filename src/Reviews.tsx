@@ -35,7 +35,7 @@ export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: 
   const key = draftKey(useContext(DraftScope), recipeId)
   const mine = rows ? myReview(rows) : undefined
   const [picked, setPicked] = useState<Picked>(emptyPick)
-  const [chosen, setMode] = useState<Mode>('compose')
+  const [chosenMode, setChosenMode] = useState<Mode>('compose')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const loaded = useRef<string | null>(null)
@@ -47,14 +47,14 @@ export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: 
     setFailed(false)
     if (mine && draft && changed(asPick(mine), draft)) {
       setPicked(draft)
-      setMode('edit')
+      setChosenMode('edit')
     } else {
       setPicked(draft && !mine ? draft : emptyPick)
-      setMode(mine ? 'view' : 'compose')
+      setChosenMode(mine ? 'view' : 'compose')
     }
   }, [rows, recipeId])
 
-  const mode: Mode = !mine ? 'compose' : chosen === 'compose' ? 'view' : chosen
+  const mode: Mode = !mine ? 'compose' : chosenMode === 'compose' ? 'view' : chosenMode
   const base = mode === 'edit' && mine ? asPick(mine) : null
   useEffect(() => {
     if (loaded.current === recipeId && (mode === 'compose' || mode === 'edit')) keepDraft(localStorage, key, base, picked)
@@ -68,7 +68,7 @@ export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: 
       dropDraft(localStorage, key)
       await reload().catch(() => {})
       if (next === 'compose') setPicked(emptyPick)
-      setMode(next)
+      setChosenMode(next)
     } catch {
       setFailed(true)
       reload().catch(() => {})
@@ -94,14 +94,14 @@ export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: 
       if (!mine) return
       setPicked(asPick(mine))
       setFailed(false)
-      setMode('edit')
+      setChosenMode('edit')
     },
     cancel: () => {
       dropDraft(localStorage, key)
       setFailed(false)
-      setMode('view')
+      setChosenMode('view')
     },
-    askDelete: () => setMode('confirm'),
+    askDelete: () => setChosenMode('confirm'),
     remove: () => run(() => api.deleteReview(recipeId), 'compose'),
   }
 }
