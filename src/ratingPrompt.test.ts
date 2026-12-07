@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDue, needsRating, pendingRatings, ratingTab, dinnerDay } from './ratingPrompt'
+import { isDue, needsRating, ratingEntries, ratingTab, dinnerDay, historyMax, type RatingEntry } from './ratingPrompt'
 import type { Recipe, Slot } from './types'
 
 const at = (iso: string) => new Date(iso)
@@ -40,7 +40,7 @@ describe('what to ask about', () => {
   })
 })
 
-describe('pending ratings', () => {
+describe('rating notifications', () => {
   const now = at('2026-12-08T20:00:00Z')
   const dinners = [
     slot('2026-11-20', r(null, 'old')),
@@ -50,18 +50,33 @@ describe('pending ratings', () => {
     slot('2026-12-08', r(null, 'f')),
     slot('2026-12-09', r(null, 'g')),
   ]
-  it('lists due, unrated dinners from the last week newest first, including those from ended plans', () => {
-    expect(pendingRatings(dinners, new Set(), now, '18:00').map((s) => s.date)).toEqual(['2026-12-08', '2026-12-07', '2026-12-06'])
+  const none = new Set<string>()
+  const list = (e: RatingEntry[]) => e.map((x) => `${x.slot.date}${x.unread ? ' new' : ''}`)
+  it('lists due dinners from the last week newest first; unrated ones are new, rated ones read', () => {
+    expect(list(ratingEntries(dinners, none, none, now, '18:00'))).toEqual(['2026-12-08 new', '2026-12-07 new', '2026-12-06 new', '2026-12-05'])
   })
-  it('keeps asking for a week, then stops', () => {
+  it('stops asking about unseen dinners after a week', () => {
     const week = [slot('2026-12-01', r(null, 'w')), slot('2026-11-30', r(null, 'x'))]
-    expect(pendingRatings(week, new Set(), now, '18:00').map((s) => s.date)).toEqual(['2026-12-01'])
+    expect(list(ratingEntries(week, none, none, now, '18:00'))).toEqual(['2026-12-01 new'])
   })
-  it('leaves out skipped dinners', () => {
-    expect(pendingRatings(dinners, new Set(['2026-12-07']), now, '18:00').map((s) => s.date)).toEqual(['2026-12-08', '2026-12-06'])
+  it('keeps seen dinners, greyed out, for a month', () => {
+    const month = [slot('2026-11-30', r(null, 'x')), slot('2026-11-08', r(3, 'y')), slot('2026-11-07', r(null, 'z'))]
+    const seen = new Set(['2026-11-30', '2026-11-08', '2026-11-07', '2026-12-07'])
+    expect(list(ratingEntries(month, none, seen, now, '18:00'))).toEqual(['2026-11-30', '2026-11-08'])
+    expect(list(ratingEntries(dinners, none, seen, now, '18:00'))).toEqual(['2026-12-08 new', '2026-12-07', '2026-12-06 new', '2026-12-05'])
+  })
+  it('leaves out dismissed dinners', () => {
+    expect(list(ratingEntries(dinners, new Set(['2026-12-07', '2026-12-05']), none, now, '18:00'))).toEqual(['2026-12-08 new', '2026-12-06 new'])
+  })
+  it('keeps at most twenty', () => {
+    const many = Array.from({ length: 25 }, (_, i) => slot(new Date(Date.UTC(2026, 10, 10 + i)).toISOString().slice(0, 10), r(4)))
+    const seen = new Set(many.map((s) => s.date))
+    const e = ratingEntries(many, none, seen, now, '18:00')
+    expect(e).toHaveLength(historyMax)
+    expect([e[0].slot.date, e.at(-1)!.slot.date]).toEqual(['2026-12-04', '2026-11-15'])
   })
   it('waits for tonight until two hours after dinner time', () => {
-    expect(pendingRatings(dinners, new Set(), now, '19:30')[0].date).toBe('2026-12-07')
+    expect(ratingEntries(dinners, none, none, now, '19:30')[0].slot.date).toBe('2026-12-07')
   })
 })
 

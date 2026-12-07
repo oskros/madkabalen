@@ -1,22 +1,28 @@
 import { useState } from 'react'
 import changelog from '../CHANGELOG.md?raw'
-import { boldParts, parseChangelog, unseen, type Release } from './changelog'
+import { boldParts, newsNotice, parseChangelog, type Release } from './changelog'
 import { Sheet } from './Sheet'
 import './news.css'
 
 export const releases = parseChangelog(changelog)
-const seenKey = 'madplan-news-seen'
+function useStored(key: string) {
+  const [value, setValue] = useState(() => localStorage.getItem(key))
+  const set = (v: string) => {
+    localStorage.setItem(key, v)
+    setValue(v)
+  }
+  return [value, set] as const
+}
 
 export function useNews() {
-  const [seen, setSeen] = useState(() => localStorage.getItem(seenKey))
-  const latest = releases[0] ?? null
-  const fresh = latest && unseen(releases, seen).length > 0 ? latest : null
-  const markSeen = () => {
-    if (!latest) return
-    localStorage.setItem(seenKey, latest.version)
-    setSeen(latest.version)
+  const [seen, setSeen] = useStored('madplan-news-seen')
+  const [dismissed, setDismissed] = useStored('madplan-news-dismissed')
+  const latest = releases[0]?.version
+  return {
+    notice: newsNotice(releases, seen, dismissed),
+    markSeen: () => latest && setSeen(latest),
+    dismiss: () => latest && setDismissed(latest),
   }
-  return { fresh, markSeen }
 }
 
 function Rich({ text }: { text: string }) {

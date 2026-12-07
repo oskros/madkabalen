@@ -5,7 +5,7 @@ import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import type { RatingRow } from './ratings'
 import { addDays, dayNo } from './dates'
-import { promptDays } from './ratingPrompt'
+import { historyDays } from './ratingPrompt'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -176,15 +176,19 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
   return check(res) as string | null
 }
 
-/** Every dinner of the household up to `through`, whichever plan it is in, and the dates this person skipped rating. */
-export async function ratingDinners(through: string): Promise<{ dinners: Slot[]; skipped: Set<string> }> {
-  const [slotRes, skipRes] = await Promise.all([
-    supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).gte('date', addDays(through, -promptDays)).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
-    supabase.from('rating_prompt_skips').select('date'),
+/** Every dinner of the household up to `through`, whichever plan it is in, and the dates this person dismissed or has seen the rating prompt for. */
+export async function ratingDinners(through: string): Promise<{ dinners: Slot[]; dismissed: Set<string>; seen: Set<string> }> {
+  const from = addDays(through, -historyDays)
+  const [slotRes, skipRes, seenRes] = await Promise.all([
+    supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).gte('date', from).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
+    supabase.from('rating_prompt_skips').select('date').gte('date', from),
+    supabase.from('rating_prompt_seen').select('date').gte('date', from),
   ])
   const rows = check(slotRes) as { date: string; main_id: string; side_id: string | null }[]
-  const skipped = new Set((check(skipRes) as { date: string }[]).map((r) => r.date))
-  const open = rows.filter((r) => !skipped.has(r.date))
+  const dates = (res: typeof skipRes) => new Set((check(res) as { date: string }[]).map((r) => r.date))
+  const dismissed = dates(skipRes)
+  const seen = dates(seenRes)
+  const open = rows.filter((r) => !dismissed.has(r.date))
   const cards = await recipeCards([...new Set(open.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x)))])
   const dinners = open.map((r) => ({
     day: dayNo(r.date),
@@ -193,11 +197,17 @@ export async function ratingDinners(through: string): Promise<{ dinners: Slot[];
     side: r.side_id ? cards.get(r.side_id) ?? null : null,
     locked: true,
   }))
-  return { dinners, skipped }
+  return { dinners, dismissed, seen }
 }
 
-export async function skipRating(date: string) {
-  check(await supabase.from('rating_prompt_skips').upsert({ date }, { onConflict: 'user_id,household_id,date', ignoreDuplicates: true }))
+export async function dismissRatings(dates: string[]) {
+  if (!dates.length) return
+  check(await supabase.from('rating_prompt_skips').upsert(dates.map((date) => ({ date })), { onConflict: 'user_id,household_id,date', ignoreDuplicates: true }))
+}
+
+export async function markRatingsSeen(dates: string[]) {
+  if (!dates.length) return
+  check(await supabase.from('rating_prompt_seen').upsert(dates.map((date) => ({ date })), { onConflict: 'user_id,household_id,date', ignoreDuplicates: true }))
 }
 
 type CandidateQuery = {
