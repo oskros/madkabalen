@@ -3,13 +3,15 @@ import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.1
 import { addDays, costMicroUsd, noUsage, offSources, snapshot, todayIn, type ChatLine, type Change, type Snap } from './logic.ts'
 import { converse, persist, Refused, type Neighbour, type SlotRow } from './agent.ts'
 import type { Db } from './apptools.ts'
-import { fitChanges, parseContext, storedContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
+import { DINNER_DEFAULT, fitChanges, parseContext, storedContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
 const MAX_TEXT = 500
 
-let cors: Record<string, string> = {}
-function corsFor(req: Request) {
+type Cors = Record<string, string>
+type Reply = (status: number, body: unknown) => Response
+
+function corsFor(req: Request): Cors {
   const origin = req.headers.get('Origin') ?? ''
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0],
@@ -18,17 +20,17 @@ function corsFor(req: Request) {
   }
 }
 
-function json(status: number, body: unknown) {
-  return new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
-}
+const jsonWith = (cors: Cors): Reply => (status, body) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
 
 Deno.serve(async (req) => {
-  cors = corsFor(req)
+  const cors = corsFor(req)
+  const json = jsonWith(cors)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json(405, { error: 'Kun POST.' })
   if (Number(req.headers.get('Content-Length') ?? 0) > 4000) return json(413, { error: 'Beskeden er for lang.' })
   try {
-    return await handle(req)
+    return await handle(req, cors, json)
   } catch (e) {
     console.error('chat failed', e)
     const f = failure(e)
@@ -50,7 +52,7 @@ async function budgetOf(db: SupabaseClient) {
   return row ? { spent: Number(row.spent_micro_usd), budget: Number(row.budget_micro_usd) } : null
 }
 
-async function handle(req: Request) {
+async function handle(req: Request, cors: Cors, json: Reply) {
   const auth = req.headers.get('Authorization')
   if (!auth) return json(401, { error: 'Log ind igen.' })
   const userDb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, {
@@ -72,10 +74,8 @@ async function handle(req: Request) {
     return json(400, { error: 'Ugyldig besked.' })
   }
   if (!body || typeof body !== 'object') return json(400, { error: 'Ugyldig besked.' })
-  const legacy = !('context' in body)
   const ctx = parseContext(body)
   const text = typeof body.text === 'string' ? body.text.trim().slice(0, MAX_TEXT) : ''
-  if (legacy && !ctx.planId) return json(400, { error: 'Ugyldig plan.' })
   if (!text) return json(400, { error: 'Skriv en besked.' })
   const db = userDb as unknown as Db
 
@@ -86,7 +86,6 @@ async function handle(req: Request) {
     const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings, freezer').eq('id', ctx.planId).maybeSingle()
     if (planError) throw planError
     if (!plan || plan.household_id !== household) {
-      if (legacy) return json(404, { error: 'Planen findes ikke.' })
       ctx.planId = null
     } else {
       planSettings = { ...(plan.settings ?? {}), freezer: plan.freezer ?? [] }
@@ -128,7 +127,7 @@ async function handle(req: Request) {
 
   const { data: home } = await userDb.from('households').select('avoid, avoid_groups, allergies, source_weights, dinner_time, adults, child_ages, frozen_fish').eq('id', household).maybeSingle()
   const homeSettings: HouseholdSettings = {
-    dinner_time: String(home?.dinner_time ?? '18:00').slice(0, 5),
+    dinner_time: String(home?.dinner_time ?? DINNER_DEFAULT).slice(0, 5),
     adults: Number(home?.adults ?? 2),
     child_ages: Array.isArray(home?.child_ages) ? home.child_ages : [],
     frozen_fish: Boolean(home?.frozen_fish),
@@ -178,7 +177,7 @@ async function handle(req: Request) {
       { plan_id: ctx.planId, household_id: household, user_id: userId, role: 'assistant', content: result.reply, changes: stored, plan_after: result.after, context },
     ])
     if (insertError) throw insertError
-    return { reply: result.reply, changes: legacy ? result.changes : stored, budget: await budgetOf(userDb) }
+    return { reply: result.reply, changes: stored, budget: await budgetOf(userDb) }
   }
 
   const encoder = new TextEncoder()
@@ -217,5 +216,5 @@ async function handle(req: Request) {
     },
   })
   ;(globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime?.waitUntil(done)
-  return new Response(stream, { headers: { ...corsFor(req), 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache' } })
+  return new Response(stream, { headers: { ...cors, 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache' } })
 }

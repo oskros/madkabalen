@@ -8,7 +8,8 @@ import { cleanWeights, type SourceWeights } from './sources'
 import type { ReviewRow } from './ratings'
 import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
-import type { ChatContext, ListChange, RecipeCard, SettingChange, StoredContext } from '../supabase/functions/chat/context'
+import { DINNER_DEFAULT, type ChatContext, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from '../supabase/functions/chat/context'
+import { EXCLUDE_MAX } from '../supabase/functions/chat/logic'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -39,7 +40,7 @@ function check<T>(res: { data: T; error: { message: string } | null }): NonNulla
 
 export async function myHousehold(): Promise<Household | null> {
   const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time').limit(1))
-  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? '18:00').slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
+  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? DINNER_DEFAULT).slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
 }
 
 export async function members(): Promise<Member[]> {
@@ -265,7 +266,7 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
       p_dish: q.dish?.length ? q.dish : null,
       p_include: q.include?.length ? q.include : null,
       p_keywords: q.keywords?.length ? q.keywords : null,
-      p_exclude: q.exclude ?? [],
+      p_exclude: (q.exclude ?? []).slice(-EXCLUDE_MAX),
       p_month: new Date().getMonth() + 1,
       p_limit: q.limit ?? 150,
       p_require: q.require ?? null,

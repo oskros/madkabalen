@@ -1,4 +1,4 @@
-import { dietDays, fitsDiet, spreadDays, type Diet } from '../supabase/functions/chat/diet'
+import { dietDays, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/chat/diet'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { hiddenParts } from './hidden'
 import { fromDayNo } from './dates'
@@ -79,17 +79,11 @@ function pickMain(pools: Pools, day: number, slots: Slot[], diet: Diet | undefin
   return pickFrom(poolFor(pools, diet), day, slots, diet, skip)
 }
 
-function sideFits(r: Recipe, main: Recipe, diet: Diet | undefined): boolean {
-  if (diet === 'vegan') return r.is_vegan
-  if (diet === 'pesc') return r.is_vegetarian || Boolean(r.is_pescetarian)
-  return !main.is_vegetarian || r.is_vegetarian
-}
-
 function pickSideFrom(sides: Recipe[], day: number, slots: Slot[], main: Recipe, skip: Set<string>, diet?: Diet): Recipe | null {
   const used = usedIds(slots)
   const taken = new Set([...slots.filter((s) => s.day !== day).flatMap(slotHeroes), ...main.heroes])
   const ok = (r: Recipe, maxOverlap: number) =>
-    !used.has(r.id) && !skip.has(r.id) && sideFits(r, main, diet) && overlap(r.heroes, taken) <= maxOverlap
+    !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet) && overlap(r.heroes, taken) <= maxOverlap
   return sides.find((r) => ok(r, 0)) ?? sides.find((r) => ok(r, 1)) ?? null
 }
 
@@ -284,7 +278,7 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
   const all = [...others, ...context]
   const main = keepingIncludes(pools, day, all, diet, skip, dayIds(slots, day), lost) ?? pickMain(pools, day, all, diet, skip)
   if (!main) return slots
-  const side = current.side && !sideFits(current.side, main, diet) ? pickSide(pools, day, all, main, skip, true, diet) : current.side
+  const side = current.side && !sideFits(dishDiet(main), dishDiet(current.side), diet) ? pickSide(pools, day, all, main, skip, true, diet) : current.side
   return others.map((s) => (s.day === day ? { ...s, main, side } : s))
 }
 

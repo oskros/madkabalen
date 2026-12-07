@@ -27,9 +27,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retterne viser tid i alt, og Hurtigst sorterer efter den.
 - Fri dage i en madplan kan ikke fyldes fra en anden madplan.
 - Anmeldelser kan fjernes af en administrator; stjernerne tæller stadig.
+- Sous kan kun sætte spisetid mellem 16:00 og 22:00, som i Indstillinger.
+- Sous vælger tilbehør efter samme kostregler som madplanen.
 
 ### Rettet
 - Tastaturet skjuler ikke længere forslag.
+- Nye forslag fejler ikke, når familien har mange madplaner.
+- Browserens topbjælke har samme farve som appen i lys tilstand.
+- Sous kalder sin knap Spørg Sous.
 
 ## 0.15.0 - 2026-12-07
 

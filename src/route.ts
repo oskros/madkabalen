@@ -9,15 +9,12 @@ export const listHash = (id: string) => `#lister/${id}`
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '')
-  if (h === 'indkob') return { tab: 'lister', list: planList, replace: listHash(planList) }
   const open = h.match(/^lister\/(.*)$/)
   if (open) return open[1] ? { tab: 'lister', list: decodeURIComponent(open[1]) } : { tab: 'lister' }
   const dinner = h.match(/^madplan\/(\d{4}-\d{2}-\d{2})$/)
   if (dinner) return { tab: 'madplan', date: dinner[1], replace: '#madplan' }
   const plan = h.match(/^madplan\/(.*)$/)
   if (plan) return plan[1] ? { tab: 'madplan', plan: decodeURIComponent(plan[1]) } : { tab: 'madplan' }
-  if (h === 'familie') return { tab: 'indstillinger', replace: '#indstillinger' }
-  if (h === 'uge') return { tab: 'madplan', replace: '#madplan' }
   return { tab: tabs.includes(h as Tab) ? (h as Tab) : 'madplan' }
 }
 
