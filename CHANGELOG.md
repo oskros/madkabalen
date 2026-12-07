@@ -41,6 +41,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
+- Tid og kilde står under retten, så de ikke ligner tilbehørets.
+- I aften står i stedet for datoen på dagens kort, og kortet har en tydeligere ramme.
 - Ønsker til madplanen hedder nu Konfigurér madplan, og Ret i madplanen hedder Redigér madplanen.
 - Et klik på en ret i Madplaner åbner madplanen, ikke retten.
 - Sæsonlinjen viser altid, hvad der er i sæson, og hvad af det madplanen bruger.
