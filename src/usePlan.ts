@@ -5,6 +5,7 @@ import { moved } from './reorder'
 import { fillPlan, pickSide, replaceHidden, reshuffleDay, reshufflePart, resize, settingsRepairs, wantsSide, weekDiets, type Repairs } from './planner'
 import { hiddenParts } from './hidden'
 import { isoWeek } from './week'
+import { withDates } from './dates'
 import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
 
@@ -32,6 +33,7 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
   const persist = useCallback(
     async (next: Plan) => {
       if (next.week !== currentWeek.current) return
+      next = { ...next, slots: withDates(next.week, next.slots) }
       setPlan(next)
       lastSave.current = Date.now()
       const id = await api.savePlan(householdId, next)
@@ -126,13 +128,13 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
     }
     const channel = supabase
       .channel(`plan-${plan.id}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_slots', filter: `plan_id=eq.${plan.id}` }, reloadIfRemote)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_slots', filter: `household_id=eq.${householdId}` }, reloadIfRemote)
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'plans', filter: `id=eq.${plan.id}` }, reloadIfRemote)
       .subscribe()
     return () => {
       supabase.removeChannel(channel)
     }
-  }, [plan?.id, week])
+  }, [plan?.id, week, householdId])
 
   const shuffleRest = () => plan && run(() => generate(plan, plan.settings))
 
@@ -196,7 +198,7 @@ export function usePlan(householdId: string, week: string, householdAvoid: strin
   const moveDay = (from: number, to: number) => {
     if (!plan) return
     const contents = moved(plan.slots.map(({ main, side, locked }) => ({ main, side, locked })), from, to)
-    const slots = plan.slots.map((s, i) => ({ ...contents[i], day: s.day }))
+    const slots = plan.slots.map((s, i) => ({ ...contents[i], day: s.day, date: s.date }))
     markSwapped(slots.filter((s, i) => s.main?.id !== plan.slots[i].main?.id).map((s) => s.day))
     return run(() => persist({ ...plan, slots }))
   }

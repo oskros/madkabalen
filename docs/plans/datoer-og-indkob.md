@@ -2,7 +2,7 @@
 
 Goal: a meal plan is a set of dinners on real dates, not one plan per ISO week with dag 1-7. Plans can be any length, skip days, and be changed after they are made. Every dinner has a date, which push reminders (thaw, pre-prep) build on.
 
-Status (2026-12-07): building phases 1-3 and 5 (dated plans, then push). Phase 4 (shelf-life notes) stays parked: Phase 0 failed its acceptance bar (section 10) and the owner wants more UAT before deciding on notes. Starts after the shopping-list rework (list types, grouping by recipe) is merged, since that touches `list_items.plan_day`. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once, with no compatibility layer.
+Status (2026-12-07): phase 1 (dates under the hood) is built on branch `dated-plans`, migration `e4b8d2f6a9c3` in oar_configs, not yet applied live. Phases 2, 3 and 5 (dated plans, then push) are next. Phase 4 (shelf-life notes) stays parked: Phase 0 failed its acceptance bar (section 10) and the owner wants more UAT before deciding on notes. Starts after the shopping-list rework (list types, grouping by recipe) is merged, since that touches `list_items.plan_day`. The app is in UAT (`AGENTS.md`), so data shapes may break. Old week plans are migrated once, with no compatibility layer.
 
 The Week.tsx and Lists.tsx refactor has landed: shared PageHeader and TabBar, RecipeSheet in its own file, and Lists split into ListRows and ListSheets. File:line references below are from before the refactor; follow the code to its new home.
 
