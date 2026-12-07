@@ -179,6 +179,7 @@ describe('planLines', () => {
     const [l] = week([line('c', 0, 'krydderurter efter eget valg', 'krydderurter')])
     expect(l.note).toBe('tir 8.: Quinoasalat · krydderurter efter eget valg')
     expect(l.amount_text).toBeNull()
+    expect(week([line('c', 0, 'hakket kød efter eget valg', 'hakket kød', 'meat')])[0].note).toBe('tir 8.: Quinoasalat · hakket kød efter eget valg')
   })
 })
 
