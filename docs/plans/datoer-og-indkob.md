@@ -334,3 +334,5 @@ Full report: `docs/plans/datoer-phase0-report.md`. Code: branch `shelf-phase0` (
 - **List row notes** name dinners by date ("man 7. og tor 10.: Lasagne, Chili"); the group-by-recipe view keys cards on `list_items.plan_date`. Rows written before keep their date but lose the dish in the card title until the plan updates them.
 - **Planner:** `Slot.day` is now the epoch day number of `Slot.date` (not removed as 4 suggested), so the planner's date arithmetic and keys stay numeric. Context is other plans' dinners from 7 days before to 7 days after, passed separately to the planner and never saved.
 - "Flere dage" and "Tilføj" on a free date are left for phase 3.
+
+- **Rating card window (2026-12-07, replaces "no cutoff"):** the card asks about a dinner for 7 days after its date, the span in which you still remember how it tasted and which covers a weekly planning rhythm. Older unrated dinners are rated from "Tidligere planer".

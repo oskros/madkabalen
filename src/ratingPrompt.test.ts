@@ -11,9 +11,8 @@ describe('when a dinner is due', () => {
     expect(isDue('2026-12-07', at('2026-12-07T18:59:00Z'), '18:00')).toBe(false)
     expect(isDue('2026-12-07', at('2026-12-07T19:00:00Z'), '18:00')).toBe(true)
   })
-  it('never stops being due', () => {
+  it('stays due the next day', () => {
     expect(isDue('2026-12-07', at('2026-12-08T11:00:00Z'), '18:00')).toBe(true)
-    expect(isDue('2026-11-01', at('2026-12-08T11:00:00Z'), '18:00')).toBe(true)
   })
   it('follows the household dinner time and Copenhagen summer time', () => {
     expect(isDue('2026-12-07', at('2026-12-07T19:30:00Z'), '19:00')).toBe(false)
@@ -51,11 +50,15 @@ describe('pending ratings', () => {
     slot('2026-12-08', r(null, 'f')),
     slot('2026-12-09', r(null, 'g')),
   ]
-  it('lists every due, unrated dinner newest first, including those from ended plans', () => {
-    expect(pendingRatings(dinners, new Set(), now, '18:00').map((s) => s.date)).toEqual(['2026-12-08', '2026-12-07', '2026-12-06', '2026-11-20'])
+  it('lists due, unrated dinners from the last week newest first, including those from ended plans', () => {
+    expect(pendingRatings(dinners, new Set(), now, '18:00').map((s) => s.date)).toEqual(['2026-12-08', '2026-12-07', '2026-12-06'])
+  })
+  it('keeps asking for a week, then stops', () => {
+    const week = [slot('2026-12-01', r(null, 'w')), slot('2026-11-30', r(null, 'x'))]
+    expect(pendingRatings(week, new Set(), now, '18:00').map((s) => s.date)).toEqual(['2026-12-01'])
   })
   it('leaves out skipped dinners', () => {
-    expect(pendingRatings(dinners, new Set(['2026-12-07', '2026-11-20']), now, '18:00').map((s) => s.date)).toEqual(['2026-12-08', '2026-12-06'])
+    expect(pendingRatings(dinners, new Set(['2026-12-07']), now, '18:00').map((s) => s.date)).toEqual(['2026-12-08', '2026-12-06'])
   })
   it('waits for tonight until two hours after dinner time', () => {
     expect(pendingRatings(dinners, new Set(), now, '19:30')[0].date).toBe('2026-12-07')
