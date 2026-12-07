@@ -8,6 +8,8 @@ import './household.css'
 import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
+import { disablePush, pushConfigured } from './push'
+import { Reminders } from './Reminders'
 import { useTimedValue } from './Toast'
 import { displayName } from './recipeText'
 import { levelOf, sourceLevels, withLevel } from './sources'
@@ -59,6 +61,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   const sections = [
     { id: 'familie', label: 'Familie' },
     { id: 'madplan', label: 'Madplan' },
+    ...(pushConfigured() ? [{ id: 'paamindelser', label: 'Påmindelser' }] : []),
     { id: 'appen', label: 'Appen' },
   ]
 
@@ -209,6 +212,13 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <HiddenRecipes />
           </section>
 
+          {pushConfigured() && (
+            <section id="s-paamindelser" className="settings-section">
+              <h2>Påmindelser</h2>
+              <Reminders frozenFish={household.frozen_fish} />
+            </section>
+          )}
+
           <section id="s-appen" className="settings-section">
             <h2>Appen</h2>
             <div className="group">
@@ -216,7 +226,10 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                 <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
                 <span aria-hidden="true">›</span>
               </button>
-              <button className="row row-link" onClick={() => supabase.auth.signOut()}>
+              <button className="row row-link" onClick={async () => {
+                await disablePush().catch(() => {})
+                await supabase.auth.signOut()
+              }}>
                 <span>Log ud</span>
                 <LogOut />
               </button>

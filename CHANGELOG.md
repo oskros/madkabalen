@@ -4,6 +4,14 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ## Næste version
 
+### Nyt
+- Påmindelser under Indstillinger.
+- Påmindelse om optøning og forberedelse.
+- Påmindelse dagen før madplanen.
+- Påmindelse om at bedømme aftensmad.
+- Besked om ændret madplan.
+- Besked om nye varer.
+
 ### Ændret
 - Kortere tekster i hele appen.
 - Nyt app-ikon.
