@@ -15,6 +15,8 @@ export type Recipe = {
   heroes: string[]
   season_hits: string[]
   rating: number | null
+  /** This person reviewed the dish and later deleted the review, so `rating` is null but they are not asked again. */
+  review_deleted?: boolean
   ingredient_names?: string[]
   meal_type?: string
   hidden?: boolean

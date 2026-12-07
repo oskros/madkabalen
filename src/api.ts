@@ -3,7 +3,7 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 import { defaultSettings } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
-import type { RatingRow } from './ratings'
+import type { ReviewRow } from './ratings'
 import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
 
@@ -193,7 +193,16 @@ export async function ratingDinners(through: string): Promise<{ dinners: Slot[];
   const dismissed = dates(skipRes)
   const seen = dates(seenRes)
   const open = rows.filter((r) => !dismissed.has(r.date))
-  const cards = await recipeCards([...new Set(open.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x)))])
+  const ids = [...new Set(open.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x)))]
+  const [cards, deletedRes] = await Promise.all([
+    recipeCards(ids),
+    ids.length ? supabase.from('recipe_ratings').select('recipe_id').not('deleted_at', 'is', null).in('recipe_id', ids) : null,
+  ])
+  const deleted = new Set(deletedRes ? (check(deletedRes) as { recipe_id: string }[]).map((r) => r.recipe_id) : [])
+  deleted.forEach((id) => {
+    const c = cards.get(id)
+    if (c) cards.set(id, { ...c, review_deleted: true })
+  })
   const dinners = open.map((r) => ({
     day: dayNo(r.date),
     date: r.date,
@@ -309,21 +318,21 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
 
 export const ratedEvent = 'madplan:rated'
 
-export async function rate(recipeId: string, rating: number | null, comment?: string | null) {
-  if (rating == null) {
-    check(await supabase.from('recipe_ratings').delete().eq('recipe_id', recipeId))
-  } else {
-    check(
-      await supabase
-        .from('recipe_ratings')
-        .upsert({ recipe_id: recipeId, rating, ...(comment !== undefined ? { comment } : {}) }, { onConflict: 'user_id,recipe_id' }),
-    )
-  }
+async function reviewWrite(fn: string, args: Record<string, unknown>) {
+  check(await supabase.rpc(fn, args))
   window.dispatchEvent(new Event(ratedEvent))
 }
 
-export async function ratingsFor(recipeId: string): Promise<RatingRow[]> {
-  return check(await supabase.rpc('recipe_ratings_for', { p_recipe: recipeId })) as RatingRow[]
+export const postReview = (recipeId: string, rating: number, comment: string | null) =>
+  reviewWrite('post_review', { p_recipe: recipeId, p_rating: rating, p_comment: comment })
+
+export const editReview = (recipeId: string, rating: number, comment: string | null) =>
+  reviewWrite('edit_review', { p_recipe: recipeId, p_rating: rating, p_comment: comment })
+
+export const deleteReview = (recipeId: string) => reviewWrite('delete_review', { p_recipe: recipeId })
+
+export async function ratingsFor(recipeId: string): Promise<ReviewRow[]> {
+  return check(await supabase.rpc('recipe_ratings_for', { p_recipe: recipeId })) as ReviewRow[]
 }
 
 export async function hiddenForUs(recipeId: string): Promise<boolean> {

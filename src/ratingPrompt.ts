@@ -1,5 +1,5 @@
 import { copenhagenNow, dayHeading, dayNo, daysBetween } from './dates'
-import type { Slot } from './types'
+import type { Recipe, Slot } from './types'
 
 const day = 1440
 export const promptDelay = 120
@@ -16,9 +16,11 @@ export function isDue(date: string, now: Date, dinnerTime: string): boolean {
   return dayNo(here.date) * day + here.minutes >= dayNo(date) * day + minutesOf(dinnerTime) + promptDelay
 }
 
+const unrated = (r: Recipe) => r.rating == null && !r.review_deleted
+
 export function needsRating(slot: Slot | undefined): slot is Slot {
   if (!slot?.main) return false
-  return slot.main.rating == null || (slot.side !== null && slot.side.rating == null)
+  return unrated(slot.main) || (slot.side !== null && unrated(slot.side))
 }
 
 export const historyDays = 30

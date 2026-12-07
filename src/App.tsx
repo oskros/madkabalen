@@ -14,6 +14,7 @@ import { Madplan, type DinnerRequest } from './Madplan'
 import { useRatingPrompts } from './useRatingPrompts'
 import { needsRating } from './ratingPrompt'
 import { RateSheet } from './RateSheet'
+import { DraftScope } from './Reviews'
 import type { Slot } from './types'
 import { PlanFeeds } from './PlanFeeds'
 import { isOpenPlan } from './plans'
@@ -119,8 +120,8 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
     setShowNotifs(false)
     setRating(slot)
   }
-  const openRecipe = (slot: Slot) => {
-    setOpenDinner({ day: slot.day, tab: 'main' })
+  const openRecipe = (slot: Slot, side?: boolean) => {
+    setOpenDinner({ day: slot.day, tab: side && slot.side ? 'side' : 'main' })
     if (tab !== 'madplan') location.hash = '#madplan'
   }
   const unreadDates = ratings.entries.filter((e) => e.unread).map((e) => e.slot.date)
@@ -137,9 +138,10 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
     setRating(null)
   }
   return (
+    <DraftScope.Provider value={draftScope}>
     <main className="app wide">
       <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} draftScope={draftScope} open={openPlan} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
@@ -161,16 +163,16 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
       {rating && (
         <RateSheet
           slot={rating}
-          draftScope={draftScope}
           onClose={() => setRating(null)}
           onSkip={() => {
             ratings.dismiss([rating.date])
             setRating(null)
           }}
-          onRecipe={() => openRecipe(rating)}
+          onRecipe={(side) => openRecipe(rating, side)}
         />
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
     </main>
+    </DraftScope.Provider>
   )
 }
