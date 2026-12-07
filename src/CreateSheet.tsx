@@ -70,7 +70,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
             ) : <span key={`blank-${i}`} className="strip-blank" />)}
           </div>
         ))}
-        {shown < max && <button className="link-btn strip-more" onClick={() => setExtra((e) => e + 7)}><Down />Flere dage</button>}
+        {shown < max && <button className="link-btn with-icon strip-more" onClick={() => setExtra((e) => e + 7)}>Flere dage<Down /></button>}
       </div>
       {asking && (
         <div className="notice replace-ask" role="alertdialog" aria-label="Erstat middagen">
@@ -97,7 +97,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Lav planen</button>
+        <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Generér</button>
       </div>
 
     </Sheet>
