@@ -270,7 +270,7 @@ textarea { min-height: 96px; resize: vertical; }
 .icon-btn.small { width: 36px; height: 36px; }
 .link-btn.with-icon { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); font-weight: 600; text-decoration: none; }
 .link-btn.with-icon svg { width: 18px; height: 18px; }
-.empty-week { margin-top: 32px; color: var(--muted); }
+.empty-plan { margin-top: 32px; color: var(--muted); }
 
 /* explorer */
 .search {
@@ -445,9 +445,9 @@ textarea { min-height: 96px; resize: vertical; }
 @keyframes pop { from { opacity: 0; transform: scale(0.97); } }
 .meta { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 0.82rem; color: var(--muted); }
 .season { color: var(--kale); }
-.week-actions { margin: 18px 0 0; }
-@media (min-width: 760px) { .week-actions { justify-content: flex-end; } .week-actions .btn { flex: 0 0 15rem; } }
-.empty-week .btn { margin-top: 12px; }
+.plan-actions { margin: 18px 0 0; }
+@media (min-width: 760px) { .plan-actions { justify-content: flex-end; } .plan-actions .btn { flex: 0 0 15rem; } }
+.empty-plan .btn { margin-top: 12px; }
 
 /* plan tools */
 .bell {

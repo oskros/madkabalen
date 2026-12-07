@@ -19,7 +19,7 @@ import { Sheet } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
-import { SettingsLine, SettingsSheet } from './WeekSettings'
+import { SettingsLine, SettingsSheet } from './PlanSettings'
 import type { Recipe, Slot } from './types'
 import type { ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
@@ -205,7 +205,7 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
       {view.kind === 'loading' && <p className="hint quiet-load">Henter madplanerne…</p>}
       {view.kind === 'missing' && <p className="hint gone-page">Madplanen findes ikke længere.</p>}
       {loaded && open.length === 0 && !busy && view.kind !== 'missing' && (
-        <div className="empty-week">
+        <div className="empty-plan">
           <p>Ingen middage planlagt.</p>
           <button className="btn primary compact" onClick={() => setSheet({ create: true })}><Sliders />Ny madplan</button>
         </div>
@@ -652,7 +652,7 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
       {draft && <SeasonLine slots={plan.slots.filter((s) => s.date >= today)} />}
 
       {draft && plan.id && (
-        <div className="actions week-actions">
+        <div className="actions plan-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
           <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')?.then((ok) => ok && setAskFreezer(true))} disabled={busy || plan.slots.some((s) => !s.main)}>Madplanen er klar</button>
         </div>
@@ -663,7 +663,7 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
         </div>
       )}
       {ready && !closed && (
-        <div className="actions week-actions">
+        <div className="actions plan-actions">
           <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
         </div>
       )}
