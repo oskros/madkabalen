@@ -7,6 +7,10 @@ export const tabNames: Record<Tab, string> = { madplan: 'Madplan', lister: 'List
 
 export const MAX_TEXT = 500
 
+export type Budget = { spent: number; budget: number }
+export const budgetFrom = (row: { spent_micro_usd: number; budget_micro_usd: number } | null | undefined): Budget | null =>
+  row ? { spent: Number(row.spent_micro_usd), budget: Number(row.budget_micro_usd) } : null
+
 export type ChatContext = { tab: Tab; listId: string | null; recipeId: string | null; planId: string | null }
 export type StoredContext = { tab: Tab; label?: string; recipe_id?: string; list_id?: string }
 

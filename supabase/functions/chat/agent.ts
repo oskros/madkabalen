@@ -1,6 +1,6 @@
 import {
   addUsage, BROWSE_MAX, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayRefs, editsSince, EXCLUDE_MAX, historyDishes, historyText, hostOf,
-  isPescetarian, planSummary, ratingsText, recipeLine, replaceDish, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, weekIds, withoutOffSources,
+  isPescetarian, planSummary, ratingsText, recipeLine, replaceDish, rowIds, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
@@ -154,7 +154,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const { slots, settings, usage } = ctx
   const db = ctx.db
   const hasPlan = Boolean(ctx.planId)
-  const ids = slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x))
+  const ids = rowIds(slots)
   const neighbours = (ctx.neighbours ?? []).filter((n): n is { date: string; main_id: string } => Boolean(n.main_id))
   const nearIds = neighbours.map((n) => n.main_id)
   const cardIds = [...new Set([...ids, ...nearIds])]

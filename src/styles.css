@@ -115,6 +115,14 @@ a { color: inherit; }
 .basket { margin-top: 20px; color: var(--muted); font-size: 0.92rem; }
 .basket strong { color: var(--kale); font-weight: 600; }
 
+/* overview cards: plans and lists */
+.ov-cards { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.ov-card { position: relative; min-width: 0; background: var(--raised); border: 1px solid var(--card-edge); box-shadow: var(--card-lift); border-radius: 12px; }
+.ov-title { font-size: 1.1rem; font-weight: 750; letter-spacing: -0.01em; }
+.ov-title strong { font-weight: inherit; }
+.ov-notes { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 0.86rem; color: var(--muted); }
+@media (min-width: 760px) { .ov-notes { flex-basis: auto; margin-left: 4px; } }
+
 /* bottom bar */
 .bar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;

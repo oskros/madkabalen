@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { InfoTitle, infoTitleId } from './InfoTitle'
+import { SaveError } from './Controls'
 import { startAt, thawAt } from '../supabase/functions/send-reminders/reminders'
 import { defaultOff, disablePush, enablePush, pushOff, pushState, savePushOff, type Kind, type PushState } from './push'
 
@@ -89,7 +90,7 @@ export function Reminders() {
           </div>
         ))}
       </div>
-      {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
+      {failed && <SaveError />}
     </>
   )
 }

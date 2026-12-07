@@ -8,6 +8,8 @@ import { count } from './text'
 export const firstDate = (p: Plan) => p.slots[0]?.date ?? ''
 export const lastDate = (p: Plan) => p.slots[p.slots.length - 1]?.date ?? ''
 
+export const slotIds = (slots: Slot[]) => slots.flatMap((s) => [s.main?.id, s.side?.id]).filter((x): x is string => Boolean(x))
+
 export const sortSlots = (slots: Slot[]) => [...slots].sort((a, b) => a.day - b.day)
 export const sortPlans = (plans: Plan[]) => [...plans].sort((a, b) => firstDate(a).localeCompare(firstDate(b)))
 

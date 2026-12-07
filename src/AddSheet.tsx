@@ -1,15 +1,17 @@
-import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref, type RefObject } from 'react'
+import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { fold, historyFor, keyOf, matches, related, summarise, tier, type Entry, type Hit, type Known } from './addSearch'
+import { asHit, fold, historyFor, hold, keyOf, knownName, matches, related, summarise, tier, type Entry, type Hit } from './addSearch'
+import { AddRow } from './AddRow'
 import { useCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
 import { kindRules, onList, sameKindLists, parseInput, type ListItem, type ListKind } from './lists'
-import { capitalise, formatAmount } from './text'
+import { formatAmount } from './text'
 import { Toast, useTimedValue } from './Toast'
 import { BackCloses } from './Sheet'
 import type { ListsState } from './useLists'
 import { useKeyboardFit } from './useKeyboardFit'
+import { useVisualViewport } from './media'
 
 type Undo = { text: string; run: () => void }
 type Shown = { hits: Hit[]; related: Hit[]; often: boolean }
@@ -73,7 +75,7 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
   const live = useMemo((): Shown => {
     if (!rules.grocery || extra.q !== q || local.often) return local
     const taken = new Set([...local.hits, ...local.related].map((h) => h.key))
-    const more = extra.names.map((n) => asHit({ key: fold(n), name: capitalise(n), category: 'other', family: null, count: 0, last: '', amounts: [] }))
+    const more = extra.names.map((n) => asHit(knownName(n)))
       .filter((h) => tier(h.name, q) >= 0 && !taken.has(h.key) && taken.add(h.key))
       .slice(0, Math.max(0, 8 - local.hits.length))
     return more.length ? { ...local, hits: [...local.hits, ...more] } : local
@@ -114,11 +116,7 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
   return { text, setText, parsed, results, isOn, isFresh, addTyped, tapHit, undo, clearUndo }
 }
 
-const asHit = (k: Known): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
-
 type AddState = ReturnType<typeof useAdd>
-
-const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 
 function Results({ add }: { add: AddState }) {
   const { text, parsed, results, isOn, isFresh, addTyped, tapHit } = add
@@ -126,14 +124,10 @@ function Results({ add }: { add: AddState }) {
     const on = isOn(h)
     const amount = formatAmount(h.qty, h.unit)
     return (
-      <li key={h.id} className={`add-row${on ? ' on' : ''}${on && isFresh(h) ? ' fresh' : ''}`}>
-        <button type="button" className="add-hit" {...hold} onClick={() => tapHit(h)} aria-pressed={on}
-          aria-label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}>
-          <span className="add-mark" aria-hidden>{on ? <Check /> : <Plus />}</span>
-          <span className="add-name">{h.name}{amount && <span className="add-amount">, {amount}</span>}</span>
-        </button>
-        {on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${h.name}`} onClick={() => tapHit(h)}><Close /></button>}
-      </li>
+      <AddRow key={h.id} on={on} fresh={isFresh(h)} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}
+        after={on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${h.name}`} onClick={() => tapHit(h)}><Close /></button>}>
+        {h.name}{amount && <span className="add-amount">, {amount}</span>}
+      </AddRow>
     )
   }
   return (
@@ -169,25 +163,6 @@ function UndoBar({ add }: { add: AddState }) {
   }} />
 }
 
-function useViewportHeight(el: RefObject<HTMLElement | null>) {
-  useEffect(() => {
-    const vv = window.visualViewport
-    if (!vv) return
-    const update = () => {
-      if (!el.current) return
-      el.current.style.height = `${Math.round(vv.height)}px`
-      el.current.style.top = `${Math.round(vv.offsetTop)}px`
-    }
-    update()
-    vv.addEventListener('resize', update)
-    vv.addEventListener('scroll', update)
-    return () => {
-      vv.removeEventListener('resize', update)
-      vv.removeEventListener('scroll', update)
-    }
-  }, [el])
-}
-
 export function AddSheet({ state, listId, listName, kind, initial = '', onClose }: {
   state: ListsState
   listId: string
@@ -199,7 +174,10 @@ export function AddSheet({ state, listId, listName, kind, initial = '', onClose 
   const add = useAdd(state, listId, initial, kind)
   const panel = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  useViewportHeight(panel)
+  useVisualViewport(panel, true, (el, vv) => {
+    el.style.height = `${Math.round(vv.height)}px`
+    el.style.top = `${Math.round(vv.offsetTop)}px`
+  })
   useLayoutEffect(() => {
     const el = input.current
     if (el) {
