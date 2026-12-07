@@ -696,12 +696,14 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
 @media (prefers-color-scheme: dark) {
   .sheet, .chat-panel { background: var(--raised); }
   .chat-panel {
-    --chat-head-bg: #1e3a2f; --chat-head-ink: #f3efe6; --chat-spark: var(--beet);
-    --chat-tint: color-mix(in srgb, var(--kale) 14%, #18241f);
+    --chat-head-bg: #24473a; --chat-head-ink: #f6f2ea; --chat-spark: var(--beet);
+    --chat-tint: #233029;
     background: #121c19;
     outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); outline-offset: -1px;
   }
   .chat-msg.user { background: color-mix(in srgb, var(--beet) 72%, #000); color: #fff; }
+  .chat-head { border-bottom: 1px solid color-mix(in srgb, var(--chat-head-ink) 16%, transparent); box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.7); z-index: 1; }
+  .chat-send:disabled { background: color-mix(in srgb, var(--beet) 24%, #121c19); color: color-mix(in srgb, var(--beet) 70%, #121c19); }
   :is(.sheet, .card, .chat-panel) :is(.text-input, .chip:not(.on), .pill, .steps p, .search, .age, .chat-field, .change-card), :is(.sheet, .card) textarea { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
   .sheet .dish-tab { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
   .sheet .dish-tab[aria-selected='true'] { background: var(--cat-soft); }
