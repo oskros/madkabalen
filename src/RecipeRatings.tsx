@@ -4,6 +4,7 @@ import { averageText, cleanComment, COMMENT_MAX, othersOf, shownOthers, type Rat
 import { Star, StarRating, StarsShown } from './Stars'
 import type { Recipe } from './types'
 import { isoWeek } from './week'
+import { mondayOf } from './dates'
 
 export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready?: boolean; browse?: boolean }) {
   const [mine, setMine] = useState(recipe.rating)
@@ -30,7 +31,7 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
       setSaved(me?.comment ?? null)
     }).catch(() => {})
     api.hiddenForUs(recipe.id).then((h) => live && setHidden(h)).catch(() => {})
-    if (browse && recipe.rating == null) api.hadInPlan(recipe.id, isoWeek()).then((had) => live && setHadIt(had)).catch(() => {})
+    if (browse && recipe.rating == null) api.hadBefore(recipe.id, mondayOf(isoWeek())).then((had) => live && setHadIt(had)).catch(() => {})
     return () => {
       live = false
     }
