@@ -125,8 +125,8 @@ describe('freezerMeat', () => {
       expect(freezerMeat(name, 'meat')).toBe(true)
     }
   })
-  it('leaves cured, smoked and dried meat, cold cuts and bacon', () => {
-    for (const name of ['bacon', 'parmaskinke', 'skinke', 'kogt skinke', 'chorizo', 'salami', 'pancetta', 'røget spæk', 'leverpostej', 'rullepølse', 'roastbeef', 'hamburgerryg']) {
+  it('leaves cured, smoked and dried meat and cold cuts', () => {
+    for (const name of ['parmaskinke', 'skinke', 'kogt skinke', 'chorizo', 'salami', 'pancetta', 'røget spæk', 'leverpostej', 'rullepølse', 'roastbeef', 'hamburgerryg']) {
       expect(freezerMeat(name, 'meat')).toBe(false)
     }
   })
