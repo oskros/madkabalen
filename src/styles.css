@@ -97,7 +97,7 @@ a { color: inherit; }
 
 /* bottom bar */
 .bar {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  position: fixed; left: 0; width: 100vw; bottom: 0; z-index: 10; box-sizing: border-box;
   background: var(--bar);
   box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
   padding: 6px 20px calc(env(safe-area-inset-bottom) + 8px);
@@ -126,6 +126,7 @@ a { color: inherit; }
 .tab-label { height: 16px; font-size: 0.75rem; line-height: 16px; font-weight: 600; opacity: 0; transform: translateY(-3px); transition: opacity 160ms, transform 160ms; }
 .tab[aria-current='page'] { color: var(--bar-active); }
 .tab[aria-current='page'] .tab-label { opacity: 1; transform: none; }
+@media (min-width: 760px) { .tab-label { opacity: 1; transform: none; } }
 
 /* sheet */
 .scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.35); z-index: 20; animation: fade 160ms; }
