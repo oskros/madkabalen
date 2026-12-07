@@ -28,6 +28,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nyt app-ikon med en emaljegryde.
 - Ensartede navne i hele appen, fx Ny madplan og Spørg Claude.
 - Pilen tilbage siger Alle lister og Alle madplaner.
+- Roligere opskriftskort i Opskrifter: navnet først, resten på én linje.
 - En anmeldelse gemmes først, når du trykker Send, og låses derefter.
 - Anmeldelser, der ikke er sendt, huskes, til du trykker Send.
 - Prikkerne ved en liste åbner Ret listen direkte.
