@@ -13,9 +13,6 @@ describe('parseContext', () => {
       .toEqual({ tab: 'lister', listId: uuid, recipeId: 'dhal-med-raita', planId: null })
     expect(parseContext({ context: { tab: 'hacker', recipeId: 'DROP TABLE' } })).toEqual({ tab: 'madplan', listId: null, recipeId: null, planId: null })
   })
-  it('treats old clients sending plan_id as the Madplan tab', () => {
-    expect(parseContext({ plan_id: uuid, text: 'x' })).toEqual({ tab: 'madplan', listId: null, recipeId: null, planId: uuid })
-  })
   it('labels stored context for history', () => {
     const ctx = parseContext({ context: { tab: 'opskrifter', recipeId: 'lasagne' } })
     expect(storedContext(ctx, 'Lasagne')).toEqual({ tab: 'opskrifter', label: 'Lasagne', recipe_id: 'lasagne' })
@@ -40,6 +37,8 @@ describe('settingsPatch', () => {
   it('refuses odd times, bad counts and unknown ingredients', () => {
     expect(settingsPatch(home(), { dinner_time: '18:15' }, known).problems).toHaveLength(1)
     expect(settingsPatch(home(), { dinner_time: '03:00' }, known).problems).toHaveLength(1)
+    expect(settingsPatch(home(), { dinner_time: '15:30' }, known).problems[0]).toMatch(/16:00 og 22:00/)
+    expect(settingsPatch(home(), { dinner_time: '22:00' }, known).patch).toEqual({ dinner_time: '22:00' })
     expect(settingsPatch(home(), { adults: 0 }, known).problems).toHaveLength(1)
     expect(settingsPatch(home(), { child_ages: [4, 30] }, known).problems).toHaveLength(1)
     expect(settingsPatch(home(), { avoid_add: ['dinosaur'] }, known).problems[0]).toMatch(/dinosaur/)

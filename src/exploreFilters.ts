@@ -1,4 +1,6 @@
 import type { BrowseQuery, Household } from './api'
+import { capitalise } from './text'
+import { QUERY_MAX } from './limits'
 
 export type Diet = '' | 'vegetar' | 'vegansk'
 
@@ -27,12 +29,10 @@ export function resetFilters(f: Filters, defaultType: string): Filters {
   return { ...initialFilters(defaultType), sort: f.sort }
 }
 
-const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-export function activeFilters(f: Filters, defaultType: string, ingredientName: (v: string) => string): ActiveFilter[] {
+export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
   return [
     ...(f.mealType !== defaultType ? [{ key: 'type' as const, label: mealLabel[f.mealType] ?? 'Alle' }] : []),
-    ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: ingredientName(i) })),
+    ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: capitalise(i) })),
     ...(f.diet ? [{ key: 'diet' as const, label: dietLabel[f.diet] }] : []),
     ...(f.dish ? [{ key: 'dish' as const, label: capitalise(f.dish) }] : []),
     ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),
@@ -88,7 +88,7 @@ export function keepByDiet(storage: Pick<Storage, 'setItem' | 'removeItem'>, byD
 export function toQuery(f: Filters, text: string, household = false): BrowseQuery {
   return {
     household,
-    query: text.length >= 2 ? text.slice(0, 60) : '',
+    query: text.length >= 2 ? text.slice(0, QUERY_MAX) : '',
     ingredients: f.ingredients,
     source: f.source,
     mealType: f.mealType,
@@ -98,8 +98,4 @@ export function toQuery(f: Filters, text: string, household = false): BrowseQuer
     vegetarian: f.diet === 'vegetar',
     vegan: f.diet === 'vegansk',
   }
-}
-
-export function sameResults(a: Filters, b: Filters): boolean {
-  return JSON.stringify(toQuery(a, '')) === JSON.stringify(toQuery(b, ''))
 }

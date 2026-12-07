@@ -3,6 +3,7 @@ import { categoryOf, type Category } from './category'
 import { awaitingCheck, buildRows, onList, type ListItem } from './lists'
 import { firstDate, lastDate, ratedCount } from './plans'
 import { displayName } from './recipeText'
+import { count } from './text'
 
 export const overviewParam = 'planer'
 export const planHash = (id: string) => `#madplan/${id}`
@@ -60,8 +61,6 @@ export type OverviewRow = {
   notes: string[]
   days: OverviewDay[]
 }
-
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
 /** What is left to buy for a ready plan, from its lines on the family's shopping list. */
 export function shoppingNotes(planId: string, items: ListItem[]): string[] {

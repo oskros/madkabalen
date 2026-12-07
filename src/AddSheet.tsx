@@ -169,10 +169,10 @@ function UndoBar({ add }: { add: AddState }) {
   }} />
 }
 
-function useViewportHeight(el: RefObject<HTMLElement | null>, enabled: boolean) {
+function useViewportHeight(el: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const vv = window.visualViewport
-    if (!vv || !enabled) return
+    if (!vv) return
     const update = () => {
       if (!el.current) return
       el.current.style.height = `${Math.round(vv.height)}px`
@@ -185,7 +185,7 @@ function useViewportHeight(el: RefObject<HTMLElement | null>, enabled: boolean) 
       vv.removeEventListener('resize', update)
       vv.removeEventListener('scroll', update)
     }
-  }, [el, enabled])
+  }, [el])
 }
 
 export function AddSheet({ state, listId, listName, kind, initial = '', onClose }: {
@@ -199,7 +199,7 @@ export function AddSheet({ state, listId, listName, kind, initial = '', onClose 
   const add = useAdd(state, listId, initial, kind)
   const panel = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
-  useViewportHeight(panel, true)
+  useViewportHeight(panel)
   useLayoutEffect(() => {
     const el = input.current
     if (el) {

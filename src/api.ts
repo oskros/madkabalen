@@ -8,7 +8,8 @@ import { cleanWeights, type SourceWeights } from './sources'
 import type { ReviewRow } from './ratings'
 import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
-import type { ChatContext, ListChange, RecipeCard, SettingChange, StoredContext } from '../supabase/functions/chat/context'
+import { DINNER_DEFAULT, type ChatContext, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from '../supabase/functions/chat/context'
+import { EXCLUDE_MAX, SIDE_MAX_MINUTES, WORD_MAX } from '../supabase/functions/chat/logic'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -32,14 +33,14 @@ export type RecipeDetail = {
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 
-function check<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
+export function check<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
   if (res.error) throw new Error(res.error.message)
   return res.data as NonNullable<T>
 }
 
 export async function myHousehold(): Promise<Household | null> {
   const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time').limit(1))
-  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? '18:00').slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
+  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? DINNER_DEFAULT).slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
 }
 
 export async function members(): Promise<Member[]> {
@@ -162,22 +163,10 @@ export async function saveFreezer(planId: string, names: string[]) {
   check(await supabase.from('plans').update({ freezer: names }).eq('id', planId))
 }
 
-export class DateTaken extends Error {
-  constructor(readonly dates: string[]) {
-    super('En af dagene er optaget.')
-  }
-}
-
-export class DateLocked extends Error {
-  constructor() {
-    super('En af dagene ligger i en klar madplan. Ret i den først.')
-  }
-}
-
-export class DateSkipped extends Error {
-  constructor(readonly date: string) {
-    super('En af dagene er fri i en anden madplan.')
-  }
+const planErrors: Record<string, string> = {
+  MP409: 'En af dagene er optaget.',
+  MP423: 'En af dagene ligger i en klar madplan. Ret i den først.',
+  MP422: 'En af dagene er fri i en anden madplan.',
 }
 
 /** Saves the plan and its dinners in one go and gives back its id, or null when it has no dinners left and is gone. */
@@ -190,9 +179,8 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
     p_slots: plan.slots.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked })),
     p_replace: replace,
   })
-  if (res.error?.code === 'MP409') throw new DateTaken((res.error.details ?? '').split(',').filter(Boolean))
-  if (res.error?.code === 'MP423') throw new DateLocked()
-  if (res.error?.code === 'MP422') throw new DateSkipped(res.error.details ?? '')
+  const known = res.error && planErrors[res.error.code]
+  if (known) throw new Error(known)
   return check(res) as string | null
 }
 
@@ -265,7 +253,7 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
       p_dish: q.dish?.length ? q.dish : null,
       p_include: q.include?.length ? q.include : null,
       p_keywords: q.keywords?.length ? q.keywords : null,
-      p_exclude: q.exclude ?? [],
+      p_exclude: (q.exclude ?? []).slice(-EXCLUDE_MAX),
       p_month: new Date().getMonth() + 1,
       p_limit: q.limit ?? 150,
       p_require: q.require ?? null,
@@ -287,10 +275,10 @@ export async function loadPools(settings: Settings, exclude: string[] = []): Pro
     vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 }) : none,
     veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, limit: 60 }) : none,
     pescDays > 0 ? candidates({ maxMinutes, avoid, include, pescetarian: true, exclude, limit: 60 }) : none,
-    candidates({ mealType: 'side', maxMinutes: 30, avoid, include, exclude, limit: 60 }),
+    candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, include, exclude, limit: 60 }),
     ...include.flatMap((name) => [
       candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, limit: 40 }),
-      candidates({ mealType: 'side', maxMinutes: 30, avoid, require: name, exclude, limit: 20 }),
+      candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, limit: 20 }),
     ]),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
@@ -431,10 +419,9 @@ export async function chat(context: ChatContext, text: string, onStatus: (text: 
   } catch {
     throw new ChatError(noAnswer, null)
   }
-  if (!res.ok || (res.headers.get('Content-Type') ?? '').includes('application/json')) {
+  if (!res.ok) {
     const body = await res.json().catch(() => null)
-    if (!res.ok || !body) throw new ChatError(body?.error ?? noAnswer, body?.budget ?? null)
-    return body as ChatResult
+    throw new ChatError(body?.error ?? noAnswer, body?.budget ?? null)
   }
   if (!res.body) throw new ChatError(noAnswer, null)
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
@@ -513,7 +500,7 @@ export async function ingredientCatalogVersion(): Promise<string> {
 }
 
 export async function ingredientNames(prefix: string, limit = 12): Promise<string[]> {
-  const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, 40), p_limit: limit })) as { name: string }[]
+  const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, WORD_MAX), p_limit: limit })) as { name: string }[]
   return rows.map((r) => r.name)
 }
 

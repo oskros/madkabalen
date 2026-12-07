@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addDays, budgetLeftPct, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, todayIn, toolStatus,
+  budgetLeftPct, cleanMaxMinutes, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
   withoutOffSources,
   type Day, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
+import { addDays, today } from './dates'
 
 describe('costMicroUsd', () => {
   it('prices Haiku 5.5 tokens in micro-USD', () => {
@@ -43,9 +44,18 @@ describe('dates', () => {
     expect(addDays('2026-03-01', -7)).toBe('2026-02-22')
   })
   it('takes today from Copenhagen, not UTC', () => {
-    expect(todayIn('Europe/Copenhagen', new Date('2026-12-07T23:30:00Z'))).toBe('2026-12-08')
-    expect(todayIn('Europe/Copenhagen', new Date('2026-07-07T21:59:00Z'))).toBe('2026-07-07')
-    expect(todayIn('Europe/Copenhagen', new Date('2026-07-07T22:01:00Z'))).toBe('2026-07-08')
+    expect(today(new Date('2026-12-07T23:30:00Z'))).toBe('2026-12-08')
+    expect(today(new Date('2026-07-07T21:59:00Z'))).toBe('2026-07-07')
+    expect(today(new Date('2026-07-07T22:01:00Z'))).toBe('2026-07-08')
+  })
+})
+
+describe('cleanMaxMinutes', () => {
+  it('caps a time limit at 600 and drops nonsense', () => {
+    expect(cleanMaxMinutes(45)).toBe(45)
+    expect(cleanMaxMinutes(900)).toBe(600)
+    expect(cleanMaxMinutes(3)).toBeNull()
+    expect(cleanMaxMinutes('30')).toBeNull()
   })
 })
 
@@ -68,6 +78,13 @@ describe('replaceDish', () => {
     const vegSide = new Map<string, Found>([['s3', { dish: dish('s3', 'nemlig.com', true), part: 'side' }]])
     expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, vegSide, { vegDays: 0, veganDays: 1, pescDays: 0 })).toContain('vegansk')
     expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, vegSide, { vegDays: 0, veganDays: 0, pescDays: 0 })).toBeNull()
+  })
+  it('takes the side rule from the day the plan gives each diet', () => {
+    const week = plan()
+    week[1].main = { ...dish('b', 'skagenfood.dk'), pescetarian: true }
+    const meatSide = new Map<string, Found>([['s3', { dish: dish('s3', 'nemlig.com'), part: 'side' }]])
+    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, meatSide, { vegDays: 0, veganDays: 0, pescDays: 1 })).toContain('pescetarisk')
+    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, meatSide, { vegDays: 0, veganDays: 0, pescDays: 0 })).toBeNull()
   })
   it('replaces a side only', () => {
     const week = plan()

@@ -7,13 +7,15 @@ import './reviews.css'
 
 export const DraftScope = createContext('')
 
-export function useReviews(recipeId: string) {
+export function useReviews(recipeId: string | null) {
   const [state, setState] = useState<{ id: string; rows: ReviewRow[] } | null>(null)
   const reload = useCallback(async () => {
+    if (!recipeId) return
     const rows = await api.ratingsFor(recipeId)
     setState({ id: recipeId, rows })
   }, [recipeId])
   useEffect(() => {
+    if (!recipeId) return
     let live = true
     api.ratingsFor(recipeId).then((rows) => live && setState({ id: recipeId, rows })).catch(() => {})
     return () => {

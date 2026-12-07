@@ -1,11 +1,12 @@
 import { Book, Calendar, Checklist, Gear } from './icons'
 import { lastPage, tabHref, type Tab } from './route'
+import { tabNames } from '../supabase/functions/chat/context'
 
 const tabs = [
-  { id: 'madplan', label: 'Madplan', Icon: Calendar },
-  { id: 'lister', label: 'Lister', Icon: Checklist },
-  { id: 'opskrifter', label: 'Opskrifter', Icon: Book },
-  { id: 'indstillinger', label: 'Indstillinger', Icon: Gear },
+  { id: 'madplan', label: tabNames.madplan, Icon: Calendar },
+  { id: 'lister', label: tabNames.lister, Icon: Checklist },
+  { id: 'opskrifter', label: tabNames.opskrifter, Icon: Book },
+  { id: 'indstillinger', label: tabNames.indstillinger, Icon: Gear },
 ] as const
 
 export function TabBar({ current }: { current: Tab }) {

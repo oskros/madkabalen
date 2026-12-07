@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import './addSheet.css'
 import * as api from './api'
 import { Check, Close, Plus } from './icons'
+import { WORD_MAX } from '../supabase/functions/chat/logic'
 import './ingredientSearch.css'
 import { capitalise } from './text'
 import { umbrellaLabel, withUmbrellas } from './allergies'
@@ -10,10 +11,6 @@ import { useKeyboardFit } from './useKeyboardFit'
 const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 const LEAVE_MS = 160
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
-
-export function ingredientName(value: string): string {
-  return capitalise(value)
-}
 
 export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false }: {
   label: string
@@ -25,7 +22,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
   fitKeyboard?: boolean
   exclude?: boolean
 }) {
-  const nameOf = umbrellas ? umbrellaLabel : ingredientName
+  const nameOf = umbrellas ? umbrellaLabel : capitalise
   const [text, setTyped] = useState('')
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
@@ -164,7 +161,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
             aria-label={`Søg ingrediens til ${label.toLowerCase()}`}
             aria-expanded={open}
             aria-controls={listId}
-            maxLength={40}
+            maxLength={WORD_MAX}
             autoComplete="off"
             enterKeyHint="done"
           />

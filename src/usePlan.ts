@@ -12,7 +12,7 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 
 const contextDays = 14
 
-export function usePlans(householdId: string, householdRules: string[] = [], sourcesKey = '', groups: FoodGroup[] = []) {
+export function usePlans(householdId: string, householdRules: string[], sourcesKey: string, groups: FoodGroup[]) {
   const [plans, setPlans] = useState<Plan[]>([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -131,7 +131,7 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
         const main = slots[i]?.main
         if (!main || isPastDay(day)) continue
         const others = slots.map((s, j) => (j === i ? { ...s, side: null } : s))
-        slots = others.map((s, j) => (j === i ? { ...s, side: pickSide(p, day, [...others, ...context], main, skip, true, planDiets(others, settings).get(day)) } : s))
+        slots = others.map((s, j) => (j === i ? { ...s, side: pickSide(p, day, [...others, ...context], main, skip, planDiets(others, settings).get(day)) } : s))
       }
       remember(slots)
       markSwapped([...kept.filter((s) => !s.locked).map((s) => s.day), ...(repairs?.sides ?? [])])
@@ -291,7 +291,7 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
 
   const sideFor = async (plan: Plan, slots: Slot[], day: number, recipe: Recipe) =>
     wantsSide(recipe, plan.settings)
-      ? pickSide(await getPools(plan.settings), day, [...slots, ...around(plan)], recipe, seen.current, true, planDiets(slots, plan.settings).get(day))
+      ? pickSide(await getPools(plan.settings), day, [...slots, ...around(plan)], recipe, seen.current, planDiets(slots, plan.settings).get(day))
       : null
 
   const setMain = (day: number, recipe: Recipe) => {
@@ -347,7 +347,7 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
       const diets = planDiets(slots, loaded.settings)
       const all = [...slots, ...around(loaded)]
       for (const s of slots) {
-        if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, all, s.main!, seen.current, true, diets.get(s.day))
+        if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, all, s.main!, seen.current, diets.get(s.day))
       }
       remember(slots)
       await persist({ ...loaded, slots })

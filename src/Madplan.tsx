@@ -5,7 +5,7 @@ import { CategoryBadge } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
 import { Calendar, Clock, Close, Dots, Grip, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
-import { displayName, host, minutes, startWhen, thawText } from './recipeText'
+import { displayName, host, minutes, prePrepText, thawText } from './recipeText'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
@@ -43,13 +43,13 @@ export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
-export function Madplan({ state, household, open: param, shopping = [], pending = [], thaw = new Map(), openDinner, onOpened, onChatPlan }: {
+export function Madplan({ state, household, open: param, shopping, pending, thaw, openDinner, onOpened, onChatPlan }: {
   state: PlansState
   household: Household
   open?: string
-  shopping?: ListItem[]
-  pending?: Slot[]
-  thaw?: Map<string, string[]>
+  shopping: ListItem[]
+  pending: Slot[]
+  thaw: Map<string, string[]>
   openDinner?: DinnerRequest | null
   onOpened?: () => void
   onChatPlan?: ChatPlanReport
@@ -146,7 +146,7 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
       setTimeout(() => setFlash((f) => (f === day ? null : f)), 1600)
     }, 60)
   }
-  useOpeningScroll(loaded && Boolean(shown) && !redirect, shown ? [shown] : [], today)
+  useOpeningScroll(loaded && !redirect, shown ?? null, today)
   const start = defaultStart(plans, today)
   const chatPlan = shown?.status === 'draft' && shown.id && !closed ? shown : undefined
   const showDayRef = useRef(showDay)
@@ -246,7 +246,10 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
       {(view.kind === 'overview' || view.kind === 'empty') && past.list && past.list.plans.length > 0 && (
         <section className="past-plans" aria-labelledby="past-plans-title">
           <h2 className="past-title">
-            <button id="past-plans-title" className="past-toggle" aria-expanded={pastOpen} aria-controls="past-plans-list" onClick={() => setPastOpen((o) => (sessionStorage.setItem('past-open', o ? '0' : '1'), !o))}>
+            <button id="past-plans-title" className="past-toggle" aria-expanded={pastOpen} aria-controls="past-plans-list" onClick={() => {
+              sessionStorage.setItem('past-open', pastOpen ? '0' : '1')
+              setPastOpen(!pastOpen)
+            }}>
               Tidligere madplaner<Right />
             </button>
           </h2>
@@ -282,8 +285,6 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
             settings={plan.settings}
             householdAvoid={household.avoid}
             householdGroups={household.avoid_groups}
-            hint="Kun retter der ikke passer, byttes."
-            applyLabel="Gem"
             onClose={() => setSheet(null)}
             onApply={(s) => {
               setSheet(null)
@@ -362,8 +363,8 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
                 )}
               </p>
             )}
-            shuffleLabel={sheet.tab === 'side' && slot.side ? 'Nyt tilbehør' : 'Ny ret'}
-            onShuffle={() => state.shufflePart(sheet.day, sheet.tab === 'side' && slot.side ? 'side' : 'main')}
+            shuffleLabel={isSide ? 'Nyt tilbehør' : 'Ny ret'}
+            onShuffle={() => state.shufflePart(sheet.day, isSide ? 'side' : 'main')}
             onShuffleDay={slot.side ? () => {
               setSheet(null)
               state.shuffle(sheet.day)
@@ -491,15 +492,15 @@ function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?:
   )
 }
 
-function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {
+function useOpeningScroll(loaded: boolean, plan: Plan | null, today: string) {
   const done = useRef(false)
   useEffect(() => {
-    if (!loaded || done.current || !open.length) return
+    if (!loaded || done.current || !plan) return
     done.current = true
-    const next = open.flatMap((p) => p.slots).find((s) => s.date >= today)
-    if (!next || open[0].slots[0]?.date >= today) return
+    const next = plan.slots.find((s) => s.date >= today)
+    if (!next || plan.slots[0]?.date >= today) return
     setTimeout(() => document.querySelector(`.days > li[data-day="${next.day}"]`)?.scrollIntoView({ block: 'start' }), 50)
-  }, [loaded, open, today])
+  }, [loaded, plan?.id, today])
 }
 
 function PlanGroup({ plan, household, state, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
@@ -711,7 +712,7 @@ function DinnerCard({ slot: s, today, eaten, draft, busy, diet, prePrep, thaw, s
   const cat = s.main ? categoryOf(s.main) : 'other'
   const when = s.date === today && !past ? 'I aften' : null
   const label = shortDate(s.date)
-  const prepOf = (r: Recipe) => [...(!past && !r.hidden && thaw.has(r.id) ? [thawText(thaw.get(r.id)!)] : []), ...(prePrep[r.id] ? [`Start ${startWhen(prePrep[r.id])}`] : [])].join('. ')
+  const prepOf = (r: Recipe) => [!past && !r.hidden && thaw.has(r.id) ? thawText(thaw.get(r.id)!) : null, prePrepText(prePrep[r.id])].filter(Boolean).join('. ')
   const drags = movable && !past
   return (
     <li

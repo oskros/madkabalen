@@ -70,11 +70,7 @@ export function cacheable(data: Data): Data {
   return { lists: data.lists, items: data.items.filter((i) => i.cleared_at === null) }
 }
 
-const dropped = ['plan_day']
-const withoutDropped = (row: Record<string, unknown>) => Object.fromEntries(Object.entries(row).filter(([k]) => !dropped.includes(k)))
-
 export function readQueue(storage: Pick<Storage, 'getItem'>, key: string): Op[] {
   const queue = readJson<unknown>(storage, key, [])
-  if (!Array.isArray(queue)) return []
-  return (queue as Op[]).map((op) => (op.type === 'insert' ? { ...op, row: withoutDropped(op.row) } : op.type === 'update' ? { ...op, patch: withoutDropped(op.patch) } : op))
+  return Array.isArray(queue) ? (queue as Op[]) : []
 }

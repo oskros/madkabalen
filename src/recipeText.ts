@@ -1,5 +1,6 @@
 import { listText } from './text'
 import type { Recipe } from './types'
+import { MINUTES_PER_DAY } from './dates'
 
 export function displayName(name: string) {
   return name.replace(/\s*\(\d+(?:\s*-\s*\d+)?\s*pers\.?\)\s*$/i, '')
@@ -44,8 +45,8 @@ export const thawText = (names: string[]) => `Tø ${listText(names)} op natten o
 
 export function ahead(m: number) {
   if (m === 720) return 'Natten over'
-  if (m >= 1440) {
-    const d = Math.round(m / 1440)
+  if (m >= MINUTES_PER_DAY) {
+    const d = Math.round(m / MINUTES_PER_DAY)
     return d === 1 ? 'Dagen før' : `${d} dage før`
   }
   return `${duration(m)} før`

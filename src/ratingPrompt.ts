@@ -1,19 +1,12 @@
-import { copenhagenNow, dayHeading, dayNo, daysBetween } from './dates'
+import { copenhagenNow, dayHeading, dayNo, daysBetween, MINUTES_PER_DAY } from './dates'
 import type { Recipe, Slot } from './types'
+import { localMinutes, minutesOf, ratingDelay } from '../supabase/functions/send-reminders/reminders'
 
-const day = 1440
-export const promptDelay = 120
 export const promptDays = 7
-
-export const minutesOf = (time: string) => {
-  const [h, m] = time.split(':').map(Number)
-  return h * 60 + (m || 0)
-}
 
 /** A dinner is asked about from two hours after the household's dinner time. */
 export function isDue(date: string, now: Date, dinnerTime: string): boolean {
-  const here = copenhagenNow(now)
-  return dayNo(here.date) * day + here.minutes >= dayNo(date) * day + minutesOf(dinnerTime) + promptDelay
+  return localMinutes(now) >= dayNo(date) * MINUTES_PER_DAY + minutesOf(dinnerTime) + ratingDelay
 }
 
 const unrated = (r: Recipe) => r.rating == null && !r.review_deleted

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { freezerMeat, frozenKeys, frozenLine, thawNames, thawRecipes } from './frozen'
+import { freezerMeat, frozenKeys, frozenLine, thawNames } from './frozen'
 import { buildRows, planLines, reconcile, sections, type ListItem } from './lists'
 
 const line = (recipe_id: string, raw: string, name: string, category = 'fish'): Line => ({
@@ -66,10 +66,6 @@ describe('frozenKeys', () => {
     expect(frozenKeys([line('a', '4 laksefileter', 'laks'), line('c', '300 g laks', 'laks')], dish).size).toBe(0)
     expect(frozenKeys([line('a', '4 laksefileter', 'laks'), line('b', '100 g røget laks', 'laks')], dish).size).toBe(0)
   })
-  it('reminds to thaw only for the dishes using frozen fish', () => {
-    const lines = [line('a', '4 laksefileter', 'laks'), line('b', '2 tomater', 'tomat', 'vegetable')]
-    expect([...thawRecipes(lines, frozenKeys(lines, dish))]).toEqual(['a'])
-  })
 })
 
 describe('frozen fish on the list', () => {
@@ -89,7 +85,7 @@ describe('frozen fish on the list', () => {
     const laks = frozen.find((l) => l.key === 'laks')!
     expect(laks).toMatchObject({ name: 'Laks, frost', category: 'frozen', amount_text: '4 fileter, ca. 500 g' })
     expect(frozen.find((l) => l.key === 'løg')).toMatchObject({ name: 'Løg', category: 'vegetable' })
-    const s = sections(buildRows(frozen.map((l) => row(l)), true), {})
+    const s = sections(buildRows(frozen.map((l) => row(l)), true))
     expect(s.find((x) => x.id === 'frozen')?.rows.map((r) => r.name)).toEqual(['Laks, frost'])
   })
   it('waits for the pantry check like other plan items', () => {
