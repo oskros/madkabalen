@@ -13,6 +13,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Indkøb kan grupperes efter opskrift, så I kan handle én ret ad gangen.
 
 ### Ændret
+- På mobil står tilbehøret nu under en streg med et plus foran, så man kan se, hvilke retter der har tilbehør.
 - Stjerner påvirker ikke længere forslagene.
 - På computer tilføjer du varer i feltet øverst på listen.
 - Sortér efter butik er erstattet af Gruppér efter.

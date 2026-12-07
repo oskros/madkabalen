@@ -316,6 +316,14 @@ textarea { min-height: 96px; resize: vertical; }
 .side-label { color: var(--muted); font-size: 0.78rem; font-weight: 600; margin-right: 6px; }
 .side-row { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
 .side-row .side { margin-top: 0; flex: 1; min-width: 0; }
+.side-plus { display: none; }
+@media (max-width: 759px) {
+  .side-row { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line); }
+  .side { font-size: 0.95rem; font-weight: 550; }
+  .side-plus { display: inline-block; margin-right: 6px; color: var(--muted); vertical-align: -2px; }
+  .side-plus svg { width: 14px; height: 14px; }
+  .side-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .side-remove {
   flex: none; width: 26px; height: 26px; display: grid; place-items: center; padding: 0;
   background: none; border: 0; border-radius: 6px; color: var(--muted);
