@@ -36,7 +36,7 @@ export default defineConfig(({ mode }) => ({
     csp(loadEnv(mode, process.cwd()).VITE_SUPABASE_URL),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon.svg', 'favicon-16.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Madplan',
         short_name: 'Madplan',
