@@ -19,7 +19,7 @@ export function SeasonLine({ slots }: { slots: Slot[] }) {
     if (empty) loadSeasonNow().then(setNow)
   }, [empty])
 
-  if (hits.length > 0) return <p className="basket">I sæson: <strong>{hits.join(', ')}</strong></p>
+  if (hits.length > 0) return <p className="basket">I sæson i planen: <strong>{hits.join(', ')}</strong></p>
   if (!empty || now.length === 0) return null
   return (
     <p className="basket">
