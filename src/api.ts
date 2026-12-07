@@ -355,7 +355,7 @@ export async function ratingsFor(recipeId: string): Promise<ReviewRow[]> {
   return check(await supabase.rpc('recipe_ratings_for', { p_recipe: recipeId })) as ReviewRow[]
 }
 
-export async function hiddenForUs(recipeId: string): Promise<boolean> {
+export async function isHiddenForHousehold(recipeId: string): Promise<boolean> {
   const rows = check(await supabase.from('household_hidden_recipes').select('recipe_id').eq('recipe_id', recipeId).limit(1))
   return rows.length > 0
 }
@@ -365,7 +365,7 @@ export async function hiddenRecipes(): Promise<{ id: string; name: string }[]> {
   return rows.map((r) => ({ id: r.recipe_id, name: r.recipes?.name ?? r.recipe_id }))
 }
 
-export async function setHidden(recipeId: string, hidden: boolean) {
+export async function setHiddenForHousehold(recipeId: string, hidden: boolean) {
   if (hidden) check(await supabase.from('household_hidden_recipes').upsert({ recipe_id: recipeId }, { onConflict: 'household_id,recipe_id', ignoreDuplicates: true }))
   else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))
 }

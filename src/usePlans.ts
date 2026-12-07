@@ -3,8 +3,8 @@ import * as api from './api'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { fillPlan, pickSide, planDiets, replaceHidden, reshuffleDay, reshufflePart, setDates, settingsRepairs, wantsSide, type Repairs } from './planner'
-import { hiddenParts } from './hidden'
+import { fillPlan, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, wantsSide, type Repairs } from './planner'
+import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, slotIds, sortPlans, sortSlots } from './plans'
 import { supabase } from './supabase'
@@ -192,16 +192,16 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     })
   }
 
-  const swapHidden = (planId: string, only?: { day: number; part: 'main' | 'side' }) => {
+  const swapRetired = (planId: string, only?: { day: number; part: 'main' | 'side' }) => {
     const plan = byId(planId)
     return plan && run(async () => {
       const context = around(plan)
-      const upcoming = (s: Slot[]) => hiddenParts(s).filter((h) => !isPastDay(h.day))
+      const upcoming = (s: Slot[]) => retiredParts(s).filter((h) => !isPastDay(h.day))
       const open = plan.slots.filter((s) => !isPastDay(s.day))
       const done = plan.slots.filter((s) => isPastDay(s.day))
       const { out: slots } = await retryFresh(
         plan.settings,
-        (p, prev = open) => replaceHidden(prev, p, plan.settings, seen.current, only, [...done, ...context]),
+        (p, prev = open) => replaceRetired(prev, p, plan.settings, seen.current, only, [...done, ...context]),
         (slots) => slots === open || (!only && upcoming(slots).length > 0),
       )
       if (slots === open) throw new Error('Fandt ikke en anden ret.')
@@ -362,7 +362,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
 
   return {
     plans, loaded, busy, error, swapped,
-    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, earlierDay, swapHidden, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, earlierDay, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

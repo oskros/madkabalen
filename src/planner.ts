@@ -1,6 +1,6 @@
 import { dietDays, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/chat/diet'
 import type { Pools, Recipe, PlanSettings, Slot } from './types'
-import { hiddenParts } from './hidden'
+import { retiredParts } from './retired'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
 import { slotIds } from './plans'
@@ -275,9 +275,9 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
   return others.map((s) => (s.day === day ? { ...s, main, side } : s))
 }
 
-export function replaceHidden(slots: Slot[], pools: Pools, settings: PlanSettings, seen: Set<string>, only?: { day: number; part: 'main' | 'side' }, context: Slot[] = []): Slot[] {
+export function replaceRetired(slots: Slot[], pools: Pools, settings: PlanSettings, seen: Set<string>, only?: { day: number; part: 'main' | 'side' }, context: Slot[] = []): Slot[] {
   let next = slots
-  for (const { day, part } of hiddenParts(slots)) {
+  for (const { day, part } of retiredParts(slots)) {
     if (only && (only.day !== day || only.part !== part)) continue
     const swapped = reshufflePart(next, day, part, pools, settings, seen, context)
     if (swapped !== next) next = swapped.map((s) => (s.day === day ? { ...s, locked: false } : s))

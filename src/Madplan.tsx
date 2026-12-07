@@ -6,7 +6,7 @@ import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
 import { Calendar, Clock, Close, Dots, Grip, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
 import { displayName, host, minutes, prePrepText, thawText } from './recipeText'
-import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
+import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
@@ -349,11 +349,11 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
             kept={slot.locked}
             onClose={() => setSheet(null)}
             dayActions={editable && dayActions(slot.day)}
-            notice={hiddenText(recipe) && (
-              <p className="hidden-note sheet-note">
-                <span>{hiddenText(recipe)}</span>
+            notice={retiredText(recipe) && (
+              <p className="retired-note sheet-note">
+                <span>{retiredText(recipe)}</span>
                 {!past && plan.status === 'draft' && slot.locked && (
-                  <button className="btn small" disabled={busy} onClick={() => state.swapHidden(plan.id!, { day: sheet.day, part: isSide ? 'side' : 'main' })}>
+                  <button className="btn small" disabled={busy} onClick={() => state.swapRetired(plan.id!, { day: sheet.day, part: isSide ? 'side' : 'main' })}>
                     <Shuffle />{isSide ? 'Nyt tilbehør' : 'Ny ret'}
                   </button>
                 )}
@@ -503,13 +503,13 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
   const draft = !ready && !closed
   const rows = planRows(plan)
   const diets = planDiets(plan.slots, plan.settings)
-  const hidden = hiddenParts(plan.slots).filter((h) => h.day >= dayNo(today))
-  const hiddenKey = hiddenDismissKey(plan.id ?? 'new', hidden)
-  const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
-  const showHiddenBanner = draft && hidden.length > 0 && hiddenSeen !== hiddenKey && !localStorage.getItem(hiddenKey)
-  const closeHiddenBanner = () => {
-    localStorage.setItem(hiddenKey, '1')
-    setHiddenSeen(hiddenKey)
+  const retired = retiredParts(plan.slots).filter((h) => h.day >= dayNo(today))
+  const retiredKey = retiredDismissKey(plan.id ?? 'new', retired)
+  const [retiredSeen, setRetiredSeen] = useState<string | null>(null)
+  const showRetiredBanner = draft && retired.length > 0 && retiredSeen !== retiredKey && !localStorage.getItem(retiredKey)
+  const closeRetiredBanner = () => {
+    localStorage.setItem(retiredKey, '1')
+    setRetiredSeen(retiredKey)
   }
   const chunks = chunkRows(rows, 7)
   const missing = draft ? missingIncludes(plan.slots, plan.settings.include) : []
@@ -565,14 +565,14 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
       {missing.length > 0 && (
         <p className="hint include-miss" role="status">Ingen ret med {listText(missing, 'eller')} passer til kravene.</p>
       )}
-      {showHiddenBanner && plan.id && (
-        <div className="notice hidden-banner" role="status">
-          <span>{hiddenCountText(hidden.length)}.</span>
+      {showRetiredBanner && plan.id && (
+        <div className="notice retired-banner" role="status">
+          <span>{retiredCountText(retired.length)}.</span>
           <button className="btn small primary" disabled={busy} onClick={() => {
-            closeHiddenBanner()
-            state.swapHidden(plan.id!)
-          }}><Shuffle />{hidden.length === 1 ? 'Nyt forslag' : 'Nye forslag'}</button>
-          <button className="icon-btn quiet" aria-label="Luk" onClick={closeHiddenBanner}><Close /></button>
+            closeRetiredBanner()
+            state.swapRetired(plan.id!)
+          }}><Shuffle />{retired.length === 1 ? 'Nyt forslag' : 'Nye forslag'}</button>
+          <button className="icon-btn quiet" aria-label="Luk" onClick={closeRetiredBanner}><Close /></button>
         </div>
       )}
 
@@ -733,9 +733,9 @@ function DinnerCard({ slot: s, today, eaten, draft, busy, diet, prePrep, thaw, s
                 <Plus />Tilbehør
               </button>
             )}
-            {!past && hiddenParts([s]).map((h) => (
-              <p key={h.part} className="hidden-note">
-                <span>{h.part === 'side' ? `Tilbehøret: ${hiddenText(h.recipe)}` : hiddenText(h.recipe)}</span>
+            {!past && retiredParts([s]).map((h) => (
+              <p key={h.part} className="retired-note">
+                <span>{h.part === 'side' ? `Tilbehøret: ${retiredText(h.recipe)}` : retiredText(h.recipe)}</span>
                 {editable && (
                   <button className="link-btn" disabled={busy} onClick={() => state.shufflePart(s.day, h.part)}>
                     {h.part === 'side' ? 'Nyt tilbehør' : 'Ny ret'}

@@ -392,14 +392,14 @@ textarea { min-height: 96px; resize: vertical; }
 .day-actions .icon-btn { width: 34px; height: 34px; }
 .day-actions .icon-btn svg { width: 17px; height: 17px; }
 .empty-day { color: var(--muted); font-style: italic; }
-.hidden-note {
+.retired-note {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 0; padding: 6px 10px;
   border-radius: var(--radius-s); background: var(--beet-soft); font-size: 0.82rem; line-height: 1.35;
 }
-.hidden-note span { flex: 1 1 12rem; }
-.hidden-note .link-btn { padding: 0; color: var(--beet); font-size: 0.82rem; font-weight: 600; }
-.hidden-note.sheet-note { align-items: center; margin: 10px 0 4px; padding: 8px 10px 8px 12px; font-size: 0.9rem; }
-.hidden-banner .btn { flex: none; }
+.retired-note span { flex: 1 1 12rem; }
+.retired-note .link-btn { padding: 0; color: var(--beet); font-size: 0.82rem; font-weight: 600; }
+.retired-note.sheet-note { align-items: center; margin: 10px 0 4px; padding: 8px 10px 8px 12px; font-size: 0.9rem; }
+.retired-banner .btn { flex: none; }
 .swapped .dish, .swapped .side { animation: swap 380ms cubic-bezier(.2,.8,.2,1); }
 @keyframes swap { from { opacity: 0; transform: translateX(12px); } }
 
@@ -694,7 +694,7 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
 .day.clickable .dish::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .day.clickable .dish:focus-visible { outline: none; }
 .day.clickable:has(.dish:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
-.day .side, .day .side-remove, .day .add-side, .day .day-actions, .day .hidden-note .link-btn { position: relative; z-index: 1; }
+.day .side, .day .side-remove, .day .add-side, .day .day-actions, .day .retired-note .link-btn { position: relative; z-index: 1; }
 .day.clickable { cursor: pointer; }
 @media (hover: hover) {
   .day.clickable { transition: border-color 150ms, box-shadow 150ms; }

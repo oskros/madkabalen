@@ -420,7 +420,7 @@ function HiddenRecipes() {
   const show = (id: string) => {
     setFailed(false)
     setHidden((h) => h.filter((r) => r.id !== id))
-    api.setHidden(id, false).catch(() => {
+    api.setHiddenForHousehold(id, false).catch(() => {
       setFailed(true)
       api.hiddenRecipes().then(setHidden).catch(() => {})
     })
