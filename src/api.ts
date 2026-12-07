@@ -1,8 +1,8 @@
 import { supabase } from './supabase'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
-import type { Pools, Recipe, Settings, Slot } from './types'
-import { defaultSettings } from './types'
+import type { Pools, Recipe, PlanSettings, Slot } from './types'
+import { defaultPlanSettings } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import type { ReviewRow } from './ratings'
@@ -18,7 +18,7 @@ export type Household = { id: string; name: string; servings: number; adults: nu
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the meat ingredients the household takes from its own freezer for this plan. */
-export type Plan = { id: string | null; status: PlanStatus; settings: Settings; slots: Slot[]; freezer?: string[] }
+export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; slots: Slot[]; freezer?: string[] }
 export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
@@ -84,18 +84,18 @@ export async function deletePlan(id: string) {
   check(await supabase.from('plans').delete().eq('id', id))
 }
 
-export async function lastSettings(): Promise<Settings> {
-  const rows = check(await supabase.from('plans').select('settings').order('created_at', { ascending: false }).limit(1)) as { settings: Partial<Settings> | null }[]
+export async function lastPlanSettings(): Promise<PlanSettings> {
+  const rows = check(await supabase.from('plans').select('settings').order('created_at', { ascending: false }).limit(1)) as { settings: Partial<PlanSettings> | null }[]
   return { ...withDefaults(rows[0]?.settings), include: [] }
 }
 
-function withDefaults(saved: Partial<Settings> | null | undefined, dinners?: number): Settings {
-  const s = { ...defaultSettings, ...(saved ?? {}) }
-  return { ...s, days: dinners || defaultSettings.days, avoid: s.avoid ?? [], include: s.include ?? [] }
+function withDefaults(saved: Partial<PlanSettings> | null | undefined, dinners?: number): PlanSettings {
+  const s = { ...defaultPlanSettings, ...(saved ?? {}) }
+  return { ...s, days: dinners || defaultPlanSettings.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
 type SlotRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
-type PlanRow = { id: string; status: PlanStatus; settings: Partial<Settings> | null; freezer: string[] | null }
+type PlanRow = { id: string; status: PlanStatus; settings: Partial<PlanSettings> | null; freezer: string[] | null }
 
 async function plansFrom(planRows: PlanRow[], slotRows: SlotRow[]): Promise<Plan[]> {
   const cards = await recipeCards([...new Set(rowIds(slotRows))])
@@ -253,7 +253,7 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
   ) as Recipe[]
 }
 
-export async function loadPools(settings: Settings, exclude: string[] = []): Promise<Pools> {
+export async function loadPools(settings: PlanSettings, exclude: string[] = []): Promise<Pools> {
   const { maxMinutes, avoid, include, days, vegDays, veganDays, pescDays } = settings
   const allDiet = {
     vegan: veganDays >= days,

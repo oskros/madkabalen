@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
 import { canReplace, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, stripRange } from './plans'
-import { defaultSettings } from './types'
+import { defaultPlanSettings } from './types'
 import { dinner, plan as planOf } from './testFixtures'
 
 const plan = (id: string, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)
@@ -110,7 +110,7 @@ describe('planner context', () => {
 describe('diet days on dates', () => {
   it('counts diet days per dinner, so a skipped date never holds one', () => {
     const slots = longPlan().slots.map((s) => ({ ...s, main: null }))
-    const diets = planDiets(slots, { ...defaultSettings, days: slots.length, vegDays: 3 })
+    const diets = planDiets(slots, { ...defaultPlanSettings, days: slots.length, vegDays: 3 })
     expect(diets.size).toBe(3)
     for (const day of diets.keys()) expect(slots.some((s) => s.day === day)).toBe(true)
   })

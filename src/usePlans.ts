@@ -8,7 +8,7 @@ import { hiddenParts } from './hidden'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, slotIds, sortPlans, sortSlots } from './plans'
 import { supabase } from './supabase'
-import type { Pools, Recipe, Settings, Slot } from './types'
+import type { Pools, Recipe, PlanSettings, Slot } from './types'
 
 const contextDays = 14
 
@@ -25,7 +25,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
   const plansRef = useRef(plans)
   plansRef.current = plans
 
-  const getPools = useCallback(async (settings: Settings, fresh = false) => {
+  const getPools = useCallback(async (settings: PlanSettings, fresh = false) => {
     const key = JSON.stringify([settings, avoidKey, sourcesKey])
     if (!fresh && pools.current?.key === key) return pools.current.pools
     const p = await api.loadPools(settings, fresh ? [...seen.current] : [])
@@ -33,7 +33,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return p
   }, [avoidKey, sourcesKey])
 
-  const retryFresh = async (settings: Settings, attempt: (p: Pools, prev?: Slot[]) => Slot[], failed: (slots: Slot[]) => boolean) => {
+  const retryFresh = async (settings: PlanSettings, attempt: (p: Pools, prev?: Slot[]) => Slot[], failed: (slots: Slot[]) => boolean) => {
     let pools = await getPools(settings)
     let out = attempt(pools)
     if (failed(out)) {
@@ -121,7 +121,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
   const keepPast = (slots: Slot[]) => slots.map((s) => (isPastDay(s.day) && !s.locked ? { ...s, locked: true } : s))
 
   const generate = useCallback(
-    async (base: Plan, settings: Settings, repairs?: Repairs, replace: string[] = []) => {
+    async (base: Plan, settings: PlanSettings, repairs?: Repairs, replace: string[] = []) => {
       settings = { ...settings, days: base.slots.length }
       const sorted = sortSlots(base.slots)
       const kept = keepPast(repairs ? sorted.map((s) => ({ ...s, locked: s.locked || (Boolean(s.main) && !repairs.mains.has(s.day)) })) : sorted)
@@ -144,7 +144,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     [getPools, persist],
   )
 
-  const create = (dates: string[], settings: Settings, replace: string[] = []) =>
+  const create = (dates: string[], settings: PlanSettings, replace: string[] = []) =>
     run(async () => {
       const upcoming = dates.filter((d) => d >= todayIn())
       if (!upcoming.length) return
@@ -157,7 +157,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return plan && run(() => generate(plan, plan.settings))
   }
 
-  const changeSettings = (planId: string, settings: Settings) => {
+  const changeSettings = (planId: string, settings: PlanSettings) => {
     const plan = byId(planId)
     return plan && run(async () => {
       const added = settings.avoid.filter((a) => !plan.settings.avoid.includes(a))

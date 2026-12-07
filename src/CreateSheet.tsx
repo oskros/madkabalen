@@ -6,7 +6,7 @@ import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
 import { SettingsFields, settingsSummary } from './WeekSettings'
 import { forDiet } from './diet'
-import { defaultSettings, type Settings } from './types'
+import { defaultPlanSettings, type PlanSettings } from './types'
 import { dateLabel, dayHeading, rangeLabel } from './dates'
 import { DateStrip } from './DateStrip'
 import { canReplace, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
@@ -17,17 +17,17 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   today: string
   household: Household
   onClose: () => void
-  onCreate: (dates: string[], settings: Settings, replace: string[]) => void
+  onCreate: (dates: string[], settings: PlanSettings, replace: string[]) => void
 }) {
   const [extra, setExtra] = useState(0)
   const { start, shown, max } = stripRange(plans, today, extra)
   const [picked, setPicked] = useState<Set<string>>(() => new Set([start]))
   const [replace, setReplace] = useState<Set<string>>(new Set())
   const [asking, setAsking] = useState<DateChoice | null>(null)
-  const [settings, setSettings] = useState<Settings>(defaultSettings)
+  const [settings, setSettings] = useState<PlanSettings>(defaultPlanSettings)
   const [wishes, setWishes] = useState(false)
   useEffect(() => {
-    api.lastSettings().then((s) => setSettings((cur) => ({ ...s, days: cur.days }))).catch(() => {})
+    api.lastPlanSettings().then((s) => setSettings((cur) => ({ ...s, days: cur.days }))).catch(() => {})
   }, [])
   const choices = dateStrip(plans, today, shown, today)
   const dates = [...picked].sort()
