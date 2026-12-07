@@ -109,8 +109,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     const on = () => {
       rated.current = true
     }
-    window.addEventListener(api.ratedEvent, on)
-    return () => window.removeEventListener(api.ratedEvent, on)
+    window.addEventListener(api.reviewChangedEvent, on)
+    return () => window.removeEventListener(api.reviewChangedEvent, on)
   }, [])
   useEffect(() => {
     if (sheet && 'tab' in sheet) return

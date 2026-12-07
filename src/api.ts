@@ -5,7 +5,7 @@ import type { Pools, Recipe, PlanSettings, Slot } from './types'
 import { defaultPlanSettings } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
-import type { ReviewRow } from './ratings'
+import type { ReviewRow } from './reviewRules'
 import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
@@ -319,11 +319,11 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
 }
 
-export const ratedEvent = 'madplan:rated'
+export const reviewChangedEvent = 'madplan:rated'
 
 async function reviewWrite(fn: string, args: Record<string, unknown>) {
   check(await supabase.rpc(fn, args))
-  window.dispatchEvent(new Event(ratedEvent))
+  window.dispatchEvent(new Event(reviewChangedEvent))
 }
 
 export const postReview = (recipeId: string, rating: number, comment: string | null) =>
@@ -351,7 +351,7 @@ export async function setReviewHidden(recipeId: string, author: string, hidden: 
   check(await supabase.rpc('set_review_hidden', { p_recipe: recipeId, p_author: author, p_hidden: hidden }))
 }
 
-export async function ratingsFor(recipeId: string): Promise<ReviewRow[]> {
+export async function recipeReviews(recipeId: string): Promise<ReviewRow[]> {
   return check(await supabase.rpc('recipe_ratings_for', { p_recipe: recipeId })) as ReviewRow[]
 }
 

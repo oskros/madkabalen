@@ -1,4 +1,4 @@
-import { cleanComment } from './ratings'
+import { cleanComment } from './reviewRules'
 
 export type Picked = { rating: number | null; comment: string }
 
