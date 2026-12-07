@@ -11,14 +11,14 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 
 const contextDays = 14
 
-export function usePlans(householdId: string, householdAvoid: string[] = [], sourcesKey = '') {
+export function usePlans(householdId: string, householdRules: string[] = [], sourcesKey = '') {
   const [plans, setPlans] = useState<Plan[]>([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [swapped, setSwapped] = useState<Set<number>>(new Set())
   const pools = useRef<{ key: string; pools: Pools } | null>(null)
-  const avoidKey = householdAvoid.join('|')
+  const avoidKey = householdRules.join('|')
   const seen = useRef<Set<string>>(new Set())
   const lastSave = useRef(0)
   const plansRef = useRef(plans)

@@ -98,12 +98,14 @@ async function handle(req: Request) {
   if (started === -2) return json(429, { error: 'Claude er brugt meget i dag. Prøv igen i morgen.', budget: await budgetOf(userDb) })
   if (started === -3) return json(429, { error: 'Du har brugt dagens Claude-forbrug. Prøv igen i morgen.', budget: await budgetOf(userDb) })
 
-  const { data: home } = await userDb.from('households').select('avoid, source_weights').eq('id', household).maybeSingle()
+  const { data: home } = await userDb.from('households').select('avoid, diet, avoid_groups, source_weights').eq('id', household).maybeSingle()
   const planSettings = plan.settings ?? {}
   const settings = {
     ...planSettings,
     avoid: [...new Set([...(home?.avoid ?? []), ...(planSettings.avoid ?? [])])],
     offSources: offSources(home?.source_weights),
+    diet: home?.diet ?? 'all',
+    avoidGroups: home?.avoid_groups ?? [],
   }
 
   const { data: past } = await userDb.from('chat_messages').select('role, content, changes').eq('plan_id', planId).order('created_at', { ascending: false }).limit(10)

@@ -56,10 +56,14 @@ export function setMealType(f: Filters, mealType: string): Filters {
   return { ...f, mealType, dish: mealType && mealType !== 'main' ? undefined : f.dish }
 }
 
+export function toggled(list: string[], value: string, max: number): string[] {
+  if (list.includes(value)) return list.filter((x) => x !== value)
+  return list.length >= max ? list : [...list, value]
+}
+
 export function toggleIngredient(f: Filters, value: string, max: number): Filters {
-  if (f.ingredients.includes(value)) return { ...f, ingredients: f.ingredients.filter((i) => i !== value) }
-  if (f.ingredients.length >= max) return f
-  return { ...f, ingredients: [...f.ingredients, value] }
+  const ingredients = toggled(f.ingredients, value, max)
+  return ingredients === f.ingredients ? f : { ...f, ingredients }
 }
 
 export function toQuery(f: Filters, text: string): BrowseQuery {
