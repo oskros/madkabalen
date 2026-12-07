@@ -33,11 +33,12 @@ export function pendingRatings(dinners: Slot[], skipped: Set<string>, now: Date,
 const weekdays = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag']
 
 /** A week back the weekday alone would point at today, so it becomes "sidste søndag". */
-export function ratingTitle(date: string, today: string): string {
+export function dinnerDay(date: string, today: string): string {
   const ago = daysBetween(date, today)
-  if (ago <= 0) return 'Bedøm aftensmaden fra i aften'
-  if (ago === 1) return 'Bedøm aftensmaden fra i går'
-  return `Bedøm aftensmaden fra ${ago >= 7 ? 'sidste ' : ''}${weekdays[weekdayNo(date) - 1]}`
+  if (ago <= 0) return 'I aften'
+  if (ago === 1) return 'I går'
+  const day = `${ago >= 7 ? 'sidste ' : ''}${weekdays[weekdayNo(date) - 1]}`
+  return day[0].toUpperCase() + day.slice(1)
 }
 
 export const ratingTab = (slot: Slot): 'main' | 'side' => (slot.main?.rating == null || !slot.side ? 'main' : 'side')

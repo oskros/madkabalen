@@ -5,14 +5,14 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
-- Nyt app-ikon: en tallerken med en dag i kalenderen.
-- De tre prikker ved en liste åbner nu direkte Ret listen; Slet listen ligger nederst.
-- Slet planen ligger nu nederst i planen, når du retter i den, i stedet for i menuen med de tre prikker.
-- Høje opskriftsbilleder beskæres ikke længere; hele retten kan ses.
-- På computer vises høje opskriftsbilleder ved siden af titlen.
-- På computer åbner notifikationer under klokken.
-- Bedømmelser af aftensmaden ligger nu under klokken i stedet for øverst i Madplan.
-- Klokken minder om ubedømte middage i en uge; ældre bedømmes fra Tidligere planer.
+- Nyt app-ikon.
+- Prikkerne ved en liste åbner Ret listen direkte.
+- Slet planen findes under Ret i planen.
+- Høje opskriftsbilleder beskæres ikke.
+- Høje billeder står ved siden af titlen på computer.
+- Notifikationer åbner under klokken på computer.
+- Bedøm opskrift ligger under klokken.
+- Klokken minder om ubedømte middage i en uge.
 
 ## 0.14.0 - 2026-12-07
 
