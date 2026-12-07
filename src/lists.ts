@@ -517,7 +517,20 @@ export function canChangePrivacy(list: ShoppingList, me: string | null): boolean
   return !list.is_default && !!me && list.created_by === me
 }
 
-export function listProgress(items: ListItem[], list: ShoppingList): { checked: number; total: number } {
-  const rows = buildRows(items.filter((i) => i.list_id === list.id && onList(i)), listGrouping(list) !== 'ingen')
-  return { checked: rows.filter((r) => r.checked).length, total: rows.length }
+export type ListSummary = { notes: string[]; preview: string[]; more: number }
+
+/** What the overview card says about a list: what is left, what the plan added, and the first things missing in list order. */
+export function listSummary(items: ListItem[], list: ShoppingList, max = 5): ListSummary {
+  const mine = items.filter((i) => i.list_id === list.id)
+  const grouping = listGrouping(list)
+  const rows = buildRows(mine.filter(onList), grouping !== 'ingen')
+  const open = openSections(rows, grouping, kindRules(listKind(list)).grocery, mine).flatMap((s) => s.rows)
+  const fresh = buildRows(mine.filter(awaitingCheck), true).length
+  const notes = [
+    ...(open.length ? [`${open.length} mangler`] : []),
+    ...(fresh ? [`${fresh} ${fresh === 1 ? 'ny' : 'nye'} fra madplanen`] : []),
+  ]
+  if (!notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')
+  const shown = open.length > max ? max - 1 : open.length
+  return { notes, preview: open.slice(0, shown).map((r) => r.name), more: open.length - shown }
 }
