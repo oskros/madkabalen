@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Bell } from './icons'
 import { Sheet } from './Sheet'
 import type { Release } from './changelog'
@@ -11,13 +12,19 @@ export function BellButton({ count, onClick }: { count: number; onClick: () => v
   )
 }
 
+function bellAnchor(): CSSProperties | undefined {
+  const bell = document.querySelector('.bell')?.getBoundingClientRect()
+  if (!bell) return undefined
+  return { '--pop-top': `${bell.bottom + 8}px`, '--pop-right': `${window.innerWidth - bell.right}px` } as CSSProperties
+}
+
 export function NotificationsSheet({ news, onNews, onClose }: {
   news: Release | null
   onNews: () => void
   onClose: () => void
 }) {
   return (
-    <Sheet onClose={onClose} title="Notifikationer">
+    <Sheet onClose={onClose} title="Notifikationer" className="pop" style={bellAnchor()}>
       {!news && <p className="hint">Der er ikke noget nyt.</p>}
       <ul className="notif-list">
         {news && (

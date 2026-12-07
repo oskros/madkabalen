@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- På computer åbner notifikationer under klokken.
 - Middage kan bedømmes fra Madplan i en uge; ældre fra Tidligere planer.
 
 ## 0.14.0 - 2026-12-07
