@@ -2,15 +2,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ItemRow } from './ListRows'
 import { buildRows, type ListItem } from './lists'
+import { listItem } from './testFixtures'
 
-function item(over: Partial<ListItem>): ListItem {
-  return {
-    id: crypto.randomUUID(), list_id: 'L', name: 'Persille', qty: null, unit: null, amount_text: null, note: 'dag 2', key: 'persille',
-    category: 'vegetable', position: 0, checked_at: null, checked_by: null, added_by: null, created_at: '2026-12-06T10:00:00Z',
-    plan_id: 'P', plan_date: '2026-12-08', recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null,
-    merged_into_key: null, merged_into_name: null, ...over,
-  }
-}
+const item = (over: Partial<ListItem>) =>
+  listItem({ name: 'Persille', note: 'dag 2', key: 'persille', category: 'vegetable', added_by: null, plan_id: 'P', plan_date: '2026-12-08', ...over })
 
 const render = (items: ListItem[]) =>
   renderToStaticMarkup(<ItemRow row={buildRows(items, true)[0]} label={(p) => p.note ?? ''} who={() => 'dig'} onSettle={() => {}} onUncheck={() => {}} onMenu={() => {}} />)

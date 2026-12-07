@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, combineMeasures, formatAmounts, roundQty, type Line } from './grocery'
+import { line as baseLine } from './testFixtures'
 
-const line = (recipe_id: string, i: number, raw: string, name: string): Line => ({
-  recipe_id, ingredient_index: i, raw, name, category: 'dairy',
-  parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4',
-})
+const line = (recipe_id: string, i: number, raw: string, name: string) => baseLine(recipe_id, i, raw, { name, category: 'dairy' })
 const list = (lines: Line[]) => buildList(lines, 4, new Map([['a', 1], ['b', 2]]))
 
 describe('shopping list names', () => {

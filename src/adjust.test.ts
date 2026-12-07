@@ -1,12 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import type { Plan } from './api'
 import { addDates, closeGap, dayBefore, earlierDay, moreDays, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDay, removeDinner, type Adjusted } from './adjust'
 import { dayNo } from './dates'
-import { defaultSettings, type Recipe, type Slot } from './types'
+import type { Slot } from './types'
+import { dinner, plan } from './testFixtures'
 
-const recipe = (name: string) => ({ id: name, name }) as Recipe
-const slot = (date: string, name: string | null, locked = false): Slot => ({ day: dayNo(date), date, main: name ? recipe(name) : null, side: null, locked })
-const plan = (id: string, slots: Slot[], status: Plan['status'] = 'draft'): Plan => ({ id, status, settings: defaultSettings, slots })
+const slot = (date: string, name: string | null, locked = false) => dinner(date, name, { locked })
 
 const today = '2026-12-07'
 const ok = (r: Adjusted) => {
