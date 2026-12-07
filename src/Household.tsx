@@ -202,12 +202,12 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <DietSettings household={household} onChange={onChange} />
 
             <div className="group-head">
-              <InfoTitle id="allergies" heading title="Allergier" info="Retter med dem foreslås aldrig i madplaner eller chat." />
+              <InfoTitle id="allergies" heading title="Allergier" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
             </div>
             <Allergies household={household} onChange={onChange} />
 
             <div className="group-head">
-              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Foreslås aldrig i madplaner eller chat. Retterne findes stadig under Opskrifter." />
+              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
             </div>
             <div className="group group-pad group-search">
               <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} umbrellas />
@@ -324,7 +324,7 @@ function DietSettings({ household, onChange }: { household: H; onChange: () => v
   return (
     <>
       <div className="group-head">
-        <InfoTitle id="diet" heading title="Kost" info="Gælder madplaner og chat. Knapperne udfylder Spiser ikke. Rødt kød: okse, kalv, lam og vildt." />
+        <InfoTitle id="diet" heading title="Kost" info="Retter med det, I ikke spiser, foreslås aldrig i madplaner eller chat og skjules under Opskrifter. Knapperne udfylder Spiser ikke. Rødt kød: okse, kalv, lam og vildt." />
       </div>
       <div className="group group-pad diet">
         <div className="segmented" role="group" aria-label="Kost">

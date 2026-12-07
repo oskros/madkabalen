@@ -749,7 +749,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
       </div>
       {(prepText || (past && needsRating(s)) || editable) && <div className="day-foot">
         <span className="meta">
-          {prepText && <span className="pre-prep-mark" title={prepText} aria-label={prepText}><Hourglass /></span>}
+          {prepText && <span className="pre-prep-mark"><Hourglass />{prepText}</span>}
         </span>
         {past && needsRating(s) && (
           <button className="btn small rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
