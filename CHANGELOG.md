@@ -16,7 +16,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Ny plan: vælg aftenerne i en kalender.
 - Vælg en aften, der allerede har en middag, og erstat den.
 - Alle planer der er klar, kommer på indkøbslisten.
-- Efter aftensmaden kan du bedømme dagens ret direkte på Madplan.
+- Efter aftensmaden kan du bedømme retten direkte på Madplan. Middage du ikke har bedømt, venter, til du bedømmer dem eller springer over.
 - Vælg under Indstillinger, hvornår I spiser.
 - Tidligere planer kan foldes ud og bedømmes.
 

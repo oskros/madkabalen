@@ -73,6 +73,8 @@
   background: var(--raised); border: 1px solid color-mix(in srgb, var(--selected) 45%, var(--line));
 }
 .rating-card h2 { margin: 0; font-size: 1.05rem; }
+.rating-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.rating-count { flex: none; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rating-card > .hint { margin: 2px 0 8px; }
 .rating-dish { padding: 8px 0; border-top: 1px solid var(--line); }
 .rating-dish-name { font-weight: 650; margin-bottom: 4px; }
