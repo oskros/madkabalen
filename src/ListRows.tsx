@@ -39,8 +39,9 @@ function subText(row: Row, label: (p: ListItem) => string, who: (id: string | nu
   return who(p.added_by) === 'dig' ? '' : who(p.added_by)
 }
 
-export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
+export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu, amounts = true }: {
   row: Row
+  amounts?: boolean
   label: (p: ListItem) => string
   who: (id: string | null) => string
   onSettle: (row: Row, el: HTMLElement) => void
@@ -109,7 +110,7 @@ export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
           <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-evt">evt.</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
         </span>
-        <span className="row-qty">{rowTotal(row)}</span>
+        {amounts && <span className="row-qty">{rowTotal(row)}</span>}
       </button>
     </li>
   )

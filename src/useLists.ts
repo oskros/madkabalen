@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
 import type { Past } from './addSearch'
 import type { Plan } from './api'
-import { mergePatches, newList, parseInput, planLines, reconcile, release, guessByStore, splitPatches, type ListItem, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
+import { mergePatches, newList, parseInput, planLines, reconcile, release, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
 import type { Item } from './grocery'
 import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, withQueue, type Data, type Op, type Table } from './listSync'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -12,7 +12,7 @@ import { capitalise } from './text'
 type Result = { data: unknown; error: { message: string; code?: string } | null }
 type Suggestion = { name: string; key: string; category: string }
 
-const listCols = 'id, name, by_store, position, is_default, private, created_by, deleted_at'
+const listCols = 'id, name, kind, group_by, position, is_default, private, created_by, deleted_at'
 
 async function send(op: Op): Promise<Result> {
   const t = supabase.from(op.table)
@@ -162,8 +162,8 @@ export function useLists(householdId: string) {
     parts.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch }))
 
   const actions = {
-    add(listId: string, text: string, picked?: Suggestion) {
-      const parsed = parseInput(text)
+    add(listId: string, text: string, picked?: Suggestion, amounts = true) {
+      const parsed = amounts ? parseInput(text) : { name: capitalise(text.trim().replace(/\s+/g, ' ')), qty: null, unit: null }
       if (!parsed.name) return
       const name = picked ? capitalise(picked.name) : parsed.name
       const known = history.find((h) => h.key === (picked?.key ?? name.toLowerCase()))
@@ -211,12 +211,12 @@ export function useLists(householdId: string) {
     acceptPending(items: ListItem[], all: boolean) {
       run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null } : { pending: false }))
     },
-    createList(name: string, byStore = guessByStore(name), isPrivate = true): string {
-      const row = newList(name, byStore, isPrivate, people.me, crypto.randomUUID(), Date.now())
+    createList(name: string, kind: ListKind, groupBy: GroupBy, isPrivate = true): string {
+      const row = newList(name, kind, groupBy, isPrivate, people.me, crypto.randomUUID(), Date.now())
       run([{ type: 'insert', table: 'shopping_lists', id: row.id, row }])
       return row.id
     },
-    updateList(id: string, patch: Partial<Pick<ShoppingList, 'name' | 'by_store' | 'private'>>) {
+    updateList(id: string, patch: Partial<Pick<ShoppingList, 'name' | 'kind' | 'group_by' | 'private'>>) {
       run([{ type: 'update', table: 'shopping_lists', id, patch }])
     },
     deleteList(id: string) {
