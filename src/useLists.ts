@@ -43,14 +43,14 @@ function useLate(on: boolean, ms: number) {
 export function useLists(householdId: string) {
   const cacheKey = `madplan-lists:${householdId}`
   const queueKey = `madplan-list-queue:${householdId}`
-  const peopleKey = `madplan-people:${householdId}`
+  const memberNamesKey = `madplan-people:${householdId}`
   const [server, setServer] = useState<Data>(() => readJson(localStorage, cacheKey, emptyData))
   const [queue, setQueueState] = useState<Op[]>(() => readQueue(localStorage, queueKey))
   const queueRef = useRef(queue)
   const [online, setOnline] = useState(navigator.onLine)
   const [loaded, setLoaded] = useState(server.lists.length > 0)
   const [error, setError] = useState<string | null>(null)
-  const [people, setPeople] = useState<{ me: string | null; names: Record<string, string> }>(() => readJson(localStorage, peopleKey, { me: null, names: {} }))
+  const [memberNames, setMemberNames] = useState<{ me: string | null; names: Record<string, string> }>(() => readJson(localStorage, memberNamesKey, { me: null, names: {} }))
   const [past, setPast] = useState<Past[]>([])
   const history = useMemo(() => {
     const seen = new Set<string>()
@@ -134,11 +134,11 @@ export function useLists(householdId: string) {
     load().then(flush)
     supabase.auth.getSession().then(({ data }) => {
       const me = data.session?.user.id ?? null
-      api.members().then((m) => {
+      api.householdMembers().then((m) => {
         const next = { me, names: Object.fromEntries(m.map((x) => [x.user_id, x.name])) }
-        store(peopleKey, next)
-        setPeople(next)
-      }).catch(() => setPeople((p) => ({ ...p, me })))
+        store(memberNamesKey, next)
+        setMemberNames(next)
+      }).catch(() => setMemberNames((p) => ({ ...p, me })))
     })
     supabase.from('list_items').select('id, list_id, name, key, category, qty, unit, family, plan_id, created_at, checked_at')
       .order('created_at', { ascending: false }).limit(3000).then(({ data }) => setPast((data ?? []) as Past[]))
@@ -158,7 +158,7 @@ export function useLists(householdId: string) {
       document.removeEventListener('visibilitychange', seen)
       clearInterval(retry)
     }
-  }, [load, flush, peopleKey])
+  }, [load, flush, memberNamesKey])
 
   const listIds = server.lists.map((l) => l.id).sort().join(',')
   useEffect(() => {
@@ -235,13 +235,13 @@ export function useLists(householdId: string) {
       const row: ListItem = {
         id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,
         key: picked?.key ?? '', category: known?.category ?? picked?.category ?? 'other', position: Date.now() / 1000,
-        checked_at: null, checked_by: null, added_by: people.me, created_at: now(), plan_id: null, plan_date: null,
+        checked_at: null, checked_by: null, added_by: memberNames.me, created_at: now(), plan_id: null, plan_date: null,
         recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null,
       }
       run([{ type: 'insert', table: 'list_items', id: row.id, row }])
     },
     toggle(row: Row) {
-      run(patchParts(row.parts, row.checked ? { checked_at: null, checked_by: null } : { checked_at: now(), checked_by: people.me }))
+      run(patchParts(row.parts, row.checked ? { checked_at: null, checked_by: null } : { checked_at: now(), checked_by: memberNames.me }))
     },
     uncheck(parts: ListItem[]) {
       run(patchParts(parts, { checked_at: null, checked_by: null }))
@@ -277,7 +277,7 @@ export function useLists(householdId: string) {
       run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null } : { pending: false }))
     },
     createList(name: string, kind: ListKind, groupBy: GroupBy, isPrivate = true): string {
-      const row = newList(name, kind, groupBy, isPrivate, people.me, crypto.randomUUID(), Date.now())
+      const row = newList(name, kind, groupBy, isPrivate, memberNames.me, crypto.randomUUID(), Date.now())
       run([{ type: 'insert', table: 'shopping_lists', id: row.id, row }])
       return row.id
     },
@@ -289,17 +289,17 @@ export function useLists(householdId: string) {
     },
     undoChat(ops: ListUndoOp[]) {
       run(ops.map((o): Op => (o.patch
-        ? { type: 'update', table: 'list_items', id: o.id, patch: o.patch.checked_at ? { ...o.patch, checked_by: people.me } : o.patch }
+        ? { type: 'update', table: 'list_items', id: o.id, patch: o.patch.checked_at ? { ...o.patch, checked_by: memberNames.me } : o.patch }
         : { type: 'delete', table: 'list_items', id: o.id })))
     },
   }
 
-  const who = (userId: string | null) => (userId && userId === people.me ? 'dig' : (userId && people.names[userId]) || 'en anden')
+  const who = (userId: string | null) => (userId && userId === memberNames.me ? 'dig' : (userId && memberNames.names[userId]) || 'en anden')
   const savingLate = useLate(queue.length > 0, lateMs)
   const reconnectingLate = useLate(loaded && !subscribed, lateMs)
   const sync = syncState({ online, savingLate, reconnectingLate })
 
-  return { lists, items: data.items, me: people.me, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }
+  return { lists, items: data.items, me: memberNames.me, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }
 }
 
 export type ListsState = ReturnType<typeof useLists>
