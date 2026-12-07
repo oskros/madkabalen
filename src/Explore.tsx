@@ -155,7 +155,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         </div>
         <div className="field">
           <span className="field-label">Ingredienser</span>
-          <IngredientSearch label="Ingredienser" selected={draft.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => setDraft((d) => d && toggleIngredient(d, v, MAX_INGREDIENTS))} />
+          <IngredientSearch fitKeyboard label="Ingredienser" selected={draft.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => setDraft((d) => d && toggleIngredient(d, v, MAX_INGREDIENTS))} />
           <p className="hint">Alle skal være med.</p>
         </div>
         {showDishes && (
