@@ -2,7 +2,7 @@ import {
   ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, dinnerRange, listText, matchItems, parseAmount, pickList, recipeId, recipeText, settingsPatch,
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
-import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, listVerb, timeFact, WORD_MAX, WORD_MIN, type Dish, type Found, type Part } from './logic.ts'
+import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, isPescetarian, listVerb, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
 import { allergyOrder } from './allergies.ts'
 import { capitalise } from '../_shared/text.ts'
 import { avoidsAll, foodGroupOrder, presetGroups } from './diet.ts'
@@ -15,8 +15,6 @@ export type Extra = ListChange | SettingChange | RecipeCard
 
 const FOUND = 12
 const MAX_CARDS = 6
-const FISH = /fisk|laks|torsk|rejer|reje|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos|hummer|kulmule|sej\b|rogn|blæksprutte/
-const MEAT = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)/
 const MEAL_TYPES = ['main', 'side', 'dessert', 'appetizer', 'other']
 const listParam = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
 
@@ -129,14 +127,18 @@ export const APP_TOOLS = [
   },
 ]
 
-type BrowseRow = {
-  id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null; proteins: string[] | null; heroes?: string[] | null
-  is_vegetarian: boolean | null; is_vegan: boolean | null; meal_type: string | null
-}
+type BrowseRow = RecipeRow & { heroes?: string[] | null; meal_type: string | null }
 
-function pescetarian(r: BrowseRow): boolean {
-  const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
-  return FISH.test(text) && !MEAT.test(text)
+/** The family's hidden recipes, read once per chat turn. */
+export function hiddenLoader(db: Db): () => Promise<Set<string>> {
+  let hidden: Promise<Set<string>> | null = null
+  return () => {
+    hidden ??= Promise.resolve(db.from('household_hidden_recipes').select('recipe_id')).then(({ data, error }) => {
+      if (error) throw new Error(error.message)
+      return new Set(((data ?? []) as { recipe_id: string }[]).map((r) => r.recipe_id))
+    })
+    return hidden
+  }
 }
 
 export type AppEnv = {
@@ -147,6 +149,7 @@ export type AppEnv = {
   household: HouseholdSettings
   offSources: string[]
   found: Map<string, Found>
+  hiddenIds: () => Promise<Set<string>>
   now?: () => string
 }
 
@@ -171,12 +174,6 @@ export function appTools(env: AppEnv) {
     return data as T
   }
 
-  let hidden: Set<string> | null = null
-  const hiddenIds = async () => {
-    hidden ??= new Set((await must<{ recipe_id: string }[]>(db.from('household_hidden_recipes').select('recipe_id'))).map((r) => r.recipe_id))
-    return hidden
-  }
-
   const findRecipes = async (input: Record<string, unknown>): Promise<string> => {
     const query = typeof input.query === 'string' && input.query.trim().length >= WORD_MIN ? input.query.trim().toLowerCase().slice(0, WORD_MAX) : null
     const ingredients = cleanWords(input.ingredients, 4)
@@ -189,26 +186,20 @@ export function appTools(env: AppEnv) {
       p_vegetarian: input.vegetarian === true || avoidsAll(env.household.avoid_groups, presetGroups.vegetarian),
       p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, presetGroups.vegan), p_sort: 'suggested', p_limit: BROWSE_MAX,
     }))
-    const skip = await hiddenIds()
+    const skip = await env.hiddenIds()
     const off = new Set(env.offSources)
     const pool = (rows ?? []).filter((r) => !skip.has(r.id) && !off.has(hostOf(r.source_url) ?? '')).slice(0, 40)
     const blocked = new Set(pool.length ? await must<string[]>(db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: null })) : [])
     const hits = pool
       .filter((r) => !blocked.has(r.id))
-      .filter((r) => input.pescetarian !== true || pescetarian(r))
+      .filter((r) => input.pescetarian !== true || isPescetarian(r))
       .slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
     return hits.map((r) => {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
-      const host = hostOf(r.source_url)
-      const minutes = r.active_minutes || null
-      const total = minutes ? minutes + (r.passive_minutes ?? 0) : null
-      const veg = Boolean(r.is_vegetarian)
-      const vegan = Boolean(r.is_vegan)
-      const pesc = !veg && pescetarian(r)
-      remember({ id: r.id, name: r.name, minutes: total, host, part }, { id: r.id, name: r.name, host, minutes, total, proteins: r.proteins ?? [], vegetarian: veg, vegan, pescetarian: pesc })
-      const diet = vegan ? 'vegansk' : veg ? 'vegetar' : pesc ? 'pescetar' : '-'
-      return [r.id, r.name, host ?? '?', timeFact(minutes, total) ?? '? min', diet, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : r.meal_type ?? '-', (r.proteins ?? []).slice(0, 3).join(', ') || '-'].join(' | ')
+      const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && isPescetarian(r) }
+      remember({ id: r.id, name: r.name, minutes: dish.total ?? null, host: dish.host, part }, dish)
+      return recipeLine(dish, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : r.meal_type ?? '-')
     }).join('\n')
   }
 

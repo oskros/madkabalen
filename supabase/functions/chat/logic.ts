@@ -62,6 +62,35 @@ export function hostOf(url: string | null | undefined): string | null {
   }
 }
 
+export type RecipeRow = {
+  id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null
+  proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
+}
+
+const FISH = /fisk|laks|torsk|rejer|reje|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos|hummer|kulmule|sej\b|rogn|blæksprutte/
+const MEAT = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)/
+
+/** Fish or shellfish and no meat, read from the name and proteins when the database has no flag. */
+export function isPescetarian(r: RecipeRow): boolean {
+  if (typeof r.is_pescetarian === 'boolean') return r.is_pescetarian
+  const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
+  return FISH.test(text) && !MEAT.test(text)
+}
+
+export function toDish(r: RecipeRow): Dish {
+  return {
+    id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
+    total: r.active_minutes ? r.active_minutes + (r.passive_minutes ?? 0) : null,
+    proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
+  }
+}
+
+export const dietWord = (d: Dish): string | null => (d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : null)
+
+/** A search hit for the model: id | navn | kilde | tid | kost | [type |] proteiner. */
+export const recipeLine = (d: Dish, type?: string): string =>
+  [d.id, d.name, d.host ?? '?', timeFact(d.minutes, d.total) ?? '? min', dietWord(d) ?? '-', ...(type ? [type] : []), d.proteins.slice(0, 3).join(', ') || '-'].join(' | ')
+
 const MIN_MINUTES = 5
 const MAX_MINUTES = 600
 
@@ -207,8 +236,7 @@ export const timeFact = (minutes: number | null, total?: number | null) =>
   !minutes ? null : total && total > minutes ? `${minutes} min arbejde, ${total} min i alt` : `${minutes} min i alt`
 
 function dishLine(d: Dish): string {
-  const diet = d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : null
-  const facts = [d.host ?? 'ukendt kilde', timeFact(d.minutes, d.total) ?? 'tid ukendt', diet, d.proteins.length ? `proteiner: ${d.proteins.slice(0, 3).join(', ')}` : null]
+  const facts = [d.host ?? 'ukendt kilde', timeFact(d.minutes, d.total) ?? 'tid ukendt', dietWord(d), d.proteins.length ? `proteiner: ${d.proteins.slice(0, 3).join(', ')}` : null]
   return `${d.name} [${facts.filter(Boolean).join(', ')}]`
 }
 
