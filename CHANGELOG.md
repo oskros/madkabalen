@@ -28,6 +28,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slet din anmeldelse; efter en time står Anmeldelse slettet tilbage.
 
 ### Ændret
+- Ny madplan vælger kun den næste ledige aften; tilføj selv flere.
+- En aften uden middag midt i en madplan kan ikke vælges til en ny madplan.
 - Madplaner viser hver madplan med retter, i aften og manglende varer.
 - Din samtale med Claude er kun din og samler alle faner.
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { dayNo } from './dates'
 import { planDiets } from './planner'
-import { canReplace, chunkRows, contextFor, dateStrip, defaultStart, initialPick, isOpenPlan, planRows, ratedCount, stripRange } from './plans'
+import { canReplace, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, stripRange } from './plans'
 import { defaultSettings, type Recipe, type Slot } from './types'
 
 const dish = (id: string, extra: Partial<Recipe> = {}) => ({ id, name: id, rating: null, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], ...extra }) as Recipe
@@ -31,17 +31,58 @@ describe('plan rows', () => {
 })
 
 describe('new plan defaults', () => {
-  it('starts the day after the last planned dinner', () => {
-    expect(defaultStart([longPlan(), plan('old', ['2026-12-01'])], '2026-12-07')).toBe('2026-12-21')
+  it('starts on the first free day from today, past the days a plan skipped', () => {
+    expect(defaultStart([longPlan(), plan('old', ['2026-12-01'])], '2026-12-07')).toBe('2026-12-07')
+    expect(defaultStart([longPlan()], '2026-12-09')).toBe('2026-12-21')
   })
   it('starts today when nothing is planned ahead', () => {
     expect(defaultStart([], '2026-12-07')).toBe('2026-12-07')
     expect(defaultStart([plan('old', ['2026-12-01', '2026-12-06'])], '2026-12-07')).toBe('2026-12-07')
   })
-  it('picks seven days from the start and shows two weeks after it, up to four', () => {
-    expect(initialPick('2026-12-09')).toEqual(['2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15'])
+  it('takes a free day between two plans', () => {
+    const a = plan('a', ['2026-12-07', '2026-12-08'])
+    const b = plan('b', ['2026-12-10', '2026-12-11'], 'locked')
+    expect(defaultStart([a, b], '2026-12-07')).toBe('2026-12-09')
+  })
+  it('skips days inside overlapping plans, even where one plan has a gap the other fills', () => {
+    const a = plan('a', ['2026-12-07', '2026-12-10'])
+    const b = plan('b', ['2026-12-08', '2026-12-12'])
+    expect(defaultStart([a, b], '2026-12-07')).toBe('2026-12-13')
+  })
+  it('shows two weeks past the start, and up to four weeks after the last dinner', () => {
     expect(stripRange([], '2026-12-07', 0)).toEqual({ start: '2026-12-07', shown: 14, max: 28 })
+    expect(stripRange([longPlan()], '2026-12-07', 0)).toEqual({ start: '2026-12-07', shown: 14, max: 14 + 28 })
     expect(stripRange([longPlan()], '2026-12-07', 100).shown).toBe(14 + 28)
+    expect(stripRange([longPlan()], '2026-12-09', 0)).toEqual({ start: '2026-12-21', shown: 12 + 14, max: 12 + 28 })
+  })
+})
+
+describe('skipped days', () => {
+  it('blocks a day without dinner strictly inside a plan, not the days around it', () => {
+    const plans = [longPlan()]
+    expect(isSkipped(plans, '2026-12-10')).toBe(true)
+    expect(isSkipped(plans, '2026-12-15')).toBe(true)
+    expect(isSkipped(plans, '2026-12-08')).toBe(false)
+    expect(isSkipped(plans, '2026-12-21')).toBe(false)
+    expect(isSkipped(plans, '2026-12-09')).toBe(false)
+    expect(isSkipped(plans, '2026-12-20')).toBe(false)
+  })
+  it('does not count a day another plan fills as skipped', () => {
+    expect(isSkipped([longPlan(), plan('o', ['2026-12-10'])], '2026-12-10')).toBe(false)
+  })
+  it('makes skipped days unpickable in the strip', () => {
+    const strip = dateStrip([longPlan()], '2026-12-07', 16, '2026-12-07')
+    const at = (d: string) => strip.find((c) => c.date === d)!
+    expect(at('2026-12-10')).toMatchObject({ taken: null, skipped: true })
+    expect(canReplace(at('2026-12-10'))).toBe(false)
+    expect(canReplace(at('2026-12-08'))).toBe(true)
+    expect(canReplace(at('2026-12-22'))).toBe(true)
+    const ready = dateStrip([plan('r', ['2026-12-07', '2026-12-09'], 'locked')], '2026-12-07', 3, '2026-12-07')
+    expect(ready.map(canReplace)).toEqual([false, false, false])
+  })
+  it('ignores a past plan', () => {
+    const old = plan('old', ['2026-12-01', '2026-12-06'])
+    expect(dateStrip([old], '2026-12-07', 2, '2026-12-07').map((c) => c.skipped)).toEqual([false, false])
   })
 })
 

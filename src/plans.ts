@@ -1,5 +1,5 @@
 import type { Plan } from './api'
-import { addDays, dayNo, datesBetween, datesFrom, daysBetween } from './dates'
+import { addDays, dayNo, datesBetween, daysBetween } from './dates'
 import type { Slot } from './types'
 
 export const firstDate = (p: Plan) => p.slots[0]?.date ?? ''
@@ -20,8 +20,19 @@ export function planRows(plan: Plan): PlanRow[] {
   return datesBetween(firstDate(plan), lastDate(plan)).map((date) => ({ date, slot: byDate.get(date) ?? null }))
 }
 
-/** A new plan starts the day after the last planned dinner, never before today. */
+/** A day strictly between a plan's first and last dinner without a dinner was skipped on purpose and belongs to that plan. */
+export function isSkipped(plans: Plan[], date: string): boolean {
+  return !dinnerOn(plans, date) && plans.some((p) => firstDate(p) < date && date < lastDate(p))
+}
+
+/** A new plan starts on the first day from today that has no dinner and no plan skipped. */
 export function defaultStart(plans: Plan[], today: string): string {
+  let date = today
+  while (dinnerOn(plans, date) || isSkipped(plans, date)) date = addDays(date, 1)
+  return date
+}
+
+function afterLastDinner(plans: Plan[], today: string): string {
   const last = plans.flatMap((p) => p.slots.map((s) => s.date)).sort().at(-1)
   return last && last >= today ? addDays(last, 1) : today
 }
@@ -48,7 +59,7 @@ export function contextFor(plans: Plan[], dates: string[], except: string | null
     .map((s) => ({ ...s, locked: true }))
 }
 
-export type DateChoice = { date: string; taken: { dish: string | null; ready: boolean; past: boolean } | null }
+export type DateChoice = { date: string; taken: { dish: string | null; ready: boolean; past: boolean } | null; skipped: boolean }
 
 export function dateStrip(plans: Plan[], from: string, days: number, today: string): DateChoice[] {
   return Array.from({ length: days }, (_, i) => {
@@ -57,12 +68,13 @@ export function dateStrip(plans: Plan[], from: string, days: number, today: stri
     return {
       date,
       taken: hit ? { dish: hit.slot.main?.name ?? null, ready: hit.plan.status === 'locked', past: isPast(date, today) } : null,
+      skipped: !hit && isSkipped(plans, date),
     }
   })
 }
 
-/** Dates a person can pick for a new plan: free ones, and taken ones only in a draft plan from today on. */
-export const canReplace = (c: DateChoice) => !c.taken || (!c.taken.ready && !c.taken.past)
+/** Dates a person can pick for a new plan: free ones no plan skipped, and taken ones only in a draft plan from today on. */
+export const canReplace = (c: DateChoice) => !c.skipped && (!c.taken || (!c.taken.ready && !c.taken.past))
 
 export function ratedCount(plan: Plan): { rated: number; total: number } {
   const mains = plan.slots.filter((s) => s.main)
@@ -93,14 +105,10 @@ export function chunkRows(rows: PlanRow[], size: number): PlanRow[][] {
 export const stripWeeks = 2
 export const maxDays = 28
 
-/** The days a new plan can use: from today until four weeks after its default start, shown a week or two at a time. */
+/** The days a new plan can use: from today until four weeks after the last planned dinner, shown two weeks past the default start, then a week at a time. */
 export function stripRange(plans: Plan[], today: string, extra: number) {
   const start = defaultStart(plans, today)
-  const lead = daysBetween(today, start)
-  const shown = Math.min(lead + maxDays, lead + 7 * stripWeeks + extra)
-  return { start, shown, max: lead + maxDays }
-}
-
-export function initialPick(start: string, n = 7): string[] {
-  return datesFrom(start, n)
+  const max = daysBetween(today, afterLastDinner(plans, today)) + maxDays
+  const shown = Math.min(max, daysBetween(today, start) + 7 * stripWeeks + extra)
+  return { start, shown, max }
 }
