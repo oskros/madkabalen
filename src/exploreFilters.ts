@@ -1,4 +1,4 @@
-import type { BrowseQuery } from './api'
+import type { BrowseQuery, Household } from './api'
 
 export type Diet = '' | 'vegetar' | 'vegansk'
 
@@ -66,8 +66,28 @@ export function toggleIngredient(f: Filters, value: string, max: number): Filter
   return ingredients === f.ingredients ? f : { ...f, ingredients }
 }
 
-export function toQuery(f: Filters, text: string): BrowseQuery {
+type DietRules = Pick<Household, 'avoid_groups' | 'avoid' | 'allergies'>
+
+export const hasDiet = (h: DietRules) => h.avoid_groups.length + h.avoid.length + h.allergies.length > 0
+
+export function allergyNotice(h: DietRules, byDiet: boolean): string | null {
+  return !byDiet && h.allergies.length > 0 ? 'Viser alle opskrifter, også med jeres allergier.' : null
+}
+
+const dietOffKey = 'madplan.explore.dietOff'
+
+export function readByDiet(storage: Pick<Storage, 'getItem'>): boolean {
+  return storage.getItem(dietOffKey) !== '1'
+}
+
+export function keepByDiet(storage: Pick<Storage, 'setItem' | 'removeItem'>, byDiet: boolean) {
+  if (byDiet) storage.removeItem(dietOffKey)
+  else storage.setItem(dietOffKey, '1')
+}
+
+export function toQuery(f: Filters, text: string, household = false): BrowseQuery {
   return {
+    household,
     query: text.length >= 2 ? text.slice(0, 60) : '',
     ingredients: f.ingredients,
     source: f.source,
