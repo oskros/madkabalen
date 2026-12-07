@@ -5,7 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
-- Nyt app-ikon: en gryde med damp.
+- Nyt app-ikon: en tallerken med en dag i kalenderen.
 - Høje opskriftsbilleder beskæres ikke længere; hele retten kan ses.
 - På computer vises høje opskriftsbilleder ved siden af opskriften.
 - På computer åbner notifikationer under klokken.
