@@ -15,7 +15,7 @@ export function ingredientName(value: string): string {
   return capitalise(value)
 }
 
-export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false }: {
+export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false }: {
   label: string
   selected: string[]
   onToggle: (value: string) => void
@@ -23,6 +23,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
   taken?: string[]
   umbrellas?: boolean
   fitKeyboard?: boolean
+  exclude?: boolean
 }) {
   const nameOf = umbrellas ? umbrellaLabel : ingredientName
   const [text, setTyped] = useState('')
@@ -135,7 +136,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
   return (
     <div className="isearch" ref={root}>
       {selected.length > 0 && (
-        <div className="isearch-chips" role="list" aria-label={label}>
+        <div className={`isearch-chips${exclude ? ' exclude' : ''}`} role="list" aria-label={label}>
           {selected.map((v) => (
             <span key={v} role="listitem" className={`isearch-chip${fresh.has(v) ? ' fresh' : ''}${leaving.has(v) ? ' leaving' : ''}`}>
               {nameOf(v)}
