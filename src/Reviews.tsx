@@ -4,6 +4,7 @@ import { changed, draftKey, dropDraft, emptyPick, keepDraft, readDraft, type Pic
 import { cleanComment, COMMENT_MAX, deleteNote, editNote, myReview, reviewDate, type ReviewRow } from './ratings'
 import { StarRating, StarsShown } from './Stars'
 import './reviews.css'
+import { useLoaded } from './useLoaded'
 
 export const DraftScope = createContext('')
 
@@ -160,15 +161,7 @@ export function ReviewItem({ row, now, children }: { row: ReviewRow; now: Date; 
 }
 
 export function useIsAdmin(): boolean {
-  const [admin, setAdmin] = useState(false)
-  useEffect(() => {
-    let live = true
-    api.isAdmin().then((a) => live && setAdmin(a))
-    return () => {
-      live = false
-    }
-  }, [])
-  return admin
+  return useLoaded(() => api.isAdmin(), [], false)
 }
 
 export function BoardItem({ row, now, recipeId, admin, reload }: { row: ReviewRow; now: Date; recipeId: string; admin: boolean; reload: () => Promise<void> }) {

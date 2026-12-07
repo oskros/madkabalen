@@ -6,6 +6,7 @@ import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
 import { Sheet } from './Sheet'
+import { Chip, Stepper } from './Controls'
 import './weekSettings.css'
 import type { Settings } from './types'
 
@@ -71,9 +72,9 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
         <span className="field-label">Højst tid pr. aften</span>
         <div className="segmented">
           {[30, 45, 60, null].map((m) => (
-            <button key={String(m)} className={`chip${s.maxMinutes === m ? ' on' : ''}`} aria-pressed={s.maxMinutes === m} onClick={() => set({ ...s, maxMinutes: m })}>
+            <Chip key={String(m)} on={s.maxMinutes === m} onClick={() => set({ ...s, maxMinutes: m })}>
               {m ? `${m} min` : 'Ingen grænse'}
-            </button>
+            </Chip>
           ))}
         </div>
         <p className="hint">Tid i alt, uden forberedelse dagen før.</p>
@@ -85,9 +86,9 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
         </div>
         <div className="segmented">
           {([['needed', 'Efter behov'], ['always', 'Hver dag']] as const).map(([v, label]) => (
-            <button key={v} className={`chip${(s.sides ?? 'needed') === v ? ' on' : ''}`} aria-pressed={(s.sides ?? 'needed') === v} onClick={() => set({ ...s, sides: v })}>
+            <Chip key={v} on={(s.sides ?? 'needed') === v} onClick={() => set({ ...s, sides: v })}>
               {label}
-            </button>
+            </Chip>
           ))}
         </div>
       </div>
@@ -99,11 +100,16 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
             {counters.map((f) => (
               <div className="diet-row" key={f.key}>
                 <span>{f.label}</span>
-                <div className="stepper">
-                  <button className="icon-btn small" aria-label={`Færre ${f.label.toLowerCase()}`} disabled={s[f.key] <= 0} onClick={() => set({ ...s, [f.key]: s[f.key] - 1 })}>−</button>
-                  <output aria-label={f.label}>{s[f.key]}</output>
-                  <button className="icon-btn small" aria-label={`Flere ${f.label.toLowerCase()}`} disabled={dietTotal >= s.days} onClick={() => set({ ...s, [f.key]: s[f.key] + 1 })}>+</button>
-                </div>
+                <Stepper
+                  small
+                  value={s[f.key]}
+                  min={0}
+                  max={s[f.key] + s.days - dietTotal}
+                  onChange={(n) => set({ ...s, [f.key]: n })}
+                  less={`Færre ${f.label.toLowerCase()}`}
+                  more={`Flere ${f.label.toLowerCase()}`}
+                  label={f.label}
+                />
               </div>
             ))}
           </div>

@@ -1,6 +1,6 @@
-export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
+import { tabs, type Tab } from '../supabase/functions/chat/context'
 
-const tabs: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
+export type { Tab }
 
 export type Route = { tab: Tab; list?: string; plan?: string; date?: string; replace?: string }
 

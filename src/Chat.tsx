@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { BackCloses } from './Sheet'
 import * as api from './api'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
@@ -11,35 +11,14 @@ import { foodGroups, presets } from './diet'
 import { allergies } from './allergies'
 import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
-import { wideQuery } from './media'
+import { useVisualViewport, wideQuery } from './media'
 import { displayName, minutesText } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './lists'
 import type { Slot } from './types'
+const SLIDE_MS = 160
 const desktop = () => window.matchMedia(wideQuery).matches
 const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : tabNames[p.tab])
-
-function useKeyboardInset(panel: RefObject<HTMLElement | null>, open: boolean) {
-  useEffect(() => {
-    const vv = window.visualViewport
-    if (!open || !vv) return
-    const update = () => {
-      const el = panel.current
-      if (!el) return
-      const zoomed = Math.abs(vv.scale - 1) > 0.01
-      const inset = zoomed || desktop() ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
-      el.style.setProperty('--kb', `${inset}px`)
-      el.style.setProperty('--vvh', `${Math.round(zoomed ? window.innerHeight : vv.height)}px`)
-    }
-    update()
-    vv.addEventListener('resize', update)
-    vv.addEventListener('scroll', update)
-    return () => {
-      vv.removeEventListener('resize', update)
-      vv.removeEventListener('scroll', update)
-    }
-  }, [panel, open])
-}
 
 function useDragToClose(panel: RefObject<HTMLElement | null>, close: () => void) {
   const drag = useRef<{ id: number; y: number; t: number; dy: number; v: number } | null>(null)
@@ -69,7 +48,7 @@ function useDragToClose(panel: RefObject<HTMLElement | null>, close: () => void)
     const height = el.getBoundingClientRect().height
     if (d.dy > height * 0.25 || (d.v > 0.6 && d.dy > 24)) {
       el.style.transform = 'translateY(100%)'
-      setTimeout(close, 160)
+      setTimeout(close, SLIDE_MS)
     } else {
       el.style.transform = ''
     }
@@ -212,7 +191,12 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
   const atBottom = useRef(true)
   const close = () => setOpen(false)
   const drag = useDragToClose(panel, close)
-  useKeyboardInset(panel, open)
+  useVisualViewport(panel, open, (el, vv) => {
+    const zoomed = Math.abs(vv.scale - 1) > 0.01
+    const inset = zoomed || desktop() ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+    el.style.setProperty('--kb', `${inset}px`)
+    el.style.setProperty('--vvh', `${Math.round(zoomed ? window.innerHeight : vv.height)}px`)
+  })
 
   const ask = useAskTick()
   const firstAsk = useRef(ask)
@@ -311,7 +295,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
   }
 
   return (
-    <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous">
+    <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous" style={{ '--slide': `${SLIDE_MS}ms` } as CSSProperties}>
       <BackCloses onClose={close} />
       <header className="chat-head" {...drag}>
         <span className="chat-grip" aria-hidden="true" />

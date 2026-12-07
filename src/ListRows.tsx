@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { isOptionalRow, partsText, rowTotal, type Block, type ListItem, type Row } from './lists'
+import { reducedMotion } from './media'
 
 const settleMs = 1500
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export function useSettleQueue(onSettled: (row: Row) => void) {
   const queue = useRef<{ row: Row; el: HTMLElement }[]>([])

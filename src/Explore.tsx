@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, dietLabel, hasDiet, initialFilters, keepByDiet, mealLabel, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
 import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
+import { Chip } from './Controls'
 import { Shelves } from './Shelves'
 import type { Recipe } from './types'
 import { capitalise } from './text'
@@ -15,14 +16,8 @@ import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 
-const mealTypes = [
-  { value: '', label: 'Alle' },
-  { value: 'main', label: 'Aftensmad' },
-  { value: 'side', label: 'Tilbehør' },
-  { value: 'appetizer', label: 'Forret' },
-  { value: 'dessert', label: 'Dessert' },
-  { value: 'other', label: 'Andet' },
-]
+const mealTypes = [{ value: '', label: 'Alle' }, ...Object.entries(mealLabel).map(([value, label]) => ({ value, label }))]
+const dietOptions = [{ value: '', label: 'Alle' }, ...Object.entries(dietLabel).map(([value, label]) => ({ value, label }))]
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
 const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
@@ -165,9 +160,9 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             <span className="field-label">Slags ret</span>
             <div className="dish-filter" role="group" aria-label="Slags ret">
               {dishes.map((d) => (
-                <button key={d} className={`chip${draft.dish === d ? ' on' : ''}`} aria-pressed={draft.dish === d} onClick={() => set({ dish: draft.dish === d ? undefined : d })}>
+                <Chip key={d} on={draft.dish === d} onClick={() => set({ dish: draft.dish === d ? undefined : d })}>
                   {capitalise(d)}
-                </button>
+                </Chip>
               ))}
             </div>
           </div>
@@ -180,7 +175,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             <Pill label="Tid" value={String(draft.maxMinutes ?? '')} onChange={(v) => set({ maxMinutes: v ? Number(v) : null })}
               options={[{ value: '', label: 'Alle' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
             <Pill label="Kost" value={draft.diet} onChange={(v) => set({ diet: v as Diet })}
-              options={[{ value: '', label: 'Alle' }, { value: 'vegetar', label: 'Vegetar' }, { value: 'vegansk', label: 'Vegansk' }]} />
+              options={dietOptions} />
             <Pill label="Sortér" value={draft.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={sorts} />
           </div>
         </div>

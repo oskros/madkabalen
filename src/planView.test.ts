@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
-import { dayNo } from './dates'
 import { currentPlan, overviewRows, planView, shoppingNotes } from './planView'
 import type { ListItem } from './lists'
-import { defaultSettings, type Recipe, type Slot } from './types'
+import { dinner, plan as planOf } from './testFixtures'
 
-const dish = (id: string) => ({ id, name: id, rating: null, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [] }) as unknown as Recipe
-const dinner = (date: string): Slot => ({ day: dayNo(date), date, main: dish(`r-${date}`), side: null, locked: false })
-const plan = (id: string | null, dates: string[], status: Plan['status'] = 'draft'): Plan => ({ id, status, settings: { ...defaultSettings, days: dates.length }, slots: dates.map(dinner) })
+const plan = (id: string | null, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)
 
 const today = '2026-12-07'
 const past = plan('past', ['2026-11-30', '2026-12-01'])

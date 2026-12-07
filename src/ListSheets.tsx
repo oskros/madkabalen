@@ -6,6 +6,7 @@ import {
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList,
 } from './lists'
 import { Sheet } from './Sheet'
+import { Chip } from './Controls'
 import type { ListsState } from './useLists'
 import { NAME_MAX } from './limits'
 
@@ -122,9 +123,9 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
         <div className="field privacy-field" role="group" aria-label="Hvem kan se listen">
           <div className="segmented">
             {([true, false] as const).map((p) => (
-              <button key={String(p)} type="button" className={`chip${isPrivate === p ? ' on' : ''}`} aria-pressed={isPrivate === p} disabled={!canShare} onClick={() => setPrivate(p)}>
+              <Chip key={String(p)} type="button" on={isPrivate === p} disabled={!canShare} onClick={() => setPrivate(p)}>
                 {p ? 'Privat' : 'Delt'}
-              </button>
+              </Chip>
             ))}
           </div>
           <small className="hint">{shareHint ?? (isPrivate ? 'Kun for dig.' : 'For hele familien.')}</small>
@@ -134,9 +135,9 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
             <span className="field-label" id="list-kind-label">Type</span>
             <div className="kind-pick">
               {listKinds.map((k) => (
-                <button key={k.key} type="button" className={`chip kind-chip${kind === k.key ? ' on' : ''}`} aria-pressed={kind === k.key} onClick={() => pickKind(k.key)}>
+                <Chip key={k.key} type="button" className="kind-chip" on={kind === k.key} onClick={() => pickKind(k.key)}>
                   <KindIcon kind={k.key} />{k.label}
-                </button>
+                </Chip>
               ))}
             </div>
           </div>
@@ -146,10 +147,10 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
             <span className="field-label" id="list-group-label">Gruppér efter</span>
             <div className="segmented">
               {groupOptions(list).map((g) => (
-                <button key={g} type="button" className={`chip${shownGroupBy === g ? ' on' : ''}`} aria-pressed={shownGroupBy === g} onClick={() => {
+                <Chip key={g} type="button" on={shownGroupBy === g} onClick={() => {
                   setGroupBy(g)
                   setGroupTouched(true)
-                }}>{groupByLabels[g]}</button>
+                }}>{groupByLabels[g]}</Chip>
               ))}
             </div>
           </div>
@@ -189,7 +190,7 @@ export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onR
           <span className="field-label">Varegruppe</span>
           <div className="segmented">
             {storeGroups.map((g) => (
-              <button key={g.id} className={`chip${g.id === current ? ' on' : ''}`} onClick={() => onCategory(g.categories[0])}>{g.label}</button>
+              <Chip key={g.id} on={g.id === current} onClick={() => onCategory(g.categories[0])}>{g.label}</Chip>
             ))}
           </div>
         </div>

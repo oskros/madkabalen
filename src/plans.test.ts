@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
-import { dayNo } from './dates'
 import { planDiets } from './planner'
 import { canReplace, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, stripRange } from './plans'
-import { defaultSettings, type Recipe, type Slot } from './types'
+import { defaultSettings } from './types'
+import { dinner, plan as planOf } from './testFixtures'
 
-const dish = (id: string, extra: Partial<Recipe> = {}) => ({ id, name: id, rating: null, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], ...extra }) as Recipe
-const dinner = (date: string, main = `r-${date}`, extra: Partial<Recipe> = {}): Slot => ({ day: dayNo(date), date, main: dish(main, extra), side: null, locked: false })
-const plan = (id: string, dates: string[], status: Plan['status'] = 'draft'): Plan => ({ id, status, settings: { ...defaultSettings, days: dates.length }, slots: dates.map((d) => dinner(d)) })
+const plan = (id: string, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)
 
 // Monday 7 December 2026: a plan from Wednesday 9th to Sunday 20th with Thursday 10th and Tuesday 15th off.
 const longPlan = () => plan('long', ['2026-12-09', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'])

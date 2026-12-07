@@ -19,7 +19,7 @@
 .rate-name { font-weight: 600; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
 .rate-sheet .star-rating { margin: 4px 0 0 -6px; }
 .rate-sheet .star-effect { display: none; }
-.rate-sheet .star { width: 46px; height: 46px; border-radius: 12px; }
+.rate-sheet .star { width: 46px; height: 46px; border-radius: var(--radius-m); }
 .rate-sheet .star svg { width: 34px; height: 34px; }
 .rate-sheet .star.on svg { animation: star-pop 280ms cubic-bezier(.3, 1.6, .5, 1) both; }
 .rate-sheet .star:nth-child(2).on svg { animation-delay: 30ms; }

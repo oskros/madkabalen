@@ -3,6 +3,7 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 import { hiddenParts } from './hidden'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
+import { slotIds } from './plans'
 
 function dishDiet(r: Recipe) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -24,12 +25,7 @@ function slotHeroes(slot: Slot): string[] {
 }
 
 function usedIds(slots: Slot[]): Set<string> {
-  const ids = new Set<string>()
-  for (const s of slots) {
-    if (s.main) ids.add(s.main.id)
-    if (s.side) ids.add(s.side.id)
-  }
-  return ids
+  return new Set(slotIds(slots))
 }
 
 function overlap(a: string[], b: Set<string>): number {
@@ -120,7 +116,7 @@ function sidesWith(pools: Pools, ingredient: string): Recipe[] {
 
 function dayIds(slots: Slot[], day: number): Set<string> {
   const s = slots.find((x) => x.day === day)
-  return new Set([s?.main?.id, s?.side?.id].filter((x): x is string => Boolean(x)))
+  return new Set(s ? slotIds([s]) : [])
 }
 
 function onlyHere(slots: Slot[], day: number, include: string[]): string[] {
@@ -259,7 +255,7 @@ function keepingIncludes(pools: Pools, day: number, slots: Slot[], diet: Diet | 
 export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side', pools: Pools, settings: Settings, seen: Set<string>, context: Slot[] = []): Slot[] {
   const current = slots.find((s) => s.day === day)
   if (!current) return slots
-  const skip = new Set([...seen, ...[current.main?.id, current.side?.id].filter((x): x is string => Boolean(x))])
+  const skip = new Set([...seen, ...slotIds([current])])
   const lost = onlyHere(slots, day, settings.include ?? []).filter((i) => !uses(part === 'side' ? current.main : current.side, i))
   const diet = planDiets(slots, settings, part === 'main' ? day : undefined).get(day)
   if (part === 'side') {

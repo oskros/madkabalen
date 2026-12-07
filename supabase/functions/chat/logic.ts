@@ -134,6 +134,8 @@ export function withoutOffSources<T extends { host: string | null }>(dishes: T[]
   return dishes.filter((d) => !d.host || !skip.has(d.host))
 }
 
+export const rowIds = (rows: { main_id: string | null; side_id: string | null }[]) => rows.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x))
+
 export function weekIds(week: Day[]): Set<string> {
   return new Set(week.flatMap((d) => [d.main?.id, d.side?.id]).filter((x): x is string => Boolean(x)))
 }

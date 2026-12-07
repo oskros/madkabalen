@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { buildList, type Line } from './grocery'
+import { buildList } from './grocery'
+import { line as baseLine } from './testFixtures'
 
-const line = (i: number, raw: string, name: string | null): Line => ({
-  recipe_id: 'a', ingredient_index: i, raw, name, category: 'other',
-  parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4',
-})
+const line = (i: number, raw: string, name: string | null) => baseLine('a', i, raw, { name })
 
 describe('kitchen equipment in the shopping list', () => {
   it('puts tools a recipe lists next to its ingredients on their own checklist, without amounts', () => {

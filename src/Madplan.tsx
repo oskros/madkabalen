@@ -25,13 +25,16 @@ import type { ListItem } from './lists'
 import type { PlansState } from './usePlan'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { useMinute } from './useRatingPrompts'
-import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
+import { chunkRows, defaultStart, slotIds, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
 import { dayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
 import { FreezerLine, FreezerSheet, useFreezerMeat } from './Freezer'
+import { popAnchor } from './media'
+import { useLoaded } from './useLoaded'
+import { useOverviewBack } from './useOverviewBack'
 import './lists.css'
 import './madplan.css'
 
@@ -69,21 +72,14 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
   const view = planView(open, param, loaded, today, hasPast, askedPast)
   const shown = view.kind === 'plan' ? view.plan : null
   const closed = shown ? isClosed(shown, today) : false
-  const fromOverview = useRef(false)
+  const { markFromOverview, goBack } = useOverviewBack(overviewHash, view.kind === 'overview')
   const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
   useEffect(() => {
     if (!redirect) return
     history.replaceState(null, '', overviewHash)
-    fromOverview.current = true
+    markFromOverview()
     location.hash = planHash(redirect)
   }, [redirect])
-  useEffect(() => {
-    if (view.kind === 'overview') fromOverview.current = false
-  }, [view.kind])
-  const goBack = () => {
-    if (fromOverview.current) history.back()
-    else location.replace(overviewHash)
-  }
   const [opening, setOpening] = useState<string | null>(null)
   const created = opening ? open.find((p) => p.id && p.slots.some((s) => s.date === opening)) : undefined
   useEffect(() => {
@@ -91,12 +87,12 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
     setOpening(null)
     if (param === created.id || redirect === created.id) return
     if (param === overviewParam) {
-      fromOverview.current = true
+      markFromOverview()
       location.hash = planHash(created.id)
     } else if (param === undefined) {
       if (open.length < 2 && !hasPast) return
       history.replaceState(null, '', overviewHash)
-      fromOverview.current = true
+      markFromOverview()
       location.hash = planHash(created.id)
     } else {
       location.replace(planHash(created.id))
@@ -136,7 +132,7 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
     if (refused) showRefusal(refused)
   }
   const [flash, setFlash] = useState<number | null>(null)
-  const dishIds = open.flatMap((p) => p.slots.flatMap((s) => [s.main?.id, s.side?.id])).filter((x): x is string => Boolean(x))
+  const dishIds = open.flatMap((p) => slotIds(p.slots))
   const prePrep = usePrePrep(dishIds)
   usePrefetchImages(dishIds)
   const showDay = (day: number) => {
@@ -158,7 +154,7 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
   useEffect(() => () => onChatPlan?.(null, null), [])
   const pendingDates = new Set(pending.map((s) => s.date))
   const openFromOverview = (day?: number) => {
-    fromOverview.current = true
+    markFromOverview()
     if (day !== undefined) setSheet({ day, tab: 'main' })
   }
   const [pastAll, setPastAll] = useState(false)
@@ -433,42 +429,27 @@ const isClosed = (plan: Plan, today: string) => plan.slots.length > 0 && lastDat
 
 function usePastPlans(today: string, key: string) {
   const [count, setCount] = useState(pastPage)
-  const [list, setList] = useState<{ plans: Plan[]; more: boolean } | null>(null)
-  useEffect(() => {
-    let live = true
-    api.pastPlans(today, count).then((d) => live && setList(d)).catch(() => live && setList((l) => l ?? { plans: [], more: false }))
-    return () => {
-      live = false
-    }
-  }, [today, count, key])
+  const list = useLoaded<{ plans: Plan[]; more: boolean } | null>(() => api.pastPlans(today, count), [today, count, key], null, (l) => l ?? { plans: [], more: false })
   return { list, more: () => setCount((c) => c + pastPage) }
 }
 
 function useAskedPlan(id: string | undefined, key: string): Plan | null | undefined {
-  const [got, setGot] = useState<{ id: string; plan: Plan | null } | null>(null)
-  useEffect(() => {
-    if (!id) return
-    let live = true
-    api.planById(id).then((plan) => live && setGot({ id, plan })).catch(() => live && setGot({ id, plan: null }))
-    return () => {
-      live = false
-    }
-  }, [id, key])
+  const got = useLoaded<{ id: string; plan: Plan | null } | null>(() => id ? api.planById(id).then((plan) => ({ id, plan }), () => ({ id, plan: null })) : null, [id, key], null)
   return id && got?.id === id ? got.plan : undefined
 }
 
 function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?: boolean; onOpen: (day?: number) => void }) {
   return (
-    <ul className={`plan-rows${past ? ' past' : ''}`}>
+    <ul className={`ov-cards${past ? ' past' : ''}`}>
       {rows.map((row) => (
-        <li key={row.id} className={`plan-row${row.ready ? ' ready' : ''}`}>
+        <li key={row.id} className={`ov-card plan-row${row.ready ? ' ready' : ''}`}>
           <a className="plan-row-head" href={planHash(row.id)} onClick={() => onOpen()}>
-            <span className="plan-row-title">
+            <span className="ov-title plan-row-title">
               <strong>{rangeLabel(row.first, row.last)}</strong>
               {row.rate && <span className="plan-dot" role="img" aria-label="Venter på bedømmelse" />}
             </span>
             {!past && <span className={`plan-status${row.ready ? ' ready' : ''}`}>{row.ready ? 'Klar' : 'Forslag'}</span>}
-            <span className="plan-row-notes">
+            <span className="ov-notes plan-row-notes">
               {row.notes.map((n) => <span key={n}>{n}</span>)}
             </span>
             <span className="plan-row-go" aria-hidden="true"><Right /></span>
@@ -788,7 +769,7 @@ function DinnerCard({ slot: s, today, eaten, draft, busy, diet, prePrep, thaw, s
             <button className="icon-btn" title="Nyt forslag" aria-label={`Byt ${label}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
               <Shuffle />
             </button>
-            <button className="icon-btn day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: menuAnchor(e.currentTarget) })}>
+            <button className="icon-btn day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, menuRoom) })}>
               <Dots />
             </button>
           </span>
@@ -813,11 +794,6 @@ function DishMeta({ recipe, prep }: { recipe: Recipe; prep: string }) {
 
 const menuRoom = 200
 
-function menuAnchor(button: HTMLElement): CSSProperties {
-  const r = button.getBoundingClientRect()
-  const top = Math.max(16, Math.min(r.bottom + 6, window.innerHeight - menuRoom - 16))
-  return { '--pop-top': `${top}px`, '--pop-right': `${Math.max(16, window.innerWidth - r.right)}px` } as CSSProperties
-}
 
 function DayMenu({ day, date, anchor, onClose, children }: { day: number; date: string; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {
   const list = useRef<HTMLDivElement>(null)
@@ -835,15 +811,7 @@ function DayMenu({ day, date, anchor, onClose, children }: { day: number; date: 
 }
 
 export function usePrePrep(ids: string[]): Record<string, number> {
-  const [map, setMap] = useState<Record<string, number>>({})
   const key = [...new Set(ids)].sort().join(',')
-  useEffect(() => {
-    let live = true
-    api.prePrep(key ? key.split(',') : []).then((m) => live && setMap(m)).catch(() => {})
-    return () => {
-      live = false
-    }
-  }, [key])
-  return map
+  return useLoaded<Record<string, number>>(() => api.prePrep(key ? key.split(',') : []), [key], {})
 }
 
