@@ -431,6 +431,8 @@ textarea { min-height: 96px; resize: vertical; }
 .notif { border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
 .notif.new { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-left: 4px solid var(--alert); }
 .notif.new > div:first-child { display: grid; gap: 2px; }
+.notif-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.notif-skip { flex: none; padding: 4px 0; font-size: 0.84rem; white-space: nowrap; }
 .notif .hint { margin: 0; }
 .notif-actions { display: flex; gap: 6px; }
 .notif-done { width: 100%; text-align: left; background: none; border: 0; padding: 12px 14px; display: grid; gap: 4px; }

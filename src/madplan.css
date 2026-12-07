@@ -67,22 +67,6 @@
   .days.dated.row-7 { grid-template-columns: var(--cols); }
 }
 
-/* rating card */
-.rating-card {
-  margin-top: 14px; padding: 14px 16px; border-radius: 14px;
-  background: var(--raised); border: 1px solid color-mix(in srgb, var(--selected) 45%, var(--line));
-}
-.rating-card h2 { margin: 0; font-size: 1.05rem; }
-.rating-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.rating-count { flex: none; font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-.rating-card > .hint { margin: 2px 0 8px; }
-.rating-dish { padding: 8px 0; border-top: 1px solid var(--line); }
-.rating-dish-name { font-weight: 650; margin-bottom: 4px; }
-.rating-dish-name .side-label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--muted); }
-.rating-dish .rating-comment { margin-top: 6px; }
-.rating-actions { margin-top: 8px; justify-content: flex-end; }
-@media (min-width: 760px) { .rating-card { max-width: 34rem; } }
-
 /* new plan: date strip */
 .date-strip { margin-top: 10px; display: grid; gap: 4px; }
 .strip-head, .strip-week { display: grid; grid-template-columns: 2.6rem repeat(7, minmax(0, 1fr)); gap: 4px; align-items: stretch; }

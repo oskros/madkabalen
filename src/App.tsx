@@ -10,7 +10,10 @@ import { usePlans } from './usePlan'
 import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet } from './Notifications'
 import { NewsSheet, useNews } from './News'
-import { Madplan } from './Madplan'
+import { Madplan, type DinnerRequest } from './Madplan'
+import { ratingTab } from './ratingPrompt'
+import { useRatingPrompts } from './useRatingPrompts'
+import type { Slot } from './types'
 import { PlanFeeds } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { today as todayIn } from './dates'
@@ -102,16 +105,33 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
     setShowNews(true)
     news.markSeen()
   }
+  const ratings = useRatingPrompts(household.dinner_time, state.plans)
+  const [openDinner, setOpenDinner] = useState<DinnerRequest | null>(null)
+  const openRating = (slot: Slot) => {
+    setShowNotifs(false)
+    setOpenDinner({ day: slot.day, tab: ratingTab(slot) })
+    if (tab !== 'madplan') location.hash = '#madplan'
+  }
   return (
     <main className="app wide">
       <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} thaw={thaw} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} thaw={thaw} openDinner={openDinner} onOpened={() => setOpenDinner(null)} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
       <TabBar current={tab} />
-      <BellButton count={news.fresh ? 1 : 0} onClick={() => setShowNotifs(true)} />
-      {showNotifs && <NotificationsSheet news={news.fresh} onNews={openNews} onClose={() => setShowNotifs(false)} />}
+      <BellButton count={(news.fresh ? 1 : 0) + ratings.pending.length} onClick={() => setShowNotifs(true)} />
+      {showNotifs && (
+        <NotificationsSheet
+          news={news.fresh}
+          ratings={ratings.pending}
+          today={ratings.today}
+          onNews={openNews}
+          onRate={openRating}
+          onSkip={ratings.skip}
+          onClose={() => setShowNotifs(false)}
+        />
+      )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
     </main>
   )
