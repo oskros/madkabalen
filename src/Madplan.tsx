@@ -4,10 +4,11 @@ import type { Household, Plan } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Clock, Close, Hourglass, Loader, Pin, Plus, Search, Shuffle, Sliders, Trash } from './icons'
+import { Calendar, Clock, Close, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
 import { displayName, host, minutes, startWhen, thawText } from './recipeText'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
-import { useReorder } from './reorder'
+import { useTimedValue } from './Toast'
+import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
 import { Chat } from './Chat'
 import { missingIncludes, planDiets } from './planner'
@@ -29,7 +30,7 @@ import './madplan.css'
 
 const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
-type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' }
+type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number }
 
 export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
@@ -64,6 +65,10 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
     state.reload()
   }, [sheet])
   const [picking, setPicking] = useState<number | null>(null)
+  const [refusal, showRefusal] = useTimedValue<string>()
+  const tell = (refused: string | null) => {
+    if (refused) showRefusal(refused)
+  }
   const [flash, setFlash] = useState<number | null>(null)
   const dishIds = open.flatMap((p) => p.slots.flatMap((s) => [s.main?.id, s.side?.id])).filter((x): x is string => Boolean(x))
   const prePrep = usePrePrep(dishIds)
@@ -111,6 +116,7 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
           flash={flash}
           onSheet={setSheet}
           onPick={setPicking}
+          onTell={tell}
         />
       ))}
 
@@ -205,6 +211,19 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
             editable={editable}
             kept={slot.locked}
             onClose={() => setSheet(null)}
+            dayActions={editable && (
+              <>
+                <button className="btn small" disabled={busy} onClick={() => setSheet({ move: slot.day })}><Calendar />Flyt</button>
+                <button className="btn small" disabled={busy} onClick={() => {
+                  setSheet(null)
+                  tell(state.pushDay(slot.day))
+                }}><Right />Skub en dag</button>
+                <button className="btn small danger" disabled={busy} onClick={() => {
+                  setSheet(null)
+                  state.removeDinner(slot.day)
+                }}><Trash />Fjern middagen</button>
+              </>
+            )}
             notice={hiddenText(recipe) && (
               <p className="hidden-note sheet-note">
                 <span>{hiddenText(recipe)}</span>
@@ -229,6 +248,26 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
           />
         )
       })()}
+      {sheet && 'move' in sheet && (() => {
+        const hit = find(sheet.move)
+        if (!hit) return null
+        return (
+          <MoveSheet
+            plans={plans}
+            plan={hit.plan}
+            slot={hit.slot}
+            today={today}
+            onClose={() => setSheet(null)}
+            onMove={(to) => {
+              setSheet(null)
+              const refused = state.moveDinner(hit.slot.day, to)
+              tell(refused)
+              if (!refused) showDay(dayNo(to))
+            }}
+          />
+        )
+      })()}
+      {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
       {picking !== null && (() => {
         const hit = find(picking)
         return (
@@ -274,7 +313,7 @@ function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {
   }, [loaded, open, today])
 }
 
-function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }: {
+function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick, onTell }: {
   plan: Plan
   state: PlansState
   today: string
@@ -283,6 +322,7 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
   flash: number | null
   onSheet: (s: SheetState) => void
   onPick: (day: number) => void
+  onTell: (refused: string | null) => void
 }) {
   const { busy, swapped } = state
   const ready = plan.status === 'locked'
@@ -298,8 +338,6 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
     setHiddenSeen(hiddenKey)
   }
   const chunks = chunkRows(rows, 7)
-  const canReorder = draft && !busy && chunks.length === 1 && rows.every((r) => r.slot && r.date >= today)
-  const { listRef, drag } = useReorder(canReorder, (from, to) => plan.id && state.moveDay(plan.id, from, to))
   const missing = draft ? missingIncludes(plan.slots, plan.settings.include) : []
   const { rated, total } = ratedCount({ ...plan, slots: plan.slots.filter((s) => s.date < today) })
 
@@ -339,8 +377,7 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
         return (
           <ol
             key={ci}
-            ref={ci === 0 ? listRef : undefined}
-            className={`days dated ${width <= 6 ? 'row-6' : 'row-7'}${draft ? '' : ' readonly'}${drag ? ' dragging-active' : ''}`}
+            className={`days dated ${width <= 6 ? 'row-6' : 'row-7'}${draft ? '' : ' readonly'}`}
             style={{ '--cols': [...chunk.map((r) => (r.slot ? 'minmax(0, 1fr)' : '2.6rem')), ...Array(pad).fill('minmax(0, 1fr)')].join(' ') } as React.CSSProperties}
           >
             {chunk.map((row) => {
@@ -349,15 +386,18 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
                   <li key={row.date} className="day gap" data-date={row.date}>
                     <span className="day-num">{dayHeading(row.date)}</span>
                     <span className="gap-text">Ingen middag</span>
+                    {draft && row.date >= today && (
+                      <button className="link-btn with-icon gap-add" disabled={busy} aria-label={`Tilføj middag ${shortDate(row.date)}`} onClick={() => onTell(state.addDinner(row.date))}>
+                        <Plus /><span>Tilføj</span>
+                      </button>
+                    )}
                   </li>
                 )
               }
-              const i = plan.slots.indexOf(row.slot)
               return (
                 <DinnerCard
                   key={row.date}
                   slot={row.slot}
-                  index={i}
                   today={today}
                   draft={draft}
                   busy={busy}
@@ -366,7 +406,6 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
                   thaw={thaw}
                   swapped={swapped.has(row.slot.day)}
                   flash={flash === row.slot.day}
-                  drag={drag}
                   state={state}
                   onSheet={onSheet}
                   onPick={onPick}
@@ -376,6 +415,10 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
           </ol>
         )
       })}
+
+      {draft && plan.id && (
+        <button className="link-btn with-icon more-days" disabled={busy} onClick={() => onTell(state.moreDays(plan.id!))}><Plus />Flere dage</button>
+      )}
 
       {draft && <SeasonLine slots={plan.slots.filter((s) => s.date >= today)} />}
 
@@ -399,9 +442,8 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
   )
 }
 
-function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw, swapped, flash, drag, state, onSheet, onPick }: {
+function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped, flash, state, onSheet, onPick }: {
   slot: Slot
-  index: number
   today: string
   draft: boolean
   busy: boolean
@@ -410,7 +452,6 @@ function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw
   thaw: Set<string>
   swapped: boolean
   flash: boolean
-  drag: ReturnType<typeof useReorder>['drag']
   state: PlansState
   onSheet: (s: SheetState) => void
   onPick: (day: number) => void
@@ -426,8 +467,7 @@ function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw
   return (
     <li
       data-day={s.day}
-      className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${past ? ' past' : ''}${when ? ' tonight' : ''}${drag?.from === i ? ' dragging' : ''}${drag && drag.to === i && drag.from !== i ? ' drop-target' : ''}`}
-      style={drag?.from === i ? { transform: `translate(${drag.dx}px, ${drag.dy}px)` } : undefined}
+      className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${past ? ' past' : ''}${when ? ' tonight' : ''}`}
     >
       <div className="day-top">
         <span className="day-num">{dayHeading(s.date)}</span>
@@ -468,7 +508,12 @@ function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw
             ))}
           </>
         ) : (
-          <span className="empty-day">Ingen ret passer. Løsn ønskerne.</span>
+          <>
+            <span className="empty-day">Ingen ret passer. Løsn ønskerne.</span>
+            {draft && (
+              <button className="link-btn with-icon danger empty-remove" disabled={busy} onClick={() => state.removeDinner(s.day)}><Trash />Fjern middagen</button>
+            )}
+          </>
         )}
       </div>
       <div className="day-foot">

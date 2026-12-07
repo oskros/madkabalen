@@ -4,7 +4,15 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Nyt
+- Flyt eller byt middage.
+- Skub resten af planen en dag.
+- Fjern middagen i et forslag.
+- Tilføj middag på fri dag.
+- Flere dage i planen.
+
 ### Ændret
+- Flyt erstatter træk.
 - Kortere tekster.
 - Nyt app-ikon.
 - Ensartede navne, fx Ny madplan og Spørg Claude.

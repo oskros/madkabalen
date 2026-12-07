@@ -105,13 +105,13 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 }
 
 
-function weeksOf(choices: DateChoice[], lead: number): { label: number; days: (DateChoice | null)[] }[] {
-  const cells: (DateChoice | null)[] = [...Array(lead).fill(null), ...choices]
-  const out: { label: number; days: (DateChoice | null)[] }[] = []
+export function weeksOf<T extends { date: string }>(choices: T[], lead: number): { label: number; days: (T | null)[] }[] {
+  const cells: (T | null)[] = [...Array(lead).fill(null), ...choices]
+  const out: { label: number; days: (T | null)[] }[] = []
   for (let i = 0; i < cells.length; i += 7) {
     const days = cells.slice(i, i + 7)
     while (days.length < 7) days.push(null)
-    const first = days.find((d): d is DateChoice => d !== null)!
+    const first = days.find((d): d is T => d !== null)!
     out.push({ label: isoWeekOf(first.date), days })
   }
   return out

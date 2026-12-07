@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Plan, PlanStatus } from './api'
-import { moved } from './reorder'
+import * as adjust from './adjust'
 import { fillPlan, pickSide, planDiets, replaceHidden, reshuffleDay, reshufflePart, setDates, settingsRepairs, wantsSide, type Repairs } from './planner'
 import { hiddenParts } from './hidden'
-import { addDays, dayNo, today as todayIn } from './dates'
+import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, sortPlans, sortSlots } from './plans'
 import { supabase } from './supabase'
 import type { Pools, Recipe, Settings, Slot } from './types'
@@ -225,16 +225,44 @@ export function usePlans(householdId: string, householdAvoid: string[] = [], sou
 
   const removeDinner = (day: number) => {
     const plan = planOf(day)
-    return plan && run(() => persist({ ...plan, slots: plan.slots.filter((s) => s.day !== day) }))
+    return plan && run(() => persist({ ...plan, slots: adjust.removeDinner(plan, plan.slots.find((s) => s.day === day)!.date) }))
   }
 
-  const moveDay = (planId: string, from: number, to: number) => {
+  const applyAdjusted = (plan: Plan, r: adjust.Adjusted): string | null => {
+    if ('refused' in r) return r.refused
+    const slots = r.slots
+    run(async () => {
+      if (slots.some((s) => !s.main && !isPastDay(s.day))) await generate({ ...plan, slots }, plan.settings, { mains: new Set(), sides: new Set() })
+      else {
+        markSwapped(r.moved)
+        await persist({ ...plan, slots })
+      }
+    })
+    return null
+  }
+
+  const moveDinner = (day: number, to: string) => {
+    const plan = planOf(day)
+    if (!plan) return null
+    return applyAdjusted(plan, adjust.moveDinner(plansRef.current, plan, fromDayNo(day), to, todayIn()))
+  }
+
+  const pushDay = (day: number) => {
+    const plan = planOf(day)
+    if (!plan) return null
+    return applyAdjusted(plan, adjust.pushDay(plansRef.current, plan, fromDayNo(day), todayIn()))
+  }
+
+  const addDinner = (date: string) => {
+    const plan = adjust.planForDate(plansRef.current, date)
+    if (!plan) return 'Ingen plan.'
+    return applyAdjusted(plan, adjust.addDates(plansRef.current, plan, [date], todayIn()))
+  }
+
+  const moreDays = (planId: string) => {
     const plan = byId(planId)
-    if (!plan) return
-    const contents = moved(plan.slots.map(({ main, side, locked }) => ({ main, side, locked })), from, to)
-    const slots = plan.slots.map((s, i) => ({ ...contents[i], day: s.day, date: s.date }))
-    markSwapped(slots.filter((s, i) => s.main?.id !== plan.slots[i].main?.id).map((s) => s.day))
-    return run(() => persist({ ...plan, slots }))
+    if (!plan) return null
+    return applyAdjusted(plan, adjust.moreDays(plansRef.current, plan, 1, todayIn()))
   }
 
   const toggleLock = (day: number) => {
@@ -313,7 +341,7 @@ export function usePlans(householdId: string, householdAvoid: string[] = [], sou
 
   return {
     plans, loaded, busy, error, swapped, changedDays,
-    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDay, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
+    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, pushDay, addDinner, moreDays, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
     reload: () => run(load),
   }
 }
