@@ -18,9 +18,9 @@ describe('costMicroUsd', () => {
 
 const dish = (id: string, host: string, veg = false): Dish => ({ id, name: `Ret ${id}`, host, minutes: 30, proteins: [], vegetarian: veg, vegan: false })
 const plan = (): Day[] => [
-  { date: '2026-12-08', day: 1, locked: true, main: dish('a', 'skagenfood.dk'), side: null },
-  { date: '2026-12-09', day: 2, locked: false, main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
-  { date: '2026-12-11', day: 3, locked: false, main: dish('c', 'valdemarsro.dk'), side: null },
+  { date: '2026-12-08', locked: true, main: dish('a', 'skagenfood.dk'), side: null },
+  { date: '2026-12-09', locked: false, main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
+  { date: '2026-12-11', locked: false, main: dish('c', 'valdemarsro.dk'), side: null },
 ]
 const found = new Map<string, Found>([
   ['v', { dish: dish('v', 'nemlig.com', true), part: 'main' }],
@@ -67,7 +67,7 @@ describe('replaceDish', () => {
     expect(replaceDish(week, { date: '2026-12-08', part: 'main', recipe_id: 'v' }, found)).toBeNull()
     expect(week[0]).toMatchObject({ locked: false, main: { id: 'v' } })
     expect(planSummary(week, plan())).toContain('tir 8. dec (2026-12-08, kan ændres, Behold fjernet)')
-    expect(changesBetween(plan(), week)).toEqual([{ date: '2026-12-08', day: 1, part: 'main', recipe_id: 'v', from: 'Ret a', from_id: 'a', to: 'Ret v' }])
+    expect(changesBetween(plan(), week)).toEqual([{ date: '2026-12-08', part: 'main', recipe_id: 'v', from: 'Ret a', from_id: 'a', to: 'Ret v' }])
   })
   it('refuses unknown dates, bad dates, unsearched recipes, wrong part and duplicates', () => {
     const week = plan()
@@ -107,13 +107,13 @@ describe('planSummary', () => {
 })
 
 describe('changesBetween', () => {
-  it('reports main changes before side changes and skips untouched days, with date and ordinal', () => {
+  it('reports main changes before side changes and skips untouched days, by date', () => {
     const week = plan()
     replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's2' }, found)
     replaceDish(week, { date: '2026-12-11', part: 'main', recipe_id: 'v' }, found)
     expect(changesBetween(plan(), week)).toEqual([
-      { date: '2026-12-09', day: 2, part: 'side', recipe_id: 's2', from: 'Ret s1', from_id: 's1', to: 'Ret s2' },
-      { date: '2026-12-11', day: 3, part: 'main', recipe_id: 'v', from: 'Ret c', from_id: 'c', to: 'Ret v' },
+      { date: '2026-12-09', part: 'side', recipe_id: 's2', from: 'Ret s1', from_id: 's1', to: 'Ret s2' },
+      { date: '2026-12-11', part: 'main', recipe_id: 'v', from: 'Ret c', from_id: 'c', to: 'Ret v' },
     ])
   })
 })
@@ -138,14 +138,14 @@ describe('historyText', () => {
     expect(text.startsWith('Bruger: besked 2')).toBe(true)
   })
   it('names swapped dishes with ids so an earlier dish can be put back', () => {
-    const changes = [{ date: '2026-12-09', day: 2, part: 'main' as const, recipe_id: 'b2', from: 'Wraps', from_id: 'w1', to: 'Burger' }]
+    const changes = [{ date: '2026-12-09', part: 'main' as const, recipe_id: 'b2', from: 'Wraps', from_id: 'w1', to: 'Burger' }]
     const lines = [{ role: 'user' as const, content: 'burger' }, { role: 'assistant' as const, content: 'Done', changes }]
     expect(historyText(lines)).toContain('Claude: Done [Byttet: ons 9. dec hovedret: Wraps (id w1) blev til Burger (id b2)]')
     expect(historyDishes(lines)).toEqual([{ id: 'b2', part: 'main' }, { id: 'w1', part: 'main' }])
   })
-  it('keeps day numbers for changes saved before plans had dates', () => {
+  it('leaves out the day for changes saved before plans had dates', () => {
     const changes = [{ day: 1, part: 'side' as const, recipe_id: 'r2', from: null, from_id: null, to: 'Ris' }]
-    expect(historyText([{ role: 'assistant' as const, content: 'Done', changes }])).toBe('Claude: Done [Byttet: dag 1 tilbehør: ingen blev til Ris (id r2)]')
+    expect(historyText([{ role: 'assistant' as const, content: 'Done', changes }])).toBe('Claude: Done [Byttet: tilbehør: ingen blev til Ris (id r2)]')
   })
 })
 

@@ -33,7 +33,6 @@ export type ListItem = {
   added_by: string | null
   created_at: string
   plan_id: string | null
-  plan_day: number | null
   plan_date: string | null
   recipe_id: string | null
   cleared_at: string | null
@@ -402,7 +401,6 @@ export function partsText(parts: ListItem[], label: (p: ListItem) => string): st
 
 export type PlanLine = {
   plan_id: string
-  plan_day: number | null
   plan_date: string | null
   key: string
   name: string
@@ -425,7 +423,6 @@ function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<numbe
 
 /** `days` in the items, `dishOf` and `dateOf` are keyed by the dinner's day number. */
 export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
-  const ordinal = new Map([...dateOf.keys()].sort((a, b) => a - b).map((d, i) => [d, i + 1]))
   return items.map((i) => {
     const first = [...i.days].sort((a, b) => a - b)[0]
     const name = frozen.has(i.key) ? `${capitalise(i.name.slice(0, 120 - frozenSuffix.length))}${frozenSuffix}` : capitalise(i.name.slice(0, 120))
@@ -438,7 +435,6 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
     const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
     return {
       plan_id: planId,
-      plan_day: first !== undefined ? ordinal.get(first) ?? null : null,
       plan_date: first !== undefined ? dateOf.get(first) ?? null : null,
       key: i.key,
       name,
@@ -482,8 +478,8 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
     }
     if (item.checked_at !== null) continue
     const patch: Partial<ListItem> = {}
-    if (item.qty !== line.qty || item.unit !== line.unit || item.amount_text !== line.amount_text || item.note !== line.note || item.plan_day !== line.plan_day || item.plan_date !== line.plan_date) {
-      Object.assign(patch, { qty: line.qty, unit: line.unit, amount_text: line.amount_text, note: line.note, plan_day: line.plan_day, plan_date: line.plan_date })
+    if (item.qty !== line.qty || item.unit !== line.unit || item.amount_text !== line.amount_text || item.note !== line.note || item.plan_date !== line.plan_date) {
+      Object.assign(patch, { qty: line.qty, unit: line.unit, amount_text: line.amount_text, note: line.note, plan_date: line.plan_date })
     }
     if (item.name !== line.name) patch.name = line.name
     if (isFrozenName(item.name) !== isFrozenName(line.name)) patch.category = line.category

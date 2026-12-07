@@ -1,6 +1,6 @@
 import type { Slot } from './types'
 
-export type UndoChange = { day: number; part: 'main' | 'side'; recipe_id: string; from_id?: string | null }
+export type UndoChange = { part: 'main' | 'side'; recipe_id: string; from_id?: string | null }
 
 export type UndoState =
   | { kind: 'undo'; day: number }

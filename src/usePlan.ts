@@ -299,14 +299,10 @@ export function usePlans(householdId: string, householdAvoid: string[] = [], sou
     return plan && run(() => persist({ ...plan, status }))
   }
 
-  /** The chat names dinners by date; an older chat function names them by their number in the plan. */
-  const changedDays = (plan: Plan, changes: api.ChatChange[]) =>
-    [...new Set(changes.map((c) => (c.date ? dayNo(c.date) : sortSlots(plan.slots)[c.day - 1]?.day)).filter((d): d is number => d !== undefined))]
-
   const afterChat = async (planId: string, changes: api.ChatChange[]) => {
     const before = byId(planId)
     if (!before || changes.length === 0) return
-    const days = changedDays(before, changes)
+    const days = [...new Set(changes.flatMap((c) => (c.date ? [dayNo(c.date)] : [])))]
     lastSave.current = Date.now()
     await load()
     const loaded = byId(planId)
@@ -340,7 +336,7 @@ export function usePlans(householdId: string, householdAvoid: string[] = [], sou
   }
 
   return {
-    plans, loaded, busy, error, swapped, changedDays,
+    plans, loaded, busy, error, swapped,
     create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, pushDay, addDinner, moreDays, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
     reload: () => run(load),
   }
