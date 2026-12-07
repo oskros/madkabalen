@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import * as api from './api'
 import { changed, draftKey, dropDraft, emptyPick, keepDraft, readDraft, type Picked } from './reviewDraft'
-import { cleanComment, COMMENT_MAX, deleteNote, editNote, myReview, reviewDate, type ReviewRow } from './ratings'
+import { cleanComment, COMMENT_MAX, deleteNote, editNote, myReview, reviewDate, type ReviewRow } from './reviewRules'
 import { StarRating, StarsShown } from './Stars'
 import './reviews.css'
 import { useLoaded } from './useLoaded'
@@ -12,13 +12,13 @@ export function useReviews(recipeId: string | null) {
   const [state, setState] = useState<{ id: string; rows: ReviewRow[] } | null>(null)
   const reload = useCallback(async () => {
     if (!recipeId) return
-    const rows = await api.ratingsFor(recipeId)
+    const rows = await api.recipeReviews(recipeId)
     setState({ id: recipeId, rows })
   }, [recipeId])
   useEffect(() => {
     if (!recipeId) return
     let live = true
-    api.ratingsFor(recipeId).then((rows) => live && setState({ id: recipeId, rows })).catch(() => {})
+    api.recipeReviews(recipeId).then((rows) => live && setState({ id: recipeId, rows })).catch(() => {})
     return () => {
       live = false
     }

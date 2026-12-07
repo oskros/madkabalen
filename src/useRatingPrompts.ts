@@ -26,11 +26,11 @@ export function useRatingPrompts(dinnerTime: string, version: unknown) {
   useEffect(() => {
     const refresh = () => setTick((t) => t + 1)
     const onVisible = () => document.visibilityState === 'visible' && refresh()
-    window.addEventListener(api.ratedEvent, refresh)
+    window.addEventListener(api.reviewChangedEvent, refresh)
     window.addEventListener('focus', refresh)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
-      window.removeEventListener(api.ratedEvent, refresh)
+      window.removeEventListener(api.reviewChangedEvent, refresh)
       window.removeEventListener('focus', refresh)
       document.removeEventListener('visibilitychange', onVisible)
     }
