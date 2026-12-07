@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Back, Calendar, Clock, Close, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
+import { Calendar, Clock, Close, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
 import { displayName, host, minutes, startWhen, thawText } from './recipeText'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { useTimedValue } from './Toast'
@@ -36,9 +36,10 @@ type SheetState = null | { settings: string } | { delete: string } | { create: t
 
 export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
-export function Madplan({ state, household, open: param, pending = [], thaw = new Set(), openDinner, onOpened }: {
+export function Madplan({ state, household, draftScope, open: param, pending = [], thaw = new Set(), openDinner, onOpened }: {
   state: PlansState
   household: Household
+  draftScope: string
   open?: string
   pending?: Slot[]
   thaw?: Set<string>
@@ -163,7 +164,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
       {view.kind === 'plan' && view.back ? (
         <PageHeader
           className="madplan-head list-head"
-          lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Alle madplaner" onClick={goBack}><Back /></button>}
+          back={{ label: 'Alle madplaner', onClick: goBack }}
           title="Madplan"
         />
       ) : (
@@ -266,7 +267,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
       {sheet && 'rate' in sheet && (() => {
         const slot = find(sheet.rate)?.slot
         if (!slot?.main) return null
-        return <RateSheet slot={slot} onClose={() => setSheet(null)} onRecipe={() => setSheet({ day: slot.day, tab: 'main' })} />
+        return <RateSheet slot={slot} draftScope={draftScope} onClose={() => setSheet(null)} onRecipe={() => setSheet({ day: slot.day, tab: 'main' })} />
       })()}
       {sheet && 'tab' in sheet && (() => {
         const hit = find(sheet.day)

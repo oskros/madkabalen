@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import { averageText, cleanComment, COMMENT_MAX, othersOf, shownOthers, type RatingRow } from './ratings'
 import { Star, StarRating, StarsShown } from './Stars'
@@ -12,6 +12,8 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
   const [rows, setRows] = useState<RatingRow[]>([])
   const [hidden, setHidden] = useState(false)
   const [hadIt, setHadIt] = useState(false)
+  const unsaved = useRef({ mine, comment, saved })
+  unsaved.current = { mine, comment, saved }
 
   useEffect(() => {
     let live = true
@@ -33,6 +35,9 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
     if (browse && recipe.rating == null) api.hadBefore(recipe.id, today()).then((had) => live && setHadIt(had)).catch(() => {})
     return () => {
       live = false
+      const { mine, comment, saved } = unsaved.current
+      const c = cleanComment(comment)
+      if (mine != null && c !== saved) api.rate(recipe.id, mine, c).catch(() => {})
     }
   }, [recipe.id, recipe.rating])
 

@@ -53,10 +53,10 @@ export default function App() {
   }, [])
   if (session === undefined) return null
   if (!session) return <Login />
-  return <SignedIn key={session.user.id} />
+  return <SignedIn key={session.user.id} userId={session.user.id} />
 }
 
-function SignedIn() {
+function SignedIn({ userId }: { userId: string }) {
   const [household, setHousehold] = useState<H | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
@@ -71,7 +71,7 @@ function SignedIn() {
   if (household === undefined) return null
   if (!household) return <Onboarding onDone={load} />
   if (pendingJoinCode()) return <AlreadyMember household={household} onDone={load} />
-  return <Planner household={household} reload={load} />
+  return <Planner household={household} userId={userId} reload={load} />
 }
 
 function AlreadyMember({ household, onDone }: { household: H; onDone: () => void }) {
@@ -93,7 +93,8 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
   )
 }
 
-function Planner({ household, reload }: { household: H; reload: () => void }) {
+function Planner({ household, userId, reload }: { household: H; userId: string; reload: () => void }) {
+  const draftScope = `${household.id}:${userId}`
   const route = useRoute()
   const { tab, list: openList, plan: openPlan } = route
   const state = usePlans(household.id, household.avoid, weightsKey(household.source_weights))
@@ -138,7 +139,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   return (
     <main className="app wide">
       <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} draftScope={draftScope} open={openPlan} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
@@ -160,6 +161,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
       {rating && (
         <RateSheet
           slot={rating}
+          draftScope={draftScope}
           onClose={() => setRating(null)}
           onSkip={() => {
             ratings.dismiss([rating.date])
