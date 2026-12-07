@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
-import { dateAt, dropDates, dropText, edgeScroll, type Box } from './dinnerDrag'
+import { dateAt, dropDates, dropText, edgeScroll, offsets, scrolled, within, type Box } from './dinnerDrag'
 import { dayNo } from './dates'
 import { defaultSettings, type Recipe, type Slot } from './types'
 
@@ -54,9 +54,34 @@ describe('edgeScroll', () => {
   })
 })
 
+describe('within', () => {
+  const boxes: Box[] = [
+    { date: '2026-12-08', left: 0, top: 0, right: 100, bottom: 50 },
+    { date: '2026-12-09', left: 112, top: 0, right: 212, bottom: 50 },
+  ]
+  it('counts the gutter between cards as inside, but not beyond the cards', () => {
+    expect(within(boxes, 106, 20)).toBe(true)
+    expect(within(boxes, 106, 80)).toBe(false)
+    expect(within([], 0, 0)).toBe(false)
+  })
+})
+
+describe('scrolled', () => {
+  it('moves the boxes up as the page scrolls down', () => {
+    expect(scrolled([{ date: 'd', left: 0, top: 100, right: 10, bottom: 150 }], 30)).toEqual([{ date: 'd', left: 0, top: 70, right: 10, bottom: 120 }])
+  })
+})
+
+describe('offsets', () => {
+  const boxes: Box[] = ['08', '09', '10', '11'].map((d, i) => ({ date: `2026-12-${d}`, left: i * 110, top: 0, right: i * 110 + 100, bottom: 50 }))
+  it('slides each displaced card onto the box of its new date, but not the dragged one', () => {
+    const moves: [string, string][] = [['2026-12-09', '2026-12-08'], ['2026-12-11', '2026-12-09'], ['2026-12-08', '2026-12-11']]
+    expect([...offsets(boxes, moves, '2026-12-08')]).toEqual([['2026-12-09', { x: -110, y: 0 }], ['2026-12-11', { x: -220, y: 0 }]])
+  })
+})
+
 describe('dropText', () => {
-  it('names the dish swapped with, or the day moved to', () => {
-    expect(dropText(a, '2026-12-11')).toBe('Byttet med E')
-    expect(dropText(a, '2026-12-10')).toBe('Flyttet til tor 10.')
+  it('names the day moved to', () => {
+    expect(dropText('2026-12-10')).toBe('Flyttet til tor 10.')
   })
 })

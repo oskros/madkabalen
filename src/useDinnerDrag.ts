@@ -1,44 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
-import { dateAt, edgeScroll, type Box } from './dinnerDrag'
+import { dateAt, edgeScroll, offsets, scrolled, within, type Box } from './dinnerDrag'
 
 type DinnerDrag = { from: string; to: string | null; ok: Set<string> }
+type Moves = (from: string, to: string) => [string, string][]
 
 const holdMs = 350
 const holdSlop = 8
 const mouseSlop = 5
 const clickGuardMs = 400
+const slideMs = 180
 const notFromHere = '.day-actions, .side-remove, .add-side, .hidden-note button, .rate-btn, .empty-remove'
 
-export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<string>, onDrop: (from: string, to: string) => void) {
+export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<string>, preview: Moves, onDrop: (from: string, to: string) => boolean) {
   const [root, rootRef] = useState<HTMLElement | null>(null)
   const [drag, setDrag] = useState<DinnerDrag | null>(null)
-  const latest = useRef({ enabled, targets, onDrop })
-  latest.current = { enabled, targets, onDrop }
+  const latest = useRef({ enabled, targets, preview, onDrop })
+  latest.current = { enabled, targets, preview, onDrop }
   const cancel = useRef(() => {})
 
   useEffect(() => {
     if (!root) return
     type Press = { id: number; x: number; y: number; el: HTMLElement; from: string; mouse: boolean; timer?: number }
-    type Live = Press & { ok: Set<string>; to: string | null; px: number; py: number; scrollY: number; frame: number }
+    type Live = Press & { ok: Set<string>; to: string | null; px: number; py: number; scrollY: number; frame: number; home: Box[]; cards: HTMLElement[]; still: boolean }
     let press: Press | null = null
     let live: Live | null = null
     let guardUntil = 0
+    let settle = 0
 
-    const boxes = (skip: HTMLElement): Box[] =>
-      Array.from(root.querySelectorAll<HTMLElement>('li[data-date]')).filter((el) => el !== skip).map((el) => {
-        const r = el.getBoundingClientRect()
-        return { date: el.dataset.date!, left: r.left, top: r.top, right: r.right, bottom: r.bottom }
-      })
+    const cardsIn = () => Array.from(root.querySelectorAll<HTMLElement>('li[data-date]'))
+    const slide = (el: HTMLElement, x: number, y: number, still: boolean) => {
+      el.style.transition = still ? 'none' : `transform ${slideMs}ms ease, opacity 120ms`
+      el.style.transform = x || y ? `translate(${x}px, ${y}px)` : ''
+    }
+    const settleLater = () => {
+      clearTimeout(settle)
+      settle = window.setTimeout(() => {
+        if (!live) cardsIn().forEach((el) => (el.style.transition = ''))
+      }, slideMs + 40)
+    }
+
+    const shift = (l: Live) => {
+      const moved = offsets(l.home, l.to ? latest.current.preview(l.from, l.to) : [], l.from)
+      for (const el of l.cards) {
+        if (el === l.el) continue
+        const o = moved.get(el.dataset.date!)
+        if (o || el.style.transform) slide(el, o?.x ?? 0, o?.y ?? 0, l.still)
+      }
+    }
 
     const place = () => {
       if (!live) return
-      const dx = live.px - live.x
-      const dy = live.py - live.y + (window.scrollY - live.scrollY)
-      live.el.style.transform = `translate(${dx}px, ${dy}px)`
-      const hit = dateAt(boxes(live.el), live.px, live.py)
-      const to = hit && live.ok.has(hit) ? hit : null
+      const scrollBy = window.scrollY - live.scrollY
+      live.el.style.transform = `translate(${live.px - live.x}px, ${live.py - live.y + scrollBy}px)`
+      const boxes = scrolled(live.home, scrollBy)
+      const hit = dateAt(boxes, live.px, live.py)
+      const to = hit ? (live.ok.has(hit) ? hit : null) : within(boxes, live.px, live.py) ? live.to : null
       if (to === live.to) return
       live.to = to
+      shift(live)
       setDrag({ from: live.from, to, ok: live.ok })
     }
 
@@ -54,9 +73,20 @@ export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<s
 
     const pickUp = (p: Press) => {
       clearTimeout(p.timer)
+      clearTimeout(settle)
       press = null
       const ok = latest.current.targets(p.from)
-      live = { ...p, ok, to: null, px: p.x, py: p.y, scrollY: window.scrollY, frame: 0 }
+      const cards = cardsIn()
+      cards.forEach((el) => {
+        el.style.transition = ''
+        el.style.transform = ''
+      })
+      const home = cards.map((el) => {
+        const r = el.getBoundingClientRect()
+        return { date: el.dataset.date!, left: r.left, top: r.top, right: r.right, bottom: r.bottom }
+      })
+      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+      live = { ...p, ok, to: null, px: p.x, py: p.y, scrollY: window.scrollY, frame: 0, home, cards, still }
       document.getSelection()?.removeAllRanges()
       document.body.classList.add('dinner-dragging')
       if (!p.mouse) navigator.vibrate?.(10)
@@ -64,18 +94,36 @@ export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<s
       live.frame = requestAnimationFrame(tick)
     }
 
+    const land = (to: string, from: DOMRect) => {
+      requestAnimationFrame(() => {
+        const el = root.querySelector<HTMLElement>(`li[data-date="${to}"]`)
+        if (!el) return
+        const r = el.getBoundingClientRect()
+        slide(el, from.left - r.left, from.top - r.top, true)
+        el.getBoundingClientRect()
+        slide(el, 0, 0, false)
+        settleLater()
+      })
+    }
+
     const stop = (commit: boolean) => {
       if (press) clearTimeout(press.timer)
       press = null
       if (!live) return
-      const { el, from, to, frame } = live
+      const l = live
       live = null
-      cancelAnimationFrame(frame)
-      el.style.transform = ''
+      cancelAnimationFrame(l.frame)
       document.body.classList.remove('dinner-dragging')
       guardUntil = Date.now() + clickGuardMs
       setDrag(null)
-      if (commit && to && to !== from) latest.current.onDrop(from, to)
+      const dropped = l.el.getBoundingClientRect()
+      if (commit && l.to && latest.current.onDrop(l.from, l.to)) {
+        l.cards.forEach((el) => slide(el, 0, 0, true))
+        if (!l.still) land(l.to, dropped)
+      } else {
+        l.cards.forEach((el) => el.style.transform && slide(el, 0, 0, l.still))
+      }
+      settleLater()
     }
     cancel.current = () => stop(false)
 
@@ -139,6 +187,7 @@ export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<s
     root.addEventListener('click', onClick, true)
     return () => {
       stop(false)
+      clearTimeout(settle)
       cancel.current = () => {}
       root.removeEventListener('pointerdown', onDown)
       window.removeEventListener('pointermove', onMove)

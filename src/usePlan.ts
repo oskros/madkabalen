@@ -248,10 +248,22 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
     return applyAdjusted(plan, adjust.moveDinner(plansRef.current, plan, fromDayNo(day), to, todayIn()))
   }
 
+  const reorderDinner = (day: number, to: string) => {
+    const plan = planOf(day)
+    if (!plan) return null
+    return applyAdjusted(plan, adjust.reorderDinners(plansRef.current, plan, fromDayNo(day), to, todayIn()))
+  }
+
   const pushDay = (day: number) => {
     const plan = planOf(day)
     if (!plan) return null
     return applyAdjusted(plan, adjust.pushDay(plansRef.current, plan, fromDayNo(day), todayIn()))
+  }
+
+  const closeGap = (planId: string, date: string) => {
+    const plan = byId(planId)
+    if (!plan) return null
+    return applyAdjusted(plan, adjust.closeGap(plan, date, todayIn()))
   }
 
   const addDinner = (date: string) => {
@@ -338,7 +350,7 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
 
   return {
     plans, loaded, busy, error, swapped,
-    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, pushDay, addDinner, moreDays, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
+    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
     reload: () => run(load),
   }
 }
