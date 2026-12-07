@@ -4,7 +4,7 @@ import { categoryIcon } from './CategoryBadge'
 import { categoryOf } from './category'
 import { dateLabel } from './dates'
 import { sizedImage } from './image'
-import { rateWrite, type Picked, type Stored } from './rateSheet'
+import { draftKey, dropDrafts, keepDraft, rateWrite, readDraft, type Picked, type Stored } from './rateSheet'
 import { COMMENT_MAX } from './ratings'
 import { displayName } from './recipeText'
 import { Sheet } from './Sheet'
@@ -33,16 +33,22 @@ function Thumb({ recipe }: { recipe: Recipe }) {
   )
 }
 
-export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
+export function RateSheet({ slot, draftScope, onClose, onSkip, onRecipe }: {
   slot: Slot
+  draftScope: string
   onClose: () => void
   onSkip?: () => void
   onRecipe: () => void
 }) {
   const dishes = [slot.main, slot.side].filter((r): r is Recipe => r !== null)
   const [stored, setStored] = useState<Record<string, Stored>>(() => Object.fromEntries(dishes.map((r) => [r.id, { rating: r.rating }])))
-  const [picked, setPicked] = useState<Record<string, Picked>>(() => Object.fromEntries(dishes.map((r) => [r.id, { rating: r.rating, comment: '' }])))
-  const touched = useRef(new Set<string>())
+  const keyOf = (id: string) => draftKey(draftScope, slot.date, id)
+  const [drafts] = useState(() => Object.fromEntries(dishes.flatMap((r) => {
+    const d = readDraft(localStorage, keyOf(r.id))
+    return d ? [[r.id, d]] : []
+  })) as Record<string, Picked>)
+  const [picked, setPicked] = useState<Record<string, Picked>>(() => Object.fromEntries(dishes.map((r) => [r.id, drafts[r.id] ?? { rating: r.rating, comment: '' }])))
+  const touched = useRef(new Set<string>(Object.keys(drafts)))
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -62,6 +68,11 @@ export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
     }
   }, [slot.date])
 
+  useEffect(() => {
+    touched.current.forEach((id) => keepDraft(localStorage, keyOf(id), stored[id], picked[id]))
+  }, [picked, stored])
+  const dropAll = () => dropDrafts(localStorage, dishes.map((r) => keyOf(r.id)))
+
   const pick = (id: string, change: Partial<Picked>) => {
     touched.current.add(id)
     setPicked((p) => ({ ...p, [id]: { ...p[id], ...change } }))
@@ -70,11 +81,13 @@ export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
     const w = rateWrite(stored[r.id], picked[r.id])
     return w ? [{ id: r.id, ...w }] : []
   })
+  const unsaved = writes.some((w) => w.id in drafts)
   const save = async () => {
     setBusy(true)
     setFailed(false)
     try {
       await Promise.all(writes.map((w) => api.rate(w.id, w.rating, w.comment)))
+      dropAll()
       onClose()
     } catch {
       setFailed(true)
@@ -113,8 +126,12 @@ export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
         })}
       </ul>
       {failed && <p className="error rate-error">Kunne ikke gemme.</p>}
+      {!failed && unsaved && <p className="hint rate-unsaved">Ikke gemt</p>}
       <div className="actions sheet-actions rate-actions">
-        {onSkip && <button className="btn" disabled={busy} onClick={onSkip}>Spring over</button>}
+        {onSkip && <button className="btn" disabled={busy} onClick={() => {
+          dropAll()
+          onSkip()
+        }}>Spring over</button>}
         <button className="btn primary" disabled={busy || writes.length === 0} onClick={save}>Gem</button>
       </div>
       <button className="link-btn rate-recipe" onClick={onRecipe}>Se opskrift</button>
