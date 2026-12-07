@@ -17,6 +17,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Besked, når en anden gør en madplan klar.
 - Besked, når andre tilføjer varer til fælles lister.
 - Opskrifter viser et timeglas på retter, der skal forberedes.
+- Anmeldelser i opskriften viser alles stjerner og tekst, nyeste først.
+- Ret din anmeldelse med Rediger; efter en time vises (redigeret).
+- Slet din anmeldelse; efter en time står Anmeldelse slettet tilbage.
 
 ### Ændret
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.
@@ -25,7 +28,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nyt app-ikon med en emaljegryde.
 - Ensartede navne i hele appen, fx Ny madplan og Spørg Claude.
 - Pilen tilbage siger Alle lister og Alle madplaner.
-- Bedømmelser, der ikke er gemt, huskes, til du trykker Gem.
+- En anmeldelse gemmes først, når du trykker Send, og låses derefter.
+- Anmeldelser, der ikke er sendt, huskes, til du trykker Send.
 - Prikkerne ved en liste åbner Ret listen direkte.
 - Slet madplanen ligger nederst i madplanen, ikke under de tre prikker.
 - Spørg Claude har fået et tydeligere udseende med farvet top.
