@@ -14,6 +14,8 @@ import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
 import { KindIcon, ListMenu, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListSheets'
+import { pullReady, pullThreshold, syncLabel } from './syncStatus'
+import { usePullToRefresh } from './usePull'
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { menu: ShoppingList } | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
@@ -103,11 +105,18 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   }
 
   const label = (p: ListItem) => partLabel(p, state.who)
-  const syncLine = (
-    <span className={`sync sync-${sync}`} role="status">
-      {sync === 'offline' ? `Offline${waiting ? `, ${waiting} venter` : ''}` : sync === 'saving' ? 'Gemmer' : 'Opdateret'}
-    </span>
-  )
+  const [pullNote, showPullNote] = useTimedValue<{ text: string; ok: boolean }>(2500)
+  const pull = usePullToRefresh(!wide && view.kind !== 'loading' && sheet === null && adding === null, async () => {
+    const ok = await state.refresh()
+    showPullNote(ok ? { text: 'Opdateret', ok } : { text: 'Kunne ikke opdatere', ok })
+  })
+  const syncText = syncLabel(sync, waiting)
+  const statusLine = syncText ? (
+    <button type="button" className={`sync-line sync-${sync}`} aria-label={`${syncText} Tryk for at prøve igen.`} onClick={() => {
+      state.refresh()
+    }}>{syncText}</button>
+  ) : pullNote && <span className={`sync-line${pullNote.ok ? ' sync-done' : ' sync-failed'}`}>{pullNote.text}</span>
+  const statusSub = statusLine ? <span className="sync-status" role="status">{statusLine}</span> : undefined
   const planNews = newCount > 0 && planTarget && (
     <div className="notice plan-news" role="status">
       <span>{newCount === 1 ? '1 ny vare' : `${newCount} nye varer`} fra madplanen</span>
@@ -125,14 +134,26 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
           className="lists-head list-head"
           lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
           title={list.name}
-          trail={syncLine}
+          sub={statusSub}
         />
       ) : (
         <PageHeader
           className="lists-head"
           title="Lister"
-          trail={syncLine}
+          sub={statusSub}
         />
+      )}
+      {pull.phase !== 'idle' && (
+        <div
+          className={`pull-ind${pull.phase === 'refreshing' ? ' busy' : ` pulling${pullReady(pull.offset) ? ' ready' : ''}`}`}
+          style={{ transform: `translate(-50%, ${pull.phase === 'refreshing' ? pullThreshold : pull.offset}px)` }}
+          aria-hidden
+        >
+          <svg viewBox="0 0 24 24" style={pull.phase === 'pulling' ? { transform: `rotate(${pull.offset * 3}deg)` } : undefined}>
+            <path d="M20 12a8 8 0 1 1-2.34-5.66" />
+            <path d="M20 4v4.5h-4.5" />
+          </svg>
+        </div>
       )}
 
       {error && <p className="error">{error}</p>}
