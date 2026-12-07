@@ -34,15 +34,20 @@ export const HELP = `Appen har fire faner.
 Madplan: "Ny madplan" laver forslag til valgte aftener ud fra ønsker (dage, tid pr. aften, kost, inkluderede ingredienser). Tryk på en ret for opskriften. "Behold" låser en ret, blandingsikonet giver et nyt forslag, "Find selv" vælger en ret fra Opskrifter, og en middag kan flyttes, fjernes eller skubbes en dag. "Madplanen er klar" låser planen og sender varerne til listen Indkøb. Efter aftensmaden spørger appen under klokken, hvordan maden var (Bedøm).
 Lister: Indkøb er familiens fælles liste og får varer fra madplaner, der er klar; dem bekræfter man under "Hvad har I?". "Ny liste" laver flere lister (fx Byggemarked). En liste er Privat (kun for den, der lavede den) eller Delt (for hele familien); det skiftes under ... ud for listen i oversigten Lister (kun den, der lavede listen). Tryk på en vare for at krydse den af, "Ryd købte" fjerner afkrydsede.
 Opskrifter: søg i biblioteket med filtre for type, tid, kost, kilde og ingredienser. En opskrift kan bedømmes med stjerner og skjules, så den ikke foreslås.
-Indstillinger: Familie (navn, hvem spiser med, medlemmer og "Del link" til at invitere), Madplan (ekskluderede ingredienser, Vi spiser kl., Fisk fra frost, kilder, skjulte opskrifter), Påmindelser og Appen (Nyheder, Log ud, Forlad familien).
+Indstillinger: Familie (navn, hvem spiser med, medlemmer og "Del link" til at invitere), Madplan (kost, spiser ikke, ekskluderede ingredienser, Vi spiser kl., Fisk fra frost, kilder, skjulte opskrifter), Påmindelser og Appen (Nyheder, Log ud, Forlad familien).
 Spørg Claude findes på alle faner. Claude-forbruget er pr. person pr. dag.`
 
-export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'avoid'
-export type HouseholdSettings = { dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; avoid: string[] }
-export const settingNames: Record<Setting, string> = {
-  dinner_time: 'Vi spiser kl.', adults: 'Voksne', child_ages: 'Børn', frozen_fish: 'Fisk fra frost', avoid: 'Ekskluderede ingredienser',
+export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'diet' | 'avoid_groups' | 'avoid'
+export type HouseholdSettings = {
+  dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; diet: string; avoid_groups: string[]; avoid: string[]
 }
-export const avoidGroups = ['fisk', 'kød', 'gris']
+export const settingNames: Record<Setting, string> = {
+  dinner_time: 'Vi spiser kl.', adults: 'Voksne', child_ages: 'Børn', frozen_fish: 'Fisk fra frost', diet: 'Kost', avoid_groups: 'Spiser ikke',
+  avoid: 'Ekskluderede ingredienser',
+}
+export const dietNames: Record<string, string> = { all: 'alt', pescetarian: 'pescetar', vegetarian: 'vegetar', vegan: 'vegansk' }
+export const groupNames: Record<string, string> = { fish: 'fisk', shellfish: 'skaldyr', red_meat: 'rødt kød', poultry: 'fjerkræ', pork: 'svinekød' }
+const groupOrder = Object.keys(groupNames)
 
 export function settingsText(s: HouseholdSettings, offSources: string[] = []): string {
   const kids = s.child_ages.length ? s.child_ages.map((a) => `${a} år`).join(', ') : 'ingen'
@@ -51,6 +56,8 @@ export function settingsText(s: HouseholdSettings, offSources: string[] = []): s
     `voksne: ${s.adults}`,
     `børn: ${kids}`,
     `fisk fra frost: ${s.frozen_fish ? 'til' : 'fra'}`,
+    `kost: ${dietNames[s.diet] ?? 'alt'}`,
+    `spiser ikke: ${s.avoid_groups.length ? s.avoid_groups.map((g) => groupNames[g] ?? g).join(', ') : 'intet'}`,
     `ekskluderede ingredienser: ${s.avoid.length ? s.avoid.join(', ') : 'ingen'}`,
     ...(offSources.length ? [`fravalgte kilder: ${offSources.join(', ')}`] : []),
   ].join('; ')
@@ -93,12 +100,22 @@ export function settingsPatch(
     if (typeof input.frozen_fish === 'boolean') next.frozen_fish = input.frozen_fish
     else problems.push('Fisk fra frost er til eller fra.')
   }
+  if (input.diet !== undefined) {
+    if (typeof input.diet === 'string' && input.diet in dietNames) next.diet = input.diet
+    else problems.push('Kost er all, pescetarian, vegetarian eller vegan.')
+  }
+  const groupsAdd = Array.isArray(input.groups_add) ? input.groups_add : []
+  const groupsRemove = Array.isArray(input.groups_remove) ? input.groups_remove : []
+  if (groupsAdd.length || groupsRemove.length) {
+    if ([...groupsAdd, ...groupsRemove].some((g) => !groupOrder.includes(g as string))) problems.push(`Spiser ikke er ${groupOrder.join(', ')}.`)
+    else next.avoid_groups = groupOrder.filter((g) => !groupsRemove.includes(g) && (groupsAdd.includes(g) || current.avoid_groups.includes(g)))
+  }
   const words = (x: unknown) => (Array.isArray(x) ? x.filter((w): w is string => typeof w === 'string').map((w) => w.trim().toLowerCase()).filter(Boolean) : [])
   const add = words(input.avoid_add)
   const remove = new Set(words(input.avoid_remove))
   if (add.length || remove.size) {
-    const unknown = add.filter((w) => !avoidGroups.includes(w) && !known(w))
-    if (unknown.length) problems.push(`Ukendte ingredienser: ${unknown.join(', ')}. Brug navne fra ingredienslisten, fx "svampe", eller fisk, kød, gris.`)
+    const unknown = add.filter((w) => !known(w))
+    if (unknown.length) problems.push(`Ukendte ingredienser: ${unknown.join(', ')}. Brug navne fra ingredienslisten, fx "svampe". Hele fødevaregrupper og kost ændres med groups_add og diet.`)
     const avoid = [...new Set([...current.avoid.filter((w) => !remove.has(w)), ...add.filter((w) => !unknown.includes(w))])]
     if (avoid.length > 20) problems.push('Højst 20 ekskluderede ingredienser.')
     else next.avoid = avoid

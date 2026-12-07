@@ -110,7 +110,10 @@ export const APP_TOOLS = [
         adults: { type: 'integer', minimum: 1, maximum: 12 },
         child_ages: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 17 }, description: 'Alle børns alder i år, hele listen' },
         frozen_fish: { type: 'boolean', description: 'Fisk fra frost' },
-        avoid_add: { type: 'array', items: { type: 'string' }, description: 'Ingredienser der skal ekskluderes, fx "svampe", eller fisk, kød, gris' },
+        diet: { type: 'string', enum: ['all', 'pescetarian', 'vegetarian', 'vegan'], description: 'Kost: alt, pescetar (kun vegetar, fisk og skaldyr), vegetar eller vegansk' },
+        groups_add: { type: 'array', items: { type: 'string', enum: ['fish', 'shellfish', 'red_meat', 'poultry', 'pork'] }, description: 'Spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød' },
+        groups_remove: { type: 'array', items: { type: 'string', enum: ['fish', 'shellfish', 'red_meat', 'poultry', 'pork'] } },
+        avoid_add: { type: 'array', items: { type: 'string' }, description: 'Enkelte ingredienser der skal ekskluderes, fx "svampe"' },
         avoid_remove: { type: 'array', items: { type: 'string' } },
       },
       additionalProperties: false,
@@ -177,17 +180,14 @@ export function appTools(env: AppEnv) {
     if (source && env.offSources.includes(source)) return `Familien har slået ${source} fra i Indstillinger.`
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
       p_query: query, p_ingredients: ingredients.length ? ingredients : null, p_source: source, p_meal_type: mealType, p_max_minutes: maxMinutes,
-      p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true, p_sort: 'suggested', p_limit: 60,
+      p_vegetarian: input.vegetarian === true || env.household.diet === 'vegetarian', p_vegan: input.vegan === true || env.household.diet === 'vegan', p_sort: 'suggested', p_limit: 60,
     }))
     const skip = await hiddenIds()
-    const avoid = env.household.avoid
     const off = new Set(env.offSources)
-    const hits = (rows ?? [])
-      .filter((r) => !skip.has(r.id) && !off.has(hostOf(r.source_url) ?? ''))
-      .filter((r) => {
-        const text = `${r.name} ${(r.proteins ?? []).join(' ')} ${(r.heroes ?? []).join(' ')}`.toLowerCase()
-        return !avoid.some((a) => (a === 'fisk' ? FISH.test(text) : a === 'kød' ? MEAT.test(text) : a === 'gris' ? /gris|svin|flæsk|bacon|skinke/.test(text) : text.includes(a)))
-      })
+    const pool = (rows ?? []).filter((r) => !skip.has(r.id) && !off.has(hostOf(r.source_url) ?? '')).slice(0, 40)
+    const blocked = new Set(pool.length ? await must<string[]>(db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: null })) : [])
+    const hits = pool
+      .filter((r) => !blocked.has(r.id))
       .filter((r) => input.pescetarian !== true || pescetarian(r))
       .slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'

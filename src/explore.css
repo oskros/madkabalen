@@ -104,17 +104,3 @@
 
 .recipe-grid.stale { opacity: 0.55; transition: opacity 150ms ease 120ms; }
 
-.ifilter { display: grid; gap: 10px; }
-.ifilter .add-field { margin-top: 0; }
-.ifilter .add-drop { max-height: 18rem; padding: 0 12px 4px; }
-.ifilter .add-drop .add-hint { padding: 10px 0 6px; border-top: 0; }
-.ifilter .add-hit { padding: 9px 2px; }
-.ifilter .add-hit:disabled { opacity: 0.45; }
-.ifilter .add-row.hl .add-mark { border-color: var(--beet); }
-.ifilter .ipick-chip.fresh { animation: chip-in 260ms ease-out; }
-.ifilter .ipick-chip.leaving { animation: chip-out 160ms ease-in forwards; pointer-events: none; }
-@keyframes chip-in { from { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.08); } }
-@keyframes chip-out { to { opacity: 0; transform: scale(0.6); } }
-@media (prefers-reduced-motion: reduce) {
-  .ifilter .ipick-chip.fresh, .ifilter .ipick-chip.leaving { animation: none; }
-}

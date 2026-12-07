@@ -5,8 +5,7 @@ import type { BrowseQuery, Household } from './api'
 import { categoryLabel, proteinsOf } from './category'
 import { activeFilters, initialFilters, mealLabel, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Close, Hourglass, Loader, Search, Sliders } from './icons'
-import { IngredientFilter } from './IngredientFilter'
-import { ingredientName } from './IngredientPicker'
+import { IngredientSearch, ingredientName } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
 import { Sheet } from './Sheet'
 import { Star } from './Stars'
@@ -150,7 +149,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         </div>
         <div className="field">
           <span className="field-label">Ingredienser</span>
-          <IngredientFilter selected={draft.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => setDraft((d) => d && toggleIngredient(d, v, MAX_INGREDIENTS))} />
+          <IngredientSearch label="Ingredienser" selected={draft.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => setDraft((d) => d && toggleIngredient(d, v, MAX_INGREDIENTS))} />
           <p className="hint">Alle skal være med.</p>
         </div>
         {showDishes && (

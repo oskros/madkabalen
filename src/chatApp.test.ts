@@ -24,17 +24,17 @@ describe('parseContext', () => {
   })
 })
 
-const home = (): HouseholdSettings => ({ dinner_time: '18:00', adults: 2, child_ages: [4], frozen_fish: false, avoid: ['svampe'] })
+const home = (): HouseholdSettings => ({ dinner_time: '18:00', adults: 2, child_ages: [4], frozen_fish: false, diet: 'all', avoid_groups: [], avoid: ['svampe'] })
 const known = (w: string) => ['koriander', 'oliven'].includes(w)
 
 describe('settingsPatch', () => {
   it('validates and records each change with its old value', () => {
-    const r = settingsPatch(home(), { dinner_time: '18.30', avoid_add: ['Koriander', 'fisk'], avoid_remove: ['svampe'] }, known)
+    const r = settingsPatch(home(), { dinner_time: '18.30', avoid_add: ['Koriander', 'oliven'], avoid_remove: ['svampe'] }, known)
     expect(r.problems).toEqual([])
-    expect(r.patch).toEqual({ dinner_time: '18:30', avoid: ['koriander', 'fisk'] })
+    expect(r.patch).toEqual({ dinner_time: '18:30', avoid: ['koriander', 'oliven'] })
     expect(r.changes).toEqual([
       { kind: 'setting', field: 'dinner_time', label: 'Vi spiser kl.', from: '18:00', to: '18:30' },
-      { kind: 'setting', field: 'avoid', label: 'Ekskluderede ingredienser', from: ['svampe'], to: ['koriander', 'fisk'] },
+      { kind: 'setting', field: 'avoid', label: 'Ekskluderede ingredienser', from: ['svampe'], to: ['koriander', 'oliven'] },
     ])
   })
   it('refuses odd times, bad counts and unknown ingredients', () => {
@@ -43,6 +43,14 @@ describe('settingsPatch', () => {
     expect(settingsPatch(home(), { adults: 0 }, known).problems).toHaveLength(1)
     expect(settingsPatch(home(), { child_ages: [4, 30] }, known).problems).toHaveLength(1)
     expect(settingsPatch(home(), { avoid_add: ['dinosaur'] }, known).problems[0]).toMatch(/dinosaur/)
+  })
+  it('changes the diet and food groups in on-screen order', () => {
+    const r = settingsPatch({ ...home(), avoid_groups: ['pork'] }, { diet: 'pescetarian', groups_add: ['shellfish'], groups_remove: ['pork'] }, known)
+    expect(r.problems).toEqual([])
+    expect(r.patch).toEqual({ diet: 'pescetarian', avoid_groups: ['shellfish'] })
+    expect(r.changes.map((c) => c.label)).toEqual(['Kost', 'Spiser ikke'])
+    expect(settingsPatch(home(), { diet: 'keto' }, known).problems).toHaveLength(1)
+    expect(settingsPatch(home(), { groups_add: ['beef'] }, known).problems).toHaveLength(1)
   })
   it('skips values that are already set', () => {
     expect(settingsPatch(home(), { dinner_time: '18:00', frozen_fish: false }, known).changes).toEqual([])

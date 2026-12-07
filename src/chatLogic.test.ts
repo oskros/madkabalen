@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addDays, budgetLeftPct, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, todayIn, toolStatus,
+  addDays, budgetLeftPct, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, todayIn, toolStatus,
   withoutOffSources,
   type Day, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
@@ -229,5 +229,27 @@ describe('ratingsText', () => {
   })
   it('has its own status line', () => {
     expect(toolStatus('recipe_ratings', {})).toBe('Ser på jeres bedømmelser…')
+  })
+})
+
+describe('dinner references', () => {
+  const day = (date: string): Day => ({ date, locked: false, main: null, side: null })
+  const week = [day('2026-12-08'), day('2026-12-09'), day('2026-12-15')]
+  const refs = (m: string) => dayRefs(m, week, '2026-12-08').map((r) => [r.text, r.dates])
+  it('resolves weekdays, dates and relative days to the plan dates they can mean', () => {
+    expect(refs('Byt onsdagens ret')).toEqual([['onsdagens', ['2026-12-09']]])
+    expect(refs('tirsdag')).toEqual([['tirsdag', ['2026-12-08', '2026-12-15']]])
+    expect(refs('den 15. dec')).toEqual([['15. dec', ['2026-12-15']]])
+    expect(refs('15/12 og 2026-12-09')).toEqual([['2026-12-09', ['2026-12-09']], ['15/12', ['2026-12-15']]])
+    expect(refs('i morgen')).toEqual([['i morgen', ['2026-12-09']]])
+    expect(refs('dag 2')).toEqual([['dag 2', []]])
+    expect(refs('mere fisk kl. 18.30 i dagligdagen')).toEqual([])
+  })
+  it('only lets a change through when every reference is one dinner and the target is among them', () => {
+    expect(unclearTarget(dayRefs('Byt onsdag', week, '2026-12-08'), '2026-12-09')).toBeNull()
+    expect(unclearTarget([], '2026-12-15')).toBeNull()
+    expect(unclearTarget(dayRefs('dag 2', week, '2026-12-08'), '2026-12-09')).toMatch(/^Ikke byttet/)
+    expect(unclearTarget(dayRefs('tirsdag', week, '2026-12-08'), '2026-12-08')).toMatch(/flere middage/)
+    expect(unclearTarget(dayRefs('fredag', week, '2026-12-08'), '2026-12-09')).toMatch(/passer ikke/)
   })
 })
