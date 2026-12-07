@@ -25,6 +25,23 @@ export function impliedGroups(diet: Diet): FoodGroup[] {
   return []
 }
 
+export type DietDays = 'vegDays' | 'veganDays' | 'pescDays'
+
+/** The per-plan diet counters that still mean something for a household with this diet. */
+export function dietDayKeys(diet: Diet): DietDays[] {
+  if (diet === 'vegan') return []
+  if (diet === 'vegetarian') return ['veganDays']
+  if (diet === 'pescetarian') return ['vegDays', 'veganDays']
+  return ['vegDays', 'veganDays', 'pescDays']
+}
+
+export function forDiet<S extends Record<DietDays, number>>(settings: S, diet: Diet): S {
+  const keep = dietDayKeys(diet)
+  const out = { ...settings }
+  for (const k of ['vegDays', 'veganDays', 'pescDays'] as const) if (!keep.includes(k)) out[k] = 0 as S[DietDays]
+  return out
+}
+
 export function toggleGroup(groups: FoodGroup[], group: FoodGroup): FoodGroup[] {
   return foodGroups.map((g) => g.value).filter((g) => (g === group) !== groups.includes(g))
 }

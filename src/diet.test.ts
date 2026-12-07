@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { impliedGroups, toggleGroup } from './diet'
+import { dietDayKeys, forDiet, impliedGroups, toggleGroup } from './diet'
 import { toggled } from './exploreFilters'
 import { rulesText } from '../supabase/functions/chat/diet'
 
@@ -9,6 +9,14 @@ describe('household diet', () => {
     expect(impliedGroups('pescetarian')).toEqual(['red_meat', 'poultry', 'pork'])
     expect(impliedGroups('vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
     expect(impliedGroups('vegan')).toEqual(impliedGroups('vegetarian'))
+  })
+
+  it('keeps only the per-plan diet counters the household diet leaves open', () => {
+    expect(dietDayKeys('all')).toEqual(['vegDays', 'veganDays', 'pescDays'])
+    expect(dietDayKeys('pescetarian')).toEqual(['vegDays', 'veganDays'])
+    expect(dietDayKeys('vegetarian')).toEqual(['veganDays'])
+    expect(dietDayKeys('vegan')).toEqual([])
+    expect(forDiet({ days: 5, vegDays: 2, veganDays: 1, pescDays: 1 }, 'vegetarian')).toEqual({ days: 5, vegDays: 0, veganDays: 1, pescDays: 0 })
   })
 
   it('toggles a food group and keeps the on-screen order', () => {

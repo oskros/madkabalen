@@ -234,4 +234,56 @@ describe('converse on Madplan', () => {
     expect(out.changes).toEqual([{ date: '2026-12-09', part: 'main', recipe_id: 'c', from: 'Ret b', from_id: 'b', to: 'Ret c' }])
     expect(out.extras).toEqual([])
   })
+
+  const card = (id: string, name: string) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 30, proteins: [], is_vegetarian: false, is_vegan: false })
+  const twoWeeks = [
+    { date: '2026-12-08', main_id: 'a', side_id: null, locked: false },
+    { date: '2026-12-09', main_id: 'b', side_id: null, locked: false },
+    { date: '2026-12-15', main_id: 'd', side_id: null, locked: false },
+  ]
+  const swapTo = async (message: string, date: string) => {
+    const { db } = fakeDb({ household_hidden_recipes: [] }, {
+      recipe_cards: () => [card('a', 'Ret a'), card('b', 'Ret b'), card('d', 'Ret d')],
+      plan_candidates: () => [card('c', 'Ret c')],
+    })
+    const { client, params } = fakeClient([
+      [tool('search_recipes', { part: 'main', words: ['karry'] })],
+      [tool('replace_dish', { date, part: 'main', recipe_id: 'c' })],
+      [text('Svar.')],
+    ])
+    const out = await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), message), planId: 'p1', slots: twoWeeks })
+    return { out, toolResult: JSON.stringify((params[2].messages as unknown[]).at(-1)) }
+  }
+
+  it('refuses to guess when the message names a dinner number the dated plan does not have', async () => {
+    const { out, toolResult } = await swapTo('Byt dag 4 til noget med karry', '2026-12-09')
+    expect(out.changes).toEqual([])
+    expect(toolResult).toContain('Ikke byttet. \\"dag 4\\" passer ikke på én middag')
+  })
+
+  it('refuses when a weekday appears twice in the plan', async () => {
+    const { out, toolResult } = await swapTo('Noget med karry tirsdag', '2026-12-08')
+    expect(out.changes).toEqual([])
+    expect(toolResult).toContain('passer på flere middage: tir 8. dec, tir 15. dec')
+  })
+
+  it('refuses a date that has no dinner and a swap on another day than the one named', async () => {
+    expect((await swapTo('Karry den 10. december', '2026-12-09')).out.changes).toEqual([])
+    expect((await swapTo('Karry onsdag', '2026-12-08')).toolResult).toContain('Beskeden peger på ons 9. dec, ikke tir 8. dec')
+  })
+
+  it('names the date and the replaced dish after a clear swap', async () => {
+    const { out, toolResult } = await swapTo('Karry tirsdag den 15. december', '2026-12-15')
+    expect(out.changes).toEqual([{ date: '2026-12-15', part: 'main', recipe_id: 'c', from: 'Ret d', from_id: 'd', to: 'Ret c' }])
+    expect(toolResult).toContain('Byttet tir 15. dec: Ret d er skiftet ud med Ret c.')
+  })
+
+  it('tells the model to ask instead of guessing and to name what it replaced', async () => {
+    const { db } = fakeDb({})
+    const { client, params } = fakeClient([[text('Hej.')]])
+    await converse(base(db, client, where({ tab: 'madplan' }), 'Hej'))
+    const system = JSON.stringify(params[0].system)
+    expect(system).toContain('spørg hvilken middag der menes')
+    expect(system).toContain('Nævn for hvert byt datoen og retten der blev skiftet ud')
+  })
 })

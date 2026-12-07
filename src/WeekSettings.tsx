@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { listText } from './text'
 import { Right, Sliders } from './icons'
+import { dietDayKeys, forDiet, type Diet } from './diet'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
@@ -39,20 +40,21 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ønsker til madplanen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, householdDiet, onClose, onApply, title = 'Ønsker til madplanen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
   settings: Settings
   householdAvoid: string[]
+  householdDiet: Diet
   onClose: () => void
   onApply: (s: Settings) => void
   title?: string
   hint?: string
   applyLabel?: string
 }) {
-  const [s, set] = useState<Settings>(() => ({ ...settings, avoid: [] }))
+  const [s, set] = useState<Settings>(() => ({ ...forDiet(settings, householdDiet), avoid: [] }))
   return (
     <Sheet onClose={onClose} title={title}>
       <p className="hint">{hint}</p>
-      <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} />
+      <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdDiet={householdDiet} />
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
         <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
@@ -62,8 +64,11 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
 }
 
 /** `settings.days` is the number of dinners, which caps the diet counts. */
-export function SettingsFields({ settings: s, onChange: set, householdAvoid }: { settings: Settings; onChange: (s: Settings) => void; householdAvoid: string[] }) {
+export function SettingsFields({ settings: s, onChange: set, householdAvoid, householdDiet }: {
+  settings: Settings; onChange: (s: Settings) => void; householdAvoid: string[]; householdDiet: Diet
+}) {
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
+  const counters = dietFields.filter((f) => dietDayKeys(householdDiet).includes(f.key))
   return (
     <>
       <div className="field">
@@ -91,21 +96,23 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid }: {
         </div>
       </div>
 
-      <div className="field">
-        <span className="field-label">Kost</span>
-        <div className="diet-rows">
-          {dietFields.map((f) => (
-            <div className="diet-row" key={f.key}>
-              <span>{f.label}</span>
-              <div className="stepper">
-                <button className="icon-btn small" aria-label={`Færre ${f.label.toLowerCase()}`} disabled={s[f.key] <= 0} onClick={() => set({ ...s, [f.key]: s[f.key] - 1 })}>−</button>
-                <output aria-label={f.label}>{s[f.key]}</output>
-                <button className="icon-btn small" aria-label={`Flere ${f.label.toLowerCase()}`} disabled={dietTotal >= s.days} onClick={() => set({ ...s, [f.key]: s[f.key] + 1 })}>+</button>
+      {counters.length > 0 && (
+        <div className="field">
+          <span className="field-label">Kost</span>
+          <div className="diet-rows">
+            {counters.map((f) => (
+              <div className="diet-row" key={f.key}>
+                <span>{f.label}</span>
+                <div className="stepper">
+                  <button className="icon-btn small" aria-label={`Færre ${f.label.toLowerCase()}`} disabled={s[f.key] <= 0} onClick={() => set({ ...s, [f.key]: s[f.key] - 1 })}>−</button>
+                  <output aria-label={f.label}>{s[f.key]}</output>
+                  <button className="icon-btn small" aria-label={`Flere ${f.label.toLowerCase()}`} disabled={dietTotal >= s.days} onClick={() => set({ ...s, [f.key]: s[f.key] + 1 })}>+</button>
+                </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="field">
         <span className="field-label">Inkluderede ingredienser</span>
