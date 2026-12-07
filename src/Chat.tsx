@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { BackCloses } from './Sheet'
 import * as api from './api'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
@@ -16,6 +16,7 @@ import { displayName, minutesText } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './lists'
 import type { Slot } from './types'
+const SLIDE_MS = 160
 const desktop = () => window.matchMedia(wideQuery).matches
 const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : tabNames[p.tab])
 
@@ -47,7 +48,7 @@ function useDragToClose(panel: RefObject<HTMLElement | null>, close: () => void)
     const height = el.getBoundingClientRect().height
     if (d.dy > height * 0.25 || (d.v > 0.6 && d.dy > 24)) {
       el.style.transform = 'translateY(100%)'
-      setTimeout(close, 160)
+      setTimeout(close, SLIDE_MS)
     } else {
       el.style.transform = ''
     }
@@ -294,7 +295,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
   }
 
   return (
-    <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous">
+    <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous" style={{ '--slide': `${SLIDE_MS}ms` } as CSSProperties}>
       <BackCloses onClose={close} />
       <header className="chat-head" {...drag}>
         <span className="chat-grip" aria-hidden="true" />

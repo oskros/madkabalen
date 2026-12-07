@@ -20,7 +20,7 @@
 }
 .isearch-chip button svg { width: 15px; height: 15px; }
 .isearch-chip.fresh { animation: chip-in 260ms ease-out; }
-.isearch-chip.leaving { animation: chip-out 160ms ease-in forwards; pointer-events: none; }
+.isearch-chip.leaving { animation: chip-out var(--leave) ease-in forwards; pointer-events: none; }
 @keyframes chip-in { from { opacity: 0; transform: scale(0.6); } 60% { opacity: 1; transform: scale(1.08); } }
 @keyframes chip-out { to { opacity: 0; transform: scale(0.6); } }
 @media (hover: hover) {
