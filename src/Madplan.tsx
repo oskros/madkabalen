@@ -22,7 +22,7 @@ import { SettingsLine, SettingsSheet } from './WeekSettings'
 import type { Slot } from './types'
 import type { ListItem } from './lists'
 import type { PlansState } from './usePlan'
-import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
+import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
@@ -560,6 +560,16 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
         </div>
       )}
 
+      {draft && plan.id && (() => {
+        const before = addDays(firstDate(plan), -1)
+        const open = dayBefore(state.plans, plan, today)
+        const why = open ? undefined : before < today ? 'Dagen før er gået.' : 'Dagen før er i en anden madplan.'
+        return (
+          <div className="add-day top">
+            <button className="link-btn with-icon" disabled={busy || !open} title={why} aria-label={`Tilføj ${shortDate(before)}`} onClick={() => onTell(state.earlierDay(plan.id!))}><Plus />Tilføj dag</button>
+          </div>
+        )
+      })()}
       {chunks.map((chunk, ci) => {
         const width = Math.max(6, chunks[0].filter((r) => r.slot).length)
         const pad = width - chunk.filter((r) => r.slot).length
@@ -615,11 +625,8 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
       })}
 
       {draft && plan.id && (
-        <div className="more-days">
-          {dayBefore(state.plans, plan, today) && (
-            <button className="link-btn with-icon" disabled={busy} onClick={() => onTell(state.earlierDay(plan.id!))}><Plus />Dagen før</button>
-          )}
-          <button className="link-btn with-icon" disabled={busy} onClick={() => onTell(state.moreDays(plan.id!))}><Plus />Flere dage</button>
+        <div className="add-day">
+          <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(lastDate(plan) >= today ? addDays(lastDate(plan), 1) : today)}`} onClick={() => onTell(state.moreDays(plan.id!))}><Plus />Tilføj dag</button>
         </div>
       )}
 
