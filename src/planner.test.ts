@@ -1,7 +1,7 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
-import { emptySlots, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets } from './planner'
+import { emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets } from './planner'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText, withoutRetired } from './retired'
 import type { Pools, Recipe } from './types'
 
@@ -70,7 +70,7 @@ describe('fillPlan', () => {
       r({ proteins: ['kylling'], heroes: ['c'] }), r({ proteins: ['laks'], heroes: ['d'] }),
       r({ proteins: ['oksekød'], heroes: ['e'] }), r({ proteins: ['laks'], heroes: ['f'] }),
     ]
-    const plan = fillPlan(emptySlots(5), { mains, veg: [], sides: [] }, settings)
+    const plan = fillPlan(emptyDinners(5), { mains, veg: [], sides: [] }, settings)
     for (let i = 1; i < plan.length; i++) {
       const a = plan[i - 1].main?.proteins ?? []
       const b = plan[i].main?.proteins ?? []
@@ -83,7 +83,7 @@ describe('fillPlan', () => {
       r({ heroes: ['fennikel'] }), r({ heroes: ['fennikel', 'laks'] }), r({ heroes: ['rødbede'] }),
       r({ heroes: ['porre'] }), r({ heroes: ['squash'] }), r({ heroes: ['grønkål'] }),
     ]
-    const plan = fillPlan(emptySlots(5), { mains, veg: [], sides: [] }, settings)
+    const plan = fillPlan(emptyDinners(5), { mains, veg: [], sides: [] }, settings)
     const heroes = plan.flatMap((s) => s.main!.heroes)
     expect(new Set(heroes).size).toBe(heroes.length)
   })
@@ -91,20 +91,20 @@ describe('fillPlan', () => {
   it('puts vegetarian dishes on the vegetarian days', () => {
     const mains = Array.from({ length: 8 }, (_, i) => r({ heroes: [`m${i}`], proteins: [`p${i}`] }))
     const veg = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, heroes: [`v${i}`] }))
-    const plan = fillPlan(emptySlots(5), { mains, veg, sides: [] }, { ...settings, vegDays: 2 })
+    const plan = fillPlan(emptyDinners(5), { mains, veg, sides: [] }, { ...settings, vegDays: 2 })
     expect(plan.filter((s) => s.main?.is_vegetarian).map((s) => s.day)).toEqual([2, 4])
   })
 
   it('keeps locked days and adds a side when the main needs one', () => {
     const locked = r({ id: 'keep', heroes: ['x'] })
-    const slots = emptySlots(2)
-    slots[0] = { day: 1, date: fromDayNo(1), main: locked, side: null, locked: true }
+    const dinners = emptyDinners(2)
+    dinners[0] = { day: 1, date: fromDayNo(1), main: locked, side: null, kept: true }
     const pools: Pools = {
       mains: [r({ needs_side: true, heroes: ['y'] })],
       veg: [],
       sides: [r({ heroes: ['x'] }), r({ id: 'side-ok', heroes: ['z'] })],
     }
-    const plan = fillPlan(slots, pools, { ...settings, days: 2 })
+    const plan = fillPlan(dinners, pools, { ...settings, days: 2 })
     expect(plan[0].main?.id).toBe('keep')
     expect(plan[1].side?.id).toBe('side-ok')
   })
@@ -113,8 +113,8 @@ describe('fillPlan', () => {
     const mains = [r({ heroes: ['a'] }), r({ heroes: ['b'] })]
     const sides = [r({ heroes: ['c'] }), r({ heroes: ['d'] })]
     const pools: Pools = { mains, veg: [], sides }
-    expect(fillPlan(emptySlots(2), pools, { ...settings, days: 2 }).every((s) => s.side === null)).toBe(true)
-    expect(fillPlan(emptySlots(2), pools, { ...settings, days: 2, sides: 'always' }).every((s) => s.side !== null)).toBe(true)
+    expect(fillPlan(emptyDinners(2), pools, { ...settings, days: 2 }).every((s) => s.side === null)).toBe(true)
+    expect(fillPlan(emptyDinners(2), pools, { ...settings, days: 2, sides: 'always' }).every((s) => s.side !== null)).toBe(true)
   })
 })
 
@@ -122,7 +122,7 @@ describe('reshuffleDay', () => {
   it('gives a different dish and leaves the other days alone', () => {
     const mains = Array.from({ length: 6 }, (_, i) => r({ heroes: [`h${i}`] }))
     const pools = { mains, veg: [], sides: [] }
-    const plan = fillPlan(emptySlots(3), pools, { ...settings, days: 3 })
+    const plan = fillPlan(emptyDinners(3), pools, { ...settings, days: 3 })
     const before = plan[1].main!.id
     const after = reshuffleDay(plan, 2, pools, { ...settings, days: 3 }, new Set([before]))
     expect(after[1].main!.id).not.toBe(before)
@@ -135,29 +135,29 @@ describe('reshufflePart', () => {
   const mains = [r({ id: 'm1', needs_side: true, heroes: ['a'] }), r({ id: 'm2', needs_side: true, heroes: ['b'] })]
   const sides = [r({ id: 's1', heroes: ['x'] }), r({ id: 's2', heroes: ['y'] })]
   const pools: Pools = { mains, veg: [], sides }
-  const slots = [{ day: 1, date: fromDayNo(1), main: mains[0], side: sides[0], locked: false }]
+  const dinners = [{ day: 1, date: fromDayNo(1), main: mains[0], side: sides[0], kept: false }]
   const one = { ...settings, days: 1 }
 
   it('swaps only the side and keeps the main', () => {
-    const next = reshufflePart(slots, 1, 'side', pools, one, new Set())
+    const next = reshufflePart(dinners, 1, 'side', pools, one, new Set())
     expect(next[0].main?.id).toBe('m1')
     expect(next[0].side?.id).toBe('s2')
   })
 
   it('swaps only the main and keeps the side', () => {
-    const next = reshufflePart(slots, 1, 'main', pools, one, new Set())
+    const next = reshufflePart(dinners, 1, 'main', pools, one, new Set())
     expect(next[0].main?.id).toBe('m2')
     expect(next[0].side?.id).toBe('s1')
   })
 
-  it('returns the same slots when nothing else fits', () => {
-    expect(reshufflePart(slots, 1, 'side', { ...pools, sides: [sides[0]] }, one, new Set())).toBe(slots)
+  it('returns the same dinners when nothing else fits', () => {
+    expect(reshufflePart(dinners, 1, 'side', { ...pools, sides: [sides[0]] }, one, new Set())).toBe(dinners)
   })
 
   it('replaces a meat side when the new main is vegetarian', () => {
     const veg = r({ id: 'v1', needs_side: true, is_vegetarian: true, heroes: ['c'] })
     const vegSide = r({ id: 'vs', is_vegetarian: true, heroes: ['z'] })
-    const next = reshufflePart(slots, 1, 'main', { mains: [mains[0], veg], veg: [], sides: [...sides, vegSide] }, one, new Set())
+    const next = reshufflePart(dinners, 1, 'main', { mains: [mains[0], veg], veg: [], sides: [...sides, vegSide] }, one, new Set())
     expect(next[0].main?.id).toBe('v1')
     expect(next[0].side?.id).toBe('vs')
   })
@@ -166,14 +166,14 @@ describe('reshufflePart', () => {
 describe('hidden dishes', () => {
   const mains = [r({ id: 'm1', needs_side: true, heroes: ['a'], hidden: true, hidden_reason: 'source_gone' }), r({ id: 'm2', heroes: ['b'] }), r({ id: 'm3', heroes: ['c'] })]
   const sides = [r({ id: 's1', heroes: ['x'], hidden: true, hidden_reason: 'meal_kit' }), r({ id: 's2', heroes: ['y'] })]
-  const slots = [
-    { day: 1, date: fromDayNo(1), main: mains[0], side: sides[0], locked: false },
-    { day: 2, date: fromDayNo(2), main: mains[2], side: null, locked: true },
+  const dinners = [
+    { day: 1, date: fromDayNo(1), main: mains[0], side: sides[0], kept: false },
+    { day: 2, date: fromDayNo(2), main: mains[2], side: null, kept: true },
   ]
   const two = { ...settings, days: 2 }
 
   it('lists every hidden main and side with a calm reason', () => {
-    expect(retiredParts(slots).map((p) => [p.day, p.part])).toEqual([[1, 'main'], [1, 'side']])
+    expect(retiredParts(dinners).map((p) => [p.day, p.part])).toEqual([[1, 'main'], [1, 'side']])
     expect(retiredText(mains[0])).toBe('Fjernet hos kilden. Mangler mængder.')
     expect(retiredText(sides[0])).toBe('Retten kræver en måltidskasse.')
     expect(retiredText(r({ id: 'i1', hidden: true, hidden_reason: 'incomplete' }))).toBe('Opskriften mangler ingredienser eller fremgangsmåde.')
@@ -184,31 +184,31 @@ describe('hidden dishes', () => {
 
   it('swaps every hidden part and leaves the rest of the week alone', () => {
     const pools: Pools = { mains: [mains[1]], veg: [], sides: [sides[1]] }
-    const next = replaceRetired(slots, pools, two, new Set())
+    const next = replaceRetired(dinners, pools, two, new Set())
     expect(retiredParts(next)).toEqual([])
-    expect(next[1]).toBe(slots[1])
+    expect(next[1]).toBe(dinners[1])
     expect(next[0].main?.id).toBe('m2')
   })
 
   it('unlocks a kept day when its hidden dish is swapped, and can swap one part alone', () => {
     const pools: Pools = { mains: [mains[1]], veg: [], sides: [sides[1]] }
-    const kept = [{ ...slots[0], locked: true }, slots[1]]
+    const kept = [{ ...dinners[0], kept: true }, dinners[1]]
     const sideOnly = replaceRetired(kept, pools, two, new Set(), { day: 1, part: 'side' })
     expect(sideOnly[0].main?.id).toBe('m1')
     expect(sideOnly[0].side?.id).toBe('s2')
-    expect(sideOnly[0].locked).toBe(false)
-    expect(sideOnly[1].locked).toBe(true)
+    expect(sideOnly[0].kept).toBe(false)
+    expect(sideOnly[1].kept).toBe(true)
   })
 
   it('leaves hidden dishes off the shopping list', () => {
     const lines = [{ recipe_id: 'm1', raw: 'a' }, { recipe_id: 's1', raw: 'b' }, { recipe_id: 'm3', raw: 'c' }]
-    expect(withoutRetired(lines, slots).map((l) => l.recipe_id)).toEqual(['m3'])
+    expect(withoutRetired(lines, dinners).map((l) => l.recipe_id)).toEqual(['m3'])
   })
 
   it('remembers which hidden dishes were already pointed out', () => {
-    const a = retiredDismissKey('2026-W49', retiredParts(slots))
-    expect(a).toBe(retiredDismissKey('2026-W49', retiredParts([...slots].reverse())))
-    expect(a).not.toBe(retiredDismissKey('2026-W49', retiredParts([slots[0]]).slice(1)))
+    const a = retiredDismissKey('2026-W49', retiredParts(dinners))
+    expect(a).toBe(retiredDismissKey('2026-W49', retiredParts([...dinners].reverse())))
+    expect(a).not.toBe(retiredDismissKey('2026-W49', retiredParts([dinners[0]]).slice(1)))
   })
 })
 
@@ -219,7 +219,7 @@ describe('included ingredients', () => {
     const koriander = r({ id: 'kor', heroes: ['kylling'], ingredient_names: ['kylling', 'koriander'] })
     const kapers = r({ id: 'kap', heroes: ['laks'], ingredient_names: ['laks', 'kapers'] })
     const pools: Pools = { mains: filler(), veg: [], sides: [], include: { koriander: { mains: [koriander], sides: [] }, kapers: { mains: [kapers], sides: [] } } }
-    const plan = fillPlan(emptySlots(5), pools, { ...settings, include: ['koriander', 'kapers'] })
+    const plan = fillPlan(emptyDinners(5), pools, { ...settings, include: ['koriander', 'kapers'] })
     const ids = plan.map((s) => s.main?.id)
     expect(ids).toContain('kor')
     expect(ids).toContain('kap')
@@ -229,11 +229,11 @@ describe('included ingredients', () => {
 
   it('counts a kept day that already uses the ingredient', () => {
     const kept = r({ id: 'keep', ingredient_names: ['rødkål'] })
-    const slots = emptySlots(3)
-    slots[1] = { day: 2, date: fromDayNo(2), main: kept, side: null, locked: true }
+    const dinners = emptyDinners(3)
+    dinners[1] = { day: 2, date: fromDayNo(2), main: kept, side: null, kept: true }
     const other = r({ id: 'other', ingredient_names: ['rødkål'] })
     const pools: Pools = { mains: filler(), veg: [], sides: [], include: { rødkål: { mains: [other], sides: [] } } }
-    const plan = fillPlan(slots, pools, { ...settings, days: 3, include: ['rødkål'] })
+    const plan = fillPlan(dinners, pools, { ...settings, days: 3, include: ['rødkål'] })
     expect(plan.map((s) => s.main?.id)).not.toContain('other')
     expect(missingIncludes(plan, ['rødkål'])).toEqual([])
   })
@@ -242,7 +242,7 @@ describe('included ingredients', () => {
     const meaty = r({ id: 'meaty', ingredient_names: ['porre', 'bacon'] })
     const veggie = r({ id: 'veggie', is_vegetarian: true, ingredient_names: ['porre'] })
     const pools: Pools = { mains: filler(), veg: filler().map((x) => ({ ...x, is_vegetarian: true })), sides: [], include: { porre: { mains: [meaty, veggie], sides: [] } } }
-    const all = fillPlan(emptySlots(2), pools, { ...settings, days: 2, vegDays: 2, include: ['porre'] })
+    const all = fillPlan(emptyDinners(2), pools, { ...settings, days: 2, vegDays: 2, include: ['porre'] })
     expect(all.find((s) => s.main?.id === 'meaty')).toBeUndefined()
     expect(all.find((s) => s.main?.id === 'veggie')).toBeDefined()
   })
@@ -251,13 +251,13 @@ describe('included ingredients', () => {
     const mains = filler().map((x) => ({ ...x, needs_side: true }))
     const side = r({ id: 'rk', ingredient_names: ['rødkål'] })
     const pools: Pools = { mains, veg: [], sides: [r({ heroes: ['s'] })], include: { rødkål: { mains: [], sides: [side] } } }
-    const plan = fillPlan(emptySlots(3), pools, { ...settings, days: 3, include: ['rødkål'] })
+    const plan = fillPlan(emptyDinners(3), pools, { ...settings, days: 3, include: ['rødkål'] })
     expect(plan.map((s) => s.side?.id)).toContain('rk')
   })
 
   it('reports an ingredient no recipe could carry and still fills the week', () => {
     const pools: Pools = { mains: filler(), veg: [], sides: [], include: { safran: { mains: [], sides: [] } } }
-    const plan = fillPlan(emptySlots(5), pools, { ...settings, include: ['safran'] })
+    const plan = fillPlan(emptyDinners(5), pools, { ...settings, include: ['safran'] })
     expect(plan.every((s) => s.main)).toBe(true)
     expect(missingIncludes(plan, ['safran'])).toEqual(['safran'])
   })
@@ -267,7 +267,7 @@ describe('included ingredients', () => {
     const b = r({ id: 'b', ingredient_names: ['fennikel'] })
     const pools: Pools = { mains: filler(), veg: [], sides: [], include: { fennikel: { mains: [a, b], sides: [] } } }
     const s3 = { ...settings, days: 3, include: ['fennikel'] }
-    const plan = fillPlan(emptySlots(3), pools, s3)
+    const plan = fillPlan(emptyDinners(3), pools, s3)
     const day = plan.find((s) => s.main?.id === 'a')!.day
     const after = reshuffleDay(plan, day, pools, s3, new Set(['a']))
     expect(after.find((s) => s.day === day)!.main!.id).toBe('b')
@@ -285,14 +285,14 @@ describe('fillPlan with diet days', () => {
     const pesc = Array.from({ length: 3 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
     const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
     const s = { ...settings, days: 6, vegDays: 1, veganDays: 1, pescDays: 2 }
-    const plan = fillPlan(emptySlots(6), pools, s)
+    const plan = fillPlan(emptyDinners(6), pools, s)
     const diets = planDiets(plan, s)
     expect(diets.size).toBe(4)
-    for (const slot of plan) {
-      const d = diets.get(slot.day)
-      if (d === 'pesc') expect(slot.main?.is_pescetarian).toBe(true)
-      if (d === 'vegan') expect(slot.main?.is_vegan).toBe(true)
-      if (d === 'veg') expect(slot.main?.is_vegetarian).toBe(true)
+    for (const dinner of plan) {
+      const d = diets.get(dinner.day)
+      if (d === 'pesc') expect(dinner.main?.is_pescetarian).toBe(true)
+      if (d === 'vegan') expect(dinner.main?.is_vegan).toBe(true)
+      if (d === 'veg') expect(dinner.main?.is_vegetarian).toBe(true)
     }
   })
 
@@ -302,10 +302,10 @@ describe('fillPlan with diet days', () => {
     const pesc = Array.from({ length: 3 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
     const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
     const s = { ...settings, days: 5, vegDays: 2, veganDays: 2, pescDays: 1 }
-    const plan = fillPlan(emptySlots(5), pools, s)
+    const plan = fillPlan(emptyDinners(5), pools, s)
     const before = planDiets(plan, s)
     for (const day of [1, 2, 3, 4, 5]) {
-      const pinned = plan.map((slot) => (slot.day === day ? { ...slot, locked: true } : slot))
+      const pinned = plan.map((dinner) => (dinner.day === day ? { ...dinner, kept: true } : dinner))
       expect(planDiets(pinned, s)).toEqual(before)
     }
   })
@@ -316,16 +316,16 @@ describe('fillPlan with diet days', () => {
     const pesc = Array.from({ length: 3 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
     const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
     const s = { ...settings, days: 5, vegDays: 2, veganDays: 2, pescDays: 1 }
-    const plan = fillPlan(emptySlots(5), pools, s)
-    const fishDay = plan.find((slot) => slot.main?.is_pescetarian)!.day
+    const plan = fillPlan(emptyDinners(5), pools, s)
+    const fishDay = plan.find((dinner) => dinner.main?.is_pescetarian)!.day
     expect(planDiets(plan, s, fishDay).get(fishDay)).toBe('pesc')
     const next = reshuffleDay(plan, fishDay, pools, s, new Set())
-    expect(next.find((slot) => slot.day === fishDay)!.main?.is_pescetarian).toBe(true)
+    expect(next.find((dinner) => dinner.day === fishDay)!.main?.is_pescetarian).toBe(true)
   })
 
   it('does not count a vegetarian dish as pescetarian', () => {
     const veg = Array.from({ length: 4 }, (_, i) => r({ is_vegetarian: true, heroes: [`v${i}`] }))
-    const plan = fillPlan(emptySlots(1), { mains: veg, veg, sides: [] }, { ...settings, days: 1, pescDays: 1 })
+    const plan = fillPlan(emptyDinners(1), { mains: veg, veg, sides: [] }, { ...settings, days: 1, pescDays: 1 })
     expect(plan[0].main).toBeNull()
   })
 
@@ -334,7 +334,7 @@ describe('fillPlan with diet days', () => {
     const lentilVegan = r({ id: 'vegan', is_vegetarian: true, is_vegan: true, ingredient_names: ['linser'] })
     const vegan = Array.from({ length: 3 }, (_, i) => r({ is_vegetarian: true, is_vegan: true, heroes: [`g${i}`] }))
     const pools: Pools = { mains: meat(), veg: [], vegan, sides: [], include: { linser: { mains: [lentilMeat, lentilVegan], sides: [] } } }
-    const plan = fillPlan(emptySlots(2), pools, { ...settings, days: 2, veganDays: 2, include: ['linser'] })
+    const plan = fillPlan(emptyDinners(2), pools, { ...settings, days: 2, veganDays: 2, include: ['linser'] })
     expect(plan.map((s) => s.main?.id)).not.toContain('meaty')
     expect(plan.map((s) => s.main?.id)).toContain('vegan')
   })
@@ -343,7 +343,7 @@ describe('fillPlan with diet days', () => {
     const pesc = Array.from({ length: 4 }, (_, i) => r({ is_pescetarian: true, proteins: [`f${i}`], heroes: [`f${i}`] }))
     const pools: Pools = { mains: meat(), veg: [], pesc, sides: [] }
     const s = { ...settings, days: 3, pescDays: 1 }
-    const plan = fillPlan(emptySlots(3), pools, s)
+    const plan = fillPlan(emptyDinners(3), pools, s)
     const day = plan.find((x) => x.main?.is_pescetarian)!.day
     const after = reshuffleDay(plan, day, pools, s, new Set([plan[day - 1].main!.id]))
     expect(after[day - 1].main?.is_pescetarian).toBe(true)

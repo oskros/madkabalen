@@ -8,7 +8,7 @@ import { boardRows } from './reviewRules'
 import { displayName } from './recipeText'
 import { BoardItem, MyReview, useIsAdmin, useMyReview, useReviews } from './Reviews'
 import { Sheet } from './Sheet'
-import type { Recipe, Slot } from './types'
+import type { Recipe, Dinner } from './types'
 import './rateSheet.css'
 
 function Thumb({ recipe }: { recipe: Recipe }) {
@@ -71,15 +71,15 @@ function RateDish({ recipe, side, rows, reload, review, onAll }: DishReview & {
   )
 }
 
-export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
-  slot: Slot
+export function RateSheet({ dinner, onClose, onSkip, onRecipe }: {
+  dinner: Dinner
   onClose: () => void
   onSkip?: () => void
   onRecipe: (side?: boolean) => void
 }) {
-  const main = useDishReview(slot.main)
-  const side = useDishReview(slot.side)
-  const dishes = [{ recipe: slot.main, side: false, ...main }, { recipe: slot.side, side: true, ...side }]
+  const main = useDishReview(dinner.main)
+  const side = useDishReview(dinner.side)
+  const dishes = [{ recipe: dinner.main, side: false, ...main }, { recipe: dinner.side, side: true, ...side }]
     .filter((d): d is DishReview & { recipe: Recipe; side: boolean } => d.recipe !== null)
   const reviews = dishes.filter((d) => d.rows).map((d) => d.review)
   const toSend = reviews.filter((r) => r.mode === 'compose' && r.ready)
@@ -88,7 +88,7 @@ export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
 
   return (
     <Sheet onClose={onClose} title="Bedøm aftensmaden" className="rate-sheet">
-      <p className="rate-date">{dateLabel(slot.date)}</p>
+      <p className="rate-date">{dateLabel(dinner.date)}</p>
       <ul className="rate-dishes">
         {dishes.map((d) => (
           <RateDish key={d.recipe.id} {...d} onAll={() => onRecipe(d.side)} />

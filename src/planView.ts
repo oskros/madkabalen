@@ -1,7 +1,7 @@
 import type { Plan } from './api'
 import { categoryOf, type Category } from './category'
 import { isPending, buildRows, onList, type ListItem } from './shoppingLists'
-import { firstDate, lastDate, ratedCount } from './plans'
+import { firstDate, isReady, lastDate, ratedCount } from './plans'
 import { displayName } from './recipeText'
 import { count } from './text'
 
@@ -11,7 +11,7 @@ export const overviewHash = `#madplan/${overviewParam}`
 
 /** The plan holding today, else the next upcoming one, else the most recent past one. */
 export function currentPlan(plans: Plan[], today: string): Plan | null {
-  const dated = plans.filter((p) => p.slots.length)
+  const dated = plans.filter((p) => p.dinners.length)
   const holding = dated.find((p) => firstDate(p) <= today && lastDate(p) >= today)
   if (holding) return holding
   const next = dated.filter((p) => firstDate(p) > today).sort((a, b) => firstDate(a).localeCompare(firstDate(b)))[0]
@@ -76,24 +76,24 @@ export function shoppingNotes(planId: string, items: ListItem[]): string[] {
 function planNotes(plan: Plan, today: string, items: ListItem[]): string[] {
   const { rated, total } = ratedCount(plan)
   if (lastDate(plan) < today) return total === 0 ? [] : [rated === total ? 'Alle bedømt' : `${rated} af ${total} bedømt`]
-  if (plan.status !== 'locked') return ['Ikke klar endnu']
+  if (!isReady(plan)) return ['Ikke klar endnu']
   return plan.id ? shoppingNotes(plan.id, items) : []
 }
 
 /** `items` are the lines on the family's shopping list, where a ready plan puts what it needs. */
 export function overviewRows(plans: Plan[], pendingDates: Set<string>, today = '', items: ListItem[] = []): OverviewRow[] {
   return plans
-    .filter((p): p is Plan & { id: string } => Boolean(p.id) && p.slots.length > 0)
+    .filter((p): p is Plan & { id: string } => Boolean(p.id) && p.dinners.length > 0)
     .map((p) => ({
       id: p.id,
       first: firstDate(p),
       last: lastDate(p),
-      dinners: p.slots.length,
-      ready: p.status === 'locked',
-      rate: p.slots.some((s) => pendingDates.has(s.date)),
+      dinners: p.dinners.length,
+      ready: isReady(p),
+      rate: p.dinners.some((s) => pendingDates.has(s.date)),
       ...ratedCount(p),
       notes: today ? planNotes(p, today, items) : [],
-      days: p.slots.map((s) => ({
+      days: p.dinners.map((s) => ({
         day: s.day,
         date: s.date,
         dish: s.main ? displayName(s.main.name) : null,

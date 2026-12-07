@@ -14,12 +14,12 @@ describe('plan rows', () => {
   it('shows every date from the first to the last dinner, with "Ingen middag" gaps', () => {
     const rows = planRows(longPlan())
     expect(rows).toHaveLength(12)
-    expect(rows.filter((r) => r.slot)).toHaveLength(10)
-    expect(rows.filter((r) => !r.slot).map((r) => r.date)).toEqual(['2026-12-10', '2026-12-15'])
+    expect(rows.filter((r) => r.dinner)).toHaveLength(10)
+    expect(rows.filter((r) => !r.dinner).map((r) => r.date)).toEqual(['2026-12-10', '2026-12-15'])
   })
   it('wraps a long plan after seven dinners, keeping free dates inside their row', () => {
     const chunks = chunkRows(planRows(longPlan()), 7)
-    expect(chunks.map((c) => c.filter((r) => r.slot).length)).toEqual([7, 3])
+    expect(chunks.map((c) => c.filter((r) => r.dinner).length)).toEqual([7, 3])
     expect(chunks[0].length).toBe(9)
   })
   it('counts a plan as open while any dinner is today or later', () => {
@@ -103,28 +103,28 @@ describe('planner context', () => {
     const other = plan('o', ['2026-12-01', '2026-12-02', '2026-12-10', '2026-12-30'])
     const ctx = contextFor([other], ['2026-12-09', '2026-12-11'], 'me', ['2026-12-10'])
     expect(ctx.map((s) => s.date)).toEqual(['2026-12-02'])
-    expect(ctx.every((s) => s.locked)).toBe(true)
+    expect(ctx.every((s) => s.kept)).toBe(true)
   })
 })
 
 describe('diet days on dates', () => {
   it('counts diet days per dinner, so a skipped date never holds one', () => {
-    const slots = longPlan().slots.map((s) => ({ ...s, main: null }))
-    const diets = planDiets(slots, { ...defaultPlanSettings, days: slots.length, vegDays: 3 })
+    const dinners = longPlan().dinners.map((s) => ({ ...s, main: null }))
+    const diets = planDiets(dinners, { ...defaultPlanSettings, days: dinners.length, vegDays: 3 })
     expect(diets.size).toBe(3)
-    for (const day of diets.keys()) expect(slots.some((s) => s.day === day)).toBe(true)
+    for (const day of diets.keys()) expect(dinners.some((s) => s.day === day)).toBe(true)
   })
 })
 
 describe('past plan line', () => {
   it('counts a dinner as rated when its main dish and side are rated', () => {
     const p = plan('p', ['2026-11-21', '2026-11-22', '2026-11-23'])
-    p.slots[0].main!.rating = 4
+    p.dinners[0].main!.rating = 4
     expect(ratedCount(p)).toEqual({ rated: 1, total: 3 })
-    p.slots[1].main!.rating = 5
-    p.slots[1].side = { ...p.slots[1].main!, id: 'side', rating: null }
+    p.dinners[1].main!.rating = 5
+    p.dinners[1].side = { ...p.dinners[1].main!, id: 'side', rating: null }
     expect(ratedCount(p)).toEqual({ rated: 1, total: 3 })
-    p.slots[1].side.rating = 3
+    p.dinners[1].side.rating = 3
     expect(ratedCount(p)).toEqual({ rated: 2, total: 3 })
   })
 })

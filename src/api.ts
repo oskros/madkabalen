@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
-import type { Pools, Recipe, PlanSettings, Slot } from './types'
+import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 import { defaultPlanSettings } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
@@ -18,7 +18,7 @@ export type Household = { id: string; name: string; servings: number; adults: nu
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the ingredient keys of the meat the household takes from its own freezer for this plan. */
-export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; slots: Slot[]; freezer?: string[] }
+export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; dinners: Dinner[]; freezer?: string[] }
 export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
@@ -94,40 +94,40 @@ function withDefaults(saved: Partial<PlanSettings> | null | undefined, dinners?:
   return { ...s, days: dinners || defaultPlanSettings.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
-type SlotRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
+type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
 type PlanRow = { id: string; status: PlanStatus; settings: Partial<PlanSettings> | null; freezer: string[] | null }
 
-async function plansFrom(planRows: PlanRow[], slotRows: SlotRow[]): Promise<Plan[]> {
-  const cards = await recipeCards([...new Set(rowIds(slotRows))])
+async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<Plan[]> {
+  const cards = await recipeCards([...new Set(rowIds(dinnerRows))])
   return planRows
     .map((p) => {
-      const rows = slotRows.filter((s) => s.plan_id === p.id).sort((a, b) => a.date.localeCompare(b.date))
+      const rows = dinnerRows.filter((s) => s.plan_id === p.id).sort((a, b) => a.date.localeCompare(b.date))
       return {
         id: p.id,
         status: p.status,
         settings: withDefaults(p.settings, rows.length),
         freezer: p.freezer ?? [],
-        slots: rows.map((s) => ({
+        dinners: rows.map((s) => ({
           day: dayNo(s.date),
           date: s.date,
           main: s.main_id ? cards.get(s.main_id) ?? null : null,
           side: s.side_id ? cards.get(s.side_id) ?? null : null,
-          locked: s.locked,
+          kept: s.locked,
         })),
       }
     })
-    .filter((p) => p.slots.length > 0)
+    .filter((p) => p.dinners.length > 0)
 }
 
-const slotColumns = 'plan_id, date, main_id, side_id, locked'
+const dinnerColumns = 'plan_id, date, main_id, side_id, locked'
 
 async function plansById(ids: string[]): Promise<Plan[]> {
   if (!ids.length) return []
-  const [plans, slots] = await Promise.all([
+  const [plans, dinners] = await Promise.all([
     supabase.from('plans').select('id, status, settings, freezer').in('id', ids),
-    supabase.from('plan_slots').select(slotColumns).in('plan_id', ids).order('date'),
+    supabase.from('plan_slots').select(dinnerColumns).in('plan_id', ids).order('date'),
   ])
-  return plansFrom(check(plans) as PlanRow[], check(slots) as SlotRow[])
+  return plansFrom(check(plans) as PlanRow[], check(dinners) as DinnerRow[])
 }
 
 /** Every plan with a dinner on or after `since`, whole. */
@@ -167,7 +167,7 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
     p_plan: plan.id,
     p_status: plan.status,
     p_settings: settings,
-    p_slots: plan.slots.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked })),
+    p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.kept })),
     p_replace: replace,
   })
   const known = res.error && planErrors[res.error.code]
@@ -176,14 +176,14 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
 }
 
 /** Every dinner of the household up to `through`, whichever plan it is in, and the dates this person dismissed or has seen the rating prompt for. */
-export async function ratingDinners(through: string): Promise<{ dinners: Slot[]; dismissed: Set<string>; seen: Set<string> }> {
+export async function ratingDinners(through: string): Promise<{ dinners: Dinner[]; dismissed: Set<string>; seen: Set<string> }> {
   const from = addDays(through, -historyDays)
-  const [slotRes, skipRes, seenRes] = await Promise.all([
+  const [dinnerRes, skipRes, seenRes] = await Promise.all([
     supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).gte('date', from).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
     supabase.from('rating_prompt_skips').select('date').gte('date', from),
     supabase.from('rating_prompt_seen').select('date').gte('date', from),
   ])
-  const rows = check(slotRes) as { date: string; main_id: string; side_id: string | null }[]
+  const rows = check(dinnerRes) as { date: string; main_id: string; side_id: string | null }[]
   const dates = (res: typeof skipRes) => new Set((check(res) as { date: string }[]).map((r) => r.date))
   const dismissed = dates(skipRes)
   const seen = dates(seenRes)
@@ -203,7 +203,7 @@ export async function ratingDinners(through: string): Promise<{ dinners: Slot[];
     date: r.date,
     main: cards.get(r.main_id) ?? null,
     side: r.side_id ? cards.get(r.side_id) ?? null : null,
-    locked: true,
+    kept: true,
   }))
   return { dinners, dismissed, seen }
 }

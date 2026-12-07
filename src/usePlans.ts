@@ -6,9 +6,9 @@ import * as adjust from './adjust'
 import { fillPlan, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, wantsSide, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
-import { contextFor, slotIds, sortPlans, sortSlots } from './plans'
+import { contextFor, dinnerRecipeIds, sortPlans, sortDinners } from './plans'
 import { supabase } from './supabase'
-import type { Pools, Recipe, PlanSettings, Slot } from './types'
+import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 
 const contextDays = 14
 
@@ -33,7 +33,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return p
   }, [avoidKey, sourcesKey])
 
-  const retryFresh = async (settings: PlanSettings, attempt: (p: Pools, prev?: Slot[]) => Slot[], failed: (slots: Slot[]) => boolean) => {
+  const retryFresh = async (settings: PlanSettings, attempt: (p: Pools, prev?: Dinner[]) => Dinner[], failed: (dinners: Dinner[]) => boolean) => {
     let pools = await getPools(settings)
     let out = attempt(pools)
     if (failed(out)) {
@@ -43,13 +43,13 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return { pools, out }
   }
 
-  const remember = (slots: Slot[]) => {
-    for (const id of slotIds(slots)) seen.current.add(id)
+  const remember = (dinners: Dinner[]) => {
+    for (const id of dinnerRecipeIds(dinners)) seen.current.add(id)
   }
 
   const load = useCallback(async () => {
     const loadedPlans = sortPlans(await api.loadPlans(addDays(todayIn(), -contextDays))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
-    for (const p of loadedPlans) remember(p.slots)
+    for (const p of loadedPlans) remember(p.dinners)
     plansRef.current = loadedPlans
     setPlans(loadedPlans)
     setLoaded(true)
@@ -77,8 +77,8 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
   }, [householdId, load])
 
   const persist = useCallback(async (next: Plan, replace: string[] = []) => {
-    const slots = sortSlots(next.slots)
-    next = { ...next, slots, settings: { ...next.settings, days: slots.length } }
+    const dinners = sortDinners(next.dinners)
+    next = { ...next, dinners, settings: { ...next.settings, days: dinners.length } }
     const optimistic = next.id ? plansRef.current.map((p) => (p.id === next.id ? next : p)) : [...plansRef.current, next]
     plansRef.current = sortPlans(optimistic)
     setPlans(plansRef.current)
@@ -112,34 +112,34 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     setTimeout(() => setSwapped(new Set()), 500)
   }
 
-  const planOf = (day: number) => plansRef.current.find((p) => p.slots.some((s) => s.day === day)) ?? null
+  const planOf = (day: number) => plansRef.current.find((p) => p.dinners.some((s) => s.day === day)) ?? null
   const byId = (id: string) => plansRef.current.find((p) => p.id === id) ?? null
-  const around = (plan: Plan) => contextFor(plansRef.current, plan.slots.map((s) => s.date), plan.id)
+  const around = (plan: Plan) => contextFor(plansRef.current, plan.dinners.map((s) => s.date), plan.id)
   const isPastDay = (day: number) => day < dayNo(todayIn())
 
   /** Past dinners stay as they were: they are only ever rated or removed. */
-  const keepPast = (slots: Slot[]) => slots.map((s) => (isPastDay(s.day) && !s.locked ? { ...s, locked: true } : s))
+  const keepPast = (dinners: Dinner[]) => dinners.map((s) => (isPastDay(s.day) && !s.kept ? { ...s, kept: true } : s))
 
   const generate = useCallback(
     async (base: Plan, settings: PlanSettings, repairs?: Repairs, replace: string[] = []) => {
-      settings = { ...settings, days: base.slots.length }
-      const sorted = sortSlots(base.slots)
-      const kept = keepPast(repairs ? sorted.map((s) => ({ ...s, locked: s.locked || (Boolean(s.main) && !repairs.mains.has(s.day)) })) : sorted)
+      settings = { ...settings, days: base.dinners.length }
+      const sorted = sortDinners(base.dinners)
+      const kept = keepPast(repairs ? sorted.map((s) => ({ ...s, kept: s.kept || (Boolean(s.main) && !repairs.mains.has(s.day)) })) : sorted)
       const context = contextFor(plansRef.current, sorted.map((s) => s.date), base.id, replace)
       const skip = new Set(seen.current)
-      const { pools: p, out } = await retryFresh(settings, (p) => fillPlan(kept, p, settings, skip, context), (slots) => slots.some((s) => !s.main))
-      let slots = out
+      const { pools: p, out } = await retryFresh(settings, (p) => fillPlan(kept, p, settings, skip, context), (dinners) => dinners.some((s) => !s.main))
+      let dinners = out
       for (const day of repairs?.sides ?? []) {
-        const i = slots.findIndex((s) => s.day === day)
-        const main = slots[i]?.main
+        const i = dinners.findIndex((s) => s.day === day)
+        const main = dinners[i]?.main
         if (!main || isPastDay(day)) continue
-        const others = slots.map((s, j) => (j === i ? { ...s, side: null } : s))
-        slots = others.map((s, j) => (j === i ? { ...s, side: pickSide(p, day, [...others, ...context], main, skip, planDiets(others, settings).get(day)) } : s))
+        const others = dinners.map((s, j) => (j === i ? { ...s, side: null } : s))
+        dinners = others.map((s, j) => (j === i ? { ...s, side: pickSide(p, day, [...others, ...context], main, skip, planDiets(others, settings).get(day)) } : s))
       }
-      remember(slots)
-      markSwapped([...kept.filter((s) => !s.locked).map((s) => s.day), ...(repairs?.sides ?? [])])
-      slots = slots.map((s, i) => ({ ...s, locked: sorted[i].locked }))
-      await persist({ ...base, settings, slots }, replace)
+      remember(dinners)
+      markSwapped([...kept.filter((s) => !s.kept).map((s) => s.day), ...(repairs?.sides ?? [])])
+      dinners = dinners.map((s, i) => ({ ...s, kept: sorted[i].kept }))
+      await persist({ ...base, settings, dinners }, replace)
     },
     [getPools, persist],
   )
@@ -148,7 +148,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     run(async () => {
       const upcoming = dates.filter((d) => d >= todayIn())
       if (!upcoming.length) return
-      const base: Plan = { id: null, status: 'draft', settings, slots: setDates([], upcoming.map(dayNo)) }
+      const base: Plan = { id: null, status: 'draft', settings, dinners: setDates([], upcoming.map(dayNo)) }
       await generate(base, settings, undefined, replace)
     })
 
@@ -161,10 +161,10 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     const plan = byId(planId)
     return plan && run(async () => {
       const added = settings.avoid.filter((a) => !plan.settings.avoid.includes(a))
-      const ids = slotIds(plan.slots)
+      const ids = dinnerRecipeIds(plan.dinners)
       const hits = added.length && ids.length ? await api.avoidHits(ids, added) : new Set<string>()
-      const next = { ...settings, days: plan.slots.length }
-      await generate(plan, next, settingsRepairs(plan.slots, plan.settings, next, hits))
+      const next = { ...settings, days: plan.dinners.length }
+      await generate(plan, next, settingsRepairs(plan.dinners, plan.settings, next, hits))
     })
   }
 
@@ -172,10 +172,10 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     const plan = planOf(day)
     return plan && !isPastDay(day) && run(async () => {
       const context = around(plan)
-      const { out: slots } = await retryFresh(plan.settings, (p) => reshuffleDay(plan.slots, day, p, plan.settings, seen.current, context), (slots) => !slots.find((s) => s.day === day)?.main)
-      remember(slots)
+      const { out: dinners } = await retryFresh(plan.settings, (p) => reshuffleDay(plan.dinners, day, p, plan.settings, seen.current, context), (dinners) => !dinners.find((s) => s.day === day)?.main)
+      remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, slots })
+      await persist({ ...plan, dinners })
     })
   }
 
@@ -183,12 +183,12 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     const plan = planOf(day)
     return plan && !isPastDay(day) && run(async () => {
       const context = around(plan)
-      const { out: slots } = await retryFresh(plan.settings, (p) => reshufflePart(plan.slots, day, part, p, plan.settings, seen.current, context), (slots) => slots === plan.slots)
-      const hadSide = Boolean(plan.slots.find((s) => s.day === day)?.side)
-      if (slots === plan.slots) throw new Error(part === 'main' ? 'Fandt ikke en anden ret.' : hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
-      remember(slots)
+      const { out: dinners } = await retryFresh(plan.settings, (p) => reshufflePart(plan.dinners, day, part, p, plan.settings, seen.current, context), (dinners) => dinners === plan.dinners)
+      const hadSide = Boolean(plan.dinners.find((s) => s.day === day)?.side)
+      if (dinners === plan.dinners) throw new Error(part === 'main' ? 'Fandt ikke en anden ret.' : hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
+      remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, slots })
+      await persist({ ...plan, dinners })
     })
   }
 
@@ -196,39 +196,39 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     const plan = byId(planId)
     return plan && run(async () => {
       const context = around(plan)
-      const upcoming = (s: Slot[]) => retiredParts(s).filter((h) => !isPastDay(h.day))
-      const open = plan.slots.filter((s) => !isPastDay(s.day))
-      const done = plan.slots.filter((s) => isPastDay(s.day))
-      const { out: slots } = await retryFresh(
+      const upcoming = (s: Dinner[]) => retiredParts(s).filter((h) => !isPastDay(h.day))
+      const open = plan.dinners.filter((s) => !isPastDay(s.day))
+      const done = plan.dinners.filter((s) => isPastDay(s.day))
+      const { out: dinners } = await retryFresh(
         plan.settings,
         (p, prev = open) => replaceRetired(prev, p, plan.settings, seen.current, only, [...done, ...context]),
-        (slots) => slots === open || (!only && upcoming(slots).length > 0),
+        (dinners) => dinners === open || (!only && upcoming(dinners).length > 0),
       )
-      if (slots === open) throw new Error('Fandt ikke en anden ret.')
-      remember(slots)
-      markSwapped(only ? [only.day] : upcoming(plan.slots).map((h) => h.day))
-      await persist({ ...plan, slots: [...done, ...slots] })
+      if (dinners === open) throw new Error('Fandt ikke en anden ret.')
+      remember(dinners)
+      markSwapped(only ? [only.day] : upcoming(plan.dinners).map((h) => h.day))
+      await persist({ ...plan, dinners: [...done, ...dinners] })
     })
   }
 
   const removeSide = (day: number) => {
     const plan = planOf(day)
-    return plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, side: null } : s)) }))
+    return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, side: null } : s)) }))
   }
 
   const removeDinner = (day: number) => {
     const plan = planOf(day)
-    return plan && run(() => persist({ ...plan, slots: adjust.removeDinner(plan, plan.slots.find((s) => s.day === day)!.date) }))
+    return plan && run(() => persist({ ...plan, dinners: adjust.removeDinner(plan, plan.dinners.find((s) => s.day === day)!.date) }))
   }
 
   const applyAdjusted = (plan: Plan, r: adjust.Adjusted): string | null => {
     if ('refused' in r) return r.refused
-    const slots = r.slots
+    const dinners = r.dinners
     run(async () => {
-      if (slots.some((s) => !s.main && !isPastDay(s.day))) await generate({ ...plan, slots }, plan.settings, { mains: new Set(), sides: new Set() })
+      if (dinners.some((s) => !s.main && !isPastDay(s.day))) await generate({ ...plan, dinners }, plan.settings, { mains: new Set(), sides: new Set() })
       else {
         markSwapped(r.moved)
-        await persist({ ...plan, slots })
+        await persist({ ...plan, dinners })
       }
     })
     return null
@@ -276,24 +276,24 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return applyAdjusted(plan, adjust.addDayBefore(plansRef.current, plan, todayIn()))
   }
 
-  const toggleLock = (day: number) => {
+  const toggleKeep = (day: number) => {
     const plan = planOf(day)
-    return plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, locked: !s.locked } : s)) }))
+    return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, kept: !s.kept } : s)) }))
   }
 
-  const sideFor = async (plan: Plan, slots: Slot[], day: number, recipe: Recipe) =>
+  const sideFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe) =>
     wantsSide(recipe, plan.settings)
-      ? pickSide(await getPools(plan.settings), day, [...slots, ...around(plan)], recipe, seen.current, planDiets(slots, plan.settings).get(day))
+      ? pickSide(await getPools(plan.settings), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day))
       : null
 
   const setMain = (day: number, recipe: Recipe) => {
     const plan = planOf(day)
     return plan && run(async () => {
-      const slots = plan.slots.map((s) => (s.day === day ? { ...s, main: recipe, side: null, locked: true } : s))
-      slots.find((s) => s.day === day)!.side = await sideFor(plan, slots, day, recipe)
-      remember(slots)
+      const dinners = plan.dinners.map((s) => (s.day === day ? { ...s, main: recipe, side: null, kept: true } : s))
+      dinners.find((s) => s.day === day)!.side = await sideFor(plan, dinners, day, recipe)
+      remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, slots })
+      await persist({ ...plan, dinners })
     })
   }
 
@@ -332,17 +332,17 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     await load()
     const loaded = byId(planId)
     if (!loaded) return
-    const needsSide = loaded.slots.filter((s) => days.includes(s.day) && s.main && wantsSide(s.main, loaded.settings) && !s.side)
+    const needsSide = loaded.dinners.filter((s) => days.includes(s.day) && s.main && wantsSide(s.main, loaded.settings) && !s.side)
     if (needsSide.length > 0) {
       const p = await getPools(loaded.settings)
-      const slots = loaded.slots.map((s) => ({ ...s }))
-      const diets = planDiets(slots, loaded.settings)
-      const all = [...slots, ...around(loaded)]
-      for (const s of slots) {
+      const dinners = loaded.dinners.map((s) => ({ ...s }))
+      const diets = planDiets(dinners, loaded.settings)
+      const all = [...dinners, ...around(loaded)]
+      for (const s of dinners) {
         if (needsSide.some((n) => n.day === s.day)) s.side = pickSide(p, s.day, all, s.main!, seen.current, diets.get(s.day))
       }
-      remember(slots)
-      await persist({ ...loaded, slots })
+      remember(dinners)
+      await persist({ ...loaded, dinners })
     }
     markSwapped(days)
   }
@@ -352,17 +352,17 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return plan && run(async () => {
       const recipe = (await api.recipeCards([recipeId])).get(recipeId)
       if (!recipe) throw new Error('Fandt ikke den gamle ret.')
-      const slots = plan.slots.map((s) => (s.day === day ? { ...s, [part]: recipe } : s))
-      if (part === 'main') slots.find((s) => s.day === day)!.side = await sideFor(plan, slots, day, recipe)
-      remember(slots)
+      const dinners = plan.dinners.map((s) => (s.day === day ? { ...s, [part]: recipe } : s))
+      if (part === 'main') dinners.find((s) => s.day === day)!.side = await sideFor(plan, dinners, day, recipe)
+      remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, slots })
+      await persist({ ...plan, dinners })
     })
   }
 
   return {
     plans, loaded, busy, error, swapped,
-    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, toggleKeep, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

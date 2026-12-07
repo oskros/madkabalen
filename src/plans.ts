@@ -1,28 +1,31 @@
 import type { Plan } from './api'
 import { addDays, dayNo, datesBetween, daysBetween } from './dates'
-import type { Slot } from './types'
+import type { Dinner } from './types'
 import { needsRating } from './ratingPrompt'
 import { NEIGHBOUR_DAYS } from '../supabase/functions/chat/logic'
 import { count } from './text'
 
-export const firstDate = (p: Plan) => p.slots[0]?.date ?? ''
-export const lastDate = (p: Plan) => p.slots[p.slots.length - 1]?.date ?? ''
+/** A ready plan ("Klar") is stored with status 'locked'. */
+export const isReady = (p: Pick<Plan, 'status'>) => p.status === 'locked'
 
-export const slotIds = (slots: Slot[]) => slots.flatMap((s) => [s.main?.id, s.side?.id]).filter((x): x is string => Boolean(x))
+export const firstDate = (p: Plan) => p.dinners[0]?.date ?? ''
+export const lastDate = (p: Plan) => p.dinners[p.dinners.length - 1]?.date ?? ''
 
-export const sortSlots = (slots: Slot[]) => [...slots].sort((a, b) => a.day - b.day)
+export const dinnerRecipeIds = (dinners: Dinner[]) => dinners.flatMap((s) => [s.main?.id, s.side?.id]).filter((x): x is string => Boolean(x))
+
+export const sortDinners = (dinners: Dinner[]) => [...dinners].sort((a, b) => a.day - b.day)
 export const sortPlans = (plans: Plan[]) => [...plans].sort((a, b) => firstDate(a).localeCompare(firstDate(b)))
 
-export const isOpenPlan = (p: Plan, today: string) => p.slots.length > 0 && lastDate(p) >= today
+export const isOpenPlan = (p: Plan, today: string) => p.dinners.length > 0 && lastDate(p) >= today
 export const isPast = (date: string, today: string) => date < today
 
-export type PlanRow = { date: string; slot: Slot | null }
+export type PlanRow = { date: string; dinner: Dinner | null }
 
 /** Every date from the plan's first to its last dinner; dates without a dinner are deliberate free evenings. */
 export function planRows(plan: Plan): PlanRow[] {
-  if (!plan.slots.length) return []
-  const byDate = new Map(plan.slots.map((s) => [s.date, s]))
-  return datesBetween(firstDate(plan), lastDate(plan)).map((date) => ({ date, slot: byDate.get(date) ?? null }))
+  if (!plan.dinners.length) return []
+  const byDate = new Map(plan.dinners.map((s) => [s.date, s]))
+  return datesBetween(firstDate(plan), lastDate(plan)).map((date) => ({ date, dinner: byDate.get(date) ?? null }))
 }
 
 /** A day strictly between a plan's first and last dinner without a dinner was skipped on purpose and belongs to that plan. */
@@ -43,20 +46,20 @@ export function defaultStart(plans: Plan[], today: string): string {
 }
 
 function afterLastDinner(plans: Plan[], today: string): string {
-  const last = plans.flatMap((p) => p.slots.map((s) => s.date)).sort().at(-1)
+  const last = plans.flatMap((p) => p.dinners.map((s) => s.date)).sort().at(-1)
   return last && last >= today ? addDays(last, 1) : today
 }
 
-export function dinnerOn(plans: Plan[], date: string): { plan: Plan; slot: Slot } | null {
+export function dinnerOn(plans: Plan[], date: string): { plan: Plan; dinner: Dinner } | null {
   for (const plan of plans) {
-    const slot = plan.slots.find((s) => s.date === date)
-    if (slot) return { plan, slot }
+    const dinner = plan.dinners.find((s) => s.date === date)
+    if (dinner) return { plan, dinner }
   }
   return null
 }
 
 /** Other plans' dinners from a week before to a week after these dates, as kept dinners the planner must not change. */
-export function contextFor(plans: Plan[], dates: string[], except: string | null, drop: string[] = []): Slot[] {
+export function contextFor(plans: Plan[], dates: string[], except: string | null, drop: string[] = []): Dinner[] {
   if (!dates.length) return []
   const sorted = [...dates].sort()
   const from = dayNo(sorted[0]) - NEIGHBOUR_DAYS
@@ -64,9 +67,9 @@ export function contextFor(plans: Plan[], dates: string[], except: string | null
   const skip = new Set([...dates, ...drop])
   return plans
     .filter((p) => p.id !== except)
-    .flatMap((p) => p.slots)
+    .flatMap((p) => p.dinners)
     .filter((s) => s.day >= from && s.day <= to && !skip.has(s.date))
-    .map((s) => ({ ...s, locked: true }))
+    .map((s) => ({ ...s, kept: true }))
 }
 
 export type DateChoice = { date: string; taken: { dish: string | null; ready: boolean; past: boolean } | null; skipped: boolean }
@@ -77,7 +80,7 @@ export function dateStrip(plans: Plan[], from: string, days: number, today: stri
     const hit = dinnerOn(plans, date)
     return {
       date,
-      taken: hit ? { dish: hit.slot.main?.name ?? null, ready: hit.plan.status === 'locked', past: isPast(date, today) } : null,
+      taken: hit ? { dish: hit.dinner.main?.name ?? null, ready: isReady(hit.plan), past: isPast(date, today) } : null,
       skipped: !hit && isSkipped(plans, date),
     }
   })
@@ -87,7 +90,7 @@ export function dateStrip(plans: Plan[], from: string, days: number, today: stri
 export const isPickable = (c: DateChoice) => !c.skipped && (!c.taken || (!c.taken.ready && !c.taken.past))
 
 export function ratedCount(plan: Plan): { rated: number; total: number } {
-  const mains = plan.slots.filter((s) => s.main)
+  const mains = plan.dinners.filter((s) => s.main)
   return { rated: mains.filter((s) => !needsRating(s)).length, total: mains.length }
 }
 
@@ -100,13 +103,13 @@ export function chunkRows(rows: PlanRow[], size: number): PlanRow[][] {
   let current: PlanRow[] = []
   let dinners = 0
   for (const row of rows) {
-    if (row.slot && dinners === size) {
+    if (row.dinner && dinners === size) {
       out.push(current)
       current = []
       dinners = 0
     }
     current.push(row)
-    if (row.slot) dinners++
+    if (row.dinner) dinners++
   }
   if (current.length) out.push(current)
   return out

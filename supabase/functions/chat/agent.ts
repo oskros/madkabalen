@@ -1,7 +1,7 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayRefs, editsSince, EXCLUDE_MAX, historyDishes, historyText, hostOf,
   isPescetarian, planSummary, ratingsText, recipeLine, replaceDish, rowIds, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, dinnerRecipeIds, withoutOffSources,
-  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
+  type Change, type ChatLine, type Dinner, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, presetGroups, rulesText } from './diet.ts'
@@ -19,7 +19,7 @@ export const TOOL_TEXT_MAX = 200_000
 const DATA_TOOLS = new Set(['read_list', 'recipe_details', 'recipe_ratings'])
 const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)|fisk|laks|torsk|rejer|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos/
 
-export type SlotRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
+export type DinnerRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
 export type Neighbour = { date: string; main_id: string | null }
 export type PlanSettings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
@@ -143,7 +143,7 @@ export type Converse = {
   db: Db
   client: Client
   planId: string | null
-  slots: SlotRow[]
+  slots: DinnerRow[]
   today: string
   neighbours?: Neighbour[]
   text: string
@@ -159,7 +159,7 @@ export type Converse = {
   onStatus?: (text: string) => void
 }
 
-export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; extras: Extra[]; turns: number; dinners: Day[] }> {
+export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; extras: Extra[]; turns: number; dinners: Dinner[] }> {
   const { usage } = ctx
   const slots = ctx.slots.slice(0, SLOTS_MAX)
   const settings: PlanSettings = { ...ctx.settings, avoid: textList(ctx.settings.avoid), include: textList(ctx.settings.include), freezer: textList(ctx.settings.freezer) }
@@ -173,12 +173,12 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   if (cardsError) throw cardsError
   const cardById = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
   const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
-  const original: Day[] = slots.map((s) => ({
+  const original: Dinner[] = slots.map((s) => ({
     date: s.date, locked: s.locked, past: s.date < ctx.today,
     main: s.main_id ? byId.get(s.main_id) ?? null : null,
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
   }))
-  const dinners: Day[] = original.map((d) => ({ ...d }))
+  const dinners: Dinner[] = original.map((d) => ({ ...d }))
   const need = clampDiet({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 }, slots.length)
   const found = new Map<string, Found>()
   const allergyFree = async (dishes: Dish[]): Promise<Dish[]> => {
@@ -384,7 +384,7 @@ export function tidyReply(text: string): string {
   return text.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1200)
 }
 
-export async function persist(db: Db, planId: string, dinners: Day[], changes: Change[]) {
+export async function persist(db: Db, planId: string, dinners: Dinner[], changes: Change[]) {
   for (const c of changes) {
     const d = dinners.find((x) => x.date === c.date)!
     const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, locked: false } : { side_id: c.recipe_id, locked: false }

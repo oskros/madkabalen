@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { dateAt, dropDates, dropText, edgeScroll, offsets, scrolled, within, type Box } from './dinnerDrag'
 import { dinner, plan } from './testFixtures'
 
-const slot = (date: string, name: string) => dinner(date, name)
+const dinnerAt = (date: string, name: string) => dinner(date, name)
 
 const today = '2026-12-08'
 // Sun 6 to Sat 12 with Thursday 10 skipped, then a ready plan from Sun 13
-const a = plan('a', [slot('2026-12-06', 'A'), slot('2026-12-07', 'B'), slot('2026-12-08', 'C'), slot('2026-12-09', 'D'), slot('2026-12-11', 'E'), slot('2026-12-12', 'F')])
-const next = plan('n', [slot('2026-12-13', 'X')], 'locked')
+const a = plan('a', [dinnerAt('2026-12-06', 'A'), dinnerAt('2026-12-07', 'B'), dinnerAt('2026-12-08', 'C'), dinnerAt('2026-12-09', 'D'), dinnerAt('2026-12-11', 'E'), dinnerAt('2026-12-12', 'F')])
+const next = plan('n', [dinnerAt('2026-12-13', 'X')], 'locked')
 
 describe('dropDates', () => {
   it('offers the other dinners and free days in the plan from today on, not past days or the next plan', () => {

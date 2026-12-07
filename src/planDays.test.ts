@@ -1,12 +1,12 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { fillPlan, neighbours, setDates, settingsRepairs } from './planner'
-import { defaultPlanSettings, type Recipe, type PlanSettings, type Slot } from './types'
+import { defaultPlanSettings, type Recipe, type PlanSettings, type Dinner } from './types'
 
 const r = (id: string, extra: Partial<Recipe> = {}) =>
   ({ id, name: id, active_minutes: 30, is_vegetarian: false, is_vegan: false, is_pescetarian: false, proteins: [], heroes: [], ingredient_names: [], ...extra }) as Recipe
-const week = (locked: boolean[]): Slot[] => locked.map((l, i) => ({ day: i + 1, date: fromDayNo(i + 1), main: r(`m${i + 1}`), side: null, locked: l }))
-const mains = (slots: Slot[]) => slots.map((s) => `${s.day}:${s.main?.id ?? '-'}${s.locked ? '*' : ''}`)
+const week = (kept: boolean[]): Dinner[] => kept.map((l, i) => ({ day: i + 1, date: fromDayNo(i + 1), main: r(`m${i + 1}`), side: null, kept: l }))
+const mains = (dinners: Dinner[]) => dinners.map((s) => `${s.day}:${s.main?.id ?? '-'}${s.kept ? '*' : ''}`)
 const days = (set: Set<number>) => [...set].sort()
 
 describe('setDates', () => {
@@ -19,11 +19,11 @@ describe('setDates', () => {
 })
 
 describe('neighbours', () => {
-  const at = (day: number, protein: string): Slot => ({ day, date: fromDayNo(day), main: r(`m${day}`, { proteins: [protein] }), side: null, locked: false })
+  const at = (day: number, protein: string): Dinner => ({ day, date: fromDayNo(day), main: r(`m${day}`, { proteins: [protein] }), side: null, kept: false })
   it('counts the dinners just before and after, across a skipped day', () => {
-    const slots = [at(1, 'a'), at(3, 'b'), at(4, 'c'), at(9, 'd')]
-    expect(neighbours(slots, 3).map((s) => s.day)).toEqual([1, 4])
-    expect(neighbours(slots, 2).map((s) => s.day)).toEqual([1, 3])
+    const dinners = [at(1, 'a'), at(3, 'b'), at(4, 'c'), at(9, 'd')]
+    expect(neighbours(dinners, 3).map((s) => s.day)).toEqual([1, 4])
+    expect(neighbours(dinners, 2).map((s) => s.day)).toEqual([1, 3])
   })
   it('does not count a dinner three or more days away', () => {
     expect(neighbours([at(1, 'a'), at(4, 'b')], 4)).toEqual([])
@@ -32,11 +32,11 @@ describe('neighbours', () => {
 
 describe('settingsRepairs', () => {
   const base: PlanSettings = { ...defaultPlanSettings, days: 4, maxMinutes: null, vegDays: 1, veganDays: 0, pescDays: 0, avoid: [], include: [] }
-  const plan = (): Slot[] => [
-    { day: 1, date: fromDayNo(1), main: r('veg', { is_vegetarian: true }), side: null, locked: false },
-    { day: 2, date: fromDayNo(2), main: r('slow', { active_minutes: 60 }), side: r('s2'), locked: false },
-    { day: 3, date: fromDayNo(3), main: r('pinned-slow', { active_minutes: 70 }), side: null, locked: true },
-    { day: 4, date: fromDayNo(4), main: r('meat'), side: r('s4'), locked: false },
+  const plan = (): Dinner[] => [
+    { day: 1, date: fromDayNo(1), main: r('veg', { is_vegetarian: true }), side: null, kept: false },
+    { day: 2, date: fromDayNo(2), main: r('slow', { active_minutes: 60 }), side: r('s2'), kept: false },
+    { day: 3, date: fromDayNo(3), main: r('pinned-slow', { active_minutes: 70 }), side: null, kept: true },
+    { day: 4, date: fromDayNo(4), main: r('meat'), side: r('s4'), kept: false },
   ]
   const none = new Set<string>()
 
@@ -71,9 +71,9 @@ describe('settingsRepairs', () => {
 describe('planning next to other plans', () => {
   it('spaces proteins and avoids repeats against the dinners of the plan before', () => {
     const chicken = r('kylling-1', { proteins: ['kylling'] })
-    const before: Slot = { day: 1, date: fromDayNo(1), main: chicken, side: null, locked: true }
+    const before: Dinner = { day: 1, date: fromDayNo(1), main: chicken, side: null, kept: true }
     const pools = { mains: [chicken, r('kylling-2', { proteins: ['kylling'] }), r('laks', { proteins: ['laks'] })], veg: [], sides: [] }
-    const [first] = fillPlan([{ day: 2, date: fromDayNo(2), main: null, side: null, locked: false }], pools, { ...defaultPlanSettings, days: 1 }, new Set(), [before])
+    const [first] = fillPlan([{ day: 2, date: fromDayNo(2), main: null, side: null, kept: false }], pools, { ...defaultPlanSettings, days: 1 }, new Set(), [before])
     expect(first.main?.id).toBe('laks')
   })
 })

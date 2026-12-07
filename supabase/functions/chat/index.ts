@@ -2,7 +2,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
 import { NEIGHBOUR_DAYS, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
-import { converse, NEIGHBOURS_MAX, persist, Refused, SLOTS_MAX, TooLong, type Neighbour, type SlotRow } from './agent.ts'
+import { converse, NEIGHBOURS_MAX, persist, Refused, SLOTS_MAX, TooLong, type Neighbour, type DinnerRow } from './agent.ts'
 import type { Db } from './apptools.ts'
 import { budgetFrom, DINNER_DEFAULT, fitChanges, MAX_BODY, MAX_TEXT, parseContext, readBody, storedContext, textList, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
@@ -86,7 +86,7 @@ async function handle(req: Request, cors: Cors, json: Reply) {
   if (!text) return json(400, { error: 'Skriv en besked.' })
   const db = userDb as unknown as Db
 
-  let slots: SlotRow[] = []
+  let slots: DinnerRow[] = []
   let neighbours: Neighbour[] = []
   let planSettings: Record<string, unknown> = {}
   if (ctx.planId) {
@@ -98,7 +98,7 @@ async function handle(req: Request, cors: Cors, json: Reply) {
       planSettings = { ...(plan.settings ?? {}), freezer: plan.freezer ?? [] }
       const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', ctx.planId).order('date').limit(SLOTS_MAX)
       if (slotsError) throw slotsError
-      slots = (slotRows ?? []) as SlotRow[]
+      slots = (slotRows ?? []) as DinnerRow[]
       if (slots.length) {
         const { data: near, error: nearError } = await userDb.from('plan_slots').select('date, main_id').neq('plan_id', ctx.planId)
           .gte('date', addDays(slots[0].date, -NEIGHBOUR_DAYS)).lte('date', addDays(slots[slots.length - 1].date, NEIGHBOUR_DAYS)).order('date').limit(NEIGHBOURS_MAX)
