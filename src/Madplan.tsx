@@ -26,7 +26,7 @@ import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './da
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
-import { reorderMoves } from './adjust'
+import { dayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
 import './lists.css'
@@ -615,7 +615,12 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
       })}
 
       {draft && plan.id && (
-        <button className="link-btn with-icon more-days" disabled={busy} onClick={() => onTell(state.moreDays(plan.id!))}><Plus />Flere dage</button>
+        <div className="more-days">
+          {dayBefore(state.plans, plan, today) && (
+            <button className="link-btn with-icon" disabled={busy} onClick={() => onTell(state.earlierDay(plan.id!))}><Plus />Dagen før</button>
+          )}
+          <button className="link-btn with-icon" disabled={busy} onClick={() => onTell(state.moreDays(plan.id!))}><Plus />Flere dage</button>
+        </div>
       )}
 
       <p className="sr-only" role="status">{said}</p>

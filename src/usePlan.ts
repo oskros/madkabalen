@@ -278,6 +278,12 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
     return applyAdjusted(plan, adjust.moreDays(plansRef.current, plan, 1, todayIn()))
   }
 
+  const earlierDay = (planId: string) => {
+    const plan = byId(planId)
+    if (!plan) return null
+    return applyAdjusted(plan, adjust.earlierDay(plansRef.current, plan, todayIn()))
+  }
+
   const toggleLock = (day: number) => {
     const plan = planOf(day)
     return plan && run(() => persist({ ...plan, slots: plan.slots.map((s) => (s.day === day ? { ...s, locked: !s.locked } : s)) }))
@@ -350,7 +356,7 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
 
   return {
     plans, loaded, busy, error, swapped,
-    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
+    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, earlierDay, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
     reload: () => run(load),
   }
 }

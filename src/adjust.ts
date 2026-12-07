@@ -122,6 +122,20 @@ export function moreDays(plans: Plan[], plan: Plan, n: number, today: string): A
   return addDates(plans, plan, blocked < 0 ? dates : dates.slice(0, blocked), today)
 }
 
+/** The date right before the plan's first dinner, when it is still ahead and no other plan has a dinner on it. */
+export function dayBefore(plans: Plan[], plan: Plan, today: string): string | null {
+  const first = firstDate(plan)
+  if (!first || plan.status !== 'draft') return null
+  const date = addDays(first, -1)
+  return date >= today && !dinnerOn(plans, date) ? date : null
+}
+
+export function earlierDay(plans: Plan[], plan: Plan, today: string): Adjusted {
+  const date = dayBefore(plans, plan, today)
+  if (!date) return { refused: 'Kan ikke tilføje en dag før.' }
+  return addDates(plans, plan, [date], today)
+}
+
 export const removeDinner = (plan: Plan, date: string): Slot[] => plan.slots.filter((s) => s.date !== date)
 
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
