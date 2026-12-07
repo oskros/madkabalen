@@ -44,7 +44,7 @@ function logError(what: string, e: unknown) {
 }
 
 function failure(e: unknown): { status: number; error: string } {
-  if (e instanceof TooLong) return { status: 422, error: 'Der er for meget at læse for Claude.' }
+  if (e instanceof TooLong) return { status: 422, error: 'Der er for meget at læse for Sous.' }
   if (e instanceof Refused) return { status: 422, error: 'Claude ville ikke svare på det. Prøv at skrive det anderledes.' }
   if (e instanceof Anthropic.RateLimitError) return { status: 503, error: 'Claude har travlt. Prøv igen om lidt.' }
   if (e instanceof Anthropic.AuthenticationError) return { status: 500, error: 'Claude er ikke sat op endnu.' }
