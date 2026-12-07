@@ -190,6 +190,7 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
       {household.llm_enabled && (
         <Chat
+          onOpen={() => setShowNotifs(false)}
           place={{
             tab,
             listId: chatList?.id ?? null,

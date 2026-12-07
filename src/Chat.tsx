@@ -227,9 +227,10 @@ export type ChatProps = {
   onShowList: (listId: string) => void
   onShowSettings: () => void
   onOpenRecipe: (card: RecipeCard) => void
+  onOpen?: () => void
 }
 
-export function Chat({ place, slots, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe }: ChatProps) {
+export function Chat({ place, slots, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe, onOpen }: ChatProps) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
@@ -335,7 +336,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
 
   if (!open) {
     return (
-      <button className={`chat-fab${away.hidden ? ' away' : ''}`} aria-label="Spørg Claude" onFocus={away.show} onClick={() => setOpen(true)}>
+      <button className={`chat-fab${away.hidden ? ' away' : ''}`} aria-label="Spørg Claude" onFocus={away.show} onClick={() => { onOpen?.(); setOpen(true) }}>
         <Spark />
       </button>
     )
