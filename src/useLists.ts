@@ -234,7 +234,7 @@ export function useLists(householdId: string) {
       const row: ListItem = {
         id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,
         key: picked?.key ?? '', category: known?.category ?? picked?.category ?? 'other', position: Date.now() / 1000,
-        checked_at: null, checked_by: null, added_by: people.me, created_at: now(), plan_id: null, plan_day: null,
+        checked_at: null, checked_by: null, added_by: people.me, created_at: now(), plan_id: null, plan_day: null, plan_date: null,
         recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null,
       }
       run([{ type: 'insert', table: 'list_items', id: row.id, row }])
@@ -325,7 +325,9 @@ async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean>
 export function usePlanFeed(plan: Plan | null, items: Item[], dishOf: Map<number, string>, frozen: Set<string>, loaded: boolean, past: boolean, onChange: () => void) {
   const planId = plan?.id ?? null
   const locked = plan?.status === 'locked'
-  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf, frozen) : null), [planId, locked, loaded, items, dishOf, frozen])
+  const slots = plan?.slots
+  const dateOf = useMemo(() => new Map((slots ?? []).flatMap((s) => (s.date ? [[s.day, s.date] as const] : []))), [slots])
+  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf, dateOf, frozen) : null), [planId, locked, loaded, items, dishOf, dateOf, frozen])
   const signature = JSON.stringify(wanted)
   const changed = useRef(onChange)
   changed.current = onChange

@@ -6,7 +6,7 @@ function item(over: Partial<ListItem>): ListItem {
   return {
     id: crypto.randomUUID(), list_id: 'L', name: 'Mælk', qty: null, unit: null, amount_text: null, note: null, key: 'mælk',
     category: 'dairy', position: 0, checked_at: null, checked_by: null, added_by: 'me', created_at: '2026-12-06T10:00:00Z',
-    plan_id: null, plan_day: null, recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null,
+    plan_id: null, plan_day: null, plan_date: null, recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null,
     merged_into_key: null, merged_into_name: null, ...over,
   }
 }
@@ -68,16 +68,16 @@ describe('rows', () => {
 
 describe('reconcile', () => {
   const line = (over: Partial<PlanLine>): PlanLine => ({
-    plan_id: 'P', plan_day: 1, key: 'mælk', name: 'Mælk', category: 'dairy', qty: 5, unit: 'dl', amount_text: null, note: 'dag 1: Pandekager', ...over,
+    plan_id: 'P', plan_day: 1, plan_date: '2026-12-07', key: 'mælk', name: 'Mælk', category: 'dairy', qty: 5, unit: 'dl', amount_text: null, note: 'dag 1: Pandekager', ...over,
   })
-  const planned = (over: Partial<ListItem>) => item({ plan_id: 'P', plan_day: 1, qty: 5, unit: 'dl', note: 'dag 1: Pandekager', ...over })
+  const planned = (over: Partial<ListItem>) => item({ plan_id: 'P', plan_day: 1, plan_date: '2026-12-07', qty: 5, unit: 'dl', note: 'dag 1: Pandekager', ...over })
   it('adds what the plan needs', () => {
     expect(reconcile('P', [line({})], []).insert).toHaveLength(1)
   })
   it('keeps one row per ingredient for the whole week', () => {
     const r = reconcile('P', [line({ plan_day: 1, qty: 1, unit: 'l', note: 'dag 1 og 4: Pandekager, Grød' })], [planned({})])
     expect(r.insert).toHaveLength(0)
-    expect(r.update).toEqual([{ id: expect.any(String), patch: { qty: 1, unit: 'l', amount_text: null, note: 'dag 1 og 4: Pandekager, Grød', plan_day: 1 } }])
+    expect(r.update).toEqual([{ id: expect.any(String), patch: { qty: 1, unit: 'l', amount_text: null, note: 'dag 1 og 4: Pandekager, Grød', plan_day: 1, plan_date: '2026-12-07' } }])
   })
   it('removes what a swapped dish no longer needs, unless it was bought', () => {
     const open = planned({ key: 'fløde' })
@@ -86,7 +86,7 @@ describe('reconcile', () => {
   })
   it('updates amounts when the household grows', () => {
     const have = planned({})
-    expect(reconcile('P', [line({ qty: 7 })], [have]).update).toEqual([{ id: have.id, patch: { qty: 7, unit: 'dl', amount_text: null, note: 'dag 1: Pandekager', plan_day: 1 } }])
+    expect(reconcile('P', [line({ qty: 7 })], [have]).update).toEqual([{ id: have.id, patch: { qty: 7, unit: 'dl', amount_text: null, note: 'dag 1: Pandekager', plan_day: 1, plan_date: '2026-12-07' } }])
   })
   it('does not bring back something cleared from the list', () => {
     expect(reconcile('P', [line({})], [planned({ cleared_at: '2026-12-06T12:00:00Z' })]).insert).toHaveLength(0)
@@ -151,10 +151,11 @@ describe('planLines', () => {
   const line = (recipe_id: string, i: number, raw: string, name: string, category = 'vegetable'): Line => ({
     recipe_id, ingredient_index: i, raw, name, category, parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4',
   })
-  const week = (lines: Line[]) => planLines('P', buildList(lines, 4, new Map([['a', 1], ['b', 5], ['c', 2]])), dishOf)
+  const dateOf = new Map([[1, '2026-12-07'], [2, '2026-12-08'], [5, '2026-12-11']])
+  const week = (lines: Line[]) => planLines('P', buildList(lines, 4, new Map([['a', 1], ['b', 5], ['c', 2]])), dishOf, dateOf)
   it('makes one line per ingredient for the week, labelled with its days and dishes', () => {
     const [l] = week([line('a', 0, '2 løg', 'løg'), line('b', 0, '1 løg', 'løg')])
-    expect(l).toMatchObject({ plan_day: 1, key: 'løg', name: 'Løg', qty: 3, unit: null, amount_text: null, note: 'dag 1 og 5: Paneret torsk, Grønne deller' })
+    expect(l).toMatchObject({ plan_day: 1, plan_date: '2026-12-07', key: 'løg', name: 'Løg', qty: 3, unit: null, amount_text: null, note: 'dag 1 og 5: Paneret torsk, Grønne deller' })
   })
   it('buys a spoonful of dill and a few stems as part of one bundle', () => {
     const [dill] = week([line('a', 0, '1 spsk hakket dild', 'dild'), line('b', 0, '4 stilke dild', 'dild')])
@@ -233,13 +234,13 @@ describe('families', () => {
   })
 
   it('keeps the merge when the plan changes amounts, and brings a new variety in unmerged', () => {
-    const merged = beef({ plan_day: 4, merged_into_key: 'cherrytomat', merged_into_name: 'Cherrytomater' })
+    const merged = beef({ plan_day: 4, plan_date: '2026-12-10', merged_into_key: 'cherrytomat', merged_into_name: 'Cherrytomater' })
     const wanted: PlanLine[] = [
-      { plan_id: 'P', plan_day: 4, key: 'bøftomat', name: 'Bøftomater', category: 'vegetable', qty: 3, unit: null, amount_text: null, note: 'dag 4' },
-      { plan_id: 'P', plan_day: 5, key: 'tomat', name: 'Tomater', category: 'vegetable', qty: 4, unit: null, amount_text: null, note: 'dag 5' },
+      { plan_id: 'P', plan_day: 4, plan_date: '2026-12-10', key: 'bøftomat', name: 'Bøftomater', category: 'vegetable', qty: 3, unit: null, amount_text: null, note: 'dag 4' },
+      { plan_id: 'P', plan_day: 5, plan_date: '2026-12-11', key: 'tomat', name: 'Tomater', category: 'vegetable', qty: 4, unit: null, amount_text: null, note: 'dag 5' },
     ]
     const r = reconcile('P', wanted, [merged])
-    expect(r.update).toEqual([{ id: merged.id, patch: { qty: 3, unit: null, amount_text: null, note: 'dag 4', plan_day: 4 } }])
+    expect(r.update).toEqual([{ id: merged.id, patch: { qty: 3, unit: null, amount_text: null, note: 'dag 4', plan_day: 4, plan_date: '2026-12-10' } }])
     expect(r.insert.map((i) => i.key)).toEqual(['tomat'])
     expect(r.insert[0]).not.toHaveProperty('merged_into_key')
   })
