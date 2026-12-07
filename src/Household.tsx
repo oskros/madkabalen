@@ -363,12 +363,12 @@ function FrozenFish({ household, onChange }: { household: H; onChange: () => voi
     <>
       <div className="group-head"><h3>Indkøb</h3></div>
       <div className="group">
-        <label className="row switch-line" htmlFor="frozen-switch">
+        <div className="row switch-line">
           <span>
             <InfoTitle id="frozen" title="Fisk fra frost" info="Laks, torsk, sej og rejer på frost. Påmindelse om at tø dem op." onToggle={setInfo} />
           </span>
           <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby={infoTitleId('frozen')} aria-describedby={info ? infoTextId('frozen') : undefined} checked={on} onChange={(e) => save(e.target.checked)} />
-        </label>
+        </div>
       </div>
       {failed && <SaveError />}
     </>

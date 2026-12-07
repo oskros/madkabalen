@@ -34,9 +34,57 @@
 .day.gap .day-num { color: var(--muted); }
 .gap-text { font-size: 0.86rem; }
 
-.plan-cards { padding-bottom: 0; }
-.plan-cards .list-card-open { padding-right: 16px; }
-.plan-card-count { font-size: 0.86rem; color: var(--muted); }
+/* overview: one row per plan, its dinners as a strip */
+.plan-rows { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.plan-row { min-width: 0; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; }
+.plan-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; padding: 12px 10px 8px 16px; color: inherit; text-decoration: none; border-radius: 11px 11px 0 0; }
+.plan-row-title { display: inline-flex; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: 750; letter-spacing: -0.01em; }
+.plan-row-title strong { font-weight: inherit; }
+.plan-row-notes { order: 3; flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 0.86rem; color: var(--muted); }
+.plan-row-notes:empty { display: none; }
+.plan-row-go { order: 2; margin-left: auto; display: inline-flex; color: var(--muted); }
+.plan-row-go svg { width: 20px; height: 20px; }
+.plan-strip { list-style: none; margin: 0; padding: 0 8px 8px; display: grid; }
+.strip-dinner {
+  display: grid; grid-template-columns: 4.4rem minmax(0, 1fr); align-items: center; gap: 8px; padding: 5px 8px;
+  border-radius: 8px; color: inherit; text-decoration: none; font-size: 0.9rem;
+}
+.strip-when { color: var(--muted); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.strip-dish { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.strip-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cat); }
+.strip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip-dinner.done .strip-name { color: var(--muted); }
+.strip-dinner.today { background: color-mix(in srgb, var(--selected) 12%, var(--raised)); }
+.strip-dinner.today .strip-when { color: var(--ink); font-weight: 750; }
+.plan-rows.past { gap: 8px; }
+.plan-rows.past .plan-row { background: color-mix(in srgb, var(--raised) 45%, var(--paper)); }
+.plan-rows.past .plan-row-title { font-size: 1rem; font-weight: 700; }
+.plan-row-head:focus-visible, .strip-dinner:focus-visible { outline-offset: -2px; }
+@media (hover: hover) {
+  .plan-row:has(.plan-row-head:hover) { border-color: var(--muted); }
+  .plan-row-head:hover .plan-row-title strong, .strip-dinner:hover .strip-name { text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (min-width: 760px) {
+  .plan-row-head { padding: 14px 12px 10px 18px; }
+  .plan-row-notes { order: 0; flex-basis: auto; margin-left: 4px; }
+  .plan-strip { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; padding: 2px 18px 18px; }
+  .strip-dinner {
+    height: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 4px; padding: 8px 10px 10px;
+    border: 1px solid var(--line); border-top: 3px solid var(--cat-edge); border-radius: 10px;
+    background: color-mix(in srgb, var(--paper) 35%, var(--raised));
+  }
+  .strip-dot { display: none; }
+  .strip-name { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; font-weight: 600; }
+  .strip-dinner.done .strip-name { font-weight: 500; }
+  .strip-dinner.today { border-color: color-mix(in srgb, var(--selected) 55%, var(--line)); border-top-color: var(--cat-edge); }
+  .strip-dinner.today .strip-when {
+    align-self: flex-start; padding: 0 8px; border-radius: 999px; font-size: 0.76rem; background: var(--selected); color: var(--on-selected);
+  }
+  .plan-rows.past .strip-dinner { background: transparent; }
+  .plan-rows.past .plan-strip { padding-bottom: 14px; }
+  .plan-rows.past .strip-name { font-size: 0.84rem; }
+}
+.gone-page { margin-top: 18px; }
 .plan-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--beet); }
 .new-plan { margin-top: 26px; }
 @media (min-width: 760px) { .new-plan { justify-content: flex-start; } .new-plan .btn { flex: 0 0 auto; } }
@@ -84,7 +132,7 @@
 /* past plans */
 .past-plans { margin-top: 28px; padding-bottom: 88px; }
 .past-title { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--muted); }
-.past-plans .plan-cards { margin-top: 10px; }
+.past-plans .plan-rows { margin-top: 10px; }
 .past-more { margin-top: 12px; }
 @media (min-width: 760px) { .past-plans { padding-bottom: 24px; } }
 .remove-dinner { margin-top: 12px; }

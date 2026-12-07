@@ -494,7 +494,7 @@ export function release(planId: string, existing: ListItem[]): string[] {
     .map((i) => i.id)
 }
 
-export type ListView = { kind: 'loading' } | { kind: 'overview' } | { kind: 'list'; list: ShoppingList }
+export type ListView = { kind: 'loading' } | { kind: 'overview' } | { kind: 'missing' } | { kind: 'list'; list: ShoppingList }
 
 export function listView(lists: ShoppingList[], param: string | undefined, loaded: boolean, planList: string, autoOpen = true): ListView {
   if (param === planList) {
@@ -503,7 +503,7 @@ export function listView(lists: ShoppingList[], param: string | undefined, loade
   }
   const asked = param ? lists.find((l) => l.id === param) : undefined
   if (asked) return { kind: 'list', list: asked }
-  if (param && !loaded) return { kind: 'loading' }
+  if (param) return { kind: loaded ? 'missing' : 'loading' }
   if (autoOpen && lists.length === 1) return { kind: 'list', list: lists[0] }
   return { kind: lists.length === 0 && !loaded ? 'loading' : 'overview' }
 }

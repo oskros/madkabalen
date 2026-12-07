@@ -1,18 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { BackCloses } from './Sheet'
 import * as api from './api'
-import type { Budget, ChatChange, ChatMessage } from './api'
-import { Arrow, Close, Send, Spark } from './icons'
+import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
+import { isPlanChange } from './api'
+import { Arrow, Clock, Close, Send, Spark } from './icons'
 import { budgetLeftPct } from '../supabase/functions/chat/logic'
-import { undoState } from './chatUndo'
+import type { ListChange, RecipeCard, SettingChange } from '../supabase/functions/chat/context'
+import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
+import { diets, foodGroups } from './diet'
+import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
+import { useAskTick } from './chatBus'
 import { nextFab, type FabScroll } from './fabScroll'
 import { wideQuery } from './media'
 import { displayName } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
+import type { ListItem } from './lists'
 import type { Slot } from './types'
-
-const suggestions = ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']
 const desktop = () => window.matchMedia(wideQuery).matches
+const tabTitle: Record<ChatPlace['tab'], string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
+const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : tabTitle[p.tab])
 
 function useKeyboardInset(panel: RefObject<HTMLElement | null>, open: boolean) {
   useEffect(() => {
@@ -106,43 +112,127 @@ function useDragToClose(panel: RefObject<HTMLElement | null>, close: () => void)
   return { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp }
 }
 
-function ChangeCard({ change, slots, busy, onUndo, onShow }: {
-  change: ChatChange
+function UndoTail({ state, busy, onUndo }: { state: SimpleUndoState | { kind: 'kept' }; busy: boolean; onUndo: () => void }) {
+  if (state.kind === 'undo') return <button type="button" className="change-undo" disabled={busy} onClick={onUndo}>Fortryd</button>
+  if (state.kind === 'undone') return <span className="change-note">Fortrudt</span>
+  if (state.kind === 'changed') return <span className="change-note">Ændret siden</span>
+  return null
+}
+
+function PlanCard({ change, slots, elsewhere, gone, busy, onUndo, onShow }: {
+  change: PlanChange
   slots: Slot[]
+  elsewhere: boolean
+  gone: boolean
   busy: boolean
   onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
-  onShow: (day: number) => void
+  onShow: (day: number | null) => void
 }) {
-  const state = undoState(change, slots)
-  const day = state.kind === 'undo' || state.kind === 'kept' ? state.day : change.date ? dayNo(change.date) : null
+  const state = elsewhere || gone ? { kind: 'kept' as const, day: null } : undoState(change, slots)
+  const day = state.kind === 'undo' || (state.kind === 'kept' && state.day !== null) ? state.day : change.date ? dayNo(change.date) : null
   const side = change.part === 'side'
   const label = day !== null ? `${dayHeading(fromDayNo(day))}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : ''
+  const body = (
+    <>
+      <span className="change-day">{label}</span>
+      <span className="change-names">
+        {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
+        <span className="change-to">{displayName(change.to)}</span>
+      </span>
+    </>
+  )
+  if (gone) {
+    return (
+      <li className="change-card gone">
+        <div className="change-body">{body}</div>
+        <span className="change-note">Madplan slettet</span>
+      </li>
+    )
+  }
   return (
     <li className={`change-card ${state.kind}`}>
-      <button type="button" className="change-body" onClick={() => day !== null && onShow(day)}>
-        <span className="change-day">{label}</span>
-        <span className="change-names">
-          {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
-          <span className="change-to">{displayName(change.to)}</span>
-        </span>
-      </button>
-      {state.kind === 'undo' && (
-        <button type="button" className="change-undo" disabled={busy} onClick={() => onUndo(state.day, change.part, change.from_id!)}>Fortryd</button>
-      )}
-      {state.kind === 'undone' && <span className="change-note">Fortrudt</span>}
-      {state.kind === 'changed' && <span className="change-note">Ændret siden</span>}
+      <button type="button" className="change-body" onClick={() => onShow(day)}>{body}</button>
+      <UndoTail state={state} busy={busy} onUndo={() => state.kind === 'undo' && onUndo(state.day, change.part, change.from_id!)} />
     </li>
   )
 }
 
-export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
-  planId: string
+const listVerb: Record<ListChange['op'], string> = { add: 'Tilføjet', remove: 'Fjernet', check: 'Krydset af', uncheck: 'Mangler igen' }
+
+function ListCard({ change, items, busy, onUndo, onShow }: { change: ListChange; items: ListItem[]; busy: boolean; onUndo: (ops: ListUndoOp[]) => void; onShow: () => void }) {
+  const { state, ops } = listUndo(change, items)
+  return (
+    <li className={`change-card ${state.kind}`}>
+      <button type="button" className="change-body" onClick={onShow}>
+        <span className="change-day">{change.list}, {listVerb[change.op].toLowerCase()}</span>
+        <span className="change-names"><span className="change-to">{[...new Set(change.names)].join(', ')}</span></span>
+      </button>
+      <UndoTail state={state} busy={busy} onUndo={() => onUndo(ops)} />
+    </li>
+  )
+}
+
+function settingValue(field: string, v: unknown): string {
+  if (typeof v === 'boolean') return v ? 'Til' : 'Fra'
+  if (field === 'dinner_time' && typeof v === 'string') return v.replace(':', '.')
+  if (field === 'child_ages' && Array.isArray(v)) return v.length ? `${v.join(', ')} år` : 'Ingen'
+  if (field === 'diet') return diets.find((d) => d.value === v)?.label ?? String(v)
+  if (field === 'avoid_groups' && Array.isArray(v)) return v.length ? v.map((g) => foodGroups.find((f) => f.value === g)?.label ?? g).join(', ') : 'Intet'
+  if (Array.isArray(v)) return v.length ? v.join(', ') : 'Ingen'
+  return String(v)
+}
+
+function SettingCard({ change, household, busy, onUndo, onShow }: { change: SettingChange; household: Household; busy: boolean; onUndo: () => void; onShow: () => void }) {
+  const state = settingUndo(change, household as unknown as Record<string, unknown>)
+  return (
+    <li className={`change-card ${state.kind}`}>
+      <button type="button" className="change-body" onClick={onShow}>
+        <span className="change-day">{change.label}</span>
+        <span className="change-names">
+          <s>{settingValue(change.field, change.from)}</s><Arrow />
+          <span className="change-to">{settingValue(change.field, change.to)}</span>
+        </span>
+      </button>
+      <UndoTail state={state} busy={busy} onUndo={onUndo} />
+    </li>
+  )
+}
+
+function RecipeCards({ cards, onOpen }: { cards: RecipeCard[]; onOpen: (card: RecipeCard) => void }) {
+  return (
+    <ul className="chat-recipes">
+      {cards.map((c) => (
+        <li key={c.id}>
+          <button type="button" className="chat-recipe" onClick={() => onOpen(c)}>
+            <span className="chat-recipe-name">{displayName(c.name)}</span>
+            <span className="chat-recipe-meta">
+              {c.minutes ? <span className="time"><Clock />{c.minutes} min</span> : null}
+              {c.host && <span className="source">{c.host}</span>}
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export type ChatProps = {
+  place: ChatPlace
   slots: Slot[]
+  items: ListItem[]
+  household: Household
   busy: boolean
   onChanged: (changes: ChatChange[]) => Promise<void>
-  onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
-  onShow: (day: number) => void
-}) {
+  onUndoPlan: (day: number, part: 'main' | 'side', recipeId: string) => void
+  onUndoList: (ops: ListUndoOp[]) => void
+  onUndoSetting: (change: SettingChange) => Promise<void>
+  onShowPlan: (planId: string | null, day: number | null) => void
+  onShowList: (listId: string) => void
+  onShowSettings: () => void
+  onOpenRecipe: (card: RecipeCard) => void
+}
+
+export function Chat({ place, slots, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe }: ChatProps) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
@@ -159,15 +249,16 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
   useKeyboardInset(panel, open)
   const away = useScrollAway(!open)
 
+  const ask = useAskTick()
+  const firstAsk = useRef(ask)
   useEffect(() => {
-    setMessages(null)
-    setError(null)
-  }, [planId])
+    if (ask !== firstAsk.current) setOpen(true)
+  }, [ask])
 
   useEffect(() => {
     if (!open || messages) return
     let live = true
-    Promise.all([api.chatMessages(planId), api.llmBudget()])
+    Promise.all([api.chatMessages(), api.llmBudget()])
       .then(([m, b]) => {
         if (!live) return
         atBottom.current = true
@@ -178,7 +269,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
     return () => {
       live = false
     }
-  }, [open, messages, planId])
+  }, [open, messages])
 
   useEffect(() => {
     if (open) atBottom.current = true
@@ -198,11 +289,16 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
 
   useEffect(() => {
     if (!open) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.scrim') && setOpen(false)
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      setOpen(false)
+    }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
   }, [open])
 
+  const notes = contextNotes(messages ?? [])
   const left = budget ? budgetLeftPct(budget.spent, budget.budget) : null
   const spent = left === 0
 
@@ -213,12 +309,12 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
     setStatus('Tænker…')
     setError(null)
     atBottom.current = true
-    const mine: ChatMessage = { id: `local-${Date.now()}`, role: 'user', content: message, changes: [], created_at: new Date().toISOString() }
+    const mine: ChatMessage = { id: `local-${Date.now()}`, role: 'user', content: message, changes: [], created_at: new Date().toISOString(), context: placeContext(place) }
     setMessages((m) => [...(m ?? []), mine])
     setText('')
     let res: api.ChatResult
     try {
-      res = await api.chat(planId, message, setStatus)
+      res = await api.chat(requestContext(place), message, setStatus)
     } catch (e) {
       setMessages((m) => (m ?? []).filter((x) => x.id !== mine.id))
       setText(message)
@@ -235,7 +331,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
     }
     setMessages((m) => [
       ...(m ?? []),
-      { id: `local-${Date.now()}-a`, role: 'assistant', content: res.reply, changes: res.changes, created_at: new Date().toISOString() },
+      { id: `local-${Date.now()}-a`, role: 'assistant', content: res.reply, changes: res.changes, created_at: new Date().toISOString(), context: placeContext(place) },
     ])
     setSending(false)
   }
@@ -255,6 +351,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
         <span className="chat-grip" aria-hidden="true" />
         <Spark />
         <h2>Spørg Claude</h2>
+        <span className="chat-where">{contextLabelOf(place)}</span>
         <button className="icon-btn quiet" aria-label="Luk" onClick={close}><Close /></button>
       </header>
 
@@ -270,9 +367,9 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
         {messages === null && !error && <p className="chat-hint">Henter samtalen…</p>}
         {messages?.length === 0 && !spent && (
           <div className="chat-intro">
-            <p>Skriv, hvad der skal ændres. Beholdte retter røres ikke.</p>
+            <p>{introFor(place)}</p>
             <div className="chat-chips">
-              {suggestions.map((s) => (
+              {suggestionsFor(place).map((s) => (
                 <button key={s} type="button" className="chip" onClick={() => {
                   setText(s)
                   field.current?.focus()
@@ -281,28 +378,56 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
             </div>
           </div>
         )}
-        {messages?.map((m) => (
-          <div key={m.id} className={`chat-msg ${m.role}`}>
-            <p>{m.content}</p>
-            {m.changes.length > 0 && (
-              <ul className="chat-changes">
-                {m.changes.map((c, i) => (
-                  <ChangeCard
-                    key={`${c.date ?? i}-${c.part}`}
-                    change={c}
-                    slots={slots}
-                    busy={busy || sending}
-                    onUndo={onUndo}
-                    onShow={(day) => {
+        {messages?.map((m, i) => {
+          const plan = m.changes.filter(isPlanChange)
+          const cards = m.changes.filter((c): c is RecipeCard => c.kind === 'recipe')
+          const others = m.changes.filter((c): c is ListChange | SettingChange => c.kind === 'list' || c.kind === 'setting')
+          const note = notes[i]
+          return (
+            <div key={m.id} className={`chat-msg ${m.role}`}>
+              {note && <span className="chat-note">{note}</span>}
+              <p>{m.content}</p>
+              {cards.length > 0 && <RecipeCards cards={cards} onOpen={(c) => {
+                close()
+                onOpenRecipe(c)
+              }} />}
+              {plan.length + others.length > 0 && (
+                <ul className="chat-changes">
+                  {plan.map((c, n) => {
+                    const planId = changePlan(m, c)
+                    const here = planId !== null && planId === place.planId
+                    return (
+                      <PlanCard
+                        key={`p-${c.date ?? n}-${c.part}`}
+                        change={c}
+                        slots={slots}
+                        elsewhere={!here}
+                        gone={planId === null}
+                        busy={busy || sending}
+                        onUndo={onUndoPlan}
+                        onShow={(day) => {
+                          close()
+                          onShowPlan(planId, here ? day : null)
+                        }}
+                      />
+                    )
+                  })}
+                  {others.map((c, n) => c.kind === 'list'
+                    ? <ListCard key={`l-${n}`} change={c} items={items} busy={busy || sending} onUndo={onUndoList} onShow={() => {
                       close()
-                      onShow(day)
-                    }}
-                  />
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
+                      onShowList(c.list_id)
+                    }} />
+                    : <SettingCard key={`s-${n}`} change={c} household={household} busy={busy || sending} onUndo={() => {
+                      onUndoSetting(c).catch((e) => setError(e instanceof Error ? e.message : String(e)))
+                    }} onShow={() => {
+                      close()
+                      onShowSettings()
+                    }} />)}
+                </ul>
+              )}
+            </div>
+          )
+        })}
         {sending && (
           <p className="chat-status" role="status"><span className="chat-pulse" aria-hidden="true" />{status}</p>
         )}
@@ -325,7 +450,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
           maxLength={500}
           disabled={sending || spent}
           aria-label="Besked til Claude"
-          placeholder={spent ? 'Prøv igen i morgen' : 'Skriv hvad der skal ændres…'}
+          placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {

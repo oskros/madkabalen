@@ -26,10 +26,6 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const view = listView(lists, open, loaded, planList, !browsing)
   const list = view.kind === 'list' ? view.list : undefined
   const fromOverview = useRef(false)
-  const stale = open !== undefined && open !== planList && view.kind !== 'loading' && list?.id !== open
-  useEffect(() => {
-    if (stale) location.replace('#lister')
-  }, [stale])
   const goBack = () => {
     setBrowsing(true)
     if (fromOverview.current) history.back()
@@ -136,6 +132,8 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
           title={list.name}
           sub={statusSub}
         />
+      ) : view.kind === 'missing' ? (
+        <PageHeader className="lists-head list-head" back={{ label: 'Alle lister', onClick: goBack }} title="Lister" />
       ) : (
         <PageHeader
           className="lists-head"
@@ -158,6 +156,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
 
       {error && <p className="error">{error}</p>}
       {view.kind === 'loading' && <p className="hint">Henter lister…</p>}
+      {view.kind === 'missing' && <p className="hint gone-page">Listen findes ikke længere.</p>}
 
       {view.kind === 'overview' && (
         <>
@@ -272,6 +271,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
             setSheet(null)
           }}
           onDelete={() => {
+            if (sheet.edit.id === open) location.replace('#lister')
             actions.deleteList(sheet.edit.id)
             setSheet(null)
           }}
