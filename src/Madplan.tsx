@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Calendar, Clock, Close, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
+import { Back, Calendar, Clock, Close, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
 import { displayName, host, minutes, startWhen, thawText } from './recipeText'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { useTimedValue } from './Toast'
@@ -27,6 +27,8 @@ import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './da
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { PastPlans } from './PastPlans'
+import { overviewHash, overviewParam, overviewRows, planHash, planView } from './planView'
+import './lists.css'
 import './madplan.css'
 
 const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
@@ -35,9 +37,11 @@ type SheetState = null | { settings: string } | { delete: string } | { create: t
 
 export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
-export function Madplan({ state, household, thaw = new Set(), openDinner, onOpened }: {
+export function Madplan({ state, household, open: param, pending = [], thaw = new Set(), openDinner, onOpened }: {
   state: PlansState
   household: Household
+  open?: string
+  pending?: Slot[]
   thaw?: Set<string>
   openDinner?: DinnerRequest | null
   onOpened?: () => void
@@ -45,6 +49,47 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
   const { plans, loaded, busy, error } = state
   const today = todayIn()
   const open = plans.filter((p) => isOpenPlan(p, today))
+  const version = plans.map((p) => `${p.id}:${p.status}:${p.slots.length}`).join()
+  const hasPast = useHasPast(plans, today, version)
+  const view = planView(open, param, loaded, today, hasPast)
+  const shown = view.kind === 'plan' ? view.plan : null
+  const fromOverview = useRef(false)
+  const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
+  useEffect(() => {
+    if (!redirect) return
+    history.replaceState(null, '', overviewHash)
+    fromOverview.current = true
+    location.hash = planHash(redirect)
+  }, [redirect])
+  const missing = view.kind === 'missing' ? view.to : null
+  useEffect(() => {
+    if (missing) location.replace(missing)
+  }, [missing])
+  useEffect(() => {
+    if (view.kind === 'overview') fromOverview.current = false
+  }, [view.kind])
+  const goBack = () => {
+    if (fromOverview.current) history.back()
+    else location.replace(overviewHash)
+  }
+  const [opening, setOpening] = useState<string | null>(null)
+  const created = opening ? open.find((p) => p.id && p.slots.some((s) => s.date === opening)) : undefined
+  useEffect(() => {
+    if (!created?.id) return
+    setOpening(null)
+    if (param === created.id || redirect === created.id) return
+    if (param === overviewParam) {
+      fromOverview.current = true
+      location.hash = planHash(created.id)
+    } else if (param === undefined) {
+      if (open.length < 2 && !hasPast) return
+      history.replaceState(null, '', overviewHash)
+      fromOverview.current = true
+      location.hash = planHash(created.id)
+    } else {
+      location.replace(planHash(created.id))
+    }
+  }, [created?.id])
   const [sheet, setSheet] = useState<SheetState>(null)
   useEffect(() => {
     if (!openDinner) return
@@ -81,9 +126,17 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
       setTimeout(() => setFlash((f) => (f === day ? null : f)), 1600)
     }, 60)
   }
-  useOpeningScroll(loaded, open, today)
+  useOpeningScroll(loaded && Boolean(shown) && !redirect, shown ? [shown] : [], today)
   const start = defaultStart(plans, today)
-  const chatPlan = open.find((p) => p.status === 'draft' && p.id)
+  const chatPlan = shown?.status === 'draft' && shown.id ? shown : undefined
+  const pendingDates = new Set(pending.map((s) => s.date))
+  const newPlan = (
+    <div className="actions new-plan">
+      <button className="btn primary" disabled={busy} onClick={() => setSheet({ create: true })}>
+        {busy ? <Loader /> : <Plus />}Ny madplan fra {shortDate(start)}
+      </button>
+    </div>
+  )
   const find = (day: number) => {
     for (const plan of plans) {
       const slot = plan.slots.find((s) => s.day === day)
@@ -94,10 +147,18 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
 
   return (
     <>
-      <PageHeader title="Madplan" className="madplan-head" />
+      {view.kind === 'plan' && view.back ? (
+        <PageHeader
+          className="madplan-head list-head"
+          lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Alle planer" onClick={goBack}><Back /></button>}
+          title="Madplan"
+        />
+      ) : (
+        <PageHeader title={view.kind === 'overview' ? 'Planer' : 'Madplan'} className="madplan-head" />
+      )}
 
       {error && <p className="error">{error}</p>}
-      {!loaded && <p className="hint quiet-load">Henter planerne…</p>}
+      {view.kind === 'loading' && <p className="hint quiet-load">Henter planerne…</p>}
       {loaded && open.length === 0 && !busy && (
         <div className="empty-week">
           <p>Ingen middage planlagt.</p>
@@ -106,10 +167,34 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
       )}
       {loaded && open.length === 0 && busy && <p className="hint">Finder retter…</p>}
 
-      {open.map((plan) => (
+      {view.kind === 'overview' && (
+        <>
+          <ul className="list-cards plan-cards">
+            {overviewRows(open, pendingDates).map((row) => (
+              <li key={row.id} className="list-card">
+                <a className="list-card-open" href={planHash(row.id)} onClick={() => {
+                  fromOverview.current = true
+                }}>
+                  <span className="list-card-name">
+                    {rangeLabel(row.first, row.last)}
+                    {row.rate && <span className="plan-dot" role="img" aria-label="Venter på bedømmelse" />}
+                  </span>
+                  <span className="list-card-progress">
+                    <span className={`plan-status${row.ready ? ' ready' : ''}`}>{row.ready ? 'Klar' : 'Forslag'}</span>
+                    <span className="plan-card-count">{dinnersText(row.dinners)}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {newPlan}
+        </>
+      )}
+
+      {shown && (
         <PlanGroup
-          key={plan.id ?? 'new'}
-          plan={plan}
+          key={shown.id ?? 'new'}
+          plan={shown}
           state={state}
           today={today}
           thaw={thaw}
@@ -119,17 +204,11 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
           onPick={setPicking}
           onTell={tell}
         />
-      ))}
-
-      {loaded && open.length > 0 && (
-        <div className="actions new-plan">
-          <button className="btn primary" disabled={busy} onClick={() => setSheet({ create: true })}>
-            {busy ? <Loader /> : <Plus />}Ny madplan fra {shortDate(start)}
-          </button>
-        </div>
       )}
 
-      <PastPlans household={household} today={today} version={plans.map((p) => `${p.id}:${p.status}:${p.slots.length}`).join()} />
+      {view.kind === 'plan' && !view.back && newPlan}
+
+      {(view.kind === 'overview' || view.kind === 'empty') && <PastPlans household={household} today={today} version={version} />}
 
       {sheet && 'create' in sheet && (
         <CreateSheet
@@ -139,6 +218,7 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
           onClose={() => setSheet(null)}
           onCreate={(dates, settings, replace) => {
             setSheet(null)
+            setOpening(dates.filter((d) => d >= today).sort()[0] ?? null)
             state.create(dates, settings, replace)
           }}
         />
@@ -306,6 +386,18 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
       )}
     </>
   )
+}
+
+function useHasPast(plans: Plan[], today: string, version: string): boolean | null {
+  const [fetched, setFetched] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    api.pastPlans(today, 1).then((d) => live && setFetched(d.plans.length > 0)).catch(() => live && setFetched(false))
+    return () => {
+      live = false
+    }
+  }, [today, version])
+  return plans.some((p) => p.slots.length > 0 && !isOpenPlan(p, today)) || fetched
 }
 
 function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {

@@ -12,6 +12,7 @@ import { BellButton, NotificationsSheet, newsKey } from './Notifications'
 import { NewsSheet, useNews } from './News'
 import { Madplan, type DinnerRequest } from './Madplan'
 import { useRatingPrompts } from './useRatingPrompts'
+import { needsRating } from './ratingPrompt'
 import { RateSheet } from './RateSheet'
 import type { Slot } from './types'
 import { PlanFeeds } from './PlanFeeds'
@@ -92,7 +93,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
 }
 
 function Planner({ household, reload }: { household: H; reload: () => void }) {
-  const { tab, list: openList } = useRoute()
+  const { tab, list: openList, plan: openPlan } = useRoute()
   const state = usePlans(household.id, household.avoid, weightsKey(household.source_weights))
   const lists = useLists(household.id)
   const today = todayIn()
@@ -132,7 +133,7 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   return (
     <main className="app wide">
       <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
