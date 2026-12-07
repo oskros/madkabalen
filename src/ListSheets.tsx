@@ -8,29 +8,6 @@ import {
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
 
-export function ListMenu({ list, onClose, onEdit, onDelete }: {
-  list: ShoppingList
-  onClose: () => void
-  onEdit: () => void
-  onDelete: () => void
-}) {
-  const [confirm, setConfirm] = useState(false)
-  return (
-    <Sheet onClose={onClose} title={list.name}>
-      <ul className="merge-pick list-menu">
-        <li><button type="button" onClick={onEdit}><span>Ret listen</span><small>Navn, type, deling og gruppering</small></button></li>
-        {!list.is_default && (
-          <li>
-            {confirm
-              ? <button type="button" className="danger-fill" onClick={onDelete}><span>Slet {list.name}</span><Trash /></button>
-              : <button type="button" className="danger" onClick={() => setConfirm(true)}><span>Slet listen</span><Trash /></button>}
-          </li>
-        )}
-      </ul>
-    </Sheet>
-  )
-}
-
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
   return (
     <Sheet onClose={onClose} label={`Køb én slags ${block.label.toLocaleLowerCase('da-DK')}`} title="Køb én slags">
@@ -111,12 +88,14 @@ export function KindIcon({ kind }: { kind: ListKind }) {
 
 export type ListFields = { name: string; kind: ListKind; groupBy: GroupBy; isPrivate: boolean }
 
-export function ListSheet({ list, me, onClose, onSave }: {
+export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   list?: ShoppingList
   me: string | null
   onClose: () => void
   onSave: (fields: ListFields) => void
+  onDelete?: () => void
 }) {
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [name, setName] = useState(list?.name ?? '')
   const [kind, setKind] = useState<ListKind>(list ? listKind(list) : 'andet')
   const [groupBy, setGroupBy] = useState<GroupBy | null>(list ? listGrouping(list) : null)
@@ -178,6 +157,13 @@ export function ListSheet({ list, me, onClose, onSave }: {
           <button type="button" className="btn" onClick={onClose}>Annuller</button>
           <button className="btn primary" disabled={!name.trim()}>{list ? 'Gem' : 'Opret'}</button>
         </div>
+        {list && !list.is_default && onDelete && (
+          <div className="list-delete">
+            {confirmDelete
+              ? <button type="button" className="btn danger-fill" onClick={onDelete}><Trash />Slet {list.name}</button>
+              : <button type="button" className="link-btn with-icon danger" onClick={() => setConfirmDelete(true)}><Trash />Slet listen</button>}
+          </div>
+        )}
       </form>
     </Sheet>
   )
