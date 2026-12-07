@@ -30,7 +30,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   }, [])
   const choices = dateStrip(plans, today, shown, today)
   const dates = [...picked].sort()
-  const fitted = forDiet(settings, household.diet)
+  const fitted = forDiet(settings, household.avoid_groups)
   const sized = { ...fitted, ...clampDiet(fitted, dates.length), days: dates.length }
 
   const toggle = (c: DateChoice) => {
@@ -96,7 +96,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
         <span className="summary-text">Ønsker <span className="hint">{settingsSummary(sized)}</span></span>
         <Down />
       </button>
-      {wishes && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdDiet={household.diet} />}
+      {wishes && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />}
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>

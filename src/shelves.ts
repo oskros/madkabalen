@@ -78,7 +78,7 @@ async function fetchShelves(): Promise<Shelf[]> {
 let cache: { key: string; shelves: Promise<Shelf[]> } | null = null
 
 export function loadShelves(h: Household): Promise<Shelf[]> {
-  const key = JSON.stringify([h.id, h.diet, h.avoid_groups, h.avoid, h.source_weights, today()])
+  const key = JSON.stringify([h.id, h.avoid_groups, h.avoid, h.source_weights, today()])
   if (cache?.key !== key) {
     const entry = {
       key,
