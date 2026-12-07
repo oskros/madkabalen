@@ -130,7 +130,11 @@ export function RecipeSheet(props: {
         )}
       </div>
 
-      {!detail && <p className="hint">Henter opskrift…</p>}
+      {!detail && (
+        <div className="recipe-skel" role="status" aria-label="Henter opskrift">
+          {[62, 48, 70, 40, 56, 66, 44].map((w, i) => <span key={i} style={{ width: `${w}%` }} />)}
+        </div>
+      )}
       {detail && (
         <div className="recipe-body">
           {lines.length > 0 && (

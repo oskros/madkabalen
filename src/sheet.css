@@ -36,3 +36,7 @@
 @supports (-moz-appearance: none) {
   .sheet-scroll { scrollbar-width: thin; }
 }
+
+.sheet.recipe-sheet { height: 88dvh; }
+.recipe-skel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
+.recipe-skel span { height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
