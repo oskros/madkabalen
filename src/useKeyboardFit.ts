@@ -1,0 +1,95 @@
+import { useEffect, type RefObject } from 'react'
+
+const GAP = 8
+const MIN_DROP = 120
+const ROOMY = 320
+const SETTLE_MS = 120
+const FALLBACK_MS = 400
+
+function scroller(el: HTMLElement): HTMLElement | null {
+  for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+    const { overflowY } = getComputedStyle(p)
+    if (overflowY === 'auto' || overflowY === 'scroll') return p
+  }
+  return null
+}
+
+export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = true) {
+  useEffect(() => {
+    const el = field.current
+    const vv = window.visualViewport
+    if (!enabled || !el || !vv || !window.matchMedia('(pointer: coarse)').matches) return
+    let stop: (() => void) | null = null
+
+    const start = () => {
+      const box = scroller(el)
+      let userMoved = false
+      let lastHeight = vv.height
+      let timer = 0
+      const padding = box?.style.paddingBottom ?? ''
+      const zoomed = () => Math.abs(vv.scale - 1) > 0.01
+      const fit = () => {
+        if (zoomed()) return el.style.removeProperty('--drop-max')
+        const space = vv.offsetTop + vv.height - el.getBoundingClientRect().bottom - GAP
+        el.style.setProperty('--drop-max', `${Math.max(MIN_DROP, Math.round(space))}px`)
+      }
+      const toTop = () => {
+        if (userMoved || zoomed()) return
+        const delta = () => Math.round(el.getBoundingClientRect().top - Math.max(vv.offsetTop, box ? box.getBoundingClientRect().top : 0) - GAP)
+        if (Math.abs(delta()) < 2) return
+        if (box) {
+          const spare = box.scrollHeight - box.clientHeight - box.scrollTop
+          const roomy = vv.offsetTop + vv.height - el.getBoundingClientRect().bottom >= ROOMY
+          if (delta() > spare && !roomy) box.style.paddingBottom = `${parseFloat(getComputedStyle(box).paddingBottom) + delta() - spare}px`
+          box.scrollBy({ top: delta() })
+        } else window.scrollBy({ top: delta() })
+        fit()
+      }
+      const later = (ms: number) => {
+        clearTimeout(timer)
+        timer = window.setTimeout(toTop, ms)
+      }
+      const onResize = () => {
+        fit()
+        if (vv.height < lastHeight - 1) later(SETTLE_MS)
+        lastHeight = vv.height
+      }
+      const onUser = () => {
+        userMoved = true
+        clearTimeout(timer)
+      }
+      fit()
+      later(FALLBACK_MS)
+      vv.addEventListener('resize', onResize)
+      vv.addEventListener('scroll', fit)
+      window.addEventListener('scroll', fit, true)
+      document.addEventListener('touchmove', onUser, { passive: true })
+      document.addEventListener('wheel', onUser, { passive: true })
+      return () => {
+        clearTimeout(timer)
+        vv.removeEventListener('resize', onResize)
+        vv.removeEventListener('scroll', fit)
+        window.removeEventListener('scroll', fit, true)
+        document.removeEventListener('touchmove', onUser)
+        document.removeEventListener('wheel', onUser)
+        el.style.removeProperty('--drop-max')
+        if (box) box.style.paddingBottom = padding
+      }
+    }
+    const onFocusIn = () => {
+      if (!stop) stop = start()
+    }
+    const onFocusOut = (e: FocusEvent) => {
+      if (el.contains(e.relatedTarget as Node | null)) return
+      stop?.()
+      stop = null
+    }
+    el.addEventListener('focusin', onFocusIn)
+    el.addEventListener('focusout', onFocusOut)
+    return () => {
+      el.removeEventListener('focusin', onFocusIn)
+      el.removeEventListener('focusout', onFocusOut)
+      stop?.()
+    }
+  }, [field, enabled])
+}

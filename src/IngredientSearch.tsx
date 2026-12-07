@@ -5,6 +5,7 @@ import { Check, Close, Plus } from './icons'
 import './ingredientSearch.css'
 import { capitalise } from './text'
 import { umbrellaLabel, withUmbrellas } from './allergies'
+import { useKeyboardFit } from './useKeyboardFit'
 
 const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 const LEAVE_MS = 160
@@ -14,13 +15,14 @@ export function ingredientName(value: string): string {
   return capitalise(value)
 }
 
-export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false }: {
+export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false }: {
   label: string
   selected: string[]
   onToggle: (value: string) => void
   max: number
   taken?: string[]
   umbrellas?: boolean
+  fitKeyboard?: boolean
 }) {
   const nameOf = umbrellas ? umbrellaLabel : ingredientName
   const [text, setTyped] = useState('')
@@ -34,6 +36,8 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
   const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set())
   const root = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLDivElement>(null)
+  useKeyboardFit(field, fitKeyboard)
   const listId = useId()
   const query = text.trim().toLowerCase()
 
@@ -142,7 +146,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
           ))}
         </div>
       )}
-      <div className={`add-field${dropped ? ' open' : ''}`}>
+      <div ref={field} className={`add-field${dropped ? ' open' : ''}`}>
         <div className="add-field-bar">
           <span className="add-lead" aria-hidden><Plus /></span>
           <input

@@ -20,6 +20,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.
 - Højst tid pr. aften og tidsfilteret i Opskrifter tæller tid i alt, ikke kun arbejdstid.
 
+### Rettet
+- Tastaturet dækker ikke længere forslag ved Ekskluderede ingredienser, Ingredienser i Filtre og Tilføj i Lister.
+
 ## 0.15.0 - 2026-12-07
 
 Sous, jeres nye souschef, hjælper på alle faner, og madplaner følger familiens kost og allergier.
