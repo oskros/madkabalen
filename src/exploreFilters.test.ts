@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, sameResults, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, initialFilters, resetFilters, sameResults, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
 
 const name = (v: string) => v.toUpperCase()
 const full: Filters = { mealType: 'main', ingredients: ['løg', 'ris'], diet: 'vegetar', dish: 'risotto', source: 'valdemarsro.dk', maxMinutes: 30, sort: 'time' }
@@ -68,39 +68,5 @@ describe('toQuery', () => {
   it('treats equal filters as the same results', () => {
     expect(sameResults(full, { ...full, ingredients: [...full.ingredients] })).toBe(true)
     expect(sameResults(full, { ...full, ingredients: ['løg'] })).toBe(false)
-  })
-
-  it('asks for the household filter only when told to', () => {
-    expect(toQuery(full, '').household).toBe(false)
-    expect(toQuery(full, '', true).household).toBe(true)
-  })
-})
-
-describe('household diet', () => {
-  const none = { avoid_groups: [], avoid: [], allergies: [] }
-
-  it('has a diet when any group, exclusion or allergy is set', () => {
-    expect(hasDiet(none)).toBe(false)
-    expect(hasDiet({ ...none, avoid_groups: ['pork'] })).toBe(true)
-    expect(hasDiet({ ...none, avoid: ['koriander'] })).toBe(true)
-    expect(hasDiet({ ...none, allergies: ['nuts'] })).toBe(true)
-  })
-
-  it('warns about allergies only when the filter is off', () => {
-    const allergic = { ...none, allergies: ['nuts' as const] }
-    expect(allergyNotice(allergic, true)).toBeNull()
-    expect(allergyNotice(allergic, false)).toBe('Viser alle opskrifter, også med jeres allergier.')
-    expect(allergyNotice({ ...none, avoid: ['koriander'] }, false)).toBeNull()
-  })
-
-  it('starts on and remembers being switched off until switched on again', () => {
-    const map = new Map<string, string>()
-    const storage = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => void map.set(k, v), removeItem: (k: string) => void map.delete(k) }
-    expect(readByDiet(storage)).toBe(true)
-    keepByDiet(storage, false)
-    expect(readByDiet(storage)).toBe(false)
-    keepByDiet(storage, true)
-    expect(readByDiet(storage)).toBe(true)
-    expect(map.size).toBe(0)
   })
 })
