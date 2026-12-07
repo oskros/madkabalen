@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, defaultGroupBy, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listProgress, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
+import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listProgress, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
 
 function item(over: Partial<ListItem>): ListItem {
   return {
@@ -340,6 +340,13 @@ describe('list kinds', () => {
     expect(listGrouping({ is_default: true, group_by: 'opskrift' })).toBe('opskrift')
   })
 
+  it('finds every list of the same kind, counting the meal-plan list as groceries', () => {
+    const l = (id: string, kind: ShoppingList['kind'], is_default = false) => ({ id, name: id, kind, group_by: 'ingen', position: 0, is_default, private: false, deleted_at: null }) as ShoppingList
+    const lists = [l('home', 'andet', true), l('netto', 'dagligvarer'), l('xmas', 'gaver'), l('bday', 'gaver')]
+    expect([...sameKindLists(lists, 'dagligvarer')]).toEqual(['home', 'netto'])
+    expect([...sameKindLists(lists, 'gaver')]).toEqual(['xmas', 'bday'])
+  })
+
   it('reads lists cached before grouping existed from by_store', () => {
     expect(listGrouping({ is_default: false, by_store: false } as never)).toBe('ingen')
     expect(listGrouping({ is_default: false, by_store: true } as never)).toBe('varegruppe')
@@ -368,6 +375,23 @@ describe('dinnerSections', () => {
     ], true)
     const s = dinnerSections(rows)
     expect(s.map((x) => [x.label, x.rows.map((r) => r.name)])).toEqual([['Dag 1: Carbonara', ['Løg', 'Pasta']], ['Dag 4: Chili', ['Bønner']]])
+  })
+
+  it('drops the sub-line for items of one dinner and names only the other dinners otherwise', () => {
+    const rows = buildRows([
+      planned({ name: 'Pasta', key: 'pasta', plan_day: 1, note: 'dag 1: Carbonara' }),
+      planned({ name: 'Løg', key: 'løg', plan_day: 1, note: 'dag 1 og 4: Carbonara, Chili' }),
+      planned({ name: 'Salt', key: 'salt', plan_day: 1, note: 'dag 1, 4 og 6' }),
+      planned({ name: 'Bønner', key: 'bønner', plan_day: 4, note: 'dag 4: Chili' }),
+      planned({ name: 'Mælk', key: 'mælk', plan_day: 1, note: 'dag 1: Carbonara' }),
+      item({ name: 'Mælk', key: 'mælk' }),
+    ], true)
+    const subs = dinnerSections(rows)[0].subs!
+    const byName = (n: string) => subs.get(rows.find((r) => r.name === n)!.key)
+    expect(byName('Pasta')).toBe('')
+    expect(byName('Løg')).toBe('også dag 4: Chili')
+    expect(byName('Salt')).toBe('også dag 4 og 6: Chili')
+    expect(byName('Mælk')).toBeUndefined()
   })
 
   it('collects items without a dinner in a last card, and leaves out bought items', () => {

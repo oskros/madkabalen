@@ -141,10 +141,9 @@ export function matches(q: string, known: Known[], catalog: Entry[], typedQty: b
 // A trip: items ticked off on the same list within this long of each other were bought on one shopping run.
 const tripMs = 60 * 60 * 1000
 
-export function historyFor(past: Past[], items: Past[], listId: string | null): Past[] {
+export function historyFor(past: Past[], items: Past[], listIds: ReadonlySet<string>): Past[] {
   const ids = new Set(past.map((p) => p.id))
-  const all = [...past, ...items.filter((i) => !ids.has(i.id))]
-  return listId === null ? all : all.filter((p) => p.list_id === listId)
+  return [...past, ...items.filter((i) => !ids.has(i.id))].filter((p) => listIds.has(p.list_id))
 }
 
 export function boughtWith(key: string, past: Past[]): Map<string, number> {

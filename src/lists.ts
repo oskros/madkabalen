@@ -91,6 +91,11 @@ export function listKind(list: Pick<ShoppingList, 'kind' | 'is_default'>): ListK
   return list.is_default ? 'dagligvarer' : (list.kind ?? 'andet')
 }
 
+// A list learns what to suggest from every list of its kind, so a new gift list knows past gifts but not groceries.
+export function sameKindLists(lists: ShoppingList[], kind: ListKind): Set<string> {
+  return new Set(lists.filter((l) => listKind(l) === kind).map((l) => l.id))
+}
+
 // Dinners only reach the meal-plan list, so grouping by dinner means nothing anywhere else.
 export function groupOptions(list: Pick<ShoppingList, 'is_default'>): GroupBy[] {
   return list.is_default ? ['varegruppe', 'opskrift', 'ingen'] : ['varegruppe', 'ingen']
@@ -279,7 +284,7 @@ export function rowTotal(row: Row): string {
   return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
-export type Section = { id: string; label: string; rows: Row[]; tone?: Tone }
+export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string> }
 
 const askHave = (r: Row) => r.planOnly && r.category !== 'equipment' && isStaple(r)
 const askTool = (r: Row) => r.planOnly && r.category === 'equipment'
@@ -305,6 +310,16 @@ function byName(a: Row, b: Row) {
 }
 
 const dayNote = /^dag ([\d, og]+?): (.+?)(?: · |$)/
+const noteDays = (note: string | null) => note?.match(/^dag ([\d, og]+?)(?=:| · |$)/)?.[1].split(/, | og /).map(Number) ?? []
+
+// The card already names its own dinner, so a row only mentions the other dinners that need the same thing.
+function otherDinners(row: Row, planId: string, day: number, dish: Map<string, string>): string | undefined {
+  if (row.parts.some((p) => p.plan_id === null)) return undefined
+  const days = [...new Set(row.parts.filter((p) => p.plan_id === planId).flatMap((p) => noteDays(p.note)))].filter((d) => d !== day).sort((a, b) => a - b)
+  if (days.length === 0) return ''
+  const names = [...new Set(days.map((d) => dish.get(`${planId}|${d}`)).filter((x): x is string => Boolean(x)))]
+  return `også dag ${listText(days.map(String))}${names.length ? `: ${names.join(', ')}` : ''}`
+}
 
 function dinnerOf(row: Row, planRank: Map<string, number>): ListItem | null {
   const planned = row.parts.filter((p) => p.plan_id !== null && p.plan_day !== null)
@@ -327,7 +342,7 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
     const names = days.length === 1 ? [m[2]] : m[2].split(', ')
     if (names.length === days.length) days.forEach((d, i) => dish.set(`${p.plan_id}|${d}`, names[i]))
   }
-  const cards = new Map<string, { rank: number; label: string; rows: Row[] }>()
+  const cards = new Map<string, { rank: number; label: string; rows: Row[]; subs: Map<string, string> }>()
   const rest: Row[] = []
   for (const r of open) {
     const d = dinnerOf(r, planRank)
@@ -337,13 +352,15 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
     }
     const id = `${d.plan_id}|${d.plan_day}`
     const name = dish.get(id)
-    const card = cards.get(id) ?? { rank: planRank.get(d.plan_id!)! * 10 + d.plan_day!, label: `Dag ${d.plan_day}${name ? `: ${name}` : ''}`, rows: [] }
+    const card = cards.get(id) ?? { rank: planRank.get(d.plan_id!)! * 10 + d.plan_day!, label: `Dag ${d.plan_day}${name ? `: ${name}` : ''}`, rows: [], subs: new Map<string, string>() }
     card.rows.push(r)
+    const sub = otherDinners(r, d.plan_id!, d.plan_day!, dish)
+    if (sub !== undefined) card.subs.set(r.key, sub)
     cards.set(id, card)
   }
   const aisle = new Map(storeGroups.map((g, i) => [g.id, i]))
   const byAisle = (a: Row, b: Row) => aisle.get(groupOf(a.category).id)! - aisle.get(groupOf(b.category).id)! || byName(a, b)
-  const out: Section[] = [...cards].sort((a, b) => a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle) }))
+  const out: Section[] = [...cards].sort((a, b) => a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs }))
   if (rest.length) out.push({ id: 'other', label: 'Andet', rows: rest.sort(byName) })
   return out
 }
