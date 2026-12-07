@@ -37,7 +37,7 @@ export type Dish = {
   pescetarian?: boolean
 }
 
-export type Day = { date: string; locked: boolean; past?: boolean; main: Dish | null; side: Dish | null }
+export type Dinner = { date: string; locked: boolean; past?: boolean; main: Dish | null; side: Dish | null }
 
 export type Change = { date: string; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
 
@@ -136,8 +136,8 @@ export function withoutOffSources<T extends { host: string | null }>(dishes: T[]
 
 export const rowIds = (rows: { main_id: string | null; side_id: string | null }[]) => rows.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x))
 
-export function weekIds(week: Day[]): Set<string> {
-  return new Set(week.flatMap((d) => [d.main?.id, d.side?.id]).filter((x): x is string => Boolean(x)))
+export function dinnerRecipeIds(dinners: Dinner[]): Set<string> {
+  return new Set(dinners.flatMap((d) => [d.main?.id, d.side?.id]).filter((x): x is string => Boolean(x)))
 }
 
 export type DayRef = { text: string; dates: string[] }
@@ -148,16 +148,16 @@ const dayOfMonth = (iso: string) => Number(iso.slice(8, 10))
 const monthOf = (iso: string) => Number(iso.slice(5, 7))
 
 /** Every place the message points at a dinner by day or date, with the plan dates it can mean. */
-export function dayRefs(message: string, week: Day[], today: string): DayRef[] {
+export function dayRefs(message: string, dinners: Dinner[], today: string): DayRef[] {
   const text = message.toLowerCase()
-  const dates = week.map((d) => d.date)
+  const dates = dinners.map((d) => d.date)
   const refs: DayRef[] = []
   const weekdayRefs = new Set<DayRef>()
   const add = (t: string, hits: string[]) => refs.push({ text: t.trim(), dates: [...new Set(hits)] })
-  const dinners = [...dates].sort()
+  const sortedDates = [...dates].sort()
   for (const m of text.matchAll(/\b(?:dag|middag|aften)\s+(?:nr\.?\s*)?(\d{1,2})\b|\b(\d{1,2})\.\s*(?:dag|middag|aften)\b/g)) {
     const n = Number(m[1] ?? m[2])
-    add(m[0], n >= 1 && n <= dinners.length ? [dinners[n - 1]] : [])
+    add(m[0], n >= 1 && n <= sortedDates.length ? [sortedDates[n - 1]] : [])
   }
   for (const m of text.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) add(m[0], dates.filter((d) => d === m[0]))
   for (const m of text.matchAll(/\b(\d{1,2})\.?\s*(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)[a-zæøå]*\.?/g)) {
@@ -196,25 +196,25 @@ export function unclearTarget(refs: DayRef[], date: unknown): string | null {
 const dishDiet = (d: Dish): DishDiet => ({ vegan: d.vegan, vegetarian: d.vegetarian, pescetarian: Boolean(d.pescetarian) })
 
 /** Diet days are counted per dinner in the plan, the same way the app's planner counts them. */
-function dayDiet(week: Day[], date: string, need?: DietCounts): Diet | undefined {
+function dayDiet(dinners: Dinner[], date: string, need?: DietCounts): Diet | undefined {
   if (!need) return undefined
-  const order = [...week].sort((a, b) => a.date.localeCompare(b.date))
+  const order = [...dinners].sort((a, b) => a.date.localeCompare(b.date))
   const kept = order.flatMap((d, i) => (d.main ? [{ day: i + 1, dish: dishDiet(d.main) }] : []))
   return dietDays(order.length, need, kept).get(order.findIndex((d) => d.date === date) + 1)
 }
 
-export function replaceDish(week: Day[], input: unknown, found: Map<string, Found>, need?: DietCounts): string | null {
+export function replaceDish(dinners: Dinner[], input: unknown, found: Map<string, Found>, need?: DietCounts): string | null {
   const i = (input ?? {}) as Record<string, unknown>
   const part: Part = i.part === 'side' ? 'side' : 'main'
   if (!isIsoDate(i.date)) return 'Angiv middagens dato som ÅÅÅÅ-MM-DD fra madplanen.'
-  const day = week.find((d) => d.date === i.date)
+  const day = dinners.find((d) => d.date === i.date)
   if (!day) return `Planen har ingen middag ${dateLabel(i.date)}.`
   if (day.past) return `Middagen ${dateLabel(i.date)} har været og kan ikke ændres.`
   const hit = typeof i.recipe_id === 'string' ? found.get(i.recipe_id) : undefined
   if (!hit) return 'Ukendt opskrift. Brug et id fra en søgning.'
   if (hit.part !== part) return part === 'main' ? 'Opskriften er tilbehør, ikke en hovedret.' : 'Opskriften er en hovedret, ikke tilbehør.'
   if (part === 'side' && day.main) {
-    const diet = dayDiet(week, day.date, need)
+    const diet = dayDiet(dinners, day.date, need)
     if (!sideFits(dishDiet(day.main), dishDiet(hit.dish), diet)) {
       if (diet === 'vegan') return 'Middagen er vegansk, så tilbehøret skal også være vegansk.'
       if (day.main.vegetarian) return 'Hovedretten er vegetarisk, så tilbehøret skal også være vegetarisk.'
@@ -223,7 +223,7 @@ export function replaceDish(week: Day[], input: unknown, found: Map<string, Foun
   }
   const current = part === 'main' ? day.main : day.side
   if (current?.id === hit.dish.id) return null
-  if (weekIds(week).has(hit.dish.id)) return 'Retten er allerede på planen.'
+  if (dinnerRecipeIds(dinners).has(hit.dish.id)) return 'Retten er allerede på planen.'
   if (part === 'main') {
     day.main = hit.dish
     day.side = null
@@ -242,9 +242,9 @@ function dishLine(d: Dish): string {
   return `${d.name} [${facts.filter(Boolean).join(', ')}]`
 }
 
-export function planSummary(week: Day[], original: Day[], need?: DietCounts): string {
-  const order = week.map((d) => d.date).sort()
-  const lines = week.map((d) => {
+export function planSummary(dinners: Dinner[], original: Dinner[], need?: DietCounts): string {
+  const order = dinners.map((d) => d.date).sort()
+  const lines = dinners.map((d) => {
     const before = original.find((o) => o.date === d.date)
     const mainChanged = before?.main?.id !== d.main?.id
     const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
@@ -252,7 +252,7 @@ export function planSummary(week: Day[], original: Day[], need?: DietCounts): st
     const status = d.past ? 'har været' : d.locked ? 'beholdt' : 'kan ændres'
     return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}${unlocked}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
   })
-  const mains = week.map((d) => d.main).filter((x): x is Dish => Boolean(x))
+  const mains = dinners.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()
   for (const m of mains) hosts.set(m.host ?? 'ukendt', (hosts.get(m.host ?? 'ukendt') ?? 0) + 1)
   const hostText = [...hosts].sort((a, b) => b[1] - a[1]).map(([h, n]) => `${h} ${n}`).join(', ')
@@ -272,9 +272,9 @@ export function dietNeed(need: DietCounts, have: { veg: number; vegan: number; p
   return parts.length ? `Kostkrav for planen (antal middage i planen, ikke bestemte datoer): ${parts.join('; ')}.` : 'Kostkrav for planen: ingen.'
 }
 
-export function changesBetween(original: Day[], week: Day[]): Change[] {
+export function changesBetween(original: Dinner[], dinners: Dinner[]): Change[] {
   const out: Change[] = []
-  for (const d of week) {
+  for (const d of dinners) {
     const o = original.find((x) => x.date === d.date)
     if (!o) continue
     if (d.main && o.main?.id !== d.main.id) {
@@ -344,10 +344,10 @@ export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, 
 
 export type Snap = { date: string; id: string | null; name: string | null; locked: boolean }
 
-export const snapshot = (week: Day[]): Snap[] =>
-  week.map((d) => ({ date: d.date, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
+export const snapshot = (dinners: Dinner[]): Snap[] =>
+  dinners.map((d) => ({ date: d.date, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
 
-export function editsSince(before: unknown, now: Day[]): string[] | null {
+export function editsSince(before: unknown, now: Dinner[]): string[] | null {
   if (!Array.isArray(before) || !before.every((b) => b && isIsoDate((b as Snap).date))) return null
   const snaps = before as Snap[]
   const lines: string[] = []

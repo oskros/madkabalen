@@ -1,7 +1,7 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayRefs, editsSince, EXCLUDE_MAX, historyDishes, historyText, hostOf,
-  isPescetarian, planSummary, ratingsText, recipeLine, replaceDish, rowIds, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, weekIds, withoutOffSources,
-  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
+  isPescetarian, planSummary, ratingsText, recipeLine, replaceDish, rowIds, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, dinnerRecipeIds, withoutOffSources,
+  type Change, type ChatLine, type Dinner, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, presetGroups, rulesText } from './diet.ts'
@@ -19,9 +19,9 @@ export const TOOL_TEXT_MAX = 200_000
 const DATA_TOOLS = new Set(['read_list', 'recipe_details', 'recipe_ratings'])
 const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)|fisk|laks|torsk|rejer|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos/
 
-export type SlotRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
+export type DinnerRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
 export type Neighbour = { date: string; main_id: string | null }
-export type Settings = {
+export type PlanSettings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
   avoidGroups?: string[]
   allergies?: string[]
@@ -143,11 +143,11 @@ export type Converse = {
   db: Db
   client: Client
   planId: string | null
-  slots: SlotRow[]
+  slots: DinnerRow[]
   today: string
   neighbours?: Neighbour[]
   text: string
-  settings: Settings
+  settings: PlanSettings
   history: ChatLine[]
   before?: unknown
   usage: { total: Usage }
@@ -159,10 +159,10 @@ export type Converse = {
   onStatus?: (text: string) => void
 }
 
-export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; extras: Extra[]; turns: number; week: Day[] }> {
+export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; extras: Extra[]; turns: number; dinners: Dinner[] }> {
   const { usage } = ctx
   const slots = ctx.slots.slice(0, SLOTS_MAX)
-  const settings: Settings = { ...ctx.settings, avoid: textList(ctx.settings.avoid), include: textList(ctx.settings.include), freezer: textList(ctx.settings.freezer) }
+  const settings: PlanSettings = { ...ctx.settings, avoid: textList(ctx.settings.avoid), include: textList(ctx.settings.include), freezer: textList(ctx.settings.freezer) }
   const db = ctx.db
   const hasPlan = Boolean(ctx.planId)
   const ids = rowIds(slots)
@@ -173,12 +173,12 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   if (cardsError) throw cardsError
   const cardById = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
   const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
-  const original: Day[] = slots.map((s) => ({
+  const original: Dinner[] = slots.map((s) => ({
     date: s.date, locked: s.locked, past: s.date < ctx.today,
     main: s.main_id ? byId.get(s.main_id) ?? null : null,
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
   }))
-  const week: Day[] = original.map((d) => ({ ...d }))
+  const dinners: Dinner[] = original.map((d) => ({ ...d }))
   const need = clampDiet({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 }, slots.length)
   const found = new Map<string, Found>()
   const allergyFree = async (dishes: Dish[]): Promise<Dish[]> => {
@@ -227,7 +227,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const source = cleanHost(input.source)
     const off = new Set(settings.offSources ?? [])
     const exclude = new Set([...(Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean), ...off])
-    const inWeek = new Set([...weekIds(week), ...nearIds])
+    const onPlan = new Set([...dinnerRecipeIds(dinners), ...nearIds])
     if (source && off.has(source)) return `Familien har slået ${source} fra i Indstillinger, så retter derfra kan ikke vælges. Søg i andre kilder.`
     let rows: Row[]
     if (source) {
@@ -248,14 +248,14 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       const { data, error } = await db.rpc('plan_candidates', {
         p_meal_type: part, p_max_minutes: maxMinutes, p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true,
         p_pescetarian: input.pescetarian === true,
-        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...inWeek].slice(0, EXCLUDE_MAX), p_limit: 80,
+        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...onPlan].slice(0, EXCLUDE_MAX), p_limit: 80,
       })
       if (error) throw error
       rows = (data ?? []) as Row[]
     }
     const meatless = input.vegetarian === true || input.vegan === true
     const hits = rows
-      .filter((r) => !inWeek.has(r.id) && !exclude.has(hostOf(r.source_url)))
+      .filter((r) => !onPlan.has(r.id) && !exclude.has(hostOf(r.source_url)))
       .filter((r) => !meatless || !ANIMAL.test(`${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()))
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
       .filter((r) => input.pescetarian !== true || isPescetarian(r))
@@ -271,7 +271,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
     household: where.household, offSources: settings.offSources ?? [], found, hiddenIds,
   }) : null
-  const refs = dayRefs(ctx.text, week, ctx.today)
+  const refs = dayRefs(ctx.text, dinners, ctx.today)
   const noPlan = 'Der er intet madplan-forslag at rette i. Et laves under Madplan med "Ny madplan".'
 
   const run = async (name: string, input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
@@ -282,13 +282,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (name === 'replace_dish') {
       const unclear = unclearTarget(refs, input.date)
       if (unclear) return { text: unclear, error: true }
-      const day = week.find((d) => d.date === input.date)
+      const day = dinners.find((d) => d.date === input.date)
       const before = day ? (input.part === 'side' ? day.side : day.main) : null
-      const problem = replaceDish(week, input, found, need)
+      const problem = replaceDish(dinners, input, found, need)
       if (problem) return { text: problem, error: true }
       const now = input.part === 'side' ? day!.side : day!.main
       const swap = before?.id === now?.id ? 'Uændret' : `Byttet ${dateLabel(day!.date)}: ${before?.name ?? 'ingen ret'} er skiftet ud med ${now?.name}`
-      return { text: `${swap}.\n${planSummary(week, original, need)}`, error: false }
+      return { text: `${swap}.\n${planSummary(dinners, original, need)}`, error: false }
     }
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }
@@ -300,8 +300,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const planLines = hasPlan
     ? [
       `Ændringer familien selv har lavet i madplanen siden dit sidste svar om den:\n${edits}`,
-      `Madplan-forslag, som det er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
-      `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
+      `Madplan-forslag, som det er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(dinners, original, need)}`,
+      `Dage der kan ændres: ${dinners.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
       ...(settings.freezer?.length ? [`Kød fra familiens egen fryser til denne madplan (står på listen med ", fryser", påmindelse om at tø op aftenen før): ${settings.freezer.join(', ')}`] : []),
       `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min i alt (forberedelse dagen før tæller ikke)` : 'ingen'}; ${rulesText(settings.avoidGroups, settings.avoid)}${settings.allergies?.length ? `; allergier: ${allergyText(settings.allergies)}` : ''}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
@@ -374,19 +374,19 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     messages.push({ role: 'user', content: results })
   }
 
-  const changes = changesBetween(original, week)
+  const changes = changesBetween(original, dinners)
   const extras = app?.extras ?? []
   if (!reply) reply = changes.length || extras.length ? 'Jeg nåede kun en del af det. Se hvad der er byttet, og skriv igen hvis noget mangler.' : 'Jeg kunne ikke finde ud af det. Prøv at skrive det anderledes.'
-  return { reply: tidyReply(reply), changes, extras, turns, week }
+  return { reply: tidyReply(reply), changes, extras, turns, dinners }
 }
 
 export function tidyReply(text: string): string {
   return text.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1200)
 }
 
-export async function persist(db: Db, planId: string, week: Day[], changes: Change[]) {
+export async function persist(db: Db, planId: string, dinners: Dinner[], changes: Change[]) {
   for (const c of changes) {
-    const d = week.find((x) => x.date === c.date)!
+    const d = dinners.find((x) => x.date === c.date)!
     const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, locked: false } : { side_id: c.recipe_id, locked: false }
     const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('date', c.date)
     if (error) throw error

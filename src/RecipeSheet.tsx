@@ -10,7 +10,7 @@ import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
 import { listText } from './text'
-import { RecipeRatings } from './RecipeRatings'
+import { RecipeReviews } from './RecipeReviews'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
 import { fillsSharply, isPortrait, sizedImage } from './image'
@@ -202,7 +202,7 @@ export function RecipeSheet(props: {
                   {props.footer}
                 </section>
               )}
-              <RecipeRatings recipe={recipe} ready={props.ready} browse={props.browse} />
+              <RecipeReviews recipe={recipe} ready={props.ready} browse={props.browse} />
             </div>
           )}
         </div>

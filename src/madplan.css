@@ -121,8 +121,8 @@
 .strip-more { justify-self: start; margin-top: 4px; }
 .strip-summary { margin: 10px 0 0; font-size: 0.9rem; font-weight: 600; }
 .replace-ask { margin-top: 10px; flex-wrap: wrap; }
-.create-wishes { display: flex; margin-top: 14px; }
-.create-wishes .hint { display: block; font-weight: 400; font-size: 0.82rem; }
+.create-plan-settings { display: flex; margin-top: 14px; }
+.create-plan-settings .hint { display: block; font-weight: 400; font-size: 0.82rem; }
 @media (hover: hover) { .strip-day:not(:disabled):not(.on):hover { border-color: var(--muted); } }
 
 /* past plans */

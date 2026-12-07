@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { editsSince, snapshot, type Day, type Dish } from '../supabase/functions/chat/logic'
+import { editsSince, snapshot, type Dinner, type Dish } from '../supabase/functions/chat/logic'
 
 const dish = (id: string): Dish => ({ id, name: `Ret ${id}`, host: 'nemlig.com', minutes: 30, proteins: [], vegetarian: false, vegan: false })
-const plan = (): Day[] => [
+const plan = (): Dinner[] => [
   { date: '2026-12-08', locked: true, main: dish('a'), side: null },
   { date: '2026-12-09', locked: false, main: dish('b'), side: dish('s1') },
   { date: '2026-12-11', locked: false, main: dish('c'), side: null },
@@ -17,7 +17,7 @@ describe('editsSince', () => {
   })
   it('reports dishes the user moved and pins they changed', () => {
     const [d1, d2, d3] = plan()
-    const now: Day[] = [
+    const now: Dinner[] = [
       { ...d2, date: d1.date },
       { ...d3, date: d2.date, locked: true },
       { ...d1, date: d3.date },

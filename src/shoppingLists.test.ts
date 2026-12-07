@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
+import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasablePendingIds, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { listItem } from './testFixtures'
 
 const item = listItem
@@ -108,7 +108,7 @@ describe('reconcile', () => {
   })
 })
 
-describe('release', () => {
+describe('releasablePendingIds', () => {
   it('keeps accepted, bought and had rows when the plan is unlocked, and drops what is still waiting', () => {
     const accepted = item({ plan_id: 'P' })
     const waiting = item({ plan_id: 'P', key: 'fløde', pending: true })
@@ -116,7 +116,7 @@ describe('release', () => {
     const bought = item({ plan_id: 'P', key: 'smør', checked_at: '2026-12-06T11:00:00Z' })
     const typed = item({ pending: false })
     const other = item({ plan_id: 'Q', pending: true })
-    expect(release('P', [accepted, waiting, waitingHad, bought, typed, other])).toEqual([waiting.id])
+    expect(releasablePendingIds('P', [accepted, waiting, waitingHad, bought, typed, other])).toEqual([waiting.id])
   })
 })
 

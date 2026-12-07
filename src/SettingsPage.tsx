@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
-import type { Household as H, Member } from './api'
+import type { Household, Member } from './api'
 import { allergies, toggleAllergy } from './allergies'
 import { foodGroups, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
@@ -30,14 +30,14 @@ function inviteLink(code: string) {
 /** Invite codes expire after a week, as invite_expires_at does in the database. */
 const INVITE_DAYS = 7
 
-export function Household({ household, onChange, onNews }: { household: H; onChange: () => void; onNews: () => void }) {
+export function SettingsPage({ household, onChange, onNews }: { household: Household; onChange: () => void; onNews: () => void }) {
   const chatOff = useChatOff()
-  const [peopleFailed, setPeopleFailed] = useState(false)
-  const [people, setPeople] = useState<Member[]>([])
+  const [membersFailed, setMembersFailed] = useState(false)
+  const [members, setMembers] = useState<Member[]>([])
   const [removing, setRemoving] = useState<Member | null>(null)
   const [expires, setExpires] = useState(household.invite_expires_at)
-  const loadPeople = () => api.members().then(setPeople).catch(() => setPeopleFailed(true))
-  const amCreator = people.some((p) => p.is_me && p.is_creator)
+  const loadMembers = () => api.householdMembers().then(setMembers).catch(() => setMembersFailed(true))
+  const amCreator = members.some((p) => p.is_me && p.is_creator)
   const expired = new Date(expires) < new Date()
   const [name, setName] = useState(household.name)
   const [code, setCode] = useState(household.invite_code)
@@ -57,7 +57,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   const [avoid, saveAvoid, avoidFailed] = useHouseholdField(household, 'avoid', onChange)
 
   useEffect(() => {
-    loadPeople()
+    loadMembers()
   }, [household.id])
 
   const share = async () => {
@@ -143,11 +143,11 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
               )}
             </div>
 
-            {people.length > 0 && (
+            {members.length > 0 && (
               <>
                 <div className="group-head"><h3>Medlemmer</h3></div>
                 <div className="group">
-                  {people.map((p) => (
+                  {members.map((p) => (
                     <div key={p.user_id} className="row">
                       <span>{p.name}{p.is_me && <small className="row-sub">dig</small>}</span>
                       {amCreator && !p.is_me && <button className="btn small" onClick={() => setRemoving(p)}>Fjern</button>}
@@ -164,7 +164,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                             await api.removeMember(removing.user_id)
                             setRemoving(null)
                             setMsg(`${removing.name} fjernet. Ny invitationskode.`)
-                            loadPeople()
+                            loadMembers()
                             onChange()
                           }}
                         >
@@ -278,9 +278,9 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                   }}
                 >
                   <span>
-                    {peopleFailed
+                    {membersFailed
                       ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
-                      : people.length === 1
+                      : members.length === 1
                         ? 'Du er den sidste. Familien og alle madplaner slettes for altid.'
                         : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
                   </span>
@@ -305,10 +305,10 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
 
 type Saved = 'avoid_groups' | 'avoid' | 'allergies' | 'frozen_fish' | 'source_weights' | 'dinner_time'
 
-function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () => void) {
-  const [value, setValue] = useState<H[K]>(household[key])
+function useHouseholdField<K extends Saved>(household: Household, key: K, onChange: () => void) {
+  const [value, setValue] = useState<Household[K]>(household[key])
   const [failed, setFailed] = useState(false)
-  const save = async (next: H[K]) => {
+  const save = async (next: Household[K]) => {
     const before = value
     setValue(next)
     try {
@@ -323,7 +323,7 @@ function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () =
   return [value, save, failed] as const
 }
 
-function DietSettings({ household, onChange }: { household: H; onChange: () => void }) {
+function DietSettings({ household, onChange }: { household: Household; onChange: () => void }) {
   const [groups, saveGroups, failed] = useHouseholdField(household, 'avoid_groups', onChange)
   const preset = presetOf(groups)
   return (
@@ -351,7 +351,7 @@ function DietSettings({ household, onChange }: { household: H; onChange: () => v
   )
 }
 
-function Allergies({ household, onChange }: { household: H; onChange: () => void }) {
+function Allergies({ household, onChange }: { household: Household; onChange: () => void }) {
   const [list, save, failed] = useHouseholdField(household, 'allergies', onChange)
   return (
     <>
@@ -370,7 +370,7 @@ function Allergies({ household, onChange }: { household: H; onChange: () => void
   )
 }
 
-function DinnerTime({ household, onChange }: { household: H; onChange: () => void }) {
+function DinnerTime({ household, onChange }: { household: Household; onChange: () => void }) {
   const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)
   const times = dinnerTimes.includes(time) ? dinnerTimes : [...dinnerTimes, time].sort()
   return (
@@ -391,7 +391,7 @@ function DinnerTime({ household, onChange }: { household: H; onChange: () => voi
   )
 }
 
-function FrozenFish({ household, onChange }: { household: H; onChange: () => void }) {
+function FrozenFish({ household, onChange }: { household: Household; onChange: () => void }) {
   const [on, save, failed] = useHouseholdField(household, 'frozen_fish', onChange)
   const [info, setInfo] = useState(false)
   return (
@@ -420,7 +420,7 @@ function HiddenRecipes() {
   const show = (id: string) => {
     setFailed(false)
     setHidden((h) => h.filter((r) => r.id !== id))
-    api.setHidden(id, false).catch(() => {
+    api.setHiddenForHousehold(id, false).catch(() => {
       setFailed(true)
       api.hiddenRecipes().then(setHidden).catch(() => {})
     })
@@ -443,7 +443,7 @@ function HiddenRecipes() {
   )
 }
 
-function Sources({ household, onChange }: { household: H; onChange: () => void }) {
+function Sources({ household, onChange }: { household: Household; onChange: () => void }) {
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
   const [weights, save, failed] = useHouseholdField(household, 'source_weights', onChange)
   useEffect(() => {

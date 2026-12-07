@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import { InfoTitle, infoTitleId } from './InfoTitle'
 import { SaveError } from './Controls'
 import { startAt, thawAt } from '../supabase/functions/send-reminders/reminders'
-import { defaultOff, disablePush, enablePush, pushOff, pushState, savePushOff, type Kind, type PushState } from './push'
+import { defaultOff, disablePush, enablePush, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
 
-const rows: { kind: Kind; title: string; info: string }[] = [
+const rows: { kind: ReminderKind; title: string; info: string }[] = [
   { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og kød fra fryseren, aftenen før kl. ${thawAt / 60}.` },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
   { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
@@ -22,13 +22,13 @@ const notes: Partial<Record<PushState, string>> = {
 
 export function Reminders() {
   const [state, setState] = useState<PushState | null>(null)
-  const [off, setOff] = useState<Kind[]>(defaultOff)
+  const [muted, setMuted] = useState<ReminderKind[]>(defaultOff)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     pushState().then(setState).catch(() => setState('off'))
-    pushOff().then(setOff).catch(() => {})
+    mutedReminders().then(setMuted).catch(() => {})
   }, [])
 
   const act = async (f: () => Promise<PushState>) => {
@@ -43,15 +43,15 @@ export function Reminders() {
     }
   }
 
-  const toggle = async (kind: Kind, on: boolean) => {
-    const before = off
-    const next = on ? off.filter((k) => k !== kind) : [...off, kind]
-    setOff(next)
+  const toggle = async (kind: ReminderKind, on: boolean) => {
+    const before = muted
+    const next = on ? muted.filter((k) => k !== kind) : [...muted, kind]
+    setMuted(next)
     try {
-      await savePushOff(next)
+      await saveMutedReminders(next)
       setFailed(false)
     } catch {
-      setOff(before)
+      setMuted(before)
       setFailed(true)
     }
   }
@@ -83,7 +83,7 @@ export function Reminders() {
               role="switch"
               className="switch"
               aria-labelledby={infoTitleId(`push-${r.kind}`)}
-              checked={!off.includes(r.kind)}
+              checked={!muted.includes(r.kind)}
               disabled={!on}
               onChange={(e) => toggle(r.kind, e.target.checked)}
             />
