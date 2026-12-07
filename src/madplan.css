@@ -83,8 +83,8 @@
 }
 .gone-page { margin-top: 18px; }
 .plan-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--beet); }
-.new-plan { margin-top: 26px; justify-content: flex-start; }
-.new-plan .btn { flex: 0 0 auto; }
+.new-plan { margin-top: 26px; }
+@media (min-width: 760px) { .new-plan { justify-content: flex-start; } .new-plan .btn { flex: 0 0 auto; } }
 
 @media (min-width: 760px) {
   .day.gap {
