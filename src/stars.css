@@ -28,3 +28,16 @@
 .others-who { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--muted); }
 .others-who > span:first-child { font-weight: 600; color: var(--ink); }
 .others-list p { margin: 2px 0 0; font-size: 0.94rem; line-height: 1.4; overflow-wrap: anywhere; }
+.recipe-body > .ratings { margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line); gap: 12px; }
+.recipe-body .recipe-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.recipe-body .recipe-rating > .field-label { margin: 0; }
+.recipe-body .recipe-rating .star-rating { display: contents; }
+.recipe-body .recipe-rating .star { width: 34px; height: 34px; border-radius: 8px; }
+.recipe-body .recipe-rating .star svg { width: 24px; height: 24px; }
+.recipe-body .recipe-rating .stars { margin-left: -5px; }
+.recipe-body .recipe-rating :is(.rating-comment, > .link-btn) { flex-basis: 100%; }
+.recipe-body .recipe-rating .rating-comment { margin-top: 4px; }
+.recipe-body .recipe-rating > .link-btn { padding-top: 2px; }
+@media (min-width: 760px) {
+  .recipe-body:has(> .ing) > .ratings { grid-column: 2; }
+}
