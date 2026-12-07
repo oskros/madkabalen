@@ -1,0 +1,210 @@
+export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
+export const tabs: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
+export const tabNames: Record<Tab, string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
+
+export type ChatContext = { tab: Tab; listId: string | null; recipeId: string | null; planId: string | null }
+export type StoredContext = { tab: Tab; label?: string; recipe_id?: string; list_id?: string }
+
+const uuid = (x: unknown): string | null => (typeof x === 'string' && /^[0-9a-f-]{36}$/i.test(x) ? x : null)
+const recipeId = (x: unknown): string | null => (typeof x === 'string' && /^[a-z0-9-]{1,200}$/.test(x) ? x : null)
+
+export function parseContext(body: unknown): ChatContext {
+  const b = (body ?? {}) as Record<string, unknown>
+  const c = (b.context && typeof b.context === 'object' ? b.context : {}) as Record<string, unknown>
+  const legacyPlan = uuid(b.plan_id)
+  const tab = tabs.includes(c.tab as Tab) ? (c.tab as Tab) : 'madplan'
+  return { tab, listId: uuid(c.listId), recipeId: recipeId(c.recipeId), planId: uuid(c.planId) ?? legacyPlan }
+}
+
+export function contextLabel(c: StoredContext | null | undefined): string {
+  if (!c || !tabs.includes(c.tab)) return ''
+  return c.label ? `${tabNames[c.tab]}: ${c.label}` : tabNames[c.tab]
+}
+
+export function storedContext(ctx: ChatContext, label: string | null): StoredContext {
+  return {
+    tab: ctx.tab,
+    ...(label ? { label: label.slice(0, 80) } : {}),
+    ...(ctx.recipeId ? { recipe_id: ctx.recipeId } : {}),
+    ...(ctx.listId ? { list_id: ctx.listId } : {}),
+  }
+}
+
+export const HELP = `Appen har fire faner.
+Madplan: "Ny madplan" laver forslag til valgte aftener ud fra ønsker (dage, tid pr. aften, kost, inkluderede ingredienser). Tryk på en ret for opskriften. "Behold" låser en ret, blandingsikonet giver et nyt forslag, "Find selv" vælger en ret fra Opskrifter, og en middag kan flyttes, fjernes eller skubbes en dag. "Madplanen er klar" låser planen og sender varerne til listen Indkøb. Efter aftensmaden spørger appen under klokken, hvordan maden var (Bedøm).
+Lister: Indkøb er familiens fælles liste og får varer fra madplaner, der er klar; dem bekræfter man under "Hvad har I?". "Ny liste" laver flere lister (fx Byggemarked). En liste er Privat (kun for den, der lavede den) eller Delt (for hele familien); det skiftes under ... ud for listen i oversigten Lister (kun den, der lavede listen). Tryk på en vare for at krydse den af, "Ryd købte" fjerner afkrydsede.
+Opskrifter: søg i biblioteket med filtre for type, tid, kost, kilde og ingredienser. En opskrift kan bedømmes med stjerner og skjules, så den ikke foreslås.
+Indstillinger: Familie (navn, hvem spiser med, medlemmer og "Del link" til at invitere), Madplan (ekskluderede ingredienser, Vi spiser kl., Fisk fra frost, kilder, skjulte opskrifter), Påmindelser og Appen (Nyheder, Log ud, Forlad familien).
+Spørg Claude findes på alle faner. Claude-forbruget er pr. person pr. dag.`
+
+export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'avoid'
+export type HouseholdSettings = { dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; avoid: string[] }
+export const settingNames: Record<Setting, string> = {
+  dinner_time: 'Vi spiser kl.', adults: 'Voksne', child_ages: 'Børn', frozen_fish: 'Fisk fra frost', avoid: 'Ekskluderede ingredienser',
+}
+export const avoidGroups = ['fisk', 'kød', 'gris']
+
+export function settingsText(s: HouseholdSettings, offSources: string[] = []): string {
+  const kids = s.child_ages.length ? s.child_ages.map((a) => `${a} år`).join(', ') : 'ingen'
+  return [
+    `Vi spiser kl. ${s.dinner_time}`,
+    `voksne: ${s.adults}`,
+    `børn: ${kids}`,
+    `fisk fra frost: ${s.frozen_fish ? 'til' : 'fra'}`,
+    `ekskluderede ingredienser: ${s.avoid.length ? s.avoid.join(', ') : 'ingen'}`,
+    ...(offSources.length ? [`fravalgte kilder: ${offSources.join(', ')}`] : []),
+  ].join('; ')
+}
+
+export type SettingChange = { kind: 'setting'; field: Setting; label: string; from: unknown; to: unknown }
+
+const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+
+function cleanTime(x: unknown): string | null {
+  if (typeof x !== 'string') return null
+  const m = x.trim().replace('.', ':').match(/^(\d{1,2}):(\d{2})$/)
+  if (!m) return null
+  const h = Number(m[1])
+  const min = Number(m[2])
+  if (h < 15 || h > 22 || (min !== 0 && min !== 30) || (h === 22 && min > 0)) return null
+  return `${String(h).padStart(2, '0')}:${m[2]}`
+}
+
+export function settingsPatch(
+  current: HouseholdSettings, input: Record<string, unknown>, known: (word: string) => boolean,
+): { patch: Partial<HouseholdSettings>; changes: SettingChange[]; problems: string[] } {
+  const next: Partial<HouseholdSettings> = {}
+  const problems: string[] = []
+  if (input.dinner_time !== undefined) {
+    const t = cleanTime(input.dinner_time)
+    if (t) next.dinner_time = t
+    else problems.push('Tidspunktet skal være hel eller halv time mellem 15:00 og 22:00.')
+  }
+  if (input.adults !== undefined) {
+    if (Number.isInteger(input.adults) && (input.adults as number) >= 1 && (input.adults as number) <= 12) next.adults = input.adults as number
+    else problems.push('Antal voksne skal være 1-12.')
+  }
+  if (input.child_ages !== undefined) {
+    const ages = Array.isArray(input.child_ages) ? input.child_ages : null
+    if (ages && ages.length <= 10 && ages.every((a) => Number.isInteger(a) && a >= 0 && a <= 17)) next.child_ages = ages as number[]
+    else problems.push('Børns alder skal være hele år 0-17, højst 10 børn.')
+  }
+  if (input.frozen_fish !== undefined) {
+    if (typeof input.frozen_fish === 'boolean') next.frozen_fish = input.frozen_fish
+    else problems.push('Fisk fra frost er til eller fra.')
+  }
+  const words = (x: unknown) => (Array.isArray(x) ? x.filter((w): w is string => typeof w === 'string').map((w) => w.trim().toLowerCase()).filter(Boolean) : [])
+  const add = words(input.avoid_add)
+  const remove = new Set(words(input.avoid_remove))
+  if (add.length || remove.size) {
+    const unknown = add.filter((w) => !avoidGroups.includes(w) && !known(w))
+    if (unknown.length) problems.push(`Ukendte ingredienser: ${unknown.join(', ')}. Brug navne fra ingredienslisten, fx "svampe", eller fisk, kød, gris.`)
+    const avoid = [...new Set([...current.avoid.filter((w) => !remove.has(w)), ...add.filter((w) => !unknown.includes(w))])]
+    if (avoid.length > 20) problems.push('Højst 20 ekskluderede ingredienser.')
+    else next.avoid = avoid
+  }
+  const changes: SettingChange[] = []
+  const patch: Partial<HouseholdSettings> = {}
+  for (const field of Object.keys(next) as Setting[]) {
+    if (sameValue(next[field], current[field])) continue
+    ;(patch as Record<string, unknown>)[field] = next[field]
+    changes.push({ kind: 'setting', field, label: settingNames[field], from: current[field], to: next[field] })
+  }
+  return { patch, changes, problems }
+}
+
+export type ListRef = { id: string; name: string; kind: string; is_default: boolean; private: boolean; created_by?: string | null }
+
+/** Picks the list a request means: by id or name, else the open list, else the family's Indkøb list. */
+export function pickList(lists: ListRef[], wanted: unknown, open: string | null): ListRef | null {
+  if (typeof wanted === 'string' && wanted.trim()) {
+    const w = wanted.trim().toLowerCase()
+    return lists.find((l) => l.id === w) ?? lists.find((l) => l.name.toLowerCase() === w) ?? lists.find((l) => l.name.toLowerCase().includes(w)) ?? null
+  }
+  return lists.find((l) => l.id === open) ?? lists.find((l) => l.is_default) ?? null
+}
+
+export type ItemRow = {
+  id: string; name: string; key?: string | null; qty: number | null; unit: string | null; amount_text: string | null
+  checked_at: string | null; have_at: string | null; pending: boolean; plan_date: string | null; recipe_id: string | null
+}
+
+export function itemStatus(i: ItemRow): string {
+  if (i.pending) return 'afventer "Hvad har I?"'
+  if (i.have_at) return 'har i forvejen'
+  return i.checked_at ? 'købt' : 'mangler'
+}
+
+const amount = (i: ItemRow) => i.amount_text ?? (i.qty !== null ? `${String(i.qty).replace('.', ',')}${i.unit ? ` ${i.unit}` : ''}` : '')
+
+export function listText(list: ListRef, items: ItemRow[], recipeName: (id: string) => string | undefined, dateLabel: (iso: string) => string, max = 120): string {
+  const head = `Liste "${list.name}" (${list.is_default ? 'familiens indkøbsliste' : list.private ? 'privat' : 'delt'}), ${items.length} varer:`
+  if (!items.length) return `${head}\n(tom)`
+  const lines = items.slice(0, max).map((i) => {
+    const forDish = i.recipe_id ? recipeName(i.recipe_id) : undefined
+    const when = i.plan_date ? dateLabel(i.plan_date) : null
+    const why = [forDish, when].filter(Boolean).join(' ')
+    return [i.name, amount(i) || '-', itemStatus(i), why || '-'].join(' | ')
+  })
+  return [head, 'navn | mængde | status | til ret', ...lines, ...(items.length > max ? [`(${items.length - max} flere)`] : [])].join('\n')
+}
+
+const units = ['kg', 'g', 'l', 'dl', 'cl', 'ml', 'stk', 'pk', 'pakke', 'pakker', 'pose', 'poser', 'dåse', 'dåser', 'bundt', 'glas', 'flaske', 'flasker', 'bakke', 'bakker']
+
+export function parseAmount(x: unknown): { qty: number | null; unit: string | null; amount_text: string | null } {
+  if (typeof x !== 'string' || !x.trim()) return { qty: null, unit: null, amount_text: null }
+  const t = x.trim().toLowerCase().replace(/\s+/g, ' ')
+  const m = t.match(/^(\d+(?:[.,]\d+)?)\s*([a-zæøå]+)?\.?$/)
+  if (m && (!m[2] || units.includes(m[2]))) {
+    const qty = Number(m[1].replace(',', '.'))
+    if (qty > 0 && qty < 10000) return { qty, unit: m[2] ?? null, amount_text: null }
+  }
+  return { qty: null, unit: null, amount_text: x.trim().slice(0, 30) }
+}
+
+export const capitalise = (s: string) => (s ? s[0].toLocaleUpperCase('da-DK') + s.slice(1) : s)
+
+export function cleanItemNames(xs: unknown, max = 25): string[] {
+  if (!Array.isArray(xs)) return []
+  const names = xs
+    .map((x) => (typeof x === 'string' ? x : x && typeof x === 'object' ? (x as { name?: unknown }).name : null))
+    .filter((x): x is string => typeof x === 'string')
+    .map((x) => x.trim().replace(/\s+/g, ' '))
+    .filter((x) => x.length >= 1 && x.length <= 60)
+  return names.slice(0, max)
+}
+
+export function matchItems<T extends { name: string; key?: string | null }>(items: T[], name: string): T[] {
+  const n = name.trim().toLowerCase()
+  return items.filter((i) => i.name.toLowerCase() === n || (i.key ?? '').toLowerCase() === n)
+}
+
+export type ListOp = 'add' | 'remove' | 'check' | 'uncheck'
+export type ListChange = { kind: 'list'; op: ListOp; list_id: string; list: string; ids: string[]; names: string[] }
+export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: number | null; host: string | null; part?: 'main' | 'side' }
+
+export type RecipeDetailRow = {
+  id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null
+  ingredients: { item: string; group?: string }[] | null; instructions: string[] | null; source_url?: string | null
+}
+
+export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
+  const time = [r.prep_minutes || r.cook_minutes ? `${(r.prep_minutes ?? 0) + (r.cook_minutes ?? 0)} min arbejde` : null, r.passive_minutes ? `${r.passive_minutes} min ventetid` : null].filter(Boolean).join(', ')
+  let group = ''
+  const ings = (r.ingredients ?? []).map((i) => {
+    const head = i.group && i.group !== group ? `${(group = i.group)}:\n` : ''
+    return `${head}- ${i.item}`
+  })
+  const steps = (r.instructions ?? []).map((s, n) => `${n + 1}. ${s}`)
+  const text = [
+    `${r.name} (id ${r.id})${r.servings ? `, ${r.servings} personer` : ''}${time ? `, ${time}` : ''}`,
+    'Ingredienser:', ...ings, 'Fremgangsmåde:', ...steps,
+  ].join('\n')
+  return text.length > maxChars ? `${text.slice(0, maxChars)}…` : text
+}
+
+export function fitChanges<T>(changes: T[], maxBytes = 15000): T[] {
+  const out = [...changes]
+  while (out.length && new TextEncoder().encode(JSON.stringify(out)).length > maxBytes) out.pop()
+  return out
+}

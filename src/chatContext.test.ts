@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest'
+import { contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
+
+const place = (p: Partial<ChatPlace>): ChatPlace => ({ tab: 'madplan', listId: null, listName: null, recipeId: null, recipeName: null, planId: null, ...p })
+
+describe('chat place', () => {
+  it('suggests per tab, and the open recipe beats the tab', () => {
+    expect(suggestionsFor(place({ tab: 'opskrifter' }))).toContain('Noget med laks')
+    expect(suggestionsFor(place({ tab: 'lister', listId: 'l1' }))).toContain('Hvad mangler vi?')
+    expect(suggestionsFor(place({ tab: 'indstillinger' }))).toContain('Hvordan deler jeg en liste?')
+    expect(suggestionsFor(place({ tab: 'madplan', planId: 'p1' }))).toEqual(['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk'])
+    expect(suggestionsFor(place({ tab: 'opskrifter', recipeId: 'r', recipeName: 'Lasagne' }))).toContain('Til 6 personer?')
+  })
+  it('adapts the placeholder and intro', () => {
+    expect(placeholderFor(place({ tab: 'madplan', planId: 'p1' }))).toBe('Skriv hvad der skal ændres…')
+    expect(placeholderFor(place({ tab: 'madplan' }))).toBe('Spørg Claude…')
+    expect(placeholderFor(place({ tab: 'lister', recipeId: 'r' }))).toBe('Spørg om opskriften…')
+    expect(introFor(place({ tab: 'madplan', planId: 'p1' }))).toMatch(/Beholdte retter/)
+  })
+  it('sends the open list only from Lister, and always the plan and recipe', () => {
+    expect(requestContext(place({ tab: 'opskrifter', listId: 'l1', recipeId: 'r', planId: 'p' }))).toEqual({ tab: 'opskrifter', listId: null, recipeId: 'r', planId: 'p' })
+    expect(requestContext(place({ tab: 'lister', listId: 'l1' }))).toEqual({ tab: 'lister', listId: 'l1', recipeId: null, planId: null })
+  })
+  it('labels a message by open recipe, then open list, then tab', () => {
+    expect(placeContext(place({ tab: 'lister', listName: 'Indkøb' }))).toEqual({ tab: 'lister', label: 'Indkøb' })
+    expect(placeContext(place({ tab: 'lister', listName: 'Indkøb', recipeId: 'r', recipeName: 'Lasagne' }))).toEqual({ tab: 'lister', label: 'Lasagne' })
+    expect(placeContext(place({ tab: 'opskrifter', listName: 'Indkøb' }))).toEqual({ tab: 'opskrifter' })
+  })
+  it('notes the context only when it changes between user messages', () => {
+    const notes = contextNotes([
+      { role: 'user', context: { tab: 'lister', label: 'Indkøb' } },
+      { role: 'assistant', context: { tab: 'lister', label: 'Indkøb' } },
+      { role: 'user', context: { tab: 'lister', label: 'Indkøb' } },
+      { role: 'user', context: { tab: 'opskrifter' } },
+      { role: 'user' },
+    ])
+    expect(notes).toEqual(['Lister: Indkøb', null, null, 'Opskrifter', null])
+  })
+})

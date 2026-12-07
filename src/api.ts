@@ -6,6 +6,7 @@ import { cleanWeights, type SourceWeights } from './sources'
 import type { RatingRow } from './ratings'
 import { addDays, dayNo } from './dates'
 import { historyDays } from './ratingPrompt'
+import type { ChatContext, ListChange, RecipeCard, SettingChange, StoredContext } from '../supabase/functions/chat/context'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -341,10 +342,12 @@ export async function setHidden(recipeId: string, hidden: boolean) {
   else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))
 }
 
-export type ChatChange = { date?: string; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string }
-export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string }
+export type PlanChange = { kind?: undefined; date?: string; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string; plan_id?: string | null }
+export type ChatChange = PlanChange | ListChange | SettingChange | RecipeCard
+export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string; context?: StoredContext | null }
 export type Budget = { spent: number; budget: number }
 export type ChatResult = { reply: string; changes: ChatChange[]; budget: Budget | null }
+export const isPlanChange = (c: ChatChange): c is PlanChange => !c.kind
 
 export class ChatError extends Error {
   constructor(message: string, readonly budget: Budget | null) {
@@ -352,10 +355,11 @@ export class ChatError extends Error {
   }
 }
 
-export async function chatMessages(planId: string): Promise<ChatMessage[]> {
-  return check(
-    await supabase.from('chat_messages').select('id, role, content, changes, created_at').eq('plan_id', planId).order('created_at').limit(200),
+export async function chatMessages(): Promise<ChatMessage[]> {
+  const rows = check(
+    await supabase.from('chat_messages').select('id, role, content, changes, created_at, context').order('created_at', { ascending: false }).limit(200),
   ) as ChatMessage[]
+  return rows.reverse()
 }
 
 export async function llmBudget(): Promise<Budget | null> {
@@ -365,7 +369,7 @@ export async function llmBudget(): Promise<Budget | null> {
 
 const noAnswer = 'Claude svarede ikke. Prøv igen.'
 
-export async function chat(planId: string, text: string, onStatus: (text: string) => void = () => {}): Promise<ChatResult> {
+export async function chat(context: ChatContext, text: string, onStatus: (text: string) => void = () => {}): Promise<ChatResult> {
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
   const { data: { session } } = await supabase.auth.getSession()
   let res: Response
@@ -373,7 +377,7 @@ export async function chat(planId: string, text: string, onStatus: (text: string
     res = await fetch(`${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: key, Authorization: `Bearer ${session?.access_token ?? key}` },
-      body: JSON.stringify({ plan_id: planId, text }),
+      body: JSON.stringify({ context, text }),
     })
   } catch {
     throw new ChatError(noAnswer, null)

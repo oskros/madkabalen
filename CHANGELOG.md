@@ -5,6 +5,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Spørg Claude findes på alle faner og hjælper med det, der er åbent.
+- Claude finder opskrifter, som du kan åbne direkte fra chatten.
+- Claude tilføjer, fjerner og krydser varer af på dine lister, med Fortryd.
+- Spørg Claude om en åben opskrift, fx hvad fløde kan erstattes med.
+- Claude forklarer appen og ændrer indstillinger som spisetid, med Fortryd.
 - Flyt en middag til en anden aften, eller byt to middage.
 - Skub en dag rykker middagen og resten af madplanen en aften.
 - Fjern en middag fra en madplan, der ikke er klar endnu.
@@ -18,6 +23,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Besked, når andre tilføjer varer til fælles lister.
 
 ### Ændret
+- Din samtale med Claude er kun din og samler alle faner.
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.
 - Middage flyttes med Flyt i stedet for at trække dem.
 - Kortere og enklere tekster i hele appen.
