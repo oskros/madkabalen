@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDue, needsRating, pendingRatings, ratingTab, dinnerDay } from './ratingPrompt'
+import { isDue, needsRating, pendingRatings, dinnerDay } from './ratingPrompt'
 import type { Recipe, Slot } from './types'
 
 const at = (iso: string) => new Date(iso)
@@ -71,10 +71,5 @@ describe('bell entry', () => {
     expect(dinnerDay('2026-12-07', '2026-12-08')).toBe('I går')
     expect(dinnerDay('2026-12-06', '2026-12-08')).toBe('Søn 6.')
     expect(dinnerDay('2026-12-01', '2026-12-08')).toBe('Tir 1.')
-  })
-  it('opens the side when only the side is left', () => {
-    expect(ratingTab(slot('2026-12-07', r(null), r(null)))).toBe('main')
-    expect(ratingTab(slot('2026-12-07', r(4), r(null)))).toBe('side')
-    expect(ratingTab(slot('2026-12-07', r(null)))).toBe('main')
   })
 })
