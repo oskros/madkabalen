@@ -4,7 +4,8 @@ import { defaultSettings } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import type { RatingRow } from './ratings'
-import { dayNo } from './dates'
+import { addDays, dayNo } from './dates'
+import { promptDays } from './ratingPrompt'
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
@@ -178,7 +179,7 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
 /** Every dinner of the household up to `through`, whichever plan it is in, and the dates this person skipped rating. */
 export async function ratingDinners(through: string): Promise<{ dinners: Slot[]; skipped: Set<string> }> {
   const [slotRes, skipRes] = await Promise.all([
-    supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
+    supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).gte('date', addDays(through, -promptDays)).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
     supabase.from('rating_prompt_skips').select('date'),
   ])
   const rows = check(slotRes) as { date: string; main_id: string; side_id: string | null }[]
