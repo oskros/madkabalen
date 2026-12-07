@@ -21,6 +21,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Forslag kommer fra lister af samme type.
 - Listerne viser kun status, når noget er galt, fx offline.
 - Opskrifter viser billedet stort øverst, og bedømmelsen står under fremgangsmåden.
+- Opskriftsbilledet har sin plads fra start, og små billeder vises skarpt i stedet for strakt.
 
 ### Rettet
 - Listerne genopretter forbindelsen selv og henter ændringer, du gik glip af.
