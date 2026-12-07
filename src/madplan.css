@@ -150,3 +150,35 @@
   .gap-add { margin: 6px 0 0; padding: 4px; }
   .gap-add span { display: none; }
 }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* drag a dinner to another day */
+.day.movable { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.drag-grip {
+  position: relative; z-index: 1; display: inline-grid; place-items: center; width: 30px; height: 30px; margin: -6px -6px -6px auto;
+  color: var(--muted); cursor: grab; touch-action: none; -webkit-touch-callout: none;
+}
+.drag-grip svg { width: 16px; height: 16px; }
+.day.dragging { z-index: 11; scale: 1.03; box-shadow: 0 14px 36px rgb(0 0 0 / 0.24); transition: scale 120ms, box-shadow 120ms; will-change: transform; }
+.day.drop-target { outline: 2px dashed var(--beet); outline-offset: 3px; }
+.day.gap.drop-target { background: var(--beet-soft); }
+.day.drop-no { opacity: 0.45; }
+.drag-on .day:not(.dragging) { transition: opacity 120ms; }
+.drag-on .day, .drag-on .day * { cursor: grabbing; }
+.drag-on .day.drop-no, .drag-on .day.drop-no * { cursor: not-allowed; }
+body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
+body.dinner-dragging .chat-fab { display: none; }
+@media (prefers-reduced-motion: reduce) { .day.dragging { scale: none; } }
+
+/* day menu: Flyt, Skub en dag, Fjern middagen */
+.day-menu-list { display: grid; gap: 8px; padding-top: 4px; }
+.day-menu-list .btn { justify-content: flex-start; width: 100%; min-height: 44px; }
+@media (min-width: 760px) {
+  .sheet.pop.day-menu { width: 15rem; }
+  .day-menu .sheet-scroll { padding: 10px; }
+  .day-menu .sheet-grip { display: none; }
+  .day-menu-list { gap: 4px; padding: 0; }
+  .day-menu-list .btn { min-height: 38px; border-color: transparent; background: none; }
+  .day-menu-list .btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+}

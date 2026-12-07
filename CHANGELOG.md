@@ -11,6 +11,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Spørg Claude om en åben opskrift, fx hvad fløde kan erstattes med.
 - Claude forklarer appen og ændrer indstillinger som spisetid, med Fortryd.
 - Flyt en middag til en anden aften, eller byt to middage.
+- Træk en middag til en anden dag, mens madplanen redigeres.
+- Flyt, skub eller fjern en middag fra menuen på dagens kort.
 - Skub en dag rykker middagen og resten af madplanen en aften.
 - Fjern en middag fra en madplan, der ikke er klar endnu.
 - Tilføj en middag på en fri aften i madplanen.
