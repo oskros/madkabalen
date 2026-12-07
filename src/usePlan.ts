@@ -318,6 +318,20 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
     return plan && run(() => persist({ ...plan, status }))
   }
 
+  const setFreezer = async (planId: string, names: string[]) => {
+    const plan = byId(planId)
+    if (!plan) return
+    plansRef.current = plansRef.current.map((p) => (p.id === planId ? { ...p, freezer: names } : p))
+    setPlans(plansRef.current)
+    lastSave.current = Date.now()
+    try {
+      await api.saveFreezer(planId, names)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
+      await load().catch(() => {})
+    }
+  }
+
   const afterChat = async (planId: string, changes: api.ChatChange[]) => {
     const before = byId(planId)
     if (!before || !changes.some(api.isPlanChange)) return
@@ -356,7 +370,7 @@ export function usePlans(householdId: string, householdRules: string[] = [], sou
 
   return {
     plans, loaded, busy, error, swapped,
-    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, earlierDay, swapHidden, remove, changeSettings, setStatus, afterChat, putBack,
+    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, earlierDay, swapHidden, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

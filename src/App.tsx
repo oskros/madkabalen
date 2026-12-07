@@ -108,7 +108,7 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
   const state = usePlans(household.id, [...household.avoid_groups, ...household.avoid, ...household.allergies.map((a) => `allergy:${a}`)], weightsKey(household.source_weights), household.avoid_groups)
   const lists = useLists(household.id)
   const today = todayIn()
-  const [thaw, setThaw] = useState<Set<string>>(new Set())
+  const [thaw, setThaw] = useState<Map<string, string[]>>(new Map())
   const [showNotifs, setShowNotifs] = useState(false)
   const news = useNews()
   const [showNews, setShowNews] = useState(false)

@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Nyt
+- Kød fra egen fryser: markeres på listen og huskes at tø op.
+
 ### Ændret
 - Tydeligere knapper og valg i mørk tilstand.
 - Fravalg er røde med kryds, valg har flueben.

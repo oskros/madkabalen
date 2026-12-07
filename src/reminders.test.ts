@@ -19,6 +19,29 @@ const input = (over: Partial<Input> = {}): Input => ({ people: [signe], subscrip
 const cph = (local: string) => new Date(`${local}+01:00`)
 const kinds = (i: Input, at: string) => dueReminders(i, cph(at)).map((r) => `${r.kind}:${r.ref}`)
 
+describe('thaw meat from the freezer', () => {
+  const bolognese: Dinner = { ...laks, dishes: [{ id: 'r2', name: 'Bolognese', side: false, pre_prep_minutes: null, pre_prep_note: null }], freezer: ['hakket oksekød'] }
+  const meat: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r2', dish: 'Bolognese', raw: '500 g hakket oksekød', name: 'hakket oksekød', label: 'hakket oksekød' }]
+  it('reminds at 20:00 the evening before, also without Fisk fra frost', () => {
+    const i = input({ dinners: [bolognese], lines: meat, people: [{ ...signe, frozen_fish: false }] })
+    expect(kinds(i, '2026-12-08T19:55')).toEqual([])
+    expect(dueReminders(i, cph('2026-12-08T20:00'))[0]).toMatchObject({ kind: 'thaw', ref: '2026-12-09', title: 'I morgen: Bolognese', body: 'Tø hakket oksekød op.' })
+  })
+  it('stays quiet when the meat is bought', () => {
+    expect(kinds(input({ dinners: [{ ...bolognese, freezer: [] }], lines: meat }), '2026-12-08T20:05')).toEqual([])
+  })
+  it('names fish and meat for the same dinner in one reminder', () => {
+    const both: Dinner = { ...bolognese, dishes: [...laks.dishes, { ...bolognese.dishes[0], side: true }] }
+    const i = input({ dinners: [both], lines: [...lines, ...meat] })
+    expect(dueReminders(i, cph('2026-12-08T20:05')).map((r) => r.body)).toEqual(['Tø laks og hakket oksekød op.'])
+  })
+  it('arrives together with a pre-prep reminder for the same dinner', () => {
+    const soak: Dinner = { ...bolognese, dishes: [{ ...bolognese.dishes[0], pre_prep_minutes: 720, pre_prep_note: 'Udblød bønnerne.' }] }
+    const out = bundle(dueReminders(input({ dinners: [soak], lines: meat }), cph('2026-12-08T20:05')))
+    expect(out.map((r) => r.body)).toEqual(['Tø hakket oksekød op.\nUdblød bønnerne.'])
+  })
+})
+
 describe('localMinutes', () => {
   it('follows Copenhagen summer and winter time', () => {
     expect(localMinutes(new Date('2026-12-08T19:00:00Z')) - dayNo('2026-12-08') * 1440).toBe(20 * 60)
