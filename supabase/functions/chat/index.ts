@@ -126,7 +126,7 @@ async function handle(req: Request) {
   if (started === -2) return json(429, { error: 'Claude er brugt meget i dag. Prøv igen i morgen.', budget: await budgetOf(userDb) })
   if (started === -3) return json(429, { error: 'Du har brugt dagens Claude-forbrug. Prøv igen i morgen.', budget: await budgetOf(userDb) })
 
-  const { data: home } = await userDb.from('households').select('avoid, avoid_groups, source_weights, dinner_time, adults, child_ages, frozen_fish').eq('id', household).maybeSingle()
+  const { data: home } = await userDb.from('households').select('avoid, avoid_groups, allergies, source_weights, dinner_time, adults, child_ages, frozen_fish').eq('id', household).maybeSingle()
   const homeSettings: HouseholdSettings = {
     dinner_time: String(home?.dinner_time ?? '18:00').slice(0, 5),
     adults: Number(home?.adults ?? 2),
@@ -134,12 +134,14 @@ async function handle(req: Request) {
     frozen_fish: Boolean(home?.frozen_fish),
     avoid: Array.isArray(home?.avoid) ? home.avoid : [],
     avoid_groups: Array.isArray(home?.avoid_groups) ? home.avoid_groups : [],
+    allergies: Array.isArray(home?.allergies) ? home.allergies : [],
   }
   const settings = {
     ...planSettings,
     avoid: [...new Set([...homeSettings.avoid, ...((planSettings.avoid as string[] | undefined) ?? [])])],
     offSources: offSources(home?.source_weights),
     avoidGroups: homeSettings.avoid_groups,
+    allergies: homeSettings.allergies,
   }
 
   const { data: past } = await userDb.from('chat_messages').select('role, content, changes, context').eq('user_id', userId)

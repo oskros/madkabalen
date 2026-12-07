@@ -61,10 +61,11 @@ export function seasonNote(recipes: Recipe[], max = 3): string | undefined {
 
 async function favouriteRecipes(): Promise<Recipe[]> {
   const ids = favouriteIds(await api.householdRatings())
-  const cards = await api.recipeCards(ids)
+  if (!ids.length) return []
+  const [cards, blocked] = await Promise.all([api.recipeCards(ids), api.avoidHits(ids, [])])
   return ids.flatMap((id) => {
     const r = cards.get(id)
-    return r && !r.hidden ? [r] : []
+    return r && !r.hidden && !blocked.has(id) ? [r] : []
   })
 }
 
@@ -78,7 +79,7 @@ async function fetchShelves(): Promise<Shelf[]> {
 let cache: { key: string; shelves: Promise<Shelf[]> } | null = null
 
 export function loadShelves(h: Household): Promise<Shelf[]> {
-  const key = JSON.stringify([h.id, h.avoid_groups, h.avoid, h.source_weights, today()])
+  const key = JSON.stringify([h.id, h.avoid_groups, h.avoid, h.allergies, h.source_weights, today()])
   if (cache?.key !== key) {
     const entry = {
       key,

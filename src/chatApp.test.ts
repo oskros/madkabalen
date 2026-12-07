@@ -24,7 +24,7 @@ describe('parseContext', () => {
   })
 })
 
-const home = (): HouseholdSettings => ({ dinner_time: '18:00', adults: 2, child_ages: [4], frozen_fish: false, avoid_groups: [], avoid: ['svampe'] })
+const home = (): HouseholdSettings => ({ dinner_time: '18:00', adults: 2, child_ages: [4], frozen_fish: false, avoid_groups: [], avoid: ['svampe'], allergies: [] })
 const known = (w: string) => ['koriander', 'oliven'].includes(w)
 
 describe('settingsPatch', () => {
@@ -60,6 +60,15 @@ describe('settingsPatch', () => {
     expect(settingsText({ ...home(), avoid_groups: ['pork', 'poultry', 'red_meat'] })).toContain('kost: pescetar; spiser ikke: rødt kød, fjerkræ, svinekød;')
     expect(settingsText({ ...home(), avoid_groups: ['honey'] })).toContain('kost: ingen af knapperne; spiser ikke: honning;')
     expect(settingsText(home())).toContain('kost: alt; spiser ikke: intet;')
+  })
+  it('adds and removes allergies in on-screen order and names them for the model', () => {
+    const r = settingsPatch({ ...home(), allergies: ['sesame'] }, { allergies_add: ['nuts', 'gluten'], allergies_remove: ['sesame'] }, known)
+    expect(r.problems).toEqual([])
+    expect(r.patch).toEqual({ allergies: ['gluten', 'nuts'] })
+    expect(r.changes.map((c) => c.label)).toEqual(['Allergier'])
+    expect(settingsPatch(home(), { allergies_add: ['sulphites'] }, known).problems).toHaveLength(1)
+    expect(settingsText({ ...home(), allergies: ['molluscs', 'peanuts'] })).toContain('allergier: jordnødder, bløddyr')
+    expect(settingsText(home())).toContain('allergier: ingen')
   })
   it('skips values that are already set', () => {
     expect(settingsPatch(home(), { dinner_time: '18:00', frozen_fish: false }, known).changes).toEqual([])

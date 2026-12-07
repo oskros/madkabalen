@@ -3,6 +3,7 @@ import {
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
 import { cleanHost, cleanWords, dateLabel, hostOf, type Dish, type Found, type Part } from './logic.ts'
+import { allergyOrder } from './allergies.ts'
 import { avoidsAll, foodGroupOrder, presetGroups } from './diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
@@ -117,8 +118,10 @@ export const APP_TOOLS = [
         },
         groups_add: { type: 'array', items: { type: 'string', enum: [...foodGroupOrder] }, description: 'Spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg, honning' },
         groups_remove: { type: 'array', items: { type: 'string', enum: [...foodGroupOrder] } },
-        avoid_add: { type: 'array', items: { type: 'string' }, description: 'Enkelte ingredienser der skal ekskluderes, fx "svampe"' },
+        avoid_add: { type: 'array', items: { type: 'string' }, description: 'Enkelte ingredienser der skal ekskluderes, fx "svampe". Nødder, jordnødder, ost, svampe, kål, bær, løg, chili og bønner dækker alle slags.' },
         avoid_remove: { type: 'array', items: { type: 'string' } },
+        allergies_add: { type: 'array', items: { type: 'string', enum: [...allergyOrder] }, description: 'Allergier: gluten, skaldyr (krebsdyr), æg, fisk, jordnødder, soja, mælk, nødder, selleri, sennep, sesam, lupin, bløddyr' },
+        allergies_remove: { type: 'array', items: { type: 'string', enum: [...allergyOrder] } },
       },
       additionalProperties: false,
     },
