@@ -10,7 +10,7 @@ import { PageHeader } from './PageHeader'
 import { Sheet } from './Sheet'
 import { Star } from './Stars'
 import type { Recipe } from './types'
-import { displayName, host, prePrepText } from './recipeText'
+import { displayName, host, minutesText, prePrepText } from './recipeText'
 import { capitalise } from './text'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 
@@ -239,7 +239,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
                       </span>
                       <span className="rcard-time">
                         {prep && <span className="rcard-prep" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
-                        {r.active_minutes ? `${r.active_minutes} min` : 'Tid ukendt'}
+                        {minutesText(r.active_minutes) ?? 'Tid ukendt'}
                       </span>
                       {host(r.source_url) && <span className="rcard-source">{host(r.source_url)}</span>}
                       {r.rating != null && (
