@@ -65,4 +65,5 @@
     transform-origin: top right; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); border: 1px solid var(--line);
   }
   .scrim:has(+ .sheet.pop) { background: transparent; }
+  body:has(.sheet.pop) .chat-fab { display: grid; z-index: 21; }
 }
