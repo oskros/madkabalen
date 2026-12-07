@@ -175,10 +175,24 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
   return check(res) as string | null
 }
 
-export async function ratingSkips(dates: string[]): Promise<Set<string>> {
-  if (!dates.length) return new Set()
-  const rows = check(await supabase.from('rating_prompt_skips').select('date').in('date', dates)) as { date: string }[]
-  return new Set(rows.map((r) => r.date))
+/** Every dinner of the household up to `through`, whichever plan it is in, and the dates this person skipped rating. */
+export async function ratingDinners(through: string): Promise<{ dinners: Slot[]; skipped: Set<string> }> {
+  const [slotRes, skipRes] = await Promise.all([
+    supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
+    supabase.from('rating_prompt_skips').select('date'),
+  ])
+  const rows = check(slotRes) as { date: string; main_id: string; side_id: string | null }[]
+  const skipped = new Set((check(skipRes) as { date: string }[]).map((r) => r.date))
+  const open = rows.filter((r) => !skipped.has(r.date))
+  const cards = await recipeCards([...new Set(open.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x)))])
+  const dinners = open.map((r) => ({
+    day: dayNo(r.date),
+    date: r.date,
+    main: cards.get(r.main_id) ?? null,
+    side: r.side_id ? cards.get(r.side_id) ?? null : null,
+    locked: true,
+  }))
+  return { dinners, skipped }
 }
 
 export async function skipRating(date: string) {
