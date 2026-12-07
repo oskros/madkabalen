@@ -6,6 +6,7 @@ import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
 import { Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Spark, Sprout } from './icons'
+import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
 import { RecipeRatings } from './RecipeRatings'
@@ -99,6 +100,7 @@ export function RecipeSheet(props: {
     return () => clearOpenRecipe(recipe.id)
   }, [recipe.id, recipe.name])
   const ask = props.household.llm_enabled
+  const [awake, setAwake] = useKeepScreenOn()
   const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
   const link = safeUrl(recipe.source_url)
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
@@ -154,6 +156,12 @@ export function RecipeSheet(props: {
           )}
           {detail && (
             <div className="recipe-body">
+              {wakeLockSupported() && (
+                <label className="wake-row">
+                  <span>Hold skærmen tændt</span>
+                  <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
+                </label>
+              )}
               {lines.length > 0 && (
                 <section className="ing">
                   <h3>Ingredienser</h3>
