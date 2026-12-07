@@ -98,6 +98,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere middage viser stadig tid og kilde efter bedømmelse.
 - Timeglasset for forberedelse er tydeligere og uden lyserød ring.
 - Spørg Claude er en tydelig knap med tekst over menulinjen på computer, uden hvid kant.
+- Spørg Claude-knappen bliver stående, når du ruller på telefonen.
+- Spørg Claude har klarere farver i mørkt tema.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 
