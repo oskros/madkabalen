@@ -9,6 +9,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { capitalise } from './text'
 import { lateMs, retryDelay, syncState } from './syncStatus'
+import type { ListUndoOp } from './chatUndo'
 
 type Result = { data: unknown; error: { message: string; code?: string } | null }
 type Suggestion = { name: string; key: string; category: string }
@@ -285,6 +286,11 @@ export function useLists(householdId: string) {
     },
     deleteList(id: string) {
       run([{ type: 'update', table: 'shopping_lists', id, patch: { deleted_at: now() } }])
+    },
+    undoChat(ops: ListUndoOp[]) {
+      run(ops.map((o): Op => (o.patch
+        ? { type: 'update', table: 'list_items', id: o.id, patch: o.patch.checked_at ? { ...o.patch, checked_by: people.me } : o.patch }
+        : { type: 'delete', table: 'list_items', id: o.id })))
     },
   }
 

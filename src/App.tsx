@@ -1,5 +1,5 @@
 import type { Session } from '@supabase/supabase-js'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household as H } from './api'
 import { Explore } from './Explore'
@@ -10,7 +10,12 @@ import { usePlans } from './usePlan'
 import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet, newsKey } from './Notifications'
 import { NewsSheet, useNews } from './News'
-import { Madplan, type DinnerRequest } from './Madplan'
+import { Madplan, type ChatPlanReport, type DinnerRequest } from './Madplan'
+import { Chat } from './Chat'
+import { useOpenRecipe } from './chatBus'
+import { RecipeSheet } from './RecipeSheet'
+import { planHash } from './planView'
+import type { Recipe } from './types'
 import { useRatingPrompts } from './useRatingPrompts'
 import { needsRating } from './ratingPrompt'
 import { RateSheet } from './RateSheet'
@@ -19,7 +24,7 @@ import type { Slot } from './types'
 import { PlanFeeds } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { dayNo, today as todayIn } from './dates'
-import { parseHash, rememberPage, type Route } from './route'
+import { listHash, parseHash, planList, rememberPage, type Route } from './route'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
@@ -137,11 +142,22 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
     setOpenDinner(null)
     setRating(null)
   }
+  const [madplanChat, setMadplanChat] = useState<string | null>(null)
+  const showDayRef = useRef<((day: number) => void) | null>(null)
+  const onChatPlan = useCallback<ChatPlanReport>((id, show) => {
+    setMadplanChat(id)
+    showDayRef.current = show
+  }, [])
+  const firstDraft = state.plans.find((p) => p.status === 'draft' && p.id && isOpenPlan(p, today))
+  const chatPlan = madplanChat === 'none' ? undefined : madplanChat ? state.plans.find((p) => p.id === madplanChat) : firstDraft
+  const sheetRecipe = useOpenRecipe()
+  const chatList = tab === 'lister' && openList ? lists.lists.find((l) => (openList === planList ? l.is_default : l.id === openList)) : undefined
+  const [chatRecipe, setChatRecipe] = useState<Recipe | null>(null)
   return (
     <DraftScope.Provider value={draftScope}>
     <main className="app wide">
       <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
@@ -172,6 +188,47 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
         />
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
+      {household.llm_enabled && (
+        <Chat
+          place={{
+            tab,
+            listId: chatList?.id ?? null,
+            listName: chatList?.name ?? null,
+            recipeId: sheetRecipe?.id ?? null,
+            recipeName: sheetRecipe?.name ?? null,
+            planId: chatPlan?.id ?? null,
+          }}
+          slots={chatPlan?.slots ?? []}
+          items={lists.items}
+          household={household}
+          busy={state.busy}
+          onChanged={async (changes) => {
+            if (chatPlan?.id) await state.afterChat(chatPlan.id, changes)
+            if (changes.some((c) => c.kind === 'list')) lists.reload()
+            if (changes.some((c) => c.kind === 'setting')) reload()
+          }}
+          onUndoPlan={(day, part, recipeId) => state.putBack(day, part, recipeId)}
+          onUndoList={lists.actions.undoChat}
+          onUndoSetting={async (c) => {
+            await api.updateHousehold(household.id, { [c.field]: c.from })
+            reload()
+          }}
+          onShowPlan={(planId, day) => {
+            if (planId && planId === madplanChat && day !== null) showDayRef.current?.(day)
+            else if (planId) location.hash = planHash(planId)
+          }}
+          onShowList={(id) => {
+            location.hash = listHash(id)
+          }}
+          onShowSettings={() => {
+            location.hash = '#indstillinger'
+          }}
+          onOpenRecipe={(card) => {
+            api.recipeCards([card.id]).then((m) => setChatRecipe(m.get(card.id) ?? null)).catch(() => {})
+          }}
+        />
+      )}
+      {chatRecipe && <RecipeSheet recipe={chatRecipe} household={household} browse onClose={() => setChatRecipe(null)} />}
     </main>
     </DraftScope.Provider>
   )

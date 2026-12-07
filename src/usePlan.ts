@@ -301,8 +301,8 @@ export function usePlans(householdId: string, householdAvoid: string[] = [], sou
 
   const afterChat = async (planId: string, changes: api.ChatChange[]) => {
     const before = byId(planId)
-    if (!before || changes.length === 0) return
-    const days = [...new Set(changes.flatMap((c) => (c.date ? [dayNo(c.date)] : [])))]
+    if (!before || !changes.some(api.isPlanChange)) return
+    const days = [...new Set(changes.filter(api.isPlanChange).flatMap((c) => (c.date ? [dayNo(c.date)] : [])))]
     lastSave.current = Date.now()
     await load()
     const loaded = byId(planId)
