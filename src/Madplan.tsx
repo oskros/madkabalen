@@ -22,7 +22,7 @@ import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import type { Recipe, Slot } from './types'
 import type { ListItem } from './shoppingLists'
-import type { PlansState } from './usePlan'
+import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { useMinute } from './useRatingPrompts'
 import { chunkRows, defaultStart, slotIds, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
@@ -220,7 +220,7 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
       )}
 
       {shown && (
-        <PlanGroup
+        <PlanDetail
           key={shown.id ?? 'new'}
           plan={shown}
           household={household}
@@ -484,7 +484,7 @@ function useOpeningScroll(loaded: boolean, plan: Plan | null, today: string) {
   }, [loaded, plan?.id, today])
 }
 
-function PlanGroup({ plan, household, state, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
+function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
   plan: Plan
   household: Household
   state: PlansState
