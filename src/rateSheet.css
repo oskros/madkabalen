@@ -29,7 +29,9 @@
 }
 .rate-comment { margin-top: 6px; padding: 9px 12px; font-size: 0.94rem; }
 .rate-error { margin: 8px 0 0; }
+.rate-unsaved { margin: 10px 0 0; text-align: right; font-size: 0.86rem; }
 .rate-actions { margin: 16px 0 0; }
+.rate-unsaved + .rate-actions { margin-top: 6px; }
 .rate-recipe { display: block; margin: 4px auto 0; }
 @media (min-width: 760px) {
   .sheet.rate-sheet { width: min(28rem, calc(100vw - 48px)); }

@@ -3,7 +3,7 @@ import './lists.css'
 import { AddField, AddSheet, type AddFieldHandle } from './AddSheet'
 import { useWide } from './media'
 import { checkCatalog } from './catalog'
-import { Back, Down, Lock, More, Plus } from './icons'
+import { Down, Lock, More, Plus } from './icons'
 import {
   awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listProgress, listView, onList, openSections, partLabel,
   type Block, type ListItem, type Row, type Section, type ShoppingList,
@@ -132,7 +132,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       {list ? (
         <PageHeader
           className="lists-head list-head"
-          lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Tilbage til lister" onClick={goBack}><Back /></button>}
+          back={{ label: 'Alle lister', onClick: goBack }}
           title={list.name}
           sub={statusSub}
         />

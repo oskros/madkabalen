@@ -1,7 +1,5 @@
 .lists-head .page-head-row { gap: 10px; }
-.list-head .page-head-row { gap: 6px; }
 .list-head .page-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.back-btn { flex: none; margin-left: -10px; }
 
 .lists-head .icon-btn.quiet { flex: none; }
 .sync-line {
