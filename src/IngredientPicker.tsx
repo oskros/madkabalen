@@ -11,7 +11,7 @@ export function ingredientName(value: string): string {
   return capitalise(ingredientLabel(value))
 }
 
-export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12, suggest = 'usage', compact = false }: {
+export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12, suggest = 'usage' }: {
   label: string
   selected: string[]
   onChange: (next: string[]) => void
@@ -21,7 +21,6 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
   taken?: string[]
   max?: number
   suggest?: 'usage' | 'season'
-  compact?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
@@ -42,7 +41,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
     const t = setTimeout(() => {
       const request = !query && suggest === 'season'
         ? api.includeSuggestions(16).then((rows) => ({ names: rows.map((r) => r.name), season: new Set(rows.filter((r) => r.in_season).map((r) => r.name)) }))
-        : api.ingredientNames(query, query ? 12 : compact ? 8 : 16).then((names) => ({ names, season: new Set<string>() }))
+        : api.ingredientNames(query, query ? 12 : 16).then((names) => ({ names, season: new Set<string>() }))
       request
         .then((r) => !stale && (setResult({ query, ...r }), setFailed(false)))
         .catch(() => !stale && (setResult({ query, names: [], season: new Set() }), setFailed(true)))
@@ -52,7 +51,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
       stale = true
       clearTimeout(t)
     }
-  }, [query, open, suggest, compact])
+  }, [query, open, suggest])
 
   const found = result?.query === query ? result.names : []
   const quickHits = quick.filter((q) => !query || q.label.toLowerCase().startsWith(query) || q.value.startsWith(query))
@@ -73,7 +72,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
   const add = (value: string) => {
     if (!shown.has(value)) onChange([...selected, value])
     setText('')
-    if (selected.length + 1 >= max) close(!compact)
+    if (selected.length + 1 >= max) close()
     else input.current?.focus()
   }
 
@@ -91,7 +90,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
     } else if (e.key === 'Escape' && open) {
       e.preventDefault()
       e.stopPropagation()
-      close(!compact)
+      close()
     }
   }
 
@@ -122,7 +121,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
     <ul className="ipick-list" id={`${id}-list`} role="listbox" aria-label="Ingredienser" onMouseDown={(e) => e.preventDefault()}>
       {options.map((o, i) => (
         <Fragment key={o.value}>
-          {o.season && !options[i - 1]?.season && <li className="ipick-group" role="presentation">I sæson nu</li>}
+          {o.season && !options[i - 1]?.season && <li className="ipick-group" role="presentation">I sæson</li>}
           {!o.season && options[i - 1]?.season && <li className="ipick-group" role="presentation">Andre gode bud</li>}
           <li
             id={`${id}-${i}`}
@@ -138,36 +137,10 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
         </Fragment>
       ))}
       {options.length === 0 && (
-        <li className="ipick-empty" role="presentation">{loading ? 'Henter…' : failed ? 'Kunne ikke hente ingredienser.' : query ? 'Ingen ingrediens hedder sådan.' : 'Ikke flere forslag.'}</li>
+        <li className="ipick-empty" role="presentation">{loading ? 'Henter…' : failed ? 'Kunne ikke hente.' : query ? 'Ingen fundet.' : 'Ikke flere forslag.'}</li>
       )}
     </ul>
   )
-
-  if (compact) {
-    return (
-      <div className="ipick compact">
-        <div className="ipick-field">
-          <input
-            {...comboProps}
-            placeholder={full ? `Højst ${max} ingredienser` : 'Søg ingrediens'}
-            disabled={full}
-            onFocus={() => setOpen(true)}
-            onBlur={() => close(false)}
-            onChange={(e) => {
-              setText(e.target.value)
-              setOpen(true)
-            }}
-          />
-          {open && list}
-        </div>
-        {selected.length > 0 && (
-          <div className="ipick-chips" role="list" aria-label={label}>
-            {selected.map(chip)}
-          </div>
-        )}
-      </div>
-    )
-  }
 
   return (
     <div className="ipick">

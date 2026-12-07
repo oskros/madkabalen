@@ -1,12 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
 import type { BrowseQuery, Household } from './api'
 import { categoryOf } from './category'
+import { activeFilters, initialFilters, mealLabel, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Clock, Close, Loader, Search, Sliders } from './icons'
-import { IngredientPicker, ingredientName } from './IngredientPicker'
+import { IngredientFilter } from './IngredientFilter'
+import { ingredientName } from './IngredientPicker'
 import { PageHeader } from './PageHeader'
-import { useWide } from './media'
 import { Sheet } from './Sheet'
 import { StarsShown } from './Stars'
 import type { Recipe } from './types'
@@ -24,13 +25,12 @@ const mealTypes = [
   { value: 'other', label: 'Andet' },
 ]
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
-const mealLabel: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
-const dietLabel = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
 const PAGE = 48
+const MAX_INGREDIENTS = 6
 const sorts = [
   { value: 'suggested', label: 'Forslag' },
   { value: 'name', label: 'Navn' },
-  { value: 'time', label: 'Hurtigst først' },
+  { value: 'time', label: 'Hurtigst' },
   { value: 'rating', label: 'Din bedømmelse' },
 ]
 
@@ -55,13 +55,14 @@ function useDebounced<T>(value: T, ms = 300): T {
   return v
 }
 
+const countText = (n: number) => `${n.toLocaleString('da-DK')} ${n === 1 ? 'opskrift' : 'opskrifter'}`
+
 export function Explore({ household, pick }: { household: Household; pick?: { label: string; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
-  const [ingredients, setIngredients] = useState<string[]>([])
   const defaultType = pick ? 'main' : ''
-  const [f, setF] = useState<Omit<BrowseQuery, 'query' | 'ingredients'>>({ mealType: defaultType, sort: 'suggested' })
-  const [showFilters, setShowFilters] = useState(false)
-  const [diet, setDiet] = useState<'' | 'vegetar' | 'vegansk'>('')
+  const [applied, setApplied] = useState<Filters>(() => initialFilters(defaultType))
+  const [draft, setDraft] = useState<Filters | null>(null)
+  const [draftCount, setDraftCount] = useState<{ key: string; total: number | null } | null>(null)
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
   const [results, setResults] = useState<Recipe[] | null>(null)
   const [searching, setSearching] = useState(false)
@@ -69,7 +70,6 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
-  const wide = useWide()
   const latest = useRef(0)
   const query = useDebounced(text.trim())
   usePrefetchImages(results?.map((r) => r.id) ?? [])
@@ -78,13 +78,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     api.recipeSources().then(setSources).catch(() => {})
   }, [])
 
-  const q: BrowseQuery = {
-    ...f,
-    query: query.length >= 2 ? query.slice(0, 60) : '',
-    ingredients,
-    vegetarian: diet === 'vegetar',
-    vegan: diet === 'vegansk',
-  }
+  const q: BrowseQuery = toQuery(applied, query)
   const key = JSON.stringify(q)
 
   useEffect(() => {
@@ -102,6 +96,24 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       .finally(() => id === latest.current && setSearching(false))
   }, [key])
 
+  const draftKey = draft && JSON.stringify(toQuery(draft, query))
+  useEffect(() => {
+    if (!draftKey || draftKey === key) return
+    let live = true
+    const t = setTimeout(() => {
+      api
+        .browse(JSON.parse(draftKey), 0, 1)
+        .then((r) => live && setDraftCount({ key: draftKey, total: r.total }))
+        .catch(() => live && setDraftCount({ key: draftKey, total: null }))
+    }, 250)
+    return () => {
+      live = false
+      clearTimeout(t)
+    }
+  }, [draftKey, key])
+  const draftReady = draftKey === key ? Boolean(results) && !searching : draftCount?.key === draftKey
+  const draftTotal = draftKey === key ? total : draftCount?.total ?? null
+
   const more = () => {
     if (!results) return
     const id = latest.current
@@ -113,52 +125,69 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       .finally(() => setLoadingMore(false))
   }
 
-  const set = (patch: Partial<BrowseQuery>) => setF((x) => ({ ...x, ...patch }))
-  const showDishes = !f.mealType || f.mealType === 'main'
-  const active: { key: string; label: string; remove: () => void }[] = [
-    ...(!wide && (f.mealType ?? '') !== defaultType ? [{ key: 'type', label: mealLabel[f.mealType ?? ''] ?? 'Alle typer', remove: () => set({ mealType: defaultType }) }] : []),
-    ...ingredients.map((i) => ({ key: `i-${i}`, label: ingredientName(i), remove: () => setIngredients((xs) => xs.filter((x) => x !== i)) })),
-    ...(diet ? [{ key: 'diet', label: dietLabel[diet], remove: () => setDiet('') }] : []),
-    ...(f.dish ? [{ key: 'dish', label: capitalise(f.dish), remove: () => set({ dish: undefined }) }] : []),
-    ...(f.source ? [{ key: 'source', label: f.source, remove: () => set({ source: '' }) }] : []),
-    ...(f.maxMinutes ? [{ key: 'time', label: `Højst ${f.maxMinutes} min`, remove: () => set({ maxMinutes: null }) }] : []),
-  ]
-  const reset = () => {
-    setIngredients([])
-    setDiet('')
-    setF((x) => ({ ...x, mealType: defaultType, source: '', maxMinutes: null, dish: undefined }))
+  const active = activeFilters(applied, defaultType, ingredientName)
+  const discard = useCallback(() => setDraft(null), [])
+  const apply = () => {
+    if (draft) setApplied(draft)
+    setDraft(null)
   }
-  const countText = (n: number) => `${n.toLocaleString('da-DK')} ${n === 1 ? 'opskrift' : 'opskrifter'}`
 
-  const typeSwitch = (
-    <div className="toggle" role="group" aria-label="Type">
-      {mealTypes.map((m) => (
-        <button key={m.value} aria-pressed={(f.mealType ?? '') === m.value} onClick={() => set({ mealType: m.value, dish: m.value && m.value !== 'main' ? undefined : f.dish })}>
-          {m.label}
-        </button>
-      ))}
-    </div>
-  )
-  const pills = (
-    <>
-      <Pill label="Kilde" value={f.source ?? ''} onChange={(v) => set({ source: v })}
-        options={[{ value: '', label: 'Alle' }, ...sources.map((x) => ({ value: x.host, label: x.host }))]} />
-      <Pill label="Tid" value={String(f.maxMinutes ?? '')} onChange={(v) => set({ maxMinutes: v ? Number(v) : null })}
-        options={[{ value: '', label: 'Al tid' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
-      <Pill label="Kost" value={diet} onChange={(v) => setDiet(v as typeof diet)}
-        options={[{ value: '', label: 'Alt' }, { value: 'vegetar', label: 'Vegetar' }, { value: 'vegansk', label: 'Vegansk' }]} />
-      <Pill label="Sortér" value={f.sort ?? 'suggested'} on={false} onChange={(v) => set({ sort: v as BrowseQuery['sort'] })} options={sorts} />
-    </>
-  )
-  const dishChips = showDishes && (
-    <div className="dish-filter" role="group" aria-label="Slags ret">
-      {dishes.map((d) => (
-        <button key={d} className={`chip${f.dish === d ? ' on' : ''}`} aria-pressed={f.dish === d} onClick={() => set({ dish: f.dish === d ? undefined : d })}>
-          {capitalise(d)}
-        </button>
-      ))}
-    </div>
-  )
+  const sheet = draft && (() => {
+    const set = (patch: Partial<Filters>) => setDraft((d) => d && { ...d, ...patch })
+    const showDishes = !draft.mealType || draft.mealType === 'main'
+    return (
+      <Sheet onClose={discard} title="Filtre" className="filter-sheet">
+        <div className="field">
+          <span className="field-label">Kategori</span>
+          <div className="sheet-type">
+            <div className="toggle" role="group" aria-label="Kategori">
+              {mealTypes.map((m) => (
+                <button key={m.value} aria-pressed={draft.mealType === m.value} onClick={() => setDraft((d) => d && setMealType(d, m.value))}>
+                  {m.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="field">
+          <span className="field-label">Ingredienser</span>
+          <IngredientFilter selected={draft.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => setDraft((d) => d && toggleIngredient(d, v, MAX_INGREDIENTS))} />
+          <p className="hint">Alle skal være med.</p>
+        </div>
+        {showDishes && (
+          <div className="field">
+            <span className="field-label">Slags ret</span>
+            <div className="dish-filter" role="group" aria-label="Slags ret">
+              {dishes.map((d) => (
+                <button key={d} className={`chip${draft.dish === d ? ' on' : ''}`} aria-pressed={draft.dish === d} onClick={() => set({ dish: draft.dish === d ? undefined : d })}>
+                  {capitalise(d)}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <div className="field">
+          <span className="field-label">Mere</span>
+          <div className="pill-row">
+            <Pill label="Kilde" value={draft.source} onChange={(v) => set({ source: v })}
+              options={[{ value: '', label: 'Alle' }, ...sources.map((x) => ({ value: x.host, label: x.host }))]} />
+            <Pill label="Tid" value={String(draft.maxMinutes ?? '')} onChange={(v) => set({ maxMinutes: v ? Number(v) : null })}
+              options={[{ value: '', label: 'Alle' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
+            <Pill label="Kost" value={draft.diet} onChange={(v) => set({ diet: v as Diet })}
+              options={[{ value: '', label: 'Alle' }, { value: 'vegetar', label: 'Vegetar' }, { value: 'vegansk', label: 'Vegansk' }]} />
+            <Pill label="Sortér" value={draft.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={sorts} />
+          </div>
+        </div>
+        <div className="filter-actions">
+          <button className="btn" onClick={() => setDraft((d) => d && resetFilters(d, defaultType))}
+            disabled={activeFilters(draft, defaultType, ingredientName).length === 0}>Nulstil</button>
+          <button className="btn primary" onClick={apply}>
+            {!draftReady ? <><Loader />Søger…</> : draftTotal === null ? 'Vis opskrifter' : `Vis ${countText(draftTotal)}`}
+          </button>
+        </div>
+      </Sheet>
+    )
+  })()
 
   return (
     <div className={pick ? 'picker' : undefined}>
@@ -172,59 +201,27 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           <Search />
           <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoFocus={Boolean(pick)} />
         </label>
-        {wide && typeSwitch}
-        <button className="btn filter-btn" onClick={() => setShowFilters(true)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
+        <button className="btn filter-btn" onClick={() => setDraft(applied)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
           <Sliders />Filtre
           {active.length > 0 && <span className="filter-badge" aria-hidden>{active.length}</span>}
         </button>
+        {active.length > 0 && (
+          <ul className="active-filters" aria-label="Valgte filtre">
+            {active.map((a) => (
+              <li key={a.key}>
+                <button className="active-chip" onClick={() => setApplied((f) => withoutFilter(f, a.key, defaultType))} aria-label={`Fjern ${a.label}`}>{a.label}<Close /></button>
+              </li>
+            ))}
+            <li><button className="link-btn" onClick={() => setApplied((f) => resetFilters(f, defaultType))}>Nulstil</button></li>
+          </ul>
+        )}
       </div>
 
-      {active.length > 0 && (
-        <ul className="active-filters" aria-label="Valgte filtre">
-          {active.map((a) => (
-            <li key={a.key}>
-              <button className="active-chip" onClick={a.remove} aria-label={`Fjern ${a.label}`}>{a.label}<Close /></button>
-            </li>
-          ))}
-          <li><button className="link-btn" onClick={reset}>Nulstil</button></li>
-        </ul>
-      )}
-
-      {showFilters && (
-        <Sheet onClose={() => setShowFilters(false)} title="Filtre" className="filter-sheet">
-          {!wide && (
-            <div className="field">
-              <span className="field-label">Type</span>
-              <div className="sheet-type">{typeSwitch}</div>
-            </div>
-          )}
-          <div className="field">
-            <span className="field-label">Ingredienser</span>
-            <IngredientPicker label="Ingredienser" selected={ingredients} onChange={setIngredients} max={6} compact />
-            <p className="hint">Opskrifterne skal have dem alle.</p>
-          </div>
-          <div className="field">
-            <span className="field-label">Mere</span>
-            <div className="pill-row">{pills}</div>
-          </div>
-          {dishChips && (
-            <div className="field">
-              <span className="field-label">Slags ret</span>
-              {dishChips}
-            </div>
-          )}
-          <div className="filter-actions">
-            <button className="btn" onClick={reset} disabled={active.length === 0}>Nulstil</button>
-            <button className="btn primary" onClick={() => setShowFilters(false)}>
-              {results && !searching ? `Vis ${countText(total)}` : <><Loader />Søger…</>}
-            </button>
-          </div>
-        </Sheet>
-      )}
+      {sheet}
 
       {error && <p className="error">{error}</p>}
       {!results && !error && <p className="hint"><Loader /> Søger…</p>}
-      {results && <p className="hint result-count">{searching && <Loader />}{total === 0 ? 'Ingen opskrifter passer. Prøv et andet ord eller færre filtre.' : countText(total)}</p>}
+      {results && <p className="hint result-count">{searching && <Loader />}{total === 0 ? 'Ingen opskrifter passer.' : countText(total)}</p>}
 
       {results && results.length > 0 && (
         <>
@@ -234,7 +231,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
                 <button className={`rcard cat-${categoryOf(r)}`} onClick={() => setOpen(r)}>
                   <span className="rcard-top">
                     <CategoryBadge recipe={r} />
-                    {!f.mealType && r.meal_type && <span className="rcard-type">{mealLabel[r.meal_type] ?? r.meal_type}</span>}
+                    {!applied.mealType && r.meal_type && <span className="rcard-type">{mealLabel[r.meal_type] ?? r.meal_type}</span>}
                   </span>
                   <span className="rcard-name">{displayName(r.name)}</span>
                   <span className="rcard-foot">
