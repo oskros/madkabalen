@@ -17,8 +17,6 @@
 
 .plan-news { margin-top: 12px; }
 
-.lists-head .add-btn { padding: 0 18px 0 14px; }
-.lists-head .add-btn svg { width: 20px; height: 20px; }
 
 .list-cards { list-style: none; margin: 16px 0 0; padding: 0 0 88px; display: grid; gap: 10px; }
 @media (min-width: 760px) { .list-cards { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 14px; padding-bottom: 24px; } }
@@ -112,6 +110,19 @@
 }
 .merge-pick button:active, .merge-pick button:hover { border-color: var(--beet); }
 .merge-pick small { color: var(--muted); font-size: 0.86rem; white-space: nowrap; }
+.list-card-kind { flex: none; display: inline-flex; color: var(--muted); }
+.list-card-kind svg { width: 18px; height: 18px; }
+.list-card-new { border-style: dashed; border-color: var(--control-edge); background: transparent; }
+.list-card-new .list-card-open {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 76px; padding: 14px 16px;
+  border: 0; background: none; font: inherit; font-weight: 700; color: var(--muted); cursor: pointer; border-radius: 12px;
+}
+.list-card-new svg { width: 20px; height: 20px; }
+@media (hover: hover) { .list-card-new:hover .list-card-open { color: var(--ink); } }
+.list-card-new .list-card-open:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; }
+.kind-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 8px; }
+.kind-chip { display: inline-flex; align-items: center; gap: 8px; justify-content: flex-start; }
+.kind-chip svg { flex: none; width: 18px; height: 18px; }
 .list-card-lock { display: inline-flex; color: var(--muted); }
 .list-card-lock svg { width: 15px; height: 15px; }
 .privacy-field { margin-top: 12px; }

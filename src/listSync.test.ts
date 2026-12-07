@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { ListItem, ShoppingList } from './lists'
 import { applyChange, cacheable, isNetworkError, readJson, withQueue, type Data, type Op } from './listSync'
 
-const list: ShoppingList = { id: 'L', name: 'Indkøb', by_store: true, position: 1, is_default: true, private: false, deleted_at: null }
+const list: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 1, is_default: true, private: false, deleted_at: null }
 const milk = { id: 'a', list_id: 'L', name: 'Mælk', checked_at: null, cleared_at: null } as ListItem
 const base: Data = { lists: [list], items: [milk] }
 

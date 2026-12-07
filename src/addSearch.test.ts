@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatAmount } from './text'
-import { amountVariants, boughtWith, fold, matches, rank, related, summarise, tier, type Past } from './addSearch'
+import { amountVariants, boughtWith, fold, historyFor, matches, rank, related, summarise, tier, type Past } from './addSearch'
 
 let n = 0
 function past(over: Partial<Past>): Past {
@@ -134,5 +134,24 @@ describe('related', () => {
   it('keeps to five', () => {
     const known = summarise([past({}), ...['a', 'b', 'c'].map((x) => past({ name: `${x} mælk`, key: `${x} mælk` }))])
     expect(related(known[0], known, [], [], new Set())).toHaveLength(5)
+  })
+})
+
+describe('historyFor', () => {
+  const gifts = past({ id: 'g', list_id: 'GIFTS', name: 'Lego', key: 'lego' })
+  const oldGifts = past({ id: 'o', list_id: 'XMAS', name: 'Puslespil', key: 'puslespil' })
+  const milk = past({ id: 'm', list_id: 'SHOP', name: 'Mælk', key: 'mælk' })
+  const fresh = past({ id: 'f', list_id: 'GIFTS', name: 'Bog', key: 'bog' })
+
+  it('draws on every list of the same kind, without counting an item twice', () => {
+    expect(historyFor([gifts, oldGifts, milk], [gifts, fresh], new Set(['GIFTS', 'XMAS'])).map((p) => p.id)).toEqual(['g', 'o', 'f'])
+  })
+
+  it('leaves out lists of other kinds', () => {
+    expect(historyFor([gifts, milk], [fresh], new Set(['SHOP'])).map((p) => p.id)).toEqual(['m'])
+  })
+
+  it('suggests nothing from the grocery catalogue when it is left out', () => {
+    expect(matches('le', summarise(historyFor([gifts, milk], [], new Set(['GIFTS']))), [], false).hits.map((h) => h.name)).toEqual(['Lego'])
   })
 })
