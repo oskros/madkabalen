@@ -17,11 +17,8 @@
 .plan-delete { display: flex; justify-content: center; margin-top: 18px; }
 
 .days.dated + .days.dated { margin-top: 12px; }
-.day .tonight-tag {
-  padding: 1px 8px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
-  background: var(--selected); color: var(--on-selected);
-}
-.day.tonight { border-color: color-mix(in srgb, var(--selected) 55%, var(--line)); }
+.day.tonight { border-color: var(--kale); box-shadow: 0 0 0 1px var(--kale); }
+.day.tonight .day-num { color: var(--kale); font-weight: 750; }
 .day.past .dish, .day.past .side { color: var(--muted); }
 .day.past { background: color-mix(in srgb, var(--raised) 60%, var(--paper)); box-shadow: none; }
 .day .rate-btn { flex: none; position: relative; z-index: 1; }

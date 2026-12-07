@@ -688,8 +688,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
       className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${past ? ' past' : ''}${when ? ' tonight' : ''}${drags ? ' movable' : ''}${dragClass}`}
     >
       <div className="day-top">
-        <span className="day-num">{dayHeading(s.date)}</span>
-        {when && <span className="tonight-tag">{when}</span>}
+        <span className="day-num" aria-current={when ? 'date' : undefined}>{when ?? dayHeading(s.date)}</span>
         {diet && !past && <span className="diet-day">{dietDayLabel[diet]}</span>}
         {s.main && <CategoryBadge recipe={s.main} />}
         {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({dietDayLabel[diet].toLowerCase()})</span>}
@@ -700,6 +699,12 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           <>
             <button className="dish" onClick={() => onSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
             {s.main.rating != null && <span className="dish-rating"><StarsShown value={s.main.rating} /></span>}
+            {(minutes(s.main) || host(s.main.source_url)) && (
+              <span className="meta dish-meta">
+                {minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
+                {host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
+              </span>
+            )}
             {s.side ? (
               <div className="side-row">
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
@@ -737,11 +742,9 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           </>
         )}
       </div>
-      <div className="day-foot">
+      {(prepText || (past && needsRating(s)) || editable) && <div className="day-foot">
         <span className="meta">
           {prepText && <span className="pre-prep-mark" title={prepText} aria-label={prepText}><Hourglass /></span>}
-          {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
-          {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
         </span>
         {past && needsRating(s) && (
           <button className="btn small rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
@@ -762,7 +765,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
             </button>
           </span>
         )}
-      </div>
+      </div>}
     </li>
   )
 }
