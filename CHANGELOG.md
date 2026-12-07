@@ -5,6 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Slå Spørg Claude fra under Indstillinger. Det gælder kun dig.
 - Tilføj dag findes nu både før og efter madplanens dage.
 - Hold skærmen tændt, mens du laver mad efter en opskrift.
 - Spørg Claude findes på alle faner og hjælper med det, der er åbent.
@@ -41,6 +42,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
+- Dage, der har været, er tydeligere nedtonet.
 - Chatten har sin egen safranfarve, så chatknappen ikke flyder sammen med andre knapper.
 - Tid og kilde står under hver ret, også tilbehøret.
 - I aften står i stedet for datoen på dagens kort, og kortet har en tydeligere ramme.

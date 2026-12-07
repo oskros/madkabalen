@@ -16,12 +16,14 @@ import { useTimedValue } from './Toast'
 import { displayName } from './recipeText'
 import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
+import { resetChatPref, setChatOff, useChatOff } from './chatPref'
 
 function inviteLink(code: string) {
   return `${location.origin}${import.meta.env.BASE_URL}?join=${code}`
 }
 
 export function Household({ household, onChange, onNews }: { household: H; onChange: () => void; onNews: () => void }) {
+  const chatOff = useChatOff()
   const [peopleFailed, setPeopleFailed] = useState(false)
   const [people, setPeople] = useState<Member[]>([])
   const [removing, setRemoving] = useState<Member | null>(null)
@@ -232,6 +234,19 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
           <section id="s-appen" className="settings-section">
             <h2>Appen</h2>
             <div className="group">
+              {household.llm_enabled && (
+                <div className="row switch-line">
+                  <span id="chat-pref-title">Spørg Claude<small className="row-sub">Kun for dig</small></span>
+                  <input
+                    type="checkbox"
+                    role="switch"
+                    className="switch"
+                    aria-labelledby="chat-pref-title"
+                    checked={!chatOff}
+                    onChange={(e) => setChatOff(!e.target.checked).catch(() => {})}
+                  />
+                </div>
+              )}
               <button className="row row-link" onClick={onNews}>
                 <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
                 <span aria-hidden="true">›</span>
@@ -239,6 +254,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
               <button className="row row-link" onClick={async () => {
                 await disablePush().catch(() => {})
                 await supabase.auth.signOut()
+                resetChatPref()
               }}>
                 <span>Log ud</span>
                 <LogOut />
