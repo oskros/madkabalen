@@ -1,9 +1,9 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
-import type { Household as H } from './api'
+import type { Household } from './api'
 import { Explore } from './Explore'
-import { Household } from './Household'
+import { SettingsPage } from './SettingsPage'
 import { Login, Onboarding, pendingJoinCode } from './Start'
 import { supabase } from './supabase'
 import { usePlans } from './usePlans'
@@ -64,7 +64,7 @@ export default function App() {
 }
 
 function SignedIn({ userId }: { userId: string }) {
-  const [household, setHousehold] = useState<H | null | undefined>(undefined)
+  const [household, setHousehold] = useState<Household | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
     api.myHousehold().then(setHousehold).catch((e) => {
@@ -81,7 +81,7 @@ function SignedIn({ userId }: { userId: string }) {
   return <HouseholdApp household={household} userId={userId} reload={load} />
 }
 
-function AlreadyMember({ household, onDone }: { household: H; onDone: () => void }) {
+function AlreadyMember({ household, onDone }: { household: Household; onDone: () => void }) {
   return (
     <main className="app center">
       <h1 className="brand">Madplan</h1>
@@ -100,7 +100,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
   )
 }
 
-function HouseholdApp({ household, userId, reload }: { household: H; userId: string; reload: () => void }) {
+function HouseholdApp({ household, userId, reload }: { household: Household; userId: string; reload: () => void }) {
   const chatOff = useChatOff()
   const draftScope = `${household.id}:${userId}`
   const route = useRoute()
@@ -166,7 +166,7 @@ function HouseholdApp({ household, userId, reload }: { household: H; userId: str
       {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
-      {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
+      {tab === 'indstillinger' && <SettingsPage household={household} onChange={reload} onNews={openNews} />}
       <TabBar current={tab} />
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       {showNotifs && (

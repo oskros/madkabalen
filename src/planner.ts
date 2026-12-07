@@ -1,5 +1,5 @@
 import { dietDays, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/chat/diet'
-import type { Pools, Recipe, Settings, Slot } from './types'
+import type { Pools, Recipe, PlanSettings, Slot } from './types'
 import { hiddenParts } from './hidden'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
@@ -9,10 +9,10 @@ function dishDiet(r: Recipe) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
 }
 
-const counts = (settings: Settings) => ({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 })
+const counts = (settings: PlanSettings) => ({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 })
 
 /** Diet days are counted per dinner in the plan, so a skipped date never takes a diet day. */
-export function planDiets(slots: Slot[], settings: Settings, open?: number): Map<number, Diet> {
+export function planDiets(slots: Slot[], settings: PlanSettings, open?: number): Map<number, Diet> {
   const order = [...slots].sort((a, b) => a.day - b.day)
   const ordinal = new Map(order.map((s, i) => [s.day, i + 1]))
   const kept = order.filter((s) => s.main && s.day !== open).map((s) => ({ day: ordinal.get(s.day)!, dish: dishDiet(s.main!) }))
@@ -83,7 +83,7 @@ function pickSideFrom(sides: Recipe[], day: number, slots: Slot[], main: Recipe,
   return sides.find((r) => ok(r, 0)) ?? sides.find((r) => ok(r, 1)) ?? null
 }
 
-export const wantsSide = (main: Recipe, settings: Settings) => settings.sides === 'always' || main.needs_side
+export const wantsSide = (main: Recipe, settings: PlanSettings) => settings.sides === 'always' || main.needs_side
 
 export function pickSide(pools: Pools, day: number, slots: Slot[], main: Recipe, skip: Set<string>, diet?: Diet): Recipe | null {
   return pickSideFrom(pools.sides, day, slots, main, skip, diet)
@@ -125,7 +125,7 @@ function onlyHere(slots: Slot[], day: number, include: string[]): string[] {
   return include.filter((i) => slotUses(here, i) && !slots.some((s) => s.day !== day && slotUses(s, i)))
 }
 
-function placeIncludes(slots: Slot[], all: Slot[], pools: Pools, settings: Settings, diets: Map<number, Diet>, skip: Set<string>) {
+function placeIncludes(slots: Slot[], all: Slot[], pools: Pools, settings: PlanSettings, diets: Map<number, Diet>, skip: Set<string>) {
   for (const ingredient of missingIncludes(slots, settings.include ?? [])) {
     const free = slots.filter((s) => !s.locked && !s.main)
     const order = [...free.filter((s) => !diets.has(s.day)), ...free.filter((s) => diets.has(s.day))]
@@ -147,7 +147,7 @@ function carriesAlone(slots: Slot[], slot: Slot, part: 'main' | 'side', include:
   return include.some((i) => uses(slot[part], i) && !uses(other, i) && !slots.some((s) => s !== slot && slotUses(s, i)))
 }
 
-function placeIncludeSides(slots: Slot[], all: Slot[], pools: Pools, settings: Settings, diets: Map<number, Diet>, skip: Set<string>) {
+function placeIncludeSides(slots: Slot[], all: Slot[], pools: Pools, settings: PlanSettings, diets: Map<number, Diet>, skip: Set<string>) {
   const include = settings.include ?? []
   for (const ingredient of missingIncludes(slots, include)) {
     const open = slots.filter((s) => !s.locked && s.main && wantsSide(s.main, settings) && !carriesAlone(slots, s, 'side', include))
@@ -179,7 +179,7 @@ export function setDates(slots: Slot[], days: number[]): Slot[] {
 export type Repairs = { mains: Set<number>; sides: Set<number> }
 
 /** Days whose dish no longer fits the week after its wishes changed; everything else stays as it is. */
-export function settingsRepairs(slots: Slot[], before: Settings, after: Settings, avoidHits: Set<string>): Repairs {
+export function settingsRepairs(slots: Slot[], before: PlanSettings, after: PlanSettings, avoidHits: Set<string>): Repairs {
   const sized = [...slots].sort((a, b) => a.day - b.day)
   const mains = new Set<number>()
   const sides = new Set<number>()
@@ -213,7 +213,7 @@ export function settingsRepairs(slots: Slot[], before: Settings, after: Settings
 }
 
 /** `context` holds other plans' dinners around this one: they count for variety and protein spacing but are never changed. */
-export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip = new Set<string>(), context: Slot[] = []): Slot[] {
+export function fillPlan(slots: Slot[], pools: Pools, settings: PlanSettings, skip = new Set<string>(), context: Slot[] = []): Slot[] {
   const next: Slot[] = [...slots].sort((a, b) => a.day - b.day).map((s) => (s.locked ? s : { ...s, main: null, side: null }))
   const all = [...next, ...context]
   const diets = planDiets(next, settings)
@@ -229,7 +229,7 @@ export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip =
   return next
 }
 
-export function reshuffleDay(slots: Slot[], day: number, pools: Pools, settings: Settings, seen: Set<string>, context: Slot[] = []): Slot[] {
+export function reshuffleDay(slots: Slot[], day: number, pools: Pools, settings: PlanSettings, seen: Set<string>, context: Slot[] = []): Slot[] {
   const diet = planDiets(slots, settings, day).get(day)
   const lost = onlyHere(slots, day, settings.include ?? [])
   const current = dayIds(slots, day)
@@ -252,7 +252,7 @@ function keepingIncludes(pools: Pools, day: number, slots: Slot[], diet: Diet | 
   return null
 }
 
-export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side', pools: Pools, settings: Settings, seen: Set<string>, context: Slot[] = []): Slot[] {
+export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side', pools: Pools, settings: PlanSettings, seen: Set<string>, context: Slot[] = []): Slot[] {
   const current = slots.find((s) => s.day === day)
   if (!current) return slots
   const skip = new Set([...seen, ...slotIds([current])])
@@ -275,7 +275,7 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
   return others.map((s) => (s.day === day ? { ...s, main, side } : s))
 }
 
-export function replaceHidden(slots: Slot[], pools: Pools, settings: Settings, seen: Set<string>, only?: { day: number; part: 'main' | 'side' }, context: Slot[] = []): Slot[] {
+export function replaceHidden(slots: Slot[], pools: Pools, settings: PlanSettings, seen: Set<string>, only?: { day: number; part: 'main' | 'side' }, context: Slot[] = []): Slot[] {
   let next = slots
   for (const { day, part } of hiddenParts(slots)) {
     if (only && (only.day !== day || only.part !== part)) continue

@@ -21,7 +21,7 @@ const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chor
 
 export type SlotRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
 export type Neighbour = { date: string; main_id: string | null }
-export type Settings = {
+export type PlanSettings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
   avoidGroups?: string[]
   allergies?: string[]
@@ -147,7 +147,7 @@ export type Converse = {
   today: string
   neighbours?: Neighbour[]
   text: string
-  settings: Settings
+  settings: PlanSettings
   history: ChatLine[]
   before?: unknown
   usage: { total: Usage }
@@ -162,7 +162,7 @@ export type Converse = {
 export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; extras: Extra[]; turns: number; week: Day[] }> {
   const { usage } = ctx
   const slots = ctx.slots.slice(0, SLOTS_MAX)
-  const settings: Settings = { ...ctx.settings, avoid: textList(ctx.settings.avoid), include: textList(ctx.settings.include), freezer: textList(ctx.settings.freezer) }
+  const settings: PlanSettings = { ...ctx.settings, avoid: textList(ctx.settings.avoid), include: textList(ctx.settings.include), freezer: textList(ctx.settings.freezer) }
   const db = ctx.db
   const hasPlan = Boolean(ctx.planId)
   const ids = rowIds(slots)
