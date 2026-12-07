@@ -214,7 +214,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             {diet && (
               <li>
                 <button className={`active-chip diet-chip${byDiet ? ' on' : ''}`} aria-pressed={byDiet} onClick={toggleDiet}>
-                  {byDiet ? <Check /> : <Plus />}Efter jeres kost
+                  {byDiet ? <Check /> : <Plus />}Skjul fravalgt kost
                 </button>
               </li>
             )}
