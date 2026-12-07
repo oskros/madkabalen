@@ -45,7 +45,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 
   const lead = (weekdayNo(today) + 6) % 7
   return (
-    <Sheet onClose={onClose} title="Ny plan" label="Ny plan">
+    <Sheet onClose={onClose} title="Ny madplan" label="Ny madplan">
       <p className="hint">Vælg de aftener I skal have aftensmad.</p>
       <div className="date-strip" role="group" aria-label="Dage i planen">
         <div className="strip-head" aria-hidden="true">
@@ -97,7 +97,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Generér</button>
+        <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Lav madplan</button>
       </div>
 
     </Sheet>

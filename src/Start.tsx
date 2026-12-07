@@ -27,7 +27,7 @@ export function Login() {
   return (
     <main className="app center">
       <h1 className="brand">Madplan</h1>
-      <p className="brand-sub">Madplaner bygget på rigtige opskrifter fra danske madsider.</p>
+      <p className="brand-sub">Madplaner bygget på opskrifter fra danske madsider.</p>
       <button className="btn primary" onClick={google} style={{ marginTop: 16 }}>Fortsæt med Google</button>
       {pendingJoinCode() && <p className="hint">Du er inviteret. Log ind for at komme med.</p>}
       {error && <p className="error">{error}</p>}

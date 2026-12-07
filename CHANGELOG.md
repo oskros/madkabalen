@@ -6,6 +6,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 
 ### Ændret
 - Nyt app-ikon.
+- Ensartede navne: Ny madplan, Lav madplan, Spørg Claude, Fremgangsmåde.
 - Prikkerne ved en liste åbner Ret listen direkte.
 - Slet planen findes under Ret i planen.
 - Høje opskriftsbilleder beskæres ikke.
