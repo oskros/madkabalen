@@ -2,7 +2,7 @@ import {
   capitalise, cleanItemNames, listText, matchItems, parseAmount, pickList, recipeText, settingsPatch,
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
-import { cleanHost, cleanWords, dateLabel, hostOf, type Dish, type Found, type Part } from './logic.ts'
+import { cleanHost, cleanWords, dateLabel, hostOf, timeFact, type Dish, type Found, type Part } from './logic.ts'
 import { allergyOrder } from './allergies.ts'
 import { avoidsAll, foodGroupOrder, presetGroups } from './diet.ts'
 
@@ -29,7 +29,7 @@ export const APP_TOOLS = [
         query: { type: 'string', description: 'Ét ord eller en kort frase i navn eller tags, fx "laks", "wok", "lasagne". Udelad hvis kun ingredienser, tid eller kost betyder noget.' },
         ingredients: { type: 'array', items: { type: 'string' }, description: 'Højst 4 ingrediensnavne, som alle skal indgå, fx ["kylling", "kokosmælk"].' },
         meal_type: { type: 'string', enum: MEAL_TYPES, description: 'main = hovedret (standard), side = tilbehør, dessert, appetizer = forret, other = andet' },
-        max_minutes: { type: 'integer', description: 'Højeste aktive tid i minutter' },
+        max_minutes: { type: 'integer', description: 'Højeste samlede tid i minutter, uden forberedelse dagen før' },
         vegetarian: { type: 'boolean' },
         vegan: { type: 'boolean' },
         pescetarian: { type: 'boolean', description: 'Kun fisk eller skaldyr og intet kød' },
@@ -131,7 +131,7 @@ export const APP_TOOLS = [
 export const APP_TOOL_NAMES = new Set(APP_TOOLS.map((t) => t.name))
 
 type BrowseRow = {
-  id: string; name: string; source_url: string | null; active_minutes: number | null; proteins: string[] | null; heroes?: string[] | null
+  id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null; proteins: string[] | null; heroes?: string[] | null
   is_vegetarian: boolean | null; is_vegan: boolean | null; meal_type: string | null
 }
 
@@ -203,12 +203,13 @@ export function appTools(env: AppEnv) {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
       const host = hostOf(r.source_url)
       const minutes = r.active_minutes || null
+      const total = minutes ? minutes + (r.passive_minutes ?? 0) : null
       const veg = Boolean(r.is_vegetarian)
       const vegan = Boolean(r.is_vegan)
       const pesc = !veg && pescetarian(r)
-      remember({ id: r.id, name: r.name, minutes, host, part }, { id: r.id, name: r.name, host, minutes, proteins: r.proteins ?? [], vegetarian: veg, vegan, pescetarian: pesc })
+      remember({ id: r.id, name: r.name, minutes, host, part }, { id: r.id, name: r.name, host, minutes, total, proteins: r.proteins ?? [], vegetarian: veg, vegan, pescetarian: pesc })
       const diet = vegan ? 'vegansk' : veg ? 'vegetar' : pesc ? 'pescetar' : '-'
-      return [r.id, r.name, host ?? '?', minutes ? `${minutes} min` : '? min', diet, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : r.meal_type ?? '-', (r.proteins ?? []).slice(0, 3).join(', ') || '-'].join(' | ')
+      return [r.id, r.name, host ?? '?', timeFact(minutes, total) ?? '? min', diet, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : r.meal_type ?? '-', (r.proteins ?? []).slice(0, 3).join(', ') || '-'].join(' | ')
     }).join('\n')
   }
 

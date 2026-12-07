@@ -47,6 +47,10 @@ describe('settingsRepairs', () => {
   it('swaps only open dishes over a tighter time limit', () => {
     expect(days(settingsRepairs(plan(), base, { ...base, maxMinutes: 45 }, none).mains)).toEqual([2])
   })
+  it('counts waiting time towards the time limit', () => {
+    const oven = plan().map((s) => (s.day === 4 ? { ...s, main: r('oven', { active_minutes: 15, passive_minutes: 40 }) } : s))
+    expect(days(settingsRepairs(oven, base, { ...base, maxMinutes: 45 }, none).mains)).toEqual([2, 4])
+  })
   it('swaps one open day for each extra diet day, keeping dishes that already fit', () => {
     const out = settingsRepairs(plan(), base, { ...base, vegDays: 2 }, none)
     expect(out.mains.size).toBe(1)

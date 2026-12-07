@@ -28,6 +28,7 @@ export type Dish = {
   name: string
   host: string | null
   minutes: number | null
+  total?: number | null
   proteins: string[]
   vegetarian: boolean
   vegan: boolean
@@ -187,9 +188,12 @@ export function replaceDish(week: Day[], input: unknown, found: Map<string, Foun
   return null
 }
 
+export const timeFact = (minutes: number | null, total?: number | null) =>
+  !minutes ? null : total && total > minutes ? `${minutes} min arbejde, ${total} min i alt` : `${minutes} min i alt`
+
 function dishLine(d: Dish): string {
   const diet = d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : null
-  const facts = [d.host ?? 'ukendt kilde', d.minutes ? `${d.minutes} min` : 'tid ukendt', diet, d.proteins.length ? `proteiner: ${d.proteins.slice(0, 3).join(', ')}` : null]
+  const facts = [d.host ?? 'ukendt kilde', timeFact(d.minutes, d.total) ?? 'tid ukendt', diet, d.proteins.length ? `proteiner: ${d.proteins.slice(0, 3).join(', ')}` : null]
   return `${d.name} [${facts.filter(Boolean).join(', ')}]`
 }
 

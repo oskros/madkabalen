@@ -2,6 +2,7 @@ import { dietDays, fitsDiet, spreadDays, type Diet } from '../supabase/functions
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { hiddenParts } from './hidden'
 import { fromDayNo } from './dates'
+import { totalMinutes } from './recipeText'
 
 function dishDiet(r: Recipe) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -198,7 +199,7 @@ export function settingsRepairs(slots: Slot[], before: Settings, after: Settings
   const tighter = limit !== null && (before.maxMinutes === null || limit < before.maxMinutes)
   for (const s of sized) {
     if (s.locked || !s.main) continue
-    if ((tighter && s.main.active_minutes > limit) || avoidHits.has(s.main.id)) mains.add(s.day)
+    if ((tighter && totalMinutes(s.main) > limit) || avoidHits.has(s.main.id)) mains.add(s.day)
     else if (s.side && avoidHits.has(s.side.id)) sides.add(s.day)
   }
 

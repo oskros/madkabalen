@@ -80,7 +80,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
             </button>
           ))}
         </div>
-        <p className="hint">Kun arbejdstid, ikke ventetid.</p>
+        <p className="hint">Tid i alt, uden forberedelse dagen før.</p>
       </div>
 
       <div className="field">
