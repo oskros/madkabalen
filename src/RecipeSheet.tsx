@@ -5,7 +5,7 @@ import { CategoryBadge, categoryIcon } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
-import { Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Spark, Sprout } from './icons'
+import { ChefHat, Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Sprout } from './icons'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
@@ -145,7 +145,7 @@ export function RecipeSheet(props: {
                     <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
                   </>
                 )}
-                {ask && <button className="btn small ask-claude" onClick={askClaude}><Spark />Spørg Claude</button>}
+                {ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
               </div>
             )}
             {props.dayActions && <div className="recipe-actions day-moves">{props.dayActions}</div>}
