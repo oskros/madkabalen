@@ -28,6 +28,7 @@ export type Settings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
   avoidGroups?: string[]
   allergies?: string[]
+  freezer?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
 }
 type Row = {
@@ -319,6 +320,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       `Madplan-forslag, som det er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
       `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
+      ...(settings.freezer?.length ? [`Kød fra familiens egen fryser til denne madplan (står på listen med ", fryser", påmindelse om at tø op aftenen før): ${settings.freezer.join(', ')}`] : []),
       `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min i alt (forberedelse dagen før tæller ikke)` : 'ingen'}; ${rulesText(settings.avoidGroups, settings.avoid)}${settings.allergies?.length ? `; allergier: ${allergyText(settings.allergies)}` : ''}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
     ]
     : [`Madplan-forslag: intet (i dag er ${dateLabel(ctx.today)}).`]

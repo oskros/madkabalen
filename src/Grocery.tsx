@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useState } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
 import { buildList } from './grocery'
-import { frozenKeys, thawRecipes } from './frozen'
+import { freezerMeat, frozenKeys, thawNames } from './frozen'
 import { createGroceryCache } from './groceryCache'
 import { withoutHidden } from './hidden'
 import type { Recipe } from './types'
@@ -42,12 +42,17 @@ export function useGrocery(plan: Plan | null, servings: number, people: number, 
     return names
   }, [plan])
 
-  const frozen = useMemo(() => {
-    if (!frozenFish || !lines || !plan) return { keys: new Set<string>(), thaw: new Set<string>() }
-    const names = new Map(plan.slots.flatMap((s) => [s.main, s.side]).filter((r): r is Recipe => r !== null).map((r) => [r.id, r.name]))
-    const keys = frozenKeys(lines, (id) => names.get(id) ?? '')
-    return { keys, thaw: thawRecipes(lines, keys) }
-  }, [frozenFish, lines, plan])
+  const meat = useMemo(() => items.filter((i) => freezerMeat(i.key, i.category)).map((i) => ({ key: i.key, name: i.name })), [items])
+  const freezerKey = (plan?.freezer ?? []).join('|')
+  const freezer = useMemo(() => new Set(meat.filter((m) => plan?.freezer?.includes(m.key)).map((m) => m.key)), [meat, freezerKey])
 
-  return { loaded: lines !== null, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, error }
+  const frozen = useMemo(() => {
+    if (!lines || !plan) return { keys: new Set<string>(), thaw: new Map<string, string[]>() }
+    const names = new Map(plan.slots.flatMap((s) => [s.main, s.side]).filter((r): r is Recipe => r !== null).map((r) => [r.id, r.name]))
+    const dish = (id: string) => names.get(id) ?? ''
+    const keys = frozenFish ? frozenKeys(lines, dish) : new Set<string>()
+    return { keys, thaw: thawNames(lines.map((l) => ({ ...l, label: l.list_name })), dish, frozenFish, freezer) }
+  }, [frozenFish, lines, plan, freezer])
+
+  return { loaded: lines !== null, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, meat, freezer, error }
 }
