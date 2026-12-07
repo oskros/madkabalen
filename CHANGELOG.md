@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
+- Sous-knappen har en neutral skygge i stedet for et gult skær.
+
 ## 0.15.0 - 2026-12-07
 
 Sous, jeres nye souschef, hjælper på alle faner, og madplaner følger familiens kost og allergier.
