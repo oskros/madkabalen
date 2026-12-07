@@ -93,6 +93,8 @@ describe('sendPush', () => {
     const headers = seen!.headers as Record<string, string>
     expect(headers['Content-Encoding']).toBe('aes128gcm')
     expect(headers.TTL).toBe('43200')
+    expect(seen!.redirect).toBe('manual')
+    expect(seen!.signal).toBeInstanceOf(AbortSignal)
     expect(await decrypt(seen!.body as Uint8Array<ArrayBuffer>, r)).toBe('{"title":"Hej"}')
   })
 })

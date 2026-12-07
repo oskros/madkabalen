@@ -254,3 +254,13 @@ describe('bundle', () => {
     ])
   })
 })
+
+describe('dueReminders on many lines', () => {
+  it('groups ingredient lines by plan in linear time', () => {
+    const lines = Array.from({ length: 60_000 }, (_, i) => ({ plan_id: 'p', recipe_id: 'r', dish: 'x', raw: `ing${i % 15}`, name: `ing${i % 15}`, label: null })) as unknown as ThawLine[]
+    const input = { people: [], subscriptions: [], dinners: [], plans: [], plan_changes: [], list_changes: [], lines } as unknown as Input
+    const t = performance.now()
+    dueReminders(input, new Date())
+    expect(performance.now() - t).toBeLessThan(1000)
+  })
+})

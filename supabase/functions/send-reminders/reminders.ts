@@ -98,7 +98,11 @@ const settled = (iso: string, now: Date) => Date.parse(iso) <= now.getTime() - q
 
 function byPlan(lines: ThawLine[]): Map<string, ThawLine[]> {
   const out = new Map<string, ThawLine[]>()
-  for (const l of lines) out.set(l.plan_id, [...(out.get(l.plan_id) ?? []), l])
+  for (const l of lines) {
+    const list = out.get(l.plan_id)
+    if (list) list.push(l)
+    else out.set(l.plan_id, [l])
+  }
   return out
 }
 
