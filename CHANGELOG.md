@@ -10,8 +10,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Chatten kan finde jeres favoritter og undgå retter, nogen ikke kunne lide.
 
 ### Ændret
-- Stjerner påvirker ikke længere forslagene; brug Skjul til retter, I ikke vil have.
-- Retter med én stjerne er skjult, og gamle bedømmelser er nulstillet.
+- Stjerner påvirker ikke længere forslagene.
 
 ## 0.13.0 - 2026-12-07
 
