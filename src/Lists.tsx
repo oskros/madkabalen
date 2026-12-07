@@ -5,7 +5,7 @@ import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { Down, Lock, More, Plus } from './icons'
 import {
-  awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel,
+  isPending, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel,
   type Block, type ListItem, type Row, type Section, type ShoppingList,
 } from './shoppingLists'
 import { PageHeader } from './PageHeader'
@@ -13,7 +13,7 @@ import { listHash, planList } from './route'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
-import { KindIcon, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListSheets'
+import { KindIcon, ListSheet, MergeSheet, PendingStep, RowSheet } from './ListSheets'
 import { pullReady, pullThreshold, syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
 import { count } from './text'
@@ -23,7 +23,7 @@ type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
 export function Lists({ state, open }: { state: ListsState; open?: string }) {
-  const { lists, items, actions, loaded, error, sync, waiting } = state
+  const { lists, items, actions, loaded, error, sync, unsent } = state
   const [browsing, setBrowsing] = useState(false)
   const view = listView(lists, open, loaded, planList, !browsing)
   const list = view.kind === 'list' ? view.list : undefined
@@ -38,21 +38,21 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   }
 
   const [sheet, setSheet] = useState<SheetState>(null)
-  const [pantry, setPantry] = useState(false)
+  const [reviewingPending, setReviewingPending] = useState(false)
   const [adding, setAdding] = useState<string | null>(null)
   const addField = useRef<AddFieldHandle>(null)
   const [boughtOpen, setBoughtOpen] = useState(false)
   const wide = useWide()
   const [toast, showToast, hideToast] = useTimedValue<Bought>()
   useEffect(() => {
-    if (view.kind === 'overview') setPantry(false)
+    if (view.kind === 'overview') setReviewingPending(false)
   }, [view.kind])
 
   useEffect(() => {
     checkCatalog()
   }, [])
 
-  const canType = wide && !!list && !pantry && sheet === null
+  const canType = wide && !!list && !reviewingPending && sheet === null
   useEffect(() => {
     if (!canType) return
     const onKey = (e: KeyboardEvent) => {
@@ -69,8 +69,8 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   }, [canType])
 
   const planTarget = lists.find((l) => l.is_default)
-  const waitingItems = useMemo(() => items.filter((i) => i.list_id === planTarget?.id && awaitingCheck(i)), [items, planTarget?.id])
-  const newCount = buildRows(waitingItems, true).length
+  const pendingItems = useMemo(() => items.filter((i) => i.list_id === planTarget?.id && isPending(i)), [items, planTarget?.id])
+  const pendingCount = buildRows(pendingItems, true).length
   const mine = useMemo(() => items.filter((i) => i.list_id === list?.id), [items, list?.id])
   const visible = useMemo(() => mine.filter(onList), [mine])
   const grouping = list ? listGrouping(list) : 'varegruppe'
@@ -79,7 +79,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const rows = useMemo(() => buildRows(visible, grouping !== 'ingen'), [visible, grouping])
   const bought = checkedRows(rows)
   const groups: Section[] = openSections(rows, grouping, rules.grocery, mine)
-  const inPantry = pantry && !!list?.is_default
+  const inPendingStep = reviewingPending && !!list?.is_default
 
   const actionsRef = useRef(actions)
   actionsRef.current = actions
@@ -105,18 +105,18 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
     const ok = await state.refresh()
     showPullNote(ok ? { text: 'Opdateret', ok } : { text: 'Kunne ikke opdatere', ok })
   })
-  const syncText = syncLabel(sync, waiting)
+  const syncText = syncLabel(sync, unsent)
   const statusLine = syncText ? (
     <button type="button" className={`sync-line sync-${sync}`} aria-label={`${/[.…]$/.test(syncText) ? syncText : `${syncText}.`} Prøv igen.`} onClick={() => {
       state.refresh()
     }}>{syncText}</button>
   ) : pullNote && <span className={`sync-line${pullNote.ok ? ' sync-done' : ' sync-failed'}`}>{pullNote.text}</span>
   const statusSub = statusLine ? <span className="sync-status" role="status">{statusLine}</span> : undefined
-  const planNews = newCount > 0 && planTarget && (
+  const pendingNotice = pendingCount > 0 && planTarget && (
     <div className="notice plan-news" role="status">
-      <span>{count(newCount, 'ny vare', 'nye varer')} fra madplanen</span>
+      <span>{count(pendingCount, 'ny vare', 'nye varer')} fra madplanen</span>
       <button className="btn small primary" onClick={() => {
-        setPantry(true)
+        setReviewingPending(true)
         if (list?.id !== planTarget.id) show(planTarget.id)
       }}>Se dem</button>
     </div>
@@ -159,7 +159,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
 
       {view.kind === 'overview' && (
         <>
-          {planNews}
+          {pendingNotice}
           <ul className="ov-cards">
             {lists.map((l) => {
               const s = listSummary(items, l)
@@ -194,12 +194,12 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
         </>
       )}
 
-      {list && (inPantry ? (
-        <PantryStep items={waitingItems} state={state} onDone={() => setPantry(false)} />
+      {list && (inPendingStep ? (
+        <PendingStep items={pendingItems} state={state} onDone={() => setReviewingPending(false)} />
       ) : (
         <>
           {wide && <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} />}
-          {list.is_default && planNews}
+          {list.is_default && pendingNotice}
 
           {loaded && groups.length === 0 && bought.length === 0 && <p className="hint list-empty">Listen er tom.</p>}
 
@@ -246,7 +246,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
         hideToast()
       }} />}
 
-      {list && !wide && !inPantry && (
+      {list && !wide && !inPendingStep && (
         <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding('')}><Plus />Tilføj</button>
       )}
       {adding !== null && list && !wide && <AddSheet state={state} listId={list.id} listName={list.name} kind={kind} initial={adding} onClose={() => setAdding(null)} />}

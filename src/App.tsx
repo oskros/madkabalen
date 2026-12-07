@@ -163,7 +163,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     <DraftScope.Provider value={draftScope}>
     <main className="app wide">
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <SettingsPage household={household} onChange={reload} onNews={openNews} />}

@@ -28,7 +28,7 @@ export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 
   )
 }
 
-export function PantryStep({ items, state, onDone }: { items: ListItem[]; state: ListsState; onDone: () => void }) {
+export function PendingStep({ items, state, onDone }: { items: ListItem[]; state: ListsState; onDone: () => void }) {
   const rows = buildRows(items, true)
   const groups = sections(rows, true)
   const have = (r: Row) => r.parts.every((p) => p.have_at !== null)
