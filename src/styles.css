@@ -231,10 +231,6 @@ textarea { min-height: 96px; resize: vertical; }
 .search svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
 .search input { flex: 1; border: 0; background: none; padding: 12px 0; outline: none; min-width: 0; }
 .search:focus-within { border-color: var(--ink); }
-.filters { display: flex; gap: 8px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
-.filters .toggle { flex: none; }
-.filters .toggle button { white-space: nowrap; }
-@media (min-width: 760px) { .filters { flex-wrap: wrap; margin: 0; padding: 0; } }
 .dish-filter { display: flex; gap: 6px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 4px; scrollbar-width: none; }
 .dish-filter .chip { padding: 6px 12px; font-size: 0.88rem; }
 .recipe-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 10px; }

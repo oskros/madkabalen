@@ -6,6 +6,7 @@ import { categoryOf } from './category'
 import { Clock, Close, Loader, Search, Sliders } from './icons'
 import { IngredientPicker, ingredientName } from './IngredientPicker'
 import { PageHeader } from './PageHeader'
+import { useWide } from './media'
 import { Sheet } from './Sheet'
 import { StarsShown } from './Stars'
 import type { Recipe } from './types'
@@ -68,6 +69,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
+  const wide = useWide()
   const latest = useRef(0)
   const query = useDebounced(text.trim())
   usePrefetchImages(results?.map((r) => r.id) ?? [])
@@ -114,7 +116,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
   const set = (patch: Partial<BrowseQuery>) => setF((x) => ({ ...x, ...patch }))
   const showDishes = !f.mealType || f.mealType === 'main'
   const active: { key: string; label: string; remove: () => void }[] = [
-    ...((f.mealType ?? '') !== defaultType ? [{ key: 'type', label: mealLabel[f.mealType ?? ''] ?? 'Alle typer', remove: () => set({ mealType: defaultType }) }] : []),
+    ...(!wide && (f.mealType ?? '') !== defaultType ? [{ key: 'type', label: mealLabel[f.mealType ?? ''] ?? 'Alle typer', remove: () => set({ mealType: defaultType }) }] : []),
     ...ingredients.map((i) => ({ key: `i-${i}`, label: ingredientName(i), remove: () => setIngredients((xs) => xs.filter((x) => x !== i)) })),
     ...(diet ? [{ key: 'diet', label: dietLabel[diet], remove: () => setDiet('') }] : []),
     ...(f.dish ? [{ key: 'dish', label: capitalise(f.dish), remove: () => set({ dish: undefined }) }] : []),
@@ -137,7 +139,6 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
       ))}
     </div>
   )
-  const ingredientPicker = <IngredientPicker label="Ingredienser" selected={ingredients} onChange={setIngredients} max={6} />
   const pills = (
     <>
       <Pill label="Kilde" value={f.source ?? ''} onChange={(v) => set({ source: v })}
@@ -167,21 +168,19 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
       />
 
       <div className="explore-top">
-        <div className="search-row">
-          <label className="search">
-            <Search />
-            <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoFocus={Boolean(pick)} />
-          </label>
-          <button className="btn filter-btn" onClick={() => setShowFilters(true)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
-            <Sliders />Filtre
-            {active.length > 0 && <span className="filter-badge" aria-hidden>{active.length}</span>}
-          </button>
-        </div>
-        <div className="filters desk-only">{typeSwitch}</div>
+        <label className="search">
+          <Search />
+          <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoFocus={Boolean(pick)} />
+        </label>
+        {wide && typeSwitch}
+        <button className="btn filter-btn" onClick={() => setShowFilters(true)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
+          <Sliders />Filtre
+          {active.length > 0 && <span className="filter-badge" aria-hidden>{active.length}</span>}
+        </button>
       </div>
 
       {active.length > 0 && (
-        <ul className="active-filters phone-only" aria-label="Valgte filtre">
+        <ul className="active-filters" aria-label="Valgte filtre">
           {active.map((a) => (
             <li key={a.key}>
               <button className="active-chip" onClick={a.remove} aria-label={`Fjern ${a.label}`}>{a.label}<Close /></button>
@@ -191,32 +190,22 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
         </ul>
       )}
 
-      <div className="desk-only">
-        <div className="ing-filter">
-          <span className="ing-filter-label">Ingredienser</span>
-          {ingredientPicker}
-        </div>
-        <div className="pill-row">
-          {pills}
-          {active.length > 0 && <button className="link-btn reset" onClick={reset}>Nulstil</button>}
-        </div>
-        {dishChips}
-      </div>
-
       {showFilters && (
         <Sheet onClose={() => setShowFilters(false)} title="Filtre" className="filter-sheet">
-          <div className="field">
-            <span className="field-label">Type</span>
-            <div className="sheet-type">{typeSwitch}</div>
-          </div>
+          {!wide && (
+            <div className="field">
+              <span className="field-label">Type</span>
+              <div className="sheet-type">{typeSwitch}</div>
+            </div>
+          )}
           <div className="field">
             <span className="field-label">Ingredienser</span>
-            {ingredientPicker}
+            <IngredientPicker label="Ingredienser" selected={ingredients} onChange={setIngredients} max={6} compact />
             <p className="hint">Opskrifterne skal have dem alle.</p>
           </div>
           <div className="field">
             <span className="field-label">Mere</span>
-            <div className="pill-row sheet-pills">{pills}</div>
+            <div className="pill-row">{pills}</div>
           </div>
           {dishChips && (
             <div className="field">

@@ -43,3 +43,16 @@
   .ipick-chip button:hover { background: color-mix(in srgb, var(--paper) 22%, transparent); }
   .ipick-list [role='option']:hover { border-color: var(--muted); }
 }
+
+.ipick.compact { display: grid; gap: 10px; }
+.ipick-field { position: relative; }
+.ipick.compact .ipick-list {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 5;
+  display: block; max-height: 15.5rem; padding: 4px;
+  border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--raised);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+.ipick.compact .ipick-list [role='option'] { padding: 8px 10px; border: 0; border-radius: 6px; background: none; }
+.ipick.compact .ipick-list [role='option'][aria-selected='true'] { box-shadow: none; background: var(--line); }
+.ipick.compact .ipick-group { margin: 6px 10px 2px; }
+.ipick.compact .ipick-empty { padding: 8px 10px; }
