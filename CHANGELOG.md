@@ -101,6 +101,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Chatten har mere kontrast i mørk tilstand, og overskriften flyder ikke sammen med beskederne.
 - Lange navne på tilbehør ombrydes i stedet for at blive skåret af.
 - Byttes hovedretten til en vegetarisk, skiftes et tilbehør med kød også ud.
+- Chatten rammer den rigtige middag, når du skriver dag 4.
 - Chatten kan ikke sætte kød-tilbehør til en vegetarisk ret.
 - Sæsonlinjen står på to linjer: I sæson nu og Inkluderet i planen.
 - Tilføj dag øverst hører nu til dagene, ikke til Konfigurér madplan.

@@ -255,10 +255,41 @@ describe('converse on Madplan', () => {
     return { out, toolResult: JSON.stringify((params[2].messages as unknown[]).at(-1)) }
   }
 
-  it('refuses to guess when the message names a dinner number the dated plan does not have', async () => {
+  it('refuses to guess when the message names a dinner number the plan does not have', async () => {
     const { out, toolResult } = await swapTo('Byt dag 4 til noget med karry', '2026-12-09')
     expect(out.changes).toEqual([])
     expect(toolResult).toContain('Ikke byttet. \\"dag 4\\" passer ikke på én middag')
+  })
+
+  describe('dinner numbers count the dinners in the plan, not skipped dates', () => {
+    const gapWeek = ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-11', '2026-12-12']
+      .map((date, i) => ({ date, main_id: `m${i + 1}`, side_id: null, locked: false }))
+    const swapGap = async (date: string) => {
+      const { db } = fakeDb({ household_hidden_recipes: [] }, {
+        recipe_cards: () => gapWeek.map((s) => card(s.main_id, `Ret ${s.main_id}`)),
+        plan_candidates: () => [card('h', 'Hakkebøf')],
+      })
+      const { client, params } = fakeClient([
+        [tool('search_recipes', { part: 'main', words: ['hakkebøf'] })],
+        [tool('replace_dish', { date, part: 'main', recipe_id: 'h' })],
+        [text('Svar.')],
+      ])
+      const out = await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Lav dag 4 om til hakkebøf'), planId: 'p1', slots: gapWeek })
+      return { out, prompt: JSON.stringify(params[0].messages), toolResult: JSON.stringify((params[2].messages as unknown[]).at(-1)) }
+    }
+
+    it('swaps the fourth dinner', async () => {
+      const { out, prompt } = await swapGap('2026-12-09')
+      expect(out.changes).toEqual([{ date: '2026-12-09', part: 'main', recipe_id: 'h', from: 'Ret m4', from_id: 'm4', to: 'Hakkebøf' }])
+      expect(prompt).toContain('Middag 4: ons 9. dec (2026-12-09')
+      expect(prompt).toContain('Middag 5: fre 11. dec (2026-12-11')
+    })
+
+    it('refuses another dinner', async () => {
+      const { out, toolResult } = await swapGap('2026-12-06')
+      expect(out.changes).toEqual([])
+      expect(toolResult).toContain('Beskeden peger på ons 9. dec, ikke søn 6. dec')
+    })
   })
 
   it('refuses when a weekday appears twice in the plan', async () => {
