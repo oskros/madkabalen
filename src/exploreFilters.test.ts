@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, sameResults, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
 
 const name = (v: string) => v.toUpperCase()
 const full: Filters = { mealType: 'main', ingredients: ['løg', 'ris'], diet: 'vegetar', dish: 'risotto', source: 'valdemarsro.dk', maxMinutes: 30, sort: 'time' }
@@ -63,11 +63,6 @@ describe('toQuery', () => {
     expect(q.vegetarian).toBe(true)
     expect(q.vegan).toBe(false)
     expect(toQuery(full, 'karry').query).toBe('karry')
-  })
-
-  it('treats equal filters as the same results', () => {
-    expect(sameResults(full, { ...full, ingredients: [...full.ingredients] })).toBe(true)
-    expect(sameResults(full, { ...full, ingredients: ['løg'] })).toBe(false)
   })
 
   it('asks for the household filter only when told to', () => {

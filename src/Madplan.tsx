@@ -43,13 +43,13 @@ export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
-export function Madplan({ state, household, open: param, shopping = [], pending = [], thaw = new Map(), openDinner, onOpened, onChatPlan }: {
+export function Madplan({ state, household, open: param, shopping, pending, thaw, openDinner, onOpened, onChatPlan }: {
   state: PlansState
   household: Household
   open?: string
-  shopping?: ListItem[]
-  pending?: Slot[]
-  thaw?: Map<string, string[]>
+  shopping: ListItem[]
+  pending: Slot[]
+  thaw: Map<string, string[]>
   openDinner?: DinnerRequest | null
   onOpened?: () => void
   onChatPlan?: ChatPlanReport
@@ -282,8 +282,6 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
             settings={plan.settings}
             householdAvoid={household.avoid}
             householdGroups={household.avoid_groups}
-            hint="Kun retter der ikke passer, byttes."
-            applyLabel="Gem"
             onClose={() => setSheet(null)}
             onApply={(s) => {
               setSheet(null)

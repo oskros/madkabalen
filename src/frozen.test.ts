@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { freezerMeat, frozenKeys, frozenLine, thawNames, thawRecipes } from './frozen'
+import { freezerMeat, frozenKeys, frozenLine, thawNames } from './frozen'
 import { buildRows, planLines, reconcile, sections, type ListItem } from './lists'
 
 const line = (recipe_id: string, raw: string, name: string, category = 'fish'): Line => ({
@@ -65,10 +65,6 @@ describe('frozenKeys', () => {
   it('keeps a fish fresh when one recipe in the week needs it fresh', () => {
     expect(frozenKeys([line('a', '4 laksefileter', 'laks'), line('c', '300 g laks', 'laks')], dish).size).toBe(0)
     expect(frozenKeys([line('a', '4 laksefileter', 'laks'), line('b', '100 g røget laks', 'laks')], dish).size).toBe(0)
-  })
-  it('reminds to thaw only for the dishes using frozen fish', () => {
-    const lines = [line('a', '4 laksefileter', 'laks'), line('b', '2 tomater', 'tomat', 'vegetable')]
-    expect([...thawRecipes(lines, frozenKeys(lines, dish))]).toEqual(['a'])
   })
 })
 

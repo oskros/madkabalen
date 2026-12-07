@@ -10,7 +10,7 @@ import { displayName } from './recipeText'
 
 const cache = createGroceryCache(api.groceryLines)
 
-export function useGrocery(plan: Plan | null, servings: number, people: number, frozenFish = false) {
+export function useGrocery(plan: Plan | null, servings: number, people: number, frozenFish: boolean) {
   const planId = plan?.id ?? null
   const slotKey = plan?.slots.map((s) => `${s.main?.id}/${s.side?.id}`).join(',') ?? ''
   const [, rerender] = useReducer((n: number) => n + 1, 0)
