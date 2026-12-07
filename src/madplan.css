@@ -34,6 +34,10 @@
 .day.gap .day-num { color: var(--muted); }
 .gap-text { font-size: 0.86rem; }
 
+.plan-cards { padding-bottom: 0; }
+.plan-cards .list-card-open { padding-right: 16px; }
+.plan-card-count { font-size: 0.86rem; color: var(--muted); }
+.plan-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--beet); }
 .new-plan { margin-top: 26px; }
 @media (min-width: 760px) { .new-plan { justify-content: flex-start; } .new-plan .btn { flex: 0 0 auto; } }
 

@@ -12,6 +12,12 @@ describe('route', () => {
     expect(parseHash('#lister/')).toEqual({ tab: 'lister' })
   })
 
+  it('reads an open plan or the plan overview from the hash', () => {
+    expect(parseHash('#madplan/abc-123')).toEqual({ tab: 'madplan', plan: 'abc-123' })
+    expect(parseHash('#madplan/planer')).toEqual({ tab: 'madplan', plan: 'planer' })
+    expect(parseHash('#madplan/')).toEqual({ tab: 'madplan' })
+  })
+
   it('reads known tabs and falls back to Madplan', () => {
     expect(parseHash('#indstillinger')).toEqual({ tab: 'indstillinger' })
     expect(parseHash('#lister')).toEqual({ tab: 'lister' })
