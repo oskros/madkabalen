@@ -16,7 +16,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Aftenens ret gråtones to timer efter spisetid.
 - Påmindelser til samme middag på samme tid kommer som én notifikation.
 - Efter jeres kost hedder nu Skjul fravalgt kost.
-- Hurtigt i aften viser ikke retter, der skal forberedes i forvejen.
+- Hurtigt i aften viser kun retter, der er på bordet inden for 30 min, uden forberedelse i forvejen.
+- Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.
 
 ## 0.15.0 - 2026-12-07
 

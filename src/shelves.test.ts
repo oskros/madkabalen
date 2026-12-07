@@ -43,6 +43,11 @@ describe('buildShelves', () => {
     expect(shelves[0].recipes.map((r) => r.id)).toEqual(['a'])
   })
 
+  it('counts oven and simmer time towards the 30 minutes', () => {
+    const shelves = buildShelves([quick('a'), recipe('oven', { active_minutes: 15, passive_minutes: 40 })], [])
+    expect(shelves[0].recipes.map((r) => r.id)).toEqual(['a'])
+  })
+
   it('counts season produce only when it carries the dish, most first', () => {
     const garnish = recipe('g', { season_hits: ['peberrod'], heroes: ['laks'] })
     const shelves = buildShelves([garnish, seasonal('one', ['torsk']), seasonal('two', ['grønkål', 'pastinak'])], [])
