@@ -293,16 +293,19 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
 }
 
+export const ratedEvent = 'madplan:rated'
+
 export async function rate(recipeId: string, rating: number | null, comment?: string | null) {
   if (rating == null) {
     check(await supabase.from('recipe_ratings').delete().eq('recipe_id', recipeId))
-    return
+  } else {
+    check(
+      await supabase
+        .from('recipe_ratings')
+        .upsert({ recipe_id: recipeId, rating, ...(comment !== undefined ? { comment } : {}) }, { onConflict: 'user_id,recipe_id' }),
+    )
   }
-  check(
-    await supabase
-      .from('recipe_ratings')
-      .upsert({ recipe_id: recipeId, rating, ...(comment !== undefined ? { comment } : {}) }, { onConflict: 'user_id,recipe_id' }),
-  )
+  window.dispatchEvent(new Event(ratedEvent))
 }
 
 export async function ratingsFor(recipeId: string): Promise<RatingRow[]> {

@@ -10,7 +10,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Høje opskriftsbilleder beskæres ikke længere; hele retten kan ses.
 - På computer vises høje opskriftsbilleder ved siden af titlen.
 - På computer åbner notifikationer under klokken.
-- Middage kan bedømmes fra Madplan i en uge; ældre fra Tidligere planer.
+- Bedømmelser af aftensmaden ligger nu under klokken i stedet for øverst i Madplan.
+- Klokken minder om ubedømte middage i en uge; ældre bedømmes fra Tidligere planer.
 
 ## 0.14.0 - 2026-12-07
 

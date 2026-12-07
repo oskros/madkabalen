@@ -1,4 +1,4 @@
-import { copenhagenNow, dayNo } from './dates'
+import { copenhagenNow, dayNo, daysBetween, weekdayNo } from './dates'
 import type { Slot } from './types'
 
 const day = 1440
@@ -29,3 +29,15 @@ export function pendingRatings(dinners: Slot[], skipped: Set<string>, now: Date,
     .filter((s) => !skipped.has(s.date) && needsRating(s) && isDue(s.date, now, dinnerTime))
     .sort((a, b) => b.date.localeCompare(a.date))
 }
+
+const weekdays = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag']
+
+/** A week back the weekday alone would point at today, so it becomes "sidste søndag". */
+export function ratingTitle(date: string, today: string): string {
+  const ago = daysBetween(date, today)
+  if (ago <= 0) return 'Bedøm aftensmaden fra i aften'
+  if (ago === 1) return 'Bedøm aftensmaden fra i går'
+  return `Bedøm aftensmaden fra ${ago >= 7 ? 'sidste ' : ''}${weekdays[weekdayNo(date) - 1]}`
+}
+
+export const ratingTab = (slot: Slot): 'main' | 'side' => (slot.main?.rating == null || !slot.side ? 'main' : 'side')

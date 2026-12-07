@@ -2,6 +2,9 @@ import type { CSSProperties } from 'react'
 import { Bell } from './icons'
 import { Sheet } from './Sheet'
 import type { Release } from './changelog'
+import { displayName } from './recipeText'
+import { ratingTitle } from './ratingPrompt'
+import type { Slot } from './types'
 
 export function BellButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
@@ -18,15 +21,28 @@ function bellAnchor(): CSSProperties | undefined {
   return { '--pop-top': `${bell.bottom + 8}px`, '--pop-right': `${window.innerWidth - bell.right}px` } as CSSProperties
 }
 
-export function NotificationsSheet({ news, onNews, onClose }: {
+export function NotificationsSheet({ news, ratings, today, onNews, onRate, onSkip, onClose }: {
   news: Release | null
+  ratings: Slot[]
+  today: string
   onNews: () => void
+  onRate: (slot: Slot) => void
+  onSkip: (date: string) => void
   onClose: () => void
 }) {
   return (
     <Sheet onClose={onClose} title="Notifikationer" className="pop" style={bellAnchor()}>
-      {!news && <p className="hint">Der er ikke noget nyt.</p>}
+      {!news && ratings.length === 0 && <p className="hint">Der er ikke noget nyt.</p>}
       <ul className="notif-list">
+        {ratings.map((slot) => (
+          <li key={slot.date} className="notif new rate">
+            <button className="notif-open" onClick={() => onRate(slot)}>
+              <strong>{ratingTitle(slot.date, today)}</strong>
+              <span className="hint">{[slot.main, slot.side].filter((r) => r !== null).map((r) => displayName(r.name)).join(' + ')}</span>
+            </button>
+            <button className="link-btn notif-skip" onClick={() => onSkip(slot.date)}>Spring over</button>
+          </li>
+        ))}
         {news && (
           <li className="notif new news">
             <div>
