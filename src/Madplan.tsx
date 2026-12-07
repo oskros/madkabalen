@@ -459,23 +459,13 @@ function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?:
           <ol className="plan-strip" aria-label={dinnersText(row.dinners)}>
             {row.days.map((d) => (
               <li key={d.date}>
-                <a
-                  className={`strip-dinner cat-${d.cat}${d.today ? ' today' : ''}${d.past ? ' done' : ''}`}
-                  href={planHash(row.id)}
-                  aria-current={d.today ? 'date' : undefined}
-                  onClick={(e) => {
-                    if (!d.dish) return onOpen()
-                    e.preventDefault()
-                    location.hash = planHash(row.id)
-                    onOpen(d.day)
-                  }}
-                >
+                <span className={`strip-dinner cat-${d.cat}${d.today ? ' today' : ''}${d.past ? ' done' : ''}`}>
                   <span className="strip-when">{d.today ? 'I aften' : dayHeading(d.date)}</span>
                   <span className="strip-dish">
                     <span className="strip-dot" aria-hidden="true" />
                     <span className="strip-name">{d.dish ?? 'Ingen ret'}</span>
                   </span>
-                </a>
+                </span>
               </li>
             ))}
           </ol>
