@@ -10,6 +10,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fjern middagen i et forslag.
 - Tilføj middag på fri dag.
 - Flere dage i planen.
+- Påmindelser under Indstillinger.
+- Påmindelse om optøning og forberedelse.
+- Påmindelse dagen før madplanen.
+- Påmindelse om at bedømme aftensmad.
+- Besked om ændret madplan.
+- Besked om nye varer.
 
 ### Ændret
 - Oversigt over planer.
