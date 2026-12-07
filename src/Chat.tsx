@@ -9,7 +9,7 @@ import { MAX_TEXT, tabNames, type ListChange, type RecipeCard, type SettingChang
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
 import { foodGroups, presets } from './diet'
 import { allergies } from './allergies'
-import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
+import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
 import { useVisualViewport, wideQuery } from './media'
 import { displayName, minutesText } from './recipeText'
@@ -258,7 +258,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
     setStatus('Tænker…')
     setError(null)
     atBottom.current = true
-    const mine: ChatMessage = { id: `local-${Date.now()}`, role: 'user', content: message, changes: [], created_at: new Date().toISOString(), context: placeContext(place) }
+    const mine: ChatMessage = { id: `local-${Date.now()}`, role: 'user', content: message, changes: [], created_at: new Date().toISOString(), context: storedContextFor(place) }
     setMessages((m) => [...(m ?? []), mine])
     setText('')
     let res: api.ChatResult
@@ -280,7 +280,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
     }
     setMessages((m) => [
       ...(m ?? []),
-      { id: `local-${Date.now()}-a`, role: 'assistant', content: res.reply, changes: res.changes, created_at: new Date().toISOString(), context: placeContext(place) },
+      { id: `local-${Date.now()}-a`, role: 'assistant', content: res.reply, changes: res.changes, created_at: new Date().toISOString(), context: storedContextFor(place) },
     ])
     setSending(false)
   }
@@ -344,7 +344,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
               {plan.length + others.length > 0 && (
                 <ul className="chat-changes">
                   {plan.map((c, n) => {
-                    const planId = changePlan(m, c)
+                    const planId = changePlanId(m, c)
                     const here = planId !== null && planId === place.planId
                     return (
                       <PlanCard

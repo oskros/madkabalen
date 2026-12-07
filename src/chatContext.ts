@@ -7,7 +7,7 @@ export function requestContext(p: ChatPlace): ChatContext {
   return { tab: p.tab, listId: p.tab === 'lister' ? p.listId : null, recipeId: p.recipeId, planId: p.planId }
 }
 
-export function placeContext(p: ChatPlace): StoredContext {
+export function storedContextFor(p: ChatPlace): StoredContext {
   const label = p.recipeId ? p.recipeName : p.tab === 'lister' ? p.listName : null
   return { tab: p.tab, ...(label ? { label } : {}) }
 }
@@ -49,7 +49,7 @@ export function contextNotes(messages: { role: string; context?: StoredContext |
 }
 
 /** A stored message's plan is cleared when that plan is deleted, so it wins over the plan named in the change; only messages sent in this session have none. */
-export function changePlan(message: { plan_id?: string | null }, change: { plan_id?: string | null }): string | null {
+export function changePlanId(message: { plan_id?: string | null }, change: { plan_id?: string | null }): string | null {
   if (message.plan_id === null) return null
   return message.plan_id ?? change.plan_id ?? null
 }
