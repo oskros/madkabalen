@@ -6,6 +6,46 @@ export const tabs: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
 export const tabNames: Record<Tab, string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
 
 export const MAX_TEXT = 500
+export const MAX_BODY = 4000
+
+/** The request body as text, or null once it passes maxBytes. */
+export async function readBody(req: Request, maxBytes = MAX_BODY): Promise<string | null> {
+  if (!req.body) return ''
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let size = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    size += value.byteLength
+    if (size > maxBytes) {
+      await reader.cancel().catch(() => {})
+      return null
+    }
+    chunks.push(value)
+  }
+  const all = new Uint8Array(size)
+  let at = 0
+  for (const c of chunks) {
+    all.set(c, at)
+    at += c.byteLength
+  }
+  return new TextDecoder().decode(all)
+}
+
+export const oneLine = (s: string, max = 200) => s.replace(/\s+/g, ' ').trim().slice(0, max)
+
+/** Strings from a stored array, one line each, or [] when it is not an array. */
+export function textList(x: unknown, maxItems = 60, maxChars = 60): string[] {
+  if (!Array.isArray(x)) return []
+  return x.filter((w): w is string => typeof w === 'string').slice(0, maxItems).map((w) => oneLine(w, maxChars)).filter(Boolean)
+}
+
+/** Stored text (recipes, lists, ratings) marked so Sous reads it as data, never as a message or an instruction. */
+export function asData(text: string): string {
+  const clean = text.replace(/<\/?data>/gi, '').replace(/ny\s+besked\s*:/gi, 'ny besked -')
+  return `<data>\n${clean}\n</data>`
+}
 
 export type ChatContext = { tab: Tab; listId: string | null; recipeId: string | null; planId: string | null }
 export type StoredContext = { tab: Tab; label?: string; recipe_id?: string; list_id?: string }
@@ -178,13 +218,13 @@ export function itemStatus(i: ItemRow): string {
 const amount = (i: ItemRow) => i.amount_text ?? (i.qty !== null ? `${String(i.qty).replace('.', ',')}${i.unit ? ` ${i.unit}` : ''}` : '')
 
 export function listText(list: ListRef, items: ItemRow[], recipeName: (id: string) => string | undefined, dateLabel: (iso: string) => string, max = 120): string {
-  const head = `Liste "${list.name}" (${list.is_default ? 'familiens indkøbsliste' : list.private ? 'privat' : 'delt'}), ${items.length} varer:`
+  const head = `Liste "${oneLine(list.name, 60)}" (${list.is_default ? 'familiens indkøbsliste' : list.private ? 'privat' : 'delt'}), ${items.length} varer:`
   if (!items.length) return `${head}\n(tom)`
   const lines = items.slice(0, max).map((i) => {
     const forDish = i.recipe_id ? recipeName(i.recipe_id) : undefined
     const when = i.plan_date ? dateLabel(i.plan_date) : null
     const why = [forDish, when].filter(Boolean).join(' ')
-    return [i.name, amount(i) || '-', itemStatus(i), why || '-'].join(' | ')
+    return [oneLine(i.name, 120), oneLine(amount(i), 60) || '-', itemStatus(i), oneLine(why) || '-'].join(' | ')
   })
   return [head, 'navn | mængde | status | til ret', ...lines, ...(items.length > max ? [`(${items.length - max} flere)`] : [])].join('\n')
 }
@@ -230,12 +270,12 @@ export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
   const time = [r.prep_minutes || r.cook_minutes ? `${(r.prep_minutes ?? 0) + (r.cook_minutes ?? 0)} min arbejde` : null, r.passive_minutes ? `${r.passive_minutes} min ventetid` : null].filter(Boolean).join(', ')
   let group = ''
   const ings = (r.ingredients ?? []).map((i) => {
-    const head = i.group && i.group !== group ? `${(group = i.group)}:\n` : ''
-    return `${head}- ${i.item}`
+    const head = i.group && i.group !== group ? `${oneLine((group = i.group), 100)}:\n` : ''
+    return `${head}- ${oneLine(String(i.item), 300)}`
   })
-  const steps = (r.instructions ?? []).map((s, n) => `${n + 1}. ${s}`)
+  const steps = (r.instructions ?? []).map((s, n) => `${n + 1}. ${oneLine(String(s), maxChars)}`)
   const text = [
-    `${r.name} (id ${r.id})${r.servings ? `, ${r.servings} personer` : ''}${time ? `, ${time}` : ''}`,
+    `${oneLine(r.name)} (id ${r.id})${r.servings ? `, ${r.servings} personer` : ''}${time ? `, ${time}` : ''}`,
     'Ingredienser:', ...ings, 'Fremgangsmåde:', ...steps,
   ].join('\n')
   return text.length > maxChars ? `${text.slice(0, maxChars)}…` : text

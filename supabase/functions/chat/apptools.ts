@@ -1,5 +1,5 @@
 import {
-  ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, dinnerRange, listText, matchItems, parseAmount, pickList, recipeId, recipeText, settingsPatch,
+  ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, dinnerRange, listText, matchItems, oneLine, parseAmount, pickList, recipeId, recipeText, settingsPatch,
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
 import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, isPescetarian, listVerb, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
@@ -15,6 +15,7 @@ export type Extra = ListChange | SettingChange | RecipeCard
 
 const FOUND = 12
 const MAX_CARDS = 6
+const LIST_NAMES = 40
 const MEAL_TYPES = ['main', 'side', 'dessert', 'appetizer', 'other']
 const listParam = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
 
@@ -221,6 +222,14 @@ export function appTools(env: AppEnv) {
     return { text: unknown.length ? `Vist. Ukendte id'er blev sprunget over: ${unknown.join(', ')}` : 'Vist.', error: false }
   }
 
+  const showable = async (id: string): Promise<boolean> => {
+    const [cards, avoided] = await Promise.all([
+      must<{ id: string; hidden?: boolean | null }[]>(db.rpc('recipe_cards', { p_ids: [id] })),
+      must<string[]>(db.rpc('avoid_hits', { p_ids: [id], p_avoid: null })),
+    ])
+    return !(cards ?? []).some((c) => c.id === id && c.hidden) && !(avoided ?? []).includes(id)
+  }
+
   const recipeDetails = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
     const id = recipeId(input.id)
     if (!id) return { text: 'Angiv et opskrifts-id.', error: true }
@@ -228,7 +237,7 @@ export function appTools(env: AppEnv) {
       db.from('recipes').select('id, name, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, source_url, meal_type').eq('id', id).maybeSingle(),
     )
     if (!r) return { text: 'Opskriften findes ikke.', error: true }
-    if (!lookup(id)) {
+    if (!lookup(id) && await showable(id)) {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
       const active = (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0)
       known.set(id, { name: r.name, minutes: active ? active + (r.passive_minutes ?? 0) : null, host: hostOf(r.source_url), part })
@@ -236,6 +245,10 @@ export function appTools(env: AppEnv) {
     return { text: recipeText(r), error: false }
   }
 
+  const listNames = (ls: ListRef[]) => [
+    ...ls.slice(0, LIST_NAMES).map((l) => `${oneLine(l.name, 60)}${l.private ? ' (privat)' : ''}`),
+    ...(ls.length > LIST_NAMES ? [`${ls.length - LIST_NAMES} flere`] : []),
+  ].join(', ')
   let lists: ListRef[] | null = null
   const allLists = async () => {
     lists ??= await must<ListRef[]>(db.from('shopping_lists').select('id, name, kind, is_default, private, created_by').is('deleted_at', null).order('position'))
@@ -244,7 +257,7 @@ export function appTools(env: AppEnv) {
   const chosen = async (wanted: unknown): Promise<ListRef | string> => {
     const ls = await allLists()
     const list = pickList(ls, wanted, env.openListId)
-    return list ?? `Fandt ingen liste "${String(wanted ?? '')}". Listerne er: ${ls.map((l) => l.name).join(', ') || 'ingen'}.`
+    return list ?? `Fandt ingen liste "${oneLine(String(wanted ?? ''), 60)}". Listerne er: ${listNames(ls) || 'ingen'}.`
   }
   const itemsOf = (listId: string) =>
     must<ItemRow[]>(db.from('list_items').select('id, name, key, qty, unit, amount_text, checked_at, have_at, pending, plan_date, recipe_id').eq('list_id', listId).is('cleared_at', null).order('position'))
@@ -256,7 +269,7 @@ export function appTools(env: AppEnv) {
     const ids = [...new Set(items.map((i) => i.recipe_id).filter((x): x is string => Boolean(x)))].slice(0, 60)
     const names = new Map<string, string>()
     if (ids.length) for (const c of await must<{ id: string; name: string }[]>(db.rpc('recipe_cards', { p_ids: ids }))) names.set(c.id, c.name)
-    const all = (await allLists()).map((l) => `${l.name}${l.private ? ' (privat)' : ''}`).join(', ')
+    const all = listNames(await allLists())
     return { text: `Familiens lister: ${all}.\n${listText(list, items, (id) => names.get(id), dateLabel)}`, error: false }
   }
 

@@ -333,7 +333,7 @@ export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, 
     const first = rs[0]
     const part = first.meal_type === 'main' || first.meal_type === 'side' ? first.meal_type : null
     if (part) picked.push({ id: first.recipe_id, part })
-    const people = rs.map((r) => `${r.name} ${r.rating}★${r.comment ? ` "${r.comment.replace(/\s+/g, ' ').slice(0, 140)}"` : ''}`).join(', ')
+    const people = rs.map((r) => `${String(r.name ?? '').replace(/\s+/g, ' ').slice(0, 40)} ${r.rating}★${r.comment ? ` "${r.comment.replace(/\s+/g, ' ').slice(0, 140)}"` : ''}`).join(', ')
     const avg = first.avg_rating == null ? '-' : `${Number(first.avg_rating).toFixed(1).replace('.', ',')} (${first.rating_count})`
     return [first.recipe_id, first.recipe_name, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : 'andet', people, `alle: ${avg}`].join(' | ')
   }).join('\n')
