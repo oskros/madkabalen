@@ -5,7 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Tilføj en dag før madplanens første dag.
+- Tilføj dag findes nu både før og efter madplanens dage.
 - Hold skærmen tændt, mens du laver mad efter en opskrift.
 - Spørg Claude findes på alle faner og hjælper med det, der er åbent.
 - Claude finder opskrifter, som du kan åbne direkte fra chatten.
