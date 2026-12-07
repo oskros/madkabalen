@@ -42,6 +42,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
+- Konfigurér madplan ligner en knap og har større skrift på telefonen.
 - Chatten hedder nu Sous, din souschef, og har en kokkehue.
 - Dage, der har været, er tydeligere nedtonet.
 - Chatten har sin egen safranfarve, så chatknappen ikke flyder sammen med andre knapper.
