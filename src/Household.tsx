@@ -327,9 +327,9 @@ function DietSettings({ household, onChange }: { household: H; onChange: () => v
         <InfoTitle id="diet" heading title="Kost" info="Gælder madplaner og chat. Knapperne udfylder Spiser ikke. Rødt kød: okse, kalv, lam og vildt." />
       </div>
       <div className="group group-pad diet">
-        <div className="toggle" role="group" aria-label="Kost">
+        <div className="segmented" role="group" aria-label="Kost">
           {presets.map((p) => (
-            <button key={p.value} aria-pressed={preset === p.value} onClick={() => preset !== p.value && saveGroups(presetChoice(p.value))}>{p.label}</button>
+            <button key={p.value} className={`chip${preset === p.value ? ' on' : ''}`} aria-pressed={preset === p.value} onClick={() => preset !== p.value && saveGroups(presetChoice(p.value))}>{p.label}</button>
           ))}
         </div>
         <span className="diet-label" id="diet-skip">Spiser ikke</span>
