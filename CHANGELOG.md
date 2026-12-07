@@ -14,6 +14,8 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Træk ned for at opdatere listerne på mobilen.
 
 ### Ændret
+- På computer er filtrene i Opskrifter samlet bag knappen Filtre.
+- Ingredienser i filtrene vælges fra en søgeliste.
 - Opskrifter åbner i fuld højde, så teksten ikke hopper, når ingredienserne kommer.
 - På computer står navnene altid under ikonerne i bundmenuen.
 - På mobil står tilbehøret nu under en streg med et plus foran, så man kan se, hvilke retter der har tilbehør.

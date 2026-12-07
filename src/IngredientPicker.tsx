@@ -11,7 +11,7 @@ export function ingredientName(value: string): string {
   return capitalise(ingredientLabel(value))
 }
 
-export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12, suggest = 'usage' }: {
+export function IngredientPicker({ label, selected, onChange, fixed = [], fixedNote, quick = [], taken = [], max = 12, suggest = 'usage', compact = false }: {
   label: string
   selected: string[]
   onChange: (next: string[]) => void
@@ -21,6 +21,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
   taken?: string[]
   max?: number
   suggest?: 'usage' | 'season'
+  compact?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [text, setText] = useState('')
@@ -41,7 +42,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
     const t = setTimeout(() => {
       const request = !query && suggest === 'season'
         ? api.includeSuggestions(16).then((rows) => ({ names: rows.map((r) => r.name), season: new Set(rows.filter((r) => r.in_season).map((r) => r.name)) }))
-        : api.ingredientNames(query, query ? 12 : 16).then((names) => ({ names, season: new Set<string>() }))
+        : api.ingredientNames(query, query ? 12 : compact ? 8 : 16).then((names) => ({ names, season: new Set<string>() }))
       request
         .then((r) => !stale && (setResult({ query, ...r }), setFailed(false)))
         .catch(() => !stale && (setResult({ query, names: [], season: new Set() }), setFailed(true)))
@@ -51,7 +52,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
       stale = true
       clearTimeout(t)
     }
-  }, [query, open, suggest])
+  }, [query, open, suggest, compact])
 
   const found = result?.query === query ? result.names : []
   const quickHits = quick.filter((q) => !query || q.label.toLowerCase().startsWith(query) || q.value.startsWith(query))
@@ -72,13 +73,14 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
   const add = (value: string) => {
     if (!shown.has(value)) onChange([...selected, value])
     setText('')
-    if (selected.length + 1 >= max) close()
+    if (selected.length + 1 >= max) close(!compact)
     else input.current?.focus()
   }
 
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault()
+      setOpen(true)
       setActive((a) => Math.min(a + 1, options.length - 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
@@ -86,11 +88,85 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
     } else if (e.key === 'Enter') {
       e.preventDefault()
       if (options[active]) add(options[active].value)
-    } else if (e.key === 'Escape') {
+    } else if (e.key === 'Escape' && open) {
       e.preventDefault()
       e.stopPropagation()
-      close()
+      close(!compact)
     }
+  }
+
+  const chip = (v: string) => (
+    <span key={v} className="ipick-chip" role="listitem">
+      {ingredientName(v)}
+      <button type="button" aria-label={`Fjern ${ingredientName(v)}`} onClick={() => onChange(selected.filter((x) => x !== v))}>
+        <Close />
+      </button>
+    </span>
+  )
+  const comboProps = {
+    ref: input,
+    className: 'text-input ipick-input',
+    role: 'combobox',
+    'aria-expanded': open,
+    'aria-controls': `${id}-list`,
+    'aria-activedescendant': open && options[active] ? `${id}-${active}` : undefined,
+    'aria-autocomplete': 'list' as const,
+    'aria-label': `Søg ingrediens til ${label.toLowerCase()}`,
+    value: text,
+    maxLength: 40,
+    autoComplete: 'off',
+    enterKeyHint: 'done' as const,
+    onKeyDown: onKey,
+  }
+  const list = (
+    <ul className="ipick-list" id={`${id}-list`} role="listbox" aria-label="Ingredienser" onMouseDown={(e) => e.preventDefault()}>
+      {options.map((o, i) => (
+        <Fragment key={o.value}>
+          {o.season && !options[i - 1]?.season && <li className="ipick-group" role="presentation">I sæson nu</li>}
+          {!o.season && options[i - 1]?.season && <li className="ipick-group" role="presentation">Andre gode bud</li>}
+          <li
+            id={`${id}-${i}`}
+            role="option"
+            aria-selected={i === active}
+            aria-description={o.season ? 'i sæson' : undefined}
+            className={quick.some((q) => q.value === o.value) ? 'quick' : undefined}
+            onMouseMove={() => i !== active && setActive(i)}
+            onClick={() => add(o.value)}
+          >
+            {o.label}
+          </li>
+        </Fragment>
+      ))}
+      {options.length === 0 && (
+        <li className="ipick-empty" role="presentation">{loading ? 'Henter…' : failed ? 'Kunne ikke hente ingredienser.' : query ? 'Ingen ingrediens hedder sådan.' : 'Ikke flere forslag.'}</li>
+      )}
+    </ul>
+  )
+
+  if (compact) {
+    return (
+      <div className="ipick compact">
+        <div className="ipick-field">
+          <input
+            {...comboProps}
+            placeholder={full ? `Højst ${max} ingredienser` : 'Søg ingrediens'}
+            disabled={full}
+            onFocus={() => setOpen(true)}
+            onBlur={() => close(false)}
+            onChange={(e) => {
+              setText(e.target.value)
+              setOpen(true)
+            }}
+          />
+          {open && list}
+        </div>
+        {selected.length > 0 && (
+          <div className="ipick-chips" role="list" aria-label={label}>
+            {selected.map(chip)}
+          </div>
+        )}
+      </div>
+    )
   }
 
   return (
@@ -102,14 +178,7 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
             {fixedNote && <small>{fixedNote}</small>}
           </span>
         ))}
-        {selected.map((v) => (
-          <span key={v} className="ipick-chip" role="listitem">
-            {ingredientName(v)}
-            <button type="button" aria-label={`Fjern ${ingredientName(v)}`} onClick={() => onChange(selected.filter((x) => x !== v))}>
-              <Close />
-            </button>
-          </span>
-        ))}
+        {selected.map(chip)}
         {!full && (
           <button
             ref={plus}
@@ -126,46 +195,13 @@ export function IngredientPicker({ label, selected, onChange, fixed = [], fixedN
       {open && (
         <div className="ipick-panel">
           <input
-            ref={input}
+            {...comboProps}
             autoFocus
-            className="text-input ipick-input"
-            role="combobox"
             aria-expanded="true"
-            aria-controls={`${id}-list`}
-            aria-activedescendant={options[active] ? `${id}-${active}` : undefined}
-            aria-autocomplete="list"
-            aria-label={`Søg ingrediens til ${label.toLowerCase()}`}
             placeholder="Søg ingrediens"
-            value={text}
-            maxLength={40}
-            autoComplete="off"
-            enterKeyHint="done"
             onChange={(e) => setText(e.target.value)}
-            onKeyDown={onKey}
           />
-          <ul className="ipick-list" id={`${id}-list`} role="listbox" aria-label="Ingredienser">
-            {options.map((o, i) => (
-              <Fragment key={o.value}>
-                {o.season && !options[i - 1]?.season && <li className="ipick-group" role="presentation">I sæson nu</li>}
-                {!o.season && options[i - 1]?.season && <li className="ipick-group" role="presentation">Andre gode bud</li>}
-                <li
-                  id={`${id}-${i}`}
-                  role="option"
-                  aria-selected={i === active}
-                  aria-description={o.season ? 'i sæson' : undefined}
-                  className={quick.some((q) => q.value === o.value) ? 'quick' : undefined}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onMouseMove={() => i !== active && setActive(i)}
-                  onClick={() => add(o.value)}
-                >
-                  {o.label}
-                </li>
-              </Fragment>
-            ))}
-            {options.length === 0 && (
-              <li className="ipick-empty" role="presentation">{loading ? 'Henter…' : failed ? 'Kunne ikke hente ingredienser.' : query ? 'Ingen ingrediens hedder sådan.' : 'Ikke flere forslag.'}</li>
-            )}
-          </ul>
+          {list}
           <button type="button" className="link-btn ipick-done" onClick={() => close()}>Færdig</button>
         </div>
       )}
