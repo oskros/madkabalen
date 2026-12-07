@@ -699,6 +699,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
         {s.main ? (
           <>
             <button className="dish" onClick={() => onSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
+            {s.main.rating != null && <span className="dish-rating"><StarsShown value={s.main.rating} /></span>}
             {s.side ? (
               <div className="side-row">
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
@@ -741,7 +742,6 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           {prepText && <span className="pre-prep-mark" title={prepText} aria-label={prepText}><Hourglass /></span>}
           {s.main && minutes(s.main) && <span className="time"><Clock />{minutes(s.main)}</span>}
           {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
-          {s.main?.rating != null && <StarsShown value={s.main.rating} />}
         </span>
         {past && needsRating(s) && (
           <button className="btn small rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
