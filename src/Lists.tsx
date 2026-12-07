@@ -189,7 +189,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
                 {s.label && <h2><span>{s.label}</span><span className="gcount">{s.rows.length}</span></h2>}
                 <ul className="rows">
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
-                    ? <ItemRow key={b.row.key} row={b.row} amounts={rules.amounts} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
+                    ? <ItemRow key={b.row.key} row={b.row} amounts={rules.amounts} sub={s.subs?.get(b.row.key)} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
                     : (
                       <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
                         {b.rows.map((r) => (

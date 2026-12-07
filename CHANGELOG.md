@@ -16,7 +16,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Stjerner påvirker ikke længere forslagene.
 - På computer tilføjer du varer i feltet øverst på listen.
 - Sortér efter butik er erstattet af Gruppér efter.
-- Lister, der ikke er dagligvarer, foreslår kun det, der før stod på listen.
+- Forslag kommer fra lister af samme type.
 
 ## 0.13.0 - 2026-12-07
 

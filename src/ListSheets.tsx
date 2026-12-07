@@ -1,5 +1,5 @@
 import { useEffect, useState, type ComponentType } from 'react'
-import { Bag, Garden, Gift, Hammer, House, ListLines, Party, Pill, Shirt, Suitcase, Trash } from './icons'
+import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import { Family } from './ListRows'
 import {
   blocks, buildRows, canChangePrivacy, defaultGroupBy, groupByLabels, groupOf, groupOptions, isOptionalRow, listGrouping, listKind, listKinds, partLabel, partsText, rowTotal, sections, storeGroups,
@@ -101,7 +101,7 @@ export function PantryStep({ items, state, onDone }: { items: ListItem[]; state:
 }
 
 const kindIcons: Record<ListKind, ComponentType> = {
-  dagligvarer: Bag, gaver: Gift, apotek: Pill, byggemarked: Hammer, toj: Shirt, fest: Party, rejse: Suitcase, husprojekter: House, haveprojekter: Garden, andet: ListLines,
+  dagligvarer: Bag, gaver: Gift, apotek: Pill, byggemarked: Wrench, toj: Shirt, fest: Party, rejse: Suitcase, husprojekter: House, haveprojekter: Garden, andet: ListLines,
 }
 
 export function KindIcon({ kind }: { kind: ListKind }) {

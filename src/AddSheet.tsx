@@ -4,7 +4,7 @@ import * as api from './api'
 import { fold, historyFor, keyOf, matches, related, summarise, tier, type Entry, type Hit, type Known } from './addSearch'
 import { useCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
-import { kindRules, onList, parseInput, type ListItem, type ListKind } from './lists'
+import { kindRules, onList, sameKindLists, parseInput, type ListItem, type ListKind } from './lists'
 import { capitalise, formatAmount } from './text'
 import { Toast, useTimedValue } from './Toast'
 import { BackCloses } from './Sheet'
@@ -51,8 +51,8 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
   }, [q, rules.grocery])
 
   const { items } = state
-  const pool = useMemo(() => historyFor(state.past, items, rules.grocery ? null : listId), [state.past, items, rules.grocery, listId])
-  const past = rules.grocery ? state.past : pool
+  const kinIds = useMemo(() => sameKindLists(state.lists, kind), [state.lists, kind])
+  const pool = useMemo(() => historyFor(state.past, items, kinIds), [state.past, items, kinIds])
   const known = useMemo(() => summarise(pool), [pool])
   const open = useMemo(() => {
     const m = new Map<string, ListItem[]>()
@@ -66,9 +66,9 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
       return { hits: often.map(asHit), related: [], often: true }
     }
     const { hits, best } = matches(q, known, catalog, parsed.qty !== null || !rules.amounts)
-    const rel = best ? related(best, known, catalog, past, new Set(hits.map((h) => h.key))) : []
+    const rel = best ? related(best, known, catalog, pool, new Set(hits.map((h) => h.key))) : []
     return { hits, related: rel, often: false }
-  }, [q, known, catalog, past, parsed.qty, rules.amounts])
+  }, [q, known, catalog, pool, parsed.qty, rules.amounts])
   const live = useMemo((): Shown => {
     if (!rules.grocery || extra.q !== q || local.often) return local
     const taken = new Set([...local.hits, ...local.related].map((h) => h.key))

@@ -139,18 +139,19 @@ describe('related', () => {
 
 describe('historyFor', () => {
   const gifts = past({ id: 'g', list_id: 'GIFTS', name: 'Lego', key: 'lego' })
+  const oldGifts = past({ id: 'o', list_id: 'XMAS', name: 'Puslespil', key: 'puslespil' })
   const milk = past({ id: 'm', list_id: 'SHOP', name: 'Mælk', key: 'mælk' })
   const fresh = past({ id: 'f', list_id: 'GIFTS', name: 'Bog', key: 'bog' })
 
-  it('draws on every list for groceries, without counting an item twice', () => {
-    expect(historyFor([gifts, milk], [milk, fresh], null).map((p) => p.id)).toEqual(['g', 'm', 'f'])
+  it('draws on every list of the same kind, without counting an item twice', () => {
+    expect(historyFor([gifts, oldGifts, milk], [gifts, fresh], new Set(['GIFTS', 'XMAS'])).map((p) => p.id)).toEqual(['g', 'o', 'f'])
   })
 
-  it('draws only on the list itself for other kinds', () => {
-    expect(historyFor([gifts, milk], [fresh], 'GIFTS').map((p) => p.id)).toEqual(['g', 'f'])
+  it('leaves out lists of other kinds', () => {
+    expect(historyFor([gifts, milk], [fresh], new Set(['SHOP'])).map((p) => p.id)).toEqual(['m'])
   })
 
   it('suggests nothing from the grocery catalogue when it is left out', () => {
-    expect(matches('le', summarise(historyFor([gifts, milk], [], 'GIFTS')), [], false).hits.map((h) => h.name)).toEqual(['Lego'])
+    expect(matches('le', summarise(historyFor([gifts, milk], [], new Set(['GIFTS']))), [], false).hits.map((h) => h.name)).toEqual(['Lego'])
   })
 })

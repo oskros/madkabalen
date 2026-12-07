@@ -90,8 +90,8 @@ export const Gift = () => (
 export const Pill = () => (
   <svg {...base}><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)" /><path d="m9.2 9.2 5.6 5.6" /></svg>
 )
-export const Hammer = () => (
-  <svg {...base}><path d="M12.4 3.1 19.7 10.4 20.9 13.6 19 15.5 15.9 14.2 8.5 6.9Z" /><path d="M12.4 10.7 4.1 19" /></svg>
+export const Wrench = () => (
+  <svg {...base}><path d="M12.2 14.2 6.4 20A1.7 1.7 0 0 1 4 17.6l5.8-5.8a5.6 5.6 0 0 1 7.4-7.7l-3.3 3.3 2.7 2.7 3.3-3.3a5.6 5.6 0 0 1-7.7 7.4Z" /></svg>
 )
 export const Shirt = () => (
   <svg {...base}><path d="M9 3.5 3.5 6l1.8 4.2L7.5 9.5V20.5h9V9.5l2.2.7L20.5 6 15 3.5c-.4 1.5-1.6 2.5-3 2.5S9.4 5 9 3.5Z" /></svg>
