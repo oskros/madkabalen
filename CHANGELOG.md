@@ -97,6 +97,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
+- Lange navne på tilbehør ombrydes i stedet for at blive skåret af.
+- Byttes hovedretten til en vegetarisk, skiftes et tilbehør med kød også ud.
+- Chatten kan ikke sætte kød-tilbehør til en vegetarisk ret.
 - Ny madplan-knappen fylder ikke længere hele bredden på mobil, så chatknappen ikke dækker den.
 - Sæsonlinjen står på to linjer: I sæson nu og Inkluderet i planen.
 - Tilføj dag øverst hører nu til dagene, ikke til Konfigurér madplan.

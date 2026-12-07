@@ -153,6 +153,14 @@ describe('reshufflePart', () => {
   it('returns the same slots when nothing else fits', () => {
     expect(reshufflePart(slots, 1, 'side', { ...pools, sides: [sides[0]] }, one, new Set())).toBe(slots)
   })
+
+  it('replaces a meat side when the new main is vegetarian', () => {
+    const veg = r({ id: 'v1', needs_side: true, is_vegetarian: true, heroes: ['c'] })
+    const vegSide = r({ id: 'vs', is_vegetarian: true, heroes: ['z'] })
+    const next = reshufflePart(slots, 1, 'main', { mains: [mains[0], veg], veg: [], sides: [...sides, vegSide] }, one, new Set())
+    expect(next[0].main?.id).toBe('v1')
+    expect(next[0].side?.id).toBe('vs')
+  })
 })
 
 describe('hidden dishes', () => {

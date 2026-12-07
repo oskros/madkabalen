@@ -154,7 +154,7 @@ export function unclearTarget(refs: DayRef[], date: unknown): string | null {
   return null
 }
 
-export function replaceDish(week: Day[], input: unknown, found: Map<string, Found>): string | null {
+export function replaceDish(week: Day[], input: unknown, found: Map<string, Found>, need?: DietCounts): string | null {
   const i = (input ?? {}) as Record<string, unknown>
   const part: Part = i.part === 'side' ? 'side' : 'main'
   if (!isIsoDate(i.date)) return 'Angiv middagens dato som ÅÅÅÅ-MM-DD fra madplanen.'
@@ -164,6 +164,12 @@ export function replaceDish(week: Day[], input: unknown, found: Map<string, Foun
   const hit = typeof i.recipe_id === 'string' ? found.get(i.recipe_id) : undefined
   if (!hit) return 'Ukendt opskrift. Brug et id fra en søgning.'
   if (hit.part !== part) return part === 'main' ? 'Opskriften er tilbehør, ikke en hovedret.' : 'Opskriften er en hovedret, ikke tilbehør.'
+  if (part === 'side' && day.main) {
+    const m = day.main, d = hit.dish
+    if (need?.veganDays && m.vegan && !d.vegan) return 'Hovedretten er vegansk, så tilbehøret skal også være vegansk.'
+    if (m.vegetarian && !d.vegetarian) return 'Hovedretten er vegetarisk, så tilbehøret skal også være vegetarisk.'
+    if (need?.pescDays && m.pescetarian && !d.vegetarian && !d.pescetarian) return 'Hovedretten er pescetarisk, så tilbehøret må ikke have kød.'
+  }
   const current = part === 'main' ? day.main : day.side
   if (current?.id === hit.dish.id) return null
   if (weekIds(week).has(hit.dish.id)) return 'Retten er allerede på planen.'

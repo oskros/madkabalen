@@ -299,7 +299,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       if (unclear) return { text: unclear, error: true }
       const day = week.find((d) => d.date === input.date)
       const before = day ? (input.part === 'side' ? day.side : day.main) : null
-      const problem = replaceDish(week, input, found)
+      const problem = replaceDish(week, input, found, need)
       if (problem) return { text: problem, error: true }
       const now = input.part === 'side' ? day!.side : day!.main
       const swap = before?.id === now?.id ? 'Uændret' : `Byttet ${dateLabel(day!.date)}: ${before?.name ?? 'ingen ret'} er skiftet ud med ${now?.name}`

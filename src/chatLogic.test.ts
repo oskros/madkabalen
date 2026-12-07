@@ -56,6 +56,19 @@ describe('replaceDish', () => {
     expect(week[1].main?.id).toBe('v')
     expect(week[1].side).toBeNull()
   })
+  it('refuses a meat side for a vegetarian main', () => {
+    const week = plan()
+    week[1].main = dish('b', 'skagenfood.dk', true)
+    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's2' }, found)).toContain('vegetarisk')
+    expect(week[1].side?.id).toBe('s1')
+  })
+  it('asks for a vegan side only when the plan needs vegan days', () => {
+    const week = plan()
+    week[1].main = { ...dish('b', 'skagenfood.dk', true), vegan: true }
+    const vegSide = new Map<string, Found>([['s3', { dish: dish('s3', 'nemlig.com', true), part: 'side' }]])
+    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, vegSide, { vegDays: 0, veganDays: 1, pescDays: 0 })).toContain('vegansk')
+    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, vegSide, { vegDays: 0, veganDays: 0, pescDays: 0 })).toBeNull()
+  })
   it('replaces a side only', () => {
     const week = plan()
     expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's2' }, found)).toBeNull()
