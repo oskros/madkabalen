@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react'
-import { Trash } from './icons'
+import { useEffect, useState, type ComponentType } from 'react'
+import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import { Family } from './ListRows'
-import { blocks, buildRows, canChangePrivacy, groupOf, guessByStore, isOptionalRow, partLabel, partsText, rowTotal, sections, storeGroups, type Block, type ListItem, type Row, type ShoppingList } from './lists'
+import {
+  blocks, buildRows, canChangePrivacy, defaultGroupBy, groupByLabels, groupOf, groupOptions, isOptionalRow, listGrouping, listKind, listKinds, partLabel, partsText, rowTotal, sections, storeGroups,
+  type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList,
+} from './lists'
 import { Sheet } from './Sheet'
 import type { ListsState } from './useLists'
 
@@ -15,7 +18,7 @@ export function ListMenu({ list, onClose, onEdit, onDelete }: {
   return (
     <Sheet onClose={onClose} title={list.name}>
       <ul className="merge-pick list-menu">
-        <li><button type="button" onClick={onEdit}><span>Ret listen</span><small>Navn, deling og sortering</small></button></li>
+        <li><button type="button" onClick={onEdit}><span>Ret listen</span><small>Navn, type, deling og gruppering</small></button></li>
         {!list.is_default && (
           <li>
             {confirm
@@ -97,23 +100,40 @@ export function PantryStep({ items, state, onDone }: { items: ListItem[]; state:
   )
 }
 
+const kindIcons: Record<ListKind, ComponentType> = {
+  dagligvarer: Bag, gaver: Gift, apotek: Pill, byggemarked: Wrench, toj: Shirt, fest: Party, rejse: Suitcase, husprojekter: House, haveprojekter: Garden, andet: ListLines,
+}
+
+export function KindIcon({ kind }: { kind: ListKind }) {
+  const Icon = kindIcons[kind] ?? ListLines
+  return <Icon />
+}
+
+export type ListFields = { name: string; kind: ListKind; groupBy: GroupBy; isPrivate: boolean }
+
 export function ListSheet({ list, me, onClose, onSave }: {
   list?: ShoppingList
   me: string | null
   onClose: () => void
-  onSave: (name: string, byStore: boolean, isPrivate: boolean) => void
+  onSave: (fields: ListFields) => void
 }) {
   const [name, setName] = useState(list?.name ?? '')
-  const [byStore, setByStore] = useState<boolean | null>(list ? list.by_store : null)
+  const [kind, setKind] = useState<ListKind>(list ? listKind(list) : 'andet')
+  const [groupBy, setGroupBy] = useState<GroupBy | null>(list ? listGrouping(list) : null)
+  const [groupTouched, setGroupTouched] = useState(false)
   const [isPrivate, setPrivate] = useState(list ? list.private : true)
-  const shownByStore = byStore ?? guessByStore(name)
+  const shownGroupBy = groupBy ?? defaultGroupBy(kind)
   const canShare = !list || canChangePrivacy(list, me)
   const shareHint = list?.is_default ? 'Madplanens liste er altid delt.' : canShare ? null : 'Kun den, der lavede listen, kan ændre det.'
+  const pickKind = (k: ListKind) => {
+    setKind(k)
+    if (!groupTouched) setGroupBy(defaultGroupBy(k))
+  }
   return (
     <Sheet onClose={onClose} title={list ? 'Ret listen' : 'Ny liste'}>
       <form onSubmit={(e) => {
         e.preventDefault()
-        if (name.trim()) onSave(name.trim(), shownByStore, isPrivate)
+        if (name.trim()) onSave({ name: name.trim(), kind, groupBy: shownGroupBy, isPrivate })
       }}>
         <label className="field">
           <span className="field-label">Navn</span>
@@ -129,13 +149,31 @@ export function ListSheet({ list, me, onClose, onSave }: {
           </div>
           <small className="hint">{shareHint ?? (isPrivate ? 'Andre i familien kan ikke se den.' : 'Hele familien kan se den.')}</small>
         </div>
-        <label className="switch-row">
-          <span>
-            <strong>Sortér efter butik</strong>
-            <small className="hint">Varer står efter afdeling, ellers i jeres egen rækkefølge.</small>
-          </span>
-          <input type="checkbox" role="switch" className="switch" checked={shownByStore} onChange={(e) => setByStore(e.target.checked)} />
-        </label>
+        {!list?.is_default && (
+          <div className="field" role="group" aria-labelledby="list-kind-label">
+            <span className="field-label" id="list-kind-label">Type</span>
+            <div className="kind-pick">
+              {listKinds.map((k) => (
+                <button key={k.key} type="button" className={`chip kind-chip${kind === k.key ? ' on' : ''}`} aria-pressed={kind === k.key} onClick={() => pickKind(k.key)}>
+                  <KindIcon kind={k.key} />{k.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {list && (
+          <div className="field" role="group" aria-labelledby="list-group-label">
+            <span className="field-label" id="list-group-label">Gruppér efter</span>
+            <div className="segmented">
+              {groupOptions(list).map((g) => (
+                <button key={g} type="button" className={`chip${shownGroupBy === g ? ' on' : ''}`} aria-pressed={shownGroupBy === g} onClick={() => {
+                  setGroupBy(g)
+                  setGroupTouched(true)
+                }}>{groupByLabels[g]}</button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="actions sheet-actions">
           <button type="button" className="btn" onClick={onClose}>Annuller</button>
           <button className="btn primary" disabled={!name.trim()}>{list ? 'Gem' : 'Opret'}</button>
@@ -145,9 +183,10 @@ export function ListSheet({ list, me, onClose, onSave }: {
   )
 }
 
-export function RowSheet({ row, byStore, label, onClose, onCategory, onRemove, onSplit }: {
+export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onRemove, onSplit }: {
   row: Row
-  byStore: boolean
+  aisles: boolean
+  amounts: boolean
   label: (p: ListItem) => string
   onClose: () => void
   onCategory: (c: string) => void
@@ -157,8 +196,8 @@ export function RowSheet({ row, byStore, label, onClose, onCategory, onRemove, o
   const current = groupOf(row.category).id
   return (
     <Sheet onClose={onClose} title={row.name}>
-      <p className="hint">{[rowTotal(row), partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
-      {byStore && (
+      <p className="hint">{[amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
+      {aisles && (
         <div className="field">
           <span className="field-label">Afdeling</span>
           <div className="segmented">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, guessByStore, isOptionalRow, canChangePrivacy, listProgress, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
+import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listProgress, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
 
 function item(over: Partial<ListItem>): ListItem {
   return {
@@ -24,19 +24,6 @@ describe('parseInput', () => {
     ['½ l fløde', { name: 'Fløde', qty: 0.5, unit: 'l' }],
   ])('%s', (text, want) => {
     expect(parseInput(text)).toEqual(want)
-  })
-})
-
-describe('guessByStore', () => {
-  it('treats grocery list names as store lists', () => {
-    expect(guessByStore('Indkøb')).toBe(true)
-    expect(guessByStore('Indkøb til hus')).toBe(true)
-    expect(guessByStore('Netto')).toBe(true)
-  })
-  it('treats other lists as plain lists', () => {
-    expect(guessByStore('Ønsker Ida')).toBe(false)
-    expect(guessByStore('Indhold i fryseren')).toBe(false)
-    expect(guessByStore('Date ideer')).toBe(false)
   })
 })
 
@@ -259,7 +246,7 @@ describe('families', () => {
 })
 
 describe('listView', () => {
-  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: false, private: false, deleted_at: null, ...over })
+  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Indkøb', kind: 'andet', group_by: 'varegruppe', position: 0, is_default: false, private: false, deleted_at: null, ...over })
   const home = list({ id: 'home', is_default: true })
   const diy = list({ id: 'diy', name: 'Byggemarked', position: 1 })
 
@@ -290,16 +277,16 @@ describe('listView', () => {
 
 describe('newList', () => {
   it('makes new lists private to the person creating them by default', () => {
-    expect(newList(' Gaver ', false, true, 'me', 'L', 1000)).toEqual({ id: 'L', name: 'Gaver', by_store: false, position: 1, is_default: false, private: true, created_by: 'me', deleted_at: null })
+    expect(newList(' Gaver ', 'gaver', 'ingen', true, 'me', 'L', 1000)).toEqual({ id: 'L', name: 'Gaver', kind: 'gaver', group_by: 'ingen', position: 1, is_default: false, private: true, created_by: 'me', deleted_at: null })
   })
 
   it('leaves the creator to the database until the person is known', () => {
-    expect(newList('Gaver', true, false, null, 'L', 1000)).not.toHaveProperty('created_by')
+    expect(newList('Gaver', 'gaver', 'ingen', false, null, 'L', 1000)).not.toHaveProperty('created_by')
   })
 })
 
 describe('canChangePrivacy', () => {
-  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Gaver', by_store: true, position: 0, is_default: false, private: true, created_by: 'me', deleted_at: null, ...over })
+  const list = (over: Partial<ShoppingList>): ShoppingList => ({ id: 'L', name: 'Gaver', kind: 'andet', group_by: 'varegruppe', position: 0, is_default: false, private: true, created_by: 'me', deleted_at: null, ...over })
 
   it('lets only the person who made the list change who sees it', () => {
     expect(canChangePrivacy(list({}), 'me')).toBe(true)
@@ -315,7 +302,7 @@ describe('canChangePrivacy', () => {
 
 describe('listProgress', () => {
   it('counts bought and total rows on one list, leaving out cleared and unreviewed items', () => {
-    const shop: ShoppingList = { id: 'L', name: 'Indkøb', by_store: true, position: 0, is_default: true, private: false, deleted_at: null }
+    const shop: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'andet', group_by: 'varegruppe', position: 0, is_default: true, private: false, deleted_at: null }
     const items = [
       item({ name: 'Mælk', key: 'mælk', checked_at: '2026-12-06T11:00:00Z' }),
       item({ name: 'Æg', key: 'æg' }),
@@ -324,5 +311,129 @@ describe('listProgress', () => {
       item({ name: 'Skruer', key: 'skruer', list_id: 'other' }),
     ]
     expect(listProgress(items, shop)).toEqual({ checked: 1, total: 2 })
+  })
+})
+
+describe('list kinds', () => {
+  it('groups groceries by aisle and everything else not at all by default', () => {
+    expect(defaultGroupBy('dagligvarer')).toBe('varegruppe')
+    for (const k of ['gaver', 'apotek', 'byggemarked', 'toj', 'fest', 'rejse', 'husprojekter', 'haveprojekter', 'andet'] as const) expect(defaultGroupBy(k)).toBe('ingen')
+  })
+
+  it('suggests from the grocery catalogue only on grocery lists and drops amounts on projects', () => {
+    expect(kindRules('dagligvarer')).toEqual({ grocery: true, amounts: true })
+    expect(kindRules('apotek')).toEqual({ grocery: false, amounts: true })
+    expect(kindRules('andet')).toEqual({ grocery: false, amounts: true })
+    expect(kindRules('husprojekter')).toEqual({ grocery: false, amounts: false })
+    expect(kindRules('haveprojekter')).toEqual({ grocery: false, amounts: false })
+  })
+
+  it('treats the meal-plan list as groceries and unknown kinds as Andet', () => {
+    expect(listKind({ is_default: true, kind: 'andet' })).toBe('dagligvarer')
+    expect(listKind({ is_default: false } as never)).toBe('andet')
+  })
+
+  it('offers grouping by dinner only on the meal-plan list and falls back to aisles elsewhere', () => {
+    expect(groupOptions({ is_default: true })).toEqual(['varegruppe', 'opskrift', 'ingen'])
+    expect(groupOptions({ is_default: false })).toEqual(['varegruppe', 'ingen'])
+    expect(listGrouping({ is_default: false, group_by: 'opskrift' })).toBe('varegruppe')
+    expect(listGrouping({ is_default: true, group_by: 'opskrift' })).toBe('opskrift')
+  })
+
+  it('finds every list of the same kind, counting the meal-plan list as groceries', () => {
+    const l = (id: string, kind: ShoppingList['kind'], is_default = false) => ({ id, name: id, kind, group_by: 'ingen', position: 0, is_default, private: false, deleted_at: null }) as ShoppingList
+    const lists = [l('home', 'andet', true), l('netto', 'dagligvarer'), l('xmas', 'gaver'), l('bday', 'gaver')]
+    expect([...sameKindLists(lists, 'dagligvarer')]).toEqual(['home', 'netto'])
+    expect([...sameKindLists(lists, 'gaver')]).toEqual(['xmas', 'bday'])
+  })
+
+  it('reads lists cached before grouping existed from by_store', () => {
+    expect(listGrouping({ is_default: false, by_store: false } as never)).toBe('ingen')
+    expect(listGrouping({ is_default: false, by_store: true } as never)).toBe('varegruppe')
+  })
+})
+
+describe('dinnerSections', () => {
+  const planned = (over: Partial<ListItem>) => item({ plan_id: 'P', created_at: '2026-12-06T09:00:00Z', ...over })
+
+  it('makes one card per dinner, titled with the day and dish, in day order', () => {
+    const rows = buildRows([
+      planned({ name: 'Svinekam', key: 'svinekam', category: 'meat', plan_day: 2, note: 'dag 2: Ribbensteg med rødkål' }),
+      planned({ name: 'Rødkål', key: 'rødkål', category: 'vegetable', plan_day: 2, note: 'dag 2: Ribbensteg med rødkål' }),
+      planned({ name: 'Pasta', key: 'pasta', category: 'grain', plan_day: 1, note: 'dag 1: Carbonara · spaghetti' }),
+    ], true)
+    const s = dinnerSections(rows)
+    expect(s.map((x) => x.label)).toEqual(['Dag 1: Carbonara', 'Dag 2: Ribbensteg med rødkål'])
+    expect(s[1].rows.map((r) => r.name)).toEqual(['Rødkål', 'Svinekam'])
+  })
+
+  it('puts an ingredient several dinners share under the first of them, once', () => {
+    const rows = buildRows([
+      planned({ name: 'Pasta', key: 'pasta', plan_day: 1, note: 'dag 1: Carbonara' }),
+      planned({ name: 'Løg', key: 'løg', plan_day: 1, note: 'dag 1 og 4: Carbonara, Chili' }),
+      planned({ name: 'Bønner', key: 'bønner', plan_day: 4, note: 'dag 4: Chili' }),
+    ], true)
+    const s = dinnerSections(rows)
+    expect(s.map((x) => [x.label, x.rows.map((r) => r.name)])).toEqual([['Dag 1: Carbonara', ['Løg', 'Pasta']], ['Dag 4: Chili', ['Bønner']]])
+  })
+
+  it('drops the sub-line for items of one dinner and names only the other dinners otherwise', () => {
+    const rows = buildRows([
+      planned({ name: 'Pasta', key: 'pasta', plan_day: 1, note: 'dag 1: Carbonara' }),
+      planned({ name: 'Løg', key: 'løg', plan_day: 1, note: 'dag 1 og 4: Carbonara, Chili' }),
+      planned({ name: 'Salt', key: 'salt', plan_day: 1, note: 'dag 1, 4 og 6' }),
+      planned({ name: 'Bønner', key: 'bønner', plan_day: 4, note: 'dag 4: Chili' }),
+      planned({ name: 'Mælk', key: 'mælk', plan_day: 1, note: 'dag 1: Carbonara' }),
+      item({ name: 'Mælk', key: 'mælk' }),
+    ], true)
+    const subs = dinnerSections(rows)[0].subs!
+    const byName = (n: string) => subs.get(rows.find((r) => r.name === n)!.key)
+    expect(byName('Pasta')).toBe('')
+    expect(byName('Løg')).toBe('også dag 4: Chili')
+    expect(byName('Salt')).toBe('også dag 4 og 6: Chili')
+    expect(byName('Mælk')).toBeUndefined()
+  })
+
+  it('collects items without a dinner in a last card, and leaves out bought items', () => {
+    const rows = buildRows([
+      planned({ name: 'Pasta', key: 'pasta', plan_day: 1, note: 'dag 1' }),
+      item({ name: 'Opvasketabs', key: 'opvasketabs', category: 'household' }),
+      planned({ name: 'Æg', key: 'æg', plan_day: 1, note: 'dag 1', checked_at: '2026-12-06T11:00:00Z' }),
+    ], true)
+    expect(dinnerSections(rows).map((x) => [x.label, x.rows.map((r) => r.name)])).toEqual([['Dag 1', ['Pasta']], ['Andet', ['Opvasketabs']]])
+  })
+
+  it('files an item someone also added by hand under its dinner', () => {
+    const rows = buildRows([planned({ name: 'Mælk', plan_day: 3, note: 'dag 3: Grød' }), item({ name: 'Mælk' })], true)
+    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Dag 3: Grød'])
+  })
+
+  it('names a dinner from items shared with other days, or from items not on the list yet', () => {
+    const rows = buildRows([planned({ name: 'Kartofler', key: 'kartofler', plan_day: 4, note: 'dag 4 og 5: Pestomørbrad, Grønne deller' })], true)
+    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Dag 4: Pestomørbrad'])
+    const vague = buildRows([planned({ name: 'Salt', key: 'salt', plan_day: 6, note: 'dag 6 og 7: Gryde, med linser, Suppe' })], true)
+    expect(dinnerSections(vague).map((x) => x.label)).toEqual(['Dag 6'])
+    expect(dinnerSections(vague, [planned({ plan_day: 6, pending: true, note: 'dag 6: Gryde, med linser' })]).map((x) => x.label)).toEqual(['Dag 6: Gryde, med linser'])
+  })
+
+  it('orders dinners from an older plan first', () => {
+    const rows = buildRows([
+      planned({ plan_id: 'NEW', name: 'Ris', key: 'ris', plan_day: 1, note: 'dag 1: Curry', created_at: '2026-12-07T09:00:00Z' }),
+      planned({ plan_id: 'OLD', name: 'Brød', key: 'brød', plan_day: 5, note: 'dag 5: Sandwich', created_at: '2026-12-01T09:00:00Z' }),
+    ], true)
+    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Dag 5: Sandwich', 'Dag 1: Curry'])
+  })
+})
+
+describe('openSections', () => {
+  it('files unfiled items on non-grocery lists under Andet instead of Kolonial', () => {
+    const rows = buildRows([item({ name: 'Maling', key: 'maling', category: 'other' }), item({ name: 'Skruer', key: 'skruer', category: 'tools' })], true)
+    expect(openSections(rows, 'varegruppe', false).map((s) => s.label)).toEqual(['Byggemarked', 'Andet'])
+    expect(openSections(rows, 'varegruppe', true).map((s) => s.label)).toEqual(['Kolonial', 'Byggemarked'])
+  })
+
+  it('keeps items in their own order without grouping', () => {
+    const rows = buildRows([item({ name: 'B', key: 'b', position: 2 }), item({ name: 'A', key: 'a', position: 1 })], false)
+    expect(openSections(rows, 'ingen', true).map((s) => s.rows.map((r) => r.name))).toEqual([['A', 'B']])
   })
 })

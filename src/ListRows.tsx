@@ -39,8 +39,10 @@ function subText(row: Row, label: (p: ListItem) => string, who: (id: string | nu
   return who(p.added_by) === 'dig' ? '' : who(p.added_by)
 }
 
-export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
+export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride }: {
   row: Row
+  amounts?: boolean
+  sub?: string
   label: (p: ListItem) => string
   who: (id: string | null) => string
   onSettle: (row: Row, el: HTMLElement) => void
@@ -86,7 +88,7 @@ export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
   }
 
   const on = row.checked || settling
-  const sub = subText(row, label, who)
+  const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label, who)
   return (
     <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}`}>
       <button
@@ -109,7 +111,7 @@ export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu }: {
           <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-evt">evt.</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
         </span>
-        <span className="row-qty">{rowTotal(row)}</span>
+        {amounts && <span className="row-qty">{rowTotal(row)}</span>}
       </button>
     </li>
   )

@@ -7,7 +7,8 @@ import { capitalise, formatAmount, listText } from './text'
 export type ShoppingList = {
   id: string
   name: string
-  by_store: boolean
+  kind: ListKind
+  group_by: GroupBy
   position: number
   is_default: boolean
   private: boolean
@@ -61,10 +62,48 @@ function clean(name: string, qty: number | null, unit: string | null) {
   return { name: capitalise(name.trim()), qty, unit: unit ? unit.toLowerCase() : null }
 }
 
-const shopNames = /(indkøb|handle|netto|rema|føtex|lidl|bilka|meny|irma|coop|kvickly|aldi|brugsen|superbrugsen|365|lóvbjerg|løvbjerg|spar|dagligvare|supermarked|apotek|matas|normal)/i
+export type ListKind = 'dagligvarer' | 'gaver' | 'apotek' | 'byggemarked' | 'toj' | 'fest' | 'rejse' | 'husprojekter' | 'haveprojekter' | 'andet'
+export type GroupBy = 'varegruppe' | 'opskrift' | 'ingen'
 
-export function guessByStore(name: string): boolean {
-  return shopNames.test(name)
+export const listKinds: { key: ListKind; label: string }[] = [
+  { key: 'dagligvarer', label: 'Dagligvarer' },
+  { key: 'gaver', label: 'Gaver' },
+  { key: 'apotek', label: 'Apotek' },
+  { key: 'byggemarked', label: 'Byggemarked' },
+  { key: 'toj', label: 'Tøj' },
+  { key: 'fest', label: 'Fest' },
+  { key: 'rejse', label: 'Rejse' },
+  { key: 'husprojekter', label: 'Husprojekter' },
+  { key: 'haveprojekter', label: 'Haveprojekter' },
+  { key: 'andet', label: 'Andet' },
+]
+
+export const groupByLabels: Record<GroupBy, string> = { varegruppe: 'Varegruppe', opskrift: 'Opskrift', ingen: 'Ingen gruppering' }
+
+export const defaultGroupBy = (kind: ListKind): GroupBy => (kind === 'dagligvarer' ? 'varegruppe' : 'ingen')
+
+// Only groceries draw on the recipe ingredient catalogue; projects are bought by the job, not by the gram.
+export function kindRules(kind: ListKind): { grocery: boolean; amounts: boolean } {
+  return { grocery: kind === 'dagligvarer', amounts: kind !== 'husprojekter' && kind !== 'haveprojekter' }
+}
+
+export function listKind(list: Pick<ShoppingList, 'kind' | 'is_default'>): ListKind {
+  return list.is_default ? 'dagligvarer' : (list.kind ?? 'andet')
+}
+
+// A list learns what to suggest from every list of its kind, so a new gift list knows past gifts but not groceries.
+export function sameKindLists(lists: ShoppingList[], kind: ListKind): Set<string> {
+  return new Set(lists.filter((l) => listKind(l) === kind).map((l) => l.id))
+}
+
+// Dinners only reach the meal-plan list, so grouping by dinner means nothing anywhere else.
+export function groupOptions(list: Pick<ShoppingList, 'is_default'>): GroupBy[] {
+  return list.is_default ? ['varegruppe', 'opskrift', 'ingen'] : ['varegruppe', 'ingen']
+}
+
+export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'> & { by_store?: boolean }): GroupBy {
+  const g = list.group_by ?? (list.by_store === false ? 'ingen' : 'varegruppe')
+  return groupOptions(list).includes(g) ? g : 'varegruppe'
 }
 
 export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone }
@@ -245,19 +284,22 @@ export function rowTotal(row: Row): string {
   return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
-export type Section = { id: string; label: string; rows: Row[]; tone?: Tone }
+export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string> }
 
 const askHave = (r: Row) => r.planOnly && r.category !== 'equipment' && isStaple(r)
 const askTool = (r: Row) => r.planOnly && r.category === 'equipment'
 
-export function sections(rows: Row[], order: Record<string, number>, askPantry = true): Section[] {
+// Outside groceries an item nobody filed is not a pantry staple, so it gets its own card instead of landing in Kolonial.
+export function sections(rows: Row[], order: Record<string, number>, askPantry = true, grocery = true): Section[] {
   const open = rows.filter((r) => !r.checked)
   const pantry = askPantry ? open.filter(askHave) : []
   const tools = askPantry ? open.filter(askTool) : []
-  const rest = open.filter((r) => !pantry.includes(r) && !tools.includes(r))
+  const unfiled = grocery ? [] : open.filter((r) => r.category === 'other')
+  const rest = open.filter((r) => !pantry.includes(r) && !tools.includes(r) && !unfiled.includes(r))
   const out: Section[] = orderGroups(order)
     .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: rest.filter((r) => groupOf(r.category).id === g.id).sort(byName) }))
     .filter((s) => s.rows.length > 0)
+  if (unfiled.length) out.push({ id: 'unfiled', label: 'Andet', rows: unfiled.sort(byName) })
   if (pantry.length) out.push({ id: 'pantry-check', label: 'Har du nok af?', rows: pantry.sort(byName) })
   if (tools.length) out.push({ id: 'tools-check', label: 'Har du det i køkkenet?', rows: tools.sort(byName) })
   return out
@@ -265,6 +307,68 @@ export function sections(rows: Row[], order: Record<string, number>, askPantry =
 
 function byName(a: Row, b: Row) {
   return a.name.localeCompare(b.name, 'da')
+}
+
+const dayNote = /^dag ([\d, og]+?): (.+?)(?: · |$)/
+const noteDays = (note: string | null) => note?.match(/^dag ([\d, og]+?)(?=:| · |$)/)?.[1].split(/, | og /).map(Number) ?? []
+
+// The card already names its own dinner, so a row only mentions the other dinners that need the same thing.
+function otherDinners(row: Row, planId: string, day: number, dish: Map<string, string>): string | undefined {
+  if (row.parts.some((p) => p.plan_id === null)) return undefined
+  const days = [...new Set(row.parts.filter((p) => p.plan_id === planId).flatMap((p) => noteDays(p.note)))].filter((d) => d !== day).sort((a, b) => a - b)
+  if (days.length === 0) return ''
+  const names = [...new Set(days.map((d) => dish.get(`${planId}|${d}`)).filter((x): x is string => Boolean(x)))]
+  return `også dag ${listText(days.map(String))}${names.length ? `: ${names.join(', ')}` : ''}`
+}
+
+function dinnerOf(row: Row, planRank: Map<string, number>): ListItem | null {
+  const planned = row.parts.filter((p) => p.plan_id !== null && p.plan_day !== null)
+  const rank = (p: ListItem) => planRank.get(p.plan_id!)! * 10 + p.plan_day!
+  return planned.sort((a, b) => rank(a) - rank(b))[0] ?? null
+}
+
+// One card per dinner; an ingredient several dinners share is bought for the first of them.
+export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section[] {
+  const open = rows.filter((r) => !r.checked)
+  const parts = open.flatMap((r) => r.parts).filter((p) => p.plan_id !== null)
+  const firstSeen = new Map<string, string>()
+  for (const p of parts) if (!firstSeen.has(p.plan_id!) || p.created_at < firstSeen.get(p.plan_id!)!) firstSeen.set(p.plan_id!, p.created_at)
+  const planRank = new Map([...firstSeen].sort((a, b) => a[1].localeCompare(b[1])).map(([id], i) => [id, i]))
+  const dish = new Map<string, string>()
+  for (const p of [...parts, ...listItems]) {
+    const m = p.plan_id !== null ? p.note?.match(dayNote) : null
+    if (!m) continue
+    const days = m[1].split(/, | og /).map(Number)
+    const names = days.length === 1 ? [m[2]] : m[2].split(', ')
+    if (names.length === days.length) days.forEach((d, i) => dish.set(`${p.plan_id}|${d}`, names[i]))
+  }
+  const cards = new Map<string, { rank: number; label: string; rows: Row[]; subs: Map<string, string> }>()
+  const rest: Row[] = []
+  for (const r of open) {
+    const d = dinnerOf(r, planRank)
+    if (!d) {
+      rest.push(r)
+      continue
+    }
+    const id = `${d.plan_id}|${d.plan_day}`
+    const name = dish.get(id)
+    const card = cards.get(id) ?? { rank: planRank.get(d.plan_id!)! * 10 + d.plan_day!, label: `Dag ${d.plan_day}${name ? `: ${name}` : ''}`, rows: [], subs: new Map<string, string>() }
+    card.rows.push(r)
+    const sub = otherDinners(r, d.plan_id!, d.plan_day!, dish)
+    if (sub !== undefined) card.subs.set(r.key, sub)
+    cards.set(id, card)
+  }
+  const aisle = new Map(storeGroups.map((g, i) => [g.id, i]))
+  const byAisle = (a: Row, b: Row) => aisle.get(groupOf(a.category).id)! - aisle.get(groupOf(b.category).id)! || byName(a, b)
+  const out: Section[] = [...cards].sort((a, b) => a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs }))
+  if (rest.length) out.push({ id: 'other', label: 'Andet', rows: rest.sort(byName) })
+  return out
+}
+
+export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = []): Section[] {
+  if (grouping === 'opskrift') return dinnerSections(rows, listItems)
+  if (grouping === 'varegruppe') return sections(rows, {}, false, grocery)
+  return [{ id: 'all', label: '', rows: rows.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)
 }
 
 export function checkedRows(rows: Row[]): Row[] {
@@ -396,8 +500,8 @@ export function listView(lists: ShoppingList[], param: string | undefined, loade
   return { kind: lists.length === 0 && !loaded ? 'loading' : 'overview' }
 }
 
-export function newList(name: string, byStore: boolean, isPrivate: boolean, me: string | null, id: string, now: number): ShoppingList {
-  const row: ShoppingList = { id, name: name.trim().slice(0, 60), by_store: byStore, position: now / 1000, is_default: false, private: isPrivate, deleted_at: null }
+export function newList(name: string, kind: ListKind, groupBy: GroupBy, isPrivate: boolean, me: string | null, id: string, now: number): ShoppingList {
+  const row: ShoppingList = { id, name: name.trim().slice(0, 60), kind, group_by: groupBy, position: now / 1000, is_default: false, private: isPrivate, deleted_at: null }
   return me ? { ...row, created_by: me } : row
 }
 
@@ -406,6 +510,6 @@ export function canChangePrivacy(list: ShoppingList, me: string | null): boolean
 }
 
 export function listProgress(items: ListItem[], list: ShoppingList): { checked: number; total: number } {
-  const rows = buildRows(items.filter((i) => i.list_id === list.id && onList(i)), list.by_store)
+  const rows = buildRows(items.filter((i) => i.list_id === list.id && onList(i)), listGrouping(list) !== 'ingen')
   return { checked: rows.filter((r) => r.checked).length, total: rows.length }
 }
