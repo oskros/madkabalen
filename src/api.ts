@@ -168,6 +168,12 @@ export class DateLocked extends Error {
   }
 }
 
+export class DateSkipped extends Error {
+  constructor(readonly date: string) {
+    super('En af dagene er fri i en anden madplan.')
+  }
+}
+
 /** Saves the plan and its dinners in one go and gives back its id, or null when it has no dinners left and is gone. */
 export async function savePlan(plan: Plan, replace: string[] = []): Promise<string | null> {
   const { days: _days, ...settings } = plan.settings
@@ -180,6 +186,7 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
   })
   if (res.error?.code === 'MP409') throw new DateTaken((res.error.details ?? '').split(',').filter(Boolean))
   if (res.error?.code === 'MP423') throw new DateLocked()
+  if (res.error?.code === 'MP422') throw new DateSkipped(res.error.details ?? '')
   return check(res) as string | null
 }
 
@@ -341,6 +348,23 @@ export const editReview = (recipeId: string, rating: number, comment: string | n
   reviewWrite('edit_review', { p_recipe: recipeId, p_rating: rating, p_comment: comment })
 
 export const deleteReview = (recipeId: string) => reviewWrite('delete_review', { p_recipe: recipeId })
+
+let admin: Promise<boolean> | null = null
+supabase.auth.onAuthStateChange(() => {
+  admin = null
+})
+
+export function isAdmin(): Promise<boolean> {
+  admin ??= Promise.resolve(supabase.rpc('is_admin')).then((res) => Boolean(check(res)), () => {
+    admin = null
+    return false
+  })
+  return admin
+}
+
+export async function setReviewHidden(recipeId: string, author: string, hidden: boolean) {
+  check(await supabase.rpc('set_review_hidden', { p_recipe: recipeId, p_author: author, p_hidden: hidden }))
+}
 
 export async function ratingsFor(recipeId: string): Promise<ReviewRow[]> {
   return check(await supabase.rpc('recipe_ratings_for', { p_recipe: recipeId })) as ReviewRow[]

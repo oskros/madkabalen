@@ -146,9 +146,66 @@ export function ReviewItem({ row, now, children }: { row: ReviewRow; now: Date; 
       </div>
       {row.deleted
         ? <p className="post-text post-gone">Anmeldelse slettet</p>
-        : row.comment && <p className="post-text">{row.comment}</p>}
+        : row.hidden
+          ? <>
+              <p className="post-text post-gone">Anmeldelse fjernet</p>
+              {row.comment && <p className="post-text post-removed">{row.comment}</p>}
+            </>
+          : row.comment && <p className="post-text">{row.comment}</p>}
       {children}
     </li>
+  )
+}
+
+export function useIsAdmin(): boolean {
+  const [admin, setAdmin] = useState(false)
+  useEffect(() => {
+    let live = true
+    api.isAdmin().then((a) => live && setAdmin(a))
+    return () => {
+      live = false
+    }
+  }, [])
+  return admin
+}
+
+export function BoardItem({ row, now, recipeId, admin, reload }: { row: ReviewRow; now: Date; recipeId: string; admin: boolean; reload: () => Promise<void> }) {
+  const [confirm, setConfirm] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const author = row.author
+  if (!admin || row.is_me || row.deleted || !row.comment || !author) return <ReviewItem row={row} now={now} />
+  const set = async (hidden: boolean) => {
+    setBusy(true)
+    setFailed(false)
+    try {
+      await api.setReviewHidden(recipeId, author, hidden)
+      await reload().catch(() => {})
+      setConfirm(false)
+    } catch {
+      setFailed(true)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <ReviewItem row={row} now={now}>
+      {confirm ? (
+        <div className="post-confirm">
+          <span>Fjern anmeldelse?</span>
+          <button className="btn small danger" disabled={busy} onClick={() => set(true)}>Fjern</button>
+          <button className="btn small" disabled={busy} onClick={() => setConfirm(false)}>Annuller</button>
+          {failed && <p className="error">Kunne ikke fjerne.</p>}
+        </div>
+      ) : (
+        <div className="post-actions">
+          {row.hidden
+            ? <button className="link-btn" disabled={busy} onClick={() => set(false)}>Vis igen</button>
+            : <button className="link-btn danger" onClick={() => setConfirm(true)}>Fjern</button>}
+          {failed && <span className="error">Kunne ikke gemme.</span>}
+        </div>
+      )}
+    </ReviewItem>
   )
 }
 
