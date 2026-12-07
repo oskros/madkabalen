@@ -25,7 +25,7 @@
 .day.tonight { border-color: color-mix(in srgb, var(--selected) 55%, var(--line)); }
 .day.past .dish, .day.past .side { color: var(--muted); }
 .day.past { background: color-mix(in srgb, var(--raised) 60%, var(--paper)); box-shadow: none; }
-.day .rate-btn { flex: none; }
+.day .rate-btn { flex: none; position: relative; z-index: 1; }
 
 .day.gap {
   display: flex; align-items: center; gap: 10px; padding: 6px 14px; min-height: 0;

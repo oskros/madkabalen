@@ -30,6 +30,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kategori ligger under Filtre.
 - Filtre gælder først ved Vis.
 - Fjern ingredienser med krydset i Filtre.
+- Nyt bedømmelsesvindue.
 
 ## 0.14.0 - 2026-12-07
 
