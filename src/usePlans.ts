@@ -246,10 +246,10 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return applyAdjusted(plan, adjust.reorderDinners(plansRef.current, plan, fromDayNo(day), to, todayIn()))
   }
 
-  const pushDay = (day: number) => {
+  const pushDinners = (day: number) => {
     const plan = planOf(day)
     if (!plan) return null
-    return applyAdjusted(plan, adjust.pushDay(plansRef.current, plan, fromDayNo(day), todayIn()))
+    return applyAdjusted(plan, adjust.pushDinners(plansRef.current, plan, fromDayNo(day), todayIn()))
   }
 
   const closeGap = (planId: string, date: string) => {
@@ -264,16 +264,16 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     return applyAdjusted(plan, adjust.addDates(plansRef.current, plan, [date], todayIn()))
   }
 
-  const moreDays = (planId: string) => {
+  const addDayAfter = (planId: string) => {
     const plan = byId(planId)
     if (!plan) return null
-    return applyAdjusted(plan, adjust.moreDays(plansRef.current, plan, 1, todayIn()))
+    return applyAdjusted(plan, adjust.addDaysAfter(plansRef.current, plan, 1, todayIn()))
   }
 
-  const earlierDay = (planId: string) => {
+  const addDayBefore = (planId: string) => {
     const plan = byId(planId)
     if (!plan) return null
-    return applyAdjusted(plan, adjust.earlierDay(plansRef.current, plan, todayIn()))
+    return applyAdjusted(plan, adjust.addDayBefore(plansRef.current, plan, todayIn()))
   }
 
   const toggleLock = (day: number) => {
@@ -362,7 +362,7 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
 
   return {
     plans, loaded, busy, error, swapped,
-    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDay, closeGap, addDinner, moreDays, earlierDay, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, toggleLock, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

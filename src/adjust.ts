@@ -79,7 +79,7 @@ export function closeGap(plan: Plan, date: string, today: string): Adjusted {
  * Pushes a dinner and every later one in the plan to the next dinner day. Free evenings inside the plan are
  * deliberate, so they stay free; the last dinner goes to the day after the plan, which then grows by a day.
  */
-export function pushDay(plans: Plan[], plan: Plan, from: string, today: string): Adjusted {
+export function pushDinners(plans: Plan[], plan: Plan, from: string, today: string): Adjusted {
   const slots = sortSlots(plan.slots)
   const i = slots.findIndex((s) => s.date === from)
   if (i < 0 || !canAdjust(plan, from, today)) return { refused: 'Kan ikke skubbes.' }
@@ -114,7 +114,7 @@ export function addDates(plans: Plan[], plan: Plan, dates: string[], today: stri
 }
 
 /** The free dates right after the plan's last dinner, never before today; a plan does not grow into the next one. */
-export function moreDays(plans: Plan[], plan: Plan, n: number, today: string): Adjusted {
+export function addDaysAfter(plans: Plan[], plan: Plan, n: number, today: string): Adjusted {
   const last = lastDate(plan)
   const first = last && last >= today ? addDays(last, 1) : today
   const dates = Array.from({ length: n }, (_, i) => addDays(first, i))
@@ -124,15 +124,15 @@ export function moreDays(plans: Plan[], plan: Plan, n: number, today: string): A
 }
 
 /** The date right before the plan's first dinner, when it is still ahead and no other plan has a dinner on it. */
-export function dayBefore(plans: Plan[], plan: Plan, today: string): string | null {
+export function freeDayBefore(plans: Plan[], plan: Plan, today: string): string | null {
   const first = firstDate(plan)
   if (!first || plan.status !== 'draft') return null
   const date = addDays(first, -1)
   return date >= today && !dinnerOn(plans, date) && !skippedByOther(plans, plan, date) ? date : null
 }
 
-export function earlierDay(plans: Plan[], plan: Plan, today: string): Adjusted {
-  const date = dayBefore(plans, plan, today)
+export function addDayBefore(plans: Plan[], plan: Plan, today: string): Adjusted {
+  const date = freeDayBefore(plans, plan, today)
   if (!date) return { refused: 'Kan ikke tilføje en dag før.' }
   return addDates(plans, plan, [date], today)
 }

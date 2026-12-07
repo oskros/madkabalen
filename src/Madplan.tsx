@@ -28,7 +28,7 @@ import { useMinute } from './useRatingPrompts'
 import { chunkRows, defaultStart, slotIds, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
-import { dayBefore, reorderMoves } from './adjust'
+import { freeDayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
 import { FreezerLine, FreezerSheet, useFreezerMeat } from './Freezer'
@@ -173,7 +173,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       <button className="btn small" disabled={busy} onClick={() => setSheet({ move: day })}><Calendar />Flyt</button>
       <button className="btn small" disabled={busy} onClick={() => {
         setSheet(null)
-        tell(state.pushDay(day))
+        tell(state.pushDinners(day))
       }}><Right />Skub en dag</button>
       <button className="btn small danger" disabled={busy} onClick={() => {
         setSheet(null)
@@ -578,11 +578,11 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
 
       {draft && plan.id && (() => {
         const before = addDays(firstDate(plan), -1)
-        const open = dayBefore(state.plans, plan, today)
+        const open = freeDayBefore(state.plans, plan, today)
         const why = open ? undefined : before < today ? 'Dagen før er gået.' : 'Dagen før er i en anden madplan.'
         return (
           <div className="add-day top">
-            <button className="link-btn with-icon" disabled={busy || !open} title={why} aria-label={`Tilføj ${shortDate(before)}`} onClick={() => onTell(state.earlierDay(plan.id!))}><Plus />Tilføj dag</button>
+            <button className="link-btn with-icon" disabled={busy || !open} title={why} aria-label={`Tilføj ${shortDate(before)}`} onClick={() => onTell(state.addDayBefore(plan.id!))}><Plus />Tilføj dag</button>
           </div>
         )
       })()}
@@ -643,7 +643,7 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
 
       {draft && plan.id && (
         <div className="add-day">
-          <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(lastDate(plan) >= today ? addDays(lastDate(plan), 1) : today)}`} onClick={() => onTell(state.moreDays(plan.id!))}><Plus />Tilføj dag</button>
+          <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(lastDate(plan) >= today ? addDays(lastDate(plan), 1) : today)}`} onClick={() => onTell(state.addDayAfter(plan.id!))}><Plus />Tilføj dag</button>
         </div>
       )}
 
