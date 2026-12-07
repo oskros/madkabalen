@@ -8,6 +8,7 @@ import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { capitalise } from './text'
+import { lateMs, retryDelay, syncState } from './syncStatus'
 
 type Result = { data: unknown; error: { message: string; code?: string } | null }
 type Suggestion = { name: string; key: string; category: string }
@@ -23,6 +24,20 @@ async function send(op: Op): Promise<Result> {
 }
 
 const now = () => new Date().toISOString()
+const stallMs = 20000
+
+function useLate(on: boolean, ms: number) {
+  const [late, setLate] = useState(false)
+  useEffect(() => {
+    if (!on) {
+      setLate(false)
+      return
+    }
+    const t = window.setTimeout(() => setLate(true), ms)
+    return () => clearTimeout(t)
+  }, [on, ms])
+  return on && late
+}
 
 export function useLists(householdId: string) {
   const cacheKey = `madplan-lists:${householdId}`
@@ -42,6 +57,11 @@ export function useLists(householdId: string) {
   }, [past])
   const flushing = useRef(false)
   const channelRef = useRef<RealtimeChannel | null>(null)
+  const [subscribed, setSubscribed] = useState(false)
+  const subscribedRef = useRef(false)
+  const [channelGen, setChannelGen] = useState(0)
+  const missed = useRef(false)
+  const attempts = useRef(0)
 
   const setQueue = useCallback((fn: (q: Op[]) => Op[]) => {
     queueRef.current = fn(queueRef.current)
@@ -53,7 +73,7 @@ export function useLists(householdId: string) {
     localStorage.setItem(cacheKey, JSON.stringify(cacheable(server)))
   }, [cacheKey, server])
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (): Promise<boolean> => {
     try {
       const { error: e } = await supabase.rpc('ensure_default_list')
       if (e) throw new Error(e.message)
@@ -65,8 +85,11 @@ export function useLists(householdId: string) {
       setServer({ lists: lists.data as ShoppingList[], items: items.data as ListItem[] })
       setLoaded(true)
       setError(null)
+      setOnline(true)
+      return true
     } catch (e) {
       if (!isNetworkError(String(e), navigator.onLine)) setError(String(e))
+      return false
     }
   }, [])
 
@@ -139,6 +162,20 @@ export function useLists(householdId: string) {
   const listIds = server.lists.map((l) => l.id).sort().join(',')
   useEffect(() => {
     if (!listIds) return
+    let live = true
+    let timer: number | undefined
+    const renew = (ms: number) => {
+      clearTimeout(timer)
+      timer = window.setTimeout(() => {
+        attempts.current++
+        setChannelGen((g) => g + 1)
+      }, ms)
+    }
+    const mark = (on: boolean) => {
+      subscribedRef.current = on
+      setSubscribed(on)
+    }
+    mark(false)
     const on = (table: Table) => (p: { eventType: 'INSERT' | 'UPDATE' | 'DELETE'; new: object; old: object }) =>
       setServer((d) => applyChange(d, table, p.eventType, p.new as Record<string, unknown>, p.old as Record<string, unknown>))
     const channel = supabase
@@ -146,13 +183,40 @@ export function useLists(householdId: string) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items', filter: `list_id=in.(${listIds})` }, on('list_items'))
       .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_lists', filter: `household_id=eq.${householdId}` }, on('shopping_lists'))
       .on('broadcast', { event: 'lists' }, () => load())
-      .subscribe()
+      .subscribe((status) => {
+        if (!live) return
+        if (status === 'SUBSCRIBED') {
+          clearTimeout(timer)
+          attempts.current = 0
+          mark(true)
+          if (missed.current) {
+            missed.current = false
+            load()
+          }
+          return
+        }
+        missed.current = true
+        mark(false)
+        renew(status === 'CLOSED' ? retryDelay(attempts.current) : stallMs)
+      })
     channelRef.current = channel
     return () => {
+      live = false
+      clearTimeout(timer)
       channelRef.current = null
       supabase.removeChannel(channel)
     }
-  }, [householdId, listIds, load])
+  }, [householdId, listIds, load, channelGen])
+
+  const refresh = useCallback(async () => {
+    setOnline(navigator.onLine)
+    if (!subscribedRef.current) {
+      missed.current = true
+      setChannelGen((g) => g + 1)
+    }
+    await flush()
+    return load()
+  }, [flush, load])
 
   const data = useMemo(() => withQueue(server, queue), [server, queue])
   const lists = useMemo(() => data.lists.filter((l) => !l.deleted_at).sort((a, b) => Number(b.is_default) - Number(a.is_default) || a.position - b.position), [data.lists])
@@ -225,9 +289,11 @@ export function useLists(householdId: string) {
   }
 
   const who = (userId: string | null) => (userId && userId === people.me ? 'dig' : (userId && people.names[userId]) || 'en anden')
-  const sync: 'offline' | 'saving' | 'live' = !online ? 'offline' : queue.length > 0 ? 'saving' : 'live'
+  const savingLate = useLate(queue.length > 0, lateMs)
+  const reconnectingLate = useLate(loaded && !subscribed, lateMs)
+  const sync = syncState({ online, savingLate, reconnectingLate })
 
-  return { lists, items: data.items, me: people.me, loaded, error, sync, waiting: queue.length, history, past, who, actions, reload: load }
+  return { lists, items: data.items, me: people.me, loaded, error, sync, waiting: queue.length, history, past, who, actions, reload: load, refresh }
 }
 
 export type ListsState = ReturnType<typeof useLists>
