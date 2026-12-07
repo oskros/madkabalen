@@ -60,16 +60,27 @@ describe('plan view', () => {
     expect(planView([now, next], 'next', true, today, false)).toEqual({ kind: 'plan', plan: next, back: true, redirect: false })
   })
   it('leaves a plan that is gone for the overview, or the last plan', () => {
-    expect(planView([now, next], 'deleted', true, today, false)).toEqual({ kind: 'missing', to: overviewHash })
-    expect(planView([next], 'deleted', true, today, true)).toEqual({ kind: 'missing', to: '#madplan' })
+    expect(planView([now, next], 'deleted', true, today, false, null)).toEqual({ kind: 'missing', to: overviewHash })
+    expect(planView([next], 'deleted', true, today, true, null)).toEqual({ kind: 'missing', to: '#madplan' })
+  })
+  it('waits for an asked plan that is not open', () => {
+    expect(planView([now, next], 'past', true, today, true)).toEqual({ kind: 'loading' })
+  })
+  it('opens a past plan like any other, with a way back', () => {
+    expect(planView([now, next], 'past', true, today, true, past)).toEqual({ kind: 'plan', plan: past, back: true, redirect: false })
+    expect(planView([], 'past', true, today, true, past)).toEqual({ kind: 'plan', plan: past, back: true, redirect: false })
   })
 })
 
 describe('overview rows', () => {
   it('lists saved plans with dinners, status and dinners waiting for rating', () => {
     expect(overviewRows([now, next, plan(null, ['2026-12-24'])], new Set(['2026-12-06']))).toEqual([
-      { id: 'now', first: '2026-12-06', last: '2026-12-08', dinners: 3, ready: true, rate: true },
-      { id: 'next', first: '2026-12-10', last: '2026-12-11', dinners: 2, ready: false, rate: false },
+      { id: 'now', first: '2026-12-06', last: '2026-12-08', dinners: 3, ready: true, rate: true, rated: 0, total: 3 },
+      { id: 'next', first: '2026-12-10', last: '2026-12-11', dinners: 2, ready: false, rate: false, rated: 0, total: 2 },
     ])
+  })
+  it('counts rated dinners', () => {
+    const rated = { ...past, slots: past.slots.map((s, i) => (i === 0 ? { ...s, main: { ...s.main!, rating: 4 } } : s)) }
+    expect(overviewRows([rated], new Set())[0]).toMatchObject({ rated: 1, total: 2 })
   })
 })

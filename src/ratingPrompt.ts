@@ -47,3 +47,14 @@ export function dinnerDay(date: string, today: string): string {
   if (ago === 1) return 'I går'
   return dayHeading(date)
 }
+
+export type BellItem = { kind: 'news' } | { kind: 'rate'; entry: RatingEntry }
+
+/** Unread news leads the bell; once read it takes its place by release date among the dinners, newest first. */
+export function bellItems(news: { date: string; unread: boolean } | null, ratings: RatingEntry[]): BellItem[] {
+  const rates: BellItem[] = ratings.map((entry) => ({ kind: 'rate', entry }))
+  if (!news) return rates
+  const at = news.unread ? 0 : ratings.findIndex((e) => e.slot.date < news.date)
+  const i = at < 0 ? rates.length : at
+  return [...rates.slice(0, i), { kind: 'news' }, ...rates.slice(i)]
+}

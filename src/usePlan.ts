@@ -255,7 +255,7 @@ export function usePlans(householdId: string, householdAvoid: string[] = [], sou
 
   const addDinner = (date: string) => {
     const plan = adjust.planForDate(plansRef.current, date)
-    if (!plan) return 'Ingen plan.'
+    if (!plan) return 'Ingen madplan.'
     return applyAdjusted(plan, adjust.addDates(plansRef.current, plan, [date], todayIn()))
   }
 

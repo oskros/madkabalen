@@ -3,7 +3,7 @@ import { Bell, Close } from './icons'
 import { Sheet } from './Sheet'
 import type { Release } from './changelog'
 import { displayName } from './recipeText'
-import { dinnerDay, needsRating, type RatingEntry } from './ratingPrompt'
+import { bellItems, dinnerDay, needsRating, type RatingEntry } from './ratingPrompt'
 import { StarsShown } from './Stars'
 import type { Recipe } from './types'
 
@@ -61,32 +61,35 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
     <Sheet onClose={onClose} title="Notifikationer" className="pop" style={bellAnchor()}>
       {!news && ratings.length === 0 && <p className="hint">Intet nyt.</p>}
       <ul className="notif-list">
-        {news && (
-          <li className={`notif ${state(newsKey)} news`}>
-            <div>
-              <strong>Nyt i version {news.version}</strong>
-              <span className="hint">{news.summary}</span>
-            </div>
-            <div className="notif-actions">
-              <button className="btn small primary" onClick={onNews}>Se nyt</button>
-              <Remove onClick={onDismissNews} />
-            </div>
-          </li>
-        )}
-        {ratings.map((e) => (
-          <li key={e.slot.date} className={`notif ${state(e.slot.date)} rate`}>
-            <button className="notif-open" onClick={() => onRate(e)}>
-              <strong>{needsRating(e.slot) ? 'Bedøm opskrift' : 'Bedømt'}</strong>
-              <span className="hint notif-dishes">
-                {dinnerDay(e.slot.date, today)}:{' '}
-                {[e.slot.main, e.slot.side].filter((r) => r !== null).map((r, i) => (
-                  <span key={r.id}>{i > 0 && ' + '}<Dish recipe={r} /></span>
-                ))}
-              </span>
-            </button>
-            <Remove onClick={() => onDismiss([e.slot.date])} />
-          </li>
-        ))}
+        {bellItems(news && { date: news.date, unread: unread.has(newsKey) }, ratings).map((item) => {
+          if (item.kind === 'news') {
+            if (!news) return null
+            return (
+              <li key={newsKey} className={`notif ${state(newsKey)} news`}>
+                <button className="notif-open" onClick={onNews}>
+                  <strong>Nyt i version {news.version}</strong>
+                  <span className="hint">{news.summary}</span>
+                </button>
+                <Remove onClick={onDismissNews} />
+              </li>
+            )
+          }
+          const e = item.entry
+          return (
+            <li key={e.slot.date} className={`notif ${state(e.slot.date)} rate`}>
+              <button className="notif-open" onClick={() => onRate(e)}>
+                <strong>{needsRating(e.slot) ? 'Bedøm opskrift' : 'Bedømt'}</strong>
+                <span className="hint notif-dishes">
+                  {dinnerDay(e.slot.date, today)}:{' '}
+                  {[e.slot.main, e.slot.side].filter((r) => r !== null).map((r, i) => (
+                    <span key={r.id}>{i > 0 && ' + '}<Dish recipe={r} /></span>
+                  ))}
+                </span>
+              </button>
+              <Remove onClick={() => onDismiss([e.slot.date])} />
+            </li>
+          )
+        })}
       </ul>
       {(news ? 1 : 0) + ratings.length > 1 && (
         <button className="link-btn notif-clear" onClick={clearAll}>Ryd alle</button>

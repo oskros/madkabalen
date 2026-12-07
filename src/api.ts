@@ -139,6 +139,10 @@ export async function loadPlans(since: string): Promise<Plan[]> {
   return plansById([...new Set(rows.map((r) => r.plan_id))])
 }
 
+export async function planById(id: string): Promise<Plan | null> {
+  return (await plansById([id]))[0] ?? null
+}
+
 /** The newest plans whose dinners are all before `before`. */
 export async function pastPlans(before: string, count: number): Promise<{ plans: Plan[]; more: boolean }> {
   const rows = check(await supabase.from('plan_slots').select('plan_id, date').lt('date', before).order('date', { ascending: false }).limit(500)) as { plan_id: string; date: string }[]
@@ -157,7 +161,7 @@ export class DateTaken extends Error {
 
 export class DateLocked extends Error {
   constructor() {
-    super('En af dagene ligger i en klar plan. Ret i den først.')
+    super('En af dagene ligger i en klar madplan. Ret i den først.')
   }
 }
 

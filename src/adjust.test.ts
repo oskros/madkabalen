@@ -68,7 +68,7 @@ describe('pushDay', () => {
   })
   it('refuses when the day after the plan is in the next plan', () => {
     const tight = plan('t', [slot('2026-12-12', 'P'), slot('2026-12-13', 'Q')])
-    expect(pushDay([tight, next], tight, '2026-12-12', today)).toEqual({ refused: 'Man 14. er i næste plan.' })
+    expect(pushDay([tight, next], tight, '2026-12-12', today)).toEqual({ refused: 'Man 14. er i næste madplan.' })
   })
   it('refuses past dinners and ready plans', () => {
     expect(pushDay([a], a, '2026-12-07', '2026-12-08')).toHaveProperty('refused')
@@ -109,7 +109,7 @@ describe('moreDays', () => {
     const r = ok(moreDays([a, next], a, 3, today))
     expect(shape(r.slots).slice(-2)).toEqual(['12:E', '13:-'])
     const full = { ...a, slots: [...a.slots, slot('2026-12-13', 'F')] }
-    expect(moreDays([full, next], full, 1, today)).toEqual({ refused: 'Man 14. er i næste plan.' })
+    expect(moreDays([full, next], full, 1, today)).toEqual({ refused: 'Man 14. er i næste madplan.' })
   })
   it('starts today when the plan is all past', () => {
     const old = plan('o', [slot('2026-12-01', 'Z')])

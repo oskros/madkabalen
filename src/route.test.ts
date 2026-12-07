@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseHash } from './route'
+import { parseHash, tabHref } from './route'
 
 describe('route', () => {
   it('sends old Indkøb links to the meal plan list', () => {
@@ -33,5 +33,23 @@ describe('route', () => {
   it('sends old Uge and Familie links on', () => {
     expect(parseHash('#uge')).toEqual({ tab: 'madplan', replace: '#madplan' })
     expect(parseHash('#familie')).toEqual({ tab: 'indstillinger', replace: '#indstillinger' })
+  })
+})
+
+describe('tab links', () => {
+  it('lands on the page last viewed in Lister or Madplan', () => {
+    expect(tabHref('lister', 'madplan', '#lister/abc')).toBe('#lister/abc')
+    expect(tabHref('lister', 'madplan', '#lister')).toBe('#lister')
+    expect(tabHref('madplan', 'lister', '#madplan/planer')).toBe('#madplan/planer')
+    expect(tabHref('madplan', 'lister', '#madplan/abc')).toBe('#madplan/abc')
+  })
+  it('goes to the start of the tab already open', () => {
+    expect(tabHref('lister', 'lister', '#lister/abc')).toBe('#lister')
+  })
+  it('falls back to the tab start without a usable last page', () => {
+    expect(tabHref('lister', 'madplan', null)).toBe('#lister')
+    expect(tabHref('lister', 'madplan', '#madplan/abc')).toBe('#lister')
+    expect(tabHref('madplan', 'lister', '#madplan/2026-12-09')).toBe('#madplan')
+    expect(tabHref('opskrifter', 'madplan', '#opskrifter')).toBe('#opskrifter')
   })
 })

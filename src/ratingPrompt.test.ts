@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isDue, needsRating, ratingEntries, dinnerDay, historyMax, type RatingEntry } from './ratingPrompt'
+import { bellItems, isDue, needsRating, ratingEntries, dinnerDay, historyMax, type RatingEntry } from './ratingPrompt'
 import type { Recipe, Slot } from './types'
 
 const at = (iso: string) => new Date(iso)
@@ -86,5 +86,21 @@ describe('bell entry', () => {
     expect(dinnerDay('2026-12-07', '2026-12-08')).toBe('I går')
     expect(dinnerDay('2026-12-06', '2026-12-08')).toBe('Søn 6.')
     expect(dinnerDay('2026-12-01', '2026-12-08')).toBe('Tir 1.')
+  })
+})
+
+describe('bell order', () => {
+  const entries: RatingEntry[] = ['2026-12-06', '2026-12-03', '2026-12-01'].map((d) => ({ slot: slot(d, r(null)), unread: false }))
+  const order = (news: { date: string; unread: boolean } | null) => bellItems(news, entries).map((i) => (i.kind === 'news' ? 'news' : i.entry.slot.date))
+  it('keeps unread news on top', () => {
+    expect(order({ date: '2026-12-02', unread: true })).toEqual(['news', '2026-12-06', '2026-12-03', '2026-12-01'])
+  })
+  it('sorts read news by its release date among the dinners', () => {
+    expect(order({ date: '2026-12-02', unread: false })).toEqual(['2026-12-06', '2026-12-03', 'news', '2026-12-01'])
+    expect(order({ date: '2026-12-07', unread: false })).toEqual(['news', '2026-12-06', '2026-12-03', '2026-12-01'])
+    expect(order({ date: '2026-11-01', unread: false })).toEqual(['2026-12-06', '2026-12-03', '2026-12-01', 'news'])
+  })
+  it('lists only dinners without news', () => {
+    expect(order(null)).toEqual(['2026-12-06', '2026-12-03', '2026-12-01'])
   })
 })
