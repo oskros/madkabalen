@@ -2,6 +2,8 @@ import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { addDays, costMicroUsd, noUsage, offSources, snapshot, todayIn, type ChatLine, type Change, type Snap } from './logic.ts'
 import { converse, persist, Refused, type Neighbour, type SlotRow } from './agent.ts'
+import type { Db } from './apptools.ts'
+import { fitChanges, parseContext, storedContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
 const MAX_TEXT = 500
@@ -63,30 +65,56 @@ async function handle(req: Request) {
   if (householdError) return json(401, { error: 'Log ind igen.' })
   if (!household) return json(403, { error: 'Du er ikke med i en familie.' })
 
-  let body: { plan_id?: unknown; text?: unknown }
+  let body: Record<string, unknown>
   try {
     body = JSON.parse(await req.text())
   } catch {
     return json(400, { error: 'Ugyldig besked.' })
   }
-  const planId = typeof body.plan_id === 'string' && /^[0-9a-f-]{36}$/i.test(body.plan_id) ? body.plan_id : null
+  if (!body || typeof body !== 'object') return json(400, { error: 'Ugyldig besked.' })
+  const legacy = !('context' in body)
+  const ctx = parseContext(body)
   const text = typeof body.text === 'string' ? body.text.trim().slice(0, MAX_TEXT) : ''
-  if (!planId) return json(400, { error: 'Ugyldig plan.' })
+  if (legacy && !ctx.planId) return json(400, { error: 'Ugyldig plan.' })
   if (!text) return json(400, { error: 'Skriv en besked.' })
+  const db = userDb as unknown as Db
 
-  const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings').eq('id', planId).maybeSingle()
-  if (planError) throw planError
-  if (!plan || plan.household_id !== household) return json(404, { error: 'Planen findes ikke.' })
-  const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', planId).order('date')
-  if (slotsError) throw slotsError
-  const slots = (slotRows ?? []) as SlotRow[]
-  const today = todayIn('Europe/Copenhagen')
+  let slots: SlotRow[] = []
   let neighbours: Neighbour[] = []
-  if (slots.length) {
-    const { data: near, error: nearError } = await userDb.from('plan_slots').select('date, main_id').neq('plan_id', planId)
-      .gte('date', addDays(slots[0].date, -7)).lte('date', addDays(slots[slots.length - 1].date, 7)).order('date')
-    if (nearError) throw nearError
-    neighbours = (near ?? []) as Neighbour[]
+  let planSettings: Record<string, unknown> = {}
+  if (ctx.planId) {
+    const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings').eq('id', ctx.planId).maybeSingle()
+    if (planError) throw planError
+    if (!plan || plan.household_id !== household) {
+      if (legacy) return json(404, { error: 'Planen findes ikke.' })
+      ctx.planId = null
+    } else {
+      planSettings = plan.settings ?? {}
+      const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', ctx.planId).order('date')
+      if (slotsError) throw slotsError
+      slots = (slotRows ?? []) as SlotRow[]
+      if (slots.length) {
+        const { data: near, error: nearError } = await userDb.from('plan_slots').select('date, main_id').neq('plan_id', ctx.planId)
+          .gte('date', addDays(slots[0].date, -7)).lte('date', addDays(slots[slots.length - 1].date, 7)).order('date')
+        if (nearError) throw nearError
+        neighbours = (near ?? []) as Neighbour[]
+      }
+    }
+  }
+  const today = todayIn('Europe/Copenhagen')
+
+  let listName: string | null = null
+  if (ctx.listId) {
+    const { data: list } = await userDb.from('shopping_lists').select('name').eq('id', ctx.listId).is('deleted_at', null).maybeSingle()
+    listName = list?.name ?? null
+    if (!list) ctx.listId = null
+  }
+  let recipe: RecipeDetailRow | null = null
+  if (ctx.recipeId) {
+    const { data } = await userDb.from('recipes').select('id, name, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, source_url')
+      .eq('id', ctx.recipeId).maybeSingle()
+    recipe = (data as RecipeDetailRow | null) ?? null
+    if (!recipe) ctx.recipeId = null
   }
 
   const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
@@ -98,28 +126,40 @@ async function handle(req: Request) {
   if (started === -2) return json(429, { error: 'Claude er brugt meget i dag. Prøv igen i morgen.', budget: await budgetOf(userDb) })
   if (started === -3) return json(429, { error: 'Du har brugt dagens Claude-forbrug. Prøv igen i morgen.', budget: await budgetOf(userDb) })
 
-  const { data: home } = await userDb.from('households').select('avoid, source_weights').eq('id', household).maybeSingle()
-  const planSettings = plan.settings ?? {}
+  const { data: home } = await userDb.from('households').select('avoid, source_weights, dinner_time, adults, child_ages, frozen_fish').eq('id', household).maybeSingle()
+  const homeSettings: HouseholdSettings = {
+    dinner_time: String(home?.dinner_time ?? '18:00').slice(0, 5),
+    adults: Number(home?.adults ?? 2),
+    child_ages: Array.isArray(home?.child_ages) ? home.child_ages : [],
+    frozen_fish: Boolean(home?.frozen_fish),
+    avoid: Array.isArray(home?.avoid) ? home.avoid : [],
+  }
   const settings = {
     ...planSettings,
-    avoid: [...new Set([...(home?.avoid ?? []), ...(planSettings.avoid ?? [])])],
+    avoid: [...new Set([...homeSettings.avoid, ...((planSettings.avoid as string[] | undefined) ?? [])])],
     offSources: offSources(home?.source_weights),
   }
 
-  const { data: past } = await userDb.from('chat_messages').select('role, content, changes').eq('plan_id', planId).order('created_at', { ascending: false }).limit(10)
+  const { data: past } = await userDb.from('chat_messages').select('role, content, changes, context').eq('user_id', userId)
+    .order('created_at', { ascending: false }).limit(10)
   const history = ((past ?? []) as ChatLine[]).reverse()
-  const { data: lastReply } = await userDb.from('chat_messages').select('plan_after').eq('plan_id', planId).eq('role', 'assistant')
-    .not('plan_after', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle()
-  const before: unknown = lastReply?.plan_after ?? null
+  let before: unknown = null
+  if (ctx.planId) {
+    const { data: lastReply } = await userDb.from('chat_messages').select('plan_after').eq('plan_id', ctx.planId).eq('role', 'assistant')
+      .not('plan_after', 'is', null).order('created_at', { ascending: false }).limit(1).maybeSingle()
+    before = lastReply?.plan_after ?? null
+  }
   const client = new Anthropic({ apiKey, maxRetries: 1 })
+  const where = { context: ctx, userId, householdId: household as string, household: homeSettings, listName, recipe }
+  const context = storedContext(ctx, recipe?.name ?? listName ?? null)
 
   const work = async (onStatus: (text: string) => void) => {
     const usage = { total: noUsage }
-    let result: { reply: string; changes: Change[]; after: Snap[] }
+    let result: { reply: string; changes: Change[]; extras: unknown[]; after: Snap[] | null }
     try {
-      const out = await converse({ db: userDb, client, planId, slots, today, neighbours, text, settings, history, before, usage, onStatus })
-      await persist(userDb, planId, out.week, out.changes)
-      result = { reply: out.reply, changes: out.changes, after: snapshot(out.week) }
+      const out = await converse({ db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, where, onStatus })
+      if (ctx.planId) await persist(db, ctx.planId, out.week, out.changes)
+      result = { reply: out.reply, changes: out.changes, extras: out.extras, after: ctx.planId ? snapshot(out.week) : null }
     } finally {
       const { error } = await adminDb.rpc('record_llm_usage', {
         p_user: userId, p_household: household, p_input: usage.total.input, p_output: usage.total.output,
@@ -127,12 +167,14 @@ async function handle(req: Request) {
       })
       if (error) console.error('usage not recorded', error)
     }
+    const planChanges = result.changes.map((c) => ({ ...c, plan_id: ctx.planId }))
+    const stored = fitChanges<unknown>([...planChanges, ...result.extras])
     const { error: insertError } = await adminDb.from('chat_messages').insert([
-      { plan_id: planId, household_id: household, user_id: userId, role: 'user', content: text, changes: [] },
-      { plan_id: planId, household_id: household, user_id: userId, role: 'assistant', content: result.reply, changes: result.changes, plan_after: result.after },
+      { plan_id: ctx.planId, household_id: household, user_id: userId, role: 'user', content: text, changes: [], context },
+      { plan_id: ctx.planId, household_id: household, user_id: userId, role: 'assistant', content: result.reply, changes: stored, plan_after: result.after, context },
     ])
     if (insertError) throw insertError
-    return { reply: result.reply, changes: result.changes, budget: await budgetOf(userDb) }
+    return { reply: result.reply, changes: legacy ? result.changes : stored, budget: await budgetOf(userDb) }
   }
 
   const encoder = new TextEncoder()

@@ -1,4 +1,5 @@
 import type { DietCounts } from './diet.ts'
+import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
 
@@ -37,7 +38,7 @@ export type Day = { date: string; locked: boolean; past?: boolean; main: Dish | 
 
 export type Change = { date: string; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
 
-export type StoredChange = Omit<Change, 'date'> & { date?: string }
+export type StoredChange = Omit<Change, 'date'> & { date?: string; kind?: undefined; plan_id?: string | null }
 
 const WEEKDAYS = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør']
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
@@ -196,6 +197,17 @@ export function toolStatus(name: string, input: unknown): string {
     return i.part === 'side' ? `Bytter tilbehør ${dateLabel(i.date)}…` : `Bytter ${dateLabel(i.date)}…`
   }
   if (name === 'recipe_ratings') return 'Ser på jeres bedømmelser…'
+  if (name === 'find_recipes') {
+    const words = [typeof i.query === 'string' ? i.query.trim().toLowerCase() : '', ...cleanWords(i.ingredients, 2)].filter(Boolean)
+    return words.length ? `Søger efter ${listed(words.slice(0, 3))}…` : 'Søger opskrifter…'
+  }
+  if (name === 'show_recipes') return 'Finder opskrifterne frem…'
+  if (name === 'recipe_details') return 'Læser opskriften…'
+  if (name === 'read_list') return 'Læser listen…'
+  if (name === 'add_list_items') return 'Tilføjer til listen…'
+  if (name === 'remove_list_items') return 'Fjerner fra listen…'
+  if (name === 'check_list_items') return i.checked === false ? 'Fjerner kryds…' : 'Krydser af…'
+  if (name === 'update_settings') return 'Gemmer indstillingen…'
   return 'Tænker…'
 }
 
@@ -260,7 +272,8 @@ export function editsSince(before: unknown, now: Day[]): string[] | null {
   return lines
 }
 
-export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: StoredChange[] | null }
+export type AnyChange = StoredChange | ListChange | SettingChange | RecipeCard
+export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: AnyChange[] | null; context?: StoredContext | null }
 
 const partName: Record<Part, string> = { main: 'hovedret', side: 'tilbehør' }
 
@@ -270,12 +283,33 @@ function changeText(c: StoredChange): string {
   return `${when}${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
 }
 
+const listVerb: Record<ListChange['op'], string> = { add: 'tilføjet', remove: 'fjernet', check: 'krydset af', uncheck: 'mangler igen' }
+const shownValue = (v: unknown) => (Array.isArray(v) ? v.join(', ') || 'ingen' : typeof v === 'boolean' ? (v ? 'til' : 'fra') : String(v))
+
+export const isPlanChange = (c: AnyChange): c is StoredChange => !c.kind
+
+function changesText(changes: NonNullable<ChatLine['changes']>): string {
+  const plan = changes.filter(isPlanChange)
+  const parts: string[] = []
+  if (plan.length) parts.push(`Byttet: ${plan.map(changeText).join('; ')}`)
+  for (const c of changes) {
+    if (isPlanChange(c)) continue
+    if (c.kind === 'list') parts.push(`${c.list} ${listVerb[c.op]}: ${c.names.join(', ')}`)
+    if (c.kind === 'setting') parts.push(`Indstilling ${c.label}: ${shownValue(c.from)} blev til ${shownValue(c.to)}`)
+  }
+  const cards = changes.filter((c): c is RecipeCard => !isPlanChange(c) && c.kind === 'recipe')
+  if (cards.length) parts.push(`Viste opskrifter: ${cards.map((c) => `${c.name} (id ${c.id})`).join('; ')}`)
+  return parts.join('] [')
+}
+
 export function historyText(lines: ChatLine[], max = 10, maxChars = 400): string {
   return lines
     .slice(-max)
     .map((l) => {
-      const said = `${l.role === 'user' ? 'Bruger' : 'Claude'}: ${l.content.replace(/\s+/g, ' ').slice(0, maxChars)}`
-      return l.changes?.length ? `${said} [Byttet: ${l.changes.map(changeText).join('; ')}]` : said
+      const where = l.role === 'user' && l.context ? ` (fra ${contextLabel(l.context)})` : ''
+      const said = `${l.role === 'user' ? 'Bruger' : 'Claude'}${where}: ${l.content.replace(/\s+/g, ' ').slice(0, maxChars)}`
+      const done = l.changes?.length ? changesText(l.changes) : ''
+      return done ? `${said} [${done}]` : said
     })
     .join('\n')
 }
@@ -283,8 +317,12 @@ export function historyText(lines: ChatLine[], max = 10, maxChars = 400): string
 export function historyDishes(lines: ChatLine[]): { id: string; part: Part }[] {
   const out = new Map<string, Part>()
   for (const c of lines.flatMap((l) => l.changes ?? [])) {
-    out.set(c.recipe_id, c.part)
-    if (c.from_id) out.set(c.from_id, c.part)
+    if (isPlanChange(c)) {
+      out.set(c.recipe_id, c.part)
+      if (c.from_id) out.set(c.from_id, c.part)
+    } else if (c.kind === 'recipe' && c.part) {
+      out.set(c.id, c.part)
+    }
   }
   return [...out].map(([id, part]) => ({ id, part }))
 }

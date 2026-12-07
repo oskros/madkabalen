@@ -10,7 +10,6 @@ import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hi
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
-import { Chat } from './Chat'
 import { missingIncludes, planDiets } from './planner'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
@@ -36,7 +35,9 @@ type SheetState = null | { settings: string } | { delete: string } | { create: t
 
 export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
-export function Madplan({ state, household, open: param, pending = [], thaw = new Set(), openDinner, onOpened }: {
+export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
+
+export function Madplan({ state, household, open: param, pending = [], thaw = new Set(), openDinner, onOpened, onChatPlan }: {
   state: PlansState
   household: Household
   open?: string
@@ -44,6 +45,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
   thaw?: Set<string>
   openDinner?: DinnerRequest | null
   onOpened?: () => void
+  onChatPlan?: ChatPlanReport
 }) {
   const { plans, loaded, busy, error } = state
   const today = todayIn()
@@ -142,6 +144,13 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
   useOpeningScroll(loaded && Boolean(shown) && !redirect, shown ? [shown] : [], today)
   const start = defaultStart(plans, today)
   const chatPlan = shown?.status === 'draft' && shown.id && !closed ? shown : undefined
+  const showDayRef = useRef(showDay)
+  showDayRef.current = showDay
+  const chatPlanId = view.kind === 'plan' ? chatPlan?.id ?? 'none' : null
+  useEffect(() => {
+    onChatPlan?.(chatPlanId, (day) => showDayRef.current(day))
+  }, [chatPlanId])
+  useEffect(() => () => onChatPlan?.(null, null), [])
   const pendingDates = new Set(pending.map((s) => s.date))
   const newPlan = (
     <div className="actions new-plan">
@@ -382,16 +391,6 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
           </div>
         )
       })()}
-      {chatPlan && household.llm_enabled && (
-        <Chat
-          planId={chatPlan.id!}
-          slots={chatPlan.slots}
-          busy={busy}
-          onChanged={(changes) => state.afterChat(chatPlan.id!, changes)}
-          onUndo={(day, part, recipeId) => state.putBack(day, part, recipeId)}
-          onShow={showDay}
-        />
-      )}
     </>
   )
 }
