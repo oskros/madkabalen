@@ -158,7 +158,7 @@ export function appTools(env: AppEnv) {
   const known = new Map<string, Known>()
   const lookup = (id: string): Known | undefined => {
     const f = env.found.get(id)
-    return known.get(id) ?? (f ? { name: f.dish.name, minutes: f.dish.minutes, host: f.dish.host, part: f.part } : undefined)
+    return known.get(id) ?? (f ? { name: f.dish.name, minutes: f.dish.total ?? f.dish.minutes, host: f.dish.host, part: f.part } : undefined)
   }
   const now = env.now ?? (() => new Date().toISOString())
   const remember = (r: Known & { id: string }, dish?: Dish) => {
@@ -207,7 +207,7 @@ export function appTools(env: AppEnv) {
       const veg = Boolean(r.is_vegetarian)
       const vegan = Boolean(r.is_vegan)
       const pesc = !veg && pescetarian(r)
-      remember({ id: r.id, name: r.name, minutes, host, part }, { id: r.id, name: r.name, host, minutes, total, proteins: r.proteins ?? [], vegetarian: veg, vegan, pescetarian: pesc })
+      remember({ id: r.id, name: r.name, minutes: total, host, part }, { id: r.id, name: r.name, host, minutes, total, proteins: r.proteins ?? [], vegetarian: veg, vegan, pescetarian: pesc })
       const diet = vegan ? 'vegansk' : veg ? 'vegetar' : pesc ? 'pescetar' : '-'
       return [r.id, r.name, host ?? '?', timeFact(minutes, total) ?? '? min', diet, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : r.meal_type ?? '-', (r.proteins ?? []).slice(0, 3).join(', ') || '-'].join(' | ')
     }).join('\n')
@@ -240,7 +240,8 @@ export function appTools(env: AppEnv) {
     if (!r) return { text: 'Opskriften findes ikke.', error: true }
     if (!lookup(id)) {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
-      known.set(id, { name: r.name, minutes: (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0) || null, host: hostOf(r.source_url), part })
+      const active = (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0)
+      known.set(id, { name: r.name, minutes: active ? active + (r.passive_minutes ?? 0) : null, host: hostOf(r.source_url), part })
     }
     return { text: recipeText(r), error: false }
   }
