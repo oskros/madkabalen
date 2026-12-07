@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import './addSheet.css'
 import * as api from './api'
 import { Close, Plus } from './icons'
@@ -134,7 +134,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
   return (
     <div className="isearch" ref={root}>
       {selected.length > 0 && (
-        <div className={`isearch-chips${exclude ? ' exclude' : ''}`} role="list" aria-label={label}>
+        <div className={`isearch-chips${exclude ? ' exclude' : ''}`} role="list" aria-label={label} style={{ '--leave': `${LEAVE_MS}ms` } as CSSProperties}>
           {selected.map((v) => (
             <span key={v} role="listitem" className={`isearch-chip${fresh.has(v) ? ' fresh' : ''}${leaving.has(v) ? ' leaving' : ''}`}>
               {nameOf(v)}
