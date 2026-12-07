@@ -9,6 +9,7 @@ import { capitalise, formatAmount } from './text'
 import { Toast, useTimedValue } from './Toast'
 import { BackCloses } from './Sheet'
 import type { ListsState } from './useLists'
+import { useKeyboardFit } from './useKeyboardFit'
 
 type Undo = { text: string; run: () => void }
 type Shown = { hits: Hit[]; related: Hit[]; often: boolean }
@@ -260,6 +261,8 @@ export function AddField({ state, listId, listName, kind, ref }: {
 }) {
   const add = useAdd(state, listId, '', kind)
   const input = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLDivElement>(null)
+  useKeyboardFit(field)
   const [open, setOpen] = useState(false)
   const dropId = useId()
   useImperativeHandle(ref, () => ({
@@ -280,7 +283,7 @@ export function AddField({ state, listId, listName, kind, ref }: {
     input.current?.blur()
   }
   return (
-    <div className={`add-field list-add${open ? ' open' : ''}`} onKeyDown={keys}>
+    <div ref={field} className={`add-field list-add${open ? ' open' : ''}`} onKeyDown={keys}>
       <form className="add-field-bar" onSubmit={submit}>
         <span className="add-lead" aria-hidden><Plus /></span>
         <input

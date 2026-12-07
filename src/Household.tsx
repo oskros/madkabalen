@@ -210,7 +210,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
               <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
             </div>
             <div className="group group-pad group-search">
-              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} umbrellas />
+              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} umbrellas fitKeyboard />
             </div>
             {avoidFailed && <SaveError />}
 
