@@ -46,12 +46,12 @@ export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
-export function Madplan({ state, household, open: param, shopping, pending, thaw, openDinner, onOpened, onChatPlan }: {
+export function Madplan({ state, household, open: param, shopping, unratedDinners, thaw, openDinner, onOpened, onChatPlan }: {
   state: PlansState
   household: Household
   open?: string
   shopping: ListItem[]
-  pending: Slot[]
+  unratedDinners: Slot[]
   thaw: Map<string, string[]>
   openDinner?: DinnerRequest | null
   onOpened?: () => void
@@ -152,7 +152,7 @@ export function Madplan({ state, household, open: param, shopping, pending, thaw
     onChatPlan?.(chatPlanId, (day) => showDayRef.current(day))
   }, [chatPlanId])
   useEffect(() => () => onChatPlan?.(null, null), [])
-  const pendingDates = new Set(pending.map((s) => s.date))
+  const pendingDates = new Set(unratedDinners.map((s) => s.date))
   const openFromOverview = (day?: number) => {
     markFromOverview()
     if (day !== undefined) setSheet({ day, tab: 'main' })

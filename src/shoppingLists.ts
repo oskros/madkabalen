@@ -378,7 +378,7 @@ export function checkedRows(rows: Row[]): Row[] {
 }
 
 export const onList = (i: ListItem) => i.cleared_at === null && !i.pending && i.have_at === null
-export const awaitingCheck = (i: ListItem) => i.cleared_at === null && i.pending
+export const isPending = (i: ListItem) => i.cleared_at === null && i.pending
 
 export function partLabel(p: ListItem, who: (userId: string | null) => string): string {
   if (p.plan_id === null) return who(p.added_by)
@@ -485,7 +485,7 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
   return out
 }
 
-export function release(planId: string, existing: ListItem[]): string[] {
+export function releasablePendingIds(planId: string, existing: ListItem[]): string[] {
   return existing
     .filter((i) => i.plan_id === planId && i.pending && i.cleared_at === null && i.checked_at === null && i.have_at === null)
     .map((i) => i.id)
@@ -522,10 +522,10 @@ export function listSummary(items: ListItem[], list: ShoppingList, max = 5): Lis
   const grouping = listGrouping(list)
   const rows = buildRows(mine.filter(onList), grouping !== 'ingen')
   const open = openSections(rows, grouping, kindRules(listKind(list)).grocery, mine).flatMap((s) => s.rows)
-  const fresh = buildRows(mine.filter(awaitingCheck), true).length
+  const pending = buildRows(mine.filter(isPending), true).length
   const notes = [
     ...(open.length ? [`${open.length} mangler`] : []),
-    ...(fresh ? [`${count(fresh, 'ny', 'nye')} fra madplanen`] : []),
+    ...(pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : []),
   ]
   if (!notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')
   const shown = open.length > max ? max - 1 : open.length

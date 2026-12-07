@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
 import type { Past } from './addSearch'
 import type { Plan } from './api'
-import { mergePatches, newList, parseInput, planLines, reconcile, release, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
+import { mergePatches, newList, parseInput, planLines, reconcile, releasablePendingIds, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
 import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op, type Table } from './listSync'
 import type { RealtimeChannel } from '@supabase/supabase-js'
@@ -299,7 +299,7 @@ export function useLists(householdId: string) {
   const reconnectingLate = useLate(loaded && !subscribed, lateMs)
   const sync = syncState({ online, savingLate, reconnectingLate })
 
-  return { lists, items: data.items, me: people.me, loaded, error, sync, waiting: queue.length, history, past, who, actions, reload: load, refresh }
+  return { lists, items: data.items, me: people.me, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }
 }
 
 export type ListsState = ReturnType<typeof useLists>
@@ -309,7 +309,7 @@ async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean>
   if (res.error) throw new Error(res.error.message)
   const existing = res.data as ListItem[]
   if (!wanted) {
-    const ids = release(planId, existing)
+    const ids = releasablePendingIds(planId, existing)
     if (ids.length) await supabase.from('list_items').delete().in('id', ids)
     return ids.length > 0
   }
