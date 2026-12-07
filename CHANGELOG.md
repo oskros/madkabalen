@@ -5,6 +5,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ## Næste version
 
 ### Ændret
+- Høje opskriftsbilleder beskæres ikke længere; hele retten kan ses.
 - På computer åbner notifikationer under klokken.
 - Middage kan bedømmes fra Madplan i en uge; ældre fra Tidligere planer.
 
