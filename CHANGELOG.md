@@ -18,10 +18,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Efter jeres kost hedder nu Skjul fravalgt kost.
 - Hurtigt i aften viser kun retter, der er på bordet inden for 30 min, uden forberedelse i forvejen.
 - Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.
-- Højst tid pr. aften og tidsfilteret i Opskrifter tæller tid i alt, ikke kun arbejdstid.
+- Tidsgrænser tæller tid i alt.
 
 ### Rettet
-- Tastaturet dækker ikke længere forslag ved Ekskluderede ingredienser, Ingredienser i Filtre og Tilføj i Lister.
+- Tastaturet skjuler ikke længere forslag.
 
 ## 0.15.0 - 2026-12-07
 
