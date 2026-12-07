@@ -61,6 +61,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
 - Opskrifter fylder altid hele rækker ud, før du trykker Vis flere.
 - Forklaringen ved Vi spiser kl. nævner nu også påmindelser om forberedelse.
+- Påmindelser slås til og fra med én kontakt øverst; resten er låst, når den er slået fra.
+- Kontakter i indstillinger skifter kun, når du trykker på selve kontakten.
+- Infobokse åbner, når du holder musen over dem på computer.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 

@@ -26,13 +26,24 @@ export function InfoTitle({ id, title, info, heading = false, onToggle }: {
   const [place, setPlace] = useState<CSSProperties | null>(null)
   const button = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
+  const leave = useRef<number | undefined>(undefined)
+  const byHover = useRef(false)
   const open = place !== null
   const Title = heading ? 'h3' : 'span'
 
   const toggle = (next: boolean) => {
+    clearTimeout(leave.current)
+    if (!next) byHover.current = false
     setPlace(next && button.current ? placeNear(button.current) : null)
     onToggle?.(next)
   }
+
+  const hoverOut = () => {
+    clearTimeout(leave.current)
+    leave.current = window.setTimeout(() => toggle(false), 150)
+  }
+
+  useEffect(() => () => clearTimeout(leave.current), [])
 
   useEffect(() => {
     if (!open) return
@@ -72,13 +83,24 @@ export function InfoTitle({ id, title, info, heading = false, onToggle }: {
         onClick={(e) => {
           e.preventDefault()
           e.stopPropagation()
-          toggle(!open)
+          if (byHover.current) byHover.current = false
+          else toggle(!open)
         }}
+        onPointerEnter={(e) => {
+          if (e.pointerType !== 'mouse') return
+          clearTimeout(leave.current)
+          if (!open) {
+            byHover.current = true
+            toggle(true)
+          }
+        }}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && byHover.current && hoverOut()}
       >
         <Info />
       </button>
       {open && createPortal(
-        <div ref={pop} id={infoTextId(id)} role="note" className="info-pop" style={place} onClick={(e) => e.stopPropagation()}>{info}</div>,
+        <div ref={pop} id={infoTextId(id)} role="note" className="info-pop" style={place} onClick={(e) => e.stopPropagation()}
+          onPointerEnter={() => clearTimeout(leave.current)} onPointerLeave={(e) => e.pointerType === 'mouse' && byHover.current && hoverOut()}>{info}</div>,
         document.body,
       )}
     </Title>
