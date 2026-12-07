@@ -26,6 +26,11 @@ export function isSkipped(plans: Plan[], date: string): boolean {
   return !dinnerOn(plans, date) && plans.some((p) => firstDate(p) < date && date < lastDate(p))
 }
 
+/** A free date another plan skipped; no dinner may land there. */
+export function skippedByOther(plans: Plan[], plan: Plan, date: string): boolean {
+  return !dinnerOn(plans, date) && isSkipped(plans.filter((p) => p.id !== plan.id), date)
+}
+
 /** A new plan starts on the first day from today that has no dinner and no plan skipped. */
 export function defaultStart(plans: Plan[], today: string): string {
   let date = today

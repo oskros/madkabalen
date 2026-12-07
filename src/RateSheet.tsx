@@ -6,7 +6,7 @@ import { dateLabel } from './dates'
 import { sizedImage } from './image'
 import { boardRows } from './ratings'
 import { displayName } from './recipeText'
-import { MyReview, ReviewItem, useMyReview, useReviews, type MyReviewState } from './Reviews'
+import { BoardItem, MyReview, useIsAdmin, useMyReview, useReviews, type MyReviewState } from './Reviews'
 import { Sheet } from './Sheet'
 import type { Recipe, Slot } from './types'
 import './rateSheet.css'
@@ -42,6 +42,7 @@ function RateDish({ recipe, side, onState, onAll }: {
 }) {
   const { rows, reload } = useReviews(recipe.id)
   const review = useMyReview(recipe.id, rows, reload)
+  const admin = useIsAdmin()
   useEffect(() => onState(recipe.id, rows ? review : null))
   const name = displayName(recipe.name)
   const others = rows ? boardRows(rows) : []
@@ -56,7 +57,7 @@ function RateDish({ recipe, side, onState, onAll }: {
         {review.mine && others.length > 0 && (
           <>
             <ul className="reviews rate-others">
-              {others.slice(0, OTHERS_SHOWN).map((r, i) => <ReviewItem key={`${r.created_at}-${i}`} row={r} now={now} />)}
+              {others.slice(0, OTHERS_SHOWN).map((r, i) => <BoardItem key={`${r.created_at}-${i}`} row={r} now={now} recipeId={recipe.id} admin={admin} reload={reload} />)}
             </ul>
             {others.length > OTHERS_SHOWN && <button className="link-btn rate-all" onClick={onAll}>Se alle anmeldelser ({others.length})</button>}
           </>

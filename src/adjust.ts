@@ -1,6 +1,6 @@
 import type { Plan } from './api'
 import { addDays, dayNo, shortDate } from './dates'
-import { dinnerOn, firstDate, lastDate, sortSlots } from './plans'
+import { dinnerOn, firstDate, lastDate, skippedByOther, sortSlots } from './plans'
 import { emptySlot } from './planner'
 import type { Slot } from './types'
 
@@ -18,7 +18,7 @@ export function moveChoices(plans: Plan[], plan: Plan, from: string, today: stri
   return Array.from({ length: days }, (_, i) => {
     const date = addDays(today, i)
     const hit = dinnerOn(plans, date)
-    if (!hit) return { date, dish: null, ok: true }
+    if (!hit) return { date, dish: null, ok: !skippedByOther(plans, plan, date) }
     const same = hit.plan.id === plan.id && date !== from
     return { date, dish: hit.slot.main?.name ?? null, ok: same && canAdjust(plan, date, today) }
   })
@@ -34,7 +34,7 @@ export function moveDinner(plans: Plan[], plan: Plan, from: string, to: string, 
     const slots = plan.slots.map((s) => (s === slot ? at(other, from) : s === other ? at(slot, to) : s))
     return { slots: sortSlots(slots), moved: [slot.day, other.day] }
   }
-  if (dinnerOn(plans, to)) return { refused: `${shortDate(to)} er i en anden madplan.` }
+  if (dinnerOn(plans, to) || skippedByOther(plans, plan, to)) return { refused: `${shortDate(to)} er i en anden madplan.` }
   return { slots: sortSlots(plan.slots.map((s) => (s === slot ? at(s, to) : s))), moved: [dayNo(to)] }
 }
 
@@ -48,7 +48,7 @@ export function reorderMoves(plans: Plan[], plan: Plan, from: string, to: string
   if (!plan.slots.some((s) => s.date === from) || from === to) return { refused: 'Vælg en anden dag.' }
   if (!canAdjust(plan, from, today) || to < today) return { refused: 'Kan ikke flyttes.' }
   if (!plan.slots.some((s) => s.date === to)) {
-    if (dinnerOn(plans, to)) return { refused: `${shortDate(to)} er i en anden madplan.` }
+    if (dinnerOn(plans, to) || skippedByOther(plans, plan, to)) return { refused: `${shortDate(to)} er i en anden madplan.` }
     return { moves: [[from, to]] }
   }
   const [lo, hi] = from < to ? [from, to] : [to, from]
@@ -85,7 +85,7 @@ export function pushDay(plans: Plan[], plan: Plan, from: string, today: string):
   if (i < 0 || !canAdjust(plan, from, today)) return { refused: 'Kan ikke skubbes.' }
   const after = addDays(lastDate(plan), 1)
   const hit = dinnerOn(plans, after)
-  if (hit && hit.plan.id !== plan.id) return { refused: `${capital(shortDate(after))} er i næste madplan.` }
+  if ((hit && hit.plan.id !== plan.id) || skippedByOther(plans, plan, after)) return { refused: `${capital(shortDate(after))} er i næste madplan.` }
   const dates = slots.map((s) => s.date)
   const next = slots.map((s, j) => (j < i ? s : at(s, dates[j + 1] ?? after)))
   return { slots: next, moved: next.slice(i).map((s) => s.day) }
@@ -107,6 +107,7 @@ export function addDates(plans: Plan[], plan: Plan, dates: string[], today: stri
   for (const date of dates) {
     if (date < today) return { refused: 'Dagen er gået.' }
     if (dinnerOn(plans, date)) return { refused: `${capital(shortDate(date))} har allerede en middag.` }
+    if (skippedByOther(plans, plan, date)) return { refused: `${capital(shortDate(date))} er fri i en anden madplan.` }
   }
   const added = dates.map((d) => emptySlot(dayNo(d)))
   return { slots: sortSlots([...plan.slots, ...added]), moved: added.map((s) => s.day) }
@@ -117,7 +118,7 @@ export function moreDays(plans: Plan[], plan: Plan, n: number, today: string): A
   const last = lastDate(plan)
   const first = last && last >= today ? addDays(last, 1) : today
   const dates = Array.from({ length: n }, (_, i) => addDays(first, i))
-  const blocked = dates.findIndex((d) => dinnerOn(plans, d))
+  const blocked = dates.findIndex((d) => dinnerOn(plans, d) || skippedByOther(plans, plan, d))
   if (blocked === 0) return { refused: `${capital(shortDate(first))} er i næste madplan.` }
   return addDates(plans, plan, blocked < 0 ? dates : dates.slice(0, blocked), today)
 }
@@ -127,7 +128,7 @@ export function dayBefore(plans: Plan[], plan: Plan, today: string): string | nu
   const first = firstDate(plan)
   if (!first || plan.status !== 'draft') return null
   const date = addDays(first, -1)
-  return date >= today && !dinnerOn(plans, date) ? date : null
+  return date >= today && !dinnerOn(plans, date) && !skippedByOther(plans, plan, date) ? date : null
 }
 
 export function earlierDay(plans: Plan[], plan: Plan, today: string): Adjusted {
