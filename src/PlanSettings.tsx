@@ -7,7 +7,7 @@ import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
 import { Sheet } from './Sheet'
 import { Chip, Stepper } from './Controls'
-import './weekSettings.css'
+import './planSettings.css'
 import type { PlanSettings } from './types'
 
 const dietFields = [

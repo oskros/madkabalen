@@ -178,7 +178,7 @@ export function setDates(slots: Slot[], days: number[]): Slot[] {
 
 export type Repairs = { mains: Set<number>; sides: Set<number> }
 
-/** Days whose dish no longer fits the week after its wishes changed; everything else stays as it is. */
+/** Days whose dish no longer fits the plan after its settings changed; everything else stays as it is. */
 export function settingsRepairs(slots: Slot[], before: PlanSettings, after: PlanSettings, avoidHits: Set<string>): Repairs {
   const sized = [...slots].sort((a, b) => a.day - b.day)
   const mains = new Set<number>()

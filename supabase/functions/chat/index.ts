@@ -177,9 +177,9 @@ async function handle(req: Request, cors: Cors, json: Reply) {
   const work = async (onStatus: (text: string) => void) => {
     const usage = { total: noUsage }
     const out = await converse({ db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, onUsage: recordUsage, where, onStatus })
-    if (ctx.planId) await persist(db, ctx.planId, out.week, out.changes)
+    if (ctx.planId) await persist(db, ctx.planId, out.dinners, out.changes)
     const result: { reply: string; changes: Change[]; extras: unknown[]; after: Snap[] | null } = {
-      reply: out.reply, changes: out.changes, extras: out.extras, after: ctx.planId ? snapshot(out.week) : null,
+      reply: out.reply, changes: out.changes, extras: out.extras, after: ctx.planId ? snapshot(out.dinners) : null,
     }
     const planChanges = result.changes.map((c) => ({ ...c, plan_id: ctx.planId }))
     const stored = fitChanges<unknown>([...planChanges, ...result.extras])
