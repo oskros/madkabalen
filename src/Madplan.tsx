@@ -143,7 +143,7 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
           <SettingsSheet
             settings={plan.settings}
             householdAvoid={household.avoid}
-            hint="Kun retter der ikke længere passer, bliver byttet."
+            hint="Kun retter der ikke passer, byttes."
             applyLabel="Gem"
             onClose={() => setSheet(null)}
             onApply={(s) => {
@@ -320,7 +320,7 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
         </section>
       )}
       {missing.length > 0 && (
-        <p className="hint include-miss" role="status">Ingen ret med {listText(missing, 'eller')} passer til planens ønsker.</p>
+        <p className="hint include-miss" role="status">Ingen ret med {listText(missing, 'eller')} passer til ønskerne.</p>
       )}
       {showHiddenBanner && plan.id && (
         <div className="notice hidden-banner" role="status">
@@ -328,7 +328,7 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
           <button className="btn small primary" disabled={busy} onClick={() => {
             closeHiddenBanner()
             state.swapHidden(plan.id!)
-          }}><Shuffle />{hidden.length === 1 ? 'Skift den' : 'Skift dem'}</button>
+          }}><Shuffle />{hidden.length === 1 ? 'Nyt forslag' : 'Nye forslag'}</button>
           <button className="icon-btn quiet" aria-label="Luk" onClick={closeHiddenBanner}><Close /></button>
         </div>
       )}
@@ -468,7 +468,7 @@ function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw
             ))}
           </>
         ) : (
-          <span className="empty-day">Ingen ret passer. Løsn kravene, eller byt igen.</span>
+          <span className="empty-day">Ingen ret passer. Løsn ønskerne.</span>
         )}
       </div>
       <div className="day-foot">
@@ -483,13 +483,13 @@ function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw
         )}
         {editable && (
           <span className="day-actions">
-            <button className="icon-btn" aria-pressed={s.locked} title={s.locked ? 'Behold ikke' : 'Behold retten'} aria-label={s.locked ? `Behold ikke ${label}` : `Behold ${label}`} onClick={() => state.toggleLock(s.day)}>
+            <button className="icon-btn" aria-pressed={s.locked} title={s.locked ? 'Behold ikke' : 'Behold'} aria-label={s.locked ? `Behold ikke ${label}` : `Behold ${label}`} onClick={() => state.toggleLock(s.day)}>
               <Pin />
             </button>
-            <button className="icon-btn" title="Find en anden selv" aria-label={`Find en ret til ${label}`} disabled={busy} onClick={() => onPick(s.day)}>
+            <button className="icon-btn" title="Find selv" aria-label={`Find en ret til ${label}`} disabled={busy} onClick={() => onPick(s.day)}>
               <Search />
             </button>
-            <button className="icon-btn" title="Byt til et nyt forslag" aria-label={`Byt ${label}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
+            <button className="icon-btn" title="Nyt forslag" aria-label={`Byt ${label}`} disabled={s.locked || busy} onClick={() => state.shuffle(s.day)}>
               <Shuffle />
             </button>
           </span>

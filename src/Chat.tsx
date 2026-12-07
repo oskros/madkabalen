@@ -233,7 +233,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
         {messages === null && !error && <p className="chat-hint">Henter samtalen…</p>}
         {messages?.length === 0 && !spent && (
           <div className="chat-intro">
-            <p>Skriv hvad der skal ændres i planen, så bytter Claude retterne. Retter du beholder, bliver ikke rørt.</p>
+            <p>Skriv, hvad der skal ændres. Beholdte retter røres ikke.</p>
             <div className="chat-chips">
               {suggestions.map((s) => (
                 <button key={s} type="button" className="chip" onClick={() => {
@@ -272,7 +272,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
         {error && <p className="error chat-error">{error}</p>}
       </div>
 
-      {spent && !error && <p className="chat-spent">Du har brugt dagens Claude-forbrug. Det nulstilles i morgen.</p>}
+      {spent && !error && <p className="chat-spent">Dagens Claude-forbrug er brugt op. Prøv igen i morgen.</p>}
 
       <form
         className="chat-field"
@@ -301,7 +301,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
           <Send />
         </button>
       </form>
-      {left !== null && !spent && <p className="chat-budget">{left} % af dagens Claude-forbrug tilbage</p>}
+      {left !== null && !spent && <p className="chat-budget">{left} % tilbage i dag</p>}
     </section>
   )
 }

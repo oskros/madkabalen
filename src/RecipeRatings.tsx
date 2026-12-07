@@ -67,16 +67,16 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
     <section className="ratings">
       {canRate && (
         <div className="recipe-rating">
-          <span className="field-label">Hvad syntes du?</span>
-          <StarRating value={mine} onChange={saveRating} label="Hvad syntes du?" />
+          <span className="field-label">Bedøm opskrift</span>
+          <StarRating value={mine} onChange={saveRating} label="Bedøm opskrift" />
           {mine != null && (
             <form className="rating-comment" onSubmit={(e) => { e.preventDefault(); saveComment() }}>
               <input
                 className="text-input"
                 value={comment}
                 maxLength={COMMENT_MAX}
-                placeholder="Kort kommentar"
-                aria-label="Kort kommentar"
+                placeholder="Kommentar"
+                aria-label="Kommentar"
                 enterKeyHint="done"
                 onChange={(e) => setComment(e.target.value)}
                 onBlur={saveComment}
@@ -88,7 +88,7 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
         </div>
       )}
       {hidden && (
-        <p className="hint rating-hidden">Skjult hos jer og foreslås ikke. <button className="link-btn" onClick={() => hide(false)}>Vis igen</button></p>
+        <p className="hint rating-hidden">Skjult for familien. <button className="link-btn" onClick={() => hide(false)}>Vis igen</button></p>
       )}
       {others.length > 0 && (
         <div className="others">

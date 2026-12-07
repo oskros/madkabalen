@@ -3,11 +3,11 @@ import type { Recipe, Slot } from './types'
 export type HiddenPart = { day: number; part: 'main' | 'side'; recipe: Recipe }
 
 const reasonText: Record<string, string> = {
-  source_gone: 'Opskriften findes ikke længere hos kilden og mangler mængder.',
+  source_gone: 'Fjernet hos kilden. Mangler mængder.',
   meal_kit: 'Retten kræver en måltidskasse.',
   incomplete: 'Opskriften mangler ingredienser eller fremgangsmåde.',
   no_steps: 'Opskriften mangler fremgangsmåde.',
-  duplicate: 'Retten findes allerede i opskrifterne som en anden kopi.',
+  duplicate: 'Dublet af en anden opskrift.',
   not_a_recipe: 'Siden er ikke en opskrift.',
 }
 
@@ -31,7 +31,7 @@ export function withoutHidden<T extends { recipe_id: string }>(lines: T[], slots
 }
 
 export function hiddenCountText(n: number): string {
-  return n === 1 ? '1 ret i planen bør skiftes' : `${n} retter i planen bør skiftes`
+  return n === 1 ? '1 ret bør skiftes' : `${n} retter bør skiftes`
 }
 
 export function hiddenDismissKey(planId: string, parts: HiddenPart[]): string {
