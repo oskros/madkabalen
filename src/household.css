@@ -30,7 +30,6 @@
 .row-confirm { display: grid !important; gap: 10px; padding: 12px 14px !important; background: var(--beet-soft) !important; }
 .row-buttons { justify-content: flex-start !important; }
 .group .code { font-size: 1.15rem; letter-spacing: 0.06em; }
-.text-input.inline { width: 14rem; max-width: 100%; min-height: 40px; padding: 6px 10px; }
 .group-head label { font-size: 0.86rem; font-weight: 650; color: var(--ink); }
 .name-field { display: flex; gap: 8px; margin-top: 8px; }
 .name-field .btn { flex: none; width: auto; }

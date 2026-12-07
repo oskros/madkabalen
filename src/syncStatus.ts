@@ -1,3 +1,5 @@
+import { count } from './text'
+
 export type SyncState = 'ok' | 'offline' | 'saving' | 'reconnecting'
 
 export const lateMs = 1500
@@ -10,7 +12,7 @@ export function syncState({ online, savingLate, reconnectingLate }: { online: bo
 }
 
 export function syncLabel(state: SyncState, waiting: number): string | null {
-  if (state === 'offline') return waiting === 0 ? 'Offline' : `Offline, ${waiting} ${waiting === 1 ? 'ændring venter' : 'ændringer venter'}`
+  if (state === 'offline') return waiting === 0 ? 'Offline' : `Offline, ${count(waiting, 'ændring venter', 'ændringer venter')}`
   if (state === 'saving') return 'Gemmer…'
   if (state === 'reconnecting') return 'Forbinder igen…'
   return null

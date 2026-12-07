@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { bundle, cookAt, cookMinutes, dueReminders, localMinutes, prepAt, dayNo, type Dinner, type Dish, type Input, type Person, type ThawLine } from '../supabase/functions/send-reminders/reminders'
+import { bundle, cookAt, cookMinutes, dueReminders, localMinutes, prepAt, type Dinner, type Dish, type Input, type Person, type ThawLine } from '../supabase/functions/send-reminders/reminders'
+import { dayNo } from './dates'
 
 const signe: Person = { user_id: 'u1', household_id: 'h1', name: 'Signe', off: [], dinner_time: '18:00', frozen_fish: true }
 const mette: Person = { ...signe, user_id: 'u2', name: 'Mette' }

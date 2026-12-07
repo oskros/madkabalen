@@ -15,13 +15,12 @@ const dietFields = [
   { key: 'pescDays', label: 'Pescetardage', tiny: 'pescetar' },
 ] as const
 
+const INCLUDE_MAX = 6
+
 export function settingsSummary(settings: Settings): string {
-  const summary = [
+  return [
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen grænse',
     ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
-  ].join(', ')
-  return [
-    summary,
     ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
   ].join(', ')
 }
@@ -40,24 +39,21 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply, title = 'Konfigurér madplan', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply }: {
   settings: Settings
   householdAvoid: string[]
   householdGroups: FoodGroup[]
   onClose: () => void
   onApply: (s: Settings) => void
-  title?: string
-  hint?: string
-  applyLabel?: string
 }) {
   const [s, set] = useState<Settings>(() => ({ ...forDiet(settings, householdGroups), avoid: [] }))
   return (
-    <Sheet onClose={onClose} title={title}>
-      <p className="hint">{hint}</p>
+    <Sheet onClose={onClose} title="Konfigurér madplan">
+      <p className="hint">Kun retter der ikke passer, byttes.</p>
       <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} />
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
+        <button className="btn primary" onClick={() => onApply(s)}>Gem</button>
       </div>
     </Sheet>
   )
@@ -119,9 +115,9 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
         <IngredientSearch
           label="Inkluderede ingredienser"
           selected={s.include}
-          onToggle={(v) => set({ ...s, include: toggled(s.include, v, 6) })}
+          onToggle={(v) => set({ ...s, include: toggled(s.include, v, INCLUDE_MAX) })}
           taken={householdAvoid}
-          max={6}
+          max={INCLUDE_MAX}
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>

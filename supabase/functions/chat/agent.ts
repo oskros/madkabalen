@@ -1,26 +1,18 @@
 import {
-  addUsage, changesBetween, cleanHost, cleanWords, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, timeFact, toolStatus, weekIds, withoutOffSources,
-  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
+  addUsage, BROWSE_MAX, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayRefs, editsSince, EXCLUDE_MAX, historyDishes, historyText, hostOf,
+  isPescetarian, planSummary, ratingsText, recipeLine, replaceDish, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, weekIds, withoutOffSources,
+  type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, presetGroups, rulesText } from './diet.ts'
-import { APP_TOOLS, appTools, type Db, type Extra } from './apptools.ts'
-import { HELP, recipeText, settingsText, tabNames, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
+import { APP_TOOLS, appTools, hiddenLoader, type Db, type Extra } from './apptools.ts'
+import { AVOID_MAX, HELP, recipeText, settingsText, tabNames, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
 const MAX_TOKENS = 1600
 const RESULTS = 15
 const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)|fisk|laks|torsk|rejer|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos/
-
-const FISH = /fisk|laks|torsk|rejer|reje|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos|hummer|kulmule|sej\b|rogn|blæksprutte/
-const MEAT = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)/
-
-function isPescetarian(r: Row): boolean {
-  if (typeof r.is_pescetarian === 'boolean') return r.is_pescetarian
-  const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
-  return FISH.test(text) && !MEAT.test(text)
-}
 
 export type SlotRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
 export type Neighbour = { date: string; main_id: string | null }
@@ -31,10 +23,7 @@ export type Settings = {
   freezer?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
 }
-type Row = {
-  id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null
-  proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
-}
+type Row = RecipeRow
 type TextBlock = { type: 'text'; text: string }
 type ToolUseBlock = { type: 'tool_use'; id: string; name: string; input: unknown }
 type Message = { content: ({ type: string } | TextBlock | ToolUseBlock)[]; stop_reason: string | null; usage: unknown }
@@ -125,14 +114,6 @@ const PLAN_TOOLS = [
 
 const TOOLS = [...PLAN_TOOLS, ...APP_TOOLS]
 
-function toDish(r: Row): Dish {
-  return {
-    id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
-    total: r.active_minutes ? r.active_minutes + (r.passive_minutes ?? 0) : null,
-    proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
-  }
-}
-
 function shuffle<T>(xs: T[]): T[] {
   const a = [...xs]
   for (let i = a.length - 1; i > 0; i--) {
@@ -208,14 +189,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (d.side) found.set(d.side.id, { dish: d.side, part: 'side' })
   }
 
-  let hiddenSet: Set<string> | null = null
-  const hiddenIds = async (): Promise<Set<string>> => {
-    if (hiddenSet) return hiddenSet
-    const { data, error } = await db.from('household_hidden_recipes').select('recipe_id')
-    if (error) throw error
-    hiddenSet = new Set(((data ?? []) as { recipe_id: string }[]).map((r) => r.recipe_id))
-    return hiddenSet
-  }
+  const hiddenIds = hiddenLoader(db)
 
   const ratings = async (input: Record<string, unknown>): Promise<string> => {
     const { data, error } = await db.rpc('household_recipe_ratings')
@@ -236,9 +210,9 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const search = async (input: Record<string, unknown>): Promise<string> => {
     const part: Part = input.part === 'side' ? 'side' : 'main'
     const words = cleanWords(input.words, 8)
-    const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], 20)
-    const asked = Number.isInteger(input.max_minutes) && (input.max_minutes as number) >= 5 ? Math.min(input.max_minutes as number, 300) : null
-    const maxMinutes = asked ?? (part === 'side' ? 30 : settings.maxMinutes ?? null)
+    const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], AVOID_MAX)
+    const asked = cleanMaxMinutes(input.max_minutes)
+    const maxMinutes = asked ?? (part === 'side' ? SIDE_MAX_MINUTES : settings.maxMinutes ?? null)
     const source = cleanHost(input.source)
     const off = new Set(settings.offSources ?? [])
     const exclude = new Set([...(Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean), ...off])
@@ -250,7 +224,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
         p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
         p_vegetarian: input.vegetarian === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegetarian),
         p_vegan: input.vegan === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegan),
-        p_sort: 'suggested', p_limit: 60,
+        p_sort: 'suggested', p_limit: BROWSE_MAX,
       })
       if (error) throw error
       const hidden = await hiddenIds()
@@ -263,7 +237,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       const { data, error } = await db.rpc('plan_candidates', {
         p_meal_type: part, p_max_minutes: maxMinutes, p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true,
         p_pescetarian: input.pescetarian === true,
-        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...inWeek].slice(0, 200), p_limit: 80,
+        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...inWeek].slice(0, EXCLUDE_MAX), p_limit: 80,
       })
       if (error) throw error
       rows = (data ?? []) as Row[]
@@ -278,15 +252,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       .map(toDish)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
     for (const d of hits) found.set(d.id, { dish: d, part })
-    return hits
-      .map((d) => [d.id, d.name, d.host ?? '?', timeFact(d.minutes, d.total) ?? '? min', d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : '-', d.proteins.slice(0, 3).join(', ') || '-'].join(' | '))
-      .join('\n')
+    return hits.map((d) => recipeLine(d)).join('\n')
   }
 
   const where = ctx.where
   const app = where ? appTools({
     db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
-    household: where.household, offSources: settings.offSources ?? [], found,
+    household: where.household, offSources: settings.offSources ?? [], found, hiddenIds,
   }) : null
   const refs = dayRefs(ctx.text, week, ctx.today)
   const noPlan = 'Der er intet madplan-forslag at rette i. Et laves under Madplan med "Ny madplan".'

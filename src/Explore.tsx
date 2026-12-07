@@ -4,14 +4,16 @@ import * as api from './api'
 import type { BrowseQuery, Household } from './api'
 import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
-import { IngredientSearch, ingredientName } from './IngredientSearch'
+import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
 import { Shelves } from './Shelves'
 import type { Recipe } from './types'
 import { capitalise } from './text'
+import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
+import { QUERY_MAX } from './limits'
 
 const mealTypes = [
   { value: '', label: 'Alle' },
@@ -22,7 +24,7 @@ const mealTypes = [
   { value: 'other', label: 'Andet' },
 ]
 const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
-const PAGE = 60
+const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
 const sorts = [
   { value: 'suggested', label: 'Forslag' },
@@ -128,7 +130,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       .finally(() => setLoadingMore(false))
   }
 
-  const active = activeFilters(applied, defaultType, ingredientName)
+  const active = activeFilters(applied, defaultType)
   const notice = allergyNotice(household, byDiet)
   const discard = useCallback(() => setDraft(null), [])
   const apply = () => {
@@ -184,7 +186,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         </div>
         <div className="filter-actions">
           <button className="btn" onClick={() => setDraft((d) => d && resetFilters(d, defaultType))}
-            disabled={activeFilters(draft, defaultType, ingredientName).length === 0}>Nulstil</button>
+            disabled={activeFilters(draft, defaultType).length === 0}>Nulstil</button>
           <button className="btn primary" onClick={apply}>
             {!draftReady ? <><Loader />Søger…</> : draftTotal === null ? 'Vis opskrifter' : `Vis ${countText(draftTotal)}`}
           </button>
@@ -203,7 +205,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       <div className="explore-top">
         <label className="search">
           <Search />
-          <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={60} autoFocus={Boolean(pick)} />
+          <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={QUERY_MAX} autoFocus={Boolean(pick)} />
         </label>
         <button className="btn filter-btn" onClick={() => setDraft(applied)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
           <Sliders />Filtre

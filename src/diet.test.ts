@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { dietDayKeys, forDiet, presetChoice, presetOf, toggleGroup } from './diet'
+import { dietDayKeys, foodGroups, forDiet, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { toggled } from './exploreFilters'
-import { rulesText } from '../supabase/functions/chat/diet'
+import { rulesText, sideFits } from '../supabase/functions/chat/diet'
 
 const all8 = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg', 'honey'] as const
 
@@ -59,5 +59,24 @@ describe('ingredient search selection', () => {
     expect(toggled(['løg'], 'gulerod', 2)).toEqual(['løg', 'gulerod'])
     expect(toggled(['løg', 'gulerod'], 'porre', 2)).toEqual(['løg', 'gulerod'])
     expect(toggled(['løg', 'gulerod'], 'løg', 2)).toEqual(['gulerod'])
+  })
+})
+
+describe('sideFits', () => {
+  const d = (vegetarian: boolean, vegan = false, pescetarian = false) => ({ vegetarian, vegan, pescetarian })
+  it('follows the day diet and never puts meat next to a vegetarian main', () => {
+    expect(sideFits(d(true), d(false), undefined)).toBe(false)
+    expect(sideFits(d(false), d(false), undefined)).toBe(true)
+    expect(sideFits(d(true, true), d(true), 'vegan')).toBe(false)
+    expect(sideFits(d(true, true), d(true, true), 'vegan')).toBe(true)
+    expect(sideFits(d(false, false, true), d(false), 'pesc')).toBe(false)
+    expect(sideFits(d(false, false, true), d(false, false, true), 'pesc')).toBe(true)
+  })
+})
+
+describe('diet labels', () => {
+  it('names presets and food groups as on screen', () => {
+    expect(presets.map((p) => p.label)).toEqual(['Alt', 'Pescetar', 'Vegetar', 'Vegansk'])
+    expect(foodGroups.map((g) => g.label)).toEqual(['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød', 'Mælkeprodukter', 'Æg', 'Honning'])
   })
 })

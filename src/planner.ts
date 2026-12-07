@@ -1,4 +1,4 @@
-import { dietDays, fitsDiet, spreadDays, type Diet } from '../supabase/functions/chat/diet'
+import { dietDays, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/chat/diet'
 import type { Pools, Recipe, Settings, Slot } from './types'
 import { hiddenParts } from './hidden'
 import { fromDayNo } from './dates'
@@ -79,24 +79,17 @@ function pickMain(pools: Pools, day: number, slots: Slot[], diet: Diet | undefin
   return pickFrom(poolFor(pools, diet), day, slots, diet, skip)
 }
 
-function sideFits(r: Recipe, main: Recipe, diet: Diet | undefined): boolean {
-  if (diet === 'vegan') return r.is_vegan
-  if (diet === 'pesc') return r.is_vegetarian || Boolean(r.is_pescetarian)
-  return !main.is_vegetarian || r.is_vegetarian
-}
-
 function pickSideFrom(sides: Recipe[], day: number, slots: Slot[], main: Recipe, skip: Set<string>, diet?: Diet): Recipe | null {
   const used = usedIds(slots)
   const taken = new Set([...slots.filter((s) => s.day !== day).flatMap(slotHeroes), ...main.heroes])
   const ok = (r: Recipe, maxOverlap: number) =>
-    !used.has(r.id) && !skip.has(r.id) && sideFits(r, main, diet) && overlap(r.heroes, taken) <= maxOverlap
+    !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet) && overlap(r.heroes, taken) <= maxOverlap
   return sides.find((r) => ok(r, 0)) ?? sides.find((r) => ok(r, 1)) ?? null
 }
 
 export const wantsSide = (main: Recipe, settings: Settings) => settings.sides === 'always' || main.needs_side
 
-export function pickSide(pools: Pools, day: number, slots: Slot[], main: Recipe, skip: Set<string>, force = false, diet?: Diet): Recipe | null {
-  if (!main.needs_side && !force) return null
+export function pickSide(pools: Pools, day: number, slots: Slot[], main: Recipe, skip: Set<string>, diet?: Diet): Recipe | null {
   return pickSideFrom(pools.sides, day, slots, main, skip, diet)
 }
 
@@ -223,8 +216,6 @@ export function settingsRepairs(slots: Slot[], before: Settings, after: Settings
   return { mains, sides }
 }
 
-export const lockedCount = (slots: Slot[]) => slots.filter((s) => s.locked).length
-
 /** `context` holds other plans' dinners around this one: they count for variety and protein spacing but are never changed. */
 export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip = new Set<string>(), context: Slot[] = []): Slot[] {
   const next: Slot[] = [...slots].sort((a, b) => a.day - b.day).map((s) => (s.locked ? s : { ...s, main: null, side: null }))
@@ -236,7 +227,7 @@ export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip =
     const diet = diets.get(slot.day)
     const main = slot.main ?? pickMain(pools, slot.day, all, diet, skip)
     slot.main = main
-    slot.side = main ? pickSide(pools, slot.day, all, main, skip, wantsSide(main, settings), diet) : null
+    slot.side = main && wantsSide(main, settings) ? pickSide(pools, slot.day, all, main, skip, diet) : null
   }
   placeIncludeSides(next, all, pools, settings, diets, skip)
   return next
@@ -251,7 +242,7 @@ export function reshuffleDay(slots: Slot[], day: number, pools: Pools, settings:
   const main = keepingIncludes(pools, day, all, diet, seen, current, lost) ?? pickMain(pools, day, all, diet, seen)
   const target = others.find((s) => s.day === day)!
   target.main = main
-  target.side = main ? pickSide(pools, day, all, main, seen, wantsSide(main, settings), diet) : null
+  target.side = main && wantsSide(main, settings) ? pickSide(pools, day, all, main, seen, diet) : null
   return others
 }
 
@@ -277,14 +268,14 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
     const all = [...others, ...context]
     const pool = lost.length ? sidesWith(pools, lost[0]) : []
     const keep = pickSideFrom(pool, day, all, current.main, skip, diet) ?? pickSideFrom(pool, day, all, current.main, dayIds(slots, day), diet)
-    const side = keep ?? pickSide(pools, day, all, current.main, skip, true, diet)
+    const side = keep ?? pickSide(pools, day, all, current.main, skip, diet)
     return side ? others.map((s) => (s.day === day ? { ...s, side } : s)) : slots
   }
   const others = slots.map((s) => (s.day === day ? { ...s, main: null } : s))
   const all = [...others, ...context]
   const main = keepingIncludes(pools, day, all, diet, skip, dayIds(slots, day), lost) ?? pickMain(pools, day, all, diet, skip)
   if (!main) return slots
-  const side = current.side && !sideFits(current.side, main, diet) ? pickSide(pools, day, all, main, skip, true, diet) : current.side
+  const side = current.side && !sideFits(dishDiet(main), dishDiet(current.side), diet) ? pickSide(pools, day, all, main, skip, diet) : current.side
   return others.map((s) => (s.day === day ? { ...s, main, side } : s))
 }
 

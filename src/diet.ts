@@ -1,18 +1,11 @@
-import { avoidsAll, foodGroupOrder, presetGroups, type FoodGroup, type Preset } from '../supabase/functions/chat/diet'
+import { avoidsAll, foodGroupOrder, groupWords, presetGroups, presetWords, type FoodGroup, type Preset } from '../supabase/functions/chat/diet'
+import { capitalise } from './text'
 
 export { presetOf, type FoodGroup, type Preset } from '../supabase/functions/chat/diet'
 
-export const presets: { value: Preset; label: string }[] = [
-  { value: 'all', label: 'Alt' },
-  { value: 'pescetarian', label: 'Pescetar' },
-  { value: 'vegetarian', label: 'Vegetar' },
-  { value: 'vegan', label: 'Vegansk' },
-]
+export const presets: { value: Preset; label: string }[] = (Object.keys(presetWords) as Preset[]).map((value) => ({ value, label: capitalise(presetWords[value]) }))
 
-const labels: Record<FoodGroup, string> = {
-  fish: 'Fisk', shellfish: 'Skaldyr', red_meat: 'Rødt kød', poultry: 'Fjerkræ', pork: 'Svinekød', dairy: 'Mælkeprodukter', egg: 'Æg', honey: 'Honning',
-}
-export const foodGroups: { value: FoodGroup; label: string }[] = foodGroupOrder.map((value) => ({ value, label: labels[value] }))
+export const foodGroups: { value: FoodGroup; label: string }[] = foodGroupOrder.map((value) => ({ value, label: capitalise(groupWords[value]) }))
 
 export const presetChoice = (preset: Preset): FoodGroup[] => [...presetGroups[preset]]
 

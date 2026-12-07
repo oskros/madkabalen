@@ -1,4 +1,6 @@
 import { thawNames, type FishLine } from '../_shared/frozen.ts'
+import { addDays, copenhagenNow, daysBetween, dayNo, fromDayNo, MINUTES_PER_DAY as day, rangeLabel, relativeHeading } from '../_shared/dates.ts'
+import { count, listText } from '../_shared/text.ts'
 
 export const kinds = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
 export type Kind = (typeof kinds)[number]
@@ -39,55 +41,32 @@ export type Input = {
 
 export type Reminder = { user_id: string; kind: Kind; ref: string; upto?: string; title: string; body?: string; url: string; tag: string }
 
-const day = 1440
 export const grace = 180
 export const quiet = 10
-const thawAt = 20 * 60
-const startAt = 18 * 60
+export const thawAt = 20 * 60
+export const startAt = 18 * 60
 export const ratingDelay = 120
 export const cookStep = 5
 
-const toDate = (date: string) => new Date(`${date}T00:00:00Z`)
-export const dayNo = (date: string) => Math.round(toDate(date).getTime() / 864e5)
-export const addDays = (date: string, n: number) => new Date(toDate(date).getTime() + n * 864e5).toISOString().slice(0, 10)
 export const minutesOf = (time: string) => {
   const [h, m] = time.split(':').map(Number)
   return h * 60 + (m || 0)
 }
 
-const copenhagen = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Copenhagen', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-
 /** Minutes since 1970-01-01 00:00 on Copenhagen wall clocks, where every household lives. */
 export function localMinutes(now: Date): number {
-  const p = Object.fromEntries(copenhagen.formatToParts(now).map((x) => [x.type, x.value]))
-  return dayNo(`${p.year}-${p.month}-${p.day}`) * day + Number(p.hour) * 60 + Number(p.minute)
+  const { date, minutes } = copenhagenNow(now)
+  return dayNo(date) * day + minutes
 }
 
 const at = (date: string, minute: number) => dayNo(date) * day + minute
 
-const weekdays = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør']
-const months = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
-const dom = (date: string) => toDate(date).getUTCDate()
-
-export function rangeLabel(first: string, last: string): string {
-  const m = (d: string) => toDate(d).getUTCMonth()
-  if (first === last) return `${dom(first)}. ${months[m(first)]}`
-  const same = m(first) === m(last) && first.slice(0, 4) === last.slice(0, 4)
-  return `${dom(first)}.${same ? '' : ` ${months[m(first)]}`}-${dom(last)}. ${months[m(last)]}`
-}
 
 /** "I aften", "I morgen", or "Fre 11." for a dinner on `date`, said on `said`. */
-export function whenLabel(date: string, said: string): string {
-  const d = dayNo(date) - dayNo(said)
-  if (d <= 0) return 'I aften'
-  if (d === 1) return 'I morgen'
-  return `${cap(weekdays[toDate(date).getUTCDay()])} ${dom(date)}.`
-}
+const whenLabel = (date: string, said: string) => (daysBetween(said, date) <= 0 ? 'I aften' : relativeHeading(date, said))
 
-const listText = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} og ${xs[xs.length - 1]}`)
-const dayOf = (minute: number) => new Date(Math.floor(minute / day) * 864e5).toISOString().slice(0, 10)
+const dayOf = (minute: number) => fromDayNo(Math.floor(minute / day))
 
 /** Minutes from starting to cook until the dish is on the table, pre-prep not included. */
 export const totalMinutes = (x: Dish) => (x.prep_minutes ?? 0) + (x.cook_minutes ?? 0) + (x.passive_minutes ?? 0)
@@ -189,7 +168,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
           kind: 'start',
           ref: `${plan.plan_id}/${plan.first}`,
           title: 'I morgen starter madplanen',
-          body: plan.rows ? `${plan.rows} ${plan.rows === 1 ? 'vare' : 'varer'} på listen.` : undefined,
+          body: plan.rows ? `${count(plan.rows, 'vare', 'varer')} på listen.` : undefined,
           url: `#madplan/${plan.first}`,
           tag: `start-${plan.plan_id}`,
         })
@@ -205,7 +184,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
           ref: `${c.plan_id}/${c.updated_at}`,
           upto: c.updated_at,
           title: c.told ? `${c.by} ændrede madplanen` : `${c.by} lavede en madplan`,
-          body: `${rangeLabel(c.first, c.last)}, ${c.dinners} ${c.dinners === 1 ? 'middag' : 'middage'}`,
+          body: `${rangeLabel(c.first, c.last)}, ${count(c.dinners, 'middag', 'middage')}`,
           url: `#madplan/${c.first}`,
           tag: `plan-${c.plan_id}`,
         })

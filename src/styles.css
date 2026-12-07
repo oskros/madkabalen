@@ -90,8 +90,6 @@ a { color: inherit; }
   .page-title { font-size: 2.2rem; line-height: 1; }
   .page-sub { margin-top: 6px; font-size: 1rem; }
 }
-@media (min-width: 760px) { .phone-only { display: none !important; } }
-@media (max-width: 759px) { .desk-only { display: none !important; } }
 
 .icon-btn {
   width: 44px; height: 44px; border-radius: 50%;
@@ -104,7 +102,6 @@ a { color: inherit; }
 .icon-btn.quiet { background: none; border-color: transparent; }
 
 /* chips */
-.chips { display: flex; gap: 8px; overflow-x: auto; margin: 20px -20px 8px; padding: 0 20px; scrollbar-width: none; }
 .chip {
   --chip-x: 14px;
   flex: none; padding: 8px calc(var(--chip-x) + 8px); border-radius: 999px;
@@ -186,8 +183,6 @@ textarea { min-height: 96px; resize: vertical; }
 .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--control-bg); box-shadow: inset 0 0 0 1px var(--card-edge); }
 .toggle button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
 .toggle button[aria-pressed='true'] { background: var(--selected); color: var(--on-selected); }
-.progress { flex: 1; max-width: 22rem; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.progress > div { height: 100%; background: var(--kale); transition: width 300ms; }
 
 .grocery-grid { columns: 17rem; column-gap: 14px; }
 .gcard {
@@ -230,9 +225,6 @@ textarea { min-height: 96px; resize: vertical; }
 .code { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
 .error { color: var(--danger); }
 .review { margin: 20px 0 4px; }
-.review-row { padding: 10px 0; }
-.review-row + .review-row { border-top: 1px solid var(--line); }
-.review-name { font-weight: 600; }
 .spin { animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -441,7 +433,6 @@ textarea { min-height: 96px; resize: vertical; }
 .plan-tools { margin-top: 14px; }
 .wishes { display: grid; justify-items: start; }
 .source { color: var(--muted); }
-.delete-row { margin-top: 8px; display: flex; justify-content: flex-end; }
 .link-btn.danger, .link-btn.with-icon.danger { color: var(--danger); font-weight: 500; font-size: 0.86rem; }
 .btn.danger-fill { background: var(--danger); border-color: var(--danger); color: var(--on-accent); }
 
@@ -476,7 +467,6 @@ textarea { min-height: 96px; resize: vertical; }
 .recipe-actions .btn { min-height: 36px; padding: 0 12px; font-size: 0.88rem; }
 .recipe-actions .btn svg { width: 15px; height: 15px; }
 .recipe-actions .btn[aria-pressed='true'] { border-color: var(--beet); color: var(--beet); }
-.recipe-rating { margin-top: 14px; }
 .recipe-body { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 24px; }
 .recipe-body h3 { margin: 0 0 10px; font-size: 1.05rem; }
 .ing table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
@@ -766,8 +756,6 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
 @media (prefers-color-scheme: dark) { :root { --control-edge: color-mix(in srgb, var(--ink) 28%, var(--raised)); --fill-edge: transparent; --control-shadow: none; } }
 
 /* switch */
-.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; cursor: pointer; }
-.switch-row .hint { display: block; margin-top: 2px; }
 .switch {
   appearance: none; flex: none; width: 48px; height: 28px; margin: 0; border-radius: 14px; position: relative;
   background: var(--line); border: 1px solid var(--control-edge); transition: background-color 150ms; cursor: pointer;

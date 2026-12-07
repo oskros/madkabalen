@@ -61,7 +61,7 @@ describe('rows', () => {
       item({ name: 'Olivenolie', key: 'olivenolie', category: 'oil' }),
       item({ name: 'Husholdningssnor', key: 'husholdningssnor', category: 'equipment', ...plan }),
     ], true)
-    const s = sections(rows, {})
+    const s = sections(rows)
     expect(s.map((x) => x.id)).toEqual(['pantry', 'pantry-check', 'tools-check'])
   })
 })

@@ -16,6 +16,7 @@ import { Family, ItemRow, useSettleQueue } from './ListRows'
 import { KindIcon, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListSheets'
 import { pullReady, pullThreshold, syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
+import { count } from './text'
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
@@ -97,7 +98,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const clearBought = () => {
     const parts = bought.flatMap((r) => r.parts)
     actions.clear(parts)
-    showToast({ text: `${bought.length === 1 ? '1 vare' : `${bought.length} varer`} ryddet.`, undo: () => actions.restore(parts), names: [], parts: [] })
+    showToast({ text: `${count(bought.length, 'vare', 'varer')} ryddet.`, undo: () => actions.restore(parts), names: [], parts: [] })
   }
 
   const label = (p: ListItem) => partLabel(p, state.who)
@@ -115,7 +116,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const statusSub = statusLine ? <span className="sync-status" role="status">{statusLine}</span> : undefined
   const planNews = newCount > 0 && planTarget && (
     <div className="notice plan-news" role="status">
-      <span>{newCount === 1 ? '1 ny vare' : `${newCount} nye varer`} fra madplanen</span>
+      <span>{count(newCount, 'ny vare', 'nye varer')} fra madplanen</span>
       <button className="btn small primary" onClick={() => {
         setPantry(true)
         if (list?.id !== planTarget.id) show(planTarget.id)
