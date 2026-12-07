@@ -2,15 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
 import type { BrowseQuery, Household } from './api'
-import { categoryLabel, proteinsOf } from './category'
-import { activeFilters, initialFilters, mealLabel, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
-import { Close, Hourglass, Loader, Search, Sliders } from './icons'
+import { activeFilters, initialFilters, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { Close, Loader, Search, Sliders } from './icons'
 import { IngredientSearch, ingredientName } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
+import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
-import { Star } from './Stars'
+import { Shelves } from './Shelves'
 import type { Recipe } from './types'
-import { displayName, host, minutesText, prePrepText } from './recipeText'
 import { capitalise } from './text'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 
@@ -217,6 +216,8 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
 
       {sheet}
 
+      {!text.trim() && active.length === 0 && <Shelves household={household} onOpen={setOpen} />}
+
       {error && <p className="error">{error}</p>}
       {!results && !error && <p className="hint"><Loader /> Søger…</p>}
       {results && <p className="hint result-count">{searching && <Loader />}{total === 0 ? 'Ingen opskrifter passer.' : countText(total)}</p>}
@@ -224,32 +225,9 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       {results && results.length > 0 && (
         <>
           <ul className={`recipe-grid${searching ? ' stale' : ''}`} aria-busy={searching}>
-            {results.map((r) => {
-              const prep = prePrepText(r.pre_prep_minutes)
-              const proteins = proteinsOf(r)
-              return (
-                <li key={r.id}>
-                  <button className={`rcard cat-${proteins[0]}`} onClick={() => setOpen(r)}>
-                    <span className="rcard-name">{displayName(r.name)}</span>
-                    <span className="rcard-meta">
-                      {!applied.mealType && r.meal_type && <span>{mealLabel[r.meal_type] ?? r.meal_type}</span>}
-                      <span className="rcard-protein">
-                        {proteins.map((c, i) => <span key={c} className={`rcard-dot cat-${c}`} {...(i > 0 && { role: 'img', 'aria-label': `Også ${categoryLabel[c].toLowerCase()}`, title: `Også ${categoryLabel[c].toLowerCase()}` })} />)}
-                        {categoryLabel[proteins[0]]}
-                      </span>
-                      <span className="rcard-time">
-                        {prep && <span className="rcard-prep" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
-                        {minutesText(r.active_minutes) ?? 'Tid ukendt'}
-                      </span>
-                      {host(r.source_url) && <span className="rcard-source">{host(r.source_url)}</span>}
-                      {r.rating != null && (
-                        <span className="rcard-rating" role="img" aria-label={`${r.rating} af 5 stjerner`}><Star on />{r.rating}</span>
-                      )}
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
+            {results.map((r) => (
+              <li key={r.id}><RecipeCard recipe={r} showType={!applied.mealType} onOpen={setOpen} /></li>
+            ))}
           </ul>
           {results.length < total && (
             <div className="more">

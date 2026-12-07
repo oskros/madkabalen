@@ -283,6 +283,14 @@ export async function loadPools(settings: Settings, exclude: string[] = []): Pro
   return { mains, veg, vegan, pesc, sides, include: byIngredient }
 }
 
+export const shelfCandidates = () => candidates({ limit: 100 })
+
+export type HouseholdRating = { recipe_id: string; meal_type: string | null; rating: number; updated_at: string }
+
+export async function householdRatings(): Promise<HouseholdRating[]> {
+  return check(await supabase.rpc('household_recipe_ratings')) as HouseholdRating[]
+}
+
 export async function recipeDetail(id: string): Promise<RecipeDetail> {
   const detail = check(
     await supabase
