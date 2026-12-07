@@ -69,11 +69,8 @@ describe('bell entry', () => {
   it('names the dinner by how long ago it was', () => {
     expect(dinnerDay('2026-12-08', '2026-12-08')).toBe('I aften')
     expect(dinnerDay('2026-12-07', '2026-12-08')).toBe('I går')
-    expect(dinnerDay('2026-12-06', '2026-12-08')).toBe('Søndag')
-    expect(dinnerDay('2026-12-02', '2026-12-08')).toBe('Onsdag')
-  })
-  it('says last week when the weekday is the same as today', () => {
-    expect(dinnerDay('2026-12-01', '2026-12-08')).toBe('Sidste tirsdag')
+    expect(dinnerDay('2026-12-06', '2026-12-08')).toBe('Søn 6.')
+    expect(dinnerDay('2026-12-01', '2026-12-08')).toBe('Tir 1.')
   })
   it('opens the side when only the side is left', () => {
     expect(ratingTab(slot('2026-12-07', r(null), r(null)))).toBe('main')
