@@ -15,7 +15,7 @@ import { useVisualViewport, wideQuery } from './media'
 import { displayName, minutesText } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './shoppingLists'
-import type { Slot } from './types'
+import type { Dinner } from './types'
 const SLIDE_MS = 160
 const desktop = () => window.matchMedia(wideQuery).matches
 const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : tabNames[p.tab])
@@ -63,16 +63,16 @@ function UndoTail({ state, busy, onUndo }: { state: SimpleUndoState | { kind: 'k
   return null
 }
 
-function PlanCard({ change, slots, elsewhere, gone, busy, onUndo, onShow }: {
+function PlanCard({ change, dinners, elsewhere, gone, busy, onUndo, onShow }: {
   change: PlanChange
-  slots: Slot[]
+  dinners: Dinner[]
   elsewhere: boolean
   gone: boolean
   busy: boolean
   onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
   onShow: (day: number | null) => void
 }) {
-  const state = elsewhere || gone ? { kind: 'kept' as const, day: null } : undoState(change, slots)
+  const state = elsewhere || gone ? { kind: 'kept' as const, day: null } : undoState(change, dinners)
   const day = state.kind === 'undo' || (state.kind === 'kept' && state.day !== null) ? state.day : change.date ? dayNo(change.date) : null
   const side = change.part === 'side'
   const label = day !== null ? `${dayHeading(fromDayNo(day))}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : ''
@@ -162,7 +162,7 @@ function RecipeCards({ cards, onOpen }: { cards: RecipeCard[]; onOpen: (card: Re
 
 export type ChatProps = {
   place: ChatPlace
-  slots: Slot[]
+  dinners: Dinner[]
   items: ListItem[]
   household: Household
   busy: boolean
@@ -177,7 +177,7 @@ export type ChatProps = {
   onOpen?: () => void
 }
 
-export function Chat({ place, slots, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe, onOpen }: ChatProps) {
+export function Chat({ place, dinners, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe, onOpen }: ChatProps) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
@@ -350,7 +350,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
                       <PlanCard
                         key={`p-${c.date ?? n}-${c.part}`}
                         change={c}
-                        slots={slots}
+                        dinners={dinners}
                         elsewhere={!here}
                         gone={planId === null}
                         busy={busy || sending}

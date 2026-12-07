@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
 import { today as todayIn } from './dates'
 import { ratingEntries } from './ratingPrompt'
-import type { Slot } from './types'
+import type { Dinner } from './types'
 import { useLoaded } from './useLoaded'
 
 export function useMinute() {
@@ -36,7 +36,7 @@ export function useRatingPrompts(dinnerTime: string, version: unknown) {
     }
   }, [])
 
-  const data = useLoaded<{ dinners: Slot[]; dismissed: Set<string>; seen: Set<string> } | null>(() => api.ratingDinners(today), [today, version, tick], null)
+  const data = useLoaded<{ dinners: Dinner[]; dismissed: Set<string>; seen: Set<string> } | null>(() => api.ratingDinners(today), [today, version, tick], null)
 
   const dismiss = useCallback((dates: string[]) => {
     setDismissed((s) => union(s, dates))

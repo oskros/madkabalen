@@ -1,5 +1,5 @@
-import type { Slot } from './types'
-import { slotIds } from './plans'
+import type { Dinner } from './types'
+import { dinnerRecipeIds } from './plans'
 
 export type UndoChange = { part: 'main' | 'side'; recipe_id: string; from_id?: string | null }
 
@@ -9,14 +9,14 @@ export type UndoState =
   | { kind: 'changed' }
   | { kind: 'kept'; day: number }
 
-export function undoState(change: UndoChange, slots: Slot[]): UndoState {
-  const now = slots.find((s) => s[change.part]?.id === change.recipe_id)
+export function undoState(change: UndoChange, dinners: Dinner[]): UndoState {
+  const now = dinners.find((s) => s[change.part]?.id === change.recipe_id)
   const fromId = change.from_id ?? null
   if (now) {
     if (!fromId) return { kind: 'kept', day: now.day }
-    return slotIds(slots).includes(fromId) ? { kind: 'changed' } : { kind: 'undo', day: now.day }
+    return dinnerRecipeIds(dinners).includes(fromId) ? { kind: 'changed' } : { kind: 'undo', day: now.day }
   }
-  if (fromId && slots.some((s) => s[change.part]?.id === fromId)) return { kind: 'undone' }
+  if (fromId && dinners.some((s) => s[change.part]?.id === fromId)) return { kind: 'undone' }
   return { kind: 'changed' }
 }
 

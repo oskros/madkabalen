@@ -1,4 +1,4 @@
-import type { Recipe, Slot } from './types'
+import type { Recipe, Dinner } from './types'
 import { count } from './text'
 
 export type RetiredPart = { day: number; part: 'main' | 'side'; recipe: Recipe }
@@ -17,17 +17,17 @@ export function retiredText(r: Recipe | null | undefined): string | null {
   return reasonText[r.hidden_reason ?? ''] ?? 'Retten er taget ud af opskrifterne.'
 }
 
-export function retiredParts(slots: Slot[]): RetiredPart[] {
+export function retiredParts(dinners: Dinner[]): RetiredPart[] {
   const out: RetiredPart[] = []
-  for (const s of slots) {
+  for (const s of dinners) {
     if (s.main?.hidden) out.push({ day: s.day, part: 'main', recipe: s.main })
     if (s.side?.hidden) out.push({ day: s.day, part: 'side', recipe: s.side })
   }
   return out
 }
 
-export function withoutRetired<T extends { recipe_id: string }>(lines: T[], slots: Slot[]): T[] {
-  const ids = new Set(retiredParts(slots).map((h) => h.recipe.id))
+export function withoutRetired<T extends { recipe_id: string }>(lines: T[], dinners: Dinner[]): T[] {
+  const ids = new Set(retiredParts(dinners).map((h) => h.recipe.id))
   return ids.size ? lines.filter((l) => !ids.has(l.recipe_id)) : lines
 }
 

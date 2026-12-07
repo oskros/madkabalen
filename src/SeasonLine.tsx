@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import { seasonInPlan } from './planner'
-import type { Slot } from './types'
+import type { Dinner } from './types'
 
 let seasonNow: Promise<string[]> | null = null
 const loadSeasonNow = () =>
@@ -10,10 +10,10 @@ const loadSeasonNow = () =>
     return []
   }))
 
-export function SeasonLine({ slots }: { slots: Slot[] }) {
-  const hits = seasonInPlan(slots)
+export function SeasonLine({ dinners }: { dinners: Dinner[] }) {
+  const hits = seasonInPlan(dinners)
   const [now, setNow] = useState<string[]>([])
-  const planned = slots.some((s) => s.main)
+  const planned = dinners.some((s) => s.main)
 
   useEffect(() => {
     if (planned) loadSeasonNow().then(setNow)

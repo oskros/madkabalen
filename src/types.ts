@@ -25,12 +25,13 @@ export type Recipe = {
 }
 
 /** One dinner. `day` is `date` as a day number, for date arithmetic and as the dinner's key, since a household has one dinner per date. */
-export type Slot = {
+export type Dinner = {
   day: number
   date: string
   main: Recipe | null
   side: Recipe | null
-  locked: boolean
+  /** Behold: new suggestions leave this dinner alone. Stored as `plan_slots.locked`. */
+  kept: boolean
 }
 
 export type PlanSettings = {

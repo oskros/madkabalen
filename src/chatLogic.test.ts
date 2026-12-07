@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   budgetLeftPct, cleanMaxMinutes, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
   withoutOffSources,
-  type Day, type Dish, type Found, type RatingLine,
+  type Dinner, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
 import { addDays, today } from './dates'
 
@@ -18,7 +18,7 @@ describe('costMicroUsd', () => {
 })
 
 const dish = (id: string, host: string, veg = false): Dish => ({ id, name: `Ret ${id}`, host, minutes: 30, proteins: [], vegetarian: veg, vegan: false })
-const plan = (): Day[] => [
+const plan = (): Dinner[] => [
   { date: '2026-12-08', locked: true, main: dish('a', 'skagenfood.dk'), side: null },
   { date: '2026-12-09', locked: false, main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
   { date: '2026-12-11', locked: false, main: dish('c', 'valdemarsro.dk'), side: null },
@@ -264,7 +264,7 @@ describe('ratingsText', () => {
 })
 
 describe('dinner references', () => {
-  const day = (date: string): Day => ({ date, locked: false, main: null, side: null })
+  const day = (date: string): Dinner => ({ date, locked: false, main: null, side: null })
   const week = [day('2026-12-08'), day('2026-12-09'), day('2026-12-15')]
   const refs = (m: string) => dayRefs(m, week, '2026-12-08').map((r) => [r.text, r.dates])
   it('resolves weekdays, dates and relative days to the plan dates they can mean', () => {

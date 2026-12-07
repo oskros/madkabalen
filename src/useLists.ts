@@ -8,6 +8,7 @@ import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { capitalise } from './text'
+import { isReady } from './plans'
 import { lateMs, retryDelay, syncState } from './syncStatus'
 import type { ListUndoOp } from './chatUndo'
 
@@ -332,15 +333,15 @@ type FeedSource = { items: Item[]; dishOf: Map<number, string>; frozen: Set<stri
 
 export function usePlanFeed(plan: Plan, { items, dishOf, frozen, freezer, loaded }: FeedSource, onChange: () => void) {
   const planId = plan.id ?? null
-  const locked = plan.status === 'locked'
-  const slots = plan.slots
-  const dateOf = useMemo(() => new Map(slots.flatMap((s) => (s.date ? [[s.day, s.date] as const] : []))), [slots])
-  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf, dateOf, frozen, freezer) : null), [planId, locked, loaded, items, dishOf, dateOf, frozen, freezer])
+  const ready = isReady(plan)
+  const dinners = plan.dinners
+  const dateOf = useMemo(() => new Map(dinners.flatMap((s) => (s.date ? [[s.day, s.date] as const] : []))), [dinners])
+  const wanted = useMemo(() => (planId && ready && loaded ? planLines(planId, items, dishOf, dateOf, frozen, freezer) : null), [planId, ready, loaded, items, dishOf, dateOf, frozen, freezer])
   const signature = JSON.stringify(wanted)
   const changed = useRef(onChange)
   changed.current = onChange
   useEffect(() => {
-    if (!planId || (locked && !wanted)) return
+    if (!planId || (ready && !wanted)) return
     feed(planId, wanted).then((c) => c && changed.current()).catch((e) => console.error(e))
-  }, [planId, locked, signature])
+  }, [planId, ready, signature])
 }
