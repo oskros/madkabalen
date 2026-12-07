@@ -20,6 +20,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Sortér efter butik er erstattet af Gruppér efter.
 - Forslag kommer fra lister af samme type.
 - Listerne viser kun status, når noget er galt, fx offline.
+- Opskrifter viser billedet stort øverst, og bedømmelsen står under fremgangsmåden.
 
 ### Rettet
 - Listerne genopretter forbindelsen selv og henter ændringer, du gik glip af.
