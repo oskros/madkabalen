@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ahead, displayName, host, startWhen, timeText } from './recipeText'
+import { ahead, displayName, host, prePrepText, startWhen, timeText } from './recipeText'
 import type { Recipe } from './types'
 
 describe('recipe text', () => {
@@ -23,6 +23,14 @@ describe('recipe text', () => {
     expect(ahead(1440)).toBe('Dagen før')
     expect(ahead(2880)).toBe('2 dage før')
     expect(startWhen(720)).toBe('natten over')
+  })
+
+  it('labels a card that needs preparing ahead, and stays quiet otherwise', () => {
+    expect(prePrepText(1440)).toBe('Start dagen før')
+    expect(prePrepText(60)).toBe('Start 1 time før')
+    expect(prePrepText(0)).toBeNull()
+    expect(prePrepText(null)).toBeNull()
+    expect(prePrepText(undefined)).toBeNull()
   })
 
   it('counts passive time into the total', () => {

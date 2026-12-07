@@ -47,3 +47,7 @@ export function startWhen(m: number) {
   const a = ahead(m)
   return a.charAt(0).toLowerCase() + a.slice(1)
 }
+
+export function prePrepText(m: number | null | undefined) {
+  return m && m > 0 ? `Start ${startWhen(m)}` : null
+}

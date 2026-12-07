@@ -49,6 +49,8 @@
 .rcard-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 0.82rem; color: var(--muted); }
 .rcard-foot .time { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 .rcard-foot .time svg { width: 14px; height: 14px; }
+.rcard-foot .pre-prep-mark { width: 20px; height: 20px; box-shadow: 0 0 0 2px var(--beet-soft); }
+.rcard-foot .pre-prep-mark svg { width: 12px; height: 12px; }
 .rcard-foot .source { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 12rem; }
 .rcard-foot .stars-shown { margin-left: auto; }
 .rcard-type { flex: none; padding: 1px 8px; border-radius: 999px; background: var(--line); color: var(--ink); font-size: 0.76rem; font-weight: 600; }
