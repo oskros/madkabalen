@@ -1,10 +1,10 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
-import { costMicroUsd, NEIGHBOUR_DAYS, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap } from './logic.ts'
-import { converse, persist, Refused, type Neighbour, type SlotRow } from './agent.ts'
+import { NEIGHBOUR_DAYS, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
+import { converse, NEIGHBOURS_MAX, persist, Refused, SLOTS_MAX, TooLong, type Neighbour, type SlotRow } from './agent.ts'
 import type { Db } from './apptools.ts'
-import { DINNER_DEFAULT, fitChanges, MAX_TEXT, parseContext, storedContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
+import { DINNER_DEFAULT, fitChanges, MAX_BODY, MAX_TEXT, parseContext, readBody, storedContext, textList, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
 
@@ -28,17 +28,23 @@ Deno.serve(async (req) => {
   const json = jsonWith(cors)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (req.method !== 'POST') return json(405, { error: 'Kun POST.' })
-  if (Number(req.headers.get('Content-Length') ?? 0) > 4000) return json(413, { error: 'Beskeden er for lang.' })
+  if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json(413, { error: 'Beskeden er for lang.' })
   try {
     return await handle(req, cors, json)
   } catch (e) {
-    console.error('chat failed', e)
+    logError('chat failed', e)
     const f = failure(e)
     return json(f.status, { error: f.error })
   }
 })
 
+function logError(what: string, e: unknown) {
+  const err = (e && typeof e === 'object' ? e : {}) as { name?: unknown; code?: unknown; status?: unknown; message?: unknown }
+  console.error(what, String(err.code ?? err.status ?? err.name ?? ''), typeof err.message === 'string' ? err.message.slice(0, 300) : String(e).slice(0, 300))
+}
+
 function failure(e: unknown): { status: number; error: string } {
+  if (e instanceof TooLong) return { status: 422, error: 'Der er for meget at læse for Claude.' }
   if (e instanceof Refused) return { status: 422, error: 'Claude ville ikke svare på det. Prøv at skrive det anderledes.' }
   if (e instanceof Anthropic.RateLimitError) return { status: 503, error: 'Claude har travlt. Prøv igen om lidt.' }
   if (e instanceof Anthropic.AuthenticationError) return { status: 500, error: 'Claude er ikke sat op endnu.' }
@@ -67,9 +73,11 @@ async function handle(req: Request, cors: Cors, json: Reply) {
   if (householdError) return json(401, { error: 'Log ind igen.' })
   if (!household) return json(403, { error: 'Du er ikke med i en familie.' })
 
+  const raw = await readBody(req)
+  if (raw === null) return json(413, { error: 'Beskeden er for lang.' })
   let body: Record<string, unknown>
   try {
-    body = JSON.parse(await req.text())
+    body = JSON.parse(raw)
   } catch {
     return json(400, { error: 'Ugyldig besked.' })
   }
@@ -89,12 +97,12 @@ async function handle(req: Request, cors: Cors, json: Reply) {
       ctx.planId = null
     } else {
       planSettings = { ...(plan.settings ?? {}), freezer: plan.freezer ?? [] }
-      const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', ctx.planId).order('date')
+      const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', ctx.planId).order('date').limit(SLOTS_MAX)
       if (slotsError) throw slotsError
       slots = (slotRows ?? []) as SlotRow[]
       if (slots.length) {
         const { data: near, error: nearError } = await userDb.from('plan_slots').select('date, main_id').neq('plan_id', ctx.planId)
-          .gte('date', addDays(slots[0].date, -NEIGHBOUR_DAYS)).lte('date', addDays(slots[slots.length - 1].date, NEIGHBOUR_DAYS)).order('date')
+          .gte('date', addDays(slots[0].date, -NEIGHBOUR_DAYS)).lte('date', addDays(slots[slots.length - 1].date, NEIGHBOUR_DAYS)).order('date').limit(NEIGHBOURS_MAX)
         if (nearError) throw nearError
         neighbours = (near ?? []) as Neighbour[]
       }
@@ -137,7 +145,7 @@ async function handle(req: Request, cors: Cors, json: Reply) {
   }
   const settings = {
     ...planSettings,
-    avoid: [...new Set([...homeSettings.avoid, ...((planSettings.avoid as string[] | undefined) ?? [])])],
+    avoid: [...new Set([...textList(homeSettings.avoid), ...textList(planSettings.avoid)])],
     offSources: offSources(home?.source_weights),
     avoidGroups: homeSettings.avoid_groups,
     allergies: homeSettings.allergies,
@@ -156,19 +164,23 @@ async function handle(req: Request, cors: Cors, json: Reply) {
   const where = { context: ctx, userId, householdId: household as string, household: homeSettings, listName, recipe }
   const context = storedContext(ctx, recipe?.name ?? listName ?? null)
 
+  const recordUsage = async (u: Usage, cost: number) => {
+    try {
+      const { error } = await adminDb.rpc('record_llm_usage', {
+        p_user: userId, p_household: household, p_input: u.input, p_output: u.output, p_cache_read: u.cacheRead, p_cache_write: u.cacheWrite, p_cost: cost,
+      })
+      if (error) logError('usage not recorded', error)
+    } catch (e) {
+      logError('usage not recorded', e)
+    }
+  }
+
   const work = async (onStatus: (text: string) => void) => {
     const usage = { total: noUsage }
-    let result: { reply: string; changes: Change[]; extras: unknown[]; after: Snap[] | null }
-    try {
-      const out = await converse({ db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, where, onStatus })
-      if (ctx.planId) await persist(db, ctx.planId, out.week, out.changes)
-      result = { reply: out.reply, changes: out.changes, extras: out.extras, after: ctx.planId ? snapshot(out.week) : null }
-    } finally {
-      const { error } = await adminDb.rpc('record_llm_usage', {
-        p_user: userId, p_household: household, p_input: usage.total.input, p_output: usage.total.output,
-        p_cache_read: usage.total.cacheRead, p_cache_write: usage.total.cacheWrite, p_cost: costMicroUsd(usage.total),
-      })
-      if (error) console.error('usage not recorded', error)
+    const out = await converse({ db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, onUsage: recordUsage, where, onStatus })
+    if (ctx.planId) await persist(db, ctx.planId, out.week, out.changes)
+    const result: { reply: string; changes: Change[]; extras: unknown[]; after: Snap[] | null } = {
+      reply: out.reply, changes: out.changes, extras: out.extras, after: ctx.planId ? snapshot(out.week) : null,
     }
     const planChanges = result.changes.map((c) => ({ ...c, plan_id: ctx.planId }))
     const stored = fitChanges<unknown>([...planChanges, ...result.extras])
@@ -198,7 +210,7 @@ async function handle(req: Request, cors: Cors, json: Reply) {
           const res = await work((status) => send({ type: 'status', text: status }))
           send({ type: 'done', ...res })
         } catch (e) {
-          console.error('chat failed', e)
+          logError('chat failed', e)
           send({ type: 'error', error: failure(e).error, budget: await budgetOf(userDb).catch(() => null) })
         } finally {
           if (listening) {
