@@ -42,7 +42,7 @@ describe('sizedImage', () => {
 })
 
 describe('fillsSharply', () => {
-  const desktop = { width: 1000, height: 340 }
+  const desktop = { width: 1000, height: 420 }
   const phone = { width: 350, height: 197 }
 
   it('accepts an image that covers the box', () => {
@@ -53,6 +53,12 @@ describe('fillsSharply', () => {
   it('tolerates a little upscaling', () => {
     expect(fillsSharply({ width: 800, height: 450 }, desktop)).toBe(true)
     expect(fillsSharply({ width: 790, height: 450 }, desktop)).toBe(false)
+  })
+
+  it('rejects a photo that cover would crop to less than 60% of its height', () => {
+    expect(fillsSharply({ width: 1600, height: 1200 }, desktop)).toBe(false)
+    expect(fillsSharply({ width: 1600, height: 1067 }, desktop)).toBe(true)
+    expect(fillsSharply({ width: 1200, height: 1600 }, phone, 2)).toBe(false)
   })
 
   it('rejects a small image stretched across the banner', () => {

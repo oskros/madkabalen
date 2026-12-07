@@ -34,7 +34,15 @@ export function sizedImage(src: string, width = WIDTH): string {
 
 type Size = { width: number; height: number }
 
+export const minKept = 0.6
+
+export function keptByCover(natural: Size, box: Size): number {
+  const img = natural.width / natural.height
+  const frame = box.width / box.height
+  return Math.min(img / frame, frame / img)
+}
+
 export function fillsSharply(natural: Size, box: Size, dpr = 1): boolean {
   const need = Math.min(Math.max(dpr, 1), 2) * 0.8
-  return natural.width >= box.width * need && natural.height >= box.height * need
+  return natural.width >= box.width * need && natural.height >= box.height * need && keptByCover(natural, box) >= minKept
 }

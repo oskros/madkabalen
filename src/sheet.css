@@ -31,7 +31,7 @@
   .dish-photo-layers { transition: none; }
 }
 @media (min-width: 760px) {
-  .dish-photo { aspect-ratio: auto; height: clamp(220px, 34vh, 340px); margin-bottom: 20px; }
+  .dish-photo { aspect-ratio: auto; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
 }
 @supports (-moz-appearance: none) {
   .sheet-scroll { scrollbar-width: thin; }
