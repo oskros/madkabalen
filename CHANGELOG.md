@@ -48,6 +48,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Hakket oksekød, svinekød og kylling er egne varer på indkøbslisten.
 - Ingrediens-søgning viser først ingredienser, hvis navn passer.
 - Valgte filtre står på deres egen linje under søgefeltet, med en tydeligere Nulstil-knap.
+- Ikonet i browserfanen er større og har ikke længere en lys baggrund.
 
 ### Rettet
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
