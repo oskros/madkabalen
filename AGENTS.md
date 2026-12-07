@@ -30,3 +30,7 @@ To release:
    While on 0.x, a major-level change bumps minor; leaving 0.x for 1.0.0 is the owner's call, not a consequence of any single change.
    Set `version` in `package.json` and `package-lock.json` to X.Y.Z. `src/changelog.test.ts` fails if the newest release and the package version differ, or a release has no summary.
 5. Commit, push, and once the Pages deploy succeeds, tag it: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
+
+## Ingredient changes: carry shopping-list lines along
+
+Shopping-list lines from a locked madplan are matched to the plan by ingredient key. A migration that changes which ingredient a recipe line maps to (new ingredient, moved alias, merge) must rekey the `list_items` of plans that are still running, keeping `checked_at`, `have_at` and `pending`. Otherwise the app drops lines people marked as had and asks about them again as new.
