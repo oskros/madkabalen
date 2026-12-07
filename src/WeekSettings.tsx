@@ -40,24 +40,21 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply, title = 'Konfigurér madplan', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply }: {
   settings: Settings
   householdAvoid: string[]
   householdGroups: FoodGroup[]
   onClose: () => void
   onApply: (s: Settings) => void
-  title?: string
-  hint?: string
-  applyLabel?: string
 }) {
   const [s, set] = useState<Settings>(() => ({ ...forDiet(settings, householdGroups), avoid: [] }))
   return (
-    <Sheet onClose={onClose} title={title}>
-      <p className="hint">{hint}</p>
+    <Sheet onClose={onClose} title="Konfigurér madplan">
+      <p className="hint">Kun retter der ikke passer, byttes.</p>
       <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} />
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
+        <button className="btn primary" onClick={() => onApply(s)}>Gem</button>
       </div>
     </Sheet>
   )

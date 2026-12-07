@@ -41,10 +41,6 @@ export function frozenKeys(lines: FishLine[], dishOf: (recipeId: string) => stri
   return new Set([...ok].filter(([, v]) => v).map(([k]) => k))
 }
 
-export function thawRecipes(lines: FishLine[], keys: Set<string>): Set<string> {
-  return new Set(lines.filter((l) => l.name && keys.has(l.name)).map((l) => l.recipe_id))
-}
-
 // Raw meat and poultry a household buys in bulk or from a butcher and freezes itself. Cured, smoked and dried meat,
 // cold cuts keep for weeks in the fridge, so nobody plans a dinner around thawing them. Bacon is often bought in bulk and frozen.
 const keepsChilled = /skinke$|salami|pepperoni|chorizo|pancetta|guanciale|bresaola|prosciutto|parma|serrano|mortadella|nduja|ventricina|ventrèche|pastirma|pastrami|roastbeef|rullepølse|spegepølse|pålæg|postej|røget|spæk|sylte|saltkød|hamburgerryg|kassler|lardo|coppa|krydderi|suppe|fedt/

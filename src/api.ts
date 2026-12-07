@@ -163,22 +163,10 @@ export async function saveFreezer(planId: string, names: string[]) {
   check(await supabase.from('plans').update({ freezer: names }).eq('id', planId))
 }
 
-export class DateTaken extends Error {
-  constructor(readonly dates: string[]) {
-    super('En af dagene er optaget.')
-  }
-}
-
-export class DateLocked extends Error {
-  constructor() {
-    super('En af dagene ligger i en klar madplan. Ret i den først.')
-  }
-}
-
-export class DateSkipped extends Error {
-  constructor(readonly date: string) {
-    super('En af dagene er fri i en anden madplan.')
-  }
+const planErrors: Record<string, string> = {
+  MP409: 'En af dagene er optaget.',
+  MP423: 'En af dagene ligger i en klar madplan. Ret i den først.',
+  MP422: 'En af dagene er fri i en anden madplan.',
 }
 
 /** Saves the plan and its dinners in one go and gives back its id, or null when it has no dinners left and is gone. */
@@ -191,9 +179,8 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
     p_slots: plan.slots.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked })),
     p_replace: replace,
   })
-  if (res.error?.code === 'MP409') throw new DateTaken((res.error.details ?? '').split(',').filter(Boolean))
-  if (res.error?.code === 'MP423') throw new DateLocked()
-  if (res.error?.code === 'MP422') throw new DateSkipped(res.error.details ?? '')
+  const known = res.error && planErrors[res.error.code]
+  if (known) throw new Error(known)
   return check(res) as string | null
 }
 
@@ -432,10 +419,9 @@ export async function chat(context: ChatContext, text: string, onStatus: (text: 
   } catch {
     throw new ChatError(noAnswer, null)
   }
-  if (!res.ok || (res.headers.get('Content-Type') ?? '').includes('application/json')) {
+  if (!res.ok) {
     const body = await res.json().catch(() => null)
-    if (!res.ok || !body) throw new ChatError(body?.error ?? noAnswer, body?.budget ?? null)
-    return body as ChatResult
+    throw new ChatError(body?.error ?? noAnswer, body?.budget ?? null)
   }
   if (!res.body) throw new ChatError(noAnswer, null)
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()

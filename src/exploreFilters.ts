@@ -99,7 +99,3 @@ export function toQuery(f: Filters, text: string, household = false): BrowseQuer
     vegan: f.diet === 'vegansk',
   }
 }
-
-export function sameResults(a: Filters, b: Filters): boolean {
-  return JSON.stringify(toQuery(a, '')) === JSON.stringify(toQuery(b, ''))
-}

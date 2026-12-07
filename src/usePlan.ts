@@ -12,7 +12,7 @@ import type { Pools, Recipe, Settings, Slot } from './types'
 
 const contextDays = 14
 
-export function usePlans(householdId: string, householdRules: string[] = [], sourcesKey = '', groups: FoodGroup[] = []) {
+export function usePlans(householdId: string, householdRules: string[], sourcesKey: string, groups: FoodGroup[]) {
   const [plans, setPlans] = useState<Plan[]>([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)

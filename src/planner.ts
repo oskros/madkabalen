@@ -217,8 +217,6 @@ export function settingsRepairs(slots: Slot[], before: Settings, after: Settings
   return { mains, sides }
 }
 
-export const lockedCount = (slots: Slot[]) => slots.filter((s) => s.locked).length
-
 /** `context` holds other plans' dinners around this one: they count for variety and protein spacing but are never changed. */
 export function fillPlan(slots: Slot[], pools: Pools, settings: Settings, skip = new Set<string>(), context: Slot[] = []): Slot[] {
   const next: Slot[] = [...slots].sort((a, b) => a.day - b.day).map((s) => (s.locked ? s : { ...s, main: null, side: null }))

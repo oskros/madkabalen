@@ -128,8 +128,6 @@ export const APP_TOOLS = [
   },
 ]
 
-export const APP_TOOL_NAMES = new Set(APP_TOOLS.map((t) => t.name))
-
 type BrowseRow = {
   id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null; proteins: string[] | null; heroes?: string[] | null
   is_vegetarian: boolean | null; is_vegan: boolean | null; meal_type: string | null
