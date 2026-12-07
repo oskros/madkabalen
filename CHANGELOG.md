@@ -5,6 +5,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Ændret
+- Tydeligere knapper og valg i mørk tilstand.
+- Fravalg er røde med kryds, valg har flueben.
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
 - Sous-knappen er let hævet i stedet for at have et gult skær.
 - Infobokse er cremefarvede.

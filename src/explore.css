@@ -8,7 +8,7 @@
 .pill-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .pill {
   position: relative; display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 12px;
-  border-radius: 999px; border: 1px solid var(--line); background: var(--raised); font-size: 0.86rem; color: var(--muted);
+  border-radius: 999px; border: 1px solid var(--line); background: var(--control-bg); font-size: 0.86rem; color: var(--muted);
   transition: border-color 120ms, background-color 120ms;
 }
 .pill > span { white-space: nowrap; }
@@ -36,7 +36,7 @@
 
 .rcard {
   width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: 10px;
-  padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line);
+  padding: 14px 16px; border-radius: 12px; border: 1px solid var(--card-edge); box-shadow: var(--card-lift);
   background: var(--raised); color: var(--ink);
   transition: border-color 120ms, box-shadow 120ms;
 }
@@ -72,7 +72,7 @@
 .active-filters { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .active-chip {
   display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 8px 0 12px; border-radius: 999px;
-  border: 1px solid var(--line); background: var(--raised); color: var(--ink); font-size: 0.86rem; font-weight: 600;
+  border: 1px solid var(--line); background: var(--control-bg); color: var(--ink); font-size: 0.86rem; font-weight: 600;
 }
 .active-chip svg { width: 14px; height: 14px; color: var(--muted); }
 .active-filters .link-btn {

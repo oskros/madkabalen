@@ -210,7 +210,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
               <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
             </div>
             <div className="group group-pad group-search">
-              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} umbrellas fitKeyboard />
+              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, 20))} max={20} umbrellas fitKeyboard exclude />
             </div>
             {avoidFailed && <SaveError />}
 
@@ -337,7 +337,7 @@ function DietSettings({ household, onChange }: { household: H; onChange: () => v
           {foodGroups.map((g) => {
             const on = groups.includes(g.value)
             return (
-              <button key={g.value} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
+              <button key={g.value} className={`chip exclude${on ? ' on' : ''}`} aria-pressed={on} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
                 {g.label}
               </button>
             )
@@ -358,7 +358,7 @@ function Allergies({ household, onChange }: { household: H; onChange: () => void
           {allergies.map((a) => {
             const on = list.includes(a.value)
             return (
-              <button key={a.value} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => save(toggleAllergy(list, a.value))}>
+              <button key={a.value} className={`chip exclude${on ? ' on' : ''}`} aria-pressed={on} onClick={() => save(toggleAllergy(list, a.value))}>
                 {a.label}
               </button>
             )
