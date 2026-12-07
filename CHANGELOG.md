@@ -19,6 +19,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Kategori ligger under Filtre.
 - Filtre gælder først, når du trykker Vis.
 - Valgte ingredienser fjernes med krydset i Filtre.
+- Nyt bedømmelsesvindue.
 
 ## 0.14.0 - 2026-12-07
 

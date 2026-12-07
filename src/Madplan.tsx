@@ -17,6 +17,7 @@ import { listText } from './text'
 import { Sheet } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
+import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import type { Slot } from './types'
 import { listHash, planList } from './route'
@@ -29,7 +30,7 @@ import './madplan.css'
 
 const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
-type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' }
+type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { rate: number }
 
 export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
@@ -168,6 +169,11 @@ export function Madplan({ state, household, thaw = new Set(), openDinner, onOpen
             </div>
           </Sheet>
         )
+      })()}
+      {sheet && 'rate' in sheet && (() => {
+        const slot = find(sheet.rate)?.slot
+        if (!slot?.main) return null
+        return <RateSheet slot={slot} onClose={() => setSheet(null)} onRecipe={() => setSheet({ day: slot.day, tab: 'main' })} />
       })()}
       {sheet && 'tab' in sheet && (() => {
         const hit = find(sheet.day)
@@ -479,7 +485,7 @@ function DinnerCard({ slot: s, index: i, today, draft, busy, diet, prePrep, thaw
           {s.main?.rating != null && <StarsShown value={s.main.rating} />}
         </span>
         {past && s.main && s.main.rating == null && (
-          <button className="btn small rate-btn" onClick={() => onSheet({ day: s.day, tab: 'main' })}>Bedøm</button>
+          <button className="btn small rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
         )}
         {editable && (
           <span className="day-actions">

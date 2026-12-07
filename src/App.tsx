@@ -11,8 +11,8 @@ import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet } from './Notifications'
 import { NewsSheet, useNews } from './News'
 import { Madplan, type DinnerRequest } from './Madplan'
-import { ratingTab } from './ratingPrompt'
 import { useRatingPrompts } from './useRatingPrompts'
+import { RateSheet } from './RateSheet'
 import type { Slot } from './types'
 import { PlanFeeds } from './PlanFeeds'
 import { isOpenPlan } from './plans'
@@ -107,15 +107,23 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   }
   const ratings = useRatingPrompts(household.dinner_time, state.plans)
   const [openDinner, setOpenDinner] = useState<DinnerRequest | null>(null)
+  const [rating, setRating] = useState<Slot | null>(null)
   const openRating = (slot: Slot) => {
     setShowNotifs(false)
-    setOpenDinner({ day: slot.day, tab: ratingTab(slot) })
+    setRating(slot)
+  }
+  const openRecipe = (slot: Slot) => {
+    setOpenDinner({ day: slot.day, tab: 'main' })
     if (tab !== 'madplan') location.hash = '#madplan'
+  }
+  const dinnerOpened = () => {
+    setOpenDinner(null)
+    setRating(null)
   }
   return (
     <main className="app wide">
       <PlanFeeds plans={state.plans.filter((p) => isOpenPlan(p, today))} household={household} onChange={lists.reload} onThaw={setThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} thaw={thaw} openDinner={openDinner} onOpened={() => setOpenDinner(null)} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
@@ -130,6 +138,17 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
           onRate={openRating}
           onSkip={ratings.skip}
           onClose={() => setShowNotifs(false)}
+        />
+      )}
+      {rating && (
+        <RateSheet
+          slot={rating}
+          onClose={() => setRating(null)}
+          onSkip={() => {
+            ratings.skip(rating.date)
+            setRating(null)
+          }}
+          onRecipe={() => openRecipe(rating)}
         />
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}

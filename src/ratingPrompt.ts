@@ -36,5 +36,3 @@ export function dinnerDay(date: string, today: string): string {
   if (ago === 1) return 'I går'
   return dayHeading(date)
 }
-
-export const ratingTab = (slot: Slot): 'main' | 'side' => (slot.main?.rating == null || !slot.side ? 'main' : 'side')
