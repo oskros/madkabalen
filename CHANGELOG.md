@@ -12,7 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Klokken er større og tydeligere, og antallet af nye notifikationer står på den.
 - Kost-knapperne ligner resten af indstillingerne.
 - Infoteksterne for Kost, Allergier og Ekskluderede ingredienser siger det samme.
-- Forberedelse som iblødsætning står med tekst på dagen og øverst i opskriften.
+- Timeglasset står ved den ret, der skal forberedes, og forberedelsen står øverst i opskriften.
 
 ## 0.15.0 - 2026-12-07
 

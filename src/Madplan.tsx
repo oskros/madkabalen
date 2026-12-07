@@ -685,9 +685,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
   const cat = s.main ? categoryOf(s.main) : 'other'
   const when = s.date === today ? 'I aften' : null
   const label = shortDate(s.date)
-  const prep = ([['Retten', s.main], ['Tilbehøret', s.side]] as const).filter(([, r]) => r && prePrep[r.id])
-  const thawing = !past && [s.main, s.side].some((r) => r && !r.hidden && thaw.has(r.id))
-  const prepText = [...(thawing ? [thawText] : []), ...prep.map(([what, r]) => `${what}: start ${startWhen(prePrep[r!.id])}`)].join('. ')
+  const prepOf = (r: Recipe) => [...(!past && !r.hidden && thaw.has(r.id) ? [thawText] : []), ...(prePrep[r.id] ? [`Start ${startWhen(prePrep[r.id])}`] : [])].join('. ')
   const drags = movable && !past
   return (
     <li
@@ -708,14 +706,14 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           <>
             <button className="dish" onClick={() => onSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
             {s.main.rating != null && <span className="dish-rating"><StarsShown value={s.main.rating} /></span>}
-            <DishMeta recipe={s.main} />
+            <DishMeta recipe={s.main} prep={prepOf(s.main)} />
             {s.side ? (
               <div className="side-row">
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
                   <span className="side-plus" aria-hidden="true"><Plus /></span><span className="side-label">Tilbehør</span>{displayName(s.side.name)}
                 </button>
                 {s.side.rating != null && <StarsShown value={s.side.rating} />}
-                <DishMeta recipe={s.side} />
+                <DishMeta recipe={s.side} prep={prepOf(s.side)} />
                 {editable && (
                   <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør ${label}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
                     <Close />
@@ -747,10 +745,8 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           </>
         )}
       </div>
-      {(prepText || (past && needsRating(s)) || editable) && <div className="day-foot">
-        <span className="meta">
-          {prepText && <span className="pre-prep-mark"><Hourglass />{prepText}</span>}
-        </span>
+      {((past && needsRating(s)) || editable) && <div className="day-foot">
+        <span className="meta" />
         {past && needsRating(s) && (
           <button className="btn small rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
         )}
@@ -775,14 +771,15 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
   )
 }
 
-function DishMeta({ recipe }: { recipe: Recipe }) {
+function DishMeta({ recipe, prep }: { recipe: Recipe; prep: string }) {
   const time = minutes(recipe)
   const source = host(recipe.source_url)
-  if (!time && !source) return null
+  if (!time && !source && !prep) return null
   return (
     <span className="meta dish-meta">
       {time && <span className="time"><Clock />{time}</span>}
       {source && <span className="source">{source}</span>}
+      {prep && <span className="pre-prep-mark" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
     </span>
   )
 }
