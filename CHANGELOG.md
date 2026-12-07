@@ -35,7 +35,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser forslag øverst: hurtige retter, retter i sæson og jeres favoritter.
 
 ### Ændret
-- Sæsonlinjen under madplanen siger nu, at den gælder planens retter.
+- Sæsonlinjen viser altid, hvad der er i sæson, og hvad af det madplanen bruger.
 - Familiens navn står nu over feltet som Familienavn.
 - Tider rundes op til nærmeste 5 minutter.
 - Madplanens overskrift viser kun datoer, og Forslag indtil den er klar.

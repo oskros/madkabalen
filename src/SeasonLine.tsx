@@ -13,17 +13,17 @@ const loadSeasonNow = () =>
 export function SeasonLine({ slots }: { slots: Slot[] }) {
   const hits = seasonInPlan(slots)
   const [now, setNow] = useState<string[]>([])
-  const empty = hits.length === 0 && slots.some((s) => s.main)
+  const planned = slots.some((s) => s.main)
 
   useEffect(() => {
-    if (empty) loadSeasonNow().then(setNow)
-  }, [empty])
+    if (planned) loadSeasonNow().then(setNow)
+  }, [planned])
 
-  if (hits.length > 0) return <p className="basket">I sæson i planen: <strong>{hits.join(', ')}</strong></p>
-  if (!empty || now.length === 0) return null
+  if (!planned || (now.length === 0 && hits.length === 0)) return null
   return (
     <p className="basket">
-      Intet i sæson i planen. I sæson nu: <strong>{now.join(', ')}</strong>
+      {now.length > 0 && <>I sæson nu: <strong>{now.join(', ')}</strong>. </>}
+      I planen: {hits.length > 0 ? <strong>{hits.join(', ')}</strong> : 'ingen'}.
     </p>
   )
 }
