@@ -7,6 +7,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 ### Ændret
 - Nyt app-ikon: en gryde med damp.
 - Høje opskriftsbilleder beskæres ikke længere; hele retten kan ses.
+- På computer vises høje opskriftsbilleder ved siden af opskriften.
 - På computer åbner notifikationer under klokken.
 - Middage kan bedømmes fra Madplan i en uge; ældre fra Tidligere planer.
 

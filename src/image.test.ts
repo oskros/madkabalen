@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillsSharply, sizedImage } from './image'
+import { fillsSharply, isPortrait, sizedImage } from './image'
 
 const params = (u: string) => Object.fromEntries(new URL(u).searchParams)
 
@@ -74,5 +74,25 @@ describe('fillsSharply', () => {
     expect(fillsSharply({ width: 560, height: 316 }, phone, 3)).toBe(true)
     expect(fillsSharply({ width: 280, height: 158 }, phone, 0.5)).toBe(true)
     expect(fillsSharply({ width: 270, height: 158 }, phone, 0.5)).toBe(false)
+  })
+})
+
+describe('isPortrait', () => {
+  it('accepts clearly tall photos', () => {
+    expect(isPortrait({ width: 900, height: 1200 })).toBe(true)
+    expect(isPortrait({ width: 800, height: 1000 })).toBe(true)
+  })
+
+  it('keeps square and nearly square photos in the banner', () => {
+    expect(isPortrait({ width: 1000, height: 1000 })).toBe(false)
+    expect(isPortrait({ width: 960, height: 1000 })).toBe(false)
+  })
+
+  it('rejects wide photos', () => {
+    expect(isPortrait({ width: 1600, height: 900 })).toBe(false)
+  })
+
+  it('rejects unknown dimensions', () => {
+    expect(isPortrait({ width: 0, height: 0 })).toBe(false)
   })
 })
