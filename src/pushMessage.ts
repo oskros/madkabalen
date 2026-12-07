@@ -1,6 +1,8 @@
 export type PushMessage = { title: string; body?: string; url: string; tag?: string }
 
-const safeHash = /^#(madplan|lister)(\/[\w-]+)?$/
+const appHash = /^#(madplan|lister)(\/[\w-]+)?$/
+
+export const safeHash = (h: unknown): string => (typeof h === 'string' && appHash.test(h) ? h : '#madplan')
 
 export function pushMessage(text: string | undefined): PushMessage {
   try {
@@ -8,7 +10,7 @@ export function pushMessage(text: string | undefined): PushMessage {
     return {
       title: typeof m.title === 'string' && m.title ? m.title : 'Madplan',
       body: typeof m.body === 'string' ? m.body : undefined,
-      url: typeof m.url === 'string' && safeHash.test(m.url) ? m.url : '#madplan',
+      url: safeHash(m.url),
       tag: typeof m.tag === 'string' ? m.tag : undefined,
     }
   } catch {

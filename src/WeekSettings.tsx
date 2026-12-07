@@ -16,12 +16,9 @@ const dietFields = [
 ] as const
 
 export function settingsSummary(settings: Settings): string {
-  const summary = [
+  return [
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen grænse',
     ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
-  ].join(', ')
-  return [
-    summary,
     ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
   ].join(', ')
 }

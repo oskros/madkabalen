@@ -1,6 +1,6 @@
 import real from '../CHANGELOG.md?raw'
 import { describe, expect, it } from 'vitest'
-import { boldParts, compareVersions, newsNotice, parseChangelog, unseen } from './changelog'
+import { boldParts, compareVersions, newsNotice, parseChangelog } from './changelog'
 
 const md = `# Ændringer
 
@@ -39,12 +39,6 @@ describe('changelog', () => {
   it('compares versions by number, not text', () => {
     expect(compareVersions('0.10.0', '0.9.1')).toBeGreaterThan(0)
     expect(compareVersions('1.0.0', '1.0.0')).toBe(0)
-  })
-  it('shows only releases newer than the one last seen', () => {
-    const r = parseChangelog(md)
-    expect(unseen(r, '0.6.0').map((x) => x.version)).toEqual(['0.7.0'])
-    expect(unseen(r, '0.7.0')).toEqual([])
-    expect(unseen(r, null)).toHaveLength(2)
   })
   it('keeps the newest release under the bell, read once seen, until dismissed', () => {
     const r = parseChangelog(md)

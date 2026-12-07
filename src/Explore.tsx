@@ -4,7 +4,7 @@ import * as api from './api'
 import type { BrowseQuery, Household } from './api'
 import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
-import { IngredientSearch, ingredientName } from './IngredientSearch'
+import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
@@ -128,7 +128,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       .finally(() => setLoadingMore(false))
   }
 
-  const active = activeFilters(applied, defaultType, ingredientName)
+  const active = activeFilters(applied, defaultType)
   const notice = allergyNotice(household, byDiet)
   const discard = useCallback(() => setDraft(null), [])
   const apply = () => {
@@ -184,7 +184,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         </div>
         <div className="filter-actions">
           <button className="btn" onClick={() => setDraft((d) => d && resetFilters(d, defaultType))}
-            disabled={activeFilters(draft, defaultType, ingredientName).length === 0}>Nulstil</button>
+            disabled={activeFilters(draft, defaultType).length === 0}>Nulstil</button>
           <button className="btn primary" onClick={apply}>
             {!draftReady ? <><Loader />Søger…</> : draftTotal === null ? 'Vis opskrifter' : `Vis ${countText(draftTotal)}`}
           </button>

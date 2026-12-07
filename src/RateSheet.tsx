@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import * as api from './api'
 import { categoryIcon } from './CategoryBadge'
 import { categoryOf } from './category'
@@ -6,7 +6,7 @@ import { dateLabel } from './dates'
 import { sizedImage } from './image'
 import { boardRows } from './ratings'
 import { displayName } from './recipeText'
-import { BoardItem, MyReview, useIsAdmin, useMyReview, useReviews, type MyReviewState } from './Reviews'
+import { BoardItem, MyReview, useIsAdmin, useMyReview, useReviews } from './Reviews'
 import { Sheet } from './Sheet'
 import type { Recipe, Slot } from './types'
 import './rateSheet.css'
@@ -34,16 +34,20 @@ function Thumb({ recipe }: { recipe: Recipe }) {
 
 const OTHERS_SHOWN = 2
 
-function RateDish({ recipe, side, onState, onAll }: {
+function useDishReview(recipe: Recipe | null) {
+  const { rows, reload } = useReviews(recipe?.id ?? null)
+  const review = useMyReview(recipe?.id ?? '', rows, reload)
+  return { rows, reload, review }
+}
+
+type DishReview = ReturnType<typeof useDishReview>
+
+function RateDish({ recipe, side, rows, reload, review, onAll }: DishReview & {
   recipe: Recipe
   side: boolean
-  onState: (id: string, review: MyReviewState | null) => void
   onAll: () => void
 }) {
-  const { rows, reload } = useReviews(recipe.id)
-  const review = useMyReview(recipe.id, rows, reload)
   const admin = useIsAdmin()
-  useEffect(() => onState(recipe.id, rows ? review : null))
   const name = displayName(recipe.name)
   const others = rows ? boardRows(rows) : []
   const now = new Date()
@@ -73,16 +77,11 @@ export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
   onSkip?: () => void
   onRecipe: (side?: boolean) => void
 }) {
-  const dishes = [slot.main, slot.side].filter((r): r is Recipe => r !== null)
-  const states = useRef<Record<string, MyReviewState | null>>({})
-  const [, render] = useState(0)
-  const onState = (id: string, review: MyReviewState | null) => {
-    const before = states.current[id]
-    states.current[id] = review
-    const sig = (r: MyReviewState | null | undefined) => r ? `${r.mode}:${r.ready}:${r.busy}:${r.failed}:${Boolean(r.mine)}` : ''
-    if (sig(before) !== sig(review)) render((n) => n + 1)
-  }
-  const reviews = dishes.map((r) => states.current[r.id]).filter((r): r is MyReviewState => Boolean(r))
+  const main = useDishReview(slot.main)
+  const side = useDishReview(slot.side)
+  const dishes = [{ recipe: slot.main, side: false, ...main }, { recipe: slot.side, side: true, ...side }]
+    .filter((d): d is DishReview & { recipe: Recipe; side: boolean } => d.recipe !== null)
+  const reviews = dishes.filter((d) => d.rows).map((d) => d.review)
   const toSend = reviews.filter((r) => r.mode === 'compose' && r.ready)
   const busy = reviews.some((r) => r.busy)
   const allPosted = reviews.length === dishes.length && reviews.every((r) => r.mine)
@@ -91,8 +90,8 @@ export function RateSheet({ slot, onClose, onSkip, onRecipe }: {
     <Sheet onClose={onClose} title="Bedøm aftensmaden" className="rate-sheet">
       <p className="rate-date">{dateLabel(slot.date)}</p>
       <ul className="rate-dishes">
-        {dishes.map((r) => (
-          <RateDish key={r.id} recipe={r} side={r === slot.side} onState={onState} onAll={() => onRecipe(r === slot.side)} />
+        {dishes.map((d) => (
+          <RateDish key={d.recipe.id} {...d} onAll={() => onRecipe(d.side)} />
         ))}
       </ul>
       <div className="actions sheet-actions rate-actions">

@@ -1,4 +1,5 @@
 import type { BrowseQuery, Household } from './api'
+import { capitalise } from './text'
 
 export type Diet = '' | 'vegetar' | 'vegansk'
 
@@ -27,12 +28,10 @@ export function resetFilters(f: Filters, defaultType: string): Filters {
   return { ...initialFilters(defaultType), sort: f.sort }
 }
 
-const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-export function activeFilters(f: Filters, defaultType: string, ingredientName: (v: string) => string): ActiveFilter[] {
+export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
   return [
     ...(f.mealType !== defaultType ? [{ key: 'type' as const, label: mealLabel[f.mealType] ?? 'Alle' }] : []),
-    ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: ingredientName(i) })),
+    ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: capitalise(i) })),
     ...(f.diet ? [{ key: 'diet' as const, label: dietLabel[f.diet] }] : []),
     ...(f.dish ? [{ key: 'dish' as const, label: capitalise(f.dish) }] : []),
     ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),

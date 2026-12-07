@@ -1,25 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
 
-const name = (v: string) => v.toUpperCase()
 const full: Filters = { mealType: 'main', ingredients: ['løg', 'ris'], diet: 'vegetar', dish: 'risotto', source: 'valdemarsro.dk', maxMinutes: 30, sort: 'time' }
 
 describe('activeFilters', () => {
   it('counts nothing for the defaults', () => {
-    expect(activeFilters(initialFilters(''), '', name)).toEqual([])
-    expect(activeFilters(initialFilters('main'), 'main', name)).toEqual([])
+    expect(activeFilters(initialFilters(''), '')).toEqual([])
+    expect(activeFilters(initialFilters('main'), 'main')).toEqual([])
   })
 
   it('counts a category other than the default, and every other filter', () => {
-    expect(activeFilters(full, '', name).map((a) => a.label)).toEqual(['Aftensmad', 'LØG', 'RIS', 'Vegetar', 'Risotto', 'valdemarsro.dk', 'Højst 30 min'])
+    expect(activeFilters(full, '').map((a) => a.label)).toEqual(['Aftensmad', 'Løg', 'Ris', 'Vegetar', 'Risotto', 'valdemarsro.dk', 'Højst 30 min'])
   })
 
   it('labels a cleared category in a picker that defaults to dinner', () => {
-    expect(activeFilters({ ...initialFilters('main'), mealType: '' }, 'main', name)).toEqual([{ key: 'type', label: 'Alle' }])
+    expect(activeFilters({ ...initialFilters('main'), mealType: '' }, 'main')).toEqual([{ key: 'type', label: 'Alle' }])
   })
 
   it('ignores sort', () => {
-    expect(activeFilters({ ...initialFilters(''), sort: 'name' }, '', name)).toEqual([])
+    expect(activeFilters({ ...initialFilters(''), sort: 'name' }, '')).toEqual([])
   })
 })
 
