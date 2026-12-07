@@ -412,7 +412,7 @@ export type PlanLine = {
 }
 
 // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
-const vague = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'krydderier', 'dressing', 'topping', 'pynt'])
+const vague = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'hakket kød', 'krydderier', 'dressing', 'topping', 'pynt'])
 
 function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<number, string>): string {
   const dated = [...days].sort((a, b) => a - b).filter((d) => dateOf.has(d))

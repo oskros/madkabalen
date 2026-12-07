@@ -43,6 +43,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tryk hvor som helst på en nyhed for at læse den.
 - Teksterne siger madplan i stedet for plan.
 - Fanerne Lister og Madplan åbner den side, du sidst så.
+- Hakket oksekød, svinekød og kylling er egne varer på indkøbslisten.
 
 ## 0.14.0 - 2026-12-07
 
