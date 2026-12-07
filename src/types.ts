@@ -23,6 +23,7 @@ export type Recipe = {
 
 export type Slot = {
   day: number
+  date?: string
   main: Recipe | null
   side: Recipe | null
   locked: boolean
