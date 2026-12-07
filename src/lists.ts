@@ -1,5 +1,5 @@
 import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item } from './grocery'
-import { frozenSuffix, isFrozenName } from './frozen'
+import { freezerSuffix, frozenSuffix, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
 import { capitalise, formatAmount, listText } from './text'
@@ -422,10 +422,12 @@ function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<numbe
 }
 
 /** `days` in the items, `dishOf` and `dateOf` are keyed by the dinner's day number. */
-export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
+/** `frozen` holds fish to buy frozen, `freezer` meat the household takes from its own freezer; both keep their line, marked. */
+export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set(), freezer: Set<string> = new Set()): PlanLine[] {
   return items.map((i) => {
     const first = [...i.days].sort((a, b) => a - b)[0]
-    const name = frozen.has(i.key) ? `${capitalise(i.name.slice(0, 120 - frozenSuffix.length))}${frozenSuffix}` : capitalise(i.name.slice(0, 120))
+    const suffix = frozen.has(i.key) ? frozenSuffix : freezer.has(i.key) ? freezerSuffix : ''
+    const name = `${capitalise(i.name.slice(0, 120 - suffix.length))}${suffix}`
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(i.key, amounts)
     const single = amounts.length === 1 ? amounts[0] : null

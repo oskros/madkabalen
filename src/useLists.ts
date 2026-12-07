@@ -328,12 +328,12 @@ async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean>
   return r.insert.length + r.update.length + r.remove.length > 0
 }
 
-export function usePlanFeed(plan: Plan | null, items: Item[], dishOf: Map<number, string>, frozen: Set<string>, loaded: boolean, past: boolean, onChange: () => void) {
+export function usePlanFeed(plan: Plan | null, items: Item[], dishOf: Map<number, string>, frozen: Set<string>, freezer: Set<string>, loaded: boolean, past: boolean, onChange: () => void) {
   const planId = plan?.id ?? null
   const locked = plan?.status === 'locked'
   const slots = plan?.slots
   const dateOf = useMemo(() => new Map((slots ?? []).flatMap((s) => (s.date ? [[s.day, s.date] as const] : []))), [slots])
-  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf, dateOf, frozen) : null), [planId, locked, loaded, items, dishOf, dateOf, frozen])
+  const wanted = useMemo(() => (planId && locked && loaded ? planLines(planId, items, dishOf, dateOf, frozen, freezer) : null), [planId, locked, loaded, items, dishOf, dateOf, frozen, freezer])
   const signature = JSON.stringify(wanted)
   const changed = useRef(onChange)
   changed.current = onChange

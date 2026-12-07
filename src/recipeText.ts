@@ -1,3 +1,4 @@
+import { listText } from './text'
 import type { Recipe } from './types'
 
 export function displayName(name: string) {
@@ -36,7 +37,7 @@ function duration(m: number) {
   return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
 }
 
-export const thawText = 'Tø fisken op natten over'
+export const thawText = (names: string[]) => `Tø ${listText(names)} op natten over`
 
 export function ahead(m: number) {
   if (m === 720) return 'Natten over'

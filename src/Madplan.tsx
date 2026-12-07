@@ -31,6 +31,7 @@ import { overviewHash, overviewParam, overviewRows, planHash, planView, type Ove
 import { dayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
+import { FreezerLine, FreezerSheet, useFreezerMeat } from './Freezer'
 import './lists.css'
 import './madplan.css'
 
@@ -42,13 +43,13 @@ export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
-export function Madplan({ state, household, open: param, shopping = [], pending = [], thaw = new Set(), openDinner, onOpened, onChatPlan }: {
+export function Madplan({ state, household, open: param, shopping = [], pending = [], thaw = new Map(), openDinner, onOpened, onChatPlan }: {
   state: PlansState
   household: Household
   open?: string
   shopping?: ListItem[]
   pending?: Slot[]
-  thaw?: Set<string>
+  thaw?: Map<string, string[]>
   openDinner?: DinnerRequest | null
   onOpened?: () => void
   onChatPlan?: ChatPlanReport
@@ -226,6 +227,7 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
         <PlanGroup
           key={shown.id ?? 'new'}
           plan={shown}
+          household={household}
           state={state}
           today={today}
           eaten={eaten}
@@ -344,7 +346,7 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
               </>
             )}
             household={household}
-            thaw={!past && thaw.has(recipe.id)}
+            thaw={past ? undefined : thaw.get(recipe.id)}
             ready={plan.status === 'locked' || past}
             editable={editable}
             kept={slot.locked}
@@ -500,12 +502,13 @@ function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {
   }, [loaded, open, today])
 }
 
-function PlanGroup({ plan, state, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
+function PlanGroup({ plan, household, state, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
   plan: Plan
+  household: Household
   state: PlansState
   today: string
   eaten: boolean
-  thaw: Set<string>
+  thaw: Map<string, string[]>
   prePrep: Record<string, number>
   flash: number | null
   closed: boolean
@@ -544,6 +547,14 @@ function PlanGroup({ plan, state, today, eaten, thaw, prePrep, flash, closed, on
       return !refused
     },
   )
+  const freezer = useFreezerMeat(plan, household)
+  const [askFreezer, setAskFreezer] = useState(false)
+  const [freezerOpen, setFreezerOpen] = useState(false)
+  useEffect(() => {
+    if (!askFreezer || !ready || !freezer.loaded) return
+    setAskFreezer(false)
+    if (freezer.meat.length) setFreezerOpen(true)
+  }, [askFreezer, ready, freezer.loaded, freezer.meat.length])
   const dragClass = (date: string) => !drag ? '' : date === drag.from ? ' dragging' : date === drag.to ? ' drop-target' : drag.ok.has(date) ? ' drop-ok' : ' drop-no'
 
   return (
@@ -556,6 +567,14 @@ function PlanGroup({ plan, state, today, eaten, thaw, prePrep, flash, closed, on
         </div>
       </header>
 
+      {ready && !closed && plan.id && freezer.meat.length > 0 && (
+        <section className="plan-tools" aria-label="Fra fryseren">
+          <FreezerLine chosen={freezer.chosen} onOpen={() => setFreezerOpen(true)} />
+        </section>
+      )}
+      {freezerOpen && plan.id && (
+        <FreezerSheet meat={freezer.meat} chosen={plan.freezer ?? []} onChange={(names) => state.setFreezer(plan.id!, names)} onClose={() => setFreezerOpen(false)} />
+      )}
       {draft && plan.id && (
         <section className="plan-tools" aria-label="Madplanen">
           <SettingsLine settings={plan.settings} onOpen={() => onSheet({ settings: plan.id! })} />
@@ -653,7 +672,7 @@ function PlanGroup({ plan, state, today, eaten, thaw, prePrep, flash, closed, on
       {draft && plan.id && (
         <div className="actions week-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
-          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Madplanen er klar</button>
+          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')?.then((ok) => ok && setAskFreezer(true))} disabled={busy || plan.slots.some((s) => !s.main)}>Madplanen er klar</button>
         </div>
       )}
       {draft && plan.id && (
@@ -678,7 +697,7 @@ function DinnerCard({ slot: s, today, eaten, draft, busy, diet, prePrep, thaw, s
   busy: boolean
   diet: Diet | undefined
   prePrep: Record<string, number>
-  thaw: Set<string>
+  thaw: Map<string, string[]>
   swapped: boolean
   flash: boolean
   movable: boolean
@@ -692,7 +711,7 @@ function DinnerCard({ slot: s, today, eaten, draft, busy, diet, prePrep, thaw, s
   const cat = s.main ? categoryOf(s.main) : 'other'
   const when = s.date === today && !past ? 'I aften' : null
   const label = shortDate(s.date)
-  const prepOf = (r: Recipe) => [...(!past && !r.hidden && thaw.has(r.id) ? [thawText] : []), ...(prePrep[r.id] ? [`Start ${startWhen(prePrep[r.id])}`] : [])].join('. ')
+  const prepOf = (r: Recipe) => [...(!past && !r.hidden && thaw.has(r.id) ? [thawText(thaw.get(r.id)!)] : []), ...(prePrep[r.id] ? [`Start ${startWhen(prePrep[r.id])}`] : [])].join('. ')
   const drags = movable && !past
   return (
     <li

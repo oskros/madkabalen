@@ -13,7 +13,8 @@ import type { ChatContext, ListChange, RecipeCard, SettingChange, StoredContext 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
-export type Plan = { id: string | null; status: PlanStatus; settings: Settings; slots: Slot[] }
+/** `freezer` holds the meat ingredients the household takes from its own freezer for this plan. */
+export type Plan = { id: string | null; status: PlanStatus; settings: Settings; slots: Slot[]; freezer?: string[] }
 export type RecipeDetail = {
   id: string
   name: string
@@ -102,7 +103,7 @@ function withDefaults(saved: Partial<Settings> | null | undefined, dinners?: num
 }
 
 type SlotRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
-type PlanRow = { id: string; status: PlanStatus; settings: Partial<Settings> | null }
+type PlanRow = { id: string; status: PlanStatus; settings: Partial<Settings> | null; freezer: string[] | null }
 
 async function plansFrom(planRows: PlanRow[], slotRows: SlotRow[]): Promise<Plan[]> {
   const cards = await recipeCards([...new Set(slotRows.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))])
@@ -113,6 +114,7 @@ async function plansFrom(planRows: PlanRow[], slotRows: SlotRow[]): Promise<Plan
         id: p.id,
         status: p.status,
         settings: withDefaults(p.settings, rows.length),
+        freezer: p.freezer ?? [],
         slots: rows.map((s) => ({
           day: dayNo(s.date),
           date: s.date,
@@ -130,7 +132,7 @@ const slotColumns = 'plan_id, date, main_id, side_id, locked'
 async function plansById(ids: string[]): Promise<Plan[]> {
   if (!ids.length) return []
   const [plans, slots] = await Promise.all([
-    supabase.from('plans').select('id, status, settings').in('id', ids),
+    supabase.from('plans').select('id, status, settings, freezer').in('id', ids),
     supabase.from('plan_slots').select(slotColumns).in('plan_id', ids).order('date'),
   ])
   return plansFrom(check(plans) as PlanRow[], check(slots) as SlotRow[])
@@ -154,6 +156,10 @@ export async function pastPlans(before: string, count: number): Promise<{ plans:
   const plans = await plansById(ids.slice(0, count))
   const order = new Map(ids.map((id, i) => [id, i]))
   return { plans: plans.sort((a, b) => order.get(a.id!)! - order.get(b.id!)!), more: ids.length > count }
+}
+
+export async function saveFreezer(planId: string, names: string[]) {
+  check(await supabase.from('plans').update({ freezer: names }).eq('id', planId))
 }
 
 export class DateTaken extends Error {

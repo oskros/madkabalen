@@ -3,7 +3,7 @@ import { InfoTitle, infoTitleId } from './InfoTitle'
 import { defaultOff, disablePush, enablePush, pushOff, pushState, savePushOff, type Kind, type PushState } from './push'
 
 const rows: { kind: Kind; title: string; info: string }[] = [
-  { kind: 'thaw', title: 'Tø fisk op', info: 'Aftenen før kl. 20.' },
+  { kind: 'thaw', title: 'Tø op', info: 'Fisk fra frost og kød fra fryseren, aftenen før kl. 20.' },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
   { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
   { kind: 'start', title: 'Madplanen starter', info: 'Dagen før kl. 18, hvis intet er købt.' },
@@ -18,7 +18,7 @@ const notes: Partial<Record<PushState, string>> = {
   blocked: 'Påmindelser er blokeret i browseren.',
 }
 
-export function Reminders({ frozenFish }: { frozenFish: boolean }) {
+export function Reminders() {
   const [state, setState] = useState<PushState | null>(null)
   const [off, setOff] = useState<Kind[]>(defaultOff)
   const [busy, setBusy] = useState(false)
@@ -73,7 +73,7 @@ export function Reminders({ frozenFish }: { frozenFish: boolean }) {
           />
         </div>
         {notes[state] && <p className="row reminder-note">{notes[state]}</p>}
-        {rows.filter((r) => r.kind !== 'thaw' || frozenFish).map((r) => (
+        {rows.map((r) => (
           <div key={r.kind} className={`row switch-line${on ? '' : ' locked'}`}>
             <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
             <input
