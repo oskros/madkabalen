@@ -53,3 +53,4 @@
 .info-btn { display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 .info-btn svg { width: 17px; height: 17px; }
 .info-btn[aria-expanded="true"] { color: var(--ink); }
+.hidden-name { min-width: 0; flex: 1; }

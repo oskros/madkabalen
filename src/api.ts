@@ -241,6 +241,11 @@ export async function hiddenForUs(recipeId: string): Promise<boolean> {
   return rows.length > 0
 }
 
+export async function hiddenRecipes(): Promise<{ id: string; name: string }[]> {
+  const rows = check(await supabase.from('household_hidden_recipes').select('recipe_id, recipes(name)').order('created_at', { ascending: false })) as unknown as { recipe_id: string; recipes: { name: string } | null }[]
+  return rows.map((r) => ({ id: r.recipe_id, name: r.recipes?.name ?? r.recipe_id }))
+}
+
 export async function setHidden(recipeId: string, hidden: boolean) {
   if (hidden) check(await supabase.from('household_hidden_recipes').upsert({ recipe_id: recipeId }, { onConflict: 'household_id,recipe_id', ignoreDuplicates: true }))
   else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))

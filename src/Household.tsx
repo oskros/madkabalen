@@ -9,6 +9,7 @@ import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
 import { useTimedValue } from './Toast'
+import { displayName } from './recipeText'
 import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
 
@@ -202,6 +203,8 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <FrozenFish household={household} onChange={onChange} />
 
             <Sources household={household} onChange={onChange} />
+
+            <HiddenRecipes />
           </section>
 
           <section id="s-appen" className="settings-section">
@@ -293,6 +296,39 @@ function FrozenFish({ household, onChange }: { household: H; onChange: () => voi
           <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby={infoTitleId('frozen')} aria-describedby={info ? infoTextId('frozen') : undefined} checked={on} onChange={(e) => save(e.target.checked)} />
         </label>
       </div>
+      {failed && <SaveError />}
+    </>
+  )
+}
+
+function HiddenRecipes() {
+  const [hidden, setHidden] = useState<{ id: string; name: string }[]>([])
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    api.hiddenRecipes().then(setHidden).catch(() => {})
+  }, [])
+  if (!hidden.length) return null
+  const show = (id: string) => {
+    setFailed(false)
+    setHidden((h) => h.filter((r) => r.id !== id))
+    api.setHidden(id, false).catch(() => {
+      setFailed(true)
+      api.hiddenRecipes().then(setHidden).catch(() => {})
+    })
+  }
+  return (
+    <>
+      <div className="group-head">
+        <InfoTitle id="hidden" heading title="Skjulte retter" info="Foreslås aldrig i madplanen eller chatten. Retterne findes stadig under Opskrifter." />
+      </div>
+      <ul className="group">
+        {hidden.map((r) => (
+          <li key={r.id} className="row">
+            <span className="hidden-name">{displayName(r.name)}</span>
+            <button type="button" className="btn small" onClick={() => show(r.id)}>Vis igen</button>
+          </li>
+        ))}
+      </ul>
       {failed && <SaveError />}
     </>
   )
