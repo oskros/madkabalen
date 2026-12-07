@@ -15,6 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Timeglasset står ved den ret, der skal forberedes, og forberedelsen står øverst i opskriften.
 - Aftenens ret gråtones to timer efter spisetid.
 - Påmindelser til samme middag på samme tid kommer som én notifikation.
+- Efter jeres kost hedder nu Skjul fravalgt kost.
 
 ## 0.15.0 - 2026-12-07
 
