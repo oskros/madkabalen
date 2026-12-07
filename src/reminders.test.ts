@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cookAt, cookMinutes, dueReminders, localMinutes, prepAt, dayNo, type Dinner, type Dish, type Input, type Person, type ThawLine } from '../supabase/functions/send-reminders/reminders'
+import { bundle, cookAt, cookMinutes, dueReminders, localMinutes, prepAt, dayNo, type Dinner, type Dish, type Input, type Person, type ThawLine } from '../supabase/functions/send-reminders/reminders'
 
 const signe: Person = { user_id: 'u1', household_id: 'h1', name: 'Signe', off: [], dinner_time: '18:00', frozen_fish: true }
 const mette: Person = { ...signe, user_id: 'u2', name: 'Mette' }
@@ -213,5 +213,20 @@ describe('list changes', () => {
   })
   it('names everyone who added', () => {
     expect(dueReminders(input({ list_changes: [{ ...change, n: 5, adders: ['Mette', 'Jens'] }] }), at)[0]).toMatchObject({ title: 'Mette og Jens tilføjede 5 varer til Indkøb', body: 'Mælk, Brød, Æg …' })
+  })
+})
+
+describe('bundle', () => {
+  it('merges reminders for the same dinner into one notification', () => {
+    const url = '#madplan/2026-12-08'
+    const out = bundle([
+      { user_id: 'u1', kind: 'thaw', ref: '2026-12-08', title: 'I morgen: Laks', body: 'Tø laks op.', url, tag: 'thaw-2026-12-08' },
+      { user_id: 'u1', kind: 'prep', ref: '2026-12-08/r2', title: 'I morgen: Spinat', body: 'Udblød kikærterne i vand.', url, tag: 'prep-2026-12-08-r2' },
+      { user_id: 'u2', kind: 'thaw', ref: '2026-12-08', title: 'I morgen: Laks', body: 'Tø laks op.', url, tag: 'thaw-2026-12-08' },
+    ])
+    expect(out.map((x) => [x.user_id, x.title, x.body])).toEqual([
+      ['u1', 'I morgen: Laks', 'Tø laks op.\nUdblød kikærterne i vand.'],
+      ['u2', 'I morgen: Laks', 'Tø laks op.'],
+    ])
   })
 })

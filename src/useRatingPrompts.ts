@@ -4,7 +4,7 @@ import { today as todayIn } from './dates'
 import { ratingEntries } from './ratingPrompt'
 import type { Slot } from './types'
 
-function useMinute() {
+export function useMinute() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60_000)
