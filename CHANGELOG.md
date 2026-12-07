@@ -24,7 +24,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Opskrifter viser billedet stort øverst, og bedømmelsen står under fremgangsmåden.
 
 ### Rettet
-- Bundmenuen går nu helt ud til højre kant på computer.
+- På computer stopper rullebjælken over bundmenuen, og bundmenuen går helt ud til kanten.
 - Listerne genopretter forbindelsen selv og henter ændringer, du gik glip af.
 
 ## 0.13.0 - 2026-12-07

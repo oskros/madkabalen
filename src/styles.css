@@ -97,7 +97,7 @@ a { color: inherit; }
 
 /* bottom bar */
 .bar {
-  position: fixed; left: 0; width: 100vw; bottom: 0; z-index: 10; box-sizing: border-box;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
   background: var(--bar);
   box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
   padding: 6px 20px calc(env(safe-area-inset-bottom) + 8px);
@@ -482,6 +482,12 @@ textarea { min-height: 96px; resize: vertical; }
 
 
 html { scrollbar-gutter: stable; }
+@media (min-width: 760px) {
+  html { overflow: hidden; scrollbar-gutter: auto; }
+  body { position: fixed; inset: 0 0 66px; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+  .app { min-height: 100%; padding-bottom: 32px; }
+  .pantry-actions { bottom: 0; }
+}
 .quiet-load { animation: fade 150ms 300ms both; }
 
 .chat-fab {
