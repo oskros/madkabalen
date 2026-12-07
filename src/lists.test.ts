@@ -269,9 +269,9 @@ describe('listView', () => {
     expect(listView([diy, home], 'indkob', true, 'indkob')).toEqual({ kind: 'list', list: home })
   })
 
-  it('falls back to the overview when the list is gone, and waits while lists load', () => {
-    expect(listView([home, diy], 'gone', true, 'indkob')).toEqual({ kind: 'overview' })
-    expect(listView([home], 'gone', true, 'indkob')).toEqual({ kind: 'list', list: home })
+  it('says a list is gone instead of opening another one, and waits while lists load', () => {
+    expect(listView([home, diy], 'gone', true, 'indkob')).toEqual({ kind: 'missing' })
+    expect(listView([home], 'gone', true, 'indkob')).toEqual({ kind: 'missing' })
     expect(listView([home, diy], 'gone', false, 'indkob')).toEqual({ kind: 'loading' })
     expect(listView([], undefined, false, 'indkob')).toEqual({ kind: 'loading' })
   })
