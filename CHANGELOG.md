@@ -37,6 +37,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser forslag øverst: hurtige retter, retter i sæson og jeres favoritter.
 - Vælg familiens allergier under Indstillinger, så madplaner og Claude aldrig foreslår retter med dem.
 - Ekskluder fx Nødder (alle slags) eller Ost (alle slags) for at undgå alle slags på én gang.
+- Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
 - Et klik på en ret i Madplaner åbner madplanen, ikke retten.
