@@ -1,7 +1,7 @@
 import { categoryLabel, proteinsOf } from './category'
 import { mealLabel } from './exploreFilters'
 import { Hourglass } from './icons'
-import { displayName, host, minutesText, prePrepText } from './recipeText'
+import { displayName, host, minutes, prePrepText } from './recipeText'
 import { Star } from './Stars'
 import type { Recipe } from './types'
 
@@ -19,7 +19,7 @@ export function RecipeCard({ recipe: r, showType, onOpen }: { recipe: Recipe; sh
         </span>
         <span className="rcard-time">
           {prep && <span className="rcard-prep" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
-          {minutesText(r.active_minutes) ?? 'Tid ukendt'}
+          {minutes(r) ?? 'Tid ukendt'}
         </span>
         {host(r.source_url) && <span className="rcard-source">{host(r.source_url)}</span>}
         {r.rating != null && (

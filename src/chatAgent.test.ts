@@ -150,7 +150,7 @@ describe('converse on Opskrifter', () => {
     expect(found).toContain('laks-i-ovn | Laks i ovn | valdemarsro.dk | 20 min arbejde, 45 min i alt | pescetar')
     expect(found).not.toContain('svampe-risotto')
     expect(found).not.toContain('Skjult laks')
-    expect(out.extras).toEqual([{ kind: 'recipe', id: 'laks-i-ovn', name: 'Laks i ovn', minutes: 20, host: 'valdemarsro.dk', part: 'main' }])
+    expect(out.extras).toEqual([{ kind: 'recipe', id: 'laks-i-ovn', name: 'Laks i ovn', minutes: 45, host: 'valdemarsro.dk', part: 'main' }])
   })
   it('refuses plan tools without a plan', async () => {
     const { db } = fakeDb({})
