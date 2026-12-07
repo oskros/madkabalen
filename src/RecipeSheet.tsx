@@ -158,6 +158,12 @@ export function RecipeSheet(props: {
           )}
           {detail && (
             <div className="recipe-body">
+              {props.thaw && (
+                <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Tø fisken op i køleskabet.</p></div></div>
+              )}
+              {detail.pre_prep_minutes && detail.pre_prep_note ? (
+                <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
+              ) : null}
               {wakeLockSupported() && (
                 <label className="wake-row">
                   <span>Hold skærmen tændt</span>
@@ -186,15 +192,9 @@ export function RecipeSheet(props: {
                   </table>
                 </section>
               )}
-              {((detail.instructions && detail.instructions.length > 0) || detail.pre_prep_note || props.thaw) && (
+              {detail.instructions && detail.instructions.length > 0 && (
                 <section className="method">
                   <h3>Fremgangsmåde</h3>
-                  {props.thaw && (
-                    <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Tø fisken op i køleskabet.</p></div></div>
-                  )}
-                  {detail.pre_prep_minutes && detail.pre_prep_note ? (
-                    <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
-                  ) : null}
                   <ol className="steps">
                     {splitSteps((detail.instructions ?? []).map(fixSpelling)).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
                   </ol>
