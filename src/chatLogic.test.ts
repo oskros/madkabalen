@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addDays, budgetLeftPct, cleanMaxMinutes, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, todayIn, toolStatus,
+  budgetLeftPct, cleanMaxMinutes, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
   withoutOffSources,
   type Day, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
+import { addDays, today } from './dates'
 
 describe('costMicroUsd', () => {
   it('prices Haiku 5.5 tokens in micro-USD', () => {
@@ -43,9 +44,9 @@ describe('dates', () => {
     expect(addDays('2026-03-01', -7)).toBe('2026-02-22')
   })
   it('takes today from Copenhagen, not UTC', () => {
-    expect(todayIn('Europe/Copenhagen', new Date('2026-12-07T23:30:00Z'))).toBe('2026-12-08')
-    expect(todayIn('Europe/Copenhagen', new Date('2026-07-07T21:59:00Z'))).toBe('2026-07-07')
-    expect(todayIn('Europe/Copenhagen', new Date('2026-07-07T22:01:00Z'))).toBe('2026-07-08')
+    expect(today(new Date('2026-12-07T23:30:00Z'))).toBe('2026-12-08')
+    expect(today(new Date('2026-07-07T21:59:00Z'))).toBe('2026-07-07')
+    expect(today(new Date('2026-07-07T22:01:00Z'))).toBe('2026-07-08')
   })
 })
 

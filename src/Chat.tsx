@@ -4,8 +4,8 @@ import * as api from './api'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange } from './api'
 import { Arrow, ChefHat, Clock, Close, Send } from './icons'
-import { budgetLeftPct } from '../supabase/functions/chat/logic'
-import type { ListChange, RecipeCard, SettingChange } from '../supabase/functions/chat/context'
+import { budgetLeftPct, listVerb } from '../supabase/functions/chat/logic'
+import { MAX_TEXT, tabNames, type ListChange, type RecipeCard, type SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
 import { foodGroups, presets } from './diet'
 import { allergies } from './allergies'
@@ -17,8 +17,7 @@ import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './lists'
 import type { Slot } from './types'
 const desktop = () => window.matchMedia(wideQuery).matches
-const tabTitle: Record<ChatPlace['tab'], string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
-const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : tabTitle[p.tab])
+const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : tabNames[p.tab])
 
 function useKeyboardInset(panel: RefObject<HTMLElement | null>, open: boolean) {
   useEffect(() => {
@@ -123,14 +122,13 @@ function PlanCard({ change, slots, elsewhere, gone, busy, onUndo, onShow }: {
   )
 }
 
-const listVerb: Record<ListChange['op'], string> = { add: 'Tilføjet', remove: 'Fjernet', check: 'Krydset af', uncheck: 'Mangler igen' }
 
 function ListCard({ change, items, busy, onUndo, onShow }: { change: ListChange; items: ListItem[]; busy: boolean; onUndo: (ops: ListUndoOp[]) => void; onShow: () => void }) {
   const { state, ops } = listUndo(change, items)
   return (
     <li className={`change-card ${state.kind}`}>
       <button type="button" className="change-body" onClick={onShow}>
-        <span className="change-day">{change.list}, {listVerb[change.op].toLowerCase()}</span>
+        <span className="change-day">{change.list}, {listVerb[change.op]}</span>
         <span className="change-names"><span className="change-to">{[...new Set(change.names)].join(', ')}</span></span>
       </button>
       <UndoTail state={state} busy={busy} onUndo={() => onUndo(ops)} />
@@ -415,7 +413,7 @@ export function Chat({ place, slots, items, household, busy, onChanged, onUndoPl
           ref={field}
           rows={1}
           value={text}
-          maxLength={500}
+          maxLength={MAX_TEXT}
           disabled={sending || spent}
           aria-label="Besked til Sous"
           placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}

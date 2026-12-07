@@ -1,14 +1,9 @@
+import { fromB64url } from '../_shared/b64url.ts'
+
 export type Vapid = { publicKey: string; privateKey: string; subject: string }
 export type PushTarget = { endpoint: string; p256dh: string; auth: string }
 
 type Bytes = Uint8Array<ArrayBuffer>
-
-export function fromB64url(s: string): Bytes {
-  const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(s.length / 4) * 4, '='))
-  const out = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i)
-  return out
-}
 
 export function toB64url(b: Uint8Array): string {
   let bin = ''

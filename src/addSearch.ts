@@ -1,5 +1,6 @@
 import { substitutes } from './grocery'
 import { capitalise } from './text'
+import { HOUR_MS } from './dates'
 
 export type Past = {
   id: string
@@ -139,7 +140,7 @@ export function matches(q: string, known: Known[], catalog: Entry[], typedQty: b
 }
 
 // A trip: items ticked off on the same list within this long of each other were bought on one shopping run.
-const tripMs = 60 * 60 * 1000
+const tripMs = HOUR_MS
 
 export function historyFor(past: Past[], items: Past[], listIds: ReadonlySet<string>): Past[] {
   const ids = new Set(past.map((p) => p.id))

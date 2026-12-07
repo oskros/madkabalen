@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ecJwk, encrypt, fromB64url, sendPush, toB64url, vapidAuthorization } from '../supabase/functions/send-reminders/webpush'
+import { ecJwk, encrypt, sendPush, toB64url, vapidAuthorization } from '../supabase/functions/send-reminders/webpush'
+import { fromB64url } from '../supabase/functions/_shared/b64url'
 
 const rfc = {
   plaintext: 'When I grow up, I want to be a watermelon',

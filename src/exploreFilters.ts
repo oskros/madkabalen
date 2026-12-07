@@ -1,5 +1,6 @@
 import type { BrowseQuery, Household } from './api'
 import { capitalise } from './text'
+import { QUERY_MAX } from './limits'
 
 export type Diet = '' | 'vegetar' | 'vegansk'
 
@@ -87,7 +88,7 @@ export function keepByDiet(storage: Pick<Storage, 'setItem' | 'removeItem'>, byD
 export function toQuery(f: Filters, text: string, household = false): BrowseQuery {
   return {
     household,
-    query: text.length >= 2 ? text.slice(0, 60) : '',
+    query: text.length >= 2 ? text.slice(0, QUERY_MAX) : '',
     ingredients: f.ingredients,
     source: f.source,
     mealType: f.mealType,

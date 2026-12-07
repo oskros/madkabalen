@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import * as api from './api'
 import { isLocal, supabase } from './supabase'
+import { NAME_MAX } from './limits'
 
 export function pendingJoinCode(): string | null {
   return new URLSearchParams(location.search).get('join')
@@ -89,7 +90,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const create = (
     <form className="card stack" onSubmit={act(() => api.createHousehold(name.trim()))}>
       <strong>Ny familie</strong>
-      <input className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+      <input className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} />
       <button className={`btn${invited ? '' : ' primary'}`} type="submit" disabled={!name.trim()}>Opret</button>
     </form>
   )

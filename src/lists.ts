@@ -2,8 +2,10 @@ import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, typ
 import { freezerSuffix, frozenSuffix, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
-import { capitalise, formatAmount, listText } from './text'
+import { capitalise, count, formatAmount, listText } from './text'
 import { dayHeading, shortDate } from './dates'
+import { units } from '../supabase/functions/chat/context'
+import { AMOUNT_TEXT_MAX, ITEM_NAME_MAX, NAME_MAX } from './limits'
 
 export type ShoppingList = {
   id: string
@@ -43,7 +45,6 @@ export type ListItem = {
   merged_into_name: string | null
 }
 
-const units = ['kg', 'g', 'l', 'dl', 'cl', 'ml', 'stk', 'pk', 'pakke', 'pakker', 'pose', 'poser', 'dåse', 'dåser', 'ds', 'bundt', 'bdt', 'glas', 'flaske', 'flasker', 'bakke', 'bakker', 'rulle', 'ruller', 'net', 'kasse', 'kasser']
 const unitPart = `(${units.join('|')})\\.?`
 const num = '(\\d+(?:[.,]\\d+)?|½|¼|¾)'
 const leading = new RegExp(`^${num}\\s*(?:x\\s+)?(?:${unitPart}\\s+)?(.+)$`, 'i')
@@ -421,7 +422,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
   return items.map((i) => {
     const first = [...i.days].sort((a, b) => a - b)[0]
     const suffix = frozen.has(i.key) ? frozenSuffix : freezer.has(i.key) ? freezerSuffix : ''
-    const name = `${capitalise(i.name.slice(0, 120 - suffix.length))}${suffix}`
+    const name = `${capitalise(i.name.slice(0, ITEM_NAME_MAX - suffix.length))}${suffix}`
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(i.key, amounts)
     const single = amounts.length === 1 ? amounts[0] : null
@@ -437,7 +438,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
       category: frozen.has(i.key) ? 'frozen' : i.category,
       qty: plain ? single.qty : null,
       unit: plain ? single.unit : null,
-      amount_text: optional ? optionalAmount : plain || !text ? null : text.slice(0, 60),
+      amount_text: optional ? optionalAmount : plain || !text ? null : text.slice(0, AMOUNT_TEXT_MAX),
       note: note ? note.slice(0, 300) : null,
     }
   })
@@ -505,7 +506,7 @@ export function listView(lists: ShoppingList[], param: string | undefined, loade
 }
 
 export function newList(name: string, kind: ListKind, groupBy: GroupBy, isPrivate: boolean, me: string | null, id: string, now: number): ShoppingList {
-  const row: ShoppingList = { id, name: name.trim().slice(0, 60), kind, group_by: groupBy, position: now / 1000, is_default: false, private: isPrivate, deleted_at: null }
+  const row: ShoppingList = { id, name: name.trim().slice(0, NAME_MAX), kind, group_by: groupBy, position: now / 1000, is_default: false, private: isPrivate, deleted_at: null }
   return me ? { ...row, created_by: me } : row
 }
 
@@ -524,7 +525,7 @@ export function listSummary(items: ListItem[], list: ShoppingList, max = 5): Lis
   const fresh = buildRows(mine.filter(awaitingCheck), true).length
   const notes = [
     ...(open.length ? [`${open.length} mangler`] : []),
-    ...(fresh ? [`${fresh} ${fresh === 1 ? 'ny' : 'nye'} fra madplanen`] : []),
+    ...(fresh ? [`${count(fresh, 'ny', 'nye')} fra madplanen`] : []),
   ]
   if (!notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')
   const shown = open.length > max ? max - 1 : open.length

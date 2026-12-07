@@ -88,7 +88,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
       )}
       <p className="strip-summary" role="status">
         {dates.length ? `${dinnersText(dates.length)}, ${rangeLabel(dates[0], dates[dates.length - 1])}` : 'Vælg mindst én aften.'}
-        {replace.size > 0 && ` ${replace.size === 1 ? '1 middag' : `${replace.size} middage`} erstattes.`}
+        {replace.size > 0 && ` ${dinnersText(replace.size)} erstattes.`}
       </p>
 
       <button className="settings-summary create-wishes" aria-expanded={wishes} onClick={() => setWishes((w) => !w)}>

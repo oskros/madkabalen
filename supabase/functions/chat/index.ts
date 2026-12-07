@@ -1,12 +1,12 @@
 import Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
-import { addDays, costMicroUsd, noUsage, offSources, snapshot, todayIn, type ChatLine, type Change, type Snap } from './logic.ts'
+import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
+import { costMicroUsd, NEIGHBOUR_DAYS, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap } from './logic.ts'
 import { converse, persist, Refused, type Neighbour, type SlotRow } from './agent.ts'
 import type { Db } from './apptools.ts'
-import { DINNER_DEFAULT, fitChanges, parseContext, storedContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
+import { DINNER_DEFAULT, fitChanges, MAX_TEXT, parseContext, storedContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
-const MAX_TEXT = 500
 
 type Cors = Record<string, string>
 type Reply = (status: number, body: unknown) => Response
@@ -94,13 +94,13 @@ async function handle(req: Request, cors: Cors, json: Reply) {
       slots = (slotRows ?? []) as SlotRow[]
       if (slots.length) {
         const { data: near, error: nearError } = await userDb.from('plan_slots').select('date, main_id').neq('plan_id', ctx.planId)
-          .gte('date', addDays(slots[0].date, -7)).lte('date', addDays(slots[slots.length - 1].date, 7)).order('date')
+          .gte('date', addDays(slots[0].date, -NEIGHBOUR_DAYS)).lte('date', addDays(slots[slots.length - 1].date, NEIGHBOUR_DAYS)).order('date')
         if (nearError) throw nearError
         neighbours = (near ?? []) as Neighbour[]
       }
     }
   }
-  const today = todayIn('Europe/Copenhagen')
+  const today = todayInCopenhagen()
 
   let listName: string | null = null
   if (ctx.listId) {

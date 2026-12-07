@@ -1,4 +1,6 @@
 import { supabase } from './supabase'
+import { check } from './api'
+import { fromB64url } from '../supabase/functions/_shared/b64url'
 import { defaultOff, type Kind } from '../supabase/functions/send-reminders/reminders'
 
 export { defaultOff, type Kind }
@@ -12,16 +14,6 @@ export const isStandalone = () => matchMedia('(display-mode: standalone)').match
 
 export const pushConfigured = () => Boolean(vapidKey)
 const supported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
-
-function check<T>(res: { data: T; error: { message: string } | null }): T {
-  if (res.error) throw new Error(res.error.message)
-  return res.data
-}
-
-function keyBytes(b64url: string): Uint8Array<ArrayBuffer> {
-  const bin = atob(b64url.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(b64url.length / 4) * 4, '='))
-  return Uint8Array.from(bin, (c) => c.charCodeAt(0))
-}
 
 async function subscription(): Promise<PushSubscription | null> {
   const reg = await navigator.serviceWorker.getRegistration()
@@ -43,7 +35,7 @@ export async function enablePush(): Promise<PushState> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return permission === 'denied' ? 'blocked' : 'off'
   const reg = await navigator.serviceWorker.ready
-  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(vapidKey) }))
+  const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: fromB64url(vapidKey) }))
   const json = sub.toJSON()
   check(await supabase.rpc('save_push_subscription', { p_endpoint: sub.endpoint, p_p256dh: json.keys?.p256dh ?? '', p_auth: json.keys?.auth ?? '' }))
   return 'on'

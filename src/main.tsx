@@ -5,6 +5,7 @@ import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import { safeHash } from './pushMessage'
+import { HOUR_MS } from './dates'
 
 registerSW({
   immediate: true,
@@ -13,7 +14,7 @@ registerSW({
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') registration.update()
     })
-    setInterval(() => registration.update(), 60 * 60 * 1000)
+    setInterval(() => registration.update(), HOUR_MS)
   },
 })
 

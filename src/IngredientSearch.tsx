@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import './addSheet.css'
 import * as api from './api'
 import { Check, Close, Plus } from './icons'
+import { WORD_MAX } from '../supabase/functions/chat/logic'
 import './ingredientSearch.css'
 import { capitalise } from './text'
 import { umbrellaLabel, withUmbrellas } from './allergies'
@@ -160,7 +161,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
             aria-label={`Søg ingrediens til ${label.toLowerCase()}`}
             aria-expanded={open}
             aria-controls={listId}
-            maxLength={40}
+            maxLength={WORD_MAX}
             autoComplete="off"
             enterKeyHint="done"
           />

@@ -1,4 +1,5 @@
 import { copenhagenNow, daysBetween } from './dates'
+import { HOUR_MS } from './dates'
 
 export type ReviewRow = {
   rating: number | null
@@ -17,7 +18,7 @@ export const COMMENT_MAX = 280
 export const PAGE = 5
 
 /** For an hour after posting, a review can be changed without "(redigeret)" and deleted without a trace. */
-export const GRACE_MS = 60 * 60 * 1000
+export const GRACE_MS = HOUR_MS
 
 export function cleanComment(text: string): string | null {
   const t = text.replace(/\s+/g, ' ').trim().slice(0, COMMENT_MAX)

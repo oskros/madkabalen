@@ -2,6 +2,8 @@ import type { Plan } from './api'
 import { addDays, dayNo, datesBetween, daysBetween } from './dates'
 import type { Slot } from './types'
 import { needsRating } from './ratingPrompt'
+import { NEIGHBOUR_DAYS } from '../supabase/functions/chat/logic'
+import { count } from './text'
 
 export const firstDate = (p: Plan) => p.slots[0]?.date ?? ''
 export const lastDate = (p: Plan) => p.slots[p.slots.length - 1]?.date ?? ''
@@ -55,8 +57,8 @@ export function dinnerOn(plans: Plan[], date: string): { plan: Plan; slot: Slot 
 export function contextFor(plans: Plan[], dates: string[], except: string | null, drop: string[] = []): Slot[] {
   if (!dates.length) return []
   const sorted = [...dates].sort()
-  const from = dayNo(sorted[0]) - 7
-  const to = dayNo(sorted[sorted.length - 1]) + 7
+  const from = dayNo(sorted[0]) - NEIGHBOUR_DAYS
+  const to = dayNo(sorted[sorted.length - 1]) + NEIGHBOUR_DAYS
   const skip = new Set([...dates, ...drop])
   return plans
     .filter((p) => p.id !== except)
@@ -87,7 +89,7 @@ export function ratedCount(plan: Plan): { rated: number; total: number } {
   return { rated: mains.filter((s) => !needsRating(s)).length, total: mains.length }
 }
 
-export const dinnersText = (n: number) => (n === 1 ? '1 middag' : `${n} middage`)
+export const dinnersText = (n: number) => count(n, 'middag', 'middage')
 
 
 /** Rows of at most `size` dinners, so a long plan wraps like weeks; free dates stay with the dinners around them. */
