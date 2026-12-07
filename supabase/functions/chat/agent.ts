@@ -2,7 +2,7 @@ import {
   addUsage, changesBetween, cleanHost, cleanWords, dateLabel, dayRefs, unclearTarget, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, toolStatus, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
-import { clampDiet, rulesText } from './diet.ts'
+import { avoidsAll, clampDiet, presetGroups, rulesText } from './diet.ts'
 import { APP_TOOLS, appTools, type Db, type Extra } from './apptools.ts'
 import { HELP, recipeText, settingsText, tabNames, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
@@ -25,7 +25,7 @@ export type SlotRow = { date: string; main_id: string | null; side_id: string | 
 export type Neighbour = { date: string; main_id: string | null }
 export type Settings = {
   days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
-  diet?: string; avoidGroups?: string[]
+  avoidGroups?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
 }
 type Row = {
@@ -45,7 +45,7 @@ Regler for alt:
 - Gør kun det, beskeden beder om, og ændr aldrig andet. Er det uklart, hvad der skal ændres, så spørg kort i stedet for at gætte.
 - Opskrifter: find dem med find_recipes og vis de 3-6 bedste med show_recipes. Appen viser dem som kort, så gentag ikke navne, tider og kilder i teksten. Vil familien have en af dem på madplanen, så brug replace_dish, hvis der er et madplan-forslag.
 - Lister: læs listen med read_list, før du svarer på, hvad der mangler, eller ændrer i den. Varer får korte navne uden mængde i navnet, fx "Tortillas" med mængden "8 stk". Til en ret: læg ingredienserne fra opskriften på (find den med find_recipes og recipe_details), men ikke salt, peber, olie og vand. Uden andet ønske gælder den åbne liste, ellers Indkøb. Varer fra madplanen kommer selv på Indkøb, når madplanen er klar.
-- Madlavning: svar ud fra den åbne opskrift eller recipe_details, og ændr ingen data. Skalér mængder ud fra opskriftens antal personer.
+- Madlavning: svar ud fra den åbne opskrift eller recipe_details, og ændr ingen data. Skalér mængder ud fra opskriftens antal personer. Foreslå aldrig noget fra familiens Spiser ikke eller ekskluderede ingredienser.
 - Indstillinger: ændr kun med update_settings, når beskeden udtrykkeligt beder om det. Navn, medlemmer, invitationer, kilder, påmindelser og skjulte opskrifter kan du ikke ændre; sig hvor det gøres.
 - Hjælp: forklar ud fra beskrivelsen af appen nederst, og find ikke på funktioner.
 - Appen viser hver ændring med Fortryd, så nævn ikke, at den kan fortrydes.
@@ -59,7 +59,7 @@ Sådan arbejder du med madplanen:
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
 4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav. Middage markeret "har været" er spist og kan aldrig byttes.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter.
-6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
+6. Overhold familiens tidsgrænse, det de ikke spiser og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
 8. Afslut med svaret til familien. Nævn for hvert byt datoen og retten der blev skiftet ud, fx "Tirsdag 9. dec: lasagnen er skiftet ud." Gentag ikke tider og kilder, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen.
@@ -236,7 +236,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (source) {
       const { data, error } = await db.rpc('browse_recipes', {
         p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
-        p_vegetarian: input.vegetarian === true || settings.diet === 'vegetarian', p_vegan: input.vegan === true || settings.diet === 'vegan',
+        p_vegetarian: input.vegetarian === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegetarian),
+        p_vegan: input.vegan === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegan),
         p_sort: 'suggested', p_limit: 60,
       })
       if (error) throw error
@@ -307,7 +308,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       `Madplan-forslag, som det er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
       `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
-      `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; ${rulesText(settings.diet, settings.avoidGroups, settings.avoid)}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
+      `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; ${rulesText(settings.avoidGroups, settings.avoid)}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
     ]
     : [`Madplan-forslag: intet (i dag er ${dateLabel(ctx.today)}).`]
   const tab = where?.context.tab ?? 'madplan'

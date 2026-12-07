@@ -1,3 +1,5 @@
+import { foodGroupOrder, groupWords, isFoodGroup, orderedGroups, presetGroups, presetOf, presetWords, type Preset } from './diet.ts'
+
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
 export const tabs: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
 export const tabNames: Record<Tab, string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
@@ -37,27 +39,26 @@ Opskrifter: søg i biblioteket med filtre for type, tid, kost, kilde og ingredie
 Indstillinger: Familie (navn, hvem spiser med, medlemmer og "Del link" til at invitere), Madplan (kost, spiser ikke, ekskluderede ingredienser, Vi spiser kl., Fisk fra frost, kilder, skjulte opskrifter), Påmindelser og Appen (Nyheder, Log ud, Forlad familien).
 Spørg Claude findes på alle faner. Claude-forbruget er pr. person pr. dag.`
 
-export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'diet' | 'avoid_groups' | 'avoid'
+export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'avoid_groups' | 'avoid'
 export type HouseholdSettings = {
-  dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; diet: string; avoid_groups: string[]; avoid: string[]
+  dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; avoid_groups: string[]; avoid: string[]
 }
 export const settingNames: Record<Setting, string> = {
-  dinner_time: 'Vi spiser kl.', adults: 'Voksne', child_ages: 'Børn', frozen_fish: 'Fisk fra frost', diet: 'Kost', avoid_groups: 'Spiser ikke',
+  dinner_time: 'Vi spiser kl.', adults: 'Voksne', child_ages: 'Børn', frozen_fish: 'Fisk fra frost', avoid_groups: 'Spiser ikke',
   avoid: 'Ekskluderede ingredienser',
 }
-export const dietNames: Record<string, string> = { all: 'alt', pescetarian: 'pescetar', vegetarian: 'vegetar', vegan: 'vegansk' }
-export const groupNames: Record<string, string> = { fish: 'fisk', shellfish: 'skaldyr', red_meat: 'rødt kød', poultry: 'fjerkræ', pork: 'svinekød' }
-const groupOrder = Object.keys(groupNames)
 
 export function settingsText(s: HouseholdSettings, offSources: string[] = []): string {
   const kids = s.child_ages.length ? s.child_ages.map((a) => `${a} år`).join(', ') : 'ingen'
+  const groups = orderedGroups(s.avoid_groups)
+  const preset = presetOf(groups)
   return [
     `Vi spiser kl. ${s.dinner_time}`,
     `voksne: ${s.adults}`,
     `børn: ${kids}`,
     `fisk fra frost: ${s.frozen_fish ? 'til' : 'fra'}`,
-    `kost: ${dietNames[s.diet] ?? 'alt'}`,
-    `spiser ikke: ${s.avoid_groups.length ? s.avoid_groups.map((g) => groupNames[g] ?? g).join(', ') : 'intet'}`,
+    `kost: ${preset ? presetWords[preset] : 'ingen af knapperne'}`,
+    `spiser ikke: ${groups.length ? groups.map((g) => groupWords[g]).join(', ') : 'intet'}`,
     `ekskluderede ingredienser: ${s.avoid.length ? s.avoid.join(', ') : 'ingen'}`,
     ...(offSources.length ? [`fravalgte kilder: ${offSources.join(', ')}`] : []),
   ].join('; ')
@@ -100,15 +101,16 @@ export function settingsPatch(
     if (typeof input.frozen_fish === 'boolean') next.frozen_fish = input.frozen_fish
     else problems.push('Fisk fra frost er til eller fra.')
   }
+  let groups: string[] = current.avoid_groups
   if (input.diet !== undefined) {
-    if (typeof input.diet === 'string' && input.diet in dietNames) next.diet = input.diet
+    if (typeof input.diet === 'string' && Object.keys(presetGroups).includes(input.diet)) groups = next.avoid_groups = presetGroups[input.diet as Preset]
     else problems.push('Kost er all, pescetarian, vegetarian eller vegan.')
   }
   const groupsAdd = Array.isArray(input.groups_add) ? input.groups_add : []
   const groupsRemove = Array.isArray(input.groups_remove) ? input.groups_remove : []
   if (groupsAdd.length || groupsRemove.length) {
-    if ([...groupsAdd, ...groupsRemove].some((g) => !groupOrder.includes(g as string))) problems.push(`Spiser ikke er ${groupOrder.join(', ')}.`)
-    else next.avoid_groups = groupOrder.filter((g) => !groupsRemove.includes(g) && (groupsAdd.includes(g) || current.avoid_groups.includes(g)))
+    if (![...groupsAdd, ...groupsRemove].every(isFoodGroup)) problems.push(`Spiser ikke er ${foodGroupOrder.join(', ')}.`)
+    else next.avoid_groups = foodGroupOrder.filter((g) => !groupsRemove.includes(g) && (groupsAdd.includes(g) || groups.includes(g)))
   }
   const words = (x: unknown) => (Array.isArray(x) ? x.filter((w): w is string => typeof w === 'string').map((w) => w.trim().toLowerCase()).filter(Boolean) : [])
   const add = words(input.avoid_add)

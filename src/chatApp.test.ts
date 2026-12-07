@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  contextLabel, fitChanges, listText, matchItems, parseAmount, parseContext, pickList, recipeText, settingsPatch, storedContext,
+  contextLabel, fitChanges, listText, matchItems, parseAmount, parseContext, pickList, recipeText, settingsPatch, settingsText, storedContext,
   type HouseholdSettings, type ItemRow, type ListRef,
 } from '../supabase/functions/chat/context'
 import { dateLabel, historyDishes, historyText, toolStatus } from '../supabase/functions/chat/logic'
@@ -24,7 +24,7 @@ describe('parseContext', () => {
   })
 })
 
-const home = (): HouseholdSettings => ({ dinner_time: '18:00', adults: 2, child_ages: [4], frozen_fish: false, diet: 'all', avoid_groups: [], avoid: ['svampe'] })
+const home = (): HouseholdSettings => ({ dinner_time: '18:00', adults: 2, child_ages: [4], frozen_fish: false, avoid_groups: [], avoid: ['svampe'] })
 const known = (w: string) => ['koriander', 'oliven'].includes(w)
 
 describe('settingsPatch', () => {
@@ -44,13 +44,22 @@ describe('settingsPatch', () => {
     expect(settingsPatch(home(), { child_ages: [4, 30] }, known).problems).toHaveLength(1)
     expect(settingsPatch(home(), { avoid_add: ['dinosaur'] }, known).problems[0]).toMatch(/dinosaur/)
   })
-  it('changes the diet and food groups in on-screen order', () => {
-    const r = settingsPatch({ ...home(), avoid_groups: ['pork'] }, { diet: 'pescetarian', groups_add: ['shellfish'], groups_remove: ['pork'] }, known)
+  it('sets food groups from a diet preset, then adds and removes single groups in on-screen order', () => {
+    const r = settingsPatch({ ...home(), avoid_groups: ['dairy'] }, { diet: 'pescetarian', groups_add: ['shellfish'], groups_remove: ['pork'] }, known)
     expect(r.problems).toEqual([])
-    expect(r.patch).toEqual({ diet: 'pescetarian', avoid_groups: ['shellfish'] })
-    expect(r.changes.map((c) => c.label)).toEqual(['Kost', 'Spiser ikke'])
+    expect(r.patch).toEqual({ avoid_groups: ['shellfish', 'red_meat', 'poultry'] })
+    expect(r.changes.map((c) => c.label)).toEqual(['Spiser ikke'])
+    expect(settingsPatch(home(), { diet: 'vegan', groups_remove: ['honey'] }, known).patch.avoid_groups)
+      .toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg'])
+    expect(settingsPatch({ ...home(), avoid_groups: ['pork'] }, { groups_add: ['egg', 'fish'] }, known).patch.avoid_groups).toEqual(['fish', 'pork', 'egg'])
     expect(settingsPatch(home(), { diet: 'keto' }, known).problems).toHaveLength(1)
+    expect(settingsPatch(home(), { diet: 'toString' }, known).problems).toHaveLength(1)
     expect(settingsPatch(home(), { groups_add: ['beef'] }, known).problems).toHaveLength(1)
+  })
+  it('describes the diet as the preset it matches and the groups it skips', () => {
+    expect(settingsText({ ...home(), avoid_groups: ['pork', 'poultry', 'red_meat'] })).toContain('kost: pescetar; spiser ikke: rødt kød, fjerkræ, svinekød;')
+    expect(settingsText({ ...home(), avoid_groups: ['honey'] })).toContain('kost: ingen af knapperne; spiser ikke: honning;')
+    expect(settingsText(home())).toContain('kost: alt; spiser ikke: intet;')
   })
   it('skips values that are already set', () => {
     expect(settingsPatch(home(), { dinner_time: '18:00', frozen_fish: false }, known).changes).toEqual([])
