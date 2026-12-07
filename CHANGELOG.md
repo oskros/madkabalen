@@ -47,6 +47,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fanerne Lister og Madplan åbner den side, du sidst så.
 - Hakket oksekød, svinekød og kylling er egne varer på indkøbslisten.
 - Ingrediens-søgning viser først ingredienser, hvis navn passer.
+- Valgte filtre står på deres egen linje under søgefeltet, med en tydeligere Nulstil-knap.
 
 ### Rettet
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
