@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household as H, Member } from './api'
-import { diets, foodGroups, impliedGroups, toggleGroup } from './diet'
+import { foodGroups, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
@@ -276,7 +276,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
   )
 }
 
-type Saved = 'diet' | 'avoid_groups' | 'avoid' | 'frozen_fish' | 'source_weights' | 'dinner_time'
+type Saved = 'avoid_groups' | 'avoid' | 'frozen_fish' | 'source_weights' | 'dinner_time'
 
 function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () => void) {
   const [value, setValue] = useState<H[K]>(household[key])
@@ -297,34 +297,32 @@ function useHouseholdField<K extends Saved>(household: H, key: K, onChange: () =
 }
 
 function DietSettings({ household, onChange }: { household: H; onChange: () => void }) {
-  const [diet, saveDiet, dietFailed] = useHouseholdField(household, 'diet', onChange)
-  const [groups, saveGroups, groupsFailed] = useHouseholdField(household, 'avoid_groups', onChange)
-  const implied = impliedGroups(diet)
+  const [groups, saveGroups, failed] = useHouseholdField(household, 'avoid_groups', onChange)
+  const preset = presetOf(groups)
   return (
     <>
       <div className="group-head">
-        <InfoTitle id="diet" heading title="Kost" info="Gælder madplaner og chat. Pescetar: fisk, intet kød. Rødt kød: okse, kalv, lam og vildt." />
+        <InfoTitle id="diet" heading title="Kost" info="Gælder madplaner og chat. Knapperne udfylder Spiser ikke. Rødt kød: okse, kalv, lam og vildt." />
       </div>
       <div className="group group-pad diet">
         <div className="toggle" role="group" aria-label="Kost">
-          {diets.map((d) => (
-            <button key={d.value} aria-pressed={diet === d.value} onClick={() => diet !== d.value && saveDiet(d.value)}>{d.label}</button>
+          {presets.map((p) => (
+            <button key={p.value} aria-pressed={preset === p.value} onClick={() => preset !== p.value && saveGroups(presetChoice(p.value))}>{p.label}</button>
           ))}
         </div>
         <span className="diet-label" id="diet-skip">Spiser ikke</span>
         <div className="segmented" role="group" aria-labelledby="diet-skip">
           {foodGroups.map((g) => {
-            const fixed = implied.includes(g.value)
-            const on = fixed || groups.includes(g.value)
+            const on = groups.includes(g.value)
             return (
-              <button key={g.value} className={`chip${on ? ' on' : ''}`} aria-pressed={on} disabled={fixed} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
+              <button key={g.value} className={`chip${on ? ' on' : ''}`} aria-pressed={on} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
                 {g.label}
               </button>
             )
           })}
         </div>
       </div>
-      {(dietFailed || groupsFailed) && <SaveError />}
+      {failed && <SaveError />}
     </>
   )
 }
