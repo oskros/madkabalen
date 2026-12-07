@@ -33,9 +33,36 @@ export type Dish = {
   pescetarian?: boolean
 }
 
-export type Day = { day: number; locked: boolean; main: Dish | null; side: Dish | null }
+export type Day = { date: string; day: number; locked: boolean; past?: boolean; main: Dish | null; side: Dish | null }
 
-export type Change = { day: number; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
+export type Change = { date: string; day: number; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
+
+export type StoredChange = Omit<Change, 'date'> & { date?: string }
+
+const WEEKDAYS = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør']
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
+
+export function isIsoDate(x: unknown): x is string {
+  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false
+  const d = new Date(`${x}T00:00:00Z`)
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === x
+}
+
+export function dateLabel(iso: string): string {
+  if (!isIsoDate(iso)) return iso
+  const d = new Date(`${iso}T00:00:00Z`)
+  return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}`
+}
+
+export function addDays(iso: string, n: number): string {
+  const d = new Date(`${iso}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + n)
+  return d.toISOString().slice(0, 10)
+}
+
+export function todayIn(timeZone: string, now = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+}
 
 export type Found = { dish: Dish; part: Part }
 
@@ -80,8 +107,10 @@ export function weekIds(week: Day[]): Set<string> {
 export function replaceDish(week: Day[], input: unknown, found: Map<string, Found>): string | null {
   const i = (input ?? {}) as Record<string, unknown>
   const part: Part = i.part === 'side' ? 'side' : 'main'
-  const day = week.find((d) => d.day === i.day)
-  if (!day) return `Dag ${String(i.day)} findes ikke på planen.`
+  if (!isIsoDate(i.date)) return 'Angiv middagens dato som ÅÅÅÅ-MM-DD fra madplanen.'
+  const day = week.find((d) => d.date === i.date)
+  if (!day) return `Planen har ingen middag ${dateLabel(i.date)}.`
+  if (day.past) return `Middagen ${dateLabel(i.date)} har været og kan ikke ændres.`
   const hit = typeof i.recipe_id === 'string' ? found.get(i.recipe_id) : undefined
   if (!hit) return 'Ukendt opskrift. Brug et id fra en søgning.'
   if (hit.part !== part) return part === 'main' ? 'Opskriften er tilbehør, ikke en hovedret.' : 'Opskriften er en hovedret, ikke tilbehør.'
@@ -104,13 +133,14 @@ function dishLine(d: Dish): string {
   return `${d.name} [${facts.filter(Boolean).join(', ')}]`
 }
 
-export function weekSummary(week: Day[], original: Day[], need?: DietCounts): string {
+export function planSummary(week: Day[], original: Day[], need?: DietCounts): string {
   const lines = week.map((d) => {
-    const before = original.find((o) => o.day === d.day)
+    const before = original.find((o) => o.date === d.date)
     const mainChanged = before?.main?.id !== d.main?.id
     const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
     const unlocked = before?.locked && !d.locked ? ', Behold fjernet' : ''
-    return `Dag ${d.day} (${d.locked ? 'beholdt' : 'kan ændres'}${unlocked}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
+    const status = d.past ? 'har været' : d.locked ? 'beholdt' : 'kan ændres'
+    return `${dateLabel(d.date)} (${d.date}, ${status}${unlocked}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
   })
   const mains = week.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()
@@ -119,7 +149,7 @@ export function weekSummary(week: Day[], original: Day[], need?: DietCounts): st
   const veg = mains.filter((m) => m.vegetarian).length
   const vegan = mains.filter((m) => m.vegan).length
   const pesc = mains.filter((m) => m.pescetarian).length
-  lines.push(`Optælling af hovedretter i hele ugen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}. Pescetar: ${pesc}.`)
+  lines.push(`Optælling af hovedretter i hele planen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}. Pescetar: ${pesc}.`)
   if (need) lines.push(dietNeed(need, { veg, vegan, pesc }))
   return lines.join('\n')
 }
@@ -129,18 +159,18 @@ export function dietNeed(need: DietCounts, have: { veg: number; vegan: number; p
   if (need.veganDays) parts.push(`vegansk mindst ${need.veganDays}, har ${have.vegan}`)
   if (need.vegDays || need.veganDays) parts.push(`vegetar (veganske tæller med) mindst ${need.vegDays + need.veganDays}, har ${have.veg}`)
   if (need.pescDays) parts.push(`pescetar mindst ${need.pescDays}, har ${have.pesc}`)
-  return parts.length ? `Kostkrav for ugen (antal dage, ikke bestemte dage): ${parts.join('; ')}.` : 'Kostkrav for ugen: ingen.'
+  return parts.length ? `Kostkrav for planen (antal middage i planen, ikke bestemte datoer): ${parts.join('; ')}.` : 'Kostkrav for planen: ingen.'
 }
 
 export function changesBetween(original: Day[], week: Day[]): Change[] {
   const out: Change[] = []
   for (const d of week) {
-    const o = original.find((x) => x.day === d.day)
+    const o = original.find((x) => x.date === d.date)
     if (!o) continue
     if (d.main && o.main?.id !== d.main.id) {
-      out.push({ day: d.day, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, from_id: o.main?.id ?? null, to: d.main.name })
+      out.push({ date: d.date, day: d.day, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, from_id: o.main?.id ?? null, to: d.main.name })
     } else if (d.side && o.side?.id !== d.side.id) {
-      out.push({ day: d.day, part: 'side', recipe_id: d.side.id, from: o.side?.name ?? null, from_id: o.side?.id ?? null, to: d.side.name })
+      out.push({ date: d.date, day: d.day, part: 'side', recipe_id: d.side.id, from: o.side?.name ?? null, from_id: o.side?.id ?? null, to: d.side.name })
     }
   }
   return out
@@ -162,9 +192,8 @@ export function toolStatus(name: string, input: unknown): string {
     return 'Søger opskrifter…'
   }
   if (name === 'replace_dish') {
-    const day = Number.isInteger(i.day) ? (i.day as number) : null
-    if (!day) return 'Bytter en ret…'
-    return i.part === 'side' ? `Bytter tilbehør på dag ${day}…` : `Bytter dag ${day}…`
+    if (!isIsoDate(i.date)) return 'Bytter en ret…'
+    return i.part === 'side' ? `Bytter tilbehør ${dateLabel(i.date)}…` : `Bytter ${dateLabel(i.date)}…`
   }
   if (name === 'recipe_ratings') return 'Ser på jeres bedømmelser…'
   return 'Tænker…'
@@ -196,44 +225,49 @@ export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, 
   return { text, picked }
 }
 
-export type Snap = { day: number; id: string | null; name: string | null; locked: boolean }
+export type Snap = { date: string; day: number; id: string | null; name: string | null; locked: boolean }
 
 export const snapshot = (week: Day[]): Snap[] =>
-  week.map((d) => ({ day: d.day, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
+  week.map((d) => ({ date: d.date, day: d.day, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
 
-export function editsSince(before: Snap[], now: Day[]): string[] {
+export function editsSince(before: unknown, now: Day[]): string[] | null {
+  if (!Array.isArray(before) || !before.every((b) => b && isIsoDate((b as Snap).date))) return null
+  const snaps = before as Snap[]
   const lines: string[] = []
-  if (before.length !== now.length) lines.push(`Planen har nu ${now.length} dage, før ${before.length}.`)
-  const was = new Map(before.filter((b) => b.id).map((b) => [b.id as string, b]))
+  if (snaps.length !== now.length) lines.push(`Planen har nu ${now.length} middage, før ${snaps.length}.`)
+  const was = new Map(snaps.filter((b) => b.id).map((b) => [b.id as string, b]))
   const nowIds = new Set(now.map((d) => d.main?.id).filter(Boolean))
+  const nowDates = new Set(now.map((d) => d.date))
   for (const d of now) {
-    const old = before.find((b) => b.day === d.day)
+    const label = dateLabel(d.date)
+    const old = snaps.find((b) => b.date === d.date)
     const replaced = old?.name && old.id && !nowIds.has(old.id) ? old.name : null
     if (!d.main) {
-      if (replaced) lines.push(`Dag ${d.day}: ${replaced} er fjernet.`)
+      if (replaced) lines.push(`${label}: ${replaced} er fjernet.`)
       continue
     }
     const b = was.get(d.main.id)
     if (!b) {
-      lines.push(`Dag ${d.day}: ${d.main.name} er sat ind${replaced ? ` i stedet for ${replaced}` : ''}.`)
+      lines.push(`${label}: ${d.main.name} er sat ind${replaced ? ` i stedet for ${replaced}` : ''}.`)
       continue
     }
-    if (b.day !== d.day) lines.push(`${d.main.name} er flyttet fra dag ${b.day} til dag ${d.day}.`)
+    if (b.date !== d.date) lines.push(`${d.main.name} er flyttet fra ${dateLabel(b.date)} til ${label}.`)
     if (b.locked !== d.locked) lines.push(`${d.main.name} ${d.locked ? 'beholdes nu' : 'beholdes ikke længere'}.`)
   }
-  for (const b of before) {
-    if (b.id && b.name && b.day > now.length && !nowIds.has(b.id)) lines.push(`${b.name} er fjernet sammen med dag ${b.day}.`)
+  for (const b of snaps) {
+    if (b.id && b.name && !nowDates.has(b.date) && !nowIds.has(b.id)) lines.push(`${b.name} er fjernet sammen med middagen ${dateLabel(b.date)}.`)
   }
   return lines
 }
 
-export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: Change[] | null }
+export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: StoredChange[] | null }
 
 const partName: Record<Part, string> = { main: 'hovedret', side: 'tilbehør' }
 
-function changeText(c: Change): string {
+function changeText(c: StoredChange): string {
   const from = c.from ? `${c.from}${c.from_id ? ` (id ${c.from_id})` : ''}` : 'ingen'
-  return `dag ${c.day} ${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
+  const when = isIsoDate(c.date) ? dateLabel(c.date) : `dag ${c.day}`
+  return `${when} ${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
 }
 
 export function historyText(lines: ChatLine[], max = 10, maxChars = 400): string {

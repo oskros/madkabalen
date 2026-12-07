@@ -21,9 +21,10 @@ export type Recipe = {
   hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | 'no_steps' | null
 }
 
+/** One dinner. `day` is `date` as a day number, for date arithmetic and as the dinner's key, since a household has one dinner per date. */
 export type Slot = {
   day: number
-  date?: string
+  date: string
   main: Recipe | null
   side: Recipe | null
   locked: boolean

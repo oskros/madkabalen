@@ -1,6 +1,7 @@
+import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
-import { emptySlots, fillPlan, missingIncludes, replaceHidden, reshuffleDay, reshufflePart, weekDiets } from './planner'
+import { emptySlots, fillPlan, missingIncludes, replaceHidden, reshuffleDay, reshufflePart, planDiets } from './planner'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText, withoutHidden } from './hidden'
 import type { Pools, Recipe } from './types'
 
@@ -97,7 +98,7 @@ describe('fillPlan', () => {
   it('keeps locked days and adds a side when the main needs one', () => {
     const locked = r({ id: 'keep', heroes: ['x'] })
     const slots = emptySlots(2)
-    slots[0] = { day: 1, main: locked, side: null, locked: true }
+    slots[0] = { day: 1, date: fromDayNo(1), main: locked, side: null, locked: true }
     const pools: Pools = {
       mains: [r({ needs_side: true, heroes: ['y'] })],
       veg: [],
@@ -134,7 +135,7 @@ describe('reshufflePart', () => {
   const mains = [r({ id: 'm1', needs_side: true, heroes: ['a'] }), r({ id: 'm2', needs_side: true, heroes: ['b'] })]
   const sides = [r({ id: 's1', heroes: ['x'] }), r({ id: 's2', heroes: ['y'] })]
   const pools: Pools = { mains, veg: [], sides }
-  const slots = [{ day: 1, main: mains[0], side: sides[0], locked: false }]
+  const slots = [{ day: 1, date: fromDayNo(1), main: mains[0], side: sides[0], locked: false }]
   const one = { ...settings, days: 1 }
 
   it('swaps only the side and keeps the main', () => {
@@ -158,8 +159,8 @@ describe('hidden dishes', () => {
   const mains = [r({ id: 'm1', needs_side: true, heroes: ['a'], hidden: true, hidden_reason: 'source_gone' }), r({ id: 'm2', heroes: ['b'] }), r({ id: 'm3', heroes: ['c'] })]
   const sides = [r({ id: 's1', heroes: ['x'], hidden: true, hidden_reason: 'meal_kit' }), r({ id: 's2', heroes: ['y'] })]
   const slots = [
-    { day: 1, main: mains[0], side: sides[0], locked: false },
-    { day: 2, main: mains[2], side: null, locked: true },
+    { day: 1, date: fromDayNo(1), main: mains[0], side: sides[0], locked: false },
+    { day: 2, date: fromDayNo(2), main: mains[2], side: null, locked: true },
   ]
   const two = { ...settings, days: 2 }
 
@@ -169,8 +170,8 @@ describe('hidden dishes', () => {
     expect(hiddenText(sides[0])).toBe('Retten kræver en måltidskasse.')
     expect(hiddenText(r({ id: 'i1', hidden: true, hidden_reason: 'incomplete' }))).toBe('Opskriften mangler ingredienser eller fremgangsmåde.')
     expect(hiddenText(mains[1])).toBeNull()
-    expect(hiddenCountText(1)).toBe('1 ret i ugen bør skiftes')
-    expect(hiddenCountText(2)).toBe('2 retter i ugen bør skiftes')
+    expect(hiddenCountText(1)).toBe('1 ret i planen bør skiftes')
+    expect(hiddenCountText(2)).toBe('2 retter i planen bør skiftes')
   })
 
   it('swaps every hidden part and leaves the rest of the week alone', () => {
@@ -221,7 +222,7 @@ describe('included ingredients', () => {
   it('counts a kept day that already uses the ingredient', () => {
     const kept = r({ id: 'keep', ingredient_names: ['rødkål'] })
     const slots = emptySlots(3)
-    slots[1] = { day: 2, main: kept, side: null, locked: true }
+    slots[1] = { day: 2, date: fromDayNo(2), main: kept, side: null, locked: true }
     const other = r({ id: 'other', ingredient_names: ['rødkål'] })
     const pools: Pools = { mains: filler(), veg: [], sides: [], include: { rødkål: { mains: [other], sides: [] } } }
     const plan = fillPlan(slots, pools, { ...settings, days: 3, include: ['rødkål'] })
@@ -277,7 +278,7 @@ describe('fillPlan with diet days', () => {
     const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
     const s = { ...settings, days: 6, vegDays: 1, veganDays: 1, pescDays: 2 }
     const plan = fillPlan(emptySlots(6), pools, s)
-    const diets = weekDiets(plan, s)
+    const diets = planDiets(plan, s)
     expect(diets.size).toBe(4)
     for (const slot of plan) {
       const d = diets.get(slot.day)
@@ -294,10 +295,10 @@ describe('fillPlan with diet days', () => {
     const pools: Pools = { mains: meat(), veg, vegan, pesc, sides: [] }
     const s = { ...settings, days: 5, vegDays: 2, veganDays: 2, pescDays: 1 }
     const plan = fillPlan(emptySlots(5), pools, s)
-    const before = weekDiets(plan, s)
+    const before = planDiets(plan, s)
     for (const day of [1, 2, 3, 4, 5]) {
       const pinned = plan.map((slot) => (slot.day === day ? { ...slot, locked: true } : slot))
-      expect(weekDiets(pinned, s)).toEqual(before)
+      expect(planDiets(pinned, s)).toEqual(before)
     }
   })
 
@@ -309,7 +310,7 @@ describe('fillPlan with diet days', () => {
     const s = { ...settings, days: 5, vegDays: 2, veganDays: 2, pescDays: 1 }
     const plan = fillPlan(emptySlots(5), pools, s)
     const fishDay = plan.find((slot) => slot.main?.is_pescetarian)!.day
-    expect(weekDiets(plan, s, fishDay).get(fishDay)).toBe('pesc')
+    expect(planDiets(plan, s, fishDay).get(fishDay)).toBe('pesc')
     const next = reshuffleDay(plan, fishDay, pools, s, new Set())
     expect(next.find((slot) => slot.day === fishDay)!.main?.is_pescetarian).toBe(true)
   })

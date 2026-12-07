@@ -7,6 +7,7 @@ import { budgetLeftPct } from '../supabase/functions/chat/logic'
 import { undoState } from './chatUndo'
 import { wideQuery } from './media'
 import { displayName } from './recipeText'
+import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { Slot } from './types'
 
 const suggestions = ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']
@@ -78,11 +79,12 @@ function ChangeCard({ change, slots, busy, onUndo, onShow }: {
   onShow: (day: number) => void
 }) {
   const state = undoState(change, slots)
-  const day = state.kind === 'undo' || state.kind === 'kept' ? state.day : change.day
+  const day = state.kind === 'undo' || state.kind === 'kept' ? state.day : change.date ? dayNo(change.date) : null
+  const label = day !== null ? dayHeading(fromDayNo(day)) : `Dag ${change.day}`
   return (
     <li className={`change-card ${state.kind}`}>
-      <button type="button" className="change-body" onClick={() => onShow(day)}>
-        <span className="change-day">Dag {day}{change.part === 'side' ? ', tilbehør' : ''}</span>
+      <button type="button" className="change-body" onClick={() => day !== null && onShow(day)}>
+        <span className="change-day">{label}{change.part === 'side' ? ', tilbehør' : ''}</span>
         <span className="change-names">
           {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
           <span className="change-to">{displayName(change.to)}</span>
@@ -101,7 +103,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
   planId: string
   slots: Slot[]
   busy: boolean
-  onChanged: (days: number[]) => Promise<void>
+  onChanged: (changes: ChatChange[]) => Promise<void>
   onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
   onShow: (day: number) => void
 }) {
@@ -190,7 +192,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
     }
     if (res.budget) setBudget(res.budget)
     try {
-      await onChanged([...new Set(res.changes.map((c) => c.day))])
+      await onChanged(res.changes)
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e))
     }
@@ -249,7 +251,7 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
               <ul className="chat-changes">
                 {m.changes.map((c) => (
                   <ChangeCard
-                    key={`${c.day}-${c.part}`}
+                    key={`${c.date ?? c.day}-${c.part}`}
                     change={c}
                     slots={slots}
                     busy={busy || sending}

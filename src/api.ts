@@ -4,11 +4,12 @@ import { defaultSettings } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import type { RatingRow } from './ratings'
+import { dayNo } from './dates'
 
-export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean }
+export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid: string[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
-export type Plan = { id: string | null; week: string; status: PlanStatus; settings: Settings; slots: Slot[] }
+export type Plan = { id: string | null; status: PlanStatus; settings: Settings; slots: Slot[] }
 export type RecipeDetail = {
   id: string
   name: string
@@ -32,8 +33,8 @@ function check<T>(res: { data: T; error: { message: string } | null }): NonNulla
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish').limit(1))
-  return rows[0] ? { ...rows[0], avoid: rows[0].avoid ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
+  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time').limit(1))
+  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? '18:00').slice(0, 5), avoid: rows[0].avoid ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
 }
 
 export async function members(): Promise<Member[]> {
@@ -60,7 +61,7 @@ export async function newInviteCode(): Promise<string> {
   return check(await supabase.rpc('new_invite_code'))
 }
 
-export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid' | 'source_weights' | 'frozen_fish'>>) {
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid' | 'source_weights' | 'frozen_fish' | 'dinner_time'>>) {
   check(await supabase.from('households').update(patch).eq('id', id))
 }
 
@@ -82,17 +83,13 @@ export async function hadBefore(recipeId: string, before: string): Promise<boole
   return rows.length > 0
 }
 
-export async function savedWeeks(): Promise<{ week: string; status: PlanStatus }[]> {
-  return check(await supabase.from('plans').select('week, status').not('week', 'is', null).order('week', { ascending: false }))
-}
-
 export async function deletePlan(id: string) {
   check(await supabase.from('plans').delete().eq('id', id))
 }
 
 export async function lastSettings(): Promise<Settings> {
-  const rows = check(await supabase.from('plans').select('settings, plan_slots(count)').order('week', { ascending: false }).limit(1)) as { settings: Partial<Settings> | null; plan_slots: { count: number }[] }[]
-  return { ...withDefaults(rows[0]?.settings, rows[0]?.plan_slots[0]?.count), include: [] }
+  const rows = check(await supabase.from('plans').select('settings').order('created_at', { ascending: false }).limit(1)) as { settings: Partial<Settings> | null }[]
+  return { ...withDefaults(rows[0]?.settings), include: [] }
 }
 
 function withDefaults(saved: Partial<Settings> | null | undefined, dinners?: number): Settings {
@@ -100,54 +97,106 @@ function withDefaults(saved: Partial<Settings> | null | undefined, dinners?: num
   return { ...s, days: dinners || defaultSettings.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
-export async function loadPlan(week: string): Promise<Plan> {
-  const plans = check(await supabase.from('plans').select('id, week, status, settings').eq('week', week).order('created_at').limit(1))
-  const plan = plans[0]
-  if (!plan) return { id: null, week, status: 'draft', settings: defaultSettings, slots: [] }
-  const rows = check(
-    await supabase.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', plan.id).order('date'),
-  )
-  const cards = await recipeCards(rows.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))
-  return {
-    id: plan.id,
-    week,
-    status: plan.status,
-    settings: withDefaults(plan.settings, rows.length),
-    slots: rows.map((s, i) => ({
-      day: i + 1,
-      date: s.date,
-      main: s.main_id ? cards.get(s.main_id) ?? null : null,
-      side: s.side_id ? cards.get(s.side_id) ?? null : null,
-      locked: s.locked,
-    })),
-  }
+type SlotRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
+type PlanRow = { id: string; status: PlanStatus; settings: Partial<Settings> | null }
+
+async function plansFrom(planRows: PlanRow[], slotRows: SlotRow[]): Promise<Plan[]> {
+  const cards = await recipeCards([...new Set(slotRows.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))])
+  return planRows
+    .map((p) => {
+      const rows = slotRows.filter((s) => s.plan_id === p.id).sort((a, b) => a.date.localeCompare(b.date))
+      return {
+        id: p.id,
+        status: p.status,
+        settings: withDefaults(p.settings, rows.length),
+        slots: rows.map((s) => ({
+          day: dayNo(s.date),
+          date: s.date,
+          main: s.main_id ? cards.get(s.main_id) ?? null : null,
+          side: s.side_id ? cards.get(s.side_id) ?? null : null,
+          locked: s.locked,
+        })),
+      }
+    })
+    .filter((p) => p.slots.length > 0)
+}
+
+const slotColumns = 'plan_id, date, main_id, side_id, locked'
+
+async function plansById(ids: string[]): Promise<Plan[]> {
+  if (!ids.length) return []
+  const [plans, slots] = await Promise.all([
+    supabase.from('plans').select('id, status, settings').in('id', ids),
+    supabase.from('plan_slots').select(slotColumns).in('plan_id', ids).order('date'),
+  ])
+  return plansFrom(check(plans) as PlanRow[], check(slots) as SlotRow[])
+}
+
+/** Every plan with a dinner on or after `since`, whole. */
+export async function loadPlans(since: string): Promise<Plan[]> {
+  const rows = check(await supabase.from('plan_slots').select('plan_id').gte('date', since).limit(1000)) as { plan_id: string }[]
+  return plansById([...new Set(rows.map((r) => r.plan_id))])
+}
+
+/** The newest plans whose dinners are all before `before`. */
+export async function pastPlans(before: string, count: number): Promise<{ plans: Plan[]; more: boolean }> {
+  const rows = check(await supabase.from('plan_slots').select('plan_id, date').lt('date', before).order('date', { ascending: false }).limit(500)) as { plan_id: string; date: string }[]
+  const open = new Set((check(await supabase.from('plan_slots').select('plan_id').gte('date', before).limit(1000)) as { plan_id: string }[]).map((r) => r.plan_id))
+  const ids = [...new Set(rows.map((r) => r.plan_id))].filter((id) => !open.has(id))
+  const plans = await plansById(ids.slice(0, count))
+  const order = new Map(ids.map((id, i) => [id, i]))
+  return { plans: plans.sort((a, b) => order.get(a.id!)! - order.get(b.id!)!), more: ids.length > count }
 }
 
 export class DateTaken extends Error {
-  constructor() {
+  constructor(readonly dates: string[]) {
     super('Der er allerede en middag på en af dagene.')
   }
 }
 
-export async function savePlan(householdId: string, plan: Plan): Promise<string> {
-  const slots = plan.slots.map((s) => {
-    if (!s.date) throw new Error(`Dag ${s.day} mangler en dato.`)
-    return { household_id: householdId, date: s.date, day: s.day, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked }
-  })
-  const { days: _days, ...settings } = plan.settings
-  const row = { household_id: householdId, week: plan.week, status: plan.status, settings, updated_at: new Date().toISOString() }
-  const id = plan.id
-    ? (check(await supabase.from('plans').update(row).eq('id', plan.id).select('id').single()) as { id: string }).id
-    : (check(await supabase.from('plans').insert(row).select('id').single()) as { id: string }).id
-  const saved = await supabase.from('plan_slots').upsert(slots.map((s) => ({ ...s, plan_id: id })), { onConflict: 'plan_id,date' })
-  if (saved.error) {
-    if (!plan.id) await supabase.from('plans').delete().eq('id', id)
-    if (saved.error.code === '23505') throw new DateTaken()
-    throw new Error(saved.error.message)
+export class DateLocked extends Error {
+  constructor() {
+    super('En af dagene hører til en plan der er klar. Ret i den plan først.')
   }
-  const dropped = supabase.from('plan_slots').delete().eq('plan_id', id)
-  check(await (slots.length ? dropped.not('date', 'in', `(${slots.map((s) => s.date).join(',')})`) : dropped))
-  return id
+}
+
+/** Saves the plan and its dinners in one go and gives back its id, or null when it has no dinners left and is gone. */
+export async function savePlan(plan: Plan, replace: string[] = []): Promise<string | null> {
+  const { days: _days, ...settings } = plan.settings
+  const res = await supabase.rpc('save_plan_dinners', {
+    p_plan: plan.id,
+    p_status: plan.status,
+    p_settings: settings,
+    p_slots: plan.slots.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.locked })),
+    p_replace: replace,
+  })
+  if (res.error?.code === 'MP409') throw new DateTaken((res.error.details ?? '').split(',').filter(Boolean))
+  if (res.error?.code === 'MP423') throw new DateLocked()
+  return check(res) as string | null
+}
+
+/** Every dinner of the household up to `through`, whichever plan it is in, and the dates this person skipped rating. */
+export async function ratingDinners(through: string): Promise<{ dinners: Slot[]; skipped: Set<string> }> {
+  const [slotRes, skipRes] = await Promise.all([
+    supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
+    supabase.from('rating_prompt_skips').select('date'),
+  ])
+  const rows = check(slotRes) as { date: string; main_id: string; side_id: string | null }[]
+  const skipped = new Set((check(skipRes) as { date: string }[]).map((r) => r.date))
+  const open = rows.filter((r) => !skipped.has(r.date))
+  const cards = await recipeCards([...new Set(open.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x)))])
+  const dinners = open.map((r) => ({
+    day: dayNo(r.date),
+    date: r.date,
+    main: cards.get(r.main_id) ?? null,
+    side: r.side_id ? cards.get(r.side_id) ?? null : null,
+    locked: true,
+  }))
+  return { dinners, skipped }
+}
+
+export async function skipRating(date: string) {
+  check(await supabase.from('rating_prompt_skips').upsert({ date }, { onConflict: 'user_id,household_id,date', ignoreDuplicates: true }))
 }
 
 type CandidateQuery = {
@@ -274,7 +323,7 @@ export async function setHidden(recipeId: string, hidden: boolean) {
   else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))
 }
 
-export type ChatChange = { day: number; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string }
+export type ChatChange = { date?: string; day: number; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string }
 export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string }
 export type Budget = { spent: number; budget: number }
 export type ChatResult = { reply: string; changes: ChatChange[]; budget: Budget | null }

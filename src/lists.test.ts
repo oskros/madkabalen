@@ -155,7 +155,7 @@ describe('planLines', () => {
   const week = (lines: Line[]) => planLines('P', buildList(lines, 4, new Map([['a', 1], ['b', 5], ['c', 2]])), dishOf, dateOf)
   it('makes one line per ingredient for the week, labelled with its days and dishes', () => {
     const [l] = week([line('a', 0, '2 løg', 'løg'), line('b', 0, '1 løg', 'løg')])
-    expect(l).toMatchObject({ plan_day: 1, plan_date: '2026-12-07', key: 'løg', name: 'Løg', qty: 3, unit: null, amount_text: null, note: 'dag 1 og 5: Paneret torsk, Grønne deller' })
+    expect(l).toMatchObject({ plan_day: 1, plan_date: '2026-12-07', key: 'løg', name: 'Løg', qty: 3, unit: null, amount_text: null, note: 'man 7. og fre 11.: Paneret torsk, Grønne deller' })
   })
   it('buys a spoonful of dill and a few stems as part of one bundle', () => {
     const [dill] = week([line('a', 0, '1 spsk hakket dild', 'dild'), line('b', 0, '4 stilke dild', 'dild')])
@@ -177,7 +177,7 @@ describe('planLines', () => {
   })
   it('keeps the recipe words for vague items', () => {
     const [l] = week([line('c', 0, 'krydderurter efter eget valg', 'krydderurter')])
-    expect(l.note).toBe('dag 2: Quinoasalat · krydderurter efter eget valg')
+    expect(l.note).toBe('tir 8.: Quinoasalat · krydderurter efter eget valg')
     expect(l.amount_text).toBeNull()
   })
 })
@@ -359,70 +359,75 @@ describe('dinnerSections', () => {
 
   it('makes one card per dinner, titled with the day and dish, in day order', () => {
     const rows = buildRows([
-      planned({ name: 'Svinekam', key: 'svinekam', category: 'meat', plan_day: 2, note: 'dag 2: Ribbensteg med rødkål' }),
-      planned({ name: 'Rødkål', key: 'rødkål', category: 'vegetable', plan_day: 2, note: 'dag 2: Ribbensteg med rødkål' }),
-      planned({ name: 'Pasta', key: 'pasta', category: 'grain', plan_day: 1, note: 'dag 1: Carbonara · spaghetti' }),
+      planned({ name: 'Svinekam', key: 'svinekam', category: 'meat', plan_date: '2026-12-08', note: 'tir 8.: Ribbensteg med rødkål' }),
+      planned({ name: 'Rødkål', key: 'rødkål', category: 'vegetable', plan_date: '2026-12-08', note: 'tir 8.: Ribbensteg med rødkål' }),
+      planned({ name: 'Pasta', key: 'pasta', category: 'grain', plan_date: '2026-12-07', note: 'man 7.: Carbonara · spaghetti' }),
     ], true)
     const s = dinnerSections(rows)
-    expect(s.map((x) => x.label)).toEqual(['Dag 1: Carbonara', 'Dag 2: Ribbensteg med rødkål'])
+    expect(s.map((x) => x.label)).toEqual(['Man 7.: Carbonara', 'Tir 8.: Ribbensteg med rødkål'])
     expect(s[1].rows.map((r) => r.name)).toEqual(['Rødkål', 'Svinekam'])
   })
 
   it('puts an ingredient several dinners share under the first of them, once', () => {
     const rows = buildRows([
-      planned({ name: 'Pasta', key: 'pasta', plan_day: 1, note: 'dag 1: Carbonara' }),
-      planned({ name: 'Løg', key: 'løg', plan_day: 1, note: 'dag 1 og 4: Carbonara, Chili' }),
-      planned({ name: 'Bønner', key: 'bønner', plan_day: 4, note: 'dag 4: Chili' }),
+      planned({ name: 'Pasta', key: 'pasta', plan_date: '2026-12-07', note: 'man 7.: Carbonara' }),
+      planned({ name: 'Løg', key: 'løg', plan_date: '2026-12-07', note: 'man 7. og tor 10.: Carbonara, Chili' }),
+      planned({ name: 'Bønner', key: 'bønner', plan_date: '2026-12-10', note: 'tor 10.: Chili' }),
     ], true)
     const s = dinnerSections(rows)
-    expect(s.map((x) => [x.label, x.rows.map((r) => r.name)])).toEqual([['Dag 1: Carbonara', ['Løg', 'Pasta']], ['Dag 4: Chili', ['Bønner']]])
+    expect(s.map((x) => [x.label, x.rows.map((r) => r.name)])).toEqual([['Man 7.: Carbonara', ['Løg', 'Pasta']], ['Tor 10.: Chili', ['Bønner']]])
   })
 
   it('drops the sub-line for items of one dinner and names only the other dinners otherwise', () => {
     const rows = buildRows([
-      planned({ name: 'Pasta', key: 'pasta', plan_day: 1, note: 'dag 1: Carbonara' }),
-      planned({ name: 'Løg', key: 'løg', plan_day: 1, note: 'dag 1 og 4: Carbonara, Chili' }),
-      planned({ name: 'Salt', key: 'salt', plan_day: 1, note: 'dag 1, 4 og 6' }),
-      planned({ name: 'Bønner', key: 'bønner', plan_day: 4, note: 'dag 4: Chili' }),
-      planned({ name: 'Mælk', key: 'mælk', plan_day: 1, note: 'dag 1: Carbonara' }),
+      planned({ name: 'Pasta', key: 'pasta', plan_date: '2026-12-07', note: 'man 7.: Carbonara' }),
+      planned({ name: 'Løg', key: 'løg', plan_date: '2026-12-07', note: 'man 7. og tor 10.: Carbonara, Chili' }),
+      planned({ name: 'Salt', key: 'salt', plan_date: '2026-12-07', note: 'man 7., tor 10. og lør 12.' }),
+      planned({ name: 'Bønner', key: 'bønner', plan_date: '2026-12-10', note: 'tor 10.: Chili' }),
+      planned({ name: 'Mælk', key: 'mælk', plan_date: '2026-12-07', note: 'man 7.: Carbonara' }),
       item({ name: 'Mælk', key: 'mælk' }),
     ], true)
     const subs = dinnerSections(rows)[0].subs!
     const byName = (n: string) => subs.get(rows.find((r) => r.name === n)!.key)
     expect(byName('Pasta')).toBe('')
-    expect(byName('Løg')).toBe('også dag 4: Chili')
-    expect(byName('Salt')).toBe('også dag 4 og 6: Chili')
+    expect(byName('Løg')).toBe('også tor 10.: Chili')
+    expect(byName('Salt')).toBe('også tor 10. og lør 12.: Chili')
     expect(byName('Mælk')).toBeUndefined()
   })
 
   it('collects items without a dinner in a last card, and leaves out bought items', () => {
     const rows = buildRows([
-      planned({ name: 'Pasta', key: 'pasta', plan_day: 1, note: 'dag 1' }),
+      planned({ name: 'Pasta', key: 'pasta', plan_date: '2026-12-07', note: 'man 7.' }),
       item({ name: 'Opvasketabs', key: 'opvasketabs', category: 'household' }),
-      planned({ name: 'Æg', key: 'æg', plan_day: 1, note: 'dag 1', checked_at: '2026-12-06T11:00:00Z' }),
+      planned({ name: 'Æg', key: 'æg', plan_date: '2026-12-07', note: 'man 7.', checked_at: '2026-12-06T11:00:00Z' }),
     ], true)
-    expect(dinnerSections(rows).map((x) => [x.label, x.rows.map((r) => r.name)])).toEqual([['Dag 1', ['Pasta']], ['Andet', ['Opvasketabs']]])
+    expect(dinnerSections(rows).map((x) => [x.label, x.rows.map((r) => r.name)])).toEqual([['Man 7.', ['Pasta']], ['Andet', ['Opvasketabs']]])
   })
 
   it('files an item someone also added by hand under its dinner', () => {
-    const rows = buildRows([planned({ name: 'Mælk', plan_day: 3, note: 'dag 3: Grød' }), item({ name: 'Mælk' })], true)
-    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Dag 3: Grød'])
+    const rows = buildRows([planned({ name: 'Mælk', plan_date: '2026-12-09', note: 'ons 9.: Grød' }), item({ name: 'Mælk' })], true)
+    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Ons 9.: Grød'])
   })
 
   it('names a dinner from items shared with other days, or from items not on the list yet', () => {
-    const rows = buildRows([planned({ name: 'Kartofler', key: 'kartofler', plan_day: 4, note: 'dag 4 og 5: Pestomørbrad, Grønne deller' })], true)
-    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Dag 4: Pestomørbrad'])
-    const vague = buildRows([planned({ name: 'Salt', key: 'salt', plan_day: 6, note: 'dag 6 og 7: Gryde, med linser, Suppe' })], true)
-    expect(dinnerSections(vague).map((x) => x.label)).toEqual(['Dag 6'])
-    expect(dinnerSections(vague, [planned({ plan_day: 6, pending: true, note: 'dag 6: Gryde, med linser' })]).map((x) => x.label)).toEqual(['Dag 6: Gryde, med linser'])
+    const rows = buildRows([planned({ name: 'Kartofler', key: 'kartofler', plan_date: '2026-12-10', note: 'tor 10. og fre 11.: Pestomørbrad, Grønne deller' })], true)
+    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Tor 10.: Pestomørbrad'])
+    const vague = buildRows([planned({ name: 'Salt', key: 'salt', plan_date: '2026-12-12', note: 'lør 12. og søn 13.: Gryde, med linser, Suppe' })], true)
+    expect(dinnerSections(vague).map((x) => x.label)).toEqual(['Lør 12.'])
+    expect(dinnerSections(vague, [planned({ plan_date: '2026-12-12', pending: true, note: 'lør 12.: Gryde, med linser' })]).map((x) => x.label)).toEqual(['Lør 12.: Gryde, med linser'])
   })
 
-  it('orders dinners from an older plan first', () => {
+  it('orders dinners by date across plans', () => {
     const rows = buildRows([
-      planned({ plan_id: 'NEW', name: 'Ris', key: 'ris', plan_day: 1, note: 'dag 1: Curry', created_at: '2026-12-07T09:00:00Z' }),
-      planned({ plan_id: 'OLD', name: 'Brød', key: 'brød', plan_day: 5, note: 'dag 5: Sandwich', created_at: '2026-12-01T09:00:00Z' }),
+      planned({ plan_id: 'NEW', name: 'Ris', key: 'ris', plan_date: '2026-12-07', note: 'man 7.: Curry', created_at: '2026-12-07T09:00:00Z' }),
+      planned({ plan_id: 'OLD', name: 'Brød', key: 'brød', plan_date: '2026-12-05', note: 'lør 5.: Sandwich', created_at: '2026-12-01T09:00:00Z' }),
     ], true)
-    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Dag 5: Sandwich', 'Dag 1: Curry'])
+    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Lør 5.: Sandwich', 'Man 7.: Curry'])
+  })
+
+  it('files a row from before dates by its date, without a dish name', () => {
+    const rows = buildRows([planned({ name: 'Ris', key: 'ris', plan_date: '2026-12-08', note: 'dag 2: Curry' })], true)
+    expect(dinnerSections(rows).map((x) => x.label)).toEqual(['Tir 8.'])
   })
 })
 

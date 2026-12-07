@@ -31,9 +31,9 @@ export function withoutHidden<T extends { recipe_id: string }>(lines: T[], slots
 }
 
 export function hiddenCountText(n: number): string {
-  return n === 1 ? '1 ret i ugen bør skiftes' : `${n} retter i ugen bør skiftes`
+  return n === 1 ? '1 ret i planen bør skiftes' : `${n} retter i planen bør skiftes`
 }
 
-export function hiddenDismissKey(week: string, parts: HiddenPart[]): string {
-  return `madplan-hidden-seen:${week}:${parts.map((p) => p.recipe.id).sort().join(',')}`
+export function hiddenDismissKey(planId: string, parts: HiddenPart[]): string {
+  return `madplan-hidden-seen:${planId}:${parts.map((p) => p.recipe.id).sort().join(',')}`
 }

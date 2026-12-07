@@ -319,7 +319,7 @@ textarea { min-height: 96px; resize: vertical; }
   .side { font-size: 0.95rem; font-weight: 550; }
   .side-plus { display: inline-block; margin-right: 6px; color: var(--muted); vertical-align: -2px; }
   .side-plus svg { width: 14px; height: 14px; }
-  .side-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .side .side-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 .side-remove {
   flex: none; width: 26px; height: 26px; display: grid; place-items: center; padding: 0;

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { clampDiet } from '../supabase/functions/chat/diet'
 import { ingredientLabel } from './avoid'
 import { listText } from './text'
 import { Right, Sliders } from './icons'
@@ -15,33 +14,32 @@ const dietFields = [
   { key: 'pescDays', label: 'Pescetardage', tiny: 'pescetar' },
 ] as const
 
-function dayWord(n: number) {
-  return n === 1 ? '1 dag' : `${n} dage`
-}
-
-export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
+export function settingsSummary(settings: Settings): string {
   const summary = [
-    dayWord(settings.days),
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen tidsgrænse',
     ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
   ].join(', ')
-  const label = [
+  return [
     summary,
     ...(settings.include.length ? [`bruger ${listText(settings.include.map((i) => ingredientLabel(i).toLowerCase()))}`] : []),
   ].join(', ')
+}
+
+export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
+  const label = settingsSummary(settings)
   return (
     <div className="wishes">
-      <button className="settings-summary" onClick={onOpen} aria-label={`Tilpas ugen: ${label}`}>
+      <button className="settings-summary" onClick={onOpen} aria-label={`Ønsker til planen: ${label}`}>
         <Sliders />
-        <span className="summary-text">Tilpas ugen</span>
+        <span className="summary-text">Ønsker til planen</span>
         <Right />
       </button>
-      <button className="btn small" onClick={onOpen}><Sliders />Tilpas ugen</button>
+      <button className="btn small" onClick={onOpen}><Sliders />Ønsker til planen</button>
     </div>
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ugens ønsker', hint = 'Retter du beholder, bliver ikke byttet.', applyLabel = 'Lav nye forslag', minDays = 1, editing = false }: {
+export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ønsker til planen', hint = 'Retter du beholder, bliver ikke byttet.', applyLabel = 'Lav nye forslag' }: {
   settings: Settings
   householdAvoid: string[]
   onClose: () => void
@@ -49,26 +47,25 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
   title?: string
   hint?: string
   applyLabel?: string
-  minDays?: number
-  editing?: boolean
 }) {
-  const [initial] = useState<Settings>(() => ({ ...settings, avoid: [] }))
-  const [s, set] = useState<Settings>(initial)
-  const shownHint = editing && s.days < initial.days ? 'Dage uden "Behold" fjernes fra enden af ugen.' : hint
-  const dietTotal = s.vegDays + s.veganDays + s.pescDays
+  const [s, set] = useState<Settings>(() => ({ ...settings, avoid: [] }))
   return (
     <Sheet onClose={onClose} title={title}>
-      <p className="hint">{shownHint}</p>
-
-      <div className="field">
-        <span className="field-label">Dage</span>
-        <div className="stepper">
-          <button className="icon-btn" aria-label="Færre dage" disabled={s.days <= Math.max(1, minDays)} onClick={() => set({ ...s, ...clampDiet(s, s.days - 1), days: s.days - 1 })}>−</button>
-          <output>{s.days}</output>
-          <button className="icon-btn" aria-label="Flere dage" disabled={s.days >= 7} onClick={() => set({ ...s, days: s.days + 1 })}>+</button>
-        </div>
+      <p className="hint">{hint}</p>
+      <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} />
+      <div className="actions sheet-actions">
+        <button className="btn" onClick={onClose}>Annuller</button>
+        <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
       </div>
+    </Sheet>
+  )
+}
 
+/** `settings.days` is the number of dinners, which caps the diet counts. */
+export function SettingsFields({ settings: s, onChange: set, householdAvoid }: { settings: Settings; onChange: (s: Settings) => void; householdAvoid: string[] }) {
+  const dietTotal = s.vegDays + s.veganDays + s.pescDays
+  return (
+    <>
       <div className="field">
         <span className="field-label">Maks tid pr. aften</span>
         <div className="segmented">
@@ -122,11 +119,6 @@ export function SettingsSheet({ settings, householdAvoid, onClose, onApply, titl
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>
-
-      <div className="actions sheet-actions">
-        <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
-      </div>
-    </Sheet>
+    </>
   )
 }
