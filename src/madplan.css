@@ -123,5 +123,3 @@
 .past-dish { display: block; flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .remove-dinner { margin-top: 12px; }
 .days.dated .day-num { font-variant-numeric: normal; }
-.strip-more { display: inline-flex; align-items: center; gap: 4px; }
-.strip-more svg { width: 16px; height: 16px; }

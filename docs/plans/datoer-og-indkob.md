@@ -184,7 +184,7 @@ New:
   - At the bottom: "Ny plan fra ons 16." (primary).
   - "Tidligere planer", collapsed: one line per past plan, "21.-27. nov, 7 middage, 5 af 7 bedømt". Tapping expands it read-only with stars and "Bedøm". The last 5 load first, then "Vis ældre".
 - **Desktop.** The same plan groups. Inside each, dinners use today's grid, wrapping after 7. Skipped dates are narrow placeholder tiles.
-- **Empty state.** "Ingen middage planlagt." with "Lav en plan".
+- **Empty state.** "Ingen middage planlagt." with "Opret madplan".
 - **Overlapping plans.** Plans are sorted by first date. A dinner added to a skipped date inside another plan's span joins that plan. The create strip starts after the last dinner, so overlap only happens on purpose.
 
 ### 5.2 Create flow ("Ny plan" sheet)
@@ -194,7 +194,7 @@ New:
   - Tap a day to turn it off or on; arrows extend the strip to 28 days.
   - A date that already has a dinner shows the dish in small text. Picking it asks "Fre 18. har allerede Lasagne. Erstat den?" with "Erstat" and "Behold".
 - **Wishes below the strip.** Veg, vegan and fish counts, time, avoid and include, folded into the SettingsLine summary. The "Dage" stepper goes away.
-- **"Lav planen"** fills the chosen dates.
+- **"Generér"** fills the chosen dates.
 - **Saving.** A new RPC `save_plan_dinners(p_plan uuid, p_settings jsonb, p_slots jsonb, p_replace date[])` does everything in one transaction: delete the replaced dinners in other plans, upsert this plan's dinners, delete its dropped dates, and delete any plan left with no dinners. A date conflict not listed in `p_replace` raises a typed error, and the client then asks the replace question. This replaces the client-side upsert-then-delete in `savePlan`.
 
 ### 5.3 Adjusting

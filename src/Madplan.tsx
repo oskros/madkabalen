@@ -68,7 +68,7 @@ export function Madplan({ state, household, thaw = new Set() }: { state: PlansSt
       {loaded && open.length === 0 && !busy && (
         <div className="empty-week">
           <p>Ingen middage planlagt.</p>
-          <button className="btn primary compact" onClick={() => setSheet({ create: true })}><Sliders />Lav en plan</button>
+          <button className="btn primary compact" onClick={() => setSheet({ create: true })}><Sliders />Opret madplan</button>
         </div>
       )}
       {loaded && open.length === 0 && busy && <p className="hint">Finder retter…</p>}
@@ -376,7 +376,6 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
       {ready && (
         <div className="actions week-actions">
           <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Ret i planen</button>
-          <a className="btn primary" href={listHash(planList)}>Indkøbsliste</a>
         </div>
       )}
     </section>
