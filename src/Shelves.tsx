@@ -4,6 +4,8 @@ import { Left, Right } from './icons'
 import { RecipeCard } from './RecipeCard'
 import { loadShelves, type Shelf } from './shelves'
 import type { Recipe } from './types'
+import { reducedMotion } from './media'
+import { useLoaded } from './useLoaded'
 
 function ShelfRow({ shelf, onOpen }: { shelf: Shelf; onOpen: (r: Recipe) => void }) {
   const id = useId()
@@ -21,7 +23,7 @@ function ShelfRow({ shelf, onOpen }: { shelf: Shelf; onOpen: (r: Recipe) => void
   const page = (dir: 1 | -1) => {
     const el = row.current
     if (!el) return
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const smooth = !reducedMotion()
     el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: smooth ? 'smooth' : 'auto' })
   }
   return (
@@ -44,14 +46,7 @@ function ShelfRow({ shelf, onOpen }: { shelf: Shelf; onOpen: (r: Recipe) => void
 }
 
 export function Shelves({ household, onOpen }: { household: Household; onOpen: (r: Recipe) => void }) {
-  const [shelves, setShelves] = useState<Shelf[] | null>(null)
-  useEffect(() => {
-    let live = true
-    loadShelves(household).then((s) => live && setShelves(s)).catch(() => live && setShelves([]))
-    return () => {
-      live = false
-    }
-  }, [household])
+  const shelves = useLoaded<Shelf[] | null>(() => loadShelves(household), [household], null, () => [])
 
   if (!shelves) {
     return (

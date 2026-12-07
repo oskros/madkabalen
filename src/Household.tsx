@@ -6,6 +6,7 @@ import { foodGroups, presetChoice, presetOf, presets, toggleGroup } from './diet
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
+import { Chip, SaveError, Stepper } from './Controls'
 import './household.css'
 import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
@@ -118,11 +119,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <div className="group">
               <div className="row">
                 <span>Voksne</span>
-                <div className="stepper">
-                  <button className="icon-btn" aria-label="Færre voksne" disabled={adults <= 1} onClick={() => savePeople(adults - 1, ages)}>−</button>
-                  <output>{adults}</output>
-                  <button className="icon-btn" aria-label="Flere voksne" disabled={adults >= ADULTS_MAX} onClick={() => savePeople(adults + 1, ages)}>+</button>
-                </div>
+                <Stepper value={adults} min={1} max={ADULTS_MAX} onChange={(n) => savePeople(n, ages)} less="Færre voksne" more="Flere voksne" />
               </div>
               {ages.map((age, i) => (
                 <div className="row" key={i}>
@@ -335,19 +332,16 @@ function DietSettings({ household, onChange }: { household: H; onChange: () => v
       <div className="group group-pad diet">
         <div className="segmented" role="group" aria-label="Kost">
           {presets.map((p) => (
-            <button key={p.value} className={`chip${preset === p.value ? ' on' : ''}`} aria-pressed={preset === p.value} onClick={() => preset !== p.value && saveGroups(presetChoice(p.value))}>{p.label}</button>
+            <Chip key={p.value} on={preset === p.value} onClick={() => preset !== p.value && saveGroups(presetChoice(p.value))}>{p.label}</Chip>
           ))}
         </div>
         <span className="diet-label" id="diet-skip">Spiser ikke</span>
         <div className="segmented" role="group" aria-labelledby="diet-skip">
-          {foodGroups.map((g) => {
-            const on = groups.includes(g.value)
-            return (
-              <button key={g.value} className={`chip exclude${on ? ' on' : ''}`} aria-pressed={on} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
-                {g.label}
-              </button>
-            )
-          })}
+          {foodGroups.map((g) => (
+            <Chip key={g.value} className="exclude" on={groups.includes(g.value)} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
+              {g.label}
+            </Chip>
+          ))}
         </div>
       </div>
       {failed && <SaveError />}
@@ -361,24 +355,17 @@ function Allergies({ household, onChange }: { household: H; onChange: () => void
     <>
       <div className="group group-pad diet">
         <div className="segmented" role="group" aria-label="Allergier">
-          {allergies.map((a) => {
-            const on = list.includes(a.value)
-            return (
-              <button key={a.value} className={`chip exclude${on ? ' on' : ''}`} aria-pressed={on} onClick={() => save(toggleAllergy(list, a.value))}>
-                {a.label}
-              </button>
-            )
-          })}
+          {allergies.map((a) => (
+            <Chip key={a.value} className="exclude" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
+              {a.label}
+            </Chip>
+          ))}
         </div>
       </div>
       <p className="group-note">Ud fra opskrifternes ingredienser. Tjek altid varerne.</p>
       {failed && <SaveError />}
     </>
   )
-}
-
-function SaveError() {
-  return <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>
 }
 
 function DinnerTime({ household, onChange }: { household: H; onChange: () => void }) {

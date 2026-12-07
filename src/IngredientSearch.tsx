@@ -1,16 +1,17 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { Check, Close, Plus } from './icons'
+import { Close, Plus } from './icons'
+import { hold } from './addSearch'
+import { AddRow } from './AddRow'
+import { reducedMotion } from './media'
 import { WORD_MAX } from '../supabase/functions/chat/logic'
 import './ingredientSearch.css'
 import { capitalise } from './text'
 import { umbrellaLabel, withUmbrellas } from './allergies'
 import { useKeyboardFit } from './useKeyboardFit'
 
-const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 const LEAVE_MS = 160
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 
 export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false }: {
   label: string
@@ -173,13 +174,10 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
               {options.map((v, i) => {
                 const on = isOn(v)
                 return (
-                  <li key={v} className={`add-row${on ? ' on' : ''}${on && fresh.has(v) ? ' fresh' : ''}${i === active ? ' hl' : ''}`}>
-                    <button type="button" className="add-hit" {...hold} onClick={() => tap(v)} onMouseMove={() => i !== active && setActive(i)}
-                      aria-pressed={on} disabled={!on && full} aria-label={`${on ? 'Fjern' : 'Tilføj'} ${nameOf(v)}`}>
-                      <span className="add-mark" aria-hidden>{on ? <Check /> : <Plus />}</span>
-                      <span className="add-name">{nameOf(v)}</span>
-                    </button>
-                  </li>
+                  <AddRow key={v} on={on} fresh={fresh.has(v)} hl={i === active} onTap={() => tap(v)} onHover={() => i !== active && setActive(i)}
+                    disabled={!on && full} label={`${on ? 'Fjern' : 'Tilføj'} ${nameOf(v)}`}>
+                    {nameOf(v)}
+                  </AddRow>
                 )
               })}
             </ul>

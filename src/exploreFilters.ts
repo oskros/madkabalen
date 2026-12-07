@@ -19,7 +19,7 @@ export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | `i-${stri
 export type ActiveFilter = { key: FilterKey; label: string }
 
 export const mealLabel: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
-const dietLabel = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
+export const dietLabel = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
 
 export function initialFilters(defaultType: string): Filters {
   return { mealType: defaultType, ingredients: [], diet: '', source: '', maxMinutes: null, sort: 'suggested' }

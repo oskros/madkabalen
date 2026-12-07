@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import { Bell, Close } from './icons'
 import { Sheet } from './Sheet'
+import { popAnchor } from './media'
 import type { Release } from './changelog'
 import { displayName } from './recipeText'
 import { bellItems, dinnerDay, needsRating, type RatingEntry } from './ratingPrompt'
@@ -17,9 +18,8 @@ export function BellButton({ count, onClick }: { count: number; onClick: () => v
 }
 
 function bellAnchor(): CSSProperties | undefined {
-  const bell = document.querySelector('.bell')?.getBoundingClientRect()
-  if (!bell) return undefined
-  return { '--pop-top': `${bell.bottom + 8}px`, '--pop-right': `${window.innerWidth - bell.right}px` } as CSSProperties
+  const bell = document.querySelector('.bell')
+  return bell ? popAnchor(bell, 8) : undefined
 }
 
 export const newsKey = 'news'

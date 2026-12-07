@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { dateAt, edgeScroll, offsets, scrolled, within, type Box } from './dinnerDrag'
+import { reducedMotion } from './media'
 
 type DinnerDrag = { from: string; to: string | null; ok: Set<string> }
 type Moves = (from: string, to: string) => [string, string][]
@@ -85,7 +86,7 @@ export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<s
         const r = el.getBoundingClientRect()
         return { date: el.dataset.date!, left: r.left, top: r.top, right: r.right, bottom: r.bottom }
       })
-      const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+      const still = reducedMotion()
       live = { ...p, ok, to: null, px: p.x, py: p.y, scrollY: window.scrollY, frame: 0, home, cards, still }
       document.getSelection()?.removeAllRanges()
       document.body.classList.add('dinner-dragging')

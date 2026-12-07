@@ -17,6 +17,7 @@ import { KindIcon, ListSheet, MergeSheet, PantryStep, RowSheet } from './ListShe
 import { pullReady, pullThreshold, syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
 import { count } from './text'
+import { useOverviewBack } from './useOverviewBack'
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
@@ -26,14 +27,13 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const [browsing, setBrowsing] = useState(false)
   const view = listView(lists, open, loaded, planList, !browsing)
   const list = view.kind === 'list' ? view.list : undefined
-  const fromOverview = useRef(false)
+  const overview = useOverviewBack('#lister', view.kind === 'overview')
   const goBack = () => {
     setBrowsing(true)
-    if (fromOverview.current) history.back()
-    else location.replace('#lister')
+    overview.goBack()
   }
   const show = (id: string) => {
-    fromOverview.current = true
+    overview.markFromOverview()
     location.hash = listHash(id)
   }
 
@@ -45,9 +45,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   const wide = useWide()
   const [toast, showToast, hideToast] = useTimedValue<Bought>()
   useEffect(() => {
-    if (view.kind !== 'overview') return
-    fromOverview.current = false
-    setPantry(false)
+    if (view.kind === 'overview') setPantry(false)
   }, [view.kind])
 
   useEffect(() => {
@@ -162,21 +160,19 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       {view.kind === 'overview' && (
         <>
           {planNews}
-          <ul className="list-cards">
+          <ul className="ov-cards">
             {lists.map((l) => {
               const s = listSummary(items, l)
               return (
-                <li key={l.id} className="list-card">
-                  <a className="list-card-open" href={listHash(l.id)} onClick={() => {
-                    fromOverview.current = true
-                  }}>
+                <li key={l.id} className="ov-card list-card">
+                  <a className="list-card-open" href={listHash(l.id)} onClick={overview.markFromOverview}>
                     <span className="list-card-head">
-                      <span className="list-card-name">
+                      <span className="ov-title list-card-name">
                         <span className="list-card-kind" aria-hidden><KindIcon kind={listKind(l)} /></span>
                         <strong>{l.name}</strong>
                         {l.private && <span className="list-card-lock" role="img" aria-label="Privat"><Lock /></span>}
                       </span>
-                      <span className="list-card-notes">
+                      <span className="ov-notes">
                         {s.notes.map((n) => <span key={n}>{n}</span>)}
                       </span>
                     </span>
