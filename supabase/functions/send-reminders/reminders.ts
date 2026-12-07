@@ -1,11 +1,20 @@
 import { frozenKeys, thawRecipes, type FishLine } from '../_shared/frozen.ts'
 
-export const kinds = ['thaw', 'prep', 'start', 'plan', 'rating', 'list'] as const
+export const kinds = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
 export type Kind = (typeof kinds)[number]
 
 export type Person = { user_id: string; household_id: string; name: string; off: string[]; dinner_time: string; frozen_fish: boolean }
 export type Subscription = { user_id: string; endpoint: string; p256dh: string; auth: string }
-export type Dish = { id: string; name: string; side: boolean; pre_prep_minutes: number | null; pre_prep_note: string | null }
+export type Dish = {
+  id: string
+  name: string
+  side: boolean
+  pre_prep_minutes: number | null
+  pre_prep_note: string | null
+  prep_minutes?: number | null
+  cook_minutes?: number | null
+  passive_minutes?: number | null
+}
 /** `done` holds the people who rated every dish of the dinner or skipped rating it. */
 export type Dinner = { household_id: string; plan_id: string; status: 'draft' | 'locked'; date: string; dishes: Dish[]; done: string[] }
 /** `rows` counts the plan's list rows still to buy; `checked` is true once any of them is bought. */
@@ -77,15 +86,29 @@ export function whenLabel(date: string, said: string): string {
 const listText = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} og ${xs[xs.length - 1]}`)
 const dayOf = (minute: number) => new Date(Math.floor(minute / day) * 864e5).toISOString().slice(0, 10)
 
+/** Minutes from starting to cook until the dish is on the table, pre-prep not included. */
+export const totalMinutes = (x: Dish) => (x.prep_minutes ?? 0) + (x.cook_minutes ?? 0) + (x.passive_minutes ?? 0)
+
+/** The side is cooked alongside the main, so the longer of the two sets the time. Null when the main has no time. */
+export function cookMinutes(dishes: Dish[]): number | null {
+  const main = dishes.find((x) => !x.side)
+  const total = main ? totalMinutes(main) : 0
+  if (total <= 0) return null
+  return Math.max(total, ...dishes.filter((x) => x.side).map(totalMinutes))
+}
+
+/** When to start cooking: counted back from dinner time and rounded down to the quarter hour. */
+export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(date, Math.floor((minutesOf(dinnerTime) - minutes) / 15) * 15)
+
 /**
  * When to remind about a recipe's pre-prep: 12 hours or more ahead means the evening before at 20:00,
  * whole days ahead mean 20:00 that many days before, and anything shorter is the same day, counted back
- * from dinner time and rounded down to the half hour.
+ * from when cooking starts and rounded down to the half hour.
  */
-export function prepAt(date: string, minutes: number, dinnerTime: string): number {
+export function prepAt(date: string, minutes: number, dinnerTime: string, cook = 0): number {
   if (minutes >= day) return at(addDays(date, -Math.max(1, Math.round(minutes / day))), thawAt)
   if (minutes >= 720) return at(addDays(date, -1), thawAt)
-  return at(date, Math.floor((minutesOf(dinnerTime) - minutes) / 30) * 30)
+  return at(date, Math.floor((minutesOf(dinnerTime) - cook - minutes) / 30) * 30)
 }
 
 const due = (when: number, now: number, until = Infinity) => when <= now && now < when + grace && now < until
@@ -130,11 +153,13 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
         const names = [...new Set(d.dishes.flatMap((x) => fish?.get(x.id) ?? []))]
         if (names.length) out.push({ user_id: p.user_id, kind: 'thaw', ref: d.date, title: `I morgen: ${mainName(d)}`, body: `Tø ${listText(names)} op.`, url, tag: `thaw-${d.date}` })
       }
+      const cook = cookMinutes(d.dishes)
+      const dinnerAt = at(d.date, minutesOf(p.dinner_time))
       if (d.status === 'locked' && on('prep')) {
         for (const x of d.dishes) {
           if (!x.pre_prep_minutes || x.pre_prep_minutes <= 0) continue
-          const when = prepAt(d.date, x.pre_prep_minutes, p.dinner_time)
-          if (!due(when, t, at(d.date, minutesOf(p.dinner_time)))) continue
+          const when = prepAt(d.date, x.pre_prep_minutes, p.dinner_time, cook ?? 0)
+          if (!due(when, t, dinnerAt)) continue
           out.push({
             user_id: p.user_id,
             kind: 'prep',
@@ -145,6 +170,17 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
             tag: `prep-${d.date}-${x.id}`,
           })
         }
+      }
+      if (d.status === 'locked' && on('cook') && cook && due(cookAt(d.date, cook, p.dinner_time), t, dinnerAt)) {
+        out.push({
+          user_id: p.user_id,
+          kind: 'cook',
+          ref: d.date,
+          title: 'Start madlavningen',
+          body: `${dishNames(d)}, klar kl. ${p.dinner_time.replace(':', '.')}`,
+          url,
+          tag: `cook-${d.date}`,
+        })
       }
       if (on('rating') && !d.done.includes(p.user_id) && due(at(d.date, minutesOf(p.dinner_time) + ratingDelay), t)) {
         out.push({ user_id: p.user_id, kind: 'rating', ref: d.date, title: 'Bedøm aftensmaden', body: dishNames(d), url, tag: `rating-${d.date}` })

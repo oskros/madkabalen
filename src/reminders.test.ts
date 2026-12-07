@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dueReminders, localMinutes, prepAt, dayNo, type Dinner, type Input, type Person, type ThawLine } from '../supabase/functions/send-reminders/reminders'
+import { cookAt, cookMinutes, dueReminders, localMinutes, prepAt, dayNo, type Dinner, type Dish, type Input, type Person, type ThawLine } from '../supabase/functions/send-reminders/reminders'
 
 const signe: Person = { user_id: 'u1', household_id: 'h1', name: 'Signe', off: [], dinner_time: '18:00', frozen_fish: true }
 const mette: Person = { ...signe, user_id: 'u2', name: 'Mette' }
@@ -69,6 +69,63 @@ describe('prepAt', () => {
     expect(local(prepAt('2026-12-09', 60, '18:00'))).toBe('2026-12-09 17:00')
     expect(local(prepAt('2026-12-09', 45, '18:00'))).toBe('2026-12-09 17:00')
     expect(local(prepAt('2026-12-09', 100, '18:30'))).toBe('2026-12-09 16:30')
+  })
+  it('ends same-day pre-prep before cooking starts', () => {
+    expect(local(prepAt('2026-12-09', 60, '18:00', 40))).toBe('2026-12-09 16:00')
+    expect(local(prepAt('2026-12-09', 1200, '18:00', 40))).toBe('2026-12-08 20:00')
+  })
+  it('rounds the cooking start down to the quarter hour', () => {
+    expect(local(cookAt('2026-12-09', 60, '18:00'))).toBe('2026-12-09 17:00')
+    expect(local(cookAt('2026-12-09', 45, '18:00'))).toBe('2026-12-09 17:15')
+    expect(local(cookAt('2026-12-09', 50, '18:00'))).toBe('2026-12-09 17:00')
+    expect(local(cookAt('2026-12-09', 100, '18:30'))).toBe('2026-12-09 16:45')
+    expect(local(cookAt('2026-12-09', 20 * 60, '18:00'))).toBe('2026-12-08 22:00')
+  })
+})
+
+describe('cookMinutes', () => {
+  const dish = (over: Partial<Dish>): Dish => ({ id: 'x', name: 'x', side: false, pre_prep_minutes: null, pre_prep_note: null, ...over })
+  it('adds prep, cook and passive minutes, leaving out pre-prep', () => {
+    expect(cookMinutes([dish({ prep_minutes: 35, passive_minutes: 30, pre_prep_minutes: 720 })])).toBe(65)
+    expect(cookMinutes([dish({ prep_minutes: 20, cook_minutes: 90 })])).toBe(110)
+  })
+  it('lets the side cook alongside the main', () => {
+    const main = dish({ prep_minutes: 25, passive_minutes: 35 })
+    expect(cookMinutes([main, dish({ side: true, prep_minutes: 10, passive_minutes: 20 })])).toBe(60)
+    expect(cookMinutes([main, dish({ side: true, prep_minutes: 20, passive_minutes: 60 })])).toBe(80)
+    expect(cookMinutes([main, dish({ side: true })])).toBe(60)
+  })
+  it('needs a time for the main', () => {
+    expect(cookMinutes([dish({})])).toBeNull()
+    expect(cookMinutes([dish({ prep_minutes: 0, cook_minutes: null })])).toBeNull()
+    expect(cookMinutes([dish({}), dish({ side: true, prep_minutes: 30 })])).toBeNull()
+    expect(cookMinutes([])).toBeNull()
+  })
+})
+
+describe('cook', () => {
+  const timed: Dinner = { ...laks, dishes: [{ ...laks.dishes[0], prep_minutes: 25, passive_minutes: 35 }, { id: 's1', name: 'Kartofler', side: true, pre_prep_minutes: null, pre_prep_note: null, prep_minutes: 5, passive_minutes: 20 }] }
+  it('reminds when to start, counted back from dinner time', () => {
+    const i = input({ people: [signe, mette], dinners: [timed] })
+    expect(kinds(i, '2026-12-09T16:55')).toEqual([])
+    const due = dueReminders(i, cph('2026-12-09T17:00'))
+    expect(due.map((r) => r.user_id)).toEqual(['u1', 'u2'])
+    expect(due[0]).toMatchObject({ kind: 'cook', ref: '2026-12-09', title: 'Start madlavningen', body: 'Ovnbagt laks og Kartofler, klar kl. 18.00', url: '#madplan/2026-12-09', tag: 'cook-2026-12-09' })
+    expect(kinds(i, '2026-12-09T17:55')).toEqual(['cook:2026-12-09', 'cook:2026-12-09'])
+    expect(kinds(i, '2026-12-09T18:00')).toEqual([])
+  })
+  it('follows the household dinner time', () => {
+    expect(kinds(input({ people: [{ ...signe, dinner_time: '18:30' }], dinners: [timed] }), '2026-12-09T17:30')).toEqual(['cook:2026-12-09'])
+  })
+  it('needs a ready plan, a time for the main and the kind switched on', () => {
+    expect(kinds(input({ dinners: [{ ...timed, status: 'draft' }] }), '2026-12-09T17:05')).toEqual([])
+    expect(kinds(input({ dinners: [laks] }), '2026-12-09T17:05')).toEqual([])
+    expect(kinds(input({ dinners: [timed], people: [{ ...signe, off: ['cook'] }] }), '2026-12-09T17:05')).toEqual([])
+  })
+  it('uses Copenhagen summer time', () => {
+    const summer = { ...timed, date: '2027-07-01' }
+    expect(dueReminders(input({ dinners: [summer] }), new Date('2027-07-01T14:55:00Z'))).toEqual([])
+    expect(dueReminders(input({ dinners: [summer] }), new Date('2027-07-01T15:00:00Z')).map((r) => r.kind)).toEqual(['cook'])
   })
 })
 
