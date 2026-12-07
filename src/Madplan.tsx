@@ -10,6 +10,7 @@ import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hi
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
+import { needsRating } from './ratingPrompt'
 import { missingIncludes, planDiets } from './planner'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
@@ -703,6 +704,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
                   <span className="side-plus" aria-hidden="true"><Plus /></span><span className="side-label">Tilbehør</span>{displayName(s.side.name)}
                 </button>
+                {s.side.rating != null && <StarsShown value={s.side.rating} />}
                 {editable && (
                   <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør ${label}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
                     <Close />
@@ -741,7 +743,7 @@ function DinnerCard({ slot: s, today, draft, busy, diet, prePrep, thaw, swapped,
           {s.main && host(s.main.source_url) && <span className="source">{host(s.main.source_url)}</span>}
           {s.main?.rating != null && <StarsShown value={s.main.rating} />}
         </span>
-        {past && s.main && s.main.rating == null && (
+        {past && needsRating(s) && (
           <button className="btn small rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
         )}
         {editable && (

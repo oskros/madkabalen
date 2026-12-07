@@ -1,6 +1,7 @@
 import type { Plan } from './api'
 import { addDays, dayNo, datesBetween, daysBetween } from './dates'
 import type { Slot } from './types'
+import { needsRating } from './ratingPrompt'
 
 export const firstDate = (p: Plan) => p.slots[0]?.date ?? ''
 export const lastDate = (p: Plan) => p.slots[p.slots.length - 1]?.date ?? ''
@@ -78,7 +79,7 @@ export const canReplace = (c: DateChoice) => !c.skipped && (!c.taken || (!c.take
 
 export function ratedCount(plan: Plan): { rated: number; total: number } {
   const mains = plan.slots.filter((s) => s.main)
-  return { rated: mains.filter((s) => s.main!.rating != null).length, total: mains.length }
+  return { rated: mains.filter((s) => !needsRating(s)).length, total: mains.length }
 }
 
 export const dinnersText = (n: number) => (n === 1 ? '1 middag' : `${n} middage`)
