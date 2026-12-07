@@ -1,16 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { sizedImage } from './image'
+import { fillsSharply, sizedImage } from './image'
 
 const params = (u: string) => Object.fromEntries(new URL(u).searchParams)
 
 describe('sizedImage', () => {
-  it('asks imgix for the whole photo at 900px wide, without the site crop', () => {
+  it('asks imgix for the whole photo at up to 900px wide, without the site crop', () => {
     const p = params(sizedImage('https://spisbedre-production-app.imgix.net/images/recipes/x_1.jpg?fit=crop&crop=focalpoint&fp-x=0.5&h=400'))
-    expect(p).toEqual({ w: '900', auto: 'format,compress' })
+    expect(p).toEqual({ w: '900', fit: 'max', auto: 'format,compress' })
   })
 
   it('shrinks an imgix width that is larger than 900', () => {
-    expect(params(sizedImage('https://imgix.femina.dk/a.jpg?auto=format%2Ccompress&ar=1%3A1&w=1200'))).toEqual({ w: '900', auto: 'format,compress' })
+    expect(params(sizedImage('https://imgix.femina.dk/a.jpg?auto=format%2Ccompress&ar=1%3A1&w=1200'))).toEqual({ w: '900', fit: 'max', auto: 'format,compress' })
   })
 
   it('never enlarges an image that is already narrower', () => {
@@ -22,8 +22,8 @@ describe('sizedImage', () => {
     expect(params(sizedImage('https://images.ctfassets.net/s/a/b/c.jpg'))).toMatchObject({ w: '900', fm: 'webp' })
   })
 
-  it('uses width/height/format on the Coop image server', () => {
-    expect(params(sizedImage('https://opskrifteradmin.coop.dk/media/1/x.jpg?width=1040&height=585&mode=crop&format=jpeg'))).toEqual({ width: '900', format: 'webp' })
+  it('asks the Coop image server for up to 900 wide, never enlarged', () => {
+    expect(params(sizedImage('https://opskrifteradmin.coop.dk/media/1/x.jpg?width=1040&height=585&mode=crop&format=jpeg'))).toEqual({ width: '900', rmode: 'min', format: 'webp' })
   })
 
   it('caps skagenfood photos at 900 wide', () => {
@@ -31,12 +31,42 @@ describe('sizedImage', () => {
   })
 
   it('asks nemlig\'s image server for the whole photo as webp at 900', () => {
-    expect(params(sizedImage('https://media.umbraco.io/nemlig3/a/850x478_x.jpg?mode=crop&anchor=center&width=912&height=513'))).toEqual({ width: '900', format: 'webp' })
+    expect(params(sizedImage('https://media.umbraco.io/nemlig3/a/850x478_x.jpg?mode=crop&anchor=center&width=912&height=513'))).toEqual({ width: '900', rmode: 'min', format: 'webp' })
   })
 
   it('leaves other hosts and unparseable values untouched', () => {
     const wp = 'https://mummum.dk/wp-content/uploads/2025/12/x-1200x1200.jpg'
     expect(sizedImage(wp)).toBe(wp)
     expect(sizedImage('not a url')).toBe('not a url')
+  })
+})
+
+describe('fillsSharply', () => {
+  const desktop = { width: 1000, height: 340 }
+  const phone = { width: 350, height: 197 }
+
+  it('accepts an image that covers the box', () => {
+    expect(fillsSharply({ width: 1600, height: 900 }, desktop)).toBe(true)
+    expect(fillsSharply({ width: 900, height: 506 }, phone, 2)).toBe(true)
+  })
+
+  it('tolerates a little upscaling', () => {
+    expect(fillsSharply({ width: 800, height: 450 }, desktop)).toBe(true)
+    expect(fillsSharply({ width: 790, height: 450 }, desktop)).toBe(false)
+  })
+
+  it('rejects a small image stretched across the banner', () => {
+    expect(fillsSharply({ width: 300, height: 200 }, desktop)).toBe(false)
+    expect(fillsSharply({ width: 400, height: 225 }, phone, 2)).toBe(false)
+  })
+
+  it('checks height too, for wide images in a tall box', () => {
+    expect(fillsSharply({ width: 1200, height: 200 }, desktop)).toBe(false)
+  })
+
+  it('caps the pixel ratio between 1 and 2', () => {
+    expect(fillsSharply({ width: 560, height: 316 }, phone, 3)).toBe(true)
+    expect(fillsSharply({ width: 280, height: 158 }, phone, 0.5)).toBe(true)
+    expect(fillsSharply({ width: 270, height: 158 }, phone, 0.5)).toBe(false)
   })
 })

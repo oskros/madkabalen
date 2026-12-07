@@ -17,7 +17,7 @@ import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './text'
 import { Sheet } from './Sheet'
 import { WeekHeader } from './WeekNav'
-import { RecipeSheet, SheetTabs } from './RecipeSheet'
+import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import { defaultSettings, type Settings } from './types'
 import { listHash, planList } from './route'
@@ -55,6 +55,7 @@ export function Week({ state, week, setWeek, household, saved, thaw = new Set(),
   const hidden = plan ? hiddenParts(plan.slots) : []
   const dishIds = plan ? plan.slots.flatMap((s) => [s.main?.id, s.side?.id]).filter((x): x is string => Boolean(x)) : []
   const prePrep = usePrePrep(dishIds)
+  usePrefetchImages(dishIds)
   const { listRef, drag } = useReorder(editable && !busy, (from, to) => state.moveDay(from, to))
   const hiddenKey = hiddenDismissKey(week, hidden)
   const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
