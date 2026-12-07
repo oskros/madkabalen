@@ -126,21 +126,19 @@ async function handle(req: Request) {
   if (started === -2) return json(429, { error: 'Claude er brugt meget i dag. Prøv igen i morgen.', budget: await budgetOf(userDb) })
   if (started === -3) return json(429, { error: 'Du har brugt dagens Claude-forbrug. Prøv igen i morgen.', budget: await budgetOf(userDb) })
 
-  const { data: home } = await userDb.from('households').select('avoid, diet, avoid_groups, source_weights, dinner_time, adults, child_ages, frozen_fish').eq('id', household).maybeSingle()
+  const { data: home } = await userDb.from('households').select('avoid, avoid_groups, source_weights, dinner_time, adults, child_ages, frozen_fish').eq('id', household).maybeSingle()
   const homeSettings: HouseholdSettings = {
     dinner_time: String(home?.dinner_time ?? '18:00').slice(0, 5),
     adults: Number(home?.adults ?? 2),
     child_ages: Array.isArray(home?.child_ages) ? home.child_ages : [],
     frozen_fish: Boolean(home?.frozen_fish),
     avoid: Array.isArray(home?.avoid) ? home.avoid : [],
-    diet: typeof home?.diet === 'string' ? home.diet : 'all',
     avoid_groups: Array.isArray(home?.avoid_groups) ? home.avoid_groups : [],
   }
   const settings = {
     ...planSettings,
     avoid: [...new Set([...homeSettings.avoid, ...((planSettings.avoid as string[] | undefined) ?? [])])],
     offSources: offSources(home?.source_weights),
-    diet: homeSettings.diet,
     avoidGroups: homeSettings.avoid_groups,
   }
 

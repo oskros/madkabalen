@@ -3,6 +3,7 @@ import {
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
 import { cleanHost, cleanWords, dateLabel, hostOf, type Dish, type Found, type Part } from './logic.ts'
+import { avoidsAll, foodGroupOrder, presetGroups } from './diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
 type Query = PromiseLike<Res> & Record<string, (...args: unknown[]) => Query>
@@ -110,9 +111,12 @@ export const APP_TOOLS = [
         adults: { type: 'integer', minimum: 1, maximum: 12 },
         child_ages: { type: 'array', items: { type: 'integer', minimum: 0, maximum: 17 }, description: 'Alle børns alder i år, hele listen' },
         frozen_fish: { type: 'boolean', description: 'Fisk fra frost' },
-        diet: { type: 'string', enum: ['all', 'pescetarian', 'vegetarian', 'vegan'], description: 'Kost: alt, pescetar (kun vegetar, fisk og skaldyr), vegetar eller vegansk' },
-        groups_add: { type: 'array', items: { type: 'string', enum: ['fish', 'shellfish', 'red_meat', 'poultry', 'pork'] }, description: 'Spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød' },
-        groups_remove: { type: 'array', items: { type: 'string', enum: ['fish', 'shellfish', 'red_meat', 'poultry', 'pork'] } },
+        diet: {
+          type: 'string', enum: ['all', 'pescetarian', 'vegetarian', 'vegan'],
+          description: 'Kost-knap, sætter hele Spiser ikke: all = intet, pescetarian = rødt kød, fjerkræ og svinekød, vegetarian = også fisk og skaldyr, vegan = alle grupper. groups_add og groups_remove ændrer bagefter enkelte grupper, fx vegan og groups_remove honey.',
+        },
+        groups_add: { type: 'array', items: { type: 'string', enum: [...foodGroupOrder] }, description: 'Spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg, honning' },
+        groups_remove: { type: 'array', items: { type: 'string', enum: [...foodGroupOrder] } },
         avoid_add: { type: 'array', items: { type: 'string' }, description: 'Enkelte ingredienser der skal ekskluderes, fx "svampe"' },
         avoid_remove: { type: 'array', items: { type: 'string' } },
       },
@@ -180,7 +184,8 @@ export function appTools(env: AppEnv) {
     if (source && env.offSources.includes(source)) return `Familien har slået ${source} fra i Indstillinger.`
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
       p_query: query, p_ingredients: ingredients.length ? ingredients : null, p_source: source, p_meal_type: mealType, p_max_minutes: maxMinutes,
-      p_vegetarian: input.vegetarian === true || env.household.diet === 'vegetarian', p_vegan: input.vegan === true || env.household.diet === 'vegan', p_sort: 'suggested', p_limit: 60,
+      p_vegetarian: input.vegetarian === true || avoidsAll(env.household.avoid_groups, presetGroups.vegetarian),
+      p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, presetGroups.vegan), p_sort: 'suggested', p_limit: 60,
     }))
     const skip = await hiddenIds()
     const off = new Set(env.offSources)

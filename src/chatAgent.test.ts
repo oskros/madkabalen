@@ -73,7 +73,7 @@ function fakeClient(turns: Block[][]) {
 const tool = (name: string, input: unknown, id = name): Block => ({ type: 'tool_use', id, name, input })
 const text = (t: string): Block => ({ type: 'text', text: t })
 const userId = 'u1'
-const household = { dinner_time: '18:00', adults: 2, child_ages: [], frozen_fish: false, diet: 'all', avoid_groups: [] as string[], avoid: ['svampe'] }
+const household = { dinner_time: '18:00', adults: 2, child_ages: [], frozen_fish: false, avoid_groups: [] as string[], avoid: ['svampe'] }
 
 function where(p: Partial<Where['context']> = {}, extra: Partial<Where> = {}): Where {
   return { context: { tab: 'lister', listId: null, recipeId: null, planId: null, ...p }, userId, householdId: 'h1', household: { ...household }, ...extra }

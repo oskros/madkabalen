@@ -1,33 +1,56 @@
 import { describe, expect, it } from 'vitest'
-import { dietDayKeys, forDiet, impliedGroups, toggleGroup } from './diet'
+import { dietDayKeys, forDiet, presetChoice, presetOf, toggleGroup } from './diet'
 import { toggled } from './exploreFilters'
 import { rulesText } from '../supabase/functions/chat/diet'
 
+const all8 = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg', 'honey'] as const
+
 describe('household diet', () => {
-  it('pescetarians skip all meat, vegetarians and vegans also fish and shellfish', () => {
-    expect(impliedGroups('all')).toEqual([])
-    expect(impliedGroups('pescetarian')).toEqual(['red_meat', 'poultry', 'pork'])
-    expect(impliedGroups('vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
-    expect(impliedGroups('vegan')).toEqual(impliedGroups('vegetarian'))
+  it('presets set the food groups exactly, replacing any custom choice', () => {
+    expect(presetChoice('all')).toEqual([])
+    expect(presetChoice('pescetarian')).toEqual(['red_meat', 'poultry', 'pork'])
+    expect(presetChoice('vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
+    expect(presetChoice('vegan')).toEqual([...all8])
   })
 
-  it('keeps only the per-plan diet counters the household diet leaves open', () => {
-    expect(dietDayKeys('all')).toEqual(['vegDays', 'veganDays', 'pescDays'])
-    expect(dietDayKeys('pescetarian')).toEqual(['vegDays', 'veganDays'])
-    expect(dietDayKeys('vegetarian')).toEqual(['veganDays'])
-    expect(dietDayKeys('vegan')).toEqual([])
-    expect(forDiet({ days: 5, vegDays: 2, veganDays: 1, pescDays: 1 }, 'vegetarian')).toEqual({ days: 5, vegDays: 0, veganDays: 1, pescDays: 0 })
+  it('highlights the preset whose groups equal the chosen groups, in any order, and none for a custom choice', () => {
+    expect(presetOf([])).toBe('all')
+    expect(presetOf(['pork', 'red_meat', 'poultry'])).toBe('pescetarian')
+    expect(presetOf(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])).toBe('vegetarian')
+    expect(presetOf([...all8].reverse())).toBe('vegan')
+    expect(presetOf(all8.filter((g) => g !== 'honey'))).toBeNull()
+    expect(presetOf(['pork'])).toBeNull()
+    expect(presetOf(['red_meat', 'poultry', 'pork', 'dairy'])).toBeNull()
+  })
+
+  it('a chip tap after a preset changes only that chip', () => {
+    const veganNoHoney = toggleGroup(presetChoice('vegan'), 'honey')
+    expect(veganNoHoney).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg'])
+    expect(presetOf(veganNoHoney)).toBeNull()
+    expect(presetOf(toggleGroup(veganNoHoney, 'honey'))).toBe('vegan')
   })
 
   it('toggles a food group and keeps the on-screen order', () => {
     expect(toggleGroup(['pork'], 'fish')).toEqual(['fish', 'pork'])
     expect(toggleGroup(['fish', 'pork'], 'fish')).toEqual(['pork'])
+    expect(toggleGroup(['egg'], 'dairy')).toEqual(['dairy', 'egg'])
   })
 
-  it('tells the chat the diet and the extra groups and ingredients, not what the diet already covers', () => {
-    expect(rulesText('all', [], [])).toBe('undgår: intet')
-    expect(rulesText('pescetarian', ['pork', 'shellfish'], ['koriander'])).toBe('kost: pescetar, kun vegetar, fisk og skaldyr; undgår: skaldyr, koriander')
-    expect(rulesText('vegan', ['fish'], [])).toBe('kost: vegansk; undgår: intet')
+  it('keeps only the per-plan diet counters the food groups leave open', () => {
+    expect(dietDayKeys([])).toEqual(['vegDays', 'veganDays', 'pescDays'])
+    expect(dietDayKeys(presetChoice('pescetarian'))).toEqual(['vegDays', 'veganDays'])
+    expect(dietDayKeys(presetChoice('vegetarian'))).toEqual(['veganDays'])
+    expect(dietDayKeys(presetChoice('vegan'))).toEqual([])
+    expect(dietDayKeys(all8.filter((g) => g !== 'honey'))).toEqual(['veganDays'])
+    expect(dietDayKeys(['fish', 'shellfish'])).toEqual(['vegDays', 'veganDays'])
+    expect(forDiet({ days: 5, vegDays: 2, veganDays: 1, pescDays: 1 }, presetChoice('vegetarian'))).toEqual({ days: 5, vegDays: 0, veganDays: 1, pescDays: 0 })
+  })
+
+  it('tells the chat the preset, the groups the family never eats and the avoided ingredients', () => {
+    expect(rulesText([], [])).toBe('undgår: intet')
+    expect(rulesText(['pork', 'poultry', 'red_meat'], ['koriander'])).toBe('kost: pescetar; spiser ikke: rødt kød, fjerkræ, svinekød; undgår: koriander')
+    expect(rulesText(['honey', 'dairy'], [])).toBe('spiser ikke: mælkeprodukter, honning; undgår: intet')
+    expect(rulesText([...all8], [])).toBe('kost: vegansk; spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg, honning; undgår: intet')
   })
 })
 

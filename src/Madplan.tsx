@@ -249,7 +249,7 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
           <SettingsSheet
             settings={plan.settings}
             householdAvoid={household.avoid}
-            householdDiet={household.diet}
+            householdGroups={household.avoid_groups}
             hint="Kun retter der ikke passer, byttes."
             applyLabel="Gem"
             onClose={() => setSheet(null)}

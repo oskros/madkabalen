@@ -4,18 +4,46 @@ export type DishDiet = { vegan: boolean; vegetarian: boolean; pescetarian: boole
 
 export const dietLabel: Record<Diet, string> = { vegan: 'vegansk', veg: 'vegetar', pesc: 'fisk' }
 
-const householdDiets: Record<string, string> = { pescetarian: 'pescetar, kun vegetar, fisk og skaldyr', vegetarian: 'vegetar', vegan: 'vegansk' }
-const groupWords: Record<string, string> = { fish: 'fisk', shellfish: 'skaldyr', red_meat: 'rødt kød', poultry: 'fjerkræ', pork: 'svinekød' }
-const impliedBy: Record<string, string[]> = {
-  pescetarian: ['red_meat', 'poultry', 'pork'],
-  vegetarian: Object.keys(groupWords),
-  vegan: Object.keys(groupWords),
+export const foodGroupOrder = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg', 'honey'] as const
+export type FoodGroup = (typeof foodGroupOrder)[number]
+export type Preset = 'all' | 'pescetarian' | 'vegetarian' | 'vegan'
+
+const meat: FoodGroup[] = ['red_meat', 'poultry', 'pork']
+export const presetGroups: Record<Preset, FoodGroup[]> = {
+  all: [],
+  pescetarian: meat,
+  vegetarian: ['fish', 'shellfish', ...meat],
+  vegan: [...foodGroupOrder],
+}
+export const presetWords: Record<Preset, string> = { all: 'alt', pescetarian: 'pescetar', vegetarian: 'vegetar', vegan: 'vegansk' }
+export const groupWords: Record<FoodGroup, string> = {
+  fish: 'fisk', shellfish: 'skaldyr', red_meat: 'rødt kød', poultry: 'fjerkræ', pork: 'svinekød', dairy: 'mælkeprodukter', egg: 'æg', honey: 'honning',
 }
 
-/** The family's standing diet as text for the model, e.g. "kost: vegetar; undgår: skaldyr, koriander". */
-export function rulesText(diet = 'all', groups: string[] = [], avoid: string[] = []): string {
-  const skip = [...groups.filter((g) => !impliedBy[diet]?.includes(g)).map((g) => groupWords[g]).filter(Boolean), ...avoid]
-  return [householdDiets[diet] ? `kost: ${householdDiets[diet]}` : null, `undgår: ${skip.length ? skip.join(', ') : 'intet'}`].filter(Boolean).join('; ')
+export const isFoodGroup = (g: unknown): g is FoodGroup => foodGroupOrder.includes(g as FoodGroup)
+
+/** The groups in on-screen order, without duplicates or unknown values. */
+export function orderedGroups(groups: readonly unknown[]): FoodGroup[] {
+  return foodGroupOrder.filter((g) => groups.includes(g))
+}
+
+/** The preset whose groups are exactly these, or null for a custom choice. */
+export function presetOf(groups: readonly unknown[]): Preset | null {
+  const set = orderedGroups(groups)
+  return (Object.keys(presetGroups) as Preset[]).find((p) => presetGroups[p].length === set.length && presetGroups[p].every((g) => set.includes(g))) ?? null
+}
+
+export const avoidsAll = (groups: readonly unknown[], wanted: readonly FoodGroup[]) => wanted.every((g) => groups.includes(g))
+
+/** The family's standing diet as text for the model, e.g. "kost: vegetar; spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød; undgår: koriander". */
+export function rulesText(groups: readonly unknown[] = [], avoid: string[] = []): string {
+  const set = orderedGroups(groups)
+  const preset = presetOf(set)
+  return [
+    preset && preset !== 'all' ? `kost: ${presetWords[preset]}` : null,
+    set.length ? `spiser ikke: ${set.map((g) => groupWords[g]).join(', ')}` : null,
+    `undgår: ${avoid.length ? avoid.join(', ') : 'intet'}`,
+  ].filter(Boolean).join('; ')
 }
 
 export function fitsDiet(d: DishDiet, diet: Diet | undefined): boolean {

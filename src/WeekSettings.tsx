@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { listText } from './text'
 import { Right, Sliders } from './icons'
-import { dietDayKeys, forDiet, type Diet } from './diet'
+import { dietDayKeys, forDiet, type FoodGroup } from './diet'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
@@ -40,21 +40,21 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, householdDiet, onClose, onApply, title = 'Ønsker til madplanen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply, title = 'Ønsker til madplanen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
   settings: Settings
   householdAvoid: string[]
-  householdDiet: Diet
+  householdGroups: FoodGroup[]
   onClose: () => void
   onApply: (s: Settings) => void
   title?: string
   hint?: string
   applyLabel?: string
 }) {
-  const [s, set] = useState<Settings>(() => ({ ...forDiet(settings, householdDiet), avoid: [] }))
+  const [s, set] = useState<Settings>(() => ({ ...forDiet(settings, householdGroups), avoid: [] }))
   return (
     <Sheet onClose={onClose} title={title}>
       <p className="hint">{hint}</p>
-      <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdDiet={householdDiet} />
+      <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} />
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
         <button className="btn primary" onClick={() => onApply(s)}>{applyLabel}</button>
@@ -64,11 +64,11 @@ export function SettingsSheet({ settings, householdAvoid, householdDiet, onClose
 }
 
 /** `settings.days` is the number of dinners, which caps the diet counts. */
-export function SettingsFields({ settings: s, onChange: set, householdAvoid, householdDiet }: {
-  settings: Settings; onChange: (s: Settings) => void; householdAvoid: string[]; householdDiet: Diet
+export function SettingsFields({ settings: s, onChange: set, householdAvoid, householdGroups }: {
+  settings: Settings; onChange: (s: Settings) => void; householdAvoid: string[]; householdGroups: FoodGroup[]
 }) {
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
-  const counters = dietFields.filter((f) => dietDayKeys(householdDiet).includes(f.key))
+  const counters = dietFields.filter((f) => dietDayKeys(householdGroups).includes(f.key))
   return (
     <>
       <div className="field">
