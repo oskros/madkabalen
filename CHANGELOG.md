@@ -59,6 +59,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Rettet
 - Hovedretter som suppe med brød og falafel ligger under Aftensmad, ikke Andet.
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
+- Vi spiser kl. kan nu gemmes i indstillinger.
 - Opskrifter fylder altid hele rækker ud, før du trykker Vis flere.
 - Forklaringen ved Vi spiser kl. nævner nu også påmindelser om forberedelse.
 - Påmindelser slås til og fra med én kontakt øverst; resten er låst, når den er slået fra.
