@@ -15,20 +15,7 @@
 .plan-list-link, .plan-rated { font-size: 0.86rem; }
 .plan-rated { color: var(--muted); }
 
-.plan-menu { position: relative; flex: none; }
-.menu-scrim { position: fixed; inset: 0; z-index: 8; }
-.menu {
-  position: absolute; right: 0; top: calc(100% + 4px); z-index: 9; min-width: 13rem; padding: 6px;
-  display: grid; background: var(--raised); border: 1px solid var(--line); border-radius: 12px;
-  box-shadow: 0 10px 30px rgb(0 0 0 / 0.16);
-}
-.menu button {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 0; border-radius: 8px;
-  background: none; color: var(--ink); font: inherit; font-size: 0.92rem; text-align: left; cursor: pointer;
-}
-.menu button svg { width: 17px; height: 17px; color: var(--muted); }
-.menu button.danger, .menu button.danger svg { color: var(--danger); }
-@media (hover: hover) { .menu button:hover { background: color-mix(in srgb, var(--muted) 10%, transparent); } }
+.plan-delete { display: flex; justify-content: center; margin-top: 18px; }
 
 .days.dated + .days.dated { margin-top: 12px; }
 .day .tonight-tag {

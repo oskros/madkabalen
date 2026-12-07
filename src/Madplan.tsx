@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Clock, Close, Hourglass, Loader, More, Pin, Plus, Search, Shuffle, Sliders, Trash } from './icons'
+import { Clock, Close, Hourglass, Loader, Pin, Plus, Search, Shuffle, Sliders, Trash } from './icons'
 import { displayName, host, minutes, startWhen, thawText } from './recipeText'
 import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hidden'
 import { useReorder } from './reorder'
@@ -292,7 +292,6 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
   const hidden = hiddenParts(plan.slots).filter((h) => h.day >= dayNo(today))
   const hiddenKey = hiddenDismissKey(plan.id ?? 'new', hidden)
   const [hiddenSeen, setHiddenSeen] = useState<string | null>(null)
-  const [menu, setMenu] = useState(false)
   const showHiddenBanner = draft && hidden.length > 0 && hiddenSeen !== hiddenKey && !localStorage.getItem(hiddenKey)
   const closeHiddenBanner = () => {
     localStorage.setItem(hiddenKey, '1')
@@ -313,20 +312,6 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
           {ready && <a className="link-btn plan-list-link" href={listHash(planList)}>Indkøbsliste</a>}
           {total > 0 && rated < total && <span className="plan-rated">{rated} af {total} bedømt</span>}
         </div>
-        {plan.id && (
-          <div className="plan-menu">
-            <button className="icon-btn quiet" aria-label="Mere om planen" aria-expanded={menu} onClick={() => setMenu((m) => !m)}><More /></button>
-            {menu && (
-              <>
-                <div className="menu-scrim" onClick={() => setMenu(false)} />
-                <div className="menu" role="menu">
-                  {draft && <button role="menuitem" onClick={() => { setMenu(false); onSheet({ settings: plan.id! }) }}><Sliders />Ønsker til planen</button>}
-                  <button role="menuitem" className="danger" onClick={() => { setMenu(false); onSheet({ delete: plan.id! }) }}><Trash />Slet planen</button>
-                </div>
-              </>
-            )}
-          </div>
-        )}
       </header>
 
       {draft && plan.id && (
@@ -398,6 +383,11 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick }
         <div className="actions week-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
           <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Planen er klar</button>
+        </div>
+      )}
+      {draft && plan.id && (
+        <div className="plan-delete">
+          <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet planen</button>
         </div>
       )}
       {ready && (
