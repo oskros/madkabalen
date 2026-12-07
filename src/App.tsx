@@ -18,7 +18,7 @@ import type { Slot } from './types'
 import { PlanFeeds } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { dayNo, today as todayIn } from './dates'
-import { parseHash, type Route } from './route'
+import { parseHash, rememberPage, type Route } from './route'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
@@ -26,6 +26,7 @@ import { useLists } from './useLists'
 function applyHash(): Route {
   const r = parseHash(location.hash)
   if (r.replace) history.replaceState(null, '', r.replace)
+  rememberPage(r.tab, r.replace ?? (location.hash || `#${r.tab}`))
   return r
 }
 

@@ -47,7 +47,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   return (
     <Sheet onClose={onClose} title="Ny madplan" label="Ny madplan">
       <p className="hint">Vælg aftener.</p>
-      <div className="date-strip" role="group" aria-label="Dage i planen">
+      <div className="date-strip" role="group" aria-label="Dage i madplanen">
         <div className="strip-head" aria-hidden="true">
           <span />
           {datesFrom(addDays(today, -lead), 7).map((d) => <span key={d}>{weekdayLetter(d)}</span>)}

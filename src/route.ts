@@ -20,3 +20,30 @@ export function parseHash(hash: string): Route {
   if (h === 'uge') return { tab: 'madplan', replace: '#madplan' }
   return { tab: tabs.includes(h as Tab) ? (h as Tab) : 'madplan' }
 }
+
+const remembered: Tab[] = ['madplan', 'lister']
+const lastKey = (tab: Tab) => `madplan-last-page:${tab}`
+
+/** Switching to a tab lands on the page last viewed there; tapping the tab already open goes to its start. */
+export function tabHref(tab: Tab, current: Tab, last: string | null): string {
+  if (tab === current || !remembered.includes(tab) || !last) return `#${tab}`
+  const r = parseHash(last)
+  return r.tab === tab && !r.replace ? last : `#${tab}`
+}
+
+export function lastPage(tab: Tab): string | null {
+  try {
+    return localStorage.getItem(lastKey(tab))
+  } catch {
+    return null
+  }
+}
+
+export function rememberPage(tab: Tab, hash: string) {
+  if (!remembered.includes(tab)) return
+  try {
+    localStorage.setItem(lastKey(tab), hash)
+  } catch {
+    return
+  }
+}

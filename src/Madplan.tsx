@@ -26,8 +26,7 @@ import type { PlansState } from './usePlan'
 import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
-import { PastPlans } from './PastPlans'
-import { overviewHash, overviewParam, overviewRows, planHash, planView } from './planView'
+import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
 import './lists.css'
 import './madplan.css'
 
@@ -50,9 +49,15 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
   const today = todayIn()
   const open = plans.filter((p) => isOpenPlan(p, today))
   const version = plans.map((p) => `${p.id}:${p.status}:${p.slots.length}`).join()
-  const hasPast = useHasPast(plans, today, version)
-  const view = planView(open, param, loaded, today, hasPast)
+  const [pastTick, setPastTick] = useState(0)
+  const pastKey = `${version}|${pastTick}`
+  const past = usePastPlans(today, pastKey)
+  const hasPast = plans.some((p) => p.slots.length > 0 && !isOpenPlan(p, today)) || (past.list ? past.list.plans.length > 0 : null)
+  const askedId = param !== undefined && param !== overviewParam && !open.some((p) => p.id === param) ? param : undefined
+  const askedPast = useAskedPlan(askedId, pastKey)
+  const view = planView(open, param, loaded, today, hasPast, askedPast)
   const shown = view.kind === 'plan' ? view.plan : null
+  const closed = shown ? isClosed(shown, today) : false
   const fromOverview = useRef(false)
   const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
   useEffect(() => {
@@ -109,7 +114,15 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
     if (!rated.current) return
     rated.current = false
     state.reload()
+    setPastTick((n) => n + 1)
   }, [sheet])
+  const removePastDinner = (plan: Plan, day: number) => {
+    api.savePlan({ ...plan, slots: plan.slots.filter((s) => s.day !== day) }).then((id) => {
+      if (!id) location.replace(overviewHash)
+      setPastTick((n) => n + 1)
+      state.reload()
+    }).catch(() => {})
+  }
   const [picking, setPicking] = useState<number | null>(null)
   const [refusal, showRefusal] = useTimedValue<string>()
   const tell = (refused: string | null) => {
@@ -128,7 +141,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
   }
   useOpeningScroll(loaded && Boolean(shown) && !redirect, shown ? [shown] : [], today)
   const start = defaultStart(plans, today)
-  const chatPlan = shown?.status === 'draft' && shown.id ? shown : undefined
+  const chatPlan = shown?.status === 'draft' && shown.id && !closed ? shown : undefined
   const pendingDates = new Set(pending.map((s) => s.date))
   const newPlan = (
     <div className="actions new-plan">
@@ -138,7 +151,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
     </div>
   )
   const find = (day: number) => {
-    for (const plan of plans) {
+    for (const plan of shown ? [shown, ...plans] : plans) {
       const slot = plan.slots.find((s) => s.day === day)
       if (slot) return { plan, slot }
     }
@@ -150,15 +163,15 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
       {view.kind === 'plan' && view.back ? (
         <PageHeader
           className="madplan-head list-head"
-          lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Alle planer" onClick={goBack}><Back /></button>}
+          lead={<button type="button" className="icon-btn quiet back-btn" aria-label="Alle madplaner" onClick={goBack}><Back /></button>}
           title="Madplan"
         />
       ) : (
-        <PageHeader title={view.kind === 'overview' ? 'Planer' : 'Madplan'} className="madplan-head" />
+        <PageHeader title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'} className="madplan-head" />
       )}
 
       {error && <p className="error">{error}</p>}
-      {view.kind === 'loading' && <p className="hint quiet-load">Henter planerne…</p>}
+      {view.kind === 'loading' && <p className="hint quiet-load">Henter madplanerne…</p>}
       {loaded && open.length === 0 && !busy && (
         <div className="empty-week">
           <p>Ingen middage planlagt.</p>
@@ -169,24 +182,9 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
 
       {view.kind === 'overview' && (
         <>
-          <ul className="list-cards plan-cards">
-            {overviewRows(open, pendingDates).map((row) => (
-              <li key={row.id} className="list-card">
-                <a className="list-card-open" href={planHash(row.id)} onClick={() => {
-                  fromOverview.current = true
-                }}>
-                  <span className="list-card-name">
-                    {rangeLabel(row.first, row.last)}
-                    {row.rate && <span className="plan-dot" role="img" aria-label="Venter på bedømmelse" />}
-                  </span>
-                  <span className="list-card-progress">
-                    <span className={`plan-status${row.ready ? ' ready' : ''}`}>{row.ready ? 'Klar' : 'Forslag'}</span>
-                    <span className="plan-card-count">{dinnersText(row.dinners)}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
+          <PlanCards rows={overviewRows(open, pendingDates)} onOpen={() => {
+            fromOverview.current = true
+          }} />
           {newPlan}
         </>
       )}
@@ -200,6 +198,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
           thaw={thaw}
           prePrep={prePrep}
           flash={flash}
+          closed={closed}
           onSheet={setSheet}
           onPick={setPicking}
           onTell={tell}
@@ -208,7 +207,15 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
 
       {view.kind === 'plan' && !view.back && newPlan}
 
-      {(view.kind === 'overview' || view.kind === 'empty') && <PastPlans household={household} today={today} version={version} />}
+      {(view.kind === 'overview' || view.kind === 'empty') && past.list && past.list.plans.length > 0 && (
+        <section className="past-plans" aria-labelledby="past-plans-title">
+          <h2 id="past-plans-title" className="past-title">Tidligere madplaner</h2>
+          <PlanCards rows={overviewRows(past.list.plans, pendingDates)} past onOpen={() => {
+            fromOverview.current = true
+          }} />
+          {past.list.more && <button className="link-btn past-more" onClick={past.more}>Vis ældre</button>}
+        </section>
+      )}
 
       {sheet && 'create' in sheet && (
         <CreateSheet
@@ -244,14 +251,14 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
         const plan = plans.find((p) => p.id === sheet.delete)
         if (!plan) return null
         return (
-          <Sheet onClose={() => setSheet(null)} label="Slet planen" title={`Slet planen (${dinnersText(plan.slots.length)})?`}>
+          <Sheet onClose={() => setSheet(null)} label="Slet madplanen" title={`Slet madplanen (${dinnersText(plan.slots.length)})?`}>
             <p className="hint">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Bedømmelser bevares.</p>
             <div className="actions sheet-actions">
               <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
               <button className="btn danger-fill" onClick={() => {
                 setSheet(null)
                 state.remove(plan.id!)
-              }}>Slet planen</button>
+              }}>Slet madplanen</button>
             </div>
           </Sheet>
         )
@@ -283,10 +290,11 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
                     Tilbehør: <strong>{displayName(slot.side.name)}</strong>
                   </button>
                 )}
-                {past && plan.status === 'draft' && (
+                {past && (plan.status === 'draft' || (closed && plan === shown)) && (
                   <button className="link-btn with-icon danger remove-dinner" onClick={() => {
                     setSheet(null)
-                    state.removeDinner(slot.day)
+                    if (closed && plan === shown) removePastDinner(plan, slot.day)
+                    else state.removeDinner(slot.day)
                   }}><Trash />Fjern middagen</button>
                 )}
               </>
@@ -388,16 +396,56 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
   )
 }
 
-function useHasPast(plans: Plan[], today: string, version: string): boolean | null {
-  const [fetched, setFetched] = useState<boolean | null>(null)
+const pastPage = 10
+
+const isClosed = (plan: Plan, today: string) => plan.slots.length > 0 && lastDate(plan) < today
+
+function usePastPlans(today: string, key: string) {
+  const [count, setCount] = useState(pastPage)
+  const [list, setList] = useState<{ plans: Plan[]; more: boolean } | null>(null)
   useEffect(() => {
     let live = true
-    api.pastPlans(today, 1).then((d) => live && setFetched(d.plans.length > 0)).catch(() => live && setFetched(false))
+    api.pastPlans(today, count).then((d) => live && setList(d)).catch(() => live && setList((l) => l ?? { plans: [], more: false }))
     return () => {
       live = false
     }
-  }, [today, version])
-  return plans.some((p) => p.slots.length > 0 && !isOpenPlan(p, today)) || fetched
+  }, [today, count, key])
+  return { list, more: () => setCount((c) => c + pastPage) }
+}
+
+function useAskedPlan(id: string | undefined, key: string): Plan | null | undefined {
+  const [got, setGot] = useState<{ id: string; plan: Plan | null } | null>(null)
+  useEffect(() => {
+    if (!id) return
+    let live = true
+    api.planById(id).then((plan) => live && setGot({ id, plan })).catch(() => live && setGot({ id, plan: null }))
+    return () => {
+      live = false
+    }
+  }, [id, key])
+  return id && got?.id === id ? got.plan : undefined
+}
+
+function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?: boolean; onOpen: () => void }) {
+  return (
+    <ul className="list-cards plan-cards">
+      {rows.map((row) => (
+        <li key={row.id} className="list-card">
+          <a className="list-card-open" href={planHash(row.id)} onClick={onOpen}>
+            <span className="list-card-name">
+              {rangeLabel(row.first, row.last)}
+              {row.rate && <span className="plan-dot" role="img" aria-label="Venter på bedømmelse" />}
+            </span>
+            <span className="list-card-progress">
+              <span className={`plan-status${row.ready ? ' ready' : ''}`}>{row.ready ? 'Klar' : 'Forslag'}</span>
+              <span className="plan-card-count">{dinnersText(row.dinners)}</span>
+              {past && row.total > 0 && <span className="plan-card-count">{row.rated} af {row.total} bedømt</span>}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {
@@ -411,20 +459,21 @@ function useOpeningScroll(loaded: boolean, open: Plan[], today: string) {
   }, [loaded, open, today])
 }
 
-function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick, onTell }: {
+function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
   plan: Plan
   state: PlansState
   today: string
   thaw: Set<string>
   prePrep: Record<string, number>
   flash: number | null
+  closed: boolean
   onSheet: (s: SheetState) => void
   onPick: (day: number) => void
   onTell: (refused: string | null) => void
 }) {
   const { busy, swapped } = state
   const ready = plan.status === 'locked'
-  const draft = !ready
+  const draft = !ready && !closed
   const rows = planRows(plan)
   const diets = planDiets(plan.slots, plan.settings)
   const hidden = hiddenParts(plan.slots).filter((h) => h.day >= dayNo(today))
@@ -440,18 +489,18 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick, 
   const { rated, total } = ratedCount({ ...plan, slots: plan.slots.filter((s) => s.date < today) })
 
   return (
-    <section className={`plan-group${ready ? ' ready' : ''}`} aria-label={`Plan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
+    <section className={`plan-group${ready ? ' ready' : ''}`} aria-label={`Madplan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
       <header className="plan-head">
         <div className="plan-title">
           <h2>{rangeLabel(firstDate(plan), lastDate(plan))}<span className="plan-count">, {dinnersText(plan.slots.length)}</span></h2>
           <span className={`plan-status${ready ? ' ready' : ''}`}>{ready ? 'Klar' : 'Forslag'}</span>
-          {ready && <a className="link-btn plan-list-link" href={listHash(planList)}>Indkøbsliste</a>}
+          {ready && !closed && <a className="link-btn plan-list-link" href={listHash(planList)}>Indkøbsliste</a>}
           {total > 0 && rated < total && <span className="plan-rated">{rated} af {total} bedømt</span>}
         </div>
       </header>
 
       {draft && plan.id && (
-        <section className="plan-tools" aria-label="Planen">
+        <section className="plan-tools" aria-label="Madplanen">
           <SettingsLine settings={plan.settings} onOpen={() => onSheet({ settings: plan.id! })} />
         </section>
       )}
@@ -523,17 +572,17 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, onSheet, onPick, 
       {draft && plan.id && (
         <div className="actions week-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
-          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Planen er klar</button>
+          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.slots.some((s) => !s.main)}>Madplanen er klar</button>
         </div>
       )}
       {draft && plan.id && (
         <div className="plan-delete">
-          <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet planen</button>
+          <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet madplanen</button>
         </div>
       )}
-      {ready && (
+      {ready && !closed && (
         <div className="actions week-actions">
-          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Ret i planen</button>
+          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Ret i madplanen</button>
         </div>
       )}
     </section>

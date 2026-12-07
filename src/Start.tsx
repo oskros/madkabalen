@@ -96,7 +96,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   return (
     <main className="app">
       <h1 className="brand" style={{ marginTop: 24 }}>Madplan</h1>
-      <p className="brand-sub" style={{ marginTop: 8 }}>En familie deler plan og indkøbsliste.</p>
+      <p className="brand-sub" style={{ marginTop: 8 }}>En familie deler madplan og indkøbsliste.</p>
       <div className="stack" style={{ marginTop: 28 }}>
         {invited ? join : create}
         {invited ? create : join}

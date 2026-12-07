@@ -6,7 +6,7 @@ const rows: { kind: Kind; title: string; info: string }[] = [
   { kind: 'thaw', title: 'Tø fisk op', info: 'Aftenen før kl. 20.' },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
   { kind: 'start', title: 'Madplanen starter', info: 'Dagen før kl. 18, hvis intet er købt.' },
-  { kind: 'plan', title: 'Ændret madplan', info: 'Når en anden gør en plan klar.' },
+  { kind: 'plan', title: 'Ændret madplan', info: 'Når en anden gør en madplan klar.' },
   { kind: 'rating', title: 'Bedøm aftensmad', info: 'To timer efter spisetid.' },
   { kind: 'list', title: 'Nye varer', info: 'Når andre tilføjer til fælles lister.' },
 ]

@@ -196,7 +196,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
           <section id="s-madplan" className="settings-section">
             <h2>Madplan</h2>
             <div className="group-head">
-              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Foreslås aldrig i planer eller chat. Retterne findes stadig under Opskrifter." />
+              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Foreslås aldrig i madplaner eller chat. Retterne findes stadig under Opskrifter." />
             </div>
             <div className="group group-pad">
               <IngredientPicker label="Ekskluderede ingredienser" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
@@ -249,10 +249,10 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                 >
                   <span>
                     {peopleFailed
-                      ? 'Er du den eneste tilbage, slettes familien og alle planerne for altid.'
+                      ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
                       : people.length === 1
-                        ? 'Du er den sidste. Familien og alle planer slettes for altid.'
-                        : 'Du kan ikke se familiens planer, før nogen inviterer dig igen.'}
+                        ? 'Du er den sidste. Familien og alle madplaner slettes for altid.'
+                        : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
                   </span>
                   <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
                   <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />

@@ -1,5 +1,5 @@
 import { Book, Calendar, Checklist, Gear } from './icons'
-import type { Tab } from './route'
+import { lastPage, tabHref, type Tab } from './route'
 
 const tabs = [
   { id: 'madplan', label: 'Madplan', Icon: Calendar },
@@ -14,7 +14,7 @@ export function TabBar({ current }: { current: Tab }) {
       <div className="bar-inner">
         <nav className="tabs">
           {tabs.map(({ id, label, Icon }) => (
-            <a key={id} className="tab" href={`#${id}`} aria-label={label} title={label} aria-current={current === id ? 'page' : undefined}>
+            <a key={id} className="tab" href={tabHref(id, current, lastPage(id))} aria-label={label} title={label} aria-current={current === id ? 'page' : undefined}>
               <Icon />
               <span className="tab-label" aria-hidden="true">{label}</span>
             </a>

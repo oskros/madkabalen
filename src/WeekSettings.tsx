@@ -29,17 +29,17 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
   const label = settingsSummary(settings)
   return (
     <div className="wishes">
-      <button className="settings-summary" onClick={onOpen} aria-label={`Ønsker til planen: ${label}`}>
+      <button className="settings-summary" onClick={onOpen} aria-label={`Ønsker til madplanen: ${label}`}>
         <Sliders />
-        <span className="summary-text">Ønsker til planen</span>
+        <span className="summary-text">Ønsker til madplanen</span>
         <Right />
       </button>
-      <button className="btn small" onClick={onOpen}><Sliders />Ønsker til planen</button>
+      <button className="btn small" onClick={onOpen}><Sliders />Ønsker til madplanen</button>
     </div>
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ønsker til planen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ønsker til madplanen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
   settings: Settings
   householdAvoid: string[]
   onClose: () => void

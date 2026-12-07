@@ -6,7 +6,7 @@ The app is in user acceptance testing with a small group of invited families. Br
 
 ## UI copy: short and plain
 
-All text in the app is Danish and as short as it can be while staying clear. Name the action or the thing, nothing more: "Bedøm opskrift", not "Bedøm aftensmaden fra i går"; "Intet nyt.", not "Der er ikke noget nyt." Buttons are a verb plus an object at most ("Slet planen", "Se nyt"). Headings and labels are a few words. Hints are one short sentence. No explaining why, no addressing the reader with "du" unless the sentence fails without it, no filler words ("nu", "her", "bare"). Sentence case, no all caps, no em dashes. When unsure, cut words until it stops making sense, then add one back.
+All text in the app is Danish and as short as it can be while staying clear. Name the action or the thing, nothing more: "Bedøm opskrift", not "Bedøm aftensmaden fra i går"; "Intet nyt.", not "Der er ikke noget nyt." Buttons are a verb plus an object at most ("Slet madplanen", "Bedøm opskrift"). Headings and labels are a few words. Hints are one short sentence. No explaining why, no addressing the reader with "du" unless the sentence fails without it, no filler words ("nu", "her", "bare"). Sentence case, no all caps, no em dashes. When unsure, cut words until it stops making sense, then add one back.
 
 ## Changelog: every change
 

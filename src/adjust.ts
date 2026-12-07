@@ -34,7 +34,7 @@ export function moveDinner(plans: Plan[], plan: Plan, from: string, to: string, 
     const slots = plan.slots.map((s) => (s === slot ? at(other, from) : s === other ? at(slot, to) : s))
     return { slots: sortSlots(slots), moved: [slot.day, other.day] }
   }
-  if (dinnerOn(plans, to)) return { refused: `${shortDate(to)} er i en anden plan.` }
+  if (dinnerOn(plans, to)) return { refused: `${shortDate(to)} er i en anden madplan.` }
   return { slots: sortSlots(plan.slots.map((s) => (s === slot ? at(s, to) : s))), moved: [dayNo(to)] }
 }
 
@@ -48,7 +48,7 @@ export function pushDay(plans: Plan[], plan: Plan, from: string, today: string):
   if (i < 0 || !canAdjust(plan, from, today)) return { refused: 'Kan ikke skubbes.' }
   const after = addDays(lastDate(plan), 1)
   const hit = dinnerOn(plans, after)
-  if (hit && hit.plan.id !== plan.id) return { refused: `${capital(shortDate(after))} er i næste plan.` }
+  if (hit && hit.plan.id !== plan.id) return { refused: `${capital(shortDate(after))} er i næste madplan.` }
   const dates = slots.map((s) => s.date)
   const next = slots.map((s, j) => (j < i ? s : at(s, dates[j + 1] ?? after)))
   return { slots: next, moved: next.slice(i).map((s) => s.day) }
@@ -66,7 +66,7 @@ export function planForDate(plans: Plan[], date: string): Plan | null {
 
 /** Adds empty dinners on the given free dates; the planner fills them. */
 export function addDates(plans: Plan[], plan: Plan, dates: string[], today: string): Adjusted {
-  if (plan.status !== 'draft') return { refused: 'Ret i planen først.' }
+  if (plan.status !== 'draft') return { refused: 'Ret i madplanen først.' }
   for (const date of dates) {
     if (date < today) return { refused: 'Dagen er gået.' }
     if (dinnerOn(plans, date)) return { refused: `${capital(shortDate(date))} har allerede en middag.` }
@@ -81,7 +81,7 @@ export function moreDays(plans: Plan[], plan: Plan, n: number, today: string): A
   const first = last && last >= today ? addDays(last, 1) : today
   const dates = Array.from({ length: n }, (_, i) => addDays(first, i))
   const blocked = dates.findIndex((d) => dinnerOn(plans, d))
-  if (blocked === 0) return { refused: `${capital(shortDate(first))} er i næste plan.` }
+  if (blocked === 0) return { refused: `${capital(shortDate(first))} er i næste madplan.` }
   return addDates(plans, plan, blocked < 0 ? dates : dates.slice(0, blocked), today)
 }
 

@@ -82,22 +82,11 @@
 @media (hover: hover) { .strip-day:not(:disabled):not(.on):hover { border-color: var(--muted); } }
 
 /* past plans */
-.past-plans { margin-top: 30px; padding-top: 10px; border-top: 1px solid var(--line); }
-.past-toggle {
-  display: flex; align-items: center; gap: 6px; padding: 8px 0; border: 0; background: none;
-  color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
-}
-.past-toggle svg { width: 18px; height: 18px; color: var(--muted); }
-.past-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
-.past-line {
-  width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--raised); color: var(--ink); font: inherit; font-size: 0.9rem; text-align: left; cursor: pointer;
-}
-.past-dinners { list-style: none; margin: 4px 0 8px; padding: 0 0 0 12px; display: grid; gap: 2px; }
-.past-dinners li { display: flex; align-items: center; gap: 10px; min-height: 36px; font-size: 0.9rem; }
-.past-date { flex: none; width: 3.6rem; color: var(--muted); font-weight: 600; }
-.past-dinners .btn, .past-dinners .stars-shown { flex: none; }
-.past-dish { display: block; flex: 1; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.past-plans { margin-top: 28px; padding-bottom: 88px; }
+.past-title { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--muted); }
+.past-plans .plan-cards { margin-top: 10px; }
+.past-more { margin-top: 12px; }
+@media (min-width: 760px) { .past-plans { padding-bottom: 24px; } }
 .remove-dinner { margin-top: 12px; }
 .days.dated .day-num { font-variant-numeric: normal; }
 

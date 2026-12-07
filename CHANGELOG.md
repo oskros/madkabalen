@@ -39,6 +39,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Filtre gælder først ved Vis.
 - Fjern ingredienser med krydset i Filtre.
 - Nyt bedømmelsesvindue.
+- Tidligere madplaner åbnes som andre madplaner.
+- Læste nyheder flytter ned i notifikationerne.
+- Tryk på en nyhed for at åbne den.
+- Krydset i læste notifikationer er ikke gråt.
+- Teksterne siger madplan i stedet for plan.
+- Lister og Madplan åbner den sidst viste side.
 
 ## 0.14.0 - 2026-12-07
 

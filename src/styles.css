@@ -416,15 +416,15 @@ textarea { min-height: 96px; resize: vertical; }
 .notif-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
 .notif { border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
 .notif.new, .notif.read { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 10px 14px; border-left: 4px solid var(--alert); }
-.notif > div:first-child { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.notif.read { border-left-color: var(--line); background: none; opacity: 0.6; }
+.notif.read { border-left-color: var(--line); background: none; }
+.notif.read .notif-open { opacity: 0.6; }
 .notif.read strong { font-weight: 600; }
 .notif-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.notif-open:focus-visible { outline: 2px solid var(--beet); outline-offset: 4px; border-radius: 4px; }
 .notif .hint { margin: 0; }
 .notif-dish { white-space: nowrap; }
 .notif-dish .stars-shown { margin-left: 4px; }
-.notif-actions { display: flex; align-items: center; gap: 2px; }
-.notif-remove { flex: none; color: var(--muted); }
+.notif-remove { flex: none; color: var(--ink); }
 .notif-remove svg { width: 16px; height: 16px; }
 .notif-clear { display: block; margin: 6px 0 0 auto; padding: 8px 0 0; font-size: 0.86rem; }
 
