@@ -11,7 +11,7 @@ import type { ListsState } from './useLists'
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
   return (
     <Sheet onClose={onClose} label={`Køb én slags ${block.label.toLocaleLowerCase('da-DK')}`} title="Køb én slags">
-      <p className="hint">Resten af {block.label.toLocaleLowerCase('da-DK')} lægges sammen med den, I vælger.</p>
+      <p className="hint">Resten lægges sammen med den valgte.</p>
       <ul className="merge-pick">
         {block.rows.map((r) => (
           <li key={r.key}>
@@ -55,8 +55,8 @@ export function PantryStep({ items, state, onDone }: { items: ListItem[]; state:
   return (
     <div className="pantry-step">
       <button className="link-btn" onClick={onDone}>Tilbage</button>
-      <h2 className="pantry-title">Hvad har I allerede?</h2>
-      <p className="hint">Tryk på det, I har. Resten kommer på listen.</p>
+      <h2 className="pantry-title">Hvad har I?</h2>
+      <p className="hint">Tryk på det, I har.</p>
       <div className="grocery-grid lists-grid">
         {groups.map((s) => (
           <section key={s.id} className={`gcard tone-${s.tone ?? 'staple'}`}>
@@ -103,7 +103,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   const [isPrivate, setPrivate] = useState(list ? list.private : true)
   const shownGroupBy = groupBy ?? defaultGroupBy(kind)
   const canShare = !list || canChangePrivacy(list, me)
-  const shareHint = list?.is_default ? 'Madplanens liste er altid delt.' : canShare ? null : 'Kun den, der lavede listen, kan ændre det.'
+  const shareHint = list?.is_default ? 'Madplanens liste er altid delt.' : canShare ? null : 'Kun ejeren kan ændre det.'
   const pickKind = (k: ListKind) => {
     setKind(k)
     if (!groupTouched) setGroupBy(defaultGroupBy(k))
@@ -126,7 +126,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
               </button>
             ))}
           </div>
-          <small className="hint">{shareHint ?? (isPrivate ? 'Andre i familien kan ikke se den.' : 'Hele familien kan se den.')}</small>
+          <small className="hint">{shareHint ?? (isPrivate ? 'Kun for dig.' : 'For hele familien.')}</small>
         </div>
         {!list?.is_default && (
           <div className="field" role="group" aria-labelledby="list-kind-label">

@@ -11,7 +11,7 @@ function signInError() {
   const description = params.get('error_description')
   if (!description) return null
   return description.includes('saving new user')
-    ? 'Din konto er ikke på listen endnu. Bed den der inviterede dig om at tilføje den.'
+    ? 'Din konto mangler adgang. Spørg den, der inviterede dig.'
     : 'Login mislykkedes. Prøv igen.'
 }
 
@@ -82,13 +82,13 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   const join = (
     <form className="card stack" onSubmit={act(() => api.joinHousehold(code))}>
       <strong>{invited ? 'Du er inviteret' : 'Har du en kode?'}</strong>
-      <input className="text-input" placeholder="Kode fra invitationen" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
+      <input className="text-input" placeholder="Invitationskode" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
       <button className={`btn${invited ? ' primary' : ''}`} type="submit" disabled={!code.trim()}>Kom med</button>
     </form>
   )
   const create = (
     <form className="card stack" onSubmit={act(() => api.createHousehold(name.trim()))}>
-      <strong>Start en ny familie</strong>
+      <strong>Ny familie</strong>
       <input className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
       <button className={`btn${invited ? '' : ' primary'}`} type="submit" disabled={!name.trim()}>Opret</button>
     </form>

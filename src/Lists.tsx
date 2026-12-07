@@ -112,7 +112,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
   })
   const syncText = syncLabel(sync, waiting)
   const statusLine = syncText ? (
-    <button type="button" className={`sync-line sync-${sync}`} aria-label={`${syncText} Tryk for at prøve igen.`} onClick={() => {
+    <button type="button" className={`sync-line sync-${sync}`} aria-label={`${/[.…]$/.test(syncText) ? syncText : `${syncText}.`} Prøv igen.`} onClick={() => {
       state.refresh()
     }}>{syncText}</button>
   ) : pullNote && <span className={`sync-line${pullNote.ok ? ' sync-done' : ' sync-failed'}`}>{pullNote.text}</span>

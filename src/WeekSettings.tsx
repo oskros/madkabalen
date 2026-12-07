@@ -16,7 +16,7 @@ const dietFields = [
 
 export function settingsSummary(settings: Settings): string {
   const summary = [
-    settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen tidsgrænse',
+    settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen grænse',
     ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
   ].join(', ')
   return [
@@ -39,7 +39,7 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ønsker til planen', hint = 'Retter du beholder, bliver ikke byttet.', applyLabel = 'Lav nye forslag' }: {
+export function SettingsSheet({ settings, householdAvoid, onClose, onApply, title = 'Ønsker til planen', hint = 'Beholdte retter byttes ikke.', applyLabel = 'Nye forslag' }: {
   settings: Settings
   householdAvoid: string[]
   onClose: () => void
@@ -67,7 +67,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid }: {
   return (
     <>
       <div className="field">
-        <span className="field-label">Maks tid pr. aften</span>
+        <span className="field-label">Højst tid pr. aften</span>
         <div className="segmented">
           {[30, 45, 60, null].map((m) => (
             <button key={String(m)} className={`chip${s.maxMinutes === m ? ' on' : ''}`} aria-pressed={s.maxMinutes === m} onClick={() => set({ ...s, maxMinutes: m })}>
@@ -75,12 +75,12 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid }: {
             </button>
           ))}
         </div>
-        <p className="hint">Kun aktiv tid, ikke ventetid.</p>
+        <p className="hint">Kun arbejdstid, ikke ventetid.</p>
       </div>
 
       <div className="field">
         <div className="field-label">
-          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun når retten er kød eller fisk uden andet til, fx bagt torsk eller stegt kotelet. Hver dag: til alle retter." />
+          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun til kød eller fisk uden andet til, fx bagt torsk. Hver dag: til alle retter." />
         </div>
         <div className="segmented">
           {([['needed', 'Efter behov'], ['always', 'Hver dag']] as const).map(([v, label]) => (

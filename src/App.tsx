@@ -65,7 +65,7 @@ function SignedIn() {
   }, [])
   useEffect(load, [load])
 
-  if (error) return <main className="app center"><p className="error">Kunne ikke hente din familie. Tjek forbindelsen og prøv igen.</p></main>
+  if (error) return <main className="app center"><p className="error">Kunne ikke hente familien. Prøv igen.</p></main>
   if (household === undefined) return null
   if (!household) return <Onboarding onDone={load} />
   if (pendingJoinCode()) return <AlreadyMember household={household} onDone={load} />
@@ -76,7 +76,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
   return (
     <main className="app center">
       <h1 className="brand">Madplan</h1>
-      <p className="brand-sub">Du er allerede med i {household.name}. Vil du skifte, så forlad familien under Indstillinger først.</p>
+      <p className="brand-sub">Du er allerede med i {household.name}. Forlad den under Indstillinger for at skifte.</p>
       <button
         className="btn primary"
         style={{ marginTop: 16 }}

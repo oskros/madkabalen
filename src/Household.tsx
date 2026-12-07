@@ -52,7 +52,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
       await navigator.share({ title: 'Madplan', text: `Kom med i ${household.name} på Madplan`, url }).catch(() => {})
     } else {
       await navigator.clipboard.writeText(url)
-      setMsg('Linket er kopieret.')
+      setMsg('Link kopieret.')
     }
   }
 
@@ -85,7 +85,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
               onSubmit={async (e) => {
                 e.preventDefault()
                 await api.updateHousehold(household.id, { name: name.trim() || household.name })
-                setMsg('Navnet er gemt.')
+                setMsg('Navn gemt.')
                 onChange()
               }}
             >
@@ -144,7 +144,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                   ))}
                   {removing && (
                     <div className="row row-confirm">
-                      <span>Fjern {removing.name}? De mister adgang, og invitationskoden skiftes.</span>
+                      <span>Fjern {removing.name}? Invitationskoden skiftes også.</span>
                       <div className="row-end">
                         <button className="btn small" onClick={() => setRemoving(null)}>Annuller</button>
                         <button
@@ -152,7 +152,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                           onClick={async () => {
                             await api.removeMember(removing.user_id)
                             setRemoving(null)
-                            setMsg(`${removing.name} er fjernet. Invitationskoden er skiftet.`)
+                            setMsg(`${removing.name} fjernet. Ny invitationskode.`)
                             loadPeople()
                             onChange()
                           }}
@@ -193,7 +193,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
           <section id="s-madplan" className="settings-section">
             <h2>Madplan</h2>
             <div className="group-head">
-              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Gælder alle planer: madplanen og chatten foreslår aldrig retter med dem. Retterne findes stadig under Opskrifter." />
+              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Foreslås aldrig i planer eller chat. Retterne findes stadig under Opskrifter." />
             </div>
             <div className="group group-pad">
               <IngredientPicker label="Ekskluderede ingredienser" selected={avoid} onChange={saveAvoid} quick={avoidCategories} max={20} />
@@ -213,7 +213,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <h2>Appen</h2>
             <div className="group">
               <button className="row row-link" onClick={onNews}>
-                <span>Nyt i appen<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
+                <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
                 <span aria-hidden="true">›</span>
               </button>
               <button className="row row-link" onClick={() => supabase.auth.signOut()}>
@@ -238,14 +238,14 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                     {peopleFailed
                       ? 'Er du den eneste tilbage, slettes familien og alle planerne for altid.'
                       : people.length === 1
-                        ? 'Du er den eneste tilbage, så familien og alle planerne slettes for altid.'
+                        ? 'Du er den sidste. Familien og alle planer slettes for altid.'
                         : 'Du kan ikke se familiens planer, før nogen inviterer dig igen.'}
                   </span>
                   <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
                   <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
                   <div className="row-end">
                     <button type="button" className="btn small" onClick={() => { setConfirmLeave(false); setTyped('') }}>Annuller</button>
-                    <button type="submit" className="btn small danger" disabled={typed.trim() !== household.name}>Forlad</button>
+                    <button type="submit" className="btn small danger" disabled={typed.trim() !== household.name}>Forlad familien</button>
                   </div>
                 </form>
               )}
@@ -375,8 +375,8 @@ function Sources({ household, onChange }: { household: H; onChange: () => void }
           title="Opskriftskilder"
           info={
             <ul className="source-rules">
-              <li>En sides andel af forslagene følger kvadratroden af dens antal opskrifter: 9 gange så mange opskrifter giver 3 gange så mange forslag.</li>
-              <li>Mere: 2 gange så mange. Mindre: 0,4 gange så mange.</li>
+              <li>Flere opskrifter giver flere forslag, men ikke lige så mange: 9 gange så mange opskrifter giver 3 gange så mange forslag.</li>
+              <li>Mere: 2 gange. Mindre: 0,4 gange.</li>
               <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
             </ul>
           }

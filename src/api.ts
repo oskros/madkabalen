@@ -151,13 +151,13 @@ export async function pastPlans(before: string, count: number): Promise<{ plans:
 
 export class DateTaken extends Error {
   constructor(readonly dates: string[]) {
-    super('Der er allerede en middag på en af dagene.')
+    super('En af dagene er optaget.')
   }
 }
 
 export class DateLocked extends Error {
   constructor() {
-    super('En af dagene hører til en plan der er klar. Ret i den plan først.')
+    super('En af dagene ligger i en klar plan. Ret i den først.')
   }
 }
 

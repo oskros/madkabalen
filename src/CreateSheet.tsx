@@ -46,7 +46,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const lead = (weekdayNo(today) + 6) % 7
   return (
     <Sheet onClose={onClose} title="Ny madplan" label="Ny madplan">
-      <p className="hint">Vælg de aftener I skal have aftensmad.</p>
+      <p className="hint">Vælg aftener.</p>
       <div className="date-strip" role="group" aria-label="Dage i planen">
         <div className="strip-head" aria-hidden="true">
           <span />
@@ -74,7 +74,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
       </div>
       {asking && (
         <div className="notice replace-ask" role="alertdialog" aria-label="Erstat middagen">
-          <span>{dayHeading(asking.date)} har allerede {displayName(asking.taken?.dish ?? 'en middag')}. Erstat den?</span>
+          <span>{dayHeading(asking.date)} har {displayName(asking.taken?.dish ?? 'en middag')}. Erstat?</span>
           <button className="btn small" onClick={() => setAsking(null)}>Behold</button>
           <button className="btn small primary" onClick={() => {
             setPicked((p) => new Set([...p, asking.date]))
@@ -85,7 +85,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
       )}
       <p className="strip-summary" role="status">
         {dates.length ? `${dinnersText(dates.length)}, ${rangeLabel(dates[0], dates[dates.length - 1])}` : 'Vælg mindst én aften.'}
-        {replace.size > 0 && ` ${replace.size === 1 ? '1 middag' : `${replace.size} middage`} bliver erstattet.`}
+        {replace.size > 0 && ` ${replace.size === 1 ? '1 middag' : `${replace.size} middage`} erstattes.`}
       </p>
 
       <button className="settings-summary create-wishes" aria-expanded={wishes} onClick={() => setWishes((w) => !w)}>

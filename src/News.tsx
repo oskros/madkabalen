@@ -46,7 +46,7 @@ export function NewsSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet onClose={onClose} label="Nyheder">
       <h2>Nyheder</h2>
-      {!latest && <p className="hint">Der er ikke noget nyt.</p>}
+      {!latest && <p className="hint">Intet nyt.</p>}
       {latest && (
         <article className="news-latest">
           <p className="news-meta">Version {latest.version}, {dateText(latest.date)}</p>
@@ -67,7 +67,7 @@ export function NewsSheet({ onClose }: { onClose: () => void }) {
           ))}
         </div>
       )}
-      <p className="hint news-foot">Appen er i test, så ting kan ændre sig fra version til version.</p>
+      <p className="hint news-foot">Appen er i test og kan ændre sig.</p>
     </Sheet>
   )
 }

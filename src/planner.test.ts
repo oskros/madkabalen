@@ -166,12 +166,12 @@ describe('hidden dishes', () => {
 
   it('lists every hidden main and side with a calm reason', () => {
     expect(hiddenParts(slots).map((p) => [p.day, p.part])).toEqual([[1, 'main'], [1, 'side']])
-    expect(hiddenText(mains[0])).toBe('Opskriften findes ikke længere hos kilden og mangler mængder.')
+    expect(hiddenText(mains[0])).toBe('Fjernet hos kilden. Mangler mængder.')
     expect(hiddenText(sides[0])).toBe('Retten kræver en måltidskasse.')
     expect(hiddenText(r({ id: 'i1', hidden: true, hidden_reason: 'incomplete' }))).toBe('Opskriften mangler ingredienser eller fremgangsmåde.')
     expect(hiddenText(mains[1])).toBeNull()
-    expect(hiddenCountText(1)).toBe('1 ret i planen bør skiftes')
-    expect(hiddenCountText(2)).toBe('2 retter i planen bør skiftes')
+    expect(hiddenCountText(1)).toBe('1 ret bør skiftes')
+    expect(hiddenCountText(2)).toBe('2 retter bør skiftes')
   })
 
   it('swaps every hidden part and leaves the rest of the week alone', () => {

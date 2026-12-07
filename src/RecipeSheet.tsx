@@ -171,7 +171,7 @@ export function RecipeSheet(props: {
                 <section className="method">
                   <h3>Fremgangsmåde</h3>
                   {props.thaw && (
-                    <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Læg fisken i køleskabet til optøning.</p></div></div>
+                    <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Tø fisken op i køleskabet.</p></div></div>
                   )}
                   {detail.pre_prep_minutes && detail.pre_prep_note ? (
                     <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
