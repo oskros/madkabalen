@@ -2,16 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
 import type { BrowseQuery, Household } from './api'
-import { categoryOf } from './category'
+import { categoryLabel, proteinsOf } from './category'
 import { activeFilters, initialFilters, mealLabel, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
-import { Clock, Close, Hourglass, Loader, Search, Sliders } from './icons'
+import { Close, Hourglass, Loader, Search, Sliders } from './icons'
 import { IngredientFilter } from './IngredientFilter'
 import { ingredientName } from './IngredientPicker'
 import { PageHeader } from './PageHeader'
 import { Sheet } from './Sheet'
-import { StarsShown } from './Stars'
+import { Star } from './Stars'
 import type { Recipe } from './types'
-import { CategoryBadge } from './CategoryBadge'
 import { displayName, host, prePrepText } from './recipeText'
 import { capitalise } from './text'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
@@ -228,19 +227,25 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           <ul className={`recipe-grid${searching ? ' stale' : ''}`} aria-busy={searching}>
             {results.map((r) => {
               const prep = prePrepText(r.pre_prep_minutes)
+              const proteins = proteinsOf(r)
               return (
                 <li key={r.id}>
-                  <button className={`rcard cat-${categoryOf(r)}`} onClick={() => setOpen(r)}>
-                    <span className="rcard-top">
-                      <CategoryBadge recipe={r} />
-                      {!applied.mealType && r.meal_type && <span className="rcard-type">{mealLabel[r.meal_type] ?? r.meal_type}</span>}
-                    </span>
+                  <button className={`rcard cat-${proteins[0]}`} onClick={() => setOpen(r)}>
                     <span className="rcard-name">{displayName(r.name)}</span>
-                    <span className="rcard-foot">
-                      {prep && <span className="pre-prep-mark" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
-                      <span className="time"><Clock />{r.active_minutes ? `${r.active_minutes} min` : 'Tid ukendt'}</span>
-                      {host(r.source_url) && <span className="source">{host(r.source_url)}</span>}
-                      {r.rating != null && <StarsShown value={r.rating} />}
+                    <span className="rcard-meta">
+                      {!applied.mealType && r.meal_type && <span>{mealLabel[r.meal_type] ?? r.meal_type}</span>}
+                      <span className="rcard-protein">
+                        {proteins.map((c, i) => <span key={c} className={`rcard-dot cat-${c}`} {...(i > 0 && { role: 'img', 'aria-label': `Også ${categoryLabel[c].toLowerCase()}`, title: `Også ${categoryLabel[c].toLowerCase()}` })} />)}
+                        {categoryLabel[proteins[0]]}
+                      </span>
+                      <span className="rcard-time">
+                        {prep && <span className="rcard-prep" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
+                        {r.active_minutes ? `${r.active_minutes} min` : 'Tid ukendt'}
+                      </span>
+                      {host(r.source_url) && <span className="rcard-source">{host(r.source_url)}</span>}
+                      {r.rating != null && (
+                        <span className="rcard-rating" role="img" aria-label={`${r.rating} af 5 stjerner`}><Star on />{r.rating}</span>
+                      )}
                     </span>
                   </button>
                 </li>
