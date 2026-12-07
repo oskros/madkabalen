@@ -282,7 +282,9 @@ export function reshufflePart(slots: Slot[], day: number, part: 'main' | 'side',
   const others = slots.map((s) => (s.day === day ? { ...s, main: null } : s))
   const all = [...others, ...context]
   const main = keepingIncludes(pools, day, all, diet, skip, dayIds(slots, day), lost) ?? pickMain(pools, day, all, diet, skip)
-  return main ? others.map((s) => (s.day === day ? { ...s, main } : s)) : slots
+  if (!main) return slots
+  const side = current.side && !sideFits(current.side, main, diet) ? pickSide(pools, day, all, main, skip, true, diet) : current.side
+  return others.map((s) => (s.day === day ? { ...s, main, side } : s))
 }
 
 export function replaceHidden(slots: Slot[], pools: Pools, settings: Settings, seen: Set<string>, only?: { day: number; part: 'main' | 'side' }, context: Slot[] = []): Slot[] {

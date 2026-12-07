@@ -315,7 +315,7 @@ textarea { min-height: 96px; resize: vertical; }
 }
 .side {
   display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0; margin-top: 3px;
-  color: var(--ink); font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--ink); font-size: 0.88rem; overflow-wrap: anywhere;
 }
 .side-label { color: var(--muted); font-size: 0.78rem; font-weight: 600; margin-right: 6px; }
 .side-row { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
@@ -323,8 +323,8 @@ textarea { min-height: 96px; resize: vertical; }
 .side-plus { display: none; }
 @media (max-width: 759px) {
   .side-row { margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line); }
-  .side { font-size: 0.95rem; font-weight: 550; }
-  .side-plus { display: inline-block; margin-right: 6px; color: var(--muted); vertical-align: -2px; }
+  .side { font-size: 0.95rem; font-weight: 550; padding-left: 20px; text-indent: -20px; }
+  .side-plus { display: inline-block; text-indent: 0; margin-right: 6px; color: var(--muted); vertical-align: -2px; }
   .side-plus svg { width: 14px; height: 14px; }
   .side .side-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
