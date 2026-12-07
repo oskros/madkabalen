@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ListItem, ShoppingList } from './lists'
-import { applyChange, cacheable, isNetworkError, readJson, withQueue, type Data, type Op } from './listSync'
+import { applyChange, cacheable, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
 
 const list: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 1, is_default: true, private: false, deleted_at: null }
 const milk = { id: 'a', list_id: 'L', name: 'Mælk', checked_at: null, cleared_at: null } as ListItem
@@ -44,5 +44,19 @@ describe('offline queue', () => {
     const cleared = { ...milk, id: 'c', cleared_at: 'x' }
     expect(cacheable({ lists: [list], items: [milk, cleared] }).items).toEqual([milk])
     expect(readJson({ getItem: () => '{oops' }, 'k', 7)).toBe(7)
+  })
+
+  it('drops columns the database no longer has from changes queued by an older version', () => {
+    const old: Op[] = [
+      { type: 'insert', table: 'list_items', id: 'b', row: { list_id: 'L', name: 'Brød', plan_id: null, plan_day: null } },
+      { type: 'update', table: 'list_items', id: 'a', patch: { note: 'x', plan_day: 2 } },
+      { type: 'delete', table: 'list_items', id: 'c' },
+    ]
+    expect(readQueue({ getItem: () => JSON.stringify(old) }, 'k')).toEqual([
+      { type: 'insert', table: 'list_items', id: 'b', row: { list_id: 'L', name: 'Brød', plan_id: null } },
+      { type: 'update', table: 'list_items', id: 'a', patch: { note: 'x' } },
+      { type: 'delete', table: 'list_items', id: 'c' },
+    ])
+    expect(readQueue({ getItem: () => '{"not":"a list"}' }, 'k')).toEqual([])
   })
 })

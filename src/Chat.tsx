@@ -115,11 +115,12 @@ function ChangeCard({ change, slots, busy, onUndo, onShow }: {
 }) {
   const state = undoState(change, slots)
   const day = state.kind === 'undo' || state.kind === 'kept' ? state.day : change.date ? dayNo(change.date) : null
-  const label = day !== null ? dayHeading(fromDayNo(day)) : `Dag ${change.day}`
+  const side = change.part === 'side'
+  const label = day !== null ? `${dayHeading(fromDayNo(day))}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : ''
   return (
     <li className={`change-card ${state.kind}`}>
       <button type="button" className="change-body" onClick={() => day !== null && onShow(day)}>
-        <span className="change-day">{label}{change.part === 'side' ? ', tilbehør' : ''}</span>
+        <span className="change-day">{label}</span>
         <span className="change-names">
           {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
           <span className="change-to">{displayName(change.to)}</span>
@@ -285,9 +286,9 @@ export function Chat({ planId, slots, busy, onChanged, onUndo, onShow }: {
             <p>{m.content}</p>
             {m.changes.length > 0 && (
               <ul className="chat-changes">
-                {m.changes.map((c) => (
+                {m.changes.map((c, i) => (
                   <ChangeCard
-                    key={`${c.date ?? c.day}-${c.part}`}
+                    key={`${c.date ?? i}-${c.part}`}
                     change={c}
                     slots={slots}
                     busy={busy || sending}
