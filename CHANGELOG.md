@@ -32,6 +32,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser forslag øverst: hurtige retter, retter i sæson og jeres favoritter.
 
 ### Ændret
+- Familiens navn står nu over feltet som Familienavn.
 - Tider rundes op til nærmeste 5 minutter.
 - Madplanens overskrift viser kun datoer, og Forslag indtil den er klar.
 - Ny madplan vælger kun den næste ledige aften; tilføj selv flere.
