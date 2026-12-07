@@ -106,11 +106,12 @@ a { color: inherit; }
 /* chips */
 .chips { display: flex; gap: 8px; overflow-x: auto; margin: 20px -20px 8px; padding: 0 20px; scrollbar-width: none; }
 .chip {
-  flex: none; padding: 8px 14px; border-radius: 999px;
+  --chip-x: 14px;
+  flex: none; padding: 8px calc(var(--chip-x) + 8px); border-radius: 999px;
   border: 1px solid var(--line); background: var(--control-bg); white-space: nowrap; font-size: 0.94rem;
 }
-.chip.on { border-color: var(--selected); background: var(--selected); color: var(--on-selected); font-weight: 600; }
-.chip.on::before { content: '✓'; margin-right: 6px; }
+.chip.on { border-color: var(--selected); background: var(--selected); color: var(--on-selected); padding-inline: var(--chip-x); }
+.chip.on::before { content: '✓'; display: inline-block; width: 10px; margin-right: 6px; text-align: center; }
 .chip.exclude.on { border-color: var(--exclude-bg); background: var(--exclude-bg); color: var(--exclude-ink); }
 .chip.exclude.on::before { content: '✕'; }
 
@@ -254,7 +255,7 @@ textarea { min-height: 96px; resize: vertical; }
 .search input { flex: 1; border: 0; background: none; padding: 12px 0; outline: none; min-width: 0; }
 .search:focus-within { border-color: var(--ink); }
 .dish-filter { display: flex; gap: 6px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 4px; scrollbar-width: none; }
-.dish-filter .chip { padding: 6px 12px; font-size: 0.88rem; }
+.dish-filter .chip { --chip-x: 12px; padding-block: 6px; font-size: 0.88rem; }
 .recipe-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(15rem, calc((100% - 50px) / 6)), 1fr)); gap: 10px; }
 .more { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
 .more .hint { margin: 0; }
