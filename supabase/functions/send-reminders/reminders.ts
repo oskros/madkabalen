@@ -2,6 +2,8 @@ import { frozenKeys, thawRecipes, type FishLine } from '../_shared/frozen.ts'
 
 export const kinds = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
 export type Kind = (typeof kinds)[number]
+/** Kinds people opt into; everyone starts with these switched off. */
+export const defaultOff: Kind[] = ['cook']
 
 export type Person = { user_id: string; household_id: string; name: string; off: string[]; dinner_time: string; frozen_fish: boolean }
 export type Subscription = { user_id: string; endpoint: string; p256dh: string; auth: string }
@@ -43,6 +45,7 @@ export const quiet = 10
 const thawAt = 20 * 60
 const startAt = 18 * 60
 export const ratingDelay = 120
+export const cookStep = 5
 
 const toDate = (date: string) => new Date(`${date}T00:00:00Z`)
 export const dayNo = (date: string) => Math.round(toDate(date).getTime() / 864e5)
@@ -97,8 +100,8 @@ export function cookMinutes(dishes: Dish[]): number | null {
   return Math.max(total, ...dishes.filter((x) => x.side).map(totalMinutes))
 }
 
-/** When to start cooking: counted back from dinner time and rounded down to the quarter hour. */
-export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(date, Math.floor((minutesOf(dinnerTime) - minutes) / 15) * 15)
+/** When to start cooking: counted back from dinner time and rounded down to `cookStep` minutes. */
+export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(date, Math.floor((minutesOf(dinnerTime) - minutes) / cookStep) * cookStep)
 
 /**
  * When to remind about a recipe's pre-prep: 12 hours or more ahead means the evening before at 20:00,

@@ -74,11 +74,11 @@ describe('prepAt', () => {
     expect(local(prepAt('2026-12-09', 60, '18:00', 40))).toBe('2026-12-09 16:00')
     expect(local(prepAt('2026-12-09', 1200, '18:00', 40))).toBe('2026-12-08 20:00')
   })
-  it('rounds the cooking start down to the quarter hour', () => {
+  it('rounds the cooking start down to five minutes', () => {
     expect(local(cookAt('2026-12-09', 60, '18:00'))).toBe('2026-12-09 17:00')
     expect(local(cookAt('2026-12-09', 45, '18:00'))).toBe('2026-12-09 17:15')
-    expect(local(cookAt('2026-12-09', 50, '18:00'))).toBe('2026-12-09 17:00')
-    expect(local(cookAt('2026-12-09', 100, '18:30'))).toBe('2026-12-09 16:45')
+    expect(local(cookAt('2026-12-09', 52, '18:00'))).toBe('2026-12-09 17:05')
+    expect(local(cookAt('2026-12-09', 100, '18:30'))).toBe('2026-12-09 16:50')
     expect(local(cookAt('2026-12-09', 20 * 60, '18:00'))).toBe('2026-12-08 22:00')
   })
 })
