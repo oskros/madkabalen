@@ -11,6 +11,7 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - Chatten kan finde jeres favoritter og undgå retter, nogen ikke kunne lide.
 - Lister har en type med et lille ikon, fx Gaver eller Husprojekter.
 - Indkøb kan grupperes efter opskrift, så I kan handle én ret ad gangen.
+- Træk ned for at opdatere listerne på mobilen.
 
 ### Ændret
 - På mobil står tilbehøret nu under en streg med et plus foran, så man kan se, hvilke retter der har tilbehør.
@@ -18,6 +19,10 @@ Alle ændringer i appen, nyeste først. Versionsnumrene følger [SemVer](https:/
 - På computer tilføjer du varer i feltet øverst på listen.
 - Sortér efter butik er erstattet af Gruppér efter.
 - Forslag kommer fra lister af samme type.
+- Listerne viser kun status, når noget er galt, fx offline.
+
+### Rettet
+- Listerne genopretter forbindelsen selv og henter ændringer, du gik glip af.
 
 ## 0.13.0 - 2026-12-07
 
