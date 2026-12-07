@@ -1,7 +1,7 @@
 import type { Plan } from './api'
 import { dayNo } from './dates'
 import type { Line } from './grocery'
-import type { ListItem } from './lists'
+import type { ListItem } from './shoppingLists'
 import { defaultSettings, type Recipe, type Slot } from './types'
 
 export const dish = (id: string, over: Partial<Recipe> = {}) =>

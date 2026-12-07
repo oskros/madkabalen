@@ -5,7 +5,7 @@ import { asHit, fold, historyFor, hold, keyOf, knownName, matches, related, summ
 import { AddRow } from './AddRow'
 import { useCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
-import { kindRules, onList, sameKindLists, parseInput, type ListItem, type ListKind } from './lists'
+import { kindRules, onList, sameKindLists, parseInput, type ListItem, type ListKind } from './shoppingLists'
 import { formatAmount } from './text'
 import { Toast, useTimedValue } from './Toast'
 import { BackCloses } from './Sheet'

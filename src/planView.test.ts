@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { currentPlan, overviewRows, planView, shoppingNotes } from './planView'
-import type { ListItem } from './lists'
+import type { ListItem } from './shoppingLists'
 import { dinner, plan as planOf } from './testFixtures'
 
 const plan = (id: string | null, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)

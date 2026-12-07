@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { ItemRow } from './ListRows'
-import { buildRows, type ListItem } from './lists'
+import { buildRows, type ListItem } from './shoppingLists'
 import { listItem } from './testFixtures'
 
 const item = (over: Partial<ListItem>) =>

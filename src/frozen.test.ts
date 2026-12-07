@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
 import { freezerMeat, frozenKeys, frozenLine, thawNames } from './frozen'
-import { buildRows, planLines, reconcile, sections, type ListItem } from './lists'
+import { buildRows, planLines, reconcile, sections, type ListItem } from './shoppingLists'
 
 const line = (recipe_id: string, raw: string, name: string, category = 'fish'): Line => ({
   recipe_id, ingredient_index: 0, raw, name, category, parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4',

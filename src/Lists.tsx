@@ -7,7 +7,7 @@ import { Down, Lock, More, Plus } from './icons'
 import {
   awaitingCheck, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel,
   type Block, type ListItem, type Row, type Section, type ShoppingList,
-} from './lists'
+} from './shoppingLists'
 import { PageHeader } from './PageHeader'
 import { listHash, planList } from './route'
 import type { ListsState } from './useLists'

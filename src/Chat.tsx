@@ -14,7 +14,7 @@ import { useAskTick } from './chatBus'
 import { useVisualViewport, wideQuery } from './media'
 import { displayName, minutesText } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
-import type { ListItem } from './lists'
+import type { ListItem } from './shoppingLists'
 import type { Slot } from './types'
 const SLIDE_MS = 160
 const desktop = () => window.matchMedia(wideQuery).matches

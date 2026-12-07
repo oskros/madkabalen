@@ -1,5 +1,5 @@
 import type { Household, Plan } from './api'
-import { useGrocery } from './Grocery'
+import { useGrocery } from './useGrocery'
 import { Drumstick, Right } from './icons'
 import { Sheet } from './Sheet'
 import { capitalise, listText } from './text'

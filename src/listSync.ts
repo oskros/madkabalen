@@ -1,4 +1,4 @@
-import type { ListItem, ShoppingList } from './lists'
+import type { ListItem, ShoppingList } from './shoppingLists'
 
 export type Table = 'shopping_lists' | 'list_items'
 

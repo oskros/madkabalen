@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { isOptionalRow, partsText, rowTotal, type Block, type ListItem, type Row } from './lists'
+import { isOptionalRow, partsText, rowTotal, type Block, type ListItem, type Row } from './shoppingLists'
 import { reducedMotion } from './media'
 
 const settleMs = 1500
