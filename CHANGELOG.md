@@ -19,6 +19,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ensartede navne, fx Ny madplan og Spørg Claude.
 - Ret listen åbner fra prikkerne.
 - Slet planen ligger under Ret.
+- Tydeligere chat.
 - Høje billeder beskæres ikke.
 - Høje billeder ved siden af opskriften på computer.
 - Ikoner for portioner og sæson i opskrifter.
