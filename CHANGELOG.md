@@ -41,6 +41,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
+- Ønsker til madplanen hedder nu Krav til madplanen, og Ret i madplanen hedder Redigér madplanen.
 - Et klik på en ret i Madplaner åbner madplanen, ikke retten.
 - Sæsonlinjen viser altid, hvad der er i sæson, og hvad af det madplanen bruger.
 - Jeres favoritter viser ikke retter med jeres allergier, kost eller ekskluderede ingredienser.
@@ -72,7 +73,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ekskluderede og inkluderede ingredienser søges som i Opskrifter.
 - Fisk, kød og gris er flyttet fra Ekskluderede ingredienser til Kost.
 - Kød fravalgt bliver til Pescetar: intet rødt kød, fjerkræ eller svinekød.
-- Ønsker til madplanen skjuler kostdage, som familiens kost allerede dækker.
+- Krav til madplanen skjuler kostdage, som familiens kost allerede dækker.
 - Spørg Claude spørger, hvilken middag du mener, hvis det er uklart.
 - Spørg Claude siger, hvilken dato og ret der blev byttet.
 - Bedømmelser under klokken viser middagens ugedag og dato.

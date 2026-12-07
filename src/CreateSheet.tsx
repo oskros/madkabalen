@@ -93,7 +93,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 
       <button className="settings-summary create-wishes" aria-expanded={wishes} onClick={() => setWishes((w) => !w)}>
         <Sliders />
-        <span className="summary-text">Ønsker <span className="hint">{settingsSummary(sized)}</span></span>
+        <span className="summary-text">Krav <span className="hint">{settingsSummary(sized)}</span></span>
         <Down />
       </button>
       {wishes && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />}
