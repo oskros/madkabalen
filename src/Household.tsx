@@ -85,7 +85,7 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
             <h2>Familie</h2>
 
             <form
-              className="group"
+              className="name-form"
               onSubmit={async (e) => {
                 e.preventDefault()
                 await api.updateHousehold(household.id, { name: name.trim() || household.name })
@@ -93,12 +93,12 @@ export function Household({ household, onChange, onNews }: { household: H; onCha
                 onChange()
               }}
             >
-              <div className="row name-row">
-                <label htmlFor="hname">Navn</label>
-                <div className="row-end">
-                  <input id="hname" className="text-input inline" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
-                  {name.trim() !== household.name && <button className="btn small" type="submit">Gem</button>}
-                </div>
+              <div className="group-head">
+                <label htmlFor="hname">Familienavn</label>
+              </div>
+              <div className="name-field">
+                <input id="hname" className="text-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+                {name.trim() !== household.name && <button className="btn" type="submit">Gem</button>}
               </div>
             </form>
 

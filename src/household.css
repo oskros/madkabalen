@@ -31,11 +31,10 @@
 .row-buttons { justify-content: flex-start !important; }
 .group .code { font-size: 1.15rem; letter-spacing: 0.06em; }
 .text-input.inline { width: 14rem; max-width: 100%; min-height: 40px; padding: 6px 10px; }
-.name-row { flex-wrap: nowrap; }
-.name-row .row-end { flex: 1; min-width: 0; justify-content: flex-end; }
-.name-row .text-input.inline { flex: 1; min-width: 0; border-color: transparent; background: transparent; box-shadow: none; padding-left: 4px; }
-.name-row .text-input.inline:is(:hover, :focus) { border-color: transparent; }
-.name-row:focus-within { box-shadow: inset 0 -2px 0 var(--beet); }
+.group-head label { font-size: 0.86rem; font-weight: 600; color: var(--muted); }
+.name-field { display: flex; gap: 8px; margin-top: 8px; }
+.name-field .btn { flex: none; width: auto; }
+.name-field .text-input { flex: 1; min-width: 0; }
 .group-note { margin: 2px 6px 0; color: var(--muted); font-size: 0.84rem; }
 .source-rules { margin: 0; padding-left: 1.2em; display: grid; gap: 2px; }
 .sources .row { padding-block: 6px; }
