@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Kød fra egen fryser: markeres på listen og huskes at tø op.
+- Opskrifter fra gastromad.dk og gastromand.dk.
 
 ### Ændret
 - Tydeligere knapper og valg i mørk tilstand.
