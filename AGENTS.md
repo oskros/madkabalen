@@ -12,7 +12,7 @@ All text in the app is Danish and as short as it can be while staying clear. Nam
 
 Every push to `main` deploys, so users get a change as soon as it is pushed. In the same commit as any change a user can notice, add a bullet under `## Næste version` at the top of `CHANGELOG.md`, in a `### Nyt`, `### Ændret` or `### Rettet` group. This includes database and chat changes users notice, even though the schema lives in another repo.
 
-Write in Danish for the families testing the app: what they notice, not how it was built. One bullet per change, written as a terse release note: lead with the thing that changed, 2-6 words, never more than 8. No "nu", "du" or "så", no why or how, no sub-clauses. Examples: "Tydeligere knapper." not "Knapper og valg har tydeligere kant og skygge, så de skiller sig ud."; "Skjul retter." not "Skjul en ret, I ikke vil have; den foreslås ikke igen." The release summary is one short sentence, at most 10 words. Changes nobody notices (refactors, tests, tooling) get no entry.
+Write in Danish for the families testing the app: what they notice, not how it was built. One bullet per change, one plain sentence that a family member who has not seen the feature understands without the app in front of them: what you can now do or what changed, and where, using the on-screen names. Clarity first, then brevity: typically 5-12 words. No filler, no "nu", no long why or how. Example: "Skjul en ret, så den ikke bliver foreslået igen." not "Skjul retter." The release summary is one clear sentence. Changes nobody notices (refactors, tests, tooling) get no entry.
 
 ## Releases: when it is worth announcing
 
