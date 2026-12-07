@@ -78,6 +78,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Infobokse åbner, når du holder musen over dem på computer.
 - Afsnittene i indstillinger er tydeligere adskilt.
 - Klokken er lidt større på computer.
+- Påmindelser beholder dine valg, når de slås fra på enheden; de vises bare nedtonet.
+- Navnefeltet i indstillinger har ikke længere en ramme i rammen.
+- Kategorierne i filteret fylder hele bredden.
+- Feltet Tilføj på lister er smallere og uden genvejstegn; begynd bare at skrive.
+- Læste notifikationer er nedtonede uden at miste farverne.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 

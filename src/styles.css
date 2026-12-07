@@ -425,8 +425,8 @@ textarea { min-height: 96px; resize: vertical; }
 .notif { border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
 .notif.new, .notif.read { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 10px 14px; border-left: 4px solid var(--alert); }
 .notif.read { border-left-color: var(--line); background: none; }
-.notif.read .notif-open { opacity: 0.6; }
-.notif.read strong { font-weight: 600; }
+.notif.read .notif-open { color: var(--muted); }
+.notif.read strong { font-weight: 600; color: var(--ink); }
 .notif-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .notif-open:focus-visible { outline: 2px solid var(--beet); outline-offset: 4px; border-radius: 4px; }
 .notif .hint { margin: 0; }

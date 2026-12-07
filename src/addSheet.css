@@ -34,6 +34,7 @@
 .add-hint { margin: 0; font-size: 0.84rem; color: var(--muted); }
 
 .add-field { position: relative; z-index: 6; margin-top: 14px; }
+.add-field.list-add { max-width: 44rem; }
 .add-field-bar {
   display: flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 10px 0 14px;
   background: var(--raised); border: 1px solid var(--control-edge); border-radius: 12px; box-shadow: var(--control-shadow);

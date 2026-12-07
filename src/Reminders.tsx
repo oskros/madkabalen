@@ -81,7 +81,7 @@ export function Reminders({ frozenFish }: { frozenFish: boolean }) {
               role="switch"
               className="switch"
               aria-labelledby={infoTitleId(`push-${r.kind}`)}
-              checked={on && !off.includes(r.kind)}
+              checked={!off.includes(r.kind)}
               disabled={!on}
               onChange={(e) => toggle(r.kind, e.target.checked)}
             />
