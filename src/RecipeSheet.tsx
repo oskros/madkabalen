@@ -5,7 +5,8 @@ import { CategoryBadge, categoryIcon } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
-import { Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Sprout } from './icons'
+import { Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Spark, Sprout } from './icons'
+import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
 import { RecipeRatings } from './RecipeRatings'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
@@ -93,6 +94,11 @@ export function RecipeSheet(props: {
       live = false
     }
   }, [recipe.id])
+  useEffect(() => {
+    setOpenRecipe({ id: recipe.id, name: recipe.name })
+    return () => clearOpenRecipe(recipe.id)
+  }, [recipe.id, recipe.name])
+  const ask = props.household.llm_enabled
   const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
   const link = safeUrl(recipe.source_url)
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
@@ -124,7 +130,7 @@ export function RecipeSheet(props: {
             </div>
             {props.notice}
 
-            {(props.onUse || props.editable) && (
+            {(props.onUse || props.editable || ask) && (
               <div className="recipe-actions">
                 {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
                 {props.editable && (
@@ -135,6 +141,7 @@ export function RecipeSheet(props: {
                     <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
                   </>
                 )}
+                {ask && <button className="btn small ask-claude" onClick={askClaude}><Spark />Spørg Claude</button>}
               </div>
             )}
             {props.dayActions && <div className="recipe-actions day-moves">{props.dayActions}</div>}
