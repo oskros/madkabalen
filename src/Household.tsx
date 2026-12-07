@@ -308,7 +308,7 @@ function DinnerTime({ household, onChange }: { household: H; onChange: () => voi
       <div className="group">
         <label className="row switch-line" htmlFor="dinner-time">
           <span>
-            <InfoTitle id="dinner-time" title="Vi spiser kl." info="Appen spørger, hvordan maden var, to timer efter." />
+            <InfoTitle id="dinner-time" title="Vi spiser kl." info="Påmindelser om fx marinering regnes ud fra tidspunktet. To timer efter spørger appen, hvordan maden var." />
           </span>
           <select id="dinner-time" className="text-input dinner-time" value={time} onChange={(e) => save(e.target.value)}>
             {times.map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
