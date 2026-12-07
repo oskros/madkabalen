@@ -68,7 +68,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
               >
                 <strong>{dayOfMonth(c.date)}</strong>
                 {c.taken && <small>{displayName(c.taken.dish ?? 'Middag')}</small>}
-                {c.skipped && <small>Fri</small>}
+                {c.skipped && <small aria-hidden>–</small>}
               </button>
             ) : <span key={`blank-${i}`} className="strip-blank" />)}
           </div>
