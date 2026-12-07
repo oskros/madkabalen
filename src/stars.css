@@ -12,7 +12,8 @@
 .stars-shown { display: inline-flex; gap: 1px; color: var(--beet); vertical-align: -2px; }
 .stars-shown svg { width: 13px; height: 13px; }
 .dish-rating { display: block; margin-top: 4px; }
-.side-row .stars-shown { flex: none; margin-left: 6px; }
+.side-row { flex-wrap: wrap; }
+.side-row .stars-shown { flex-basis: 100%; margin-top: 4px; }
 .ratings { display: grid; gap: 12px; margin-top: 14px; }
 .rating-hidden { margin: 0; }
 .rating-hidden .link-btn { padding: 0; font-size: inherit; color: var(--beet); font-weight: 600; text-decoration: none; }
