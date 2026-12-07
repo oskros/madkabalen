@@ -19,6 +19,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Hurtigt i aften viser kun retter, der er på bordet inden for 30 min, uden forberedelse i forvejen.
 - Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.
 - Tidsgrænser tæller tid i alt.
+- Fri dage i en madplan kan ikke fyldes fra en anden madplan.
+- Anmeldelser kan fjernes af en administrator; stjernerne tæller stadig.
 
 ### Rettet
 - Tastaturet skjuler ikke længere forslag.

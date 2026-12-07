@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import { averageText, boardRows, PAGE } from './ratings'
-import { MyReview, ReviewItem, useMyReview, useReviews } from './Reviews'
+import { BoardItem, MyReview, useIsAdmin, useMyReview, useReviews } from './Reviews'
 import { Star } from './Stars'
 import type { Recipe } from './types'
 import { today } from './dates'
@@ -9,6 +9,7 @@ import { today } from './dates'
 export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready?: boolean; browse?: boolean }) {
   const { rows, reload } = useReviews(recipe.id)
   const review = useMyReview(recipe.id, rows, reload)
+  const admin = useIsAdmin()
   const [hidden, setHidden] = useState(false)
   const [hadIt, setHadIt] = useState(false)
   const [shown, setShown] = useState(PAGE)
@@ -50,7 +51,7 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
       )}
       {board.length > 0 && (
         <ul className="reviews">
-          {board.slice(0, shown).map((r, i) => <ReviewItem key={`${r.created_at}-${i}`} row={r} now={now} />)}
+          {board.slice(0, shown).map((r, i) => <BoardItem key={`${r.created_at}-${i}`} row={r} now={now} recipeId={recipe.id} admin={admin} reload={reload} />)}
         </ul>
       )}
       {board.length > shown && <button className="link-btn more-reviews" onClick={() => setShown((n) => n + PAGE * 2)}>Vis flere</button>}

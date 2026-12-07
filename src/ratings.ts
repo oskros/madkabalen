@@ -9,6 +9,8 @@ export type ReviewRow = {
   name: string
   is_me: boolean
   same_household: boolean
+  hidden: boolean
+  author: string | null
 }
 
 export const COMMENT_MAX = 280

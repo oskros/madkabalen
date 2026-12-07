@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { averageText, boardRows, cleanComment, deleteNote, editNote, myReview, reviewDate, withinGrace, type ReviewRow } from './ratings'
 
 const row = (p: Partial<ReviewRow>): ReviewRow => ({
-  rating: 3, comment: null, created_at: '2026-12-01T10:00:00Z', edited_at: null, deleted: false, name: 'X', is_me: false, same_household: false, ...p,
+  rating: 3, comment: null, created_at: '2026-12-01T10:00:00Z', edited_at: null, deleted: false, name: 'X', is_me: false, same_household: false, hidden: false, author: null, ...p,
 })
 
 describe('cleanComment', () => {
