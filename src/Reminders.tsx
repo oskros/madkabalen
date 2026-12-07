@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { InfoTitle, infoTitleId } from './InfoTitle'
-import { disablePush, enablePush, pushOff, pushState, savePushOff, type Kind, type PushState } from './push'
+import { defaultOff, disablePush, enablePush, pushOff, pushState, savePushOff, type Kind, type PushState } from './push'
 
 const rows: { kind: Kind; title: string; info: string }[] = [
   { kind: 'thaw', title: 'Tø fisk op', info: 'Aftenen før kl. 20.' },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
+  { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
   { kind: 'start', title: 'Madplanen starter', info: 'Dagen før kl. 18, hvis intet er købt.' },
   { kind: 'plan', title: 'Ændret madplan', info: 'Når en anden gør en madplan klar.' },
   { kind: 'rating', title: 'Bedøm aftensmad', info: 'To timer efter spisetid.' },
@@ -19,7 +20,7 @@ const notes: Partial<Record<PushState, string>> = {
 
 export function Reminders({ frozenFish }: { frozenFish: boolean }) {
   const [state, setState] = useState<PushState | null>(null)
-  const [off, setOff] = useState<Kind[]>([])
+  const [off, setOff] = useState<Kind[]>(defaultOff)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
