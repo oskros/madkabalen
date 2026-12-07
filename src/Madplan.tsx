@@ -158,6 +158,7 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
     if (day !== undefined) setSheet({ day, tab: 'main' })
   }
   const [pastAll, setPastAll] = useState(false)
+  const [pastOpen, setPastOpen] = useState(() => sessionStorage.getItem('past-open') === '1')
   const pastShown = pastAll ? past.list?.plans ?? [] : (past.list?.plans ?? []).slice(0, pastFew)
   const pastHidden = !pastAll && (past.list?.plans.length ?? 0) > pastFew
   const newPlan = (
@@ -238,11 +239,19 @@ export function Madplan({ state, household, open: param, shopping = [], pending 
 
       {(view.kind === 'overview' || view.kind === 'empty') && past.list && past.list.plans.length > 0 && (
         <section className="past-plans" aria-labelledby="past-plans-title">
-          <h2 id="past-plans-title" className="past-title">Tidligere madplaner</h2>
-          <PlanCards rows={overviewRows(pastShown, pendingDates, today)} past onOpen={openFromOverview} />
-          {pastHidden ? (
-            <button className="link-btn past-more" onClick={() => setPastAll(true)}>Vis flere</button>
-          ) : past.list.more && <button className="link-btn past-more" onClick={past.more}>Vis ældre</button>}
+          <h2 className="past-title">
+            <button id="past-plans-title" className="past-toggle" aria-expanded={pastOpen} aria-controls="past-plans-list" onClick={() => setPastOpen((o) => (sessionStorage.setItem('past-open', o ? '0' : '1'), !o))}>
+              Tidligere madplaner<Right />
+            </button>
+          </h2>
+          {pastOpen && (
+            <div id="past-plans-list">
+              <PlanCards rows={overviewRows(pastShown, pendingDates, today)} past onOpen={openFromOverview} />
+              {pastHidden ? (
+                <button className="link-btn past-more" onClick={() => setPastAll(true)}>Vis flere</button>
+              ) : past.list.more && <button className="link-btn past-more" onClick={past.more}>Vis ældre</button>}
+            </div>
+          )}
         </section>
       )}
 

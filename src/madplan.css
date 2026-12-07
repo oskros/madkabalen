@@ -131,6 +131,10 @@
 /* past plans */
 .past-plans { margin-top: 28px; padding-bottom: 88px; }
 .past-title { margin: 0; font-size: 0.86rem; font-weight: 700; color: var(--muted); }
+.past-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: 0; background: none; font: inherit; color: inherit; }
+.past-toggle svg { width: 15px; height: 15px; transition: transform 150ms ease; }
+.past-toggle[aria-expanded='true'] svg { transform: rotate(90deg); }
+@media (hover: hover) { .past-toggle:hover { color: var(--ink); } }
 .past-plans .plan-rows { margin-top: 10px; }
 .past-more { margin-top: 12px; }
 @media (min-width: 760px) { .past-plans { padding-bottom: 24px; } }
