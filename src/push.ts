@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
-import type { Kind } from '../supabase/functions/send-reminders/reminders'
+import { defaultOff, type Kind } from '../supabase/functions/send-reminders/reminders'
 
-export type { Kind }
+export { defaultOff, type Kind }
 
 const vapidKey = import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined
 
@@ -59,7 +59,7 @@ export async function disablePush(): Promise<void> {
 
 export async function pushOff(): Promise<Kind[]> {
   const rows = check(await supabase.from('push_prefs').select('off').limit(1)) as { off: Kind[] }[]
-  return rows[0]?.off ?? []
+  return rows[0]?.off ?? defaultOff
 }
 
 export async function savePushOff(off: Kind[]) {

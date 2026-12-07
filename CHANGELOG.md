@@ -17,7 +17,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Flere dage forlænger en madplan med flere aftener.
 - Slå påmindelser på telefonen til og fra under Indstillinger.
 - Påmindelse, når fisk skal tø op, eller en ret skal forberedes.
-- Påmindelse, når madlavningen skal i gang for at nå spisetid.
+- Slå Start madlavningen til under Indstillinger for en påmindelse, når maden skal i gang for at nå spisetid.
 - Påmindelse dagen før en madplan starter, hvis intet er købt.
 - Påmindelse om at bedømme aftensmaden to timer efter spisetid.
 - Besked, når en anden gør en madplan klar.
