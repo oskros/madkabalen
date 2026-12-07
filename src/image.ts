@@ -42,6 +42,10 @@ export function keptByCover(natural: Size, box: Size): number {
   return Math.min(img / frame, frame / img)
 }
 
+export function isPortrait(natural: Size): boolean {
+  return natural.width > 0 && natural.height > 0 && natural.width / natural.height < 0.95
+}
+
 export function fillsSharply(natural: Size, box: Size, dpr = 1): boolean {
   const need = Math.min(Math.max(dpr, 1), 2) * 0.8
   return natural.width >= box.width * need && natural.height >= box.height * need && keptByCover(natural, box) >= minKept

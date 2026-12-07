@@ -10,7 +10,7 @@ import { ahead, displayName, safeUrl, timeText } from './recipeText'
 import { RecipeRatings } from './RecipeRatings'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
-import { fillsSharply, sizedImage } from './image'
+import { fillsSharply, isPortrait, sizedImage } from './image'
 import type { Recipe } from './types'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
@@ -36,17 +36,23 @@ export function usePrefetchImages(ids: string[]) {
   }, [key])
 }
 
+const portraits = new Map<string, boolean>()
+
 function DishPhoto({ src, alt }: { src: string; alt: string }) {
   const [state, setState] = useState<'loading' | 'sharp' | 'small' | 'failed'>('loading')
+  const [portrait, setPortrait] = useState(() => portraits.get(src) ?? false)
   if (state === 'failed' || !src.startsWith('https://')) return null
   const sized = sizedImage(src, 1600)
   const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget
+    const natural = { width: img.naturalWidth, height: img.naturalHeight }
     const box = img.parentElement!.getBoundingClientRect()
-    setState(fillsSharply({ width: img.naturalWidth, height: img.naturalHeight }, box, window.devicePixelRatio) ? 'sharp' : 'small')
+    portraits.set(src, isPortrait(natural))
+    setPortrait(isPortrait(natural))
+    setState(fillsSharply(natural, box, window.devicePixelRatio) ? 'sharp' : 'small')
   }
   return (
-    <div className={`dish-photo ${state}`}>
+    <div className={`dish-photo ${state}${portrait ? ' portrait' : ''}`}>
       <div className="dish-photo-layers">
         {state === 'small' && <img className="dish-photo-fill" src={sized} alt="" aria-hidden="true" referrerPolicy="no-referrer" />}
         <img className="dish-photo-img" src={sized} alt={alt} decoding="async" referrerPolicy="no-referrer" onLoad={onLoad} onError={() => setState('failed')} />
@@ -98,85 +104,89 @@ export function RecipeSheet(props: {
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet">
       {props.header}
-      {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} />}
-      <div className="sheet-head">
-        {props.header ? (
-          proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>
-        ) : (
-          <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
-        )}
-        <h2>{displayName(recipe.name)}</h2>
-        <div className="recipe-meta">
-          {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
-          {detail?.id === recipe.id && detail.pre_prep_minutes ? <span className="prep-meta"><Hourglass />{ahead(detail.pre_prep_minutes)}</span> : null}
-          {servings && <span>Til {servings} personer</span>}
-          {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
-          {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
-        </div>
-        {props.notice}
+      <div className="recipe-main">
+        {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} />}
+        <div className="recipe-text">
+          <div className="sheet-head">
+            {props.header ? (
+              proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>
+            ) : (
+              <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
+            )}
+            <h2>{displayName(recipe.name)}</h2>
+            <div className="recipe-meta">
+              {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
+              {detail?.id === recipe.id && detail.pre_prep_minutes ? <span className="prep-meta"><Hourglass />{ahead(detail.pre_prep_minutes)}</span> : null}
+              {servings && <span>Til {servings} personer</span>}
+              {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
+              {recipe.season_hits?.length > 0 && <span className="season">{recipe.season_hits.join(', ')} i sæson</span>}
+            </div>
+            {props.notice}
 
-        {(props.onUse || props.editable) && (
-          <div className="recipe-actions">
-            {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
-            {props.editable && (
-              <>
-                <button className="btn small" onClick={props.onKeep} aria-pressed={props.kept}><Pin />{props.kept ? 'Behold ikke' : 'Behold'}</button>
-                <button className="btn small" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel ?? 'Nyt forslag'}</button>
-                {props.onShuffleDay && <button className="btn small" onClick={props.onShuffleDay} disabled={props.kept}><Shuffle />Hele dagen</button>}
-                <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
-              </>
+            {(props.onUse || props.editable) && (
+              <div className="recipe-actions">
+                {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
+                {props.editable && (
+                  <>
+                    <button className="btn small" onClick={props.onKeep} aria-pressed={props.kept}><Pin />{props.kept ? 'Behold ikke' : 'Behold'}</button>
+                    <button className="btn small" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel ?? 'Nyt forslag'}</button>
+                    {props.onShuffleDay && <button className="btn small" onClick={props.onShuffleDay} disabled={props.kept}><Shuffle />Hele dagen</button>}
+                    <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
+                  </>
+                )}
+              </div>
             )}
           </div>
-        )}
-      </div>
 
-      {!detail && (
-        <div className="recipe-skel" role="status" aria-label="Henter opskrift">
-          {[62, 48, 70, 40, 56, 66, 44].map((w, i) => <span key={i} style={{ width: `${w}%` }} />)}
-        </div>
-      )}
-      {detail && (
-        <div className="recipe-body">
-          {lines.length > 0 && (
-            <section className="ing">
-              <h3>Ingredienser</h3>
-              <table className={hasAmounts ? undefined : 'no-amounts'}>
-                <tbody>
-                  {lines.map((l, n) => {
-                    const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
-                    if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
-                    const { amount, item } = splitAmount(l.raw)
-                    return (
-                      <Fragment key={n}>
-                        {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
-                        {hasAmounts
-                          ? <tr><td className="amt">{amount}</td><td className="item">{item}</td></tr>
-                          : <tr><td className="item">{l.raw.trim()}</td></tr>}
-                      </Fragment>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </section>
+          {!detail && (
+            <div className="recipe-skel" role="status" aria-label="Henter opskrift">
+              {[62, 48, 70, 40, 56, 66, 44].map((w, i) => <span key={i} style={{ width: `${w}%` }} />)}
+            </div>
           )}
-          {((detail.instructions && detail.instructions.length > 0) || detail.pre_prep_note || props.thaw) && (
-            <section className="method">
-              <h3>Sådan gør du</h3>
-              {props.thaw && (
-                <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Læg fisken i køleskabet til optøning.</p></div></div>
+          {detail && (
+            <div className="recipe-body">
+              {lines.length > 0 && (
+                <section className="ing">
+                  <h3>Ingredienser</h3>
+                  <table className={hasAmounts ? undefined : 'no-amounts'}>
+                    <tbody>
+                      {lines.map((l, n) => {
+                        const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
+                        if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
+                        const { amount, item } = splitAmount(l.raw)
+                        return (
+                          <Fragment key={n}>
+                            {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
+                            {hasAmounts
+                              ? <tr><td className="amt">{amount}</td><td className="item">{item}</td></tr>
+                              : <tr><td className="item">{l.raw.trim()}</td></tr>}
+                          </Fragment>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </section>
               )}
-              {detail.pre_prep_minutes && detail.pre_prep_note ? (
-                <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
-              ) : null}
-              <ol className="steps">
-                {splitSteps((detail.instructions ?? []).map(fixSpelling)).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
-              </ol>
-              {props.footer}
-            </section>
+              {((detail.instructions && detail.instructions.length > 0) || detail.pre_prep_note || props.thaw) && (
+                <section className="method">
+                  <h3>Sådan gør du</h3>
+                  {props.thaw && (
+                    <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Læg fisken i køleskabet til optøning.</p></div></div>
+                  )}
+                  {detail.pre_prep_minutes && detail.pre_prep_note ? (
+                    <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
+                  ) : null}
+                  <ol className="steps">
+                    {splitSteps((detail.instructions ?? []).map(fixSpelling)).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
+                  </ol>
+                  {props.footer}
+                </section>
+              )}
+              <RecipeRatings recipe={recipe} ready={props.ready} browse={props.browse} />
+            </div>
           )}
-          <RecipeRatings recipe={recipe} ready={props.ready} browse={props.browse} />
         </div>
-      )}
+      </div>
     </Sheet>
   )
 }
