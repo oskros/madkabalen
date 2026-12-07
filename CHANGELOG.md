@@ -46,9 +46,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Teksterne siger madplan i stedet for plan.
 - Fanerne Lister og Madplan åbner den side, du sidst så.
 - Hakket oksekød, svinekød og kylling er egne varer på indkøbslisten.
+- Ingrediens-søgning viser først ingredienser, hvis navn passer.
 
 ### Rettet
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
+- Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 
 ## 0.14.0 - 2026-12-07
