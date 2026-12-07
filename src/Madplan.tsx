@@ -555,7 +555,7 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
         </section>
       )}
       {freezerOpen && plan.id && (
-        <FreezerSheet meat={freezer.meat} chosen={plan.freezer ?? []} onChange={(names) => state.setFreezer(plan.id!, names)} onClose={() => setFreezerOpen(false)} />
+        <FreezerSheet meat={freezer.meat} chosen={plan.freezer ?? []} onChange={(keys) => state.setFreezer(plan.id!, keys)} onClose={() => setFreezerOpen(false)} />
       )}
       {draft && plan.id && (
         <section className="plan-tools" aria-label="Madplanen">

@@ -17,7 +17,7 @@ export { isPlanChange }
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
-/** `freezer` holds the meat ingredients the household takes from its own freezer for this plan. */
+/** `freezer` holds the ingredient keys of the meat the household takes from its own freezer for this plan. */
 export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; slots: Slot[]; freezer?: string[] }
 export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
 export type { Line as GroceryLine } from './grocery'
@@ -150,8 +150,8 @@ export async function pastPlans(before: string, count: number): Promise<{ plans:
   return { plans: plans.sort((a, b) => order.get(a.id!)! - order.get(b.id!)!), more: ids.length > count }
 }
 
-export async function saveFreezer(planId: string, names: string[]) {
-  check(await supabase.from('plans').update({ freezer: names }).eq('id', planId))
+export async function saveFreezer(planId: string, keys: string[]) {
+  check(await supabase.from('plans').update({ freezer: keys }).eq('id', planId))
 }
 
 const planErrors: Record<string, string> = {
