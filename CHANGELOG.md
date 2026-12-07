@@ -41,6 +41,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kun retter, familien kan spise. Slå det fra med Efter jeres kost.
 
 ### Ændret
+- Chatten har sin egen safranfarve, så chatknappen ikke flyder sammen med andre knapper.
 - Tid og kilde står under hver ret, også tilbehøret.
 - I aften står i stedet for datoen på dagens kort, og kortet har en tydeligere ramme.
 - Ønsker til madplanen hedder nu Konfigurér madplan, og Ret i madplanen hedder Redigér madplanen.
@@ -101,7 +102,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Lange navne på tilbehør ombrydes i stedet for at blive skåret af.
 - Byttes hovedretten til en vegetarisk, skiftes et tilbehør med kød også ud.
 - Chatten kan ikke sætte kød-tilbehør til en vegetarisk ret.
-- Ny madplan-knappen fylder ikke længere hele bredden på mobil, så chatknappen ikke dækker den.
 - Sæsonlinjen står på to linjer: I sæson nu og Inkluderet i planen.
 - Tilføj dag øverst hører nu til dagene, ikke til Konfigurér madplan.
 - Tilbehørets bedømmelse vises på kortet, og Bedøm bliver, til begge retter er bedømt.
