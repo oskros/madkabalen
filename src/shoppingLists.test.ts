@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './lists'
+import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, release, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { listItem } from './testFixtures'
 
 const item = listItem

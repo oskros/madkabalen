@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { Household, Plan } from './api'
-import { useGrocery } from './Grocery'
+import { useGrocery } from './useGrocery'
 import { usePlanFeed } from './useLists'
 
 export type ThawEntries = [string, string[]][]

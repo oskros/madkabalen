@@ -1,6 +1,6 @@
 import type { Plan } from './api'
 import { categoryOf, type Category } from './category'
-import { awaitingCheck, buildRows, onList, type ListItem } from './lists'
+import { awaitingCheck, buildRows, onList, type ListItem } from './shoppingLists'
 import { firstDate, lastDate, ratedCount } from './plans'
 import { displayName } from './recipeText'
 import { count } from './text'

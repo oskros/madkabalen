@@ -4,7 +4,7 @@ import { Family } from './ListRows'
 import {
   blocks, buildRows, canChangePrivacy, defaultGroupBy, groupByLabels, groupOf, groupOptions, isOptionalRow, listGrouping, listKind, listKinds, partLabel, partsText, rowTotal, sections, storeGroups,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList,
-} from './lists'
+} from './shoppingLists'
 import { Sheet } from './Sheet'
 import { Chip } from './Controls'
 import type { ListsState } from './useLists'

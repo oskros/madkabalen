@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ListItem, ShoppingList } from './lists'
+import type { ListItem, ShoppingList } from './shoppingLists'
 import { applyChange, cacheable, forgetLists, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
 
 const list: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 1, is_default: true, private: false, deleted_at: null }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('./api', () => ({}))
-import { buildShelves, favouriteIds, seasonNote } from './shelves'
+import { buildShelves, favouriteIds, seasonNote } from './shelfPicks'
 import type { HouseholdRating } from './api'
 import type { Recipe } from './types'
 
