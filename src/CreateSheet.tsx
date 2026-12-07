@@ -8,7 +8,7 @@ import { SettingsFields, settingsSummary } from './WeekSettings'
 import { forDiet } from './diet'
 import { defaultSettings, type Settings } from './types'
 import { addDays, dateLabel, dayHeading, dayOfMonth, datesFrom, isoWeekOf, rangeLabel, weekdayLetter, weekdayNo } from './dates'
-import { canReplace, dateStrip, dinnersText, initialPick, stripRange, type DateChoice } from './plans'
+import { canReplace, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
 import { displayName } from './recipeText'
 
 export function CreateSheet({ plans, today, household, onClose, onCreate }: {
@@ -20,7 +20,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 }) {
   const [extra, setExtra] = useState(0)
   const { start, shown, max } = stripRange(plans, today, extra)
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(initialPick(start)))
+  const [picked, setPicked] = useState<Set<string>>(() => new Set([start]))
   const [replace, setReplace] = useState<Set<string>>(new Set())
   const [asking, setAsking] = useState<DateChoice | null>(null)
   const [settings, setSettings] = useState<Settings>(defaultSettings)
@@ -60,14 +60,15 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
             {week.days.map((c, i) => c ? (
               <button
                 key={c.date}
-                className={`strip-day${picked.has(c.date) ? ' on' : ''}${c.taken ? ' taken' : ''}${c.date === start ? ' start' : ''}`}
+                className={`strip-day${picked.has(c.date) ? ' on' : ''}${c.taken || c.skipped ? ' taken' : ''}${c.date === start ? ' start' : ''}`}
                 aria-pressed={picked.has(c.date)}
-                aria-label={`${dateLabel(c.date)}${c.taken ? `, har ${displayName(c.taken.dish ?? 'en middag')}` : ''}`}
+                aria-label={`${dateLabel(c.date)}${c.taken ? `, har ${displayName(c.taken.dish ?? 'en middag')}` : c.skipped ? ', ingen middag i en madplan' : ''}`}
                 disabled={!canReplace(c)}
                 onClick={() => toggle(c)}
               >
                 <strong>{dayOfMonth(c.date)}</strong>
                 {c.taken && <small>{displayName(c.taken.dish ?? 'Middag')}</small>}
+                {c.skipped && <small>Fri</small>}
               </button>
             ) : <span key={`blank-${i}`} className="strip-blank" />)}
           </div>
