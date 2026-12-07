@@ -12,7 +12,7 @@ import type { Recipe } from './types'
 import { CategoryBadge } from './CategoryBadge'
 import { displayName, host } from './recipeText'
 import { capitalise } from './text'
-import { RecipeSheet } from './RecipeSheet'
+import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 
 const mealTypes = [
   { value: '', label: 'Alle' },
@@ -70,6 +70,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { da
   const [open, setOpen] = useState<Recipe | null>(null)
   const latest = useRef(0)
   const query = useDebounced(text.trim())
+  usePrefetchImages(results?.map((r) => r.id) ?? [])
 
   useEffect(() => {
     api.recipeSources().then(setSources).catch(() => {})
