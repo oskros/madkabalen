@@ -26,6 +26,10 @@ describe('route', () => {
     expect(parseHash('#noget')).toEqual({ tab: 'madplan' })
   })
 
+  it('opens a dinner from a reminder', () => {
+    expect(parseHash('#madplan/2026-12-09')).toEqual({ tab: 'madplan', date: '2026-12-09', replace: '#madplan' })
+  })
+
   it('sends old Uge and Familie links on', () => {
     expect(parseHash('#uge')).toEqual({ tab: 'madplan', replace: '#madplan' })
     expect(parseHash('#familie')).toEqual({ tab: 'indstillinger', replace: '#indstillinger' })

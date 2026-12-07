@@ -336,3 +336,13 @@ Full report: `docs/plans/datoer-phase0-report.md`. Code: branch `shelf-phase0` (
 - "Flere dage" and "Tilføj" on a free date are left for phase 3.
 
 - **Rating card window (2026-12-07, replaces "no cutoff"):** the card asks about a dinner for 7 days after its date, the span in which you still remember how it tasted and which covers a weekly planning rhythm. Older unrated dinners are rated from "Tidligere planer".
+
+### Decisions made while building phase 5 (2026-12-08)
+
+- **Kinds:** `thaw`, `prep`, `start`, `plan`, `rating`, `list`, all on by default; a person's switched-off kinds live in `push_prefs.off`. Devices are `push_subscriptions` rows keyed by endpoint; the household comes from membership at send time, not from the row.
+- **Only ready plans** get thaw, pre-prep and plan-start reminders; rating prompts follow every dinner, like the in-app card.
+- **Timing lives in TypeScript** (`supabase/functions/send-reminders/reminders.ts`, tested with vitest). The SQL function `reminder_inputs(p_now)` returns dinners, plans and changes as they are now, so moving a dinner moves its reminders. A reminder goes out on the first run after its time and is dropped after 3 hours; same-day pre-prep is never sent after dinner time.
+- **Plan changes** are pushed for ready plans someone else saved, after 10 quiet minutes: "Signe lavede en madplan" the first time, then "Signe ændrede madplanen". `plans.updated_by` records who saved.
+- **List changes** count only items others typed in (not plan rows), on shared lists, after 10 quiet minutes, looking back at most 6 hours and never before the person turned reminders on.
+- **Dedupe:** `sent_reminders(user_id, kind, ref)`; the sender claims rows with insert-on-conflict-do-nothing before sending, so overlapping runs never double-send. A failed send is not retried.
+- **Web Push** runs on WebCrypto (RFC 8291 aes128gcm and VAPID) with no push library; the cron call authenticates with a shared `CRON_SECRET` header.
