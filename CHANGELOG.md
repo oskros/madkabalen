@@ -16,6 +16,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Påmindelse om at bedømme aftensmaden to timer efter spisetid.
 - Besked, når en anden gør en madplan klar.
 - Besked, når andre tilføjer varer til fælles lister.
+- Opskrifter viser et timeglas på retter, der skal forberedes.
 
 ### Ændret
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.
@@ -49,6 +50,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-søgning viser først ingredienser, hvis navn passer.
 
 ### Rettet
+- Hovedretter som suppe med brød og falafel ligger under Aftensmad, ikke Andet.
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 

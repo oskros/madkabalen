@@ -17,6 +17,7 @@ export type Recipe = {
   rating: number | null
   ingredient_names?: string[]
   meal_type?: string
+  pre_prep_minutes?: number | null
   hidden?: boolean
   hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | 'no_steps' | null
 }
