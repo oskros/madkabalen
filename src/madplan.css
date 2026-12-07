@@ -140,14 +140,16 @@
 
 /* adjusting a draft plan */
 .recipe-actions.day-moves { margin-top: 6px; }
-.gap-add { margin-left: auto; font-size: 0.86rem; }
+.gap-tools { display: flex; align-items: center; gap: 14px; margin-left: auto; }
+.gap-add { font-size: 0.86rem; }
 .gap-add svg { width: 14px; height: 14px; }
 .more-days { margin-top: 10px; font-size: 0.9rem; }
 .empty-remove { margin-top: 6px; position: relative; z-index: 1; }
 .strip-day.from { border-color: var(--beet); border-style: solid; }
 .toast.plan-refused { padding: 12px 18px; }
 @media (min-width: 760px) {
-  .gap-add { margin: 6px 0 0; padding: 4px; }
+  .gap-tools { flex-direction: column; gap: 2px; margin: 6px 0 0; }
+  .gap-add { padding: 4px; }
   .gap-add span { display: none; }
 }
 
@@ -161,8 +163,7 @@
 }
 .drag-grip svg { width: 16px; height: 16px; }
 .day.dragging { z-index: 11; scale: 1.03; box-shadow: 0 14px 36px rgb(0 0 0 / 0.24); transition: scale 120ms, box-shadow 120ms; will-change: transform; }
-.day.drop-target { outline: 2px dashed var(--beet); outline-offset: 3px; }
-.day.gap.drop-target { background: var(--beet-soft); }
+.day.gap.drop-target { outline: 2px dashed var(--beet); outline-offset: 3px; background: var(--beet-soft); }
 .day.drop-no { opacity: 0.45; }
 .drag-on .day:not(.dragging) { transition: opacity 120ms; }
 .drag-on .day, .drag-on .day * { cursor: grabbing; }

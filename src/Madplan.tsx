@@ -26,6 +26,7 @@ import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './da
 import { chunkRows, defaultStart, dinnersText, firstDate, isOpenPlan, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
+import { reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
 import './lists.css'
@@ -528,10 +529,14 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
     draft && !busy && Boolean(plan.id),
     (from) => dropDates(state.plans, plan, from, today),
     (from, to) => {
-      const text = dropText(plan, to)
-      const refused = state.moveDinner(dayNo(from), to)
+      const r = reorderMoves(state.plans, plan, from, to, today)
+      return 'refused' in r ? [] : r.moves
+    },
+    (from, to) => {
+      const refused = state.reorderDinner(dayNo(from), to)
       onTell(refused)
-      if (!refused) say(text)
+      if (!refused) say(dropText(to))
+      return !refused
     },
   )
   const dragClass = (date: string) => !drag ? '' : date === drag.from ? ' dragging' : date === drag.to ? ' drop-target' : drag.ok.has(date) ? ' drop-ok' : ' drop-no'
@@ -581,9 +586,16 @@ function PlanGroup({ plan, state, today, thaw, prePrep, flash, closed, onSheet, 
                     <span className="day-num">{dayHeading(row.date)}</span>
                     <span className="gap-text">Ingen middag</span>
                     {draft && row.date >= today && (
-                      <button className="link-btn with-icon gap-add" disabled={busy} aria-label={`Tilføj middag ${shortDate(row.date)}`} onClick={() => onTell(state.addDinner(row.date))}>
-                        <Plus /><span>Tilføj</span>
-                      </button>
+                      <span className="gap-tools">
+                        <button className="link-btn with-icon gap-add" disabled={busy} aria-label={`Tilføj middag ${shortDate(row.date)}`} onClick={() => onTell(state.addDinner(row.date))}>
+                          <Plus /><span>Tilføj</span>
+                        </button>
+                        {plan.id && (
+                          <button className="link-btn with-icon gap-add" disabled={busy} aria-label={`Fjern ${shortDate(row.date)}`} title="Fjern dagen" onClick={() => onTell(state.closeGap(plan.id!, row.date))}>
+                            <Close /><span>Fjern</span>
+                          </button>
+                        )}
+                      </span>
                     )}
                   </li>
                 )
