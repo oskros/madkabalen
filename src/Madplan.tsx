@@ -10,7 +10,6 @@ import { hiddenCountText, hiddenDismissKey, hiddenParts, hiddenText } from './hi
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
-import { Chat } from './Chat'
 import { missingIncludes, planDiets } from './planner'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
@@ -21,6 +20,7 @@ import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './WeekSettings'
 import type { Slot } from './types'
+import type { ListItem } from './lists'
 import { listHash, planList } from './route'
 import type { PlansState } from './usePlan'
 import { dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
@@ -36,14 +36,18 @@ type SheetState = null | { settings: string } | { delete: string } | { create: t
 
 export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
-export function Madplan({ state, household, open: param, pending = [], thaw = new Set(), openDinner, onOpened }: {
+export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
+
+export function Madplan({ state, household, open: param, shopping = [], pending = [], thaw = new Set(), openDinner, onOpened, onChatPlan }: {
   state: PlansState
   household: Household
   open?: string
+  shopping?: ListItem[]
   pending?: Slot[]
   thaw?: Set<string>
   openDinner?: DinnerRequest | null
   onOpened?: () => void
+  onChatPlan?: ChatPlanReport
 }) {
   const { plans, loaded, busy, error } = state
   const today = todayIn()
@@ -66,10 +70,6 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
     fromOverview.current = true
     location.hash = planHash(redirect)
   }, [redirect])
-  const missing = view.kind === 'missing' ? view.to : null
-  useEffect(() => {
-    if (missing) location.replace(missing)
-  }, [missing])
   useEffect(() => {
     if (view.kind === 'overview') fromOverview.current = false
   }, [view.kind])
@@ -142,7 +142,21 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
   useOpeningScroll(loaded && Boolean(shown) && !redirect, shown ? [shown] : [], today)
   const start = defaultStart(plans, today)
   const chatPlan = shown?.status === 'draft' && shown.id && !closed ? shown : undefined
+  const showDayRef = useRef(showDay)
+  showDayRef.current = showDay
+  const chatPlanId = view.kind === 'plan' ? chatPlan?.id ?? 'none' : null
+  useEffect(() => {
+    onChatPlan?.(chatPlanId, (day) => showDayRef.current(day))
+  }, [chatPlanId])
+  useEffect(() => () => onChatPlan?.(null, null), [])
   const pendingDates = new Set(pending.map((s) => s.date))
+  const openFromOverview = (day?: number) => {
+    fromOverview.current = true
+    if (day !== undefined) setSheet({ day, tab: 'main' })
+  }
+  const [pastAll, setPastAll] = useState(false)
+  const pastShown = pastAll ? past.list?.plans ?? [] : (past.list?.plans ?? []).slice(0, pastFew)
+  const pastHidden = !pastAll && (past.list?.plans.length ?? 0) > pastFew
   const newPlan = (
     <div className="actions new-plan">
       <button className="btn primary" disabled={busy} onClick={() => setSheet({ create: true })}>
@@ -160,7 +174,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
 
   return (
     <>
-      {view.kind === 'plan' && view.back ? (
+      {(view.kind === 'plan' && view.back) || view.kind === 'missing' ? (
         <PageHeader
           className="madplan-head list-head"
           back={{ label: 'Alle madplaner', onClick: goBack }}
@@ -172,19 +186,18 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
 
       {error && <p className="error">{error}</p>}
       {view.kind === 'loading' && <p className="hint quiet-load">Henter madplanerne…</p>}
-      {loaded && open.length === 0 && !busy && (
+      {view.kind === 'missing' && <p className="hint gone-page">Madplanen findes ikke længere.</p>}
+      {loaded && open.length === 0 && !busy && view.kind !== 'missing' && (
         <div className="empty-week">
           <p>Ingen middage planlagt.</p>
           <button className="btn primary compact" onClick={() => setSheet({ create: true })}><Sliders />Ny madplan</button>
         </div>
       )}
-      {loaded && open.length === 0 && busy && <p className="hint">Finder retter…</p>}
+      {loaded && open.length === 0 && busy && view.kind !== 'missing' && <p className="hint">Finder retter…</p>}
 
       {view.kind === 'overview' && (
         <>
-          <PlanCards rows={overviewRows(open, pendingDates)} onOpen={() => {
-            fromOverview.current = true
-          }} />
+          <PlanCards rows={overviewRows(open, pendingDates, today, shopping)} onOpen={openFromOverview} />
           {newPlan}
         </>
       )}
@@ -210,10 +223,10 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
       {(view.kind === 'overview' || view.kind === 'empty') && past.list && past.list.plans.length > 0 && (
         <section className="past-plans" aria-labelledby="past-plans-title">
           <h2 id="past-plans-title" className="past-title">Tidligere madplaner</h2>
-          <PlanCards rows={overviewRows(past.list.plans, pendingDates)} past onOpen={() => {
-            fromOverview.current = true
-          }} />
-          {past.list.more && <button className="link-btn past-more" onClick={past.more}>Vis ældre</button>}
+          <PlanCards rows={overviewRows(pastShown, pendingDates, today)} past onOpen={openFromOverview} />
+          {pastHidden ? (
+            <button className="link-btn past-more" onClick={() => setPastAll(true)}>Vis flere</button>
+          ) : past.list.more && <button className="link-btn past-more" onClick={past.more}>Vis ældre</button>}
         </section>
       )}
 
@@ -257,6 +270,7 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
               <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
               <button className="btn danger-fill" onClick={() => {
                 setSheet(null)
+                if (param === plan.id) location.replace(overviewHash)
                 state.remove(plan.id!)
               }}>Slet madplanen</button>
             </div>
@@ -382,21 +396,12 @@ export function Madplan({ state, household, open: param, pending = [], thaw = ne
           </div>
         )
       })()}
-      {chatPlan && household.llm_enabled && (
-        <Chat
-          planId={chatPlan.id!}
-          slots={chatPlan.slots}
-          busy={busy}
-          onChanged={(changes) => state.afterChat(chatPlan.id!, changes)}
-          onUndo={(day, part, recipeId) => state.putBack(day, part, recipeId)}
-          onShow={showDay}
-        />
-      )}
     </>
   )
 }
 
 const pastPage = 10
+const pastFew = 3
 
 const isClosed = (plan: Plan, today: string) => plan.slots.length > 0 && lastDate(plan) < today
 
@@ -426,22 +431,45 @@ function useAskedPlan(id: string | undefined, key: string): Plan | null | undefi
   return id && got?.id === id ? got.plan : undefined
 }
 
-function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?: boolean; onOpen: () => void }) {
+function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?: boolean; onOpen: (day?: number) => void }) {
   return (
-    <ul className="list-cards plan-cards">
+    <ul className={`plan-rows${past ? ' past' : ''}`}>
       {rows.map((row) => (
-        <li key={row.id} className="list-card">
-          <a className="list-card-open" href={planHash(row.id)} onClick={onOpen}>
-            <span className="list-card-name">
-              {rangeLabel(row.first, row.last)}
+        <li key={row.id} className={`plan-row${row.ready ? ' ready' : ''}`}>
+          <a className="plan-row-head" href={planHash(row.id)} onClick={() => onOpen()}>
+            <span className="plan-row-title">
+              <strong>{rangeLabel(row.first, row.last)}</strong>
               {row.rate && <span className="plan-dot" role="img" aria-label="Venter på bedømmelse" />}
             </span>
-            <span className="list-card-progress">
-              <span className={`plan-status${row.ready ? ' ready' : ''}`}>{row.ready ? 'Klar' : 'Forslag'}</span>
-              <span className="plan-card-count">{dinnersText(row.dinners)}</span>
-              {past && row.total > 0 && <span className="plan-card-count">{row.rated} af {row.total} bedømt</span>}
+            {!past && <span className={`plan-status${row.ready ? ' ready' : ''}`}>{row.ready ? 'Klar' : 'Forslag'}</span>}
+            <span className="plan-row-notes">
+              {row.notes.map((n) => <span key={n}>{n}</span>)}
             </span>
+            <span className="plan-row-go" aria-hidden="true"><Right /></span>
           </a>
+          <ol className="plan-strip" aria-label={dinnersText(row.dinners)}>
+            {row.days.map((d) => (
+              <li key={d.date}>
+                <a
+                  className={`strip-dinner cat-${d.cat}${d.today ? ' today' : ''}${d.past ? ' done' : ''}`}
+                  href={planHash(row.id)}
+                  aria-current={d.today ? 'date' : undefined}
+                  onClick={(e) => {
+                    if (!d.dish) return onOpen()
+                    e.preventDefault()
+                    location.hash = planHash(row.id)
+                    onOpen(d.day)
+                  }}
+                >
+                  <span className="strip-when">{d.today ? 'I aften' : dayHeading(d.date)}</span>
+                  <span className="strip-dish">
+                    <span className="strip-dot" aria-hidden="true" />
+                    <span className="strip-name">{d.dish ?? 'Ingen ret'}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
         </li>
       ))}
     </ul>

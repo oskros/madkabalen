@@ -4,7 +4,7 @@ export type DishDiet = { vegan: boolean; vegetarian: boolean; pescetarian: boole
 
 export const dietLabel: Record<Diet, string> = { vegan: 'vegansk', veg: 'vegetar', pesc: 'fisk' }
 
-const householdDiets: Record<string, string> = { pescetarian: 'pescetar, intet kød', vegetarian: 'vegetar', vegan: 'vegansk' }
+const householdDiets: Record<string, string> = { pescetarian: 'pescetar, kun vegetar, fisk og skaldyr', vegetarian: 'vegetar', vegan: 'vegansk' }
 const groupWords: Record<string, string> = { fish: 'fisk', shellfish: 'skaldyr', red_meat: 'rødt kød', poultry: 'fjerkræ', pork: 'svinekød' }
 const impliedBy: Record<string, string[]> = {
   pescetarian: ['red_meat', 'poultry', 'pork'],
@@ -12,7 +12,7 @@ const impliedBy: Record<string, string[]> = {
   vegan: Object.keys(groupWords),
 }
 
-/** The family's standing diet as text for the model, e.g. "kost: pescetar, intet kød; undgår: skaldyr, koriander". */
+/** The family's standing diet as text for the model, e.g. "kost: vegetar; undgår: skaldyr, koriander". */
 export function rulesText(diet = 'all', groups: string[] = [], avoid: string[] = []): string {
   const skip = [...groups.filter((g) => !impliedBy[diet]?.includes(g)).map((g) => groupWords[g]).filter(Boolean), ...avoid]
   return [householdDiets[diet] ? `kost: ${householdDiets[diet]}` : null, `undgår: ${skip.length ? skip.join(', ') : 'intet'}`].filter(Boolean).join('; ')

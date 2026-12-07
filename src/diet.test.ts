@@ -18,7 +18,7 @@ describe('household diet', () => {
 
   it('tells the chat the diet and the extra groups and ingredients, not what the diet already covers', () => {
     expect(rulesText('all', [], [])).toBe('undgår: intet')
-    expect(rulesText('pescetarian', ['pork', 'shellfish'], ['koriander'])).toBe('kost: pescetar, intet kød; undgår: skaldyr, koriander')
+    expect(rulesText('pescetarian', ['pork', 'shellfish'], ['koriander'])).toBe('kost: pescetar, kun vegetar, fisk og skaldyr; undgår: skaldyr, koriander')
     expect(rulesText('vegan', ['fish'], [])).toBe('kost: vegansk; undgår: intet')
   })
 })

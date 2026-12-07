@@ -54,34 +54,38 @@ export function Reminders({ frozenFish }: { frozenFish: boolean }) {
   }
 
   if (state === null) return null
+  const on = state === 'on'
+  const canSwitch = on || state === 'off'
   return (
     <>
       <div className="group">
-        {state === 'off' && (
-          <button className="row row-action" disabled={busy} onClick={() => act(enablePush)}>Slå påmindelser til</button>
-        )}
+        <div className="row switch-line">
+          <span className="row-title" id="push-master-title">Påmindelser på denne enhed</span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="switch"
+            aria-labelledby="push-master-title"
+            checked={on}
+            disabled={busy || !canSwitch}
+            onChange={(e) => act(e.target.checked ? enablePush : async () => (await disablePush(), 'off'))}
+          />
+        </div>
         {notes[state] && <p className="row reminder-note">{notes[state]}</p>}
-        {state === 'on' && (
-          <>
-            {rows.filter((r) => r.kind !== 'thaw' || frozenFish).map((r) => (
-              <label key={r.kind} className="row switch-line" htmlFor={`push-${r.kind}`}>
-                <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
-                <input
-                  id={`push-${r.kind}`}
-                  type="checkbox"
-                  role="switch"
-                  className="switch"
-                  aria-labelledby={infoTitleId(`push-${r.kind}`)}
-                  checked={!off.includes(r.kind)}
-                  onChange={(e) => toggle(r.kind, e.target.checked)}
-                />
-              </label>
-            ))}
-            <button className="row row-link danger" disabled={busy} onClick={() => act(async () => (await disablePush(), 'off'))}>
-              <span>Slå fra på enheden</span>
-            </button>
-          </>
-        )}
+        {rows.filter((r) => r.kind !== 'thaw' || frozenFish).map((r) => (
+          <div key={r.kind} className={`row switch-line${on ? '' : ' locked'}`}>
+            <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              aria-labelledby={infoTitleId(`push-${r.kind}`)}
+              checked={on && !off.includes(r.kind)}
+              disabled={!on}
+              onChange={(e) => toggle(r.kind, e.target.checked)}
+            />
+          </div>
+        ))}
       </div>
       {failed && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
     </>

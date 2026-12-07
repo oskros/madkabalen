@@ -1,0 +1,55 @@
+import type { ChatContext, StoredContext, Tab } from '../supabase/functions/chat/context'
+import { contextLabel } from '../supabase/functions/chat/context'
+
+export type ChatPlace = { tab: Tab; listId: string | null; listName: string | null; recipeId: string | null; recipeName: string | null; planId: string | null }
+
+export function requestContext(p: ChatPlace): ChatContext {
+  return { tab: p.tab, listId: p.tab === 'lister' ? p.listId : null, recipeId: p.recipeId, planId: p.planId }
+}
+
+export function placeContext(p: ChatPlace): StoredContext {
+  const label = p.recipeId ? p.recipeName : p.tab === 'lister' ? p.listName : null
+  return { tab: p.tab, ...(label ? { label } : {}) }
+}
+
+export function suggestionsFor(p: ChatPlace): string[] {
+  if (p.recipeId) return ['Kan jeg erstatte fløde?', 'Til 6 personer?', 'Sæt varerne på Indkøb']
+  if (p.tab === 'lister') return p.listId ? ['Tilføj til tacos', 'Hvad mangler vi?', 'Kryds mælk af'] : ['Tilføj til tacos', 'Hvad mangler vi til lørdag?']
+  if (p.tab === 'opskrifter') return ['Hurtig aftensmad', 'Noget med laks', 'Vegetar under 30 min']
+  if (p.tab === 'indstillinger') return ['Hvordan deler jeg en liste?', 'Vi spiser kl. 18.30', 'Hvordan inviterer jeg?']
+  return p.planId ? ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk'] : ['Hvordan laver jeg en madplan?', 'Hurtig aftensmad']
+}
+
+export function placeholderFor(p: ChatPlace): string {
+  if (p.recipeId) return 'Spørg om opskriften…'
+  if (p.tab === 'lister') return 'Tilføj, fjern eller spørg…'
+  if (p.tab === 'opskrifter') return 'Hvad har I lyst til?'
+  if (p.tab === 'indstillinger') return 'Spørg om appen…'
+  return p.planId ? 'Skriv hvad der skal ændres…' : 'Spørg Claude…'
+}
+
+export function introFor(p: ChatPlace): string {
+  if (p.recipeId) return 'Spørg om opskriften.'
+  if (p.tab === 'lister') return 'Tilføj, fjern eller kryds varer af.'
+  if (p.tab === 'opskrifter') return 'Find opskrifter.'
+  if (p.tab === 'indstillinger') return 'Spørg om appen eller ret indstillinger.'
+  return p.planId ? 'Skriv, hvad der skal ændres. Beholdte retter røres ikke.' : 'Spørg om madplaner, lister og opskrifter.'
+}
+
+/** A user message shows where it was asked whenever that differs from the message before. */
+export function contextNotes(messages: { role: string; context?: StoredContext | null }[]): (string | null)[] {
+  let last = ''
+  return messages.map((m) => {
+    if (m.role !== 'user' || !m.context) return null
+    const label = contextLabel(m.context)
+    if (!label || label === last) return null
+    last = label
+    return label
+  })
+}
+
+/** A stored message's plan is cleared when that plan is deleted, so it wins over the plan named in the change; only messages sent in this session have none. */
+export function changePlan(message: { plan_id?: string | null }, change: { plan_id?: string | null }): string | null {
+  if (message.plan_id === null) return null
+  return message.plan_id ?? change.plan_id ?? null
+}

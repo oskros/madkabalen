@@ -1,10 +1,10 @@
-import type Anthropic from 'npm:@anthropic-ai/sdk@1.17.0'
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2.120.0'
 import {
   addUsage, changesBetween, cleanHost, cleanWords, dateLabel, editsSince, historyDishes, historyText, hostOf, planSummary, ratingsText, replaceDish, toolStatus, weekIds, withoutOffSources,
   type Change, type ChatLine, type Day, type Dish, type Found, type Part, type RatingLine, type Usage,
 } from './logic.ts'
 import { clampDiet, rulesText } from './diet.ts'
+import { APP_TOOLS, appTools, type Db, type Extra } from './apptools.ts'
+import { HELP, recipeText, settingsText, tabNames, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
@@ -32,13 +32,28 @@ type Row = {
   id: string; name: string; source_url: string | null; active_minutes: number | null
   proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
 }
-type Client = { messages: { create(params: unknown): Promise<Anthropic.Message> } }
+type TextBlock = { type: 'text'; text: string }
+type ToolUseBlock = { type: 'tool_use'; id: string; name: string; input: unknown }
+type Message = { content: ({ type: string } | TextBlock | ToolUseBlock)[]; stop_reason: string | null; usage: unknown }
+type Client = { messages: { create(params: unknown): Promise<Message> } }
 
 export class Refused extends Error {}
 
-const SYSTEM = `Du retter en families madplan i en chat. Opskrifterne er danske. Du får samtalen indtil nu, de ændringer familien selv har lavet i appen siden dit sidste svar, madplanen med kilde, tid, proteiner og kost for hver ret, familiens andre middage lige før og efter planen, familiens indstillinger og den nye besked. Madplanen er altid den gældende. Planen er middage på bestemte datoer, og datoer kan være sprunget over, så der ikke er middag den dag. Dage og datoer i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dato siden, og numre som "dag 2" i ældre beskeder hører til den gamle nummerering. Nævner den nye besked en ugedag eller en dato, gælder den madplanen som den er nu.
+const SYSTEM = `Du er Claude i en dansk madplan-app for en familie. Du hjælper med det, familien beder om, på den fane de står på eller et andet sted i appen: madplanen, lister, opskrifter, madlavning, indstillinger og hjælp til appen. Du får samtalen indtil nu (brugerens beskeder med den fane, de blev skrevet fra), hvor brugeren er nu, familiens indstillinger, madplan-forslaget hvis der er et, den åbne opskrift eller liste hvis der er en, og den nye besked.
 
-Sådan arbejder du:
+Regler for alt:
+- Gør kun det, beskeden beder om, og ændr aldrig andet. Er det uklart, hvad der skal ændres, så spørg kort i stedet for at gætte.
+- Opskrifter: find dem med find_recipes og vis de 3-6 bedste med show_recipes. Appen viser dem som kort, så gentag ikke navne, tider og kilder i teksten. Vil familien have en af dem på madplanen, så brug replace_dish, hvis der er et madplan-forslag.
+- Lister: læs listen med read_list, før du svarer på, hvad der mangler, eller ændrer i den. Varer får korte navne uden mængde i navnet, fx "Tortillas" med mængden "8 stk". Til en ret: læg ingredienserne fra opskriften på (find den med find_recipes og recipe_details), men ikke salt, peber, olie og vand. Uden andet ønske gælder den åbne liste, ellers Indkøb. Varer fra madplanen kommer selv på Indkøb, når madplanen er klar.
+- Madlavning: svar ud fra den åbne opskrift eller recipe_details, og ændr ingen data. Skalér mængder ud fra opskriftens antal personer.
+- Indstillinger: ændr kun med update_settings, når beskeden udtrykkeligt beder om det. Navn, medlemmer, invitationer, kilder, påmindelser og skjulte opskrifter kan du ikke ændre; sig hvor det gøres.
+- Hjælp: forklar ud fra beskrivelsen af appen nederst, og find ikke på funktioner.
+- Appen viser hver ændring med Fortryd, så nævn ikke, at den kan fortrydes.
+- Svar altid på dansk og kort: højst tre korte sætninger, eller en kort liste, når det gælder ingredienser, mængder eller trin. Skriv ikke, hvad du er ved at gøre, kun resultatet. Ingen udråbstegn.
+
+Madplanen: Ret kun i madplan-forslaget i beskeden. Er der intet forslag, så sig, at et laves under Madplan med "Ny madplan". Madplanen er altid den gældende. Planen er middage på bestemte datoer, og datoer kan være sprunget over, så der ikke er middag den dag. Dage og datoer i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dato siden, og numre som "dag 2" i ældre beskeder hører til den gamle nummerering. Nævner den nye besked en ugedag eller en dato, gælder den madplanen som den er nu.
+
+Sådan arbejder du med madplanen:
 1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele planen, også beholdte dage.
 2. Spørgsmål, tak og småsnak: svar ud fra madplanen uden værktøjer.
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
@@ -47,9 +62,12 @@ Sådan arbejder du:
 6. Overhold familiens tidsgrænse og det de undgår, medmindre beskeden siger andet. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
-8. Afslut med svaret til familien, altid på dansk, højst tre korte sætninger. Skriv ikke hvad du er ved at gøre, kun resultatet. Gentag ikke navne, tider og kilder på de byttede retter, dem viser appen selv, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen. Ingen udråbstegn.`
+8. Afslut med svaret til familien. Gentag ikke navne, tider og kilder på de byttede retter, dem viser appen selv, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen.
 
-const TOOLS = [
+Om appen:
+${HELP}`
+
+const PLAN_TOOLS = [
   {
     name: 'search_recipes',
     description: `Søg i opskriftsbiblioteket. Returnerer op til ${RESULTS} opskrifter som linjer: id | navn | kilde | tid | kost | proteiner. Retter der allerede er på planen er udeladt, og familiens fravalg, også fravalgte kilder, er altid med.`,
@@ -101,6 +119,8 @@ const TOOLS = [
   },
 ]
 
+const TOOLS = [...PLAN_TOOLS, ...APP_TOOLS]
+
 function toDish(r: Row): Dish {
   return {
     id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
@@ -117,10 +137,19 @@ function shuffle<T>(xs: T[]): T[] {
   return a
 }
 
+export type Where = {
+  context: ChatContext
+  userId: string
+  householdId: string
+  household: HouseholdSettings
+  listName?: string | null
+  recipe?: RecipeDetailRow | null
+}
+
 export type Converse = {
-  db: SupabaseClient
+  db: Db
   client: Client
-  planId: string
+  planId: string | null
   slots: SlotRow[]
   today: string
   neighbours?: Neighbour[]
@@ -129,17 +158,21 @@ export type Converse = {
   history: ChatLine[]
   before?: unknown
   usage: { total: Usage }
+  where?: Where
   thinking?: unknown
   effort?: string
   onStatus?: (text: string) => void
 }
 
-export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; turns: number; week: Day[] }> {
-  const { db, slots, settings, usage } = ctx
+export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; extras: Extra[]; turns: number; week: Day[] }> {
+  const { slots, settings, usage } = ctx
+  const db = ctx.db
+  const hasPlan = Boolean(ctx.planId)
   const ids = slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x))
   const neighbours = (ctx.neighbours ?? []).filter((n): n is { date: string; main_id: string } => Boolean(n.main_id))
   const nearIds = neighbours.map((n) => n.main_id)
-  const { data: cards, error: cardsError } = await db.rpc('recipe_cards', { p_ids: [...new Set([...ids, ...nearIds])] })
+  const cardIds = [...new Set([...ids, ...nearIds])]
+  const { data: cards, error: cardsError } = cardIds.length ? await db.rpc('recipe_cards', { p_ids: cardIds }) : { data: [], error: null }
   if (cardsError) throw cardsError
   const cardById = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
   const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
@@ -237,7 +270,16 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       .join('\n')
   }
 
+  const where = ctx.where
+  const app = where ? appTools({
+    db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
+    household: where.household, offSources: settings.offSources ?? [], found,
+  }) : null
+  const noPlan = 'Der er intet madplan-forslag at rette i. Et laves under Madplan med "Ny madplan".'
+
   const run = async (name: string, input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
+    if (app && !PLAN_TOOLS.some((t) => t.name === name)) return app.run(name, input)
+    if (!hasPlan && name !== 'recipe_ratings') return { text: noPlan, error: true }
     if (name === 'search_recipes') return { text: await search(input), error: false }
     if (name === 'recipe_ratings') return { text: await ratings(input), error: false }
     if (name === 'replace_dish') {
@@ -251,13 +293,26 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const sinceBefore = ctx.before ? editsSince(ctx.before, original) : null
   const edits = sinceBefore ? sinceBefore.join('\n') || '(ingen)' : '(ukendt, stol på madplanen)'
   const nearText = neighbours.map((n) => `${dateLabel(n.date)}: ${cardById.get(n.main_id)?.name ?? 'ukendt ret'}`).join('; ')
+  const planLines = hasPlan
+    ? [
+      `Ændringer familien selv har lavet i madplanen siden dit sidste svar om den:\n${edits}`,
+      `Madplan-forslag, som det er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
+      `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
+      `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
+      `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; ${rulesText(settings.diet, settings.avoidGroups, settings.avoid)}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
+    ]
+    : [`Madplan-forslag: intet (i dag er ${dateLabel(ctx.today)}).`]
+  const tab = where?.context.tab ?? 'madplan'
+  const open = [
+    where?.listName ? `åben liste: ${where.listName}` : null,
+    where?.recipe ? `åben opskrift: ${where.recipe.name}` : null,
+  ].filter(Boolean).join(', ')
   const context = [
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
-    `Ændringer familien selv har lavet i appen siden dit sidste svar:\n${edits}`,
-    `Madplan, som den er nu (i dag er ${dateLabel(ctx.today)}):\n${planSummary(week, original, need)}`,
-    `Dage der kan ændres: ${week.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
-    `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
-    `Familiens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min aktiv tid` : 'ingen'}; ${rulesText(settings.diet, settings.avoidGroups, settings.avoid)}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
+    `Brugeren er på fanen ${tabNames[tab]}${open ? `, ${open}` : ''}.`,
+    ...(where ? [`Familiens indstillinger: ${settingsText(where.household, settings.offSources)}.`] : []),
+    ...planLines,
+    ...(where?.recipe ? [`Den åbne opskrift:\n${recipeText(where.recipe)}`] : []),
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')
 
@@ -286,9 +341,9 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     })
     if (res.stop_reason === 'refusal') throw new Refused()
     messages.push({ role: 'assistant', content: res.content })
-    const calls = res.content.filter((b): b is Anthropic.ToolUseBlock => b.type === 'tool_use')
+    const calls = res.content.filter((b): b is ToolUseBlock => b.type === 'tool_use')
     if (!calls.length) {
-      reply = res.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map((b) => b.text).join(' ').trim()
+      reply = res.content.filter((b): b is TextBlock => b.type === 'text').map((b) => b.text).join(' ').trim()
       break
     }
     const results: unknown[] = []
@@ -302,11 +357,16 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   }
 
   const changes = changesBetween(original, week)
-  if (!reply) reply = changes.length ? 'Jeg nåede kun en del af det. Se hvad der er byttet, og skriv igen hvis noget mangler.' : 'Jeg kunne ikke finde ud af det. Prøv at skrive det anderledes.'
-  return { reply: reply.replace(/\s+/g, ' ').slice(0, 600), changes, turns, week }
+  const extras = app?.extras ?? []
+  if (!reply) reply = changes.length || extras.length ? 'Jeg nåede kun en del af det. Se hvad der er byttet, og skriv igen hvis noget mangler.' : 'Jeg kunne ikke finde ud af det. Prøv at skrive det anderledes.'
+  return { reply: tidyReply(reply), changes, extras, turns, week }
 }
 
-export async function persist(db: SupabaseClient, planId: string, week: Day[], changes: Change[]) {
+export function tidyReply(text: string): string {
+  return text.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1200)
+}
+
+export async function persist(db: Db, planId: string, week: Day[], changes: Change[]) {
   for (const c of changes) {
     const d = week.find((x) => x.date === c.date)!
     const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, locked: false } : { side_id: c.recipe_id, locked: false }

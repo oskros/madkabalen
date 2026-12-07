@@ -5,6 +5,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Spørg Claude findes på alle faner og hjælper med det, der er åbent.
+- Claude finder opskrifter, som du kan åbne direkte fra chatten.
+- Claude tilføjer, fjerner og krydser varer af på dine lister, med Fortryd.
+- Spørg Claude om en åben opskrift, fx hvad fløde kan erstattes med.
+- Claude forklarer appen og ændrer indstillinger som spisetid, med Fortryd.
 - Flyt en middag til en anden aften, eller byt to middage.
 - Skub en dag rykker middagen og resten af madplanen en aften.
 - Fjern en middag fra en madplan, der ikke er klar endnu.
@@ -24,12 +29,15 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fravælg fisk, skaldyr, rødt kød, fjerkræ eller svinekød under Indstillinger.
 
 ### Ændret
+- Madplaner viser hver madplan med retter, i aften og manglende varer.
+- Din samtale med Claude er kun din og samler alle faner.
 - Madplan åbner den aktuelle madplan; pilen tilbage viser alle madplaner.
 - Middage flyttes med Flyt i stedet for at trække dem.
 - Kortere og enklere tekster i hele appen.
 - Nyt app-ikon med en emaljegryde.
 - Ensartede navne i hele appen, fx Ny madplan og Spørg Claude.
 - Pilen tilbage siger Alle lister og Alle madplaner.
+- Roligere opskriftskort i Opskrifter: navnet først, resten på én linje.
 - En anmeldelse gemmes først, når du trykker Send, og låses derefter.
 - Anmeldelser, der ikke er sendt, huskes, til du trykker Send.
 - Prikkerne ved en liste åbner Ret listen direkte.
@@ -61,10 +69,18 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediens-forslag vises først, når du skriver, og lægger sig oven på siden.
 
 ### Rettet
+- Links til en slettet madplan eller liste viser, at den er væk.
+- Ændringer fra Claude i en slettet madplan åbner ikke en anden madplan.
 - Hovedretter som suppe med brød og falafel ligger under Aftensmad, ikke Andet.
 - Lange retnavne under klokken giver ikke længere en vandret rullebjælke.
+- Vi spiser kl. kan nu gemmes i indstillinger.
 - Opskrifter fylder altid hele rækker ud, før du trykker Vis flere.
 - Forklaringen ved Vi spiser kl. nævner nu også påmindelser om forberedelse.
+- Påmindelser slås til og fra med én kontakt øverst; resten er låst, når den er slået fra.
+- Kontakter i indstillinger skifter kun, når du trykker på selve kontakten.
+- Infobokse åbner, når du holder musen over dem på computer.
+- Afsnittene i indstillinger er tydeligere adskilt.
+- Klokken er lidt større på computer.
 - Rammen om ingrediens-forslag har ikke længere et hul i hjørnet.
 
 
