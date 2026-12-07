@@ -37,7 +37,7 @@
 .news-release .news-summary { display: none; }
 .news-foot { margin: 22px 0 0; }
 
-.notif.news { border-left-color: var(--beet); }
+.notif.news.new { border-left-color: var(--beet); }
 
 .news-pill {
   margin-top: 6px; padding: 6px 14px; border: 0; border-radius: 999px;

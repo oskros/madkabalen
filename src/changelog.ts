@@ -34,6 +34,13 @@ export function unseen(releases: Release[], seen: string | null): Release[] {
   return releases.filter((r) => !seen || compareVersions(r.version, seen) > 0)
 }
 
+/** The newest release stays under the bell, greyed out once seen, until the person dismisses it. */
+export function newsNotice(releases: Release[], seen: string | null, dismissed: string | null): { release: Release; unread: boolean } | null {
+  const latest = releases[0]
+  if (!latest || (dismissed && compareVersions(latest.version, dismissed) <= 0)) return null
+  return { release: latest, unread: unseen([latest], seen).length > 0 }
+}
+
 export function boldParts(text: string): { text: string; bold: boolean }[] {
   return text.split('**').map((t, i) => ({ text: t, bold: i % 2 === 1 })).filter((p) => p.text)
 }

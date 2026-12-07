@@ -1,6 +1,6 @@
 import real from '../CHANGELOG.md?raw'
 import { describe, expect, it } from 'vitest'
-import { boldParts, compareVersions, parseChangelog, unseen } from './changelog'
+import { boldParts, compareVersions, newsNotice, parseChangelog, unseen } from './changelog'
 
 const md = `# Ændringer
 
@@ -45,6 +45,14 @@ describe('changelog', () => {
     expect(unseen(r, '0.6.0').map((x) => x.version)).toEqual(['0.7.0'])
     expect(unseen(r, '0.7.0')).toEqual([])
     expect(unseen(r, null)).toHaveLength(2)
+  })
+  it('keeps the newest release under the bell, read once seen, until dismissed', () => {
+    const r = parseChangelog(md)
+    expect(newsNotice(r, '0.6.0', null)).toEqual({ release: r[0], unread: true })
+    expect(newsNotice(r, '0.7.0', null)).toEqual({ release: r[0], unread: false })
+    expect(newsNotice(r, '0.7.0', '0.7.0')).toBeNull()
+    expect(newsNotice(r, '0.7.0', '0.6.0')).toEqual({ release: r[0], unread: false })
+    expect(newsNotice([], null, null)).toBeNull()
   })
   it('splits bold text', () => {
     expect(boldParts('**Nyheder** i appen')).toEqual([{ text: 'Nyheder', bold: true }, { text: ' i appen', bold: false }])

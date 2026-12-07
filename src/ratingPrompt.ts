@@ -21,13 +21,24 @@ export function needsRating(slot: Slot | undefined): slot is Slot {
   return slot.main.rating == null || (slot.side !== null && slot.side.rating == null)
 }
 
-/** Dinners the person still owes a rating, newest first. After a week the taste is too far gone to rate from the card; older dinners are rated from past plans. */
-export function pendingRatings(dinners: Slot[], skipped: Set<string>, now: Date, dinnerTime: string): Slot[] {
+export const historyDays = 30
+export const historyMax = 20
+
+export type RatingEntry = { slot: Slot; unread: boolean }
+
+/**
+ * Rating notifications, newest first. A dinner is asked about for a week; after that the taste is too far gone to rate from the card, and older dinners are rated from past plans.
+ * A prompt the person has seen stays, greyed out, until dismissed or a month has passed, also once rated.
+ */
+export function ratingEntries(dinners: Slot[], dismissed: Set<string>, seen: Set<string>, now: Date, dinnerTime: string): RatingEntry[] {
   const today = dayNo(copenhagenNow(now).date)
+  const fresh = (s: Slot) => today - dayNo(s.date) <= promptDays
   return dinners
-    .filter((s) => today - dayNo(s.date) <= promptDays)
-    .filter((s) => !skipped.has(s.date) && needsRating(s) && isDue(s.date, now, dinnerTime))
+    .filter((s) => s.main && !dismissed.has(s.date) && isDue(s.date, now, dinnerTime))
+    .filter((s) => fresh(s) || (seen.has(s.date) && today - dayNo(s.date) <= historyDays))
     .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, historyMax)
+    .map((slot) => ({ slot, unread: fresh(slot) && needsRating(slot) && !seen.has(slot.date) }))
 }
 
 export function dinnerDay(date: string, today: string): string {

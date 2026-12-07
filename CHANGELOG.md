@@ -25,6 +25,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Bedøm opskrift ligger under klokken.
 - Påmindelser om middage fra den seneste uge.
 - Bedømmelser viser ugedag og dato.
+- Læste notifikationer gemmes til de fjernes.
 - Chatknappen skjules ved scroll.
 - Kategori ligger under Filtre.
 - Filtre gælder først ved Vis.

@@ -8,7 +8,7 @@ import { Login, Onboarding, pendingJoinCode } from './Start'
 import { supabase } from './supabase'
 import { usePlans } from './usePlan'
 import { weightsKey } from './sources'
-import { BellButton, NotificationsSheet } from './Notifications'
+import { BellButton, NotificationsSheet, newsKey } from './Notifications'
 import { NewsSheet, useNews } from './News'
 import { Madplan, type DinnerRequest } from './Madplan'
 import { ratingTab } from './ratingPrompt'
@@ -107,10 +107,19 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
   }
   const ratings = useRatingPrompts(household.dinner_time, state.plans)
   const [openDinner, setOpenDinner] = useState<DinnerRequest | null>(null)
-  const openRating = (slot: Slot) => {
+  const openRating = ({ slot }: { slot: Slot }) => {
     setShowNotifs(false)
     setOpenDinner({ day: slot.day, tab: ratingTab(slot) })
     if (tab !== 'madplan') location.hash = '#madplan'
+  }
+  const unreadDates = ratings.entries.filter((e) => e.unread).map((e) => e.slot.date)
+  const unreadNews = news.notice?.unread ?? false
+  const [unreadAtOpen, setUnreadAtOpen] = useState<Set<string>>(new Set())
+  const openNotifs = () => {
+    setUnreadAtOpen(new Set([...unreadDates, ...(unreadNews ? [newsKey] : [])]))
+    if (unreadNews) news.markSeen()
+    ratings.markSeen(unreadDates)
+    setShowNotifs(true)
   }
   return (
     <main className="app wide">
@@ -120,15 +129,17 @@ function Planner({ household, reload }: { household: H; reload: () => void }) {
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
       <TabBar current={tab} />
-      <BellButton count={(news.fresh ? 1 : 0) + ratings.pending.length} onClick={() => setShowNotifs(true)} />
+      <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       {showNotifs && (
         <NotificationsSheet
-          news={news.fresh}
-          ratings={ratings.pending}
+          news={news.notice?.release ?? null}
+          ratings={ratings.entries}
+          unread={unreadAtOpen}
           today={ratings.today}
           onNews={openNews}
           onRate={openRating}
-          onSkip={ratings.skip}
+          onDismissNews={news.dismiss}
+          onDismiss={ratings.dismiss}
           onClose={() => setShowNotifs(false)}
         />
       )}
