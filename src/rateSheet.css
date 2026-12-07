@@ -12,6 +12,9 @@
   .rate-thumb { background: color-mix(in srgb, var(--cat, var(--ink)) 18%, transparent); color: var(--cat, var(--muted)); }
 }
 .rate-body { flex: 1; min-width: 0; display: grid; justify-items: start; }
+.rate-body > .composer, .rate-body > .my-review { margin-top: 6px; }
+.rate-others { margin-top: 12px; }
+.rate-all { padding: 6px 0 0; font-size: 0.86rem; }
 .rate-kind { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
 .rate-name { font-weight: 600; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
 .rate-sheet .star-rating { margin: 4px 0 0 -6px; }
@@ -27,11 +30,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rate-sheet .star.on svg { animation: none; }
 }
-.rate-comment { margin-top: 6px; padding: 9px 12px; font-size: 0.94rem; }
-.rate-error { margin: 8px 0 0; }
-.rate-unsaved { margin: 10px 0 0; text-align: right; font-size: 0.86rem; }
 .rate-actions { margin: 16px 0 0; }
-.rate-unsaved + .rate-actions { margin-top: 6px; }
 .rate-recipe { display: block; margin: 4px auto 0; }
 @media (min-width: 760px) {
   .sheet.rate-sheet { width: min(28rem, calc(100vw - 48px)); }
