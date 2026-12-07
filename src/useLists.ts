@@ -4,7 +4,7 @@ import type { Past } from './addSearch'
 import type { Plan } from './api'
 import { mergePatches, newList, parseInput, planLines, reconcile, release, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './lists'
 import type { Item } from './grocery'
-import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, withQueue, type Data, type Op, type Table } from './listSync'
+import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, readQueue, withQueue, type Data, type Op, type Table } from './listSync'
 import type { RealtimeChannel } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import { capitalise } from './text'
@@ -44,7 +44,7 @@ export function useLists(householdId: string) {
   const queueKey = `madplan-list-queue:${householdId}`
   const peopleKey = `madplan-people:${householdId}`
   const [server, setServer] = useState<Data>(() => readJson(localStorage, cacheKey, emptyData))
-  const [queue, setQueueState] = useState<Op[]>(() => readJson(localStorage, queueKey, []))
+  const [queue, setQueueState] = useState<Op[]>(() => readQueue(localStorage, queueKey))
   const queueRef = useRef(queue)
   const [online, setOnline] = useState(navigator.onLine)
   const [loaded, setLoaded] = useState(server.lists.length > 0)
@@ -234,7 +234,7 @@ export function useLists(householdId: string) {
       const row: ListItem = {
         id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,
         key: picked?.key ?? '', category: known?.category ?? picked?.category ?? 'other', position: Date.now() / 1000,
-        checked_at: null, checked_by: null, added_by: people.me, created_at: now(), plan_id: null, plan_day: null, plan_date: null,
+        checked_at: null, checked_by: null, added_by: people.me, created_at: now(), plan_id: null, plan_date: null,
         recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null,
       }
       run([{ type: 'insert', table: 'list_items', id: row.id, row }])

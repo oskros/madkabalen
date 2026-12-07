@@ -77,7 +77,7 @@ async function handle(req: Request) {
   const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings').eq('id', planId).maybeSingle()
   if (planError) throw planError
   if (!plan || plan.household_id !== household) return json(404, { error: 'Planen findes ikke.' })
-  const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, day, main_id, side_id, locked').eq('plan_id', planId).order('date')
+  const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', planId).order('date')
   if (slotsError) throw slotsError
   const slots = (slotRows ?? []) as SlotRow[]
   const today = todayIn('Europe/Copenhagen')

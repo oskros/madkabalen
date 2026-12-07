@@ -337,7 +337,7 @@ export async function setHidden(recipeId: string, hidden: boolean) {
   else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))
 }
 
-export type ChatChange = { date?: string; day: number; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string }
+export type ChatChange = { date?: string; part: 'main' | 'side'; recipe_id: string; from: string | null; from_id?: string | null; to: string }
 export type ChatMessage = { id: string; role: 'user' | 'assistant'; content: string; changes: ChatChange[]; created_at: string }
 export type Budget = { spent: number; budget: number }
 export type ChatResult = { reply: string; changes: ChatChange[]; budget: Budget | null }

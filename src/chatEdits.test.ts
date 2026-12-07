@@ -3,24 +3,24 @@ import { editsSince, snapshot, type Day, type Dish } from '../supabase/functions
 
 const dish = (id: string): Dish => ({ id, name: `Ret ${id}`, host: 'nemlig.com', minutes: 30, proteins: [], vegetarian: false, vegan: false })
 const plan = (): Day[] => [
-  { date: '2026-12-08', day: 1, locked: true, main: dish('a'), side: null },
-  { date: '2026-12-09', day: 2, locked: false, main: dish('b'), side: dish('s1') },
-  { date: '2026-12-11', day: 3, locked: false, main: dish('c'), side: null },
+  { date: '2026-12-08', locked: true, main: dish('a'), side: null },
+  { date: '2026-12-09', locked: false, main: dish('b'), side: dish('s1') },
+  { date: '2026-12-11', locked: false, main: dish('c'), side: null },
 ]
 
 describe('editsSince', () => {
   it('reports nothing when the plan is as Claude left it', () => {
     expect(editsSince(snapshot(plan()), plan())).toEqual([])
   })
-  it('stores the date and the ordinal in the snapshot', () => {
-    expect(snapshot(plan())[2]).toEqual({ date: '2026-12-11', day: 3, id: 'c', name: 'Ret c', locked: false })
+  it('stores the date in the snapshot', () => {
+    expect(snapshot(plan())[2]).toEqual({ date: '2026-12-11', id: 'c', name: 'Ret c', locked: false })
   })
   it('reports dishes the user moved and pins they changed', () => {
     const [d1, d2, d3] = plan()
     const now: Day[] = [
-      { ...d2, date: d1.date, day: 1 },
-      { ...d3, date: d2.date, day: 2, locked: true },
-      { ...d1, date: d3.date, day: 3 },
+      { ...d2, date: d1.date },
+      { ...d3, date: d2.date, locked: true },
+      { ...d1, date: d3.date },
     ]
     expect(editsSince(snapshot(plan()), now)).toEqual([
       'Ret b er flyttet fra ons 9. dec til tir 8. dec.',
@@ -32,7 +32,7 @@ describe('editsSince', () => {
   it('reports swapped dishes and an added dinner', () => {
     const now = plan()
     now[2] = { ...now[2], main: dish('x') }
-    now.push({ date: '2026-12-14', day: 4, locked: false, main: dish('y'), side: null })
+    now.push({ date: '2026-12-14', locked: false, main: dish('y'), side: null })
     expect(editsSince(snapshot(plan()), now)).toEqual([
       'Planen har nu 4 middage, før 3.',
       'fre 11. dec: Ret x er sat ind i stedet for Ret c.',

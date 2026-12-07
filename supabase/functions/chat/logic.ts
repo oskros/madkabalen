@@ -33,9 +33,9 @@ export type Dish = {
   pescetarian?: boolean
 }
 
-export type Day = { date: string; day: number; locked: boolean; past?: boolean; main: Dish | null; side: Dish | null }
+export type Day = { date: string; locked: boolean; past?: boolean; main: Dish | null; side: Dish | null }
 
-export type Change = { date: string; day: number; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
+export type Change = { date: string; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
 
 export type StoredChange = Omit<Change, 'date'> & { date?: string }
 
@@ -168,9 +168,9 @@ export function changesBetween(original: Day[], week: Day[]): Change[] {
     const o = original.find((x) => x.date === d.date)
     if (!o) continue
     if (d.main && o.main?.id !== d.main.id) {
-      out.push({ date: d.date, day: d.day, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, from_id: o.main?.id ?? null, to: d.main.name })
+      out.push({ date: d.date, part: 'main', recipe_id: d.main.id, from: o.main?.name ?? null, from_id: o.main?.id ?? null, to: d.main.name })
     } else if (d.side && o.side?.id !== d.side.id) {
-      out.push({ date: d.date, day: d.day, part: 'side', recipe_id: d.side.id, from: o.side?.name ?? null, from_id: o.side?.id ?? null, to: d.side.name })
+      out.push({ date: d.date, part: 'side', recipe_id: d.side.id, from: o.side?.name ?? null, from_id: o.side?.id ?? null, to: d.side.name })
     }
   }
   return out
@@ -225,10 +225,10 @@ export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, 
   return { text, picked }
 }
 
-export type Snap = { date: string; day: number; id: string | null; name: string | null; locked: boolean }
+export type Snap = { date: string; id: string | null; name: string | null; locked: boolean }
 
 export const snapshot = (week: Day[]): Snap[] =>
-  week.map((d) => ({ date: d.date, day: d.day, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
+  week.map((d) => ({ date: d.date, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
 
 export function editsSince(before: unknown, now: Day[]): string[] | null {
   if (!Array.isArray(before) || !before.every((b) => b && isIsoDate((b as Snap).date))) return null
@@ -266,8 +266,8 @@ const partName: Record<Part, string> = { main: 'hovedret', side: 'tilbehør' }
 
 function changeText(c: StoredChange): string {
   const from = c.from ? `${c.from}${c.from_id ? ` (id ${c.from_id})` : ''}` : 'ingen'
-  const when = isIsoDate(c.date) ? dateLabel(c.date) : `dag ${c.day}`
-  return `${when} ${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
+  const when = isIsoDate(c.date) ? `${dateLabel(c.date)} ` : ''
+  return `${when}${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
 }
 
 export function historyText(lines: ChatLine[], max = 10, maxChars = 400): string {
