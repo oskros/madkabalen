@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changePlan, contextNotes, introFor, placeContext, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
+import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 
 const place = (p: Partial<ChatPlace>): ChatPlace => ({ tab: 'madplan', listId: null, listName: null, recipeId: null, recipeName: null, planId: null, ...p })
 
@@ -22,9 +22,9 @@ describe('chat place', () => {
     expect(requestContext(place({ tab: 'lister', listId: 'l1' }))).toEqual({ tab: 'lister', listId: 'l1', recipeId: null, planId: null })
   })
   it('labels a message by open recipe, then open list, then tab', () => {
-    expect(placeContext(place({ tab: 'lister', listName: 'Indkøb' }))).toEqual({ tab: 'lister', label: 'Indkøb' })
-    expect(placeContext(place({ tab: 'lister', listName: 'Indkøb', recipeId: 'r', recipeName: 'Lasagne' }))).toEqual({ tab: 'lister', label: 'Lasagne' })
-    expect(placeContext(place({ tab: 'opskrifter', listName: 'Indkøb' }))).toEqual({ tab: 'opskrifter' })
+    expect(storedContextFor(place({ tab: 'lister', listName: 'Indkøb' }))).toEqual({ tab: 'lister', label: 'Indkøb' })
+    expect(storedContextFor(place({ tab: 'lister', listName: 'Indkøb', recipeId: 'r', recipeName: 'Lasagne' }))).toEqual({ tab: 'lister', label: 'Lasagne' })
+    expect(storedContextFor(place({ tab: 'opskrifter', listName: 'Indkøb' }))).toEqual({ tab: 'opskrifter' })
   })
   it('notes the context only when it changes between user messages', () => {
     const notes = contextNotes([
@@ -38,17 +38,17 @@ describe('chat place', () => {
   })
 })
 
-describe('changePlan', () => {
+describe('changePlanId', () => {
   it('uses the plan stored on the message', () => {
-    expect(changePlan({ plan_id: 'A' }, {})).toBe('A')
-    expect(changePlan({ plan_id: 'A' }, { plan_id: 'A' })).toBe('A')
+    expect(changePlanId({ plan_id: 'A' }, {})).toBe('A')
+    expect(changePlanId({ plan_id: 'A' }, { plan_id: 'A' })).toBe('A')
   })
   it('has no plan once the plan behind the message is deleted, even if the change names it', () => {
-    expect(changePlan({ plan_id: null }, { plan_id: 'A' })).toBeNull()
-    expect(changePlan({ plan_id: null }, {})).toBeNull()
+    expect(changePlanId({ plan_id: null }, { plan_id: 'A' })).toBeNull()
+    expect(changePlanId({ plan_id: null }, {})).toBeNull()
   })
   it('falls back to the change for a reply sent in this session', () => {
-    expect(changePlan({}, { plan_id: 'A' })).toBe('A')
-    expect(changePlan({}, {})).toBeNull()
+    expect(changePlanId({}, { plan_id: 'A' })).toBe('A')
+    expect(changePlanId({}, {})).toBeNull()
   })
 })

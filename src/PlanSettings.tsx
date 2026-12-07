@@ -7,8 +7,8 @@ import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
 import { Sheet } from './Sheet'
 import { Chip, Stepper } from './Controls'
-import './weekSettings.css'
-import type { Settings } from './types'
+import './planSettings.css'
+import type { PlanSettings } from './types'
 
 const dietFields = [
   { key: 'vegDays', label: 'Vegetardage', tiny: 'veg' },
@@ -18,7 +18,7 @@ const dietFields = [
 
 const INCLUDE_MAX = 6
 
-export function settingsSummary(settings: Settings): string {
+export function settingsSummary(settings: PlanSettings): string {
   return [
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen grænse',
     ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
@@ -26,10 +26,10 @@ export function settingsSummary(settings: Settings): string {
   ].join(', ')
 }
 
-export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen: () => void }) {
+export function SettingsLine({ settings, onOpen }: { settings: PlanSettings; onOpen: () => void }) {
   const label = settingsSummary(settings)
   return (
-    <div className="wishes">
+    <div className="plan-settings">
       <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan: ${label}`}>
         <Sliders />
         <span className="summary-text">Konfigurér madplan</span>
@@ -41,13 +41,13 @@ export function SettingsLine({ settings, onOpen }: { settings: Settings; onOpen:
 }
 
 export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply }: {
-  settings: Settings
+  settings: PlanSettings
   householdAvoid: string[]
   householdGroups: FoodGroup[]
   onClose: () => void
-  onApply: (s: Settings) => void
+  onApply: (s: PlanSettings) => void
 }) {
-  const [s, set] = useState<Settings>(() => ({ ...forDiet(settings, householdGroups), avoid: [] }))
+  const [s, set] = useState<PlanSettings>(() => ({ ...forDiet(settings, householdGroups), avoid: [] }))
   return (
     <Sheet onClose={onClose} title="Konfigurér madplan">
       <p className="hint">Kun retter der ikke passer, byttes.</p>
@@ -62,7 +62,7 @@ export function SettingsSheet({ settings, householdAvoid, householdGroups, onClo
 
 /** `settings.days` is the number of dinners, which caps the diet counts. */
 export function SettingsFields({ settings: s, onChange: set, householdAvoid, householdGroups }: {
-  settings: Settings; onChange: (s: Settings) => void; householdAvoid: string[]; householdGroups: FoodGroup[]
+  settings: PlanSettings; onChange: (s: PlanSettings) => void; householdAvoid: string[]; householdGroups: FoodGroup[]
 }) {
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
   const counters = dietFields.filter((f) => dietDayKeys(householdGroups).includes(f.key))

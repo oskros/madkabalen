@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import * as api from './api'
 import { today as todayIn } from './dates'
 import { ratingEntries } from './ratingPrompt'
-import type { Slot } from './types'
+import type { Dinner } from './types'
 import { useLoaded } from './useLoaded'
 
 export function useMinute() {
@@ -26,17 +26,17 @@ export function useRatingPrompts(dinnerTime: string, version: unknown) {
   useEffect(() => {
     const refresh = () => setTick((t) => t + 1)
     const onVisible = () => document.visibilityState === 'visible' && refresh()
-    window.addEventListener(api.ratedEvent, refresh)
+    window.addEventListener(api.reviewChangedEvent, refresh)
     window.addEventListener('focus', refresh)
     document.addEventListener('visibilitychange', onVisible)
     return () => {
-      window.removeEventListener(api.ratedEvent, refresh)
+      window.removeEventListener(api.reviewChangedEvent, refresh)
       window.removeEventListener('focus', refresh)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [])
 
-  const data = useLoaded<{ dinners: Slot[]; dismissed: Set<string>; seen: Set<string> } | null>(() => api.ratingDinners(today), [today, version, tick], null)
+  const data = useLoaded<{ dinners: Dinner[]; dismissed: Set<string>; seen: Set<string> } | null>(() => api.ratingDinners(today), [today, version, tick], null)
 
   const dismiss = useCallback((dates: string[]) => {
     setDismissed((s) => union(s, dates))

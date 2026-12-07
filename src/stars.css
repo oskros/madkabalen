@@ -15,10 +15,10 @@
 .side-row { flex-wrap: wrap; }
 .side-row .stars-shown { flex-basis: 100%; margin-top: 4px; order: 2; }
 .side-row .dish-meta { flex-basis: 100%; margin-top: 4px; order: 3; }
-.ratings { display: grid; gap: 12px; margin-top: 14px; }
+.recipe-reviews { display: grid; gap: 12px; margin-top: 14px; }
 .rating-hidden { margin: 0; }
 .rating-hidden .link-btn { padding: 0; font-size: inherit; color: var(--beet); font-weight: 600; text-decoration: none; }
-.recipe-body > .ratings { margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.recipe-body > .recipe-reviews { margin-top: 0; padding-top: 16px; border-top: 1px solid var(--line); }
 @media (min-width: 760px) {
-  .recipe-body:has(> .ing) > .ratings { grid-column: 2; }
+  .recipe-body:has(> .ing) > .recipe-reviews { grid-column: 2; }
 }

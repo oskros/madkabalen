@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { currentPlan, overviewRows, planView, shoppingNotes } from './planView'
-import type { ListItem } from './lists'
+import type { ListItem } from './shoppingLists'
 import { dinner, plan as planOf } from './testFixtures'
 
 const plan = (id: string | null, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)
@@ -84,7 +84,7 @@ describe('overview rows', () => {
     ])
   })
   it('counts rated dinners', () => {
-    const rated = { ...past, slots: past.slots.map((s, i) => (i === 0 ? { ...s, main: { ...s.main!, rating: 4 } } : s)) }
+    const rated = { ...past, dinners: past.dinners.map((s, i) => (i === 0 ? { ...s, main: { ...s.main!, rating: 4 } } : s)) }
     expect(overviewRows([rated], new Set())[0]).toMatchObject({ rated: 1, total: 2 })
   })
 })
@@ -99,16 +99,16 @@ describe('overview details', () => {
     ])
   })
   it('shows a dinner without a dish as empty', () => {
-    const empty = { ...next, slots: next.slots.map((s, i) => (i === 0 ? { ...s, main: null } : s)) }
+    const empty = { ...next, dinners: next.dinners.map((s, i) => (i === 0 ? { ...s, main: null } : s)) }
     expect(overviewRows([empty], new Set(), today)[0].days[0]).toMatchObject({ dish: null, cat: 'other' })
   })
   it('says a draft is not ready yet', () => {
     expect(overviewRows([next], new Set(), today)[0].notes).toEqual(['Ikke klar endnu'])
   })
   it('counts rated dinners on past plans', () => {
-    const rated = { ...past, slots: past.slots.map((s, i) => (i === 0 ? { ...s, main: { ...s.main!, rating: 4 } } : s)) }
+    const rated = { ...past, dinners: past.dinners.map((s, i) => (i === 0 ? { ...s, main: { ...s.main!, rating: 4 } } : s)) }
     expect(overviewRows([rated], new Set(), today)[0].notes).toEqual(['1 af 2 bedømt'])
-    const all = { ...past, slots: past.slots.map((s) => ({ ...s, main: { ...s.main!, rating: 3 } })) }
+    const all = { ...past, dinners: past.dinners.map((s) => ({ ...s, main: { ...s.main!, rating: 3 } })) }
     expect(overviewRows([all], new Set(), today)[0].notes).toEqual(['Alle bedømt'])
   })
   it('tells what is left to buy for a ready plan', () => {

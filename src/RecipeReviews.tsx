@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
-import { averageText, boardRows, PAGE } from './ratings'
+import { averageText, boardRows, PAGE } from './reviewRules'
 import { BoardItem, MyReview, useIsAdmin, useMyReview, useReviews } from './Reviews'
 import { Star } from './Stars'
 import type { Recipe } from './types'
 import { today } from './dates'
 
-export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready?: boolean; browse?: boolean }) {
+export function RecipeReviews({ recipe, ready, browse }: { recipe: Recipe; ready?: boolean; browse?: boolean }) {
   const { rows, reload } = useReviews(recipe.id)
   const review = useMyReview(recipe.id, rows, reload)
   const admin = useIsAdmin()
@@ -19,7 +19,7 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
     setHidden(false)
     setHadIt(false)
     setShown(PAGE)
-    api.hiddenForUs(recipe.id).then((h) => live && setHidden(h)).catch(() => {})
+    api.isHiddenForHousehold(recipe.id).then((h) => live && setHidden(h)).catch(() => {})
     if (browse && recipe.rating == null) api.hadBefore(recipe.id, today()).then((had) => live && setHadIt(had)).catch(() => {})
     return () => {
       live = false
@@ -33,13 +33,13 @@ export function RecipeRatings({ recipe, ready, browse }: { recipe: Recipe; ready
   const avg = averageText(rows)
   const hide = (on: boolean) => {
     setHidden(on)
-    api.setHidden(recipe.id, on).catch(() => setHidden(!on))
+    api.setHiddenForHousehold(recipe.id, on).catch(() => setHidden(!on))
   }
 
   if (!canCompose && !mine && !hidden && board.length === 0 && review.mode !== 'edit') return null
   const now = new Date()
   return (
-    <section className="ratings">
+    <section className="recipe-reviews">
       <div className="reviews-head">
         <span className="field-label">Anmeldelser</span>
         {avg && <span className="reviews-avg"><Star on />{avg}</span>}

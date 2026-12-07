@@ -3,9 +3,9 @@ import { addDays, copenhagenNow, daysBetween, dayNo, fromDayNo, MINUTES_PER_DAY 
 import { count, listText } from '../_shared/text.ts'
 
 export const kinds = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
-export type Kind = (typeof kinds)[number]
+export type ReminderKind = (typeof kinds)[number]
 /** Kinds people opt into; everyone starts with these switched off. */
-export const defaultOff: Kind[] = ['cook']
+export const defaultOff: ReminderKind[] = ['cook']
 
 export type Person = { user_id: string; household_id: string; name: string; off: string[]; dinner_time: string; frozen_fish: boolean }
 export type Subscription = { user_id: string; endpoint: string; p256dh: string; auth: string }
@@ -39,7 +39,7 @@ export type Input = {
   lines: ThawLine[]
 }
 
-export type Reminder = { user_id: string; kind: Kind; ref: string; upto?: string; title: string; body?: string; url: string; tag: string }
+export type Reminder = { user_id: string; kind: ReminderKind; ref: string; upto?: string; title: string; body?: string; url: string; tag: string }
 
 export const grace = 180
 export const quiet = 10
@@ -121,7 +121,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
   const linesOf = byPlan(input.lines)
 
   for (const p of input.people) {
-    const on = (k: Kind) => !p.off.includes(k)
+    const on = (k: ReminderKind) => !p.off.includes(k)
     const home = input.dinners.filter((d) => d.household_id === p.household_id)
 
     for (const d of home) {

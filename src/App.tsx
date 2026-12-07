@@ -1,12 +1,12 @@
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
-import type { Household as H } from './api'
+import type { Household } from './api'
 import { Explore } from './Explore'
-import { Household } from './Household'
+import { SettingsPage } from './SettingsPage'
 import { Login, Onboarding, pendingJoinCode } from './Start'
 import { supabase } from './supabase'
-import { usePlans } from './usePlan'
+import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet, newsKey } from './Notifications'
 import { NewsSheet, useNews } from './News'
@@ -20,7 +20,7 @@ import { useRatingPrompts } from './useRatingPrompts'
 import { needsRating } from './ratingPrompt'
 import { RateSheet } from './RateSheet'
 import { DraftScope } from './Reviews'
-import type { Slot } from './types'
+import type { Dinner } from './types'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { dayNo, today as todayIn } from './dates'
@@ -64,7 +64,7 @@ export default function App() {
 }
 
 function SignedIn({ userId }: { userId: string }) {
-  const [household, setHousehold] = useState<H | null | undefined>(undefined)
+  const [household, setHousehold] = useState<Household | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
     api.myHousehold().then(setHousehold).catch((e) => {
@@ -78,10 +78,10 @@ function SignedIn({ userId }: { userId: string }) {
   if (household === undefined) return null
   if (!household) return <Onboarding onDone={load} />
   if (pendingJoinCode()) return <AlreadyMember household={household} onDone={load} />
-  return <Planner household={household} userId={userId} reload={load} />
+  return <HouseholdApp household={household} userId={userId} reload={load} />
 }
 
-function AlreadyMember({ household, onDone }: { household: H; onDone: () => void }) {
+function AlreadyMember({ household, onDone }: { household: Household; onDone: () => void }) {
   return (
     <main className="app center">
       <h1 className="brand">Madplan</h1>
@@ -100,7 +100,7 @@ function AlreadyMember({ household, onDone }: { household: H; onDone: () => void
   )
 }
 
-function Planner({ household, userId, reload }: { household: H; userId: string; reload: () => void }) {
+function HouseholdApp({ household, userId, reload }: { household: Household; userId: string; reload: () => void }) {
   const chatOff = useChatOff()
   const draftScope = `${household.id}:${userId}`
   const route = useRoute()
@@ -126,16 +126,16 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
   useEffect(() => {
     if (route.date) setOpenDinner({ day: dayNo(route.date), tab: 'main' })
   }, [route])
-  const [rating, setRating] = useState<Slot | null>(null)
-  const openRating = ({ slot }: { slot: Slot }) => {
+  const [rating, setRating] = useState<Dinner | null>(null)
+  const openRating = ({ dinner }: { dinner: Dinner }) => {
     setShowNotifs(false)
-    setRating(slot)
+    setRating(dinner)
   }
-  const openRecipe = (slot: Slot, side?: boolean) => {
-    setOpenDinner({ day: slot.day, tab: side && slot.side ? 'side' : 'main' })
+  const openRecipe = (dinner: Dinner, side?: boolean) => {
+    setOpenDinner({ day: dinner.day, tab: side && dinner.side ? 'side' : 'main' })
     if (tab !== 'madplan') location.hash = '#madplan'
   }
-  const unreadDates = ratings.entries.filter((e) => e.unread).map((e) => e.slot.date)
+  const unreadDates = ratings.entries.filter((e) => e.unread).map((e) => e.dinner.date)
   const unreadNews = news.notice?.unread ?? false
   const [unreadAtOpen, setUnreadAtOpen] = useState<Set<string>>(new Set())
   const openNotifs = () => {
@@ -163,10 +163,10 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
     <DraftScope.Provider value={draftScope}>
     <main className="app wide">
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} pending={ratings.entries.map((e) => e.slot).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} />}
       {tab === 'opskrifter' && <Explore household={household} />}
-      {tab === 'indstillinger' && <Household household={household} onChange={reload} onNews={openNews} />}
+      {tab === 'indstillinger' && <SettingsPage household={household} onChange={reload} onNews={openNews} />}
       <TabBar current={tab} />
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       {showNotifs && (
@@ -184,7 +184,7 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
       )}
       {rating && (
         <RateSheet
-          slot={rating}
+          dinner={rating}
           onClose={() => setRating(null)}
           onSkip={() => {
             ratings.dismiss([rating.date])
@@ -205,7 +205,7 @@ function Planner({ household, userId, reload }: { household: H; userId: string; 
             recipeName: sheetRecipe?.name ?? null,
             planId: chatPlan?.id ?? null,
           }}
-          slots={chatPlan?.slots ?? []}
+          dinners={chatPlan?.dinners ?? []}
           items={lists.items}
           household={household}
           busy={state.busy}

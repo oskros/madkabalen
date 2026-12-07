@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { pullDirection, pullOffset, pullReady } from './syncStatus'
+import { pullDirection, pullOffset, pullReady } from './pull'
 
 export type Pull = { offset: number; phase: 'idle' | 'pulling' | 'refreshing' }
 

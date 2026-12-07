@@ -55,7 +55,7 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
   const state = (key: string) => (unread.has(key) ? 'new' : 'read')
   const clearAll = () => {
     if (news) onDismissNews()
-    onDismiss(ratings.map((e) => e.slot.date))
+    onDismiss(ratings.map((e) => e.dinner.date))
   }
   return (
     <Sheet onClose={onClose} title="Notifikationer" className="pop" style={bellAnchor()}>
@@ -76,17 +76,17 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
           }
           const e = item.entry
           return (
-            <li key={e.slot.date} className={`notif ${state(e.slot.date)} rate`}>
+            <li key={e.dinner.date} className={`notif ${state(e.dinner.date)} rate`}>
               <button className="notif-open" onClick={() => onRate(e)}>
-                <strong>{needsRating(e.slot) ? 'Bedøm opskrift' : 'Bedømt'}</strong>
+                <strong>{needsRating(e.dinner) ? 'Bedøm opskrift' : 'Bedømt'}</strong>
                 <span className="hint notif-dishes">
-                  {dinnerDay(e.slot.date, today)}:{' '}
-                  {[e.slot.main, e.slot.side].filter((r) => r !== null).map((r, i) => (
+                  {dinnerDay(e.dinner.date, today)}:{' '}
+                  {[e.dinner.main, e.dinner.side].filter((r) => r !== null).map((r, i) => (
                     <span key={r.id}>{i > 0 && ' + '}<Dish recipe={r} /></span>
                   ))}
                 </span>
               </button>
-              <Remove onClick={() => onDismiss([e.slot.date])} />
+              <Remove onClick={() => onDismiss([e.dinner.date])} />
             </li>
           )
         })}

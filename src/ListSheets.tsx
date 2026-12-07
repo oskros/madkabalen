@@ -4,7 +4,7 @@ import { Family } from './ListRows'
 import {
   blocks, buildRows, canChangePrivacy, defaultGroupBy, groupByLabels, groupOf, groupOptions, isOptionalRow, listGrouping, listKind, listKinds, partLabel, partsText, rowTotal, sections, storeGroups,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList,
-} from './lists'
+} from './shoppingLists'
 import { Sheet } from './Sheet'
 import { Chip } from './Controls'
 import type { ListsState } from './useLists'
@@ -28,7 +28,7 @@ export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 
   )
 }
 
-export function PantryStep({ items, state, onDone }: { items: ListItem[]; state: ListsState; onDone: () => void }) {
+export function PendingStep({ items, state, onDone }: { items: ListItem[]; state: ListsState; onDone: () => void }) {
   const rows = buildRows(items, true)
   const groups = sections(rows, true)
   const have = (r: Row) => r.parts.every((p) => p.have_at !== null)
@@ -46,7 +46,7 @@ export function PantryStep({ items, state, onDone }: { items: ListItem[]; state:
       <button type="button" aria-pressed={have(r)} className="item-tap" onClick={() => state.actions.toggleHave(r)}>
         <span className="have-mark" aria-hidden>{have(r) ? 'Har' : ''}</span>
         <span className="item-text">
-          <span className="row-name">{r.name}{isOptionalRow(r) && <span className="row-evt">evt.</span>}</span>
+          <span className="row-name">{r.name}{isOptionalRow(r) && <span className="row-optional">evt.</span>}</span>
           <small className="row-hint">{partsText(r.parts, label)}</small>
         </span>
         <span className="row-qty">{rowTotal(r)}</span>
@@ -61,7 +61,7 @@ export function PantryStep({ items, state, onDone }: { items: ListItem[]; state:
       <p className="hint">Tryk på det, I har.</p>
       <div className="grocery-grid lists-grid">
         {groups.map((s) => (
-          <section key={s.id} className={`gcard tone-${s.tone ?? 'staple'}`}>
+          <section key={s.id} className={`section-card tone-${s.tone ?? 'staple'}`}>
             <h2><span>{s.label}</span></h2>
             <ul className="rows">
               {blocks(s.rows).map((b) => b.kind === 'row' ? haveRow(b.row) : (

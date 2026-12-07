@@ -4,12 +4,12 @@ import type { Household, Plan } from './api'
 import { clampDiet } from '../supabase/functions/chat/diet'
 import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
-import { SettingsFields, settingsSummary } from './WeekSettings'
+import { SettingsFields, settingsSummary } from './PlanSettings'
 import { forDiet } from './diet'
-import { defaultSettings, type Settings } from './types'
+import { defaultPlanSettings, type PlanSettings } from './types'
 import { dateLabel, dayHeading, rangeLabel } from './dates'
 import { DateStrip } from './DateStrip'
-import { canReplace, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
+import { isPickable, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
 import { displayName } from './recipeText'
 
 export function CreateSheet({ plans, today, household, onClose, onCreate }: {
@@ -17,17 +17,17 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   today: string
   household: Household
   onClose: () => void
-  onCreate: (dates: string[], settings: Settings, replace: string[]) => void
+  onCreate: (dates: string[], settings: PlanSettings, replace: string[]) => void
 }) {
   const [extra, setExtra] = useState(0)
   const { start, shown, max } = stripRange(plans, today, extra)
   const [picked, setPicked] = useState<Set<string>>(() => new Set([start]))
   const [replace, setReplace] = useState<Set<string>>(new Set())
   const [asking, setAsking] = useState<DateChoice | null>(null)
-  const [settings, setSettings] = useState<Settings>(defaultSettings)
-  const [wishes, setWishes] = useState(false)
+  const [settings, setSettings] = useState<PlanSettings>(defaultPlanSettings)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   useEffect(() => {
-    api.lastSettings().then((s) => setSettings((cur) => ({ ...s, days: cur.days }))).catch(() => {})
+    api.lastPlanSettings().then((s) => setSettings((cur) => ({ ...s, days: cur.days }))).catch(() => {})
   }, [])
   const choices = dateStrip(plans, today, shown, today)
   const dates = [...picked].sort()
@@ -57,7 +57,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
           on: picked.has(c.date),
           className: `${c.taken || c.skipped ? ' taken' : ''}${c.date === start ? ' start' : ''}`,
           label: `${dateLabel(c.date)}${c.taken ? `, har ${displayName(c.taken.dish ?? 'en middag')}` : c.skipped ? ', ingen middag i en madplan' : ''}`,
-          disabled: !canReplace(c),
+          disabled: !isPickable(c),
           note: <>
             {c.taken && <small>{displayName(c.taken.dish ?? 'Middag')}</small>}
             {c.skipped && <small aria-hidden>–</small>}
@@ -82,12 +82,12 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
         {replace.size > 0 && ` ${dinnersText(replace.size)} erstattes.`}
       </p>
 
-      <button className="settings-summary create-wishes" aria-expanded={wishes} onClick={() => setWishes((w) => !w)}>
+      <button className="settings-summary create-plan-settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
         <Sliders />
         <span className="summary-text">Konfigurér madplan <span className="hint">{settingsSummary(sized)}</span></span>
         <Down />
       </button>
-      {wishes && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />}
+      {settingsOpen && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />}
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>
