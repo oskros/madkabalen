@@ -11,6 +11,7 @@
 .star-effect { font-size: 0.85rem; color: var(--muted); }
 .stars-shown { display: inline-flex; gap: 1px; color: var(--beet); vertical-align: -2px; }
 .stars-shown svg { width: 13px; height: 13px; }
+.dish-rating { display: block; margin-top: 4px; }
 .side-row .stars-shown { flex: none; margin-left: 6px; }
 .ratings { display: grid; gap: 12px; margin-top: 14px; }
 .rating-hidden { margin: 0; }
