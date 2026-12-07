@@ -25,7 +25,7 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
   const query = text.trim().toLowerCase()
 
   useEffect(() => {
-    if (!open || held) return
+    if (!open || held || !query) return
     let stale = false
     setLoading(true)
     const t = setTimeout(() => {
@@ -33,7 +33,7 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
         .then((names) => !stale && (setResult({ query, names }), setFailed(false)))
         .catch(() => !stale && (setResult({ query, names: [] }), setFailed(true)))
         .finally(() => !stale && setLoading(false))
-    }, query ? 200 : 0)
+    }, 200)
     return () => {
       stale = true
       clearTimeout(t)
@@ -42,6 +42,7 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
 
   const found = result?.query === query ? result.names : []
   const options = held ?? found
+  const dropped = open && Boolean(query || held)
   useEffect(() => setActive(0), [query, found.length])
 
   const setText = (t: string) => {
@@ -127,7 +128,7 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
           ))}
         </div>
       )}
-      <div className={`add-field${open ? ' open' : ''}`}>
+      <div className={`add-field${dropped ? ' open' : ''}`}>
         <div className="add-field-bar">
           <span className="add-lead" aria-hidden><Plus /></span>
           <input
@@ -150,8 +151,8 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
           />
           {text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => setText('')}><Close /></button>}
         </div>
-        {open && (
-          <div className="add-drop inline" id={listId} {...hold}>
+        {dropped && (
+          <div className="add-drop" id={listId} {...hold}>
             <ul className="add-list">
               {options.map((v, i) => {
                 const on = isOn(v)
@@ -167,7 +168,7 @@ export function IngredientFilter({ selected, onToggle, max }: { selected: string
               })}
             </ul>
             {options.length === 0 && (
-              <p className="add-hint">{loading ? 'Henter…' : failed ? 'Kunne ikke hente.' : query ? 'Ingen fundet.' : 'Ingen forslag.'}</p>
+              <p className="add-hint">{loading ? 'Henter…' : failed ? 'Kunne ikke hente.' : 'Ingen fundet.'}</p>
             )}
           </div>
         )}
