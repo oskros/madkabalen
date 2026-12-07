@@ -435,7 +435,6 @@ export type BrowseQuery = {
   vegan?: boolean
   dish?: string
   sort?: 'suggested' | 'name' | 'time' | 'rating'
-  household?: boolean
 }
 
 export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ recipes: Recipe[]; total: number }> {
@@ -452,7 +451,6 @@ export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ 
       p_sort: q.sort ?? 'suggested',
       p_limit: limit,
       p_offset: offset,
-      p_household: q.household ?? false,
     }),
   ) as (Recipe & { total: number })[]
   return { recipes: rows, total: rows[0]?.total ?? 0 }

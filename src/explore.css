@@ -80,11 +80,6 @@
 }
 @media (hover: hover) { .active-filters .link-btn:hover { color: var(--ink); text-decoration: underline; } }
 @media (hover: hover) { .active-chip:hover { border-color: var(--muted); } .active-chip:hover svg { color: var(--ink); } }
-.diet-chip { padding: 0 12px 0 9px; }
-.diet-chip.on { border-color: var(--selected); background: var(--selected); color: var(--on-selected); }
-.diet-chip.on svg { color: inherit; }
-@media (hover: hover) { .diet-chip.on:hover { border-color: var(--selected); background: color-mix(in srgb, var(--selected) 85%, var(--raised)); } .diet-chip.on:hover svg { color: inherit; } }
-.diet-notice + .result-count, .shelves + .diet-notice { margin-top: 4px; }
 .filter-sheet .field:first-of-type { margin-top: 14px; }
 .sheet-type .toggle { display: flex; flex-wrap: wrap; gap: 2px; border-radius: 16px; }
 .sheet-type .toggle button { flex: 1 1 auto; }
