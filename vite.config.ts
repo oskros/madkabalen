@@ -5,20 +5,25 @@ import { readFileSync } from 'node:fs'
 
 const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 
-function csp(supabaseUrl: string | undefined): Plugin {
+const base = '/madplan/'
+
+function csp(env: Record<string, string>): Plugin {
   return {
     name: 'csp',
     apply: 'build',
     transformIndexHtml: (html) => {
-      if (!supabaseUrl) throw new Error('VITE_SUPABASE_URL is not set')
-      const origin = new URL(supabaseUrl).origin
+      if (!env.VITE_SUPABASE_URL) throw new Error('VITE_SUPABASE_URL is not set')
+      const api = new URL(env.VITE_SUPABASE_URL).origin
+      const app = `${new URL(env.VITE_APP_ORIGIN || 'https://oskros.github.io').origin}${base}`
       const policy = [
-        "default-src 'self'",
-        "script-src 'self'",
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: https:",
-        "font-src 'self'",
-        `connect-src 'self' ${origin} ${origin.replace(/^http/, 'ws')}`,
+        "default-src 'none'",
+        `script-src ${app}assets/`,
+        `style-src ${app}assets/ 'unsafe-inline'`,
+        'img-src data: https:',
+        `font-src ${app}assets/`,
+        `manifest-src ${app}manifest.webmanifest`,
+        `worker-src ${app}sw.js`,
+        `connect-src ${['rest', 'auth', 'functions'].map((p) => `${api}/${p}/v1/`).join(' ')} ${api.replace(/^http/, 'ws')}/realtime/v1/`,
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'none'",
@@ -29,11 +34,11 @@ function csp(supabaseUrl: string | undefined): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  base: '/madplan/',
+  base,
   define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
-    csp(loadEnv(mode, process.cwd()).VITE_SUPABASE_URL),
+    csp(loadEnv(mode, process.cwd())),
     VitePWA({
       registerType: 'autoUpdate',
       strategies: 'injectManifest',

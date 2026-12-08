@@ -157,6 +157,7 @@ export type Converse = {
   thinking?: unknown
   effort?: string
   onStatus?: (text: string) => void
+  onError?: (e: unknown) => void
 }
 
 export async function converse(ctx: Converse): Promise<{ reply: string; changes: Change[]; extras: Extra[]; turns: number; dinners: Dinner[] }> {
@@ -269,7 +270,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const where = ctx.where
   const app = where ? appTools({
     db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
-    household: where.household, offSources: settings.offSources ?? [], found, hiddenIds,
+    household: where.household, offSources: settings.offSources ?? [], found, hiddenIds, asked: ctx.text,
   }) : null
   const refs = dayRefs(ctx.text, dinners, ctx.today)
   const noPlan = 'Der er intet madplan-forslag at rette i. Et laves under Madplan med "Ny madplan".'
@@ -327,19 +328,28 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   let turns = 0
   let toolText = 0
   const tooMuch = 'Ikke kørt: der er hentet for meget i denne besked. Skriv svaret ud fra det, du har.'
+  const ask = (turn: number): Promise<Message> => ctx.client.messages.create({
+    model: MODEL,
+    max_tokens: MAX_TOKENS,
+    system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
+    tools: TOOLS,
+    tool_choice: { type: turn === MAX_TURNS ? 'none' : 'auto' },
+    thinking: ctx.thinking ?? { type: 'adaptive' },
+    output_config: { effort: ctx.effort ?? 'low' },
+    messages,
+  })
+  const wrote = () => changesBetween(original, dinners).length > 0 || (app?.extras ?? []).some((e) => e.kind !== 'recipe')
   ctx.onStatus?.('Tænker…')
   for (let turn = 1; turn <= MAX_TURNS; turn++) {
     turns = turn
-    const res = await ctx.client.messages.create({
-      model: MODEL,
-      max_tokens: MAX_TOKENS,
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      tools: TOOLS,
-      tool_choice: { type: turn === MAX_TURNS ? 'none' : 'auto' },
-      thinking: ctx.thinking ?? { type: 'adaptive' },
-      output_config: { effort: ctx.effort ?? 'low' },
-      messages,
-    })
+    let res: Message
+    try {
+      res = await ask(turn)
+    } catch (e) {
+      if (!wrote()) throw e
+      ctx.onError?.(e)
+      break
+    }
     const u = res.usage as unknown as Record<string, number | null>
     const delta = {
       input: u.input_tokens ?? 0,
@@ -350,7 +360,10 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const before = usage.total
     usage.total = addUsage(before, delta)
     await ctx.onUsage?.(delta, costMicroUsd(usage.total) - costMicroUsd(before))
-    if (res.stop_reason === 'refusal') throw new Refused()
+    if (res.stop_reason === 'refusal') {
+      if (!wrote()) throw new Refused()
+      break
+    }
     messages.push({ role: 'assistant', content: res.content })
     const calls = res.content.filter((b): b is ToolUseBlock => b.type === 'tool_use')
     if (!calls.length) {
@@ -364,7 +377,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
         continue
       }
       ctx.onStatus?.(toolStatus(call.name, call.input))
-      const out = await run(call.name, (call.input ?? {}) as Record<string, unknown>)
+      let out: { text: string; error: boolean }
+      try {
+        out = await run(call.name, (call.input ?? {}) as Record<string, unknown>)
+      } catch (e) {
+        ctx.onError?.(e)
+        out = { text: 'Fejl: det lykkedes ikke. Sig det til familien, og prøv ikke igen.', error: true }
+      }
       const fitted = out.text.length > TOOL_TEXT_MAX - toolText ? `${out.text.slice(0, TOOL_TEXT_MAX - toolText)}…` : out.text
       toolText += fitted.length
       const content = DATA_TOOLS.has(call.name) ? asData(fitted) : fitted
@@ -384,12 +403,22 @@ export function tidyReply(text: string): string {
   return text.split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1200)
 }
 
-export async function persist(db: Db, planId: string, dinners: Dinner[], changes: Change[]) {
+export async function persist(db: Db, planId: string, dinners: Dinner[], changes: Change[]): Promise<{ changes: Change[]; error: unknown }> {
+  const savedMains = new Set<string>()
+  const saved: Change[] = []
+  let failed: unknown = null
   for (const c of changes) {
     const d = dinners.find((x) => x.date === c.date)!
     const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, locked: false } : { side_id: c.recipe_id, locked: false }
     const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('date', c.date)
-    if (error) throw error
+    if (error) {
+      failed = error
+      break
+    }
+    if (c.part === 'main') savedMains.add(c.date)
+    saved.push(c)
   }
-  if (changes.length) await db.from('plans').update({ updated_at: new Date().toISOString() }).eq('id', planId)
+  const out = failed ? changes.filter((c) => saved.includes(c) || (c.part === 'side' && savedMains.has(c.date))) : changes
+  if (out.length) await db.from('plans').update({ updated_at: new Date().toISOString() }).eq('id', planId)
+  return { changes: out, error: failed }
 }
