@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { wipe } from './accounts'
+import { accounts, signIn, wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { cards, dataIssue, draftPlan, filterSheet, goTab, grid, openFilters, applyFilters, readSheet, results, sheet, shelf, type Card, type SheetInfo } from './recipeFlow'
@@ -243,12 +243,10 @@ test('a failed save says so and puts the value back', async ({ page, openApp, sh
 })
 
 test('Chat med Sous off hides the Sous button for this person', async ({ page, openApp, shot }) => {
-  const prefsRead = page.waitForResponse((r) => r.url().includes('/person_prefs?select=chat_off'))
   await openApp()
   await goTab(page, 'Indstillinger')
   const fab = page.locator('.chat-fab')
   await expect(fab).toBeVisible()
-  await prefsRead
   const sw = page.getByRole('switch', { name: 'Chat med Sous' })
   await sw.click()
   await expect(sw).not.toBeChecked()
@@ -266,4 +264,37 @@ test('settings sections are all there', async ({ page, openApp }) => {
   await openApp()
   await goTab(page, 'Indstillinger')
   for (const name of ['Familie', 'Madplan', 'Påmindelser', 'Appen']) await expect(section(page, name)).toHaveCount(1)
+})
+
+test('Indstillinger shows a setting Sous just changed without a reload', async ({ page, openApp, shot }, info) => {
+  test.skip(info.project.name !== 'desktop-light', 'The resync does not depend on size or theme.')
+  const { client } = await signIn('e2e-1')
+  const sous = page.getByRole('dialog', { name: 'Sous' })
+  const time = page.locator('select#dinner-time')
+  await openApp()
+  await goTab(page, 'Indstillinger')
+  const from = await time.inputValue()
+  const to = from === '18:30' ? '19:00' : '18:30'
+  await page.route('**/functions/v1/chat', async (route) => {
+    const { error } = await client.from('households').update({ dinner_time: to }).eq('id', accounts().household_id)
+    if (error) throw new Error(error.message)
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/x-ndjson',
+      body: `${JSON.stringify({ type: 'done', reply: 'Klaret.', changes: [{ kind: 'setting', field: 'dinner_time', label: 'Vi spiser kl.', from, to }], budget: { spent: 0, budget: 200000 } })}\n`,
+    })
+  })
+  try {
+    await page.locator('button.chat-fab').click()
+    await expect(sous.getByText('Henter samtalen…')).toHaveCount(0)
+    const field = sous.getByRole('textbox', { name: 'Besked til Sous' })
+    await field.fill(`Vi spiser kl. ${to}`)
+    await field.press('Enter')
+    await expect(sous.locator('.change-card').getByRole('button', { name: 'Fortryd' })).toBeVisible()
+    await sous.getByRole('button', { name: 'Luk' }).click()
+    await expect(time).toHaveValue(to)
+    await shot('dinner time after Sous')
+  } finally {
+    await client.from('households').update({ dinner_time: from }).eq('id', accounts().household_id)
+  }
 })

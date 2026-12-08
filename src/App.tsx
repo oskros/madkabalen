@@ -32,6 +32,7 @@ import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
 import { useChatOff } from './chatPref'
+import { cachedOrFetch, householdKey } from './offlineStart'
 
 function applyHash(): Route {
   const r = parseHash(location.hash)
@@ -70,12 +71,19 @@ function SignedIn({ userId }: { userId: string }) {
   const [household, setHousehold] = useState<Household | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
-    api.myHousehold().then(setHousehold).catch((e) => {
+    cachedOrFetch(householdKey(userId), api.myHousehold).then((h) => {
+      setHousehold(h)
+      setError(null)
+    }).catch((e) => {
       console.error(e)
       setError(String(e))
     })
-  }, [])
-  useEffect(load, [load])
+  }, [userId])
+  useEffect(() => {
+    load()
+    window.addEventListener('online', load)
+    return () => window.removeEventListener('online', load)
+  }, [load])
 
   if (error) return <main className="app center"><p className="error">Kunne ikke hente familien. Prøv igen.</p></main>
   if (household === undefined) return null

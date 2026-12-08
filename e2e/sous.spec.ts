@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { accounts, signIn, wipe } from './accounts'
+import { wipe } from './accounts'
 import { reload, trackWrites } from './network'
 import { observe } from './observe'
 
@@ -222,30 +222,6 @@ test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', a
   await expect(page.getByRole('heading', { level: 1, name: 'Indkøb' })).toBeVisible()
   await expect(page.locator('main').getByText(/^mælk$/i).first()).toBeVisible()
   await shot('milk on Indkøb')
-})
-
-test('Indstillinger shows a setting Sous just changed without a reload', async ({ page, openApp, shot }) => {
-  test.fail(true, 'App bug: the Vi spiser kl. select keeps its first value (useState) after Sous changes dinner_time and the household reloads')
-  const { client } = await signIn('e2e-1')
-  await page.route('**/functions/v1/chat', async (route) => {
-    const { error } = await client.from('households').update({ dinner_time: '18:30' }).eq('id', accounts().household_id)
-    if (error) throw new Error(error.message)
-    await done('Vi spiser nu kl. 18.30.', [{ kind: 'setting', field: 'dinner_time', label: 'Vi spiser kl.', from: '18:00', to: '18:30' }])(route)
-  })
-  try {
-    await openApp()
-    await tab(page, 'Indstillinger').click()
-    await expect(page.locator('#dinner-time')).toHaveValue('18:00')
-    await openSous(page)
-    await field(page).fill('Vi spiser kl. 18.30')
-    await field(page).press('Enter')
-    await expect(lastAnswer(page).locator('.change-card').getByRole('button', { name: 'Fortryd' })).toBeVisible()
-    await closeSous(page)
-    await shot('settings after Sous change')
-    await expect(page.locator('#dinner-time')).toHaveValue('18:30')
-  } finally {
-    await client.from('households').update({ dinner_time: '18:00' }).eq('id', accounts().household_id)
-  }
 })
 
 test('a recipe card in an answer opens the recipe', async ({ page, openApp, shot }) => {

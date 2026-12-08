@@ -1,4 +1,5 @@
 import { supabase } from './supabase'
+import { DbError, isTimeout } from './errors'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
@@ -24,8 +25,8 @@ export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 
-export function check<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
-  if (res.error) throw new Error(res.error.message)
+export function check<T>(res: { data: T; error: { message: string; code?: string } | null }): NonNullable<T> {
+  if (res.error) throw new DbError(res.error.message, res.error.code)
   return res.data as NonNullable<T>
 }
 
@@ -492,6 +493,15 @@ export type BrowseQuery = {
 }
 
 export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ recipes: Recipe[]; total: number }> {
+  try {
+    return await browseOnce(q, offset, limit)
+  } catch (e) {
+    if (!isTimeout(e)) throw e
+    return browseOnce(q, offset, limit)
+  }
+}
+
+async function browseOnce(q: BrowseQuery, offset: number, limit: number): Promise<{ recipes: Recipe[]; total: number }> {
   const rows = check(
     await supabase.rpc('browse_recipes', {
       p_query: q.query || null,
