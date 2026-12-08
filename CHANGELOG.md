@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter fra gastromad.dk og gastromand.dk.
 
 ### Ændret
+- Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.
 - Kun basisvarer som salt, peber, olie, smør, mel og sukker har flueben på forhånd.
 - På computer står logo og navn nederst til venstre.
 - Logoet står over navnet ved login.
