@@ -215,12 +215,21 @@ test('the service worker serves the app offline', async ({ page, context, openAp
 })
 
 test('the app is usable after an offline reload', async ({ page, context, openApp, shot }) => {
-  test.fail(true, 'App bug: reloading offline shows "Kunne ikke hente familien. Prøv igen." instead of the app with its cached lists')
   await openApp()
+  await openList(page, 'Indkøb')
+  await tab(page, 'Madplan').click()
+  await expect(page.getByText('Henter madplanerne…')).toHaveCount(0)
   await reloadOffline(page, context)
   await expect(tabs(page)).toBeVisible()
+  await expect(page.getByText('Kunne ikke hente familien')).toHaveCount(0)
+  await expect(page.getByText('Henter madplanerne…')).toHaveCount(0, { timeout: 20_000 })
+  await expect(page.locator('main p.error')).toHaveCount(0)
   await shot('usable offline')
+  await openList(page, 'Indkøb')
+  await expect(page.getByRole('button', { name: /^Offline/ })).toBeVisible()
+  await shot('lists offline')
   await context.setOffline(false)
+  await expect(page.getByRole('button', { name: /^Offline/ })).toBeHidden({ timeout: 20_000 })
 })
 
 test('the app renders nothing inside a frame', async ({ browser }, info) => {

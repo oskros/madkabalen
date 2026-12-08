@@ -53,6 +53,28 @@ test('C1 C2 B7 Behold keeps a dish through Byt, Nye forslag and Konfigurér', as
   await expect(cardOn(page, today).getByRole('button', { name: `Behold ikke ${shortDate(today)}`, exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('C1 Behold while Byt is still saving keeps the dish', async ({ page, openApp }) => {
+  const today = await noonToday(page)
+  await openApp()
+  const day = addDays(today, 1)
+  await createPlan(page, { dates: [today, day] })
+  let held = false
+  await page.route('**/rpc/save_plan_dinners', async (route) => {
+    if (!held) {
+      held = true
+      await new Promise((r) => setTimeout(r, 2_000))
+    }
+    await route.continue()
+  })
+  await cardOn(page, day).getByRole('button', { name: `Byt ${shortDate(day)}`, exact: true }).click()
+  await cardOn(page, today).getByRole('button', { name: `Behold ${shortDate(today)}`, exact: true }).click()
+  await settled(page)
+  await page.waitForTimeout(2_500)
+  await reloadPlans(page)
+  await waitForDinners(page, [today, day])
+  await expect(cardOn(page, today).getByRole('button', { name: `Behold ikke ${shortDate(today)}`, exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('C3 Find selv picks a dish from Opskrifter for a day', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
@@ -94,6 +116,11 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await cardOn(page, d0).getByRole('button', { name: `Mere for ${shortDate(d0)}`, exact: true }).click()
   const menu = page.getByRole('dialog', { name: `Mere for ${shortDate(d0)}` })
   for (const name of ['Flyt', 'Skub en dag', 'Fjern middagen']) await expect(menu.getByRole('button', { name })).toBeVisible()
+  await expect.poll(async () => {
+    const box = (await menu.boundingBox())!
+    const view = page.viewportSize()!
+    return box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height
+  }, { message: 'day menu inside the window' }).toBe(true)
   await shot('dagens menu')
 
   await menu.getByRole('button', { name: 'Flyt' }).click()
@@ -117,15 +144,15 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await settled(page)
   await expect.poll(() => dishName(page, d4)).toBe(start[d0])
   const gap = cardOn(page, addDays(today, 3))
-  await expect(gap).toContainText('Ingen middag')
-  await expect(cardOn(page, d2)).toContainText('Ingen middag')
+  await expect(gap).toContainText('Intet planlagt')
+  await expect(cardOn(page, d2)).toContainText('Intet planlagt')
   await shot('flyttet til fri dag')
 
   await cardOn(page, d1).getByRole('button', { name: `Mere for ${shortDate(d1)}`, exact: true }).click()
   await page.getByRole('dialog', { name: `Mere for ${shortDate(d1)}` }).getByRole('button', { name: 'Skub en dag' }).click()
   await settled(page)
   const [d3, d5] = [addDays(today, 3), addDays(today, 5)]
-  await expect(cardOn(page, d1)).toContainText('Ingen middag')
+  await expect(cardOn(page, d1)).toContainText('Intet planlagt')
   await expect.poll(() => dishName(page, d4)).toBe(start[d1])
   await expect.poll(() => dishName(page, d5)).toBe(start[d0])
   expect(await dishName(page, d0)).toBe(start[d2])
@@ -135,7 +162,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await cardOn(page, d4).getByRole('button', { name: `Mere for ${shortDate(d4)}`, exact: true }).click()
   await page.getByRole('dialog', { name: `Mere for ${shortDate(d4)}` }).getByRole('button', { name: 'Fjern middagen' }).click()
   await settled(page)
-  await expect(cardOn(page, d4)).toContainText('Ingen middag')
+  await expect(cardOn(page, d4)).toContainText('Intet planlagt')
   await shot('middag fjernet')
 
   await page.getByRole('button', { name: `Tilføj middag ${shortDate(d4)}`, exact: true }).click()
@@ -308,6 +335,7 @@ test('C15 tonight, after dinner and past days follow the dinner time', async ({ 
   await expect(cardOn(page, today)).not.toHaveClass(/\btonight\b/)
   await expect(cardOn(page, today).getByRole('button', { name: /^Byt / })).toHaveCount(0)
   await expect(cardOn(page, today).getByRole('button', { name: 'Bedøm' })).toBeVisible()
+  await expect(page.locator('.plan-rated')).toHaveText('0 af 1 bedømt')
   await shot('graa efter spisetid')
 
   await page.clock.setFixedTime(copenhagenAt(addDays(today, 1), '12:00'))

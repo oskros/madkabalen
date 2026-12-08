@@ -1,8 +1,10 @@
+import { parseDayHash } from '../supabase/functions/_shared/links'
+
 export type PushMessage = { title: string; body?: string; url: string; tag?: string }
 
 const APP_HASH = /^#(madplan|lister)(\/[\w-]+)?$/
 
-export const safeHash = (h: unknown): string => (typeof h === 'string' && APP_HASH.test(h) ? h : '#madplan')
+export const safeHash = (h: unknown): string => (typeof h === 'string' && (APP_HASH.test(h) || parseDayHash(h)) ? h : '#madplan')
 
 export function pushMessage(text: string | undefined): PushMessage {
   try {

@@ -86,7 +86,7 @@ Totals: 148 features in 14 areas. 121 are fully testable, 19 partly, 8 not at al
 | C8 | Drag to another day | Grip on a card (mouse or touch) | Others shift; screen reader text; refused drops say why | `useDinnerDrag`, `reorderMoves` | | yes (mouse on desktop, touch on phone) |
 | C9 | Tilbehør | "+ Tilbehør", "×" (Fjern tilbehør), recipe sheet "Nyt tilbehør", "Hele dagen" | Side added, removed or swapped; vegetarian main gets a vegetarian side | `plan_candidates meal_type=side` | Side diet must follow the main (fixed in 0.15) | yes |
 | C10 | Tilføj dag | "Tilføj dag" above or below the days | Adds the evening before or after; disabled with reason when it is past or in another plan | `freeDayBefore` | | yes |
-| C11 | Gap | "Ingen middag" day: "Tilføj" or "Fjern" | Adds a dinner there, or closes the gap so later dinners move up | `closeGap` | | yes |
+| C11 | Gap | "Intet planlagt" day: "Tilføj" or "Fjern" | Adds a dinner there, or closes the gap so later dinners move up | `closeGap` | | yes |
 | C12 | No dish fits | Strict settings | "Ingen ret passer. Løsn kravene." with "Fjern middagen" | | | yes |
 | C13 | Recipe sheet from a plan | Tap the dish name or "Tilbehør ..." | Tabs "Ret" and "Tilbehør"; draft adds Behold, Ny ret, Hele dagen, Find selv and day actions; "Tilbehør: <navn>" link at the end | `recipeDetail` | | yes |
 | C14 | Refusals | Moves into taken or ready days | Toast: "En af dagene er optaget." and the like | MP409, MP422, MP423 | | yes |

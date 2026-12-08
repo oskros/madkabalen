@@ -25,9 +25,9 @@ import type { ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { useMinute } from './useRatingPrompts'
-import { chunkRows, defaultStart, dinnerRecipeIds, dinnersText, firstDate, isOpenPlan, isReady, lastDate, planRows, ratedCount } from './plans'
+import { chunkRows, defaultStart, dinnerRecipeIds, dinnersText, firstDate, isOpenPlan, isReady, lastDate, planRows, ratedSoFar } from './plans'
 import { CreateSheet } from './CreateSheet'
-import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type OverviewRow } from './planView'
+import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type OverviewRow } from './planView'
 import { freeDayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
@@ -42,8 +42,6 @@ import './madplan.css'
 const DIET_DAY_LABEL: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
-
-export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
@@ -82,8 +80,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     markFromOverview()
     location.hash = planHash(redirect)
   }, [redirect])
-  const [opening, setOpening] = useState<string | null>(null)
-  const created = opening ? open.find((p) => p.id && p.dinners.some((s) => s.date === opening)) : undefined
+  const [opening, setOpening] = useState<{ date: string; existing: Set<string | null> } | null>(null)
+  const created = opening ? open.find((p) => p.id && !opening.existing.has(p.id) && p.dinners.some((s) => s.date === opening.date)) : undefined
   useEffect(() => {
     if (!created?.id) return
     setOpening(null)
@@ -103,7 +101,11 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const [sheet, setSheet] = useState<SheetState>(null)
   useEffect(() => {
     if (!openDinner) return
-    setSheet(openDinner)
+    if ('show' in openDinner) showDay(openDinner.show)
+    else {
+      setSheet(openDinner)
+      showDay('rate' in openDinner ? openDinner.rate : openDinner.day)
+    }
     onOpened?.()
   }, [openDinner])
   const rated = useRef(false)
@@ -272,7 +274,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           onClose={() => setSheet(null)}
           onCreate={(dates, settings, replace) => {
             setSheet(null)
-            setOpening(dates.filter((d) => d >= today).sort()[0] ?? null)
+            const first = dates.filter((d) => d >= today).sort()[0]
+            setOpening(first ? { date: first, existing: new Set(plans.map((p) => p.id)) } : null)
             state.create(dates, settings, replace)
           }}
         />
@@ -519,7 +522,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, today, eaten,
   }
   const chunks = chunkRows(rows, 7)
   const missing = draft ? missingIncludes(plan.dinners, plan.settings.include) : []
-  const { rated, total } = ratedCount({ ...plan, dinners: plan.dinners.filter((s) => s.date < today) })
+  const { rated, total } = ratedSoFar(plan, today, eaten)
   const [said, say] = useTimedValue<string>()
   const { rootRef, drag } = useDinnerDrag(
     draft && !busy && Boolean(plan.id),
@@ -600,7 +603,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, today, eaten,
                 return (
                   <li key={row.date} className={`day gap${dragClass(row.date)}`} data-date={row.date}>
                     <span className="day-num">{dayHeading(row.date)}</span>
-                    <span className="gap-text">Ingen middag</span>
+                    <span className="gap-text">Intet planlagt</span>
                     {draft && row.date >= today && (
                       <span className="gap-tools">
                         <button className="link-btn with-icon gap-add" disabled={busy} aria-label={`Tilføj middag ${shortDate(row.date)}`} onClick={() => onTell(state.addDinner(row.date))}>
@@ -760,7 +763,7 @@ function DinnerCard({ dinner: s, today, eaten, draft, busy, diet, prePrep, thaw,
         )}
         {editable && (
           <span className="day-actions">
-            <button className="icon-btn" aria-pressed={s.kept} title={s.kept ? 'Behold ikke' : 'Behold'} aria-label={s.kept ? `Behold ikke ${label}` : `Behold ${label}`} onClick={() => state.toggleKeep(s.day)}>
+            <button className="icon-btn" aria-pressed={s.kept} title={s.kept ? 'Behold ikke' : 'Behold'} aria-label={s.kept ? `Behold ikke ${label}` : `Behold ${label}`} disabled={busy} onClick={() => state.toggleKeep(s.day)}>
               <Pin />
             </button>
             <button className="icon-btn" title="Find selv" aria-label={`Find en ret til ${label}`} disabled={busy} onClick={() => onPick(s.day)}>

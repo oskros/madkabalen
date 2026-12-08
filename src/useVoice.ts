@@ -3,7 +3,7 @@ import * as api from './api'
 import type { Budget } from './api'
 import { browserVoiceDeps, VoiceInput, voiceSupported } from './voice'
 
-type Handlers = { onText(text: string): void; onError(message: string): void; onBudget(budget: Budget): void }
+type Handlers = { onText(text: string): void; onError(message: string): void; onNothing(): void; onBudget(budget: Budget): void }
 
 export function useVoice(open: boolean, handlers: Handlers) {
   const latest = useRef(handlers)
@@ -24,6 +24,7 @@ export function useVoice(open: boolean, handlers: Handlers) {
     }),
     (text) => latest.current.onText(text),
     (message) => latest.current.onError(message),
+    () => latest.current.onNothing(),
   ))
   const state = useSyncExternalStore(input.subscribe, input.getState)
   const [now, setNow] = useState(0)

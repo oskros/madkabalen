@@ -1,6 +1,7 @@
 import { thawNames, type FishLine } from '../_shared/frozen.ts'
 import { addDays, copenhagenNow, daysBetween, dayNo, fromDayNo, MINUTES_PER_DAY as day, rangeLabel, relativeHeading } from '../_shared/dates.ts'
 import { count, listText } from '../_shared/text.ts'
+import { dayHash } from '../_shared/links.ts'
 
 export const KINDS = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
 export type ReminderKind = (typeof KINDS)[number]
@@ -113,7 +114,9 @@ function thawFor(d: Dinner, lines: ThawLine[], fish: boolean): string[] {
 }
 
 const dishNames = (d: Dinner) => listText(d.dishes.map((x) => x.name))
-const mainName = (d: Dinner) => (d.dishes.find((x) => !x.side) ?? d.dishes[0])?.name ?? 'Aftensmad'
+const mainDish = (d: Dinner): Dish | undefined => d.dishes.find((x) => !x.side) ?? d.dishes[0]
+const mainName = (d: Dinner) => mainDish(d)?.name ?? 'Aftensmad'
+const mainId = (d: Dinner) => mainDish(d)?.id
 
 export function dueReminders(input: Input, now: Date): Reminder[] {
   const t = localMinutes(now)
@@ -125,10 +128,9 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
     const home = input.dinners.filter((d) => d.household_id === p.household_id)
 
     for (const d of home) {
-      const url = `#madplan/${d.date}`
       if (d.status === 'locked' && on('thaw') && due(at(addDays(d.date, -1), THAW_AT), t)) {
         const names = thawFor(d, linesOf.get(d.plan_id) ?? [], p.frozen_fish)
-        if (names.length) out.push({ user_id: p.user_id, kind: 'thaw', ref: d.date, title: `I morgen: ${mainName(d)}`, body: `Tø ${listText(names)} op.`, url, tag: `thaw-${d.date}` })
+        if (names.length) out.push({ user_id: p.user_id, kind: 'thaw', ref: d.date, title: `I morgen: ${mainName(d)}`, body: `Tø ${listText(names)} op.`, url: dayHash({ date: d.date }), tag: `thaw-${d.date}` })
       }
       const cook = cookMinutes(d.dishes)
       const dinnerAt = at(d.date, minutesOf(p.dinner_time))
@@ -143,7 +145,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
             ref: `${d.date}/${x.id}`,
             title: `${whenLabel(d.date, dayOf(when))}: ${x.name}`,
             body: x.pre_prep_note?.trim() || 'Kræver forberedelse.',
-            url,
+            url: dayHash({ date: d.date, recipe: x.id }),
             tag: `prep-${d.date}-${x.id}`,
           })
         }
@@ -155,12 +157,12 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
           ref: d.date,
           title: 'Start madlavningen',
           body: `${dishNames(d)}, klar kl. ${p.dinner_time.replace(':', '.')}`,
-          url,
+          url: dayHash({ date: d.date, recipe: mainId(d) }),
           tag: `cook-${d.date}`,
         })
       }
       if (on('rating') && !d.done.includes(p.user_id) && due(at(d.date, minutesOf(p.dinner_time) + RATING_DELAY), t)) {
-        out.push({ user_id: p.user_id, kind: 'rating', ref: d.date, title: 'Bedøm aftensmaden', body: dishNames(d), url, tag: `rating-${d.date}` })
+        out.push({ user_id: p.user_id, kind: 'rating', ref: d.date, title: 'Bedøm aftensmaden', body: dishNames(d), url: dayHash({ date: d.date, rate: true }), tag: `rating-${d.date}` })
       }
     }
 
@@ -173,7 +175,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
           ref: `${plan.plan_id}/${plan.first}`,
           title: 'I morgen starter madplanen',
           body: plan.rows ? `${count(plan.rows, 'vare', 'varer')} på listen.` : undefined,
-          url: `#madplan/${plan.first}`,
+          url: dayHash({ date: plan.first }),
           tag: `start-${plan.plan_id}`,
         })
       }
@@ -189,7 +191,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
           upto: c.updated_at,
           title: c.told ? `${c.by} ændrede madplanen` : `${c.by} lavede en madplan`,
           body: `${rangeLabel(c.first, c.last)}, ${count(c.dinners, 'middag', 'middage')}`,
-          url: `#madplan/${c.first}`,
+          url: dayHash({ date: c.first }),
           tag: `plan-${c.plan_id}`,
         })
       }
@@ -215,16 +217,20 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
   return out
 }
 
+const DINNER_KINDS: ReminderKind[] = ['thaw', 'prep', 'cook', 'rating']
+
 /** Reminders for the same dinner that fall due together arrive as one notification. */
 export function bundles(reminders: Reminder[]): Reminder[][] {
   const groups = new Map<string, Reminder[]>()
   for (const x of reminders) {
-    const k = `${x.user_id}|${x.url}`
+    const k = `${x.user_id}|${DINNER_KINDS.includes(x.kind) ? x.ref.slice(0, 10) : x.url}`
     groups.set(k, [...(groups.get(k) ?? []), x])
   }
   return [...groups.values()]
 }
 
-export const merge = (g: Reminder[]): Reminder => (g.length === 1 ? g[0] : { ...g[0], body: g.map((x) => x.body).filter(Boolean).join('\n') })
+/** A bundle that names a dish opens that dish. */
+export const merge = (g: Reminder[]): Reminder =>
+  g.length === 1 ? g[0] : { ...g[0], body: g.map((x) => x.body).filter(Boolean).join('\n'), url: (g.find((x) => x.kind === 'prep' || x.kind === 'cook') ?? g[0]).url }
 
 export const bundle = (reminders: Reminder[]): Reminder[] => bundles(reminders).map(merge)

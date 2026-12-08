@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { BackCloses } from './Sheet'
 import * as api from './api'
+import { userMessage } from './errors'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange } from './api'
 import { Arrow, ChefHat, Clock, Close, Mic, NewChat, Send, Stop } from './icons'
@@ -187,6 +188,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const [sending, setSending] = useState(false)
   const [status, setStatus] = useState('Tænker…')
   const [error, setError] = useState<string | null>(null)
+  const [unheard, setUnheard] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -220,7 +222,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         atBottom.current = true
         setMessages(m)
       })
-      .catch((e) => live && !loaded && setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => live && !loaded && setError(userMessage(e)))
     return () => {
       live = false
     }
@@ -233,7 +235,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
 
   useLayoutEffect(() => {
     if (atBottom.current) list.current?.scrollTo({ top: list.current.scrollHeight })
-  }, [messages, sending, status, open, error])
+  }, [messages, sending, status, open, error, unheard])
 
   useLayoutEffect(() => {
     const el = field.current
@@ -264,6 +266,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       if (window.matchMedia('(hover: hover)').matches) field.current?.focus()
     },
     onError: setError,
+    onNothing: () => setUnheard(true),
     onBudget: setBudget,
   })
   const listening = voice.state.kind !== 'idle'
@@ -285,7 +288,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     } catch (e) {
       setMessages((m) => (m ?? []).filter((x) => x.id !== mine.id))
       setText(message)
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
       if (e instanceof api.ChatError && e.budget) setBudget(e.budget)
       setSending(false)
       return
@@ -294,7 +297,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     try {
       await onChanged(res.changes)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
     }
     setMessages((m) => [
       ...(m ?? []),
@@ -312,7 +315,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       await api.startFreshChat()
     } catch (e) {
       setMessages((m) => [...before, ...(m ?? [])])
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
     }
   }
 
@@ -400,7 +403,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                       onShowList(c.list_id)
                     }} />
                     : <SettingCard key={`s-${n}`} change={c} household={household} busy={busy || sending} onUndo={() => {
-                      onUndoSetting(c).catch((e) => setError(e instanceof Error ? e.message : String(e)))
+                      onUndoSetting(c).catch((e) => setError(userMessage(e)))
                     }} onShow={() => {
                       close()
                       onShowSettings()
@@ -414,6 +417,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           <p className="chat-status" role="status"><span className="chat-pulse" aria-hidden="true" />{status}</p>
         )}
         {error && <p className="error chat-error">{error}</p>}
+        {unheard && !error && <p className="chat-hint" role="status">Hørte ikke noget.</p>}
       </div>
 
       {spent && !error && <p className="chat-spent">Sous har fri resten af dagen. Prøv igen i morgen.</p>}
@@ -434,7 +438,10 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           disabled={sending || spent}
           aria-label="Besked til Sous"
           placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setUnheard(false)
+            setText(e.target.value)
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
@@ -466,6 +473,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                 return
               }
               setError(null)
+              setUnheard(false)
               voice.input.start()
             }}
           >

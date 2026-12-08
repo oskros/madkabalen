@@ -11,7 +11,8 @@
   --on-beet: #ffffff;
   --beet-soft: #f5dfe9;
   --kale: #3e6b48;
-  --saffron: #8f6212; --saffron-soft: #f5e6c4; --on-saffron: #fff;
+  --saffron: #835a11; --saffron-soft: #f5e6c4; --on-saffron: #fff;
+  --toast-action: var(--bar-active);
   --danger: #a33a24;
   --alert: #e0322b;
   --on-accent: #fff;
@@ -64,6 +65,7 @@
     --bar-active: #e0679a;
     --kale: #8cc497;
     --saffron: #e3b45a; --saffron-soft: #3a2e14; --on-saffron: #2a1c05;
+    --toast-action: #b22460;
     --danger: #f08a73;
     --on-accent: #0b1210;
     --selected: #9fd8aa;
@@ -92,6 +94,7 @@ button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; border-radius: 4px; }
+.bar :focus-visible { outline-color: var(--bar-active); }
 
 .app {
   position: relative;
@@ -556,7 +559,7 @@ html { scrollbar-gutter: stable; }
 }
 .chat-fab-label { display: none; }
 .chat-fab svg { width: 36px; height: 36px; }
-.chat-fab:focus-visible { outline: 3px solid color-mix(in srgb, var(--beet) 45%, transparent); outline-offset: 3px; }
+.chat-fab:focus-visible { outline: 3px solid var(--beet); outline-offset: 3px; }
 .chat-panel {
   --kb: 0px; --vvh: 100dvh;
   --chat-r: 22px;
@@ -697,9 +700,13 @@ html { scrollbar-gutter: stable; }
   100% { box-shadow: 0 0 0 3px transparent; }
 }
 .app:has(.chat-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 168px); }
+html:has(.chat-fab) { scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 160px); }
+@media (min-width: 760px) { body:has(.chat-fab) { scroll-padding-bottom: 96px; } }
 body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) { display: none; }
 @media (max-width: 759px) {
+  body:has(.chat-fab):not(:has(.add-fab)) .toast { bottom: calc(env(safe-area-inset-bottom) + 160px); }
   body:has(.add-fab) .chat-fab { bottom: calc(env(safe-area-inset-bottom) + 156px); }
+  html:has(.add-fab):has(.chat-fab) { scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 224px); }
   body:has(.add-fab.raised) .chat-fab { bottom: calc(env(safe-area-inset-bottom) + 216px); }
   .app:has(.chat-fab):has(.add-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 232px); }
 }
@@ -841,7 +848,8 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
   animation: toast-in 200ms ease-out;
 }
 .toast span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.toast button { border: 0; background: none; color: var(--bar-active); font-weight: 700; padding: 10px 14px; border-radius: 999px; }
+.toast button { border: 0; background: none; color: var(--toast-action); font-weight: 700; padding: 10px 14px; border-radius: 999px; }
+.toast button:focus-visible { outline-color: var(--toast-action); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
 
 .info-pop {

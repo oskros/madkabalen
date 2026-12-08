@@ -70,8 +70,8 @@ export function categoryOf(r: Recipe): Category {
   return proteinsOf(r)[0]
 }
 
-const DIET_CATEGORY: Record<Diet, Category> = { veg: 'vegetarian', vegan: 'vegan', pesc: 'fish' }
+const DIET_CATEGORIES: Record<Diet, Category[]> = { veg: ['vegetarian', 'vegan'], vegan: ['vegan'], pesc: ['fish'] }
 
 export function dietDiffers(diet: Diet | undefined, category: Category): boolean {
-  return diet !== undefined && DIET_CATEGORY[diet] !== category
+  return diet !== undefined && !DIET_CATEGORIES[diet].includes(category)
 }

@@ -12,11 +12,11 @@ import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NewsSheet, useNews } from './News'
-import { Madplan, type ChatPlanReport, type DinnerRequest } from './Madplan'
+import { Madplan, type ChatPlanReport } from './Madplan'
 import { Chat } from './Chat'
 import { useOpenRecipe } from './chatBus'
 import { RecipeSheet } from './RecipeSheet'
-import { planHash } from './planView'
+import { dayLanding, planForDate, planHash, type DinnerRequest } from './planView'
 import type { Recipe } from './types'
 import { useRatingPrompts } from './useRatingPrompts'
 import { needsRating } from './ratingPrompt'
@@ -26,17 +26,18 @@ import type { Dinner } from './types'
 import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { isOpenPlan } from './plans'
-import { dayNo, today as todayIn } from './dates'
+import { today as todayIn } from './dates'
 import { listHash, parseHash, PLAN_LIST, rememberPage, type Route } from './route'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
 import { useChatOff } from './chatPref'
+import { cachedOrFetch, householdKey } from './offlineStart'
 
 function applyHash(): Route {
   const r = parseHash(location.hash)
   if (r.replace) history.replaceState(null, '', r.replace)
-  rememberPage(r.tab, r.replace ?? (location.hash || `#${r.tab}`))
+  if (!r.day) rememberPage(r.tab, r.replace ?? (location.hash || `#${r.tab}`))
   return r
 }
 
@@ -70,12 +71,19 @@ function SignedIn({ userId }: { userId: string }) {
   const [household, setHousehold] = useState<Household | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
-    api.myHousehold().then(setHousehold).catch((e) => {
+    cachedOrFetch(householdKey(userId), api.myHousehold).then((h) => {
+      setHousehold(h)
+      setError(null)
+    }).catch((e) => {
       console.error(e)
       setError(String(e))
     })
-  }, [])
-  useEffect(load, [load])
+  }, [userId])
+  useEffect(() => {
+    load()
+    window.addEventListener('online', load)
+    return () => window.removeEventListener('online', load)
+  }, [load])
 
   if (error) return <main className="app center"><p className="error">Kunne ikke hente familien. Prøv igen.</p></main>
   if (household === undefined) return null
@@ -137,8 +145,11 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const ratings = useRatingPrompts(household.dinner_time, state.plans)
   const [openDinner, setOpenDinner] = useState<DinnerRequest | null>(null)
   useEffect(() => {
-    if (route.date) setOpenDinner({ day: dayNo(route.date), tab: 'main' })
-  }, [route])
+    if (!route.day || !state.loaded) return
+    const hit = planForDate(state.plans, route.day.date)
+    if (hit) setOpenDinner(dayLanding(hit.dinner, route.day))
+    location.replace(hit ? planHash(hit.plan.id) : '#madplan')
+  }, [route, state.loaded])
   const [rating, setRating] = useState<Dinner | null>(null)
   const openRating = ({ dinner }: { dinner: Dinner }) => {
     setShowNotifs(false)
@@ -176,7 +187,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     <DraftScope.Provider value={draftScope}>
     <main className="app wide">
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
+      {tab === 'madplan' && !route.day && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <SettingsPage household={household} onChange={reload} onNews={openNews} />}

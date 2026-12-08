@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
+import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
@@ -8,6 +9,7 @@ import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, dinnerRecipeIds, sortPlans, sortDinners } from './plans'
 import { supabase } from './supabase'
+import { cachedOrFetch, plansKey } from './offlineStart'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 
 const CONTEXT_DAYS = 14
@@ -22,6 +24,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   const avoidKey = poolKeyParts.join('|')
   const seen = useRef<Set<string>>(new Set())
   const lastSave = useRef(0)
+  const freezerSaves = useRef(new Map<string, Promise<void>>())
   const plansRef = useRef(plans)
   plansRef.current = plans
 
@@ -48,16 +51,16 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   const load = useCallback(async () => {
-    const loadedPlans = sortPlans(await api.loadPlans(addDays(todayIn(), -CONTEXT_DAYS))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
+    const loadedPlans = sortPlans(await cachedOrFetch(plansKey(userId), () => api.loadPlans(addDays(todayIn(), -CONTEXT_DAYS)))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
     for (const p of loadedPlans) remember(p.dinners)
     plansRef.current = loadedPlans
     setPlans(loadedPlans)
     setLoaded(true)
-  }, [groups.join('|')])
+  }, [userId, groups.join('|')])
 
   useEffect(() => {
     load().catch((e) => {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
       setLoaded(true)
     })
   }, [load])
@@ -71,8 +74,10 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       .channel(`user:${userId}:plans`, { config: { private: true } })
       .on('broadcast', { event: 'change' }, reloadIfRemote)
     supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe())
+    window.addEventListener('online', reloadIfRemote)
     return () => {
       live = false
+      window.removeEventListener('online', reloadIfRemote)
       supabase.removeChannel(channel)
     }
   }, [userId, load])
@@ -94,17 +99,19 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     }
   }, [load])
 
+  const running = useRef(0)
   const run = useCallback(async (fn: () => Promise<void>) => {
+    running.current++
     setBusy(true)
     setError(null)
     try {
       await fn()
       return true
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
       return false
     } finally {
-      setBusy(false)
+      if (--running.current === 0) setBusy(false)
     }
   }, [])
 
@@ -115,6 +122,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   const planOf = (day: number) => plansRef.current.find((p) => p.dinners.some((s) => s.day === day)) ?? null
   const byId = (id: string) => plansRef.current.find((p) => p.id === id) ?? null
+  const latest = (plan: Plan) => (plan.id && byId(plan.id)) || plan
   const around = (plan: Plan) => contextFor(plansRef.current, plan.dinners.map((s) => s.date), plan.id)
   const isPastDay = (day: number) => day < dayNo(todayIn())
 
@@ -176,7 +184,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       const { out: dinners } = await retryFresh(plan.settings, (p) => reshuffleDay(plan.dinners, day, p, plan.settings, seen.current, context), (dinners) => !dinners.find((s) => s.day === day)?.main)
       remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, dinners })
+      await persist({ ...latest(plan), dinners })
     })
   }
 
@@ -189,7 +197,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       if (dinners === plan.dinners) throw new Error(part === 'main' ? 'Fandt ikke en anden ret.' : hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
       remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, dinners })
+      await persist({ ...latest(plan), dinners })
     })
   }
 
@@ -279,7 +287,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   const toggleKeep = (day: number) => {
     const plan = planOf(day)
-    return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, kept: !s.kept } : s)) }))
+    return plan && !running.current && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, kept: !s.kept } : s)) }))
   }
 
   const sideFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe) =>
@@ -317,12 +325,17 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     plansRef.current = plansRef.current.map((p) => (p.id === planId ? { ...p, freezer: keys } : p))
     setPlans(plansRef.current)
     lastSave.current = Date.now()
-    try {
-      await api.saveFreezer(planId, keys)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      await load().catch(() => {})
-    }
+    const save = (freezerSaves.current.get(planId) ?? Promise.resolve()).then(async () => {
+      try {
+        await api.saveFreezer(planId, keys)
+        lastSave.current = Date.now()
+      } catch (e) {
+        setError(userMessage(e))
+        await load().catch(() => {})
+      }
+    })
+    freezerSaves.current.set(planId, save)
+    await save
   }
 
   const afterChat = async (planId: string, changes: api.ChatChange[]) => {

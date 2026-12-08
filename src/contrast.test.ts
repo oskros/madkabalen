@@ -1,0 +1,68 @@
+import { describe, expect, it } from 'vitest'
+import styles from './styles.css?raw'
+import madplan from './madplan.css?raw'
+
+type Theme = Record<string, string>
+
+function tokens(block: string): Theme {
+  const out: Theme = {}
+  for (const m of block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{3,6})\b/gi)) out[m[1]] = m[2]
+  return out
+}
+
+const LIGHT = tokens(styles.slice(0, styles.indexOf('@media (prefers-color-scheme: dark)')))
+const DARK = { ...LIGHT, ...tokens(styles.slice(styles.indexOf('@media (prefers-color-scheme: dark)'), styles.indexOf('* { box-sizing'))) }
+
+const rgb = (hex: string) => {
+  const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1)
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16))
+}
+const mix = (a: string, b: string, p: number) =>
+  '#' + rgb(a).map((v, i) => Math.round(v * p + rgb(b)[i] * (1 - p)).toString(16).padStart(2, '0')).join('')
+const lum = (hex: string) => {
+  const [r, g, b] = rgb(hex).map((v) => {
+    const c = v / 255
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+  })
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+const ratio = (a: string, b: string) => {
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x)
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+const TEXT = 4.5
+const UI = 3
+
+describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (name, t) => {
+  const pastBg = mix(t.raised, t.paper, 0.6)
+  const pastInk = name === 'light' ? t.muted : mix(t.muted, t.paper, 0.8)
+
+  it.each([
+    ['toast Fortryd on toast', t['toast-action'] ?? t['bar-active'], t.ink, TEXT],
+    ['Sous chip text on chip', t.saffron, t['saffron-soft'], TEXT],
+    ['past-day text on past card', pastInk, pastBg, TEXT],
+    ['focus ring on page', t.beet, t.paper, UI],
+    ['focus ring on card', t.beet, t.raised, UI],
+    ['tab bar focus ring on bar', t['bar-active'], t.bar, UI],
+    ['Spørg Sous focus ring on page', t.saffron, t.paper, UI],
+  ])('%s', (_, fg, bg, min) => {
+    expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
+  })
+})
+
+describe('rules the ratios above rely on', () => {
+  it('toast actions and their focus ring use --toast-action', () => {
+    expect(styles).toMatch(/\.toast button \{[^}]*color: var\(--toast-action\)/)
+    expect(styles).toMatch(/\.toast button:focus-visible \{ outline-color: var\(--toast-action\); \}/)
+  })
+  it('the tab bar focus ring uses --bar-active', () => {
+    expect(styles).toContain('.bar :focus-visible { outline-color: var(--bar-active); }')
+  })
+  it('focus rings are never see-through mixes', () => {
+    expect(styles).not.toMatch(/outline: \d+px solid color-mix\([^)]*transparent\)/)
+  })
+  it('past days keep their text opaque', () => {
+    expect(madplan).not.toMatch(/\.day\.past[^{]*\{[^}]*opacity/)
+  })
+})

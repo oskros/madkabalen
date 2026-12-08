@@ -94,6 +94,10 @@ export function ratedCount(plan: Plan): { rated: number; total: number } {
   return { rated: mains.filter((s) => !needsRating(s)).length, total: mains.length }
 }
 
+/** The dinners up to now: tonight's counts once it is past dinner time, as its card then asks for a rating. */
+export const ratedSoFar = (plan: Plan, today: string, eaten: boolean) =>
+  ratedCount({ ...plan, dinners: plan.dinners.filter((s) => s.date < today || (s.date === today && eaten)) })
+
 export const dinnersText = (n: number) => count(n, 'middag', 'middage')
 
 
