@@ -18,6 +18,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
 - Sous-knappen er let hævet i stedet for at have et gult skær.
 - Infobokse er cremefarvede.
+- Hold skærmen tændt sidder ved Spørg Sous.
 - Allergier står under Madplan i indstillinger, mellem Kost og Ekskluderede ingredienser.
 - Klokken er større og tydeligere, og antallet af nye notifikationer står på den.
 - Nyheder er bredere og lettere at læse på computer.
@@ -43,7 +44,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Rettet
 - Hurtigt i aften viser flere retter igen.
-- Hold skærmen tændt står det rigtige sted på computer.
 - Kortet for i aften beholder farven for rettens type.
 - Tastaturet skjuler ikke længere forslag.
 - Nye forslag fejler ikke, når familien har mange madplaner.
