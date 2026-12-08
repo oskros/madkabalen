@@ -10,6 +10,8 @@ declare module 'node:fs' {
   export function writeFileSync(path: string, data: string, options?: { mode?: number }): void
   export function appendFileSync(path: string, data: string): void
   export function mkdirSync(path: string, options?: { recursive?: boolean }): void
+  export function readdirSync(path: string): string[]
+  export function rmSync(path: string, options?: { recursive?: boolean; force?: boolean }): void
 }
 
 declare module 'node:path' {

@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "e2e": "tsc -p e2e && playwright test"
+    "e2e": "tsc -p e2e && playwright test",
+    "plan-quality": "vitest run --config e2e/plan-quality/vitest.config.ts"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",

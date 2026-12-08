@@ -36,13 +36,39 @@ Each agent writes its specs, runs `npx tsc -p e2e` and its own files with `npx p
 
 ## Review layer
 
-Three reviewers run after the specs, each on a narrow brief, each returning findings in the report format below.
+Four reviewers run after the specs, each on a narrow brief, each returning findings in the report format below.
 
 **Design review (two agents: phone, desktop).** Input: `e2e-output/shots/manifest.jsonl` and the PNGs for its size class in light and dark, `src/styles.css` (the tokens: `--paper`, `--raised`, `--ink`, `--muted`, `--line`, `--beet`, `--kale`, `--saffron`, `--danger`, the radii and shadows, and the dark overrides), and the copy rules in AGENTS.md. Each looks for: text below contrast in either theme; colours that are not tokens; text cut off, overflowing or wrapping badly (long dish names, Danish compounds); controls overlapping the tab bar, the bell, the Sous button or the phone keyboard area; misaligned grids and uneven spacing; light and dark differing in more than colour; copy that breaks the rules (long, explaining, "du", em dashes, all caps). Those checks are the floor. Each reviewer then critiques every screen as a senior product designer: hierarchy, grid and alignment (shared right edges for the bell and Sous), max width and margins on desktop (is desktop just stretched phone?), density and rhythm, affordance (do buttons look raised and tappable?), consistency of radii, shadows and icon sizes, typography scale, empty states, how horizontal shelves and scroll edges end, plain lists that look flat next to Indkøb, settings controls that look heavy or repetitive, and character as a family cooking app. Each finding names the screenshot and proposes a fix, with 2-3 alternatives where the choice is open. A full pass is expected to return 20 or more substantive findings.
 
 **Data review (one agent).** Input: the probe results from this run against `probes/BASELINE.md`, the observed JSON from the specs and the household settings each spec used. It checks that every dish shown fits the settings in force (time, diet, allergies, excluded ingredients, hidden dishes, sources); that "Hurtigt i aften" has 12 dishes, each at most 30 minutes in total and without pre-prep; that grocery lines match the recipes' ingredients for the household's portions; and it reads the recipe sheets and cards that were shot for the problems the probes describe (names, times, cut lines). Any probe count that rose since the baseline is a finding. It also checks the source links of every recipe the UI showed with a HEAD request, paced at one per second, from a script in oar_configs (`probes.py --links`), since a link check over all 30,000 recipes per run is too slow and impolite to the sites.
 
+**Plan quality review (one agent).** Input: `e2e-output/plans/*.json` and `summary.md` from the plan quality layer below. The agent reads as a demanding home cook and food editor: it skims every plan and reads at least 60 closely, then scores each dimension of the rubric from 1 to 5 and quotes plan files and dates as evidence:
+
+1. **Interest and variety.** Would a family look forward to the week, or is it beige? Same format (pasta, sandwich, pizza, omelet) or cuisine on most nights or on consecutive nights; the same dish twice.
+2. **Balance.** Protein classes across the week (fish, poultry, pork, red meat, vegetarian), vegetables, a starch on most nights, heavy and light nights mixed.
+3. **Weeknight realism.** Total time and pre-prep against the time setting; with no limit, roasts and multi-hour braises on a Monday; recipes for 10.
+4. **Side and main pairing.** The side suits the main by cuisine and role (starch, cooked vegetable, salad, bread); no doubling (potatoes with a potato dish, pasta with pasta); no side for a complete one-pot meal in "Efter behov"; no sauce, dressing, condiment or meat salad offered as the side; a plain fish or meat main gets a starch or vegetable it can be eaten with.
+5. **Odd picks.** Desserts, drinks, baby food, breakfast and lunch dishes, components ("Marinade", "Dressing", "Sauce") as a main.
+6. **Season.** Dishes that need produce out of season in the plan's month (asparagus, strawberries, melon, new potatoes in December), and whether in-season produce shows up.
+7. **Settings hold.** Diet days (planned and as the plan screen labels them), avoid lists, include lists, time limit.
+
+Each finding is traced to its cause in `src/planner.ts`, `plan_candidates` (oar_configs `alembic/versions/`) or the catalogue data, with a fix that uses stored data (meal type, dish type, main protein, diet facts, season tables, a stored classification) or planner logic, never matching on dish names. Data that is missing gets a proposal for a one-off classification pass whose output is stored for review before it is used.
+
 **Spec review (orchestrator).** Failed and flaky tests with their trace, and the page errors the fixtures attached.
+
+## Plan quality layer
+
+`e2e/plan-quality/generate.ts` generates about 150 plans through the app's own code path (`loadPools` with the `plan_candidates` RPC as e2e-1, then `fillPlan`, with the one retry `usePlans.create` makes) and saves none of them. `e2e/plan-quality/matrix.ts` holds the settings: 3, 5 and 7 days; no, 1, 2 and all vegetarian days; vegan and pescetarian days; no limit, 30 and 45 minutes; "Hver dag" sides; avoid lists (svampe, fisk, kylling); include lists; family mixes; and six repeats of five settings to measure variety. Plans start on a fixed Monday (`PLAN_QUALITY_START`, default 2026-12-14).
+
+```bash
+npm run plan-quality                          # fetch pools and generate, about a minute
+PLAN_QUALITY_REPLAY=1 npm run plan-quality    # rerun the planner on the saved pools, no network for pools
+PLAN_QUALITY_ONLY='^00[1-9]-' npm run plan-quality
+```
+
+`plan_candidates` orders with `random()` on the server and cannot be seeded, so a fetch is not reproducible. Every fetched pool is saved to `e2e-output/plans/pools/`, and replay reruns the planner on them, which is deterministic. Each plan is written to `e2e-output/plans/<id>.json`: settings, the household's standing rules, pool sizes and per dinner the planned diet, the diet the plan screen shows, and main and side with source, times, pre-prep, meal type, needs_side, main protein, proteins, heroes, diet flags, dish type, tags, season hits and ingredients. `e2e-output/plans/summary.md` holds the stats in `stats.ts`: protein and hero repetition, dish type repetition, the cuisine tags (the catalogue has no cuisine field, so this measures coverage), time spread and limits, sides on complete mains and mains without a needed side, meat sides, overlap across repeated runs, source concentration and the rule violations.
+
+Assertions are only for clear-cut rules (`violations` in `stats.ts`): a main or side that breaks the planned diet day, a dish marked vegetarian whose main protein is meat or fish, an avoided ingredient, a missing include, a dish twice in one plan, a wrong meal type, a side on a complete main under "Efter behov", a meat side with a vegetarian main and the wrong number of diet days. Taste stays with the review. One known bug is reported but does not fail the run: the plan screen's `planDiets` relabels diet days on the finished plan by the main alone, so a "fisk" or "vegansk" label can land on a day whose side breaks it (`KNOWN_LABEL_BUG`); drop the filter once that is fixed. The run is read-only: it signs in as e2e-1, calls only `plan_candidates` and selects on `households` and `recipes`, and writes nothing to the database.
 
 ## Report format
 
@@ -68,6 +94,10 @@ Commit <sha> on <branch>. Backup <file>. Run <minutes> min. Sous <$cost>. Wipe: 
 ## Probes
 | Probe | Baseline | Now | Change |
 
+## Plan quality
+| Dimension | Score 1-5 | Evidence |
+<verdict, then the rule violations and stats from e2e-output/plans/summary.md, then findings in the format above with plan file and date as evidence>
+
 ## Not covered
 <feature ids skipped this run and why>
 ```
@@ -81,7 +111,8 @@ Severity: **blocker** (wrong data shown to a family, for example a dish their di
 1. `bash <backup script>`, which dumps the live public schema to `/home/oar/backups/madplan/`. The skill does not go on without a fresh backup file.
 2. `npm run e2e` (type-check, global setup with its wipe, all specs, teardown with the cost line and the wipe).
 3. The probes through the oar_configs runner, saved to `e2e-output/probes.json`.
-4. The three reviewers, in parallel.
-5. The report, and a read-only check that the test household holds no plans, lists, reviews or chat messages and exactly the two users.
+4. `npm run plan-quality`, the plan quality layer.
+5. The four reviewers, in parallel.
+6. The report, and a read-only check that the test household holds no plans, lists, reviews or chat messages and exactly the two users.
 
 `npm run e2e` alone runs only step 2.
