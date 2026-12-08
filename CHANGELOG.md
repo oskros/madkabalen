@@ -30,6 +30,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Timeglasset står ved den ret, der skal forberedes, og forberedelsen står øverst i opskriften.
 - Aftenens ret gråtones to timer efter spisetid.
 - Påmindelser til samme middag på samme tid kommer som én notifikation.
+- Påmindelser og tallet på app-ikonet forsvinder, når du åbner appen.
 - Efter jeres kost hedder nu Skjul fravalgt kost.
 - Hurtigt i aften viser kun retter, der er på bordet inden for 30 min, uden forberedelse i forvejen.
 - Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.

@@ -7,13 +7,17 @@ import App from './App'
 import { safeHash } from './pushMessage'
 import { HOUR_MS } from './dates'
 import { joinCodeIn, takeJoinCode } from './invite'
+import { clearDelivered } from './delivered'
 
 registerSW({
   immediate: true,
   onRegisteredSW(_url, registration) {
     if (!registration) return
+    void clearDelivered(registration)
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') registration.update()
+      if (document.visibilityState !== 'visible') return
+      registration.update()
+      void clearDelivered(registration)
     })
     setInterval(() => registration.update(), HOUR_MS)
   },
