@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter fra gastromad.dk og gastromand.dk.
 
 ### Ændret
+- Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.
 - Kun basisvarer som salt, peber, olie, smør, mel og sukker har flueben på forhånd.
 - På computer står logo og navn nederst til venstre.
 - Logoet står over navnet ved login.
@@ -18,6 +19,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
 - Sous-knappen er let hævet i stedet for at have et gult skær.
 - Infobokse er cremefarvede.
+- Hold skærmen tændt sidder ved Spørg Sous.
 - Allergier står under Madplan i indstillinger, mellem Kost og Ekskluderede ingredienser.
 - Klokken er større og tydeligere, og antallet af nye notifikationer står på den.
 - Nyheder er bredere og lettere at læse på computer.
@@ -42,6 +44,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter, hvis side er væk, linker ikke længere til den.
 
 ### Rettet
+- Hurtigt i aften viser flere retter igen.
 - Kortet for i aften beholder farven for rettens type.
 - Tastaturet skjuler ikke længere forslag.
 - Nye forslag fejler ikke, når familien har mange madplaner.

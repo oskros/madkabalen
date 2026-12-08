@@ -68,11 +68,16 @@
   body:has(.sheet.pop) .chat-fab { display: inline-flex; z-index: 21; }
 }
 
-.wake-row {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  margin: 0 0 18px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius-m);
-  font-size: 0.92rem; cursor: pointer;
+.ask-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.wake-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 0 0 4px; margin-block: -4px;
+  font-size: 0.88rem; font-weight: 600; white-space: nowrap; cursor: pointer;
 }
+.wake-toggle .switch { width: 40px; height: 24px; border-radius: 12px; }
+.wake-toggle .switch::after { width: 18px; height: 18px; }
+.wake-toggle .switch:checked::after { transform: translateX(16px); }
 @media (min-width: 760px) {
-  .wake-row { max-width: 24rem; }
+  .ask-group { flex-direction: column; align-items: flex-start; }
+  .wake-toggle { min-height: 36px; margin-block: 0; }
+  .recipe-body > .pre-prep { grid-column: 1 / -1; margin: 0; }
 }
