@@ -19,6 +19,7 @@
 .days.dated + .days.dated { margin-top: 12px; }
 .day.tonight { border-color: var(--kale); box-shadow: 0 0 0 1px var(--kale); }
 .day.tonight .day-num { color: var(--kale); font-weight: 750; }
+@media (min-width: 760px) { .day.tonight { border-top-color: var(--cat-edge); } }
 .day.past .dish, .day.past .side { color: color-mix(in srgb, var(--muted) 80%, var(--paper)); }
 .day.past :is(.day-top, .dish-meta, .side-plus) { opacity: 0.55; }
 .day.past .cat-badges { filter: saturate(0.4); }
