@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
 import type { Past } from './addSearch'
 import type { Plan } from './api'
-import { mergePatches, newList, parseInput, planLines, reconcile, releasablePendingIds, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
+import { mergePatches, newList, parseInput, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
 import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
@@ -304,9 +304,10 @@ async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean>
   if (res.error) throw new Error(res.error.message)
   const existing = res.data as ListItem[]
   if (!wanted) {
-    const ids = releasablePendingIds(planId, existing)
-    if (ids.length) await supabase.from('list_items').delete().in('id', ids)
-    return ids.length > 0
+    const { remove, keep } = releasePending(planId, existing)
+    if (remove.length) await supabase.from('list_items').delete().in('id', remove)
+    if (keep.length) await supabase.from('list_items').update({ pending: false }).in('id', keep)
+    return remove.length + keep.length > 0
   }
   const r = reconcile(planId, wanted, existing)
   if (r.remove.length) await supabase.from('list_items').delete().in('id', r.remove)
@@ -323,6 +324,14 @@ async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean>
   return r.insert.length + r.update.length + r.remove.length > 0
 }
 
+const feeding = new Map<string, Promise<unknown>>()
+
+function feedInTurn(planId: string, wanted: PlanLine[] | null): Promise<boolean> {
+  const next = (feeding.get(planId) ?? Promise.resolve()).catch(() => {}).then(() => feed(planId, wanted))
+  feeding.set(planId, next)
+  return next
+}
+
 type FeedSource = { items: Item[]; dishOf: Map<number, string>; frozen: Set<string>; loaded: boolean }
 
 export function usePlanFeed(plan: Plan, { items, dishOf, frozen, loaded }: FeedSource, onChange: () => void) {
@@ -336,6 +345,6 @@ export function usePlanFeed(plan: Plan, { items, dishOf, frozen, loaded }: FeedS
   changed.current = onChange
   useEffect(() => {
     if (!planId || (ready && !wanted)) return
-    feed(planId, wanted).then((c) => c && changed.current()).catch((e) => console.error(e))
+    feedInTurn(planId, wanted).then((c) => c && changed.current()).catch((e) => console.error(e))
   }, [planId, ready, signature])
 }

@@ -66,6 +66,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fejl vises på dansk, og Opskrifter prøver igen, hvis søgningen tager for lang tid.
 - Chat med Sous slået til eller fra lige efter åbning bliver ved.
 - Indstillinger viser straks et tidspunkt, Sous har ændret.
+- Madplanen forbliver klar, når en ret byttes lige før Madplanen er klar.
+- En ret byttet lige før Madplanen er klar får sine varer på Indkøb, uden den gamle rets varer.
+- Redigér madplanen tager madplanens nye varer af Indkøb.
+- Kød fra fryseren valgt i gennemgangen gemmes, også når varerne hentes langsomt.
+- Flere hurtige valg under Fra fryseren gemmes alle.
+- Egne varer lægges sammen med madplanens: 5 stk, ikke 2 + 3 stk.
 
 ## 0.15.0 - 2026-12-07
 
