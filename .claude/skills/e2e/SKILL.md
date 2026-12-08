@@ -44,7 +44,7 @@ Compare each count with `e2e/probes/BASELINE.md`. A rise is a finding; a fall sh
 
 Three subagents in parallel, each given its PLAN.md brief and told to return findings in the report format with evidence paths:
 
-- **Design, phone** and **design, desktop**: `e2e-output/shots/manifest.jsonl` filtered to their size class, the PNGs in light and dark, `src/styles.css`, the copy rules in `AGENTS.md`. Cite WCAG contrast ratios.
+- **Design, phone** and **design, desktop**: `e2e-output/shots/manifest.jsonl` filtered to their size class, the PNGs in light and dark, `src/styles.css`, the copy rules in `AGENTS.md`. They load the `frontend-design:frontend-design` skill and run the full designer critique in PLAN.md, not only the contrast and overlap checks; each finding carries a proposal.
 - **Data**: `e2e-output/observed/<project>/*.json`, `e2e-output/probes.json` against the baseline, the settings each spec set. Classify each finding as a mapping bug in our code (name the file) or a source-data issue (name the host and ids).
 
 Load time is in `e2e-output/observed/{phone,desktop}-light/cold-load.json` (browser-side ms from navigation start, median of 3 cold loads of `#opskrifter`, cache cleared, service worker blocked).
