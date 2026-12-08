@@ -1,0 +1,319 @@
+import type { Page, Route } from '@playwright/test'
+import { expect, test } from './fixtures'
+import { accounts, signIn, wipe } from './accounts'
+import { observe } from './observe'
+
+test.beforeAll(wipe)
+test.beforeEach(({}, info) => {
+  test.skip(info.project.name !== 'desktop-light', 'Sous runs in desktop-light only, to keep the model spend small')
+})
+
+const ANSWER_MS = 90_000
+
+const tab = (page: Page, name: string) => page.locator('nav.tabs').getByRole('link', { name, exact: true })
+const sous = (page: Page) => page.getByRole('dialog', { name: 'Sous' })
+const field = (page: Page) => sous(page).getByRole('textbox', { name: 'Besked til Sous' })
+const sendButton = (page: Page) => sous(page).getByRole('button', { name: 'Send til Sous' })
+const answers = (page: Page) => sous(page).locator('.chat-msg.assistant')
+const lastAnswer = (page: Page) => answers(page).last()
+
+async function openSous(page: Page) {
+  await page.locator('button.chat-fab').click()
+  await expect(sous(page)).toBeVisible()
+  await expect(sous(page).getByText('Henter samtalen…')).toHaveCount(0)
+}
+
+async function closeSous(page: Page) {
+  await sous(page).getByRole('button', { name: 'Luk' }).click()
+  await expect(sous(page)).toBeHidden()
+}
+
+async function ask(page: Page, text: string) {
+  const before = await answers(page).count()
+  await field(page).fill(text)
+  await field(page).press('Enter')
+  await expect(answers(page)).toHaveCount(before + 1, { timeout: ANSWER_MS })
+  await expect(sous(page).locator('.chat-error')).toHaveCount(0)
+  const reply = (await lastAnswer(page).locator('p').first().innerText()).trim()
+  expect(reply.length).toBeGreaterThan(0)
+  return reply
+}
+
+async function makePlan(page: Page) {
+  await tab(page, 'Madplan').click()
+  await page.getByRole('button', { name: /^Ny madplan/ }).first().click()
+  const sheet = page.getByRole('dialog', { name: 'Ny madplan' })
+  await expect(sheet).toBeVisible()
+  await sheet.getByRole('button', { name: 'Lav madplan' }).click()
+  await expect(sheet).toBeHidden()
+  const dish = page.locator('li.day button.dish').first()
+  await expect(dish).toBeVisible({ timeout: 30_000 })
+  return dish
+}
+
+type Row = { id: string; name: string }
+async function recipeFromExplore(page: Page): Promise<Row> {
+  const seen: Promise<Row | null>[] = []
+  page.on('response', (r) => {
+    if (!r.url().includes('/rest/v1/') || !r.ok()) return
+    seen.push(r.json().then((rows) => {
+      const row = Array.isArray(rows) ? rows.find((x) => typeof x?.id === 'string' && typeof x?.name === 'string' && 'source_url' in x) : null
+      return row ? { id: row.id, name: row.name } : null
+    }, () => null))
+  })
+  await tab(page, 'Opskrifter').click()
+  await expect(page.locator('.recipe-card').first()).toBeVisible()
+  const row = (await Promise.all(seen)).find(Boolean)
+  if (!row) throw new Error('No recipe rows seen on Opskrifter')
+  return row
+}
+
+const done = (reply: string, changes: unknown[] = []) => (route: Route) =>
+  route.fulfill({
+    status: 200,
+    contentType: 'application/x-ndjson',
+    body: `${JSON.stringify({ type: 'status', text: 'Tænker…' })}\n${JSON.stringify({ type: 'done', reply, changes, budget: { spent: 1000, budget: 200000 } })}\n`,
+  })
+
+test('Spørg Sous on a recipe answers about it and blocks a second send while answering', async ({ page, openApp, shot }) => {
+  await openApp()
+  await tab(page, 'Opskrifter').click()
+  await page.locator('.recipe-card').first().click()
+  const sheet = page.locator('.recipe-sheet[role="dialog"]')
+  await expect(sheet).toBeVisible()
+  const recipe = (await sheet.getByRole('heading', { level: 2 }).innerText()).trim()
+  await sheet.getByRole('button', { name: 'Spørg Sous' }).click()
+
+  await expect(sous(page)).toBeVisible()
+  await expect(sous(page).getByRole('heading', { name: 'Sous' })).toBeVisible()
+  await expect(sous(page).locator('.chat-where')).toHaveText(recipe)
+  await expect(sous(page).getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()
+  const chips = await sous(page).locator('.chat-chips .chip').allInnerTexts()
+  observe('recipe chips', chips)
+  expect(chips.length).toBeGreaterThan(0)
+  await expect(field(page)).toBeFocused()
+  await shot('Sous on a recipe')
+
+  await field(page).fill('Hvilke ingredienser skal jeg bruge?')
+  await field(page).press('Enter')
+  await expect(sous(page).getByRole('status')).toBeVisible()
+  await expect(field(page)).toBeDisabled()
+  await expect(sendButton(page)).toBeDisabled()
+  await shot('Sous answering, field locked')
+  await sendButton(page).click({ force: true })
+
+  await expect(answers(page)).toHaveCount(1, { timeout: ANSWER_MS })
+  await expect(sous(page).locator('.chat-msg.user')).toHaveCount(1)
+  await expect(field(page)).toBeEnabled()
+  await expect(sous(page).locator('.chat-error')).toHaveCount(0)
+  const reply = (await lastAnswer(page).innerText()).trim()
+  observe('recipe answer', [{ recipe, reply }])
+  expect(reply.length).toBeGreaterThan(0)
+  await expect(sous(page).locator('.chat-budget')).toHaveText(/^\d+ % tilbage i dag$/)
+  await shot('recipe answer')
+})
+
+test('Sous swaps a dinner in the draft plan and Fortryd puts it back, then the card says Madplan slettet', async ({ page, openApp, shot }) => {
+  await openApp()
+  const dish = await makePlan(page)
+  const before = (await dish.innerText()).trim()
+  await shot('draft plan')
+
+  await openSous(page)
+  await expect(sous(page).locator('.chat-where')).toHaveText('Madplan')
+  await expect(field(page)).toHaveAttribute('placeholder', 'Skriv hvad der skal ændres…')
+  const reply = await ask(page, 'Byt aftensmaden ud med en anden ret.')
+  observe('swap reply', [{ before, reply }])
+  const card = lastAnswer(page).locator('.change-card')
+  await expect(card).toHaveCount(1)
+  await expect(card.locator('s')).toHaveText(before)
+  const to = (await card.locator('.change-to').innerText()).trim()
+  await expect(card.getByRole('button', { name: 'Fortryd' })).toBeEnabled()
+  await shot('swap card')
+  await closeSous(page)
+
+  await expect(dish).toHaveText(to)
+  expect(to).not.toBe(before)
+  observe('swap', [{ before, after: to, reply }])
+  await shot('plan after swap')
+
+  await openSous(page)
+  await lastAnswer(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(lastAnswer(page).locator('.change-card').getByText('Fortrudt')).toBeVisible()
+  await shot('swap undone')
+  await closeSous(page)
+  await expect(dish).toHaveText(before)
+
+  await page.getByRole('button', { name: 'Slet madplanen' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Slet madplanen' }).click()
+  await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('nav.tabs')).toBeVisible()
+  await openSous(page)
+  await expect(sous(page).locator('.change-card.gone').getByText('Madplan slettet')).toBeVisible()
+  await shot('card after plan deleted')
+})
+
+test('Sous refuses to rename the family; the conversation follows across tabs and stays private', async ({ page, second, openApp, shot, shotSecond }) => {
+  await openApp()
+  await tab(page, 'Indstillinger').click()
+  await openSous(page)
+  await expect(sous(page).locator('.chat-where')).toHaveText('Indstillinger')
+  const reply = await ask(page, 'Skift familienavnet til Pizzabanden.')
+  observe('refused rename', [{ reply }])
+  await expect(lastAnswer(page).locator('.change-card')).toHaveCount(0)
+  await shot('rename refused')
+  await closeSous(page)
+  await page.reload()
+  await tab(page, 'Indstillinger').click()
+  await expect(page.getByRole('textbox', { name: 'Familienavn' })).toHaveValue('E2E')
+
+  await tab(page, 'Lister').click()
+  await openSous(page)
+  await expect(sous(page).locator('.chat-where')).toHaveText(/^(Lister|Indkøb)$/)
+  await expect(sous(page).locator('.chat-msg.user').last()).toContainText('Skift familienavnet til Pizzabanden.')
+  await expect(sous(page).getByText('Hej, jeg er Sous, din souschef.')).toHaveCount(0)
+  observe('history', [{ userMessages: await sous(page).locator('.chat-msg.user').count() }])
+  await shot('history on Lister')
+
+  await openApp(second)
+  await openSous(second)
+  await expect(sous(second).getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()
+  await expect(sous(second).locator('.chat-msg')).toHaveCount(0)
+  await shotSecond('empty history for e2e-2')
+})
+
+test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', async ({ page, openApp, shot }) => {
+  await openApp()
+  await tab(page, 'Indstillinger').click()
+  await expect(page.locator('#dinner-time')).toHaveValue('18:00')
+  await openSous(page)
+  const reply = await ask(page, 'Vi spiser kl. 18.30. Tilføj også mælk til Indkøb.')
+  const cards = lastAnswer(page).locator('.change-card')
+  observe('setting and list cards, as first drawn', [{ reply, cards: await cards.allInnerTexts() }])
+  const setting = cards.filter({ hasText: '18.30' })
+  const list = cards.filter({ hasText: /mælk/i })
+  await expect(setting).toHaveCount(1)
+  await expect(setting.locator('s')).toHaveText('18.00')
+  await expect(setting.getByRole('button', { name: 'Fortryd' })).toBeVisible()
+  await expect(list).toHaveCount(1)
+  await expect(list).toContainText('Indkøb')
+  await expect(list.getByRole('button', { name: 'Fortryd' })).toBeVisible()
+  await shot('setting and list cards')
+  await closeSous(page)
+
+  await page.reload()
+  await tab(page, 'Indstillinger').click()
+  await expect(page.locator('#dinner-time')).toHaveValue('18:30')
+  await openSous(page)
+  await setting.getByRole('button', { name: 'Fortryd' }).click()
+  await expect(setting.getByText('Fortrudt')).toBeVisible()
+  await shot('setting undone')
+  await closeSous(page)
+  await page.reload()
+  await tab(page, 'Indstillinger').click()
+  await expect(page.locator('#dinner-time')).toHaveValue('18:00')
+
+  await tab(page, 'Lister').click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Indkøb' })).toBeVisible()
+  await expect(page.locator('main').getByText(/^mælk$/i).first()).toBeVisible()
+  await shot('milk on Indkøb')
+})
+
+test('Indstillinger shows a setting Sous just changed without a reload', async ({ page, openApp, shot }) => {
+  test.fail(true, 'App bug: the Vi spiser kl. select keeps its first value (useState) after Sous changes dinner_time and the household reloads')
+  const { client } = await signIn('e2e-1')
+  await page.route('**/functions/v1/chat', async (route) => {
+    const { error } = await client.from('households').update({ dinner_time: '18:30' }).eq('id', accounts().household_id)
+    if (error) throw new Error(error.message)
+    await done('Vi spiser nu kl. 18.30.', [{ kind: 'setting', field: 'dinner_time', label: 'Vi spiser kl.', from: '18:00', to: '18:30' }])(route)
+  })
+  try {
+    await openApp()
+    await tab(page, 'Indstillinger').click()
+    await expect(page.locator('#dinner-time')).toHaveValue('18:00')
+    await openSous(page)
+    await field(page).fill('Vi spiser kl. 18.30')
+    await field(page).press('Enter')
+    await expect(lastAnswer(page).locator('.change-card').getByRole('button', { name: 'Fortryd' })).toBeVisible()
+    await closeSous(page)
+    await shot('settings after Sous change')
+    await expect(page.locator('#dinner-time')).toHaveValue('18:30')
+  } finally {
+    await client.from('households').update({ dinner_time: '18:00' }).eq('id', accounts().household_id)
+  }
+})
+
+test('a recipe card in an answer opens the recipe', async ({ page, openApp, shot }) => {
+  await openApp()
+  const recipe = await recipeFromExplore(page)
+  await page.route('**/functions/v1/chat', done('Prøv denne.', [{ kind: 'recipe', id: recipe.id, name: recipe.name, minutes: 30, host: 'eksempel.dk' }]))
+  await openSous(page)
+  await field(page).fill('Noget med laks')
+  await field(page).press('Enter')
+  const card = lastAnswer(page).locator('.chat-recipe')
+  await expect(card).toHaveCount(1)
+  await shot('recipe card in answer')
+  await card.click()
+  await expect(sous(page)).toBeHidden()
+  await expect(page.locator('.recipe-sheet[role="dialog"]')).toBeVisible()
+  observe('opened from chat', [recipe])
+  await shot('recipe opened from chat')
+})
+
+test('a failed answer shows the error and gives the text back', async ({ page, openApp, shot }) => {
+  await openApp()
+  await page.route('**/functions/v1/chat', (route) => route.abort('failed'))
+  await openSous(page)
+  await field(page).fill('Hvad skal vi have i dag?')
+  await field(page).press('Enter')
+  await expect(sous(page).getByText('Sous svarede ikke. Prøv igen.')).toBeVisible()
+  await expect(field(page)).toHaveValue('Hvad skal vi have i dag?')
+  await shot('no answer')
+})
+
+test('the server refuses a second answer at a time with Sous svarer allerede', async ({ page, openApp, shot }) => {
+  await openApp()
+  await page.route('**/functions/v1/chat', (route) => route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ error: 'Sous svarer allerede.' }) }))
+  await openSous(page)
+  await field(page).fill('Hej')
+  await field(page).press('Enter')
+  await expect(sous(page).getByText('Sous svarer allerede.')).toBeVisible()
+  await expect(field(page)).toHaveValue('Hej')
+  await shot('already answering')
+})
+
+test('a spent budget gives Sous the rest of the day off', async ({ page, openApp, shot }) => {
+  await page.route('**/rest/v1/rpc/my_llm_budget', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ spent_micro_usd: 200000, budget_micro_usd: 200000 }]) }))
+  await openApp()
+  await openSous(page)
+  await expect(sous(page).getByText('Sous har fri resten af dagen. Prøv igen i morgen.')).toBeVisible()
+  await expect(field(page)).toBeDisabled()
+  await expect(field(page)).toHaveAttribute('placeholder', 'Prøv igen i morgen')
+  await shot('budget spent')
+})
+
+test('Chat med Sous off hides the button on every tab for this person only', async ({ page, second, openApp, shot }) => {
+  await openApp()
+  await tab(page, 'Indstillinger').click()
+  const toggle = page.getByRole('switch', { name: 'Chat med Sous' })
+  await expect(toggle).toBeChecked()
+  const saved = page.waitForResponse((r) => r.url().includes('/rest/v1/person_prefs') && r.request().method() === 'POST')
+  await toggle.click()
+  const res = await saved
+  observe('chat_off save', [{ status: res.status(), body: (await res.text()).slice(0, 300) }])
+  await expect(toggle).not.toBeChecked()
+  expect(res.ok()).toBe(true)
+  for (const name of ['Madplan', 'Lister', 'Opskrifter', 'Indstillinger']) {
+    await tab(page, name).click()
+    await expect(page.locator('button.chat-fab')).toHaveCount(0)
+  }
+  await shot('Sous off')
+
+  await openApp(second)
+  await expect(second.locator('button.chat-fab')).toBeVisible()
+
+  await toggle.click()
+  await expect(toggle).toBeChecked()
+  await expect(page.locator('button.chat-fab')).toBeVisible()
+})
