@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { accounts, signIn, wipe } from './accounts'
+import { reload, trackWrites } from './network'
 import { observe } from './observe'
 
 test.beforeAll(wipe)
@@ -184,6 +185,7 @@ test('Sous refuses to rename the family; the conversation follows across tabs an
 })
 
 test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', async ({ page, openApp, shot }) => {
+  const writesDone = trackWrites(page)
   await openApp()
   await tab(page, 'Indstillinger').click()
   await expect(page.locator('#dinner-time')).toHaveValue('18:00')
@@ -202,7 +204,8 @@ test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', a
   await shot('setting and list cards')
   await closeSous(page)
 
-  await page.reload()
+  await writesDone()
+  await reload(page)
   await tab(page, 'Indstillinger').click()
   await expect(page.locator('#dinner-time')).toHaveValue('18:30')
   await openSous(page)
@@ -210,7 +213,8 @@ test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', a
   await expect(setting.getByText('Fortrudt')).toBeVisible()
   await shot('setting undone')
   await closeSous(page)
-  await page.reload()
+  await writesDone()
+  await reload(page)
   await tab(page, 'Indstillinger').click()
   await expect(page.locator('#dinner-time')).toHaveValue('18:00')
 

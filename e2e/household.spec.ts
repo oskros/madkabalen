@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { wipe } from './accounts'
+import { trackWrites } from './network'
 import { observe } from './observe'
 import { shooter } from './shots'
 
@@ -113,6 +114,7 @@ test('renaming the family shows to the other member, and Gem only shows when cha
 })
 
 test('Hvem spiser med changes the portions', async ({ page, openApp, shot }) => {
+  const writesDone = trackWrites(page)
   await openApp()
   await openSettings(page)
   const portions = familySection(page).locator('.portions')
@@ -131,6 +133,7 @@ test('Hvem spiser med changes the portions', async ({ page, openApp, shot }) => 
   await page.getByRole('button', { name: 'Fjern barn 1' }).click()
   await page.getByRole('button', { name: 'Færre voksne' }).click()
   await expect(portions).toHaveText('2 portioner')
+  await writesDone()
   await page.reload()
   await openSettings(page)
   await expect(familySection(page).locator('.portions')).toHaveText('2 portioner')

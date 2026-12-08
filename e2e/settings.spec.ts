@@ -243,10 +243,12 @@ test('a failed save says so and puts the value back', async ({ page, openApp, sh
 })
 
 test('Chat med Sous off hides the Sous button for this person', async ({ page, openApp, shot }) => {
+  const prefsRead = page.waitForResponse((r) => r.url().includes('/person_prefs?select=chat_off'))
   await openApp()
   await goTab(page, 'Indstillinger')
   const fab = page.locator('.chat-fab')
   await expect(fab).toBeVisible()
+  await prefsRead
   const sw = page.getByRole('switch', { name: 'Chat med Sous' })
   await sw.click()
   await expect(sw).not.toBeChecked()

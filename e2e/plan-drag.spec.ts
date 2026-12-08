@@ -51,6 +51,7 @@ test('C8 dragging a dinner onto a later day shifts the others and persists', asy
 
   const from = cardOn(page, today)
   const onto = cardOn(page, addDays(today, 2))
+  const saved = page.waitForResponse((r) => r.url().endsWith('/rpc/save_plan_dinners') && r.ok())
   if (info.project.use.hasTouch) {
     await touchDrag(page, from, onto)
   } else {
@@ -68,6 +69,7 @@ test('C8 dragging a dinner onto a later day shifts the others and persists', asy
   await shot('sluppet')
   observe('after drag', await readCards(page))
 
+  await saved
   await reloadPlans(page)
   await waitForDinners(page, dates)
   expect(await dishName(page, addDays(today, 2))).toBe(start[today])
