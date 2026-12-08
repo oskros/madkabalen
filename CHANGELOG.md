@@ -44,6 +44,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous viser ikke opskrifter, I har skjult eller fravalgt kilden for.
 - Log ud spørger først, hvis noget ikke er gemt, og sletter ugemte ændringer og kladder.
 - Opskrifter, hvis side er væk, linker ikke længere til den.
+- En ekskluderet ingrediens dækker også dens udskæringer og fond: kylling udelukker kyllingebryst og kyllingefond, fars al hakket kød.
+- Ekskluderet koriander udelukker ikke korianderfrø og stødt koriander.
+- Hakket kød står samlet under Fars på indkøbslisten.
+- Retter, der skal stå i dagevis, viser fx "Start 10 dage før" i stedet for tusindvis af minutter.
 
 ### Rettet
 - Hurtigt i aften viser flere retter igen.
@@ -55,6 +59,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous forstår de samme mængder som listerne, fx 2 net løg.
 - Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
 - Fejlbeskeder fra chatten kalder assistenten Sous.
+- Svampe, kål, bær og ost (alle slags) fanger også kejserhat, bøgehat, pak choy, ribs og friskost.
+- Babymad og desserter foreslås ikke som aftensmad.
+- Ribs i opskrifter er bær, ikke ribben.
+- Retter til 10 portioner købes ind til jeres antal, og navnet starter ikke med "Til 10 portioner:".
+- Salt og peber giver både salt og peber på indkøbslisten.
+- Krydderurter i potte står i potter, og friske krydderurter ligger under Frugt og grønt.
 
 ## 0.15.0 - 2026-12-07
 
