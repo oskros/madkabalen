@@ -34,3 +34,16 @@ To release:
 ## Ingredient changes: carry shopping-list lines along
 
 Shopping-list lines from a locked madplan are matched to the plan by ingredient key. A migration that changes which ingredient a recipe line maps to (new ingredient, moved alias, merge) must rekey the `list_items` of plans that are still running, keeping `checked_at`, `have_at` and `pending`. Otherwise the app drops lines people marked as had and asks about them again as new.
+
+## Guards: keep them in place
+
+These protect other households' data and the shared budget. A change that touches one of them must keep the rule, and a new feature of the same kind needs the same guard.
+
+- **Live sync is private Broadcast.** Lists and plans sync over the private topics `user:<uid>:lists` and `user:<uid>:plans`, filled by the `*_broadcast` triggers in the database. Do not use `postgres_changes` or add tables to the `supabase_realtime` publication. A table that needs live sync gets a broadcast trigger and a client handler. `broadcast_list_change()` repeats the visibility rule of `shopping_lists` and `list_items` (household members; a private list only its creator), so a change to that rule must change both. Wrap large data migrations on these tables in `disable trigger` / `enable trigger`.
+- **Sous admission.** `begin_llm_request` runs before any context query and returns 0, or -1 to -4 (off, global cap, personal budget, already answering). Every 0 is followed by exactly one `end_llm_request`, before the final stream event. Request logic lives in `supabase/functions/chat/handler.ts` with a test in `src/chatHandler.test.ts`.
+- **Sous writing tools.** Removing an allergy, a diet rule or an excluded ingredient needs the person's own message to name it, and writing to a shared list after reading a private one needs the list named (`AppEnv.asked`). A new writing tool needs the same kind of gate. Tool errors are per-tool results; never leave a write without its undo card. Cards never show recipes the household hid or whose source it turned off.
+- **Content Security Policy.** Built in `vite.config.ts` with exact paths. A new asset path, a Supabase API other than rest, auth, functions and realtime, or a new origin needs a CSP change. Never load third-party scripts. A local `vite preview` needs `VITE_APP_ORIGIN=http://localhost:4173`.
+- **Client storage.** New per-household or per-user `localStorage` keys go in the `forgetLists` pattern in `src/listSync.ts`, so sign-out clears them; anything holding unsent work also counts in `hasUnsent`. Hash routes accept ids only from `[A-Za-z0-9_-]`. The app does not render inside a frame.
+- **Invites.** Links use `#join=CODE` (`?join=` still accepted). The code waits in sessionStorage `madplan-join` and never goes into the OAuth `redirectTo`.
+- **Database side** (migrations in the private oar_configs repo): new tables get no grants by default, so a migration grants explicitly and enables row-level security; `recipes` is readable column by column, so `select('*')` on it fails and a new column needs a grant; write ceilings raise `MP413`; `recipes.source_dead` hides a dead source link while `source_url` stays.
+- **Edge function imports** are pinned to exact versions; the Supabase CLI ignores `deno.lock`. CI (`ci.yml`) runs tsc and vitest on every pull request, which Dependabot security updates rely on.
