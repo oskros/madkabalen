@@ -1,11 +1,32 @@
 import { describe, expect, it } from 'vitest'
 import type { UserDb } from '../supabase/functions/chat/handler'
-import { handleVoice, isVoicePath, TRANSCRIBE_MODEL, TRANSCRIBE_URL, VOICE_MAX_BYTES, voiceCost, type VoiceDeps } from '../supabase/functions/chat/voice'
+import { BASE_KEYWORDS, handleVoice, isVoicePath, keywords, KEYWORDS_CHARS_MAX, KEYWORDS_MAX, TRANSCRIBE_MODEL, TRANSCRIBE_URL, VOICE_MAX_BYTES, voiceCost, type VoiceDeps } from '../supabase/functions/chat/voice'
 
 type Call = { fn: string; args?: Record<string, unknown> }
+type Tables = Record<string, { data: unknown; error: unknown }>
 
-function setup(opts: { started?: number; key?: string | null; openai?: Response | Error; household?: string | null } = {}) {
+const TABLES: Tables = {
+  list_items: { data: [{ name: 'Pebernødder' }, { name: 'løg' }, { name: ' pebernødder ' }, { name: null }], error: null },
+  plan_slots: { data: [{ main_id: 'r1', side_id: 'r2' }, { main_id: 'r1', side_id: null }], error: null },
+  recipes: { data: [{ name: 'Tærte med porrer' }, { name: 'Rødkålssalat' }], error: null },
+}
+
+function query(result: { data: unknown; error: unknown }, log: string[], table: string) {
+  const q: Record<string, unknown> = {
+    then: (ok: (v: unknown) => unknown, bad?: (e: unknown) => unknown) => Promise.resolve(result).then(ok, bad),
+  }
+  for (const m of ['select', 'order', 'limit', 'in', 'eq', 'is']) {
+    q[m] = (...args: unknown[]) => {
+      log.push(`${table}.${m}(${JSON.stringify(args)})`)
+      return q
+    }
+  }
+  return q
+}
+
+function setup(opts: { started?: number; key?: string | null; openai?: Response | Error; household?: string | null; tables?: Tables } = {}) {
   const calls: Call[] = []
+  const reads: string[] = []
   const sent: { url: string; form: FormData; auth: string }[] = []
   const rpc = async (fn: string, args?: Record<string, unknown>) => {
     calls.push({ fn, args })
@@ -14,22 +35,27 @@ function setup(opts: { started?: number; key?: string | null; openai?: Response 
     if (fn === 'my_llm_budget') return { data: [{ spent_micro_usd: 600, budget_micro_usd: 100000 }], error: null }
     return { data: null, error: null }
   }
-  const from = () => {
-    throw new Error('no table reads')
+  const tables = { ...TABLES, ...opts.tables }
+  const from = (table: string) => {
+    calls.push({ fn: `from:${table}` })
+    return query(tables[table] ?? { data: null, error: { code: 'x' } }, reads, table)
+  }
+  const adminFrom = () => {
+    throw new Error('no admin table reads')
   }
   const userDb = { from, rpc, auth: { getUser: async () => ({ data: { user: { id: 'u1' } }, error: null }) } } as unknown as UserDb
   const logs: unknown[][] = []
   const deps: VoiceDeps = {
-    clients: () => ({ userDb, adminDb: { from, rpc } }),
+    clients: () => ({ userDb, adminDb: { from: adminFrom, rpc } }),
     openaiKey: opts.key === null ? undefined : (opts.key ?? 'sk-test'),
     fetch: async (url, init) => {
       sent.push({ url: String(url), form: init?.body as FormData, auth: new Headers(init?.headers).get('Authorization') ?? '' })
       if (opts.openai instanceof Error) throw opts.openai
-      return opts.openai ?? new Response(JSON.stringify({ text: ' To løg og en pakke fløde. ', usage: { type: 'tokens', input_tokens: 50, output_tokens: 9 } }))
+      return opts.openai ?? new Response(JSON.stringify({ text: ' To løg og en pakke fløde. ', usage: { type: 'duration', seconds: 5 } }))
     },
     logError: (...a) => void logs.push(a),
   }
-  return { calls, sent, deps, logs, fns: () => calls.map((c) => c.fn) }
+  return { calls, reads, sent, deps, logs, fns: () => calls.map((c) => c.fn).filter((f) => !f.startsWith('from:')) }
 }
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
@@ -61,17 +87,39 @@ describe('voice route', () => {
     expect(await res.json()).toEqual({ text: 'To løg og en pakke fløde.', budget: { spent: 600, budget: 100000 } })
     expect(s.fns()).toEqual(['my_household', 'begin_llm_request', 'record_llm_usage', 'my_llm_budget', 'end_llm_request'])
     expect(s.calls.find((c) => c.fn === 'record_llm_usage')?.args).toEqual({
-      p_user: 'u1', p_household: 'h1', p_input: 0, p_output: 0, p_cache_read: 0, p_cache_write: 0, p_cost: 500,
+      p_user: 'u1', p_household: 'h1', p_input: 0, p_output: 0, p_cache_read: 0, p_cache_write: 0, p_cost: 375,
     })
     const [call] = s.sent
     expect(call.url).toBe(TRANSCRIBE_URL)
     expect(call.auth).toBe('Bearer sk-test')
     expect(call.form.get('model')).toBe(TRANSCRIBE_MODEL)
-    expect(call.form.get('language')).toBe('da')
+    expect(call.form.getAll('languages[]')).toEqual(['da'])
     expect(String(call.form.get('prompt'))).toMatch(/indkøbsliste/)
+    const words = call.form.getAll('keywords[]')
+    expect(words.slice(0, BASE_KEYWORDS.length)).toEqual(BASE_KEYWORDS)
+    expect(words.slice(BASE_KEYWORDS.length)).toEqual(['Tærte med porrer', 'Rødkålssalat'])
     const file = call.form.get('file') as File
     expect(file.name).toBe('tale.webm')
     expect(file.size).toBe(2000)
+  })
+
+  it('hints the household\'s own list items and planned dishes, read as the member after admission', async () => {
+    const s = setup({ tables: { list_items: { data: [{ name: 'Kanelstænger' }, { name: 'kanelstænger' }, { name: 'Løg' }], error: null } } })
+    await handleVoice(post(), json, s.deps)
+    const order = s.calls.map((c) => c.fn)
+    expect(order.indexOf('from:list_items')).toBeGreaterThan(order.indexOf('begin_llm_request'))
+    expect(s.reads).toContain('recipes.in(["id",["r1","r2"]])')
+    const words = s.sent[0].form.getAll('keywords[]')
+    expect(words.filter((w) => String(w).toLowerCase() === 'kanelstænger')).toEqual(['Kanelstænger'])
+    expect(words.filter((w) => String(w).toLowerCase() === 'løg')).toEqual(['løg'])
+  })
+
+  it('still transcribes with the base hints when household words cannot be read', async () => {
+    const s = setup({ tables: { list_items: { data: null, error: { code: '42501', message: 'Pebernødder' } } } })
+    const res = await handleVoice(post(), json, s.deps)
+    expect(res.status).toBe(200)
+    expect(s.sent[0].form.getAll('keywords[]')).toEqual(BASE_KEYWORDS)
+    expect(JSON.stringify(s.logs)).not.toMatch(/Pebernødder/)
   })
 
   it('names the file after the iOS recording format', async () => {
@@ -150,14 +198,30 @@ describe('voice route', () => {
   })
 })
 
+describe('voice hints', () => {
+  it('keeps the first spelling of each word and drops blanks and long names', () => {
+    expect(keywords(['Løg', ' løg ', '', 'x'.repeat(61)], ['LØG', 'Gulerødder  og  ærter', 7])).toEqual(['Løg', 'Gulerødder og ærter'])
+  })
+
+  it('stays within the count and length caps, base words first', () => {
+    const many = Array.from({ length: 500 }, (_, i) => `vare ${i}`)
+    const words = keywords(BASE_KEYWORDS, many)
+    expect(words.length).toBeLessThanOrEqual(KEYWORDS_MAX)
+    expect(words.join('').length).toBeLessThanOrEqual(KEYWORDS_CHARS_MAX)
+    expect(words.slice(0, BASE_KEYWORDS.length)).toEqual(BASE_KEYWORDS)
+    const long = Array.from({ length: 100 }, (_, i) => `${'langt navn '.repeat(5)}${i}`)
+    expect(keywords(long).join('').length).toBeLessThanOrEqual(KEYWORDS_CHARS_MAX)
+  })
+})
+
 describe('voice cost', () => {
-  it('is $0.006 a minute, by whole seconds, at least one', () => {
-    expect(voiceCost(60, 1000)).toBe(6000)
-    expect(voiceCost(4.2, 1000)).toBe(500)
-    expect(voiceCost(0.1, 10)).toBe(100)
+  it('is $0.0045 a minute, by whole seconds, at least one', () => {
+    expect(voiceCost(60, 1000)).toBe(4500)
+    expect(voiceCost(4.2, 1000)).toBe(375)
+    expect(voiceCost(0.1, 10)).toBe(75)
   })
 
   it('does not trust a short claimed duration for a large file', () => {
-    expect(voiceCost(1, 720_000)).toBe(3000)
+    expect(voiceCost(1, 720_000)).toBe(2250)
   })
 })
