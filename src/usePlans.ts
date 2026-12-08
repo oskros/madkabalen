@@ -4,13 +4,14 @@ import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { fillPlan, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, wantsSide, type Repairs } from './planner'
+import { fillPlan, limitOn, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, wantsSide, withLimit, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, dinnerRecipeIds, sortPlans, sortDinners } from './plans'
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
-import type { Pools, Recipe, PlanSettings, Dinner } from './types'
+import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
+import { totalMinutes } from './recipeText'
 
 const CONTEXT_DAYS = 14
 
@@ -185,6 +186,23 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       remember(dinners)
       markSwapped([day])
       await persist({ ...latest(plan), dinners })
+    })
+  }
+
+  /** A kept dish that fits the new limit stays; otherwise only this evening gets a new dish. */
+  const setDayLimit = (day: number, limit: DayLimit) => {
+    const plan = planOf(day)
+    const dinner = plan?.dinners.find((s) => s.day === day)
+    if (!plan || !dinner || isPastDay(day) || limitOn(plan.settings, dinner.date) === limit) return
+    const settings = { ...plan.settings, limits: withLimit(plan.settings.limits, dinner.date, limit) }
+    if (dinner.kept && dinner.main && (limit === null || totalMinutes(dinner.main) <= limit)) return run(() => persist({ ...latest(plan), settings }))
+    return run(async () => {
+      const context = around(plan)
+      const open = plan.dinners.map((s) => (s.day === day ? { ...s, kept: false } : s))
+      const { out: dinners } = await retryFresh(settings, (p) => reshuffleDay(open, day, p, settings, seen.current, context), (dinners) => !dinners.find((s) => s.day === day)?.main)
+      remember(dinners)
+      markSwapped([day])
+      await persist({ ...latest(plan), settings, dinners })
     })
   }
 
@@ -376,7 +394,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped,
-    create, shuffle, shuffleRest, toggleKeep, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setDayLimit, toggleKeep, setMain, shufflePart, removeSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

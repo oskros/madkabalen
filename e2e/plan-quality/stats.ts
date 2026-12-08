@@ -77,6 +77,9 @@ const CUISINE_TAGS: Record<string, string> = {
 }
 const cuisinesOf = (d: Dish) => [...new Set(d.tags.map((t) => CUISINE_TAGS[t]).filter(Boolean))]
 
+/** The matrix sets one limit on every evening, or none. */
+const maxLimit = (s: PlanSettings): number | null => Object.values(s.limits ?? {})[0] ?? null
+
 function countBy(xs: string[]): Record<string, number> {
   const out: Record<string, number> = {}
   for (const x of xs) out[x] = (out[x] ?? 0) + 1
@@ -87,7 +90,7 @@ const repeats = (xs: string[]) => [...new Set(xs.filter((x, i) => xs.indexOf(x) 
 
 export function planStats(p: PlanRecord): Stats {
   const mains = p.days.map((d) => d.main).filter((x): x is Dish => x !== null)
-  const limit = p.settings.maxMinutes
+  const limit = maxLimit(p.settings)
   const hosts: Record<string, number> = {}
   for (const d of p.days.flatMap(dishes)) hosts[d.source_host ?? '?'] = (hosts[d.source_host ?? '?'] ?? 0) + 1
   const counted = Object.values(hosts)
@@ -181,7 +184,7 @@ export function summaryMarkdown(records: PlanRecord[]): string {
   const mains = days.map((d) => d.main).filter((x): x is Dish => x !== null)
   const sides = days.map((d) => d.side).filter((x): x is Dish => x !== null)
   const needs = days.filter((d) => d.main?.needs_side)
-  const limited = records.filter((r) => r.settings.maxMinutes)
+  const limited = records.filter((r) => maxLimit(r.settings))
   const limitedMains = limited.flatMap((r) => r.days.map((d) => d.main).filter((x): x is Dish => x !== null))
   const hosts: Record<string, number> = {}
   for (const d of [...mains, ...sides]) hosts[d.source_host ?? '?'] = (hosts[d.source_host ?? '?'] ?? 0) + 1
@@ -249,7 +252,7 @@ ${broken.length ? broken.map((b) => `- ${b}`).join('\n') : 'No diet, avoid, incl
 | Distinct tagged cuisines per plan, mean | ${avg(stats.map((s) => s.cuisines.length))} |
 | Sides with meat or fish | ${pct(sides.filter((x) => !x.is_vegetarian).length, sides.length)} |
 | Sides with no dish_type (no role data) | ${pct(sides.filter((x) => !x.dish_type.length).length, sides.length)} |
-| Mains over 90 min total, no time limit | ${pct(records.filter((r) => !r.settings.maxMinutes).flatMap((r) => r.days).filter((d) => (d.main?.total_minutes ?? 0) > 90).length, records.filter((r) => !r.settings.maxMinutes).flatMap((r) => r.days).length)} |
+| Mains over 90 min total, no time limit | ${pct(records.filter((r) => !maxLimit(r.settings)).flatMap((r) => r.days).filter((d) => (d.main?.total_minutes ?? 0) > 90).length, records.filter((r) => !maxLimit(r.settings)).flatMap((r) => r.days).length)} |
 | Rated dishes picked | ${mains.filter((m) => m.rating !== null).length} |
 
 ## Repeated runs, identical settings

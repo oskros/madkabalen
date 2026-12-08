@@ -5,6 +5,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Vælg tid for hver aften i en ny madplan: tryk på dagen for 30, 45, 60 min eller ingen grænse.
+- Skift en aftens tid under ... ved dagen; kun den aften får en ny ret.
+- Maks tid i indstillinger er starttiden for hver aften i nye madplaner.
 - Nye varer fra madplanen gennemgås i trin: Fra fryseren, Friske varer og Holdbare varer; det, I har, kommer ikke på listen.
 - Kød og fisk fra fryseren huskes at tø op aftenen før og kan rettes under Fra fryseren i madplanen.
 - Opskrifter fra gastromad.dk og gastromand.dk.
@@ -12,6 +15,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
 
 ### Ændret
+- Konfigurér madplan har ikke længere én tidsgrænse for hele planen.
+- Asparges, jordbær, melon og andre friske sæsonvarer foreslås sjældent uden for sæsonen.
 - Tomme dage i madplanen hedder Intet planlagt.
 - Tryk på en påmindelse åbner retten eller dagen, den handler om.
 - Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.

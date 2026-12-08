@@ -2,8 +2,9 @@ import { supabase } from './supabase'
 import { DbError, isTimeout } from './errors'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
-import type { Pools, Recipe, PlanSettings, Dinner } from './types'
+import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
 import { DEFAULT_PLAN_SETTINGS } from './types'
+import { limitsFor } from './planner'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, type RecipeSource } from './sourceCache'
@@ -16,7 +17,7 @@ import { currentConversation, EXCLUDE_MAX, isPlanChange, rowIds, SIDE_MAX_MINUTE
 export type { Budget }
 export { isPlanChange }
 
-export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
+export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string; max_minutes: DayLimit }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the ingredient keys of the meat and fish the household takes from its own freezer for this plan. */
@@ -31,7 +32,7 @@ export function check<T>(res: { data: T; error: { message: string; code?: string
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time').limit(1))
+  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time, max_minutes').limit(1))
   return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? DINNER_DEFAULT).slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
 }
 
@@ -59,7 +60,7 @@ export async function newInviteCode(): Promise<string> {
   return check(await supabase.rpc('new_invite_code'))
 }
 
-export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid_groups' | 'avoid' | 'allergies' | 'source_weights' | 'frozen_fish' | 'dinner_time'>>) {
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid_groups' | 'avoid' | 'allergies' | 'source_weights' | 'frozen_fish' | 'dinner_time' | 'max_minutes'>>) {
   check(await supabase.from('households').update(patch).eq('id', id))
 }
 
@@ -88,16 +89,20 @@ export async function deletePlan(id: string) {
 
 export async function lastPlanSettings(): Promise<PlanSettings> {
   const rows = check(await supabase.from('plans').select('settings').order('created_at', { ascending: false }).limit(1)) as { settings: Partial<PlanSettings> | null }[]
-  return { ...withDefaults(rows[0]?.settings), include: [] }
+  return { ...withDefaults(rows[0]?.settings), include: [], limits: {} }
 }
 
-function withDefaults(saved: Partial<PlanSettings> | null | undefined, dinners?: number): PlanSettings {
-  const s = { ...DEFAULT_PLAN_SETTINGS, ...(saved ?? {}) }
-  return { ...s, days: dinners || DEFAULT_PLAN_SETTINGS.days, avoid: s.avoid ?? [], include: s.include ?? [] }
+type SavedSettings = Partial<PlanSettings> & { maxMinutes?: number | null }
+
+/** Plans saved before limits were per evening hold one `maxMinutes` for every date. */
+function withDefaults(saved: SavedSettings | null | undefined, dates: string[] = []): PlanSettings {
+  const { maxMinutes, ...s } = { ...DEFAULT_PLAN_SETTINGS, ...(saved ?? {}) }
+  const limits = s.limits ?? (maxMinutes ? Object.fromEntries(dates.map((d) => [d, maxMinutes])) : {})
+  return { ...s, limits, days: dates.length || DEFAULT_PLAN_SETTINGS.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
 type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
-type PlanRow = { id: string; status: PlanStatus; settings: Partial<PlanSettings> | null; freezer: string[] | null }
+type PlanRow = { id: string; status: PlanStatus; settings: SavedSettings | null; freezer: string[] | null }
 
 async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<Plan[]> {
   const cards = await recipeCards([...new Set(rowIds(dinnerRows))])
@@ -107,7 +112,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
       return {
         id: p.id,
         status: p.status,
-        settings: withDefaults(p.settings, rows.length),
+        settings: withDefaults(p.settings, rows.map((s) => s.date)),
         freezer: p.freezer ?? [],
         dinners: rows.map((s) => ({
           day: dayNo(s.date),
@@ -164,7 +169,8 @@ const PLAN_ERRORS: Record<string, string> = {
 
 /** Saves the plan and its dinners in one go and gives back its id, or null when it has no dinners left and is gone. */
 export async function savePlan(plan: Plan, replace: string[] = []): Promise<string | null> {
-  const { days: _days, ...settings } = plan.settings
+  const { days: _days, ...rest } = plan.settings
+  const settings = { ...rest, limits: limitsFor(plan.dinners, rest.limits ?? {}) }
   const res = await supabase.rpc('save_plan_dinners', {
     p_plan: plan.id,
     p_status: plan.status,
@@ -255,15 +261,25 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
   ) as Recipe[]
 }
 
+/** Every main any evening may take, plus extra dishes within each tighter limit so a quick evening has enough to choose from. */
 export async function loadPools(settings: PlanSettings, exclude: string[] = []): Promise<Pools> {
-  const { maxMinutes, avoid, include, days, vegDays, veganDays, pescDays } = settings
+  const { avoid, include, days, vegDays, veganDays, pescDays } = settings
+  const set = Object.values(settings.limits ?? {})
+  const maxMinutes = set.length > 0 && set.length >= days ? Math.max(...set) : null
+  const tighter = [...new Set(set)].filter((m) => maxMinutes === null || m < maxMinutes)
   const allDiet = {
     vegan: veganDays >= days,
     vegetarian: vegDays + veganDays >= days,
     pescetarian: pescDays >= days,
   }
   const none = Promise.resolve([] as Recipe[])
-  const [mains, veg, vegan, pesc, sides, ...required] = await Promise.all([
+  const quick = Promise.all(tighter.map((m) => Promise.all([
+    candidates({ maxMinutes: m, avoid, include, exclude, limit: 80 }),
+    vegDays > 0 ? candidates({ maxMinutes: m, avoid, include, vegetarian: true, exclude, limit: 40 }) : none,
+    veganDays > 0 ? candidates({ maxMinutes: m, avoid, include, vegan: true, exclude, limit: 40 }) : none,
+    pescDays > 0 ? candidates({ maxMinutes: m, avoid, include, pescetarian: true, exclude, limit: 40 }) : none,
+  ])))
+  const [[mains, veg, vegan, pesc, sides, ...required], extra] = await Promise.all([Promise.all([
     candidates({ maxMinutes, avoid, include, exclude }),
     vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 }) : none,
     veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, limit: 60 }) : none,
@@ -273,9 +289,15 @@ export async function loadPools(settings: PlanSettings, exclude: string[] = []):
       candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, limit: 40 }),
       candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, limit: 20 }),
     ]),
-  ])
+  ]), quick])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
-  return { mains, veg, vegan, pesc, sides, include: byIngredient }
+  const plus = (base: Recipe[], k: number) => unique([...base, ...extra.flatMap((e) => e[k])])
+  return { mains: plus(mains, 0), veg: plus(veg, 1), vegan: plus(vegan, 2), pesc: plus(pesc, 3), sides, include: byIngredient }
+}
+
+function unique(recipes: Recipe[]): Recipe[] {
+  const ids = new Set<string>()
+  return recipes.filter((r) => !ids.has(r.id) && Boolean(ids.add(r.id)))
 }
 
 export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes })

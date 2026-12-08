@@ -20,9 +20,9 @@ const INCLUDE_MAX = 6
 
 export function settingsSummary(settings: PlanSettings): string {
   return [
-    settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen grænse',
     ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
     ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
+    `tilbehør ${settings.sides === 'always' ? 'hver dag' : 'efter behov'}`,
   ].join(', ')
 }
 
@@ -68,18 +68,6 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
   const counters = DIET_FIELDS.filter((f) => dietDayKeys(householdGroups).includes(f.key))
   return (
     <>
-      <div className="field">
-        <span className="field-label">Højst tid pr. aften</span>
-        <div className="segmented">
-          {[30, 45, 60, null].map((m) => (
-            <Chip key={String(m)} on={s.maxMinutes === m} onClick={() => set({ ...s, maxMinutes: m })}>
-              {m ? `${m} min` : 'Ingen grænse'}
-            </Chip>
-          ))}
-        </div>
-        <p className="hint">Tid i alt, uden forberedelse dagen før.</p>
-      </div>
-
       <div className="field">
         <div className="field-label">
           <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun til kød eller fisk uden andet til, fx bagt torsk. Hver dag: til alle retter." />
