@@ -14,7 +14,7 @@ const MEAT = /(?<!\p{L})(kylling\p{L}*|oksekød|svinekød|bacon|skinke|laks|tors
 
 const section = (page: Page, name: string) => page.locator('section.settings-section').filter({ has: page.getByRole('heading', { level: 2, name, exact: true }) })
 const chip = (page: Page, group: string, name: string) => page.getByRole('group', { name: group }).getByRole('button', { name: new RegExp(`^\\W?\\s*${name}$`) })
-const sourceRow = (page: Page, host: string) => page.getByRole('group', { name: `Hvor tit ${host} kommer med` })
+const sourceLevel = (page: Page, host: string) => page.getByRole('combobox', { name: `Hvor tit ${host} kommer med` })
 
 let neverHost = ''
 
@@ -130,11 +130,11 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
   neverHost = hosts.includes('valdemarsro.dk') ? 'valdemarsro.dk' : hosts[0]
   const less = hosts.find((h) => h !== neverHost)!
   const more = hosts.find((h) => h !== neverHost && h !== less)!
-  await sourceRow(page, neverHost).getByRole('button', { name: 'Aldrig' }).click()
-  await sourceRow(page, less).getByRole('button', { name: 'Mindre' }).click()
-  await sourceRow(page, more).getByRole('button', { name: 'Mere' }).click()
-  await expect(sourceRow(page, neverHost).getByRole('button', { name: 'Aldrig' })).toHaveAttribute('aria-pressed', 'true')
-  await sourceRow(page, neverHost).scrollIntoViewIfNeeded()
+  await sourceLevel(page, neverHost).selectOption('aldrig')
+  await sourceLevel(page, less).selectOption('mindre')
+  await sourceLevel(page, more).selectOption('mere')
+  await expect(sourceLevel(page, neverHost)).toHaveValue('aldrig')
+  await sourceLevel(page, neverHost).scrollIntoViewIfNeeded()
   await shot('kilder')
   await page.waitForTimeout(500)
   observe('settings in force', [{ kost: 'vegetar', allergies: ['selleri', 'sennep'], avoid: ['svampe (alle slags)', 'koriander'], dinner: '18:30', frozenFish: true, sources: { aldrig: neverHost, mindre: less, mere: more } }])
@@ -146,9 +146,9 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
   await expect(page.getByRole('list', { name: 'Ekskluderede ingredienser' }).getByRole('listitem')).toHaveCount(2)
   await expect(page.locator('select#dinner-time')).toHaveValue('18:30')
   await expect(page.getByRole('switch', { name: 'Fisk fra frost' })).toBeChecked()
-  await expect(sourceRow(page, neverHost).getByRole('button', { name: 'Aldrig' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(sourceRow(page, less).getByRole('button', { name: 'Mindre' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(sourceRow(page, more).getByRole('button', { name: 'Mere' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(sourceLevel(page, neverHost)).toHaveValue('aldrig')
+  await expect(sourceLevel(page, less)).toHaveValue('mindre')
+  await expect(sourceLevel(page, more)).toHaveValue('mere')
 })
 
 function checkCard(c: Card, where: string) {

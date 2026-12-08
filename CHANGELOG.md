@@ -23,6 +23,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
 - Sous-knappen er let hævet i stedet for at have et gult skær.
 - Infobokse er cremefarvede.
+- Lister som Julegaver har ikon i toppen, luftigere rækker og hjælp, når de er tomme.
+- På computer står siderne i en smallere midterkolonne, med klokke og knapper ud for kanten.
+- Klokken ligner en knap.
+- Opskriftskilder vælges i en lille menu pr. side, og ændrede kilder skiller sig ud.
 - Hold skærmen tændt sidder ved Spørg Sous.
 - Allergier står under Madplan i indstillinger, mellem Kost og Ekskluderede ingredienser.
 - Klokken er større og tydeligere, og antallet af nye notifikationer står på den.
@@ -51,6 +55,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Hørte ikke noget står som en grå note, ikke en fejl.
 
 ### Rettet
+- Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.
 - Ribs i opskrifter er bær, ikke ribben.
 - Ekskluderet koriander udelukker ikke korianderfrø og stødt koriander.
 - Babymad og desserter foreslås ikke som aftensmad.
