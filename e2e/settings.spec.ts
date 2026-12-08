@@ -118,6 +118,7 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
   await expect(chosen.getByRole('listitem')).toHaveText(['Svampe (alle slags)', 'Koriander'])
   await shot('ekskluderede')
 
+  await expect(page.getByRole('combobox', { name: 'Vi spiser kl.', exact: true })).toHaveAttribute('id', 'dinner-time')
   await page.locator('select#dinner-time').selectOption('18:30')
   const fish = page.getByRole('switch', { name: 'Fisk fra frost' })
   await fish.click()

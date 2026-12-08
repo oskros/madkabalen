@@ -58,12 +58,13 @@ function setup(opts: { mic?: Error; transcript?: string | Error; noAudioContext?
   }
   const texts: string[] = []
   const errors: string[] = []
-  const input = new VoiceInput(deps, (t) => texts.push(t), (m) => errors.push(m))
+  let nothing = 0
+  const input = new VoiceInput(deps, (t) => texts.push(t), (m) => errors.push(m), () => void nothing++)
   const states: string[] = []
   input.subscribe(() => states.push(input.state.kind))
   const settle = () => new Promise((r) => setTimeout(r, 0))
   return {
-    input, texts, errors, states, sent, stopped, timers, settle, meter,
+    input, texts, errors, states, nothing: () => nothing, sent, stopped, timers, settle, meter,
     tick: (ms: number) => void (clock += ms),
     hear: (level: number, ms: number) => {
       for (let t = 0; t < ms; t += 50) {
@@ -193,7 +194,8 @@ describe('voice input stopping on silence', () => {
     await v.settle()
     expect(v.input.state.kind).toBe('idle')
     expect(v.sent).toEqual([])
-    expect(v.errors).toEqual(['Hørte ikke noget.'])
+    expect(v.errors).toEqual([])
+    expect(v.nothing()).toBe(1)
     expect(v.stopped).toEqual(['track'])
     expect(v.meter.closed).toBe(1)
     expect(v.timers.size).toBe(0)
