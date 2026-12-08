@@ -1,9 +1,14 @@
 import type { PlanSettings } from '../../src/types'
+import { addDays } from '../../src/dates'
 
 export type Case = { id: string; group: string; settings: PlanSettings; run?: number }
 
-const base = (days: number, over: Partial<PlanSettings> = {}): PlanSettings => ({
-  days, maxMinutes: null, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [], sides: 'needed', ...over,
+export const FIRST_DATE = process.env.PLAN_QUALITY_START ?? '2026-12-14'
+
+/** `maxMinutes` is the same limit on every evening. */
+const base = (days: number, { maxMinutes = null, ...over }: Partial<PlanSettings> & { maxMinutes?: number | null } = {}): PlanSettings => ({
+  days, limits: maxMinutes ? Object.fromEntries(Array.from({ length: days }, (_, i) => [addDays(FIRST_DATE, i), maxMinutes])) : {},
+  vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [], sides: 'needed', ...over,
 })
 
 type Diet = { name: string; diet: (days: number) => Partial<PlanSettings> }

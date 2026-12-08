@@ -36,9 +36,14 @@ export type Dinner = {
   kept: boolean
 }
 
+/** The most minutes an evening may take in total. `null` is no limit. */
+export type DayLimit = 30 | 45 | 60 | null
+export const DAY_LIMITS: DayLimit[] = [30, 45, 60, null]
+
 export type PlanSettings = {
   days: number
-  maxMinutes: number | null
+  /** Each dinner date's limit; a date that is missing has none. */
+  limits: Record<string, number>
   vegDays: number
   veganDays: number
   pescDays: number
@@ -56,4 +61,4 @@ export type Pools = {
   include?: Record<string, { mains: Recipe[]; sides: Recipe[] }>
 }
 
-export const DEFAULT_PLAN_SETTINGS: PlanSettings = { days: 5, maxMinutes: null, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }
+export const DEFAULT_PLAN_SETTINGS: PlanSettings = { days: 5, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }

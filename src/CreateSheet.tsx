@@ -6,7 +6,8 @@ import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
 import { SettingsFields, settingsSummary } from './PlanSettings'
 import { forDiet } from './diet'
-import { DEFAULT_PLAN_SETTINGS, type PlanSettings } from './types'
+import { DEFAULT_PLAN_SETTINGS, type DayLimit, type PlanSettings } from './types'
+import { DayLimits } from './DayLimits'
 import { dateLabel, dayHeading, rangeLabel } from './dates'
 import { DateStrip } from './DateStrip'
 import { isPickable, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
@@ -26,6 +27,8 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const [asking, setAsking] = useState<DateChoice | null>(null)
   const [settings, setSettings] = useState<PlanSettings>(DEFAULT_PLAN_SETTINGS)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [tapped, setTapped] = useState<Record<string, DayLimit>>({})
+  const limitOf = (date: string): DayLimit => (date in tapped ? tapped[date] : household.max_minutes ?? null)
   const evenings = useRef(picked.size)
   evenings.current = picked.size
   useEffect(() => {
@@ -34,7 +37,8 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const choices = dateStrip(plans, today, shown, today)
   const dates = [...picked].sort()
   const fitted = forDiet(settings, household.avoid_groups)
-  const sized = { ...fitted, ...clampDiet(fitted, dates.length), days: dates.length }
+  const limits = Object.fromEntries(dates.flatMap((d) => { const l = limitOf(d); return l ? [[d, l]] : [] }))
+  const sized = { ...fitted, ...clampDiet(fitted, dates.length), days: dates.length, limits }
 
   const toggle = (c: DateChoice) => {
     const next = new Set(picked)
@@ -83,6 +87,8 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
         {dates.length ? `${dinnersText(dates.length)}, ${rangeLabel(dates[0], dates[dates.length - 1])}` : 'Vælg mindst én aften.'}
         {replace.size > 0 && ` ${dinnersText(replace.size)} erstattes.`}
       </p>
+
+      {dates.length > 0 && <DayLimits dates={dates} limitOf={limitOf} onChange={(d, l) => setTapped((t) => ({ ...t, [d]: l }))} />}
 
       <button className="settings-summary create-plan-settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
         <Sliders />

@@ -161,6 +161,7 @@ export async function settled(page: Page) {
 export type NewPlan = {
   /** Dates to plan; the first free evening is preselected and is toggled off when not listed. */
   dates: string[]
+  /** The same limit on every evening, set under Tid pr. aften. */
   maxMinutes?: 30 | 45 | 60 | null
   sides?: 'Efter behov' | 'Hver dag'
   vegDays?: number
@@ -226,8 +227,15 @@ export async function includeIngredient(scope: Locator, query: string): Promise<
 /** A choice chip; a chosen one carries a check mark in its name. */
 export const chip = (scope: Locator, label: string) => scope.getByRole('button', { name: new RegExp(`^(✓ )?${escape(label)}$`) })
 
-export async function fillSettings(scope: Locator, p: Omit<NewPlan, 'dates' | 'shot'>) {
-  if (p.maxMinutes !== undefined) await chip(scope, p.maxMinutes ? `${p.maxMinutes} min` : 'Ingen grænse').click()
+/** Taps an evening under Tid pr. aften until it shows the limit. */
+export async function setLimit(sheet: Locator, date: string, limit: 30 | 45 | 60 | null) {
+  const day = sheet.getByRole('button', { name: new RegExp(`^${escape(dateLabel(date))}: `) })
+  const want = `${dateLabel(date)}: ${limit ? `højst ${limit} min` : 'ingen grænse'}`
+  for (let guard = 0; guard < 4 && (await day.getAttribute('aria-label')) !== want; guard++) await day.click()
+  await expect(day).toHaveAttribute('aria-label', want)
+}
+
+export async function fillSettings(scope: Locator, p: Omit<NewPlan, 'dates' | 'shot' | 'maxMinutes'>) {
   if (p.sides) await chip(scope, p.sides).click()
   if (p.vegDays !== undefined) await setDiet(scope, 'Vegetardage', p.vegDays)
   if (p.veganDays !== undefined) await setDiet(scope, 'Veganske dage', p.veganDays)
@@ -239,7 +247,8 @@ export async function fillSettings(scope: Locator, p: Omit<NewPlan, 'dates' | 's
 export async function createPlan(page: Page, p: NewPlan) {
   const sheet = await openCreate(page)
   await pickDates(sheet, p.dates)
-  const { dates: _d, shot, ...settings } = p
+  const { dates: _d, shot, maxMinutes, ...settings } = p
+  if (maxMinutes !== undefined) for (const d of p.dates) await setLimit(sheet, d, maxMinutes)
   if (Object.values(settings).some((v) => v !== undefined)) {
     await openSettings(sheet)
     await fillSettings(sheet, settings)
