@@ -2,14 +2,14 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import {
-  addDays, cardOn, copenhagenAt, holdSession, openCreate, createPlan, dishName, dishesByDate, fillSettings, noonToday, observedRows, readCards, recordRecipes,
+  addDays, cardOn, copenhagenAt, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes,
   refusal, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel,
 } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
 
-test('C1 C2 B7 Behold keeps a dish through Byt, Nye forslag and Konfigurér', async ({ page, openApp, shot }) => {
+test('C1 C2 B7 Behold keeps a dish through Byt, and Maks tid re-picks only its evening', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   const seen = recordRecipes(page)
   await openApp()
@@ -32,21 +32,20 @@ test('C1 C2 B7 Behold keeps a dish through Byt, Nye forslag and Konfigurér', as
   const second = await dishesByDate(page)
   expect(second[today]).toBe(first[today])
 
-  await page.getByRole('button', { name: /^Konfigurér madplan/ }).filter({ visible: true }).first().click()
-  const settings = page.getByRole('dialog', { name: 'Konfigurér madplan' })
-  await expect(settings).toContainText('Kun retter der ikke passer, byttes.')
-  await fillSettings(settings, { maxMinutes: 30 })
-  await shot('konfigurer kladde')
-  const fitBefore = (await readCards(page)).filter((c) => c.minutes !== null && c.minutes <= 30).map((c) => [c.date, c.dish])
-  await settings.getByRole('button', { name: 'Gem' }).click()
-  await expect(settings).toBeHidden()
+  const quick = addDays(today, 2)
+  await cardOn(page, quick).getByRole('button', { name: `Mere for ${shortDate(quick)}`, exact: true }).click()
+  const menu = page.getByRole('dialog', { name: `Mere for ${shortDate(quick)}` })
+  await expect(menu.getByRole('group', { name: 'Maks tid' })).toBeVisible()
+  await shot('maks tid for en dag')
+  await menu.getByRole('button', { name: '30 min', exact: true }).click()
+  await expect(menu).toBeHidden()
   await settled(page)
   const cards = await readCards(page)
-  await shot('efter konfigurer')
-  observe('after Konfigurér 30 min, today kept', observedRows(cards, seen))
-  expect(cards.find((c) => c.date === today)!.dish, 'kept dish stays').toBe(first[today])
-  for (const [date, dish] of fitBefore) expect(cards.find((c) => c.date === date)!.dish, `${dish} already fit and stays`).toBe(dish)
-  for (const c of cards.filter((c) => c.date !== today)) expect(c.minutes!, `${c.dish} fits 30 min`).toBeLessThanOrEqual(30)
+  await shot('efter maks tid')
+  observe('after Maks tid 30 min on one evening, today kept', observedRows(cards, seen))
+  expect(cards.find((c) => c.date === quick)!.minutes!, 'that evening fits 30 min').toBeLessThanOrEqual(30)
+  for (const c of cards.filter((c) => c.date !== quick)) expect(c.dish, `${c.date} stays`).toBe(second[c.date])
+  await expect(cardOn(page, quick).getByRole('img', { name: 'Maks 30 min' })).toBeVisible()
 
   await reloadPlans(page)
   await waitForDinners(page, dates)

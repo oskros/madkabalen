@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 import { observe } from './observe'
 import {
   addDays, cardOn, chip, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows,
-  holdSession, openCreate, openSettings, pickDates, readCards, recordRecipes, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, copenhagenAt,
+  holdSession, openCreate, openSettings, pickDates, readCards, setLimit, recordRecipes, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, copenhagenAt,
 } from './plans'
 
 test.beforeAll(wipe)
@@ -104,13 +104,14 @@ test('B5 B9 B10 a generated plan follows time and diet days', async ({ page, ope
   observe('season line', [await season.textContent()])
 })
 
-test('B6 B8 settings are remembered, includes are not, and a missing include is named', async ({ page, openApp, shot }) => {
+test('B6 B8 settings are remembered, time limits and includes are not, and a missing include is named', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
   const sheet = await openCreate(page)
   await pickDates(sheet, [today])
   await openSettings(sheet)
-  await fillSettings(sheet, { maxMinutes: 30, sides: 'Hver dag', veganDays: 1 })
+  await setLimit(sheet, today, 30)
+  await fillSettings(sheet, { sides: 'Hver dag', veganDays: 1 })
   const rare = await includeIngredient(sheet, 'oksemørbrad')
   await shot('vegansk dag med oksemoerbrad')
   await sheet.getByRole('button', { name: 'Lav madplan' }).click()
@@ -122,7 +123,7 @@ test('B6 B8 settings are remembered, includes are not, and a missing include is 
   const again = await openCreate(page)
   await pickDates(again, [addDays(today, 1), addDays(today, 2)])
   await openSettings(again)
-  await expect(chip(again, '30 min')).toHaveAttribute('aria-pressed', 'true')
+  await expect(again.getByRole('button', { name: `${dateLabel(addDays(today, 1))}: ingen grænse` })).toBeVisible()
   await expect(chip(again, 'Hver dag')).toHaveAttribute('aria-pressed', 'true')
   await expect(again.locator('output[aria-label="Veganske dage"]')).toHaveText('1')
   await expect(again.getByRole('list', { name: 'Inkluderede ingredienser' })).toHaveCount(0)

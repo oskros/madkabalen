@@ -15,7 +15,7 @@ function r(p: Partial<Recipe>): Recipe {
   }
 }
 
-const settings = { days: 5, maxMinutes: 45, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] as string[] }
+const settings = { days: 5, limits: {} as Record<string, number>, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] as string[] }
 
 describe('diet days', () => {
   const week = [1, 2, 3, 4, 5]

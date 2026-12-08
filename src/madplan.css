@@ -198,3 +198,37 @@ body.dinner-dragging .chat-fab { display: none; }
 .freezer-list li + li { border-top: 1px solid var(--line); }
 .freezer-list label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 14px; cursor: pointer; }
 .freezer-list input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--kale); }
+
+/* time per evening */
+@property --fill { syntax: '<number>'; inherits: false; initial-value: 0; }
+.day-limits { margin-top: 14px; }
+.limit-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.9rem, 1fr)); gap: 4px; }
+.limit-day {
+  min-width: 0; padding: 6px 2px 5px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--control-bg); color: var(--ink); font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.limit-when { font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.limit-value { font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.limit-day.set .limit-value { color: var(--ink); font-weight: 600; }
+.limit-dial {
+  --fill: 0; --dial: var(--saffron);
+  width: 1.35rem; height: 1.35rem; border-radius: 50%; flex: none;
+  background: conic-gradient(var(--dial) calc(var(--fill) * 1turn), color-mix(in srgb, var(--dial) 16%, transparent) 0);
+  -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%); mask: radial-gradient(circle, transparent 38%, #000 40%);
+  transition: --fill 0.2s ease-out;
+}
+.limit-dial.open { background: none; border: 2px dashed var(--control-edge); -webkit-mask: none; mask: none; }
+.limit-day:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: hover) { .limit-day:hover { border-color: var(--muted); } }
+@media (prefers-reduced-motion: reduce) { .limit-dial { transition: none; } }
+.limit-pick { display: grid; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.limit-pick-label { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+.limit-pick-label .limit-dial { width: 1rem; height: 1rem; }
+.limit-pick .segmented { display: flex; gap: 4px; }
+.limit-pick .chip { flex: 1 1 auto; min-width: 0; justify-content: center; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+.limit-pick .chip.on::before { width: auto; margin-right: 3px; }
+.day-limit [role='img'] { display: inline-flex; }
+.day-limit .limit-dial { width: 13px; height: 13px; }
+.day-limit.over { color: var(--danger); }
+.day-limit.over .limit-dial { --dial: var(--danger); }
