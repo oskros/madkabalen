@@ -36,10 +36,10 @@ describe('thaw meat from the freezer', () => {
     const i = input({ dinners: [both], lines: [...lines, ...meat] })
     expect(dueReminders(i, cph('2026-12-08T20:05')).map((r) => r.body)).toEqual(['Tø laks og hakket oksekød op.'])
   })
-  it('arrives together with a pre-prep reminder for the same dinner', () => {
+  it('arrives together with a pre-prep reminder for the same dinner, opening the dish', () => {
     const soak: Dinner = { ...bolognese, dishes: [{ ...bolognese.dishes[0], pre_prep_minutes: 720, pre_prep_note: 'Udblød bønnerne.' }] }
     const out = bundle(dueReminders(input({ dinners: [soak], lines: meat }), cph('2026-12-08T20:05')))
-    expect(out.map((r) => r.body)).toEqual(['Tø hakket oksekød op.\nUdblød bønnerne.'])
+    expect(out.map((r) => [r.body, r.url])).toEqual([['Tø hakket oksekød op.\nUdblød bønnerne.', '#madplan/dag/2026-12-09/opskrift/r2']])
   })
 })
 
@@ -55,7 +55,7 @@ describe('thaw', () => {
   it('reminds at 20:00 the evening before', () => {
     expect(kinds(i, '2026-12-08T19:55')).toEqual([])
     const [r] = dueReminders(i, cph('2026-12-08T20:00'))
-    expect(r).toMatchObject({ kind: 'thaw', ref: '2026-12-09', title: 'I morgen: Ovnbagt laks', body: 'Tø laks op.', url: '#madplan/2026-12-09' })
+    expect(r).toMatchObject({ kind: 'thaw', ref: '2026-12-09', title: 'I morgen: Ovnbagt laks', body: 'Tø laks op.', url: '#madplan/dag/2026-12-09' })
     expect(kinds(i, '2026-12-08T22:55')).toEqual(['thaw:2026-12-09'])
     expect(kinds(i, '2026-12-08T23:00')).toEqual([])
   })
@@ -134,7 +134,7 @@ describe('cook', () => {
     expect(kinds(i, '2026-12-09T16:55')).toEqual([])
     const due = dueReminders(i, cph('2026-12-09T17:00'))
     expect(due.map((r) => r.user_id)).toEqual(['u1', 'u2'])
-    expect(due[0]).toMatchObject({ kind: 'cook', ref: '2026-12-09', title: 'Start madlavningen', body: 'Ovnbagt laks og Kartofler, klar kl. 18.00', url: '#madplan/2026-12-09', tag: 'cook-2026-12-09' })
+    expect(due[0]).toMatchObject({ kind: 'cook', ref: '2026-12-09', title: 'Start madlavningen', body: 'Ovnbagt laks og Kartofler, klar kl. 18.00', url: '#madplan/dag/2026-12-09/opskrift/r1', tag: 'cook-2026-12-09' })
     expect(kinds(i, '2026-12-09T17:55')).toEqual(['cook:2026-12-09', 'cook:2026-12-09'])
     expect(kinds(i, '2026-12-09T18:00')).toEqual([])
   })
@@ -158,12 +158,16 @@ describe('prep', () => {
   const beans: Dinner = { ...laks, dishes: [{ id: 'r3', name: 'Chana masala', side: false, pre_prep_minutes: 1200, pre_prep_note: 'Udblød kikærterne.' }] }
   it('reminds the same day before dinner, never after dinner time', () => {
     const [r] = dueReminders(input({ dinners: [dough] }), cph('2026-12-09T17:00'))
-    expect(r).toMatchObject({ kind: 'prep', ref: '2026-12-09/r2', title: 'I aften: Pizza', body: 'Lad dejen hæve i ca. 1 time' })
+    expect(r).toMatchObject({ kind: 'prep', ref: '2026-12-09/r2', title: 'I aften: Pizza', body: 'Lad dejen hæve i ca. 1 time', url: '#madplan/dag/2026-12-09/opskrift/r2' })
     expect(kinds(input({ dinners: [dough] }), '2026-12-09T18:00')).toEqual([])
   })
   it('says I morgen the evening before', () => {
     const [r] = dueReminders(input({ dinners: [beans] }), cph('2026-12-08T20:10'))
     expect(r).toMatchObject({ title: 'I morgen: Chana masala', body: 'Udblød kikærterne.' })
+  })
+  it('opens the dish that needs it, also a side', () => {
+    const side: Dinner = { ...laks, dishes: [...laks.dishes, { ...beans.dishes[0], side: true }] }
+    expect(dueReminders(input({ dinners: [side] }), cph('2026-12-08T20:10'))[0].url).toBe('#madplan/dag/2026-12-09/opskrift/r3')
   })
   it('names the weekday further ahead', () => {
     const two: Dinner = { ...beans, dishes: [{ ...beans.dishes[0], pre_prep_minutes: 2880 }] }
@@ -178,7 +182,7 @@ describe('rating', () => {
     expect(kinds(i, '2026-12-09T19:55')).toEqual([])
     const due = dueReminders(i, cph('2026-12-09T20:00'))
     expect(due.map((r) => r.user_id)).toEqual(['u1', 'u2'])
-    expect(due[0]).toMatchObject({ kind: 'rating', title: 'Bedøm aftensmaden', body: 'Ovnbagt laks og Kartofler' })
+    expect(due[0]).toMatchObject({ kind: 'rating', title: 'Bedøm aftensmaden', body: 'Ovnbagt laks og Kartofler', url: '#madplan/dag/2026-12-09/bedoem' })
   })
   it('skips people who rated or skipped', () => {
     const i = input({ people: [signe, mette], dinners: [{ ...dinner, done: ['u2'] }] })
@@ -193,7 +197,7 @@ describe('plan start', () => {
   const plan = { plan_id: 'p1', household_id: 'h1', first: '2026-12-09', last: '2026-12-15', dinners: 7, rows: 18, checked: false }
   it('reminds at 18:00 the day before the first dinner', () => {
     expect(kinds(input({ plans: [plan] }), '2026-12-08T17:55')).toEqual([])
-    expect(dueReminders(input({ plans: [plan] }), cph('2026-12-08T18:00'))[0]).toMatchObject({ kind: 'start', title: 'I morgen starter madplanen', body: '18 varer på listen.' })
+    expect(dueReminders(input({ plans: [plan] }), cph('2026-12-08T18:00'))[0]).toMatchObject({ kind: 'start', title: 'I morgen starter madplanen', body: '18 varer på listen.', url: '#madplan/dag/2026-12-09' })
   })
   it('stays quiet once something is bought', () => {
     expect(kinds(input({ plans: [{ ...plan, checked: true }] }), '2026-12-08T18:00')).toEqual([])
@@ -209,6 +213,7 @@ describe('plan changes', () => {
       title: 'Mette lavede en madplan',
       body: '9.-15. dec., 7 middage',
       upto: change.updated_at,
+      url: '#madplan/dag/2026-12-09',
     })
   })
   it('says ændrede after the first push about the plan', () => {
