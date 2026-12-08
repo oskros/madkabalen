@@ -81,6 +81,32 @@ describe('buildList', () => {
     expect(formatAmounts(list[0].amounts)).toBe('300 g')
   })
 
+  it('buys both salt and pepper for "salt og peber"', () => {
+    const lines = [line('a', 0, 'salt og peber', { name: 'salt', category: 'spice' }), line('b', 0, 'Peber & salt', { name: 'peber', category: 'spice' })]
+    expect(buildList(lines, 4, new Map()).map((i) => [i.key, i.category])).toEqual([['peber', 'spice'], ['salt', 'spice']])
+    expect(buildList([line('a', 0, '1 tsk salt', { name: 'salt' }), line('a', 1, '½ tsk peberfrugtpulver', { name: 'paprika' })], 4, new Map()).map((i) => i.key)).toEqual(['paprika', 'salt'])
+  })
+
+  it('counts herbs bought in pots by the pot', () => {
+    const [basil] = buildList([line('a', 0, '0.5 potte frisk basilikum', { name: 'basilikum', category: 'vegetable', recipe_servings: '4' })], 4, new Map())
+    expect(formatAmounts(basil.amounts)).toBe('1 potte')
+    expect(formatAmounts(buildList([line('a', 0, '3 potter basilikum', { name: 'basilikum' })], 4, new Map())[0].amounts)).toBe('3 potter')
+  })
+
+  it('files fresh herbs with produce and dried ones with the pantry', () => {
+    const list = buildList([
+      line('a', 0, 'friske krydderurter', { name: 'krydderurter', category: 'spice' }),
+      line('b', 0, '1 potte timian', { name: 'timian', category: 'spice' }),
+      line('c', 0, '1 tsk tørret oregano', { name: 'oregano', category: 'spice' }),
+    ], 4, new Map())
+    expect(list.map((i) => [i.key, i.category])).toEqual([['krydderurter', 'vegetable'], ['oregano', 'spice'], ['timian', 'vegetable']])
+  })
+
+  it('scales a recipe for 10 to the household', () => {
+    const [pasta] = buildList([line('a', 0, '1000 g pasta', { name: 'pasta', recipe_servings: '10' })], 4, new Map())
+    expect(formatAmounts(pasta.amounts)).toBe('400 g')
+  })
+
   it('keeps different units side by side', () => {
     const lines = [line('a', 0, '2 stk løg', { name: 'løg' }), line('a', 1, '100 g løg', { name: 'løg' })]
     expect(formatAmounts(buildList(lines, 4, new Map())[0].amounts)).toBe('2 stk + 100 g')

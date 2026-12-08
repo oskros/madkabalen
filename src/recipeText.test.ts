@@ -7,6 +7,8 @@ describe('recipe text', () => {
     expect(displayName('Lasagne (4 pers.)')).toBe('Lasagne')
     expect(displayName('Suppe (2-4 pers)')).toBe('Suppe')
     expect(displayName('Pers. pasta')).toBe('Pers. pasta')
+    expect(displayName('Til 10 portioner: Pasta sugo')).toBe('Pasta sugo')
+    expect(displayName('Pasta til 10 portioner')).toBe('Pasta til 10 portioner')
   })
 
   it('shows a source by its host, without www and only for web links', () => {

@@ -3,7 +3,7 @@ import type { Recipe } from './types'
 import { MINUTES_PER_DAY } from './dates'
 
 export function displayName(name: string) {
-  return name.replace(/\s*\(\d+(?:\s*-\s*\d+)?\s*pers\.?\)\s*$/i, '')
+  return name.replace(/\s*\(\d+(?:\s*-\s*\d+)?\s*pers\.?\)\s*$/i, '').replace(/^til \d+ (?:portioner|personer|pers\.?)\s*:\s*/i, '')
 }
 
 export function safeUrl(url: string | null) {
