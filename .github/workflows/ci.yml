@@ -21,4 +21,5 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npx tsc -b
+      - run: npx tsc -p e2e
       - run: npx vitest run
