@@ -97,12 +97,14 @@ a { color: inherit; }
 .bar :focus-visible { outline-color: var(--bar-active); }
 
 .app {
+  --col: 760px;
+  --edge: max(20px, calc((100% - var(--col)) / 2));
+  --edge-fixed: max(calc(20px + var(--sb, 0px)), calc((100% - var(--col)) / 2));
   position: relative;
-  max-width: 34rem;
-  margin: 0 auto;
   min-height: 100dvh;
-  padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 96px);
+  padding: calc(env(safe-area-inset-top) + 20px) var(--edge) calc(env(safe-area-inset-bottom) + 96px);
 }
+.app.wide { --col: 1240px; }
 
 /* page header */
 .page-head-row { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -2px; padding-right: 56px; }
@@ -161,10 +163,15 @@ a { color: inherit; }
 }
 .bar-inner { max-width: 34rem; margin: 0 auto; }
 .bar-brand { display: none; }
+@media (min-width: 760px) {
+  .bar { padding-inline: var(--edge-fixed); }
+  .bar-inner { max-width: none; }
+  .tabs { max-width: 26rem; margin: 0 auto; }
+}
 @media (min-width: 1100px) {
   .bar-brand {
     --logo-ink: var(--bar-ink); --logo-accent: var(--bar-active);
-    position: absolute; left: 28px; top: 0; bottom: calc(env(safe-area-inset-bottom) + 2px);
+    position: absolute; left: var(--edge-fixed); top: 0; bottom: calc(env(safe-area-inset-bottom) + 2px);
     display: flex; align-items: center; gap: 10px; color: var(--bar-ink); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.03em;
   }
   .bar-brand .logo { width: 34px; height: 34px; }
@@ -225,7 +232,6 @@ textarea { min-height: 96px; resize: vertical; }
 
 
 /* grocery */
-@media (min-width: 760px) { .app.wide { max-width: 76rem; } }
 .toggle { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--control-bg); box-shadow: inset 0 0 0 1px var(--card-edge); }
 .toggle button { border: 0; background: none; padding: 6px 14px; border-radius: 999px; font-size: 0.88rem; font-weight: 600; color: var(--muted); }
 .toggle button[aria-pressed='true'] { background: var(--selected); color: var(--on-selected); }
@@ -467,9 +473,21 @@ textarea { min-height: 96px; resize: vertical; }
 
 /* plan tools */
 .bell {
-  position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: 16px; z-index: 5; width: 48px; height: 48px;
-  border-color: var(--line); background: var(--raised);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 rgb(0 0 0 / 0.18), var(--bevel-drop);
+  --bell-bg: var(--raised);
+  --bell-edge: color-mix(in srgb, var(--ink) 14%, var(--raised));
+  --bell-rim: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -2px 0 rgb(23 58 48 / 0.1);
+  --bell-drop: 0 1px 2px rgb(23 58 48 / 0.2), 0 3px 8px rgb(23 58 48 / 0.12);
+  --bell-drop-up: 0 2px 4px rgb(23 58 48 / 0.18), 0 8px 18px rgb(23 58 48 / 0.16);
+  position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: var(--edge); z-index: 5; width: 48px; height: 48px;
+  border: 1px solid var(--bell-edge); background: var(--bell-bg);
+  box-shadow: var(--bell-rim), var(--bell-drop);
+  transition: background-color 120ms, border-color 120ms, box-shadow 160ms, transform 160ms;
+}
+.bell:focus-visible { outline: 2px solid var(--beet); outline-offset: 3px; }
+.bell:active { transform: translateY(1px); background: color-mix(in srgb, var(--bell-bg) 92%, var(--ink)); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12), 0 1px 1px rgb(23 58 48 / 0.12); }
+@media (hover: hover) {
+  .bell:not(:disabled):hover { transform: translateY(-1px); background: var(--bell-bg); border-color: color-mix(in srgb, var(--ink) 26%, var(--raised)); box-shadow: var(--bell-rim), var(--bell-drop-up); }
+  .bell:not(:disabled):active { transform: translateY(1px); background: color-mix(in srgb, var(--bell-bg) 92%, var(--ink)); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12), 0 1px 1px rgb(23 58 48 / 0.12); }
 }
 .bell svg { width: 24px; height: 24px; }
 .bell .dot {
@@ -477,7 +495,16 @@ textarea { min-height: 96px; resize: vertical; }
   background: var(--alert); color: var(--on-alert); font-size: 0.75rem; font-weight: 700; line-height: 20px; text-align: center;
   box-shadow: 0 0 0 2px var(--paper);
 }
-@media (prefers-color-scheme: dark) { .bell { background: color-mix(in srgb, var(--ink) 9%, var(--raised)); border-color: color-mix(in srgb, var(--ink) 22%, transparent); } }
+@media (prefers-color-scheme: dark) {
+  .bell {
+    --bell-bg: color-mix(in srgb, var(--ink) 13%, var(--raised));
+    --bell-edge: color-mix(in srgb, var(--ink) 24%, var(--raised));
+    --bell-rim: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.35);
+    --bell-drop: 0 1px 2px rgb(0 0 0 / 0.7), 0 4px 10px rgb(0 0 0 / 0.5);
+    --bell-drop-up: 0 2px 4px rgb(0 0 0 / 0.7), 0 8px 20px rgb(0 0 0 / 0.6);
+  }
+  @media (hover: hover) { .bell:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 17%, var(--raised)); border-color: color-mix(in srgb, var(--ink) 34%, var(--raised)); } }
+}
 @media (min-width: 760px) { .bell { width: 52px; height: 52px; } }
 .plan-tools { margin-top: 14px; }
 .plan-settings { display: grid; justify-items: start; }
@@ -543,7 +570,7 @@ textarea { min-height: 96px; resize: vertical; }
 html { scrollbar-gutter: stable; }
 @media (min-width: 760px) {
   html { overflow: hidden; scrollbar-gutter: auto; }
-  body { position: fixed; inset: 0 0 66px; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; }
+  body { position: fixed; inset: 0 0 66px; min-height: 0; overflow-y: auto; scrollbar-gutter: stable both-edges; }
   .app { min-height: 100%; padding-bottom: 32px; }
   .pantry-actions { bottom: 0; }
 }
@@ -551,7 +578,7 @@ html { scrollbar-gutter: stable; }
 
 .chat-fab, .chat-panel { --beet: var(--saffron); --beet-soft: var(--saffron-soft); --on-accent: var(--on-saffron); --bar-active: var(--saffron); }
 .chat-fab {
-  position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 15;
+  position: fixed; right: var(--edge-fixed); bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 15;
   width: 56px; height: 56px; border-radius: 50%; border: 0; display: grid; place-items: center;
   background: var(--beet); color: var(--on-accent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -3px 0 rgb(0 0 0 / 0.18), var(--bevel-drop);
@@ -682,11 +709,11 @@ html { scrollbar-gutter: stable; }
 }
 .chat-budget { margin: 6px 2px 0; color: var(--muted); font-size: 0.76rem; text-align: right; }
 @media (min-width: 760px) {
-  .chat-fab { right: 28px; bottom: 96px; width: auto; height: 52px; padding: 0 22px 0 18px; border-radius: 999px; display: inline-flex; gap: 10px; font: inherit; font-weight: 700; font-size: 1rem; }
+  .chat-fab { bottom: 96px; width: auto; height: 52px; padding: 0 22px 0 18px; border-radius: 999px; display: inline-flex; gap: 10px; font: inherit; font-weight: 700; font-size: 1rem; }
   .chat-fab svg { width: 28px; height: 28px; }
   .chat-fab-label { display: inline; }
   .chat-panel {
-    left: auto; right: 24px; bottom: 92px; width: 400px; height: min(720px, calc(100dvh - 120px));
+    left: auto; right: var(--edge-fixed); bottom: 92px; width: 400px; height: min(720px, calc(100dvh - 120px));
     border-radius: var(--chat-r); padding-bottom: 14px;
     box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 10%, transparent), 0 24px 56px color-mix(in srgb, var(--ink) 28%, transparent);
     animation: pop 200ms cubic-bezier(.2,.8,.2,1);
@@ -817,14 +844,11 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
   .days:is(.row-6, .row-7) .dish-meta .time { flex: none; white-space: nowrap; }
   .days:is(.row-6, .row-7) .dish-meta .source { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-@media (min-width: 1600px) {
-  .app.wide { max-width: 92rem; }
-}
 
 .row-hint { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 400; }
 
-.btn, .chip, .icon-btn { border-color: var(--fill-edge); }
-.btn:not(.primary):not(:disabled), .chip:not(.on), .icon-btn:not(.quiet):not(:disabled):not([aria-pressed='true']) { box-shadow: var(--control-shadow); }
+.btn, .chip, .icon-btn:not(.bell) { border-color: var(--fill-edge); }
+.btn:not(.primary):not(:disabled), .chip:not(.on), .icon-btn:not(.quiet):not(.bell):not(:disabled):not([aria-pressed='true']) { box-shadow: var(--control-shadow); }
 
 /* switch */
 .switch {

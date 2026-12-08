@@ -409,7 +409,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const hit = find(picking)
         return (
           <div className="picker-layer">
-            <div className="app wide">
+            <div className="app">
               <Explore
                 household={household}
                 pick={{

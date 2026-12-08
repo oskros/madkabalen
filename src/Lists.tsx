@@ -3,10 +3,10 @@ import './lists.css'
 import { AddField, AddSheet, type AddFieldHandle } from './AddSheet'
 import { useWide } from './media'
 import { checkCatalog } from './catalog'
-import { Down, Lock, More, Plus } from './icons'
+import { Check, Down, Lock, More, Plus } from './icons'
 import {
   isPending, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel,
-  type Block, type ListItem, type Row, type Section, type ShoppingList,
+  type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList,
 } from './shoppingLists'
 import { PageHeader } from './PageHeader'
 import { listHash, PLAN_LIST } from './route'
@@ -20,6 +20,19 @@ import { usePullToRefresh } from './usePull'
 import { count } from './text'
 import { useOverviewBack } from './useOverviewBack'
 import { HaveReview, type FreezerChoice } from './HaveReview'
+
+const KIND_TONES: Record<ListKind, string> = {
+  dagligvarer: 'produce',
+  gaver: 'meat',
+  apotek: 'frost',
+  byggemarked: 'pantry',
+  toj: 'meat',
+  fest: 'dairy',
+  rejse: 'frost',
+  husprojekter: 'pantry',
+  haveprojekter: 'produce',
+  andet: 'kale',
+}
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
@@ -82,6 +95,8 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
   const bought = checkedRows(rows)
   const groups: Section[] = openSections(rows, grouping, rules.grocery, mine)
   const inPendingStep = reviewingPending && !!list?.is_default
+  const tone = `tone-${KIND_TONES[kind]}`
+  const plain = grouping === 'ingen'
 
   const actionsRef = useRef(actions)
   actionsRef.current = actions
@@ -128,8 +143,9 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
     <>
       {list ? (
         <PageHeader
-          className="lists-head list-head"
+          className={`lists-head list-head ${tone}`}
           back={{ label: 'Alle lister', onClick: goBack }}
+          lead={<span className="list-tile" aria-hidden><KindIcon kind={kind} /></span>}
           title={list.name}
           sub={statusSub}
         />
@@ -166,7 +182,7 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
             {lists.map((l) => {
               const s = listSummary(items, l)
               return (
-                <li key={l.id} className="ov-card list-card">
+                <li key={l.id} className={`ov-card list-card tone-${KIND_TONES[listKind(l)]}`}>
                   <a className="list-card-open" href={listHash(l.id)} onClick={overview.markFromOverview}>
                     <span className="list-card-head">
                       <span className="ov-title list-card-name">
@@ -203,12 +219,19 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
           {wide && <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} />}
           {list.is_default && pendingNotice}
 
-          {loaded && groups.length === 0 && bought.length === 0 && <p className="hint list-empty">Listen er tom.</p>}
+          {loaded && groups.length === 0 && (
+            <div className={`list-empty ${bought.length > 0 ? 'tone-kale' : tone}`}>
+              <span className="list-tile" aria-hidden>{bought.length > 0 ? <Check /> : <KindIcon kind={kind} />}</span>
+              <p className="list-empty-title">{bought.length > 0 ? 'Alt er købt.' : 'Listen er tom.'}</p>
+              {bought.length === 0 && <p className="hint">{wide ? 'Skriv en vare i feltet.' : 'Tryk på Tilføj.'}</p>}
+            </div>
+          )}
 
-          <div className="grocery-grid lists-grid">
+          <div className={`grocery-grid lists-grid${plain ? ' plain' : ''}`}>
             {groups.map((s) => (
-              <section key={s.id} className={`section-card${s.tone ? ` tone-${s.tone}` : ''}`}>
+              <section key={s.id} className={`section-card${s.tone ? ` tone-${s.tone}` : ''}${plain ? ` plain ${tone}` : ''}`}>
                 {s.label && <h2><span>{s.label}</span><span className="section-count">{s.rows.length}</span></h2>}
+                {plain && <div className="card-head"><span>Mangler</span><span className="section-count">{s.rows.length}</span></div>}
                 <ul className="rows">
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
                     ? <ItemRow key={b.row.key} row={b.row} amounts={rules.amounts} sub={s.subs?.get(b.row.key)} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
