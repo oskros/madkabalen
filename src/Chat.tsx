@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
 import { BackCloses } from './Sheet'
 import * as api from './api'
+import { userMessage } from './errors'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange } from './api'
 import { Arrow, ChefHat, Clock, Close, Mic, NewChat, Send, Stop } from './icons'
@@ -220,7 +221,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         atBottom.current = true
         setMessages(m)
       })
-      .catch((e) => live && !loaded && setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => live && !loaded && setError(userMessage(e)))
     return () => {
       live = false
     }
@@ -285,7 +286,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     } catch (e) {
       setMessages((m) => (m ?? []).filter((x) => x.id !== mine.id))
       setText(message)
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
       if (e instanceof api.ChatError && e.budget) setBudget(e.budget)
       setSending(false)
       return
@@ -294,7 +295,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     try {
       await onChanged(res.changes)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
     }
     setMessages((m) => [
       ...(m ?? []),
@@ -312,7 +313,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       await api.startFreshChat()
     } catch (e) {
       setMessages((m) => [...before, ...(m ?? [])])
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
     }
   }
 
@@ -400,7 +401,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                       onShowList(c.list_id)
                     }} />
                     : <SettingCard key={`s-${n}`} change={c} household={household} busy={busy || sending} onUndo={() => {
-                      onUndoSetting(c).catch((e) => setError(e instanceof Error ? e.message : String(e)))
+                      onUndoSetting(c).catch((e) => setError(userMessage(e)))
                     }} onShow={() => {
                       close()
                       onShowSettings()
