@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import type { Session } from '@supabase/supabase-js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
@@ -85,6 +86,7 @@ function SignedIn({ userId }: { userId: string }) {
 function AlreadyMember({ household, onDone }: { household: Household; onDone: () => void }) {
   return (
     <main className="app center">
+      <Logo className="brand-logo" />
       <h1 className="brand">Madplan</h1>
       <p className="brand-sub">Du er allerede med i {household.name}. Forlad den under Indstillinger for at skifte.</p>
       <button
