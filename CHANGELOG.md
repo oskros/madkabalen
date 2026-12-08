@@ -56,6 +56,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter, hvis side er væk, linker ikke længere til den.
 - Tidligere dage i madplanen er grå, men lettere at læse.
 - Hørte ikke noget står som en grå note, ikke en fejl.
+- Allergier følger hver ingrediens, og sulfitter er kommet med.
+- Gelatine tæller som svinekød, men ikke som rødt kød.
+- Asparges, jordbær og andre friske sæsonvarer foreslås sjældnere uden for sæsonen.
+- Frosne og tørrede bær og frugt tæller ikke som sæsonvarer.
 
 ### Rettet
 - Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.
@@ -77,6 +81,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous forstår de samme mængder som listerne, fx 2 net løg.
 - Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
 - Fejlbeskeder fra chatten kalder assistenten Sous.
+- Opskrifter, der mangler ingredienser, er skjult, indtil de er rettet.
 - Efter Erstat åbner Lav madplan den nye madplan, ikke den gamle.
 - En vegansk ret på en vegetardag er ikke længere markeret som forkert.
 - Antal bedømte middage tæller aftenens ret med efter spisetid.
