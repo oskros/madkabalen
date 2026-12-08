@@ -11,7 +11,7 @@ const plan = (id: string, dates: string[], status: Plan['status'] = 'draft') => 
 const longPlan = () => plan('long', ['2026-12-09', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'])
 
 describe('plan rows', () => {
-  it('shows every date from the first to the last dinner, with "Ingen middag" gaps', () => {
+  it('shows every date from the first to the last dinner, with "Intet planlagt" gaps', () => {
     const rows = planRows(longPlan())
     expect(rows).toHaveLength(12)
     expect(rows.filter((r) => r.dinner)).toHaveLength(10)

@@ -603,7 +603,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, today, eaten,
                 return (
                   <li key={row.date} className={`day gap${dragClass(row.date)}`} data-date={row.date}>
                     <span className="day-num">{dayHeading(row.date)}</span>
-                    <span className="gap-text">Ingen middag</span>
+                    <span className="gap-text">Intet planlagt</span>
                     {draft && row.date >= today && (
                       <span className="gap-tools">
                         <button className="link-btn with-icon gap-add" disabled={busy} aria-label={`Tilføj middag ${shortDate(row.date)}`} onClick={() => onTell(state.addDinner(row.date))}>

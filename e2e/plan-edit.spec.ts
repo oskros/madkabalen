@@ -144,15 +144,15 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await settled(page)
   await expect.poll(() => dishName(page, d4)).toBe(start[d0])
   const gap = cardOn(page, addDays(today, 3))
-  await expect(gap).toContainText('Ingen middag')
-  await expect(cardOn(page, d2)).toContainText('Ingen middag')
+  await expect(gap).toContainText('Intet planlagt')
+  await expect(cardOn(page, d2)).toContainText('Intet planlagt')
   await shot('flyttet til fri dag')
 
   await cardOn(page, d1).getByRole('button', { name: `Mere for ${shortDate(d1)}`, exact: true }).click()
   await page.getByRole('dialog', { name: `Mere for ${shortDate(d1)}` }).getByRole('button', { name: 'Skub en dag' }).click()
   await settled(page)
   const [d3, d5] = [addDays(today, 3), addDays(today, 5)]
-  await expect(cardOn(page, d1)).toContainText('Ingen middag')
+  await expect(cardOn(page, d1)).toContainText('Intet planlagt')
   await expect.poll(() => dishName(page, d4)).toBe(start[d1])
   await expect.poll(() => dishName(page, d5)).toBe(start[d0])
   expect(await dishName(page, d0)).toBe(start[d2])
@@ -162,7 +162,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await cardOn(page, d4).getByRole('button', { name: `Mere for ${shortDate(d4)}`, exact: true }).click()
   await page.getByRole('dialog', { name: `Mere for ${shortDate(d4)}` }).getByRole('button', { name: 'Fjern middagen' }).click()
   await settled(page)
-  await expect(cardOn(page, d4)).toContainText('Ingen middag')
+  await expect(cardOn(page, d4)).toContainText('Intet planlagt')
   await shot('middag fjernet')
 
   await page.getByRole('button', { name: `Tilføj middag ${shortDate(d4)}`, exact: true }).click()
