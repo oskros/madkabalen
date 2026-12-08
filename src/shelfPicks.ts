@@ -29,7 +29,7 @@ export function favouriteIds(rows: HouseholdRating[]): string[] {
 /** Seasonal produce that carries the dish, not a garnish on the side. */
 export const seasonHeroes = (r: Recipe) => r.season_hits.filter((h) => r.heroes.includes(h))
 
-export function buildShelves(candidates: Recipe[], favourites: Recipe[]): Shelf[] {
+export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCandidates: Recipe[]): Shelf[] {
   const used = new Set<string>()
   const take = (rs: Recipe[]) => {
     const picked = rs.filter((r) => !used.has(r.id)).slice(0, SIZE)
@@ -37,7 +37,7 @@ export function buildShelves(candidates: Recipe[], favourites: Recipe[]): Shelf[
     return picked
   }
   const fav = favourites.length >= MIN_FAVOURITES ? take(favourites) : []
-  const quick = take(candidates.filter((r) => r.active_minutes >= 1 && totalMinutes(r) <= QUICK_MINUTES && !r.pre_prep_minutes))
+  const quick = take(quickCandidates.filter((r) => r.active_minutes >= 1 && totalMinutes(r) <= QUICK_MINUTES && !r.pre_prep_minutes))
   const season = take(
     candidates
       .map((r, i) => ({ r, i, n: seasonHeroes(r).length }))
@@ -71,10 +71,15 @@ async function favouriteRecipes(): Promise<Recipe[]> {
 }
 
 async function fetchShelves(): Promise<Shelf[]> {
-  const [candidates, favourites] = await Promise.all([api.shelfCandidates(), favouriteRecipes().catch(() => [])])
-  const prep = await api.prePrep([...candidates, ...favourites].map((r) => r.id)).catch(() => ({} as Record<string, number>))
+  const [candidates, quick, favourites] = await Promise.all([
+    api.shelfCandidates(),
+    api.shelfCandidates(QUICK_MINUTES),
+    favouriteRecipes().catch(() => []),
+  ])
+  const ids = new Set([...candidates, ...quick, ...favourites].map((r) => r.id))
+  const prep = await api.prePrep([...ids]).catch(() => ({} as Record<string, number>))
   const withPrep = (rs: Recipe[]) => rs.map((r) => ({ ...r, pre_prep_minutes: prep[r.id] ?? null }))
-  return buildShelves(withPrep(candidates), withPrep(favourites))
+  return buildShelves(withPrep(candidates), withPrep(favourites), withPrep(quick))
 }
 
 let cache: { key: string; shelves: Promise<Shelf[]> } | null = null
