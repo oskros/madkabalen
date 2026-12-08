@@ -6,6 +6,7 @@ import { registerSW } from 'virtual:pwa-register'
 import App from './App'
 import { safeHash } from './pushMessage'
 import { HOUR_MS } from './dates'
+import { joinCodeIn, takeJoinCode } from './invite'
 
 registerSW({
   immediate: true,
@@ -20,6 +21,13 @@ registerSW({
 
 navigator.serviceWorker?.addEventListener('message', (e) => {
   if (e.data?.type === 'open') location.hash = safeHash(e.data.hash)
+})
+
+takeJoinCode()
+window.addEventListener('hashchange', () => {
+  if (!joinCodeIn('', location.hash)) return
+  takeJoinCode()
+  location.reload()
 })
 
 if (window.top === window.self) createRoot(document.getElementById('root')!).render(

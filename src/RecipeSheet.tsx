@@ -130,7 +130,9 @@ export function RecipeSheet(props: {
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {detail?.id === recipe.id && detail.pre_prep_minutes ? <span className="prep-meta"><Hourglass />{ahead(detail.pre_prep_minutes)}</span> : null}
               {servings && <span><Plate />Til {servings} personer</span>}
-              {link && <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>}
+              {link && (recipe.source_dead
+                ? <span>{link.hostname.replace(/^www\./, '')}</span>
+                : <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>)}
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.join(', ')} i sæson</span>}
             </div>
             {props.notice}

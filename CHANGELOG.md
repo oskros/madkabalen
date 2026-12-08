@@ -33,6 +33,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous svarer på én besked ad gangen pr. person.
 - Sous fjerner kun allergier, kost og ekskluderede ingredienser, når du selv nævner dem.
 - Sous viser ikke opskrifter, I har skjult eller fravalgt kilden for.
+- Log ud spørger først, hvis noget ikke er gemt, og sletter ugemte ændringer og kladder.
+- Opskrifter, hvis side er væk, linker ikke længere til den.
 
 ### Rettet
 - Kortet for i aften beholder farven for rettens type.

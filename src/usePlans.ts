@@ -12,7 +12,7 @@ import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 
 const contextDays = 14
 
-export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey: string, groups: FoodGroup[]) {
+export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: string, groups: FoodGroup[]) {
   const [plans, setPlans] = useState<Plan[]>([])
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -66,15 +66,16 @@ export function usePlans(householdId: string, poolKeyParts: string[], sourcesKey
     const reloadIfRemote = () => {
       if (Date.now() - lastSave.current > 2000) load().catch(() => {})
     }
+    let live = true
     const channel = supabase
-      .channel(`plans-${householdId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'plan_slots', filter: `household_id=eq.${householdId}` }, reloadIfRemote)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'plans', filter: `household_id=eq.${householdId}` }, reloadIfRemote)
-      .subscribe()
+      .channel(`user:${userId}:plans`, { config: { private: true } })
+      .on('broadcast', { event: 'change' }, reloadIfRemote)
+    supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe())
     return () => {
+      live = false
       supabase.removeChannel(channel)
     }
-  }, [householdId, load])
+  }, [userId, load])
 
   const persist = useCallback(async (next: Plan, replace: string[] = []) => {
     const dinners = sortDinners(next.dinners)
