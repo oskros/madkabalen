@@ -247,7 +247,6 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
 })
 
 test('B13 Redigér madplanen takes the plan\'s new items back off the list', async ({ page, openApp, shot }) => {
-  test.fail(true, 'App bug: after Redigér madplanen some of the plan\'s pending lines stay on Indkøb and are back after a reload (3 of 3 runs)')
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today, addDays(today, 1), addDays(today, 2)] })

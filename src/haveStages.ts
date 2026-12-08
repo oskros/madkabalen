@@ -37,7 +37,11 @@ export function haveStages(rows: Row[]): { stage: Stage; rows: Row[] }[] {
 /** Plans whose freezer choice a tick on this row changes: the plans that need the row's item as freezable meat or fish. */
 export function freezerPlans(row: Row, freezable: FreezableByPlan): string[] {
   const key = row.parts[0].key
-  return [...new Set(row.parts.flatMap((p) => (p.plan_id && freezable[p.plan_id]?.some((f) => f.key === key) ? [p.plan_id] : [])))]
+  const needs = (p: ListItem) => {
+    const known = p.plan_id ? freezable[p.plan_id] : undefined
+    return known ? known.some((f) => f.key === key) : isFreezable(key, p.category)
+  }
+  return [...new Set(row.parts.flatMap((p) => (p.plan_id && needs(p) ? [p.plan_id] : [])))]
 }
 
 export function toggleFreezer(chosen: string[], key: string, on: boolean): string[] {

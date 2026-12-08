@@ -1,8 +1,36 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { GroceryLine } from './api'
-import { createGroceryCache } from './groceryCache'
+import { createGroceryCache, linesMatch } from './groceryCache'
 
-const line = (raw: string) => ({ raw, recipe_id: 'r1' }) as unknown as GroceryLine
+const line = (raw: string, recipe_id = 'r1') => ({ raw, recipe_id }) as unknown as GroceryLine
+
+describe('linesMatch', () => {
+  it('holds when the lines are for exactly the plan\'s recipes', () => {
+    expect(linesMatch([line('1 løg', 'a'), line('salt', 'b')], [{ id: 'a' }, { id: 'b' }])).toBe(true)
+    expect(linesMatch([line('1 løg', 'a'), line('laks', 'old')], [{ id: 'a' }, { id: 'b' }])).toBe(false)
+    expect(linesMatch([line('1 løg', 'a')], [{ id: 'a' }, { id: 'b' }])).toBe(false)
+    expect(linesMatch([line('1 løg', 'a')], [{ id: 'a' }, { id: 'b', ingredient_names: [] }])).toBe(true)
+  })
+})
+
+describe('grocery cache for a plan still being saved', () => {
+  it('loads again until the lines match the plan on screen, and only then has current lines', async () => {
+    const load = vi.fn().mockResolvedValueOnce([line('laks', 'old')]).mockResolvedValueOnce([line('løg', 'new')])
+    const cache = createGroceryCache(load, [0, 0])
+    const seen: (GroceryLine[] | null)[] = []
+    cache.subscribe(() => seen.push(cache.current('p1', 'b')))
+    await cache.refresh('p1', 'b', (l) => l.every((x) => x.recipe_id === 'new'))
+    expect(load).toHaveBeenCalledTimes(2)
+    expect(seen[0]).toBeNull()
+    expect(cache.current('p1', 'b')?.[0].raw).toBe('løg')
+  })
+
+  it('takes the lines after the last retry', async () => {
+    const cache = createGroceryCache(vi.fn().mockResolvedValue([line('laks', 'old')]), [0, 0])
+    await cache.refresh('p1', 'b', () => false)
+    expect(cache.current('p1', 'b')).toHaveLength(1)
+  })
+})
 
 describe('grocery cache', () => {
   it('serves cached data and refreshes in the background', async () => {

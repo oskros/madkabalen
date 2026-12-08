@@ -53,6 +53,13 @@ describe('freezerPlans', () => {
     const [row] = buildRows([item({ key: 'ærter', category: 'frozen' })], true)
     expect(freezerPlans(row, { P: [laks] })).toEqual([])
   })
+  it('goes by the row itself while the plan\'s ingredients are still loading', () => {
+    const [meat] = buildRows([item({ key: 'hakket oksekød', category: 'meat' })], true)
+    const [peas] = buildRows([item({ key: 'ærter', category: 'frozen' })], true)
+    expect(freezerPlans(meat, {})).toEqual(['P'])
+    expect(freezerPlans(peas, {})).toEqual([])
+    expect(freezerChanges([meat], true, [plan('P')], {}).get('P')).toEqual(['hakket oksekød'])
+  })
 })
 
 describe('toggleFreezer', () => {

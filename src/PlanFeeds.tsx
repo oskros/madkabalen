@@ -19,12 +19,12 @@ export function PlanFeeds({ plans, household, onChange, onThaw, onFreezable }: {
 
 function PlanFeed({ plan, household, onChange, onThaw, onFreezable }: { plan: Plan; household: Household; onChange: () => void; onThaw: (thaw: ThawEntries) => void; onFreezable: (items: Freezable[]) => void }) {
   const grocery = useGrocery(plan, household.servings, household.adults + household.child_ages.length, household.frozen_fish)
-  usePlanFeed(plan, grocery, onChange)
+  usePlanFeed(plan, { ...grocery, loaded: grocery.current }, onChange)
   const thawKey = JSON.stringify([...grocery.thaw].sort(([a], [b]) => a.localeCompare(b)))
   useEffect(() => {
     onThaw(JSON.parse(thawKey))
   }, [thawKey])
-  const freezableKey = grocery.loaded ? JSON.stringify(grocery.freezable) : null
+  const freezableKey = grocery.current ? JSON.stringify(grocery.freezable) : null
   useEffect(() => {
     if (freezableKey) onFreezable(JSON.parse(freezableKey))
   }, [freezableKey])
