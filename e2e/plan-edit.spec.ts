@@ -116,6 +116,11 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await cardOn(page, d0).getByRole('button', { name: `Mere for ${shortDate(d0)}`, exact: true }).click()
   const menu = page.getByRole('dialog', { name: `Mere for ${shortDate(d0)}` })
   for (const name of ['Flyt', 'Skub en dag', 'Fjern middagen']) await expect(menu.getByRole('button', { name })).toBeVisible()
+  await expect.poll(async () => {
+    const box = (await menu.boundingBox())!
+    const view = page.viewportSize()!
+    return box.x >= 0 && box.y >= 0 && box.x + box.width <= view.width && box.y + box.height <= view.height
+  }, { message: 'day menu inside the window' }).toBe(true)
   await shot('dagens menu')
 
   await menu.getByRole('button', { name: 'Flyt' }).click()

@@ -11,7 +11,6 @@ const VAD_MIN_LEVEL = 0.006
 const VAD_FLOOR_RISE_MS = 2000
 const VAD_TICK_MS = 50
 const VAD_FFT_SIZE = 1024
-const NOTHING_HEARD = 'Hørte ikke noget.'
 
 export type VoiceState = { kind: 'idle' } | { kind: 'recording'; startedAt: number } | { kind: 'transcribing' }
 
@@ -117,6 +116,7 @@ export class VoiceInput {
     private deps: VoiceDeps,
     private onText: (text: string) => void,
     private onError: (message: string) => void,
+    private onNothing: () => void,
   ) {}
 
   subscribe = (fn: () => void) => {
@@ -193,7 +193,7 @@ export class VoiceInput {
         if (verdict === 'stop') this.stop()
         if (verdict === 'nothing') {
           this.cancel()
-          this.onError(NOTHING_HEARD)
+          this.onNothing()
         }
       })
     } catch {
