@@ -37,7 +37,7 @@ function csp(env: Record<string, string>): Plugin {
 export default defineConfig(({ mode }) => ({
   base,
   define: { __APP_VERSION__: JSON.stringify(version) },
-  test: { include: ['src/**/*.test.{ts,tsx}'] },
+  test: { include: ['src/**/*.test.{ts,tsx}'], css: { include: [/\.css\?raw$/] } },
   plugins: [
     react(),
     csp(loadEnv(mode, process.cwd())),

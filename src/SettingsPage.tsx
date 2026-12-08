@@ -380,21 +380,21 @@ function Allergies({ household, onChange }: { household: Household; onChange: ()
   )
 }
 
-function DinnerTime({ household, onChange }: { household: Household; onChange: () => void }) {
+export function DinnerTime({ household, onChange }: { household: Household; onChange: () => void }) {
   const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)
   const times = DINNER_TIMES.includes(time) ? DINNER_TIMES : [...DINNER_TIMES, time].sort()
   return (
     <>
       <div className="group-head"><h3>Aftensmad</h3></div>
       <div className="group">
-        <label className="row switch-line" htmlFor="dinner-time">
+        <div className="row switch-line">
           <span>
             <InfoTitle id="dinner-time" title="Vi spiser kl." info="Påmindelser om fx marinering regnes ud fra tidspunktet. To timer efter spørger appen, hvordan maden var." />
           </span>
-          <select id="dinner-time" className="text-input dinner-time" value={time} onChange={(e) => save(e.target.value)}>
+          <select id="dinner-time" className="text-input dinner-time" aria-labelledby={infoTitleId('dinner-time')} value={time} onChange={(e) => save(e.target.value)}>
             {times.map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
           </select>
-        </label>
+        </div>
       </div>
       {failed && <SaveError />}
     </>

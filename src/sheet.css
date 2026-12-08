@@ -61,7 +61,9 @@
 
 @media (min-width: 760px) {
   .sheet.pop {
-    inset: var(--pop-top, 72px) var(--pop-right, 16px) auto auto; margin: 0; width: min(26rem, calc(100vw - 32px)); max-height: min(70dvh, 32rem);
+    --pop-w: min(26rem, calc(100vw - 32px));
+    inset: var(--pop-top, 72px) clamp(16px, var(--pop-right, 16px), calc(100vw - 16px - var(--pop-w))) auto auto; margin: 0; width: var(--pop-w);
+    max-height: min(70dvh, 32rem, calc(100dvh - 16px - var(--pop-top, 72px)));
     transform-origin: top right; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); border: 1px solid var(--line);
   }
   .scrim:has(+ .sheet.pop) { background: transparent; }

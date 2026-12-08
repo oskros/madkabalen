@@ -46,8 +46,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous viser ikke opskrifter, I har skjult eller fravalgt kilden for.
 - Log ud spørger først, hvis noget ikke er gemt, og sletter ugemte ændringer og kladder.
 - Opskrifter, hvis side er væk, linker ikke længere til den.
+- Tidligere dage i madplanen er grå, men lettere at læse.
+- Hørte ikke noget står som en grå note, ikke en fejl.
 
 ### Rettet
+- Menuen under ⋯ på computer går ikke længere ud over skærmkanten.
+- Spørg Sous dækker ikke længere beskeder og den knap, du står på.
+- Fortryd, Sous-forslag og rammen om den knap, du står på, er lettere at se.
+- Spisetiden læses op som Vi spiser kl. af skærmlæsere.
 - Hurtigt i aften viser flere retter igen.
 - Kortet for i aften beholder farven for rettens type.
 - Tastaturet skjuler ikke længere forslag.
