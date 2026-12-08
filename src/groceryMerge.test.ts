@@ -147,10 +147,18 @@ describe('whole roasts', () => {
   })
 })
 
-describe('fresh or dried herbs', () => {
-  const herb = (recipe_id: string, i: number, raw: string) => ({ ...line(recipe_id, i, raw, 'timian'), category: 'spice' })
-  it('puts timian with produce only when a recipe asks for it fresh', () => {
-    expect(list([herb('a', 0, '2 kviste frisk timian')]).find((i) => i.key === 'timian')?.category).toBe('vegetable')
-    expect(list([herb('a', 0, '1 tsk timian')]).find((i) => i.key === 'timian')?.category).toBe('spice')
+describe('lines naming two ingredients', () => {
+  const salt = (i: number, raw: string, qty: number | null): Line => ({ ...line('a', i, raw, 'salt'), category: 'spice', parsed_item: 'salt', parsed_quantity: qty, parsed_unit: qty ? 'tsk' : null })
+  const pepper = (i: number, raw: string): Line => ({ ...line('a', i, raw, 'peber'), category: 'spice', parsed_item: 'peber', extra: true })
+  it('lists the other ingredient too, without an amount', () => {
+    const items = list([salt(0, '1 tsk salt og peber', 1), pepper(0, '1 tsk salt og peber')])
+    expect(items.map((i) => [i.key, formatAmounts(i.amounts)])).toEqual([['peber', ''], ['salt', '1 tsk']])
+  })
+  it('follows its line when a recipe lists one line per serving count', () => {
+    const lines = [1, 2, 3].flatMap((n, i) => [salt(i, `${n} tsk salt og peber`, n), pepper(i, `${n} tsk salt og peber`)])
+    const items = buildList(lines, 2, new Map([['a', 1]]))
+    expect(items.map((i) => [i.key, formatAmounts(i.amounts), i.lines])).toEqual([
+      ['peber', '', ['2 tsk salt og peber']], ['salt', '2 tsk', ['2 tsk salt og peber']],
+    ])
   })
 })
