@@ -1,0 +1,283 @@
+import type { Page } from '@playwright/test'
+import { wipe } from './accounts'
+import { expect, test } from './fixtures'
+import { goTab, listLines, row, synced } from './listFlow'
+import { observe } from './observe'
+
+test.describe.configure({ mode: 'serial' })
+test.beforeAll(wipe)
+test.afterEach(async ({ page }) => {
+  if (page.url().startsWith('http')) await synced(page)
+})
+
+const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
+const title = (page: Page) => page.getByRole('heading', { level: 1 })
+const toast = (page: Page) => page.locator('.toast')
+
+/** Adds typed lines the way the person's device offers: the full-screen sheet on a phone, the field at the top on a desktop. */
+async function addTyped(page: Page, lines: string[], listName = 'Indkøb') {
+  if (wide(page)) {
+    const field = page.getByRole('textbox', { name: `Tilføj til ${listName}` })
+    await field.click()
+    for (const line of lines) {
+      await field.fill(line)
+      await field.press('Enter')
+      await expect(field).toHaveValue('')
+    }
+    await field.press('Escape')
+    return
+  }
+  await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
+  const sheet = page.getByRole('dialog', { name: `Tilføj til ${listName}` })
+  const input = sheet.getByRole('textbox', { name: 'Tilføj' })
+  for (const line of lines) {
+    await input.fill(line)
+    await input.press('Enter')
+    await expect(input).toHaveValue('')
+  }
+  await sheet.getByRole('button', { name: 'Færdig' }).click()
+  await expect(sheet).toBeHidden()
+}
+
+async function openRowMenu(page: Page, name: string) {
+  await row(page, name).click({ button: 'right' })
+  const sheet = page.getByRole('dialog', { name })
+  await expect(sheet).toBeVisible()
+  return sheet
+}
+
+test('E2: Lister with only Indkøb opens it directly, empty', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  await expect(title(page)).toHaveText('Indkøb')
+  await expect(page.getByText('Listen er tom.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Alle lister' })).toBeVisible()
+  await shot('indkøb tom')
+})
+
+test('E5/E6: add items by typing, amounts parsed', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  await expect(title(page)).toHaveText('Indkøb')
+  if (wide(page)) {
+    const field = page.getByRole('textbox', { name: 'Tilføj til Indkøb' })
+    await page.locator('body').press('/')
+    await expect(field).toBeFocused()
+    await field.fill('2 l mælk')
+    await expect(page.getByText('Enter tilføjer, Esc lukker')).toBeVisible()
+    await shot('tilføj felt med forslag')
+    await field.press('Enter')
+    await expect(field).toHaveValue('')
+    await field.press('Escape')
+  } else {
+    await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
+    const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
+    await expect(sheet).toBeVisible()
+    const input = sheet.getByRole('textbox', { name: 'Tilføj' })
+    await expect(input).toBeFocused()
+    await shot('tilføj tom')
+    await input.fill('2 l mælk')
+    await shot('tilføj skriver mælk')
+    await input.press('Enter')
+    await expect(input).toHaveValue('')
+    await expect(sheet).toBeVisible()
+    // The sheet stays open and shows what was just added as on; tapping it again takes it off.
+    const added = sheet.getByRole('button', { name: /^Fjern Mælk/ }).first()
+    await expect(added).toHaveAttribute('aria-pressed', 'true')
+    await shot('tilføj mælk tilføjet')
+    await input.fill('æbler')
+    await input.press('Enter')
+    await expect(row(page, 'Æbler')).toBeAttached()
+    // Searching for something already on the list shows it as on; tapping it takes it off again.
+    await input.fill('æbler')
+    await expect(sheet.getByRole('button', { name: /^Fjern Æbler/ }).first()).toBeVisible()
+    await shot('tilføj æbler er på listen')
+    await sheet.getByRole('button', { name: /^Fjern Æbler/ }).first().click()
+    await expect(sheet.locator('.toast')).toContainText('Æbler fjernet.')
+    await sheet.getByRole('button', { name: 'Færdig' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(row(page, 'Æbler')).toHaveCount(0)
+  }
+  await addTyped(page, ['rugbrød', '500 g hakket oksekød', '6 bananer', 'opvasketabs', 'tomater', 'cherrytomater'])
+  await expect(row(page, 'Mælk')).toContainText('2 l')
+  await expect(row(page, 'Hakket oksekød')).toContainText('500 g')
+  await expect(row(page, 'Bananer')).toContainText('6')
+  await synced(page)
+  const lines = await listLines(page)
+  observe('own items', lines)
+  expect(lines.map((l) => l.name)).toEqual(expect.arrayContaining(['Mælk', 'Rugbrød', 'Hakket oksekød', 'Bananer', 'Opvasketabs']))
+  await shot('indkøb med varer', { fullPage: true })
+})
+
+test('E11: own items land in their aisles', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  const aisle = (name: string) => page.locator('.section-card').filter({ has: page.getByRole('heading', { name: new RegExp(`^${name}`) }) })
+  await expect(row(aisle('Kød og fisk'), 'Hakket oksekød')).toBeVisible()
+  await expect(row(aisle('Frugt og grønt'), 'Bananer')).toBeVisible()
+  await expect(row(aisle('Mejeri og æg'), 'Mælk')).toBeVisible()
+  await expect(row(aisle('Frugt og grønt'), 'Tomater')).toBeVisible()
+  observe('aisles after reload', await listLines(page))
+  await shot('varegrupper', { fullPage: true })
+})
+
+test('E10: kinds of one item group, merge with "Køb én slags" and split again', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  const family = page.locator('li.family').filter({ has: row(page, 'Cherrytomater') })
+  await expect(family).toBeVisible()
+  await expect(row(family, 'Tomater')).toBeVisible()
+  await shot('tomater grupperet')
+  await family.getByRole('button', { name: 'Køb én slags' }).click()
+  const pick = page.getByRole('dialog', { name: /^Køb én slags/ })
+  await expect(pick).toBeVisible()
+  await shot('køb én slags')
+  await pick.getByRole('button', { name: /^Tomater/ }).click()
+  await expect(toast(page)).toContainText('Køber tomater.')
+  await expect(row(page, 'Cherrytomater')).toHaveCount(0)
+  await shot('købt én slags')
+  await page.getByRole('button', { name: 'Del op' }).click()
+  await expect(row(page, 'Cherrytomater')).toBeVisible()
+  await expect(row(page, 'Tomater')).toBeVisible()
+})
+
+test('E7: checking a row moves it to Købt with an undo toast', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  await row(page, 'Rugbrød').click()
+  await expect(row(page, 'Rugbrød')).toHaveAttribute('aria-checked', 'true')
+  await shot('rugbrød markeres')
+  await expect(toast(page)).toContainText('Rugbrød købt.')
+  const bought = page.getByRole('button', { name: /^Købt \(\d+\)$/ })
+  await expect(bought).toHaveText('Købt (1)')
+  await shot('rugbrød købt')
+  await toast(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(bought).toHaveCount(0)
+  await expect(row(page, 'Rugbrød')).toHaveAttribute('aria-checked', 'false')
+
+  await row(page, 'Rugbrød').click()
+  await row(page, 'Bananer').click()
+  await expect(toast(page)).toContainText('2 varer købt.', { timeout: 8_000 })
+  await expect(bought).toHaveText('Købt (2)')
+  await bought.click()
+  await expect(bought).toHaveAttribute('aria-expanded', 'true')
+  const sub = page.locator('.bought').getByText('Købt af dig')
+  await expect(sub.first()).toBeVisible()
+  await shot('købt åben')
+})
+
+test('E8: Ryd købte clears with undo, singular and plural', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  await expect(page.getByRole('button', { name: 'Købt (2)' })).toBeVisible()
+  await page.getByRole('button', { name: 'Ryd købte' }).click()
+  await expect(toast(page)).toContainText('2 varer ryddet.')
+  await shot('ryddet')
+  await toast(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(page.getByRole('button', { name: 'Købt (2)' })).toBeVisible()
+  await page.getByRole('button', { name: 'Købt (2)' }).click()
+  await row(page.locator('.bought'), 'Bananer').click()
+  await expect(page.getByRole('button', { name: 'Købt (1)' })).toBeVisible()
+  await expect(row(page, 'Bananer')).toHaveAttribute('aria-checked', 'false')
+  await page.getByRole('button', { name: 'Ryd købte' }).click()
+  await expect(toast(page)).toContainText('1 vare ryddet.')
+  await expect(page.getByRole('button', { name: /^Købt/ })).toHaveCount(0)
+  await expect(row(page, 'Rugbrød')).toHaveCount(0)
+})
+
+test('E9: row menu moves an item to another aisle and removes it', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  const sheet = await openRowMenu(page, 'Bananer')
+  await expect(sheet.getByText('Varegruppe')).toBeVisible()
+  await shot('rækkemenu')
+  await sheet.getByRole('button', { name: 'Frost' }).click()
+  await expect(sheet).toBeHidden()
+  const frost = page.locator('.section-card').filter({ has: page.getByRole('heading', { name: /^Frost/ }) })
+  await expect(row(frost, 'Bananer')).toBeVisible()
+  await shot('bananer i frost')
+
+  const again = await openRowMenu(page, 'Opvasketabs')
+  await again.getByRole('button', { name: 'Fjern fra listen' }).click()
+  await expect(row(page, 'Opvasketabs')).toHaveCount(0)
+})
+
+test('E9: a moved aisle is remembered the next time the item is added', async ({ page, openApp }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  const sheet = await openRowMenu(page, 'Bananer')
+  await sheet.getByRole('button', { name: 'Fjern fra listen' }).click()
+  await expect(row(page, 'Bananer')).toHaveCount(0)
+  await addTyped(page, ['bananer'])
+  const frost = page.locator('.section-card').filter({ has: page.getByRole('heading', { name: /^Frost/ }) })
+  await expect(row(frost, 'Bananer')).toBeVisible()
+})
+
+test('E3/E1: Ny liste opens the new list; overview shows cards with notes, preview and lock', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  await page.getByRole('button', { name: 'Alle lister' }).click()
+  await expect(title(page)).toHaveText('Lister')
+  await shot('oversigt en liste')
+  await page.getByRole('button', { name: 'Ny liste' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Ny liste' })
+  await expect(sheet.getByRole('textbox', { name: 'Navn' })).toBeFocused()
+  await expect(sheet.getByRole('group', { name: 'Type' }).getByRole('button')).toHaveCount(10)
+  await expect(sheet.getByText('Kun for dig.')).toBeVisible()
+  await sheet.getByRole('textbox', { name: 'Navn' }).fill('Weekendtur')
+  await sheet.getByRole('button', { name: 'Rejse' }).click()
+  await shot('ny liste udfyldt')
+  await sheet.getByRole('button', { name: 'Opret' }).click()
+  await expect(title(page)).toHaveText('Weekendtur')
+  await expect(page.getByText('Listen er tom.')).toBeVisible()
+  await addTyped(page, ['solcreme', 'pas', 'opladere', 'badetøj', 'sandaler', 'bog', 'snacks'], 'Weekendtur')
+  await shot('rejseliste')
+
+  await page.getByRole('button', { name: 'Alle lister' }).click()
+  const cards = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Ret / }) })
+  await expect(cards).toHaveCount(2)
+  const trip = cards.filter({ hasText: 'Weekendtur' })
+  await expect(trip.getByRole('img', { name: 'Privat' })).toBeVisible()
+  await expect(trip).toContainText('7 mangler')
+  const preview = trip.locator('.list-card-item:not(.list-card-rest)')
+  const rest = Number(((await trip.locator('.list-card-rest').textContent()) ?? '+0').slice(1))
+  expect((await preview.count()) + rest).toBe(7)
+  const shop = cards.filter({ hasText: 'Indkøb' })
+  await expect(shop.getByRole('img', { name: 'Privat' })).toHaveCount(0)
+  await expect(shop).toContainText(/\d+ mangler/)
+  observe('overview cards', await cards.evaluateAll((els) => els.map((e) => e.textContent)))
+  await shot('oversigt to lister')
+})
+
+test('E4: Ret listen renames, regroups and deletes; Indkøb keeps its type and stays shared', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  await expect(title(page)).toHaveText('Lister')
+  await page.getByRole('button', { name: 'Ret Indkøb' }).click()
+  const own = page.getByRole('dialog', { name: 'Ret listen' })
+  await expect(own.getByText('Madplanens liste er altid delt.')).toBeVisible()
+  await expect(own.getByRole('group', { name: 'Type' })).toHaveCount(0)
+  await expect(own.getByRole('button', { name: 'Slet listen' })).toHaveCount(0)
+  await shot('ret indkøb')
+  await own.getByRole('button', { name: 'Annuller' }).click()
+
+  await page.getByRole('button', { name: 'Ret Weekendtur' }).click()
+  const sheet = page.getByRole('dialog', { name: 'Ret listen' })
+  await sheet.getByRole('textbox', { name: 'Navn' }).fill('Sommerhus')
+  await sheet.getByRole('group', { name: 'Gruppér efter' }).getByRole('button', { name: 'Ingen gruppering' }).click()
+  await shot('ret weekendtur')
+  await sheet.getByRole('button', { name: 'Gem', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Ret Sommerhus' })).toBeVisible()
+
+  await page.getByRole('link', { name: /Sommerhus/ }).click()
+  await expect(title(page)).toHaveText('Sommerhus')
+  await expect(page.locator('.section-card h2')).toHaveCount(0)
+  await shot('sommerhus uden grupper')
+  await page.getByRole('button', { name: 'Alle lister' }).click()
+
+  await page.getByRole('button', { name: 'Ret Sommerhus' }).click()
+  await sheet.getByRole('button', { name: 'Slet listen' }).click()
+  await shot('slet bekræft')
+  await sheet.getByRole('button', { name: 'Slet Sommerhus' }).click()
+  await expect(page.getByRole('button', { name: 'Ret Sommerhus' })).toHaveCount(0)
+})
