@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
 import { clampDiet } from '../supabase/functions/chat/diet'
@@ -26,8 +26,10 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const [asking, setAsking] = useState<DateChoice | null>(null)
   const [settings, setSettings] = useState<PlanSettings>(DEFAULT_PLAN_SETTINGS)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const evenings = useRef(picked.size)
+  evenings.current = picked.size
   useEffect(() => {
-    api.lastPlanSettings().then((s) => setSettings((cur) => ({ ...s, days: cur.days }))).catch(() => {})
+    api.lastPlanSettings().then((s) => setSettings((cur) => ({ ...s, ...clampDiet(forDiet(s, household.avoid_groups), evenings.current), days: cur.days }))).catch(() => {})
   }, [])
   const choices = dateStrip(plans, today, shown, today)
   const dates = [...picked].sort()

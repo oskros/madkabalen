@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasablePendingIds, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
+import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { listItem } from './testFixtures'
 
 const item = listItem
@@ -37,6 +37,7 @@ describe('rows', () => {
     expect(totalOf([item({ qty: 0.5, unit: 'kg' }), item({ qty: 400, unit: 'g' })])).toBe('900 g')
     expect(totalOf([item({ qty: null }), item({ amount_text: '1 pose + 200 g' })])).toBe('1 pose + 200 g')
     expect(totalOf([item({ qty: 1, unit: 'l' }), item({ amount_text: 'evt.' })])).toBe('1 l')
+    expect(totalOf([item({ key: 'gulerod', qty: 2, unit: null }), item({ key: 'gulerod', plan_id: 'P', qty: 3, unit: 'stk' })])).toBe('5 stk')
   })
   it('shows a row as optional only when every part of it is', () => {
     const plan = { plan_id: 'P', amount_text: 'evt.' }
@@ -98,7 +99,7 @@ describe('reconcile', () => {
   })
 })
 
-describe('releasablePendingIds', () => {
+describe('releasePending', () => {
   it('keeps accepted, bought and had rows when the plan is unlocked, and drops what is still waiting', () => {
     const accepted = item({ plan_id: 'P' })
     const waiting = item({ plan_id: 'P', key: 'fløde', pending: true })
@@ -106,7 +107,7 @@ describe('releasablePendingIds', () => {
     const bought = item({ plan_id: 'P', key: 'smør', checked_at: '2026-12-06T11:00:00Z' })
     const typed = item({ pending: false })
     const other = item({ plan_id: 'Q', pending: true })
-    expect(releasablePendingIds('P', [accepted, waiting, waitingHad, bought, typed, other])).toEqual([waiting.id])
+    expect(releasePending('P', [accepted, waiting, waitingHad, bought, typed, other])).toEqual({ remove: [waiting.id], keep: [waitingHad.id] })
   })
 })
 

@@ -12,6 +12,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
 
 ### Ændret
+- Tomme dage i madplanen hedder Intet planlagt.
+- Tryk på en påmindelse åbner retten eller dagen, den handler om.
 - Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.
 - Kun basisvarer som salt, peber, olie, smør, mel og sukker har flueben på forhånd.
 - På computer står logo og navn nederst til venstre.
@@ -30,6 +32,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Timeglasset står ved den ret, der skal forberedes, og forberedelsen står øverst i opskriften.
 - Aftenens ret gråtones to timer efter spisetid.
 - Påmindelser til samme middag på samme tid kommer som én notifikation.
+- Påmindelser og tallet på app-ikonet forsvinder, når du åbner appen.
 - Efter jeres kost hedder nu Skjul fravalgt kost.
 - Hurtigt i aften viser kun retter, der er på bordet inden for 30 min, uden forberedelse i forvejen.
 - Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.
@@ -44,12 +47,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous viser ikke opskrifter, I har skjult eller fravalgt kilden for.
 - Log ud spørger først, hvis noget ikke er gemt, og sletter ugemte ændringer og kladder.
 - Opskrifter, hvis side er væk, linker ikke længere til den.
-- En ekskluderet ingrediens dækker også dens udskæringer og fond: kylling udelukker kyllingebryst og kyllingefond, fars al hakket kød.
-- Ekskluderet koriander udelukker ikke korianderfrø og stødt koriander.
-- Hakket kød står samlet under Fars på indkøbslisten.
-- Retter, der skal stå i dagevis, viser fx "Start 10 dage før" i stedet for tusindvis af minutter.
+- Tidligere dage i madplanen er grå, men lettere at læse.
+- Hørte ikke noget står som en grå note, ikke en fejl.
 
 ### Rettet
+- Menuen under ⋯ på computer går ikke længere ud over skærmkanten.
+- Spørg Sous dækker ikke længere beskeder og den knap, du står på.
+- Fortryd, Sous-forslag og rammen om den knap, du står på, er lettere at se.
+- Spisetiden læses op som Vi spiser kl. af skærmlæsere.
 - Hurtigt i aften viser flere retter igen.
 - Kortet for i aften beholder farven for rettens type.
 - Tastaturet skjuler ikke længere forslag.
@@ -59,12 +64,21 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous forstår de samme mængder som listerne, fx 2 net løg.
 - Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
 - Fejlbeskeder fra chatten kalder assistenten Sous.
-- Svampe, kål, bær og ost (alle slags) fanger også kejserhat, bøgehat, pak choy, ribs og friskost.
-- Babymad og desserter foreslås ikke som aftensmad.
-- Ribs i opskrifter er bær, ikke ribben.
-- Retter til 10 portioner købes ind til jeres antal, og navnet starter ikke med "Til 10 portioner:".
-- Salt og peber giver både salt og peber på indkøbslisten.
-- Krydderurter i potte står i potter, og friske krydderurter ligger under Frugt og grønt.
+- Efter Erstat åbner Lav madplan den nye madplan, ikke den gamle.
+- En vegansk ret på en vegetardag er ikke længere markeret som forkert.
+- Antal bedømte middage tæller aftenens ret med efter spisetid.
+- Huskede vegetardage fylder ikke længere alle valgte aftener i Ny madplan.
+- En beholdt ret mistes ikke, hvis Behold trykkes, mens en anden dag byttes.
+- Appen åbner uden net med madplan og lister fra sidst.
+- Fejl vises på dansk, og Opskrifter prøver igen, hvis søgningen tager for lang tid.
+- Chat med Sous slået til eller fra lige efter åbning bliver ved.
+- Indstillinger viser straks et tidspunkt, Sous har ændret.
+- Madplanen forbliver klar, når en ret byttes lige før Madplanen er klar.
+- En ret byttet lige før Madplanen er klar får sine varer på Indkøb, uden den gamle rets varer.
+- Redigér madplanen tager madplanens nye varer af Indkøb.
+- Kød fra fryseren valgt i gennemgangen gemmes, også når varerne hentes langsomt.
+- Flere hurtige valg under Fra fryseren gemmes alle.
+- Egne varer lægges sammen med madplanens: 5 stk, ikke 2 + 3 stk.
 
 ## 0.15.0 - 2026-12-07
 
