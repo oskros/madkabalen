@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kød og fisk fra fryseren huskes at tø op aftenen før og kan rettes under Fra fryseren i madplanen.
 - Opskrifter fra gastromad.dk og gastromand.dk.
 - Tal til Sous med mikrofonknappen i stedet for at skrive.
+- Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
 
 ### Ændret
 - Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  budgetLeftPct, cleanMaxMinutes, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
+  budgetLeftPct, CHAT_IDLE_MS, cleanMaxMinutes, currentConversation, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
   withoutOffSources,
   type Dinner, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
@@ -285,5 +285,35 @@ describe('dinner references', () => {
     expect(unclearTarget(dayRefs('dag 4', week, '2026-12-08'), '2026-12-09')).toMatch(/^Ikke byttet/)
     expect(unclearTarget(dayRefs('tirsdag', week, '2026-12-08'), '2026-12-08')).toMatch(/flere middage/)
     expect(unclearTarget(dayRefs('fredag', week, '2026-12-08'), '2026-12-09')).toMatch(/passer ikke/)
+  })
+})
+
+describe('currentConversation', () => {
+  const NOW = Date.parse('2026-12-08T20:00:00Z')
+  const at = (ms: number) => ({ created_at: new Date(NOW - ms).toISOString() })
+  const MIN = 60_000
+
+  it('keeps the run of messages back to the first gap over three hours', () => {
+    const msgs = [at(CHAT_IDLE_MS * 3), at(CHAT_IDLE_MS + 30 * MIN), at(20 * MIN), at(10 * MIN)]
+    expect(currentConversation(msgs, null, NOW)).toEqual(msgs.slice(2))
+  })
+  it('keeps a gap of exactly three hours and breaks on one just over', () => {
+    const exact = [at(CHAT_IDLE_MS + MIN), at(MIN)]
+    expect(currentConversation(exact, null, NOW)).toEqual(exact)
+    const over = [at(CHAT_IDLE_MS + MIN + 1), at(MIN)]
+    expect(currentConversation(over, null, NOW)).toEqual(over.slice(1))
+  })
+  it('starts fresh when the newest message is over three hours old', () => {
+    expect(currentConversation([at(CHAT_IDLE_MS + 1)], null, NOW)).toEqual([])
+    expect(currentConversation([at(CHAT_IDLE_MS)], null, NOW)).toHaveLength(1)
+  })
+  it('drops everything up to Ny samtale', () => {
+    const msgs = [at(30 * MIN), at(20 * MIN), at(5 * MIN)]
+    expect(currentConversation(msgs, new Date(NOW - 20 * MIN).toISOString(), NOW)).toEqual(msgs.slice(2))
+    expect(currentConversation(msgs, new Date(NOW).toISOString(), NOW)).toEqual([])
+  })
+  it('has nothing for no messages', () => {
+    expect(currentConversation([], null, NOW)).toEqual([])
+    expect(currentConversation([], new Date(NOW).toISOString(), NOW)).toEqual([])
   })
 })

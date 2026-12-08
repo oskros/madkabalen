@@ -3,8 +3,8 @@ import { BackCloses } from './Sheet'
 import * as api from './api'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange } from './api'
-import { Arrow, ChefHat, Clock, Close, Mic, Send, Stop } from './icons'
-import { budgetLeftPct, LIST_VERB } from '../supabase/functions/chat/logic'
+import { Arrow, ChefHat, Clock, Close, Mic, NewChat, Send, Stop } from './icons'
+import { budgetLeftPct, currentConversation, LIST_VERB } from '../supabase/functions/chat/logic'
 import { MAX_TEXT, TAB_NAMES, type ListChange, type RecipeCard, type SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
 import { FOOD_GROUPS, presets } from './diet'
@@ -191,6 +191,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const list = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const atBottom = useRef(true)
+  const sends = useRef(0)
   const close = () => setOpen(false)
   const drag = useDragToClose(panel, close)
   useVisualViewport(panel, open, (el, vv) => {
@@ -206,21 +207,24 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     if (ask !== firstAsk.current) setOpen(true)
   }, [ask])
 
+  const loaded = messages !== null
   useEffect(() => {
-    if (!open || messages) return
+    if (!open) return
     let live = true
+    const at = sends.current
     Promise.all([api.chatMessages(), api.llmBudget()])
       .then(([m, b]) => {
         if (!live) return
+        setBudget(b)
+        if (sends.current !== at) return
         atBottom.current = true
         setMessages(m)
-        setBudget(b)
       })
-      .catch((e) => live && setError(e instanceof Error ? e.message : String(e)))
+      .catch((e) => live && !loaded && setError(e instanceof Error ? e.message : String(e)))
     return () => {
       live = false
     }
-  }, [open, messages])
+  }, [open])
 
   useEffect(() => {
     if (open) atBottom.current = true
@@ -249,7 +253,8 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     return () => document.removeEventListener('keydown', onKey, true)
   }, [open])
 
-  const notes = contextNotes(messages ?? [])
+  const shown = messages && currentConversation(messages, null)
+  const notes = contextNotes(shown ?? [])
   const left = budget ? budgetLeftPct(budget.spent, budget.budget) : null
   const spent = left === 0
   const voice = useVoice(open, {
@@ -266,6 +271,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const send = async () => {
     const message = text.trim()
     if (!message || sending || spent) return
+    sends.current++
     setSending(true)
     setStatus('Tænker…')
     setError(null)
@@ -297,6 +303,19 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     setSending(false)
   }
 
+  const startFresh = async () => {
+    sends.current++
+    const before = shown ?? []
+    setMessages([])
+    setError(null)
+    try {
+      await api.startFreshChat()
+    } catch (e) {
+      setMessages((m) => [...before, ...(m ?? [])])
+      setError(e instanceof Error ? e.message : String(e))
+    }
+  }
+
   if (!open) {
     return (
       <button className="chat-fab" aria-label="Spørg Sous" onClick={() => { onOpen?.(); setOpen(true) }}>
@@ -314,6 +333,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         <ChefHat />
         <h2>Sous</h2>
         <span className="chat-where">{contextLabelOf(place)}</span>
+        <button className="icon-btn quiet" aria-label="Ny samtale" disabled={!shown?.length || sending} onClick={startFresh}><NewChat /></button>
         <button className="icon-btn quiet" aria-label="Luk" onClick={close}><Close /></button>
       </header>
 
@@ -326,8 +346,8 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           atBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 64
         }}
       >
-        {messages === null && !error && <p className="chat-hint">Henter samtalen…</p>}
-        {messages?.length === 0 && !spent && (
+        {shown === null && !error && <p className="chat-hint">Henter samtalen…</p>}
+        {shown?.length === 0 && !spent && (
           <div className="chat-intro">
             <p><strong>Hej, jeg er Sous, din souschef.</strong> {introFor(place)}</p>
             <div className="chat-chips">
@@ -340,7 +360,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
             </div>
           </div>
         )}
-        {messages?.map((m, i) => {
+        {shown?.map((m, i) => {
           const plan = m.changes.filter(isPlanChange)
           const cards = m.changes.filter((c): c is RecipeCard => c.kind === 'recipe')
           const others = m.changes.filter((c): c is ListChange | SettingChange => c.kind === 'list' || c.kind === 'setting')

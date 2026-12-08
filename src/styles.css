@@ -581,7 +581,7 @@ html { scrollbar-gutter: stable; }
 .chat-head h2 { margin: 0; font-size: 1.06rem; flex: 1; }
 .chat-head .icon-btn { color: inherit; }
 .chat-head .icon-btn:focus-visible { outline-color: var(--chat-spark); }
-@media (hover: hover) { .chat-head .icon-btn:hover { background: color-mix(in srgb, var(--chat-head-ink) 12%, transparent); } }
+@media (hover: hover) { .chat-head .icon-btn:not(:disabled):hover { background: color-mix(in srgb, var(--chat-head-ink) 12%, transparent); } }
 .chat-list {
   flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   display: flex; flex-direction: column; gap: 18px; padding: 18px 2px 16px;

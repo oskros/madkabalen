@@ -1,5 +1,5 @@
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
-import { NEIGHBOUR_DAYS, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
+import { CHAT_HISTORY_MAX, currentConversation, NEIGHBOUR_DAYS, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
 import { converse, NEIGHBOURS_MAX, persist, SLOTS_MAX, type Converse, type Neighbour, type DinnerRow } from './agent.ts'
 import type { Db } from './apptools.ts'
 import { budgetFrom, DINNER_DEFAULT, fitChanges, MAX_TEXT, parseContext, readBody, storedContext, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
@@ -136,9 +136,12 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
     allergies: homeSettings.allergies,
   }
 
-  const { data: past } = await userDb.from('chat_messages').select('role, content, changes, context').eq('user_id', userId)
-    .order('created_at', { ascending: false }).limit(10)
-  const history = ((past ?? []) as ChatLine[]).reverse()
+  const [{ data: past }, { data: prefs }] = await Promise.all([
+    userDb.from('chat_messages').select('role, content, changes, context, created_at').eq('user_id', userId)
+      .order('created_at', { ascending: false }).limit(CHAT_HISTORY_MAX),
+    userDb.from('person_prefs').select('chat_fresh_from').eq('user_id', userId).maybeSingle(),
+  ])
+  const history = currentConversation(((past ?? []) as (ChatLine & { created_at: string })[]).reverse(), prefs?.chat_fresh_from ?? null)
   let before: unknown = null
   if (ctx.planId) {
     const { data: lastReply } = await userDb.from('chat_messages').select('plan_after').eq('plan_id', ctx.planId).eq('role', 'assistant')
