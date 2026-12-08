@@ -813,3 +813,8 @@ body:has(.scrim) .chat-fab, body:has(.picker-layer) :is(.chat-fab, .chat-panel) 
   box-shadow: 0 0 0 1px var(--info-pop-edge), 0 6px 20px rgb(0 0 0 / 0.25); animation: fade 120ms;
 }
 .info-pop .source-rules { gap: 4px; }
+
+/* logo */
+.logo { display: block; flex: none; }
+.logo-pot { stroke: var(--logo-ink, var(--kale)); }
+.logo-steam { fill: var(--logo-accent, var(--beet)); }
