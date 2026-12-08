@@ -79,7 +79,11 @@ export const Trash = () => (
 export const Send = () => (
   <svg {...BASE}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
 )
-export const Back = () => <svg {...BASE}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+export const Mic = () => (
+  <svg {...BASE}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
+)
+export const Stop = () => <svg {...BASE}><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" /></svg>
+export const Back =() => <svg {...BASE}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
 export const Dots = () => <svg {...BASE}><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></svg>
 export const Grip = () => (
   <svg {...BASE}><circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" /></svg>

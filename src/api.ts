@@ -434,6 +434,43 @@ export async function chat(context: ChatContext, text: string, onStatus: (text: 
   }
 }
 
+const NO_TRANSCRIPT = 'Talen blev ikke til tekst. Prøv igen.'
+const voiceUrl = () => `${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/chat/transcribe`
+
+async function functionHeaders() {
+  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
+  const { data: { session } } = await supabase.auth.getSession()
+  return { apikey: key, Authorization: `Bearer ${session?.access_token ?? key}` }
+}
+
+let voiceCheck: Promise<boolean> | null = null
+export function voiceAvailable(): Promise<boolean> {
+  voiceCheck ??= functionHeaders()
+    .then((headers) => fetch(voiceUrl(), { headers }))
+    .then((res) => res.ok)
+    .catch(() => {
+      voiceCheck = null
+      return false
+    })
+  return voiceCheck
+}
+
+export async function transcribe(audio: Blob, seconds: number): Promise<{ text: string; budget: Budget | null }> {
+  let res: Response
+  try {
+    res = await fetch(`${voiceUrl()}?seconds=${seconds.toFixed(1)}`, {
+      method: 'POST',
+      headers: { ...await functionHeaders(), 'Content-Type': audio.type },
+      body: audio,
+    })
+  } catch {
+    throw new ChatError(NO_TRANSCRIPT, null)
+  }
+  const body = await res.json().catch(() => null)
+  if (!res.ok || typeof body?.text !== 'string') throw new ChatError(body?.error ?? NO_TRANSCRIPT, body?.budget ?? null)
+  return { text: body.text, budget: body.budget ?? null }
+}
+
 export type BrowseQuery = {
   query?: string
   ingredients?: string[]
