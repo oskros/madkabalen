@@ -263,6 +263,8 @@ textarea { min-height: 96px; resize: vertical; }
 .center { min-height: 70dvh; display: grid; place-content: center; text-align: center; gap: 16px; }
 .brand { font-size: 3.4rem; font-weight: 800; letter-spacing: -0.04em; margin: 0; line-height: 1; }
 .brand-sub { color: var(--muted); margin: 0; }
+.brand-logo { width: 88px; height: 88px; justify-self: center; margin-bottom: -4px; }
+.app:not(.center) > .brand-logo { justify-self: start; width: 72px; height: 72px; margin: 24px 0 -16px -3px; }
 .stack { display: grid; gap: 12px; }
 .card { background: var(--raised); border: 1px solid var(--card-edge); box-shadow: var(--card-lift); border-radius: var(--radius-l); padding: 18px; }
 .code { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
