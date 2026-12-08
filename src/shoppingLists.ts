@@ -1,5 +1,5 @@
 import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item } from './grocery'
-import { freezerSuffix, frozenSuffix, isFrozenName } from './frozen'
+import { frozenSuffix, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
 import { capitalise, count, formatAmount, listText } from './text'
@@ -283,22 +283,15 @@ export function rowTotal(row: Row): string {
 
 export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string> }
 
-const askHave = (r: Row) => r.planOnly && r.category !== 'equipment' && isStaple(r)
-const askTool = (r: Row) => r.planOnly && r.category === 'equipment'
-
 // Outside groceries an item nobody filed is not a pantry staple, so it gets its own card instead of landing in Kolonial.
-export function sections(rows: Row[], askPantry = true, grocery = true): Section[] {
+export function sections(rows: Row[], grocery = true): Section[] {
   const open = rows.filter((r) => !r.checked)
-  const pantry = askPantry ? open.filter(askHave) : []
-  const tools = askPantry ? open.filter(askTool) : []
   const unfiled = grocery ? [] : open.filter((r) => r.category === 'other')
-  const rest = open.filter((r) => !pantry.includes(r) && !tools.includes(r) && !unfiled.includes(r))
+  const rest = open.filter((r) => !unfiled.includes(r))
   const out: Section[] = storeGroups
     .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: rest.filter((r) => groupOf(r.category).id === g.id).sort(byName) }))
     .filter((s) => s.rows.length > 0)
   if (unfiled.length) out.push({ id: 'unfiled', label: 'Andet', rows: unfiled.sort(byName) })
-  if (pantry.length) out.push({ id: 'pantry-check', label: 'Har du nok af?', rows: pantry.sort(byName) })
-  if (tools.length) out.push({ id: 'tools-check', label: 'Har du det i køkkenet?', rows: tools.sort(byName) })
   return out
 }
 
@@ -367,7 +360,7 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
 
 export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = []): Section[] {
   if (grouping === 'opskrift') return dinnerSections(rows, listItems)
-  if (grouping === 'varegruppe') return sections(rows, false, grocery)
+  if (grouping === 'varegruppe') return sections(rows, grocery)
   return [{ id: 'all', label: '', rows: rows.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)
 }
 
@@ -417,11 +410,11 @@ function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<numbe
 }
 
 /** `days` in the items, `dishOf` and `dateOf` are keyed by the dinner's day number. */
-/** `frozen` holds fish to buy frozen, `freezer` meat the household takes from its own freezer; both keep their line, marked. */
-export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set(), freezer: Set<string> = new Set()): PlanLine[] {
+/** `frozen` holds fish to buy frozen, marked on its line and filed under Frost. */
+export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
   return items.map((i) => {
     const first = [...i.days].sort((a, b) => a - b)[0]
-    const suffix = frozen.has(i.key) ? frozenSuffix : freezer.has(i.key) ? freezerSuffix : ''
+    const suffix = frozen.has(i.key) ? frozenSuffix : ''
     const name = `${capitalise(i.name.slice(0, ITEM_NAME_MAX - suffix.length))}${suffix}`
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(i.key, amounts)

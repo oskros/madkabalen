@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest'
+import type { Plan } from './api'
+import { dinnerDay, freezerChanges, freezerChosen, freezerHave, freezerPlans, haveStages, reviewSummary, stageGroups, stageOf, toggleFreezer } from './haveStages'
+import { buildRows, reconcile, type ListItem, type PlanLine } from './shoppingLists'
+
+const plan = (id: string, freezer: string[] = []): Plan => ({ id, status: 'locked', settings: {} as Plan['settings'], dinners: [], freezer })
+const item = (over: Partial<ListItem>): ListItem => ({
+  id: crypto.randomUUID(), list_id: 'L', name: 'X', qty: null, unit: null, amount_text: null, note: null, key: 'x', category: 'other',
+  position: 0, checked_at: null, checked_by: null, added_by: null, created_at: '2026-12-06T10:00:00Z', plan_id: 'P', plan_date: null,
+  recipe_id: null, cleared_at: null, pending: true, have_at: null, family: null, merged_into_key: null, merged_into_name: null, ...over,
+})
+const at = (key: string, category: string, name = key) => stageOf({ key, category, name })
+const laks = { key: 'laks', name: 'laks' }
+
+describe('stageOf', () => {
+  it('asks about freezable meat and fish, frozen goods and bread in the freezer stage', () => {
+    expect(at('hakket oksekød', 'meat')).toBe('freezer')
+    expect(at('laks', 'fish')).toBe('freezer')
+    expect(at('laks', 'frozen', 'Laks, frost')).toBe('freezer')
+    expect(at('ærter', 'frozen')).toBe('freezer')
+    expect(at('frostgrønt', 'frozen')).toBe('freezer')
+    expect(at('spinat', 'vegetable', 'Frossen spinat')).toBe('freezer')
+    for (const key of ['rugbrød', 'burgerbolle', 'pitabrød', 'tortilla', 'naan', 'fladbrød', 'baguette']) expect(at(key, 'grain')).toBe('freezer')
+    expect(at('boller', 'other')).toBe('freezer')
+  })
+  it('asks about perishables, cured meat and smoked fish in the fresh stage', () => {
+    for (const [key, category] of [['gulerødder', 'vegetable'], ['citron', 'fruit'], ['persille', 'vegetable'], ['mælk', 'dairy'], ['æg', 'egg'], ['parmesan', 'cheese'], ['skinke', 'meat'], ['røget laks', 'fish'], ['blåmuslinger', 'fish'], ['smør', 'dairy']]) {
+      expect(at(key, category)).toBe('fresh')
+    }
+  })
+  it('asks about everything else in the long-life stage', () => {
+    for (const [key, category] of [['hvedemel', 'grain'], ['ris', 'grain'], ['kikærter', 'legume'], ['spidskommen', 'spice'], ['olivenolie', 'oil'], ['hønsebouillon', 'other'], ['tun', 'fish'], ['ansjos', 'fish'], ['brødkrummer', 'grain'], ['knækbrød', 'grain'], ['tortillachips', 'grain'], ['bagepapir', 'equipment'], ['noget', 'ukendt']]) {
+      expect(at(key, category)).toBe('pantry')
+    }
+  })
+})
+
+describe('haveStages', () => {
+  it('puts every item in exactly one stage, in kitchen order, and skips empty stages', () => {
+    const rows = buildRows([item({ key: 'salt', name: 'Salt', category: 'spice' }), item({ key: 'laks', name: 'Laks', category: 'fish' }), item({ key: 'løg', name: 'Løg', category: 'vegetable' })], true)
+    expect(haveStages(rows).map((s) => [s.stage, s.rows.map((r) => r.name)])).toEqual([['freezer', ['Laks']], ['fresh', ['Løg']], ['pantry', ['Salt']]])
+    expect(haveStages(buildRows([item({ key: 'salt', name: 'Salt', category: 'spice' })], true)).map((s) => s.stage)).toEqual(['pantry'])
+  })
+})
+
+describe('freezerPlans', () => {
+  it('names the plans that need the row as freezable meat or fish', () => {
+    const [row] = buildRows([item({ key: 'laks', plan_id: 'A' }), item({ key: 'laks', plan_id: 'B' })], true)
+    expect(freezerPlans(row, { A: [laks], B: [laks] })).toEqual(['A', 'B'])
+    expect(freezerPlans(row, { A: [laks], B: [] })).toEqual(['A'])
+  })
+  it('leaves frozen vegetables and bread out of the plan freezer choice', () => {
+    const [row] = buildRows([item({ key: 'ærter', category: 'frozen' })], true)
+    expect(freezerPlans(row, { P: [laks] })).toEqual([])
+  })
+})
+
+describe('toggleFreezer', () => {
+  it('adds and removes one key and keeps the rest', () => {
+    expect(toggleFreezer(['kylling'], 'laks', true)).toEqual(['kylling', 'laks'])
+    expect(toggleFreezer(['kylling', 'laks'], 'laks', false)).toEqual(['kylling'])
+    expect(toggleFreezer(['laks'], 'laks', true)).toEqual(['laks'])
+  })
+})
+
+describe('freezerHave', () => {
+  it('marks what is taken from the freezer as had, and puts what is put back on the list', () => {
+    const fresh = item({ key: 'laks', pending: false })
+    const had = item({ key: 'kylling', pending: false, have_at: '2026-12-06T11:00:00Z' })
+    const r = freezerHave([fresh, had], 'P', ['kylling'], ['laks'])
+    expect(r.have.map((i) => i.key)).toEqual(['laks'])
+    expect(r.need.map((i) => i.key)).toEqual(['kylling'])
+  })
+  it('leaves bought rows, other plans and unchanged keys alone', () => {
+    const bought = item({ key: 'laks', checked_at: '2026-12-06T11:00:00Z' })
+    const other = item({ key: 'laks', plan_id: 'Q' })
+    const kept = item({ key: 'kylling', have_at: '2026-12-06T11:00:00Z' })
+    expect(freezerHave([bought, other, kept], 'P', ['kylling'], ['kylling', 'laks'])).toEqual({ have: [], need: [] })
+  })
+})
+
+describe('items had from the freezer', () => {
+  const line: PlanLine = { plan_id: 'P', plan_date: '2026-12-07', key: 'laks', name: 'Laks', category: 'fish', qty: 4, unit: null, amount_text: null, note: null }
+  it('stay had and off the list when the plan feed runs again', () => {
+    const had = item({ key: 'laks', name: 'Laks', category: 'fish', qty: 4, plan_date: '2026-12-07', pending: false, have_at: '2026-12-06T11:00:00Z' })
+    expect(reconcile('P', [line], [had])).toEqual({ insert: [], update: [], remove: [] })
+  })
+})
+
+describe('freezerChosen', () => {
+  it('shows the card once something was chosen', () => {
+    expect(freezerChosen(plan('P', ['laks']), [laks], [item({ key: 'laks' })])).toBe(true)
+  })
+  it('shows the card once the review released the items, even with nothing chosen', () => {
+    expect(freezerChosen(plan('P'), [laks], [item({ key: 'laks', pending: false })])).toBe(true)
+  })
+  it('hides the card before the review', () => {
+    expect(freezerChosen(plan('P'), [laks], [item({ key: 'laks' })])).toBe(false)
+    expect(freezerChosen(plan('P'), [laks], [])).toBe(false)
+  })
+  it('hides the card when nothing can come from the freezer', () => {
+    expect(freezerChosen(plan('P', ['laks']), [], [item({ key: 'laks', pending: false })])).toBe(false)
+  })
+})
+
+describe('stageGroups', () => {
+  it('splits Friske varer by where things are kept', () => {
+    const rows = buildRows([
+      item({ key: 'løg', name: 'Løg', category: 'vegetable' }), item({ key: 'mælk', name: 'Mælk', category: 'dairy' }),
+      item({ key: 'feta', name: 'Feta', category: 'cheese' }), item({ key: 'skinke', name: 'Skinke', category: 'meat' }),
+    ], true)
+    expect(stageGroups('fresh', rows).map((g) => [g.label, g.rows.map((r) => r.name)])).toEqual([['Grønt', ['Løg']], ['Mejeri og æg', ['Mælk', 'Feta']], ['Kød og fisk', ['Skinke']]])
+  })
+  it('keeps other stages as one list', () => {
+    const rows = buildRows([item({ key: 'ris', category: 'grain' })], true)
+    expect(stageGroups('pantry', rows)).toEqual([{ label: null, rows }])
+  })
+})
+
+describe('dinnerDay', () => {
+  const [row] = buildRows([item({ key: 'laks', plan_date: '2026-12-10' }), item({ key: 'laks', plan_date: '2026-12-08', plan_id: 'Q' })], true)
+  it('names the first dinner by weekday, or by date across plans', () => {
+    expect(dinnerDay(row, false)).toBe('tirsdag')
+    expect(dinnerDay(row, true)).toBe('tir 8.')
+  })
+  it('says nothing for an undated item', () => {
+    expect(dinnerDay(buildRows([item({})], true)[0], false)).toBeNull()
+  })
+})
+
+describe('freezerChanges', () => {
+  it('collects every ticked key per plan before saving', () => {
+    const rows = buildRows([item({ key: 'laks', name: 'Laks' }), item({ key: 'kylling', name: 'Kylling' }), item({ key: 'ærter', name: 'Ærter', category: 'frozen' })], true)
+    const kylling = { key: 'kylling', name: 'kylling' }
+    expect([...freezerChanges(rows, true, [plan('P', ['bacon'])], { P: [laks, kylling] })]).toEqual([['P', ['bacon', 'laks', 'kylling']]])
+    expect([...freezerChanges(rows, false, [plan('P', ['laks', 'kylling'])], { P: [laks, kylling] })]).toEqual([['P', []]])
+  })
+})
+
+describe('reviewSummary', () => {
+  it('counts what goes on the list and what was had, and names freezer meat and fish to thaw', () => {
+    const had = '2026-12-06T11:00:00Z'
+    const rows = buildRows([
+      item({ key: 'laks', name: 'Laks', have_at: had }), item({ key: 'ærter', name: 'Ærter', category: 'frozen', have_at: had }),
+      item({ key: 'løg', name: 'Løg' }), item({ key: 'salt', name: 'Salt', have_at: had }),
+    ], true)
+    expect(reviewSummary(rows, { P: [laks] })).toEqual({ toList: 1, had: 3, thaw: ['laks'] })
+  })
+})

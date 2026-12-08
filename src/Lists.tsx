@@ -13,17 +13,18 @@ import { listHash, planList } from './route'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
-import { KindIcon, ListSheet, MergeSheet, PendingStep, RowSheet } from './ListSheets'
+import { KindIcon, ListSheet, MergeSheet, RowSheet } from './ListSheets'
 import { pullReady, pullThreshold } from './pull'
 import { syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
 import { count } from './text'
 import { useOverviewBack } from './useOverviewBack'
+import { HaveReview, type FreezerChoice } from './HaveReview'
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
-export function Lists({ state, open }: { state: ListsState; open?: string }) {
+export function Lists({ state, open, freezer }: { state: ListsState; open?: string; freezer: FreezerChoice }) {
   const { lists, items, actions, loaded, error, sync, unsent } = state
   const [browsing, setBrowsing] = useState(false)
   const view = listView(lists, open, loaded, planList, !browsing)
@@ -196,7 +197,7 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
       )}
 
       {list && (inPendingStep ? (
-        <PendingStep items={pendingItems} state={state} onDone={() => setReviewingPending(false)} />
+        <HaveReview items={pendingItems} state={state} freezer={freezer} onDone={() => setReviewingPending(false)} />
       ) : (
         <>
           {wide && <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} />}
@@ -313,3 +314,4 @@ export function Lists({ state, open }: { state: ListsState; open?: string }) {
     </>
   )
 }
+

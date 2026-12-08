@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasablePendingIds, rowTotal, sections, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
+import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasablePendingIds, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { listItem } from './testFixtures'
 
 const item = listItem
@@ -47,16 +47,6 @@ describe('rows', () => {
   it('keeps a bought row apart from an open one', () => {
     const rows = buildRows([item({ checked_at: '2026-12-06T11:00:00Z' }), item({})], true)
     expect(rows).toHaveLength(2)
-  })
-  it('sends plan staples to Har du nok af, but not when someone asked for them', () => {
-    const plan = { plan_id: 'P' }
-    const rows = buildRows([
-      item({ name: 'Salt', key: 'salt', category: 'spice', ...plan }),
-      item({ name: 'Olivenolie', key: 'olivenolie', category: 'oil' }),
-      item({ name: 'Husholdningssnor', key: 'husholdningssnor', category: 'equipment', ...plan }),
-    ], true)
-    const s = sections(rows)
-    expect(s.map((x) => x.id)).toEqual(['pantry', 'pantry-check', 'tools-check'])
   })
 })
 

@@ -1,13 +1,11 @@
-import { useEffect, useState, type ComponentType } from 'react'
+import { useState, type ComponentType } from 'react'
 import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
-import { Family } from './ListRows'
 import {
-  blocks, buildRows, canChangePrivacy, defaultGroupBy, groupByLabels, groupOf, groupOptions, isOptionalRow, listGrouping, listKind, listKinds, partLabel, partsText, rowTotal, sections, storeGroups,
+  canChangePrivacy, defaultGroupBy, groupByLabels, groupOf, groupOptions, listGrouping, listKind, listKinds, partsText, rowTotal, storeGroups,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList,
 } from './shoppingLists'
 import { Sheet } from './Sheet'
 import { Chip } from './Controls'
-import type { ListsState } from './useLists'
 import { NAME_MAX } from './limits'
 
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
@@ -25,57 +23,6 @@ export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 
         ))}
       </ul>
     </Sheet>
-  )
-}
-
-export function PendingStep({ items, state, onDone }: { items: ListItem[]; state: ListsState; onDone: () => void }) {
-  const rows = buildRows(items, true)
-  const groups = sections(rows, true)
-  const have = (r: Row) => r.parts.every((p) => p.have_at !== null)
-  const rest = rows.filter((r) => !have(r)).length
-  const label = (p: ListItem) => partLabel(p, state.who)
-  const finish = (all: boolean) => {
-    state.actions.acceptPending(items, all)
-    onDone()
-  }
-  useEffect(() => {
-    if (items.length === 0) onDone()
-  }, [items.length, onDone])
-  const haveRow = (r: Row) => (
-    <li key={r.key} className={`row have-row${have(r) ? ' have' : ''}`}>
-      <button type="button" aria-pressed={have(r)} className="item-tap" onClick={() => state.actions.toggleHave(r)}>
-        <span className="have-mark" aria-hidden>{have(r) ? 'Har' : ''}</span>
-        <span className="item-text">
-          <span className="row-name">{r.name}{isOptionalRow(r) && <span className="row-optional">evt.</span>}</span>
-          <small className="row-hint">{partsText(r.parts, label)}</small>
-        </span>
-        <span className="row-qty">{rowTotal(r)}</span>
-      </button>
-    </li>
-  )
-
-  return (
-    <div className="pantry-step">
-      <button className="link-btn" onClick={onDone}>Tilbage</button>
-      <h2 className="pantry-title">Hvad har I?</h2>
-      <p className="hint">Tryk på det, I har.</p>
-      <div className="grocery-grid lists-grid">
-        {groups.map((s) => (
-          <section key={s.id} className={`section-card tone-${s.tone ?? 'staple'}`}>
-            <h2><span>{s.label}</span></h2>
-            <ul className="rows">
-              {blocks(s.rows).map((b) => b.kind === 'row' ? haveRow(b.row) : (
-                <Family key={b.family} block={b}>{b.rows.map(haveRow)}</Family>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <div className="actions pantry-actions">
-        <button className="btn" onClick={() => finish(true)}>Tilføj alt</button>
-        <button className="btn primary" onClick={() => finish(false)}>Tilføj resten{rest ? ` (${rest})` : ''}</button>
-      </div>
-    </div>
   )
 }
 

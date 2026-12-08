@@ -118,3 +118,9 @@ export const Garden = () => (
 export const ListLines = () => (
   <svg {...base}><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>
 )
+export const Snowflake = () => (
+  <svg {...base}><path d="M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10" /><path d="m9.5 3.5 2.5 2 2.5-2M9.5 20.5l2.5-2 2.5 2M3.4 10.3l3.1-.6-1-3M20.6 13.7l-3.1.6 1 3M3.4 13.7l3.1.6-1 3M20.6 10.3l-3.1-.6 1-3" /></svg>
+)
+export const Jar = () => (
+  <svg {...base}><path d="M8 3h8v3H8z" /><path d="M7.5 6h9c1.4 1.2 2.5 2.6 2.5 4.5V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8.5C5 8.6 6.1 7.2 7.5 6Z" /><path d="M5 12.5h14" /></svg>
+)

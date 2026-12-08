@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
 import { buildList } from './grocery'
-import { freezerMeat, frozenKeys, thawNames } from './frozen'
+import { isFreezable, frozenKeys, thawNames } from './frozen'
 import { createGroceryCache } from './groceryCache'
 import { withoutRetired } from './retired'
 import type { Recipe } from './types'
@@ -40,9 +40,9 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
     return names
   }, [plan])
 
-  const meat = useMemo(() => items.filter((i) => freezerMeat(i.key, i.category)).map((i) => ({ key: i.key, name: i.name })), [items])
+  const freezable = useMemo(() => items.filter((i) => isFreezable(i.key, i.category)).map((i) => ({ key: i.key, name: i.name })), [items])
   const freezerKey = (plan.freezer ?? []).join('|')
-  const freezer = useMemo(() => new Set(meat.filter((m) => plan.freezer?.includes(m.key)).map((m) => m.key)), [meat, freezerKey])
+  const freezer = useMemo(() => new Set(freezable.filter((m) => plan.freezer?.includes(m.key)).map((m) => m.key)), [freezable, freezerKey])
 
   const frozen = useMemo(() => {
     if (!lines) return { keys: new Set<string>(), thaw: new Map<string, string[]>() }
@@ -52,5 +52,5 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
     return { keys, thaw: thawNames(lines.map((l) => ({ ...l, label: l.list_name })), dish, frozenFish, freezer) }
   }, [frozenFish, lines, plan, freezer])
 
-  return { loaded: lines !== null, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, meat, freezer }
+  return { loaded: lines !== null, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, freezable, freezer }
 }

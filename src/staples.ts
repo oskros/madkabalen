@@ -1,6 +1,12 @@
-const named = new Set(['salt', 'peber', 'sort peber', 'flagesalt', 'sukker', 'honning', 'hvidløg', 'tahin', 'tahini', 'balsamico', 'hvid balsamico'])
-const pattern = /(eddike|bouillon|bouillonterning|bouillonterninger|fond)$/
+// Basics nearly every kitchen keeps, so a new plan counts them as had; unticking puts one on the list.
+export const pantryStaples = new Set([
+  'salt', 'flagesalt', 'groft salt', 'havsalt', 'peber', 'sort peber', 'hvid peber', 'peberkorn',
+  'olie', 'olivenolie', 'rapsolie', 'neutral olie', 'solsikkeolie', 'vegetabilsk olie',
+  'smør', 'mel', 'hvedemel', 'sukker', 'rørsukker', 'flormelis',
+  'eddike', 'hvidvinseddike', 'rødvinseddike', 'æblecidereddike', 'husholdningseddike', 'balsamico', 'balsamicoeddike',
+  'bagepulver', 'natron', 'vand',
+])
 
-export function isStaple(item: { key: string; category: string }) {
-  return item.category === 'spice' || item.category === 'oil' || named.has(item.key) || pattern.test(item.key)
+export function isStaple(item: { key: string }) {
+  return pantryStaples.has(item.key)
 }
