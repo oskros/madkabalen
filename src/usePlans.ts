@@ -94,7 +94,9 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     }
   }, [load])
 
+  const running = useRef(0)
   const run = useCallback(async (fn: () => Promise<void>) => {
+    running.current++
     setBusy(true)
     setError(null)
     try {
@@ -104,7 +106,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       setError(e instanceof Error ? e.message : String(e))
       return false
     } finally {
-      setBusy(false)
+      if (--running.current === 0) setBusy(false)
     }
   }, [])
 
@@ -279,7 +281,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   const toggleKeep = (day: number) => {
     const plan = planOf(day)
-    return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, kept: !s.kept } : s)) }))
+    return plan && !running.current && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, kept: !s.kept } : s)) }))
   }
 
   const sideFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe) =>
