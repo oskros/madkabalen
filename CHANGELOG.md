@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - På computer står logo og navn nederst til venstre.
+- Logoet står over navnet ved login.
 - Tydeligere knapper og valg i mørk tilstand.
 - Fravalg er røde med kryds, valg har flueben.
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
