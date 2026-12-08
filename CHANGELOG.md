@@ -30,6 +30,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Anmeldelser kan fjernes af en administrator; stjernerne tæller stadig.
 - Sous kan kun sætte spisetid mellem 16:00 og 22:00, som i Indstillinger.
 - Sous vælger tilbehør efter samme kostregler som madplanen.
+- Sous svarer på én besked ad gangen pr. person.
+- Sous fjerner kun allergier, kost og ekskluderede ingredienser, når du selv nævner dem.
+- Sous viser ikke opskrifter, I har skjult eller fravalgt kilden for.
 
 ### Rettet
 - Kortet for i aften beholder farven for rettens type.
@@ -38,6 +41,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Browserens topbjælke har samme farve som appen i lys tilstand.
 - Sous kalder sin knap Spørg Sous.
 - Sous forstår de samme mængder som listerne, fx 2 net løg.
+- Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
+- Fejlbeskeder fra chatten kalder assistenten Sous.
 
 ## 0.15.0 - 2026-12-07
 

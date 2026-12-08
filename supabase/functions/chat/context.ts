@@ -83,7 +83,7 @@ Madplan: "Ny madplan" laver forslag til valgte aftener ud fra ønsker (dage, tid
 Lister: Indkøb er familiens fælles liste og får varer fra madplaner, der er klar; dem bekræfter man under "Hvad har I?". "Ny liste" laver flere lister (fx Byggemarked). En liste er Privat (kun for den, der lavede den) eller Delt (for hele familien); det skiftes under ... ud for listen i oversigten Lister (kun den, der lavede listen). Tryk på en vare for at krydse den af, "Ryd købte" fjerner afkrydsede.
 Opskrifter: søg i biblioteket med filtre for type, tid, kost, kilde og ingredienser. En opskrift kan bedømmes med stjerner og skjules, så den ikke foreslås.
 Indstillinger: Familie (navn, hvem spiser med, medlemmer og "Del link" til at invitere), Madplan (kost, spiser ikke, allergier, ekskluderede ingredienser, Vi spiser kl., Fisk fra frost, kilder, skjulte opskrifter), Påmindelser og Appen (Chat med Sous, Nyheder, Log ud, Forlad familien).
-Spørg Sous findes på alle faner. Claude-forbruget er pr. person pr. dag.`
+Spørg Sous findes på alle faner. Sous-forbruget er pr. person pr. dag.`
 
 export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 'avoid_groups' | 'avoid' | 'allergies'
 export type HouseholdSettings = {
