@@ -188,6 +188,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const [sending, setSending] = useState(false)
   const [status, setStatus] = useState('Tænker…')
   const [error, setError] = useState<string | null>(null)
+  const [unheard, setUnheard] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -234,7 +235,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
 
   useLayoutEffect(() => {
     if (atBottom.current) list.current?.scrollTo({ top: list.current.scrollHeight })
-  }, [messages, sending, status, open, error])
+  }, [messages, sending, status, open, error, unheard])
 
   useLayoutEffect(() => {
     const el = field.current
@@ -265,6 +266,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       if (window.matchMedia('(hover: hover)').matches) field.current?.focus()
     },
     onError: setError,
+    onNothing: () => setUnheard(true),
     onBudget: setBudget,
   })
   const listening = voice.state.kind !== 'idle'
@@ -415,6 +417,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           <p className="chat-status" role="status"><span className="chat-pulse" aria-hidden="true" />{status}</p>
         )}
         {error && <p className="error chat-error">{error}</p>}
+        {unheard && !error && <p className="chat-hint" role="status">Hørte ikke noget.</p>}
       </div>
 
       {spent && !error && <p className="chat-spent">Sous har fri resten af dagen. Prøv igen i morgen.</p>}
@@ -435,7 +438,10 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           disabled={sending || spent}
           aria-label="Besked til Sous"
           placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setUnheard(false)
+            setText(e.target.value)
+          }}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey) {
               e.preventDefault()
@@ -467,6 +473,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                 return
               }
               setError(null)
+              setUnheard(false)
               voice.input.start()
             }}
           >
