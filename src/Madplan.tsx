@@ -5,13 +5,15 @@ import { CategoryBadge } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
 import { Calendar, Clock, Close, Dots, Grip, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
-import { displayName, host, minutes, prePrepText, thawText } from './recipeText'
+import { displayName, host, minutes, prePrepText, thawText, totalMinutes } from './recipeText'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
-import { missingIncludes, planDiets } from './planner'
+import { limitOn, missingIncludes, planDiets } from './planner'
+import { LimitDial } from './DayLimits'
+import { Chip } from './Controls'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './text'
@@ -20,7 +22,7 @@ import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
-import type { Recipe, Dinner } from './types'
+import { DAY_LIMITS, type DayLimit, type Recipe, type Dinner } from './types'
 import type { ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
@@ -185,6 +187,24 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       }}><Trash />Fjern middagen</button>
     </>
   )
+  const limitPick = (day: number) => {
+    const hit = find(day)
+    if (!hit) return null
+    const current = limitOn(hit.plan.settings, hit.dinner.date)
+    return (
+      <div className="limit-pick" role="group" aria-labelledby={`limit-pick-${day}`}>
+        <span id={`limit-pick-${day}`} className="limit-pick-label"><LimitDial limit={current} />Maks tid</span>
+        <div className="segmented">
+          {DAY_LIMITS.map((l) => (
+            <Chip key={String(l)} on={current === l} disabled={busy} aria-label={l ? `${l} min` : 'Ingen grænse'} onClick={() => {
+              setSheet(null)
+              state.setDayLimit(day, l)
+            }}>{l ?? 'Ingen'}</Chip>
+          ))}
+        </div>
+      </div>
+    )
+  }
   const find = (day: number) => {
     for (const plan of shown ? [shown, ...plans] : plans) {
       const dinner = plan.dinners.find((s) => s.day === day)
@@ -383,7 +403,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {sheet && 'more' in sheet && (() => {
         const hit = find(sheet.more)
         if (!hit) return null
-        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} anchor={sheet.anchor} onClose={() => setSheet(null)}>{dayActions(hit.dinner.day)}</DayMenu>
+        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} anchor={sheet.anchor} onClose={() => setSheet(null)}>{limitPick(hit.dinner.day)}{dayActions(hit.dinner.day)}</DayMenu>
       })()}
       {sheet && 'move' in sheet && (() => {
         const hit = find(sheet.move)
@@ -628,6 +648,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, today, eaten,
                   draft={draft}
                   busy={busy}
                   diet={diets.get(row.dinner.day)}
+                  limit={limitOn(plan.settings, row.dinner.date)}
                   prePrep={prePrep}
                   thaw={thaw}
                   swapped={swapped.has(row.dinner.day)}
@@ -674,13 +695,14 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, today, eaten,
   )
 }
 
-function DinnerCard({ dinner: s, today, eaten, draft, busy, diet, prePrep, thaw, swapped, flash, movable, dragClass, state, onSheet, onPick }: {
+function DinnerCard({ dinner: s, today, eaten, draft, busy, diet, limit, prePrep, thaw, swapped, flash, movable, dragClass, state, onSheet, onPick }: {
   dinner: Dinner
   today: string
   eaten: boolean
   draft: boolean
   busy: boolean
   diet: Diet | undefined
+  limit: DayLimit
   prePrep: Record<string, number>
   thaw: Map<string, string[]>
   swapped: boolean
@@ -717,7 +739,7 @@ function DinnerCard({ dinner: s, today, eaten, draft, busy, diet, prePrep, thaw,
           <>
             <button className="dish" onClick={() => onSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
             {s.main.rating != null && <span className="dish-rating"><StarsShown value={s.main.rating} /></span>}
-            <DishMeta recipe={s.main} prep={prepOf(s.main)} />
+            <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
             {s.side ? (
               <div className="side-row">
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
@@ -782,20 +804,27 @@ function DinnerCard({ dinner: s, today, eaten, draft, busy, diet, prePrep, thaw,
   )
 }
 
-function DishMeta({ recipe, prep }: { recipe: Recipe; prep: string }) {
+/** With a time limit the clock becomes a dial filled to the limit. */
+function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: string; limit?: DayLimit }) {
   const time = minutes(recipe)
   const source = host(recipe.source_url)
   if (!time && !source && !prep) return null
+  const over = limit !== null && totalMinutes(recipe) > limit
+  const limitText = limit && (over ? `Over ${limit} min` : `Maks ${limit} min`)
   return (
     <span className="meta dish-meta">
-      {time && <span className="time"><Clock />{time}</span>}
+      {time && (limit ? (
+        <span className={`time day-limit${over ? ' over' : ''}`} title={limitText!}>
+          <span role="img" aria-label={limitText!}><LimitDial limit={limit} /></span>{time}
+        </span>
+      ) : <span className="time"><Clock />{time}</span>)}
       {source && <span className="source">{source}</span>}
       {prep && <span className="pre-prep-mark" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
     </span>
   )
 }
 
-const MENU_ROOM = 200
+const MENU_ROOM = 270
 
 
 function DayMenu({ day, date, anchor, onClose, children }: { day: number; date: string; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {

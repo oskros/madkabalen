@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { OUTPUT_DIR } from '../env'
-import { cases, type Case } from './matrix'
+import { cases, FIRST_DATE, type Case } from './matrix'
 import { KNOWN_LABEL_BUG, planStats, summaryMarkdown, violations, type Dish, type PlanRecord } from './stats'
 import type { Dinner, Pools, Recipe } from '../../src/types'
 
@@ -21,7 +21,6 @@ const { dayNo, addDays } = await import('../../src/dates')
 const PLANS_DIR = join(OUTPUT_DIR, 'plans')
 const POOLS_DIR = join(PLANS_DIR, 'pools')
 const REPLAY = process.env.PLAN_QUALITY_REPLAY === '1'
-const FIRST_DATE = process.env.PLAN_QUALITY_START ?? '2026-12-14'
 
 const RECIPE_FACTS = 'id, meal_type, main_protein, pre_prep_minutes, source_host'
 type Facts = { id: string; meal_type: string; main_protein: string | null; pre_prep_minutes: number | null; source_host: string | null }

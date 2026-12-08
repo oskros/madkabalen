@@ -22,7 +22,7 @@ const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chor
 export type DinnerRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
 export type Neighbour = { date: string; main_id: string | null }
 export type PlanSettings = {
-  days?: number; maxMinutes?: number | null; avoid?: string[]; include?: string[]; offSources?: string[]
+  days?: number; limits?: Record<string, number>; avoid?: string[]; include?: string[]; offSources?: string[]
   avoidGroups?: string[]
   allergies?: string[]
   freezer?: string[]
@@ -33,6 +33,14 @@ type TextBlock = { type: 'text'; text: string }
 type ToolUseBlock = { type: 'tool_use'; id: string; name: string; input: unknown }
 type Message = { content: ({ type: string } | TextBlock | ToolUseBlock)[]; stop_reason: string | null; usage: unknown }
 type Client = { messages: { create(params: unknown): Promise<Message> } }
+
+/** Time limits per evening, as Sous reads them. */
+export function limitsText(dinners: { date: string }[], limits: Record<string, number> = {}): string {
+  const set = dinners.filter((d) => limits[d.date] > 0)
+  if (!set.length) return 'ingen tidsgrænse'
+  const each = set.map((d) => `${dateLabel(d.date)} højst ${limits[d.date]} min`).join(', ')
+  return `tidsgrænse i alt pr. aften, uden forberedelse dagen før: ${each}${set.length < dinners.length ? '; andre aftener ingen' : ''}`
+}
 
 export class Refused extends Error {}
 export class TooLong extends Error {}
@@ -59,7 +67,7 @@ Sådan arbejder du med madplanen:
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
 4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav. Middage markeret "har været" er spist og kan aldrig byttes.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter.
-6. Overhold familiens tidsgrænse, det de ikke spiser og det de undgår, medmindre beskeden siger andet. Familiens allergier gælder altid. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
+6. Overhold aftenens tidsgrænse (søg med date for den aften), det de ikke spiser og det de undgår, medmindre beskeden siger andet. Familiens allergier gælder altid. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
 8. Afslut med svaret til familien. Nævn for hvert byt datoen og retten der blev skiftet ud, fx "Tirsdag 9. dec: lasagnen er skiftet ud." Gentag ikke tider og kilder, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen.
@@ -82,7 +90,8 @@ const PLAN_TOOLS = [
         vegetarian: { type: 'boolean' },
         vegan: { type: 'boolean' },
         pescetarian: { type: 'boolean', description: 'Kun retter med fisk eller skaldyr og intet kød' },
-        max_minutes: { type: 'integer', description: 'Højeste samlede tid i minutter, uden forberedelse dagen før. Udelad for at bruge familiens grænse.' },
+        date: { type: 'string', description: 'Datoen retten skal stå på som ÅÅÅÅ-MM-DD; søgningen bruger den aftens tidsgrænse' },
+        max_minutes: { type: 'integer', description: 'Højeste samlede tid i minutter, uden forberedelse dagen før. Udelad for at bruge tidsgrænsen for date.' },
         source: { type: 'string', description: 'Kun opskrifter fra denne kilde, fx nemlig.com' },
         exclude_sources: { type: 'array', items: { type: 'string' }, description: 'Udelad opskrifter fra disse kilder, fx ["skagenfood.dk"]' },
         avoid: { type: 'array', items: { type: 'string' }, description: 'Ord der ikke må indgå, fx svampe, fisk, kød, pasta' },
@@ -224,7 +233,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const words = cleanWords(input.words, 8)
     const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], AVOID_MAX)
     const asked = cleanMaxMinutes(input.max_minutes)
-    const maxMinutes = asked ?? (part === 'side' ? SIDE_MAX_MINUTES : settings.maxMinutes ?? null)
+    const maxMinutes = asked ?? (part === 'side' ? SIDE_MAX_MINUTES : typeof input.date === 'string' ? settings.limits?.[input.date] ?? null : null)
     const source = cleanHost(input.source)
     const off = new Set(settings.offSources ?? [])
     const exclude = new Set([...(Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean), ...off])
@@ -305,7 +314,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       `Dage der kan ændres: ${dinners.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
       ...(settings.freezer?.length ? [`Kød og fisk fra familiens egen fryser til denne madplan (skal ikke købes, påmindelse om at tø op aftenen før): ${settings.freezer.join(', ')}`] : []),
-      `Madplanens indstillinger: tidsgrænse ${settings.maxMinutes ? `højst ${settings.maxMinutes} min i alt (forberedelse dagen før tæller ikke)` : 'ingen'}; ${rulesText(settings.avoidGroups, settings.avoid)}${settings.allergies?.length ? `; allergier: ${allergyText(settings.allergies)}` : ''}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
+      `Madplanens indstillinger: ${limitsText(dinners, settings.limits)}; ${rulesText(settings.avoidGroups, settings.avoid)}${settings.allergies?.length ? `; allergier: ${allergyText(settings.allergies)}` : ''}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,
     ]
     : [`Madplan-forslag: intet (i dag er ${dateLabel(ctx.today)}).`]
   const tab = where?.context.tab ?? 'madplan'

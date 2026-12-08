@@ -7,6 +7,7 @@ import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { Chip, SaveError, Stepper } from './Controls'
+import { DAY_LIMITS, type DayLimit } from './types'
 import './household.css'
 import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
@@ -323,7 +324,7 @@ function useSynced<T>(value: T) {
   return [local, setLocal] as const
 }
 
-type Saved = 'avoid_groups' | 'avoid' | 'allergies' | 'frozen_fish' | 'source_weights' | 'dinner_time'
+type Saved = 'avoid_groups' | 'avoid' | 'allergies' | 'frozen_fish' | 'source_weights' | 'dinner_time' | 'max_minutes'
 
 function useHouseholdField<K extends Saved>(household: Household, key: K, onChange: () => void) {
   const [value, setValue] = useSynced<Household[K]>(household[key])
@@ -392,6 +393,7 @@ function Allergies({ household, onChange }: { household: Household; onChange: ()
 
 export function DinnerTime({ household, onChange }: { household: Household; onChange: () => void }) {
   const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)
+  const [cap, saveCap, capFailed] = useHouseholdField(household, 'max_minutes', onChange)
   const times = DINNER_TIMES.includes(time) ? DINNER_TIMES : [...DINNER_TIMES, time].sort()
   return (
     <>
@@ -405,8 +407,16 @@ export function DinnerTime({ household, onChange }: { household: Household; onCh
             {times.map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
           </select>
         </div>
+        <div className="row switch-line">
+          <span>
+            <InfoTitle id="max-time" title="Maks tid" info="Hver aften i en ny madplan starter her. Tid i alt, uden forberedelse dagen før." />
+          </span>
+          <select id="max-time" className="text-input dinner-time" aria-labelledby={infoTitleId('max-time')} value={cap ?? ''} onChange={(e) => saveCap(e.target.value ? Number(e.target.value) as DayLimit : null)}>
+            {DAY_LIMITS.map((l) => <option key={String(l)} value={l ?? ''}>{l ? `${l} min` : 'Ingen'}</option>)}
+          </select>
+        </div>
       </div>
-      {failed && <SaveError />}
+      {(failed || capFailed) && <SaveError />}
     </>
   )
 }

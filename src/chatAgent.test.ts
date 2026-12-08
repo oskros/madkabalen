@@ -236,18 +236,18 @@ describe('converse on Madplan', () => {
     expect(out.extras).toEqual([])
   })
 
-  it('tells Sous the time limit counts total time and shows it per recipe', async () => {
+  it('tells Sous the time limit of each evening counts total time and shows it per recipe', async () => {
     const card = (id: string, name: string, passive: number | null = null) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 15, passive_minutes: passive, proteins: [], is_vegetarian: false, is_vegan: false })
     const { db, calls } = fakeDb({ household_hidden_recipes: [] }, {
       recipe_cards: () => [card('a', 'Ret a', 20), card('b', 'Ret b')],
       plan_candidates: () => [card('c', 'Ret c', 25)],
     })
-    const { client, params } = fakeClient([[tool('search_recipes', { part: 'main', words: ['karry'] })], [text('Svar.')]])
+    const { client, params } = fakeClient([[tool('search_recipes', { part: 'main', words: ['karry'], date: '2026-12-09' })], [text('Svar.')]])
     const msg = base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Noget med karry')
-    await converse({ ...msg, settings: { ...msg.settings, maxMinutes: 45 }, planId: 'p1', slots: [{ date: '2026-12-08', main_id: 'a', side_id: null, locked: false }, { date: '2026-12-09', main_id: 'b', side_id: null, locked: false }] })
+    await converse({ ...msg, settings: { ...msg.settings, limits: { '2026-12-09': 45 } }, planId: 'p1', slots: [{ date: '2026-12-08', main_id: 'a', side_id: null, locked: false }, { date: '2026-12-09', main_id: 'b', side_id: null, locked: false }] })
     expect(calls.find((c) => c.table === 'rpc:plan_candidates')!.payload).toMatchObject({ p_max_minutes: 45 })
     const sent = JSON.stringify(params)
-    expect(sent).toContain('højst 45 min i alt (forberedelse dagen før tæller ikke)')
+    expect(sent).toContain('tidsgrænse i alt pr. aften, uden forberedelse dagen før: ons 9. dec højst 45 min; andre aftener ingen')
     expect(sent).toContain('Ret a [nemlig.com, 15 min arbejde, 35 min i alt')
     expect(sent).toContain('Ret b [nemlig.com, 15 min i alt')
     expect(sent).toContain('c | Ret c | nemlig.com | 15 min arbejde, 40 min i alt |')
