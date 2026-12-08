@@ -33,24 +33,30 @@ describe('buildShelves', () => {
   const seasonal = (id: string, hits: string[]) => recipe(id, { season_hits: hits, heroes: hits })
 
   it('takes quick dinners with a known time of at most 30 minutes', () => {
-    const shelves = buildShelves([quick('a'), quick('b', 0), quick('c', 31), quick('d', 30)], [])
+    const shelves = buildShelves([], [], [quick('a'), quick('b', 0), quick('c', 31), quick('d', 30)])
     expect(shelves.map((s) => s.key)).toEqual(['quick'])
     expect(shelves[0].recipes.map((r) => r.id)).toEqual(['a', 'd'])
   })
 
   it('leaves out quick dinners that need preparing ahead', () => {
-    const shelves = buildShelves([quick('a'), recipe('soak', { active_minutes: 20, pre_prep_minutes: 720 })], [])
+    const shelves = buildShelves([], [], [quick('a'), recipe('soak', { active_minutes: 20, pre_prep_minutes: 720 })])
     expect(shelves[0].recipes.map((r) => r.id)).toEqual(['a'])
   })
 
   it('counts oven and simmer time towards the 30 minutes', () => {
-    const shelves = buildShelves([quick('a'), recipe('oven', { active_minutes: 15, passive_minutes: 40 })], [])
+    const shelves = buildShelves([], [], [quick('a'), recipe('oven', { active_minutes: 15, passive_minutes: 40 })])
     expect(shelves[0].recipes.map((r) => r.id)).toEqual(['a'])
+  })
+
+  it('fills the quick shelf from its own candidates, quick ones before season', () => {
+    const both = recipe('x', { active_minutes: 20, season_hits: ['torsk'], heroes: ['torsk'] })
+    const shelves = buildShelves([quick('season-pool'), both, seasonal('s', ['torsk'])], [], [both, quick('q')])
+    expect(Object.fromEntries(shelves.map((s) => [s.key, s.recipes.map((r) => r.id)]))).toEqual({ quick: ['x', 'q'], season: ['s'] })
   })
 
   it('counts season produce only when it carries the dish, most first', () => {
     const garnish = recipe('g', { season_hits: ['peberrod'], heroes: ['laks'] })
-    const shelves = buildShelves([garnish, seasonal('one', ['torsk']), seasonal('two', ['grønkål', 'pastinak'])], [])
+    const shelves = buildShelves([garnish, seasonal('one', ['torsk']), seasonal('two', ['grønkål', 'pastinak'])], [], [])
     expect(shelves[0].key).toBe('season')
     expect(shelves[0].recipes.map((r) => r.id)).toEqual(['two', 'one'])
   })
@@ -58,12 +64,12 @@ describe('buildShelves', () => {
   it('shows a recipe on one shelf only, favourites first', () => {
     const both = recipe('x', { active_minutes: 20, season_hits: ['torsk'], heroes: ['torsk'] })
     const favs = [both, recipe('f2'), recipe('f3')]
-    const shelves = buildShelves([both, quick('q'), seasonal('s', ['torsk'])], favs)
+    const shelves = buildShelves([both, seasonal('s', ['torsk'])], favs, [both, quick('q')])
     expect(Object.fromEntries(shelves.map((s) => [s.key, s.recipes.map((r) => r.id)]))).toEqual({ quick: ['q'], season: ['s'], favourites: ['x', 'f2', 'f3'] })
   })
 
   it('hides favourites below three and empty shelves', () => {
-    expect(buildShelves([], [recipe('a'), recipe('b')])).toEqual([])
+    expect(buildShelves([], [recipe('a'), recipe('b')], [])).toEqual([])
   })
 })
 

@@ -276,7 +276,7 @@ export async function loadPools(settings: PlanSettings, exclude: string[] = []):
   return { mains, veg, vegan, pesc, sides, include: byIngredient }
 }
 
-export const shelfCandidates = () => candidates({ limit: 100 })
+export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes })
 
 export type HouseholdRating = { recipe_id: string; meal_type: string | null; rating: number; updated_at: string }
 
@@ -309,10 +309,13 @@ export async function prefetchImages(ids: string[]) {
   rows.forEach((r) => images.set(r.id, r.image_url))
 }
 
+const PRE_PREP_CHUNK = 80
+
 export async function prePrep(ids: string[]): Promise<Record<string, number>> {
-  if (ids.length === 0) return {}
-  const rows = check(await supabase.from('recipes').select('id, pre_prep_minutes').in('id', ids).gt('pre_prep_minutes', 0)) as { id: string; pre_prep_minutes: number }[]
-  return Object.fromEntries(rows.map((r) => [r.id, r.pre_prep_minutes]))
+  const chunks = Array.from({ length: Math.ceil(ids.length / PRE_PREP_CHUNK) }, (_, i) => ids.slice(i * PRE_PREP_CHUNK, (i + 1) * PRE_PREP_CHUNK))
+  const results = await Promise.all(chunks.map(async (chunk) =>
+    check(await supabase.from('recipes').select('id, pre_prep_minutes').in('id', chunk).gt('pre_prep_minutes', 0)) as { id: string; pre_prep_minutes: number }[]))
+  return Object.fromEntries(results.flat().map((r) => [r.id, r.pre_prep_minutes]))
 }
 
 export async function groceryLines(planId: string): Promise<GroceryLine[]> {
