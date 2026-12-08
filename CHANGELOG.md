@@ -42,6 +42,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter, hvis side er væk, linker ikke længere til den.
 
 ### Rettet
+- Hurtigt i aften viser flere retter igen.
 - Kortet for i aften beholder farven for rettens type.
 - Tastaturet skjuler ikke længere forslag.
 - Nye forslag fejler ikke, når familien har mange madplaner.
