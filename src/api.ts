@@ -17,7 +17,7 @@ export { isPlanChange }
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
-/** `freezer` holds the ingredient keys of the meat the household takes from its own freezer for this plan. */
+/** `freezer` holds the ingredient keys of the meat and fish the household takes from its own freezer for this plan. */
 export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; dinners: Dinner[]; freezer?: string[] }
 export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
 export type { Line as GroceryLine } from './grocery'

@@ -23,6 +23,7 @@ import { needsRating } from './ratingPrompt'
 import { RateSheet } from './RateSheet'
 import { DraftScope } from './Reviews'
 import type { Dinner } from './types'
+import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { dayNo, today as todayIn } from './dates'
@@ -117,6 +118,14 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const openIds = openPlans.map((p) => p.id).join(',')
   const thaw = useMemo(() => new Map(openPlans.flatMap((p) => (p.id ? thawByPlan[p.id] ?? [] : []))), [thawByPlan, openIds])
   const onThaw = useCallback((planId: string, entries: ThawEntries) => setThawByPlan((t) => ({ ...t, [planId]: entries })), [])
+  const [freezable, setFreezable] = useState<FreezableByPlan>({})
+  const onFreezable = useCallback((planId: string, items: Freezable[]) => setFreezable((f) => ({ ...f, [planId]: items })), [])
+  const changeFreezer = (planId: string, keys: string[]) => {
+    const { have, need } = freezerHave(lists.items, planId, state.plans.find((p) => p.id === planId)?.freezer ?? [], keys)
+    state.setFreezer(planId, keys)
+    lists.actions.setHave(have, true)
+    lists.actions.setHave(need, false)
+  }
   const [showNotifs, setShowNotifs] = useState(false)
   const news = useNews()
   const [showNews, setShowNews] = useState(false)
@@ -166,9 +175,9 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   return (
     <DraftScope.Provider value={draftScope}>
     <main className="app wide">
-      <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
-      {tab === 'lister' && <Lists state={lists} open={openList} />}
+      <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
+      {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <SettingsPage household={household} onChange={reload} onNews={openNews} />}
       <TabBar current={tab} />

@@ -5,7 +5,7 @@ import { startAt, thawAt } from '../supabase/functions/send-reminders/reminders'
 import { defaultOff, disablePush, enablePush, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
 
 const rows: { kind: ReminderKind; title: string; info: string }[] = [
-  { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og kød fra fryseren, aftenen før kl. ${thawAt / 60}.` },
+  { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og det, I tager fra fryseren, aftenen før kl. ${thawAt / 60}.` },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
   { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
   { kind: 'start', title: 'Madplanen starter', info: `Dagen før kl. ${startAt / 60}, hvis intet er købt.` },

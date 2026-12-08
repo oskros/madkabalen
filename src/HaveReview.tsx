@@ -1,0 +1,134 @@
+import { useEffect, useState, type ComponentType } from 'react'
+import './haveReview.css'
+import type { Plan } from './api'
+import {
+  dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, stageLabels, stageShort,
+  type FreezableByPlan, type ReviewSummary, type Stage,
+} from './haveStages'
+import { Check, Jar, Leaf, Snowflake } from './icons'
+import { buildRows, isOptionalRow, rowTotal, type ListItem, type Row } from './shoppingLists'
+import type { ListsState } from './useLists'
+import { listText } from './text'
+
+export type FreezerChoice = { plans: Plan[]; freezable: FreezableByPlan; setFreezer: (planId: string, keys: string[]) => void }
+
+const stageIcons: Record<Stage, ComponentType> = { freezer: Snowflake, fresh: Leaf, pantry: Jar }
+const stageTones: Record<Stage, string> = { freezer: 'tone-frost', fresh: 'tone-produce', pantry: 'tone-pantry' }
+
+function scrollTop() {
+  window.scrollTo(0, 0)
+  document.body.scrollTo(0, 0)
+}
+
+/** New plan items wait here until someone ticks what the household has; the rest goes on the list. */
+export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[]; state: ListsState; freezer: FreezerChoice; onDone: () => void }) {
+  const rows = buildRows(items, true)
+  const stages = haveStages(rows)
+  const [at, setAt] = useState<Stage | null>(null)
+  const [dir, setDir] = useState<'next' | 'back' | null>(null)
+  const [summary, setSummary] = useState<ReviewSummary | null>(null)
+  const index = Math.max(0, stages.findIndex((s) => s.stage === at))
+  const current = stages[index]
+  useEffect(() => {
+    if (items.length === 0 && !summary) onDone()
+  }, [items.length, summary, onDone])
+
+  if (summary) return <Finish summary={summary} onDone={onDone} />
+  if (!current) return null
+
+  const severalPlans = new Set(items.map((i) => i.plan_id)).size > 1
+  const mark = (marked: Row[], on: boolean) => {
+    state.actions.setHave(marked.flatMap((r) => r.parts), on)
+    for (const [planId, keys] of freezerChanges(marked, on, freezer.plans, freezer.freezable)) freezer.setFreezer(planId, keys)
+  }
+  const go = (to: number) => {
+    setDir(to > index ? 'next' : 'back')
+    setAt(stages[to].stage)
+    scrollTop()
+  }
+  const last = index === stages.length - 1
+  const toList = rows.filter((r) => !isHad(r)).length
+  const hadHere = current.rows.filter(isHad).length
+  const allHad = hadHere === current.rows.length
+  const finish = () => {
+    setSummary(reviewSummary(rows, freezer.freezable))
+    state.actions.acceptPending(items, false)
+    scrollTop()
+  }
+  const Icon = stageIcons[current.stage]
+  const meta = (r: Row) => {
+    const day = current.stage === 'freezer' ? dinnerDay(r, severalPlans) : null
+    return [rowTotal(r), isOptionalRow(r) ? 'evt.' : '', day ?? ''].filter(Boolean).join(' · ')
+  }
+
+  return (
+    <div className={`have-review ${stageTones[current.stage]}`}>
+      {stages.length > 1 && (
+        <ol className="have-stepper" aria-label="Trin">
+          {stages.map((s, i) => (
+            <li key={s.stage} className={i < index ? 'done' : i === index ? 'now' : ''} aria-current={i === index ? 'step' : undefined}>
+              <span className="have-track"><span /></span>
+              <span className="have-step-label">{i < index && <Check />}{stageShort[s.stage]}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div key={current.stage} className={`have-stage${dir ? ` slide-${dir}` : ''}`}>
+        <header className="have-head">
+          <span className="have-icon"><Icon /></span>
+          <div className="have-titles">
+            <h2>{stageLabels[current.stage]}</h2>
+            <p className="have-progress" aria-live="polite">{hadHere} af {current.rows.length} har I</p>
+          </div>
+          <button type="button" className="btn small have-all" onClick={() => mark(current.rows.filter((r) => isHad(r) === allHad), !allHad)}>
+            {allHad ? 'Ryd' : 'Har alt'}
+          </button>
+        </header>
+        <p className="hint have-hint">{current.stage === 'freezer' ? 'Tryk på det, I har. Kød og fisk huskes at tø op.' : 'Tryk på det, I har.'}</p>
+        {stageGroups(current.stage, current.rows).map((g) => (
+          <section key={g.label ?? 'all'} className="have-group" aria-label={g.label ?? stageLabels[current.stage]}>
+            {g.label && <h3>{g.label}</h3>}
+            <ul className="have-items">
+              {g.rows.map((r) => {
+                const on = isHad(r)
+                return (
+                  <li key={r.key}>
+                    <button type="button" className={`have-item${on ? ' on' : ''}`} aria-pressed={on} onClick={() => mark([r], !on)}>
+                      <span className="have-name">{r.name}</span>
+                      <span className="have-meta">{meta(r)}</span>
+                      <span className="have-check" aria-hidden><Check /></span>
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <div className="have-footer">
+        <p className="have-count" aria-live="polite">{toList} kommer på listen</p>
+        <div className="have-buttons">
+          <button type="button" className="btn" onClick={() => (index ? go(index - 1) : onDone())}>Tilbage</button>
+          {last
+            ? <button type="button" className="btn primary" onClick={finish}>{toList ? `Tilføj ${toList} til listen` : 'Færdig'}</button>
+            : <button type="button" className="btn primary" onClick={() => go(index + 1)}>Næste: {stageLabels[stages[index + 1].stage]}</button>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function Finish({ summary, onDone }: { summary: ReviewSummary; onDone: () => void }) {
+  return (
+    <div className="have-review have-finish tone-produce">
+      <span className="have-icon"><Check /></span>
+      <h2>Listen er klar</h2>
+      <ul className="have-summary">
+        <li><strong>{summary.toList}</strong> på listen</li>
+        <li><strong>{summary.had}</strong> havde I</li>
+        {summary.thaw.length > 0 && <li>Tø {listText(summary.thaw)} op aftenen før</li>}
+      </ul>
+      <button type="button" className="btn primary" onClick={onDone}>Færdig</button>
+    </div>
+  )
+}

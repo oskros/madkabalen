@@ -99,13 +99,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .pantry-step .lists-grid { margin-top: 0; }
 .pantry-title { font-size: 1.6rem; line-height: 1.2; margin: 4px 0 0; letter-spacing: -0.01em; }
 .pantry-step > .hint { margin-bottom: 14px; }
-.have-row .item-tap { grid-template-columns: 34px 1fr auto; }
-.have-mark {
-  height: 24px; border-radius: 12px; border: 1.5px solid var(--control-edge); font-size: 0.72rem; font-weight: 700;
-  display: grid; place-items: center; color: var(--on-accent);
-}
-.have-row.have .have-mark { background: var(--kale); border-color: var(--kale); }
-.have-row.have .row-name { color: var(--muted); text-decoration: line-through; }
 .pantry-actions {
   position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 4; margin-top: 8px; padding: 10px 0;
   background: linear-gradient(transparent, var(--paper) 30%);

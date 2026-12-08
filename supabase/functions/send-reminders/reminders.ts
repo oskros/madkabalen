@@ -19,7 +19,7 @@ export type Dish = {
   cook_minutes?: number | null
   passive_minutes?: number | null
 }
-/** `done` holds the people who rated every dish of the dinner or skipped rating it; `freezer` the meat the household takes from its own freezer for the plan. */
+/** `done` holds the people who rated every dish of the dinner or skipped rating it; `freezer` the meat and fish the household takes from its own freezer for the plan. */
 export type Dinner = { household_id: string; plan_id: string; status: 'draft' | 'locked'; date: string; dishes: Dish[]; done: string[]; freezer?: string[] }
 /** `rows` counts the plan's list rows still to buy; `checked` is true once any of them is bought. */
 export type PlanInfo = { plan_id: string; household_id: string; first: string; last: string; dinners: number; rows: number; checked: boolean }

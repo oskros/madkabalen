@@ -5,10 +5,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Kød fra egen fryser: markeres på listen og huskes at tø op.
+- Nye varer fra madplanen gennemgås i trin: Fra fryseren, Friske varer og Holdbare varer; det, I har, kommer ikke på listen.
+- Kød og fisk fra fryseren huskes at tø op aftenen før og kan rettes under Fra fryseren i madplanen.
 - Opskrifter fra gastromad.dk og gastromand.dk.
 
 ### Ændret
+- Kun basisvarer som salt, peber, olie, smør, mel og sukker har flueben på forhånd.
 - På computer står logo og navn nederst til venstre.
 - Logoet står over navnet ved login.
 - Tydeligere knapper og valg i mørk tilstand.

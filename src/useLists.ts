@@ -249,6 +249,9 @@ export function useLists(householdId: string, userId: string) {
     setCategory(row: Row, category: string) {
       run(row.parts.map((p) => ({ type: 'rpc', table: 'list_items', id: p.id, fn: 'set_item_category', args: { p_item: p.id, p_category: category }, patch: { category } })))
     },
+    setHave(parts: ListItem[], have: boolean) {
+      if (parts.length) run(patchParts(parts, { have_at: have ? now() : null }))
+    },
     toggleHave(row: Row) {
       const have = row.parts.every((p) => p.have_at !== null)
       run(patchParts(row.parts, { have_at: have ? null : now() }))
@@ -319,14 +322,14 @@ async function feed(planId: string, wanted: PlanLine[] | null): Promise<boolean>
   return r.insert.length + r.update.length + r.remove.length > 0
 }
 
-type FeedSource = { items: Item[]; dishOf: Map<number, string>; frozen: Set<string>; freezer: Set<string>; loaded: boolean }
+type FeedSource = { items: Item[]; dishOf: Map<number, string>; frozen: Set<string>; loaded: boolean }
 
-export function usePlanFeed(plan: Plan, { items, dishOf, frozen, freezer, loaded }: FeedSource, onChange: () => void) {
+export function usePlanFeed(plan: Plan, { items, dishOf, frozen, loaded }: FeedSource, onChange: () => void) {
   const planId = plan.id ?? null
   const ready = isReady(plan)
   const dinners = plan.dinners
   const dateOf = useMemo(() => new Map(dinners.flatMap((s) => (s.date ? [[s.day, s.date] as const] : []))), [dinners])
-  const wanted = useMemo(() => (planId && ready && loaded ? planLines(planId, items, dishOf, dateOf, frozen, freezer) : null), [planId, ready, loaded, items, dishOf, dateOf, frozen, freezer])
+  const wanted = useMemo(() => (planId && ready && loaded ? planLines(planId, items, dishOf, dateOf, frozen) : null), [planId, ready, loaded, items, dishOf, dateOf, frozen])
   const signature = JSON.stringify(wanted)
   const changed = useRef(onChange)
   changed.current = onChange

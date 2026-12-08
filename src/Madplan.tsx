@@ -31,7 +31,8 @@ import { overviewHash, overviewParam, overviewRows, planHash, planView, type Ove
 import { freeDayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
-import { FreezerLine, FreezerSheet, useFreezerMeat } from './Freezer'
+import { FreezerLine, FreezerSheet, useFreezable } from './Freezer'
+import { freezerChosen } from './haveStages'
 import { popAnchor } from './media'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
@@ -46,11 +47,12 @@ export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
-export function Madplan({ state, household, open: param, shopping, unratedDinners, thaw, openDinner, onOpened, onChatPlan }: {
+export function Madplan({ state, household, open: param, shopping, unratedDinners, thaw, onFreezer, openDinner, onOpened, onChatPlan }: {
   state: PlansState
   household: Household
   open?: string
   shopping: ListItem[]
+  onFreezer: (planId: string, keys: string[]) => void
   unratedDinners: Dinner[]
   thaw: Map<string, string[]>
   openDinner?: DinnerRequest | null
@@ -225,6 +227,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           plan={shown}
           household={household}
           state={state}
+          shopping={shopping}
+          onFreezer={onFreezer}
           today={today}
           eaten={eaten}
           thaw={thaw}
@@ -484,10 +488,12 @@ function useOpeningScroll(loaded: boolean, plan: Plan | null, today: string) {
   }, [loaded, plan?.id, today])
 }
 
-function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
+function PlanDetail({ plan, household, state, shopping, onFreezer, today, eaten, thaw, prePrep, flash, closed, onSheet, onPick, onTell }: {
   plan: Plan
   household: Household
   state: PlansState
+  shopping: ListItem[]
+  onFreezer: (planId: string, keys: string[]) => void
   today: string
   eaten: boolean
   thaw: Map<string, string[]>
@@ -529,14 +535,8 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
       return !refused
     },
   )
-  const freezer = useFreezerMeat(plan, household)
-  const [askFreezer, setAskFreezer] = useState(false)
+  const freezer = useFreezable(plan, household)
   const [freezerOpen, setFreezerOpen] = useState(false)
-  useEffect(() => {
-    if (!askFreezer || !ready || !freezer.loaded) return
-    setAskFreezer(false)
-    if (freezer.meat.length) setFreezerOpen(true)
-  }, [askFreezer, ready, freezer.loaded, freezer.meat.length])
   const dragClass = (date: string) => !drag ? '' : date === drag.from ? ' dragging' : date === drag.to ? ' drop-target' : drag.ok.has(date) ? ' drop-ok' : ' drop-no'
 
   return (
@@ -549,13 +549,13 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
         </div>
       </header>
 
-      {ready && !closed && plan.id && freezer.meat.length > 0 && (
+      {ready && !closed && freezerChosen(plan, freezer.freezable, shopping) && (
         <section className="plan-tools" aria-label="Fra fryseren">
           <FreezerLine chosen={freezer.chosen} onOpen={() => setFreezerOpen(true)} />
         </section>
       )}
       {freezerOpen && plan.id && (
-        <FreezerSheet meat={freezer.meat} chosen={plan.freezer ?? []} onChange={(keys) => state.setFreezer(plan.id!, keys)} onClose={() => setFreezerOpen(false)} />
+        <FreezerSheet items={freezer.freezable} chosen={plan.freezer ?? []} onChange={(keys) => onFreezer(plan.id!, keys)} onClose={() => setFreezerOpen(false)} />
       )}
       {draft && plan.id && (
         <section className="plan-tools" aria-label="Madplanen">
@@ -654,7 +654,7 @@ function PlanDetail({ plan, household, state, today, eaten, thaw, prePrep, flash
       {draft && plan.id && (
         <div className="actions plan-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
-          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')?.then((ok) => ok && setAskFreezer(true))} disabled={busy || plan.dinners.some((s) => !s.main)}>Madplanen er klar</button>
+          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.dinners.some((s) => !s.main)}>Madplanen er klar</button>
         </div>
       )}
       {draft && plan.id && (

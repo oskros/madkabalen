@@ -45,12 +45,16 @@ export function frozenKeys(lines: FishLine[], dishOf: (recipeId: string) => stri
 // cold cuts keep for weeks in the fridge, so nobody plans a dinner around thawing them. Bacon is often bought in bulk and frozen.
 const keepsChilled = /skinke$|salami|pepperoni|chorizo|pancetta|guanciale|bresaola|prosciutto|parma|serrano|mortadella|nduja|ventricina|ventrèche|pastirma|pastrami|roastbeef|rullepølse|spegepølse|pålæg|postej|røget|spæk|sylte|saltkød|hamburgerryg|kassler|lardo|coppa|krydderi|suppe|fedt/
 
-export const freezerMeat = (name: string, category: string) => category === 'meat' && !keepsChilled.test(name)
-export const freezerSuffix = ', fryser'
+// Smoked, pickled, tinned and dried fish, roe and fish sauces keep or come from a tin, and mussels and oysters are bought live.
+const fishKeepsAsIs = /røget|karrysild|kryddersild|matjes|saltsild|spegesild|kaviar|caviar|rogn|l[øo][gj]rom|ansjos|dashi|bouillabaisse|paste|tørrede|sardiner|^tun|kippers|pebermakrel|surimi|krabbestang|fiskeboller|fumé|muslinger|vongole|østers/
+
+/** Meat and fish a household may take from its own freezer instead of buying. */
+export const isFreezable = (name: string, category: string) =>
+  (category === 'meat' && !keepsChilled.test(name)) || (category === 'fish' && !fishKeepsAsIs.test(name))
 
 export type ThawSource = FishLine & { label?: string | null }
 
-/** What each recipe needs thawed, by its list label: fish the household buys frozen, and meat it takes from its own freezer. */
+/** What each recipe needs thawed, by its list label: fish the household buys frozen, and meat and fish it takes from its own freezer. */
 export function thawNames(lines: ThawSource[], dishOf: (recipeId: string) => string, fish: boolean, freezer: Set<string>): Map<string, string[]> {
   const fishKeys = fish ? frozenKeys(lines, dishOf) : new Set<string>()
   const out = new Map<string, string[]>()

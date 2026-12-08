@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { freezerMeat, frozenKeys, frozenLine, thawNames } from './frozen'
+import { isFreezable, frozenKeys, frozenLine, thawNames } from './frozen'
 import { buildRows, planLines, reconcile, sections, type ListItem } from './shoppingLists'
 
 const line = (recipe_id: string, raw: string, name: string, category = 'fish'): Line => ({
@@ -115,20 +115,30 @@ describe('frozen fish on the list', () => {
   })
 })
 
-describe('freezerMeat', () => {
+describe('isFreezable', () => {
   it('takes raw meat and poultry a household freezes', () => {
     for (const name of ['hakket oksekød', 'kylling', 'kyllingeoverlår', 'svinemørbrad', 'lammekølle', 'medister', 'pølse', 'andebryst', 'kotelet']) {
-      expect(freezerMeat(name, 'meat')).toBe(true)
+      expect(isFreezable(name, 'meat')).toBe(true)
     }
   })
   it('leaves cured, smoked and dried meat and cold cuts', () => {
     for (const name of ['parmaskinke', 'skinke', 'kogt skinke', 'chorizo', 'salami', 'pancetta', 'røget spæk', 'leverpostej', 'rullepølse', 'roastbeef', 'hamburgerryg']) {
-      expect(freezerMeat(name, 'meat')).toBe(false)
+      expect(isFreezable(name, 'meat')).toBe(false)
     }
   })
-  it('only counts meat', () => {
-    expect(freezerMeat('laks', 'fish')).toBe(false)
-    expect(freezerMeat('kyllingebouillon', 'spice')).toBe(false)
+  it('takes raw fish and shellfish a household freezes', () => {
+    for (const name of ['laks', 'torsk', 'torskefilet', 'rødspætte', 'reje', 'tigerreje', 'kammusling', 'makrel', 'sild', 'fiskefars', 'blæksprutte', 'hummer']) {
+      expect(isFreezable(name, 'fish')).toBe(true)
+    }
+  })
+  it('leaves smoked, pickled, tinned and dried fish, roe, fish sauces and shellfish bought live', () => {
+    for (const name of ['røget laks', 'røget makrel', 'kryddersild', 'matjessild', 'spegesild', 'tun', 'tunfisk', 'sardiner', 'ansjos', 'kaviar', 'lakserogn', 'stenbiderrogn', 'løgrom', 'dashi', 'shrimp paste', 'tørrede rejer', 'kippers', 'surimi', 'krabbestang', 'fiskeboller', 'blåmuslinger', 'muslinger', 'vongole', 'østers']) {
+      expect(isFreezable(name, 'fish')).toBe(false)
+    }
+  })
+  it('only counts meat and fish', () => {
+    expect(isFreezable('kyllingebouillon', 'spice')).toBe(false)
+    expect(isFreezable('ærter', 'frozen')).toBe(false)
   })
 })
 
@@ -147,25 +157,10 @@ describe('thawNames', () => {
   })
 })
 
-describe('meat from the freezer on the list', () => {
-  const lines = [line('a', '500 g hakket oksekød', 'hakket oksekød', 'meat'), line('a', '2 løg', 'løg', 'vegetable')]
-  const items = buildList(lines, 4, new Map([['a', 1]]))
-  const dishOf = new Map([[1, 'Bolognese']])
-  it('keeps the line where it was, marked as from the freezer', () => {
-    const out = planLines('P', items, dishOf, new Map(), new Set(), new Set(['hakket oksekød']))
-    expect(out.find((l) => l.key === 'hakket oksekød')).toMatchObject({ name: 'Hakket oksekød, fryser', category: 'meat', qty: 500, unit: 'g' })
-    expect(out.find((l) => l.key === 'løg')).toMatchObject({ name: 'Løg' })
-  })
-  it('renames the open row in place when the choice changes', () => {
-    const before = planLines('P', items, dishOf, new Map())
-    const after = planLines('P', items, dishOf, new Map(), new Set(), new Set(['hakket oksekød']))
-    const l = before.find((x) => x.key === 'hakket oksekød')!
-    const open: ListItem = {
-      id: 'i1', list_id: 'L', name: l.name, qty: l.qty, unit: l.unit, amount_text: l.amount_text, note: l.note, key: l.key,
-      category: l.category, position: 0, checked_at: null, checked_by: null, added_by: null, created_at: '2026-12-06T10:00:00Z',
-      plan_id: 'P', plan_date: l.plan_date, recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null,
-      merged_into_key: null, merged_into_name: null,
-    }
-    expect(reconcile('P', after, [open]).update).toEqual([{ id: 'i1', patch: { name: 'Hakket oksekød, fryser' } }])
+describe('fish from the freezer', () => {
+  const lines = [line('a', '4 laksefileter', 'laks')]
+  it('names fish from the freezer for thawing without the frozen-fish setting', () => {
+    const dish = () => 'Ovnbagt laks'
+    expect([...thawNames([{ ...lines[0], label: null }], dish, false, new Set(['laks']))]).toEqual([['a', ['laks']]])
   })
 })
