@@ -4,7 +4,8 @@ import * as api from './api'
 import type { Household } from './api'
 import { Explore } from './Explore'
 import { SettingsPage } from './SettingsPage'
-import { Login, Onboarding, pendingJoinCode } from './Start'
+import { Login, Onboarding } from './Start'
+import { clearJoinCode, pendingJoinCode } from './invite'
 import { supabase } from './supabase'
 import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
@@ -90,6 +91,7 @@ function AlreadyMember({ household, onDone }: { household: Household; onDone: ()
         className="btn primary"
         style={{ marginTop: 16 }}
         onClick={() => {
+          clearJoinCode()
           history.replaceState(null, '', location.pathname)
           onDone()
         }}
@@ -105,8 +107,8 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const draftScope = `${household.id}:${userId}`
   const route = useRoute()
   const { tab, list: openList, plan: openPlan } = route
-  const state = usePlans(household.id, [...household.avoid_groups, ...household.avoid, ...household.allergies.map((a) => `allergy:${a}`)], weightsKey(household.source_weights), household.avoid_groups)
-  const lists = useLists(household.id)
+  const state = usePlans(userId, [...household.avoid_groups, ...household.avoid, ...household.allergies.map((a) => `allergy:${a}`)], weightsKey(household.source_weights), household.avoid_groups)
+  const lists = useLists(household.id, userId)
   const today = todayIn()
   const [thawByPlan, setThawByPlan] = useState<Record<string, ThawEntries>>({})
   const openPlans = state.plans.filter((p) => isOpenPlan(p, today))

@@ -18,13 +18,17 @@ import { displayName } from './recipeText'
 import { levelOf, sourceLevels, withLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
-import { forgetLists } from './listSync'
+import { forgetLists, hasUnsent } from './listSync'
+import { inviteLink } from './invite'
 import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, dinnerTimes } from '../supabase/functions/chat/context'
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
 
-function inviteLink(code: string) {
-  return `${location.origin}${import.meta.env.BASE_URL}?join=${code}`
+async function signOut() {
+  await disablePush().catch(() => {})
+  await supabase.auth.signOut()
+  resetChatPref()
+  forgetLists()
 }
 
 /** Invite codes expire after a week, as invite_expires_at does in the database. */
@@ -44,6 +48,7 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
   const [msg, setMsg] = useState<string | null>(null)
   const [codeMsg, setCodeMsg] = useTimedValue<string>()
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [typed, setTyped] = useState('')
   const [adults, setAdults] = useState(household.adults)
   const [ages, setAges] = useState<number[]>(household.child_ages)
@@ -61,7 +66,7 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
   }, [household.id])
 
   const share = async () => {
-    const url = inviteLink(code)
+    const url = inviteLink(`${location.origin}${import.meta.env.BASE_URL}`, code)
     if (navigator.share) {
       await navigator.share({ title: 'Madplan', text: `Kom med i ${household.name} på Madplan`, url }).catch(() => {})
     } else {
@@ -254,15 +259,20 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
                 <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
                 <span aria-hidden="true">›</span>
               </button>
-              <button className="row row-link" onClick={async () => {
-                await disablePush().catch(() => {})
-                await supabase.auth.signOut()
-                resetChatPref()
-                forgetLists()
-              }}>
-                <span>Log ud</span>
-                <LogOut />
-              </button>
+              {!confirmSignOut ? (
+                <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
+                  <span>Log ud</span>
+                  <LogOut />
+                </button>
+              ) : (
+                <div className="row row-confirm">
+                  <span>Ikke synkroniserede ændringer går tabt. Log ud?</span>
+                  <div className="row-end">
+                    <button type="button" className="btn small" onClick={() => setConfirmSignOut(false)}>Annuller</button>
+                    <button type="button" className="btn small danger" onClick={signOut}>Log ud</button>
+                  </div>
+                </div>
+              )}
               {!confirmLeave ? (
                 <button className="row row-link danger" onClick={() => setConfirmLeave(true)}>
                   <span>Forlad familien</span>
