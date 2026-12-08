@@ -23,7 +23,7 @@ describe('route', () => {
   })
 
   it('opens a dinner from a reminder', () => {
-    expect(parseHash('#madplan/2026-12-09')).toEqual({ tab: 'madplan', date: '2026-12-09', replace: '#madplan' })
+    expect(parseHash('#madplan/2026-12-09')).toEqual({ tab: 'madplan', day: { date: '2026-12-09' } })
   })
 })
 
@@ -41,6 +41,7 @@ describe('tab links', () => {
     expect(tabHref('lister', 'madplan', null)).toBe('#lister')
     expect(tabHref('lister', 'madplan', '#madplan/abc')).toBe('#lister')
     expect(tabHref('madplan', 'lister', '#madplan/2026-12-09')).toBe('#madplan')
+    expect(tabHref('madplan', 'lister', '#madplan/dag/2026-12-09/bedoem')).toBe('#madplan')
     expect(tabHref('opskrifter', 'madplan', '#opskrifter')).toBe('#opskrifter')
   })
 })

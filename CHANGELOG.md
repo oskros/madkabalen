@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
 
 ### Ændret
+- Tryk på en påmindelse åbner retten eller dagen, den handler om.
 - Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.
 - Kun basisvarer som salt, peber, olie, smør, mel og sukker har flueben på forhånd.
 - På computer står logo og navn nederst til venstre.

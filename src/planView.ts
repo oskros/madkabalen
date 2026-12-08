@@ -4,6 +4,8 @@ import { isPending, buildRows, onList, type ListItem } from './shoppingLists'
 import { firstDate, isReady, lastDate, ratedCount } from './plans'
 import { displayName } from './recipeText'
 import { count } from './text'
+import type { Dinner } from './types'
+import type { DayLink } from '../supabase/functions/_shared/links'
 
 export const OVERVIEW_PARAM = 'planer'
 export const planHash = (id: string) => `#madplan/${id}`
@@ -17,6 +19,25 @@ export function currentPlan(plans: Plan[], today: string): Plan | null {
   const next = dated.filter((p) => firstDate(p) > today).sort((a, b) => firstDate(a).localeCompare(firstDate(b)))[0]
   if (next) return next
   return dated.filter((p) => lastDate(p) < today).sort((a, b) => lastDate(b).localeCompare(lastDate(a)))[0] ?? null
+}
+
+/** The plan holding `date`: a locked plan before a draft, then the one starting last. */
+export function planForDate(plans: Plan[], date: string): { plan: Plan & { id: string }; dinner: Dinner } | null {
+  const hits = plans
+    .filter((p): p is Plan & { id: string } => Boolean(p.id))
+    .flatMap((plan) => plan.dinners.filter((d) => d.date === date).map((dinner) => ({ plan, dinner })))
+    .sort((a, b) => Number(b.plan.status === 'locked') - Number(a.plan.status === 'locked') || firstDate(b.plan).localeCompare(firstDate(a.plan)))
+  return hits[0] ?? null
+}
+
+/** What opens over a plan: a dish of a dinner, a dinner's rating, or just the dinner's day. */
+export type DinnerRequest = { day: number; tab: 'main' | 'side' } | { rate: number } | { show: number }
+
+export function dayLanding(dinner: Dinner, link: DayLink): DinnerRequest {
+  if (link.rate && dinner.main) return { rate: dinner.day }
+  if (link.recipe && dinner.side?.id === link.recipe) return { day: dinner.day, tab: 'side' }
+  if (link.recipe && dinner.main) return { day: dinner.day, tab: 'main' }
+  return { show: dinner.day }
 }
 
 export type PlanView =
