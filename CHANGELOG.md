@@ -43,6 +43,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Rettet
 - Hurtigt i aften viser flere retter igen.
+- Hold skærmen tændt står det rigtige sted på computer.
 - Kortet for i aften beholder farven for rettens type.
 - Tastaturet skjuler ikke længere forslag.
 - Nye forslag fejler ikke, når familien har mange madplaner.

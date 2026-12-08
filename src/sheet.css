@@ -75,4 +75,6 @@
 }
 @media (min-width: 760px) {
   .wake-row { max-width: 24rem; }
+  .recipe-body > .pre-prep, .recipe-body > .wake-row { grid-column: 1 / -1; margin: 0; }
+  .recipe-body > .wake-row { justify-self: start; width: 100%; }
 }
