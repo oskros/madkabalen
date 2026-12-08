@@ -8,6 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nye varer fra madplanen gennemgås i trin: Fra fryseren, Friske varer og Holdbare varer; det, I har, kommer ikke på listen.
 - Kød og fisk fra fryseren huskes at tø op aftenen før og kan rettes under Fra fryseren i madplanen.
 - Opskrifter fra gastromad.dk og gastromand.dk.
+- Tal til Sous med mikrofonknappen i stedet for at skrive.
 
 ### Ændret
 - Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.

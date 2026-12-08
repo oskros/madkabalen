@@ -3,7 +3,7 @@ import { BackCloses } from './Sheet'
 import * as api from './api'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange } from './api'
-import { Arrow, ChefHat, Clock, Close, Send } from './icons'
+import { Arrow, ChefHat, Clock, Close, Mic, Send, Stop } from './icons'
 import { budgetLeftPct, LIST_VERB } from '../supabase/functions/chat/logic'
 import { MAX_TEXT, TAB_NAMES, type ListChange, type RecipeCard, type SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
@@ -12,6 +12,8 @@ import { ALLERGIES } from './allergies'
 import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
 import { useVisualViewport, WIDE_QUERY } from './media'
+import { useVoice } from './useVoice'
+import { appendTranscript, elapsedText, VOICE_MAX_MS } from './voice'
 import { displayName, minutesText } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './shoppingLists'
@@ -250,6 +252,16 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const notes = contextNotes(messages ?? [])
   const left = budget ? budgetLeftPct(budget.spent, budget.budget) : null
   const spent = left === 0
+  const voice = useVoice(open, {
+    onText: (said) => {
+      setError(null)
+      setText((t) => appendTranscript(t, said).slice(0, MAX_TEXT))
+      if (window.matchMedia('(hover: hover)').matches) field.current?.focus()
+    },
+    onError: setError,
+    onBudget: setBudget,
+  })
+  const listening = voice.state.kind !== 'idle'
 
   const send = async () => {
     const message = text.trim()
@@ -398,6 +410,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           rows={1}
           value={text}
           maxLength={MAX_TEXT}
+          hidden={listening}
           disabled={sending || spent}
           aria-label="Besked til Sous"
           placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}
@@ -409,9 +422,41 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
             }
           }}
         />
-        <button type="submit" className="chat-send" aria-label="Send til Sous" disabled={!text.trim() || sending || spent}>
-          <Send />
-        </button>
+        {listening && (
+          <p className="chat-voice" role="status">
+            {voice.state.kind === 'recording'
+              ? <><span className="chat-rec" aria-hidden="true" />{elapsedText(voice.elapsed)}<span className="chat-voice-max">/ {elapsedText(VOICE_MAX_MS)}</span></>
+              : <><span className="chat-pulse" aria-hidden="true" />Skriver…</>}
+          </p>
+        )}
+        {listening && (
+          <button type="button" className="chat-voice-cancel" aria-label="Annullér" onClick={() => voice.input.cancel()}>
+            <Close />
+          </button>
+        )}
+        {voice.available && (
+          <button
+            type="button"
+            className={`chat-mic${voice.state.kind === 'recording' ? ' on' : ''}`}
+            aria-label={voice.state.kind === 'recording' ? 'Stop' : 'Tal'}
+            disabled={voice.state.kind === 'transcribing' || sending || spent}
+            onClick={() => {
+              if (voice.state.kind === 'recording') {
+                voice.input.stop()
+                return
+              }
+              setError(null)
+              voice.input.start()
+            }}
+          >
+            {voice.state.kind === 'recording' ? <Stop /> : <Mic />}
+          </button>
+        )}
+        {!listening && (
+          <button type="submit" className="chat-send" aria-label="Send til Sous" disabled={!text.trim() || sending || spent}>
+            <Send />
+          </button>
+        )}
       </form>
       {left !== null && !spent && <p className="chat-budget">{left} % tilbage i dag</p>}
     </section>

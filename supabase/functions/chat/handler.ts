@@ -18,7 +18,7 @@ export type Deps = {
   waitUntil(p: Promise<unknown>): void
 }
 
-async function budgetOf(db: Client) {
+export async function budgetOf(db: Client) {
   const { data } = await db.rpc('my_llm_budget')
   return budgetFrom(Array.isArray(data) ? data[0] : null)
 }

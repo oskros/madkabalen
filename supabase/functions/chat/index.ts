@@ -3,6 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
 import { Refused, TooLong } from './agent.ts'
 import { MAX_BODY } from './context.ts'
 import { handle, type Cors, type Deps, type Reply, type UserDb } from './handler.ts'
+import { handleVoice, isVoicePath } from './voice.ts'
 
 const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
 
@@ -22,6 +23,14 @@ Deno.serve(async (req) => {
   const cors = corsFor(req)
   const json = jsonWith(cors)
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
+  if (isVoicePath(req.url)) {
+    try {
+      return await handleVoice(req, json, { ...deps, openaiKey: Deno.env.get('OPENAI_API_KEY'), fetch })
+    } catch (e) {
+      logError('transcription failed', e)
+      return json(500, { error: 'Det gik galt. Prøv igen.' })
+    }
+  }
   if (req.method !== 'POST') return json(405, { error: 'Kun POST.' })
   if (Number(req.headers.get('Content-Length') ?? 0) > MAX_BODY) return json(413, { error: 'Beskeden er for lang.' })
   try {

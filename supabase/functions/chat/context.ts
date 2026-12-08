@@ -8,9 +8,9 @@ export const TAB_NAMES: Record<Tab, string> = { madplan: 'Madplan', lister: 'Lis
 export const MAX_TEXT = 500
 export const MAX_BODY = 4000
 
-/** The request body as text, or null once it passes maxBytes. */
-export async function readBody(req: Request, maxBytes = MAX_BODY): Promise<string | null> {
-  if (!req.body) return ''
+/** The request body, or null once it passes maxBytes. */
+export async function readBytes(req: Request, maxBytes: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  if (!req.body) return new Uint8Array()
   const reader = req.body.getReader()
   const chunks: Uint8Array[] = []
   let size = 0
@@ -30,7 +30,13 @@ export async function readBody(req: Request, maxBytes = MAX_BODY): Promise<strin
     all.set(c, at)
     at += c.byteLength
   }
-  return new TextDecoder().decode(all)
+  return all
+}
+
+/** The request body as text, or null once it passes maxBytes. */
+export async function readBody(req: Request, maxBytes = MAX_BODY): Promise<string | null> {
+  const bytes = await readBytes(req, maxBytes)
+  return bytes && new TextDecoder().decode(bytes)
 }
 
 export const oneLine = (s: string, max = 200) => s.replace(/\s+/g, ' ').trim().slice(0, max)
