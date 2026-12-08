@@ -104,6 +104,7 @@ export function RecipeSheet(props: {
   const chatOff = useChatOff()
   const ask = props.household.llm_enabled && !chatOff
   const [awake, setAwake] = useKeepScreenOn()
+  const wake = wakeLockSupported()
   const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
   const link = safeUrl(recipe.source_url)
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
@@ -137,7 +138,7 @@ export function RecipeSheet(props: {
             </div>
             {props.notice}
 
-            {(props.onUse || props.editable || ask) && (
+            {(props.onUse || props.editable || ask || wake) && (
               <div className="recipe-actions">
                 {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
                 {props.editable && (
@@ -148,7 +149,17 @@ export function RecipeSheet(props: {
                     <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
                   </>
                 )}
-                {ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+                {(ask || wake) && (
+                  <div className="ask-group">
+                    {ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+                    {wake && (
+                      <label className="wake-toggle">
+                        <span>Hold skærmen tændt</span>
+                        <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
+                      </label>
+                    )}
+                  </div>
+                )}
               </div>
             )}
             {props.dayActions && <div className="recipe-actions day-moves">{props.dayActions}</div>}
@@ -167,12 +178,6 @@ export function RecipeSheet(props: {
               {detail.pre_prep_minutes && detail.pre_prep_note ? (
                 <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
               ) : null}
-              {wakeLockSupported() && (
-                <label className="wake-row">
-                  <span>Hold skærmen tændt</span>
-                  <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
-                </label>
-              )}
               {lines.length > 0 && (
                 <section className="ing">
                   <h3>Ingredienser</h3>
