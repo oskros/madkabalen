@@ -22,6 +22,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   const avoidKey = poolKeyParts.join('|')
   const seen = useRef<Set<string>>(new Set())
   const lastSave = useRef(0)
+  const freezerSaves = useRef(new Map<string, Promise<void>>())
   const plansRef = useRef(plans)
   plansRef.current = plans
 
@@ -115,6 +116,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   const planOf = (day: number) => plansRef.current.find((p) => p.dinners.some((s) => s.day === day)) ?? null
   const byId = (id: string) => plansRef.current.find((p) => p.id === id) ?? null
+  const latest = (plan: Plan) => (plan.id && byId(plan.id)) || plan
   const around = (plan: Plan) => contextFor(plansRef.current, plan.dinners.map((s) => s.date), plan.id)
   const isPastDay = (day: number) => day < dayNo(todayIn())
 
@@ -176,7 +178,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       const { out: dinners } = await retryFresh(plan.settings, (p) => reshuffleDay(plan.dinners, day, p, plan.settings, seen.current, context), (dinners) => !dinners.find((s) => s.day === day)?.main)
       remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, dinners })
+      await persist({ ...latest(plan), dinners })
     })
   }
 
@@ -189,7 +191,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       if (dinners === plan.dinners) throw new Error(part === 'main' ? 'Fandt ikke en anden ret.' : hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
       remember(dinners)
       markSwapped([day])
-      await persist({ ...plan, dinners })
+      await persist({ ...latest(plan), dinners })
     })
   }
 
@@ -317,12 +319,17 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     plansRef.current = plansRef.current.map((p) => (p.id === planId ? { ...p, freezer: keys } : p))
     setPlans(plansRef.current)
     lastSave.current = Date.now()
-    try {
-      await api.saveFreezer(planId, keys)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
-      await load().catch(() => {})
-    }
+    const save = (freezerSaves.current.get(planId) ?? Promise.resolve()).then(async () => {
+      try {
+        await api.saveFreezer(planId, keys)
+        lastSave.current = Date.now()
+      } catch (e) {
+        setError(e instanceof Error ? e.message : String(e))
+        await load().catch(() => {})
+      }
+    })
+    freezerSaves.current.set(planId, save)
+    await save
   }
 
   const afterChat = async (planId: string, changes: api.ChatChange[]) => {

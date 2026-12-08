@@ -55,6 +55,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous forstår de samme mængder som listerne, fx 2 net løg.
 - Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
 - Fejlbeskeder fra chatten kalder assistenten Sous.
+- Madplanen forbliver klar, når en ret byttes lige før Madplanen er klar.
+- En ret byttet lige før Madplanen er klar får sine varer på Indkøb, uden den gamle rets varer.
+- Redigér madplanen tager madplanens nye varer af Indkøb.
+- Kød fra fryseren valgt i gennemgangen gemmes, også når varerne hentes langsomt.
+- Flere hurtige valg under Fra fryseren gemmes alle.
+- Egne varer lægges sammen med madplanens: 5 stk, ikke 2 + 3 stk.
 
 ## 0.15.0 - 2026-12-07
 
