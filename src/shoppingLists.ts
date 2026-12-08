@@ -153,7 +153,9 @@ export const isOptionalRow = (row: Row) => row.parts.every((p) => p.amount_text 
 
 export function totalOf(parts: ListItem[]): string {
   const counted = parts.filter((p) => !p.amount_text && p.qty !== null)
-  const summed = counted.length > 1 ? describeAmounts(parts[0].key, sumAmounts(counted, parts[0].key)) : counted.map(amountOf).join('')
+  const stk = counted.some((p) => p.unit === 'stk')
+  const amounts = counted.map((p) => ({ qty: p.qty, unit: stk && p.unit === null ? 'stk' : p.unit }))
+  const summed = counted.length > 1 ? describeAmounts(parts[0].key, sumAmounts(amounts, parts[0].key)) : counted.map(amountOf).join('')
   return [summed, ...parts.filter((p) => p.amount_text && p.amount_text !== OPTIONAL_AMOUNT).map(amountOf)].filter(Boolean).join(' + ')
 }
 
@@ -478,10 +480,11 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
   return out
 }
 
-export function releasablePendingIds(planId: string, existing: ListItem[]): string[] {
-  return existing
-    .filter((i) => i.plan_id === planId && i.pending && i.cleared_at === null && i.checked_at === null && i.have_at === null)
-    .map((i) => i.id)
+/** An unlocked plan takes back what still waits for review. What was marked had or bought stays, no longer waiting, so it is not announced as new. */
+export function releasePending(planId: string, existing: ListItem[]): { remove: string[]; keep: string[] } {
+  const waiting = existing.filter((i) => i.plan_id === planId && i.pending && i.cleared_at === null)
+  const untouched = (i: ListItem) => i.checked_at === null && i.have_at === null
+  return { remove: waiting.filter(untouched).map((i) => i.id), keep: waiting.filter((i) => !untouched(i)).map((i) => i.id) }
 }
 
 export type ListView = { kind: 'loading' } | { kind: 'overview' } | { kind: 'missing' } | { kind: 'list'; list: ShoppingList }

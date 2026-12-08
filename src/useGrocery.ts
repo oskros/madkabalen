@@ -3,7 +3,7 @@ import * as api from './api'
 import type { Plan } from './api'
 import { buildList } from './grocery'
 import { isFreezable, frozenKeys, thawNames } from './frozen'
-import { createGroceryCache } from './groceryCache'
+import { createGroceryCache, linesMatch } from './groceryCache'
 import { withoutRetired } from './retired'
 import type { Recipe } from './types'
 import { displayName } from './recipeText'
@@ -18,10 +18,12 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
   useEffect(() => cache.subscribe(rerender), [])
 
   useEffect(() => {
-    if (planId) cache.refresh(planId, dinnersKey).catch(() => {})
+    const recipes = plan.dinners.flatMap((s) => [s.main, s.side]).filter((r): r is Recipe => r !== null)
+    if (planId) cache.refresh(planId, dinnersKey, (l) => linesMatch(l, recipes)).catch(() => {})
   }, [planId, dinnersKey])
 
   const allLines = planId ? cache.peek(planId, dinnersKey) : null
+  const current = planId ? cache.current(planId, dinnersKey) !== null : false
   const lines = useMemo(() => (allLines ? withoutRetired(allLines, plan.dinners) : allLines), [allLines, plan])
 
   const items = useMemo(() => {
@@ -52,5 +54,5 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
     return { keys, thaw: thawNames(lines.map((l) => ({ ...l, label: l.list_name })), dish, frozenFish, freezer) }
   }, [frozenFish, lines, plan, freezer])
 
-  return { loaded: lines !== null, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, freezable, freezer }
+  return { loaded: lines !== null, current, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, freezable, freezer }
 }

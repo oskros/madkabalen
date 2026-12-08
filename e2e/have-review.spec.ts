@@ -3,9 +3,14 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { DISHES, dish, goTab, listLines, makeReadyPlan, planDates, reviewItems, row, stageItems, settle, shortDay, weekday, synced } from './listFlow'
 import { observe } from './observe'
+import { noonToday } from './plans'
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(wipe)
+// The plan starts tonight, which must still be ahead of dinner time.
+test.beforeEach(async ({ page }) => {
+  await noonToday(page)
+})
 test.afterEach(async ({ page }) => {
   if (page.url().startsWith('http')) await synced(page)
 })
@@ -71,7 +76,6 @@ test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openA
 })
 
 test('D1: the count shown right after "Madplanen er klar" is the one the review ends up with', async () => {
-  test.fail(true, 'App bug: the plan feed first writes grocery lines from an older version of the plan; they are only taken back when the app is opened again.')
   expect(firstCount).toBe(pending)
 })
 
@@ -220,7 +224,6 @@ test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums
 })
 
 test('D5: the freezer choice made in the review shows on the plan', async ({ page, openApp, shot }) => {
-  test.fail(true, 'App bug: meat ticked in "Fra fryseren" before the plan\'s grocery lines have loaded is never saved to the plan, though the finish screen still says to thaw it.')
   await openApp()
   await goTab(page, 'Madplan')
   const line = page.getByRole('region', { name: 'Fra fryseren' }).getByRole('button')
@@ -271,7 +274,6 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
 })
 
 test('E12: an own count of carrots adds up with the plan\'s carrots', async ({ page, openApp }) => {
-  test.fail(true, 'App bug: "2 gulerødder" typed by hand and the plan\'s "3 stk" show as "2 + 3 stk" instead of 5 stk.')
   await openApp()
   await goTab(page, 'Lister')
   await expect(row(page, 'Gulerødder').locator('.row-qty')).toHaveText('5 stk', { timeout: 5_000 })
@@ -344,7 +346,6 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
 })
 
 test('D5: the freezer choice made in the sheet is still there after reopening the app', async ({ page, openApp }) => {
-  test.fixme(true, 'Flaky, likely app bug: 1 of 4 runs (phone-light) showed "hakket oksekød og laks" after Færdig but only "hakket oksekød" after reopening; needs a look at concurrent setFreezer saves.')
   await openApp()
   await goTab(page, 'Madplan')
   await expect(page.getByRole('region', { name: 'Fra fryseren' }).getByRole('button')).toContainText(/Fra fryseren: hakket oksekød og laks/i)
@@ -352,7 +353,6 @@ test('D5: the freezer choice made in the sheet is still there after reopening th
 })
 
 test('Quick swap: a dish swapped right before "Madplanen er klar" gets its groceries, and no stale lines stay', async ({ page, openApp, shot }) => {
-  test.fail(true, 'App bug: the plan feed uses the grocery lines of the plan as it was while the new ones load, so the new dish\'s groceries never reach Indkøb (and an earlier dish\'s can land there without a day).')
   test.setTimeout(90_000)
   await openApp()
   await goTab(page, 'Madplan')
