@@ -27,7 +27,7 @@ import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } f
 import { useMinute } from './useRatingPrompts'
 import { chunkRows, defaultStart, dinnerRecipeIds, dinnersText, firstDate, isOpenPlan, isReady, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
-import { overviewHash, overviewParam, overviewRows, planHash, planView, type OverviewRow } from './planView'
+import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type OverviewRow } from './planView'
 import { freeDayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
@@ -39,7 +39,7 @@ import { useOverviewBack } from './useOverviewBack'
 import './lists.css'
 import './madplan.css'
 
-const dietDayLabel: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
+const DIET_DAY_LABEL: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
 
@@ -69,16 +69,16 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const pastKey = `${version}|${pastTick}`
   const past = usePastPlans(today, pastKey)
   const hasPast = plans.some((p) => p.dinners.length > 0 && !isOpenPlan(p, today)) || (past.list ? past.list.plans.length > 0 : null)
-  const askedId = param !== undefined && param !== overviewParam && !open.some((p) => p.id === param) ? param : undefined
+  const askedId = param !== undefined && param !== OVERVIEW_PARAM && !open.some((p) => p.id === param) ? param : undefined
   const askedPast = useAskedPlan(askedId, pastKey)
   const view = planView(open, param, loaded, today, hasPast, askedPast)
   const shown = view.kind === 'plan' ? view.plan : null
   const closed = shown ? isClosed(shown, today) : false
-  const { markFromOverview, goBack } = useOverviewBack(overviewHash, view.kind === 'overview')
+  const { markFromOverview, goBack } = useOverviewBack(OVERVIEW_HASH, view.kind === 'overview')
   const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
   useEffect(() => {
     if (!redirect) return
-    history.replaceState(null, '', overviewHash)
+    history.replaceState(null, '', OVERVIEW_HASH)
     markFromOverview()
     location.hash = planHash(redirect)
   }, [redirect])
@@ -88,12 +88,12 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     if (!created?.id) return
     setOpening(null)
     if (param === created.id || redirect === created.id) return
-    if (param === overviewParam) {
+    if (param === OVERVIEW_PARAM) {
       markFromOverview()
       location.hash = planHash(created.id)
     } else if (param === undefined) {
       if (open.length < 2 && !hasPast) return
-      history.replaceState(null, '', overviewHash)
+      history.replaceState(null, '', OVERVIEW_HASH)
       markFromOverview()
       location.hash = planHash(created.id)
     } else {
@@ -111,8 +111,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     const on = () => {
       rated.current = true
     }
-    window.addEventListener(api.reviewChangedEvent, on)
-    return () => window.removeEventListener(api.reviewChangedEvent, on)
+    window.addEventListener(api.REVIEW_CHANGED_EVENT, on)
+    return () => window.removeEventListener(api.REVIEW_CHANGED_EVENT, on)
   }, [])
   useEffect(() => {
     if (sheet && 'tab' in sheet) return
@@ -123,7 +123,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   }, [sheet])
   const removePastDinner = (plan: Plan, day: number) => {
     api.savePlan({ ...plan, dinners: plan.dinners.filter((s) => s.day !== day) }).then((id) => {
-      if (!id) location.replace(overviewHash)
+      if (!id) location.replace(OVERVIEW_HASH)
       setPastTick((n) => n + 1)
       state.reload()
     }).catch(() => {})
@@ -161,8 +161,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   }
   const [pastAll, setPastAll] = useState(false)
   const [pastOpen, setPastOpen] = useState(() => sessionStorage.getItem('past-open') === '1')
-  const pastShown = pastAll ? past.list?.plans ?? [] : (past.list?.plans ?? []).slice(0, pastFew)
-  const pastHidden = !pastAll && (past.list?.plans.length ?? 0) > pastFew
+  const pastShown = pastAll ? past.list?.plans ?? [] : (past.list?.plans ?? []).slice(0, PAST_FEW)
+  const pastHidden = !pastAll && (past.list?.plans.length ?? 0) > PAST_FEW
   const newPlan = (
     <div className="actions new-plan">
       <button className="btn primary" disabled={busy} onClick={() => setSheet({ create: true })}>
@@ -303,7 +303,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
               <button className="btn danger-fill" onClick={() => {
                 setSheet(null)
-                if (param === plan.id) location.replace(overviewHash)
+                if (param === plan.id) location.replace(OVERVIEW_HASH)
                 state.remove(plan.id!)
               }}>Slet madplanen</button>
             </div>
@@ -426,15 +426,15 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   )
 }
 
-const pastPage = 10
-const pastFew = 3
+const PAST_PAGE = 10
+const PAST_FEW = 3
 
 const isClosed = (plan: Plan, today: string) => plan.dinners.length > 0 && lastDate(plan) < today
 
 function usePastPlans(today: string, key: string) {
-  const [count, setCount] = useState(pastPage)
+  const [count, setCount] = useState(PAST_PAGE)
   const list = useLoaded<{ plans: Plan[]; more: boolean } | null>(() => api.pastPlans(today, count), [today, count, key], null, (l) => l ?? { plans: [], more: false })
-  return { list, more: () => setCount((c) => c + pastPage) }
+  return { list, more: () => setCount((c) => c + PAST_PAGE) }
 }
 
 function useAskedPlan(id: string | undefined, key: string): Plan | null | undefined {
@@ -704,9 +704,9 @@ function DinnerCard({ dinner: s, today, eaten, draft, busy, diet, prePrep, thaw,
     >
       <div className="day-top">
         <span className="day-num" aria-current={when ? 'date' : undefined}>{when ?? dayHeading(s.date)}</span>
-        {diet && !past && <span className="diet-day">{dietDayLabel[diet]}</span>}
+        {diet && !past && <span className="diet-day">{DIET_DAY_LABEL[diet]}</span>}
         {s.main && <CategoryBadge recipe={s.main} />}
-        {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({dietDayLabel[diet].toLowerCase()})</span>}
+        {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({DIET_DAY_LABEL[diet].toLowerCase()})</span>}
         {drags && <span className="drag-grip" title="Træk til en anden dag" aria-hidden="true"><Grip /></span>}
       </div>
       <div className="day-body">
@@ -769,7 +769,7 @@ function DinnerCard({ dinner: s, today, eaten, draft, busy, diet, prePrep, thaw,
             <button className="icon-btn" title="Nyt forslag" aria-label={`Byt ${label}`} disabled={s.kept || busy} onClick={() => state.shuffle(s.day)}>
               <Shuffle />
             </button>
-            <button className="icon-btn day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, menuRoom) })}>
+            <button className="icon-btn day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
               <Dots />
             </button>
           </span>
@@ -792,7 +792,7 @@ function DishMeta({ recipe, prep }: { recipe: Recipe; prep: string }) {
   )
 }
 
-const menuRoom = 200
+const MENU_ROOM = 200
 
 
 function DayMenu({ day, date, anchor, onClose, children }: { day: number; date: string; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {

@@ -32,19 +32,19 @@ export function isoWeekOf(date: string): number {
   return Math.ceil((daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) + 1) / 7)
 }
 
-const weekdays = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']
-const letters = ['M', 'T', 'O', 'T', 'F', 'L', 'S']
-export const monthsShort = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
-const monthsDot = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
+const WEEKDAYS = ['man', 'tir', 'ons', 'tor', 'fre', 'lør', 'søn']
+const LETTERS = ['M', 'T', 'O', 'T', 'F', 'L', 'S']
+export const MONTHS_SHORT = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec']
+const MONTHS_DOT = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
 
 const dom = (date: string) => toDate(date).getUTCDate()
 const month = (date: string) => toDate(date).getUTCMonth()
 
-export const weekdayName = (date: string) => weekdays[weekdayNo(date) - 1]
-export const weekdayLetter = (date: string) => letters[weekdayNo(date) - 1]
+export const weekdayName = (date: string) => WEEKDAYS[weekdayNo(date) - 1]
+export const weekdayLetter = (date: string) => LETTERS[weekdayNo(date) - 1]
 
 /** "søn 6. dec" */
-export const dateLabel = (date: string) => `${weekdayName(date)} ${dom(date)}. ${monthsShort[month(date)]}`
+export const dateLabel = (date: string) => `${weekdayName(date)} ${dom(date)}. ${MONTHS_SHORT[month(date)]}`
 
 /** "Søn 6." */
 export const dayHeading = (date: string) => `${capitalise(weekdayName(date))} ${dom(date)}.`
@@ -56,9 +56,9 @@ export const dayOfMonth = dom
 
 /** "6.-12. dec." or "28. nov.-4. dec." */
 export function rangeLabel(first: string, last: string): string {
-  if (first === last) return `${dom(first)}. ${monthsDot[month(first)]}`
+  if (first === last) return `${dom(first)}. ${MONTHS_DOT[month(first)]}`
   const sameMonth = month(first) === month(last) && first.slice(0, 4) === last.slice(0, 4)
-  return `${dom(first)}.${sameMonth ? '' : ` ${monthsDot[month(first)]}`}-${dom(last)}. ${monthsDot[month(last)]}`
+  return `${dom(first)}.${sameMonth ? '' : ` ${MONTHS_DOT[month(first)]}`}-${dom(last)}. ${MONTHS_DOT[month(last)]}`
 }
 
 /** "I aften", "I morgen", or "Søn 6." */

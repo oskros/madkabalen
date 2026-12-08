@@ -1,5 +1,5 @@
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
-import { NEIGHBOUR_DAYS, noUsage, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
+import { NEIGHBOUR_DAYS, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
 import { converse, NEIGHBOURS_MAX, persist, SLOTS_MAX, type Converse, type Neighbour, type DinnerRow } from './agent.ts'
 import type { Db } from './apptools.ts'
 import { budgetFrom, DINNER_DEFAULT, fitChanges, MAX_TEXT, parseContext, readBody, storedContext, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
@@ -161,7 +161,7 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
   }
 
   const work = async (onStatus: (text: string) => void) => {
-    const usage = { total: noUsage }
+    const usage = { total: NO_USAGE }
     const out = await converse({
       db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, onUsage: recordUsage, where, onStatus,
       onError: (e) => logError('tool failed', e),

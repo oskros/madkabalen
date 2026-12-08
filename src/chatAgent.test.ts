@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { converse, persist, PROMPT_MAX, TOOL_TEXT_MAX, TooLong, type Converse, type Where } from '../supabase/functions/chat/agent'
 import type { Db } from '../supabase/functions/chat/apptools'
 import { readBody } from '../supabase/functions/chat/context'
-import { costMicroUsd, noUsage, type Usage } from '../supabase/functions/chat/logic'
+import { costMicroUsd, NO_USAGE, type Usage } from '../supabase/functions/chat/logic'
 
 type Row = Record<string, unknown>
 type Call = { table: string; op: string; filters: [string, string, unknown][]; payload: unknown }
@@ -81,7 +81,7 @@ function where(p: Partial<Where['context']> = {}, extra: Partial<Where> = {}): W
 }
 
 function base(db: Db, client: Converse['client'], w: Where, msg: string): Converse {
-  return { db, client, planId: null, slots: [], today: '2026-12-07', text: msg, settings: { avoid: ['svampe'], offSources: [] }, history: [], usage: { total: noUsage }, where: w }
+  return { db, client, planId: null, slots: [], today: '2026-12-07', text: msg, settings: { avoid: ['svampe'], offSources: [] }, history: [], usage: { total: NO_USAGE }, where: w }
 }
 
 const listsTable = () => [

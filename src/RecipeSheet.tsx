@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useState, type ReactNode, type SyntheticEvent } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
-import { CategoryBadge, categoryIcon } from './CategoryBadge'
+import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
@@ -21,7 +21,7 @@ export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Reci
   return (
     <div className="dish-tabs" role="tablist" aria-label="Retter">
       {([['main', 'Ret', main], ['side', 'Tilbehør', side]] as const).map(([key, label, r]) => {
-        const Icon = categoryIcon[categoryOf(r)]
+        const Icon = CATEGORY_ICON[categoryOf(r)]
         return (
           <button key={key} role="tab" aria-selected={tab === key} className={`dish-tab cat-${categoryOf(r)}`} onClick={() => onTab(key)}>
             <span className="dish-tab-label"><Icon />{label}</span>

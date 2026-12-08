@@ -22,7 +22,7 @@ function bellAnchor(): CSSProperties | undefined {
   return bell ? popAnchor(bell, 8) : undefined
 }
 
-export const newsKey = 'news'
+export const NEWS_KEY = 'news'
 
 function Remove({ onClick }: { onClick: () => void }) {
   return (
@@ -61,11 +61,11 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
     <Sheet onClose={onClose} title="Notifikationer" className="pop" style={bellAnchor()}>
       {!news && ratings.length === 0 && <p className="hint">Intet nyt.</p>}
       <ul className="notif-list">
-        {bellItems(news && { date: news.date, unread: unread.has(newsKey) }, ratings).map((item) => {
+        {bellItems(news && { date: news.date, unread: unread.has(NEWS_KEY) }, ratings).map((item) => {
           if (item.kind === 'news') {
             if (!news) return null
             return (
-              <li key={newsKey} className={`notif ${state(newsKey)} news`}>
+              <li key={NEWS_KEY} className={`notif ${state(NEWS_KEY)} news`}>
                 <button className="notif-open" onClick={onNews}>
                   <strong>Nyt i version {news.version}</strong>
                   <span className="hint">{news.summary}</span>

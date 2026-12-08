@@ -1,11 +1,11 @@
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react'
 
-export const wideQuery = '(min-width: 760px)'
+export const WIDE_QUERY = '(min-width: 760px)'
 
 export function useWide() {
-  const [wide, setWide] = useState(() => window.matchMedia(wideQuery).matches)
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE_QUERY).matches)
   useEffect(() => {
-    const m = window.matchMedia(wideQuery)
+    const m = window.matchMedia(WIDE_QUERY)
     const on = () => setWide(m.matches)
     m.addEventListener('change', on)
     return () => m.removeEventListener('change', on)

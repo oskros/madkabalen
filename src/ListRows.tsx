@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { isOptionalRow, partsText, rowTotal, type Block, type ListItem, type Row } from './shoppingLists'
 import { reducedMotion } from './media'
 
-const settleMs = 1500
+const SETTLE_MS = 1500
 
 
 export function useSettleQueue(onSettled: (row: Row) => void) {
@@ -70,7 +70,7 @@ export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu, amounts 
     timer.current = window.setTimeout(() => {
       handed.current = true
       if (ref.current) onSettle(row, ref.current)
-    }, settleMs)
+    }, SETTLE_MS)
   }
   const down = (e: ReactPointerEvent) => {
     if (e.button !== 0) return

@@ -9,12 +9,12 @@ import {
   type Block, type ListItem, type Row, type Section, type ShoppingList,
 } from './shoppingLists'
 import { PageHeader } from './PageHeader'
-import { listHash, planList } from './route'
+import { listHash, PLAN_LIST } from './route'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
 import { KindIcon, ListSheet, MergeSheet, RowSheet } from './ListSheets'
-import { pullReady, pullThreshold } from './pull'
+import { pullReady, PULL_THRESHOLD } from './pull'
 import { syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
 import { count } from './text'
@@ -27,7 +27,7 @@ type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { famil
 export function Lists({ state, open, freezer }: { state: ListsState; open?: string; freezer: FreezerChoice }) {
   const { lists, items, actions, loaded, error, sync, unsent } = state
   const [browsing, setBrowsing] = useState(false)
-  const view = listView(lists, open, loaded, planList, !browsing)
+  const view = listView(lists, open, loaded, PLAN_LIST, !browsing)
   const list = view.kind === 'list' ? view.list : undefined
   const overview = useOverviewBack('#lister', view.kind === 'overview')
   const goBack = () => {
@@ -145,7 +145,7 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
       {pull.phase !== 'idle' && (
         <div
           className={`pull-ind${pull.phase === 'refreshing' ? ' busy' : ` pulling${pullReady(pull.offset) ? ' ready' : ''}`}`}
-          style={{ transform: `translate(-50%, ${pull.phase === 'refreshing' ? pullThreshold : pull.offset}px)` }}
+          style={{ transform: `translate(-50%, ${pull.phase === 'refreshing' ? PULL_THRESHOLD : pull.offset}px)` }}
           aria-hidden
         >
           <svg viewBox="0 0 24 24" style={pull.phase === 'pulling' ? { transform: `rotate(${pull.offset * 3}deg)` } : undefined}>

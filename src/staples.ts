@@ -1,5 +1,5 @@
 // Basics nearly every kitchen keeps, so a new plan counts them as had; unticking puts one on the list.
-export const pantryStaples = new Set([
+export const PANTRY_STAPLES = new Set([
   'salt', 'flagesalt', 'groft salt', 'havsalt', 'peber', 'sort peber', 'hvid peber', 'peberkorn',
   'olie', 'olivenolie', 'rapsolie', 'neutral olie', 'solsikkeolie', 'vegetabilsk olie',
   'smør', 'mel', 'hvedemel', 'sukker', 'rørsukker', 'flormelis',
@@ -8,5 +8,5 @@ export const pantryStaples = new Set([
 ])
 
 export function isStaple(item: { key: string }) {
-  return pantryStaples.has(item.key)
+  return PANTRY_STAPLES.has(item.key)
 }

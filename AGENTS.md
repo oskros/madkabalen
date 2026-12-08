@@ -47,3 +47,7 @@ These protect other households' data and the shared budget. A change that touche
 - **Invites.** Links use `#join=CODE` (`?join=` still accepted). The code waits in sessionStorage `madplan-join` and never goes into the OAuth `redirectTo`.
 - **Database side** (migrations in the private oar_configs repo): new tables get no grants by default, so a migration grants explicitly and enables row-level security; `recipes` is readable column by column, so `select('*')` on it fails and a new column needs a grant; write ceilings raise `MP413`; `recipes.source_dead` hides a dead source link while `source_url` stays.
 - **Edge function imports** are pinned to exact versions; the Supabase CLI ignores `deno.lock`. CI (`ci.yml`) runs tsc and vitest on every pull request, which Dependabot security updates rely on.
+
+## Code style: constants
+
+Module-level fixed values (numbers, strings, regexes, lookup tables, limits) are SCREAMING_SNAKE_CASE, e.g. `NEIGHBOURS_MAX`, `HOUR_MS`. Mutable module state, functions and components keep camelCase or PascalCase.

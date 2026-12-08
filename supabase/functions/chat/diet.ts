@@ -2,35 +2,35 @@ export type Diet = 'vegan' | 'veg' | 'pesc'
 export type DietCounts = { vegDays: number; veganDays: number; pescDays: number }
 export type DishDiet = { vegan: boolean; vegetarian: boolean; pescetarian: boolean }
 
-export const dietLabel: Record<Diet, string> = { vegan: 'vegansk', veg: 'vegetar', pesc: 'fisk' }
+export const DIET_LABEL: Record<Diet, string> = { vegan: 'vegansk', veg: 'vegetar', pesc: 'fisk' }
 
-export const foodGroupOrder = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg', 'honey'] as const
-export type FoodGroup = (typeof foodGroupOrder)[number]
+export const FOOD_GROUP_ORDER = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg', 'honey'] as const
+export type FoodGroup = (typeof FOOD_GROUP_ORDER)[number]
 export type Preset = 'all' | 'pescetarian' | 'vegetarian' | 'vegan'
 
-const meat: FoodGroup[] = ['red_meat', 'poultry', 'pork']
-export const presetGroups: Record<Preset, FoodGroup[]> = {
+const MEAT: FoodGroup[] = ['red_meat', 'poultry', 'pork']
+export const PRESET_GROUPS: Record<Preset, FoodGroup[]> = {
   all: [],
-  pescetarian: meat,
-  vegetarian: ['fish', 'shellfish', ...meat],
-  vegan: [...foodGroupOrder],
+  pescetarian: MEAT,
+  vegetarian: ['fish', 'shellfish', ...MEAT],
+  vegan: [...FOOD_GROUP_ORDER],
 }
-export const presetWords: Record<Preset, string> = { all: 'alt', pescetarian: 'pescetar', vegetarian: 'vegetar', vegan: 'vegansk' }
-export const groupWords: Record<FoodGroup, string> = {
+export const PRESET_WORDS: Record<Preset, string> = { all: 'alt', pescetarian: 'pescetar', vegetarian: 'vegetar', vegan: 'vegansk' }
+export const GROUP_WORDS: Record<FoodGroup, string> = {
   fish: 'fisk', shellfish: 'skaldyr', red_meat: 'rødt kød', poultry: 'fjerkræ', pork: 'svinekød', dairy: 'mælkeprodukter', egg: 'æg', honey: 'honning',
 }
 
-export const isFoodGroup = (g: unknown): g is FoodGroup => foodGroupOrder.includes(g as FoodGroup)
+export const isFoodGroup = (g: unknown): g is FoodGroup => FOOD_GROUP_ORDER.includes(g as FoodGroup)
 
 /** The groups in on-screen order, without duplicates or unknown values. */
 export function orderedGroups(groups: readonly unknown[]): FoodGroup[] {
-  return foodGroupOrder.filter((g) => groups.includes(g))
+  return FOOD_GROUP_ORDER.filter((g) => groups.includes(g))
 }
 
 /** The preset whose groups are exactly these, or null for a custom choice. */
 export function presetOf(groups: readonly unknown[]): Preset | null {
   const set = orderedGroups(groups)
-  return (Object.keys(presetGroups) as Preset[]).find((p) => presetGroups[p].length === set.length && presetGroups[p].every((g) => set.includes(g))) ?? null
+  return (Object.keys(PRESET_GROUPS) as Preset[]).find((p) => PRESET_GROUPS[p].length === set.length && PRESET_GROUPS[p].every((g) => set.includes(g))) ?? null
 }
 
 export const avoidsAll = (groups: readonly unknown[], wanted: readonly FoodGroup[]) => wanted.every((g) => groups.includes(g))
@@ -40,8 +40,8 @@ export function rulesText(groups: readonly unknown[] = [], avoid: string[] = [])
   const set = orderedGroups(groups)
   const preset = presetOf(set)
   return [
-    preset && preset !== 'all' ? `kost: ${presetWords[preset]}` : null,
-    set.length ? `spiser ikke: ${set.map((g) => groupWords[g]).join(', ')}` : null,
+    preset && preset !== 'all' ? `kost: ${PRESET_WORDS[preset]}` : null,
+    set.length ? `spiser ikke: ${set.map((g) => GROUP_WORDS[g]).join(', ')}` : null,
     `undgår: ${avoid.length ? avoid.join(', ') : 'intet'}`,
   ].filter(Boolean).join('; ')
 }

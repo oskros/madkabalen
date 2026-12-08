@@ -4,21 +4,21 @@ import * as api from './api'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange } from './api'
 import { Arrow, ChefHat, Clock, Close, Send } from './icons'
-import { budgetLeftPct, listVerb } from '../supabase/functions/chat/logic'
-import { MAX_TEXT, tabNames, type ListChange, type RecipeCard, type SettingChange } from '../supabase/functions/chat/context'
+import { budgetLeftPct, LIST_VERB } from '../supabase/functions/chat/logic'
+import { MAX_TEXT, TAB_NAMES, type ListChange, type RecipeCard, type SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
-import { foodGroups, presets } from './diet'
-import { allergies } from './allergies'
+import { FOOD_GROUPS, presets } from './diet'
+import { ALLERGIES } from './allergies'
 import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { useAskTick } from './chatBus'
-import { useVisualViewport, wideQuery } from './media'
+import { useVisualViewport, WIDE_QUERY } from './media'
 import { displayName, minutesText } from './recipeText'
 import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './shoppingLists'
 import type { Dinner } from './types'
 const SLIDE_MS = 160
-const desktop = () => window.matchMedia(wideQuery).matches
-const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : tabNames[p.tab])
+const desktop = () => window.matchMedia(WIDE_QUERY).matches
+const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : TAB_NAMES[p.tab])
 
 function useDragToClose(panel: RefObject<HTMLElement | null>, close: () => void) {
   const drag = useRef<{ id: number; y: number; t: number; dy: number; v: number } | null>(null)
@@ -107,7 +107,7 @@ function ListCard({ change, items, busy, onUndo, onShow }: { change: ListChange;
   return (
     <li className={`change-card ${state.kind}`}>
       <button type="button" className="change-body" onClick={onShow}>
-        <span className="change-day">{change.list}, {listVerb[change.op]}</span>
+        <span className="change-day">{change.list}, {LIST_VERB[change.op]}</span>
         <span className="change-names"><span className="change-to">{[...new Set(change.names)].join(', ')}</span></span>
       </button>
       <UndoTail state={state} busy={busy} onUndo={() => onUndo(ops)} />
@@ -120,8 +120,8 @@ function settingValue(field: string, v: unknown): string {
   if (field === 'dinner_time' && typeof v === 'string') return v.replace(':', '.')
   if (field === 'child_ages' && Array.isArray(v)) return v.length ? `${v.join(', ')} år` : 'Ingen'
   if (field === 'diet') return presets.find((d) => d.value === v)?.label ?? String(v)
-  if (field === 'avoid_groups' && Array.isArray(v)) return v.length ? v.map((g) => foodGroups.find((f) => f.value === g)?.label ?? g).join(', ') : 'Intet'
-  if (field === 'allergies' && Array.isArray(v)) return v.length ? v.map((a) => allergies.find((f) => f.value === a)?.label ?? a).join(', ') : 'Ingen'
+  if (field === 'avoid_groups' && Array.isArray(v)) return v.length ? v.map((g) => FOOD_GROUPS.find((f) => f.value === g)?.label ?? g).join(', ') : 'Intet'
+  if (field === 'allergies' && Array.isArray(v)) return v.length ? v.map((a) => ALLERGIES.find((f) => f.value === a)?.label ?? a).join(', ') : 'Ingen'
   if (Array.isArray(v)) return v.length ? v.join(', ') : 'Ingen'
   return String(v)
 }

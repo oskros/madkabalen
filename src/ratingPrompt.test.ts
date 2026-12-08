@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bellItems, isDue, needsRating, ratingEntries, dinnerDay, historyMax, type RatingEntry } from './ratingPrompt'
+import { bellItems, isDue, needsRating, ratingEntries, dinnerDay, HISTORY_MAX, type RatingEntry } from './ratingPrompt'
 import type { Recipe, Dinner } from './types'
 
 const at = (iso: string) => new Date(iso)
@@ -73,7 +73,7 @@ describe('rating notifications', () => {
     const many = Array.from({ length: 25 }, (_, i) => dinner(new Date(Date.UTC(2026, 10, 10 + i)).toISOString().slice(0, 10), r(4)))
     const seen = new Set(many.map((s) => s.date))
     const e = ratingEntries(many, none, seen, now, '18:00')
-    expect(e).toHaveLength(historyMax)
+    expect(e).toHaveLength(HISTORY_MAX)
     expect([e[0].dinner.date, e.at(-1)!.dinner.date]).toEqual(['2026-12-04', '2026-11-15'])
   })
   it('waits for tonight until two hours after dinner time', () => {

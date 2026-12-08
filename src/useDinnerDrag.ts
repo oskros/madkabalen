@@ -5,12 +5,12 @@ import { reducedMotion } from './media'
 type DinnerDrag = { from: string; to: string | null; ok: Set<string> }
 type Moves = (from: string, to: string) => [string, string][]
 
-const holdMs = 350
-const holdSlop = 8
-const mouseSlop = 5
-const clickGuardMs = 400
-const slideMs = 180
-const notFromHere = '.day-actions, .side-remove, .add-side, .retired-note button, .rate-btn, .empty-remove'
+const HOLD_MS = 350
+const HOLD_SLOP = 8
+const MOUSE_SLOP = 5
+const CLICK_GUARD_MS = 400
+const SLIDE_MS = 180
+const NOT_FROM_HERE = '.day-actions, .side-remove, .add-side, .retired-note button, .rate-btn, .empty-remove'
 
 export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<string>, preview: Moves, onDrop: (from: string, to: string) => boolean) {
   const [root, rootRef] = useState<HTMLElement | null>(null)
@@ -30,14 +30,14 @@ export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<s
 
     const cardsIn = () => Array.from(root.querySelectorAll<HTMLElement>('li[data-date]'))
     const slide = (el: HTMLElement, x: number, y: number, still: boolean) => {
-      el.style.transition = still ? 'none' : `transform ${slideMs}ms ease, opacity 120ms`
+      el.style.transition = still ? 'none' : `transform ${SLIDE_MS}ms ease, opacity 120ms`
       el.style.transform = x || y ? `translate(${x}px, ${y}px)` : ''
     }
     const settleLater = () => {
       clearTimeout(settle)
       settle = window.setTimeout(() => {
         if (!live) cardsIn().forEach((el) => (el.style.transition = ''))
-      }, slideMs + 40)
+      }, SLIDE_MS + 40)
     }
 
     const shift = (l: Live) => {
@@ -115,7 +115,7 @@ export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<s
       live = null
       cancelAnimationFrame(l.frame)
       document.body.classList.remove('dinner-dragging')
-      guardUntil = Date.now() + clickGuardMs
+      guardUntil = Date.now() + CLICK_GUARD_MS
       setDrag(null)
       const dropped = l.el.getBoundingClientRect()
       if (commit && l.to && latest.current.onDrop(l.from, l.to)) {
@@ -133,17 +133,17 @@ export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<s
       if (e.pointerType === 'mouse' && e.button !== 0) return
       const target = e.target as HTMLElement
       const el = target.closest<HTMLElement>('li[data-drag]')
-      if (!el || !root.contains(el) || target.closest(notFromHere)) return
+      if (!el || !root.contains(el) || target.closest(NOT_FROM_HERE)) return
       const p: Press = { id: e.pointerId, x: e.clientX, y: e.clientY, el, from: el.dataset.drag!, mouse: e.pointerType === 'mouse' }
-      if (!p.mouse) p.timer = window.setTimeout(() => press === p && pickUp(p), holdMs)
+      if (!p.mouse) p.timer = window.setTimeout(() => press === p && pickUp(p), HOLD_MS)
       press = p
     }
 
     const onMove = (e: PointerEvent) => {
       if (press && e.pointerId === press.id) {
         const far = Math.hypot(e.clientX - press.x, e.clientY - press.y)
-        if (press.mouse && far > mouseSlop) pickUp(press)
-        else if (!press.mouse && far > holdSlop) stop(false)
+        if (press.mouse && far > MOUSE_SLOP) pickUp(press)
+        else if (!press.mouse && far > HOLD_SLOP) stop(false)
       }
       if (live && e.pointerId === live.id) {
         live.px = e.clientX

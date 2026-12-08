@@ -1,7 +1,7 @@
 import { useState, type ComponentType } from 'react'
 import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
-  canChangePrivacy, defaultGroupBy, groupByLabels, groupOf, groupOptions, listGrouping, listKind, listKinds, partsText, rowTotal, storeGroups,
+  canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupOf, groupOptions, listGrouping, listKind, LIST_KINDS, partsText, rowTotal, STORE_GROUPS,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList,
 } from './shoppingLists'
 import { Sheet } from './Sheet'
@@ -26,12 +26,12 @@ export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 
   )
 }
 
-const kindIcons: Record<ListKind, ComponentType> = {
+const KIND_ICONS: Record<ListKind, ComponentType> = {
   dagligvarer: Bag, gaver: Gift, apotek: Pill, byggemarked: Wrench, toj: Shirt, fest: Party, rejse: Suitcase, husprojekter: House, haveprojekter: Garden, andet: ListLines,
 }
 
 export function KindIcon({ kind }: { kind: ListKind }) {
-  const Icon = kindIcons[kind] ?? ListLines
+  const Icon = KIND_ICONS[kind] ?? ListLines
   return <Icon />
 }
 
@@ -81,7 +81,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
           <div className="field" role="group" aria-labelledby="list-kind-label">
             <span className="field-label" id="list-kind-label">Type</span>
             <div className="kind-pick">
-              {listKinds.map((k) => (
+              {LIST_KINDS.map((k) => (
                 <Chip key={k.key} type="button" className="kind-chip" on={kind === k.key} onClick={() => pickKind(k.key)}>
                   <KindIcon kind={k.key} />{k.label}
                 </Chip>
@@ -97,7 +97,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
                 <Chip key={g} type="button" on={shownGroupBy === g} onClick={() => {
                   setGroupBy(g)
                   setGroupTouched(true)
-                }}>{groupByLabels[g]}</Chip>
+                }}>{GROUP_BY_LABELS[g]}</Chip>
               ))}
             </div>
           </div>
@@ -136,7 +136,7 @@ export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onR
         <div className="field">
           <span className="field-label">Varegruppe</span>
           <div className="segmented">
-            {storeGroups.map((g) => (
+            {STORE_GROUPS.map((g) => (
               <Chip key={g.id} on={g.id === current} onClick={() => onCategory(g.categories[0])}>{g.label}</Chip>
             ))}
           </div>

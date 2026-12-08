@@ -1,7 +1,7 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { fillPlan, neighbours, setDates, settingsRepairs } from './planner'
-import { defaultPlanSettings, type Recipe, type PlanSettings, type Dinner } from './types'
+import { DEFAULT_PLAN_SETTINGS, type Recipe, type PlanSettings, type Dinner } from './types'
 
 const r = (id: string, extra: Partial<Recipe> = {}) =>
   ({ id, name: id, active_minutes: 30, is_vegetarian: false, is_vegan: false, is_pescetarian: false, proteins: [], heroes: [], ingredient_names: [], ...extra }) as Recipe
@@ -31,7 +31,7 @@ describe('neighbours', () => {
 })
 
 describe('settingsRepairs', () => {
-  const base: PlanSettings = { ...defaultPlanSettings, days: 4, maxMinutes: null, vegDays: 1, veganDays: 0, pescDays: 0, avoid: [], include: [] }
+  const base: PlanSettings = { ...DEFAULT_PLAN_SETTINGS, days: 4, maxMinutes: null, vegDays: 1, veganDays: 0, pescDays: 0, avoid: [], include: [] }
   const plan = (): Dinner[] => [
     { day: 1, date: fromDayNo(1), main: r('veg', { is_vegetarian: true }), side: null, kept: false },
     { day: 2, date: fromDayNo(2), main: r('slow', { active_minutes: 60 }), side: r('s2'), kept: false },
@@ -73,7 +73,7 @@ describe('planning next to other plans', () => {
     const chicken = r('kylling-1', { proteins: ['kylling'] })
     const before: Dinner = { day: 1, date: fromDayNo(1), main: chicken, side: null, kept: true }
     const pools = { mains: [chicken, r('kylling-2', { proteins: ['kylling'] }), r('laks', { proteins: ['laks'] })], veg: [], sides: [] }
-    const [first] = fillPlan([{ day: 2, date: fromDayNo(2), main: null, side: null, kept: false }], pools, { ...defaultPlanSettings, days: 1 }, new Set(), [before])
+    const [first] = fillPlan([{ day: 2, date: fromDayNo(2), main: null, side: null, kept: false }], pools, { ...DEFAULT_PLAN_SETTINGS, days: 1 }, new Set(), [before])
     expect(first.main?.id).toBe('laks')
   })
 })

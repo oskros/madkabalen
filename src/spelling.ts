@@ -1,4 +1,4 @@
-export const corrections: Record<string, string> = {
+export const CORRECTIONS: Record<string, string> = {
   boghvedekerne: 'boghvedekerner',
   granatæblekerne: 'granatæblekerner',
   græskarkerne: 'græskarkerner',
@@ -260,7 +260,7 @@ export const corrections: Record<string, string> = {
   østerhatte: 'østershatte',
 }
 
-const misspelt = new RegExp(`(?<![\\p{L}-])(?:${Object.keys(corrections).join('|')})(?![\\p{L}-])`, 'giu')
+const MISSPELT = new RegExp(`(?<![\\p{L}-])(?:${Object.keys(CORRECTIONS).join('|')})(?![\\p{L}-])`, 'giu')
 
 function matchCase(original: string, fixed: string) {
   if (original.length > 1 && original === original.toUpperCase()) return fixed.toUpperCase()
@@ -269,5 +269,5 @@ function matchCase(original: string, fixed: string) {
 }
 
 export function fixSpelling(text: string): string {
-  return text.replace(misspelt, (word) => matchCase(word, corrections[word.toLowerCase()]))
+  return text.replace(MISSPELT, (word) => matchCase(word, CORRECTIONS[word.toLowerCase()]))
 }

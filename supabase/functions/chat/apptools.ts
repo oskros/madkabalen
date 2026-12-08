@@ -1,11 +1,11 @@
 import {
-  ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, dinnerRange, listText, matchItems, oneLine, parseAmount, pickList, recipeId, recipeText, settingsPatch,
+  ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, DINNER_RANGE, listText, matchItems, oneLine, parseAmount, pickList, recipeId, recipeText, settingsPatch,
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
-import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, isPescetarian, listVerb, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
-import { allergyLabels, allergyOrder, isAllergy } from './allergies.ts'
+import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, isPescetarian, LIST_VERB, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
+import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
 import { capitalise } from '../_shared/text.ts'
-import { avoidsAll, foodGroupOrder, groupWords, isFoodGroup, presetGroups } from './diet.ts'
+import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS } from './diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
 type Query = PromiseLike<Res> & Record<string, (...args: unknown[]) => Query>
@@ -17,7 +17,7 @@ const FOUND = 12
 const MAX_CARDS = 6
 const LIST_NAMES = 40
 const MEAL_TYPES = ['main', 'side', 'dessert', 'appetizer', 'other']
-const listParam = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
+const LIST_PARAM = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
 
 export const APP_TOOLS = [
   {
@@ -56,7 +56,7 @@ export const APP_TOOLS = [
   {
     name: 'read_list',
     description: 'Læs en liste: varer med mængde, status (mangler, købt, har i forvejen, afventer) og hvilken ret og dato de er til. Viser også navnene på alle familiens lister, som brugeren kan se.',
-    input_schema: { type: 'object', properties: { list: listParam }, additionalProperties: false },
+    input_schema: { type: 'object', properties: { list: LIST_PARAM }, additionalProperties: false },
   },
   {
     name: 'add_list_items',
@@ -64,7 +64,7 @@ export const APP_TOOLS = [
     input_schema: {
       type: 'object',
       properties: {
-        list: listParam,
+        list: LIST_PARAM,
         items: {
           type: 'array', maxItems: 25,
           items: {
@@ -83,7 +83,7 @@ export const APP_TOOLS = [
     description: 'Fjern varer fra en liste. Brug navnene som de står i read_list.',
     input_schema: {
       type: 'object',
-      properties: { list: listParam, names: { type: 'array', items: { type: 'string' }, maxItems: 25 } },
+      properties: { list: LIST_PARAM, names: { type: 'array', items: { type: 'string' }, maxItems: 25 } },
       required: ['names'],
       additionalProperties: false,
     },
@@ -94,7 +94,7 @@ export const APP_TOOLS = [
     input_schema: {
       type: 'object',
       properties: {
-        list: listParam,
+        list: LIST_PARAM,
         names: { type: 'array', items: { type: 'string' }, maxItems: 25 },
         checked: { type: 'boolean', description: 'true = købt (standard), false = mangler igen' },
       },
@@ -108,7 +108,7 @@ export const APP_TOOLS = [
     input_schema: {
       type: 'object',
       properties: {
-        dinner_time: { type: 'string', description: `Vi spiser kl., TT:MM i hele eller halve timer, ${dinnerRange}` },
+        dinner_time: { type: 'string', description: `Vi spiser kl., TT:MM i hele eller halve timer, ${DINNER_RANGE}` },
         adults: { type: 'integer', minimum: 1, maximum: ADULTS_MAX },
         child_ages: { type: 'array', items: { type: 'integer', minimum: 0, maximum: CHILD_AGE_MAX }, description: 'Alle børns alder i år, hele listen' },
         frozen_fish: { type: 'boolean', description: 'Fisk fra frost' },
@@ -116,12 +116,12 @@ export const APP_TOOLS = [
           type: 'string', enum: ['all', 'pescetarian', 'vegetarian', 'vegan'],
           description: 'Kost-knap, sætter hele Spiser ikke: all = intet, pescetarian = rødt kød, fjerkræ og svinekød, vegetarian = også fisk og skaldyr, vegan = alle grupper. groups_add og groups_remove ændrer bagefter enkelte grupper, fx vegan og groups_remove honey.',
         },
-        groups_add: { type: 'array', items: { type: 'string', enum: [...foodGroupOrder] }, description: 'Spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg, honning' },
-        groups_remove: { type: 'array', items: { type: 'string', enum: [...foodGroupOrder] } },
+        groups_add: { type: 'array', items: { type: 'string', enum: [...FOOD_GROUP_ORDER] }, description: 'Spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg, honning' },
+        groups_remove: { type: 'array', items: { type: 'string', enum: [...FOOD_GROUP_ORDER] } },
         avoid_add: { type: 'array', items: { type: 'string' }, description: 'Enkelte ingredienser der skal ekskluderes, fx "svampe". Nødder, jordnødder, ost, svampe, kål, bær, løg, chili og bønner dækker alle slags.' },
         avoid_remove: { type: 'array', items: { type: 'string' } },
-        allergies_add: { type: 'array', items: { type: 'string', enum: [...allergyOrder] }, description: 'Allergier: gluten, skaldyr (krebsdyr), æg, fisk, jordnødder, soja, mælk, nødder, selleri, sennep, sesam, lupin, bløddyr' },
-        allergies_remove: { type: 'array', items: { type: 'string', enum: [...allergyOrder] } },
+        allergies_add: { type: 'array', items: { type: 'string', enum: [...ALLERGY_ORDER] }, description: 'Allergier: gluten, skaldyr (krebsdyr), æg, fisk, jordnødder, soja, mælk, nødder, selleri, sennep, sesam, lupin, bløddyr' },
+        allergies_remove: { type: 'array', items: { type: 'string', enum: [...ALLERGY_ORDER] } },
       },
       additionalProperties: false,
     },
@@ -136,15 +136,15 @@ export function mentions(text: string, words: string[]): boolean {
   return words.some((w) => w.trim() && new RegExp(`(?:^|[^\\p{L}])${escapeRe(stem(w.trim().toLowerCase()))}`, 'u').test(t))
 }
 
-const GROUP_WORDS: Record<string, string[]> = {
+const GROUP_ALIASES: Record<string, string[]> = {
   shellfish: ['rejer', 'muslinger'], red_meat: ['kød', 'okse', 'lam'], poultry: ['kød', 'kylling'], pork: ['kød', 'gris', 'svin'], dairy: ['mælk', 'ost'],
 }
 
 const LOOSENING: Partial<Record<SettingChange['field'], { setting: string[]; words: (item: string) => string[] }>> = {
-  allergies: { setting: ['allergi'], words: (a) => (isAllergy(a) ? [allergyLabels[a]] : [a]) },
+  allergies: { setting: ['allergi'], words: (a) => (isAllergy(a) ? [ALLERGY_LABELS[a]] : [a]) },
   avoid_groups: {
     setting: ['kost', 'spiser ikke', 'spiser alt', 'vegetar', 'vegan', 'pescetar'],
-    words: (g) => (isFoodGroup(g) ? [groupWords[g], ...(GROUP_WORDS[g] ?? [])] : [g]),
+    words: (g) => (isFoodGroup(g) ? [GROUP_WORDS[g], ...(GROUP_ALIASES[g] ?? [])] : [g]),
   },
   avoid: { setting: ['ekskluder'], words: (w) => [w] },
 }
@@ -224,8 +224,8 @@ export function appTools(env: AppEnv) {
     if (source && env.offSources.includes(source)) return `Familien har slået ${source} fra i Indstillinger.`
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
       p_query: query, p_ingredients: ingredients.length ? ingredients : null, p_source: source, p_meal_type: mealType, p_max_minutes: maxMinutes,
-      p_vegetarian: input.vegetarian === true || avoidsAll(env.household.avoid_groups, presetGroups.vegetarian),
-      p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, presetGroups.vegan), p_sort: 'suggested', p_limit: BROWSE_MAX,
+      p_vegetarian: input.vegetarian === true || avoidsAll(env.household.avoid_groups, PRESET_GROUPS.vegetarian),
+      p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, PRESET_GROUPS.vegan), p_sort: 'suggested', p_limit: BROWSE_MAX,
     }))
     const skip = await env.hiddenIds()
     const off = new Set(env.offSources)
@@ -384,7 +384,7 @@ export function appTools(env: AppEnv) {
     const patch = op === 'remove' ? { cleared_at: now() } : op === 'check' ? { checked_at: now(), checked_by: env.userId } : { checked_at: null, checked_by: null }
     const changed = ids.size ? await must<{ id: string; name: string }[]>(db.from('list_items').update(patch).in('id', [...ids]).eq('list_id', list.id).select('id, name')) : []
     record(op, list, changed)
-    const verb = capitalise(listVerb[op])
+    const verb = capitalise(LIST_VERB[op])
     const parts = [changed.length ? `${verb} på ${list.name}: ${[...new Set(changed.map((c) => c.name))].join(', ')}.` : 'Intet ændret.']
     if (unknown.length) parts.push(`Står ikke på listen: ${unknown.join(', ')}.`)
     return { text: parts.join(' '), error: !changed.length && unknown.length > 0 }

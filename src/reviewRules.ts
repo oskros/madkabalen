@@ -41,7 +41,7 @@ export function averageText(rows: ReviewRow[]): string | null {
   return `${avg.toFixed(1).replace('.', ',')} (${stars.length})`
 }
 
-const monthsDot = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
+const MONTHS_DOT = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.']
 
 /** "i dag", "i går", "3. dec." or "3. dec. 2025" */
 export function reviewDate(iso: string, now: Date): string {
@@ -51,7 +51,7 @@ export function reviewDate(iso: string, now: Date): string {
   if (ago <= 0) return 'i dag'
   if (ago === 1) return 'i går'
   const [y, m, d] = date.split('-').map(Number)
-  return `${d}. ${monthsDot[m - 1]}${y === Number(today.slice(0, 4)) ? '' : ` ${y}`}`
+  return `${d}. ${MONTHS_DOT[m - 1]}${y === Number(today.slice(0, 4)) ? '' : ` ${y}`}`
 }
 
 export const editNote = (mine: ReviewRow, now: Date) => (withinGrace(mine.created_at, now) ? null : 'Vises som redigeret.')

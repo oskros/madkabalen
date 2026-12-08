@@ -4,9 +4,9 @@ import {
   type Change, type ChatLine, type Dinner, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
-import { avoidsAll, clampDiet, presetGroups, rulesText } from './diet.ts'
+import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from './diet.ts'
 import { APP_TOOLS, appTools, hiddenLoader, type Db, type Extra } from './apptools.ts'
-import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, tabNames, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
+import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
@@ -234,8 +234,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (source) {
       const { data, error } = await db.rpc('browse_recipes', {
         p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
-        p_vegetarian: input.vegetarian === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegetarian),
-        p_vegan: input.vegan === true || avoidsAll(settings.avoidGroups ?? [], presetGroups.vegan),
+        p_vegetarian: input.vegetarian === true || avoidsAll(settings.avoidGroups ?? [], PRESET_GROUPS.vegetarian),
+        p_vegan: input.vegan === true || avoidsAll(settings.avoidGroups ?? [], PRESET_GROUPS.vegan),
         p_sort: 'suggested', p_limit: BROWSE_MAX,
       })
       if (error) throw error
@@ -315,7 +315,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   ].filter(Boolean).join(', ')
   const context = [
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
-    `Brugeren er på fanen ${tabNames[tab]}${open ? `, ${open}` : ''}.`,
+    `Brugeren er på fanen ${TAB_NAMES[tab]}${open ? `, ${open}` : ''}.`,
     ...(where ? [`Familiens indstillinger: ${settingsText(where.household, settings.offSources)}.`] : []),
     ...planLines,
     ...(where?.recipe ? [`Den åbne opskrift:\n${asData(recipeText(where.recipe))}`] : []),

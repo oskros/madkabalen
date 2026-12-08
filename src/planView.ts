@@ -5,9 +5,9 @@ import { firstDate, isReady, lastDate, ratedCount } from './plans'
 import { displayName } from './recipeText'
 import { count } from './text'
 
-export const overviewParam = 'planer'
+export const OVERVIEW_PARAM = 'planer'
 export const planHash = (id: string) => `#madplan/${id}`
-export const overviewHash = `#madplan/${overviewParam}`
+export const OVERVIEW_HASH = `#madplan/${OVERVIEW_PARAM}`
 
 /** The plan holding today, else the next upcoming one, else the most recent past one. */
 export function currentPlan(plans: Plan[], today: string): Plan | null {
@@ -32,8 +32,8 @@ export type PlanView =
  */
 export function planView(open: Plan[], param: string | undefined, loaded: boolean, today: string, hasPast: boolean | null, past?: Plan | null): PlanView {
   if (!loaded) return { kind: 'loading' }
-  const asked = param === undefined || param === overviewParam ? undefined : open.find((p) => p.id === param)
-  if (param !== undefined && param !== overviewParam && !asked) {
+  const asked = param === undefined || param === OVERVIEW_PARAM ? undefined : open.find((p) => p.id === param)
+  if (param !== undefined && param !== OVERVIEW_PARAM && !asked) {
     if (past === undefined) return { kind: 'loading' }
     if (past) return { kind: 'plan', plan: past, back: true, redirect: false }
     return { kind: 'missing' }
@@ -43,7 +43,7 @@ export function planView(open: Plan[], param: string | undefined, loaded: boolea
   const overview = open.length > 1 || hasPast === true
   const current = currentPlan(open, today)!
   if (asked) return { kind: 'plan', plan: asked, back: overview, redirect: false }
-  if (param === overviewParam) return overview ? { kind: 'overview' } : { kind: 'plan', plan: current, back: false, redirect: false }
+  if (param === OVERVIEW_PARAM) return overview ? { kind: 'overview' } : { kind: 'plan', plan: current, back: false, redirect: false }
   return { kind: 'plan', plan: current, back: overview, redirect: overview && Boolean(current.id) }
 }
 

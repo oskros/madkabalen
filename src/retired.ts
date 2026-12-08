@@ -3,7 +3,7 @@ import { count } from './text'
 
 export type RetiredPart = { day: number; part: 'main' | 'side'; recipe: Recipe }
 
-const reasonText: Record<string, string> = {
+const REASON_TEXT: Record<string, string> = {
   source_gone: 'Fjernet hos kilden. Mangler mængder.',
   meal_kit: 'Retten kræver en måltidskasse.',
   incomplete: 'Opskriften mangler ingredienser eller fremgangsmåde.',
@@ -14,7 +14,7 @@ const reasonText: Record<string, string> = {
 
 export function retiredText(r: Recipe | null | undefined): string | null {
   if (!r?.hidden) return null
-  return reasonText[r.hidden_reason ?? ''] ?? 'Retten er taget ud af opskrifterne.'
+  return REASON_TEXT[r.hidden_reason ?? ''] ?? 'Retten er taget ud af opskrifterne.'
 }
 
 export function retiredParts(dinners: Dinner[]): RetiredPart[] {

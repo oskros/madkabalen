@@ -10,7 +10,7 @@ export type Op =
 
 export type Data = { lists: ShoppingList[]; items: ListItem[] }
 
-export const emptyData: Data = { lists: [], items: [] }
+export const EMPTY_DATA: Data = { lists: [], items: [] }
 
 function upsert<T extends { id: string }>(rows: T[], row: T): T[] {
   const i = rows.findIndex((r) => r.id === row.id)

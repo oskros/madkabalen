@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dietDayKeys, foodGroups, forDiet, presetChoice, presetOf, presets, toggleGroup } from './diet'
+import { dietDayKeys, FOOD_GROUPS, forDiet, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { toggled } from './exploreFilters'
 import { rulesText, sideFits } from '../supabase/functions/chat/diet'
 
@@ -77,6 +77,6 @@ describe('sideFits', () => {
 describe('diet labels', () => {
   it('names presets and food groups as on screen', () => {
     expect(presets.map((p) => p.label)).toEqual(['Alt', 'Pescetar', 'Vegetar', 'Vegansk'])
-    expect(foodGroups.map((g) => g.label)).toEqual(['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød', 'Mælkeprodukter', 'Æg', 'Honning'])
+    expect(FOOD_GROUPS.map((g) => g.label)).toEqual(['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød', 'Mælkeprodukter', 'Æg', 'Honning'])
   })
 })

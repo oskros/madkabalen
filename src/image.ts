@@ -2,7 +2,7 @@ const WIDTH = 900
 
 type Cdn = { w: string; drop: string[]; set: (p: URLSearchParams) => void }
 
-const cdns: [RegExp, Cdn][] = [
+const CDNS: [RegExp, Cdn][] = [
   [/\.imgix\.net$|^imgix\.femina\.dk$/, {
     w: 'w', drop: ['h', 'ar', 'fit', 'crop', 'fp-x', 'fp-y', 'fp-z', 'rect'], set: (p) => {
       p.set('fit', 'max')
@@ -23,7 +23,7 @@ export function sizedImage(src: string, width = WIDTH): string {
   } catch {
     return src
   }
-  const cdn = cdns.find(([host]) => host.test(url.hostname))?.[1]
+  const cdn = CDNS.find(([host]) => host.test(url.hostname))?.[1]
   if (!cdn) return src
   const p = url.searchParams
   cdn.drop.forEach((k) => p.delete(k))
@@ -34,7 +34,7 @@ export function sizedImage(src: string, width = WIDTH): string {
 
 type Size = { width: number; height: number }
 
-export const minKept = 0.6
+export const MIN_KEPT = 0.6
 
 export function keptByCover(natural: Size, box: Size): number {
   const img = natural.width / natural.height
@@ -48,5 +48,5 @@ export function isPortrait(natural: Size): boolean {
 
 export function fillsSharply(natural: Size, box: Size, dpr = 1): boolean {
   const need = Math.min(Math.max(dpr, 1), 2) * 0.8
-  return natural.width >= box.width * need && natural.height >= box.height * need && keptByCover(natural, box) >= minKept
+  return natural.width >= box.width * need && natural.height >= box.height * need && keptByCover(natural, box) >= MIN_KEPT
 }

@@ -10,7 +10,7 @@ import { contextFor, dinnerRecipeIds, sortPlans, sortDinners } from './plans'
 import { supabase } from './supabase'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 
-const contextDays = 14
+const CONTEXT_DAYS = 14
 
 export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: string, groups: FoodGroup[]) {
   const [plans, setPlans] = useState<Plan[]>([])
@@ -48,7 +48,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   const load = useCallback(async () => {
-    const loadedPlans = sortPlans(await api.loadPlans(addDays(todayIn(), -contextDays))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
+    const loadedPlans = sortPlans(await api.loadPlans(addDays(todayIn(), -CONTEXT_DAYS))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
     for (const p of loadedPlans) remember(p.dinners)
     plansRef.current = loadedPlans
     setPlans(loadedPlans)

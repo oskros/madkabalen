@@ -1,4 +1,4 @@
-import { substitutes } from './grocery'
+import { SUBSTITUTES } from './grocery'
 import { capitalise } from './text'
 import { HOUR_MS } from './dates'
 
@@ -144,7 +144,7 @@ export function matches(q: string, known: Known[], catalog: Entry[], typedQty: b
 }
 
 // A trip: items ticked off on the same list within this long of each other were bought on one shopping run.
-const tripMs = HOUR_MS
+const TRIP_MS = HOUR_MS
 
 export function historyFor(past: Past[], items: Past[], listIds: ReadonlySet<string>): Past[] {
   const ids = new Set(past.map((p) => p.id))
@@ -157,7 +157,7 @@ export function boughtWith(key: string, past: Past[]): Map<string, number> {
   const out = new Map<string, number>()
   for (const m of mine) {
     const at = Date.parse(m.checked_at!)
-    const trip = new Set(ticks.filter((p) => p.list_id === m.list_id && Math.abs(Date.parse(p.checked_at!) - at) <= tripMs).map(keyOf))
+    const trip = new Set(ticks.filter((p) => p.list_id === m.list_id && Math.abs(Date.parse(p.checked_at!) - at) <= TRIP_MS).map(keyOf))
     trip.delete(key)
     for (const k of trip) out.set(k, (out.get(k) ?? 0) + 1)
   }
@@ -173,7 +173,7 @@ export function related(best: Known, known: Known[], catalog: Entry[], past: Pas
 
   const kin: Known[] = []
   if (best.family) kin.push(...[...all.values()].filter((k) => k.family === best.family).sort(byUse))
-  const group = substitutes.find((g) => g.members.includes(best.key) || g.key === best.key)
+  const group = SUBSTITUTES.find((g) => g.members.includes(best.key) || g.key === best.key)
   const head = group?.key
   if (group) kin.push(...group.members.map(pick))
   if (head) kin.push(...[...all.values()].filter((k) => k.key !== head && (k.key.endsWith(` ${head}`) || k.key.endsWith(head))).sort(byUse))

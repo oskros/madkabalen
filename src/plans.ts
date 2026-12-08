@@ -115,13 +115,13 @@ export function chunkRows(rows: PlanRow[], size: number): PlanRow[][] {
   return out
 }
 
-export const stripWeeks = 2
-export const maxDays = 28
+export const STRIP_WEEKS = 2
+export const MAX_DAYS = 28
 
 /** The days a new plan can use: from today until four weeks after the last planned dinner, shown two weeks past the default start, then a week at a time. */
 export function stripRange(plans: Plan[], today: string, extra: number) {
   const start = defaultStart(plans, today)
-  const max = daysBetween(today, afterLastDinner(plans, today)) + maxDays
-  const shown = Math.min(max, daysBetween(today, start) + 7 * stripWeeks + extra)
+  const max = daysBetween(today, afterLastDinner(plans, today)) + MAX_DAYS
+  const shown = Math.min(max, daysBetween(today, start) + 7 * STRIP_WEEKS + extra)
   return { start, shown, max }
 }

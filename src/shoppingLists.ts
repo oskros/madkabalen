@@ -1,10 +1,10 @@
 import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item } from './grocery'
-import { frozenSuffix, isFrozenName } from './frozen'
+import { FROZEN_SUFFIX, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
 import { capitalise, count, formatAmount, listText } from './text'
 import { dayHeading, shortDate } from './dates'
-import { units } from '../supabase/functions/chat/context'
+import { UNITS } from '../supabase/functions/chat/context'
 import { AMOUNT_TEXT_MAX, ITEM_NAME_MAX, NAME_MAX } from './limits'
 
 export type ShoppingList = {
@@ -45,16 +45,16 @@ export type ListItem = {
   merged_into_name: string | null
 }
 
-const unitPart = `(${units.join('|')})\\.?`
-const num = '(\\d+(?:[.,]\\d+)?|½|¼|¾)'
-const leading = new RegExp(`^${num}\\s*(?:x\\s+)?(?:${unitPart}\\s+)?(.+)$`, 'i')
-const trailing = new RegExp(`^(.+?)\\s+(?:x\\s*)?${num}\\s*(?:${unitPart})?$`, 'i')
+const UNIT_PART = `(${UNITS.join('|')})\\.?`
+const NUM = '(\\d+(?:[.,]\\d+)?|½|¼|¾)'
+const LEADING = new RegExp(`^${NUM}\\s*(?:x\\s+)?(?:${UNIT_PART}\\s+)?(.+)$`, 'i')
+const TRAILING = new RegExp(`^(.+?)\\s+(?:x\\s*)?${NUM}\\s*(?:${UNIT_PART})?$`, 'i')
 
 export function parseInput(text: string): { name: string; qty: number | null; unit: string | null } {
   const t = text.trim().replace(/\s+/g, ' ')
-  const lead = t.match(leading)
+  const lead = t.match(LEADING)
   if (lead && lead[3]) return clean(lead[3], parseNumber(lead[1]), lead[2] ?? null)
-  const trail = t.match(trailing)
+  const trail = t.match(TRAILING)
   if (trail) return clean(trail[1], parseNumber(trail[2]), trail[3] ?? null)
   return { name: capitalise(t), qty: null, unit: null }
 }
@@ -67,7 +67,7 @@ function clean(name: string, qty: number | null, unit: string | null) {
 export type ListKind = 'dagligvarer' | 'gaver' | 'apotek' | 'byggemarked' | 'toj' | 'fest' | 'rejse' | 'husprojekter' | 'haveprojekter' | 'andet'
 export type GroupBy = 'varegruppe' | 'opskrift' | 'ingen'
 
-export const listKinds: { key: ListKind; label: string }[] = [
+export const LIST_KINDS: { key: ListKind; label: string }[] = [
   { key: 'dagligvarer', label: 'Dagligvarer' },
   { key: 'gaver', label: 'Gaver' },
   { key: 'apotek', label: 'Apotek' },
@@ -80,7 +80,7 @@ export const listKinds: { key: ListKind; label: string }[] = [
   { key: 'andet', label: 'Andet' },
 ]
 
-export const groupByLabels: Record<GroupBy, string> = { varegruppe: 'Varegruppe', opskrift: 'Opskrift', ingen: 'Ingen gruppering' }
+export const GROUP_BY_LABELS: Record<GroupBy, string> = { varegruppe: 'Varegruppe', opskrift: 'Opskrift', ingen: 'Ingen gruppering' }
 
 export const defaultGroupBy = (kind: ListKind): GroupBy => (kind === 'dagligvarer' ? 'varegruppe' : 'ingen')
 
@@ -111,7 +111,7 @@ export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'>
 export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone }
 export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry'
 
-export const storeGroups: StoreGroup[] = [
+export const STORE_GROUPS: StoreGroup[] = [
   { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'], tone: 'produce' },
   { id: 'bread', label: 'Brød', categories: ['bread'], tone: 'pantry' },
   { id: 'meat', label: 'Kød og fisk', categories: ['meat', 'fish'], tone: 'meat' },
@@ -128,7 +128,7 @@ export const storeGroups: StoreGroup[] = [
 ]
 
 export function groupOf(category: string): StoreGroup {
-  return storeGroups.find((g) => g.categories.includes(category)) ?? storeGroups.find((g) => g.id === 'pantry')!
+  return STORE_GROUPS.find((g) => g.categories.includes(category)) ?? STORE_GROUPS.find((g) => g.id === 'pantry')!
 }
 
 export type Row = {
@@ -147,14 +147,14 @@ export function amountOf(item: Pick<ListItem, 'qty' | 'unit' | 'amount_text'>): 
   return formatAmount(item.qty, item.unit)
 }
 
-export const optionalAmount = 'evt.'
+export const OPTIONAL_AMOUNT = 'evt.'
 
-export const isOptionalRow = (row: Row) => row.parts.every((p) => p.amount_text === optionalAmount)
+export const isOptionalRow = (row: Row) => row.parts.every((p) => p.amount_text === OPTIONAL_AMOUNT)
 
 export function totalOf(parts: ListItem[]): string {
   const counted = parts.filter((p) => !p.amount_text && p.qty !== null)
   const summed = counted.length > 1 ? describeAmounts(parts[0].key, sumAmounts(counted, parts[0].key)) : counted.map(amountOf).join('')
-  return [summed, ...parts.filter((p) => p.amount_text && p.amount_text !== optionalAmount).map(amountOf)].filter(Boolean).join(' + ')
+  return [summed, ...parts.filter((p) => p.amount_text && p.amount_text !== OPTIONAL_AMOUNT).map(amountOf)].filter(Boolean).join(' + ')
 }
 
 export function buildRows(items: ListItem[], byStore: boolean): Row[] {
@@ -187,13 +187,13 @@ export function buildRows(items: ListItem[], byStore: boolean): Row[] {
 
 const buyKey = (i: ListItem) => i.merged_into_key ?? (i.key || i.name.toLowerCase())
 
-const familyLabels: Record<string, string> = {
+const FAMILY_LABELS: Record<string, string> = {
   tomat: 'Tomater', salat: 'Salat', spinat: 'Spinat', løg: 'Løg', peberfrugt: 'Peberfrugter', chili: 'Chili', kål: 'Kål',
   kinakål: 'Kinakål', grønkål: 'Grønkål', svampe: 'Svampe', squash: 'Squash', græskar: 'Græskar', kartoffel: 'Kartofler',
   æble: 'Æbler', pære: 'Pærer', vindruer: 'Vindruer', melon: 'Meloner',
 }
 
-const familyLabel = (family: string) => familyLabels[family] ?? capitalise(family)
+const familyLabel = (family: string) => FAMILY_LABELS[family] ?? capitalise(family)
 
 export type Block = { kind: 'row'; row: Row } | { kind: 'family'; family: string; label: string; rows: Row[] }
 
@@ -235,7 +235,7 @@ export function splitPatches(rows: Row[]): Patch[] {
 }
 
 // About what one piece weighs, so varieties counted in pieces and in grams can be added up when bought as one kind.
-const pieceGrams: Record<string, number> = {
+const PIECE_GRAMS: Record<string, number> = {
   tomat: 100, cherrytomat: 15, bøftomat: 250, cocktailtomat: 30, blommetomat: 80, daddeltomater: 15, flasketomat: 80,
   kryddertomat: 20, stilktomat: 90, babytomat: 10, 'små tomater': 30,
   løg: 120, 'gult løg': 120, rødløg: 120, skalotteløg: 30, bananskalotteløg: 60, salatløg: 200,
@@ -261,7 +261,7 @@ function grams(key: string, a: Amount): number | null {
   if (a.qty === null) return null
   if (a.unit === 'g') return a.qty
   if (a.unit === 'kg') return a.qty * 1000
-  if (pieces(a.unit) && pieceGrams[key]) return a.qty * pieceGrams[key]
+  if (pieces(a.unit) && PIECE_GRAMS[key]) return a.qty * PIECE_GRAMS[key]
   return null
 }
 
@@ -277,7 +277,7 @@ export function rowTotal(row: Row): string {
   const summable = units.size < 2 && !units.has('stk') && !parts.some((p) => p.text)
   if (!foreign || summable || all.some(({ key, a }) => grams(key, a) === null)) return plain
   const total = all.reduce((n, { key, a }) => n + grams(key, a)!, 0)
-  if (pieceGrams[target] && all.some(({ key, a }) => key === target && pieces(a.unit))) return `ca. ${Math.ceil(total / pieceGrams[target] - 0.05)} stk`
+  if (PIECE_GRAMS[target] && all.some(({ key, a }) => key === target && pieces(a.unit))) return `ca. ${Math.ceil(total / PIECE_GRAMS[target] - 0.05)} stk`
   return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
@@ -288,7 +288,7 @@ export function sections(rows: Row[], grocery = true): Section[] {
   const open = rows.filter((r) => !r.checked)
   const unfiled = grocery ? [] : open.filter((r) => r.category === 'other')
   const rest = open.filter((r) => !unfiled.includes(r))
-  const out: Section[] = storeGroups
+  const out: Section[] = STORE_GROUPS
     .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: rest.filter((r) => groupOf(r.category).id === g.id).sort(byName) }))
     .filter((s) => s.rows.length > 0)
   if (unfiled.length) out.push({ id: 'unfiled', label: 'Andet', rows: unfiled.sort(byName) })
@@ -299,11 +299,11 @@ function byName(a: Row, b: Row) {
   return a.name.localeCompare(b.name, 'da')
 }
 
-const dinnerToken = '(?:man|tir|ons|tor|fre|lør|søn) \\d{1,2}\\.'
-const dinnerList = `${dinnerToken}(?:(?:, | og )${dinnerToken})*`
-const dayNote = new RegExp(`^(${dinnerList}): (.+?)(?: · |$)`)
-const tokensOf = (head: string) => head.match(new RegExp(dinnerToken, 'g')) ?? []
-const noteDinners = (note: string | null) => tokensOf(note?.match(new RegExp(`^(${dinnerList})(?=:| · |$)`))?.[1] ?? '')
+const DINNER_TOKEN = '(?:man|tir|ons|tor|fre|lør|søn) \\d{1,2}\\.'
+const DINNER_LIST = `${DINNER_TOKEN}(?:(?:, | og )${DINNER_TOKEN})*`
+const DAY_NOTE = new RegExp(`^(${DINNER_LIST}): (.+?)(?: · |$)`)
+const tokensOf = (head: string) => head.match(new RegExp(DINNER_TOKEN, 'g')) ?? []
+const noteDinners = (note: string | null) => tokensOf(note?.match(new RegExp(`^(${DINNER_LIST})(?=:| · |$)`))?.[1] ?? '')
 
 // The card already names its own dinner, so a row only mentions the other dinners that need the same thing.
 function otherDinners(row: Row, planId: string, token: string, dish: Map<string, string>): string | undefined {
@@ -328,7 +328,7 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
   const planRank = new Map([...firstSeen].sort((a, b) => a[1].localeCompare(b[1])).map(([id], i) => [id, i]))
   const dish = new Map<string, string>()
   for (const p of [...parts, ...listItems]) {
-    const m = p.plan_id !== null ? p.note?.match(dayNote) : null
+    const m = p.plan_id !== null ? p.note?.match(DAY_NOTE) : null
     if (!m) continue
     const tokens = tokensOf(m[1])
     const names = tokens.length === 1 ? [m[2]] : m[2].split(', ')
@@ -351,7 +351,7 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
     if (sub !== undefined) card.subs.set(r.key, sub)
     cards.set(id, card)
   }
-  const aisle = new Map(storeGroups.map((g, i) => [g.id, i]))
+  const aisle = new Map(STORE_GROUPS.map((g, i) => [g.id, i]))
   const byAisle = (a: Row, b: Row) => aisle.get(groupOf(a.category).id)! - aisle.get(groupOf(b.category).id)! || byName(a, b)
   const out: Section[] = [...cards].sort((a, b) => a[1].date.localeCompare(b[1].date) || a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs }))
   if (rest.length) out.push({ id: 'other', label: 'Andet', rows: rest.sort(byName) })
@@ -400,7 +400,7 @@ export type PlanLine = {
 }
 
 // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
-const vague = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'hakket kød', 'krydderier', 'dressing', 'topping', 'pynt'])
+const VAGUE = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'hakket kød', 'krydderier', 'dressing', 'topping', 'pynt'])
 
 function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<number, string>): string {
   const dated = [...days].sort((a, b) => a - b).filter((d) => dateOf.has(d))
@@ -414,13 +414,13 @@ function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<numbe
 export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
   return items.map((i) => {
     const first = [...i.days].sort((a, b) => a - b)[0]
-    const suffix = frozen.has(i.key) ? frozenSuffix : ''
+    const suffix = frozen.has(i.key) ? FROZEN_SUFFIX : ''
     const name = `${capitalise(i.name.slice(0, ITEM_NAME_MAX - suffix.length))}${suffix}`
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(i.key, amounts)
     const single = amounts.length === 1 ? amounts[0] : null
     const plain = single && text === formatAmount(single.qty, single.unit)
-    const words = vague.has(i.key) ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
+    const words = VAGUE.has(i.key) ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
     const note = [dayLabel(i.days, dishOf, dateOf), words].filter(Boolean).join(' · ')
     const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
     return {
@@ -431,7 +431,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
       category: frozen.has(i.key) ? 'frozen' : i.category,
       qty: plain ? single.qty : null,
       unit: plain ? single.unit : null,
-      amount_text: optional ? optionalAmount : plain || !text ? null : text.slice(0, AMOUNT_TEXT_MAX),
+      amount_text: optional ? OPTIONAL_AMOUNT : plain || !text ? null : text.slice(0, AMOUNT_TEXT_MAX),
       note: note ? note.slice(0, 300) : null,
     }
   })

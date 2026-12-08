@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { allergies, toggleAllergy, umbrellaLabel, withUmbrellas } from './allergies'
+import { ALLERGIES, toggleAllergy, umbrellaLabel, withUmbrellas } from './allergies'
 
 describe('allergies', () => {
   it('lists the 13 allergens without sulphites', () => {
-    expect(allergies.map((a) => a.label)).toEqual(['Gluten', 'Skaldyr', 'Æg', 'Fisk', 'Jordnødder', 'Soja', 'Mælk', 'Nødder', 'Selleri', 'Sennep', 'Sesam', 'Lupin', 'Bløddyr'])
+    expect(ALLERGIES.map((a) => a.label)).toEqual(['Gluten', 'Skaldyr', 'Æg', 'Fisk', 'Jordnødder', 'Soja', 'Mælk', 'Nødder', 'Selleri', 'Sennep', 'Sesam', 'Lupin', 'Bløddyr'])
   })
   it('toggles an allergy and keeps on-screen order', () => {
     expect(toggleAllergy(['nuts'], 'gluten')).toEqual(['gluten', 'nuts'])

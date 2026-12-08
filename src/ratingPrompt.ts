@@ -1,12 +1,12 @@
 import { copenhagenNow, dayHeading, dayNo, daysBetween, MINUTES_PER_DAY } from './dates'
 import type { Recipe, Dinner } from './types'
-import { localMinutes, minutesOf, ratingDelay } from '../supabase/functions/send-reminders/reminders'
+import { localMinutes, minutesOf, RATING_DELAY } from '../supabase/functions/send-reminders/reminders'
 
-export const promptDays = 7
+export const PROMPT_DAYS = 7
 
 /** A dinner is asked about from two hours after the household's dinner time. */
 export function isDue(date: string, now: Date, dinnerTime: string): boolean {
-  return localMinutes(now) >= dayNo(date) * MINUTES_PER_DAY + minutesOf(dinnerTime) + ratingDelay
+  return localMinutes(now) >= dayNo(date) * MINUTES_PER_DAY + minutesOf(dinnerTime) + RATING_DELAY
 }
 
 const unrated = (r: Recipe) => r.rating == null && !r.review_deleted
@@ -16,8 +16,8 @@ export function needsRating(dinner: Dinner | undefined): dinner is Dinner {
   return unrated(dinner.main) || (dinner.side !== null && unrated(dinner.side))
 }
 
-export const historyDays = 30
-export const historyMax = 20
+export const HISTORY_DAYS = 30
+export const HISTORY_MAX = 20
 
 export type RatingEntry = { dinner: Dinner; unread: boolean }
 
@@ -27,12 +27,12 @@ export type RatingEntry = { dinner: Dinner; unread: boolean }
  */
 export function ratingEntries(dinners: Dinner[], dismissed: Set<string>, seen: Set<string>, now: Date, dinnerTime: string): RatingEntry[] {
   const today = dayNo(copenhagenNow(now).date)
-  const fresh = (s: Dinner) => today - dayNo(s.date) <= promptDays
+  const fresh = (s: Dinner) => today - dayNo(s.date) <= PROMPT_DAYS
   return dinners
     .filter((s) => s.main && !dismissed.has(s.date) && isDue(s.date, now, dinnerTime))
-    .filter((s) => fresh(s) || (seen.has(s.date) && today - dayNo(s.date) <= historyDays))
+    .filter((s) => fresh(s) || (seen.has(s.date) && today - dayNo(s.date) <= HISTORY_DAYS))
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, historyMax)
+    .slice(0, HISTORY_MAX)
     .map((dinner) => ({ dinner, unread: fresh(dinner) && needsRating(dinner) && !seen.has(dinner.date) }))
 }
 

@@ -3,7 +3,7 @@ import type { Diet } from '../supabase/functions/chat/diet'
 
 export type Category = 'pork' | 'meat' | 'poultry' | 'fish' | 'vegetarian' | 'vegan' | 'other'
 
-export const categoryLabel: Record<Category, string> = {
+export const CATEGORY_LABEL: Record<Category, string> = {
   pork: 'Gris',
   meat: 'Kød',
   poultry: 'Fjerkræ',
@@ -13,7 +13,7 @@ export const categoryLabel: Record<Category, string> = {
   other: 'Ret',
 }
 
-const rules: [Category, RegExp][] = [
+const RULES: [Category, RegExp][] = [
   ['fish', /laks|torsk|kuller|rødspætte|sej|reje|kulmule|tun|lange|fisk|skærising|muslin|hummer|krabbe|sild|makrel|ørred|hellefisk|helleflynder|blæksprutte|kammusling|rogn|ansjos|pighvar|havtaske|søtunge|skrubbe|multe|havbars|brasen|caviar|kaviar|østers/],
   ['poultry', /kylling|kalkun|\band\b|andebryst|andelår|andesteg|høne|perlehøne|fasan|due|gås/],
   ['pork', /gris|svin|bacon|skinke|kotelet|chorizo|pølse|flæsk|ribben|salami|pancetta|medister|mørbrad|nakkefilet|spareribs|guanciale/],
@@ -21,11 +21,11 @@ const rules: [Category, RegExp][] = [
 ]
 
 // Cured pork and sausage usually flavour a dish rather than carry it.
-const accent = /bacon|pancetta|guanciale|chorizo|skinke|salami|ansjos/
+const ACCENT = /bacon|pancetta|guanciale|chorizo|skinke|salami|ansjos/
 
-const ignore = /bouillon|fond|sky\b|fedt$/
+const IGNORE = /bouillon|fond|sky\b|fedt$/
 
-const mainCategory: Record<NonNullable<Recipe['main_protein']>, Category | undefined> = {
+const MAIN_CATEGORY: Record<NonNullable<Recipe['main_protein']>, Category | undefined> = {
   pork: 'pork',
   red_meat: 'meat',
   poultry: 'poultry',
@@ -34,7 +34,7 @@ const mainCategory: Record<NonNullable<Recipe['main_protein']>, Category | undef
 }
 
 function categoryOfName(name: string): Category | null {
-  return rules.find(([, rx]) => rx.test(name))?.[0] ?? null
+  return RULES.find(([, rx]) => rx.test(name))?.[0] ?? null
 }
 
 function proteinScores(r: Recipe): Map<Category, number> {
@@ -43,10 +43,10 @@ function proteinScores(r: Recipe): Map<Category, number> {
   const score = new Map<Category, number>()
   for (const p of r.proteins ?? []) {
     const name = p.toLowerCase()
-    if (ignore.test(name)) continue
+    if (IGNORE.test(name)) continue
     const cat = categoryOfName(name)
     if (!cat) continue
-    let s = accent.test(name) ? 0.5 : 1
+    let s = ACCENT.test(name) ? 0.5 : 1
     if (heroes.has(name)) s *= 2
     if (title.includes(name)) s *= 4
     score.set(cat, (score.get(cat) ?? 0) + s)
@@ -58,8 +58,8 @@ export function proteinsOf(r: Recipe): Category[] {
   if (r.is_vegan) return ['vegan']
   if (r.is_vegetarian) return ['vegetarian']
   const score = proteinScores(r)
-  const main = r.main_protein ? mainCategory[r.main_protein] : undefined
-  const order = rules.map(([cat]) => cat)
+  const main = r.main_protein ? MAIN_CATEGORY[r.main_protein] : undefined
+  const order = RULES.map(([cat]) => cat)
   const ranked = [...score.keys()].sort((x, y) => score.get(y)! - score.get(x)! || order.indexOf(x) - order.indexOf(y))
   if (main) return [main, ...ranked.filter((c) => c !== main)]
   if (ranked.length === 0) return [categoryOfName(r.name.toLowerCase()) ?? 'other']
@@ -70,8 +70,8 @@ export function categoryOf(r: Recipe): Category {
   return proteinsOf(r)[0]
 }
 
-const dietCategory: Record<Diet, Category> = { veg: 'vegetarian', vegan: 'vegan', pesc: 'fish' }
+const DIET_CATEGORY: Record<Diet, Category> = { veg: 'vegetarian', vegan: 'vegan', pesc: 'fish' }
 
 export function dietDiffers(diet: Diet | undefined, category: Category): boolean {
-  return diet !== undefined && dietCategory[diet] !== category
+  return diet !== undefined && DIET_CATEGORY[diet] !== category
 }
