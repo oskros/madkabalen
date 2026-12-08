@@ -2,6 +2,16 @@ export const VOICE_MAX_MS = 30_000
 const VOICE_MIN_MS = 500
 const VOICE_BITS_PER_SECOND = 32_000
 const MIME_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm']
+export const VAD_CALIBRATION_MS = 300
+export const VAD_SILENCE_MS = 1500
+export const VAD_NO_SPEECH_MS = 4000
+export const VAD_MARGIN = 3
+export const VAD_SPEECH_MIN_MS = 120
+const VAD_MIN_LEVEL = 0.006
+const VAD_FLOOR_RISE_MS = 2000
+const VAD_TICK_MS = 50
+const VAD_FFT_SIZE = 1024
+const NOTHING_HEARD = 'Hørte ikke noget.'
 
 export type VoiceState = { kind: 'idle' } | { kind: 'recording'; startedAt: number } | { kind: 'transcribing' }
 
@@ -15,8 +25,14 @@ export type Recorder = {
   onstop: (() => void) | null
 }
 
+export type LevelMeter = {
+  listen(stream: MicStream, onLevel: (level: number) => void): void
+  close(): void
+}
+
 export type VoiceDeps = {
   getUserMedia(): Promise<MicStream>
+  meter(): LevelMeter | null
   record(stream: MicStream): Recorder
   transcribe(audio: Blob, seconds: number): Promise<string>
   now(): number
@@ -47,6 +63,43 @@ function micError(e: unknown): string {
   return 'Mikrofonen virker ikke.'
 }
 
+export type SilenceVerdict = 'stop' | 'nothing' | null
+
+export class SilenceDetector {
+  private floor = Infinity
+  private loudSince: number | null = null
+  private lastSpeech: number | null = null
+  private live = false
+
+  constructor(private startedAt: number) {}
+
+  get threshold() {
+    return Math.max(VAD_MIN_LEVEL, (Number.isFinite(this.floor) ? this.floor : 0) * VAD_MARGIN)
+  }
+
+  get heard() {
+    return this.lastSpeech !== null
+  }
+
+  push(level: number, t: number, dt = VAD_TICK_MS): SilenceVerdict {
+    if (level > 0) this.live = true
+    if (t - this.startedAt < VAD_CALIBRATION_MS) {
+      this.floor = Math.min(this.floor, level)
+      return null
+    }
+    const loud = level > this.threshold
+    if (loud) {
+      this.loudSince ??= t
+      if (t - this.loudSince >= VAD_SPEECH_MIN_MS) this.lastSpeech = t
+    } else {
+      this.loudSince = null
+      this.floor = level < this.floor ? level : this.floor + (level - this.floor) * Math.min(1, dt / VAD_FLOOR_RISE_MS)
+    }
+    if (this.lastSpeech !== null) return !loud && t - this.lastSpeech >= VAD_SILENCE_MS ? 'stop' : null
+    return this.live && t - this.startedAt >= VAD_NO_SPEECH_MS ? 'nothing' : null
+  }
+}
+
 const IDLE: VoiceState = { kind: 'idle' }
 
 export class VoiceInput {
@@ -57,6 +110,8 @@ export class VoiceInput {
   private recorder: Recorder | null = null
   private stream: MicStream | null = null
   private timer: unknown = null
+  private meter: LevelMeter | null = null
+  onLevel: ((level: number) => void) | null = null
 
   constructor(
     private deps: VoiceDeps,
@@ -80,16 +135,24 @@ export class VoiceInput {
     if (this.state.kind !== 'idle' || this.opening) return
     this.opening = true
     const take = ++this.take
+    let meter: LevelMeter | null = null
+    try {
+      meter = this.deps.meter()
+    } catch {
+      meter = null
+    }
     let stream: MicStream
     try {
       stream = await this.deps.getUserMedia()
     } catch (e) {
       this.opening = false
+      meter?.close()
       if (take === this.take) this.onError(micError(e))
       return
     }
     this.opening = false
     if (take !== this.take) {
+      meter?.close()
       for (const t of stream.getTracks()) t.stop()
       return
     }
@@ -103,21 +166,55 @@ export class VoiceInput {
       recorder.onstop = () => void this.finish(take, recorder, chunks)
       recorder.start()
     } catch (e) {
+      meter?.close()
       for (const t of stream.getTracks()) t.stop()
       this.onError(micError(e))
       return
     }
     this.stream = stream
     this.recorder = recorder
-    this.set({ kind: 'recording', startedAt: this.deps.now() })
+    const startedAt = this.deps.now()
+    this.set({ kind: 'recording', startedAt })
     this.timer = this.deps.setTimer(() => this.stop(), VOICE_MAX_MS)
+    if (meter) this.listen(meter, stream, startedAt)
+  }
+
+  private listen(meter: LevelMeter, stream: MicStream, startedAt: number) {
+    const detector = new SilenceDetector(startedAt)
+    let last = startedAt
+    this.meter = meter
+    try {
+      meter.listen(stream, (level) => {
+        if (this.meter !== meter) return
+        const t = this.deps.now()
+        const verdict = detector.push(level, t, t - last)
+        last = t
+        this.onLevel?.(Math.min(1, level / (detector.threshold * VAD_MARGIN)))
+        if (verdict === 'stop') this.stop()
+        if (verdict === 'nothing') {
+          this.cancel()
+          this.onError(NOTHING_HEARD)
+        }
+      })
+    } catch {
+      this.closeMeter()
+    }
+  }
+
+  private closeMeter() {
+    this.meter?.close()
+    this.meter = null
+    this.onLevel?.(0)
   }
 
   stop() {
     if (this.state.kind !== 'recording' || !this.recorder) return
     this.deps.clearTimer(this.timer)
     this.timer = null
-    this.recorder.stop()
+    this.closeMeter()
+    const recorder = this.recorder
+    this.recorder = null
+    recorder.stop()
   }
 
   cancel() {
@@ -135,6 +232,7 @@ export class VoiceInput {
   private release() {
     if (this.timer !== null) this.deps.clearTimer(this.timer)
     this.timer = null
+    this.closeMeter()
     for (const t of this.stream?.getTracks() ?? []) t.stop()
     this.stream = null
     this.recorder = null
@@ -167,6 +265,7 @@ export function voiceSupported(): boolean {
 export function browserVoiceDeps(transcribe: VoiceDeps['transcribe']): VoiceDeps {
   return {
     getUserMedia: () => navigator.mediaDevices.getUserMedia({ audio: true }),
+    meter: browserMeter,
     record: (stream) => {
       const mimeType = pickMimeType((t) => MediaRecorder.isTypeSupported(t))
       return new MediaRecorder(stream as MediaStream, { audioBitsPerSecond: VOICE_BITS_PER_SECOND, ...(mimeType ? { mimeType } : {}) }) as unknown as Recorder
@@ -175,5 +274,35 @@ export function browserVoiceDeps(transcribe: VoiceDeps['transcribe']): VoiceDeps
     now: () => Date.now(),
     setTimer: (fn, ms) => window.setTimeout(fn, ms),
     clearTimer: (id) => window.clearTimeout(id as number),
+  }
+}
+
+function browserMeter(): LevelMeter | null {
+  const Context = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (typeof Context !== 'function') return null
+  const ctx = new Context()
+  void ctx.resume().catch(() => {})
+  let tick = 0
+  let source: MediaStreamAudioSourceNode | null = null
+  return {
+    listen(stream, onLevel) {
+      source = ctx.createMediaStreamSource(stream as MediaStream)
+      const analyser = ctx.createAnalyser()
+      analyser.fftSize = VAD_FFT_SIZE
+      source.connect(analyser)
+      const samples = new Float32Array(analyser.fftSize)
+      tick = window.setInterval(() => {
+        if (ctx.state !== 'running') return
+        analyser.getFloatTimeDomainData(samples)
+        let sum = 0
+        for (const x of samples) sum += x * x
+        onLevel(Math.sqrt(sum / samples.length))
+      }, VAD_TICK_MS)
+    },
+    close() {
+      window.clearInterval(tick)
+      source?.disconnect()
+      if (ctx.state !== 'closed') void ctx.close().catch(() => {})
+    },
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import * as api from './api'
 import type { Budget } from './api'
 import { browserVoiceDeps, VoiceInput, voiceSupported } from './voice'
@@ -50,5 +50,9 @@ export function useVoice(open: boolean, handlers: Handlers) {
     return () => window.clearInterval(id)
   }, [state])
 
-  return { available, state, elapsed: state.kind === 'recording' ? Math.max(0, now - state.startedAt) : 0, input }
+  const levelDot = useCallback((el: HTMLElement | null) => {
+    input.onLevel = el ? (level) => el.style.setProperty('--level', level.toFixed(2)) : null
+  }, [input])
+
+  return { available, state, levelDot, elapsed: state.kind === 'recording' ? Math.max(0, now - state.startedAt) : 0, input }
 }
