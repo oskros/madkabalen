@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
+import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
 import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
@@ -92,7 +93,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         setResults(r.recipes)
         setTotal(r.total)
       })
-      .catch((e) => id === latest.current && setError(e.message))
+      .catch((e) => id === latest.current && setError(userMessage(e)))
       .finally(() => id === latest.current && setSearching(false))
   }, [key])
 
@@ -121,7 +122,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     api
       .browse(q, results.length, PAGE)
       .then((r) => id === latest.current && setResults((prev) => [...(prev ?? []), ...r.recipes]))
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(userMessage(e)))
       .finally(() => setLoadingMore(false))
   }
 

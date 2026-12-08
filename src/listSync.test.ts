@@ -63,8 +63,8 @@ const memory = (entries: [string, string][]) => {
 }
 
 describe('forgetLists', () => {
-  it('removes cached lists, member names, unsent changes and review drafts, keeps everything else', () => {
-    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-last-page:lister', '#lister']])
+  it('removes cached household, plans, lists, member names, unsent changes and review drafts, keeps everything else', () => {
+    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-last-page:lister', '#lister']])
     forgetLists(storage)
     expect([...storage.data.keys()]).toEqual(['madplan-last-page:lister'])
   })

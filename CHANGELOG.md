@@ -62,6 +62,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Antal bedømte middage tæller aftenens ret med efter spisetid.
 - Huskede vegetardage fylder ikke længere alle valgte aftener i Ny madplan.
 - En beholdt ret mistes ikke, hvis Behold trykkes, mens en anden dag byttes.
+- Appen åbner uden net med madplan og lister fra sidst.
+- Fejl vises på dansk, og Opskrifter prøver igen, hvis søgningen tager for lang tid.
+- Chat med Sous slået til eller fra lige efter åbning bliver ved.
+- Indstillinger viser straks et tidspunkt, Sous har ændret.
 
 ## 0.15.0 - 2026-12-07
 
