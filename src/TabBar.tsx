@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import { Book, Calendar, Checklist, Gear } from './icons'
 import { lastPage, tabHref, type Tab } from './route'
 import { tabNames } from '../supabase/functions/chat/context'
@@ -12,6 +13,10 @@ const tabs = [
 export function TabBar({ current }: { current: Tab }) {
   return (
     <div className="bar">
+      <div className="bar-brand">
+        <Logo />
+        <span>Madplan</span>
+      </div>
       <div className="bar-inner">
         <nav className="tabs">
           {tabs.map(({ id, label, Icon }) => (

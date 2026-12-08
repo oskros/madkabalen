@@ -1,3 +1,4 @@
+import { Logo } from './Logo'
 import { useState } from 'react'
 import * as api from './api'
 import { isLocal, supabase } from './supabase'
@@ -24,6 +25,7 @@ export function Login() {
   }
   return (
     <main className="app center">
+      <Logo className="brand-logo" />
       <h1 className="brand">Madplan</h1>
       <p className="brand-sub">Madplaner bygget på opskrifter fra danske madsider.</p>
       <button className="btn primary" onClick={google} style={{ marginTop: 16 }}>Fortsæt med Google</button>
@@ -96,6 +98,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   )
   return (
     <main className="app">
+      <Logo className="brand-logo" />
       <h1 className="brand" style={{ marginTop: 24 }}>Madplan</h1>
       <p className="brand-sub" style={{ marginTop: 8 }}>En familie deler madplan og indkøbsliste.</p>
       <div className="stack" style={{ marginTop: 28 }}>
