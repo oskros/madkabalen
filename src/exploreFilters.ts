@@ -18,8 +18,8 @@ export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | `i-${stri
 
 export type ActiveFilter = { key: FilterKey; label: string }
 
-export const mealLabel: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
-export const dietLabel = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
+export const MEAL_LABEL: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
+export const DIET_LABEL = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
 
 export function initialFilters(defaultType: string): Filters {
   return { mealType: defaultType, ingredients: [], diet: '', source: '', maxMinutes: null, sort: 'suggested' }
@@ -31,9 +31,9 @@ export function resetFilters(f: Filters, defaultType: string): Filters {
 
 export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
   return [
-    ...(f.mealType !== defaultType ? [{ key: 'type' as const, label: mealLabel[f.mealType] ?? 'Alle' }] : []),
+    ...(f.mealType !== defaultType ? [{ key: 'type' as const, label: MEAL_LABEL[f.mealType] ?? 'Alle' }] : []),
     ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: capitalise(i) })),
-    ...(f.diet ? [{ key: 'diet' as const, label: dietLabel[f.diet] }] : []),
+    ...(f.diet ? [{ key: 'diet' as const, label: DIET_LABEL[f.diet] }] : []),
     ...(f.dish ? [{ key: 'dish' as const, label: capitalise(f.dish) }] : []),
     ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),
     ...(f.maxMinutes ? [{ key: 'time' as const, label: `Højst ${f.maxMinutes} min` }] : []),
@@ -74,15 +74,15 @@ export function allergyNotice(h: DietRules, byDiet: boolean): string | null {
   return !byDiet && h.allergies.length > 0 ? 'Viser alle opskrifter, også med jeres allergier.' : null
 }
 
-const dietOffKey = 'madplan.explore.dietOff'
+const DIET_OFF_KEY = 'madplan.explore.dietOff'
 
 export function readByDiet(storage: Pick<Storage, 'getItem'>): boolean {
-  return storage.getItem(dietOffKey) !== '1'
+  return storage.getItem(DIET_OFF_KEY) !== '1'
 }
 
 export function keepByDiet(storage: Pick<Storage, 'setItem' | 'removeItem'>, byDiet: boolean) {
-  if (byDiet) storage.removeItem(dietOffKey)
-  else storage.setItem(dietOffKey, '1')
+  if (byDiet) storage.removeItem(DIET_OFF_KEY)
+  else storage.setItem(DIET_OFF_KEY, '1')
 }
 
 export function toQuery(f: Filters, text: string, household = false): BrowseQuery {

@@ -57,7 +57,7 @@ function LocalLogin() {
   )
 }
 
-const inviteError = 'Koden virker ikke. Bed om en ny.'
+const INVITE_ERROR = 'Koden virker ikke. Bed om en ny.'
 
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState('')
@@ -73,9 +73,9 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       onDone()
     } catch (err) {
       const known: Record<string, string> = {
-        'unknown invite code': inviteError,
+        'unknown invite code': INVITE_ERROR,
         'already in a household': 'Du er allerede med i en familie.',
-        'invite code expired': inviteError,
+        'invite code expired': INVITE_ERROR,
       }
       console.error(err)
       setError(known[err instanceof Error ? err.message : ''] ?? 'Det gik ikke. Prøv igen.')

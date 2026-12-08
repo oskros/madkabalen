@@ -2,7 +2,7 @@ import { cleanComment } from './reviewRules'
 
 export type Picked = { rating: number | null; comment: string }
 
-export const emptyPick: Picked = { rating: null, comment: '' }
+export const EMPTY_PICK: Picked = { rating: null, comment: '' }
 
 /** Whether the composer holds something not yet sent: anything at all for a new review, a difference for an edit. */
 export function changed(base: Picked | null, picked: Picked): boolean {

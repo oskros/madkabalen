@@ -1,5 +1,5 @@
 import { dietDays, sideFits, type Diet, type DietCounts, type DishDiet } from './diet.ts'
-import { addDays, dateLabel as dayLabel, monthsShort } from '../_shared/dates.ts'
+import { addDays, dateLabel as dayLabel, MONTHS_SHORT } from '../_shared/dates.ts'
 import { listText } from '../_shared/text.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
@@ -21,7 +21,7 @@ export function addUsage(a: Usage, b: Usage): Usage {
   return { input: a.input + b.input, output: a.output + b.output, cacheRead: a.cacheRead + b.cacheRead, cacheWrite: a.cacheWrite + b.cacheWrite }
 }
 
-export const noUsage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
+export const NO_USAGE: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }
 
 export type Part = 'main' | 'side'
 
@@ -161,7 +161,7 @@ export function dayRefs(message: string, dinners: Dinner[], today: string): DayR
   }
   for (const m of text.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) add(m[0], dates.filter((d) => d === m[0]))
   for (const m of text.matchAll(/\b(\d{1,2})\.?\s*(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|nov|dec)[a-zæøå]*\.?/g)) {
-    const month = monthsShort.indexOf(m[2]) + 1
+    const month = MONTHS_SHORT.indexOf(m[2]) + 1
     add(m[0], dates.filter((d) => dayOfMonth(d) === Number(m[1]) && monthOf(d) === month))
   }
   for (const m of text.matchAll(/\b(\d{1,2})\/(\d{1,2})\b/g)) add(m[0], dates.filter((d) => dayOfMonth(d) === Number(m[1]) && monthOf(d) === Number(m[2])))
@@ -380,15 +380,15 @@ export function editsSince(before: unknown, now: Dinner[]): string[] | null {
 export type AnyChange = StoredChange | ListChange | SettingChange | RecipeCard
 export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: AnyChange[] | null; context?: StoredContext | null }
 
-const partName: Record<Part, string> = { main: 'hovedret', side: 'tilbehør' }
+const PART_NAME: Record<Part, string> = { main: 'hovedret', side: 'tilbehør' }
 
 function changeText(c: StoredChange): string {
   const from = c.from ? `${c.from}${c.from_id ? ` (id ${c.from_id})` : ''}` : 'ingen'
   const when = isIsoDate(c.date) ? `${dateLabel(c.date)} ` : ''
-  return `${when}${partName[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
+  return `${when}${PART_NAME[c.part]}: ${from} blev til ${c.to} (id ${c.recipe_id})`
 }
 
-export const listVerb: Record<ListChange['op'], string> = { add: 'tilføjet', remove: 'fjernet', check: 'krydset af', uncheck: 'mangler igen' }
+export const LIST_VERB: Record<ListChange['op'], string> = { add: 'tilføjet', remove: 'fjernet', check: 'krydset af', uncheck: 'mangler igen' }
 const shownValue = (v: unknown) => (Array.isArray(v) ? v.join(', ') || 'ingen' : typeof v === 'boolean' ? (v ? 'til' : 'fra') : String(v))
 
 export const isPlanChange = (c: AnyChange): c is StoredChange => !c.kind
@@ -399,7 +399,7 @@ function changesText(changes: NonNullable<ChatLine['changes']>): string {
   if (plan.length) parts.push(`Byttet: ${plan.map(changeText).join('; ')}`)
   for (const c of changes) {
     if (isPlanChange(c)) continue
-    if (c.kind === 'list') parts.push(`${c.list} ${listVerb[c.op]}: ${c.names.join(', ')}`)
+    if (c.kind === 'list') parts.push(`${c.list} ${LIST_VERB[c.op]}: ${c.names.join(', ')}`)
     if (c.kind === 'setting') parts.push(`Indstilling ${c.label}: ${shownValue(c.from)} blev til ${shownValue(c.to)}`)
   }
   const cards = changes.filter((c): c is RecipeCard => !isPlanChange(c) && c.kind === 'recipe')

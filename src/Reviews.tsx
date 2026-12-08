@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import * as api from './api'
-import { changed, draftKey, dropDraft, emptyPick, keepDraft, readDraft, type Picked } from './reviewDraft'
+import { changed, draftKey, dropDraft, EMPTY_PICK, keepDraft, readDraft, type Picked } from './reviewDraft'
 import { cleanComment, COMMENT_MAX, deleteNote, editNote, myReview, reviewDate, type ReviewRow } from './reviewRules'
 import { StarRating, StarsShown } from './Stars'
 import './reviews.css'
@@ -34,7 +34,7 @@ export type MyReviewState = ReturnType<typeof useMyReview>
 export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: () => Promise<void>) {
   const key = draftKey(useContext(DraftScope), recipeId)
   const mine = rows ? myReview(rows) : undefined
-  const [picked, setPicked] = useState<Picked>(emptyPick)
+  const [picked, setPicked] = useState<Picked>(EMPTY_PICK)
   const [chosenMode, setChosenMode] = useState<Mode>('compose')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -49,7 +49,7 @@ export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: 
       setPicked(draft)
       setChosenMode('edit')
     } else {
-      setPicked(draft && !mine ? draft : emptyPick)
+      setPicked(draft && !mine ? draft : EMPTY_PICK)
       setChosenMode(mine ? 'view' : 'compose')
     }
   }, [rows, recipeId])
@@ -67,7 +67,7 @@ export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: 
       await write()
       dropDraft(localStorage, key)
       await reload().catch(() => {})
-      if (next === 'compose') setPicked(emptyPick)
+      if (next === 'compose') setPicked(EMPTY_PICK)
       setChosenMode(next)
     } catch {
       setFailed(true)

@@ -2,7 +2,7 @@ import { count } from './text'
 
 export type SyncState = 'ok' | 'offline' | 'saving' | 'reconnecting'
 
-export const lateMs = 1500
+export const LATE_MS = 1500
 
 export function syncState({ online, savingLate, reconnectingLate }: { online: boolean; savingLate: boolean; reconnectingLate: boolean }): SyncState {
   if (!online) return 'offline'
@@ -18,7 +18,7 @@ export function syncLabel(state: SyncState, unsent: number): string | null {
   return null
 }
 
-const retries = [1000, 2000, 5000]
+const RETRIES = [1000, 2000, 5000]
 export function retryDelay(attempt: number): number {
-  return retries[attempt] ?? 10000
+  return RETRIES[attempt] ?? 10000
 }

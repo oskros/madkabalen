@@ -8,30 +8,30 @@ export type Freezable = { key: string; name: string }
 export type FreezableByPlan = Record<string, Freezable[]>
 
 export type Stage = 'freezer' | 'fresh' | 'pantry'
-export const stageLabels: Record<Stage, string> = { freezer: 'Fra fryseren', fresh: 'Friske varer', pantry: 'Holdbare varer' }
-export const stageShort: Record<Stage, string> = { freezer: 'Fryser', fresh: 'Friske', pantry: 'Holdbare' }
-const order: Stage[] = ['freezer', 'fresh', 'pantry']
+export const STAGE_LABELS: Record<Stage, string> = { freezer: 'Fra fryseren', fresh: 'Friske varer', pantry: 'Holdbare varer' }
+export const STAGE_SHORT: Record<Stage, string> = { freezer: 'Fryser', fresh: 'Friske', pantry: 'Holdbare' }
+const ORDER: Stage[] = ['freezer', 'fresh', 'pantry']
 
-const frostWord = /frost|frossen|frosne|frosset/
+const FROST_WORD = /frost|frossen|frosne|frosset/
 // Households keep bread in the freezer; crumbs, croutons, chips and crispbread keep on the shelf.
-const bread = /brød|bolle|boller|tortilla|wrap|pita|naan|baguette|ciabatta|focaccia|bagel|toast|brioche/
-const shelfBread = /krumme|crouton|chips|blanding|knækbrød|flødebolle|spinde/
-const perishable = new Set(['vegetable', 'fruit', 'dairy', 'egg', 'cheese', 'chilled', 'meat', 'fish'])
+const BREAD = /brød|bolle|boller|tortilla|wrap|pita|naan|baguette|ciabatta|focaccia|bagel|toast|brioche/
+const SHELF_BREAD = /krumme|crouton|chips|blanding|knækbrød|flødebolle|spinde/
+const PERISHABLE = new Set(['vegetable', 'fruit', 'dairy', 'egg', 'cheese', 'chilled', 'meat', 'fish'])
 // Tuna, sardines and anchovies come in tins and dried prawns in bags, so they sit on the shelf.
-const shelfFish = /^tun|sardiner|ansjos|tørrede|shrimp paste|dashi/
+const SHELF_FISH = /^tun|sardiner|ansjos|tørrede|shrimp paste|dashi/
 
 /** Where a household looks for an item: in the freezer, in the fridge or fruit bowl, or on the shelf. */
 export function stageOf(item: Pick<ListItem, 'key' | 'name' | 'category'>): Stage {
   const { key, category } = item
-  if (isFreezable(key, category) || category === 'frozen' || frostWord.test(key) || frostWord.test(item.name.toLowerCase())) return 'freezer'
-  if ((category === 'grain' || category === 'other') && bread.test(key) && !shelfBread.test(key)) return 'freezer'
-  return perishable.has(category) && !(category === 'fish' && shelfFish.test(key)) ? 'fresh' : 'pantry'
+  if (isFreezable(key, category) || category === 'frozen' || FROST_WORD.test(key) || FROST_WORD.test(item.name.toLowerCase())) return 'freezer'
+  if ((category === 'grain' || category === 'other') && BREAD.test(key) && !SHELF_BREAD.test(key)) return 'freezer'
+  return PERISHABLE.has(category) && !(category === 'fish' && SHELF_FISH.test(key)) ? 'fresh' : 'pantry'
 }
 
 /** The stages of the review that have something to ask about, in the order a household checks its kitchen. */
 export function haveStages(rows: Row[]): { stage: Stage; rows: Row[] }[] {
   const by = (s: Stage) => rows.filter((r) => stageOf(r.parts[0]) === s).sort((a, b) => a.name.localeCompare(b.name, 'da'))
-  return order.map((stage) => ({ stage, rows: by(stage) })).filter((s) => s.rows.length > 0)
+  return ORDER.map((stage) => ({ stage, rows: by(stage) })).filter((s) => s.rows.length > 0)
 }
 
 /** Plans whose freezer choice a tick on this row changes: the plans that need the row's item as freezable meat or fish. */
@@ -62,27 +62,27 @@ export function freezerChosen(plan: Plan, freezable: Freezable[], items: ListIte
   return items.some((i) => i.plan_id === plan.id && !i.pending && keys.has(i.key))
 }
 
-const freshGroups: [string, string][] = [['produce', 'Grønt'], ['dairy', 'Mejeri og æg'], ['meat', 'Kød og fisk']]
+const FRESH_GROUPS: [string, string][] = [['produce', 'Grønt'], ['dairy', 'Mejeri og æg'], ['meat', 'Kød og fisk']]
 const freshGroupOf = (r: Row) => {
   const id = groupOf(r.category).id
-  return id === 'cheese' || id === 'chilled' ? 'dairy' : freshGroups.some(([g]) => g === id) ? id : 'other'
+  return id === 'cheese' || id === 'chilled' ? 'dairy' : FRESH_GROUPS.some(([g]) => g === id) ? id : 'other'
 }
 
 /** Friske varer is long, so it is split the way a fridge and a fruit bowl are. Other stages stay one list. */
 export function stageGroups(stage: Stage, rows: Row[]): { label: string | null; rows: Row[] }[] {
   if (stage !== 'fresh') return [{ label: null, rows }]
-  return [...freshGroups, ['other', 'Andet']]
+  return [...FRESH_GROUPS, ['other', 'Andet']]
     .map(([id, label]) => ({ label, rows: rows.filter((r) => freshGroupOf(r) === id) }))
     .filter((g) => g.rows.length > 0)
 }
 
-const weekdayNames = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag']
+const WEEKDAY_NAMES = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag']
 
 /** The dinner a freezer item is for: its weekday, or its date when several plans are reviewed at once. */
 export function dinnerDay(row: Row, severalPlans: boolean): string | null {
   const date = row.parts.map((p) => p.plan_date).filter((d): d is string => d !== null).sort()[0]
   if (!date) return null
-  return severalPlans ? shortDate(date) : weekdayNames[weekdayNo(date) - 1]
+  return severalPlans ? shortDate(date) : WEEKDAY_NAMES[weekdayNo(date) - 1]
 }
 
 export const isHad = (r: Row) => r.parts.every((p) => p.have_at !== null)

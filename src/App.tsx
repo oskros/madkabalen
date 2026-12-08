@@ -10,7 +10,7 @@ import { clearJoinCode, pendingJoinCode } from './invite'
 import { supabase } from './supabase'
 import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
-import { BellButton, NotificationsSheet, newsKey } from './Notifications'
+import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NewsSheet, useNews } from './News'
 import { Madplan, type ChatPlanReport, type DinnerRequest } from './Madplan'
 import { Chat } from './Chat'
@@ -27,7 +27,7 @@ import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { dayNo, today as todayIn } from './dates'
-import { listHash, parseHash, planList, rememberPage, type Route } from './route'
+import { listHash, parseHash, PLAN_LIST, rememberPage, type Route } from './route'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
@@ -152,7 +152,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const unreadNews = news.notice?.unread ?? false
   const [unreadAtOpen, setUnreadAtOpen] = useState<Set<string>>(new Set())
   const openNotifs = () => {
-    setUnreadAtOpen(new Set([...unreadDates, ...(unreadNews ? [newsKey] : [])]))
+    setUnreadAtOpen(new Set([...unreadDates, ...(unreadNews ? [NEWS_KEY] : [])]))
     if (unreadNews) news.markSeen()
     ratings.markSeen(unreadDates)
     setShowNotifs(true)
@@ -170,7 +170,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const firstDraft = state.plans.find((p) => p.status === 'draft' && p.id && isOpenPlan(p, today))
   const chatPlan = madplanChat === 'none' ? undefined : madplanChat ? state.plans.find((p) => p.id === madplanChat) : firstDraft
   const sheetRecipe = useOpenRecipe()
-  const chatList = tab === 'lister' && openList ? lists.lists.find((l) => (openList === planList ? l.is_default : l.id === openList)) : undefined
+  const chatList = tab === 'lister' && openList ? lists.lists.find((l) => (openList === PLAN_LIST ? l.is_default : l.id === openList)) : undefined
   const [chatRecipe, setChatRecipe] = useState<Recipe | null>(null)
   return (
     <DraftScope.Provider value={draftScope}>

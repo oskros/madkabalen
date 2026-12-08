@@ -2,10 +2,10 @@ import { thawNames, type FishLine } from '../_shared/frozen.ts'
 import { addDays, copenhagenNow, daysBetween, dayNo, fromDayNo, MINUTES_PER_DAY as day, rangeLabel, relativeHeading } from '../_shared/dates.ts'
 import { count, listText } from '../_shared/text.ts'
 
-export const kinds = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
-export type ReminderKind = (typeof kinds)[number]
+export const KINDS = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
+export type ReminderKind = (typeof KINDS)[number]
 /** Kinds people opt into; everyone starts with these switched off. */
-export const defaultOff: ReminderKind[] = ['cook']
+export const DEFAULT_OFF: ReminderKind[] = ['cook']
 
 export type Person = { user_id: string; household_id: string; name: string; off: string[]; dinner_time: string; frozen_fish: boolean }
 export type Subscription = { user_id: string; endpoint: string; p256dh: string; auth: string }
@@ -41,12 +41,12 @@ export type Input = {
 
 export type Reminder = { user_id: string; kind: ReminderKind; ref: string; upto?: string; title: string; body?: string; url: string; tag: string }
 
-export const grace = 180
-export const quiet = 10
-export const thawAt = 20 * 60
-export const startAt = 18 * 60
-export const ratingDelay = 120
-export const cookStep = 5
+export const GRACE = 180
+export const QUIET = 10
+export const THAW_AT = 20 * 60
+export const START_AT = 18 * 60
+export const RATING_DELAY = 120
+export const COOK_STEP = 5
 
 export const minutesOf = (time: string) => {
   const [h, m] = time.split(':').map(Number)
@@ -79,8 +79,8 @@ export function cookMinutes(dishes: Dish[]): number | null {
   return Math.max(total, ...dishes.filter((x) => x.side).map(totalMinutes))
 }
 
-/** When to start cooking: counted back from dinner time and rounded down to `cookStep` minutes. */
-export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(date, Math.floor((minutesOf(dinnerTime) - minutes) / cookStep) * cookStep)
+/** When to start cooking: counted back from dinner time and rounded down to `COOK_STEP` minutes. */
+export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(date, Math.floor((minutesOf(dinnerTime) - minutes) / COOK_STEP) * COOK_STEP)
 
 /**
  * When to remind about a recipe's pre-prep: 12 hours or more ahead means the evening before at 20:00,
@@ -88,13 +88,13 @@ export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(
  * from when cooking starts and rounded down to the half hour.
  */
 export function prepAt(date: string, minutes: number, dinnerTime: string, cook = 0): number {
-  if (minutes >= day) return at(addDays(date, -Math.max(1, Math.round(minutes / day))), thawAt)
-  if (minutes >= 720) return at(addDays(date, -1), thawAt)
+  if (minutes >= day) return at(addDays(date, -Math.max(1, Math.round(minutes / day))), THAW_AT)
+  if (minutes >= 720) return at(addDays(date, -1), THAW_AT)
   return at(date, Math.floor((minutesOf(dinnerTime) - cook - minutes) / 30) * 30)
 }
 
-const due = (when: number, now: number, until = Infinity) => when <= now && now < when + grace && now < until
-const settled = (iso: string, now: Date) => Date.parse(iso) <= now.getTime() - quiet * 60_000
+const due = (when: number, now: number, until = Infinity) => when <= now && now < when + GRACE && now < until
+const settled = (iso: string, now: Date) => Date.parse(iso) <= now.getTime() - QUIET * 60_000
 
 function byPlan(lines: ThawLine[]): Map<string, ThawLine[]> {
   const out = new Map<string, ThawLine[]>()
@@ -126,7 +126,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
 
     for (const d of home) {
       const url = `#madplan/${d.date}`
-      if (d.status === 'locked' && on('thaw') && due(at(addDays(d.date, -1), thawAt), t)) {
+      if (d.status === 'locked' && on('thaw') && due(at(addDays(d.date, -1), THAW_AT), t)) {
         const names = thawFor(d, linesOf.get(d.plan_id) ?? [], p.frozen_fish)
         if (names.length) out.push({ user_id: p.user_id, kind: 'thaw', ref: d.date, title: `I morgen: ${mainName(d)}`, body: `Tø ${listText(names)} op.`, url, tag: `thaw-${d.date}` })
       }
@@ -159,14 +159,14 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
           tag: `cook-${d.date}`,
         })
       }
-      if (on('rating') && !d.done.includes(p.user_id) && due(at(d.date, minutesOf(p.dinner_time) + ratingDelay), t)) {
+      if (on('rating') && !d.done.includes(p.user_id) && due(at(d.date, minutesOf(p.dinner_time) + RATING_DELAY), t)) {
         out.push({ user_id: p.user_id, kind: 'rating', ref: d.date, title: 'Bedøm aftensmaden', body: dishNames(d), url, tag: `rating-${d.date}` })
       }
     }
 
     if (on('start')) {
       for (const plan of input.plans) {
-        if (plan.household_id !== p.household_id || plan.checked || !due(at(addDays(plan.first, -1), startAt), t)) continue
+        if (plan.household_id !== p.household_id || plan.checked || !due(at(addDays(plan.first, -1), START_AT), t)) continue
         out.push({
           user_id: p.user_id,
           kind: 'start',

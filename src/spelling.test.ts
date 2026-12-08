@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { corrections, fixSpelling } from './spelling'
+import { CORRECTIONS, fixSpelling } from './spelling'
 
 describe('fixSpelling', () => {
   it('corrects known misspellings in a recipe line', () => {
@@ -33,10 +33,10 @@ describe('fixSpelling', () => {
   })
 
   it('maps every misspelling to a different word', () => {
-    for (const [wrong, right] of Object.entries(corrections)) {
+    for (const [wrong, right] of Object.entries(CORRECTIONS)) {
       expect(wrong).toBe(wrong.toLowerCase())
       expect(right).not.toBe(wrong)
-      expect(corrections[right]).toBeUndefined()
+      expect(CORRECTIONS[right]).toBeUndefined()
     }
   })
 })

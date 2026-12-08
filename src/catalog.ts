@@ -3,12 +3,12 @@ import * as api from './api'
 import type { Entry } from './addSearch'
 import { readJson } from './listSync'
 
-const storeKey = 'madplan-catalog:v2'
+const STORE_KEY = 'madplan-catalog:v2'
 type Stored = { version: string; rows: [string, number, string | null][] }
 
 const toEntries = (s: Stored): Entry[] => s.rows.map(([name, recipes, family]) => ({ name, recipes, family }))
 
-let stored: Stored | null = readJson<Stored | null>(localStorage, storeKey, null)
+let stored: Stored | null = readJson<Stored | null>(localStorage, STORE_KEY, null)
 let entries: Entry[] = stored ? toEntries(stored) : []
 let checking: Promise<void> | null = null
 const listeners = new Set<() => void>()
@@ -21,7 +21,7 @@ async function refresh() {
   entries = toEntries(stored)
   listeners.forEach((l) => l())
   try {
-    localStorage.setItem(storeKey, JSON.stringify(stored))
+    localStorage.setItem(STORE_KEY, JSON.stringify(stored))
   } catch {
     return
   }

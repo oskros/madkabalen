@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
-import { categoryIcon } from './CategoryBadge'
+import { CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf } from './category'
 import { dateLabel } from './dates'
 import { sizedImage } from './image'
@@ -22,7 +22,7 @@ function Thumb({ recipe }: { recipe: Recipe }) {
       live = false
     }
   }, [recipe.id])
-  const Icon = categoryIcon[categoryOf(recipe)]
+  const Icon = CATEGORY_ICON[categoryOf(recipe)]
   return (
     <span className={`rate-thumb cat-${categoryOf(recipe)}`} aria-hidden="true">
       {src?.startsWith('https://') && !failed

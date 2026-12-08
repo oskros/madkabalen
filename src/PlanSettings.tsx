@@ -10,7 +10,7 @@ import { Chip, Stepper } from './Controls'
 import './planSettings.css'
 import type { PlanSettings } from './types'
 
-const dietFields = [
+const DIET_FIELDS = [
   { key: 'vegDays', label: 'Vegetardage', tiny: 'veg' },
   { key: 'veganDays', label: 'Veganske dage', tiny: 'vegan' },
   { key: 'pescDays', label: 'Pescetardage', tiny: 'pescetar' },
@@ -21,7 +21,7 @@ const INCLUDE_MAX = 6
 export function settingsSummary(settings: PlanSettings): string {
   return [
     settings.maxMinutes ? `${settings.maxMinutes} min` : 'ingen grænse',
-    ...dietFields.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
+    ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
     ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
   ].join(', ')
 }
@@ -65,7 +65,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
   settings: PlanSettings; onChange: (s: PlanSettings) => void; householdAvoid: string[]; householdGroups: FoodGroup[]
 }) {
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
-  const counters = dietFields.filter((f) => dietDayKeys(householdGroups).includes(f.key))
+  const counters = DIET_FIELDS.filter((f) => dietDayKeys(householdGroups).includes(f.key))
   return (
     <>
       <div className="field">

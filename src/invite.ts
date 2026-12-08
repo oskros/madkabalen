@@ -1,4 +1,4 @@
-const joinKey = 'madplan-join'
+const JOIN_KEY = 'madplan-join'
 
 /** New invite links carry the code in the hash, which the browser never sends to a server; older links carry it in the query. */
 export function joinCodeIn(search: string, hash: string): string | null {
@@ -15,7 +15,7 @@ export function takeJoinCode() {
   const code = joinCodeIn(location.search, location.hash)
   if (!code) return
   try {
-    sessionStorage.setItem(joinKey, code)
+    sessionStorage.setItem(JOIN_KEY, code)
   } catch {
     return
   }
@@ -28,7 +28,7 @@ export function takeJoinCode() {
 
 export function pendingJoinCode(): string | null {
   try {
-    return sessionStorage.getItem(joinKey) ?? joinCodeIn(location.search, location.hash)
+    return sessionStorage.getItem(JOIN_KEY) ?? joinCodeIn(location.search, location.hash)
   } catch {
     return joinCodeIn(location.search, location.hash)
   }
@@ -36,7 +36,7 @@ export function pendingJoinCode(): string | null {
 
 export function clearJoinCode() {
   try {
-    sessionStorage.removeItem(joinKey)
+    sessionStorage.removeItem(JOIN_KEY)
   } catch {
     return
   }

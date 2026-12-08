@@ -4,17 +4,17 @@ import type { Past } from './addSearch'
 import type { Plan } from './api'
 import { mergePatches, newList, parseInput, planLines, reconcile, releasablePendingIds, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
-import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
+import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
 import { capitalise } from './text'
 import { isReady } from './plans'
-import { lateMs, retryDelay, syncState } from './syncStatus'
+import { LATE_MS, retryDelay, syncState } from './syncStatus'
 import type { ListUndoOp } from './chatUndo'
 
 type Result = { data: unknown; error: { message: string; code?: string } | null }
 type Suggestion = { name: string; key: string; category: string }
 
-const listCols = 'id, name, kind, group_by, position, is_default, private, created_by, deleted_at'
+const LIST_COLS = 'id, name, kind, group_by, position, is_default, private, created_by, deleted_at'
 
 async function send(op: Op): Promise<Result> {
   const t = supabase.from(op.table)
@@ -25,7 +25,7 @@ async function send(op: Op): Promise<Result> {
 }
 
 const now = () => new Date().toISOString()
-const stallMs = 20000
+const STALL_MS = 20000
 
 function useLate(on: boolean, ms: number) {
   const [late, setLate] = useState(false)
@@ -44,7 +44,7 @@ export function useLists(householdId: string, userId: string) {
   const cacheKey = `madplan-lists:${householdId}`
   const queueKey = `madplan-list-queue:${householdId}`
   const memberNamesKey = `madplan-people:${householdId}`
-  const [server, setServer] = useState<Data>(() => readJson(localStorage, cacheKey, emptyData))
+  const [server, setServer] = useState<Data>(() => readJson(localStorage, cacheKey, EMPTY_DATA))
   const [queue, setQueueState] = useState<Op[]>(() => readQueue(localStorage, queueKey))
   const queueRef = useRef(queue)
   const [online, setOnline] = useState(navigator.onLine)
@@ -77,7 +77,7 @@ export function useLists(householdId: string, userId: string) {
     try {
       const { error: e } = await supabase.rpc('ensure_default_list')
       if (e) throw new Error(e.message)
-      const lists = await supabase.from('shopping_lists').select(listCols).is('deleted_at', null).order('position')
+      const lists = await supabase.from('shopping_lists').select(LIST_COLS).is('deleted_at', null).order('position')
       if (lists.error) throw new Error(lists.error.message)
       const ids = (lists.data as ShoppingList[]).map((l) => l.id)
       const items = await supabase.from('list_items').select('*').in('list_id', ids).is('cleared_at', null)
@@ -191,7 +191,7 @@ export function useLists(householdId: string, userId: string) {
       }
       missed.current = true
       mark(false)
-      renew(status === 'CLOSED' ? retryDelay(attempts.current) : stallMs)
+      renew(status === 'CLOSED' ? retryDelay(attempts.current) : STALL_MS)
     }))
     return () => {
       live = false
@@ -289,8 +289,8 @@ export function useLists(householdId: string, userId: string) {
   }
 
   const who = (userId: string | null) => (userId && userId === memberNames.me ? 'dig' : (userId && memberNames.names[userId]) || 'en anden')
-  const savingLate = useLate(queue.length > 0, lateMs)
-  const reconnectingLate = useLate(loaded && !subscribed, lateMs)
+  const savingLate = useLate(queue.length > 0, LATE_MS)
+  const reconnectingLate = useLate(loaded && !subscribed, LATE_MS)
   const sync = syncState({ online, savingLate, reconnectingLate })
 
   return { lists, items: data.items, me: memberNames.me, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }

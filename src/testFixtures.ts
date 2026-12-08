@@ -2,7 +2,7 @@ import type { Plan } from './api'
 import { dayNo } from './dates'
 import type { Line } from './grocery'
 import type { ListItem } from './shoppingLists'
-import { defaultPlanSettings, type Recipe, type Dinner } from './types'
+import { DEFAULT_PLAN_SETTINGS, type Recipe, type Dinner } from './types'
 
 export const dish = (id: string, over: Partial<Recipe> = {}) =>
   ({ id, name: id, rating: null, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], ...over }) as Recipe
@@ -11,7 +11,7 @@ export const dinner = (date: string, main: string | null = `r-${date}`, over: Pa
   ({ day: dayNo(date), date, main: main === null ? null : dish(main), side: null, kept: false, ...over })
 
 export const plan = (id: string | null, dinners: Dinner[], status: Plan['status'] = 'draft'): Plan =>
-  ({ id, status, settings: { ...defaultPlanSettings, days: dinners.length }, dinners })
+  ({ id, status, settings: { ...DEFAULT_PLAN_SETTINGS, days: dinners.length }, dinners })
 
 export const listItem = (over: Partial<ListItem> = {}): ListItem => ({
   id: crypto.randomUUID(), list_id: 'L', name: 'Mælk', qty: null, unit: null, amount_text: null, note: null, key: 'mælk',

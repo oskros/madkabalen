@@ -2,12 +2,12 @@ import { supabase } from './supabase'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
-import { defaultPlanSettings } from './types'
+import { DEFAULT_PLAN_SETTINGS } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import type { ReviewRow } from './reviewRules'
 import { addDays, dayNo } from './dates'
-import { historyDays } from './ratingPrompt'
+import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
 import { EXCLUDE_MAX, isPlanChange, rowIds, SIDE_MAX_MINUTES, WORD_MAX, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
 
@@ -90,8 +90,8 @@ export async function lastPlanSettings(): Promise<PlanSettings> {
 }
 
 function withDefaults(saved: Partial<PlanSettings> | null | undefined, dinners?: number): PlanSettings {
-  const s = { ...defaultPlanSettings, ...(saved ?? {}) }
-  return { ...s, days: dinners || defaultPlanSettings.days, avoid: s.avoid ?? [], include: s.include ?? [] }
+  const s = { ...DEFAULT_PLAN_SETTINGS, ...(saved ?? {}) }
+  return { ...s, days: dinners || DEFAULT_PLAN_SETTINGS.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
 type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
@@ -119,13 +119,13 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
     .filter((p) => p.dinners.length > 0)
 }
 
-const dinnerColumns = 'plan_id, date, main_id, side_id, locked'
+const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked'
 
 async function plansById(ids: string[]): Promise<Plan[]> {
   if (!ids.length) return []
   const [plans, dinners] = await Promise.all([
     supabase.from('plans').select('id, status, settings, freezer').in('id', ids),
-    supabase.from('plan_slots').select(dinnerColumns).in('plan_id', ids).order('date'),
+    supabase.from('plan_slots').select(DINNER_COLUMNS).in('plan_id', ids).order('date'),
   ])
   return plansFrom(check(plans) as PlanRow[], check(dinners) as DinnerRow[])
 }
@@ -154,7 +154,7 @@ export async function saveFreezer(planId: string, keys: string[]) {
   check(await supabase.from('plans').update({ freezer: keys }).eq('id', planId))
 }
 
-const planErrors: Record<string, string> = {
+const PLAN_ERRORS: Record<string, string> = {
   MP409: 'En af dagene er optaget.',
   MP423: 'En af dagene ligger i en klar madplan. Ret i den først.',
   MP422: 'En af dagene er fri i en anden madplan.',
@@ -170,14 +170,14 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
     p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, locked: s.kept })),
     p_replace: replace,
   })
-  const known = res.error && planErrors[res.error.code]
+  const known = res.error && PLAN_ERRORS[res.error.code]
   if (known) throw new Error(known)
   return check(res) as string | null
 }
 
 /** Every dinner of the household up to `through`, whichever plan it is in, and the dates this person dismissed or has seen the rating prompt for. */
 export async function ratingDinners(through: string): Promise<{ dinners: Dinner[]; dismissed: Set<string>; seen: Set<string> }> {
-  const from = addDays(through, -historyDays)
+  const from = addDays(through, -HISTORY_DAYS)
   const [dinnerRes, skipRes, seenRes] = await Promise.all([
     supabase.from('plan_slots').select('date, main_id, side_id').lte('date', through).gte('date', from).not('main_id', 'is', null).order('date', { ascending: false }).limit(500),
     supabase.from('rating_prompt_skips').select('date').gte('date', from),
@@ -319,11 +319,11 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
 }
 
-export const reviewChangedEvent = 'madplan:rated'
+export const REVIEW_CHANGED_EVENT = 'madplan:rated'
 
 async function reviewWrite(fn: string, args: Record<string, unknown>) {
   check(await supabase.rpc(fn, args))
-  window.dispatchEvent(new Event(reviewChangedEvent))
+  window.dispatchEvent(new Event(REVIEW_CHANGED_EVENT))
 }
 
 export const postReview = (recipeId: string, rating: number, comment: string | null) =>
@@ -392,7 +392,7 @@ export async function llmBudget(): Promise<Budget | null> {
   return budgetFrom(rows[0])
 }
 
-const noAnswer = 'Sous svarede ikke. Prøv igen.'
+const NO_ANSWER = 'Sous svarede ikke. Prøv igen.'
 
 export async function chat(context: ChatContext, text: string, onStatus: (text: string) => void = () => {}): Promise<ChatResult> {
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string
@@ -405,13 +405,13 @@ export async function chat(context: ChatContext, text: string, onStatus: (text: 
       body: JSON.stringify({ context, text }),
     })
   } catch {
-    throw new ChatError(noAnswer, null)
+    throw new ChatError(NO_ANSWER, null)
   }
   if (!res.ok) {
     const body = await res.json().catch(() => null)
-    throw new ChatError(body?.error ?? noAnswer, body?.budget ?? null)
+    throw new ChatError(body?.error ?? NO_ANSWER, body?.budget ?? null)
   }
-  if (!res.body) throw new ChatError(noAnswer, null)
+  if (!res.body) throw new ChatError(NO_ANSWER, null)
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''
   for (;;) {
@@ -420,13 +420,13 @@ export async function chat(context: ChatContext, text: string, onStatus: (text: 
     buffer = rest
     for (const e of events) {
       if (e.type === 'status') onStatus(e.text)
-      if (e.type === 'error') throw new ChatError(e.error || noAnswer, (e.budget as Budget | null) ?? null)
+      if (e.type === 'error') throw new ChatError(e.error || NO_ANSWER, (e.budget as Budget | null) ?? null)
       if (e.type === 'done') {
         reader.cancel().catch(() => {})
         return { reply: e.reply, changes: e.changes as ChatChange[], budget: (e.budget as Budget | null) ?? null }
       }
     }
-    if (done) throw new ChatError(noAnswer, null)
+    if (done) throw new ChatError(NO_ANSWER, null)
   }
 }
 

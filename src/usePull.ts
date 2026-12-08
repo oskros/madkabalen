@@ -3,7 +3,7 @@ import { pullDirection, pullOffset, pullReady } from './pull'
 
 export type Pull = { offset: number; phase: 'idle' | 'pulling' | 'refreshing' }
 
-const ignored = 'input, textarea, select, [contenteditable="true"], [role="dialog"], .toast'
+const IGNORED = 'input, textarea, select, [contenteditable="true"], [role="dialog"], .toast'
 
 export function usePullToRefresh(enabled: boolean, onRefresh: () => Promise<unknown>): Pull {
   const [pull, setPull] = useState<Pull>({ offset: 0, phase: 'idle' })
@@ -28,7 +28,7 @@ export function usePullToRefresh(enabled: boolean, onRefresh: () => Promise<unkn
       reset()
       if (busy.current || e.touches.length !== 1 || window.scrollY > 0) return
       if (document.querySelector('[aria-modal="true"]')) return
-      if (e.target instanceof Element && e.target.closest(ignored)) return
+      if (e.target instanceof Element && e.target.closest(IGNORED)) return
       start = { x: e.touches[0].clientX, y: e.touches[0].clientY }
     }
     const onMove = (e: TouchEvent) => {

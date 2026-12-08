@@ -1,9 +1,9 @@
-import { allergyOrder, allergyText, isAllergy, type Allergy } from './allergies.ts'
-import { foodGroupOrder, groupWords, isFoodGroup, orderedGroups, presetGroups, presetOf, presetWords, type Preset } from './diet.ts'
+import { ALLERGY_ORDER, allergyText, isAllergy, type Allergy } from './allergies.ts'
+import { FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, orderedGroups, PRESET_GROUPS, presetOf, PRESET_WORDS, type Preset } from './diet.ts'
 
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
-export const tabs: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
-export const tabNames: Record<Tab, string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
+export const TABS: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
+export const TAB_NAMES: Record<Tab, string> = { madplan: 'Madplan', lister: 'Lister', opskrifter: 'Opskrifter', indstillinger: 'Indstillinger' }
 
 export const MAX_TEXT = 500
 export const MAX_BODY = 4000
@@ -60,13 +60,13 @@ export const recipeId = (x: unknown): string | null => (typeof x === 'string' &&
 export function parseContext(body: unknown): ChatContext {
   const b = (body ?? {}) as Record<string, unknown>
   const c = (b.context && typeof b.context === 'object' ? b.context : {}) as Record<string, unknown>
-  const tab = tabs.includes(c.tab as Tab) ? (c.tab as Tab) : 'madplan'
+  const tab = TABS.includes(c.tab as Tab) ? (c.tab as Tab) : 'madplan'
   return { tab, listId: uuid(c.listId), recipeId: recipeId(c.recipeId), planId: uuid(c.planId) }
 }
 
 export function contextLabel(c: StoredContext | null | undefined): string {
-  if (!c || !tabs.includes(c.tab)) return ''
-  return c.label ? `${tabNames[c.tab]}: ${c.label}` : tabNames[c.tab]
+  if (!c || !TABS.includes(c.tab)) return ''
+  return c.label ? `${TAB_NAMES[c.tab]}: ${c.label}` : TAB_NAMES[c.tab]
 }
 
 export function storedContext(ctx: ChatContext, label: string | null): StoredContext {
@@ -89,7 +89,7 @@ export type Setting = 'dinner_time' | 'adults' | 'child_ages' | 'frozen_fish' | 
 export type HouseholdSettings = {
   dinner_time: string; adults: number; child_ages: number[]; frozen_fish: boolean; avoid_groups: string[]; avoid: string[]; allergies: string[]
 }
-export const settingNames: Record<Setting, string> = {
+export const SETTING_NAMES: Record<Setting, string> = {
   dinner_time: 'Vi spiser kl.', adults: 'Voksne', child_ages: 'Børn', frozen_fish: 'Fisk fra frost', avoid_groups: 'Spiser ikke',
   avoid: 'Ekskluderede ingredienser', allergies: 'Allergier',
 }
@@ -103,8 +103,8 @@ export function settingsText(s: HouseholdSettings, offSources: string[] = []): s
     `voksne: ${s.adults}`,
     `børn: ${kids}`,
     `fisk fra frost: ${s.frozen_fish ? 'til' : 'fra'}`,
-    `kost: ${preset ? presetWords[preset] : 'ingen af knapperne'}`,
-    `spiser ikke: ${groups.length ? groups.map((g) => groupWords[g]).join(', ') : 'intet'}`,
+    `kost: ${preset ? PRESET_WORDS[preset] : 'ingen af knapperne'}`,
+    `spiser ikke: ${groups.length ? groups.map((g) => GROUP_WORDS[g]).join(', ') : 'intet'}`,
     `ekskluderede ingredienser: ${s.avoid.length ? s.avoid.join(', ') : 'ingen'}`,
     `allergier: ${allergyText(s.allergies)}`,
     ...(offSources.length ? [`fravalgte kilder: ${offSources.join(', ')}`] : []),
@@ -126,15 +126,15 @@ const DINNER_LAST = 22 * 60
 const DINNER_STEP = 30
 export const DINNER_DEFAULT = '18:00'
 const clock = (min: number) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`
-export const dinnerTimes = Array.from({ length: (DINNER_LAST - DINNER_FIRST) / DINNER_STEP + 1 }, (_, i) => clock(DINNER_FIRST + i * DINNER_STEP))
-export const dinnerRange = `${dinnerTimes[0]}-${dinnerTimes[dinnerTimes.length - 1]}`
+export const DINNER_TIMES = Array.from({ length: (DINNER_LAST - DINNER_FIRST) / DINNER_STEP + 1 }, (_, i) => clock(DINNER_FIRST + i * DINNER_STEP))
+export const DINNER_RANGE = `${DINNER_TIMES[0]}-${DINNER_TIMES[DINNER_TIMES.length - 1]}`
 
 function cleanTime(x: unknown): string | null {
   if (typeof x !== 'string') return null
   const m = x.trim().replace('.', ':').match(/^(\d{1,2}):(\d{2})$/)
   if (!m) return null
   const t = `${m[1].padStart(2, '0')}:${m[2]}`
-  return dinnerTimes.includes(t) ? t : null
+  return DINNER_TIMES.includes(t) ? t : null
 }
 
 export function settingsPatch(
@@ -145,7 +145,7 @@ export function settingsPatch(
   if (input.dinner_time !== undefined) {
     const t = cleanTime(input.dinner_time)
     if (t) next.dinner_time = t
-    else problems.push(`Tidspunktet skal være hel eller halv time mellem ${dinnerTimes[0]} og ${dinnerTimes[dinnerTimes.length - 1]}.`)
+    else problems.push(`Tidspunktet skal være hel eller halv time mellem ${DINNER_TIMES[0]} og ${DINNER_TIMES[DINNER_TIMES.length - 1]}.`)
   }
   if (input.adults !== undefined) {
     if (Number.isInteger(input.adults) && (input.adults as number) >= 1 && (input.adults as number) <= ADULTS_MAX) next.adults = input.adults as number
@@ -162,14 +162,14 @@ export function settingsPatch(
   }
   let groups: string[] = current.avoid_groups
   if (input.diet !== undefined) {
-    if (typeof input.diet === 'string' && Object.keys(presetGroups).includes(input.diet)) groups = next.avoid_groups = presetGroups[input.diet as Preset]
+    if (typeof input.diet === 'string' && Object.keys(PRESET_GROUPS).includes(input.diet)) groups = next.avoid_groups = PRESET_GROUPS[input.diet as Preset]
     else problems.push('Kost er all, pescetarian, vegetarian eller vegan.')
   }
   const groupsAdd = Array.isArray(input.groups_add) ? input.groups_add : []
   const groupsRemove = Array.isArray(input.groups_remove) ? input.groups_remove : []
   if (groupsAdd.length || groupsRemove.length) {
-    if (![...groupsAdd, ...groupsRemove].every(isFoodGroup)) problems.push(`Spiser ikke er ${foodGroupOrder.join(', ')}.`)
-    else next.avoid_groups = foodGroupOrder.filter((g) => !groupsRemove.includes(g) && (groupsAdd.includes(g) || groups.includes(g)))
+    if (![...groupsAdd, ...groupsRemove].every(isFoodGroup)) problems.push(`Spiser ikke er ${FOOD_GROUP_ORDER.join(', ')}.`)
+    else next.avoid_groups = FOOD_GROUP_ORDER.filter((g) => !groupsRemove.includes(g) && (groupsAdd.includes(g) || groups.includes(g)))
   }
   const words = (x: unknown) => (Array.isArray(x) ? x.filter((w): w is string => typeof w === 'string').map((w) => w.trim().toLowerCase()).filter(Boolean) : [])
   const add = words(input.avoid_add)
@@ -184,15 +184,15 @@ export function settingsPatch(
   const allergiesAdd = Array.isArray(input.allergies_add) ? input.allergies_add : []
   const allergiesRemove = Array.isArray(input.allergies_remove) ? input.allergies_remove : []
   if (allergiesAdd.length || allergiesRemove.length) {
-    if (![...allergiesAdd, ...allergiesRemove].every(isAllergy)) problems.push(`Allergier er ${allergyOrder.join(', ')}.`)
-    else next.allergies = allergyOrder.filter((a: Allergy) => !allergiesRemove.includes(a) && (allergiesAdd.includes(a) || current.allergies.includes(a)))
+    if (![...allergiesAdd, ...allergiesRemove].every(isAllergy)) problems.push(`Allergier er ${ALLERGY_ORDER.join(', ')}.`)
+    else next.allergies = ALLERGY_ORDER.filter((a: Allergy) => !allergiesRemove.includes(a) && (allergiesAdd.includes(a) || current.allergies.includes(a)))
   }
   const changes: SettingChange[] = []
   const patch: Partial<HouseholdSettings> = {}
   for (const field of Object.keys(next) as Setting[]) {
     if (sameValue(next[field], current[field])) continue
     ;(patch as Record<string, unknown>)[field] = next[field]
-    changes.push({ kind: 'setting', field, label: settingNames[field], from: current[field], to: next[field] })
+    changes.push({ kind: 'setting', field, label: SETTING_NAMES[field], from: current[field], to: next[field] })
   }
   return { patch, changes, problems }
 }
@@ -233,13 +233,13 @@ export function listText(list: ListRef, items: ItemRow[], recipeName: (id: strin
   return [head, 'navn | mængde | status | til ret', ...lines, ...(items.length > max ? [`(${items.length - max} flere)`] : [])].join('\n')
 }
 
-export const units = ['kg', 'g', 'l', 'dl', 'cl', 'ml', 'stk', 'pk', 'pakke', 'pakker', 'pose', 'poser', 'dåse', 'dåser', 'ds', 'bundt', 'bdt', 'glas', 'flaske', 'flasker', 'bakke', 'bakker', 'rulle', 'ruller', 'net', 'kasse', 'kasser']
+export const UNITS = ['kg', 'g', 'l', 'dl', 'cl', 'ml', 'stk', 'pk', 'pakke', 'pakker', 'pose', 'poser', 'dåse', 'dåser', 'ds', 'bundt', 'bdt', 'glas', 'flaske', 'flasker', 'bakke', 'bakker', 'rulle', 'ruller', 'net', 'kasse', 'kasser']
 
 export function parseAmount(x: unknown): { qty: number | null; unit: string | null; amount_text: string | null } {
   if (typeof x !== 'string' || !x.trim()) return { qty: null, unit: null, amount_text: null }
   const t = x.trim().toLowerCase().replace(/\s+/g, ' ')
   const m = t.match(/^(\d+(?:[.,]\d+)?)\s*([a-zæøå]+)?\.?$/)
-  if (m && (!m[2] || units.includes(m[2]))) {
+  if (m && (!m[2] || UNITS.includes(m[2]))) {
     const qty = Number(m[1].replace(',', '.'))
     if (qty > 0 && qty < 10000) return { qty, unit: m[2] ?? null, amount_text: null }
   }

@@ -1,12 +1,12 @@
 export type Release = { version: string; date: string; summary: string; sections: { title: string; items: string[] }[] }
 
-const heading = /^(\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/
+const HEADING = /^(\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/
 
 export function parseChangelog(md: string): Release[] {
   const out: Release[] = []
   for (const block of md.split(/^## /m).slice(1)) {
     const [head, ...rest] = block.split('\n')
-    const m = heading.exec(head.trim())
+    const m = HEADING.exec(head.trim())
     if (!m) continue
     const release: Release = { version: m[1], date: m[2], summary: '', sections: [] }
     const summary: string[] = []

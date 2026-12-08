@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react'
 import { InfoTitle, infoTitleId } from './InfoTitle'
 import { SaveError } from './Controls'
-import { startAt, thawAt } from '../supabase/functions/send-reminders/reminders'
-import { defaultOff, disablePush, enablePush, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
+import { START_AT, THAW_AT } from '../supabase/functions/send-reminders/reminders'
+import { DEFAULT_OFF, disablePush, enablePush, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
 
-const rows: { kind: ReminderKind; title: string; info: string }[] = [
-  { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og det, I tager fra fryseren, aftenen før kl. ${thawAt / 60}.` },
+const ROWS: { kind: ReminderKind; title: string; info: string }[] = [
+  { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og det, I tager fra fryseren, aftenen før kl. ${THAW_AT / 60}.` },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
   { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
-  { kind: 'start', title: 'Madplanen starter', info: `Dagen før kl. ${startAt / 60}, hvis intet er købt.` },
+  { kind: 'start', title: 'Madplanen starter', info: `Dagen før kl. ${START_AT / 60}, hvis intet er købt.` },
   { kind: 'plan', title: 'Ændret madplan', info: 'Når en anden gør en madplan klar.' },
   { kind: 'rating', title: 'Bedøm aftensmad', info: 'To timer efter spisetid.' },
   { kind: 'list', title: 'Nye varer', info: 'Når andre tilføjer til fælles lister.' },
 ]
 
-const notes: Partial<Record<PushState, string>> = {
+const NOTES: Partial<Record<PushState, string>> = {
   install: 'Føj til hjemmeskærm for at få påmindelser.',
   unsupported: 'Browseren kan ikke vise påmindelser.',
   blocked: 'Påmindelser er blokeret i browseren.',
@@ -22,7 +22,7 @@ const notes: Partial<Record<PushState, string>> = {
 
 export function Reminders() {
   const [state, setState] = useState<PushState | null>(null)
-  const [muted, setMuted] = useState<ReminderKind[]>(defaultOff)
+  const [muted, setMuted] = useState<ReminderKind[]>(DEFAULT_OFF)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
@@ -74,8 +74,8 @@ export function Reminders() {
             onChange={(e) => act(e.target.checked ? enablePush : async () => (await disablePush(), 'off'))}
           />
         </div>
-        {notes[state] && <p className="row reminder-note">{notes[state]}</p>}
-        {rows.map((r) => (
+        {NOTES[state] && <p className="row reminder-note">{NOTES[state]}</p>}
+        {ROWS.map((r) => (
           <div key={r.kind} className={`row switch-line${on ? '' : ' locked'}`}>
             <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
             <input

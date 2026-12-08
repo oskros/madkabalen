@@ -1,13 +1,13 @@
 import { Logo } from './Logo'
 import { Book, Calendar, Checklist, Gear } from './icons'
 import { lastPage, tabHref, type Tab } from './route'
-import { tabNames } from '../supabase/functions/chat/context'
+import { TAB_NAMES } from '../supabase/functions/chat/context'
 
-const tabs = [
-  { id: 'madplan', label: tabNames.madplan, Icon: Calendar },
-  { id: 'lister', label: tabNames.lister, Icon: Checklist },
-  { id: 'opskrifter', label: tabNames.opskrifter, Icon: Book },
-  { id: 'indstillinger', label: tabNames.indstillinger, Icon: Gear },
+const TABS = [
+  { id: 'madplan', label: TAB_NAMES.madplan, Icon: Calendar },
+  { id: 'lister', label: TAB_NAMES.lister, Icon: Checklist },
+  { id: 'opskrifter', label: TAB_NAMES.opskrifter, Icon: Book },
+  { id: 'indstillinger', label: TAB_NAMES.indstillinger, Icon: Gear },
 ] as const
 
 export function TabBar({ current }: { current: Tab }) {
@@ -19,7 +19,7 @@ export function TabBar({ current }: { current: Tab }) {
       </div>
       <div className="bar-inner">
         <nav className="tabs">
-          {tabs.map(({ id, label, Icon }) => (
+          {TABS.map(({ id, label, Icon }) => (
             <a key={id} className="tab" href={tabHref(id, current, lastPage(id))} aria-label={label} title={label} aria-current={current === id ? 'page' : undefined}>
               <Icon />
               <span className="tab-label" aria-hidden="true">{label}</span>

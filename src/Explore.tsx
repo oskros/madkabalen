@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, dietLabel, hasDiet, initialFilters, keepByDiet, mealLabel, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, readByDiet, resetFilters, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
 import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
@@ -16,12 +16,12 @@ import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 
-const mealTypes = [{ value: '', label: 'Alle' }, ...Object.entries(mealLabel).map(([value, label]) => ({ value, label }))]
-const dietOptions = [{ value: '', label: 'Alle' }, ...Object.entries(dietLabel).map(([value, label]) => ({ value, label }))]
-const dishes = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
+const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).map(([value, label]) => ({ value, label }))]
+const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
+const DISHES = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
 const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
-const sorts = [
+const SORTS = [
   { value: 'suggested', label: 'Forslag' },
   { value: 'name', label: 'Navn' },
   { value: 'time', label: 'Hurtigst' },
@@ -142,7 +142,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           <span className="field-label">Kategori</span>
           <div className="sheet-type">
             <div className="toggle" role="group" aria-label="Kategori">
-              {mealTypes.map((m) => (
+              {MEAL_TYPES.map((m) => (
                 <button key={m.value} aria-pressed={draft.mealType === m.value} onClick={() => setDraft((d) => d && setMealType(d, m.value))}>
                   {m.label}
                 </button>
@@ -159,7 +159,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           <div className="field">
             <span className="field-label">Slags ret</span>
             <div className="dish-filter" role="group" aria-label="Slags ret">
-              {dishes.map((d) => (
+              {DISHES.map((d) => (
                 <Chip key={d} on={draft.dish === d} onClick={() => set({ dish: draft.dish === d ? undefined : d })}>
                   {capitalise(d)}
                 </Chip>
@@ -175,8 +175,8 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             <Pill label="Tid" value={String(draft.maxMinutes ?? '')} onChange={(v) => set({ maxMinutes: v ? Number(v) : null })}
               options={[{ value: '', label: 'Alle' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
             <Pill label="Kost" value={draft.diet} onChange={(v) => set({ diet: v as Diet })}
-              options={dietOptions} />
-            <Pill label="Sortér" value={draft.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={sorts} />
+              options={DIET_OPTIONS} />
+            <Pill label="Sortér" value={draft.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={SORTS} />
           </div>
         </div>
         <div className="filter-actions">

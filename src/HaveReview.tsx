@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react'
 import './haveReview.css'
 import type { Plan } from './api'
 import {
-  dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, stageLabels, stageShort,
+  dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT,
   type FreezableByPlan, type ReviewSummary, type Stage,
 } from './haveStages'
 import { Check, Jar, Leaf, Snowflake } from './icons'
@@ -12,8 +12,8 @@ import { listText } from './text'
 
 export type FreezerChoice = { plans: Plan[]; freezable: FreezableByPlan; setFreezer: (planId: string, keys: string[]) => void }
 
-const stageIcons: Record<Stage, ComponentType> = { freezer: Snowflake, fresh: Leaf, pantry: Jar }
-const stageTones: Record<Stage, string> = { freezer: 'tone-frost', fresh: 'tone-produce', pantry: 'tone-pantry' }
+const STAGE_ICONS: Record<Stage, ComponentType> = { freezer: Snowflake, fresh: Leaf, pantry: Jar }
+const STAGE_TONES: Record<Stage, string> = { freezer: 'tone-frost', fresh: 'tone-produce', pantry: 'tone-pantry' }
 
 function scrollTop() {
   window.scrollTo(0, 0)
@@ -55,20 +55,20 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
     state.actions.acceptPending(items, false)
     scrollTop()
   }
-  const Icon = stageIcons[current.stage]
+  const Icon = STAGE_ICONS[current.stage]
   const meta = (r: Row) => {
     const day = current.stage === 'freezer' ? dinnerDay(r, severalPlans) : null
     return [rowTotal(r), isOptionalRow(r) ? 'evt.' : '', day ?? ''].filter(Boolean).join(' · ')
   }
 
   return (
-    <div className={`have-review ${stageTones[current.stage]}`}>
+    <div className={`have-review ${STAGE_TONES[current.stage]}`}>
       {stages.length > 1 && (
         <ol className="have-stepper" aria-label="Trin">
           {stages.map((s, i) => (
             <li key={s.stage} className={i < index ? 'done' : i === index ? 'now' : ''} aria-current={i === index ? 'step' : undefined}>
               <span className="have-track"><span /></span>
-              <span className="have-step-label">{i < index && <Check />}{stageShort[s.stage]}</span>
+              <span className="have-step-label">{i < index && <Check />}{STAGE_SHORT[s.stage]}</span>
             </li>
           ))}
         </ol>
@@ -77,7 +77,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
         <header className="have-head">
           <span className="have-icon"><Icon /></span>
           <div className="have-titles">
-            <h2>{stageLabels[current.stage]}</h2>
+            <h2>{STAGE_LABELS[current.stage]}</h2>
             <p className="have-progress" aria-live="polite">{hadHere} af {current.rows.length} har I</p>
           </div>
           <button type="button" className="btn small have-all" onClick={() => mark(current.rows.filter((r) => isHad(r) === allHad), !allHad)}>
@@ -86,7 +86,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
         </header>
         <p className="hint have-hint">{current.stage === 'freezer' ? 'Tryk på det, I har. Kød og fisk huskes at tø op.' : 'Tryk på det, I har.'}</p>
         {stageGroups(current.stage, current.rows).map((g) => (
-          <section key={g.label ?? 'all'} className="have-group" aria-label={g.label ?? stageLabels[current.stage]}>
+          <section key={g.label ?? 'all'} className="have-group" aria-label={g.label ?? STAGE_LABELS[current.stage]}>
             {g.label && <h3>{g.label}</h3>}
             <ul className="have-items">
               {g.rows.map((r) => {
@@ -111,7 +111,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
           <button type="button" className="btn" onClick={() => (index ? go(index - 1) : onDone())}>Tilbage</button>
           {last
             ? <button type="button" className="btn primary" onClick={finish}>{toList ? `Tilføj ${toList} til listen` : 'Færdig'}</button>
-            : <button type="button" className="btn primary" onClick={() => go(index + 1)}>Næste: {stageLabels[stages[index + 1].stage]}</button>}
+            : <button type="button" className="btn primary" onClick={() => go(index + 1)}>Næste: {STAGE_LABELS[stages[index + 1].stage]}</button>}
         </div>
       </div>
     </div>

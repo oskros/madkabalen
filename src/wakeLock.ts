@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
 
-const key = 'keep-screen-on'
+const KEY = 'keep-screen-on'
 
 export const wakeLockSupported = () => typeof navigator !== 'undefined' && 'wakeLock' in navigator
 
 export function useKeepScreenOn() {
-  const [on, setOn] = useState(() => wakeLockSupported() && sessionStorage.getItem(key) === '1')
+  const [on, setOn] = useState(() => wakeLockSupported() && sessionStorage.getItem(KEY) === '1')
 
   useEffect(() => {
     if (!on) return
@@ -31,7 +31,7 @@ export function useKeepScreenOn() {
   }, [on])
 
   const toggle = (next: boolean) => {
-    sessionStorage.setItem(key, next ? '1' : '0')
+    sessionStorage.setItem(KEY, next ? '1' : '0')
     setOn(next)
   }
   return [on, toggle] as const

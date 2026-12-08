@@ -16,7 +16,7 @@ import { useVisualViewport } from './media'
 type Undo = { text: string; run: () => void }
 type Shown = { hits: Hit[]; related: Hit[]; often: boolean }
 
-const noCatalog: Entry[] = []
+const NO_CATALOG: Entry[] = []
 
 function useAdd(state: ListsState, listId: string, initial: string, kind: ListKind) {
   const rules = kindRules(kind)
@@ -24,7 +24,7 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
   const [held, setHeld] = useState<{ results: Shown; qty: number | null; unit: string | null } | null>(null)
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
   const fullCatalog = useCatalog()
-  const catalog = rules.grocery ? fullCatalog : noCatalog
+  const catalog = rules.grocery ? fullCatalog : NO_CATALOG
   const [extra, setExtra] = useState<{ q: string; names: string[] }>({ q: '', names: [] })
   const [undo, flash, clearUndo] = useTimedValue<Undo>()
 

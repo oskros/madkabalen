@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
-import { allergies, toggleAllergy } from './allergies'
-import { foodGroups, presetChoice, presetOf, presets, toggleGroup } from './diet'
+import { ALLERGIES, toggleAllergy } from './allergies'
+import { FOOD_GROUPS, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
@@ -15,12 +15,12 @@ import { disablePush, pushConfigured } from './push'
 import { Reminders } from './Reminders'
 import { useTimedValue } from './Toast'
 import { displayName } from './recipeText'
-import { levelOf, sourceLevels, withLevel } from './sources'
+import { levelOf, SOURCE_LEVELS, withLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
 import { forgetLists, hasUnsent } from './listSync'
 import { inviteLink } from './invite'
-import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, dinnerTimes } from '../supabase/functions/chat/context'
+import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from '../supabase/functions/chat/context'
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
 
@@ -349,7 +349,7 @@ function DietSettings({ household, onChange }: { household: Household; onChange:
         </div>
         <span className="diet-label" id="diet-skip">Spiser ikke</span>
         <div className="segmented" role="group" aria-labelledby="diet-skip">
-          {foodGroups.map((g) => (
+          {FOOD_GROUPS.map((g) => (
             <Chip key={g.value} className="exclude" on={groups.includes(g.value)} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
               {g.label}
             </Chip>
@@ -367,7 +367,7 @@ function Allergies({ household, onChange }: { household: Household; onChange: ()
     <>
       <div className="group group-pad diet">
         <div className="segmented" role="group" aria-label="Allergier">
-          {allergies.map((a) => (
+          {ALLERGIES.map((a) => (
             <Chip key={a.value} className="exclude" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
               {a.label}
             </Chip>
@@ -382,7 +382,7 @@ function Allergies({ household, onChange }: { household: Household; onChange: ()
 
 function DinnerTime({ household, onChange }: { household: Household; onChange: () => void }) {
   const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)
-  const times = dinnerTimes.includes(time) ? dinnerTimes : [...dinnerTimes, time].sort()
+  const times = DINNER_TIMES.includes(time) ? DINNER_TIMES : [...DINNER_TIMES, time].sort()
   return (
     <>
       <div className="group-head"><h3>Aftensmad</h3></div>
@@ -486,7 +486,7 @@ function Sources({ household, onChange }: { household: Household; onChange: () =
                 <small className="row-sub">{x.recipes.toLocaleString('da-DK')} opskrifter</small>
               </span>
               <div className="toggle" role="group" aria-label={`Hvor tit ${x.host} kommer med`}>
-                {sourceLevels.map((l) => (
+                {SOURCE_LEVELS.map((l) => (
                   <button key={l.value} aria-pressed={level === l.value} onClick={() => level !== l.value && save(withLevel(weights, x.host, l.value))}>
                     {l.label}
                   </button>

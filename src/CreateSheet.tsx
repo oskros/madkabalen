@@ -6,7 +6,7 @@ import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
 import { SettingsFields, settingsSummary } from './PlanSettings'
 import { forDiet } from './diet'
-import { defaultPlanSettings, type PlanSettings } from './types'
+import { DEFAULT_PLAN_SETTINGS, type PlanSettings } from './types'
 import { dateLabel, dayHeading, rangeLabel } from './dates'
 import { DateStrip } from './DateStrip'
 import { isPickable, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
@@ -24,7 +24,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const [picked, setPicked] = useState<Set<string>>(() => new Set([start]))
   const [replace, setReplace] = useState<Set<string>>(new Set())
   const [asking, setAsking] = useState<DateChoice | null>(null)
-  const [settings, setSettings] = useState<PlanSettings>(defaultPlanSettings)
+  const [settings, setSettings] = useState<PlanSettings>(DEFAULT_PLAN_SETTINGS)
   const [settingsOpen, setSettingsOpen] = useState(false)
   useEffect(() => {
     api.lastPlanSettings().then((s) => setSettings((cur) => ({ ...s, days: cur.days }))).catch(() => {})
