@@ -185,7 +185,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const [chatRecipe, setChatRecipe] = useState<Recipe | null>(null)
   return (
     <DraftScope.Provider value={draftScope}>
-    <main className="app wide">
+    <main className={`app${tab === 'madplan' ? ' wide' : ''}`}>
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
       {tab === 'madplan' && !route.day && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} />}

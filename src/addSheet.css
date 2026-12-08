@@ -1,5 +1,5 @@
 .add-fab {
-  position: fixed; right: 20px; bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 11;
+  position: fixed; right: var(--edge-fixed); bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 11;
   display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: 999px;
   background: var(--beet); color: var(--on-beet); font-size: 1rem; font-weight: 700;
   box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 22%, transparent);
@@ -34,7 +34,7 @@
 .add-hint { margin: 0; font-size: 0.84rem; color: var(--muted); }
 
 .add-field { position: relative; z-index: 6; margin-top: 14px; }
-.add-field.list-add { max-width: 44rem; }
+.add-field.list-add { max-width: none; }
 .add-field-bar {
   display: flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 10px 0 14px;
   background: var(--raised); border: 1px solid var(--control-edge); border-radius: var(--radius-m); box-shadow: var(--control-shadow);
