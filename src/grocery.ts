@@ -133,12 +133,7 @@ export function formatQty(qty: number): string {
 
 export type Amount = { qty: number | null; unit: string | null }
 // One ingredient name covers both the dried spice and the fresh herb; only a recipe that asks for it fresh sends it to the produce aisle.
-const DRIED_OR_FRESH = new Set(['timian', 'rosmarin', 'oregano', 'merian', 'krydderurter'])
-const FRESH_WORDS = /\b(frisk|kvist|potte|bundt|håndfuld|blade)/i
-// "Salt og peber" is one recipe line but two things in the cupboard.
-const SALT_AND_PEPPER: Record<string, [RegExp, string]> = {
-  salt: [/\bpeber\b/i, 'peber'], 'groft salt': [/\bpeber\b/i, 'peber'], flagesalt: [/\bpeber\b/i, 'peber'], peber: [/\bsalt\b/i, 'salt'],
-}
+const DRIED_OR_FRESH = new Set(['timian', 'rosmarin', 'oregano', 'merian'])
 
 export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; lines: string[] }
 
@@ -292,9 +287,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
     if (!l.raw?.trim() || JUNK.test(l.raw.trim()) || isMetaLine(l.raw)) continue
-    const partner = l.name ? SALT_AND_PEPPER[l.name] : undefined
-    const extra = partner && partner[0].test(l.raw) ? [{ ...l, name: partner[1], parsed_item: partner[1], parsed_quantity: null, parsed_unit: null, list_name: null }] : []
-    byRecipe.set(l.recipe_id, [...(byRecipe.get(l.recipe_id) ?? []), l, ...extra])
+    byRecipe.set(l.recipe_id, [...(byRecipe.get(l.recipe_id) ?? []), l])
   }
 
   const items = new Map<string, Item>()
@@ -358,7 +351,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
       if (day && !item.days.includes(day)) item.days.push(day)
       item.lines.push(l.raw)
-      if (DRIED_OR_FRESH.has(name) && FRESH_WORDS.test(l.raw)) item.category = 'vegetable'
+      if (DRIED_OR_FRESH.has(name) && /\b(frisk|kvist)/i.test(l.raw)) item.category = 'vegetable'
       items.set(name, item)
     }
   }

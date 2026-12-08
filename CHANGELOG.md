@@ -51,6 +51,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Hørte ikke noget står som en grå note, ikke en fejl.
 
 ### Rettet
+- Ribs i opskrifter er bær, ikke ribben.
+- Ekskluderet koriander udelukker ikke korianderfrø og stødt koriander.
+- Babymad og desserter foreslås ikke som aftensmad.
+- Retter, der skal stå i dagevis, viser fx "Start 10 dage før" i stedet for tusindvis af minutter.
+- Krydderurter i potte står i potter på indkøbslisten.
 - Menuen under ⋯ på computer går ikke længere ud over skærmkanten.
 - Spørg Sous dækker ikke længere beskeder og den knap, du står på.
 - Fortryd, Sous-forslag og rammen om den knap, du står på, er lettere at se.
