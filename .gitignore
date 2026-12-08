@@ -4,3 +4,5 @@ dev-dist/
 .env.local
 supabase/.temp/
 supabase/functions/.env
+e2e/.auth/
+e2e-output/
