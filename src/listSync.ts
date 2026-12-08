@@ -65,9 +65,34 @@ export function store(key: string, value: unknown) {
   }
 }
 
-export function forgetLists(storage: Pick<Storage, 'length' | 'key' | 'removeItem'> = localStorage) {
-  const keys = Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k): k is string => Boolean(k?.match(/^madplan-(lists|people):/)))
-  keys.forEach((k) => storage.removeItem(k))
+/** A change to a list or list item, as the database broadcasts it to each member allowed to see the row. RELOAD means the list was shared or made private, so which rows this member sees changed. */
+export type Broadcast = { table: Table; type: 'INSERT' | 'UPDATE' | 'DELETE' | 'RELOAD'; row_id: string; record: Record<string, unknown> | null }
+
+export function asksReload(msg: unknown): boolean {
+  return (msg as Partial<Broadcast> | null)?.type === 'RELOAD'
+}
+
+export function applyBroadcast(data: Data, msg: unknown): Data {
+  const m = msg as Partial<Broadcast> | null
+  if (!m || (m.table !== 'shopping_lists' && m.table !== 'list_items')) return data
+  if (m.type === 'DELETE') return applyChange(data, m.table, 'DELETE', null, { id: m.row_id })
+  if (m.type === 'INSERT' || m.type === 'UPDATE') return applyChange(data, m.table, m.type, m.record ?? null, null)
+  return data
+}
+
+type Keys = Pick<Storage, 'length' | 'key'>
+
+const keysMatching = (storage: Keys, pattern: RegExp) =>
+  Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((k): k is string => Boolean(k?.match(pattern)))
+
+/** Whether this device holds list changes not yet saved or a review not yet sent, which signing out would lose. */
+export function hasUnsent(storage: Keys & Pick<Storage, 'getItem'> = localStorage): boolean {
+  return keysMatching(storage, /^madplan-review-draft:/).length > 0
+    || keysMatching(storage, /^madplan-list-queue:/).some((k) => readQueue(storage, k).length > 0)
+}
+
+export function forgetLists(storage: Keys & Pick<Storage, 'removeItem'> = localStorage) {
+  keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft):/).forEach((k) => storage.removeItem(k))
 }
 
 export function readJson<T>(storage: Pick<Storage, 'getItem'>, key: string, fallback: T): T {

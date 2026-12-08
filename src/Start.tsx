@@ -2,10 +2,7 @@ import { useState } from 'react'
 import * as api from './api'
 import { isLocal, supabase } from './supabase'
 import { NAME_MAX } from './limits'
-
-export function pendingJoinCode(): string | null {
-  return new URLSearchParams(location.search).get('join')
-}
+import { clearJoinCode, pendingJoinCode } from './invite'
 
 function signInError() {
   const params = new URLSearchParams(location.search + '&' + location.hash.slice(1))
@@ -58,6 +55,8 @@ function LocalLogin() {
   )
 }
 
+const inviteError = 'Koden virker ikke. Bed om en ny.'
+
 export function Onboarding({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState('')
   const [code, setCode] = useState(pendingJoinCode() ?? '')
@@ -67,13 +66,14 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
     setError(null)
     try {
       await fn()
+      clearJoinCode()
       history.replaceState(null, '', location.pathname)
       onDone()
     } catch (err) {
       const known: Record<string, string> = {
-        'unknown invite code': 'Koden findes ikke. Tjek den, eller bed om en ny.',
+        'unknown invite code': inviteError,
         'already in a household': 'Du er allerede med i en familie.',
-        'invite code expired': 'Linket er udløbet. Bed om et nyt.',
+        'invite code expired': inviteError,
       }
       console.error(err)
       setError(known[err instanceof Error ? err.message : ''] ?? 'Det gik ikke. Prøv igen.')

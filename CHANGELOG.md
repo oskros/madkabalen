@@ -30,6 +30,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Anmeldelser kan fjernes af en administrator; stjernerne tæller stadig.
 - Sous kan kun sætte spisetid mellem 16:00 og 22:00, som i Indstillinger.
 - Sous vælger tilbehør efter samme kostregler som madplanen.
+- Log ud spørger først, hvis noget ikke er gemt, og sletter ugemte ændringer og kladder.
+- Opskrifter, hvis side er væk, linker ikke længere til den.
 
 ### Rettet
 - Tastaturet skjuler ikke længere forslag.

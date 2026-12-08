@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ListItem, ShoppingList } from './shoppingLists'
-import { applyChange, cacheable, forgetLists, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
+import { applyBroadcast, applyChange, asksReload, cacheable, forgetLists, hasUnsent, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
 
 const list: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 1, is_default: true, private: false, deleted_at: null }
 const milk = { id: 'a', list_id: 'L', name: 'Mælk', checked_at: null, cleared_at: null } as ListItem
@@ -51,15 +51,63 @@ describe('offline queue', () => {
   })
 })
 
+const memory = (entries: [string, string][]) => {
+  const data = new Map(entries)
+  return {
+    data,
+    get length() { return data.size },
+    key: (i: number) => [...data.keys()][i] ?? null,
+    getItem: (k: string) => data.get(k) ?? null,
+    removeItem: (k: string) => { data.delete(k) },
+  }
+}
+
 describe('forgetLists', () => {
-  it('removes cached lists and member names, keeps everything else', () => {
-    const data = new Map([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-last-page:lister', '#lister']])
-    const storage = {
-      get length() { return data.size },
-      key: (i: number) => [...data.keys()][i] ?? null,
-      removeItem: (k: string) => { data.delete(k) },
-    }
+  it('removes cached lists, member names, unsent changes and review drafts, keeps everything else', () => {
+    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-last-page:lister', '#lister']])
     forgetLists(storage)
-    expect([...data.keys()]).toEqual(['madplan-list-queue:h1', 'madplan-last-page:lister'])
+    expect([...storage.data.keys()]).toEqual(['madplan-last-page:lister'])
+  })
+})
+
+describe('hasUnsent', () => {
+  it('is true for a queued list change or a review draft only', () => {
+    expect(hasUnsent(memory([['madplan-list-queue:h1', '[]'], ['madplan-lists:h1', '{}']]))).toBe(false)
+    expect(hasUnsent(memory([['madplan-list-queue:h1', '[{"type":"delete","table":"list_items","id":"a"}]']]))).toBe(true)
+    expect(hasUnsent(memory([['madplan-review-draft:h1:u1:r1', '{"rating":4,"comment":""}']]))).toBe(true)
+  })
+})
+
+describe('applyBroadcast', () => {
+  it('maps a row change from the database onto the lists', () => {
+    const inserted = applyBroadcast(base, { table: 'list_items', type: 'INSERT', row_id: 'b', record: { id: 'b', list_id: 'L', name: 'Brød' } })
+    expect(inserted.items.map((i) => i.name)).toEqual(['Mælk', 'Brød'])
+    const updated = applyBroadcast(base, { table: 'list_items', type: 'UPDATE', row_id: 'a', record: { ...milk, checked_at: 'x' } })
+    expect(updated.items[0].checked_at).toBe('x')
+  })
+
+  it('deletes by row id alone', () => {
+    const out = applyBroadcast(base, { table: 'list_items', type: 'DELETE', row_id: 'a', record: null })
+    expect(out.items).toEqual([])
+    const gone = applyBroadcast(base, { table: 'shopping_lists', type: 'DELETE', row_id: 'L', record: null })
+    expect(gone.lists).toEqual([])
+  })
+
+  it('drops a list deleted by an update', () => {
+    const out = applyBroadcast(base, { table: 'shopping_lists', type: 'UPDATE', row_id: 'L', record: { ...list, deleted_at: 'x' } })
+    expect(out.lists).toEqual([])
+  })
+
+  it('asks for a reload when a list is shared or made private', () => {
+    const msg = { table: 'shopping_lists', type: 'RELOAD', row_id: 'L', record: null }
+    expect(asksReload(msg)).toBe(true)
+    expect(applyBroadcast(base, msg)).toBe(base)
+    expect(asksReload({ table: 'list_items', type: 'UPDATE', row_id: 'a', record: milk })).toBe(false)
+  })
+
+  it('ignores anything else', () => {
+    expect(applyBroadcast(base, null)).toBe(base)
+    expect(applyBroadcast(base, { table: 'plans', type: 'INSERT', row_id: 'p', record: { id: 'p' } })).toBe(base)
+    expect(applyBroadcast(base, { table: 'list_items', type: 'TRUNCATE', row_id: 'a', record: null })).toBe(base)
   })
 })
