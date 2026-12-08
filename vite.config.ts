@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
@@ -36,6 +37,7 @@ function csp(env: Record<string, string>): Plugin {
 export default defineConfig(({ mode }) => ({
   base,
   define: { __APP_VERSION__: JSON.stringify(version) },
+  test: { include: ['src/**/*.test.{ts,tsx}'] },
   plugins: [
     react(),
     csp(loadEnv(mode, process.cwd())),
