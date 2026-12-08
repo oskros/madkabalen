@@ -1,0 +1,322 @@
+import { wipe } from './accounts'
+import { expect, test } from './fixtures'
+import { observe } from './observe'
+import { applyFilters, cards, dataIssue, draftPlan, closeSheet, filterSheet, goTab, grid, openFilters, openRecipe, recipeCard, results, search, shelf, type SheetInfo } from './recipeFlow'
+
+test.beforeAll(wipe)
+
+const VEGAN_MAIN = 'Persillerodssuppe med persilleolie, hvide bønner og grønkål'
+const QUICK_MAX = 30
+const SHELF_SIZE = 12
+
+test('Hurtigt i aften: 12 dishes, each at most 30 min in total and without pre-prep', async ({ page, openApp, shot }) => {
+  test.setTimeout(180_000)
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const quick = shelf(page, 'Hurtigt i aften')
+  await expect(quick).toBeVisible({ timeout: 20_000 })
+  await expect(quick.getByText(`Højst ${QUICK_MAX} min`)).toBeVisible()
+  await shot('opskrifter med hylder')
+  const shown = await cards(quick)
+  observe('quick shelf cards', shown)
+
+  expect.soft(shown, 'the shelf fills its 12 places').toHaveLength(SHELF_SIZE)
+  for (const c of shown) {
+    expect.soft(c.minutes, `${c.name}: total time on the card`).not.toBeNull()
+    expect.soft(c.minutes ?? Infinity, `${c.name}: total time on the card`).toBeLessThanOrEqual(QUICK_MAX)
+    expect.soft(c.prep, `${c.name}: no hourglass`).toBeNull()
+  }
+
+  const opened: SheetInfo[] = []
+  for (let i = 0; i < shown.length; i++) {
+    const info = await openRecipe(page, recipeCard(quick, shown[i].name))
+    opened.push(info)
+    if (i < 4 || i === shown.length - 1) await shot(`hurtig ${i + 1} ${shown[i].name}`)
+    expect.soft(info.total ?? Infinity, `${info.name}: total time on the sheet`).toBeLessThanOrEqual(QUICK_MAX)
+    expect.soft(info.ahead, `${info.name}: no ahead time in the meta line`).toBeNull()
+    expect.soft(info.prePrep, `${info.name}: no pre-prep or Natten over box`).toEqual([])
+    await closeSheet(page)
+  }
+  observe('quick shelf sheets', opened)
+})
+
+test('I sæson: every dish carries produce in season, the note names the top ones', async ({ page, openApp, shot }) => {
+  test.setTimeout(120_000)
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const season = shelf(page, 'I sæson')
+  await expect(season).toBeVisible({ timeout: 20_000 })
+  const note = (await season.locator('.shelf-note').textContent()) ?? ''
+  const shown = await cards(season)
+  observe('season shelf', [{ note }, ...shown])
+  expect(note.split(',').length).toBeGreaterThanOrEqual(1)
+  expect(note.split(',').length).toBeLessThanOrEqual(3)
+  expect(shown.length).toBeGreaterThan(0)
+  expect(shown.length).toBeLessThanOrEqual(SHELF_SIZE)
+
+  const quickNames = (await cards(shelf(page, 'Hurtigt i aften'))).map((c) => c.name)
+  for (const c of shown) expect.soft(quickNames, `${c.name} is on one shelf only`).not.toContain(c.name)
+
+  const opened: SheetInfo[] = []
+  for (let i = 0; i < Math.min(4, shown.length); i++) {
+    const info = await openRecipe(page, recipeCard(season, shown[i].name))
+    opened.push(info)
+    await shot(`sæson ${i + 1} ${shown[i].name}`)
+    expect.soft(info.season, `${info.name}: shows what is in season`).toMatch(/ i sæson$/)
+    await closeSheet(page)
+  }
+  observe('season shelf sheets', opened)
+})
+
+test('Jeres favoritter: only with three or more mains rated 4 or more', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
+  await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
+
+  const at = (h: number) => new Date(Date.UTC(2026, 11, 1, h)).toISOString()
+  const rows = [
+    { recipe_id: 'oksegryde-med-polenta', meal_type: 'main', rating: 5, updated_at: at(10) },
+    { recipe_id: 'tandoorikylling-med-mangosalsa-og-ris', meal_type: 'main', rating: 4, updated_at: at(12) },
+    { recipe_id: 'lammespyd-med-grillet-gr-nt', meal_type: 'main', rating: 5, updated_at: at(11) },
+    { recipe_id: 'madpandekager-med-linser', meal_type: 'main', rating: 3, updated_at: at(13) },
+    { recipe_id: 'hvid-pizza-med-ricotta-spinat-og-solt-rrede-tomater', meal_type: 'side', rating: 5, updated_at: at(14) },
+  ]
+  await page.route('**/rest/v1/rpc/household_recipe_ratings*', (route) => route.fulfill({ json: rows }))
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const fav = shelf(page, 'Jeres favoritter')
+  await expect(fav).toBeVisible({ timeout: 20_000 })
+  await shot('favoritter')
+  const shown = await cards(fav)
+  observe('favourites shelf (mocked ratings)', [{ ratings: rows }, ...shown])
+  expect(shown.map((c) => c.name)).toEqual(['Lammespyd med grillet grønt', 'Oksegryde med polenta', 'Tandoorikylling med mangosalsa og ris'])
+
+  await page.route('**/rest/v1/rpc/household_recipe_ratings*', (route) => route.fulfill({ json: rows.slice(1) }))
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
+  await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
+})
+
+test('search follows the text, shows a count and says when nothing fits', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const all = await results(page)
+  expect(all.total).toBeGreaterThan(10_000)
+
+  const found = await search(page, 'jordskok')
+  expect(found.text).toMatch(/^[\d.]+ opskrift(er)?$/)
+  expect(found.total).toBeGreaterThan(0)
+  expect(found.total).toBeLessThan(all.total)
+  await expect(shelf(page, 'Hurtigt i aften')).toHaveCount(0)
+  await shot('søgning jordskok')
+  const shown = await cards(grid(page))
+  observe('search jordskok', shown)
+  expect(shown.length).toBe(Math.min(found.total, shown.length))
+  expect(shown.filter((c) => /jordskok/i.test(c.name)).length, 'most hits name the word').toBeGreaterThan(shown.length / 2)
+
+  const none = await search(page, 'qxzqxzqx')
+  expect(none.text).toBe('Ingen opskrifter passer.')
+  await expect(grid(page)).toHaveCount(0)
+  await shot('ingen opskrifter')
+
+  await page.getByPlaceholder('Søg opskrifter').fill('')
+  await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
+})
+
+test('Vis flere appends the next page of results', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const { total } = await search(page, 'kylling')
+  const first = await grid(page).locator('.recipe-card').count()
+  expect(first).toBeGreaterThan(0)
+  expect(total).toBeGreaterThan(first)
+  const more = page.getByRole('button', { name: /^Vis flere \([\d.]+ tilbage\)$/ })
+  await expect(more).toHaveText(`Vis flere (${(total - first).toLocaleString('da-DK')} tilbage)`)
+  const names = (await cards(grid(page))).map((c) => c.name)
+  await more.click()
+  await expect(grid(page).locator('.recipe-card')).toHaveCount(Math.min(total, first * 2), { timeout: 15_000 })
+  const after = (await cards(grid(page))).map((c) => c.name)
+  expect(after.slice(0, first)).toEqual(names)
+  await more.scrollIntoViewIfNeeded()
+  await shot('vis flere')
+})
+
+test('cards show a clean name, protein, total time and site', async ({ page, openApp }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await results(page)
+  const shown = await cards(grid(page))
+  observe('first page of all recipes', shown)
+  for (const c of shown) {
+    expect.soft(c.name, 'no serving count in the name').not.toMatch(/\(\d+(\s*-\s*\d+)?\s*pers\.?\)\s*$/i)
+    expect.soft(c.protein).not.toBe('')
+    expect.soft(c.time, `${c.name}: time or Tid ukendt`).toMatch(/^\d+ min$|^Tid ukendt$/)
+  }
+})
+
+test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags ret', async ({ page, openApp, shot }) => {
+  test.setTimeout(240_000)
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const all = await results(page)
+
+  const f = await openFilters(page)
+  await shot('filtre')
+  await f.getByRole('group', { name: 'Kategori' }).getByRole('button', { name: 'Tilbehør' }).click()
+  await expect(f.getByRole('group', { name: 'Slags ret' })).toHaveCount(0)
+  const sides = await applyFilters(page)
+  expect(sides).toBeLessThan(all.total)
+  expect((await results(page)).total).toBe(sides)
+  await expect(page.getByRole('button', { name: 'Filtre, 1 valgt' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: 'Fjern Tilbehør' })).toBeVisible()
+  await expect(shelf(page, 'Hurtigt i aften')).toHaveCount(0)
+  await shot('tilbehør valgt')
+  observe('filter Tilbehør', await cards(grid(page)))
+
+  await openFilters(page)
+  await filterSheet(page).getByLabel('Tid').selectOption({ label: 'Højst 15 min' })
+  await applyFilters(page)
+  await results(page)
+  const quickSides = await cards(grid(page))
+  observe('filter Tilbehør + Højst 15 min', quickSides)
+  expect(quickSides.length).toBeGreaterThan(0)
+  for (const c of quickSides) expect.soft(c.minutes ?? Infinity, `${c.name}: at most 15 min`).toBeLessThanOrEqual(15)
+  await expect(page.getByRole('button', { name: 'Filtre, 2 valgt' })).toBeVisible()
+  await shot('tilbehør og 15 min')
+  for (const c of quickSides.slice(0, 2)) {
+    const info = await openRecipe(page, recipeCard(grid(page), c.name))
+    expect.soft(info.total ?? Infinity, `${info.name}: sheet total at most 15 min`).toBeLessThanOrEqual(15)
+    await closeSheet(page)
+  }
+
+  await page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: 'Nulstil' }).click()
+  await expect(page.getByRole('button', { name: 'Filtre', exact: true })).toBeVisible()
+  expect((await results(page)).total).toBe(all.total)
+
+  await openFilters(page)
+  const source = filterSheet(page).getByLabel('Kilde')
+  const hosts = (await source.locator('option').allTextContents()).filter((h) => h !== 'Alle')
+  expect(hosts.length).toBeGreaterThan(3)
+  const host = hosts.includes('valdemarsro.dk') ? 'valdemarsro.dk' : hosts[0]
+  await source.selectOption({ label: host })
+  await applyFilters(page)
+  await results(page)
+  const fromHost = await cards(grid(page))
+  observe(`filter Kilde ${host}`, fromHost)
+  for (const c of fromHost) expect.soft(c.source, c.name).toBe(host)
+  await shot(`kilde ${host}`)
+  await page.getByRole('button', { name: `Fjern ${host}` }).click()
+
+  await openFilters(page)
+  await filterSheet(page).getByLabel('Kost').selectOption({ label: 'Vegansk' })
+  await applyFilters(page)
+  await results(page)
+  const vegan = await cards(grid(page))
+  observe('filter Vegansk', vegan)
+  for (const c of vegan) expect.soft(c.protein, `${c.name}: vegan card`).toBe('Vegansk')
+  await shot('vegansk')
+  const veganSheets: SheetInfo[] = []
+  for (const c of vegan.slice(0, 3)) {
+    const info = await openRecipe(page, recipeCard(grid(page), c.name))
+    veganSheets.push(info)
+    for (const line of info.ingredients) if (/(?<!\p{L})(kylling|oksekød|bacon|laks|torsk|rejer|smør|fløde|mælk|ost|æg|honning)(?!\p{L})/iu.test(line)) dataIssue(`Vegansk filter: ${info.name} has "${line}"`)
+    await closeSheet(page)
+  }
+  observe('filter Vegansk sheets', veganSheets)
+  await page.getByRole('button', { name: 'Fjern Vegansk' }).click()
+
+  await openFilters(page)
+  await filterSheet(page).getByRole('textbox', { name: 'Søg ingrediens til ingredienser' }).fill('lak')
+  const options = filterSheet(page).locator('.add-list .add-hit')
+  await expect(options.first()).toBeVisible({ timeout: 10_000 })
+  const names = await options.locator('.add-name').allTextContents()
+  observe('ingredient suggestions for "lak"', names)
+  expect(names[0].toLowerCase()).toMatch(/^lak/)
+  await shot('ingrediensforslag lak')
+  await filterSheet(page).getByRole('button', { name: 'Tilføj Laks', exact: true }).click()
+  await expect(filterSheet(page).getByRole('list', { name: 'Ingredienser' }).getByText('Laks')).toBeVisible()
+  await applyFilters(page)
+  await results(page)
+  const salmon = await cards(grid(page))
+  observe('filter ingredient laks', salmon)
+  expect(salmon.length).toBeGreaterThan(0)
+  const salmonSheets: SheetInfo[] = []
+  for (const c of salmon.slice(0, 3)) {
+    const info = await openRecipe(page, recipeCard(grid(page), c.name))
+    salmonSheets.push(info)
+    expect.soft(info.ingredients.join('\n'), `${info.name}: has laks`).toMatch(/laks/i)
+    await closeSheet(page)
+  }
+  observe('filter ingredient laks sheets', salmonSheets)
+  await page.getByRole('button', { name: 'Fjern Laks' }).click()
+
+  await openFilters(page)
+  await filterSheet(page).getByRole('group', { name: 'Slags ret' }).getByRole('button', { name: 'Suppe' }).click()
+  await expect(filterSheet(page).getByRole('group', { name: 'Slags ret' }).getByRole('button', { name: 'Suppe' })).toHaveAttribute('aria-pressed', 'true')
+  await applyFilters(page)
+  await results(page)
+  const soups = await cards(grid(page))
+  observe('filter Slags ret Suppe', soups)
+  expect(soups.filter((c) => /suppe/i.test(c.name)).length, 'most are soups by name').toBeGreaterThan(soups.length / 2)
+  await shot('suppe')
+})
+
+test('nothing applies until "Vis N opskrifter" is pressed', async ({ page, openApp }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const all = await results(page)
+  await openFilters(page)
+  await filterSheet(page).getByRole('group', { name: 'Kategori' }).getByRole('button', { name: 'Dessert' }).click()
+  await expect(filterSheet(page).getByRole('button', { name: /^Vis [\d.]+ opskrift/ })).toBeVisible({ timeout: 15_000 })
+  await page.keyboard.press('Escape')
+  await expect(filterSheet(page)).toBeHidden()
+  expect((await results(page)).total).toBe(all.total)
+  await expect(page.getByRole('button', { name: 'Filtre', exact: true })).toBeVisible()
+})
+
+test('sort: Hurtigst by total time, Navn alphabetically', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await search(page, 'kartoffel')
+
+  await openFilters(page)
+  await filterSheet(page).getByLabel('Sortér').selectOption({ label: 'Hurtigst' })
+  await applyFilters(page)
+  await results(page)
+  const fast = await cards(grid(page))
+  observe('sort Hurtigst, search kartoffel', fast)
+  const times = fast.map((c) => c.minutes).filter((m): m is number => m != null)
+  expect(times.length).toBeGreaterThan(5)
+  expect(times).toEqual([...times].sort((a, b) => a - b))
+  await shot('hurtigst')
+
+  await openFilters(page)
+  await filterSheet(page).getByLabel('Sortér').selectOption({ label: 'Navn' })
+  await applyFilters(page)
+  await results(page)
+  const byName = (await cards(grid(page))).map((c) => c.name)
+  observe('sort Navn, search kartoffel', byName)
+  const collate = new Intl.Collator('da', { sensitivity: 'base' })
+  const misplaced = byName.filter((n, i) => i > 0 && collate.compare(byName[i - 1], n) > 0)
+  expect.soft(misplaced, 'names out of order').toEqual([])
+  await shot('navn')
+})
+
+test('a vegan dish on a vegetarian day is not marked as breaking it', async ({ page, openApp, shot }) => {
+  test.fail(true, 'dietDiffers compares categories exactly, so a vegan dish on a Vegetardag gets "(vegetardag)"')
+  await openApp()
+  await draftPlan(page, 2, async (create) => {
+    await create.getByRole('button', { name: 'Flere vegetardage' }).click()
+  })
+  const vegDay = page.locator('li.day').filter({ hasText: 'Vegetardag' })
+  await vegDay.getByRole('button', { name: /^Find en ret til / }).click()
+  await page.getByPlaceholder('Søg opskrifter').fill(VEGAN_MAIN)
+  await recipeCard(page, VEGAN_MAIN).click()
+  await page.getByRole('button', { name: /^Brug til / }).click()
+  const day = page.locator('li.day').filter({ has: page.getByRole('button', { name: VEGAN_MAIN, exact: true }) })
+  await expect(day).toContainText('Vegetardag')
+  await shot('vegansk ret på vegetardag')
+  await expect(day.locator('.diet-note')).toHaveCount(0)
+})
