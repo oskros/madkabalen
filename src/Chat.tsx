@@ -445,7 +445,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         {listening && (
           <p className="chat-voice" role="status">
             {voice.state.kind === 'recording'
-              ? <><span className="chat-rec" aria-hidden="true" />{elapsedText(voice.elapsed)}<span className="chat-voice-max">/ {elapsedText(VOICE_MAX_MS)}</span></>
+              ? <><span className="chat-rec" aria-hidden="true" ref={voice.levelDot} />{elapsedText(voice.elapsed)}<span className="chat-voice-max">/ {elapsedText(VOICE_MAX_MS)}</span></>
               : <><span className="chat-pulse" aria-hidden="true" />Skriver…</>}
           </p>
         )}
