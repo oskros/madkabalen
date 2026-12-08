@@ -380,6 +380,24 @@ export function editsSince(before: unknown, now: Dinner[]): string[] | null {
 export type AnyChange = StoredChange | ListChange | SettingChange | RecipeCard
 export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: AnyChange[] | null; context?: StoredContext | null }
 
+/** After this long without a message, Sous starts a new conversation. */
+export const CHAT_IDLE_MS = 3 * 60 * 60 * 1000
+export const CHAT_HISTORY_MAX = 10
+
+/** The newest run of messages with no gap over CHAT_IDLE_MS, counting the gap up to now, and nothing from before the person last chose Ny samtale. Messages are oldest first. */
+export function currentConversation<T extends { created_at: string }>(messages: T[], freshFrom: string | null, now = Date.now()): T[] {
+  const from = freshFrom ? Date.parse(freshFrom) : -Infinity
+  let next = now
+  let start = messages.length
+  while (start > 0) {
+    const at = Date.parse(messages[start - 1].created_at)
+    if (at <= from || next - at > CHAT_IDLE_MS) break
+    next = at
+    start--
+  }
+  return messages.slice(start)
+}
+
 const PART_NAME: Record<Part, string> = { main: 'hovedret', side: 'tilbehør' }
 
 function changeText(c: StoredChange): string {

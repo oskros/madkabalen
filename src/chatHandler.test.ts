@@ -49,14 +49,16 @@ function setup(opts: { started?: number; tables?: Record<string, Row[]>; failTab
   const userDb = { from: from('user'), rpc: rpc('user'), auth: { getUser: async () => ({ data: { user: { id: 'u1' } }, error: null }) } } as unknown as UserDb
   const adminDb = { from: from('admin'), rpc: rpc('admin') }
   let turn = 0
+  const prompts: string[] = []
   const waits: Promise<unknown>[] = []
   const deps: Deps = {
     clients: () => ({ userDb, adminDb }),
     apiKey: 'key',
     model: () => ({
       messages: {
-        create: async () => {
+        create: async (params: unknown) => {
           log.push('model')
+          prompts.push(JSON.stringify(params))
           const t = opts.turns?.[turn++] ?? [{ type: 'text', text: 'Ok.' }]
           if (t instanceof Error) throw t
           return { content: t, stop_reason: t.some((b) => b.type === 'tool_use') ? 'tool_use' : 'end_turn', usage: { input_tokens: 1, output_tokens: 1 } }
@@ -67,7 +69,7 @@ function setup(opts: { started?: number; tables?: Record<string, Row[]>; failTab
     logError: () => {},
     waitUntil: (p) => void waits.push(p),
   }
-  return { log, tables, deps }
+  return { log, tables, deps, prompts }
 }
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
@@ -150,5 +152,34 @@ describe('partial answers', () => {
     expect(all.at(-1)).toMatchObject({ type: 'done', reply: 'Mælk er på. Indstillingen kunne ikke gemmes.' })
     expect((all.at(-1)!.changes as Row[]).map((c) => c.kind)).toEqual(['list'])
     expect(tables.chat_messages).toHaveLength(2)
+  })
+})
+
+describe('conversation history', () => {
+  const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString()
+  const line = (content: string, hours: number) => ({ user_id: 'u1', role: 'user', content, changes: [], context: {}, created_at: ago(hours) })
+  const ask = async (tables: Record<string, Row[]>) => {
+    const { deps, prompts } = setup({ tables })
+    await events(await handle(post({ text: 'Hej' }), {}, json, deps))
+    return prompts[0]
+  }
+
+  it('sends the messages of the current conversation', async () => {
+    const prompt = await ask({ chat_messages: [line('Nyeste', 1), line('Lidt før', 2.5), line('Gammel', 6)] })
+    expect(prompt).toContain('Lidt før')
+    expect(prompt).toContain('Nyeste')
+    expect(prompt).not.toContain('Gammel')
+  })
+
+  it('sends no history after three quiet hours', async () => {
+    const prompt = await ask({ chat_messages: [line('I går', 3.2), line('Før det', 3.5)] })
+    expect(prompt).not.toContain('I går')
+    expect(prompt).toContain('(ingen)')
+  })
+
+  it('sends nothing from before Ny samtale', async () => {
+    const prompt = await ask({ chat_messages: [line('Efter', 0.1), line('Før', 0.5)], person_prefs: [{ user_id: 'u1', chat_fresh_from: ago(0.2) }] })
+    expect(prompt).toContain('Efter')
+    expect(prompt).not.toContain('Før')
   })
 })

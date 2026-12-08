@@ -10,7 +10,7 @@ import type { ReviewRow } from './reviewRules'
 import { addDays, dayNo } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
-import { EXCLUDE_MAX, isPlanChange, rowIds, SIDE_MAX_MINUTES, WORD_MAX, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
+import { currentConversation, EXCLUDE_MAX, isPlanChange, rowIds, SIDE_MAX_MINUTES, WORD_MAX, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
 
 export type { Budget }
 export { isPlanChange }
@@ -385,10 +385,17 @@ export class ChatError extends Error {
 }
 
 export async function chatMessages(): Promise<ChatMessage[]> {
-  const rows = check(
-    await supabase.from('chat_messages').select('id, role, content, changes, created_at, context, plan_id').order('created_at', { ascending: false }).limit(200),
-  ) as ChatMessage[]
-  return rows.reverse()
+  const [messages, prefs] = await Promise.all([
+    supabase.from('chat_messages').select('id, role, content, changes, created_at, context, plan_id').order('created_at', { ascending: false }).limit(200),
+    supabase.from('person_prefs').select('chat_fresh_from').limit(1),
+  ])
+  const rows = check(messages) as ChatMessage[]
+  const freshFrom = (check(prefs) as { chat_fresh_from: string | null }[])[0]?.chat_fresh_from ?? null
+  return currentConversation(rows.reverse(), freshFrom)
+}
+
+export async function startFreshChat() {
+  check(await supabase.rpc('start_fresh_chat'))
 }
 
 export async function llmBudget(): Promise<Budget | null> {

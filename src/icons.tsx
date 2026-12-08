@@ -79,6 +79,9 @@ export const Trash = () => (
 export const Send = () => (
   <svg {...BASE}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
 )
+export const NewChat = () => (
+  <svg {...BASE}><path d="M20 12.5a7.5 7.5 0 0 1-11 6.6L4 20l1-4.4A7.5 7.5 0 1 1 20 12.5z" /><path d="M12.5 9.5v6M9.5 12.5h6" /></svg>
+)
 export const Mic = () => (
   <svg {...BASE}><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg>
 )
