@@ -2,6 +2,8 @@ export type Recipe = {
   id: string
   name: string
   source_url: string | null
+  /** The source page no longer holds the recipe, so it is credited by name without a link. */
+  source_dead?: boolean
   active_minutes: number
   passive_minutes: number | null
   tags: string[] | null

@@ -4,8 +4,7 @@ import type { Past } from './addSearch'
 import type { Plan } from './api'
 import { mergePatches, newList, parseInput, planLines, reconcile, releasablePendingIds, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
-import { applyChange, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op, type Table } from './listSync'
-import type { RealtimeChannel } from '@supabase/supabase-js'
+import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, emptyData, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
 import { capitalise } from './text'
 import { isReady } from './plans'
@@ -41,7 +40,7 @@ function useLate(on: boolean, ms: number) {
   return on && late
 }
 
-export function useLists(householdId: string) {
+export function useLists(householdId: string, userId: string) {
   const cacheKey = `madplan-lists:${householdId}`
   const queueKey = `madplan-list-queue:${householdId}`
   const memberNamesKey = `madplan-people:${householdId}`
@@ -58,7 +57,6 @@ export function useLists(householdId: string) {
     return past.filter((s) => !seen.has(s.key) && seen.add(s.key)) as Suggestion[]
   }, [past])
   const flushing = useRef(false)
-  const channelRef = useRef<RealtimeChannel | null>(null)
   const [subscribed, setSubscribed] = useState(false)
   const subscribedRef = useRef(false)
   const [channelGen, setChannelGen] = useState(0)
@@ -114,9 +112,6 @@ export function useLists(householdId: string) {
           continue
         }
         setOnline(true)
-        if (op.type === 'update' && op.table === 'shopping_lists' && 'private' in op.patch) {
-          channelRef.current?.send({ type: 'broadcast', event: 'lists', payload: {} })
-        }
         const row = res.data as Record<string, unknown> | null
         setServer((d) => (op.type !== 'delete' && op.type !== 'rpc' && row?.id ? applyChange(d, op.table, 'UPDATE', row, null) : applyOp(d, op)))
       }
@@ -161,9 +156,7 @@ export function useLists(householdId: string) {
     }
   }, [load, flush, memberNamesKey])
 
-  const listIds = server.lists.map((l) => l.id).sort().join(',')
   useEffect(() => {
-    if (!listIds) return
     let live = true
     let timer: number | undefined
     const renew = (ms: number) => {
@@ -178,37 +171,34 @@ export function useLists(householdId: string) {
       setSubscribed(on)
     }
     mark(false)
-    const on = (table: Table) => (p: { eventType: 'INSERT' | 'UPDATE' | 'DELETE'; new: object; old: object }) =>
-      setServer((d) => applyChange(d, table, p.eventType, p.new as Record<string, unknown>, p.old as Record<string, unknown>))
     const channel = supabase
-      .channel(`lists-${householdId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'list_items', filter: `list_id=in.(${listIds})` }, on('list_items'))
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'shopping_lists', filter: `household_id=eq.${householdId}` }, on('shopping_lists'))
-      .on('broadcast', { event: 'lists' }, () => load())
-      .subscribe((status) => {
-        if (!live) return
-        if (status === 'SUBSCRIBED') {
-          clearTimeout(timer)
-          attempts.current = 0
-          mark(true)
-          if (missed.current) {
-            missed.current = false
-            load()
-          }
-          return
-        }
-        missed.current = true
-        mark(false)
-        renew(status === 'CLOSED' ? retryDelay(attempts.current) : stallMs)
+      .channel(`user:${userId}:lists`, { config: { private: true } })
+      .on('broadcast', { event: 'change' }, ({ payload }) => {
+        if (asksReload(payload)) load()
+        else setServer((d) => applyBroadcast(d, payload))
       })
-    channelRef.current = channel
+    supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe((status) => {
+      if (!live) return
+      if (status === 'SUBSCRIBED') {
+        clearTimeout(timer)
+        attempts.current = 0
+        mark(true)
+        if (missed.current) {
+          missed.current = false
+          load()
+        }
+        return
+      }
+      missed.current = true
+      mark(false)
+      renew(status === 'CLOSED' ? retryDelay(attempts.current) : stallMs)
+    }))
     return () => {
       live = false
       clearTimeout(timer)
-      channelRef.current = null
       supabase.removeChannel(channel)
     }
-  }, [householdId, listIds, load, channelGen])
+  }, [userId, load, channelGen])
 
   const refresh = useCallback(async () => {
     setOnline(navigator.onLine)
