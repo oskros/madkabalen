@@ -27,6 +27,13 @@ navigator.serviceWorker?.addEventListener('message', (e) => {
   if (e.data?.type === 'open') location.hash = safeHash(e.data.hash)
 })
 
+const shareScrollbarGutter = () => {
+  const body = document.body
+  document.documentElement.style.setProperty('--sb', `${(body.offsetWidth - body.clientWidth) / 2}px`)
+}
+shareScrollbarGutter()
+window.addEventListener('resize', shareScrollbarGutter)
+
 takeJoinCode()
 window.addEventListener('hashchange', () => {
   if (!joinCodeIn('', location.hash)) return

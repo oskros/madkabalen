@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { Back } from './icons'
 
-export function PageHeader({ title, back, trail, sub, className }: {
+export function PageHeader({ title, lead, back, trail, sub, className }: {
   title: ReactNode
+  lead?: ReactNode
   back?: { label: string; onClick: () => void }
   trail?: ReactNode
   sub?: ReactNode
@@ -17,6 +18,7 @@ export function PageHeader({ title, back, trail, sub, className }: {
         </button>
       )}
       <div className="page-head-row">
+        {lead}
         <h1 className="page-title">{title}</h1>
         {trail}
       </div>

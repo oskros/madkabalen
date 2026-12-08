@@ -36,7 +36,7 @@ function ShelfRow({ shelf, onOpen }: { shelf: Shelf; onOpen: (r: Recipe) => void
           <button className="icon-btn" tabIndex={-1} onClick={() => page(1)} disabled={edge.end}><Right /></button>
         </span>
       </div>
-      <ul ref={row} className="shelf-row" onScroll={measure}>
+      <ul ref={row} className={`shelf-row${edge.start ? ' at-start' : ''}${edge.end ? ' at-end' : ''}`} onScroll={measure}>
         {shelf.recipes.map((r) => (
           <li key={r.id}><RecipeCard recipe={r} showType={false} onOpen={onOpen} /></li>
         ))}

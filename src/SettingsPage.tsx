@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
 import { ALLERGIES, toggleAllergy } from './allergies'
@@ -15,7 +15,7 @@ import { disablePush, pushConfigured } from './push'
 import { Reminders } from './Reminders'
 import { useTimedValue } from './Toast'
 import { displayName } from './recipeText'
-import { levelOf, SOURCE_LEVELS, withLevel } from './sources'
+import { levelOf, SOURCE_LEVELS, withLevel, type SourceLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
 import { forgetLists, hasUnsent } from './listSync'
@@ -490,18 +490,23 @@ function Sources({ household, onChange }: { household: Household; onChange: () =
         {sources.map((x) => {
           const level = levelOf(weights, x.host)
           return (
-            <li key={x.host} className={`row${level === 'aldrig' ? ' off' : ''}`}>
+            <li key={x.host} className={`row source-row level-${level}`}>
               <span className="source-name">
-                {x.host}
+                <span>{x.host.split('.').map((part, i) => i ? <Fragment key={i}><wbr />.{part}</Fragment> : part)}</span>
                 <small className="row-sub">{x.recipes.toLocaleString('da-DK')} opskrifter</small>
               </span>
-              <div className="toggle" role="group" aria-label={`Hvor tit ${x.host} kommer med`}>
-                {SOURCE_LEVELS.map((l) => (
-                  <button key={l.value} aria-pressed={level === l.value} onClick={() => level !== l.value && save(withLevel(weights, x.host, l.value))}>
-                    {l.label}
-                  </button>
-                ))}
-              </div>
+              <span className="source-level">
+                <select
+                  aria-label={`Hvor tit ${x.host} kommer med`}
+                  value={level}
+                  onChange={(e) => {
+                    const next = e.target.value as SourceLevel
+                    if (next !== level) save(withLevel(weights, x.host, next))
+                  }}
+                >
+                  {SOURCE_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+                </select>
+              </span>
             </li>
           )
         })}
