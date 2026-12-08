@@ -53,6 +53,28 @@ test('C1 C2 B7 Behold keeps a dish through Byt, Nye forslag and Konfigurér', as
   await expect(cardOn(page, today).getByRole('button', { name: `Behold ikke ${shortDate(today)}`, exact: true })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('C1 Behold while Byt is still saving keeps the dish', async ({ page, openApp }) => {
+  const today = await noonToday(page)
+  await openApp()
+  const day = addDays(today, 1)
+  await createPlan(page, { dates: [today, day] })
+  let held = false
+  await page.route('**/rpc/save_plan_dinners', async (route) => {
+    if (!held) {
+      held = true
+      await new Promise((r) => setTimeout(r, 2_000))
+    }
+    await route.continue()
+  })
+  await cardOn(page, day).getByRole('button', { name: `Byt ${shortDate(day)}`, exact: true }).click()
+  await cardOn(page, today).getByRole('button', { name: `Behold ${shortDate(today)}`, exact: true }).click()
+  await settled(page)
+  await page.waitForTimeout(2_500)
+  await reloadPlans(page)
+  await waitForDinners(page, [today, day])
+  await expect(cardOn(page, today).getByRole('button', { name: `Behold ikke ${shortDate(today)}`, exact: true })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('C3 Find selv picks a dish from Opskrifter for a day', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
@@ -308,6 +330,7 @@ test('C15 tonight, after dinner and past days follow the dinner time', async ({ 
   await expect(cardOn(page, today)).not.toHaveClass(/\btonight\b/)
   await expect(cardOn(page, today).getByRole('button', { name: /^Byt / })).toHaveCount(0)
   await expect(cardOn(page, today).getByRole('button', { name: 'Bedøm' })).toBeVisible()
+  await expect(page.locator('.plan-rated')).toHaveText('0 af 1 bedømt')
   await shot('graa efter spisetid')
 
   await page.clock.setFixedTime(copenhagenAt(addDays(today, 1), '12:00'))

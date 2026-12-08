@@ -57,6 +57,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous forstår de samme mængder som listerne, fx 2 net løg.
 - Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
 - Fejlbeskeder fra chatten kalder assistenten Sous.
+- Efter Erstat åbner Lav madplan den nye madplan, ikke den gamle.
+- En vegansk ret på en vegetardag er ikke længere markeret som forkert.
+- Antal bedømte middage tæller aftenens ret med efter spisetid.
+- Huskede vegetardage fylder ikke længere alle valgte aftener i Ny madplan.
+- En beholdt ret mistes ikke, hvis Behold trykkes, mens en anden dag byttes.
 
 ## 0.15.0 - 2026-12-07
 

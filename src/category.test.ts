@@ -56,11 +56,11 @@ describe('dietDiffers', () => {
     expect(dietDiffers('veg', 'vegetarian')).toBe(false)
     expect(dietDiffers('vegan', 'vegan')).toBe(false)
     expect(dietDiffers('pesc', 'fish')).toBe(false)
+    expect(dietDiffers('veg', 'vegan')).toBe(false)
     for (const c of ['pork', 'meat', 'poultry', 'fish', 'vegetarian', 'vegan', 'other'] as const) expect(dietDiffers(undefined, c)).toBe(false)
   })
 
   it('flags a dish whose tag is not the day rule', () => {
-    expect(dietDiffers('veg', 'vegan')).toBe(true)
     expect(dietDiffers('pesc', 'vegetarian')).toBe(true)
     expect(dietDiffers('pesc', 'vegan')).toBe(true)
     expect(dietDiffers('vegan', 'vegetarian')).toBe(true)

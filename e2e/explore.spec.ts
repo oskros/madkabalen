@@ -305,7 +305,6 @@ test('sort: Hurtigst by total time, Navn alphabetically', async ({ page, openApp
 })
 
 test('a vegan dish on a vegetarian day is not marked as breaking it', async ({ page, openApp, shot }) => {
-  test.fail(true, 'dietDiffers compares categories exactly, so a vegan dish on a Vegetardag gets "(vegetardag)"')
   await openApp()
   await draftPlan(page, 2, async (create) => {
     await create.getByRole('button', { name: 'Flere vegetardage' }).click()
