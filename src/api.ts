@@ -5,6 +5,7 @@ import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
+import { cachedSources, type RecipeSource } from './sourceCache'
 import type { ReviewRow } from './reviewRules'
 import { addDays, dayNo } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
@@ -466,8 +467,8 @@ export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ 
   return { recipes: rows, total: rows[0]?.total ?? 0 }
 }
 
-export async function recipeSources(): Promise<{ host: string; recipes: number }[]> {
-  return check(await supabase.rpc('recipe_sources')) as { host: string; recipes: number }[]
+export function recipeSources(): Promise<RecipeSource[]> {
+  return cachedSources(async () => check(await supabase.rpc('recipe_sources')) as RecipeSource[])
 }
 
 export async function includeSuggestions(limit = 16): Promise<{ name: string; in_season: boolean }[]> {

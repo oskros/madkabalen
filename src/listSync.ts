@@ -1,4 +1,5 @@
 import type { ListItem, ShoppingList } from './shoppingLists'
+import { SOURCES_KEY } from './sourceCache'
 
 export type Table = 'shopping_lists' | 'list_items'
 
@@ -93,6 +94,7 @@ export function hasUnsent(storage: Keys & Pick<Storage, 'getItem'> = localStorag
 
 export function forgetLists(storage: Keys & Pick<Storage, 'removeItem'> = localStorage) {
   keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft):/).forEach((k) => storage.removeItem(k))
+  storage.removeItem(SOURCES_KEY)
 }
 
 export function readJson<T>(storage: Pick<Storage, 'getItem'>, key: string, fallback: T): T {
