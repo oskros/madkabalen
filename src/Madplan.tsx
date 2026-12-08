@@ -27,7 +27,7 @@ import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } f
 import { useMinute } from './useRatingPrompts'
 import { chunkRows, defaultStart, dinnerRecipeIds, dinnersText, firstDate, isOpenPlan, isReady, lastDate, planRows, ratedCount } from './plans'
 import { CreateSheet } from './CreateSheet'
-import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type OverviewRow } from './planView'
+import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type OverviewRow } from './planView'
 import { freeDayBefore, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
@@ -42,8 +42,6 @@ import './madplan.css'
 const DIET_DAY_LABEL: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
-
-export type DinnerRequest = { day: number; tab: 'main' | 'side' }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
@@ -103,7 +101,11 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const [sheet, setSheet] = useState<SheetState>(null)
   useEffect(() => {
     if (!openDinner) return
-    setSheet(openDinner)
+    if ('show' in openDinner) showDay(openDinner.show)
+    else {
+      setSheet(openDinner)
+      showDay('rate' in openDinner ? openDinner.rate : openDinner.day)
+    }
     onOpened?.()
   }, [openDinner])
   const rated = useRef(false)
