@@ -1,19 +1,20 @@
 .news-meta { margin: 0 0 6px; color: var(--muted); font-size: 0.88rem; }
-.news-summary { margin: 0 0 16px; font-size: 1.12rem; font-weight: 600; line-height: 1.4; max-width: 38em; }
+.news-summary { margin: 0 0 18px; font-size: 1.12rem; font-weight: 600; line-height: 1.4; max-width: 38em; text-wrap: pretty; }
 .news-section {
   --kind: var(--muted);
-  margin: 0 0 12px; padding: 12px 16px 14px; border-radius: var(--radius-m); background: var(--raised);
+  margin: 0 0 16px; padding: 14px 18px 16px; border-radius: var(--radius-m); background: var(--raised);
   border-left: 4px solid var(--kind); box-shadow: var(--news-shadow);
 }
 @media (prefers-color-scheme: dark) { .news-section { background: color-mix(in srgb, var(--ink) 6%, var(--raised)); } }
 .news-section[data-kind='nyt'] { --kind: var(--kale); }
 .news-section[data-kind='rettet'] { --kind: var(--beet); }
-.news-section h4 { margin: 0 0 8px; font-size: 0.95rem; color: var(--kind); font-weight: 700; }
-.news-section ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; line-height: 1.4; max-width: 38em; }
+.news-section h4 { margin: 0 0 10px; font-size: 0.95rem; color: var(--kind); font-weight: 700; }
+.news-section ul { margin: 0; padding-left: 1.1em; display: grid; gap: 11px; line-height: 1.55; max-width: 40em; }
+.news-section li, .news-gist { text-wrap: pretty; }
 .news-section li::marker { color: var(--kind); }
 .news-release .news-section { box-shadow: none; }
 
-.news-older { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 18px; }
+.news-older { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 18px; }
 .news-older h3 { margin: 0 0 8px; font-size: 1rem; }
 .news-release { border-bottom: 1px solid var(--line); }
 .news-release summary {
@@ -43,3 +44,7 @@
   background: var(--beet-soft); color: var(--beet); font: inherit; font-size: 0.86rem; font-weight: 600; white-space: nowrap;
 }
 .news-pill:hover { background: color-mix(in srgb, var(--beet) 18%, var(--beet-soft)); }
+
+@media (min-width: 760px) {
+  .sheet.news-sheet { width: min(40rem, calc(100vw - 48px)); max-width: none; }
+}

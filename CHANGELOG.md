@@ -18,6 +18,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Infobokse er cremefarvede.
 - Allergier står under Madplan i indstillinger, mellem Kost og Ekskluderede ingredienser.
 - Klokken er større og tydeligere, og antallet af nye notifikationer står på den.
+- Nyheder er bredere og lettere at læse på computer.
 - Kost-knapperne ligner resten af indstillingerne.
 - Infoteksterne for Kost, Allergier og Ekskluderede ingredienser siger det samme.
 - Timeglasset står ved den ret, der skal forberedes, og forberedelsen står øverst i opskriften.
