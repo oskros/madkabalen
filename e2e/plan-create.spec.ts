@@ -130,6 +130,21 @@ test('B6 B8 settings are remembered, includes are not, and a missing include is 
   await again.getByRole('button', { name: 'Annuller' }).click()
 })
 
+test('B6 remembered vegetarian days are capped by the evenings picked', async ({ page, openApp, shot }) => {
+  const today = await noonToday(page)
+  await openApp()
+  await createPlan(page, { dates: [today, addDays(today, 1)], vegDays: 2 })
+  const sheet = await openCreate(page)
+  await pickDates(sheet, [addDays(today, 2)])
+  await openSettings(sheet)
+  const vegDays = sheet.locator('output[aria-label="Vegetardage"]')
+  await expect(vegDays).toHaveText('1')
+  await stripDay(sheet, addDays(today, 3)).click()
+  await shot('husket vegetardag og to aftener')
+  await expect(vegDays).toHaveText('1')
+  await expect(sheet.getByRole('button', { name: 'Flere vegetardage' })).toBeEnabled()
+})
+
 test('B3 a planned evening is replaced only after Erstat', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
@@ -171,7 +186,6 @@ test('B3 a planned evening is replaced only after Erstat', async ({ page, openAp
 })
 
 test('B3 after Erstat the new plan opens', async ({ page, openApp, shot }) => {
-  test.fail(true, 'App bug: after replacing an evening, Lav madplan opens the old plan, which still held that date while saving')
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today, addDays(today, 1)] })
@@ -347,7 +361,6 @@ test('B16 past plans fold away and open to be rated', async ({ page, openApp, sh
 })
 
 test('B9 a vegan dish on a vegetarian day carries no mismatch note', async ({ page, openApp, shot }) => {
-  test.fail(true, 'App bug: dietDiffers treats a vegan dish as not vegetarian, so a vegan dish on a Vegetardag shows "(vegetardag)"')
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today], vegDays: 1 })

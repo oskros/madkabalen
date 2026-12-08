@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
-import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, stripRange } from './plans'
+import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { dinner, plan as planOf } from './testFixtures'
 
@@ -126,5 +126,12 @@ describe('past plan line', () => {
     expect(ratedCount(p)).toEqual({ rated: 1, total: 3 })
     p.dinners[1].side.rating = 3
     expect(ratedCount(p)).toEqual({ rated: 2, total: 3 })
+  })
+
+  it('counts tonight only once it is past dinner time', () => {
+    const p = plan('p', ['2026-11-21', '2026-11-22', '2026-11-23'])
+    p.dinners[0].main!.rating = 4
+    expect(ratedSoFar(p, '2026-11-22', false)).toEqual({ rated: 1, total: 1 })
+    expect(ratedSoFar(p, '2026-11-22', true)).toEqual({ rated: 1, total: 2 })
   })
 })
