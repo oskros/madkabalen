@@ -20,6 +20,7 @@ First run: 2026-12-08, live catalogue, read-only connection. 30,835 recipes, 29,
 | 11 diet facts | 666 | high | Ingredient lines that do not resolve, mostly gastromad.dk and gastromand.dk. |
 | 11b diet groups | 354 | high | **Most important.** Diet rules miss meat or fish in these dishes. |
 | 12 pre-prep | 104 | high | Real: 78 longer than 3 days, 26 notes without minutes. |
+| 13 unmapped lines | 1,477 | exact | Expected 0. The cause behind 11 and 11b: the gastro sites' lines never got aliases. |
 
 ## 01-times: 11
 
@@ -137,3 +138,12 @@ By host: spisbedre.dk 39, aarstiderne.com 17, gastromand.dk 14, skagenfood.dk 8,
 - `hjemmelavet-bacon` (gastromand.dk): 15,120 min (10 days). It is real, but as a dinner it cannot fit a plan.
 - `rabarber-med-chili` (aarstiderne.com): 20,160 min of fermenting.
 - `fisk-i-papir-med-gr-nt` (skagenfood.dk): 7,200 min for pickled apples and onions on a weeknight fish dish. Plans, reminders and the hourglass would ask for this 5 days ahead.
+
+## 13-unmapped-lines: 1,477
+
+Recipes with at least one ingredient line that has no `ingredient_aliases` row; expected 0. Every rule that reads ingredients (food groups, umbrellas, named avoids, vegetarian and pescetarian flags) skips such a line.
+By host: gastromad.dk 773, gastromand.dk 700, madogdrikke.rema1000.dk 2, aarstiderne.com 1, nemlig.com 1. The two gastro sites were scraped on 2026-12-05/07 without mapping their lines.
+
+- `wednesdays-whisky-old-fashioned-elijah-craig` (gastromand.dk): 5 unmapped, e.g. "1 par små cocktail glas".
+- `stifado-2` Stifado (gastromad.dk): 10 unmapped, the beef among them.
+- `b-f-stroganoff-la-gastromand` (gastromand.dk): 7 unmapped.
