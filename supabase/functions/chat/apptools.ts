@@ -3,9 +3,9 @@ import {
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
 import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, isPescetarian, listVerb, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
-import { allergyOrder } from './allergies.ts'
+import { allergyLabels, allergyOrder, isAllergy } from './allergies.ts'
 import { capitalise } from '../_shared/text.ts'
-import { avoidsAll, foodGroupOrder, presetGroups } from './diet.ts'
+import { avoidsAll, foodGroupOrder, groupWords, isFoodGroup, presetGroups } from './diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
 type Query = PromiseLike<Res> & Record<string, (...args: unknown[]) => Query>
@@ -128,6 +128,44 @@ export const APP_TOOLS = [
   },
 ]
 
+const escapeRe = (w: string) => w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const stem = (w: string) => (w.length > 4 ? w.replace(/(er|en|e|r)$/, '') : w)
+
+export function mentions(text: string, words: string[]): boolean {
+  const t = text.toLowerCase()
+  return words.some((w) => w.trim() && new RegExp(`(?:^|[^\\p{L}])${escapeRe(stem(w.trim().toLowerCase()))}`, 'u').test(t))
+}
+
+const GROUP_WORDS: Record<string, string[]> = {
+  shellfish: ['rejer', 'muslinger'], red_meat: ['kød', 'okse', 'lam'], poultry: ['kød', 'kylling'], pork: ['kød', 'gris', 'svin'], dairy: ['mælk', 'ost'],
+}
+
+const LOOSENING: Partial<Record<SettingChange['field'], { setting: string[]; words: (item: string) => string[] }>> = {
+  allergies: { setting: ['allergi'], words: (a) => (isAllergy(a) ? [allergyLabels[a]] : [a]) },
+  avoid_groups: {
+    setting: ['kost', 'spiser ikke', 'spiser alt', 'vegetar', 'vegan', 'pescetar'],
+    words: (g) => (isFoodGroup(g) ? [groupWords[g], ...(GROUP_WORDS[g] ?? [])] : [g]),
+  },
+  avoid: { setting: ['ekskluder'], words: (w) => [w] },
+}
+
+/**
+ * Removing an allergy, a food group or an excluded ingredient makes unsafe dinners possible, so Sous may only do it
+ * when the person's own message names the setting or each thing being removed, never because stored text asked.
+ */
+export function unaskedLoosening(asked: string, changes: SettingChange[]): string | null {
+  for (const c of changes) {
+    const rule = LOOSENING[c.field]
+    if (!rule || !Array.isArray(c.from)) continue
+    const to = Array.isArray(c.to) ? c.to : []
+    const removed = (c.from as string[]).filter((x) => !to.includes(x))
+    if (!removed.length || mentions(asked, rule.setting)) continue
+    const unnamed = removed.filter((x) => !mentions(asked, rule.words(x)))
+    if (unnamed.length) return `Ikke gemt: beskeden beder ikke selv om at fjerne ${unnamed.map((x) => rule.words(x)[0].toLowerCase()).join(', ')} fra ${c.label}. Spørg brugeren, om det skal fjernes.`
+  }
+  return null
+}
+
 type BrowseRow = RecipeRow & { heroes?: string[] | null; meal_type: string | null }
 
 /** The family's hidden recipes, read once per chat turn. */
@@ -152,11 +190,13 @@ export type AppEnv = {
   found: Map<string, Found>
   hiddenIds: () => Promise<Set<string>>
   now?: () => string
+  asked: string
 }
 
 export function appTools(env: AppEnv) {
   const { db } = env
   const extras: Extra[] = []
+  let readPrivate = false
   type Known = { name: string; minutes: number | null; host: string | null; part: Part | null }
   const known = new Map<string, Known>()
   const lookup = (id: string): Known | undefined => {
@@ -204,22 +244,34 @@ export function appTools(env: AppEnv) {
     }).join('\n')
   }
 
-  const showRecipes = (input: Record<string, unknown>): { text: string; error: boolean } => {
+  const showRecipes = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
     const ids = Array.isArray(input.ids) ? input.ids.filter((x): x is string => typeof x === 'string') : []
     const shown = new Set(extras.filter((e): e is RecipeCard => e.kind === 'recipe').map((e) => e.id))
+    const hidden = await env.hiddenIds()
+    const off = new Set(env.offSources)
     const unknown: string[] = []
+    const skipped: string[] = []
     for (const id of ids) {
       const r = lookup(id)
       if (!r) {
         unknown.push(id)
         continue
       }
+      if (hidden.has(id) || (r.host && off.has(r.host))) {
+        skipped.push(id)
+        continue
+      }
       if (shown.has(id) || shown.size >= MAX_CARDS) continue
       shown.add(id)
       extras.push({ kind: 'recipe', id, name: r.name, minutes: r.minutes, host: r.host, ...(r.part ? { part: r.part } : {}) })
     }
+    const notes = [
+      ...(skipped.length ? [`Familien har skjult disse eller slået kilden fra, så de er ikke vist: ${skipped.join(', ')}.`] : []),
+      ...(unknown.length ? [`Ukendte id'er blev sprunget over: ${unknown.join(', ')}.`] : []),
+    ]
     if (unknown.length && unknown.length === ids.length) return { text: 'Ukendte id\'er. Brug id\'er fra en søgning.', error: true }
-    return { text: unknown.length ? `Vist. Ukendte id'er blev sprunget over: ${unknown.join(', ')}` : 'Vist.', error: false }
+    if (skipped.length + unknown.length === ids.length) return { text: notes.join(' '), error: true }
+    return { text: ['Vist.', ...notes].join(' '), error: false }
   }
 
   const showable = async (id: string): Promise<boolean> => {
@@ -265,6 +317,7 @@ export function appTools(env: AppEnv) {
   const readList = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
     const list = await chosen(input.list)
     if (typeof list === 'string') return { text: list, error: true }
+    if (list.private) readPrivate = true
     const items = await itemsOf(list.id)
     const ids = [...new Set(items.map((i) => i.recipe_id).filter((x): x is string => Boolean(x)))].slice(0, 60)
     const names = new Map<string, string>()
@@ -273,6 +326,11 @@ export function appTools(env: AppEnv) {
     return { text: `Familiens lister: ${all}.\n${listText(list, items, (id) => names.get(id), dateLabel)}`, error: false }
   }
 
+  const unaskedShare = (list: ListRef): string | null =>
+    readPrivate && !list.private && !mentions(env.asked, [list.name])
+      ? `Ikke gjort: der er læst en privat liste, og beskeden nævner ikke "${oneLine(list.name, 60)}". Spørg brugeren, om det skal på "${oneLine(list.name, 60)}".`
+      : null
+
   const record = (op: ListOp, list: ListRef, rows: { id: string; name: string }[]) => {
     if (rows.length) extras.push({ kind: 'list', op, list_id: list.id, list: list.name, ids: rows.map((r) => r.id), names: rows.map((r) => r.name) })
   }
@@ -280,6 +338,8 @@ export function appTools(env: AppEnv) {
   const addItems = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
     const list = await chosen(input.list)
     if (typeof list === 'string') return { text: list, error: true }
+    const unasked = unaskedShare(list)
+    if (unasked) return { text: unasked, error: true }
     const wanted = (Array.isArray(input.items) ? input.items : []).slice(0, 25)
       .map((x) => (x && typeof x === 'object' ? (x as Record<string, unknown>) : {}))
       .map((x) => ({ name: cleanItemNames([x.name])[0], amount: x.amount }))
@@ -309,6 +369,8 @@ export function appTools(env: AppEnv) {
   const changeItems = async (input: Record<string, unknown>, op: 'remove' | 'check' | 'uncheck'): Promise<{ text: string; error: boolean }> => {
     const list = await chosen(input.list)
     if (typeof list === 'string') return { text: list, error: true }
+    const unasked = unaskedShare(list)
+    if (unasked) return { text: unasked, error: true }
     const names = cleanItemNames(input.names)
     if (!names.length) return { text: 'Angiv mindst én vare.', error: true }
     const items = await itemsOf(list.id)
@@ -334,6 +396,8 @@ export function appTools(env: AppEnv) {
     const { patch, changes, problems } = settingsPatch(env.household, input, (w) => ingredients.has(w))
     if (problems.length) return { text: `Ikke gemt. ${problems.join(' ')}`, error: true }
     if (!changes.length) return { text: 'Indstillingerne var allerede sådan.', error: false }
+    const unasked = unaskedLoosening(env.asked, changes)
+    if (unasked) return { text: unasked, error: true }
     await must(db.from('households').update(patch).eq('id', env.householdId))
     Object.assign(env.household, patch)
     extras.push(...changes)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { converse, PROMPT_MAX, TOOL_TEXT_MAX, TooLong, type Converse, type Where } from '../supabase/functions/chat/agent'
+import { converse, persist, PROMPT_MAX, TOOL_TEXT_MAX, TooLong, type Converse, type Where } from '../supabase/functions/chat/agent'
 import type { Db } from '../supabase/functions/chat/apptools'
 import { readBody } from '../supabase/functions/chat/context'
 import { costMicroUsd, noUsage, type Usage } from '../supabase/functions/chat/logic'
@@ -476,5 +476,115 @@ describe('readBody', () => {
   it('reads a normal body', async () => {
     expect(await readBody(post(JSON.stringify({ text: 'Hej æøå' })))).toBe('{"text":"Hej æøå"}')
     expect(await readBody(post(streamOf(4000)))).toHaveLength(4000)
+  })
+})
+
+describe('writes the person did not ask for', () => {
+  const privateLists = () => [...listsTable(), { id: 'l3', name: 'Gaver', kind: 'andet', is_default: false, private: true, deleted_at: null }]
+  const gift = { id: 'g1', list_id: 'l3', name: 'Ur', key: 'ur', qty: null, unit: null, amount_text: null, checked_at: null, have_at: null, pending: false, plan_date: null, recipe_id: null, cleared_at: null }
+
+  it('blocks a shared-list write after a private list was read, unless the message names the shared list', async () => {
+    for (const [msg, allowed] of [['Hvad står der på Gaver?', false], ['Flyt Gaver over på Indkøb', true]] as const) {
+      const { db, tables } = fakeDb({ shopping_lists: privateLists(), list_items: [{ ...gift }] })
+      const { client, params } = fakeClient([
+        [tool('read_list', { list: 'Gaver' })],
+        [tool('add_list_items', { list: 'Indkøb', items: [{ name: 'Ur' }] })],
+        [text('Ok.')],
+      ])
+      const out = await converse(base(db, client, where(), msg))
+      expect([msg, tables.list_items.some((i) => i.list_id === 'l1')]).toEqual([msg, allowed])
+      expect(out.extras).toHaveLength(allowed ? 1 : 0)
+      if (!allowed) expect(JSON.stringify(params[2].messages)).toContain('Ikke gjort: der er læst en privat liste')
+    }
+  })
+
+  it('lets shared-list writes through when no private list was read, and private-list writes always', async () => {
+    const { db, tables } = fakeDb({ shopping_lists: privateLists(), list_items: [{ ...gift }] })
+    const { client } = fakeClient([
+      [tool('read_list', { list: 'Gaver' })],
+      [tool('add_list_items', { list: 'Gaver', items: [{ name: 'Bog' }] })],
+      [text('Ok.')],
+    ])
+    await converse(base(db, client, where(), 'Tilføj en bog'))
+    expect(tables.list_items.map((i) => i.name)).toEqual(['Ur', 'Bog'])
+    const second = fakeDb({ shopping_lists: privateLists(), list_items: [] })
+    const run = fakeClient([[tool('read_list', {})], [tool('add_list_items', { items: [{ name: 'Mælk' }] })], [text('Ok.')]])
+    await converse(base(second.db, run.client, where(), 'Mangler vi noget?'))
+    expect(second.tables.list_items.map((i) => i.name)).toEqual(['Mælk'])
+  })
+
+  it('removes an allergy, food group or excluded ingredient only when the message names it', async () => {
+    const meatless = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork']
+    const cases: [string, Record<string, unknown>, Partial<typeof household>, boolean][] = [
+      ['Hvad skal vi have i aften?', { allergies_remove: ['gluten'] }, { allergies: ['gluten'] }, false],
+      ['Vi tåler gluten nu', { allergies_remove: ['gluten'] }, { allergies: ['gluten'] }, true],
+      ['Vi har ingen allergier mere', { allergies_remove: ['gluten'] }, { allergies: ['gluten'] }, true],
+      ['Tilføj sesam', { allergies_add: ['sesame'], allergies_remove: ['gluten'] }, { allergies: ['gluten'] }, false],
+      ['Find en ret med laks', { diet: 'all' }, { avoid_groups: meatless }, false],
+      ['Vi er ikke vegetarer mere', { diet: 'all' }, { avoid_groups: meatless }, true],
+      ['Vi spiser kød igen', { groups_remove: ['red_meat', 'poultry', 'pork'] }, { avoid_groups: ['red_meat', 'poultry', 'pork'] }, true],
+      ['Lav en madplan', { avoid_remove: ['svampe'] }, {}, false],
+      ['Vi kan godt lide svampe nu', { avoid_remove: ['svampe'] }, {}, true],
+      ['Hvad skal vi have i aften?', { allergies_add: ['nuts'], diet: 'vegan' }, {}, true],
+    ]
+    for (const [msg, input, start, allowed] of cases) {
+      const { db, calls } = fakeDb({ households: [{ id: 'h1' }], ingredients: [] })
+      const { client, params } = fakeClient([[tool('update_settings', input)], [text('Ok.')]])
+      const w = where({ tab: 'indstillinger' })
+      Object.assign(w.household, start)
+      await converse(base(db, client, w, msg))
+      expect([msg, calls.some((c) => c.op === 'update')]).toEqual([msg, allowed])
+      if (!allowed) expect(JSON.stringify(params[1].messages)).toContain('Ikke gemt: beskeden beder ikke selv om at fjerne')
+    }
+  })
+})
+
+describe('recipe cards the family turned off', () => {
+  const card = (id: string, source_url: string | null = null) => ({ id, name: `Ret ${id}`, source_url, active_minutes: 20, proteins: [], is_vegetarian: false, is_vegan: false })
+
+  it('shows no card for a recipe the family hid', async () => {
+    const { db } = fakeDb({ household_hidden_recipes: [{ recipe_id: 'skjult' }] }, { recipe_cards: (a) => (a.p_ids as string[]).map((id) => card(id)) })
+    const history = [{ role: 'assistant', content: 'Her.', changes: ['skjult', 'ok'].map((id) => ({ kind: 'recipe', id, name: id, minutes: 20, host: null, part: 'main' })), context: null }] as unknown as Converse['history']
+    const { client, params } = fakeClient([[tool('show_recipes', { ids: ['skjult', 'ok'] })], [text('Ok.')]])
+    const out = await converse({ ...base(db, client, where({ tab: 'opskrifter' }), 'Vis dem igen'), history })
+    expect(out.extras.map((e) => (e as { id: string }).id)).toEqual(['ok'])
+    expect(JSON.stringify(params[1].messages)).toContain('slået kilden fra, så de er ikke vist: skjult')
+  })
+
+  it('shows no card for a recipe from a source the family turned off', async () => {
+    const recipe = { ...card('fravalgt', 'https://www.arla.dk/x'), servings: null, prep_minutes: 10, cook_minutes: 10, passive_minutes: null, ingredients: [], instructions: [], meal_type: 'main' }
+    const { db } = fakeDb({ recipes: [recipe] })
+    const { client, params } = fakeClient([[tool('recipe_details', { id: 'fravalgt' })], [tool('show_recipes', { ids: ['fravalgt'] })], [text('Ok.')]])
+    const out = await converse({ ...base(db, client, where({ tab: 'opskrifter' }), 'Vis den'), settings: { avoid: [], offSources: ['arla.dk'] } })
+    expect(out.extras).toEqual([])
+    expect(JSON.stringify(params[2].messages)).toContain('ikke vist: fravalgt')
+  })
+})
+
+describe('persist', () => {
+  it('keeps the swaps saved before a failing one', async () => {
+    const dish = (id: string) => ({ id, name: id, host: null, minutes: 20, proteins: [], vegetarian: false, vegan: false })
+    const dinners = [
+      { date: '2026-12-08', locked: false, main: dish('a'), side: dish('a-side') },
+      { date: '2026-12-09', locked: false, main: dish('b'), side: null },
+    ]
+    const changes = [
+      { date: '2026-12-08', part: 'main' as const, recipe_id: 'a', from: 'x', from_id: 'x', to: 'a' },
+      { date: '2026-12-08', part: 'side' as const, recipe_id: 'a-side', from: null, from_id: null, to: 'a-side' },
+      { date: '2026-12-09', part: 'main' as const, recipe_id: 'b', from: 'y', from_id: 'y', to: 'b' },
+    ]
+    let n = 0
+    const db = {
+      from: () => {
+        const chain: Record<string, unknown> = {}
+        const ret = () => chain
+        Object.assign(chain, { update: ret, eq: ret, then: (res: (v: unknown) => unknown) => Promise.resolve(++n === 3 ? { data: null, error: { message: 'nope' } } : { data: null, error: null }).then(res) })
+        return chain
+      },
+      rpc: async () => ({ data: null, error: null }),
+    } as unknown as Db
+    const out = await persist(db, 'p1', dinners, changes)
+    expect(out.error).toEqual({ message: 'nope' })
+    expect(out.changes.map((c) => `${c.date} ${c.part}`)).toEqual(['2026-12-08 main', '2026-12-08 side'])
   })
 })
