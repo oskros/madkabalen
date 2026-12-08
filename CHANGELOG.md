@@ -23,6 +23,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
 - Sous-knappen er let hævet i stedet for at have et gult skær.
 - Infobokse er cremefarvede.
+- Fravalg dækker alle slags: kylling fanger kyllingebryst, svampe fanger kejserhat.
+- "Salt og peber" giver både salt og peber på indkøbslisten.
+- Frisk timian, rosmarin, oregano og merian står under frugt og grønt.
 - Lister som Julegaver har ikon i toppen, luftigere rækker og hjælp, når de er tomme.
 - På computer står siderne i en smallere midterkolonne, med klokke og knapper ud for kanten.
 - Klokken ligner en knap.

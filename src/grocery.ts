@@ -10,6 +10,8 @@ export type Line = {
   quantity_basis: string | null
   recipe_servings: string | null
   list_name?: string | null
+  /** Another ingredient the same recipe line names ("salt og peber"): listed without an amount. */
+  extra?: boolean
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }
@@ -132,8 +134,6 @@ export function formatQty(qty: number): string {
 }
 
 export type Amount = { qty: number | null; unit: string | null }
-// One ingredient name covers both the dried spice and the fresh herb; only a recipe that asks for it fresh sends it to the produce aisle.
-const DRIED_OR_FRESH = new Set(['timian', 'rosmarin', 'oregano', 'merian'])
 
 export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; lines: string[] }
 
@@ -295,14 +295,19 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   const groupMembers = new Map<string, Set<string>>()
   const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
-    const sorted = [...recipeLines].sort((a, b) => a.ingredient_index - b.ingredient_index)
+    const sorted = [...recipeLines].filter((l) => !l.extra).sort((a, b) => a.ingredient_index - b.ingredient_index)
     const variant = isVariantRecipe(sorted)
-    const kept = variant ? pickServingVariants(sorted, servings) : sorted
+    const picked = variant ? pickServingVariants(sorted, servings) : sorted
+    const keptIndex = new Set(picked.map((l) => l.ingredient_index))
+    const kept = [...picked, ...recipeLines.filter((l) => l.extra && keptIndex.has(l.ingredient_index))]
     const factor = variant ? 1 : servings / recipeServings(sorted[0].recipe_servings)
     for (const l of kept) {
       let amount: Amount
       let itemText: string
-      if (l.parsed_item && !variant) {
+      if (l.extra) {
+        amount = { qty: null, unit: null }
+        itemText = l.parsed_item ?? ''
+      } else if (l.parsed_item && !variant) {
         const q = l.parsed_quantity === null || Number(l.parsed_quantity) === 0 ? null : Number(l.parsed_quantity)
         amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: l.parsed_unit ? UNITS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null }
         itemText = l.parsed_item
@@ -351,7 +356,6 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
       if (day && !item.days.includes(day)) item.days.push(day)
       item.lines.push(l.raw)
-      if (DRIED_OR_FRESH.has(name) && /\b(frisk|kvist)/i.test(l.raw)) item.category = 'vegetable'
       items.set(name, item)
     }
   }
