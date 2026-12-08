@@ -1,0 +1,257 @@
+import type { BrowserContext, Locator, Page } from '@playwright/test'
+import { expect, test } from './fixtures'
+import { wipe } from './accounts'
+import { observe } from './observe'
+
+test.beforeAll(wipe)
+
+const LOCAL_ONLY = /^Loading the image 'http:\/\/localhost:\d+\/.*violates the following Content Security Policy directive/
+
+function consoleErrors(page: Page) {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  page.on('console', (m) => {
+    if (m.type() === 'error' && !LOCAL_ONLY.test(m.text())) errors.push(`console: ${m.text()}`)
+  })
+  return errors
+}
+
+const tabs = (page: Page) => page.locator('nav.tabs')
+const tab = (page: Page, name: string) => tabs(page).getByRole('link', { name, exact: true })
+const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name })
+
+async function openList(page: Page, name: string) {
+  await tab(page, 'Lister').click()
+  const all = page.getByRole('button', { name: 'Alle lister' })
+  const card = page.locator('.list-card-open', { hasText: name }).first()
+  await expect(all.or(card)).toBeVisible()
+  if (await all.isVisible()) await all.click()
+  await expect(heading(page, 'Lister')).toBeVisible()
+  await page.locator('.list-card-open', { hasText: name }).first().click()
+  await expect(heading(page, name)).toBeVisible()
+  expect(new URL(page.url()).hash).toMatch(/^#lister\/[\w-]+$/)
+}
+
+async function tabUntilFocused(page: Page, target: Locator, max = 60) {
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return
+    await page.keyboard.press('Tab')
+  }
+  throw new Error('Tab never reached the element')
+}
+
+test('tab bar marks the open tab and shows names and brand on desktop', async ({ page, openApp, shot }, info) => {
+  await openApp()
+  await expect(tabs(page).getByRole('link')).toHaveCount(4)
+  await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
+  const wide = (info.project.use.viewport?.width ?? 0) >= 900
+  const labels = page.locator('nav.tabs .tab-label')
+  const brand = page.locator('.bar-brand')
+  if (wide) {
+    await expect(labels.first()).toBeVisible()
+    await expect(brand).toBeVisible()
+    await expect(brand).toContainText('Madplan')
+  }
+  const box = await page.locator('.bar').boundingBox()
+  const vp = page.viewportSize()!
+  observe('tab bar', [{ wide, box, viewport: vp, labelsVisible: await labels.first().isVisible() }])
+  if (wide) expect(box!.x).toBeLessThan(vp.width / 2)
+  else expect(box!.y + box!.height).toBeGreaterThan(vp.height - 120)
+  await shot('tab bar')
+
+  const metas = await page.locator('meta[name="theme-color"]').evaluateAll((els) => els.map((e) => ({ content: e.getAttribute('content'), media: e.getAttribute('media') })))
+  observe('theme-color meta', metas)
+  expect(metas).toEqual(expect.arrayContaining([
+    expect.objectContaining({ media: '(prefers-color-scheme: light)' }),
+    expect.objectContaining({ media: '(prefers-color-scheme: dark)' }),
+  ]))
+})
+
+test('each tab reopens its last page and tapping the open tab goes to its start', async ({ page, openApp, shot }) => {
+  await openApp()
+  await openList(page, 'Indkøb')
+  await shot('list open')
+
+  const listHash = new URL(page.url()).hash
+
+  await tab(page, 'Opskrifter').click()
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+  await expect(tab(page, 'Lister')).toHaveAttribute('href', listHash)
+  await tab(page, 'Lister').click()
+  await expect(heading(page, 'Indkøb')).toBeVisible()
+  expect(new URL(page.url()).hash).toBe(listHash)
+  await shot('list reopened')
+
+  await expect(tab(page, 'Lister')).toHaveAttribute('href', '#lister')
+  await tab(page, 'Lister').click()
+  await expect.poll(() => new URL(page.url()).hash).toBe('#lister')
+  await shot('lists start')
+})
+
+test('reload keeps the open page', async ({ page, openApp, shot }) => {
+  await openApp()
+  await openList(page, 'Indkøb')
+  const hash = new URL(page.url()).hash
+  await page.reload()
+  await expect(heading(page, 'Indkøb')).toBeVisible()
+  expect(new URL(page.url()).hash).toBe(hash)
+  await expect(tab(page, 'Lister')).toHaveAttribute('aria-current', 'page')
+  await shot('after reload')
+})
+
+test('browser back closes a sheet or Sous before leaving the page', async ({ page, openApp, shot }) => {
+  await openApp()
+  await tab(page, 'Opskrifter').click()
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+  await page.locator('.recipe-card').first().click()
+  const sheet = page.locator('.recipe-sheet[role="dialog"]')
+  await expect(sheet).toBeVisible()
+  await shot('recipe sheet')
+  await page.goBack()
+  await expect(sheet).toBeHidden()
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+  await shot('sheet closed by back')
+
+  await page.getByRole('button', { name: 'Spørg Sous' }).click()
+  const sous = page.getByRole('dialog', { name: 'Sous' })
+  await expect(sous).toBeVisible()
+  await page.goBack()
+  await expect(sous).toBeHidden()
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+
+  await page.goBack()
+  await expect(heading(page, /^Madplan(er)?$/)).toBeVisible()
+  await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
+  await shot('back to previous tab')
+})
+
+test('keyboard alone moves between tabs and closes sheets with Escape', async ({ page, openApp, shot }) => {
+  await openApp()
+  await page.locator('body').click({ position: { x: 1, y: 1 } })
+
+  await tabUntilFocused(page, tab(page, 'Lister'))
+  const outline = await tab(page, 'Lister').evaluate((el) => getComputedStyle(el).outlineStyle)
+  observe('focus outline on tab link', [{ outline }])
+  expect(outline).not.toBe('none')
+  await shot('focus on Lister')
+  await page.keyboard.press('Enter')
+  await expect(heading(page, 'Indkøb')).toBeVisible()
+  await tabUntilFocused(page, page.getByRole('button', { name: 'Alle lister' }))
+  await page.keyboard.press('Enter')
+  await expect(heading(page, 'Lister')).toBeVisible()
+  await tabUntilFocused(page, page.locator('.list-card-open', { hasText: 'Indkøb' }).first())
+  await page.keyboard.press('Enter')
+  await expect(heading(page, 'Indkøb')).toBeVisible()
+  await shot('list by keyboard')
+
+  await tabUntilFocused(page, tab(page, 'Madplan'))
+  await page.keyboard.press('Enter')
+  await expect(heading(page, /^Madplan(er)?$/)).toBeVisible()
+  const create = page.getByRole('button', { name: /^Ny madplan/ }).first()
+  await tabUntilFocused(page, create)
+  await page.keyboard.press('Enter')
+  const createSheet = page.getByRole('dialog', { name: 'Ny madplan' })
+  await expect(createSheet).toBeVisible()
+  await shot('create sheet by keyboard')
+  await page.keyboard.press('Escape')
+  await expect(createSheet).toBeHidden()
+
+  const sousButton = page.getByRole('button', { name: 'Spørg Sous' })
+  await tabUntilFocused(page, sousButton)
+  await page.keyboard.press('Enter')
+  const sous = page.getByRole('dialog', { name: 'Sous' })
+  await expect(sous).toBeVisible()
+  await shot('Sous by keyboard')
+  await page.keyboard.press('Escape')
+  await expect(sous).toBeHidden()
+
+  await tabUntilFocused(page, tab(page, 'Opskrifter'))
+  await page.keyboard.press('Enter')
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+  await tabUntilFocused(page, page.locator('.recipe-card').first(), 120)
+  await page.keyboard.press('Enter')
+  const sheet = page.locator('.recipe-sheet[role="dialog"]')
+  await expect(sheet).toBeVisible()
+  await shot('recipe by keyboard')
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+})
+
+test('Lister shows Offline while the network is gone and clears it after', async ({ page, context, openApp, shot }) => {
+  await openApp()
+  await openList(page, 'Indkøb')
+  const status = page.getByRole('status').filter({ hasText: /Offline|Gemmer|Forbinder/ })
+  await expect(status).toHaveCount(0)
+
+  await context.setOffline(true)
+  await expect(page.getByRole('button', { name: /^Offline/ })).toBeVisible()
+  await shot('offline')
+  observe('offline status', [await page.locator('.sync-status').innerText()])
+
+  await context.setOffline(false)
+  await expect(page.getByRole('button', { name: /^Offline/ })).toBeHidden({ timeout: 20_000 })
+  await shot('back online')
+})
+
+async function reloadOffline(page: Page, context: BrowserContext) {
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready
+  })
+  await page.reload()
+  await expect(tabs(page)).toBeVisible()
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true)
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.locator('#root')).not.toBeEmpty()
+}
+
+test('the service worker serves the app offline', async ({ page, context, openApp, shot }) => {
+  await openApp()
+  await reloadOffline(page, context)
+  const shown = await page.locator('main').first().innerText()
+  observe('offline reload', [{ shown: shown.slice(0, 400) }])
+  await shot('offline reload')
+  await context.setOffline(false)
+})
+
+test('the app is usable after an offline reload', async ({ page, context, openApp, shot }) => {
+  test.fail(true, 'App bug: reloading offline shows "Kunne ikke hente familien. Prøv igen." instead of the app with its cached lists')
+  await openApp()
+  await reloadOffline(page, context)
+  await expect(tabs(page)).toBeVisible()
+  await shot('usable offline')
+  await context.setOffline(false)
+})
+
+test('the app renders nothing inside a frame', async ({ browser }, info) => {
+  const context = await browser.newContext({ baseURL: info.project.use.baseURL, storageState: info.project.use.storageState as string })
+  const page = await context.newPage()
+  await page.setContent(`<iframe src="${info.project.use.baseURL}" style="width:400px;height:600px"></iframe>`)
+  const frame = page.frameLocator('iframe')
+  await page.waitForTimeout(3000)
+  const tabsInFrame = await frame.locator('nav.tabs').count().catch(() => 0)
+  const rootChildren = await frame.locator('#root > *').count().catch(() => 0)
+  observe('framed', [{ tabsInFrame, rootChildren }])
+  expect(tabsInFrame).toBe(0)
+  expect(rootChildren).toBe(0)
+  await context.close()
+})
+
+test('a walk through every tab, sheet and Sous logs no console errors', async ({ page, openApp, shot }) => {
+  const errors = consoleErrors(page)
+  await openApp()
+  for (const name of ['Lister', 'Opskrifter', 'Indstillinger', 'Madplan']) {
+    await tab(page, name).click()
+    await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
+  }
+  await page.getByRole('button', { name: 'Spørg Sous' }).click()
+  await expect(page.getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()
+  await page.getByRole('dialog', { name: 'Sous' }).getByRole('button', { name: 'Luk' }).click()
+  await tab(page, 'Opskrifter').click()
+  await page.locator('.recipe-card').first().click()
+  await expect(page.locator('.recipe-sheet[role="dialog"]')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await shot('walk done')
+  observe('console errors', errors)
+  expect(errors).toEqual([])
+})
