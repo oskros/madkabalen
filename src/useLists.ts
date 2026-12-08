@@ -6,6 +6,7 @@ import { mergePatches, newList, parseInput, planLines, reconcile, releasablePend
 import type { Item } from './grocery'
 import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
+import { DbError, userMessage } from './errors'
 import { capitalise } from './text'
 import { isReady } from './plans'
 import { LATE_MS, retryDelay, syncState } from './syncStatus'
@@ -76,19 +77,19 @@ export function useLists(householdId: string, userId: string) {
   const load = useCallback(async (): Promise<boolean> => {
     try {
       const { error: e } = await supabase.rpc('ensure_default_list')
-      if (e) throw new Error(e.message)
+      if (e) throw new DbError(e.message, e.code)
       const lists = await supabase.from('shopping_lists').select(LIST_COLS).is('deleted_at', null).order('position')
-      if (lists.error) throw new Error(lists.error.message)
+      if (lists.error) throw new DbError(lists.error.message, lists.error.code)
       const ids = (lists.data as ShoppingList[]).map((l) => l.id)
       const items = await supabase.from('list_items').select('*').in('list_id', ids).is('cleared_at', null)
-      if (items.error) throw new Error(items.error.message)
+      if (items.error) throw new DbError(items.error.message, items.error.code)
       setServer({ lists: lists.data as ShoppingList[], items: items.data as ListItem[] })
       setLoaded(true)
       setError(null)
       setOnline(true)
       return true
     } catch (e) {
-      if (!isNetworkError(String(e), navigator.onLine)) setError(String(e))
+      if (!isNetworkError(String(e), navigator.onLine)) setError(userMessage(e))
       return false
     }
   }, [])

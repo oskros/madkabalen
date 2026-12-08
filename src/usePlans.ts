@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import * as api from './api'
+import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
@@ -8,6 +9,7 @@ import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, dinnerRecipeIds, sortPlans, sortDinners } from './plans'
 import { supabase } from './supabase'
+import { cachedOrFetch, plansKey } from './offlineStart'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 
 const CONTEXT_DAYS = 14
@@ -48,16 +50,16 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   const load = useCallback(async () => {
-    const loadedPlans = sortPlans(await api.loadPlans(addDays(todayIn(), -CONTEXT_DAYS))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
+    const loadedPlans = sortPlans(await cachedOrFetch(plansKey(userId), () => api.loadPlans(addDays(todayIn(), -CONTEXT_DAYS)))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
     for (const p of loadedPlans) remember(p.dinners)
     plansRef.current = loadedPlans
     setPlans(loadedPlans)
     setLoaded(true)
-  }, [groups.join('|')])
+  }, [userId, groups.join('|')])
 
   useEffect(() => {
     load().catch((e) => {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
       setLoaded(true)
     })
   }, [load])
@@ -71,8 +73,10 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       .channel(`user:${userId}:plans`, { config: { private: true } })
       .on('broadcast', { event: 'change' }, reloadIfRemote)
     supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe())
+    window.addEventListener('online', reloadIfRemote)
     return () => {
       live = false
+      window.removeEventListener('online', reloadIfRemote)
       supabase.removeChannel(channel)
     }
   }, [userId, load])
@@ -101,7 +105,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       await fn()
       return true
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
       return false
     } finally {
       setBusy(false)
@@ -320,7 +324,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     try {
       await api.saveFreezer(planId, keys)
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e))
+      setError(userMessage(e))
       await load().catch(() => {})
     }
   }

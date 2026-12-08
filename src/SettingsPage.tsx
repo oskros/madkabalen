@@ -50,8 +50,8 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [typed, setTyped] = useState('')
-  const [adults, setAdults] = useState(household.adults)
-  const [ages, setAges] = useState<number[]>(household.child_ages)
+  const [adults, setAdults] = useSynced(household.adults)
+  const [ages, setAges] = useSynced<number[]>(household.child_ages)
   const savePeople = async (a: number, kids: number[]) => {
     setAdults(a)
     setAges(kids)
@@ -313,10 +313,20 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
   )
 }
 
+function useSynced<T>(value: T) {
+  const [local, setLocal] = useState(value)
+  const [seen, setSeen] = useState(value)
+  if (JSON.stringify(seen) !== JSON.stringify(value)) {
+    setSeen(value)
+    setLocal(value)
+  }
+  return [local, setLocal] as const
+}
+
 type Saved = 'avoid_groups' | 'avoid' | 'allergies' | 'frozen_fish' | 'source_weights' | 'dinner_time'
 
 function useHouseholdField<K extends Saved>(household: Household, key: K, onChange: () => void) {
-  const [value, setValue] = useState<Household[K]>(household[key])
+  const [value, setValue] = useSynced<Household[K]>(household[key])
   const [failed, setFailed] = useState(false)
   const save = async (next: Household[K]) => {
     const before = value

@@ -55,6 +55,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous forstår de samme mængder som listerne, fx 2 net løg.
 - Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
 - Fejlbeskeder fra chatten kalder assistenten Sous.
+- Appen åbner uden net med madplan og lister fra sidst.
+- Fejl vises på dansk, og Opskrifter prøver igen, hvis søgningen tager for lang tid.
+- Chat med Sous slået til eller fra lige efter åbning bliver ved.
+- Indstillinger viser straks et tidspunkt, Sous har ændret.
 
 ## 0.15.0 - 2026-12-07
 
