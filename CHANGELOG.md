@@ -32,6 +32,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous vælger tilbehør efter samme kostregler som madplanen.
 
 ### Rettet
+- Kortet for i aften beholder farven for rettens type.
 - Tastaturet skjuler ikke længere forslag.
 - Nye forslag fejler ikke, når familien har mange madplaner.
 - Browserens topbjælke har samme farve som appen i lys tilstand.
