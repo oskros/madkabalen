@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from 'react'
+import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
 import { ALLERGIES, toggleAllergy } from './allergies'
@@ -12,11 +12,11 @@ import './household.css'
 import { LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
-import { disablePush, pushConfigured } from './push'
+import { disablePush, pushConfigured, pushState, type PushState } from './push'
 import { Reminders } from './Reminders'
 import { useTimedValue } from './Toast'
 import { displayName } from './recipeText'
-import { levelOf, SOURCE_LEVELS, withLevel, type SourceLevel } from './sources'
+import { levelAt, levelOf, levelStep, nudgeLevel, SOURCE_LEVELS, withLevel, type SourceLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
 import { forgetLists, hasUnsent } from './listSync'
@@ -24,6 +24,10 @@ import { inviteLink } from './invite'
 import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from '../supabase/functions/chat/context'
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
+import { useWide } from './media'
+import { settingsHash, type SettingsSection } from './route'
+import { useOverviewBack } from './useOverviewBack'
+import { familySummary, madplanSummary, remindersSummary } from './settingsSummary'
 
 async function signOut() {
   await disablePush().catch(() => {})
@@ -35,8 +39,11 @@ async function signOut() {
 /** Invite codes expire after a week, as invite_expires_at does in the database. */
 const INVITE_DAYS = 7
 
-export function SettingsPage({ household, onChange, onNews }: { household: Household; onChange: () => void; onNews: () => void }) {
+export function SettingsPage({ household, section, onChange, onNews }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void }) {
   const chatOff = useChatOff()
+  const wide = useWide()
+  const overview = useOverviewBack(settingsHash(), !section)
+  const [push, setPush] = useState<PushState | null>(null)
   const [membersFailed, setMembersFailed] = useState(false)
   const [members, setMembers] = useState<Member[]>([])
   const [removing, setRemoving] = useState<Member | null>(null)
@@ -66,6 +73,14 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
     loadMembers()
   }, [household.id])
 
+  useEffect(() => {
+    if (pushConfigured()) pushState().then(setPush).catch(() => {})
+  }, [section])
+
+  useEffect(() => {
+    if (wide && section) document.getElementById(`s-${section}`)?.scrollIntoView({ block: 'start' })
+  }, [wide, section])
+
   const share = async () => {
     const url = inviteLink(`${location.origin}${import.meta.env.BASE_URL}`, code)
     if (navigator.share) {
@@ -76,12 +91,243 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
     }
   }
 
-  const sections = [
-    { id: 'familie', label: 'Familie' },
-    { id: 'madplan', label: 'Madplan' },
-    ...(pushConfigured() ? [{ id: 'paamindelser', label: 'Påmindelser' }] : []),
-    { id: 'appen', label: 'Appen' },
+  const familie = (
+    <>
+      <form
+        className="name-form"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          await api.updateHousehold(household.id, { name: name.trim() || household.name })
+          setMsg('Navn gemt.')
+          onChange()
+        }}
+      >
+        <div className="group-head">
+          <label htmlFor="hname">Familienavn</label>
+        </div>
+        <div className="name-field">
+          <input id="hname" className="text-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} />
+          {name.trim() !== household.name && <button className="btn" type="submit">Gem</button>}
+        </div>
+      </form>
+
+      <div className="group-head">
+        <h3>Hvem spiser med</h3>
+        <span className="portions">{formatQty(total)} {total === 1 ? 'portion' : 'portioner'}</span>
+      </div>
+      <div className="group">
+        <div className="row">
+          <span>Voksne</span>
+          <Stepper value={adults} min={1} max={ADULTS_MAX} onChange={(n) => savePeople(n, ages)} less="Færre voksne" more="Flere voksne" />
+        </div>
+        {ages.map((age, i) => (
+          <div className="row" key={i}>
+            <span>Barn {ages.length > 1 ? i + 1 : ''}<small className="row-sub">{formatQty(childPortion(age))} portion</small></span>
+            <div className="row-end">
+              <select
+                className="age"
+                aria-label={`Alder på barn ${i + 1}`}
+                value={age}
+                onChange={(e) => savePeople(adults, ages.map((a, j) => (j === i ? Number(e.target.value) : a)))}
+              >
+                {Array.from({ length: CHILD_AGE_MAX + 1 }, (_, n) => <option key={n} value={n}>{n} år</option>)}
+              </select>
+              <button className="icon-btn small" aria-label={`Fjern barn ${i + 1}`} onClick={() => savePeople(adults, ages.filter((_, j) => j !== i))}>×</button>
+            </div>
+          </div>
+        ))}
+        {ages.length < CHILDREN_MAX && (
+          <button className="row row-action" onClick={() => savePeople(adults, [...ages, 5])}>+ Tilføj barn</button>
+        )}
+      </div>
+
+      {members.length > 0 && (
+        <>
+          <div className="group-head"><h3>Medlemmer</h3></div>
+          <div className="group">
+            {members.map((p) => (
+              <div key={p.user_id} className="row">
+                <span>{p.name}{p.is_me && <small className="row-sub">dig</small>}</span>
+                {amCreator && !p.is_me && <button className="btn small" onClick={() => setRemoving(p)}>Fjern</button>}
+              </div>
+            ))}
+            {removing && (
+              <div className="row row-confirm">
+                <span>Fjern {removing.name}? Invitationskoden skiftes også.</span>
+                <div className="row-end">
+                  <button className="btn small" onClick={() => setRemoving(null)}>Annuller</button>
+                  <button
+                    className="btn small danger"
+                    onClick={async () => {
+                      await api.removeMember(removing.user_id)
+                      setRemoving(null)
+                      setMsg(`${removing.name} fjernet. Ny invitationskode.`)
+                      loadMembers()
+                      onChange()
+                    }}
+                  >
+                    Fjern
+                  </button>
+                </div>
+              </div>
+            )}
+            <div className="row invite">
+              <span>
+                Invitationskode
+                <small className="row-sub">
+                  {expired ? 'Udløbet. Lav en ny.' : `Gælder til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}`}
+                </small>
+              </span>
+              <span className="code">{code}</span>
+            </div>
+            <div className="row row-buttons">
+              <button className="btn primary small" onClick={share} disabled={expired}>Del link</button>
+              <button
+                className="btn small"
+                onClick={async () => {
+                  setCode(await api.newInviteCode())
+                  setExpires(new Date(Date.now() + INVITE_DAYS * DAY_MS).toISOString())
+                  setCodeMsg('Den gamle kode virker ikke mere.')
+                }}
+              >
+                Ny kode
+              </button>
+            </div>
+          </div>
+          {codeMsg && <p className="group-note" role="status">{codeMsg}</p>}
+        </>
+      )}
+    </>
+  )
+
+  const madplan = (
+    <>
+      <DietSettings household={household} onChange={onChange} />
+
+      <div className="group-head">
+        <InfoTitle id="allergies" heading title="Allergier" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
+      </div>
+      <Allergies household={household} onChange={onChange} />
+
+      <div className="group-head">
+        <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
+      </div>
+      <div className="group group-pad group-search">
+        <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, AVOID_MAX))} max={AVOID_MAX} umbrellas fitKeyboard exclude />
+      </div>
+      {avoidFailed && <SaveError />}
+
+      <DinnerTime household={household} onChange={onChange} />
+
+      <FrozenFish household={household} onChange={onChange} />
+
+      <Sources household={household} onChange={onChange} />
+
+      <HiddenRecipes />
+    </>
+  )
+
+  const appen = (
+    <div className="group">
+      {household.llm_enabled && (
+        <div className="row switch-line">
+          <span id="chat-pref-title">Chat med Sous</span>
+          <input
+            type="checkbox"
+            role="switch"
+            className="switch"
+            aria-labelledby="chat-pref-title"
+            checked={!chatOff}
+            onChange={(e) => setChatOff(!e.target.checked).catch(() => {})}
+          />
+        </div>
+      )}
+      <button className="row row-link" onClick={onNews}>
+        <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+      {!confirmSignOut ? (
+        <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
+          <span>Log ud</span>
+          <LogOut />
+        </button>
+      ) : (
+        <div className="row row-confirm">
+          <span>Ikke synkroniserede ændringer går tabt. Log ud?</span>
+          <div className="row-end">
+            <button type="button" className="btn small" onClick={() => setConfirmSignOut(false)}>Annuller</button>
+            <button type="button" className="btn small danger" onClick={signOut}>Log ud</button>
+          </div>
+        </div>
+      )}
+      {!confirmLeave ? (
+        <button className="row row-link danger" onClick={() => setConfirmLeave(true)}>
+          <span>Forlad familien</span>
+        </button>
+      ) : (
+        <form
+          className="row row-confirm"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            if (typed.trim() !== household.name) return
+            await api.leaveHousehold()
+            onChange()
+          }}
+        >
+          <span>
+            {membersFailed
+              ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
+              : members.length === 1
+                ? 'Du er den sidste. Familien og alle madplaner slettes for altid.'
+                : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
+          </span>
+          <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
+          <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
+          <div className="row-end">
+            <button type="button" className="btn small" onClick={() => { setConfirmLeave(false); setTyped('') }}>Annuller</button>
+            <button type="submit" className="btn small danger" disabled={typed.trim() !== household.name}>Forlad familien</button>
+          </div>
+        </form>
+      )}
+    </div>
+  )
+
+  const sections: { id: SettingsSection; label: string; summary: string; content: ReactNode }[] = [
+    { id: 'familie', label: 'Familie', summary: familySummary(adults, ages, members.length || null), content: familie },
+    { id: 'madplan', label: 'Madplan', summary: madplanSummary(household.avoid_groups, household.allergies, household.dinner_time), content: madplan },
+    ...(pushConfigured() ? [{ id: 'paamindelser' as const, label: 'Påmindelser', summary: remindersSummary(push), content: <Reminders /> }] : []),
+    { id: 'appen', label: 'Appen', summary: `Version ${__APP_VERSION__}`, content: appen },
   ]
+  const note = msg && <p className="group-note" role="status">{msg}</p>
+
+  if (!wide) {
+    const shown = sections.find((x) => x.id === section)
+    if (shown) {
+      return (
+        <>
+          <PageHeader back={{ label: 'Indstillinger', onClick: overview.goBack }} title={shown.label} />
+          <div className="settings settings-sub">
+            <section id={`s-${shown.id}`} className="settings-section">{shown.content}</section>
+            {note}
+          </div>
+        </>
+      )
+    }
+    return (
+      <>
+        <PageHeader title="Indstillinger" />
+        <button type="button" className="news-pill" onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
+        <nav className="group settings-index" aria-label="Afsnit">
+          {sections.map((x) => (
+            <a key={x.id} className="row row-link" href={settingsHash(x.id)} onClick={overview.markFromOverview}>
+              <span>{x.label}<small className="row-sub">{x.summary}</small></span>
+              <span aria-hidden="true">›</span>
+            </a>
+          ))}
+        </nav>
+      </>
+    )
+  }
 
   return (
     <>
@@ -98,218 +344,15 @@ export function SettingsPage({ household, onChange, onNews }: { household: House
         </nav>
 
         <div className="settings-main">
-          <section id="s-familie" className="settings-section">
-            <h2>Familie</h2>
-
-            <form
-              className="name-form"
-              onSubmit={async (e) => {
-                e.preventDefault()
-                await api.updateHousehold(household.id, { name: name.trim() || household.name })
-                setMsg('Navn gemt.')
-                onChange()
-              }}
-            >
-              <div className="group-head">
-                <label htmlFor="hname">Familienavn</label>
-              </div>
-              <div className="name-field">
-                <input id="hname" className="text-input" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} />
-                {name.trim() !== household.name && <button className="btn" type="submit">Gem</button>}
-              </div>
-            </form>
-
-            <div className="group-head">
-              <h3>Hvem spiser med</h3>
-              <span className="portions">{formatQty(total)} {total === 1 ? 'portion' : 'portioner'}</span>
-            </div>
-            <div className="group">
-              <div className="row">
-                <span>Voksne</span>
-                <Stepper value={adults} min={1} max={ADULTS_MAX} onChange={(n) => savePeople(n, ages)} less="Færre voksne" more="Flere voksne" />
-              </div>
-              {ages.map((age, i) => (
-                <div className="row" key={i}>
-                  <span>Barn {ages.length > 1 ? i + 1 : ''}<small className="row-sub">{formatQty(childPortion(age))} portion</small></span>
-                  <div className="row-end">
-                    <select
-                      className="age"
-                      aria-label={`Alder på barn ${i + 1}`}
-                      value={age}
-                      onChange={(e) => savePeople(adults, ages.map((a, j) => (j === i ? Number(e.target.value) : a)))}
-                    >
-                      {Array.from({ length: CHILD_AGE_MAX + 1 }, (_, n) => <option key={n} value={n}>{n} år</option>)}
-                    </select>
-                    <button className="icon-btn small" aria-label={`Fjern barn ${i + 1}`} onClick={() => savePeople(adults, ages.filter((_, j) => j !== i))}>×</button>
-                  </div>
-                </div>
-              ))}
-              {ages.length < CHILDREN_MAX && (
-                <button className="row row-action" onClick={() => savePeople(adults, [...ages, 5])}>+ Tilføj barn</button>
-              )}
-            </div>
-
-            {members.length > 0 && (
-              <>
-                <div className="group-head"><h3>Medlemmer</h3></div>
-                <div className="group">
-                  {members.map((p) => (
-                    <div key={p.user_id} className="row">
-                      <span>{p.name}{p.is_me && <small className="row-sub">dig</small>}</span>
-                      {amCreator && !p.is_me && <button className="btn small" onClick={() => setRemoving(p)}>Fjern</button>}
-                    </div>
-                  ))}
-                  {removing && (
-                    <div className="row row-confirm">
-                      <span>Fjern {removing.name}? Invitationskoden skiftes også.</span>
-                      <div className="row-end">
-                        <button className="btn small" onClick={() => setRemoving(null)}>Annuller</button>
-                        <button
-                          className="btn small danger"
-                          onClick={async () => {
-                            await api.removeMember(removing.user_id)
-                            setRemoving(null)
-                            setMsg(`${removing.name} fjernet. Ny invitationskode.`)
-                            loadMembers()
-                            onChange()
-                          }}
-                        >
-                          Fjern
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                  <div className="row invite">
-                    <span>
-                      Invitationskode
-                      <small className="row-sub">
-                        {expired ? 'Udløbet. Lav en ny.' : `Gælder til ${new Date(expires).toLocaleDateString('da-DK', { day: 'numeric', month: 'long' })}`}
-                      </small>
-                    </span>
-                    <span className="code">{code}</span>
-                  </div>
-                  <div className="row row-buttons">
-                    <button className="btn primary small" onClick={share} disabled={expired}>Del link</button>
-                    <button
-                      className="btn small"
-                      onClick={async () => {
-                        setCode(await api.newInviteCode())
-                        setExpires(new Date(Date.now() + INVITE_DAYS * DAY_MS).toISOString())
-                        setCodeMsg('Den gamle kode virker ikke mere.')
-                      }}
-                    >
-                      Ny kode
-                    </button>
-                  </div>
-                </div>
-                {codeMsg && <p className="group-note" role="status">{codeMsg}</p>}
-              </>
-            )}
-          </section>
-
-          <section id="s-madplan" className="settings-section">
-            <h2>Madplan</h2>
-            <DietSettings household={household} onChange={onChange} />
-
-            <div className="group-head">
-              <InfoTitle id="allergies" heading title="Allergier" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
-            </div>
-            <Allergies household={household} onChange={onChange} />
-
-            <div className="group-head">
-              <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
-            </div>
-            <div className="group group-pad group-search">
-              <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, AVOID_MAX))} max={AVOID_MAX} umbrellas fitKeyboard exclude />
-            </div>
-            {avoidFailed && <SaveError />}
-
-            <DinnerTime household={household} onChange={onChange} />
-
-            <FrozenFish household={household} onChange={onChange} />
-
-            <Sources household={household} onChange={onChange} />
-
-            <HiddenRecipes />
-          </section>
-
-          {pushConfigured() && (
-            <section id="s-paamindelser" className="settings-section">
-              <h2>Påmindelser</h2>
-              <Reminders />
+          {sections.map((x) => (
+            <section key={x.id} id={`s-${x.id}`} className="settings-section">
+              <h2>{x.label}</h2>
+              {x.content}
             </section>
-          )}
-
-          <section id="s-appen" className="settings-section">
-            <h2>Appen</h2>
-            <div className="group">
-              {household.llm_enabled && (
-                <div className="row switch-line">
-                  <span id="chat-pref-title">Chat med Sous</span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="switch"
-                    aria-labelledby="chat-pref-title"
-                    checked={!chatOff}
-                    onChange={(e) => setChatOff(!e.target.checked).catch(() => {})}
-                  />
-                </div>
-              )}
-              <button className="row row-link" onClick={onNews}>
-                <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
-                <span aria-hidden="true">›</span>
-              </button>
-              {!confirmSignOut ? (
-                <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
-                  <span>Log ud</span>
-                  <LogOut />
-                </button>
-              ) : (
-                <div className="row row-confirm">
-                  <span>Ikke synkroniserede ændringer går tabt. Log ud?</span>
-                  <div className="row-end">
-                    <button type="button" className="btn small" onClick={() => setConfirmSignOut(false)}>Annuller</button>
-                    <button type="button" className="btn small danger" onClick={signOut}>Log ud</button>
-                  </div>
-                </div>
-              )}
-              {!confirmLeave ? (
-                <button className="row row-link danger" onClick={() => setConfirmLeave(true)}>
-                  <span>Forlad familien</span>
-                </button>
-              ) : (
-                <form
-                  className="row row-confirm"
-                  onSubmit={async (e) => {
-                    e.preventDefault()
-                    if (typed.trim() !== household.name) return
-                    await api.leaveHousehold()
-                    onChange()
-                  }}
-                >
-                  <span>
-                    {membersFailed
-                      ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
-                      : members.length === 1
-                        ? 'Du er den sidste. Familien og alle madplaner slettes for altid.'
-                        : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
-                  </span>
-                  <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
-                  <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
-                  <div className="row-end">
-                    <button type="button" className="btn small" onClick={() => { setConfirmLeave(false); setTyped('') }}>Annuller</button>
-                    <button type="submit" className="btn small danger" disabled={typed.trim() !== household.name}>Forlad familien</button>
-                  </div>
-                </form>
-              )}
-            </div>
-          </section>
-
-          {msg && <p className="group-note" role="status">{msg}</p>}
+          ))}
+          {note}
         </div>
       </div>
-
     </>
   )
 }
@@ -359,7 +402,7 @@ function DietSettings({ household, onChange }: { household: Household; onChange:
           ))}
         </div>
         <span className="diet-label" id="diet-skip">Spiser ikke</span>
-        <div className="segmented" role="group" aria-labelledby="diet-skip">
+        <div className="segmented chip-grid" role="group" aria-labelledby="diet-skip">
           {FOOD_GROUPS.map((g) => (
             <Chip key={g.value} className="exclude" on={groups.includes(g.value)} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
               {g.label}
@@ -377,7 +420,7 @@ function Allergies({ household, onChange }: { household: Household; onChange: ()
   return (
     <>
       <div className="group group-pad diet">
-        <div className="segmented" role="group" aria-label="Allergier">
+        <div className="segmented chip-grid" role="group" aria-label="Allergier">
           {ALLERGIES.map((a) => (
             <Chip key={a.value} className="exclude" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
               {a.label}
@@ -505,23 +548,70 @@ function Sources({ household, onChange }: { household: Household; onChange: () =
                 <span>{x.host.split('.').map((part, i) => i ? <Fragment key={i}><wbr />.{part}</Fragment> : part)}</span>
                 <small className="row-sub">{x.recipes.toLocaleString('da-DK')} opskrifter</small>
               </span>
-              <span className="source-level">
-                <select
-                  aria-label={`Hvor tit ${x.host} kommer med`}
-                  value={level}
-                  onChange={(e) => {
-                    const next = e.target.value as SourceLevel
-                    if (next !== level) save(withLevel(weights, x.host, next))
-                  }}
-                >
-                  {SOURCE_LEVELS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
-                </select>
-              </span>
+              <LevelMeter host={x.host} level={level} onChange={(next) => save(withLevel(weights, x.host, next))} />
             </li>
           )
         })}
       </ul>
       {failed && <SaveError />}
     </>
+  )
+}
+
+const LEVEL_KEYS: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }
+
+function LevelMeter({ host, level, onChange }: { host: string; level: SourceLevel; onChange: (level: SourceLevel) => void }) {
+  const [dragged, setDragged] = useState<SourceLevel | null>(null)
+  const drag = useRef<number | null>(null)
+  const shown = dragged ?? level
+  const at = (e: PointerEvent<HTMLElement>) => {
+    const r = (e.currentTarget.firstElementChild ?? e.currentTarget).getBoundingClientRect()
+    return levelAt((e.clientX - r.left) / r.width)
+  }
+  const pick = (next: SourceLevel) => {
+    if (next !== level) onChange(next)
+  }
+  const end = (e: PointerEvent<HTMLElement>, keep: boolean) => {
+    if (drag.current !== e.pointerId) return
+    drag.current = null
+    setDragged(null)
+    if (keep) pick(at(e))
+  }
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    const by = LEVEL_KEYS[e.key]
+    const next = by ? nudgeLevel(level, by) : e.key === 'Home' ? 'aldrig' : e.key === 'End' ? 'mere' : null
+    if (!next) return
+    e.preventDefault()
+    pick(next)
+  }
+  const label = SOURCE_LEVELS.find((l) => l.value === shown)?.label
+  return (
+    <span
+      className={`level-meter level-${shown}`}
+      role="slider"
+      tabIndex={0}
+      aria-label={`Hvor tit ${host} kommer med`}
+      aria-valuemin={1}
+      aria-valuemax={SOURCE_LEVELS.length}
+      aria-valuenow={levelStep(shown)}
+      aria-valuetext={label}
+      onKeyDown={onKeyDown}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return
+        drag.current = e.pointerId
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setDragged(at(e))
+      }}
+      onPointerMove={(e) => {
+        if (drag.current === e.pointerId) setDragged(at(e))
+      }}
+      onPointerUp={(e) => end(e, true)}
+      onPointerCancel={(e) => end(e, false)}
+    >
+      <span className="level-steps" aria-hidden="true">
+        {SOURCE_LEVELS.map((l, i) => <i key={l.value} className={i < levelStep(shown) ? 'on' : undefined} />)}
+      </span>
+      <span className="level-name" aria-hidden="true">{label}</span>
+    </span>
   )
 }

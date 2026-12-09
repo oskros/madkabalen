@@ -5,6 +5,14 @@ import { isLocal, supabase } from './supabase'
 import { NAME_MAX } from './limits'
 import { clearJoinCode, pendingJoinCode } from './invite'
 import { Segmented } from './Controls'
+import { CategoryTile } from './CategoryBadge'
+import type { Category } from './category'
+
+const SAMPLE_DAYS: { day: string; dish: string; cat: Category }[] = [
+  { day: 'I aften', dish: 'Citronlaks med jordskokker', cat: 'fish' },
+  { day: 'I morgen', dish: 'Vegetarlasagne med spinat', cat: 'vegetarian' },
+  { day: 'Fredag', dish: 'Kyllingelår med rodfrugter', cat: 'poultry' },
+]
 
 function signInError() {
   const params = new URLSearchParams(location.search + '&' + location.hash.slice(1))
@@ -24,13 +32,25 @@ export function Login() {
     })
     if (error) setError(error.message)
   }
+  const invited = pendingJoinCode() !== null
   return (
-    <main className="app center">
+    <main className="app center login">
       <Logo className="brand-logo" />
       <h1 className="brand">Madplan</h1>
       <p className="brand-sub">Madplaner bygget på opskrifter fra danske madsider.</p>
-      <button className="btn primary" onClick={google} style={{ marginTop: 16 }}>Fortsæt med Google</button>
-      {pendingJoinCode() && <p className="hint">Du er inviteret. Log ind for at komme med.</p>}
+      <ul className="login-days" aria-hidden="true">
+        {SAMPLE_DAYS.map((d) => (
+          <li key={d.day} className="login-day">
+            <CategoryTile cat={d.cat} />
+            <span>
+              <small>{d.day}</small>
+              <strong>{d.dish}</strong>
+            </span>
+          </li>
+        ))}
+      </ul>
+      {invited && <p className="login-invite">Kom med i familien.</p>}
+      <button className="btn primary login-go" onClick={google}>Fortsæt med Google</button>
       {error && <p className="error">{error}</p>}
       {isLocal && <LocalLogin />}
     </main>
@@ -99,16 +119,19 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         <Segmented label="Kom i gang" value={path} onChange={pick} options={[{ value: 'join', label: 'Har en kode' }, { value: 'create', label: 'Ny familie' }]} />
         {path === 'join' ? (
           <form className="card stack" onSubmit={act(code.trim() ? null : 'Skriv koden.', () => api.joinHousehold(code))} noValidate>
-            <input className="text-input" aria-label="Invitationskode" placeholder="Invitationskode" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
+            <label className="field-label" htmlFor="join-code">Invitationskode</label>
+            <input id="join-code" className="text-input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
+            {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
             <button className="btn primary" type="submit">Kom med</button>
           </form>
         ) : (
           <form className="card stack" onSubmit={act(name.trim() ? null : 'Skriv et navn.', () => api.createHousehold(name.trim()))} noValidate>
-            <input className="text-input" aria-label="Familiens navn" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} />
+            <label className="field-label" htmlFor="family-name">Familiens navn</label>
+            <input id="family-name" className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
+            {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
             <button className="btn primary" type="submit">Opret</button>
           </form>
         )}
-        {error && <p className="error" role="alert">{error}</p>}
       </div>
     </main>
   )

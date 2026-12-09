@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { InfoTitle, infoTitleId } from './InfoTitle'
 import { SaveError } from './Controls'
 import { START_AT, THAW_AT } from '../supabase/functions/send-reminders/reminders'
-import { DEFAULT_OFF, disablePush, enablePush, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
+import { DEFAULT_OFF, disablePush, enablePush, isIphone, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
 
 const ROWS: { kind: ReminderKind; title: string; info: string }[] = [
   { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og det, I tager fra fryseren, aftenen før kl. ${THAW_AT / 60}.` },
@@ -17,14 +17,17 @@ const ROWS: { kind: ReminderKind; title: string; info: string }[] = [
 const NOTES: Partial<Record<PushState, string>> = {
   install: 'Føj til hjemmeskærm for at få påmindelser.',
   unsupported: 'Browseren kan ikke vise påmindelser.',
-  blocked: 'Påmindelser er blokeret i browseren.',
+  blocked: 'Påmindelser er slået fra i browseren.',
 }
+
+const unblockHint = () => (isIphone() ? 'Åbn Indstillinger › Notifikationer › Madplan, og slå dem til.' : 'Tryk på ikonet ved adressen, og tillad notifikationer.')
 
 export function Reminders() {
   const [state, setState] = useState<PushState | null>(null)
   const [muted, setMuted] = useState<ReminderKind[]>(DEFAULT_OFF)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [how, setHow] = useState(false)
 
   useEffect(() => {
     pushState().then(setState).catch(() => setState('off'))
@@ -58,37 +61,49 @@ export function Reminders() {
 
   if (state === null) return null
   const on = state === 'on'
-  const canSwitch = on || state === 'off'
+  const note = NOTES[state]
   return (
     <>
       <div className="group">
-        <div className="row switch-line">
-          <span className="row-title" id="push-master-title">Påmindelser på denne enhed</span>
-          <input
-            type="checkbox"
-            role="switch"
-            className="switch"
-            aria-labelledby="push-master-title"
-            checked={on}
-            disabled={busy || !canSwitch}
-            onChange={(e) => act(e.target.checked ? enablePush : async () => (await disablePush(), 'off'))}
-          />
-        </div>
-        {NOTES[state] && <p className="row reminder-note">{NOTES[state]}</p>}
-        {ROWS.map((r) => (
-          <div key={r.kind} className={`row switch-line${on ? '' : ' locked'}`}>
-            <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
+        {note ? (
+          <div className="row reminder-note">
+            <span>
+              {note}
+              {state === 'blocked' && <button type="button" className="link-btn reminder-how" aria-expanded={how} onClick={() => setHow(!how)}>Sådan slår du dem til</button>}
+            </span>
+            {how && state === 'blocked' && <p className="reminder-help">{unblockHint()}</p>}
+          </div>
+        ) : (
+          <div className="row switch-line">
+            <span className="row-title" id="push-master-title">Påmindelser på denne enhed</span>
             <input
               type="checkbox"
               role="switch"
               className="switch"
-              aria-labelledby={infoTitleId(`push-${r.kind}`)}
-              checked={!muted.includes(r.kind)}
-              disabled={!on}
-              onChange={(e) => toggle(r.kind, e.target.checked)}
+              aria-labelledby="push-master-title"
+              checked={on}
+              disabled={busy}
+              onChange={(e) => act(e.target.checked ? enablePush : async () => (await disablePush(), 'off'))}
             />
           </div>
-        ))}
+        )}
+        <div className={`reminder-kinds${on ? ' open' : ''}`} inert={!on}>
+          <div>
+            {ROWS.map((r) => (
+              <div key={r.kind} className="row switch-line">
+                <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
+                <input
+                  type="checkbox"
+                  role="switch"
+                  className="switch"
+                  aria-labelledby={infoTitleId(`push-${r.kind}`)}
+                  checked={!muted.includes(r.kind)}
+                  onChange={(e) => toggle(r.kind, e.target.checked)}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
       {failed && <SaveError />}
     </>

@@ -14,10 +14,12 @@ export function storedContextFor(p: ChatPlace): StoredContext {
 
 export function suggestionsFor(p: ChatPlace): string[] {
   if (p.recipeId) return ['Kan jeg erstatte fløde?', 'Til 6 personer?', 'Sæt varerne på Indkøb']
-  if (p.tab === 'lister') return p.listId ? ['Tilføj til tacos', 'Hvad mangler vi?', 'Kryds mælk af'] : ['Tilføj til tacos', 'Hvad mangler vi til lørdag?']
-  if (p.tab === 'opskrifter') return ['Hurtig aftensmad', 'Noget med laks', 'Vegetar under 30 min']
-  if (p.tab === 'indstillinger') return ['Hvordan deler jeg en liste?', 'Vi spiser kl. 18.30', 'Hvordan inviterer jeg?']
-  return p.planId ? ['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk'] : ['Hvordan laver jeg en madplan?', 'Hurtig aftensmad']
+  if (p.tab === 'lister') return p.listId ? ['Hvad mangler vi?', 'Tilføj til tacos', 'Kryds mælk af'] : ['Hvad mangler jeg til fredag?', 'Tilføj til tacos', 'Hvad står på Indkøb?']
+  if (p.tab === 'opskrifter') return ['Noget med grønkål', 'Hurtig aftensmad', 'Noget med laks', 'Vegetar under 30 min']
+  if (p.tab === 'indstillinger') return ['Hvordan inviterer jeg?', 'Vi spiser kl. 18.30', 'Hvordan deler jeg en liste?']
+  return p.planId
+    ? ['Byt i morgen til noget hurtigt', 'Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']
+    : ['Hvad skal vi have i aften?', 'Hurtig aftensmad', 'Hvordan laver jeg en madplan?']
 }
 
 export function placeholderFor(p: ChatPlace): string {

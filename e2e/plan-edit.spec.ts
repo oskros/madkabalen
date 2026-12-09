@@ -1,6 +1,7 @@
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
+import { settingsSection } from './recipeFlow'
 import {
   addDays, cardOn, copenhagenAt, findSelf, holdSession, keptTag, toggleKeep, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes,
   refusal, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel,
@@ -307,7 +308,7 @@ test('C15 tonight, after dinner and past days follow the dinner time', async ({ 
   const today = await noonToday(page)
   await holdSession(page)
   await openApp()
-  await tab(page, 'Indstillinger').click()
+  await settingsSection(page, 'Madplan')
   const time = page.getByRole('combobox', { name: /Vi spiser kl\./ }).or(page.locator('select#dinner-time')).first()
   await time.selectOption('17:00')
   await expect(time).toHaveValue('17:00')

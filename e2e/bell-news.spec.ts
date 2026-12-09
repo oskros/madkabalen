@@ -5,7 +5,7 @@ import { wipe } from './accounts'
 import { ROOT } from './env'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { goTab } from './recipeFlow'
+import { goTab, settingsSection } from './recipeFlow'
 
 test.beforeAll(wipe)
 
@@ -24,7 +24,7 @@ test('a new release shows under the bell, opens Nyheder and can be removed', asy
   await expect(bell(page)).toHaveAccessibleName('Notifikationer, 1 nye')
   await shot('klokke med 1 ny')
   await bell(page).click()
-  const entry = notifs(page).locator('li.notif.news')
+  const entry = notifs(page).locator('.notif.news')
   await expect(entry).toContainText(`Nyt i version ${VERSION}`)
   await expect(entry).toContainText(plain(SUMMARY))
   await expect(entry).toHaveClass(/\bnew\b/)
@@ -44,7 +44,7 @@ test('a new release shows under the bell, opens Nyheder and can be removed', asy
   await bell(page).click()
   await entry.getByRole('button', { name: 'Fjern' }).click()
   await expect(notifs(page).getByText('Intet nyt.')).toBeVisible()
-  await expect(notifs(page).locator('li.notif')).toHaveCount(0)
+  await expect(notifs(page).locator('.notif')).toHaveCount(0)
   await shot('intet nyt')
   await page.keyboard.press('Escape')
   await expect(notifs(page)).toBeHidden()
@@ -87,21 +87,17 @@ test('Nyheder lists the latest release, older ones folded, never the unreleased 
   await expect(news(page)).toBeVisible()
 })
 
-test('Påmindelser: blocked notifications lock the device switch and the seven kinds', async ({ page, openApp, shot }) => {
+test('Påmindelser: blocked notifications show one row with how to turn them on', async ({ page, openApp, shot }) => {
   await openApp()
-  await goTab(page, 'Indstillinger')
-  await page.getByRole('heading', { level: 2, name: 'Påmindelser' }).scrollIntoViewIfNeeded()
-  const master = page.getByRole('switch', { name: 'Påmindelser på denne enhed' })
-  await expect(master).toBeVisible()
-  await expect(master).not.toBeChecked()
-  await expect(page.getByText('Påmindelser er blokeret i browseren.')).toBeVisible()
+  await settingsSection(page, 'Påmindelser')
+  await expect(page.getByText('Påmindelser er slået fra i browseren.')).toBeVisible()
+  await expect(page.getByRole('switch', { name: 'Påmindelser på denne enhed' })).toHaveCount(0)
   const kinds = ['Tø op', 'Forberedelse', 'Start madlavningen', 'Madplanen starter', 'Ændret madplan', 'Bedøm aftensmad', 'Nye varer']
-  for (const k of kinds) await expect(page.getByRole('switch', { name: k, exact: true })).toBeDisabled()
-  const states = await Promise.all(kinds.map(async (k) => ({ kind: k, on: await page.getByRole('switch', { name: k, exact: true }).isChecked() })))
-  observe('reminder kinds while off', states)
+  for (const k of kinds) await expect(page.getByRole('switch', { name: k, exact: true })).toBeHidden()
   await shot('påmindelser slået fra')
-  await page.getByRole('button', { name: 'Om tø op' }).click()
-  await expect(page.getByRole('note')).toContainText('aftenen før')
-  await shot('info tø op')
-  await page.keyboard.press('Escape')
+  const how = page.getByRole('button', { name: 'Sådan slår du dem til' })
+  await how.click()
+  await expect(how).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('.reminder-help')).toContainText('tillad')
+  await shot('sådan slår du dem til')
 })

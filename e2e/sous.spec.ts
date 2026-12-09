@@ -3,6 +3,7 @@ import { expect, test } from './fixtures'
 import { wipe } from './accounts'
 import { reload, trackWrites } from './network'
 import { observe } from './observe'
+import { settingsSection } from './recipeFlow'
 
 test.beforeAll(wipe)
 test.beforeEach(({}, info) => {
@@ -168,7 +169,7 @@ test('Sous refuses to rename the family; the conversation follows across tabs an
   await shot('rename refused')
   await closeSous(page)
   await page.reload()
-  await tab(page, 'Indstillinger').click()
+  await settingsSection(page, 'Familie')
   await expect(page.getByRole('textbox', { name: 'Familienavn' })).toHaveValue('E2E')
 
   await tab(page, 'Lister').click()
@@ -189,7 +190,7 @@ test('Sous refuses to rename the family; the conversation follows across tabs an
 test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', async ({ page, openApp, shot }) => {
   const writesDone = trackWrites(page)
   await openApp()
-  await tab(page, 'Indstillinger').click()
+  await settingsSection(page, 'Madplan')
   await expect(page.locator('#dinner-time')).toHaveValue('18:00')
   await openSous(page)
   const reply = await ask(page, 'Vi spiser kl. 18.30. Tilføj også mælk til Indkøb.')
@@ -208,7 +209,7 @@ test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', a
 
   await writesDone()
   await reload(page)
-  await tab(page, 'Indstillinger').click()
+  await settingsSection(page, 'Madplan')
   await expect(page.locator('#dinner-time')).toHaveValue('18:30')
   await openSous(page)
   await setting.getByRole('button', { name: 'Fortryd' }).click()
@@ -217,7 +218,7 @@ test('Sous changes dinner time and adds to Indkøb, each with a Fortryd card', a
   await closeSous(page)
   await writesDone()
   await reload(page)
-  await tab(page, 'Indstillinger').click()
+  await settingsSection(page, 'Madplan')
   await expect(page.locator('#dinner-time')).toHaveValue('18:00')
 
   await tab(page, 'Lister').click()
@@ -277,7 +278,7 @@ test('a spent budget gives Sous the rest of the day off', async ({ page, openApp
 
 test('Chat med Sous off hides the button on every tab for this person only', async ({ page, second, openApp, shot }) => {
   await openApp()
-  await tab(page, 'Indstillinger').click()
+  await settingsSection(page, 'Appen')
   const toggle = page.getByRole('switch', { name: 'Chat med Sous' })
   await expect(toggle).toBeChecked()
   const saved = page.waitForResponse((r) => r.url().includes('/rest/v1/person_prefs') && r.request().method() === 'POST')

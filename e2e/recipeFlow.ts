@@ -33,6 +33,16 @@ export async function goTab(page: Page, name: Tab) {
   await expect(tabs(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
 }
 
+export type SettingsSection = 'Familie' | 'Madplan' | 'Påmindelser' | 'Appen'
+
+/** Phones list the settings sections and open one at a time; desktop shows them all on one page. */
+export async function settingsSection(page: Page, section: SettingsSection) {
+  await goTab(page, 'Indstillinger')
+  const link = page.getByRole('navigation', { name: 'Afsnit' }).getByRole('link', { name: new RegExp(`^${section}`) })
+  if (await link.count()) await link.click()
+  await expect(page.getByRole('heading', { name: section, exact: true }).first()).toBeVisible()
+}
+
 export const shelf = (page: Page, title: string) => page.getByRole('region', { name: title })
 
 export type Card = { name: string; meta: string; protein: string; time: string; minutes: number | null; prep: string | null; source: string | null; rating: string | null }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import './sheet.css'
+import { WIDE_QUERY } from './media'
 
 type SheetState = { sheet: string; sheetDepth: number }
 const depthOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheetDepth ?? 0
@@ -36,6 +37,13 @@ function useBackCloses(onClose: () => void) {
   }, [])
 }
 
+function clickThrough(x: number, y: number) {
+  if (!window.matchMedia(WIDE_QUERY).matches) return
+  const under = document.elementsFromPoint(x, y).find((el) => !el.classList.contains('scrim'))
+  const target = under?.closest<HTMLElement>('.bar a, .bar button')
+  target?.click()
+}
+
 export function BackCloses({ onClose }: { onClose: () => void }) {
   useBackCloses(onClose)
   return null
@@ -55,7 +63,10 @@ export function Sheet({ onClose, title, label, children, className, style }: { o
   }, [onClose])
   return (
     <>
-      <div className="scrim" onClick={onClose} />
+      <div className="scrim" onClick={(e) => {
+        onClose()
+        if (className?.split(' ').includes('pop')) clickThrough(e.clientX, e.clientY)
+      }} />
       <div className={`sheet${className ? ` ${className}` : ''}`} style={style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
         <div className="sheet-scroll">
           <div className="sheet-grip" />

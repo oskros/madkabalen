@@ -43,13 +43,15 @@ export function dinnerDay(date: string, today: string): string {
   return dayHeading(date)
 }
 
-export type BellItem = { kind: 'news' } | { kind: 'rate'; entry: RatingEntry }
+export type RateDinner = { date: string; dishes: { recipe: Recipe; side: boolean }[] }
 
-/** Unread news leads the bell; once read it takes its place by release date among the dinners, newest first. */
-export function bellItems(news: { date: string; unread: boolean } | null, ratings: RatingEntry[]): BellItem[] {
-  const rates: BellItem[] = ratings.map((entry) => ({ kind: 'rate', entry }))
-  if (!news) return rates
-  const at = news.unread ? 0 : ratings.findIndex((e) => e.dinner.date < news.date)
-  const i = at < 0 ? rates.length : at
-  return [...rates.slice(0, i), { kind: 'news' }, ...rates.slice(i)]
+/** The dishes the bell still asks about, newest dinner first; a dish leaves once anyone in the family has rated it. */
+export function dishesToRate(entries: RatingEntry[], done: ReadonlySet<string> = new Set()): RateDinner[] {
+  return entries
+    .map(({ dinner }) => ({
+      date: dinner.date,
+      dishes: [{ recipe: dinner.main, side: false }, { recipe: dinner.side, side: true }]
+        .filter((d): d is { recipe: Recipe; side: boolean } => d.recipe !== null && unrated(d.recipe) && !done.has(d.recipe.id)),
+    }))
+    .filter((d) => d.dishes.length > 0)
 }

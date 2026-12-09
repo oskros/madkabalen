@@ -175,7 +175,7 @@ export type ChatProps = {
   onUndoSetting: (change: SettingChange) => Promise<void>
   onShowPlan: (planId: string | null, day: number | null) => void
   onShowList: (listId: string) => void
-  onShowSettings: () => void
+  onShowSettings: (change: SettingChange) => void
   onOpenRecipe: (card: RecipeCard) => void
 }
 
@@ -351,14 +351,6 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         {shown?.length === 0 && !spent && (
           <div className="chat-intro">
             <p><strong>Hej, jeg er Sous, din souschef.</strong> {introFor(place)}</p>
-            <div className="chat-chips">
-              {suggestionsFor(place).map((s) => (
-                <button key={s} type="button" className="chip" onClick={() => {
-                  setText(s)
-                  field.current?.focus()
-                }}>{s}</button>
-              ))}
-            </div>
           </div>
         )}
         {shown?.map((m, i) => {
@@ -404,7 +396,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                       onUndoSetting(c).catch((e) => setError(userMessage(e)))
                     }} onShow={() => {
                       close()
-                      onShowSettings()
+                      onShowSettings(c)
                     }} />)}
                 </ul>
               )}
@@ -419,6 +411,16 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       </div>
 
       {spent && !error && <p className="chat-spent">Sous har fri resten af dagen. Prøv igen i morgen.</p>}
+      {shown?.length === 0 && !spent && !text && (
+        <div className="chat-chips chat-starters" role="group" aria-label="Forslag">
+          {suggestionsFor(place).map((s) => (
+            <button key={s} type="button" className="chip" onClick={() => {
+              setText(s)
+              field.current?.focus()
+            }}>{s}</button>
+          ))}
+        </div>
+      )}
 
       <form
         className="chat-field"

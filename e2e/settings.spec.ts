@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { accounts, signIn, wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { cards, dataIssue, draftPlan, filterSheet, goTab, grid, openFilters, applyFilters, readSheet, results, sheet, shelf, type Card, type SheetInfo } from './recipeFlow'
+import { cards, dataIssue, draftPlan, filterSheet, goTab, grid, openFilters, applyFilters, readSheet, results, settingsSection, sheet, shelf, type Card, type SheetInfo } from './recipeFlow'
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(wipe)
@@ -14,7 +14,14 @@ const MEAT = /(?<!\p{L})(kylling\p{L}*|oksekød|svinekød|bacon|skinke|laks|tors
 
 const section = (page: Page, name: string) => page.locator('section.settings-section').filter({ has: page.getByRole('heading', { level: 2, name, exact: true }) })
 const chip = (page: Page, group: string, name: string) => page.getByRole('group', { name: group }).getByRole('button', { name: new RegExp(`^\\W?\\s*${name}$`) })
-const sourceLevel = (page: Page, host: string) => page.getByRole('combobox', { name: `Hvor tit ${host} kommer med` })
+const sourceLevel = (page: Page, host: string) => page.getByRole('slider', { name: `Hvor tit ${host} kommer med` })
+const LEVEL_KEYS = { aldrig: ['Home'], mindre: ['Home', 'ArrowRight'], normal: ['End', 'ArrowLeft'], mere: ['End'] }
+async function setLevel(page: Page, host: string, level: keyof typeof LEVEL_KEYS) {
+  const meter = sourceLevel(page, host)
+  await meter.focus()
+  for (const key of LEVEL_KEYS[level]) await meter.press(key)
+  await expect(meter).toHaveAttribute('aria-valuetext', level[0].toUpperCase() + level.slice(1))
+}
 
 let neverHost = ''
 
@@ -47,7 +54,7 @@ test('section nav scrolls to each section', async ({ page, openApp, shot }, info
 
 test('info boxes open by tap or hover and close with Esc', async ({ page, openApp, shot }, info) => {
   await openApp()
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Madplan')
   const button = page.getByRole('button', { name: 'Om kost' })
   await button.scrollIntoViewIfNeeded()
   await button.click()
@@ -82,7 +89,7 @@ test('vegetarian days in Konfigurér madplan give vegetarian dishes on those day
 
 test('Kost presets fill Spiser ikke and one group can be added back', async ({ page, openApp, shot }) => {
   await openApp()
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Madplan')
   await chip(page, 'Kost', 'Vegansk').click()
   for (const g of ['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød', 'Mælkeprodukter', 'Æg', 'Honning']) {
     await expect(chip(page, 'Spiser ikke', g)).toHaveAttribute('aria-pressed', 'true')
@@ -102,7 +109,7 @@ test('Kost presets fill Spiser ikke and one group can be added back', async ({ p
 
 test('allergies, excluded ingredients, dinner time, frozen fish and sources are saved', async ({ page, openApp, shot }) => {
   await openApp()
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Madplan')
   await chip(page, 'Allergier', 'Selleri').click()
   await chip(page, 'Allergier', 'Sennep').click()
   await expect(chip(page, 'Allergier', 'Selleri')).toHaveAttribute('aria-pressed', 'true')
@@ -130,25 +137,25 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
   neverHost = hosts.includes('valdemarsro.dk') ? 'valdemarsro.dk' : hosts[0]
   const less = hosts.find((h) => h !== neverHost)!
   const more = hosts.find((h) => h !== neverHost && h !== less)!
-  await sourceLevel(page, neverHost).selectOption('aldrig')
-  await sourceLevel(page, less).selectOption('mindre')
-  await sourceLevel(page, more).selectOption('mere')
-  await expect(sourceLevel(page, neverHost)).toHaveValue('aldrig')
+  await setLevel(page, neverHost, 'aldrig')
+  await setLevel(page, less, 'mindre')
+  await setLevel(page, more, 'mere')
+  await expect(sourceLevel(page, neverHost).locator('xpath=ancestor::li')).toHaveClass(/level-aldrig/)
   await sourceLevel(page, neverHost).scrollIntoViewIfNeeded()
   await shot('kilder')
   await page.waitForTimeout(500)
   observe('settings in force', [{ kost: 'vegetar', allergies: ['selleri', 'sennep'], avoid: ['svampe (alle slags)', 'koriander'], dinner: '18:30', frozenFish: true, sources: { aldrig: neverHost, mindre: less, mere: more } }])
 
   await openApp()
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Madplan')
   await expect(chip(page, 'Kost', 'Vegetar')).toHaveAttribute('aria-pressed', 'true')
   await expect(chip(page, 'Allergier', 'Selleri')).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('list', { name: 'Ekskluderede ingredienser' }).getByRole('listitem')).toHaveCount(2)
   await expect(page.locator('select#dinner-time')).toHaveValue('18:30')
   await expect(page.getByRole('switch', { name: 'Fisk fra frost' })).toBeChecked()
-  await expect(sourceLevel(page, neverHost)).toHaveValue('aldrig')
-  await expect(sourceLevel(page, less)).toHaveValue('mindre')
-  await expect(sourceLevel(page, more)).toHaveValue('mere')
+  await expect(sourceLevel(page, neverHost)).toHaveAttribute('aria-valuetext', 'Aldrig')
+  await expect(sourceLevel(page, less)).toHaveAttribute('aria-valuetext', 'Mindre')
+  await expect(sourceLevel(page, more)).toHaveAttribute('aria-valuetext', 'Mere')
 })
 
 function checkCard(c: Card, where: string) {
@@ -228,7 +235,7 @@ test('a new plan follows the settings', async ({ page, openApp, shot }) => {
 
 test('a failed save says so and puts the value back', async ({ page, openApp, shot }) => {
   await openApp()
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Madplan')
   const gluten = chip(page, 'Allergier', 'Gluten')
   await expect(gluten).toHaveAttribute('aria-pressed', 'false')
   await page.context().setOffline(true)
@@ -245,7 +252,7 @@ test('a failed save says so and puts the value back', async ({ page, openApp, sh
 
 test('Chat med Sous off hides the Sous button for this person', async ({ page, openApp, shot }) => {
   await openApp()
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Appen')
   const fab = page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button', { name: 'Spørg Sous' })
   await expect(fab).toBeVisible()
   const sw = page.getByRole('switch', { name: 'Chat med Sous' })
@@ -255,16 +262,35 @@ test('Chat med Sous off hides the Sous button for this person', async ({ page, o
   await shot('sous slået fra')
   await goTab(page, 'Opskrifter')
   await expect(page.getByRole('button', { name: 'Spørg Sous' })).toHaveCount(0)
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Appen')
   await page.getByRole('switch', { name: 'Chat med Sous' }).click()
   await expect(page.getByRole('switch', { name: 'Chat med Sous' })).toBeChecked()
   await expect(fab).toBeVisible()
 })
 
-test('settings sections are all there', async ({ page, openApp }) => {
+test('settings sections are all there', async ({ page, openApp }, info) => {
   await openApp()
   await goTab(page, 'Indstillinger')
-  for (const name of ['Familie', 'Madplan', 'Påmindelser', 'Appen']) await expect(section(page, name)).toHaveCount(1)
+  const index = page.getByRole('navigation', { name: 'Afsnit' })
+  for (const name of ['Familie', 'Madplan', 'Påmindelser', 'Appen']) {
+    if (info.project.name.startsWith('desktop')) await expect(section(page, name)).toHaveCount(1)
+    else await expect(index.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveCount(1)
+  }
+})
+
+test('on a phone each section opens on its own page and goes back to the list', async ({ page, openApp, shot }, info) => {
+  test.skip(info.project.name.startsWith('desktop'), 'desktop shows every section on one page')
+  await openApp()
+  await goTab(page, 'Indstillinger')
+  const index = page.getByRole('navigation', { name: 'Afsnit' })
+  await expect(index.getByRole('link', { name: /^Familie/ })).toContainText(/\d+ voksn?e/)
+  await shot('indstillinger oversigt')
+  await index.getByRole('link', { name: /^Madplan/ }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Madplan' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Opskriftskilder' })).toBeVisible()
+  await shot('indstillinger madplan')
+  await page.getByRole('button', { name: 'Indstillinger' }).click()
+  await expect(index).toBeVisible()
 })
 
 test('Indstillinger shows a setting Sous just changed without a reload', async ({ page, openApp, shot }, info) => {

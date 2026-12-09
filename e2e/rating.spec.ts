@@ -3,7 +3,7 @@ import { wipe } from './accounts'
 import { BASE_URL } from './env'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { farExpirySession, goTab, grid, makeReadyPlan, afterDinner, OBSCURE, openRecipe, planDishes, recipeCard, REVIEW_TEXT, search, sheet } from './recipeFlow'
+import { farExpirySession, goTab, grid, makeReadyPlan, afterDinner, OBSCURE, openRecipe, planDishes, recipeCard, REVIEW_TEXT, search, settingsSection, sheet } from './recipeFlow'
 import { shooter } from './shots'
 
 test.describe.configure({ mode: 'serial' })
@@ -15,7 +15,8 @@ let dinnerDate = ''
 const bell = (page: Page) => page.getByRole('button', { name: /^Notifikationer/ })
 const notifs = (page: Page) => page.getByRole('dialog', { name: 'Notifikationer' })
 const rateSheet = (page: Page) => page.getByRole('dialog', { name: 'Bedøm aftensmaden' })
-const ratingEntry = (page: Page) => notifs(page).locator('li.notif.rate')
+const ratingEntry = (page: Page) => notifs(page).locator('li.rate-day')
+const openDish = (page: Page) => ratingEntry(page).getByRole('button', { name: OBSCURE, exact: true })
 
 async function openAt(page: Page, openApp: () => Promise<void>, at: Date) {
   await page.clock.setFixedTime(at)
@@ -53,10 +54,11 @@ test('a ready plan with tonight\'s dinner asks for a rating once the evening is 
   await bell(page).click()
   await expect(notifs(page)).toBeVisible()
   await expect(ratingEntry(page)).toHaveCount(1)
-  await expect(ratingEntry(page)).toContainText('Bedøm opskrift')
-  await expect(ratingEntry(page)).toContainText(`I aften: ${OBSCURE}`)
+  await expect(notifs(page).locator('.rate-card')).toContainText('1 ret at bedømme')
+  await expect(ratingEntry(page)).toContainText('I aften')
+  await expect(ratingEntry(page).getByRole('group', { name: `Bedøm ${OBSCURE}` }).getByRole('button')).toHaveCount(5)
   await shot('klokken med bedømmelse')
-  await ratingEntry(page).getByRole('button').first().click()
+  await openDish(page).click()
   await expect(rateSheet(page)).toBeVisible()
   await expect(rateSheet(page).getByRole('radiogroup', { name: `Bedøm ${OBSCURE}` })).toBeVisible()
   await expect(rateSheet(page).getByRole('button', { name: 'Spring over' })).toBeVisible()
@@ -87,7 +89,7 @@ test('the other member skips the prompt only for themselves', async ({ browser, 
     await bell(other.page).click()
     await other.shot('anden brugers klokke')
     await expect(ratingEntry(other.page)).toHaveCount(1)
-    await ratingEntry(other.page).getByRole('button').first().click()
+    await openDish(other.page).click()
     await rateSheet(other.page).getByRole('button', { name: 'Spring over' }).click()
     await expect(rateSheet(other.page)).toBeHidden()
     await bell(other.page).click()
@@ -141,7 +143,7 @@ test('a draft is remembered, then stars and comment are sent and shown on the ca
   await shot('stjerner på kortet')
 
   await bell(page).click()
-  await expect(ratingEntry(page)).toContainText('Bedømt')
+  await expect(ratingEntry(page)).toHaveCount(0)
   await shot('klokken efter bedømmelse')
   await page.keyboard.press('Escape')
 
@@ -194,7 +196,7 @@ test('edit to two stars, hide the dish, show it again from Indstillinger, then d
   await shot('skjult')
   await page.keyboard.press('Escape')
 
-  await goTab(page, 'Indstillinger')
+  await settingsSection(page, 'Madplan')
   const hiddenRow = page.locator('li.row').filter({ hasText: OBSCURE })
   await expect(page.getByRole('heading', { name: 'Skjulte retter' })).toBeVisible({ timeout: 15_000 })
   await hiddenRow.scrollIntoViewIfNeeded()
