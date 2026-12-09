@@ -110,7 +110,7 @@ type SideMode = 'gap' | 'any'
 const pairs = (main: Recipe, side: Recipe) => !main.pairing || !side.pairing || goesWith(main.pairing, side.pairing)
 
 /**
- * The side covering most of what the main lacks; ties go to the first in the
+ * The side covering most of what the main lacks, a missing starch before anything else; ties go to the first in the
  * pool, which arrives in random order. Every side, also one picked when nothing covers a gap, keeps the pairing rules.
  */
 function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap'): Recipe | null {
@@ -124,10 +124,10 @@ function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Rec
     .filter((r) => overlap(r.heroes, taken) <= 1)
     .map((r) => {
       const got = r.pairing ? covered(m, r.pairing) : []
-      return { r, n: got.length, o: overlap(r.heroes, taken) }
+      return { r, starch: Number(got.includes('stivelse')), n: got.length, o: overlap(r.heroes, taken) }
     })
     .filter((x) => mode === 'any' || x.n > 0)
-    .sort((a, b) => b.n - a.n || a.o - b.o)[0]
+    .sort((a, b) => b.starch - a.starch || b.n - a.n || a.o - b.o)[0]
   return best?.r ?? null
 }
 
