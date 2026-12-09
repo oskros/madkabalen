@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 export type OpenRecipe = { id: string; name: string } | null
 
 let recipe: OpenRecipe = null
-let askTick = 0
+let sousOpen = false
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 const subscribe = (l: () => void) => {
@@ -26,9 +26,16 @@ export function clearOpenRecipe(id: string) {
 }
 
 export function askClaude() {
-  askTick++
+  if (sousOpen) return
+  sousOpen = true
+  emit()
+}
+
+export function closeSous() {
+  if (!sousOpen) return
+  sousOpen = false
   emit()
 }
 
 export const useOpenRecipe = () => useSyncExternalStore(subscribe, () => recipe)
-export const useAskTick = () => useSyncExternalStore(subscribe, () => askTick)
+export const useSousOpen = () => useSyncExternalStore(subscribe, () => sousOpen)

@@ -36,7 +36,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Stjerner er mørke; forberedelse og Sous-ikonet i opskriften er gule.
 - Konfigurér madplan har ikke længere én tidsgrænse for hele planen.
 - På computer ligger menuen i en bjælke til venstre.
-- Sous ligger i menuen i stedet for at svæve over siden.
+- Sous ligger i bundmenuen på telefon og tablet i stedet for at svæve over siden.
+- Sous ligger som en rund knap nederst til højre på computer.
 - Opskriftskort har kategoriens farve og ikon, og navnet fylder højst to linjer.
 - På computer står filtrene altid til venstre i Opskrifter og virker med det samme.
 - På telefonen følger billedet i en opskrift billedets form.

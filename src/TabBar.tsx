@@ -28,12 +28,6 @@ export function TabBar({ current, onSous }: { current: Tab; onSous?: () => void 
           </button>
         )}
         {links.slice(2)}
-        {onSous && (
-          <button type="button" className="rail-sous" onClick={onSous}>
-            <ChefHat />
-            Spørg Sous
-          </button>
-        )}
       </nav>
       <div className="bar-brand" role="img" aria-label="Madplan">
         <Logo />

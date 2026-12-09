@@ -11,8 +11,8 @@ import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState
 import { FOOD_GROUPS, presets } from './diet'
 import { ALLERGIES } from './allergies'
 import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
-import { useAskTick } from './chatBus'
-import { useVisualViewport, WIDE_QUERY } from './media'
+import { closeSous, useSousOpen } from './chatBus'
+import { useRail, useVisualViewport, WIDE_QUERY } from './media'
 import { useVoice } from './useVoice'
 import { appendTranscript, elapsedText, VOICE_MAX_MS } from './voice'
 import { displayName, minutesText } from './recipeText'
@@ -180,7 +180,8 @@ export type ChatProps = {
 }
 
 export function Chat({ place, dinners, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe }: ChatProps) {
-  const [open, setOpen] = useState(false)
+  const open = useSousOpen()
+  const rail = useRail()
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
   const [text, setText] = useState('')
@@ -195,8 +196,9 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const sends = useRef(0)
   const opener = useRef<HTMLElement | null>(null)
   const close = () => {
-    setOpen(false)
-    opener.current?.focus()
+    closeSous()
+    const back = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>('.sous-fab')
+    back?.focus()
   }
   const drag = useDragToClose(panel, close)
   useVisualViewport(panel, open, (el, vv) => {
@@ -206,13 +208,11 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     el.style.setProperty('--vvh', `${Math.round(zoomed ? window.innerHeight : vv.height)}px`)
   })
 
-  const ask = useAskTick()
-  const firstAsk = useRef(ask)
   useEffect(() => {
-    if (ask === firstAsk.current) return
-    if (document.activeElement instanceof HTMLElement && !panel.current?.contains(document.activeElement)) opener.current = document.activeElement
-    setOpen(true)
-  }, [ask])
+    if (!open) return
+    const active = document.activeElement
+    opener.current = active instanceof HTMLElement && !panel.current?.contains(active) ? active : null
+  }, [open])
 
   const loaded = messages !== null
   useEffect(() => {
@@ -328,7 +328,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
 
   return (
     <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous" style={{ '--slide': `${SLIDE_MS}ms` } as CSSProperties}>
-      <BackCloses onClose={close} />
+      {!rail && <BackCloses onClose={close} />}
       <header className="chat-head" {...drag}>
         <span className="chat-grip" aria-hidden="true" />
         <ChefHat />
@@ -395,7 +395,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                     : <SettingCard key={`s-${n}`} change={c} household={household} busy={busy || sending} onUndo={() => {
                       onUndoSetting(c).catch((e) => setError(userMessage(e)))
                     }} onShow={() => {
-                      close()
+                      if (!rail) close()
                       onShowSettings(c)
                     }} />)}
                 </ul>

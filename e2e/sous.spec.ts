@@ -19,7 +19,7 @@ const sendButton = (page: Page) => sous(page).getByRole('button', { name: 'Send 
 const answers = (page: Page) => sous(page).locator('.chat-msg.assistant')
 const lastAnswer = (page: Page) => answers(page).last()
 
-const sousButton = (page: Page) => page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button', { name: 'Spørg Sous' })
+const sousButton = (page: Page) => page.getByRole('button', { name: 'Spørg Sous', exact: true })
 
 async function openSous(page: Page) {
   await sousButton(page).click()
@@ -78,6 +78,37 @@ const done = (reply: string, changes: unknown[] = []) => (route: Route) =>
     contentType: 'application/x-ndjson',
     body: `${JSON.stringify({ type: 'status', text: 'Tænker…' })}\n${JSON.stringify({ type: 'done', reply, changes, budget: { spent: 1000, budget: 200000 } })}\n`,
   })
+
+test('on desktop Sous pops up from the round button, leaves the page usable and closes with the button or Escape', async ({ page, openApp, shot }) => {
+  await openApp()
+  await tab(page, 'Indstillinger').click()
+  const button = sousButton(page)
+  await expect(page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button')).toHaveCount(0)
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+
+  await openSous(page)
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await expect(field(page)).toBeFocused()
+  const [fab, panel] = [await button.boundingBox(), await sous(page).boundingBox()]
+  expect(panel!.y + panel!.height).toBeLessThanOrEqual(fab!.y)
+  expect(Math.round(panel!.x + panel!.width)).toBe(Math.round(fab!.x + fab!.width))
+  await expect(page.locator('.scrim')).toHaveCount(0)
+  await shot('Sous open above its button')
+
+  await tab(page, 'Madplan').click()
+  await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
+  await expect(sous(page)).toBeVisible()
+  await button.click()
+  await expect(sous(page)).toBeHidden()
+  await expect(button).toBeFocused()
+  await expect(button).toHaveAttribute('aria-expanded', 'false')
+
+  await openSous(page)
+  await expect(field(page)).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(sous(page)).toBeHidden()
+  await expect(button).toBeFocused()
+})
 
 test('Spørg Sous on a recipe answers about it and blocks a second send while answering', async ({ page, openApp, shot }) => {
   await openApp()

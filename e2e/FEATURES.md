@@ -181,7 +181,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| I1 | Open and close | "Spørg Sous" on any tab | Panel titled "Sous" with the place (tab, list or recipe); "Hej, jeg er Sous, din souschef." and chips for the place; "Luk", back button, drag down on phone | `chatContext.ts` | | yes |
+| I1 | Open and close | "Spørg Sous" on any tab | Panel titled "Sous" with the place (tab, list or recipe); "Hej, jeg er Sous, din souschef." and chips for the place; "Luk", back button, drag down on phone; from 1024px a round button bottom-right that turns into a close button, Escape closes, no scrim | `chatContext.ts` | | yes |
 | I2 | History | Reopen | The same conversation on every tab; only your own | `chat_messages` | | yes (two users see separate histories) |
 | I3 | Ask about a recipe | Recipe sheet, "Spørg Sous", "Kan jeg erstatte fløde?" | Answer about that recipe | `recipe_details` tool | | yes |
 | I4 | Swap a dinner | Draft plan, "Mere fisk" | Card per change with date and old to new; "Fortryd" puts it back; "Ændret siden" when changed again | `replace_dish`, `search_recipes` | Never touches kept days unless named; diet rules (B11b) | yes |
@@ -236,7 +236,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1 | Tab bar | Bottom (phone, tablet) or left rail (from 1024px) | Four tabs, current marked, Sous in the middle when on; the rail has the logo, the tab names and "Spørg Sous" | `TabBar.tsx` | | yes (smoke) |
+| M1 | Tab bar | Bottom (phone, tablet) or left rail (from 1024px) | Four tabs, current marked, Sous in the middle when on; the rail has the logo and the tab names; from 1024px Sous is a round "Spørg Sous" button bottom-right | `TabBar.tsx`, `SousFab.tsx` | | yes (smoke) |
 | M2 | Last page per tab | Open a list or plan, switch tab, come back | Lister and Madplan reopen the last page; tapping the open tab goes to its start | `madplan-last-page:*` | | yes |
 | M3 | Back button | Browser back with a sheet or chat open | Closes it instead of leaving | `BackCloses`, `Sheet` | | yes (`page.goBack`) |
 | M4 | Offline shell | Offline after first load | App opens from the service worker | `sw.ts` | | partly: the preview build registers the worker; reload offline in the same context |
