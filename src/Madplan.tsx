@@ -7,8 +7,9 @@ import { Explore } from './Explore'
 import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Loader, Pin, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayWhen, pastDays, tonightState } from './tonight'
-import { displayName, host, minutes, prePrepText, prepLabel, thawText, totalMinutes } from './recipeText'
-import { PrepChip, type Prep } from './PrepChip'
+import { displayName, host, minutes, totalMinutes } from './recipeText'
+import { PrepChips, type Prep } from './PrepChip'
+import { cookMinutes, prepChips } from './prepTime'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
@@ -411,6 +412,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             )}
             household={household}
             thaw={past ? undefined : thaw.get(recipe.id)}
+            preps={dishPreps(dinner, recipe, past, now, household.dinner_time, prePrep, thaw)}
             ready={isReady(plan) || past}
             editable={editable}
             kept={dinner.kept}
@@ -778,11 +780,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   const when = dayWhen(s.date, now)
   const tonight = when === 'I aften' ? tonightState(s, now, dinnerTime) : null
   const label = shortDate(s.date)
-  const prepOf = (r: Recipe): Prep | null => {
-    const thawing = !past && !r.hidden && thaw.has(r.id)
-    const short = prepLabel(prePrep[r.id], thawing)
-    return short ? { label: short, text: [thawing ? thawText(thaw.get(r.id)!) : null, prePrepText(prePrep[r.id])].filter(Boolean).join('. ') } : null
-  }
+  const prepOf = (r: Recipe) => dishPreps(s, r, past, now, dinnerTime, prePrep, thaw)
   const drags = movable && !past
   return (
     <li
@@ -864,10 +862,10 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
 }
 
 /** With a time limit the clock becomes a dial filled to the limit. */
-function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: Prep | null; limit?: DayLimit }) {
+function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: Prep[]; limit?: DayLimit }) {
   const time = minutes(recipe)
   const source = host(recipe.source_url)
-  if (!time && !source && !prep) return null
+  if (!time && !source && !prep.length) return null
   const over = limit !== null && totalMinutes(recipe) > limit
   const limitText = limit && (over ? `Over ${limit} min` : `Maks ${limit} min`)
   return (
@@ -878,12 +876,16 @@ function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: Prep |
         </span>
       ) : <span className="time"><Clock />{time}</span>)}
       {source && <span className="source">{source}</span>}
-      {prep && <PrepChip prep={prep} />}
+      <PrepChips preps={prep} />
     </span>
   )
 }
 
 const MENU_ROOM = 600
+
+function dishPreps(d: Dinner, r: Recipe, past: boolean, now: Date, dinnerTime: string, prePrep: Record<string, number>, thaw: Map<string, string[]>): Prep[] {
+  return prepChips({ date: d.date, dinnerTime, now, cook: cookMinutes(d), prePrep: prePrep[r.id], thaw: past || r.hidden ? null : thaw.get(r.id) })
+}
 
 
 function DayMenu({ day, date, recipe, anchor, onClose, children }: { day: number; date: string; recipe: Recipe | null; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {

@@ -1,18 +1,17 @@
 import { copenhagenNow, daysBetween, dayHeading, shortDate, weekdayName } from './dates'
 import type { PlanRow } from './plans'
 import { isDue, needsRating } from './ratingPrompt'
-import { totalMinutes } from './recipeText'
+import { cookMinutes } from './prepTime'
 import { capitalise } from './text'
 import type { Dinner } from './types'
 import { COOK_STEP, minutesOf } from '../supabase/functions/send-reminders/reminders'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** When to start cooking, as the cook reminder says it: the side is cooked alongside the main, so the longer of the two counts back from dinner time. */
+/** When to start cooking, as the cook reminder says it. */
 export function startTime(dinner: Dinner, dinnerTime: string): string | null {
   if (!dinner.main?.active_minutes) return null
-  const cook = Math.max(totalMinutes(dinner.main), dinner.side?.active_minutes ? totalMinutes(dinner.side) : 0)
-  const at = Math.floor((minutesOf(dinnerTime) - cook) / COOK_STEP) * COOK_STEP
+  const at = Math.floor((minutesOf(dinnerTime) - cookMinutes(dinner)) / COOK_STEP) * COOK_STEP
   if (at < 0) return null
   return `${pad(Math.floor(at / 60))}.${pad(at % 60)}`
 }

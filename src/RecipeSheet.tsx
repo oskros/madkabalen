@@ -5,12 +5,12 @@ import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
-import { ChefHat, Clock, External, Hourglass, Phone, Pin, Plate, Search, Shuffle, Sprout } from './icons'
+import { ChefHat, Clock, External, Phone, Pin, Plate, Search, Shuffle, Sprout } from './icons'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
-import { ahead, displayName, prePrepText, safeUrl, timeText } from './recipeText'
-import { PrepChip } from './PrepChip'
-import { listText } from './text'
+import { displayName, safeUrl, timeText } from './recipeText'
+import { PrepIcon, type Prep } from './PrepChip'
+import { prepRows, type PrepRow } from './prepTime'
 import { RecipeReviews } from './RecipeReviews'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
@@ -92,10 +92,22 @@ function DishPhoto({ src, alt, credit }: { src: string; alt: string; credit: { h
   )
 }
 
+function PrepBanner({ rows }: { rows: PrepRow[] }) {
+  if (!rows.length) return null
+  return (
+    <div className="pre-prep">
+      {rows.map((r) => (
+        <div key={r.kind} className={`pre-prep-row ${r.kind}${r.late ? ' late' : ''}`}><PrepIcon kind={r.kind} /><div><strong>{r.heading}</strong><p>{r.note}</p></div></div>
+      ))}
+    </div>
+  )
+}
+
 export function RecipeSheet(props: {
   recipe: Recipe
   household: Household
   thaw?: string[]
+  preps?: Prep[]
   browse?: boolean
   ready?: boolean
   editable?: boolean
@@ -157,7 +169,6 @@ export function RecipeSheet(props: {
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
-              {detail?.id === recipe.id && detail.pre_prep_minutes ? <PrepChip prep={{ label: ahead(detail.pre_prep_minutes), text: prePrepText(detail.pre_prep_minutes)! }} /> : null}
               {servings && <span><Plate />Til {servings} personer</span>}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
@@ -190,12 +201,7 @@ export function RecipeSheet(props: {
           )}
           {detail && (
             <div className="recipe-body">
-              {props.thaw?.length ? (
-                <div className="pre-prep"><Hourglass /><div><strong>Natten over</strong><p>Tø {listText(props.thaw)} op i køleskabet.</p></div></div>
-              ) : null}
-              {detail.pre_prep_minutes && detail.pre_prep_note ? (
-                <div className="pre-prep"><Hourglass /><div><strong>{ahead(detail.pre_prep_minutes)}</strong><p>{detail.pre_prep_note}</p></div></div>
-              ) : null}
+              <PrepBanner rows={prepRows(detail, props.thaw, props.preps)} />
               {lines.length > 0 && (
                 <section className="ing">
                   <h3>Ingredienser</h3>
