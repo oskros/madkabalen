@@ -125,7 +125,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .pantry-title { font-size: var(--fs-display); line-height: 1.2; margin: 4px 0 0; letter-spacing: -0.01em; }
 .pantry-step > .hint { margin-bottom: 14px; }
 .pantry-actions {
-  position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 4; margin-top: 8px; padding: 10px 0;
+  position: sticky; bottom: calc(env(safe-area-inset-bottom) + 66px); z-index: 4; margin-top: 8px; padding: 10px 0 20px;
   background: linear-gradient(transparent, var(--paper) 30%);
 }
 @media (min-width: 760px) { .pantry-actions { justify-content: flex-end; } .pantry-actions .btn { flex: 0 0 15rem; } }

@@ -18,8 +18,10 @@ const sendButton = (page: Page) => sous(page).getByRole('button', { name: 'Send 
 const answers = (page: Page) => sous(page).locator('.chat-msg.assistant')
 const lastAnswer = (page: Page) => answers(page).last()
 
+const sousButton = (page: Page) => page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button', { name: 'Spørg Sous' })
+
 async function openSous(page: Page) {
-  await page.locator('button.chat-fab').click()
+  await sousButton(page).click()
   await expect(sous(page)).toBeVisible()
   await expect(sous(page).getByText('Henter samtalen…')).toHaveCount(0)
 }
@@ -286,14 +288,14 @@ test('Chat med Sous off hides the button on every tab for this person only', asy
   expect(res.ok()).toBe(true)
   for (const name of ['Madplan', 'Lister', 'Opskrifter', 'Indstillinger']) {
     await tab(page, name).click()
-    await expect(page.locator('button.chat-fab')).toHaveCount(0)
+    await expect(sousButton(page)).toHaveCount(0)
   }
   await shot('Sous off')
 
   await openApp(second)
-  await expect(second.locator('button.chat-fab')).toBeVisible()
+  await expect(sousButton(second)).toBeVisible()
 
   await toggle.click()
   await expect(toggle).toBeChecked()
-  await expect(page.locator('button.chat-fab')).toBeVisible()
+  await expect(sousButton(page)).toBeVisible()
 })

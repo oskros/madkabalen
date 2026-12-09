@@ -246,7 +246,7 @@ test('a failed save says so and puts the value back', async ({ page, openApp, sh
 test('Chat med Sous off hides the Sous button for this person', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Indstillinger')
-  const fab = page.locator('.chat-fab')
+  const fab = page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button', { name: 'Spørg Sous' })
   await expect(fab).toBeVisible()
   const sw = page.getByRole('switch', { name: 'Chat med Sous' })
   await sw.click()
@@ -286,7 +286,7 @@ test('Indstillinger shows a setting Sous just changed without a reload', async (
     })
   })
   try {
-    await page.locator('button.chat-fab').click()
+    await page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button', { name: 'Spørg Sous' }).click()
     await expect(sous.getByText('Henter samtalen…')).toHaveCount(0)
     const field = sous.getByRole('textbox', { name: 'Besked til Sous' })
     await field.fill(`Vi spiser kl. ${to}`)

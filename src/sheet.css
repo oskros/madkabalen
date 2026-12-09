@@ -68,7 +68,6 @@
     transform-origin: top right; box-shadow: var(--shadow-e3); border: 1px solid var(--line);
   }
   .scrim:has(+ .sheet.pop) { background: transparent; }
-  body:has(.sheet.pop) .chat-fab { display: inline-flex; z-index: 21; }
 }
 
 .ask-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }

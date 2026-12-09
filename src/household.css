@@ -57,7 +57,8 @@
 @media (hover: hover) { .source-level select:hover { border-color: var(--muted); } }
 
 @media (min-width: 1240px) {
-  .settings { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 40px; margin-left: calc(-11rem - 40px); }
+  .app:has(.settings) { --col: calc(46rem + 11rem + 40px); }
+  .settings { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 40px; }
   .settings-nav { display: grid; align-content: start; gap: 2px; position: sticky; top: 24px; }
   .settings-nav button {
     text-align: left; padding: 8px 12px; border: 0; border-radius: var(--radius-s); background: none;

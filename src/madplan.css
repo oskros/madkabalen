@@ -94,12 +94,12 @@
   .day.gap .day-num { font-size: var(--fs-tag); }
   .gap-text { font-size: var(--fs-tag); text-align: center; }
 }
-@media (min-width: 1180px) {
+@media (min-width: 1435px) {
   .days.dated.row-6 { grid-template-columns: var(--cols); }
   .day.gap .day-num { writing-mode: vertical-rl; transform: rotate(180deg); }
   .day.gap .gap-text { writing-mode: vertical-rl; transform: rotate(180deg); }
 }
-@media (min-width: 1400px) {
+@media (min-width: 1655px) {
   .days.dated.row-7 { grid-template-columns: var(--cols); }
 }
 
@@ -173,7 +173,6 @@
 .drag-on .day, .drag-on .day * { cursor: grabbing; }
 .drag-on .day.drop-no, .drag-on .day.drop-no * { cursor: not-allowed; }
 body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
-body.dinner-dragging .chat-fab { display: none; }
 @media (prefers-reduced-motion: reduce) { .day.dragging { scale: none; } }
 
 /* day menu: Flyt, Skub en dag, Fjern middagen */

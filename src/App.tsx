@@ -14,7 +14,7 @@ import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NewsSheet, useNews } from './News'
 import { Madplan, type ChatPlanReport } from './Madplan'
 import { Chat } from './Chat'
-import { useOpenRecipe } from './chatBus'
+import { askClaude, useOpenRecipe } from './chatBus'
 import { RecipeSheet } from './RecipeSheet'
 import { dayLanding, planForDate, planHash, type DinnerRequest } from './planView'
 import type { Recipe } from './types'
@@ -183,16 +183,21 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const sheetRecipe = useOpenRecipe()
   const chatList = tab === 'lister' && openList ? lists.lists.find((l) => (openList === PLAN_LIST ? l.is_default : l.id === openList)) : undefined
   const [chatRecipe, setChatRecipe] = useState<Recipe | null>(null)
+  const sous = household.llm_enabled && !chatOff
+  const openSous = () => {
+    setShowNotifs(false)
+    askClaude()
+  }
   return (
     <DraftScope.Provider value={draftScope}>
     <main className={`app${tab === 'madplan' ? ' wide' : ''}`}>
+      <TabBar current={tab} onSous={sous ? openSous : undefined} />
+      <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
       {tab === 'madplan' && !route.day && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <SettingsPage household={household} onChange={reload} onNews={openNews} />}
-      <TabBar current={tab} />
-      <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       {showNotifs && (
         <NotificationsSheet
           news={news.notice?.release ?? null}
@@ -218,9 +223,8 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
         />
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
-      {household.llm_enabled && !chatOff && (
+      {sous && (
         <Chat
-          onOpen={() => setShowNotifs(false)}
           place={{
             tab,
             listId: chatList?.id ?? null,
