@@ -1,10 +1,10 @@
+import type { MouseEvent } from 'react'
 import { Logo } from './Logo'
 import { Book, Calendar, ChefHat, Checklist, Close, Gear } from './icons'
 import { lastPage, tabHref, type Tab } from './route'
 import { TAB_NAMES } from '../supabase/functions/chat/context'
 import { closeSous } from './chatBus'
 import { useRail } from './media'
-import { SOUS_VARIANT } from './sousVariant'
 
 const TABS = [
   { id: 'madplan', label: TAB_NAMES.madplan, Icon: Calendar },
@@ -13,11 +13,18 @@ const TABS = [
   { id: 'indstillinger', label: TAB_NAMES.indstillinger, Icon: Gear },
 ] as const
 
+export function leaveSous(e: MouseEvent<HTMLAnchorElement>) {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  closeSous()
+  location.replace(e.currentTarget.href)
+}
+
 export function TabBar({ current, onSous, sousOpen = false }: { current: Tab; onSous?: () => void; sousOpen?: boolean }) {
   const rail = useRail()
-  const leaveSous = sousOpen && !rail && SOUS_VARIANT !== 'current' ? closeSous : undefined
+  const onTab = sousOpen && !rail ? leaveSous : undefined
   const links = TABS.map(({ id, label, Icon }) => (
-    <a key={id} className="tab" href={tabHref(id, current, lastPage(id))} aria-label={label} title={label} aria-current={current === id ? 'page' : undefined} onClick={leaveSous}>
+    <a key={id} className="tab" href={tabHref(id, current, lastPage(id))} aria-label={label} title={label} aria-current={current === id ? 'page' : undefined} onClick={onTab}>
       <Icon />
       <span className="tab-label" aria-hidden="true">{label}</span>
     </a>
