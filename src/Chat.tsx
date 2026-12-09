@@ -12,7 +12,8 @@ import { FOOD_GROUPS, presets } from './diet'
 import { ALLERGIES } from './allergies'
 import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { closeSous, useSousOpen } from './chatBus'
-import { useRail, useVisualViewport, WIDE_QUERY } from './media'
+import { RAIL_QUERY, reducedMotion, useRail, useVisualViewport, useWide, WIDE_QUERY } from './media'
+import { SOUS_VARIANT } from './sousVariant'
 import { useVoice } from './useVoice'
 import { appendTranscript, elapsedText, VOICE_MAX_MS } from './voice'
 import { displayName, minutesText } from './recipeText'
@@ -20,6 +21,7 @@ import { dayHeading, dayNo, fromDayNo } from './dates'
 import type { ListItem } from './shoppingLists'
 import type { Dinner } from './types'
 const SLIDE_MS = 160
+const LEAVE_MS = 180
 const desktop = () => window.matchMedia(WIDE_QUERY).matches
 const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : TAB_NAMES[p.tab])
 
@@ -182,6 +184,7 @@ export type ChatProps = {
 export function Chat({ place, dinners, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe }: ChatProps) {
   const open = useSousOpen()
   const rail = useRail()
+  const wide = useWide()
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
   const [text, setText] = useState('')
@@ -195,18 +198,39 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const atBottom = useRef(true)
   const sends = useRef(0)
   const opener = useRef<HTMLElement | null>(null)
+  const windowed = SOUS_VARIANT !== 'current' && !rail
+  const [present, setPresent] = useState(open)
+  useEffect(() => {
+    if (open) {
+      setPresent(true)
+      return
+    }
+    const t = setTimeout(() => setPresent(false), windowed && !reducedMotion() ? LEAVE_MS : 0)
+    return () => clearTimeout(t)
+  }, [open])
   const close = () => {
     closeSous()
-    const back = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>('.sous-fab')
+    const back = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>(rail ? '.sous-fab' : '.sous-tab')
     back?.focus()
   }
   const drag = useDragToClose(panel, close)
   useVisualViewport(panel, open, (el, vv) => {
     const zoomed = Math.abs(vv.scale - 1) > 0.01
-    const inset = zoomed || desktop() ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+    const flat = zoomed || (windowed ? window.matchMedia(RAIL_QUERY).matches : desktop())
+    const inset = flat ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
     el.style.setProperty('--kb', `${inset}px`)
     el.style.setProperty('--vvh', `${Math.round(zoomed ? window.innerHeight : vv.height)}px`)
+    el.style.setProperty('--vvtop', `${zoomed ? 0 : Math.round(vv.offsetTop)}px`)
+    el.classList.toggle('kb', inset > 0)
+    if (atBottom.current) list.current?.scrollTo({ top: list.current.scrollHeight })
   })
+  useEffect(() => {
+    if (!open || !windowed) return
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [open, windowed])
 
   useEffect(() => {
     if (!open) return
@@ -235,7 +259,9 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
 
   useEffect(() => {
     if (open) atBottom.current = true
-    if (open && window.matchMedia('(hover: hover)').matches) field.current?.focus()
+    if (!open) return
+    if (window.matchMedia('(hover: hover)').matches) field.current?.focus()
+    else if (windowed) panel.current?.focus({ preventScroll: true })
   }, [open])
 
   useLayoutEffect(() => {
@@ -324,18 +350,20 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     }
   }
 
-  if (!open) return null
+  if (!open && !present) return null
 
   return (
-    <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous" style={{ '--slide': `${SLIDE_MS}ms` } as CSSProperties}>
-      {!rail && <BackCloses onClose={close} />}
-      <header className="chat-head" {...drag}>
+    <>
+    {windowed && (SOUS_VARIANT !== 'b' || wide) && <div className={`chat-scrim${open ? '' : ' leaving'}`} onClick={close} />}
+    <section ref={panel} className={`chat-panel${open ? '' : ' leaving'}`} role="dialog" aria-label="Sous" tabIndex={-1} style={{ '--slide': `${SLIDE_MS}ms` } as CSSProperties}>
+      {!rail && open && <BackCloses onClose={close} />}
+      <header className="chat-head" {...(windowed ? {} : drag)}>
         <span className="chat-grip" aria-hidden="true" />
-        <ChefHat />
+        <span className="chat-avatar"><ChefHat /></span>
         <h2>Sous</h2>
         <span className="chat-where">{contextLabelOf(place)}</span>
         <button className="icon-btn quiet" aria-label="Ny samtale" disabled={!shown?.length || sending} onClick={startFresh}><NewChat /></button>
-        <button className="icon-btn quiet" aria-label="Luk" onClick={close}><Close /></button>
+        <button className="icon-btn quiet chat-close" aria-label="Luk" onClick={close}><Close /></button>
       </header>
 
       <div
@@ -488,5 +516,6 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       </form>
       {left !== null && !spent && <p className="chat-budget">{left} % tilbage i dag</p>}
     </section>
+    </>
   )
 }
