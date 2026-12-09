@@ -29,6 +29,8 @@ import { settingsHash, type SettingsSection } from './route'
 import { useOverviewBack } from './useOverviewBack'
 import { familySummary, madplanSummary, remindersSummary } from './settingsSummary'
 import { setTheme, useTheme, type ThemeChoice } from './theme'
+import { StoreOrderSettings } from './StoreOrderSettings'
+import { isDefaultOrder } from './shoppingLists'
 
 async function signOut() {
   await disablePush().catch(() => {})
@@ -302,6 +304,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   const sections: { id: SettingsSection; label: string; summary: string; content: ReactNode }[] = [
     { id: 'familie', label: 'Familie', summary: familySummary(adults, ages, members.length || null), content: familie },
     { id: 'madplan', label: 'Madplan', summary: madplanSummary(household.avoid_groups, household.allergies, household.dinner_time), content: madplan },
+    { id: 'lister', label: 'Lister', summary: isDefaultOrder(household.store_order) ? 'Standardrækkefølge' : 'Egen rækkefølge', content: <StoreOrderSettings household={household} onChange={onChange} /> },
     ...(pushConfigured() ? [{ id: 'paamindelser' as const, label: 'Påmindelser', summary: remindersSummary(push), content: <Reminders /> }] : []),
     { id: 'appen', label: 'Appen', summary: `Version ${__APP_VERSION__}`, content: appen },
   ]

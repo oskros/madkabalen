@@ -304,7 +304,7 @@ test('settings sections are all there', async ({ page, openApp }, info) => {
   await openApp()
   await goTab(page, 'Indstillinger')
   const index = page.getByRole('navigation', { name: 'Afsnit' })
-  for (const name of ['Familie', 'Madplan', 'Påmindelser', 'Appen']) {
+  for (const name of ['Familie', 'Madplan', 'Lister', 'Påmindelser', 'Appen']) {
     if (info.project.name.startsWith('desktop')) await expect(section(page, name)).toHaveCount(1)
     else await expect(index.getByRole('link', { name: new RegExp(`^${name}`) })).toHaveCount(1)
   }

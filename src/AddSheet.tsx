@@ -117,18 +117,18 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
     settle()
   }
 
-  return { text, setText, parsed, results, isOn, isFresh, addTyped, tapHit, undo, clearUndo }
+  return { text, setText, parsed, results, isOn, isFresh, addTyped, tapHit, undo, clearUndo, grocery: rules.grocery }
 }
 
 type AddState = ReturnType<typeof useAdd>
 
 function Results({ add }: { add: AddState }) {
-  const { text, parsed, results, isOn, isFresh, addTyped, tapHit } = add
+  const { text, parsed, results, isOn, isFresh, addTyped, tapHit, grocery } = add
   const row = (h: Hit) => {
     const on = isOn(h)
     const amount = formatAmount(h.qty, h.unit)
     return (
-      <AddRow key={h.id} on={on} fresh={isFresh(h)} tag={UNSHOWN.has(h.category) ? undefined : groupOf(h.category).label} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}
+      <AddRow key={h.id} on={on} fresh={isFresh(h)} tag={UNSHOWN.has(h.category) ? undefined : groupOf(h.category, grocery).label} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}
         after={on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${h.name}`} onClick={() => tapHit(h)}><Close /></button>}>
         {h.name}{amount && <span className="add-amount">, {amount}</span>}
       </AddRow>

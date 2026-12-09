@@ -101,37 +101,41 @@ describe('where a new line goes', () => {
 describe('sections for non-food', () => {
   const item = (name: string, key: string, category: string) => listItem({ name, key, category, plan_id: null })
 
-  it('gives Husholdning, Personlig pleje and Baby og børn their own sections, and unknown typed items Andet, not Kolonial', () => {
+  it('puts household, care and baby goods in one Husholdning og pleje zone, and unknown typed items in Andet, not Kolonial', () => {
     const rows = buildRows([
       item('Toiletpapir', 'toiletpapir', 'household'), item('Tandpasta', 'tandpasta', 'personal'), item('Bleer', 'bleer', 'kids'),
       item('Mayonnaise', 'mayonnaise', 'other'), item('Lego', 'lego', 'unfiled'), item('Hvidvin', 'hvidvin', 'drinks'),
     ], true)
     expect(sections(rows).map((s) => [s.label, s.rows.map((r) => r.name)])).toEqual([
-      ['Kolonial', ['Mayonnaise']], ['Drikkevarer', ['Hvidvin']], ['Husholdning', ['Toiletpapir']], ['Personlig pleje', ['Tandpasta']],
-      ['Baby og børn', ['Bleer']], ['Andet', ['Lego']],
+      ['Kolonial', ['Mayonnaise']], ['Drikkevarer', ['Hvidvin']], ['Husholdning og pleje', ['Toiletpapir', 'Tandpasta', 'Bleer']], ['Andet', ['Lego']],
     ])
   })
 
-  it('colours each non-food section apart from the food sections, and leaves Andet neutral', () => {
-    const tone = (id: string) => STORE_GROUPS.find((g) => g.id === id)!.tone
-    const food = new Set(['produce', 'bread', 'meat', 'chilled', 'cheese', 'dairy', 'frozen', 'pantry'].map(tone))
-    const nonFood = ['drinks', 'household', 'personal', 'kids'].map(tone)
-    expect(new Set(nonFood).size).toBe(4)
-    for (const t of nonFood) expect(food.has(t)).toBe(false)
-    expect(tone('unfiled')).toBe('staple')
+  it('gives every zone its own colour and leaves Andet neutral', () => {
+    const tones = STORE_GROUPS.filter((g) => g.id !== 'unfiled').map((g) => g.tone)
+    expect(new Set(tones).size).toBe(tones.length)
+    expect(STORE_GROUPS.find((g) => g.id === 'chilled')!.tone).toBe('dairy')
+    expect(STORE_GROUPS.find((g) => g.id === 'household')!.tone).toBe('house')
+    expect(STORE_GROUPS.find((g) => g.id === 'unfiled')!.tone).toBe('staple')
   })
 
-  it('files kitchen equipment a recipe needs under Husholdning', () => {
-    expect(groupOf('equipment').label).toBe('Husholdning')
+  it('files kitchen equipment a recipe needs under Husholdning og pleje', () => {
+    expect(groupOf('equipment').label).toBe('Husholdning og pleje')
+  })
+
+  it('keeps tools with household goods on grocery lists and apart on other lists', () => {
+    expect(groupOf('tools').id).toBe('household')
+    expect(groupOf('tools', false).label).toBe('Byggemarked')
+    expect(groupChoices().map((g) => g.id)).not.toContain('tools')
+    expect(groupChoices(false).map((g) => g.id)).toContain('tools')
+    const rows = buildRows([item('Skruer', 'skruer', 'tools'), item('Opvasketabs', 'opvasketabs', 'household')], true)
+    expect(sections(rows).map((s) => [s.label, s.rows.map((r) => r.name)])).toEqual([['Husholdning og pleje', ['Opvasketabs', 'Skruer']]])
+    expect(sections(rows, false).map((s) => s.label)).toEqual(['Husholdning og pleje', 'Byggemarked'])
   })
 
   it('keeps Andet out of the choices when moving an item', () => {
-    const all = (id: string) => {
-      const { shown, more } = groupChoices(STORE_GROUPS.find((g) => g.id === id)!)
-      return [...shown, ...more].map((g) => g.id)
-    }
-    expect(all('household')).not.toContain('unfiled')
-    expect(all('unfiled')[0]).toBe('unfiled')
+    expect(groupChoices().map((g) => g.id)).not.toContain('unfiled')
+    expect(groupChoices(false).map((g) => g.id)).not.toContain('unfiled')
   })
 
   it('still files unknown items on non-grocery lists under Andet', () => {
