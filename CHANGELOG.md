@@ -22,6 +22,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Bedøm retter direkte under klokken: tryk på en stjerne.
 - Påmindelser slået fra i browseren viser, hvordan du slår dem til.
 - Tryk på den valgte fane for at komme tilbage til oversigten.
+- Vælg lyst eller mørkt udseende under Indstillinger.
 
 ### Ændret
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.

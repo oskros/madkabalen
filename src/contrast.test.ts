@@ -11,9 +11,9 @@ function tokens(block: string): Theme {
   return out
 }
 
-const DARK_AT = tokensCss.indexOf('@media (prefers-color-scheme: dark)')
+const DARK_AT = tokensCss.indexOf(":root:where([data-theme='dark']) {")
 const LIGHT = tokens(tokensCss.slice(0, DARK_AT))
-const DARK = { ...LIGHT, ...tokens(tokensCss.slice(DARK_AT, tokensCss.indexOf('}\n}', DARK_AT))) }
+const DARK = { ...LIGHT, ...tokens(tokensCss.slice(DARK_AT, tokensCss.indexOf('\n}', DARK_AT))) }
 
 const rgb = (hex: string) => {
   const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1)
