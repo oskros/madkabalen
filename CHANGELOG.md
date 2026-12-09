@@ -140,7 +140,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
-- Smalle kostvalg får ikke længere tomme aftener.
+- Smalle kostvalg giver færre tomme aftener.
 - Tilbehør: hver dag virker også på en eksisterende madplan.
 - En vegansk dag får altid vegansk tilbehør.
 - Undgår I oliven, gælder det også kalamata og andre oliven.
