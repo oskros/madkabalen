@@ -1,4 +1,3 @@
-import { listText } from './text'
 import type { Recipe } from './types'
 import { MINUTES_PER_DAY } from './dates'
 
@@ -41,8 +40,6 @@ function duration(m: number) {
   return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
 }
 
-export const thawText = (names: string[]) => `Tø ${listText(names)} op natten over`
-
 export function ahead(m: number) {
   if (m === 720) return 'Natten over'
   if (m >= MINUTES_PER_DAY) {
@@ -59,12 +56,4 @@ export function startWhen(m: number) {
 
 export function prePrepText(m: number | null | undefined) {
   return m && m > 0 ? `Start ${startWhen(m)}` : null
-}
-
-const THAW_MINUTES = 720
-
-/** Thawing happens overnight, so a dish that also needs pre-prep shows whichever has to start first. */
-export function prepLabel(m: number | null | undefined, thawing = false) {
-  if (m && m > 0) return ahead(thawing ? Math.max(m, THAW_MINUTES) : m)
-  return thawing ? 'Tø op' : null
 }

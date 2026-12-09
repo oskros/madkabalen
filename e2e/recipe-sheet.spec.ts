@@ -40,7 +40,7 @@ test('sheet shows photo, meta line, ingredients and method', async ({ page, open
   await shot('fremgangsmåde')
 })
 
-test('pre-prep: "Natten over" in the meta line and the note first in the method', async ({ page, openApp, shot }) => {
+test('pre-prep: "Natten over" heads the banner, first in the method', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await search(page, OVERNIGHT)

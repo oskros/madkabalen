@@ -111,7 +111,7 @@ export async function readSheet(s: Locator): Promise<SheetInfo> {
       meta,
       active: active ? Number(active[1]) : null,
       total: total ? Number(total[1]) : active ? Number(active[1]) : null,
-      ahead: root.querySelector('.recipe-meta .prep-chip')?.textContent ?? null,
+      ahead: root.querySelector('.pre-prep-row strong')?.textContent ?? null,
       prePrep: [...root.querySelectorAll('.pre-prep')].map((e) => e.textContent ?? ''),
       season: root.querySelector('.recipe-meta .season')?.textContent ?? null,
       servings: [...root.querySelectorAll('.recipe-meta span')].map((e) => e.textContent ?? '').find((t) => /^Til \d+ personer$/.test(t)) ?? null,

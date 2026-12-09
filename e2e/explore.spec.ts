@@ -40,7 +40,7 @@ test('Hurtigt i aften: 12 dishes, each at most 30 min in total and without pre-p
     opened.push(info)
     if (i < 4 || i === shown.length - 1) await shot(`hurtig ${i + 1} ${shown[i].name}`)
     expect.soft(info.total ?? Infinity, `${info.name}: total time on the sheet`).toBeLessThanOrEqual(QUICK_MAX)
-    expect.soft(info.ahead, `${info.name}: no ahead time in the meta line`).toBeNull()
+    expect.soft(info.ahead, `${info.name}: no ahead time on the sheet`).toBeNull()
     expect.soft(info.prePrep, `${info.name}: no pre-prep or Natten over box`).toEqual([])
     await closeSheet(page)
   }
