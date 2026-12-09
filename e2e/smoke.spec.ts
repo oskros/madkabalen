@@ -1,7 +1,8 @@
 import { expect, test } from './fixtures'
+import { PLAN_HEADING } from './plans'
 
 const TABS = [
-  { label: 'Madplan', heading: /^Madplan(er)?$/ },
+  { label: 'Madplan', heading: PLAN_HEADING },
   { label: 'Lister', heading: /^Lister$|^Indkøb$/ },
   { label: 'Opskrifter', heading: /^Opskrifter$/ },
   { label: 'Indstillinger', heading: /^Indstillinger$/ },

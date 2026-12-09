@@ -274,7 +274,7 @@ test('C14 refusals name the reason', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today, addDays(today, 1)] })
-  await page.getByRole('button', { name: 'Madplaner', exact: true }).click()
+  await page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true }).click()
   await page.getByRole('button', { name: `Ny madplan fra ${shortDate(addDays(today, 2))}` }).click()
   const sheet = page.getByRole('dialog', { name: 'Ny madplan' })
   await sheet.getByRole('button', { name: 'Lav madplan' }).click()
@@ -282,7 +282,7 @@ test('C14 refusals name the reason', async ({ page, openApp, shot }) => {
   await page.getByRole('button', { name: 'Madplanen er klar' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
 
-  await page.getByRole('button', { name: 'Madplaner', exact: true }).click()
+  await page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true }).click()
   await page.locator('.ov-card').first().getByRole('link').click()
   await settled(page)
   const last = addDays(today, 1)

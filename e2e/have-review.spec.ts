@@ -68,7 +68,7 @@ test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openA
   await expect(page.getByText('Listen er tom.')).toBeVisible()
   await shot('nye varer fra madplanen')
 
-  await page.getByRole('button', { name: 'Alle lister' }).click()
+  await page.getByRole('button', { name: 'Tilbage til alle lister', exact: true }).click()
   await expect(title(page)).toHaveText('Lister')
   await expect(page.getByRole('status').filter({ hasText: `${pending} nye varer fra madplanen` })).toBeVisible()
   await expect(page.getByRole('link', { name: /Indkøb/ })).toContainText(`${pending} nye`)
@@ -283,7 +283,7 @@ test('E11: Gruppér efter Opskrift shows the dishes in day order; Ingen grupperi
   await openApp()
   await goTab(page, 'Lister')
   const regroup = async (to: string) => {
-    await page.getByRole('button', { name: 'Alle lister' }).click()
+    await page.getByRole('button', { name: 'Tilbage til alle lister', exact: true }).click()
     await page.getByRole('button', { name: 'Ret Indkøb' }).click()
     const sheet = page.getByRole('dialog', { name: 'Ret listen' })
     await sheet.getByRole('group', { name: 'Gruppér efter' }).getByRole('button', { name: to }).click()

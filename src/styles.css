@@ -20,14 +20,11 @@ a { color: inherit; }
 .page-head-row { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -2px; padding-right: 56px; }
 .page-title { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-display); font-weight: var(--fw-display); letter-spacing: -0.03em; line-height: 1.1; }
 .page-sub { margin: -2px 0 0; padding-right: 56px; color: var(--muted); font-size: var(--fs-meta); }
-.page-back {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: -12px 0 -8px -8px; padding: 0 8px;
-  background: none; border: 0; border-radius: var(--radius-s); color: var(--beet); font: inherit; font-size: var(--fs-meta); font-weight: 600; cursor: pointer;
-}
-.page-back svg { width: 18px; height: 18px; flex: none; }
-.app:has(.page-back) .bell { top: calc(env(safe-area-inset-top) + 42px); }
-@media (hover: hover) { .page-back:hover span { text-decoration: underline; text-underline-offset: 3px; } }
+.page-back { margin: 0 0 10px; padding: 0 16px 0 10px; color: var(--ink); }
+.page-back svg { width: 20px; height: 20px; flex: none; }
+.app:has(.page-back) .bell { top: calc(env(safe-area-inset-top) + 66px); }
 @media (min-width: 760px) {
+  .app:has(.page-back) .bell { top: calc(env(safe-area-inset-top) + 64px); }
   .page-title { line-height: 1; }
   .page-sub { margin-top: 6px; font-size: var(--fs-body); }
 }

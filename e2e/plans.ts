@@ -195,7 +195,7 @@ export const createSheet = (page: Page) => page.getByRole('dialog', { name: 'Ny 
 
 export async function openCreate(page: Page): Promise<Locator> {
   const button = page.getByRole('button', { name: /^Ny madplan( fra .+)?$/ })
-  const overview = page.getByRole('button', { name: 'Madplaner', exact: true })
+  const overview = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
   await expect(button.or(overview).first()).toBeVisible({ timeout: 15_000 })
   if (!(await button.first().isVisible())) await overview.click()
   await button.first().click()
@@ -296,6 +296,9 @@ export async function dishName(page: Page, date: string): Promise<string> {
 export async function dishesByDate(page: Page): Promise<Record<string, string | null>> {
   return Object.fromEntries((await readCards(page)).map((c) => [c.date, c.dish]))
 }
+
+/** The Madplan tab's h1: Madplan or Madplaner, or a plan's dates such as "7.-13. dec.". */
+export const PLAN_HEADING = /^Madplan(er)?$|^\d+\.( \p{L}+\.)?(-\d+\. \p{L}+\.)?$/u
 
 export const tab = (page: Page, name: 'Madplan' | 'Lister' | 'Opskrifter' | 'Indstillinger') =>
   page.locator('nav.tabs').getByRole('link', { name })

@@ -289,7 +289,7 @@ test('on a phone each section opens on its own page and goes back to the list', 
   await expect(page.getByRole('heading', { level: 1, name: 'Madplan' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Opskriftskilder' })).toBeVisible()
   await shot('indstillinger madplan')
-  await page.getByRole('button', { name: 'Indstillinger' }).click()
+  await page.getByRole('button', { name: 'Tilbage til Indstillinger', exact: true }).click()
   await expect(index).toBeVisible()
 })
 

@@ -250,8 +250,9 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {(view.kind === 'plan' && view.back) || view.kind === 'missing' ? (
         <PageHeader
           className="madplan-head list-head"
-          back={{ label: 'Madplaner', onClick: goBack }}
-          title="Madplan"
+          back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
+          title={shown ? rangeLabel(firstDate(shown), lastDate(shown)) : 'Madplan'}
+          trail={shown && !closed && <PlanStatus ready={isReady(shown)} />}
         />
       ) : (
         <PageHeader title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'} className="madplan-head" />
@@ -603,13 +604,6 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
 
   return (
     <section ref={rootRef} className={`plan-group${ready ? ' ready' : ''}${drag ? ' drag-on' : ''}`} aria-label={`Madplan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
-      <header className="plan-head">
-        <div className="plan-title">
-          <h2>{rangeLabel(firstDate(plan), lastDate(plan))}</h2>
-          {!closed && <PlanStatus ready={ready} />}
-        </div>
-      </header>
-
       {ready && !closed && freezerChosen(plan, freezer.freezable, shopping) && (
         <section className="plan-tools" aria-label="Fra fryseren">
           <FreezerLine chosen={freezer.chosen} onOpen={() => setFreezerOpen(true)} />

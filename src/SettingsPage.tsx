@@ -305,7 +305,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
     if (shown) {
       return (
         <>
-          <PageHeader back={{ label: 'Indstillinger', onClick: overview.goBack }} title={shown.label} />
+          <PageHeader back={{ label: 'Indstillinger', name: 'Tilbage til Indstillinger', onClick: overview.goBack }} title={shown.label} />
           <div className="settings settings-sub">
             <section id={`s-${shown.id}`} className="settings-section">{shown.content}</section>
             {note}

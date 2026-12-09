@@ -244,6 +244,7 @@ describe('listView', () => {
   it('opens the only list directly, unless the person went back to the overview', () => {
     expect(listView([home], undefined, true, 'indkob')).toEqual({ kind: 'list', list: home })
     expect(listView([home], undefined, true, 'indkob', false)).toEqual({ kind: 'overview' })
+    expect(listView([home], 'alle', true, 'indkob')).toEqual({ kind: 'overview' })
   })
 
   it('opens the list named in the hash', () => {
