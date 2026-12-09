@@ -397,6 +397,9 @@ textarea { min-height: 96px; resize: vertical; }
   background: var(--now-soft); color: var(--now); font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 1.6; white-space: nowrap;
 }
 .prep-chip svg { flex: none; width: 13px; height: 13px; }
+.prep-chip.late { background: none; color: var(--danger); box-shadow: inset var(--ring) currentColor; }
+.prep-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+@media (max-width: 759.98px) { .dish-meta .prep-chips:has(> :nth-child(2)) { flex-basis: 100%; } }
 .day-actions { display: flex; gap: 4px; }
 .day-actions .icon-btn { width: 34px; height: 34px; }
 .day-actions .icon-btn svg { width: 17px; height: 17px; }
@@ -552,10 +555,12 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 .recipe-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; color: var(--muted); font-size: var(--fs-meta); }
 .recipe-meta > * { display: inline-flex; align-items: center; gap: 5px; }
 .recipe-meta svg { width: 14px; height: 14px; }
-.pre-prep { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 14px; padding: 10px 12px; border-radius: var(--radius-s); border-left: 3px solid var(--now); background: var(--now-soft); color: var(--ink); line-height: 1.4; }
+.pre-prep { display: grid; gap: 10px; margin: 0 0 14px; padding: 10px 12px; border-radius: var(--radius-s); border-left: 3px solid var(--now); background: var(--now-soft); color: var(--ink); line-height: 1.4; }
 .pre-prep svg { flex: none; width: 16px; height: 16px; margin-top: 3px; color: var(--now); }
 .pre-prep strong { display: block; font-size: var(--fs-tag); color: var(--now); }
 .pre-prep p { margin: 1px 0 0; }
+.pre-prep-row { display: flex; gap: 10px; align-items: flex-start; }
+.pre-prep-row.late strong, .pre-prep-row.late svg { color: var(--danger); }
 .recipe-meta a { color: var(--ink); font-weight: 600; text-decoration: none; }
 .recipe-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .recipe-actions .btn { min-height: 36px; padding: 0 12px; font-size: var(--fs-meta); }
