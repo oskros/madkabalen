@@ -38,6 +38,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nogle opskrifter har skiftet kategori, fx saucer til Dip og sauce.
 - Tilbehør, pålæg og saucer foreslås ikke som aftensmad.
 - Tilbehør må tage op til 45 min.
+- Tunge retter kan få tungt tilbehør.
+- Tilbehør gentager ikke rettens salat, kål, bønner, svampe, ost eller selleri.
+- Retter fra de sidste fire uger kommer kun igen, når intet andet passer.
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
 - Antallet på klokken og nye notifikationer er pink i stedet for røde.
 - I aften er fremhævet i madplanen og kan bedømmes der efter maden; i morgen hedder I morgen.
@@ -137,6 +140,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Smalle kostvalg får ikke længere tomme aftener.
 - Tilbehør: hver dag virker også på en eksisterende madplan.
 - En vegansk dag får altid vegansk tilbehør.
 - Undgår I oliven, gælder det også kalamata og andre oliven.

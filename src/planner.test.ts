@@ -64,18 +64,17 @@ describe('diet days', () => {
 })
 
 describe('fillPlan', () => {
-  it('never serves the same protein two nights in a row', () => {
-    const mains = [
-      r({ proteins: ['kylling'], heroes: ['a'] }), r({ proteins: ['kylling'], heroes: ['b'] }),
-      r({ proteins: ['kylling'], heroes: ['c'] }), r({ proteins: ['laks'], heroes: ['d'] }),
-      r({ proteins: ['oksekød'], heroes: ['e'] }), r({ proteins: ['laks'], heroes: ['f'] }),
-    ]
-    const plan = fillPlan(emptyDinners(5), { mains, veg: [], sides: [] }, settings)
-    for (let i = 1; i < plan.length; i++) {
-      const a = plan[i - 1].main?.proteins ?? []
-      const b = plan[i].main?.proteins ?? []
-      expect(a.filter((x) => b.includes(x))).toEqual([])
-    }
+  it('serves a recently cooked main only when nothing else fits', () => {
+    const [recent, fresh] = [r({ id: 'recent', heroes: ['a'] }), r({ id: 'fresh', heroes: ['b'] })]
+    const pools = { mains: [recent, fresh], veg: [], sides: [] }
+    expect(fillPlan(emptyDinners(1), pools, { ...settings, days: 1 }, new Set(['recent']))[0].main?.id).toBe('fresh')
+    expect(fillPlan(emptyDinners(2), pools, { ...settings, days: 2 }, new Set(['recent'])).map((s) => s.main?.id)).toEqual(['fresh', 'recent'])
+  })
+
+  it('never swaps a main for itself, even when it is all that fits', () => {
+    const only = r({ id: 'only', heroes: ['a'] })
+    const dinners = [{ day: 1, date: fromDayNo(1), main: only, side: null, kept: false }]
+    expect(reshufflePart(dinners, 1, 'main', { mains: [only], veg: [], sides: [] }, { ...settings, days: 1 }, new Set())).toBe(dinners)
   })
 
   it('avoids repeating a main ingredient across the week when it can', () => {

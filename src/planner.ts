@@ -59,23 +59,9 @@ function overlap(a: string[], b: Set<string>): number {
   return n
 }
 
-/** The dinners just before and after, when at most two days away: Wednesday and Friday with Thursday off are still back to back at home. */
-export function neighbours(dinners: Dinner[], day: number): Dinner[] {
-  let prev: Dinner | null = null
-  let next: Dinner | null = null
-  for (const s of dinners) {
-    if (!s.main || s.day === day) continue
-    if (s.day < day && (!prev || s.day > prev.day)) prev = s
-    if (s.day > day && (!next || s.day < next.day)) next = s
-  }
-  return [prev, next].filter((s): s is Dinner => s !== null && Math.abs(s.day - day) <= 2)
-}
-
 function fitsMain(r: Recipe, day: number, dinners: Dinner[], diet: Diet | undefined, maxOverlap: number, limit: DayLimit): boolean {
   if (!inTime(r, limit) || !fitsDiet(dishDiet(r), diet)) return false
   if (usedIds(dinners).has(r.id)) return false
-  const neighbourProteins = new Set(neighbours(dinners, day).flatMap((s) => s.main!.proteins))
-  if (overlap(r.proteins, neighbourProteins) > 0) return false
   const others = new Set(dinners.filter((s) => s.day !== day).flatMap(dinnerHeroes))
   return overlap([...r.heroes, ...r.proteins], others) <= maxOverlap
 }
@@ -96,10 +82,13 @@ function poolFor(pools: Pools, diet: Diet | undefined): Recipe[] {
   return pools.mains
 }
 
-/** When nothing fits the evening's time limit, the quickest dish that fits everything else. */
-function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | undefined, skip: Set<string>, limit: DayLimit): Recipe | null {
+/**
+ * A dish cooked recently (`skip`) comes back only when nothing else fits; `keep` is never picked. When nothing fits the
+ * evening's time limit, the quickest dish that fits everything else.
+ */
+function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | undefined, skip: Set<string>, limit: DayLimit, keep = new Set<string>()): Recipe | null {
   const pool = poolFor(pools, diet)
-  const hit = pickFrom(pool, day, dinners, diet, skip, limit)
+  const hit = pickFrom(pool, day, dinners, diet, skip, limit) ?? pickFrom(pool, day, dinners, diet, keep, limit)
   if (hit || limit === null) return hit
   return pickFrom([...pool].sort((a, b) => totalMinutes(a) - totalMinutes(b)), day, dinners, diet, skip, null)
 }
@@ -110,7 +99,7 @@ type SideMode = 'gap' | 'any'
 const pairs = (main: Recipe, side: Recipe) => !main.pairing || !side.pairing || goesWith(main.pairing, side.pairing)
 
 /**
- * The side covering most of what the main lacks, a missing starch before anything else; ties go to the first in the
+ * The side covering most of what the main lacks; ties go to the first in the
  * pool, which arrives in random order. Every side, also one picked when nothing covers a gap, keeps the pairing rules.
  */
 function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap'): Recipe | null {
@@ -124,10 +113,10 @@ function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Rec
     .filter((r) => overlap(r.heroes, taken) <= 1)
     .map((r) => {
       const got = r.pairing ? covered(m, r.pairing) : []
-      return { r, starch: Number(got.includes('stivelse')), n: got.length, o: overlap(r.heroes, taken) }
+      return { r, n: got.length, o: overlap(r.heroes, taken) }
     })
     .filter((x) => mode === 'any' || x.n > 0)
-    .sort((a, b) => b.starch - a.starch || b.n - a.n || a.o - b.o)[0]
+    .sort((a, b) => b.n - a.n || a.o - b.o)[0]
   return best?.r ?? null
 }
 
@@ -302,7 +291,7 @@ export function reshuffleDay(dinners: Dinner[], day: number, pools: Pools, setti
   const others = dinners.map((s) => (s.day === day ? { ...s, main: null, side: null } : s))
   const all = [...others, ...context]
   const limit = limitOn(settings, fromDayNo(day))
-  const main = keepingIncludes(pools, day, all, diet, seen, current, lost, limit) ?? pickMain(pools, day, all, diet, seen, limit)
+  const main = keepingIncludes(pools, day, all, diet, seen, current, lost, limit) ?? pickMain(pools, day, all, diet, seen, limit, current)
   const target = others.find((s) => s.day === day)!
   target.main = main
   target.side = main && wantsSide(main, settings) ? pickSide(pools, day, all, main, seen, diet, sideMode(settings)) : null
@@ -337,7 +326,7 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
   const others = dinners.map((s) => (s.day === day ? { ...s, main: null } : s))
   const all = [...others, ...context]
   const limit = limitOn(settings, current.date)
-  const main = keepingIncludes(pools, day, all, diet, skip, dayIds(dinners, day), lost, limit) ?? pickMain(pools, day, all, diet, skip, limit)
+  const main = keepingIncludes(pools, day, all, diet, skip, dayIds(dinners, day), lost, limit) ?? pickMain(pools, day, all, diet, skip, limit, dayIds(dinners, day))
   if (!main) return dinners
   const fits = (side: Recipe) => sideFits(dishDiet(main), dishDiet(side), diet) && pairs(main, side)
   const side = current.side && !fits(current.side) ? (wantsSide(main, settings) ? pickSide(pools, day, all, main, skip, diet, sideMode(settings)) : null) : current.side
