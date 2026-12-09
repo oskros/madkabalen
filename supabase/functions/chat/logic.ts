@@ -67,16 +67,6 @@ export type RecipeRow = {
   proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
 }
 
-const FISH = /fisk|laks|torsk|rejer|reje|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos|hummer|kulmule|sej\b|rogn|blæksprutte/
-const MEAT = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)/
-
-/** Fish or shellfish and no meat, read from the name and proteins when the database has no flag. */
-export function isPescetarian(r: RecipeRow): boolean {
-  if (typeof r.is_pescetarian === 'boolean') return r.is_pescetarian
-  const text = `${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()
-  return FISH.test(text) && !MEAT.test(text)
-}
-
 export function toDish(r: RecipeRow): Dish {
   return {
     id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
