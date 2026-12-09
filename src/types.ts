@@ -8,7 +8,16 @@ export type Pairing = Record<PairingDim, PairingLevel> & {
   tyngde: 'heavy' | 'light'
   cuisine: string
   needs_condiment: boolean
+  /** What the starch is, from the ingredients. */
+  starch_kind?: StarchKind
+  /** The cuisines that serve this starch kind. */
+  starch_cuisines?: string[]
+  soup?: boolean
+  /** The ingredient families of the main ingredients (kål, bønner, svampe, ost, selleri). */
+  families?: string[]
 }
+
+export type StarchKind = 'potato' | 'rice' | 'bread' | 'pasta' | 'grain' | 'other' | 'none'
 
 export type Recipe = {
   id: string
