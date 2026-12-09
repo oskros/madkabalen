@@ -888,7 +888,7 @@ function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: string
   )
 }
 
-const MENU_ROOM = 580
+const MENU_ROOM = 600
 
 
 function DayMenu({ day, date, recipe, anchor, onClose, children }: { day: number; date: string; recipe: Recipe | null; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {

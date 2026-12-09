@@ -409,9 +409,13 @@ textarea { min-height: 96px; resize: vertical; }
   background: linear-gradient(transparent, var(--paper) 30%);
 }
 html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 160px); }
-@media (min-width: 1024px) {
-  .draft-actions { bottom: 0; padding: 16px 0 24px; }
-  html:has(.draft-actions) { scroll-padding-bottom: 110px; }
+@media (min-width: 760px) {
+  .draft-actions { bottom: 0; padding: 16px 0 20px; }
+  body:has(.draft-actions) { scroll-padding-bottom: 110px; }
+  .app:has(.draft-actions) { padding-bottom: 108px; }
+}
+@media (max-width: 759px) {
+  .app:has(.draft-actions) { padding-bottom: calc(env(safe-area-inset-bottom) + 180px); }
 }
 
 /* plan tools */
