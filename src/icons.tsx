@@ -5,6 +5,7 @@ export const Shuffle = () => (
 )
 export const Left = () => <svg {...BASE}><path d="m15 18-6-6 6-6" /></svg>
 export const Right = () => <svg {...BASE}><path d="m9 18 6-6-6-6" /></svg>
+export const ChevronsRight = () => <svg {...BASE}><path d="m6 17 5-5-5-5M13 17l5-5-5-5" /></svg>
 export const ChefHat = () => (
   <svg {...BASE}>
     <path d="M6.6 14.4V11.8C4.3 11.3 3 9.7 3 7.9A2.9 2.9 0 0 1 8.6 5.6 3.5 3.5 0 0 1 15.4 5.6 2.9 2.9 0 0 1 21 7.9C21 9.7 19.7 11.3 17.4 11.8V14.6L9.7 14.3M9.7 11.9Q13 11.4 15.3 12" />

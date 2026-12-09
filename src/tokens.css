@@ -52,6 +52,8 @@
   --e0-ink: var(--muted);
   --e1: var(--raised);
   --e3: var(--paper);
+  --track: color-mix(in srgb, var(--ink) 9%, var(--paper));
+  --thumb: var(--raised);
 
   --shadow-e1: 0 1px 2px rgb(23 58 48 / 0.06), 0 4px 14px rgb(23 58 48 / 0.05);
   --shadow-e1-hover: 0 2px 4px rgb(23 58 48 / 0.08), 0 6px 18px rgb(23 58 48 / 0.09);
@@ -143,6 +145,8 @@
     --e0: #16221e;
     --e0-ink: color-mix(in srgb, var(--ink) 70%, var(--e0));
     --e3: #22332c;
+    --track: color-mix(in srgb, var(--ink) 6%, var(--paper));
+    --thumb: color-mix(in srgb, var(--ink) 16%, var(--raised));
 
     --shadow-e1: inset 0 1px 0 rgb(255 255 255 / 0.06);
     --shadow-e1-hover: inset 0 1px 0 rgb(255 255 255 / 0.08);

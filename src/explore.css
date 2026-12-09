@@ -86,8 +86,6 @@
 @media (hover: hover) { .diet-chip.on:hover { border-color: var(--selected); background: color-mix(in srgb, var(--selected) 85%, var(--raised)); } .diet-chip.on:hover svg { color: inherit; } }
 .diet-notice + .result-count, .shelves + .diet-notice { margin-top: 4px; }
 .filter-sheet .field:first-of-type { margin-top: 14px; }
-.sheet-type .toggle { display: flex; flex-wrap: wrap; gap: 2px; border-radius: var(--radius-l); }
-.sheet-type .toggle button { flex: 1 1 auto; }
 .filter-sheet .dish-filter { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
 .filter-actions {
   position: sticky; bottom: calc(-1 * (env(safe-area-inset-bottom) + 24px)); z-index: 2; display: flex; gap: 8px;

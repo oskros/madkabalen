@@ -13,8 +13,9 @@ import { useKeyboardFit } from './useKeyboardFit'
 
 const LEAVE_MS = 160
 
-export function IngredientSearch({ label, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false }: {
+export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false }: {
   label: string
+  searchLabel?: string
   selected: string[]
   onToggle: (value: string) => void
   max: number
@@ -159,7 +160,7 @@ export function IngredientSearch({ label, selected, onToggle, max, taken = [], u
             onFocus={() => setOpen(true)}
             onKeyDown={onKey}
             placeholder={full ? `Højst ${max} ingredienser` : 'Søg ingrediens'}
-            aria-label={`Søg ingrediens til ${label.toLowerCase()}`}
+            aria-label={searchLabel}
             aria-expanded={open}
             aria-controls={listId}
             maxLength={WORD_MAX}

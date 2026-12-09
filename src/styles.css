@@ -140,10 +140,27 @@ a { color: inherit; }
 textarea { min-height: 96px; resize: vertical; }
 
 
+/* segmented control: 2 to 4 short options on one line */
+.seg {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px;
+  border-radius: var(--radius-pill); background: var(--track);
+}
+.seg button {
+  min-width: 0; min-height: 40px; padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: none;
+  color: var(--muted); font-size: var(--fs-body); font-weight: 600; font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background-color var(--t-fast), color var(--t-fast);
+}
+.seg button[aria-pressed='true'] { background: var(--thumb); color: var(--ink); box-shadow: var(--shadow-e2); }
+.seg button:disabled { cursor: default; }
+.seg button:focus-visible { outline-offset: -2px; }
+@media (hover: hover) { .seg button:not([aria-pressed='true']):not(:disabled):hover { color: var(--ink); } }
+@media (max-width: 379px) { .seg:has(> :nth-child(3)) button { font-size: var(--fs-meta); } }
+.locked-value { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: var(--fs-meta); }
+.locked-value strong { color: var(--ink); font-size: var(--fs-body); font-weight: 600; }
+.locked-value svg { flex: none; width: 16px; height: 16px; }
+
 /* grocery */
-.toggle { display: inline-flex; padding: 3px; border-radius: var(--radius-pill); background: var(--control-bg); box-shadow: inset var(--ring) var(--card-edge); }
-.toggle button { border: 0; background: none; padding: 6px 14px; border-radius: var(--radius-pill); font-size: var(--fs-meta); font-weight: 600; color: var(--muted); }
-.toggle button[aria-pressed='true'] { background: var(--selected); color: var(--on-selected); }
 
 .grocery-grid { columns: 17rem; column-gap: 14px; }
 .section-card {
@@ -206,7 +223,7 @@ textarea { min-height: 96px; resize: vertical; }
 .hint svg { width: 14px; height: 14px; vertical-align: -2px; }
 
 /* hover */
-.btn, .icon-btn, .chip, .tab, .toggle button, .link-btn,
+.btn, .icon-btn, .chip, .tab, .link-btn,
 .dish, .side, .age, .search {
   transition: background-color var(--t-fast), border-color var(--t-fast), color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
 }
@@ -219,7 +236,6 @@ textarea { min-height: 96px; resize: vertical; }
   .chip.on:hover { border-color: var(--selected); background: color-mix(in srgb, var(--selected) 85%, var(--raised)); }
   .chip.exclude.on:hover { border-color: var(--beet); background: var(--exclude-bg); }
   .tab:hover { color: var(--bar-hover); }
-  .toggle button:not([aria-pressed='true']):hover { color: var(--ink); background: color-mix(in srgb, var(--raised) 50%, transparent); }
   .link-btn:hover { color: var(--ink); }
   .link-btn.with-icon:hover { color: var(--beet); }
   .dish:hover, .side:hover, .add-side:not(:disabled):hover { color: var(--beet); }

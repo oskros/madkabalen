@@ -5,9 +5,11 @@ import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { Check, Down, Lock, More, Plus } from './icons'
 import {
-  isPending, blocks, buildRows, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel,
+  isPending, blocks, buildRows, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList,
 } from './shoppingLists'
+import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
+import { rangeLabel } from './dates'
 import { PageHeader } from './PageHeader'
 import { listHash, PLAN_LIST } from './route'
 import type { ListsState } from './useLists'
@@ -56,7 +58,14 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
   const [reviewingPending, setReviewingPending] = useState(false)
   const [adding, setAdding] = useState<string | null>(null)
   const addField = useRef<AddFieldHandle>(null)
-  const [boughtOpen, setBoughtOpen] = useState(false)
+  const [, rememberBought] = useState(0)
+  const boughtKey = boughtOpenKey(state.householdId)
+  const boughtOpen = !!list && isBoughtOpen(localStorage, boughtKey, list.id)
+  const toggleBought = () => {
+    if (!list) return
+    setBoughtOpen(localStorage, boughtKey, list.id, !boughtOpen)
+    rememberBought((n) => n + 1)
+  }
   const wide = useWide()
   const [toast, showToast, hideToast] = useTimedValue<Bought>()
   useEffect(() => {
@@ -117,6 +126,26 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
   }
 
   const label = (p: ListItem) => partLabel(p, state.who)
+  const slot = !!list && hasAvatarSlot(list, state.me, state.names)
+  const rowProps = (r: Row) => ({
+    row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null,
+    onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }),
+  })
+  const boughtPart = (where: string) => bought.length > 0 && (
+    <section className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
+      <div className="bought-head">
+        <button type="button" className="bought-toggle" aria-expanded={boughtOpen} onClick={toggleBought}>
+          <Down />Købt ({bought.length})
+        </button>
+        <button type="button" className="link-btn" onClick={clearBought}>Ryd</button>
+      </div>
+      {boughtOpen && (
+        <ul className="rows">
+          {bought.map((r) => <ItemRow key={r.key} {...rowProps(r)} />)}
+        </ul>
+      )}
+    </section>
+  )
   const [pullNote, showPullNote] = useTimedValue<{ text: string; ok: boolean }>(2500)
   const pull = usePullToRefresh(!wide && view.kind !== 'loading' && sheet === null && adding === null, async () => {
     const ok = await state.refresh()
@@ -178,20 +207,26 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
       {view.kind === 'overview' && (
         <>
           {pendingNotice}
-          <ul className="ov-cards">
-            {lists.map((l) => {
+          <ul className="ov-cards list-cards">
+            {[...lists].sort((a, b) => Number(b.is_default) - Number(a.is_default)).map((l) => {
               const s = listSummary(items, l)
+              const notes = [...(l.is_default && s.span ? [`Til ${rangeLabel(s.span[0], s.span[1])}`] : []), ...s.notes]
               return (
-                <li key={l.id} className={`ov-card list-card tone-${KIND_TONES[listKind(l)]}`}>
+                <li key={l.id} className={`ov-card list-card tone-${KIND_TONES[listKind(l)]}${l.is_default ? ' lead' : ''}`}>
                   <a className="list-card-open" href={listHash(l.id)} onClick={overview.markFromOverview}>
                     <span className="list-card-head">
-                      <span className="ov-title list-card-name">
-                        <span className="list-card-kind" aria-hidden><KindIcon kind={listKind(l)} /></span>
-                        <strong>{l.name}</strong>
-                        {l.private && <span className="list-card-lock" role="img" aria-label="Privat"><Lock /></span>}
-                      </span>
-                      <span className="ov-notes">
-                        {s.notes.map((n) => <span key={n}>{n}</span>)}
+                      <span className="list-tile" aria-hidden><KindIcon kind={listKind(l)} /></span>
+                      <span className="list-card-title">
+                        <span className="ov-title list-card-name">
+                          <strong>{l.name}</strong>
+                          {l.private && <span className="list-card-lock" role="img" aria-label="Privat"><Lock /></span>}
+                          {s.left > 0 && <span className="section-count list-card-count">{s.left}<span className="sr-only"> mangler</span></span>}
+                        </span>
+                        {notes.length > 0 && (
+                          <span className="ov-notes">
+                            {notes.map((n) => <span key={n}>{n}</span>)}
+                          </span>
+                        )}
                       </span>
                     </span>
                     {s.preview.length > 0 && (
@@ -234,35 +269,18 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
                 {plain && <div className="card-head"><span>Mangler</span><span className="section-count">{s.rows.length}</span></div>}
                 <ul className="rows">
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
-                    ? <ItemRow key={b.row.key} row={b.row} amounts={rules.amounts} sub={s.subs?.get(b.row.key)} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(b.row)} onMenu={() => setSheet({ row: b.row })} />
+                    ? <ItemRow key={b.row.key} {...rowProps(b.row)} sub={s.subs?.get(b.row.key)} />
                     : (
                       <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
-                        {b.rows.map((r) => (
-                          <ItemRow key={r.key} row={r} amounts={rules.amounts} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
-                        ))}
+                        {b.rows.map((r) => <ItemRow key={r.key} {...rowProps(r)} />)}
                       </Family>
                     ))}
                 </ul>
+                {plain && boughtPart('bought-fold')}
               </section>
             ))}
-            {bought.length > 0 && (
-              <section className={`section-card bought${boughtOpen ? '' : ' closed'}`}>
-                <h2>
-                  <button type="button" className="bought-toggle" aria-expanded={boughtOpen} onClick={() => setBoughtOpen((o) => !o)}>
-                    <Down />Købt ({bought.length})
-                  </button>
-                  <button className="link-btn" onClick={clearBought}>Ryd købte</button>
-                </h2>
-                {boughtOpen && (
-                  <ul className="rows">
-                    {bought.map((r) => (
-                      <ItemRow key={r.key} row={r} amounts={rules.amounts} label={label} who={state.who} onSettle={settle} onUncheck={() => actions.toggle(r)} onMenu={() => setSheet({ row: r })} />
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )}
           </div>
+          {!(plain && groups.length > 0) && boughtPart('bought-strip')}
         </>
       ))}
 

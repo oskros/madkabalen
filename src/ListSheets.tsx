@@ -1,11 +1,11 @@
 import { useState, type ComponentType } from 'react'
-import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
+import { Bag, Down, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
-  canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupOf, groupOptions, listGrouping, listKind, LIST_KINDS, partsText, rowTotal, STORE_GROUPS,
-  type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList,
+  canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOf, groupOptions, listGrouping, listKind, LIST_KINDS, partsText, rowTotal,
+  type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreGroup,
 } from './shoppingLists'
 import { Sheet } from './Sheet'
-import { Chip } from './Controls'
+import { Chip, LockedValue, Segmented } from './Controls'
 import { NAME_MAX } from './limits'
 
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
@@ -52,7 +52,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   const [isPrivate, setPrivate] = useState(list ? list.private : true)
   const shownGroupBy = groupBy ?? defaultGroupBy(kind)
   const canShare = !list || canChangePrivacy(list, me)
-  const shareHint = list?.is_default ? 'Madplanens liste er altid delt.' : canShare ? null : 'Kun ejeren kan ændre det.'
+  const shareHint = list?.is_default ? 'altid for madplanens liste' : canShare ? null : 'kun ejeren kan ændre det'
   const pickKind = (k: ListKind) => {
     setKind(k)
     if (!groupTouched) setGroupBy(defaultGroupBy(k))
@@ -67,15 +67,13 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
           <span className="field-label">Navn</span>
           <input className="text-input" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} placeholder="Fx Byggemarked" autoFocus={!list} />
         </label>
-        <div className="field privacy-field" role="group" aria-label="Hvem kan se listen">
-          <div className="segmented">
-            {([true, false] as const).map((p) => (
-              <Chip key={String(p)} type="button" on={isPrivate === p} disabled={!canShare} onClick={() => setPrivate(p)}>
-                {p ? 'Privat' : 'Delt'}
-              </Chip>
-            ))}
-          </div>
-          <small className="hint">{shareHint ?? (isPrivate ? 'Kun for dig.' : 'For hele familien.')}</small>
+        <div className="field privacy-field">
+          {shareHint ? <LockedValue value={isPrivate ? 'Privat' : 'Delt'} why={shareHint} /> : (
+            <>
+              <Segmented label="Hvem kan se listen" value={isPrivate} onChange={setPrivate} options={[{ value: true, label: 'Privat' }, { value: false, label: 'Delt' }]} />
+              <small className="hint">{isPrivate ? 'Kun for dig.' : 'For hele familien.'}</small>
+            </>
+          )}
         </div>
         {!list?.is_default && (
           <div className="field" role="group" aria-labelledby="list-kind-label">
@@ -90,16 +88,12 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
           </div>
         )}
         {list && (
-          <div className="field" role="group" aria-labelledby="list-group-label">
+          <div className="field">
             <span className="field-label" id="list-group-label">Gruppér efter</span>
-            <div className="segmented">
-              {groupOptions(list).map((g) => (
-                <Chip key={g} type="button" on={shownGroupBy === g} onClick={() => {
-                  setGroupBy(g)
-                  setGroupTouched(true)
-                }}>{GROUP_BY_LABELS[g]}</Chip>
-              ))}
-            </div>
+            <Segmented labelledBy="list-group-label" value={shownGroupBy} onChange={(g) => {
+              setGroupBy(g)
+              setGroupTouched(true)
+            }} options={groupOptions(list).map((g) => ({ value: g, label: GROUP_BY_LABELS[g] }))} />
           </div>
         )}
         <div className="actions sheet-actions">
@@ -128,18 +122,25 @@ export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onR
   onRemove: () => void
   onSplit?: () => void
 }) {
-  const current = groupOf(row.category).id
+  const current = groupOf(row.category)
+  const [more, setMore] = useState(false)
+  const choices = groupChoices(current)
+  const pick = (g: StoreGroup) => (
+    <button key={g.id} type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id} onClick={() => onCategory(g.categories[0])}>
+      <span className="group-dot" aria-hidden />{g.label}
+    </button>
+  )
   return (
     <Sheet onClose={onClose} title={row.name}>
       <p className="hint">{[amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
       {aisles && (
         <div className="field">
-          <span className="field-label">Varegruppe</span>
-          <div className="segmented">
-            {STORE_GROUPS.map((g) => (
-              <Chip key={g.id} on={g.id === current} onClick={() => onCategory(g.categories[0])}>{g.label}</Chip>
-            ))}
+          <span className="field-label" id="row-group-label">Varegruppe</span>
+          <div className="group-pick" role="group" aria-labelledby="row-group-label">
+            {choices.shown.map(pick)}
+            {more && choices.more.map(pick)}
           </div>
+          {!more && choices.more.length > 0 && <button type="button" className="link-btn group-more" aria-expanded={false} onClick={() => setMore(true)}><Down />Flere</button>}
         </div>
       )}
       <div className="actions sheet-actions">

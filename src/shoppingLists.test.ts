@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
+import { blocks, buildRows, groupChoices, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { listItem } from './testFixtures'
 
 const item = listItem
@@ -299,7 +299,7 @@ describe('listSummary', () => {
       item({ name: 'Løg', key: 'løg', pending: true, plan_id: 'P' }),
       item({ name: 'Skruer', key: 'skruer', list_id: 'other' }),
     ]
-    expect(listSummary(items, shop)).toEqual({ notes: ['1 mangler', '1 ny fra madplanen'], preview: ['Æg'], more: 0 })
+    expect(listSummary(items, shop)).toEqual({ left: 1, notes: ['1 ny fra madplanen'], preview: ['Æg'], more: 0, span: null })
   })
 
   it('previews in the order the list shows, by aisle on a grocery list', () => {
@@ -315,7 +315,7 @@ describe('listSummary', () => {
       item({ list_id: 'G', name: 'Bog', key: 'bog', position: 2 }),
       item({ list_id: 'G', name: 'Sokker', key: 'sokker', position: 1 }),
     ]
-    expect(listSummary(items, gifts)).toEqual({ notes: ['2 mangler'], preview: ['Sokker', 'Bog'], more: 0 })
+    expect(listSummary(items, gifts)).toEqual({ left: 2, notes: [], preview: ['Sokker', 'Bog'], more: 0, span: null })
   })
 
   it('stops the preview early so the rest is always more than one', () => {
@@ -325,9 +325,20 @@ describe('listSummary', () => {
   })
 
   it('says everything is bought, or that the list is empty', () => {
-    expect(listSummary([item({ list_id: 'G', checked_at: '2026-12-06T11:00:00Z' })], gifts)).toEqual({ notes: ['Alt købt'], preview: [], more: 0 })
-    expect(listSummary([], gifts)).toEqual({ notes: ['Tom'], preview: [], more: 0 })
+    expect(listSummary([item({ list_id: 'G', checked_at: '2026-12-06T11:00:00Z' })], gifts)).toEqual({ left: 0, notes: ['Alt købt'], preview: [], more: 0, span: null })
+    expect(listSummary([], gifts)).toEqual({ left: 0, notes: ['Tom'], preview: [], more: 0, span: null })
     expect(listSummary([item({ pending: true, plan_id: 'P' }), item({ pending: true, plan_id: 'P', name: 'Løg', key: 'løg' })], shop).notes).toEqual(['2 nye fra madplanen'])
+  })
+
+  it('spans the plan dates its lines are for, bought ones included and cleared ones left out', () => {
+    const items = [
+      item({ plan_id: 'P', plan_date: '2026-12-09' }),
+      item({ plan_id: 'P', plan_date: '2026-12-07', name: 'Løg', key: 'løg', checked_at: '2026-12-06T11:00:00Z' }),
+      item({ plan_id: 'P', plan_date: '2026-12-13', name: 'Mel', key: 'mel', pending: true }),
+      item({ plan_id: 'P', plan_date: '2026-12-01', name: 'Ris', key: 'ris', cleared_at: '2026-12-02T11:00:00Z' }),
+      item({ name: 'Kaffe', key: 'kaffe' }),
+    ]
+    expect(listSummary(items, shop).span).toEqual(['2026-12-07', '2026-12-13'])
   })
 })
 
@@ -453,5 +464,54 @@ describe('openSections', () => {
   it('keeps items in their own order without grouping', () => {
     const rows = buildRows([item({ name: 'B', key: 'b', position: 2 }), item({ name: 'A', key: 'a', position: 1 })], false)
     expect(openSections(rows, 'ingen', true).map((s) => s.rows.map((r) => r.name))).toEqual([['A', 'B']])
+  })
+})
+
+describe('avatars', () => {
+  const shared = { private: false }
+  const names = { me: 'Oskar', emma: 'emma' }
+  const rowBy = (over: Partial<ListItem>) => buildRows([item({ plan_id: null, ...over })], false)[0]
+
+  it('shows the initial of another member on a shared list', () => {
+    expect(rowAvatar(rowBy({ added_by: 'emma' }), shared, 'me', names)).toEqual({ initial: 'E', name: 'emma' })
+  })
+
+  it('gives your own rows no avatar', () => {
+    expect(rowAvatar(rowBy({ added_by: 'me' }), shared, 'me', names)).toBeNull()
+  })
+
+  it('gives no avatar on a private list, to plan lines or to merged lines', () => {
+    expect(rowAvatar(rowBy({ added_by: 'emma' }), { private: true }, 'me', names)).toBeNull()
+    expect(rowAvatar(rowBy({ added_by: 'emma', plan_id: 'P' }), shared, 'me', names)).toBeNull()
+    const merged = buildRows([item({ plan_id: null, added_by: 'emma' }), item({ plan_id: null, added_by: 'me' })], true)[0]
+    expect(merged.parts).toHaveLength(2)
+    expect(rowAvatar(merged, shared, 'me', names)).toBeNull()
+  })
+
+  it('marks a member who has left with a question mark', () => {
+    expect(rowAvatar(rowBy({ added_by: 'gone' }), shared, 'me', names)).toEqual({ initial: '?', name: 'en anden' })
+  })
+
+  it('keeps the slot on shared lists of households with other members only', () => {
+    expect(hasAvatarSlot(shared, 'me', names)).toBe(true)
+    expect(hasAvatarSlot({ private: true }, 'me', names)).toBe(false)
+    expect(hasAvatarSlot(shared, 'me', { me: 'Oskar' })).toBe(false)
+  })
+})
+
+describe('groupChoices', () => {
+  const by = (id: string) => STORE_GROUPS.find((g) => g.id === id)!
+
+  it('puts the current group first and folds the rare ones away', () => {
+    const { shown, more } = groupChoices(by('frozen'))
+    expect(shown[0].id).toBe('frozen')
+    expect(shown.map((g) => g.id)).not.toContain('tools')
+    expect(more.map((g) => g.id)).toEqual(['kids', 'tools'])
+  })
+
+  it('shows a rare group first when it is the current one', () => {
+    const { shown, more } = groupChoices(by('tools'))
+    expect(shown[0].id).toBe('tools')
+    expect(more.map((g) => g.id)).toEqual(['kids'])
   })
 })

@@ -93,8 +93,21 @@ export function hasUnsent(storage: Keys & Pick<Storage, 'getItem'> = localStorag
 }
 
 export function forgetLists(storage: Keys & Pick<Storage, 'removeItem'> = localStorage) {
-  keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft|household|plans):/).forEach((k) => storage.removeItem(k))
+  keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft|household|plans|bought-open):/).forEach((k) => storage.removeItem(k))
   storage.removeItem(SOURCES_KEY)
+}
+
+export const boughtOpenKey = (householdId: string) => `madplan-bought-open:${householdId}`
+
+export function isBoughtOpen(storage: Pick<Storage, 'getItem'>, key: string, listId: string): boolean {
+  const ids = readJson<unknown>(storage, key, [])
+  return Array.isArray(ids) && ids.includes(listId)
+}
+
+export function setBoughtOpen(storage: Pick<Storage, 'getItem' | 'setItem'>, key: string, listId: string, open: boolean) {
+  const ids = readJson<unknown>(storage, key, [])
+  const rest = (Array.isArray(ids) ? ids : []).filter((id): id is string => typeof id === 'string' && id !== listId)
+  storage.setItem(key, JSON.stringify(open ? [...rest, listId] : rest))
 }
 
 export function readJson<T>(storage: Pick<Storage, 'getItem'>, key: string, fallback: T): T {

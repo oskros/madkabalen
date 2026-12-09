@@ -1,5 +1,6 @@
 import type { Plan } from './api'
-import { addDays, dayHeading, dayNo, shortDate } from './dates'
+import { addDays, dayHeading, dayNo, shortDate, weekdayName } from './dates'
+import { capitalise } from './text'
 import { dinnerOn, firstDate, lastDate, skippedByOther, sortDinners } from './plans'
 import { emptyDinner } from './planner'
 import type { Dinner } from './types'
@@ -79,6 +80,16 @@ export function closeGap(plan: Plan, date: string, today: string): Adjusted {
  * Pushes a dinner and every later one in the plan to the next dinner day. Free evenings inside the plan are
  * deliberate, so they stay free; the last dinner goes to the day after the plan, which then grows by a day.
  */
+/** Skub en dag moves a dinner to the plan's next dinner date, or past the plan's last date when it is the last. */
+export function pushTarget(plan: Plan, from: string): string {
+  const next = sortDinners(plan.dinners).find((s) => s.date > from)
+  return next ? next.date : addDays(lastDate(plan), 1)
+}
+
+export function pushHint(plan: Plan, from: string): string {
+  return `${capitalise(weekdayName(from))} → ${weekdayName(pushTarget(plan, from))}, følgende dage rykkes også`
+}
+
 export function pushDinners(plans: Plan[], plan: Plan, from: string, today: string): Adjusted {
   const dinners = sortDinners(plan.dinners)
   const i = dinners.findIndex((s) => s.date === from)

@@ -299,7 +299,7 @@ test('E11: Gruppér efter Opskrift shows the dishes in day order; Ingen grupperi
   expect(shown.slice(0, 3)).toEqual(DISHES.map((d, i) => `${cap(shortDay(dates[i]))}: ${d}`))
   await shot('grupperet efter opskrift', { fullPage: true })
 
-  await regroup('Ingen gruppering')
+  await regroup('Ingen')
   await expect(page.locator('.section-card:not(.bought) h2')).toHaveCount(0)
   await shot('ingen gruppering', { fullPage: true })
 

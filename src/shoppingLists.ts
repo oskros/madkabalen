@@ -80,7 +80,7 @@ export const LIST_KINDS: { key: ListKind; label: string }[] = [
   { key: 'andet', label: 'Andet' },
 ]
 
-export const GROUP_BY_LABELS: Record<GroupBy, string> = { varegruppe: 'Varegruppe', opskrift: 'Opskrift', ingen: 'Ingen gruppering' }
+export const GROUP_BY_LABELS: Record<GroupBy, string> = { varegruppe: 'Varegruppe', opskrift: 'Opskrift', ingen: 'Ingen' }
 
 export const defaultGroupBy = (kind: ListKind): GroupBy => (kind === 'dagligvarer' ? 'varegruppe' : 'ingen')
 
@@ -108,7 +108,8 @@ export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'>
   return groupOptions(list).includes(g) ? g : 'varegruppe'
 }
 
-export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone }
+/** `rare` groups are seldom picked by hand, so the row menu folds them under Flere. */
+export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone; rare?: true }
 export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry'
 
 export const STORE_GROUPS: StoreGroup[] = [
@@ -123,12 +124,17 @@ export const STORE_GROUPS: StoreGroup[] = [
   { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'] },
   { id: 'household', label: 'Husholdning', categories: ['household'] },
   { id: 'personal', label: 'Personlig pleje', categories: ['personal'] },
-  { id: 'kids', label: 'Baby og børn', categories: ['kids'] },
-  { id: 'tools', label: 'Byggemarked', categories: ['tools'] },
+  { id: 'kids', label: 'Baby og børn', categories: ['kids'], rare: true },
+  { id: 'tools', label: 'Byggemarked', categories: ['tools'], rare: true },
 ]
 
 export function groupOf(category: string): StoreGroup {
   return STORE_GROUPS.find((g) => g.categories.includes(category)) ?? STORE_GROUPS.find((g) => g.id === 'pantry')!
+}
+
+export function groupChoices(current: StoreGroup): { shown: StoreGroup[]; more: StoreGroup[] } {
+  const rest = STORE_GROUPS.filter((g) => g.id !== current.id)
+  return { shown: [current, ...rest.filter((g) => !g.rare)], more: rest.filter((g) => g.rare) }
 }
 
 export type Row = {
@@ -510,20 +516,34 @@ export function canChangePrivacy(list: ShoppingList, me: string | null): boolean
   return !list.is_default && !!me && list.created_by === me
 }
 
-export type ListSummary = { notes: string[]; preview: string[]; more: number }
+export type ListSummary = { left: number; notes: string[]; preview: string[]; more: number; span: [string, string] | null }
 
-/** What the overview card says about a list: what is left, what the plan added, and the first things missing in list order. */
+/** What the overview card says about a list: what is left, what the plan added, the plan dates it shops for, and the first things missing in list order. */
 export function listSummary(items: ListItem[], list: ShoppingList, max = 5): ListSummary {
   const mine = items.filter((i) => i.list_id === list.id)
   const grouping = listGrouping(list)
   const rows = buildRows(mine.filter(onList), grouping !== 'ingen')
   const open = openSections(rows, grouping, kindRules(listKind(list)).grocery, mine).flatMap((s) => s.rows)
   const pending = buildRows(mine.filter(isPending), true).length
-  const notes = [
-    ...(open.length ? [`${open.length} mangler`] : []),
-    ...(pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : []),
-  ]
-  if (!notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')
+  const notes = pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : []
+  if (!open.length && !notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')
   const shown = open.length > max ? max - 1 : open.length
-  return { notes, preview: open.slice(0, shown).map((r) => r.name), more: open.length - shown }
+  const dates = mine.filter((i) => i.cleared_at === null && i.plan_date !== null).map((i) => i.plan_date!).sort()
+  return { left: open.length, notes, preview: open.slice(0, shown).map((r) => r.name), more: open.length - shown, span: dates.length ? [dates[0], dates[dates.length - 1]] : null }
+}
+
+export type Avatar = { initial: string; name: string }
+
+/** Who added a row, shown as an initial: only on shared lists, only for a line another member typed in. */
+export function rowAvatar(row: Row, list: Pick<ShoppingList, 'private'>, me: string | null, names: Record<string, string>): Avatar | null {
+  if (list.private || row.parts.length !== 1) return null
+  const by = row.parts[0].added_by
+  if (row.parts[0].plan_id !== null || !by || by === me) return null
+  const name = names[by]
+  return name ? { initial: name.trim().charAt(0).toLocaleUpperCase('da-DK'), name } : { initial: '?', name: 'en anden' }
+}
+
+/** Shared lists in a household with more than one member keep a column free for the avatars, so they line up. */
+export function hasAvatarSlot(list: Pick<ShoppingList, 'private'>, me: string | null, names: Record<string, string>): boolean {
+  return !list.private && Object.keys(names).some((id) => id !== me)
 }

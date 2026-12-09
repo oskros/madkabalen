@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { listText } from './text'
+import { capitalise, listText } from './text'
 import { Right, Sliders } from './icons'
 import { dietDayKeys, forDiet, type FoodGroup } from './diet'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
 import { Sheet } from './Sheet'
-import { Chip, Stepper } from './Controls'
+import { Segmented, Stepper } from './Controls'
 import './planSettings.css'
 import type { PlanSettings } from './types'
 
@@ -32,7 +32,7 @@ export function SettingsLine({ settings, onOpen }: { settings: PlanSettings; onO
     <div className="plan-settings">
       <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan: ${label}`}>
         <Sliders />
-        <span className="summary-text">Konfigurér madplan</span>
+        <span className="summary-text">{capitalise(label)}</span>
         <Right />
       </button>
       <button className="btn small" onClick={onOpen}><Sliders />Konfigurér madplan</button>
@@ -72,13 +72,8 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
         <div className="field-label">
           <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun til kød eller fisk uden andet til, fx bagt torsk. Hver dag: til alle retter." />
         </div>
-        <div className="segmented">
-          {([['needed', 'Efter behov'], ['always', 'Hver dag']] as const).map(([v, label]) => (
-            <Chip key={v} on={(s.sides ?? 'needed') === v} onClick={() => set({ ...s, sides: v })}>
-              {label}
-            </Chip>
-          ))}
-        </div>
+        <Segmented<'needed' | 'always'> label="Tilbehør" value={s.sides ?? 'needed'} onChange={(v) => set({ ...s, sides: v })}
+          options={[{ value: 'needed', label: 'Efter behov' }, { value: 'always', label: 'Hver dag' }]} />
       </div>
 
       {counters.length > 0 && (

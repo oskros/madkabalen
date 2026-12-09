@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDates, closeGap, freeDayBefore, addDayBefore, addDaysAfter, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDinners, removeDinner, type Adjusted } from './adjust'
+import { addDates, closeGap, freeDayBefore, addDayBefore, addDaysAfter, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDinners, pushHint, pushTarget, removeDinner, type Adjusted } from './adjust'
 import { dayNo } from './dates'
 import type { Dinner } from './types'
 import { dinner, plan } from './testFixtures'
@@ -50,6 +50,27 @@ describe('moveChoices', () => {
     const okDates = c.filter((x) => x.ok).map((x) => x.date.slice(8))
     expect(okDates).toEqual(['07', '09', '10', '11', '12', '13', '16'])
     expect(c.find((x) => x.date === '2026-12-14')).toMatchObject({ dish: 'X', ok: false })
+  })
+})
+
+describe('pushHint', () => {
+  it('names the day and the day the dinner lands on, with real short day names', () => {
+    expect(pushHint(a, '2026-12-07')).toBe('Man → tir, følgende dage rykkes også')
+  })
+  it('skips a free date, as Skub en dag does', () => {
+    expect(pushTarget(a, '2026-12-09')).toBe('2026-12-11')
+    expect(pushHint(a, '2026-12-09')).toBe('Ons → fre, følgende dage rykkes også')
+  })
+  it('lands the last dinner the day after the plan', () => {
+    expect(pushTarget(a, '2026-12-12')).toBe('2026-12-13')
+    expect(pushHint(a, '2026-12-12')).toBe('Lør → søn, følgende dage rykkes også')
+  })
+  it('matches where pushDinners puts the dinner', () => {
+    for (const from of ['2026-12-07', '2026-12-09', '2026-12-12']) {
+      const r = ok(pushDinners([a], a, from, today))
+      const moved = r.dinners.find((s) => s.main?.name === a.dinners.find((d) => d.date === from)!.main!.name)!
+      expect(moved.date).toBe(pushTarget(a, from))
+    }
   })
 })
 

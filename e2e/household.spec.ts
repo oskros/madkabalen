@@ -165,8 +165,9 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   await shotSecond('leave confirm')
   await confirm.click()
 
-  await expect(second.getByText('Har du en kode?')).toBeVisible()
-  await expect(second.getByText('Ny familie')).toBeVisible()
+  const start = second.getByRole('group', { name: 'Kom i gang' })
+  await expect(start.getByRole('button', { name: 'Har en kode' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(start.getByRole('button', { name: 'Ny familie' })).toHaveAttribute('aria-pressed', 'true')
   await expect(second.locator('nav.tabs')).toHaveCount(0)
   await shotSecond('onboarding')
 
@@ -181,9 +182,11 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   observe('invite codes', [{ oldCode, newCode }])
   await shot('new code')
 
-  const codeField = second.getByRole('textbox', { name: 'Invitationskode' }).or(second.getByPlaceholder('Invitationskode'))
+  await second.getByRole('group', { name: 'Kom i gang' }).getByRole('button', { name: 'Har en kode' }).click()
+  const codeField = second.getByRole('textbox', { name: 'Invitationskode' })
   const join = second.getByRole('button', { name: 'Kom med' })
-  await expect(join).toBeDisabled()
+  await join.click()
+  await expect(second.getByText('Skriv koden.')).toBeVisible()
   await codeField.fill(oldCode)
   await join.click()
   await expect(second.getByText('Koden virker ikke. Bed om en ny.')).toBeVisible()
