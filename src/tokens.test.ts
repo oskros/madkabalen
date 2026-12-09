@@ -24,6 +24,42 @@ function stripFunctions(value: string): string {
 
 const defined = new Set([...TOKENS.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]))
 
+function selectorList(prelude: string): string[] {
+  const out = ['']
+  let depth = 0
+  for (const c of prelude) {
+    if (c === '(') depth++
+    if (c === ')') depth--
+    if (c === ',' && depth === 0) out.push('')
+    else out[out.length - 1] += c
+  }
+  return out.map((s) => s.trim())
+}
+
+const DARK_SCOPED = /^(:root:where\(\[data-theme='dark'\]\)|:where\(\[data-theme='dark'\]\) \S)/
+
+describe('dark mode', () => {
+  const themed = Object.entries(SHEETS).flatMap(([file, css]) =>
+    [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)]
+      .map((m) => m[1].trim())
+      .filter((prelude) => prelude.includes('data-theme'))
+      .flatMap((prelude) => selectorList(prelude).map((selector) => ({ file, selector }))))
+
+  it('no sheet follows the OS directly, so Lys and Mørk override it', () => {
+    expect(Object.entries(SHEETS).filter(([, css]) => css.includes('prefers-color-scheme')).map(([path]) => path)).toEqual([])
+  })
+
+  it('every dark rule is reachable through the root data-theme=dark, at its old specificity', () => {
+    expect(themed.length).toBeGreaterThan(30)
+    expect(themed.filter((t) => !DARK_SCOPED.test(t.selector)).map((t) => `${t.file}  ${t.selector}`)).toEqual([])
+  })
+
+  it('native controls follow the theme', () => {
+    expect(TOKENS).toMatch(/:root \{[^}]*color-scheme: light;/)
+    expect(TOKENS).toMatch(/:root:where\(\[data-theme='dark'\]\) \{\s*color-scheme: dark;/)
+  })
+})
+
 describe('design tokens', () => {
   it('font sizes come from the type scale', () => {
     const bad = ALL.filter((d) => d.prop === 'font-size' && !/^(var\(--fs-[\w-]+\)|inherit)$/.test(d.value))

@@ -21,6 +21,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Billedet i en opskrift viser, hvilken side det er fra, med link dertil.
 - Bedøm retter direkte under klokken: tryk på en stjerne.
 - Påmindelser slået fra i browseren viser, hvordan du slår dem til.
+- Vælg lyst eller mørkt udseende under Indstillinger.
 
 ### Ændret
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.

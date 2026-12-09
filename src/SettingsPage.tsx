@@ -6,7 +6,7 @@ import { FOOD_GROUPS, presetChoice, presetOf, presets, toggleGroup } from './die
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
-import { Chip, SaveError, Stepper } from './Controls'
+import { Chip, SaveError, Segmented, Stepper } from './Controls'
 import { DAY_LIMITS, type DayLimit } from './types'
 import './household.css'
 import { LogOut } from './icons'
@@ -28,6 +28,7 @@ import { useWide } from './media'
 import { settingsHash, type SettingsSection } from './route'
 import { useOverviewBack } from './useOverviewBack'
 import { familySummary, madplanSummary, remindersSummary } from './settingsSummary'
+import { setTheme, useTheme, type ThemeChoice } from './theme'
 
 async function signOut() {
   await disablePush().catch(() => {})
@@ -41,6 +42,7 @@ const INVITE_DAYS = 7
 
 export function SettingsPage({ household, section, onChange, onNews }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void }) {
   const chatOff = useChatOff()
+  const theme = useTheme()
   const wide = useWide()
   const overview = useOverviewBack(settingsHash(), !section)
   const [push, setPush] = useState<PushState | null>(null)
@@ -242,6 +244,11 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
           />
         </div>
       )}
+      <div className="row">
+        <span id="theme-title">Udseende</span>
+        <Segmented<ThemeChoice> labelledBy="theme-title" value={theme} onChange={setTheme}
+          options={[{ value: 'auto', label: 'Automatisk' }, { value: 'light', label: 'Lys' }, { value: 'dark', label: 'Mørk' }]} />
+      </div>
       <button className="row row-link" onClick={onNews}>
         <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
         <span aria-hidden="true">›</span>

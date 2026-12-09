@@ -9,6 +9,9 @@ import { safeHash } from './pushMessage'
 import { HOUR_MS } from './dates'
 import { joinCodeIn, takeJoinCode } from './invite'
 import { clearDelivered } from './delivered'
+import { watchTheme } from './theme'
+
+watchTheme()
 
 registerSW({
   immediate: true,
