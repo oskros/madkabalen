@@ -21,6 +21,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Billedet i en opskrift viser, hvilken side det er fra, med link dertil.
 - Bedøm retter direkte under klokken: tryk på en stjerne.
 - Påmindelser slået fra i browseren viser, hvordan du slår dem til.
+- Tryk på den valgte fane for at komme tilbage til oversigten.
 
 ### Ændret
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
@@ -117,6 +118,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Login viser eksempler på dage fra en madplan.
 - Opret familie og Har en kode viser fejl lige under feltet.
 - Logoet sidder nederst i menuen på computer.
+- Tilbage-knappen øverst er tydeligere.
+- En madplan har datoerne som overskrift.
 
 ### Rettet
 - Købt på en liste har samme afstand til kortene ovenover som kortene imellem.

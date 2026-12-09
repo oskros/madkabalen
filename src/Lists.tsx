@@ -173,13 +173,13 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
       {list ? (
         <PageHeader
           className={`lists-head list-head ${tone}`}
-          back={{ label: 'Alle lister', onClick: goBack }}
+          back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }}
           lead={<span className="list-tile" aria-hidden><KindIcon kind={kind} /></span>}
           title={list.name}
           sub={statusSub}
         />
       ) : view.kind === 'missing' ? (
-        <PageHeader className="lists-head list-head" back={{ label: 'Alle lister', onClick: goBack }} title="Lister" />
+        <PageHeader className="lists-head list-head" back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }} title="Lister" />
       ) : (
         <PageHeader
           className="lists-head"

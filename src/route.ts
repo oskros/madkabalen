@@ -1,5 +1,6 @@
 import { TABS, type Tab } from '../supabase/functions/chat/context'
 import { parseDayHash, type DayLink } from '../supabase/functions/_shared/links'
+import { OVERVIEW_HASH } from './planView'
 
 export type { Tab }
 
@@ -10,6 +11,7 @@ export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
 export const settingsHash = (section?: SettingsSection) => (section ? `#indstillinger/${section}` : '#indstillinger')
 
 export const PLAN_LIST = 'indkob'
+export const ALL_LISTS = 'alle'
 export const listHash = (id: string) => `#lister/${id}`
 
 export function parseHash(hash: string): Route {
@@ -28,9 +30,12 @@ export function parseHash(hash: string): Route {
 const REMEMBERED: Tab[] = ['madplan', 'lister']
 const lastKey = (tab: Tab) => `madplan-last-page:${tab}`
 
-/** Switching to a tab lands on the page last viewed there; tapping the tab already open goes to its start. */
+const OVERVIEW: Record<Tab, string> = { madplan: OVERVIEW_HASH, lister: listHash(ALL_LISTS), opskrifter: '#opskrifter', indstillinger: settingsHash() }
+
+/** Switching to a tab lands on the page last viewed there; tapping the tab already open goes to its overview. */
 export function tabHref(tab: Tab, current: Tab, last: string | null): string {
-  if (tab === current || !REMEMBERED.includes(tab) || !last?.startsWith('#')) return `#${tab}`
+  if (tab === current) return OVERVIEW[tab]
+  if (!REMEMBERED.includes(tab) || !last?.startsWith('#')) return `#${tab}`
   const r = parseHash(last)
   return r.tab === tab && !r.replace && !r.day ? last : `#${tab}`
 }

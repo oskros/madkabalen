@@ -2,6 +2,7 @@ import type { BrowserContext, Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { wipe } from './accounts'
 import { observe } from './observe'
+import { createSheet, PLAN_HEADING } from './plans'
 
 test.beforeAll(wipe)
 
@@ -22,7 +23,7 @@ const heading = (page: Page, name: string | RegExp) => page.getByRole('heading',
 
 async function openList(page: Page, name: string) {
   await tab(page, 'Lister').click()
-  const all = page.getByRole('button', { name: 'Alle lister' })
+  const all = page.getByRole('button', { name: 'Tilbage til alle lister', exact: true })
   const card = page.locator('.list-card-open', { hasText: name }).first()
   await expect(all.or(card)).toBeVisible()
   if (await all.isVisible()) await all.click()
@@ -76,7 +77,7 @@ test('tab bar marks the open tab and shows names and brand on desktop', async ({
   ]))
 })
 
-test('each tab reopens its last page and tapping the open tab goes to its start', async ({ page, openApp, shot }) => {
+test('each tab reopens its last page and tapping the open tab goes to its overview', async ({ page, openApp, shot }) => {
   await openApp()
   await openList(page, 'Indkøb')
   await shot('list open')
@@ -91,10 +92,41 @@ test('each tab reopens its last page and tapping the open tab goes to its start'
   expect(new URL(page.url()).hash).toBe(listHash)
   await shot('list reopened')
 
-  await expect(tab(page, 'Lister')).toHaveAttribute('href', '#lister')
+  await expect(tab(page, 'Lister')).toHaveAttribute('href', '#lister/alle')
   await tab(page, 'Lister').click()
-  await expect.poll(() => new URL(page.url()).hash).toBe('#lister')
-  await shot('lists start')
+  await expect.poll(() => new URL(page.url()).hash).toBe('#lister/alle')
+  await expect(heading(page, 'Lister')).toBeVisible()
+  await shot('lists overview')
+})
+
+test('tapping the open tab on a plan or a settings page goes to the overview', async ({ page, openApp, shot }, info) => {
+  await openApp()
+  await tab(page, 'Madplan').click()
+  const back = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
+  const create = page.getByRole('button', { name: /^Ny madplan/ }).first()
+  await expect(back.or(create).first()).toBeVisible({ timeout: 15_000 })
+  if (!(await back.isVisible())) {
+    await create.click()
+    const sheet = createSheet(page)
+    await sheet.getByRole('button', { name: 'Lav madplan' }).click()
+    await expect(sheet).toBeHidden()
+  }
+  await expect(back).toBeVisible({ timeout: 30_000 })
+  await expect(heading(page, PLAN_HEADING)).not.toHaveText(/^Madplan/)
+  await shot('plan')
+  await tab(page, 'Madplan').click()
+  await expect(heading(page, 'Madplaner')).toBeVisible()
+  expect(new URL(page.url()).hash).toBe('#madplan/planer')
+  await shot('plan overview by tab')
+
+  if (info.project.name.startsWith('desktop')) return
+  await tab(page, 'Indstillinger').click()
+  await page.getByRole('navigation', { name: 'Afsnit' }).getByRole('link', { name: /^Familie/ }).click()
+  await expect(page.getByRole('button', { name: 'Tilbage til Indstillinger', exact: true })).toBeVisible()
+  await tab(page, 'Indstillinger').click()
+  await expect(heading(page, 'Indstillinger')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Afsnit' })).toBeVisible()
+  await shot('settings overview by tab')
 })
 
 test('reload keeps the open page', async ({ page, openApp, shot }) => {
@@ -129,7 +161,7 @@ test('browser back closes a sheet or Sous before leaving the page', async ({ pag
   await expect(heading(page, 'Opskrifter')).toBeVisible()
 
   await page.goBack()
-  await expect(heading(page, /^Madplan(er)?$/)).toBeVisible()
+  await expect(heading(page, PLAN_HEADING)).toBeVisible()
   await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
   await shot('back to previous tab')
 })
@@ -145,7 +177,7 @@ test('keyboard alone moves between tabs and closes sheets with Escape', async ({
   await shot('focus on Lister')
   await page.keyboard.press('Enter')
   await expect(heading(page, 'Indkøb')).toBeVisible()
-  await tabUntilFocused(page, page.getByRole('button', { name: 'Alle lister' }))
+  await tabUntilFocused(page, page.getByRole('button', { name: 'Tilbage til alle lister', exact: true }))
   await page.keyboard.press('Enter')
   await expect(heading(page, 'Lister')).toBeVisible()
   await tabUntilFocused(page, page.locator('.list-card-open', { hasText: 'Indkøb' }).first())
@@ -155,8 +187,8 @@ test('keyboard alone moves between tabs and closes sheets with Escape', async ({
 
   await tabUntilFocused(page, tab(page, 'Madplan'))
   await page.keyboard.press('Enter')
-  await expect(heading(page, /^Madplan(er)?$/)).toBeVisible()
-  const overview = page.getByRole('button', { name: 'Madplaner', exact: true })
+  await expect(heading(page, PLAN_HEADING)).toBeVisible()
+  const overview = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
   if (await overview.isVisible()) {
     await tabUntilFocused(page, overview)
     await page.keyboard.press('Enter')

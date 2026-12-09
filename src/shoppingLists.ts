@@ -6,6 +6,7 @@ import { capitalise, count, formatAmount, listText } from './text'
 import { dayHeading, shortDate } from './dates'
 import { UNITS } from '../supabase/functions/chat/context'
 import { AMOUNT_TEXT_MAX, ITEM_NAME_MAX, NAME_MAX } from './limits'
+import { ALL_LISTS } from './route'
 
 export type ShoppingList = {
   id: string
@@ -500,6 +501,7 @@ export function listView(lists: ShoppingList[], param: string | undefined, loade
     const list = lists.find((l) => l.is_default) ?? lists[0]
     return list ? { kind: 'list', list } : { kind: loaded ? 'overview' : 'loading' }
   }
+  if (param === ALL_LISTS) return { kind: lists.length === 0 && !loaded ? 'loading' : 'overview' }
   const asked = param ? lists.find((l) => l.id === param) : undefined
   if (asked) return { kind: 'list', list: asked }
   if (param) return { kind: loaded ? 'missing' : 'loading' }

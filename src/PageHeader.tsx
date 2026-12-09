@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
-import { Back } from './icons'
+import { Left } from './icons'
 
 export function PageHeader({ title, lead, back, trail, sub, className }: {
   title: ReactNode
   lead?: ReactNode
-  back?: { label: string; onClick: () => void }
+  back?: { label: string; name: string; onClick: () => void }
   trail?: ReactNode
   sub?: ReactNode
   className?: string
@@ -12,8 +12,8 @@ export function PageHeader({ title, lead, back, trail, sub, className }: {
   return (
     <header className={`page-head${className ? ` ${className}` : ''}`}>
       {back && (
-        <button type="button" className="page-back" onClick={back.onClick}>
-          <Back />
+        <button type="button" className="btn small page-back" aria-label={back.name} onClick={back.onClick}>
+          <Left />
           <span>{back.label}</span>
         </button>
       )}

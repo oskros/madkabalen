@@ -41,8 +41,18 @@ describe('tab links', () => {
     expect(tabHref('madplan', 'lister', '#madplan/planer')).toBe('#madplan/planer')
     expect(tabHref('madplan', 'lister', '#madplan/abc')).toBe('#madplan/abc')
   })
-  it('goes to the start of the tab already open', () => {
-    expect(tabHref('lister', 'lister', '#lister/abc')).toBe('#lister')
+  it('goes to the overview of the tab already open', () => {
+    expect(tabHref('madplan', 'madplan', '#madplan/abc')).toBe('#madplan/planer')
+    expect(tabHref('madplan', 'madplan', '#madplan/planer')).toBe('#madplan/planer')
+    expect(tabHref('lister', 'lister', '#lister/abc')).toBe('#lister/alle')
+    expect(tabHref('lister', 'lister', '#lister')).toBe('#lister/alle')
+    expect(tabHref('indstillinger', 'indstillinger', null)).toBe('#indstillinger')
+    expect(tabHref('opskrifter', 'opskrifter', null)).toBe('#opskrifter')
+  })
+  it('opens the overview a tapped tab links to', () => {
+    expect(parseHash(tabHref('madplan', 'madplan', '#madplan/abc'))).toEqual({ tab: 'madplan', plan: 'planer' })
+    expect(parseHash(tabHref('lister', 'lister', '#lister/abc'))).toEqual({ tab: 'lister', list: 'alle' })
+    expect(parseHash(tabHref('indstillinger', 'indstillinger', null))).toEqual({ tab: 'indstillinger' })
   })
   it('falls back to the tab start without a usable last page', () => {
     expect(tabHref('lister', 'madplan', null)).toBe('#lister')

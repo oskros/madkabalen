@@ -51,7 +51,7 @@ test('E2: Lister with only Indkøb opens it directly, empty', async ({ page, ope
   await goTab(page, 'Lister')
   await expect(title(page)).toHaveText('Indkøb')
   await expect(page.getByText('Listen er tom.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Alle lister' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Tilbage til alle lister', exact: true })).toBeVisible()
   await shot('indkøb tom')
 })
 
@@ -215,7 +215,7 @@ test('E9: a moved aisle is remembered the next time the item is added', async ({
 test('E3/E1: Ny liste opens the new list; overview shows cards with notes, preview and lock', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Lister')
-  await page.getByRole('button', { name: 'Alle lister' }).click()
+  await page.getByRole('button', { name: 'Tilbage til alle lister', exact: true }).click()
   await expect(title(page)).toHaveText('Lister')
   await shot('oversigt en liste')
   await page.getByRole('button', { name: 'Ny liste' }).click()
@@ -232,7 +232,7 @@ test('E3/E1: Ny liste opens the new list; overview shows cards with notes, previ
   await addTyped(page, ['solcreme', 'pas', 'opladere', 'badetøj', 'sandaler', 'bog', 'snacks'], 'Weekendtur')
   await shot('rejseliste')
 
-  await page.getByRole('button', { name: 'Alle lister' }).click()
+  await page.getByRole('button', { name: 'Tilbage til alle lister', exact: true }).click()
   const cards = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: /^Ret / }) })
   await expect(cards).toHaveCount(2)
   const trip = cards.filter({ hasText: 'Weekendtur' })
@@ -272,7 +272,7 @@ test('E4: Ret listen renames, regroups and deletes; Indkøb keeps its type and s
   await expect(title(page)).toHaveText('Sommerhus')
   await expect(page.locator('.section-card h2')).toHaveCount(0)
   await shot('sommerhus uden grupper')
-  await page.getByRole('button', { name: 'Alle lister' }).click()
+  await page.getByRole('button', { name: 'Tilbage til alle lister', exact: true }).click()
 
   await page.getByRole('button', { name: 'Ret Sommerhus' }).click()
   await sheet.getByRole('button', { name: 'Slet listen' }).click()
