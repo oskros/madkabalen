@@ -4,10 +4,11 @@ import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Trash } from './icons'
+import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Loader, Pin, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayWhen, pastDays, tonightState } from './tonight'
-import { displayName, host, minutes, prePrepText, thawText, totalMinutes } from './recipeText'
+import { displayName, host, minutes, prePrepText, prepLabel, thawText, totalMinutes } from './recipeText'
+import { PrepChip, type Prep } from './PrepChip'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
 import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
@@ -783,7 +784,11 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   const when = dayWhen(s.date, now)
   const tonight = when === 'I aften' ? tonightState(s, now, dinnerTime) : null
   const label = shortDate(s.date)
-  const prepOf = (r: Recipe) => [!past && !r.hidden && thaw.has(r.id) ? thawText(thaw.get(r.id)!) : null, prePrepText(prePrep[r.id])].filter(Boolean).join('. ')
+  const prepOf = (r: Recipe): Prep | null => {
+    const thawing = !past && !r.hidden && thaw.has(r.id)
+    const short = prepLabel(prePrep[r.id], thawing)
+    return short ? { label: short, text: [thawing ? thawText(thaw.get(r.id)!) : null, prePrepText(prePrep[r.id])].filter(Boolean).join('. ') } : null
+  }
   const drags = movable && !past
   return (
     <li
@@ -865,7 +870,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
 }
 
 /** With a time limit the clock becomes a dial filled to the limit. */
-function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: string; limit?: DayLimit }) {
+function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: Prep | null; limit?: DayLimit }) {
   const time = minutes(recipe)
   const source = host(recipe.source_url)
   if (!time && !source && !prep) return null
@@ -879,7 +884,7 @@ function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: string
         </span>
       ) : <span className="time"><Clock />{time}</span>)}
       {source && <span className="source">{source}</span>}
-      {prep && <span className="pre-prep-mark" role="img" title={prep} aria-label={prep}><Hourglass /></span>}
+      {prep && <PrepChip prep={prep} />}
     </span>
   )
 }

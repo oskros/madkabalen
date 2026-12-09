@@ -57,6 +57,16 @@ describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (name, t)
   })
 })
 
+describe('day cards step off the page', () => {
+  it.each([['light', LIGHT, 1.25], ['dark', DARK, 1.4]] as const)('%s card surface on page', (_, t, min) => {
+    expect(ratio(t.raised, t.paper)).toBeGreaterThanOrEqual(min)
+  })
+  it('cards sit on --raised inside a visible --card-edge', () => {
+    expect(styles).toMatch(/\.day \{[^}]*background: var\(--raised\); border: 1px solid var\(--card-edge\)/)
+    expect(tokensCss.slice(DARK_AT)).not.toMatch(/--card-edge: transparent/)
+  })
+})
+
 describe('rules the ratios above rely on', () => {
   it('toast actions and their focus ring use --toast-action', () => {
     expect(styles).toMatch(/\.toast button \{[^}]*color: var\(--toast-action\)/)

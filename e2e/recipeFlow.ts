@@ -58,7 +58,7 @@ export async function cards(scope: Locator): Promise<Card[]> {
         protein: e.querySelector('.recipe-card-protein')?.textContent ?? '',
         time,
         minutes: m ? Number(m[1]) : null,
-        prep: e.querySelector('.recipe-card-prep')?.getAttribute('aria-label') ?? null,
+        prep: e.querySelector('.prep-chip')?.getAttribute('aria-label') ?? null,
         source: e.querySelector('.recipe-card-source')?.textContent ?? null,
         rating: e.querySelector('.recipe-card-rating')?.getAttribute('aria-label') ?? null,
       }
@@ -111,7 +111,7 @@ export async function readSheet(s: Locator): Promise<SheetInfo> {
       meta,
       active: active ? Number(active[1]) : null,
       total: total ? Number(total[1]) : active ? Number(active[1]) : null,
-      ahead: root.querySelector('.prep-meta')?.textContent ?? null,
+      ahead: root.querySelector('.recipe-meta .prep-chip')?.textContent ?? null,
       prePrep: [...root.querySelectorAll('.pre-prep')].map((e) => e.textContent ?? ''),
       season: root.querySelector('.recipe-meta .season')?.textContent ?? null,
       servings: [...root.querySelectorAll('.recipe-meta span')].map((e) => e.textContent ?? '').find((t) => /^Til \d+ personer$/.test(t)) ?? null,

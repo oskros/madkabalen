@@ -110,7 +110,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --paper: #0f1a16;
-    --raised: #1c2b25;
+    --raised: #243730;
     --ink: #edf2ee;
     --muted: #9fb0a8;
     --line: #34463f;
@@ -130,7 +130,7 @@
     --exclude-bg: color-mix(in srgb, var(--beet) 22%, var(--raised));
     --exclude-ink: #ffd3e4;
     --control-bg: color-mix(in srgb, var(--ink) 9%, var(--raised));
-    --card-edge: transparent;
+    --card-edge: color-mix(in srgb, var(--ink) 9%, var(--raised));
     --control-edge: color-mix(in srgb, var(--ink) 28%, var(--raised));
     --fill-edge: transparent;
     --chat-bg: #121c19;
@@ -144,12 +144,12 @@
 
     --e0: #16221e;
     --e0-ink: color-mix(in srgb, var(--ink) 70%, var(--e0));
-    --e3: #22332c;
+    --e3: #2a3e36;
     --track: color-mix(in srgb, var(--ink) 6%, var(--paper));
     --thumb: color-mix(in srgb, var(--ink) 16%, var(--raised));
 
-    --shadow-e1: inset 0 1px 0 rgb(255 255 255 / 0.06);
-    --shadow-e1-hover: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --shadow-e1: inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --shadow-e1-hover: inset 0 1px 0 rgb(255 255 255 / 0.1);
     --shadow-e2: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 1px 2px rgb(0 0 0 / 0.6), 0 3px 8px rgb(0 0 0 / 0.4);
     --shadow-e2-hover: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 2px 4px rgb(0 0 0 / 0.6), 0 8px 20px rgb(0 0 0 / 0.5);
     --shadow-e2-press: inset 0 1px 2px rgb(0 0 0 / 0.4);

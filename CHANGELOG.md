@@ -28,6 +28,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - I aften er fremhævet i madplanen og kan bedømmes der efter maden; i morgen hedder I morgen.
 - Dage, der er gået, er samlet i én række øverst, hvor du også bedømmer dem.
 - Mørk tilstand er grønligere, og tidligere dage er lettere at læse.
+- Dagene i madplanen står tydeligere som hvert sit kort, især i mørk tilstand.
+- Retter, der skal forberedes, viser en mærkat med hvornår, fx Natten over.
 - Færre tekststørrelser, så overskrifter, tekst og små etiketter skiller sig tydeligt ud.
 - Stjerner er mørke; forberedelse og Sous-ikonet i opskriften er gule.
 - Konfigurér madplan har ikke længere én tidsgrænse for hele planen.

@@ -155,7 +155,7 @@ export async function readCards(page: Page): Promise<Card[]> {
       sideMinutes: mins('.side-row .dish-meta .time'),
       kept: el.querySelector('.day-actions') ? Boolean(el.querySelector('.kept-tag')) : null,
       tonight: el.classList.contains('tonight'),
-      prep: el.querySelector('.pre-prep-mark')?.getAttribute('aria-label') ?? null,
+      prep: el.querySelector('.prep-chip')?.getAttribute('aria-label') ?? null,
       empty: text('.empty-day'),
     }
   }))

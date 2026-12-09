@@ -8,7 +8,8 @@ import { fixSpelling } from './spelling'
 import { ChefHat, Clock, External, Hourglass, Phone, Pin, Plate, Search, Shuffle, Sprout } from './icons'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
-import { ahead, displayName, safeUrl, timeText } from './recipeText'
+import { ahead, displayName, prePrepText, safeUrl, timeText } from './recipeText'
+import { PrepChip } from './PrepChip'
 import { listText } from './text'
 import { RecipeReviews } from './RecipeReviews'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
@@ -156,7 +157,7 @@ export function RecipeSheet(props: {
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
-              {detail?.id === recipe.id && detail.pre_prep_minutes ? <span className="prep-meta"><Hourglass />{ahead(detail.pre_prep_minutes)}</span> : null}
+              {detail?.id === recipe.id && detail.pre_prep_minutes ? <PrepChip prep={{ label: ahead(detail.pre_prep_minutes), text: prePrepText(detail.pre_prep_minutes)! }} /> : null}
               {servings && <span><Plate />Til {servings} personer</span>}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
