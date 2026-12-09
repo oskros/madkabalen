@@ -66,10 +66,10 @@ export function freezerChosen(plan: Plan, freezable: Freezable[], items: ListIte
   return items.some((i) => i.plan_id === plan.id && !i.pending && keys.has(i.key))
 }
 
-const FRESH_GROUPS: [string, string][] = [['produce', 'Grønt'], ['dairy', 'Mejeri og æg'], ['meat', 'Kød og fisk']]
+const FRESH_GROUPS: [string, string][] = [['produce', 'Grønt'], ['chilled', 'Køl'], ['meat', 'Kød og fisk']]
 const freshGroupOf = (r: Row) => {
   const id = groupOf(r.category).id
-  return id === 'cheese' || id === 'chilled' ? 'dairy' : FRESH_GROUPS.some(([g]) => g === id) ? id : 'other'
+  return FRESH_GROUPS.some(([g]) => g === id) ? id : 'other'
 }
 
 /** Friske varer is long, so it is split the way a fridge and a fruit bowl are. Other stages stay one list. */

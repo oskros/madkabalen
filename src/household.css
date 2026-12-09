@@ -96,3 +96,21 @@ a.row-link { text-decoration: none; }
 .reminder-kinds > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 220ms; }
 .reminder-kinds.open > div { visibility: visible; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) { .reminder-kinds { transition: none; } }
+.zone-head { align-items: center; }
+.zone-head .link-btn[hidden] { display: inline-flex; visibility: hidden; }
+.zone-order { overflow: visible; }
+.group .zone-row { flex-wrap: nowrap; justify-content: flex-start; gap: 10px; min-height: 48px; padding: 2px 6px 2px 2px; position: relative; background: var(--e1); }
+.zone-order > .zone-row:first-child { border-radius: var(--radius-m) var(--radius-m) 0 0; }
+.zone-order > .zone-row:last-child { border-radius: 0 0 var(--radius-m) var(--radius-m); }
+.zone-order.dragging .zone-row { transition: transform var(--t-fast); }
+.zone-order.dragging .zone-row.lifted { transition: none; z-index: 2; box-shadow: var(--shadow-e3); border-radius: var(--radius-m); outline: 1.5px solid var(--tone); }
+.zone-row > .zone-grip { display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: var(--muted); cursor: grab; touch-action: none; -webkit-touch-callout: none; user-select: none; }
+.zone-order.dragging, .zone-order.dragging * { cursor: grabbing; }
+.zone-fixed > .zone-grip { cursor: default; }
+.zone-grip svg { width: 18px; height: 18px; }
+.zone-row .group-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tone, var(--control-edge)); }
+.zone-name { display: grid; flex: 1; min-width: 0; font-weight: 600; color: var(--tone-ink, var(--ink)); }
+.zone-fixed .zone-name { font-weight: 400; color: var(--ink); }
+.zone-moves { gap: 2px; }
+.zone-up svg { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .zone-order.dragging .zone-row { transition: none; } }

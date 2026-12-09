@@ -224,6 +224,4 @@ html.pull-scope { overscroll-behavior-y: contain; }
 }
 .group-pick button[aria-pressed='true'] { border-color: var(--selected); box-shadow: inset var(--ring) var(--selected); font-weight: 650; }
 .group-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tone, var(--control-edge)); }
-.group-more { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; min-height: 40px; font-size: var(--fs-meta); font-weight: 600; }
-.group-more svg { width: 16px; height: 16px; }
 @media (hover: hover) { .group-pick button:not([aria-pressed='true']):hover { border-color: var(--muted); } }
