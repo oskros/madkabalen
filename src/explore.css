@@ -98,7 +98,7 @@
   background: var(--paper); border-top: 1px solid var(--line);
 }
 .filter-actions .btn:first-child { flex: none; }
-@media (prefers-color-scheme: dark) { .filter-actions { background: var(--raised); } }
+:where([data-theme='dark']) .filter-actions { background: var(--raised); }
 @media (min-width: 760px) {
   .filter-sheet .sheet-scroll { padding-bottom: 0; }
   .sheet.filter-sheet { margin-top: 7dvh; }

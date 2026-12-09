@@ -28,9 +28,7 @@
   width: min(100cqw, 100cqh * var(--photo-ratio), var(--photo-w));
 }
 .dish-photo-fill { position: absolute; inset: 0; transform: scale(1.15); filter: blur(22px) brightness(0.8) saturate(1.15); }
-@media (prefers-color-scheme: dark) {
-  .dish-photo-fill { filter: blur(22px) brightness(0.55) saturate(1.1); }
-}
+:where([data-theme='dark']) .dish-photo-fill { filter: blur(22px) brightness(0.55) saturate(1.1); }
 @media (prefers-reduced-motion: reduce) {
   .dish-photo-fit { transition: none; }
 }

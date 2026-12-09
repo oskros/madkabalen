@@ -3,6 +3,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 
 const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 
@@ -16,9 +17,10 @@ function csp(env: Record<string, string>): Plugin {
       if (!env.VITE_SUPABASE_URL) throw new Error('VITE_SUPABASE_URL is not set')
       const api = new URL(env.VITE_SUPABASE_URL).origin
       const app = `${new URL(env.VITE_APP_ORIGIN || 'https://oskros.github.io').origin}${base}`
+      const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => ` 'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`).join('')
       const policy = [
         "default-src 'none'",
-        `script-src ${app}assets/`,
+        `script-src ${app}assets/${inline}`,
         `style-src ${app}assets/ 'unsafe-inline'`,
         'img-src data: https:',
         `font-src ${app}assets/`,

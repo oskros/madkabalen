@@ -268,6 +268,38 @@ test('Chat med Sous off hides the Sous button for this person', async ({ page, o
   await expect(fab).toBeVisible()
 })
 
+test('Udseende overrides the OS theme on this device at once and survives a reload', async ({ page, openApp, shot }, info) => {
+  const os = info.project.use.colorScheme === 'dark' ? 'dark' : 'light'
+  const other = os === 'dark' ? 'light' : 'dark'
+  const pick = other === 'dark' ? 'Mørk' : 'Lys'
+  const root = page.locator('html')
+  const metaColors = () => page.locator('meta[name="theme-color"]').evaluateAll((els) => els.map((e) => e.getAttribute('content')))
+  await openApp()
+  await settingsSection(page, 'Appen')
+  const theme = page.getByRole('group', { name: 'Udseende' })
+  await theme.scrollIntoViewIfNeeded()
+  await expect(theme.getByRole('button', { name: 'Automatisk' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(root).toHaveAttribute('data-theme', os)
+
+  await theme.getByRole('button', { name: pick }).click()
+  await expect(theme.getByRole('button', { name: pick })).toHaveAttribute('aria-pressed', 'true')
+  await expect(root).toHaveAttribute('data-theme', other)
+  await expect(root).toHaveCSS('color-scheme', other)
+  expect(await metaColors()).toEqual(Array(2).fill(other === 'dark' ? '#0B1210' : '#DCE8E0'))
+  await shot(`udseende ${pick}`)
+
+  await page.reload()
+  await expect(root).toHaveAttribute('data-theme', other)
+  await expect(theme.getByRole('button', { name: pick })).toHaveAttribute('aria-pressed', 'true')
+
+  await theme.getByRole('button', { name: 'Automatisk' }).click()
+  await expect(root).toHaveAttribute('data-theme', os)
+  expect(await metaColors()).toEqual(['#DCE8E0', '#0B1210'])
+  expect(await page.evaluate(() => localStorage.getItem('madplan-theme'))).toBeNull()
+  await page.emulateMedia({ colorScheme: other })
+  await expect(root).toHaveAttribute('data-theme', other)
+})
+
 test('settings sections are all there', async ({ page, openApp }, info) => {
   await openApp()
   await goTab(page, 'Indstillinger')

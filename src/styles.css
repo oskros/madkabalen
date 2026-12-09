@@ -474,13 +474,11 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
   background: var(--badge); color: var(--on-badge); font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 20px; text-align: center;
   box-shadow: var(--ring-2) var(--paper);
 }
-@media (prefers-color-scheme: dark) {
-  .bell {
-    --bell-bg: color-mix(in srgb, var(--ink) 13%, var(--raised));
-    --bell-edge: color-mix(in srgb, var(--ink) 24%, var(--raised));
-  }
-  @media (hover: hover) { .bell:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 17%, var(--raised)); border-color: color-mix(in srgb, var(--ink) 34%, var(--raised)); } }
+:where([data-theme='dark']) .bell {
+  --bell-bg: color-mix(in srgb, var(--ink) 13%, var(--raised));
+  --bell-edge: color-mix(in srgb, var(--ink) 24%, var(--raised));
 }
+@media (hover: hover) { :where([data-theme='dark']) .bell:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 17%, var(--raised)); border-color: color-mix(in srgb, var(--ink) 34%, var(--raised)); } }
 @media (min-width: 760px) { .bell { width: 52px; height: 52px; } }
 .plan-tools { margin-top: 14px; }
 .plan-settings { display: grid; justify-items: start; }
@@ -513,7 +511,7 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 .rate-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: 'tile name' 'tile stars'; column-gap: 12px; align-items: center; max-height: 9rem; padding: 4px 8px 6px 0; overflow: hidden; }
 .rate-tile { grid-area: tile; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-s); background: var(--cat-soft, color-mix(in srgb, var(--ink) 7%, transparent)); color: var(--cat-ink, var(--muted)); }
 .rate-tile svg { width: 22px; height: 22px; }
-@media (prefers-color-scheme: dark) { .rate-tile { background: color-mix(in srgb, var(--cat, var(--ink)) 18%, transparent); color: var(--cat, var(--muted)); } }
+:where([data-theme='dark']) .rate-tile { background: color-mix(in srgb, var(--cat, var(--ink)) 18%, transparent); color: var(--cat, var(--muted)); }
 .rate-name { grid-area: name; display: block; min-width: 0; padding: 2px 0 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; line-height: 1.3; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
 .rate-name:focus-visible { outline-offset: 2px; }
 @media (hover: hover) { .rate-name:hover { text-decoration: underline; text-underline-offset: 3px; } }
@@ -797,20 +795,19 @@ body:has(.picker-layer) .chat-panel { display: none; }
 }
 
 /* dark mode layers */
-@media (prefers-color-scheme: dark) {
-  .sheet, .chat-panel { background: var(--e3); }
-  .chat-panel {
-    background: var(--chat-bg);
-    outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); outline-offset: -1px;
-  }
-  .chat-msg.user { background: var(--beet); color: var(--on-accent); }
-  .chat-head { border-bottom: 1px solid color-mix(in srgb, var(--chat-head-ink) 16%, transparent); box-shadow: var(--shadow-head); z-index: 1; }
-  .chat-send:disabled { background: color-mix(in srgb, var(--beet) 24%, var(--chat-bg)); color: color-mix(in srgb, var(--beet) 70%, var(--chat-bg)); }
-  :is(.sheet, .card, .group, .chat-panel) :is(.text-input, .steps p, .search, .age, .add-field-bar, .chat-field, .change-card), :is(.sheet, .card, .group) textarea { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
-  :is(.pill:not(.on), .active-chip:not(.on), .strip-day:not(.on):not(.taken):not(.from)) { border-color: transparent; }
-  .icon-btn:active { background: color-mix(in srgb, var(--ink) 16%, var(--raised)); }  .sheet .dish-tab { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
-  .sheet .dish-tab[aria-selected='true'] { background: var(--cat-soft); }
+:where([data-theme='dark']) .sheet, :where([data-theme='dark']) .chat-panel { background: var(--e3); }
+:where([data-theme='dark']) .chat-panel {
+  background: var(--chat-bg);
+  outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); outline-offset: -1px;
 }
+:where([data-theme='dark']) .chat-msg.user { background: var(--beet); color: var(--on-accent); }
+:where([data-theme='dark']) .chat-head { border-bottom: 1px solid color-mix(in srgb, var(--chat-head-ink) 16%, transparent); box-shadow: var(--shadow-head); z-index: 1; }
+:where([data-theme='dark']) .chat-send:disabled { background: color-mix(in srgb, var(--beet) 24%, var(--chat-bg)); color: color-mix(in srgb, var(--beet) 70%, var(--chat-bg)); }
+:where([data-theme='dark']) :is(.sheet, .card, .group, .chat-panel) :is(.text-input, .steps p, .search, .age, .add-field-bar, .chat-field, .change-card), :where([data-theme='dark']) :is(.sheet, .card, .group) textarea { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
+:where([data-theme='dark']) :is(.pill:not(.on), .active-chip:not(.on), .strip-day:not(.on):not(.taken):not(.from)) { border-color: transparent; }
+:where([data-theme='dark']) .icon-btn:active { background: color-mix(in srgb, var(--ink) 16%, var(--raised)); }
+:where([data-theme='dark']) .sheet .dish-tab { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
+:where([data-theme='dark']) .sheet .dish-tab[aria-selected='true'] { background: var(--cat-soft); }
 
 .row-hint { display: block; color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
 
@@ -830,7 +827,7 @@ body:has(.picker-layer) .chat-panel { display: none; }
 }
 .switch:checked { background: var(--kale); border-color: var(--kale); }
 .switch:checked::after { transform: translateX(20px); }
-@media (prefers-color-scheme: dark) { .switch:not(:checked)::after { background: var(--muted); } }
+:where([data-theme='dark']) .switch:not(:checked)::after { background: var(--muted); }
 
 /* toast */
 .toast {
