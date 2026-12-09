@@ -26,6 +26,7 @@ export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettin
 export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
+import type { ShopItem } from './addSearch'
 
 export function check<T>(res: { data: T; error: { message: string; code?: string } | null }): NonNullable<T> {
   if (res.error) throw new DbError(res.error.message, res.error.code)
@@ -566,6 +567,10 @@ export async function ingredientCatalog(): Promise<CatalogRow[]> {
     rows.push(...got)
     if (got.length < page) return rows
   }
+}
+
+export async function shopCatalog(): Promise<ShopItem[]> {
+  return check(await supabase.rpc('shop_catalog')) as ShopItem[]
 }
 
 export async function ingredientCatalogVersion(): Promise<string> {

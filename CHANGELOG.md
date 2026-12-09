@@ -27,8 +27,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Påmindelser slået fra i browseren viser, hvordan du slår dem til.
 - Tryk på den valgte fane for at komme tilbage til oversigten.
 - Vælg lyst eller mørkt udseende under Indstillinger.
+- Husholdning, personlig pleje og baby har egne afsnit på indkøbslisten.
+- Forslag til fx toiletpapir og bleer, når du skriver, med afsnittet ved siden af.
+- Ukendte varer lander under Andet.
+- Husholdning, pleje, baby og drikkevarer har egne farver på listen.
 
 ### Ændret
+- Listen husker, hvor I placerer en vare.
+- Drikkevarer som øl, vin og juice ligger under Drikkevarer, ikke Kolonial.
 - Nogle opskrifter har skiftet kategori, fx saucer til Dip og sauce.
 - Tilbehør, pålæg og saucer foreslås ikke som aftensmad.
 - Tilbehør må tage op til 45 min.
@@ -43,7 +49,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Stjerner er mørke; forberedelse og Sous-ikonet i opskriften er gule.
 - Konfigurér madplan har ikke længere én tidsgrænse for hele planen.
 - På computer ligger menuen i en bjælke til venstre.
-- Sous ligger i bundmenuen på telefon og tablet i stedet for at svæve over siden.
+- Sous ligger i bundmenuen på telefon og tablet, åbner som et vindue fra knappen og lukker på samme knap.
 - Sous ligger som en rund knap nederst til højre på computer.
 - Opskriftskort har kategoriens farve og ikon, og navnet fylder højst to linjer.
 - På computer står filtrene altid til venstre i Opskrifter og virker med det samme.
