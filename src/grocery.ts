@@ -1,3 +1,5 @@
+import { CITRUS_PARTS, SUBSTITUTE_MEMBERS, type CitrusPart } from '../supabase/functions/_shared/listKey'
+
 export type Line = {
   recipe_id: string
   ingredient_index: number
@@ -135,7 +137,15 @@ export function formatQty(qty: number): string {
 
 export type Amount = { qty: number | null; unit: string | null }
 
-export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; lines: string[] }
+/** A dinner day and the recipe on it that needs the item. */
+export type Use = { day: number; recipe: string }
+export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; uses: Use[]; lines: string[] }
+
+function addUse(x: { days: number[]; uses: Use[] }, day: number | undefined, recipe: string) {
+  if (!day) return
+  if (!x.days.includes(day)) x.days.push(day)
+  if (!x.uses.some((u) => u.day === day && u.recipe === recipe)) x.uses.push({ day, recipe })
+}
 
 // Recipe articles mix cooking time, servings, nutrition and tips into the ingredient list.
 export const isMetaLine = (raw: string) => /^(tid|antal( personer)?|energi pr\.[^:]*|fordelt på|tip|prøv også)\s*:/i.test(raw.trim())
@@ -144,10 +154,10 @@ const JUNK = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
 // Products close enough to buy as one: the list shows the one that covers every recipe in the group.
 export const SUBSTITUTES: { key: string; members: string[]; buy: (present: Set<string>) => string }[] = [
   {
-    key: 'fløde', members: ['piskefløde', 'fløde', 'madlavningsfløde', 'madfløde', 'kaffefløde'],
+    key: 'fløde', members: SUBSTITUTE_MEMBERS.fløde,
     buy: (p) => (p.has('piskefløde') || p.has('fløde') ? 'piskefløde' : p.has('madlavningsfløde') || p.has('madfløde') ? 'madlavningsfløde' : 'kaffefløde'),
   },
-  { key: 'mælk', members: ['mælk', 'sødmælk', 'letmælk', 'minimælk', 'skummetmælk'], buy: () => 'mælk' },
+  { key: 'mælk', members: SUBSTITUTE_MEMBERS.mælk, buy: () => 'mælk' },
 ]
 
 // A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
@@ -249,14 +259,6 @@ function combineMetric(amounts: Amount[]): Amount[] {
   return out
 }
 
-type CitrusPart ='whole' | 'juice' | 'zest' | 'slice'
-const CITRUS_PARTS: Record<string, [string, CitrusPart]> = {
-  citron: ['citron', 'whole'], citronsaft: ['citron', 'juice'], citronjuice: ['citron', 'juice'],
-  citronskal: ['citron', 'zest'], citronskræl: ['citron', 'zest'], citronskive: ['citron', 'slice'],
-  lime: ['lime', 'whole'], limefrugt: ['lime', 'whole'], limesaft: ['lime', 'juice'], limejuice: ['lime', 'juice'],
-  limeskal: ['lime', 'zest'], limeskiver: ['lime', 'slice'],
-  appelsin: ['appelsin', 'whole'], appelsinsaft: ['appelsin', 'juice'], appelsinskal: ['appelsin', 'zest'],
-}
 // What one fruit gives, in tablespoons of juice and of grated zest, and slices.
 const FRUIT_YIELD: Record<string, { juice: number; zest: number; slice: number; bottled: boolean; plural: string }> = {
   citron: { juice: 3, zest: 1, slice: 8, bottled: false, plural: 'citroner' },
@@ -290,8 +292,9 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
     byRecipe.set(l.recipe_id, [...(byRecipe.get(l.recipe_id) ?? []), l])
   }
 
+  const order = [...dayOf.keys()]
   const items = new Map<string, Item>()
-  const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; slice: number; vague: boolean; category: string; days: number[]; lines: string[] }>()
+  const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; slice: number; vague: boolean; category: string; days: number[]; uses: Use[]; lines: string[] }>()
   const groupMembers = new Map<string, Set<string>>()
   const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
@@ -319,10 +322,9 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
       if (!named || TAP_WATER.test(named)) continue
       if (l.name && EQUIPMENT.has(l.name)) {
-        if (!items.has(l.name)) items.set(l.name, { key: l.name, name: l.name, category: 'equipment', amounts: [], days: [], lines: [] })
+        if (!items.has(l.name)) items.set(l.name, { key: l.name, name: l.name, category: 'equipment', amounts: [], days: [], uses: [], lines: [] })
         const tool = items.get(l.name)!
-        const day = dayOf.get(recipeId)
-        if (day && !tool.days.includes(day)) tool.days.push(day)
+        addUse(tool, dayOf.get(recipeId), recipeId)
         tool.lines.push(l.raw)
         continue
       }
@@ -341,33 +343,33 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
       const fruits = citrus ? citrusFruits(citrus[0], citrus[1], amount) : undefined
       if (citrus && fruits !== undefined) {
         const [fruit, part] = citrus
-        const acc = fruitNeeds.get(fruit) ?? { whole: 0, juice: 0, zest: 0, slice: 0, vague: false, category: 'fruit', days: [], lines: [] }
+        const acc = fruitNeeds.get(fruit) ?? { whole: 0, juice: 0, zest: 0, slice: 0, vague: false, category: 'fruit', days: [], uses: [], lines: [] }
         if (fruits === null) acc.vague = true
         else acc[part] += fruits
         if (part === 'whole') acc.category = l.category
-        if (day && !acc.days.includes(day)) acc.days.push(day)
+        addUse(acc, day, recipeId)
         acc.lines.push(l.raw)
         fruitNeeds.set(fruit, acc)
         continue
       }
-      const item = items.get(name) ?? { key: name, name, category: l.category, amounts: [], days: [], lines: [] }
+      const item = items.get(name) ?? { key: name, name, category: l.category, amounts: [], days: [], uses: [], lines: [] }
       const same = item.amounts.find((a) => a.unit === amount.unit && a.qty !== null && amount.qty !== null)
       if (same && amount.qty !== null) same.qty! += amount.qty
       else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
-      if (day && !item.days.includes(day)) item.days.push(day)
+      addUse(item, day, recipeId)
       item.lines.push(l.raw)
       items.set(name, item)
     }
   }
 
   for (const [fruit, need] of fruitNeeds) {
-    const item = items.get(fruit) ?? { key: fruit, name: fruit, category: need.category, amounts: [], days: [], lines: [] }
+    const item = items.get(fruit) ?? { key: fruit, name: fruit, category: need.category, amounts: [], days: [], uses: [], lines: [] }
     item.name = FRUIT_YIELD[fruit].plural
     // Any fruit not sliced can give its peel, so zest comes from the whole and juiced fruit.
     const count = Math.ceil(need.slice + Math.max(need.whole + need.juice, need.zest) - 1e-9)
     if (count > 0) item.amounts.unshift({ qty: count, unit: 'stk' })
     else if (need.vague) item.amounts.unshift({ qty: null, unit: null })
-    item.days = [...new Set([...item.days, ...need.days])]
+    for (const u of need.uses) addUse(item, u.day, u.recipe)
     item.lines.push(...need.lines)
     items.set(fruit, item)
   }
@@ -382,6 +384,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
     item.name = labels.get(item.name) ?? item.name
     item.amounts = combineMeasures(item.amounts, item.key)
     item.days.sort((a, b) => a - b)
+    item.uses.sort((a, b) => a.day - b.day || order.indexOf(a.recipe) - order.indexOf(b.recipe))
     item.amounts = item.amounts.map((a) => (a.qty === null ? a : { ...a, qty: roundQty(a.qty, a.unit) }))
   }
   return [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'da'))

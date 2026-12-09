@@ -1,10 +1,13 @@
 import {
-  ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, DINNER_RANGE, listText, matchItems, oneLine, parseAmount, pickList, recipeId, recipeText, settingsPatch,
-  type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
+  ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, DINNER_RANGE, itemDishesText, listText, matchItems, oneLine, parseAmount, pickList, recipeId, recipeText, settingsPatch,
+  withCurrentDates, type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type PlanLineRow, type RecipeCard, type RecipeDetailRow,
+  type SettingChange, type SlotRow,
 } from './context.ts'
 import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, isPescetarian, LIST_VERB, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
 import { capitalise } from '../_shared/text.ts'
+import { today as todayOf } from '../_shared/dates.ts'
+import { listKeyOf } from '../_shared/listKey.ts'
 import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS } from './diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
@@ -16,6 +19,9 @@ export type Extra = ListChange | SettingChange | RecipeCard
 const FOUND = 12
 const MAX_CARDS = 6
 const LIST_NAMES = 40
+const PLANS_MAX = 4
+const SLOTS_AHEAD = 60
+const NAMED_MAX = 60
 const MEAL_TYPES = ['main', 'side', 'condiment', 'dessert', 'appetizer', 'other']
 const LIST_PARAM = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
 
@@ -55,8 +61,18 @@ export const APP_TOOLS = [
   },
   {
     name: 'read_list',
-    description: 'Læs en liste: varer med mængde, status (mangler, købt, har i forvejen, afventer) og hvilken ret og dato de er til. Viser også navnene på alle familiens lister, som brugeren kan se.',
+    description: 'Læs en liste: varer med mængde, status (mangler, købt, har i forvejen, afventer) og den første ret og dato de er til. Viser også navnene på alle familiens lister, som brugeren kan se.',
     input_schema: { type: 'object', properties: { list: LIST_PARAM }, additionalProperties: false },
+  },
+  {
+    name: 'item_dishes',
+    description: 'Find de retter på den nuværende madplan, der bruger en vare, med dato og opskriftens linje. Brug den, når familien spørger, hvad en vare skal bruges til.',
+    input_schema: {
+      type: 'object',
+      properties: { item: { type: 'string', description: 'Varen som på listen, fx "Dild"' } },
+      required: ['item'],
+      additionalProperties: false,
+    },
   },
   {
     name: 'add_list_items',
@@ -312,18 +328,43 @@ export function appTools(env: AppEnv) {
     return list ?? `Fandt ingen liste "${oneLine(String(wanted ?? ''), 60)}". Listerne er: ${listNames(ls) || 'ingen'}.`
   }
   const itemsOf = (listId: string) =>
-    must<ItemRow[]>(db.from('list_items').select('id, name, key, qty, unit, amount_text, checked_at, have_at, pending, plan_date, recipe_id').eq('list_id', listId).is('cleared_at', null).order('position'))
+    must<ItemRow[]>(db.from('list_items').select('id, name, key, qty, unit, amount_text, checked_at, have_at, pending, plan_id, plan_date, recipe_id').eq('list_id', listId).is('cleared_at', null).order('position'))
+  const slotsOf = (planIds: string[]) =>
+    planIds.length ? must<SlotRow[]>(db.from('plan_slots').select('plan_id, date, main_id, side_id').in('plan_id', planIds).order('date')) : Promise.resolve([])
+  const recipeNames = async (ids: string[]) => {
+    const names = new Map<string, string>()
+    const some = [...new Set(ids)].slice(0, NAMED_MAX)
+    if (some.length) for (const c of await must<{ id: string; name: string }[]>(db.rpc('recipe_cards', { p_ids: some }))) names.set(c.id, c.name)
+    return names
+  }
 
   const readList = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
     const list = await chosen(input.list)
     if (typeof list === 'string') return { text: list, error: true }
     if (list.private) readPrivate = true
-    const items = await itemsOf(list.id)
-    const ids = [...new Set(items.map((i) => i.recipe_id).filter((x): x is string => Boolean(x)))].slice(0, 60)
-    const names = new Map<string, string>()
-    if (ids.length) for (const c of await must<{ id: string; name: string }[]>(db.rpc('recipe_cards', { p_ids: ids }))) names.set(c.id, c.name)
+    const stored = await itemsOf(list.id)
+    const items = withCurrentDates(stored, await slotsOf([...new Set(stored.map((i) => i.plan_id).filter((x): x is string => Boolean(x)))]))
+    const names = await recipeNames(items.map((i) => i.recipe_id).filter((x): x is string => Boolean(x)))
     const all = listNames(await allLists())
     return { text: `Familiens lister: ${all}.\n${listText(list, items, (id) => names.get(id), dateLabel)}`, error: false }
+  }
+
+  const itemDishes = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
+    const asked = cleanItemNames([input.item])[0]
+    if (!asked) return { text: 'Angiv en vare.', error: true }
+    const ahead = await must<{ plan_id: string }[]>(db.from('plan_slots').select('plan_id').gte('date', todayOf(new Date(now()))).order('date').limit(SLOTS_AHEAD))
+    const planIds = [...new Set(ahead.map((r) => r.plan_id))].slice(0, PLANS_MAX)
+    if (!planIds.length) return { text: 'Der er ingen madplan fra i dag og frem. Sig det til brugeren.', error: false }
+    const word = asked.toLowerCase()
+    const [slots, plans, listed, labelled] = await Promise.all([
+      slotsOf(planIds),
+      Promise.all(planIds.map(async (plan_id) => ({ plan_id, lines: await must<PlanLineRow[]>(db.rpc('grocery_items', { p_plan_id: plan_id })) }))),
+      must<{ name: string; key: string }[]>(db.from('list_items').select('name, key').in('plan_id', planIds)),
+      must<{ name: string }[]>(db.from('ingredients').select('name').eq('list_name', word)),
+    ])
+    const keys = new Set([word, ...matchItems(listed, asked).map((i) => i.key), ...labelled.map((i) => i.name)].map(listKeyOf))
+    const names = await recipeNames(slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))
+    return { text: itemDishesText(asked, keys, plans, slots, (id) => names.get(id), dateLabel), error: false }
   }
 
   const unaskedShare = (list: ListRef): string | null =>
@@ -409,6 +450,7 @@ export function appTools(env: AppEnv) {
     if (name === 'show_recipes') return showRecipes(input)
     if (name === 'recipe_details') return recipeDetails(input)
     if (name === 'read_list') return readList(input)
+    if (name === 'item_dishes') return itemDishes(input)
     if (name === 'add_list_items') return addItems(input)
     if (name === 'remove_list_items') return changeItems(input, 'remove')
     if (name === 'check_list_items') return changeItems(input, input.checked === false ? 'uncheck' : 'check')

@@ -1,5 +1,6 @@
 import { ALLERGY_ORDER, allergyText, isAllergy, type Allergy } from './allergies.ts'
 import { FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, orderedGroups, PRESET_GROUPS, presetOf, PRESET_WORDS, type Preset } from './diet.ts'
+import { listKeyOf } from '../_shared/listKey.ts'
 
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
 export const TABS: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
@@ -216,7 +217,50 @@ export function pickList(lists: ListRef[], wanted: unknown, open: string | null)
 
 export type ItemRow = {
   id: string; name: string; key?: string | null; qty: number | null; unit: string | null; amount_text: string | null
-  checked_at: string | null; have_at: string | null; pending: boolean; plan_date: string | null; recipe_id: string | null
+  checked_at: string | null; have_at: string | null; pending: boolean; plan_date: string | null; recipe_id: string | null; plan_id?: string | null
+}
+
+export type SlotRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null }
+
+/** A plan item is for its recipe's dinner as the plan stands now; a recipe that left the plan is for no dinner. */
+export function withCurrentDates<T extends ItemRow>(items: T[], slots: SlotRow[]): T[] {
+  const dateOf = new Map<string, string>()
+  for (const s of [...slots].sort((a, b) => a.date.localeCompare(b.date))) {
+    for (const id of [s.main_id, s.side_id]) if (id && !dateOf.has(`${s.plan_id}|${id}`)) dateOf.set(`${s.plan_id}|${id}`, s.date)
+  }
+  return items.map((i) => {
+    if (!i.plan_id || !i.recipe_id) return i
+    const date = dateOf.get(`${i.plan_id}|${i.recipe_id}`)
+    return date ? { ...i, plan_date: date } : { ...i, plan_date: null, recipe_id: null }
+  })
+}
+
+export type PlanLineRow = { recipe_id: string; raw: string; name: string | null }
+
+/** Which dinners on the plans use an item, matched on the shopping-list key its recipe lines are bought under. */
+export function itemDishesText(
+  asked: string, keys: Set<string>, plans: { plan_id: string; lines: PlanLineRow[] }[], slots: SlotRow[],
+  recipeName: (id: string) => string | undefined, dateLabel: (iso: string) => string,
+): string {
+  const hits: { date: string; id: string; part: string; lines: string[] }[] = []
+  for (const { plan_id, lines } of plans) {
+    const byRecipe = new Map<string, Set<string>>()
+    for (const l of lines) if (l.name && keys.has(listKeyOf(l.name))) byRecipe.set(l.recipe_id, (byRecipe.get(l.recipe_id) ?? new Set()).add(oneLine(l.raw, 120)))
+    for (const s of slots) {
+      if (s.plan_id !== plan_id) continue
+      for (const [id, part] of [[s.main_id, 'hovedret'], [s.side_id, 'tilbehør']] as const) {
+        const found = id ? byRecipe.get(id) : undefined
+        if (id && found) hits.push({ date: s.date, id, part, lines: [...found] })
+      }
+    }
+  }
+  const dates = slots.map((s) => s.date).sort()
+  const span = dates.length ? ` (${dateLabel(dates[0])} til ${dateLabel(dates[dates.length - 1])})` : ''
+  if (!hits.length) return `Ingen ret på madplanen${span} bruger "${oneLine(asked, 60)}". Sig det til brugeren, og gæt ikke.`
+  return [
+    `"${oneLine(asked, 60)}" bruges på madplanen${span} til:`,
+    ...hits.sort((a, b) => a.date.localeCompare(b.date)).map((h) => `- ${dateLabel(h.date)}: ${oneLine(recipeName(h.id) ?? h.id, 120)} (${h.part}, id ${h.id}): ${h.lines.join('; ')}`),
+  ].join('\n')
 }
 
 export function itemStatus(i: ItemRow): string {

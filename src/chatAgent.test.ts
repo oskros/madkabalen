@@ -210,7 +210,7 @@ describe('prompt caching', () => {
     }
     expect(JSON.stringify(seen[0].system)).toContain('Om appen:')
     expect((seen[0].tools as { name: string }[]).map((t) => t.name)).toEqual([
-      'search_recipes', 'replace_dish', 'recipe_ratings', 'find_recipes', 'show_recipes', 'recipe_details', 'read_list', 'add_list_items', 'remove_list_items', 'check_list_items', 'update_settings',
+      'search_recipes', 'replace_dish', 'recipe_ratings', 'find_recipes', 'show_recipes', 'recipe_details', 'read_list', 'item_dishes', 'add_list_items', 'remove_list_items', 'check_list_items', 'update_settings',
     ])
   })
 })

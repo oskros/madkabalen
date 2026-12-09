@@ -10,6 +10,7 @@ import { supabase } from './supabase'
 import { DbError, userMessage } from './errors'
 import { capitalise } from './text'
 import { isReady } from './plans'
+import { dinnerDates } from './planFeed'
 import { LATE_MS, retryDelay, syncState } from './syncStatus'
 import type { ListUndoOp } from './chatUndo'
 
@@ -352,7 +353,7 @@ export function usePlanFeed(plan: Plan, { items, dishOf, frozen, loaded }: FeedS
   const planId = plan.id ?? null
   const ready = isReady(plan)
   const dinners = plan.dinners
-  const dateOf = useMemo(() => new Map(dinners.flatMap((s) => (s.date ? [[s.day, s.date] as const] : []))), [dinners])
+  const dateOf = useMemo(() => dinnerDates(dinners), [dinners])
   const wanted = useMemo(() => (planId && ready && loaded ? planLines(planId, items, dishOf, dateOf, frozen) : null), [planId, ready, loaded, items, dishOf, dateOf, frozen])
   const signature = JSON.stringify(wanted)
   const changed = useRef(onChange)

@@ -87,7 +87,7 @@ describe('freezerHave', () => {
 })
 
 describe('items had from the freezer', () => {
-  const line: PlanLine = { plan_id: 'P', plan_date: '2026-12-07', key: 'laks', name: 'Laks', category: 'fish', qty: 4, unit: null, amount_text: null, note: null }
+  const line: PlanLine = { plan_id: 'P', plan_date: '2026-12-07', recipe_id: null, key: 'laks', name: 'Laks', category: 'fish', qty: 4, unit: null, amount_text: null, note: null }
   it('stay had and off the list when the plan feed runs again', () => {
     const had = item({ key: 'laks', name: 'Laks', category: 'fish', qty: 4, plan_date: '2026-12-07', pending: false, have_at: '2026-12-06T11:00:00Z' })
     expect(reconcile('P', [line], [had])).toEqual({ insert: [], update: [], remove: [] })
