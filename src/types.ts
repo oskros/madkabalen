@@ -1,3 +1,15 @@
+export type PairingLevel = 'none' | 'some' | 'full'
+export type PairingDim = 'stivelse' | 'groent' | 'protein' | 'friskhed'
+
+/** What a dish has on the plate, from recipe_pairing. */
+export type Pairing = Record<PairingDim, PairingLevel> & {
+  role: 'main' | 'side' | 'condiment' | 'other'
+  role_confidence: 'sure' | 'unsure'
+  tyngde: 'heavy' | 'light'
+  cuisine: string
+  needs_condiment: boolean
+}
+
 export type Recipe = {
   id: string
   name: string
@@ -24,6 +36,7 @@ export type Recipe = {
   pre_prep_minutes?: number | null
   hidden?: boolean
   hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | 'no_steps' | null
+  pairing?: Pairing | null
 }
 
 /** One dinner. `day` is `date` as a day number, for date arithmetic and as the dinner's key, since a household has one dinner per date. */

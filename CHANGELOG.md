@@ -5,6 +5,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Tilbehør vælges efter, hvad retten mangler.
+- Madplanen foreslår en dip eller sauce, når retten passer til det.
+- Ny kategori: Dip og sauce.
 - Vælg tid for hver aften i en ny madplan: tryk på dagen for 30, 45, 60 min eller ingen grænse.
 - Skift en aftens tid under ... ved dagen; kun den aften får en ny ret.
 - Maks tid i indstillinger er starttiden for hver aften i nye madplaner.
@@ -25,6 +28,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vælg lyst eller mørkt udseende under Indstillinger.
 
 ### Ændret
+- Nogle opskrifter har skiftet kategori, fx saucer til Dip og sauce.
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
 - Antallet på klokken og nye notifikationer er pink i stedet for røde.
 - I aften er fremhævet i madplanen og kan bedømmes der efter maden; i morgen hedder I morgen.

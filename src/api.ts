@@ -9,6 +9,7 @@ import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, type RecipeSource } from './sourceCache'
 import type { ReviewRow } from './reviewRules'
+import type { Condiment } from './pairing'
 import { addDays, dayNo } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
@@ -284,7 +285,7 @@ export async function loadPools(settings: PlanSettings, exclude: string[] = []):
     vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 }) : none,
     veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, limit: 60 }) : none,
     pescDays > 0 ? candidates({ maxMinutes, avoid, include, pescetarian: true, exclude, limit: 60 }) : none,
-    candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, include, exclude, limit: 60 }),
+    candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, include, exclude, limit: 100 }),
     ...include.flatMap((name) => [
       candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, limit: 40 }),
       candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, limit: 20 }),
@@ -293,6 +294,10 @@ export async function loadPools(settings: PlanSettings, exclude: string[] = []):
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
   const plus = (base: Recipe[], k: number) => unique([...base, ...extra.flatMap((e) => e[k])])
   return { mains: plus(mains, 0), veg: plus(veg, 1), vegan: plus(vegan, 2), pesc: plus(pesc, 3), sides, include: byIngredient }
+}
+
+export async function pairingCondiments(avoid: string[] = []): Promise<Condiment[]> {
+  return check(await supabase.rpc('pairing_condiments', { p_avoid: avoid.length ? avoid : null })) as Condiment[]
 }
 
 function unique(recipes: Recipe[]): Recipe[] {
