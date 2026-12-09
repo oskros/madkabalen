@@ -23,6 +23,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Færre tekststørrelser, så overskrifter, tekst og små etiketter skiller sig tydeligt ud.
 - Stjerner er mørke; forberedelse og Sous-ikonet i opskriften er gule.
 - Konfigurér madplan har ikke længere én tidsgrænse for hele planen.
+- På computer ligger menuen i en bjælke til venstre.
+- Sous ligger i menuen i stedet for at svæve over siden.
+- På telefonen bliver Nye forslag og Madplanen er klar stående over menulinjen.
 - Asparges, jordbær, melon og andre friske sæsonvarer foreslås sjældent uden for sæsonen.
 - Tomme dage i madplanen hedder Intet planlagt.
 - Tryk på en påmindelse åbner retten eller dagen, den handler om.

@@ -8,6 +8,7 @@
 .add-fab svg { width: 22px; height: 22px; }
 .add-fab.raised { transform: translateY(-60px); }
 .add-fab:focus-visible { outline: 3px solid var(--beet); outline-offset: 3px; }
+@media (min-width: 1024px) { .add-fab { bottom: 32px; } }
 
 .add-sheet {
   position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 22;

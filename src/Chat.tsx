@@ -177,10 +177,9 @@ export type ChatProps = {
   onShowList: (listId: string) => void
   onShowSettings: () => void
   onOpenRecipe: (card: RecipeCard) => void
-  onOpen?: () => void
 }
 
-export function Chat({ place, dinners, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe, onOpen }: ChatProps) {
+export function Chat({ place, dinners, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe }: ChatProps) {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
   const [budget, setBudget] = useState<Budget | null>(null)
@@ -194,7 +193,11 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const panel = useRef<HTMLElement>(null)
   const atBottom = useRef(true)
   const sends = useRef(0)
-  const close = () => setOpen(false)
+  const opener = useRef<HTMLElement | null>(null)
+  const close = () => {
+    setOpen(false)
+    opener.current?.focus()
+  }
   const drag = useDragToClose(panel, close)
   useVisualViewport(panel, open, (el, vv) => {
     const zoomed = Math.abs(vv.scale - 1) > 0.01
@@ -206,7 +209,9 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const ask = useAskTick()
   const firstAsk = useRef(ask)
   useEffect(() => {
-    if (ask !== firstAsk.current) setOpen(true)
+    if (ask === firstAsk.current) return
+    if (document.activeElement instanceof HTMLElement && !panel.current?.contains(document.activeElement)) opener.current = document.activeElement
+    setOpen(true)
   }, [ask])
 
   const loaded = messages !== null
@@ -249,7 +254,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return
       e.stopPropagation()
-      setOpen(false)
+      close()
     }
     document.addEventListener('keydown', onKey, true)
     return () => document.removeEventListener('keydown', onKey, true)
@@ -319,14 +324,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     }
   }
 
-  if (!open) {
-    return (
-      <button className="chat-fab" aria-label="Spørg Sous" onClick={() => { onOpen?.(); setOpen(true) }}>
-        <ChefHat />
-        <span className="chat-fab-label" aria-hidden>Spørg Sous</span>
-      </button>
-    )
-  }
+  if (!open) return null
 
   return (
     <section ref={panel} className="chat-panel" role="dialog" aria-label="Sous" style={{ '--slide': `${SLIDE_MS}ms` } as CSSProperties}>

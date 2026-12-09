@@ -676,7 +676,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, today, eaten,
       {draft && <SeasonLine dinners={plan.dinners.filter((s) => s.date >= today)} />}
 
       {draft && plan.id && (
-        <div className="actions plan-actions">
+        <div className="actions plan-actions draft-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
           <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.dinners.some((s) => !s.main)}>Madplanen er klar</button>
         </div>

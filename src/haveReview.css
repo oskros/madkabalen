@@ -51,7 +51,6 @@
   position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 4; margin: 12px 0 0; padding: 10px 0 12px;
   background: var(--paper); border-top: 1px solid var(--line);
 }
-body:has(.have-review) .chat-fab { display: none; }
 .have-count { margin: 0 0 8px; text-align: center; color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums; }
 .have-buttons { display: flex; gap: 10px; }
 .have-buttons .btn { flex: 1; }
