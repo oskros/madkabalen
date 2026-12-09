@@ -136,6 +136,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Indkøbslisten følger med, når dage flyttes i madplanen.
+- Sous kan svare på, hvilken ret en vare skal bruges til.
 - Bedømmelser under klokken bliver stående med Gemt, kan rettes, fortrydes og få en note.
 - En påmindelse om bedømmelse åbner Bedøm aftensmaden uden at blinke.
 - Rettens navn i Bedøm aftensmaden står over stjernerne igen.

@@ -435,6 +435,7 @@ export function partsText(parts: ListItem[], label: (p: ListItem) => string): st
 export type PlanLine = {
   plan_id: string
   plan_date: string | null
+  recipe_id: string | null
   key: string
   name: string
   category: string
@@ -471,6 +472,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
     return {
       plan_id: planId,
       plan_date: first !== undefined ? dateOf.get(first) ?? null : null,
+      recipe_id: i.uses.find((u) => u.day === first)?.recipe ?? null,
       key: i.key,
       name,
       category: frozen.has(i.key) ? 'frozen' : i.category,
@@ -503,7 +505,10 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
   const cleared = new Set(existing.filter((i) => i.plan_id === planId && i.cleared_at !== null).map((i) => i.key))
   const out: Reconcile = { insert: [], update: [], remove: [] }
   for (const [k, item] of have) {
-    if (!want.has(k) && item.checked_at === null) out.remove.push(item.id)
+    if (want.has(k)) continue
+    // Bought for a dinner that has left the plan: it stays bought, but no longer names that dinner.
+    if (item.checked_at === null) out.remove.push(item.id)
+    else if (item.plan_date !== null || item.recipe_id !== null || item.note !== null) out.update.push({ id: item.id, patch: { plan_date: null, recipe_id: null, note: null } })
   }
   for (const [k, line] of want) {
     const item = have.get(k)
@@ -511,13 +516,18 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
       if (!cleared.has(k)) out.insert.push({ ...line, have: startsAsHave(line) })
       continue
     }
-    if (item.checked_at !== null) continue
     const patch: Partial<ListItem> = {}
-    if (item.qty !== line.qty || item.unit !== line.unit || item.amount_text !== line.amount_text || item.note !== line.note || item.plan_date !== line.plan_date) {
-      Object.assign(patch, { qty: line.qty, unit: line.unit, amount_text: line.amount_text, note: line.note, plan_date: line.plan_date })
+    if (item.plan_date !== line.plan_date || item.recipe_id !== line.recipe_id || item.note !== line.note) {
+      Object.assign(patch, { plan_date: line.plan_date, recipe_id: line.recipe_id, note: line.note })
     }
-    if (item.name !== line.name) patch.name = line.name
-    if (isFrozenName(item.name) !== isFrozenName(line.name)) patch.category = line.category
+    // What was bought keeps its amount and name; only the dinner it is for follows the plan.
+    if (item.checked_at === null) {
+      if (item.qty !== line.qty || item.unit !== line.unit || item.amount_text !== line.amount_text) {
+        Object.assign(patch, { qty: line.qty, unit: line.unit, amount_text: line.amount_text })
+      }
+      if (item.name !== line.name) patch.name = line.name
+      if (isFrozenName(item.name) !== isFrozenName(line.name)) patch.category = line.category
+    }
     if (Object.keys(patch).length) out.update.push({ id: item.id, patch })
   }
   return out

@@ -146,7 +146,7 @@ describe('sections for non-food', () => {
 
 describe('non-food stays out of planning', () => {
   const typed = listItem({ id: 'T', name: 'Toiletpapir', key: 'toiletpapir', category: 'household', plan_id: null })
-  const line: PlanLine = { plan_id: 'P', plan_date: '2026-12-10', key: 'tomat', name: 'Tomat', category: 'vegetable', qty: 2, unit: null, amount_text: null, note: null }
+  const line: PlanLine = { plan_id: 'P', plan_date: '2026-12-10', recipe_id: null, key: 'tomat', name: 'Tomat', category: 'vegetable', qty: 2, unit: null, amount_text: null, note: null }
 
   it('is never touched when a plan feeds the list', () => {
     const r = reconcile('P', [line], [typed])
