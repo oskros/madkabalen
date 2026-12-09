@@ -5,7 +5,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Tilbehør vælges efter, hvad retten mangler.
+- Tilbehør vælges efter, hvad retten mangler, og efter køkken, fx ris til asiatiske retter.
+- Suppe får brød eller intet tilbehør.
 - Madplanen foreslår en dip eller sauce, når retten passer til det.
 - Ny kategori: Dip og sauce.
 - Vælg tid for hver aften i en ny madplan: tryk på dagen for 30, 45, 60 min eller ingen grænse.
@@ -29,6 +30,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Nogle opskrifter har skiftet kategori, fx saucer til Dip og sauce.
+- Tilbehør, pålæg og saucer foreslås ikke som aftensmad.
+- Tilbehør må tage op til 45 min.
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
 - Antallet på klokken og nye notifikationer er pink i stedet for røde.
 - I aften er fremhævet i madplanen og kan bedømmes der efter maden; i morgen hedder I morgen.
@@ -128,6 +131,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Tilbehør: hver dag virker også på en eksisterende madplan.
+- En vegansk dag får altid vegansk tilbehør.
+- Undgår I oliven, gælder det også kalamata og andre oliven.
+- Crostini med avokadocreme er markeret med gluten.
 - Bedømmelser under klokken bliver stående med Gemt, kan rettes, fortrydes og få en note.
 - En påmindelse om bedømmelse åbner Bedøm aftensmaden uden at blinke.
 - Rettens navn i Bedøm aftensmaden står over stjernerne igen.
