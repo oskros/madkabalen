@@ -119,6 +119,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Logoet sidder nederst i menuen på computer.
 
 ### Rettet
+- Købt på en liste har samme afstand til kortene ovenover som kortene imellem.
 - Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.
 - Ribs i opskrifter er bær, ikke ribben.
 - Ekskluderet koriander udelukker ikke korianderfrø og stødt koriander.
