@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
-import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
+import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { dinner, plan as planOf } from './testFixtures'
 
@@ -9,6 +9,17 @@ const plan = (id: string, dates: string[], status: Plan['status'] = 'draft') => 
 
 // Monday 7 December 2026: a plan from Wednesday 9th to Sunday 20th with Thursday 10th and Tuesday 15th off.
 const longPlan = () => plan('long', ['2026-12-09', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'])
+
+describe('retry with fresh pools', () => {
+  const empties = (x: (string | null)[]) => x.filter((m) => !m).length
+  it('keeps the retry only when it leaves fewer evenings empty', () => {
+    expect(fewerMisses(['a', null, null], ['b', 'c', null], empties)).toEqual(['b', 'c', null])
+    expect(fewerMisses(['a', 'b', null], [null, null, 'c'], empties)).toEqual(['a', 'b', null])
+  })
+  it('keeps the first try on a tie', () => {
+    expect(fewerMisses(['a', null], [null, 'b'], empties)).toEqual(['a', null])
+  })
+})
 
 describe('plan rows', () => {
   it('shows every date from the first to the last dinner, with "Intet planlagt" gaps', () => {
