@@ -19,6 +19,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle på hylderne i Opskrifter viser hele listen.
 - Finder en søgning intet, foreslår Opskrifter andre ord, og hylderne bliver stående.
 - Billedet i en opskrift viser, hvilken side det er fra, med link dertil.
+- Bedøm retter direkte under klokken: tryk på en stjerne.
+- Påmindelser slået fra i browseren viser, hvordan du slår dem til.
 
 ### Ændret
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
@@ -104,6 +106,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Gelatine tæller som svinekød, men ikke som rødt kød.
 - Asparges, jordbær og andre friske sæsonvarer foreslås sjældnere uden for sæsonen.
 - Frosne og tørrede bær og frugt tæller ikke som sæsonvarer.
+- På telefonen er Indstillinger en oversigt; hvert afsnit åbner på sin egen side.
+- Opskriftskilder vælges på en skala med fire trin; kun ændrede kilder har farve.
+- Kost og allergier står i lige brede kolonner.
+- Klokken samler nyheder under Nyt og retter, der venter, under Bedøm; bedømte retter forsvinder.
+- Påmindelser viser kun de enkelte valg, når de er slået til.
+- Sous foreslår spørgsmål til siden, du er på, lige over feltet.
+- Login viser eksempler på dage fra en madplan.
+- Opret familie og Har en kode viser fejl lige under feltet.
 
 ### Rettet
 - Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.
@@ -141,6 +151,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kød fra fryseren valgt i gennemgangen gemmes, også når varerne hentes langsomt.
 - Flere hurtige valg under Fra fryseren gemmes alle.
 - Egne varer lægges sammen med madplanens: 5 stk, ikke 2 + 3 stk.
+- Menulinjens navne bliver ikke skåret af på smalle telefoner.
+- På computer virker menuen i siden med det samme, selv når klokken er åben.
 
 ## 0.15.0 - 2026-12-07
 

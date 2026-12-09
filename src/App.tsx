@@ -27,7 +27,8 @@ import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { isOpenPlan } from './plans'
 import { today as todayIn } from './dates'
-import { listHash, parseHash, PLAN_LIST, rememberPage, type Route } from './route'
+import { listHash, parseHash, PLAN_LIST, rememberPage, settingsHash, type Route } from './route'
+import { settingSection } from './settingsSummary'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
@@ -197,7 +198,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       {tab === 'madplan' && !route.day && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} />}
       {tab === 'opskrifter' && <Explore household={household} />}
-      {tab === 'indstillinger' && <SettingsPage household={household} onChange={reload} onNews={openNews} />}
+      {tab === 'indstillinger' && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} />}
       {showNotifs && (
         <NotificationsSheet
           news={news.notice?.release ?? null}
@@ -255,8 +256,8 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
           onShowList={(id) => {
             location.hash = listHash(id)
           }}
-          onShowSettings={() => {
-            location.hash = '#indstillinger'
+          onShowSettings={(change) => {
+            location.hash = settingsHash(settingSection(change.field))
           }}
           onOpenRecipe={(card) => {
             api.recipeCards([card.id]).then((m) => setChatRecipe(m.get(card.id) ?? null)).catch(() => {})

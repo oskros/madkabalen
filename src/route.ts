@@ -3,7 +3,11 @@ import { parseDayHash, type DayLink } from '../supabase/functions/_shared/links'
 
 export type { Tab }
 
-export type Route = { tab: Tab; list?: string; plan?: string; day?: DayLink; replace?: string }
+export type Route = { tab: Tab; list?: string; plan?: string; section?: SettingsSection; day?: DayLink; replace?: string }
+
+export const SETTINGS_SECTIONS = ['familie', 'madplan', 'paamindelser', 'appen'] as const
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
+export const settingsHash = (section?: SettingsSection) => (section ? `#indstillinger/${section}` : '#indstillinger')
 
 export const PLAN_LIST = 'indkob'
 export const listHash = (id: string) => `#lister/${id}`
@@ -16,6 +20,8 @@ export function parseHash(hash: string): Route {
   if (day) return { tab: 'madplan', day }
   const plan = h.match(/^madplan(?:\/([\w-]*))?$/)
   if (plan) return plan[1] ? { tab: 'madplan', plan: plan[1] } : { tab: 'madplan' }
+  const settings = h.match(/^indstillinger\/([\w-]*)$/)
+  if (settings) return SETTINGS_SECTIONS.includes(settings[1] as SettingsSection) ? { tab: 'indstillinger', section: settings[1] as SettingsSection } : { tab: 'indstillinger' }
   return { tab: TABS.includes(h as Tab) ? (h as Tab) : 'madplan' }
 }
 

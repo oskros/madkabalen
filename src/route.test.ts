@@ -22,6 +22,13 @@ describe('route', () => {
     expect(parseHash('#noget')).toEqual({ tab: 'madplan' })
   })
 
+  it('reads a settings section from the hash', () => {
+    expect(parseHash('#indstillinger/paamindelser')).toEqual({ tab: 'indstillinger', section: 'paamindelser' })
+    expect(parseHash('#indstillinger/familie')).toEqual({ tab: 'indstillinger', section: 'familie' })
+    expect(parseHash('#indstillinger/noget')).toEqual({ tab: 'indstillinger' })
+    expect(parseHash('#indstillinger/')).toEqual({ tab: 'indstillinger' })
+  })
+
   it('opens a dinner from a reminder', () => {
     expect(parseHash('#madplan/2026-12-09')).toEqual({ tab: 'madplan', day: { date: '2026-12-09' } })
   })

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bellItems, isDue, needsRating, ratingEntries, dinnerDay, HISTORY_MAX, type RatingEntry } from './ratingPrompt'
+import { dishesToRate, isDue, needsRating, ratingEntries, dinnerDay, HISTORY_MAX, type RatingEntry } from './ratingPrompt'
 import type { Recipe, Dinner } from './types'
 
 const at = (iso: string) => new Date(iso)
@@ -90,18 +90,18 @@ describe('bell entry', () => {
   })
 })
 
-describe('bell order', () => {
-  const entries: RatingEntry[] = ['2026-12-06', '2026-12-03', '2026-12-01'].map((d) => ({ dinner: dinner(d, r(null)), unread: false }))
-  const order = (news: { date: string; unread: boolean } | null) => bellItems(news, entries).map((i) => (i.kind === 'news' ? 'news' : i.entry.dinner.date))
-  it('keeps unread news on top', () => {
-    expect(order({ date: '2026-12-02', unread: true })).toEqual(['news', '2026-12-06', '2026-12-03', '2026-12-01'])
+describe('dishes to rate', () => {
+  const entries: RatingEntry[] = [
+    { dinner: dinner('2026-12-08', r(null, 'laks'), r(4, 'salat')), unread: true },
+    { dinner: dinner('2026-12-07', r(5, 'lasagne'), r(null, 'brød')), unread: false },
+    { dinner: dinner('2026-12-06', r(3, 'suppe')), unread: false },
+    { dinner: dinner('2026-12-05', { ...r(null, 'tærte'), review_deleted: true }), unread: false },
+  ]
+  const names = (done?: Set<string>) => dishesToRate(entries, done).map((d) => [d.date, d.dishes.map((x) => `${x.recipe.id}${x.side ? ' (side)' : ''}`)])
+  it('lists only the dishes nobody has rated, newest dinner first', () => {
+    expect(names()).toEqual([['2026-12-08', ['laks']], ['2026-12-07', ['brød (side)']]])
   })
-  it('sorts read news by its release date among the dinners', () => {
-    expect(order({ date: '2026-12-02', unread: false })).toEqual(['2026-12-06', '2026-12-03', 'news', '2026-12-01'])
-    expect(order({ date: '2026-12-07', unread: false })).toEqual(['news', '2026-12-06', '2026-12-03', '2026-12-01'])
-    expect(order({ date: '2026-11-01', unread: false })).toEqual(['2026-12-06', '2026-12-03', '2026-12-01', 'news'])
-  })
-  it('lists only dinners without news', () => {
-    expect(order(null)).toEqual(['2026-12-06', '2026-12-03', '2026-12-01'])
+  it('drops a dish rated from the bell before the plan reloads', () => {
+    expect(names(new Set(['laks']))).toEqual([['2026-12-07', ['brød (side)']]])
   })
 })

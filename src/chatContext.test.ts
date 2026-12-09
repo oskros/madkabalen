@@ -8,7 +8,9 @@ describe('chat place', () => {
     expect(suggestionsFor(place({ tab: 'opskrifter' }))).toContain('Noget med laks')
     expect(suggestionsFor(place({ tab: 'lister', listId: 'l1' }))).toContain('Hvad mangler vi?')
     expect(suggestionsFor(place({ tab: 'indstillinger' }))).toContain('Hvordan deler jeg en liste?')
-    expect(suggestionsFor(place({ tab: 'madplan', planId: 'p1' }))).toEqual(['Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk'])
+    expect(suggestionsFor(place({ tab: 'madplan', planId: 'p1' }))).toEqual(['Byt i morgen til noget hurtigt', 'Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk'])
+    expect(suggestionsFor(place({ tab: 'madplan' }))).toContain('Hvad skal vi have i aften?')
+    expect(suggestionsFor(place({ tab: 'lister' }))).toContain('Hvad mangler jeg til fredag?')
     expect(suggestionsFor(place({ tab: 'opskrifter', recipeId: 'r', recipeName: 'Lasagne' }))).toContain('Til 6 personer?')
   })
   it('adapts the placeholder and intro', () => {

@@ -4,16 +4,14 @@ import { wipe } from './accounts'
 import { trackWrites } from './network'
 import { observe } from './observe'
 import { shooter } from './shots'
+import { settingsSection, type SettingsSection } from './recipeFlow'
 
 test.beforeAll(wipe)
 test.afterAll(wipe)
 
 const FAMILY = 'E2E'
 
-async function openSettings(page: Page) {
-  await page.locator('nav.tabs').getByRole('link', { name: 'Indstillinger', exact: true }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Indstillinger' })).toBeVisible()
-}
+const openSettings = (page: Page, section: SettingsSection = 'Familie') => settingsSection(page, section)
 
 const familySection = (page: Page) => page.locator('#s-familie')
 const nameField = (page: Page) => page.getByRole('textbox', { name: 'Familienavn' })
@@ -51,7 +49,7 @@ test('Log ud returns to the login screen and clears the local list data', async 
   await page.locator('nav.tabs').getByRole('link', { name: 'Lister', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Lister' })).toBeVisible()
   await expect.poll(() => page.evaluate(() => Object.keys(localStorage).filter((k) => /^madplan-(lists|people|list-queue|review-draft):/.test(k)).length)).toBeGreaterThan(0)
-  await openSettings(page)
+  await openSettings(page, 'Appen')
   await page.getByRole('button', { name: 'Log ud' }).click()
   await expect(page.getByRole('button', { name: 'Fortsæt med Google' })).toBeVisible()
   await shot('signed out')
@@ -155,7 +153,7 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   }
 
   await openApp(second)
-  await openSettings(second)
+  await openSettings(second, 'Appen')
   await second.getByRole('button', { name: 'Forlad familien' }).click()
   await expect(second.getByText('Du kan ikke se familiens madplaner, før nogen inviterer dig igen.')).toBeVisible()
   const confirm = second.locator('form.row-confirm').getByRole('button', { name: 'Forlad familien' })

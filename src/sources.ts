@@ -8,6 +8,16 @@ export const SOURCE_LEVELS: { value: SourceLevel; label: string }[] = [
   { value: 'mere', label: 'Mere' },
 ]
 
+/** The meter's steps, fewest suggestions first. */
+export const levelAt = (fraction: number): SourceLevel => SOURCE_LEVELS[Math.min(SOURCE_LEVELS.length - 1, Math.max(0, Math.floor(fraction * SOURCE_LEVELS.length)))].value
+
+export function nudgeLevel(level: SourceLevel, by: number): SourceLevel {
+  const i = SOURCE_LEVELS.findIndex((l) => l.value === level)
+  return SOURCE_LEVELS[Math.min(SOURCE_LEVELS.length - 1, Math.max(0, i + by))].value
+}
+
+export const levelStep = (level: SourceLevel) => SOURCE_LEVELS.findIndex((l) => l.value === level) + 1
+
 const STORED = new Set<string>(['aldrig', 'mindre', 'mere'])
 
 export function cleanWeights(raw: unknown): SourceWeights {

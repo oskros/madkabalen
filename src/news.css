@@ -37,8 +37,6 @@
 .news-release .news-summary { display: none; }
 .news-foot { margin: 22px 0 0; }
 
-.notif.news.new { border-left-color: var(--beet); }
-
 .news-pill {
   margin-top: 6px; padding: 6px 14px; border: 0; border-radius: var(--radius-pill);
   background: var(--beet-soft); color: var(--beet); font: inherit; font-size: var(--fs-meta); font-weight: 600; white-space: nowrap;
