@@ -35,15 +35,14 @@ const sharesFamily = (main: Pairing, side: Pairing) => (side.families ?? []).som
 
 /**
  * Only cuisines that share a table, and a starch the main's cuisine serves. A soup takes bread or nothing; bread goes
- * with any soup that is not itself a full starch. Otherwise never starch on a main that has any starch, never heavy on
- * heavy, never a second salad on a main with a full one, and never the main's own ingredient family again.
+ * with any soup that is not itself a full starch. Otherwise never starch on a main that has any starch, never a second
+ * salad on a main with a full one, and never the main's own ingredient family again.
  */
 export function goesWith(main: Pairing, side: Pairing): boolean {
   if (!compatible(main.cuisine, side.cuisine) || !starchFits(main, side)) return false
   if (main.soup) {
     if (side.starch_kind !== 'bread' || main.stivelse === 'full' || !servesStarch(main, side)) return false
   } else if (side.stivelse === 'full' && main.stivelse !== 'none') return false
-  if (main.tyngde === 'heavy' && side.tyngde === 'heavy') return false
   if (main.friskhed === 'full' && side.friskhed === 'full') return false
   return !sharesFamily(main, side)
 }

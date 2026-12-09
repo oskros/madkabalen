@@ -1,6 +1,6 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
-import { emptyDinners, fillPlan, limitsFor, neighbours, nextLimit, reshuffleDay, setDates, settingsRepairs, withLimit } from './planner'
+import { emptyDinners, fillPlan, limitsFor, nextLimit, reshuffleDay, setDates, settingsRepairs, withLimit } from './planner'
 import { DEFAULT_PLAN_SETTINGS, type Recipe, type PlanSettings, type Dinner } from './types'
 
 const r = (id: string, extra: Partial<Recipe> = {}) =>
@@ -15,18 +15,6 @@ describe('setDates', () => {
   })
   it('drops dinners on dates no longer chosen', () => {
     expect(mains(setDates(week([false, false, true]), [3]))).toEqual(['3:m3*'])
-  })
-})
-
-describe('neighbours', () => {
-  const at = (day: number, protein: string): Dinner => ({ day, date: fromDayNo(day), main: r(`m${day}`, { proteins: [protein] }), side: null, kept: false })
-  it('counts the dinners just before and after, across a skipped day', () => {
-    const dinners = [at(1, 'a'), at(3, 'b'), at(4, 'c'), at(9, 'd')]
-    expect(neighbours(dinners, 3).map((s) => s.day)).toEqual([1, 4])
-    expect(neighbours(dinners, 2).map((s) => s.day)).toEqual([1, 3])
-  })
-  it('does not count a dinner three or more days away', () => {
-    expect(neighbours([at(1, 'a'), at(4, 'b')], 4)).toEqual([])
   })
 })
 

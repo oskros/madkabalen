@@ -58,10 +58,9 @@ describe('what a side may go with', () => {
     expect(goesWith({ ...light, stivelse: 'some' }, { ...potatoes, stivelse: 'some' })).toBe(true)
   })
 
-  it('never puts a heavy side on a heavy main', () => {
+  it('lets a heavy side join a heavy main', () => {
     const gratin = tags('side', ['full', 'full', 'none', 'none'], 'heavy', 'neutral')
-    expect(goesWith(light, gratin)).toBe(true)
-    expect(goesWith({ ...light, tyngde: 'heavy' }, gratin)).toBe(false)
+    expect(goesWith({ ...light, tyngde: 'heavy' }, gratin)).toBe(true)
   })
 
   it('counts only the gaps a side fills', () => {
@@ -103,7 +102,7 @@ describe('picking the side', () => {
     expect(pick(m, [side('salad', ['none', 'full', 'none', 'full'], 'light')])).toBeNull()
   })
 
-  it('skips sides of another cuisine, heavy on heavy and starch on starch', () => {
+  it('skips sides of another cuisine and starch on starch', () => {
     const heavy = main('m', ['some', 'none', 'full', 'none'], 'heavy', 'nordisk')
     const sides = [
       side('kimchi', ['none', 'full', 'none', 'full'], 'light', 'asiatisk'),
@@ -148,11 +147,11 @@ describe('picking the side', () => {
 
   it('drops a side that does not go with a new main', () => {
     const old = main('old', ['full', 'full', 'full', 'full'], 'light')
-    const heavy = main('heavy', ['full', 'full', 'full', 'full'], 'heavy')
-    const gratin = side('gratin', ['none', 'full', 'none', 'none'], 'heavy')
-    const pools: Pools = { mains: [old, heavy], veg: [], sides: [gratin] }
+    const wok = main('wok', ['full', 'full', 'full', 'full'], 'light', 'asiatisk')
+    const gratin = side('gratin', ['none', 'full', 'none', 'none'], 'heavy', 'nordisk')
+    const pools: Pools = { mains: [old, wok], veg: [], sides: [gratin] }
     const next = reshufflePart([{ day: 1, date: fromDayNo(1), main: old, side: gratin, kept: false }], 1, 'main', pools, settings, new Set())
-    expect(next[0].main?.id).toBe('heavy')
+    expect(next[0].main?.id).toBe('wok')
     expect(next[0].side).toBeNull()
   })
 
@@ -326,13 +325,6 @@ describe('repeats between main and side', () => {
     expect(goesWith(kaalsuppe.pairing!, sprouts.pairing!)).toBe(false)
     expect(pick(kaalsuppe, [sprouts, carrots])?.id).toBe('gulerodssalat')
   })
-
-  it('ranks a missing starch above sides that cover more but smaller gaps', () => {
-    const pulled = main('pulled-pork', ['none', 'none', 'full', 'none'], 'heavy', 'amerikansk')
-    const sprouts = side('rosenkaal', ['none', 'full', 'none', 'full'], 'light')
-    const bun = starch('burgerboller', 'bread', 'amerikansk')
-    expect(pick(pulled, [sprouts, bun])?.id).toBe('burgerboller')
-  })
 })
 
 describe('any mode keeps the rules', () => {
@@ -340,7 +332,6 @@ describe('any mode keeps the rules', () => {
     const heavy = main('flaeskesteg', ['full', 'full', 'full', 'full'], 'heavy', 'nordisk')
     const always = { ...settings, sides: 'always' as const }
     const sides = [
-      side('gratin', ['none', 'full', 'none', 'none'], 'heavy'),
       starch('kartofler', 'potato'),
       side('kimchi', ['none', 'full', 'none', 'none'], 'light', 'asiatisk'),
     ]

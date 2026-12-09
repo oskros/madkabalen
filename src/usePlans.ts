@@ -13,7 +13,7 @@ import { cachedOrFetch, plansKey } from './offlineStart'
 import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
 import { totalMinutes } from './recipeText'
 
-const CONTEXT_DAYS = 14
+const CONTEXT_DAYS = 28
 
 export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: string, groups: FoodGroup[]) {
   const [plans, setPlans] = useState<Plan[]>([])
