@@ -116,7 +116,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous foreslår spørgsmål til siden, du er på, lige over feltet.
 - Login viser eksempler på dage fra en madplan.
 - Opret familie og Har en kode viser fejl lige under feltet.
-- Menuen til venstre på computer viser kun gryden øverst.
+- Logoet sidder nederst i menuen på computer.
 
 ### Rettet
 - Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.

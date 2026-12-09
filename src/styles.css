@@ -286,10 +286,15 @@ textarea { min-height: 96px; resize: vertical; }
   .bar {
     top: 0; right: auto; width: var(--rail); overflow-y: auto;
     display: flex; flex-direction: column; gap: 24px;
-    padding: calc(env(safe-area-inset-top) + 22px) 14px 22px; box-shadow: none;
+    padding: calc(env(safe-area-inset-top) + 20px) 14px 22px; box-shadow: none;
   }
-  .bar-brand { --logo-ink: var(--bar-ink); --logo-accent: var(--bar-active); display: flex; padding: 0 12px; }
-  .bar-brand .logo { width: 36px; height: 36px; }
+  .bar-brand {
+    --brand-ink: color-mix(in srgb, var(--bar-ink) 75%, var(--bar));
+    --logo-ink: var(--brand-ink); --logo-accent: color-mix(in srgb, var(--bar-active) 75%, var(--bar));
+    margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--brand-ink);
+  }
+  .bar-brand .logo { width: 40px; height: 40px; }
+  .bar-brand-name { font-size: var(--fs-wordmark); font-weight: var(--fw-title); letter-spacing: -0.03em; line-height: 1; }
   .tabs, .tabs:has(.sous-tab) { display: flex; flex-direction: column; gap: 2px; max-width: none; margin: 0; }
   .tab { flex-direction: row; gap: 12px; padding: 10px 12px; border-radius: var(--radius-s); }
   .tab svg { width: 20px; height: 20px; }

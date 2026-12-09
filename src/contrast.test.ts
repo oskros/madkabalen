@@ -50,6 +50,7 @@ describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (name, t)
     ['Spørg Sous focus ring on page', t.saffron, t.paper, UI],
     ['badge count on badge', t['on-beet'], t.beet, TEXT],
     ['tab bar label on bar', t['bar-ink'], t.bar, TEXT],
+    ['rail brand on bar', mix(t['bar-ink'], t.bar, 0.75), t.bar, TEXT],
     ['Spørg Sous label on its button', t['on-saffron'], t['fab-now'] ?? t.saffron, TEXT],
     ['Tilføj label on its button', t['on-beet'], t['fab-action'] ?? t.beet, TEXT],
   ])('%s', (_, fg, bg, min) => {
@@ -74,6 +75,10 @@ describe('rules the ratios above rely on', () => {
   })
   it('the tab bar focus ring uses --bar-active', () => {
     expect(styles).toContain('.bar :focus-visible { outline-color: var(--bar-active); }')
+  })
+  it('the rail brand ink is the 75% bar-ink mix', () => {
+    expect(styles).toContain('--brand-ink: color-mix(in srgb, var(--bar-ink) 75%, var(--bar));')
+    expect(styles).toMatch(/\.bar-brand \{[^}]*color: var\(--brand-ink\)/)
   })
   it('focus rings are never see-through mixes', () => {
     expect(styles).not.toMatch(/outline: \d+px solid color-mix\([^)]*transparent\)/)
