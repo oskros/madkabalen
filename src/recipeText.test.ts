@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ahead, displayName, host, minutes, minutesText, prePrepText, startWhen, timeText } from './recipeText'
+import { ahead, displayName, host, minutes, minutesText, prePrepText, prepLabel, startWhen, timeText } from './recipeText'
 import type { Recipe } from './types'
 
 describe('recipe text', () => {
@@ -31,6 +31,14 @@ describe('recipe text', () => {
     expect(prePrepText(0)).toBeNull()
     expect(prePrepText(null)).toBeNull()
     expect(prePrepText(undefined)).toBeNull()
+  })
+
+  it('names the prep chip by when to start, or Tø op for thawing alone', () => {
+    expect(prepLabel(120)).toBe('2 timer før')
+    expect(prepLabel(null, true)).toBe('Tø op')
+    expect(prepLabel(120, true)).toBe('Natten over')
+    expect(prepLabel(1440, true)).toBe('Dagen før')
+    expect(prepLabel(null)).toBeNull()
   })
 
   it('counts passive time into the total', () => {

@@ -60,3 +60,11 @@ export function startWhen(m: number) {
 export function prePrepText(m: number | null | undefined) {
   return m && m > 0 ? `Start ${startWhen(m)}` : null
 }
+
+const THAW_MINUTES = 720
+
+/** Thawing happens overnight, so a dish that also needs pre-prep shows whichever has to start first. */
+export function prepLabel(m: number | null | undefined, thawing = false) {
+  if (m && m > 0) return ahead(thawing ? Math.max(m, THAW_MINUTES) : m)
+  return thawing ? 'Tø op' : null
+}

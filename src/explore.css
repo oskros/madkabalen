@@ -58,8 +58,7 @@
 .recipe-card-protein::before { color: var(--muted); font-weight: 400; }
 .recipe-card-dot { width: 8px; height: 8px; margin-left: 5px; border-radius: 50%; background: var(--cat); flex: none; }
 .recipe-card-dot + .recipe-card-dot { margin-left: 2px; }
-.recipe-card-prep { display: inline-flex; margin-right: 3px; color: var(--now); }
-.recipe-card-prep svg { width: 13px; height: 13px; }
+.recipe-card-top .prep-chip { margin-right: auto; }
 .recipe-card-source { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .recipe-card-rating { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-meta); color: var(--ink); font-weight: 600; }
 .recipe-card-rating svg { width: 12px; height: 12px; color: var(--star); }
