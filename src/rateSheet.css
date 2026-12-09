@@ -1,9 +1,9 @@
-.rate-date { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.rate-date { margin: 0; color: var(--muted); font-size: var(--fs-body); }
 .rate-dishes { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 4px; }
 .rate-dish { display: flex; gap: 14px; align-items: flex-start; padding: 12px 0; }
 .rate-dish + .rate-dish { border-top: 1px solid var(--line); }
 .rate-thumb {
-  flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 14px; overflow: hidden;
+  flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-m); overflow: hidden;
   background: var(--cat-soft, color-mix(in srgb, var(--ink) 7%, transparent)); color: var(--cat-ink, var(--muted));
 }
 .rate-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -14,9 +14,9 @@
 .rate-body { flex: 1; min-width: 0; display: grid; justify-items: start; }
 .rate-body > .composer, .rate-body > .my-review { margin-top: 6px; }
 .rate-others { margin-top: 12px; }
-.rate-all { padding: 6px 0 0; font-size: 0.86rem; }
-.rate-kind { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
-.rate-name { font-weight: 600; font-size: 1.05rem; line-height: 1.25; overflow-wrap: anywhere; }
+.rate-all { padding: 6px 0 0; font-size: var(--fs-meta); }
+.rate-kind { font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--muted); }
+.rate-name { font-weight: var(--fw-head); font-size: var(--fs-head); line-height: 1.25; overflow-wrap: anywhere; }
 .rate-sheet .star-rating { margin: 4px 0 0 -6px; }
 .rate-sheet .star-effect { display: none; }
 .rate-sheet .star { width: 46px; height: 46px; border-radius: var(--radius-m); }

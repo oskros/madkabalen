@@ -3,4 +3,4 @@
 .diet-row + .diet-row { border-top: 1px solid var(--line); }
 .diet-row > span { display: grid; gap: 1px; }
 .diet-row .stepper { gap: 10px; }
-.diet-row .stepper output { font-size: 1.15rem; }
+.diet-row .stepper output { font-size: var(--fs-title); }

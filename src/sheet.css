@@ -11,11 +11,11 @@
 .sheet-scroll::-webkit-scrollbar-track { background: transparent; margin: var(--radius-l) 0; }
 .sheet-scroll::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--ink) 28%, transparent); background-clip: padding-box;
-  border: 3px solid transparent; border-radius: 999px;
+  border: 3px solid transparent; border-radius: var(--radius-pill);
 }
 .sheet-scroll::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 .dish-photo {
-  margin: 0 0 16px; overflow: hidden; border-radius: 14px; isolation: isolate;
+  margin: 0 0 16px; overflow: hidden; border-radius: var(--radius-m); isolation: isolate;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   aspect-ratio: 16 / 9;
 }
@@ -32,11 +32,12 @@
 }
 @media (min-width: 760px) {
   .dish-photo { aspect-ratio: auto; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
+  .recipe-sheet .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; }
   .recipe-main:has(> .dish-photo.portrait) {
     display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: center;
   }
-  .recipe-main:has(> .dish-photo.portrait) .sheet-head h2 { font-size: 2.1rem; line-height: 1.15; margin-top: 4px; }
-  .recipe-main:has(> .dish-photo.portrait) .recipe-meta { flex-direction: column; gap: 10px; margin-top: 20px; font-size: 1rem; }
+  .recipe-main:has(> .dish-photo.portrait) .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; margin-top: 4px; }
+  .recipe-main:has(> .dish-photo.portrait) .recipe-meta { flex-direction: column; gap: 10px; margin-top: 20px; font-size: var(--fs-body); }
   .recipe-main:has(> .dish-photo.portrait) .recipe-meta svg { width: 17px; height: 17px; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-meta > * { gap: 10px; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-text { display: contents; }
@@ -48,7 +49,7 @@
   .dish-photo.portrait .dish-photo-fill { display: none; }
   .dish-photo.portrait .dish-photo-img {
     position: static; width: auto; height: auto; max-width: 22rem; max-height: clamp(240px, 42vh, 400px);
-    object-fit: contain; border-radius: 14px;
+    object-fit: contain; border-radius: var(--radius-m);
   }
 }
 @supports (-moz-appearance: none) {
@@ -57,14 +58,14 @@
 
 .sheet.recipe-sheet { height: 88dvh; }
 .recipe-skel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
-.recipe-skel span { height: 14px; border-radius: 7px; background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.recipe-skel span { height: 14px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 
 @media (min-width: 760px) {
   .sheet.pop {
     --pop-w: min(26rem, calc(100vw - 32px));
     inset: var(--pop-top, 72px) clamp(16px, var(--pop-right, 16px), calc(100vw - 16px - var(--pop-w))) auto auto; margin: 0; width: var(--pop-w);
     max-height: min(70dvh, 32rem, calc(100dvh - 16px - var(--pop-top, 72px)));
-    transform-origin: top right; box-shadow: 0 12px 40px rgb(0 0 0 / 0.18); border: 1px solid var(--line);
+    transform-origin: top right; box-shadow: var(--shadow-e3); border: 1px solid var(--line);
   }
   .scrim:has(+ .sheet.pop) { background: transparent; }
   body:has(.sheet.pop) .chat-fab { display: inline-flex; z-index: 21; }
@@ -73,9 +74,9 @@
 .ask-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .wake-toggle {
   display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 0 0 4px; margin-block: -4px;
-  font-size: 0.88rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  font-size: var(--fs-meta); font-weight: 600; white-space: nowrap; cursor: pointer;
 }
-.wake-toggle .switch { width: 40px; height: 24px; border-radius: 12px; }
+.wake-toggle .switch { width: 40px; height: 24px; border-radius: var(--radius-pill); }
 .wake-toggle .switch::after { width: 18px; height: 18px; }
 .wake-toggle .switch:checked::after { transform: translateX(16px); }
 @media (min-width: 760px) {
