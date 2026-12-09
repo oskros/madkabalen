@@ -99,8 +99,8 @@ export const cleanMaxMinutes = (x: unknown): number | null =>
 
 /** plan_candidates refuses longer exclude lists. */
 export const EXCLUDE_MAX = 200
-/** A side dish is quick: it cooks while the main does. */
-export const SIDE_MAX_MINUTES = 30
+/** A side dish cooks while the main does, so it may take as long as a quick main. */
+export const SIDE_MAX_MINUTES = 45
 /** The ingredient RPCs accept words of this length. */
 export const WORD_MIN = 2
 export const WORD_MAX = 40

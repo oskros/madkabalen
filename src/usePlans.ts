@@ -4,7 +4,7 @@ import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { fillPlan, limitOn, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, withLimit, type Repairs } from './planner'
+import { addSides, fillPlan, limitOn, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, withLimit, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, dinnerRecipeIds, sortPlans, sortDinners } from './plans'
@@ -138,14 +138,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       const context = contextFor(plansRef.current, sorted.map((s) => s.date), base.id, replace)
       const skip = new Set(seen.current)
       const { pools: p, out } = await retryFresh(settings, (p) => fillPlan(kept, p, settings, skip, context), (dinners) => dinners.some((s) => !s.main))
-      let dinners = out
-      for (const day of repairs?.sides ?? []) {
-        const i = dinners.findIndex((s) => s.day === day)
-        const main = dinners[i]?.main
-        if (!main || isPastDay(day)) continue
-        const others = dinners.map((s, j) => (j === i ? { ...s, side: null } : s))
-        dinners = others.map((s, j) => (j === i ? { ...s, side: pickSide(p, day, [...others, ...context], main, skip, planDiets(others, settings).get(day)) } : s))
-      }
+      let dinners = addSides(out, repairs?.sides ?? [], p, settings, skip, context, isPastDay)
       remember(dinners)
       markSwapped([...kept.filter((s) => !s.kept).map((s) => s.day), ...(repairs?.sides ?? [])])
       dinners = dinners.map((s, i) => ({ ...s, kept: sorted[i].kept }))

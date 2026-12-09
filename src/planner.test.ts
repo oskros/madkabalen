@@ -1,7 +1,7 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
-import { emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets } from './planner'
+import { addSides, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, settingsRepairs } from './planner'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText, withoutRetired } from './retired'
 import type { Pools, Recipe } from './types'
 
@@ -348,5 +348,58 @@ describe('fillPlan with diet days', () => {
     const after = reshuffleDay(plan, day, pools, s, new Set([plan[day - 1].main!.id]))
     expect(after[day - 1].main?.is_pescetarian).toBe(true)
     expect(after[day - 1].main?.id).not.toBe(plan[day - 1].main!.id)
+  })
+})
+
+describe('diet labels follow the whole dinner', () => {
+  const s = { ...settings, days: 2, vegDays: 1, veganDays: 1 }
+  const dinnerOn = (day: number, main: Recipe, side: Recipe | null) => ({ day, date: fromDayNo(day), main, side, kept: false })
+
+  it('keeps vegansk off a day whose side is not vegan, even when both mains are', () => {
+    const pizza = r({ is_vegetarian: true, is_vegan: true })
+    const mozzarella = r({ is_vegetarian: true, is_vegan: false })
+    const curry = r({ is_vegetarian: true, is_vegan: true })
+    const rice = r({ is_vegetarian: true, is_vegan: true })
+    const diets = planDiets([dinnerOn(1, pizza, mozzarella), dinnerOn(2, curry, rice)], s)
+    expect(diets.get(1)).toBe('veg')
+    expect(diets.get(2)).toBe('vegan')
+  })
+
+  it('picks a new side by the label the day has without its old side', () => {
+    const pizza = r({ is_vegetarian: true, is_vegan: true })
+    const curry = r({ is_vegetarian: true, is_vegan: true })
+    const mozzarella = r({ is_vegetarian: true, is_vegan: false })
+    const rice = r({ is_vegetarian: true, is_vegan: true })
+    const beans = r({ is_vegetarian: true, is_vegan: true })
+    const pools: Pools = { mains: [], veg: [], sides: [mozzarella, beans] }
+    const plan = [dinnerOn(1, pizza, mozzarella), dinnerOn(2, curry, rice)]
+    expect(planDiets(plan, s).get(1)).toBe('veg')
+    const next = reshufflePart(plan, 1, 'side', pools, { ...s, sides: 'always' }, new Set())
+    expect(next[0].side?.id).toBe(beans.id)
+    const diets = planDiets(next, s)
+    for (const d of next) if (diets.get(d.day) === 'vegan') expect(d.side?.is_vegan).toBe(true)
+  })
+})
+
+describe('switching on a side every day', () => {
+  it('adds a side to every open day of an existing plan', () => {
+    const mains = Array.from({ length: 3 }, (_, i) => r({ heroes: [`m${i}`] }))
+    const sides = Array.from({ length: 3 }, (_, i) => r({ heroes: [`s${i}`] }))
+    const before = { ...settings, days: 3, sides: 'needed' as const }
+    const after = { ...before, sides: 'always' as const }
+    const plan = fillPlan(emptyDinners(3), { mains, veg: [], sides }, before)
+    expect(plan.every((d) => d.side === null)).toBe(true)
+    const repairs = settingsRepairs(plan, before, after, new Set())
+    const next = addSides(plan, repairs.sides, { mains, veg: [], sides }, after, new Set())
+    expect(next.filter((d) => d.side).length).toBe(3)
+  })
+
+  it('leaves fixed days alone', () => {
+    const mains = Array.from({ length: 2 }, (_, i) => r({ heroes: [`m${i}`] }))
+    const sides = Array.from({ length: 2 }, (_, i) => r({ heroes: [`s${i}`] }))
+    const after = { ...settings, days: 2, sides: 'always' as const }
+    const plan = fillPlan(emptyDinners(2), { mains, veg: [], sides: [] }, after)
+    const next = addSides(plan, [1, 2], { mains, veg: [], sides }, after, new Set(), [], (day) => day === 1)
+    expect(next.map((d) => Boolean(d.side))).toEqual([false, true])
   })
 })

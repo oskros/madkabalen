@@ -1,4 +1,4 @@
-import { dietDays, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/chat/diet'
+import { dietDays, fitsDiet, sideFits, spreadDays, type Diet, type DishDiet } from '../supabase/functions/chat/diet'
 import { DAY_LIMITS, type DayLimit, type Pools, type Recipe, type PlanSettings, type Dinner } from './types'
 import { retiredParts } from './retired'
 import { fromDayNo } from './dates'
@@ -28,11 +28,19 @@ const inTime = (r: Recipe, limit: DayLimit) => limit === null || totalMinutes(r)
 
 const counts = (settings: PlanSettings) => ({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 })
 
+/** A dinner keeps a diet only when its side does too: a vegan evening needs a vegan side. */
+function dinnerDiet(s: Dinner): DishDiet {
+  const main = dishDiet(s.main!)
+  if (!s.side) return main
+  const side = dishDiet(s.side)
+  return { vegan: main.vegan && side.vegan, vegetarian: main.vegetarian && side.vegetarian, pescetarian: main.pescetarian && (side.pescetarian || side.vegetarian) }
+}
+
 /** Diet days are counted per dinner in the plan, so a skipped date never takes a diet day. */
 export function planDiets(dinners: Dinner[], settings: PlanSettings, open?: number): Map<number, Diet> {
   const order = [...dinners].sort((a, b) => a.day - b.day)
   const ordinal = new Map(order.map((s, i) => [s.day, i + 1]))
-  const kept = order.filter((s) => s.main && s.day !== open).map((s) => ({ day: ordinal.get(s.day)!, dish: dishDiet(s.main!) }))
+  const kept = order.filter((s) => s.main && s.day !== open).map((s) => ({ day: ordinal.get(s.day)!, dish: dinnerDiet(s) }))
   const byOrdinal = dietDays(order.length, counts(settings), kept)
   return new Map([...byOrdinal].map(([i, diet]) => [order[i - 1].day, diet]))
 }
@@ -101,20 +109,26 @@ type SideMode = 'gap' | 'any'
 
 const pairs = (main: Recipe, side: Recipe) => !main.pairing || !side.pairing || goesWith(main.pairing, side.pairing)
 
-/** The side covering most of what the main lacks; ties go to the first in the pool, which arrives in random order. */
+/**
+ * The side covering most of what the main lacks; ties go to the first in the
+ * pool, which arrives in random order. Every side, also one picked when nothing covers a gap, keeps the pairing rules.
+ */
 function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap'): Recipe | null {
   const used = usedIds(dinners)
   const taken = new Set([...dinners.filter((s) => s.day !== day).flatMap(dinnerHeroes), ...main.heroes])
-  const free = sides.filter((r) => inSidePool(r) && !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet))
+  const free = sides.filter((r) => inSidePool(r) && !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet) && pairs(main, r))
   const loose = () => free.find((r) => overlap(r.heroes, taken) === 0) ?? free.find((r) => overlap(r.heroes, taken) <= 1) ?? null
   const m = main.pairing
   if (!m) return loose()
   const best = free
-    .filter((r) => pairs(main, r) && overlap(r.heroes, taken) <= 1)
-    .map((r) => ({ r, n: r.pairing ? covered(m, r.pairing).length : 0, o: overlap(r.heroes, taken) }))
+    .filter((r) => overlap(r.heroes, taken) <= 1)
+    .map((r) => {
+      const got = r.pairing ? covered(m, r.pairing) : []
+      return { r, n: got.length, o: overlap(r.heroes, taken) }
+    })
     .filter((x) => mode === 'any' || x.n > 0)
     .sort((a, b) => b.n - a.n || a.o - b.o)[0]
-  return best?.r ?? (mode === 'any' ? loose() : null)
+  return best?.r ?? null
 }
 
 export const wantsSide = (main: Recipe, settings: PlanSettings) => settings.sides === 'always' || needsSide(main)
@@ -251,6 +265,19 @@ export function settingsRepairs(dinners: Dinner[], before: PlanSettings, after: 
   return { mains, sides }
 }
 
+/** A new side on each of these days by the plan's side setting, e.g. after "Tilbehør: hver dag" is switched on; `fixed` days keep theirs. */
+export function addSides(dinners: Dinner[], days: Iterable<number>, pools: Pools, settings: PlanSettings, skip: Set<string>, context: Dinner[] = [], fixed: (day: number) => boolean = () => false): Dinner[] {
+  let out = dinners
+  for (const day of days) {
+    const i = out.findIndex((s) => s.day === day)
+    const main = out[i]?.main
+    if (!main || fixed(day)) continue
+    const others = out.map((s, j) => (j === i ? { ...s, side: null } : s))
+    out = others.map((s, j) => (j === i ? { ...s, side: pickSide(pools, day, [...others, ...context], main, skip, planDiets(others, settings).get(day), sideMode(settings)) } : s))
+  }
+  return out
+}
+
 /** `context` holds other plans' dinners around this one: they count for variety and protein spacing but are never changed. */
 export function fillPlan(dinners: Dinner[], pools: Pools, settings: PlanSettings, skip = new Set<string>(), context: Dinner[] = []): Dinner[] {
   const next: Dinner[] = [...dinners].sort((a, b) => a.day - b.day).map((s) => (s.kept ? s : { ...s, main: null, side: null }))
@@ -297,7 +324,7 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
   if (!current) return dinners
   const skip = new Set([...seen, ...dinnerRecipeIds([current])])
   const lost = onlyHere(dinners, day, settings.include ?? []).filter((i) => !uses(part === 'side' ? current.main : current.side, i))
-  const diet = planDiets(dinners, settings, part === 'main' ? day : undefined).get(day)
+  const diet = planDiets(part === 'side' ? dinners.map((s) => (s.day === day ? { ...s, side: null } : s)) : dinners, settings, part === 'main' ? day : undefined).get(day)
   if (part === 'side') {
     if (!current.main) return dinners
     const others = dinners.map((s) => (s.day === day ? { ...s, side: null } : s))
