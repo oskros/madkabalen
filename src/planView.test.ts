@@ -32,46 +32,43 @@ describe('current plan', () => {
 
 describe('plan view', () => {
   it('waits for plans', () => {
-    expect(planView([], undefined, false, today, false)).toEqual({ kind: 'loading' })
+    expect(planView([], undefined, false, today)).toEqual({ kind: 'loading' })
   })
   it('shows the empty state without open plans', () => {
-    expect(planView([], undefined, true, today, true)).toEqual({ kind: 'empty' })
+    expect(planView([], undefined, true, today)).toEqual({ kind: 'empty' })
   })
-  it('opens the only plan without a way back when there are no past plans', () => {
-    expect(planView([next], undefined, true, today, false)).toEqual({ kind: 'plan', plan: next, back: false, redirect: false })
-    expect(planView([next], 'planer', true, today, false)).toEqual({ kind: 'plan', plan: next, back: false, redirect: false })
+  it('opens the only plan with a way back to the overview', () => {
+    expect(planView([next], undefined, true, today)).toEqual({ kind: 'plan', plan: next, back: true, redirect: true })
   })
-  it('waits to learn about past plans before deciding on a single plan', () => {
-    expect(planView([next], undefined, true, today, null)).toEqual({ kind: 'loading' })
-    expect(planView([now, next], undefined, true, today, null).kind).toBe('plan')
+  it('shows the overview with a single plan', () => {
+    expect(planView([next], 'planer', true, today)).toEqual({ kind: 'overview' })
   })
   it('opens the current plan with a way back when there is more to choose from', () => {
-    expect(planView([now, next], undefined, true, today, false)).toEqual({ kind: 'plan', plan: now, back: true, redirect: true })
-    expect(planView([next], undefined, true, today, true)).toEqual({ kind: 'plan', plan: next, back: true, redirect: true })
+    expect(planView([now, next], undefined, true, today)).toEqual({ kind: 'plan', plan: now, back: true, redirect: true })
   })
   it('does not redirect to a plan that is still being saved', () => {
     const fresh = plan(null, ['2026-12-10'])
-    expect(planView([fresh], undefined, true, today, true)).toMatchObject({ kind: 'plan', redirect: false })
+    expect(planView([fresh], undefined, true, today)).toMatchObject({ kind: 'plan', redirect: false })
   })
   it('shows the overview and asked plans', () => {
-    expect(planView([now, next], 'planer', true, today, false)).toEqual({ kind: 'overview' })
-    expect(planView([now, next], 'next', true, today, false)).toEqual({ kind: 'plan', plan: next, back: true, redirect: false })
+    expect(planView([now, next], 'planer', true, today)).toEqual({ kind: 'overview' })
+    expect(planView([now, next], 'next', true, today)).toEqual({ kind: 'plan', plan: next, back: true, redirect: false })
   })
   it('says a plan is gone instead of opening another one', () => {
-    expect(planView([now, next], 'deleted', true, today, false, null)).toEqual({ kind: 'missing' })
-    expect(planView([next], 'deleted', true, today, true, null)).toEqual({ kind: 'missing' })
-    expect(planView([], 'deleted', true, today, false, null)).toEqual({ kind: 'missing' })
+    expect(planView([now, next], 'deleted', true, today, null)).toEqual({ kind: 'missing' })
+    expect(planView([next], 'deleted', true, today, null)).toEqual({ kind: 'missing' })
+    expect(planView([], 'deleted', true, today, null)).toEqual({ kind: 'missing' })
   })
   it('waits before calling a plan gone', () => {
-    expect(planView([now, next], 'deleted', false, today, false, null)).toEqual({ kind: 'loading' })
-    expect(planView([now, next], 'deleted', true, today, false, undefined)).toEqual({ kind: 'loading' })
+    expect(planView([now, next], 'deleted', false, today, null)).toEqual({ kind: 'loading' })
+    expect(planView([now, next], 'deleted', true, today, undefined)).toEqual({ kind: 'loading' })
   })
   it('waits for an asked plan that is not open', () => {
-    expect(planView([now, next], 'past', true, today, true)).toEqual({ kind: 'loading' })
+    expect(planView([now, next], 'past', true, today)).toEqual({ kind: 'loading' })
   })
   it('opens a past plan like any other, with a way back', () => {
-    expect(planView([now, next], 'past', true, today, true, past)).toEqual({ kind: 'plan', plan: past, back: true, redirect: false })
-    expect(planView([], 'past', true, today, true, past)).toEqual({ kind: 'plan', plan: past, back: true, redirect: false })
+    expect(planView([now, next], 'past', true, today, past)).toEqual({ kind: 'plan', plan: past, back: true, redirect: false })
+    expect(planView([], 'past', true, today, past)).toEqual({ kind: 'plan', plan: past, back: true, redirect: false })
   })
 })
 

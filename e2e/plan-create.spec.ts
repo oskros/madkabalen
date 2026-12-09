@@ -2,7 +2,7 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import {
-  addDays, cardOn, chip, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows,
+  addDays, cardOn, chip, findSelf, keptTag, toggleKeep, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows,
   holdSession, openCreate, openSettings, pickDates, readCards, setLimit, recordRecipes, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, copenhagenAt,
 } from './plans'
 
@@ -42,9 +42,10 @@ test('B2 B4 the new plan sheet picks evenings and shows every setting', async ({
   await shot('tre aftener valgt')
 
   await openSettings(sheet)
-  for (const name of ['30 min', '45 min', '60 min', 'Ingen grænse', 'Efter behov', 'Hver dag']) {
-    await expect(chip(sheet, name)).toBeVisible()
-  }
+  const limits = sheet.getByRole('group', { name: 'Tid pr. aften' })
+  await expect(limits.getByRole('button')).toHaveCount(3)
+  for (const d of [today, addDays(today, 1), addDays(today, 2)]) await expect(limits.getByRole('button', { name: new RegExp(`^${dateLabel(d)}: `) })).toBeVisible()
+  for (const name of ['Efter behov', 'Hver dag']) await expect(chip(sheet, name)).toBeVisible()
   for (const label of ['Vegetardage', 'Veganske dage', 'Pescetardage']) await expect(sheet.locator(`output[aria-label="${label}"]`)).toHaveText('0')
   await sheet.getByRole('button', { name: 'Flere vegetardage' }).click()
   await sheet.getByRole('button', { name: 'Flere vegetardage' }).click()
@@ -170,10 +171,10 @@ test('B3 a planned evening is replaced only after Erstat', async ({ page, openAp
   await shot('en erstattes')
   await sheet.getByRole('button', { name: 'Lav madplan' }).click()
   await expect(sheet).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Alle madplaner' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Madplaner', exact: true })).toBeVisible({ timeout: 30_000 })
   await settled(page)
   await shot('efter erstat')
-  await page.getByRole('button', { name: 'Alle madplaner' }).click()
+  await page.getByRole('button', { name: 'Madplaner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Madplaner' })).toBeVisible()
   const strips = page.locator('.ov-card')
   await expect(strips).toHaveCount(2)
@@ -195,7 +196,7 @@ test('B3 after Erstat the new plan opens', async ({ page, openApp, shot }) => {
   await stripDay(sheet, addDays(today, 1)).click()
   await sheet.getByRole('alertdialog', { name: 'Erstat middagen' }).getByRole('button', { name: 'Erstat' }).click()
   await sheet.getByRole('button', { name: 'Lav madplan' }).click()
-  await expect(page.getByRole('button', { name: 'Alle madplaner' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Madplaner', exact: true })).toBeVisible({ timeout: 30_000 })
   await settled(page)
   await shot('aabnet plan efter erstat')
   await expect(page.locator('section.plan-group h2')).toHaveText(rangeOf(addDays(today, 1), addDays(today, 2)), { timeout: 5_000 })
@@ -207,8 +208,8 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   const dates = [today, addDays(today, 1), addDays(today, 2)]
   await createPlan(page, { dates })
   const before = await dishesByDate(page)
-  await cardOn(page, today).getByRole('button', { name: `Behold ${shortDate(today)}` }).click()
-  await expect(cardOn(page, today).getByRole('button', { name: `Behold ikke ${shortDate(today)}` })).toHaveAttribute('aria-pressed', 'true')
+  await toggleKeep(page, cardOn(page, today))
+  await expect(keptTag(cardOn(page, today))).toBeVisible()
   await page.getByRole('button', { name: 'Nye forslag' }).click()
   await settled(page)
   const after = await dishesByDate(page)
@@ -297,6 +298,7 @@ test('B15 the overview lists open plans and opens one', async ({ page, openApp, 
   await createPlan(page, { dates: [today, addDays(today, 1)] })
   await page.getByRole('button', { name: 'Madplanen er klar' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
+  await page.getByRole('button', { name: 'Madplaner', exact: true }).click()
   await page.getByRole('button', { name: `Ny madplan fra ${shortDate(addDays(today, 2))}` }).click()
   const sheet = createSheet(page)
   await expect(stripDay(sheet, addDays(today, 2))).toHaveAttribute('aria-pressed', 'true')
@@ -304,7 +306,7 @@ test('B15 the overview lists open plans and opens one', async ({ page, openApp, 
   await sheet.getByRole('button', { name: 'Lav madplan' }).click()
   await waitForDinners(page, [addDays(today, 2), addDays(today, 3)])
 
-  await page.getByRole('button', { name: 'Alle madplaner' }).click()
+  await page.getByRole('button', { name: 'Madplaner', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Madplaner' })).toBeVisible()
   const cards = page.locator('.ov-card')
   await expect(cards).toHaveCount(2)
@@ -331,7 +333,7 @@ test('B16 past plans fold away and open to be rated', async ({ page, openApp, sh
     await pickDates(sheet, [addDays(today, i)])
     await sheet.getByRole('button', { name: 'Lav madplan' }).click()
     await waitForDinners(page, [addDays(today, i)])
-    if (i > 0 && (await page.getByRole('button', { name: 'Alle madplaner' }).count())) await page.getByRole('button', { name: 'Alle madplaner' }).click()
+    if (i > 0 && (await page.getByRole('button', { name: 'Madplaner', exact: true }).count())) await page.getByRole('button', { name: 'Madplaner', exact: true }).click()
   }
 
   await page.clock.setFixedTime(copenhagenAt(addDays(today, 8), '12:00'))
@@ -351,9 +353,9 @@ test('B16 past plans fold away and open to be rated', async ({ page, openApp, sh
   observe('past plans', await past.allTextContents())
 
   await past.last().getByRole('link').click()
-  await expect(page.getByRole('button', { name: 'Alle madplaner' })).toBeVisible()
-  const card = cardOn(page, today)
-  await expect(card).toHaveClass(/\bpast\b/)
+  await expect(page.getByRole('button', { name: 'Madplaner', exact: true })).toBeVisible()
+  const card = page.locator(`section.plan-group .past-list li[data-date="${today}"]`)
+  await expect(card).toBeVisible()
   await expect(card.getByRole('button', { name: /^Byt / })).toHaveCount(0)
   await card.getByRole('button', { name: 'Bedøm' }).click()
   await expect(page.getByRole('dialog')).toBeVisible()
@@ -364,7 +366,7 @@ test('B9 a vegan dish on a vegetarian day carries no mismatch note', async ({ pa
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today], vegDays: 1 })
-  await cardOn(page, today).getByRole('button', { name: `Find en ret til ${shortDate(today)}`, exact: true }).click()
+  await findSelf(page, cardOn(page, today))
   await page.getByRole('searchbox').fill('vegansk')
   const vegan = page.locator('.recipe-grid .recipe-card').filter({ has: page.locator('.recipe-card-protein', { hasText: /^Vegansk$/ }) }).first()
   await expect(vegan).toBeVisible({ timeout: 20_000 })

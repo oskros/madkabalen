@@ -69,11 +69,12 @@ describe('rules the ratios above rely on', () => {
     expect(styles).not.toMatch(/outline: \d+px solid color-mix\([^)]*transparent\)/)
   })
   it('past days keep their text opaque', () => {
-    expect(madplan).not.toMatch(/\.day\.past[^{]*\{[^}]*opacity/)
+    expect(madplan).not.toMatch(/\.past-(days|day|list)[^{]*\{[^}]*opacity/)
   })
   it('past days sit on the e0 surface with e0 ink', () => {
-    expect(madplan).toMatch(/\.day\.past \{[^}]*background: var\(--e0\)/)
-    expect(madplan).toMatch(/\.day\.past :is\([^)]*\) \{ color: var\(--e0-ink\); \}/)
+    expect(madplan).toMatch(/\.past-days \{[^}]*background: var\(--e0\)/)
+    expect(madplan).toMatch(/\.past-days-head \{[^}]*color: var\(--e0-ink\)/)
+    expect(madplan).toMatch(/\.past-day-when \{[^}]*color: var\(--e0-ink\)/)
     expect(tokensCss).toMatch(/--e0-ink: color-mix\(in srgb, var\(--ink\) 70%, var\(--e0\)\)/)
   })
 })

@@ -72,7 +72,7 @@ test('a ready plan with tonight\'s dinner asks for a rating once the evening is 
   await expect(past).toContainText('0 af 1 bedømt')
   await shot('tidligere madplan venter på bedømmelse')
   await past.click()
-  await expect(page.getByText('0 af 1 bedømt')).toBeVisible()
+  await expect(page.locator('.past-days-head')).toContainText('1 at bedømme')
   await expect(page.getByRole('button', { name: 'Bedøm', exact: true })).toBeVisible()
   await shot('tidligere madplan')
 })

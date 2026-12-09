@@ -147,6 +147,12 @@ test('keyboard alone moves between tabs and closes sheets with Escape', async ({
   await tabUntilFocused(page, tab(page, 'Madplan'))
   await page.keyboard.press('Enter')
   await expect(heading(page, /^Madplan(er)?$/)).toBeVisible()
+  const overview = page.getByRole('button', { name: 'Madplaner', exact: true })
+  if (await overview.isVisible()) {
+    await tabUntilFocused(page, overview)
+    await page.keyboard.press('Enter')
+    await expect(heading(page, 'Madplaner')).toBeVisible()
+  }
   const create = page.getByRole('button', { name: /^Ny madplan/ }).first()
   await tabUntilFocused(page, create)
   await page.keyboard.press('Enter')

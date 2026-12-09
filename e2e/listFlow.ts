@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
+import { findSelf, openCards, openCreate } from './plans'
 
 /**
  * Three dinners with known ingredients (4 servings each) so the grocery lines are predictable for the 2-person test household:
@@ -18,8 +19,7 @@ export async function goTab(page: Page, name: 'Madplan' | 'Lister' | 'Opskrifter
 /** Ny madplan for the next free evenings, each dinner set through "Find selv", sides removed, then "Madplanen er klar". */
 export async function makeReadyPlan(page: Page, dishes: readonly string[] = DISHES) {
   await goTab(page, 'Madplan')
-  await page.getByRole('button', { name: /^Ny madplan/ }).first().click()
-  const sheet = page.getByRole('dialog', { name: 'Ny madplan' })
+  const sheet = await openCreate(page)
   const days = sheet.getByRole('group', { name: 'Dage i madplanen' }).getByRole('button')
   await expect(days.first()).toBeVisible()
   const pressed = await days.evaluateAll((els) => els.findIndex((e) => e.getAttribute('aria-pressed') === 'true'))
@@ -29,10 +29,9 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[] = DISH
   await sheet.getByRole('button', { name: 'Lav madplan' }).click()
   await expect(sheet).toBeHidden()
 
-  const finders = page.getByRole('button', { name: /^Find en ret til / })
-  await expect(finders).toHaveCount(dishes.length, { timeout: 20_000 })
+  await expect(openCards(page)).toHaveCount(dishes.length, { timeout: 20_000 })
   for (let i = 0; i < dishes.length; i++) {
-    await finders.nth(i).click()
+    await findSelf(page, openCards(page).nth(i))
     await page.getByPlaceholder('Søg opskrifter').fill(dishes[i])
     await recipeCard(page, dishes[i]).click()
     await page.getByRole('button', { name: /^Brug til / }).click()

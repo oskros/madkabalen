@@ -14,12 +14,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tal til Sous med mikrofonknappen i stedet for at skrive.
 - Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
 - Købt på en liste huskes åben eller lukket for hver liste.
+- I aften viser, hvornår du skal starte madlavningen.
+- En tom madplan viser Ny madplan og Find en ret.
 
 ### Ændret
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
 - Antallet på klokken og nye notifikationer er pink i stedet for røde.
-- I aften har en gul kant i madplanen.
-- Tidligere dage står på en lys flade med tynd kant.
+- I aften er fremhævet i madplanen og kan bedømmes der efter maden; i morgen hedder I morgen.
+- Dage, der er gået, er samlet i én række øverst, hvor du også bedømmer dem.
 - Mørk tilstand er grønligere, og tidligere dage er lettere at læse.
 - Færre tekststørrelser, så overskrifter, tekst og små etiketter skiller sig tydeligt ud.
 - Stjerner er mørke; forberedelse og Sous-ikonet i opskriften er gule.
@@ -48,6 +50,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kan du ikke ændre Privat/Delt, står det som tekst med en lås.
 - Kategori under Filtre vælges med knapper som Slags ret.
 - Under Filtre hedder Ingredienser Skal indeholde.
+- På computer står madplanen i tre kolonner, og hele navnet og kilden vises.
+- Madplaner viser hele navnet på hver ret.
+- Hver madplan har et link til Madplaner, også når der kun er én, og Ny madplan ligger kun der.
+- Kort i et forslag har Byt og ...; Behold og Find selv ligger under ....
+- En beholdt ret har mærket Beholdt.
+- Forslag har stiplet kant, og Klar har flueben; antal bedømte står ikke længere ved datoerne.
+- På computer bliver Nye forslag og Madplanen er klar stående nederst.
 - Menuen ved ... viser retten øverst, og Flyt, Skub en dag og Fjern middagen står hver for sig med en forklaring.
 - Linjen Konfigurér madplan viser valgene, fx 1 veg, tilbehør efter behov.
 - Ved start vælger du Har en kode eller Ny familie, og knappen siger til, hvis noget mangler.

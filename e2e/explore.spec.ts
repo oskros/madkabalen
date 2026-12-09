@@ -1,6 +1,7 @@
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
+import { findSelf } from './plans'
 import { applyFilters, cards, dataIssue, draftPlan, closeSheet, filterSheet, goTab, grid, openFilters, openRecipe, recipeCard, results, search, shelf, type SheetInfo } from './recipeFlow'
 
 test.beforeAll(wipe)
@@ -310,7 +311,7 @@ test('a vegan dish on a vegetarian day is not marked as breaking it', async ({ p
     await create.getByRole('button', { name: 'Flere vegetardage' }).click()
   })
   const vegDay = page.locator('li.day').filter({ hasText: 'Vegetardag' })
-  await vegDay.getByRole('button', { name: /^Find en ret til / }).click()
+  await findSelf(page, vegDay)
   await page.getByPlaceholder('Søg opskrifter').fill(VEGAN_MAIN)
   await recipeCard(page, VEGAN_MAIN).click()
   await page.getByRole('button', { name: /^Brug til / }).click()
