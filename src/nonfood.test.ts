@@ -112,6 +112,15 @@ describe('sections for non-food', () => {
     ])
   })
 
+  it('colours each non-food section apart from the food sections, and leaves Andet neutral', () => {
+    const tone = (id: string) => STORE_GROUPS.find((g) => g.id === id)!.tone
+    const food = new Set(['produce', 'bread', 'meat', 'chilled', 'cheese', 'dairy', 'frozen', 'pantry'].map(tone))
+    const nonFood = ['drinks', 'household', 'personal', 'kids'].map(tone)
+    expect(new Set(nonFood).size).toBe(4)
+    for (const t of nonFood) expect(food.has(t)).toBe(false)
+    expect(tone('unfiled')).toBe('staple')
+  })
+
   it('files kitchen equipment a recipe needs under Husholdning', () => {
     expect(groupOf('equipment').label).toBe('Husholdning')
   })
