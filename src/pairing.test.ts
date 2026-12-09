@@ -311,6 +311,30 @@ describe('soups', () => {
   })
 })
 
+describe('repeats between main and side', () => {
+  it('adds no second full salad to a main that has one', () => {
+    const steak = main('steak', ['none', 'full', 'full', 'full'], 'light', 'nordisk')
+    const slaw = side('slaw', ['full', 'full', 'none', 'full'], 'light')
+    expect(goesWith(steak.pairing!, slaw.pairing!)).toBe(false)
+    expect(goesWith({ ...steak.pairing!, friskhed: 'some' }, slaw.pairing!)).toBe(true)
+  })
+
+  it('never repeats the main’s ingredient family', () => {
+    const kaalsuppe = main('frikadeller-med-hvidkaal', ['none', 'full', 'full', 'none'], 'heavy', 'nordisk', { families: ['kål'] })
+    const sprouts = side('rosenkaal', ['none', 'full', 'none', 'full'], 'light', 'nordisk', { families: ['kål'] })
+    const carrots = side('gulerodssalat', ['none', 'full', 'none', 'full'], 'light', 'nordisk', { families: [] })
+    expect(goesWith(kaalsuppe.pairing!, sprouts.pairing!)).toBe(false)
+    expect(pick(kaalsuppe, [sprouts, carrots])?.id).toBe('gulerodssalat')
+  })
+
+  it('ranks a missing starch above sides that cover more but smaller gaps', () => {
+    const pulled = main('pulled-pork', ['none', 'none', 'full', 'none'], 'heavy', 'amerikansk')
+    const sprouts = side('rosenkaal', ['none', 'full', 'none', 'full'], 'light')
+    const bun = starch('burgerboller', 'bread', 'amerikansk')
+    expect(pick(pulled, [sprouts, bun])?.id).toBe('burgerboller')
+  })
+})
+
 describe('any mode keeps the rules', () => {
   it('adds nothing rather than a side that breaks a rule', () => {
     const heavy = main('flaeskesteg', ['full', 'full', 'full', 'full'], 'heavy', 'nordisk')
