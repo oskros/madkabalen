@@ -48,8 +48,8 @@ const built = (): Plan => plan('P', [
 ], 'locked')
 
 /** What the app's plan feed does with the plan as it is now. */
-function feed(p: Plan, items: ListItem[]): ListItem[] {
-  const wanted = planLines('P', buildList(LINES, 4, recipeDays(p.dinners)), dishNames(p.dinners), dinnerDates(p.dinners))
+function feed(p: Plan, items: ListItem[], today = TODAY): ListItem[] {
+  const wanted = planLines('P', buildList(LINES, 4, recipeDays(p.dinners)), dishNames(p.dinners), dinnerDates(p.dinners), today)
   const r = reconcile('P', wanted, items)
   const patched = items.filter((i) => !r.remove.includes(i.id)).map((i) => ({ ...i, ...r.update.find((u) => u.id === i.id)?.patch }))
   return [...patched, ...r.insert.map(({ have, ...l }) => listItem({ ...l, have_at: have ? BOUGHT : null }))]
@@ -85,6 +85,16 @@ describe('the list follows plan changes', () => {
     const items = feed(built(), [])
     expect(link(items, 'ærter')).toEqual({ plan_date: '2026-12-07', recipe_id: 'ribbensteg', note: 'man 7. og ons 9.: Ribbensteg med ærtepuré, Burger med gedeost og ærtepesto' })
     expect(link(items, 'citron')).toMatchObject({ plan_date: '2026-12-06', recipe_id: 'wraps' })
+  })
+
+  it('gives a shared item to the next dinner still to come, or the last one when all are past', () => {
+    const note = 'man 7. og ons 9.: Ribbensteg med ærtepuré, Burger med gedeost og ærtepesto'
+    expect(link(feed(built(), [], '2026-12-08'), 'ærter')).toEqual({ plan_date: '2026-12-09', recipe_id: 'burger', note })
+    expect(link(feed(built(), [], '2026-12-09'), 'ærter')).toMatchObject({ plan_date: '2026-12-09', recipe_id: 'burger' })
+    expect(link(feed(built(), [], '2026-12-12'), 'ærter')).toEqual({ plan_date: '2026-12-09', recipe_id: 'burger', note })
+    expect(link(feed(built(), [], '2026-12-12'), 'olivenolie')).toMatchObject({ plan_date: '2026-12-08', recipe_id: 'laks' })
+    const bought = feed(built(), []).map((i) => (i.key === 'ærter' ? { ...i, checked_at: BOUGHT } : i))
+    expect(link(feed(built(), bought, '2026-12-08'), 'ærter')).toMatchObject({ plan_date: '2026-12-09', recipe_id: 'burger' })
   })
 
   it('names the main dish when the main and the side of one dinner both need an item', () => {

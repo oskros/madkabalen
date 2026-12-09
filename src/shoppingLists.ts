@@ -1,4 +1,4 @@
-import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item } from './grocery'
+import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item, type Use } from './grocery'
 import { FROZEN_SUFFIX, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { isStaple } from './staples'
@@ -455,11 +455,21 @@ function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<numbe
   return `${listText(dated.map((d) => shortDate(dateOf.get(d)!)))}${dishes.length ? `: ${dishes.join(', ')}` : ''}`
 }
 
+// A line several dinners share is bought for the next of them still to come, so a bought line never looks eaten;
+// when every one of them is past, it belongs to the last. On one day the main dish comes before the side.
+function dinnerFor(uses: Use[], dateOf: Map<number, string>, today: string): Use | undefined {
+  const dated = uses.filter((u) => dateOf.has(u.day))
+  const ahead = dated.find((u) => dateOf.get(u.day)! >= today)
+  if (ahead) return ahead
+  const last = dated[dated.length - 1]
+  return last ? dated.find((u) => u.day === last.day) : uses[0]
+}
+
 /** `days` in the items, `dishOf` and `dateOf` are keyed by the dinner's day number. */
 /** `frozen` holds fish to buy frozen, marked on its line and filed under Frost. */
-export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, frozen: Set<string> = new Set()): PlanLine[] {
+export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, today: string, frozen: Set<string> = new Set()): PlanLine[] {
   return items.map((i) => {
-    const first = [...i.days].sort((a, b) => a - b)[0]
+    const dinner = dinnerFor(i.uses, dateOf, today)
     const suffix = frozen.has(i.key) ? FROZEN_SUFFIX : ''
     const name = `${capitalise(i.name.slice(0, ITEM_NAME_MAX - suffix.length))}${suffix}`
     const amounts = i.amounts.filter((a) => a.qty !== null)
@@ -471,8 +481,8 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
     const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
     return {
       plan_id: planId,
-      plan_date: first !== undefined ? dateOf.get(first) ?? null : null,
-      recipe_id: i.uses.find((u) => u.day === first)?.recipe ?? null,
+      plan_date: dinner ? dateOf.get(dinner.day) ?? null : null,
+      recipe_id: dinner?.recipe ?? null,
       key: i.key,
       name,
       category: frozen.has(i.key) ? 'frozen' : i.category,

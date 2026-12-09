@@ -137,7 +137,7 @@ describe('planLines', () => {
     recipe_id, ingredient_index: i, raw, name, category, parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4',
   })
   const dateOf = new Map([[1, '2026-12-07'], [2, '2026-12-08'], [5, '2026-12-11']])
-  const week = (lines: Line[]) => planLines('P', buildList(lines, 4, new Map([['a', 1], ['b', 5], ['c', 2]])), dishOf, dateOf)
+  const week = (lines: Line[]) => planLines('P', buildList(lines, 4, new Map([['a', 1], ['b', 5], ['c', 2]])), dishOf, dateOf, '2026-12-07')
   it('makes one line per ingredient for the week, labelled with its days and dishes', () => {
     const [l] = week([line('a', 0, '2 løg', 'løg'), line('b', 0, '1 løg', 'løg')])
     expect(l).toMatchObject({ plan_date: '2026-12-07', key: 'løg', name: 'Løg', qty: 3, unit: null, amount_text: null, note: 'man 7. og fre 11.: Paneret torsk, Grønne deller' })
