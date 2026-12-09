@@ -162,9 +162,9 @@ textarea { min-height: 96px; resize: vertical; }
 
 /* grocery */
 
-.grocery-grid { columns: 17rem; column-gap: 14px; }
+.grocery-grid { columns: 17rem; column-gap: var(--card-gap); }
 .section-card {
-  break-inside: avoid; margin: 0 0 14px; padding: 4px 14px 6px;
+  break-inside: avoid; margin: 0 0 var(--card-gap); padding: 4px 14px 6px;
   background: var(--raised); border-radius: var(--radius-m); border: 1px solid var(--card-edge); box-shadow: var(--shadow-e1);
   border-top: 4px solid var(--tone, var(--line));
 }
