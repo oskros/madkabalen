@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
-import type { Past } from './addSearch'
+import { placeOf, readTyped, type Learned, type Past } from './addSearch'
+import { getShopCatalog } from './catalog'
 import type { Plan } from './api'
-import { mergePatches, newList, parseInput, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
+import { mergePatches, newList, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
 import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
@@ -53,6 +54,11 @@ export function useLists(householdId: string, userId: string) {
   const [error, setError] = useState<string | null>(null)
   const [memberNames, setMemberNames] = useState<{ me: string | null; names: Record<string, string> }>(() => readJson(localStorage, memberNamesKey, { me: null, names: {} }))
   const [past, setPast] = useState<Past[]>([])
+  const learnedKey = `madplan-household:${householdId}:learned`
+  const [learned, setLearned] = useState<Learned>(() => readJson(localStorage, learnedKey, { household: {}, mine: {} }))
+  useEffect(() => {
+    store(learnedKey, learned)
+  }, [learnedKey, learned])
   const history = useMemo(() => {
     const seen = new Set<string>()
     return past.filter((s) => !seen.has(s.key) && seen.add(s.key)) as Suggestion[]
@@ -139,6 +145,9 @@ export function useLists(householdId: string, userId: string) {
     })
     supabase.from('list_items').select('id, list_id, name, key, category, qty, unit, family, plan_id, created_at, checked_at')
       .order('created_at', { ascending: false }).limit(3000).then(({ data }) => setPast((data ?? []) as Past[]))
+    const pairs = (rows: unknown) => Object.fromEntries(((rows ?? []) as { key: string; category: string }[]).map((r) => [r.key, r.category]))
+    Promise.all([supabase.from('household_item_categories').select('key, category'), supabase.from('user_item_categories').select('key, category')])
+      .then(([h, u]) => !h.error && !u.error && setLearned({ household: pairs(h.data), mine: pairs(u.data) }))
     const back = () => {
       setOnline(true)
       flush().then(load)
@@ -220,13 +229,15 @@ export function useLists(householdId: string, userId: string) {
 
   const actions = {
     add(listId: string, text: string, picked?: Suggestion, amounts = true) {
-      const parsed = amounts ? parseInput(text) : { name: capitalise(text.trim().replace(/\s+/g, ' ')), qty: null, unit: null }
+      const shop = getShopCatalog()
+      const parsed = readTyped(text, shop, amounts)
       if (!parsed.name) return
       const name = picked ? capitalise(picked.name) : parsed.name
-      const known = history.find((h) => h.key === (picked?.key ?? name.toLowerCase()))
+      const isPrivate = data.lists.find((l) => l.id === listId)?.private ?? false
+      const { key, category } = placeOf(name, picked, shop, learned, isPrivate, history)
       const row: ListItem = {
         id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,
-        key: picked?.key ?? '', category: known?.category ?? picked?.category ?? 'other', position: Date.now() / 1000,
+        key, category, position: Date.now() / 1000,
         checked_at: null, checked_by: null, added_by: memberNames.me, created_at: now(), plan_id: null, plan_date: null,
         recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null,
       }
@@ -248,6 +259,9 @@ export function useLists(householdId: string, userId: string) {
       run(row.parts.map((p) => ({ type: 'delete', table: 'list_items', id: p.id })))
     },
     setCategory(row: Row, category: string) {
+      const scope = data.lists.find((l) => l.id === row.parts[0]?.list_id)?.private ? 'mine' : 'household'
+      const keys = row.parts.map((p) => p.key).filter(Boolean)
+      setLearned((l) => ({ ...l, [scope]: { ...l[scope], ...Object.fromEntries(keys.map((k) => [k, category])) } }))
       run(row.parts.map((p) => ({ type: 'rpc', table: 'list_items', id: p.id, fn: 'set_item_category', args: { p_item: p.id, p_category: category }, patch: { category } })))
     },
     setHave(parts: ListItem[], have: boolean) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { isOptionalRow, partsText, rowTotal, type Avatar, type Block, type ListItem, type Row } from './shoppingLists'
 import { reducedMotion } from './media'
+import { More } from './icons'
 
 const SETTLE_MS = 1500
 
@@ -39,9 +40,11 @@ function subText(row: Row, label: (p: ListItem) => string): string {
   return ''
 }
 
-export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null }: {
+export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, place = false, more = false }: {
   row: Row
   amounts?: boolean
+  place?: boolean
+  more?: boolean
   sub?: string
   slot?: boolean
   avatar?: Avatar | null
@@ -91,7 +94,7 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   const on = row.checked || settling
   const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label)
   return (
-    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}`}>
+    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}${place || more ? ' with-end' : ''}`}>
       <button
         type="button"
         role="checkbox"
@@ -115,6 +118,9 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
         {amounts && <span className="row-qty">{rowTotal(row)}</span>}
         {slot && avatar && <span className="row-avatar" role="img" aria-label={`Tilføjet af ${avatar.name}`}>{avatar.initial}</span>}
       </button>
+      {place && !row.checked
+        ? <button type="button" className="chip row-place" onClick={onMenu}>Vælg varegruppe</button>
+        : more && <button type="button" className="icon-btn quiet small row-more" aria-label={`Mere om ${row.name}`} onClick={onMenu}><More /></button>}
     </li>
   )
 }
