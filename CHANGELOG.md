@@ -26,12 +26,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Påmindelser slået fra i browseren viser, hvordan du slår dem til.
 - Tryk på den valgte fane for at komme tilbage til oversigten.
 - Vælg lyst eller mørkt udseende under Indstillinger.
-- Husholdning, personlig pleje og baby har egne afsnit på indkøbslisten.
+- Husholdning og pleje har eget afsnit på indkøbslisten.
 - Forslag til fx toiletpapir og bleer, når du skriver, med afsnittet ved siden af.
 - Ukendte varer lander under Andet.
-- Husholdning, pleje, baby og drikkevarer har egne farver på listen.
+- Hvert afsnit på indkøbslisten har sin egen farve.
+- Træk afsnittene i jeres butiks rækkefølge under Indstillinger.
 
 ### Ændret
+- Indkøbslisten har færre afsnit, i samme rækkefølge som i butikken.
 - Listen husker, hvor I placerer en vare.
 - Drikkevarer som øl, vin og juice ligger under Drikkevarer, ikke Kolonial.
 - Nogle opskrifter har skiftet kategori, fx saucer til Dip og sauce.

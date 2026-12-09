@@ -12,7 +12,7 @@ Columns:
 
 Test household facts the specs can rely on after each wipe: name `E2E`, 2 adults, no children, no diet, allergies or excluded ingredients, dinner at 18:00, `Fisk fra frost` off, Sous on, no plans, no lists (the default `Indkøb` list is created on first load by `ensure_default_list`), no reviews.
 
-Totals: 148 features in 14 areas. 121 are fully testable, 19 partly, 8 not at all.
+Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at all.
 
 | Area | Features | yes | partly | no |
 | --- | ---: | ---: | ---: | ---: |
@@ -20,7 +20,7 @@ Totals: 148 features in 14 areas. 121 are fully testable, 19 partly, 8 not at al
 | B Plan generation and settings | 16 | 16 | 0 | 0 |
 | C Plan editing, drag, locking | 18 | 17 | 1 | 0 |
 | D Har allerede review | 7 | 7 | 0 | 0 |
-| E Shopping lists and live sync | 19 | 17 | 2 | 0 |
+| E Shopping lists and live sync | 20 | 18 | 2 | 0 |
 | F Recipes, explore, shelves, filters, search | 12 | 12 | 0 | 0 |
 | G Recipe sheet | 12 | 8 | 3 | 1 |
 | H Rating dinners | 5 | 5 | 0 | 0 |
@@ -30,7 +30,7 @@ Totals: 148 features in 14 areas. 121 are fully testable, 19 partly, 8 not at al
 | L Settings | 11 | 11 | 0 | 0 |
 | M PWA, offline, sync, navigation | 8 | 3 | 4 | 1 |
 | N Cross-cutting look and feel | 2 | 0 | 2 | 0 |
-| **Total** | **148** | **121** | **19** | **8** |
+| **Total** | **149** | **122** | **19** | **8** |
 
 ## A. Sign-in, household, invites
 
@@ -119,9 +119,9 @@ Totals: 148 features in 14 areas. 121 are fully testable, 19 partly, 8 not at al
 | E6 | Add on desktop | Open list, field at the top; type anywhere or "/" | "Enter tilføjer, Esc lukker" | | | yes (desktop) |
 | E7 | Check off | Tap a row | After a moment the row moves to "Købt (n)"; toast "X købt." with "Fortryd" | `list_items.checked_at, checked_by` | | yes |
 | E8 | Ryd købte | "Købt (n)", "Ryd købte" | "N varer ryddet." with "Fortryd"; singular "1 vare ryddet" | `cleared_at` | | yes |
-| E9 | Row menu | Row menu | "Varegruppe" (move to another aisle, remembered), "Del op", "Fjern fra listen" | `household_item_categories`, `user_item_categories` | | yes |
+| E9 | Row menu | Row menu | "Varegruppe" (move to another zone, remembered; a merged zone stores its main category, e.g. Køl as mejeri), "Del op", "Fjern fra listen" | `household_item_categories`, `user_item_categories` | | yes |
 | E10 | Kinds of one item | Rows like several tomato kinds | Grouped; "Køb én slags" merges with "Køber <x>." and undo; "Del op" splits | `list_items.family, merged_into_key` | | yes |
-| E11 | Grouping | Ret listen, "Gruppér efter" | Varegruppe aisles (Frugt og grønt, Kød og fisk, Køl, Ost, ...), Opskrift (by dish in day order), Ingen gruppering | `STORE_GROUPS`, `ingredients.category` | Wrong ingredient category means wrong aisle | yes |
+| E11 | Grouping | Ret listen, "Gruppér efter" | Varegruppe zones in the household order (Frugt og grønt, Brød, Kolonial, Kød og fisk, Køl, Frost, Drikkevarer, Husholdning og pleje, Andet last), sorted by shelf inside a zone (Køl: mejeri, æg, ost, pålæg), then name; Byggemarked only on non-grocery lists, Opskrift (by dish in day order), Ingen gruppering | `STORE_GROUPS`, `zoneOrder`, `ingredients.category` | Wrong ingredient category means wrong aisle | yes |
 | E12 | Plan items | Indkøb after D6 | Lines name days and dishes ("tor 10"), plural forms, optional "evt.", fish as fillets with weight, own items merged with plan items | `grocery_items`, `grocery.ts` | B05 (few ingredients) and B06 (cut lines) give wrong or missing lines; unit merging | yes; data review compares lines with recipe ingredients |
 | E13 | Who added and bought | Row sub-text | Names of the member who added and who bought | `added_by`, `checked_by` | | yes (two users) |
 | E14 | Live list sync | e2e-1 and e2e-2 on one shared list | Adds, checks, deletes appear for the other within seconds | `user:<uid>:lists` broadcast | `broadcast_list_change` must repeat the private-list rule | yes (two contexts) |
@@ -130,6 +130,7 @@ Totals: 148 features in 14 areas. 121 are fully testable, 19 partly, 8 not at al
 | E17 | Offline and status | Go offline (`context.setOffline`) and edit | Header says "Offline, N ændringer venter"; back online it sends and the line goes away; tap to retry | `listSync.ts`, `syncStatus.ts` | | yes |
 | E18 | Pull to refresh | Phone, pull the list down | "Opdateret" or "Kunne ikke opdatere" | `usePull` | | partly: touch drag gestures are synthetic in Playwright |
 | E19 | Fresh after reconnect | Background, reconnect | Missed changes fetched | realtime | | partly: hard to force a socket drop; use offline then online |
+| E20 | Butikkens rækkefølge | Indstillinger, Lister: drag handle or "Flyt <zone> op/ned", "Nulstil" | Sections on every list and the Opskrift cards follow the household order; Andet stays last and cannot move | `households.store_order` (zone id to rank) | Unknown or missing zone ids fall back to the default order | yes |
 
 ## F. Recipes, explore, shelves, filters, search
 
@@ -220,7 +221,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| L1 | Section nav | Indstillinger, Familie, Madplan, Påmindelser, Appen | Scrolls to the section | | | yes |
+| L1 | Section nav | Indstillinger, Familie, Madplan, Lister, Påmindelser, Appen | Scrolls to the section | | | yes |
 | L2 | Kost | Madplan, "Kost": Alt, Pescetar, Vegetar, Vegansk; "Spiser ikke": 8 groups | Preset fills Spiser ikke; one group can be added back (vegansk med honning) | `households.avoid_groups`, `diet_allows` | B11b | yes; data review checks plans and Opskrifter afterwards |
 | L3 | Allergier | 14 chips | Plans, shelves, Opskrifter and Sous never show dishes with them | `households.allergies`, `recipe_browse.allergens` | Allergens come from ingredient mapping; unresolved lines hide allergens | yes |
 | L4 | Ekskluderede ingredienser | Search, "(alle slags)" umbrellas | Same as allergies for single ingredients | `households.avoid`, `avoid_hits` | | yes |

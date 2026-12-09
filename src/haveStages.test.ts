@@ -116,7 +116,7 @@ describe('stageGroups', () => {
       item({ key: 'løg', name: 'Løg', category: 'vegetable' }), item({ key: 'mælk', name: 'Mælk', category: 'dairy' }),
       item({ key: 'feta', name: 'Feta', category: 'cheese' }), item({ key: 'skinke', name: 'Skinke', category: 'meat' }),
     ], true)
-    expect(stageGroups('fresh', rows).map((g) => [g.label, g.rows.map((r) => r.name)])).toEqual([['Grønt', ['Løg']], ['Mejeri og æg', ['Mælk', 'Feta']], ['Kød og fisk', ['Skinke']]])
+    expect(stageGroups('fresh', rows).map((g) => [g.label, g.rows.map((r) => r.name)])).toEqual([['Grønt', ['Løg']], ['Køl', ['Mælk', 'Feta']], ['Kød og fisk', ['Skinke']]])
   })
   it('keeps other stages as one list', () => {
     const rows = buildRows([item({ key: 'ris', category: 'grain' })], true)

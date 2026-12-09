@@ -1,8 +1,8 @@
 import { useState, type ComponentType } from 'react'
-import { Bag, Down, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
+import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
-  canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOf, groupOptions, listGrouping, listKind, LIST_KINDS, partsText, rowTotal,
-  type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreGroup,
+  canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOptions, listGrouping, listKind, LIST_KINDS, movedCategory, partsText, rowTotal, zoneOf,
+  type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { Sheet } from './Sheet'
 import { Chip, LockedValue, Segmented } from './Controls'
@@ -112,9 +112,11 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   )
 }
 
-export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onRemove, onSplit }: {
+export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit }: {
   row: Row
   aisles: boolean
+  grocery: boolean
+  order: StoreOrder
   amounts: boolean
   label: (p: ListItem) => string
   onClose: () => void
@@ -122,14 +124,7 @@ export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onR
   onRemove: () => void
   onSplit?: () => void
 }) {
-  const current = groupOf(row.category)
-  const [more, setMore] = useState(false)
-  const choices = groupChoices(current)
-  const pick = (g: StoreGroup) => (
-    <button key={g.id} type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id} onClick={() => onCategory(g.categories[0])}>
-      <span className="group-dot" aria-hidden />{g.label}
-    </button>
-  )
+  const current = zoneOf(row.category, grocery)
   return (
     <Sheet onClose={onClose} title={row.name}>
       <p className="hint">{[amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
@@ -137,10 +132,13 @@ export function RowSheet({ row, aisles, amounts, label, onClose, onCategory, onR
         <div className="field">
           <span className="field-label" id="row-group-label">Varegruppe</span>
           <div className="group-pick" role="group" aria-labelledby="row-group-label">
-            {choices.shown.map(pick)}
-            {more && choices.more.map(pick)}
+            {groupChoices(grocery, order).map((g) => (
+              <button key={g.id} type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id}
+                onClick={() => (g.id === current.id ? onClose() : onCategory(movedCategory(row.category, g, grocery)))}>
+                <span className="group-dot" aria-hidden />{g.label}
+              </button>
+            ))}
           </div>
-          {!more && choices.more.length > 0 && <button type="button" className="link-btn group-more" aria-expanded={false} onClick={() => setMore(true)}><Down />Flere</button>}
         </div>
       )}
       <div className="actions sheet-actions">

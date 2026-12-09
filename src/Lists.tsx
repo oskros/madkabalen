@@ -6,7 +6,7 @@ import { checkCatalog } from './catalog'
 import { Check, Down, Lock, More, Plus } from './icons'
 import {
   isPending, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
-  type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList,
+  type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
 import { rangeLabel } from './dates'
@@ -39,7 +39,7 @@ const KIND_TONES: Record<ListKind, string> = {
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
-export function Lists({ state, open, freezer }: { state: ListsState; open?: string; freezer: FreezerChoice }) {
+export function Lists({ state, open, freezer, storeOrder }: { state: ListsState; open?: string; freezer: FreezerChoice; storeOrder: StoreOrder }) {
   const { lists, items, actions, loaded, error, sync, unsent } = state
   const [browsing, setBrowsing] = useState(false)
   const view = listView(lists, open, loaded, PLAN_LIST, !browsing)
@@ -102,7 +102,7 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
   const rules = kindRules(kind)
   const rows = useMemo(() => buildRows(visible, grouping !== 'ingen'), [visible, grouping])
   const bought = checkedRows(rows)
-  const groups: Section[] = openSections(rows, grouping, rules.grocery, mine)
+  const groups: Section[] = openSections(rows, grouping, rules.grocery, mine, storeOrder)
   const inPendingStep = reviewingPending && !!list?.is_default
   const tone = `tone-${KIND_TONES[kind]}`
   const plain = grouping === 'ingen'
@@ -209,7 +209,7 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
           {pendingNotice}
           <ul className="ov-cards list-cards">
             {[...lists].sort((a, b) => Number(b.is_default) - Number(a.is_default)).map((l) => {
-              const s = listSummary(items, l)
+              const s = listSummary(items, l, undefined, storeOrder)
               const notes = [...(l.is_default && s.span ? [`Til ${rangeLabel(s.span[0], s.span[1])}`] : []), ...s.notes]
               return (
                 <li key={l.id} className={`ov-card list-card tone-${KIND_TONES[listKind(l)]}${l.is_default ? ' lead' : ''}`}>
@@ -335,6 +335,8 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
         <RowSheet
           row={sheet.row}
           aisles={grouping === 'varegruppe'}
+          grocery={rules.grocery}
+          order={storeOrder}
           amounts={rules.amounts}
           label={label}
           onClose={() => setSheet(null)}
@@ -343,7 +345,7 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
             const before = row.category
             actions.setCategory(row, c)
             setSheet(null)
-            showToast({ text: `Husket under ${groupOf(c).label}.`, undo: () => actions.setCategory(row, before), names: [], parts: [] })
+            showToast({ text: `Husket under ${groupOf(c, rules.grocery).label}.`, undo: () => actions.setCategory(row, before), names: [], parts: [] })
           }}
           onRemove={() => {
             actions.remove(sheet.row)

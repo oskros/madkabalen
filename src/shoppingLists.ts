@@ -109,37 +109,69 @@ export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'>
   return groupOptions(list).includes(g) ? g : 'varegruppe'
 }
 
-/** `rare` groups are seldom picked by hand, so the row menu folds them under Flere. */
-export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone; rare?: true }
-export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry' | 'frost' | 'house' | 'care' | 'kids' | 'staple'
-
-export const STORE_GROUPS: StoreGroup[] = [
-  { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'], tone: 'produce' },
-  { id: 'bread', label: 'Brød', categories: ['bread'], tone: 'pantry' },
-  { id: 'meat', label: 'Kød og fisk', categories: ['meat', 'fish'], tone: 'meat' },
-  { id: 'chilled', label: 'Køl', categories: ['chilled'], tone: 'dairy' },
-  { id: 'cheese', label: 'Ost', categories: ['cheese'], tone: 'dairy' },
-  { id: 'dairy', label: 'Mejeri og æg', categories: ['dairy', 'egg'], tone: 'dairy' },
-  { id: 'frozen', label: 'Frost', categories: ['frozen'], tone: 'dairy' },
-  { id: 'pantry', label: 'Kolonial', categories: ['grain', 'legume', 'nut', 'preserved', 'spice', 'oil', 'other'], tone: 'pantry' },
-  { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'], tone: 'frost' },
-  { id: 'household', label: 'Husholdning', categories: ['household', 'equipment'], tone: 'house' },
-  { id: 'personal', label: 'Personlig pleje', categories: ['personal'], tone: 'care' },
-  { id: 'kids', label: 'Baby og børn', categories: ['kids'], tone: 'kids', rare: true },
-  { id: 'tools', label: 'Byggemarked', categories: ['tools'], rare: true },
-  { id: 'unfiled', label: 'Andet', categories: ['unfiled'], tone: 'staple' },
-]
+/** A store zone, as Danish supermarkets lay them out. `categories` are its fine categories in shelf order; `pick` is the one an item gets when moved here by hand. */
+export type StoreGroup = { id: string; label: string; categories: string[]; pick: string; tone?: Tone }
+export type Tone = 'produce' | 'bread' | 'meat' | 'dairy' | 'pantry' | 'frost' | 'drinks' | 'house' | 'staple'
 
 export const UNFILED = 'unfiled'
 
-export function groupOf(category: string): StoreGroup {
-  return STORE_GROUPS.find((g) => g.categories.includes(category)) ?? STORE_GROUPS.find((g) => g.id === 'pantry')!
+export const STORE_GROUPS: StoreGroup[] = [
+  { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'], pick: 'vegetable', tone: 'produce' },
+  { id: 'bread', label: 'Brød', categories: ['bread'], pick: 'bread', tone: 'bread' },
+  { id: 'pantry', label: 'Kolonial', categories: ['grain', 'legume', 'preserved', 'oil', 'spice', 'nut', 'other'], pick: 'grain', tone: 'pantry' },
+  { id: 'meat', label: 'Kød og fisk', categories: ['meat', 'fish'], pick: 'meat', tone: 'meat' },
+  { id: 'chilled', label: 'Køl', categories: ['dairy', 'egg', 'cheese', 'chilled'], pick: 'dairy', tone: 'dairy' },
+  { id: 'frozen', label: 'Frost', categories: ['frozen'], pick: 'frozen', tone: 'frost' },
+  { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'], pick: 'drinks', tone: 'drinks' },
+  { id: 'household', label: 'Husholdning og pleje', categories: ['household', 'equipment', 'personal', 'kids'], pick: 'household', tone: 'house' },
+  { id: UNFILED, label: 'Andet', categories: [UNFILED], pick: UNFILED, tone: 'staple' },
+]
+
+// A supermarket has no hardware aisle, so on grocery lists tools sit with household goods; other lists keep them apart.
+export const TOOLS: StoreGroup = { id: 'tools', label: 'Byggemarked', categories: ['tools'], pick: 'tools' }
+
+const zone = (id: string) => STORE_GROUPS.find((g) => g.id === id)!
+
+export function groupOf(category: string, grocery = true): StoreGroup {
+  if (category === 'tools') return grocery ? zone('household') : TOOLS
+  return STORE_GROUPS.find((g) => g.categories.includes(category)) ?? zone('pantry')
 }
 
-export function groupChoices(current: StoreGroup): { shown: StoreGroup[]; more: StoreGroup[] } {
-  const rest = STORE_GROUPS.filter((g) => g.id !== current.id && g.id !== UNFILED)
-  return { shown: [current, ...rest.filter((g) => !g.rare)], more: rest.filter((g) => g.rare) }
+/** Where a category sits inside its zone; tools come after the household goods. */
+export function shelfOf(category: string): number {
+  const cats = groupOf(category).categories
+  const at = cats.indexOf(category)
+  return at < 0 ? cats.length : at
 }
+
+/** A household's own zone order, zone id to rank. A zone it does not rank keeps its default place, and Andet stays last. */
+export type StoreOrder = Record<string, number>
+
+export function cleanOrder(raw: unknown): StoreOrder {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  return Object.fromEntries(Object.entries(raw).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)))
+}
+
+export function zoneOrder(order: StoreOrder = {}, grocery = true): StoreGroup[] {
+  const ranks = cleanOrder(order)
+  const zones = STORE_GROUPS.filter((g) => g.id !== UNFILED)
+    .map((g, i) => ({ g, i, at: ranks[g.id] ?? i, own: g.id in ranks ? 0 : 1 }))
+    .sort((a, b) => a.at - b.at || a.own - b.own || a.i - b.i)
+    .map((x) => x.g)
+  return [...zones, ...(grocery ? [] : [TOOLS]), zone(UNFILED)]
+}
+
+/** The zones a household arranges, in its order: everything but Andet and Byggemarked. */
+export const movableZones = (order: StoreOrder = {}) => zoneOrder(order).filter((g) => g.id !== UNFILED)
+
+export const orderOf = (zones: StoreGroup[]): StoreOrder => Object.fromEntries(zones.filter((g) => g.id !== UNFILED).map((g, i) => [g.id, i]))
+
+export const isDefaultOrder = (order: StoreOrder = {}) => movableZones(order).every((g, i) => g.id === STORE_GROUPS[i].id)
+
+export const groupChoices = (grocery = true, order: StoreOrder = {}) => zoneOrder(order, grocery).filter((g) => g.id !== UNFILED)
+
+/** The category an item gets when moved to a zone: its own when it already belongs there. */
+export const movedCategory = (category: string, to: StoreGroup, grocery = true) => (groupOf(category, grocery).id === to.id ? category : to.pick)
 
 export type Row = {
   key: string
@@ -224,7 +256,8 @@ export function blocks(rows: Row[]): Block[] {
     }
   }
   const name = (b: Block) => (b.kind === 'row' ? b.row.name : b.label)
-  return out.sort((a, b) => name(a).localeCompare(name(b), 'da'))
+  const shelf = (b: Block) => (b.kind === 'row' ? shelfOf(b.row.category) : Math.min(...b.rows.map((r) => shelfOf(r.category))))
+  return out.sort((a, b) => shelf(a) - shelf(b) || name(a).localeCompare(name(b), 'da'))
 }
 
 export type Patch = { id: string; patch: Partial<ListItem> }
@@ -296,18 +329,20 @@ export function rowTotal(row: Row): string {
 export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string> }
 
 // Outside groceries the default category means nobody filed it, so it is not a pantry staple either.
-const sectionOf = (r: Row, grocery: boolean) => groupOf(!grocery && r.category === 'other' ? UNFILED : r.category)
+export const zoneOf = (category: string, grocery = true) => groupOf(!grocery && category === 'other' ? UNFILED : category, grocery)
 
-export function sections(rows: Row[], grocery = true): Section[] {
+export function sections(rows: Row[], grocery = true, order: StoreOrder = {}): Section[] {
   const open = rows.filter((r) => !r.checked)
-  return STORE_GROUPS
-    .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: open.filter((r) => sectionOf(r, grocery).id === g.id).sort(byName) }))
+  return zoneOrder(order, grocery)
+    .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: open.filter((r) => zoneOf(r.category, grocery).id === g.id).sort(byShelf) }))
     .filter((s) => s.rows.length > 0)
 }
 
 function byName(a: Row, b: Row) {
   return a.name.localeCompare(b.name, 'da')
 }
+
+const byShelf = (a: Row, b: Row) => shelfOf(a.category) - shelfOf(b.category) || byName(a, b)
 
 const DINNER_TOKEN = '(?:man|tir|ons|tor|fre|lør|søn) \\d{1,2}\\.'
 const DINNER_LIST = `${DINNER_TOKEN}(?:(?:, | og )${DINNER_TOKEN})*`
@@ -330,7 +365,7 @@ function dinnerOf(row: Row, planRank: Map<string, number>): ListItem | null {
 }
 
 // One card per dinner; an ingredient several dinners share is bought for the first of them.
-export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section[] {
+export function dinnerSections(rows: Row[], listItems: ListItem[] = [], order: StoreOrder = {}): Section[] {
   const open = rows.filter((r) => !r.checked)
   const parts = open.flatMap((r) => r.parts).filter((p) => p.plan_id !== null)
   const firstSeen = new Map<string, string>()
@@ -361,16 +396,16 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = []): Section
     if (sub !== undefined) card.subs.set(r.key, sub)
     cards.set(id, card)
   }
-  const aisle = new Map(STORE_GROUPS.map((g, i) => [g.id, i]))
-  const byAisle = (a: Row, b: Row) => aisle.get(groupOf(a.category).id)! - aisle.get(groupOf(b.category).id)! || byName(a, b)
+  const aisle = new Map(zoneOrder(order).map((g, i) => [g.id, i]))
+  const byAisle = (a: Row, b: Row) => aisle.get(groupOf(a.category).id)! - aisle.get(groupOf(b.category).id)! || byShelf(a, b)
   const out: Section[] = [...cards].sort((a, b) => a[1].date.localeCompare(b[1].date) || a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs }))
-  if (rest.length) out.push({ id: 'other', label: 'Andet', rows: rest.sort(byName) })
+  if (rest.length) out.push({ id: 'other', label: 'Andet', rows: rest.sort(byAisle) })
   return out
 }
 
-export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = []): Section[] {
-  if (grouping === 'opskrift') return dinnerSections(rows, listItems)
-  if (grouping === 'varegruppe') return sections(rows, grocery)
+export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = [], order: StoreOrder = {}): Section[] {
+  if (grouping === 'opskrift') return dinnerSections(rows, listItems, order)
+  if (grouping === 'varegruppe') return sections(rows, grocery, order)
   return [{ id: 'all', label: '', rows: rows.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)
 }
 
@@ -522,11 +557,11 @@ export function canChangePrivacy(list: ShoppingList, me: string | null): boolean
 export type ListSummary = { left: number; notes: string[]; preview: string[]; more: number; span: [string, string] | null }
 
 /** What the overview card says about a list: what is left, what the plan added, the plan dates it shops for, and the first things missing in list order. */
-export function listSummary(items: ListItem[], list: ShoppingList, max = 5): ListSummary {
+export function listSummary(items: ListItem[], list: ShoppingList, max = 5, order: StoreOrder = {}): ListSummary {
   const mine = items.filter((i) => i.list_id === list.id)
   const grouping = listGrouping(list)
   const rows = buildRows(mine.filter(onList), grouping !== 'ingen')
-  const open = openSections(rows, grouping, kindRules(listKind(list)).grocery, mine).flatMap((s) => s.rows)
+  const open = openSections(rows, grouping, kindRules(listKind(list)).grocery, mine, order).flatMap((s) => s.rows)
   const pending = buildRows(mine.filter(isPending), true).length
   const notes = pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : []
   if (!open.length && !notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')

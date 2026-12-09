@@ -102,7 +102,7 @@ describe('grocery tones', () => {
 
   it.each([['light', false, LIGHT], ['dark', true, DARK]] as const)('%s section labels read on their tint and on cards', (_, dark, t) => {
     const found = tones(dark)
-    expect(found.map(([n]) => n)).toEqual(expect.arrayContaining(['house', 'care', 'kids', 'frost']))
+    expect(found.map(([n]) => n)).toEqual(expect.arrayContaining(['house', 'drinks', 'bread', 'frost']))
     for (const [, soft, ink] of found) {
       expect(ratio(ink, soft)).toBeGreaterThanOrEqual(TEXT)
       expect(ratio(ink, t.raised)).toBeGreaterThanOrEqual(TEXT)
