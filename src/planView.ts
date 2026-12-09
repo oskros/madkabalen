@@ -40,6 +40,12 @@ export function dayLanding(dinner: Dinner, link: DayLink): DinnerRequest {
   return { show: dinner.day }
 }
 
+/** Where a day link lands: the plan shown at once, what opens over it, and the hash that takes the link's place. */
+export function dayTarget(plans: Plan[], link: DayLink): { plan: string | undefined; request: DinnerRequest | null; hash: string } {
+  const hit = planForDate(plans, link.date)
+  return hit ? { plan: hit.plan.id, request: dayLanding(hit.dinner, link), hash: planHash(hit.plan.id) } : { plan: undefined, request: null, hash: '#madplan' }
+}
+
 export type PlanView =
   | { kind: 'loading' }
   | { kind: 'empty' }

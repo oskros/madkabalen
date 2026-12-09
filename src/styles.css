@@ -531,13 +531,13 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 .rate-day-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; color: var(--muted); font-size: var(--fs-tag); font-weight: var(--fw-tag); }
 .rate-day.new .rate-day-head span { display: inline-flex; align-items: center; gap: 6px; color: var(--ink); }
 .rate-day.new .rate-day-head span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--kale); }
-.rate-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: 'tile name' 'tile stars'; column-gap: 12px; align-items: center; max-height: 9rem; padding: 4px 8px 6px 0; overflow: hidden; }
+.rate-row { display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-areas: 'tile name' 'tile stars' '. status' '. note'; column-gap: 12px; align-items: center; padding: 4px 8px 6px 0; }
 .rate-tile { grid-area: tile; display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-s); background: var(--cat-soft, color-mix(in srgb, var(--ink) 7%, transparent)); color: var(--cat-ink, var(--muted)); }
 .rate-tile svg { width: 22px; height: 22px; }
 :where([data-theme='dark']) .rate-tile { background: color-mix(in srgb, var(--cat, var(--ink)) 18%, transparent); color: var(--cat, var(--muted)); }
-.rate-name { grid-area: name; display: block; min-width: 0; padding: 2px 0 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; line-height: 1.3; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
-.rate-name:focus-visible { outline-offset: 2px; }
-@media (hover: hover) { .rate-name:hover { text-decoration: underline; text-underline-offset: 3px; } }
+.rate-row .rate-name { grid-area: name; display: block; min-width: 0; padding: 2px 0 0; border: 0; background: none; color: inherit; font: inherit; font-weight: var(--fw-head); font-size: var(--fs-head); line-height: 1.25; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.rate-row .rate-name:focus-visible { outline-offset: 2px; }
+@media (hover: hover) { .rate-row .rate-name:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .rate-side { display: block; color: var(--muted); font-size: var(--fs-tag); font-weight: var(--fw-tag); }
 .rate-day.read .rate-name { font-weight: 500; }
 .quick-stars { grid-area: stars; display: flex; margin-left: -8px; }
@@ -546,9 +546,19 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 .quick-stars button.on { color: var(--star); }
 .quick-stars button:disabled { cursor: default; }
 @media (hover: hover) { .quick-stars:has(button:not(:disabled):hover) button:not(:hover ~ button) { color: var(--star); } }
-.rate-row.rated { animation: rate-out 520ms 380ms cubic-bezier(.2, .8, .2, 1) forwards; }
-@keyframes rate-out { to { opacity: 0; transform: translateX(24px); max-height: 0; padding-block: 0; } }
-@media (prefers-reduced-motion: reduce) { .rate-row.rated { animation-duration: 1ms; animation-delay: 300ms; } }
+.quick-stars button[aria-checked='true'] svg { animation: quick-star-pop 260ms cubic-bezier(.2, .8, .2, 1); }
+@keyframes quick-star-pop { 50% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .quick-stars button[aria-checked='true'] svg { animation: none; } }
+.rate-status { grid-area: status; display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; min-height: 0; font-size: var(--fs-meta); }
+.rate-status:empty { display: none; }
+.rate-status .link-btn { padding: 6px 0; font-size: var(--fs-meta); }
+.rate-saving { color: var(--muted); }
+.rate-saved { display: inline-flex; align-items: center; gap: 4px; color: var(--kale); font-weight: 600; }
+.rate-saved svg { width: 16px; height: 16px; }
+.rate-note-text { grid-area: note; margin: 2px 0 0; color: var(--muted); font-size: var(--fs-meta); overflow-wrap: anywhere; }
+.rate-note { grid-area: note; display: grid; gap: 8px; margin-top: 4px; }
+.rate-note textarea { width: 100%; }
+.rate-note-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .notif-clear { display: block; margin: 6px 0 0 auto; padding: 8px 0 0; font-size: var(--fs-meta); }
 
 /* recipe sheet */

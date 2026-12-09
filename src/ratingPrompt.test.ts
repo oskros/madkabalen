@@ -101,7 +101,10 @@ describe('dishes to rate', () => {
   it('lists only the dishes nobody has rated, newest dinner first', () => {
     expect(names()).toEqual([['2026-12-08', ['laks']], ['2026-12-07', ['brød (side)']]])
   })
-  it('drops a dish rated from the bell before the plan reloads', () => {
-    expect(names(new Set(['laks']))).toEqual([['2026-12-07', ['brød (side)']]])
+  it('keeps a dish rated from the open bell after the ratings reload, so it can be changed', () => {
+    const rated = entries.map((e) => (e.dinner.date === '2026-12-08' ? { ...e, dinner: dinner('2026-12-08', r(4, 'laks'), r(4, 'salat')) } : e))
+    const list = (keep?: Set<string>) => dishesToRate(rated, keep).map((d) => [d.date, d.dishes.map((x) => x.recipe.id)])
+    expect(list(new Set(['laks']))).toEqual([['2026-12-08', ['laks']], ['2026-12-07', ['brød']]])
+    expect(list()).toEqual([['2026-12-07', ['brød']]])
   })
 })

@@ -17,7 +17,7 @@ import { Chat } from './Chat'
 import { SousFab } from './SousFab'
 import { askClaude, closeSous, useOpenRecipe, useSousOpen } from './chatBus'
 import { RecipeSheet } from './RecipeSheet'
-import { dayLanding, planForDate, planHash, type DinnerRequest } from './planView'
+import { dayTarget, planHash, type DinnerRequest } from './planView'
 import type { Recipe } from './types'
 import { useRatingPrompts } from './useRatingPrompts'
 import { needsRating } from './ratingPrompt'
@@ -47,14 +47,20 @@ function useRoute() {
   const [route, setRoute] = useState<Route>(applyHash)
   useEffect(() => {
     const on = () => {
-      setRoute(applyHash())
+      const r = applyHash()
+      setRoute(r)
+      if (r.day) return
       window.scrollTo(0, 0)
       document.body.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', on)
     return () => window.removeEventListener('hashchange', on)
   }, [])
-  return route
+  const replace = useCallback((hash: string) => {
+    history.replaceState(history.state, '', hash)
+    setRoute(applyHash())
+  }, [])
+  return { route, replace }
 }
 
 export default function App() {
@@ -118,8 +124,8 @@ function AlreadyMember({ household, onDone }: { household: Household; onDone: ()
 function HouseholdApp({ household, userId, reload }: { household: Household; userId: string; reload: () => void }) {
   const chatOff = useChatOff()
   const draftScope = `${household.id}:${userId}`
-  const route = useRoute()
-  const { tab, list: openList, plan: openPlan } = route
+  const { route, replace: replaceRoute } = useRoute()
+  const { tab, list: openList } = route
   const state = usePlans(userId, [...household.avoid_groups, ...household.avoid, ...household.allergies.map((a) => `allergy:${a}`)], weightsKey(household.source_weights), household.avoid_groups)
   const lists = useLists(household.id, userId)
   const today = todayIn()
@@ -146,11 +152,13 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   }
   const ratings = useRatingPrompts(household.dinner_time, state.plans)
   const [openDinner, setOpenDinner] = useState<DinnerRequest | null>(null)
+  const landing = route.day && state.loaded ? dayTarget(state.plans, route.day) : null
+  const openPlan = route.day ? landing?.plan : route.plan
   useEffect(() => {
-    if (!route.day || !state.loaded) return
-    const hit = planForDate(state.plans, route.day.date)
-    if (hit) setOpenDinner(dayLanding(hit.dinner, route.day))
-    location.replace(hit ? planHash(hit.plan.id) : '#madplan')
+    if (!landing) return
+    setShowNotifs(false)
+    setOpenDinner(landing.request)
+    replaceRoute(landing.hash)
   }, [route, state.loaded])
   const [rating, setRating] = useState<Dinner | null>(null)
   const openRating = ({ dinner }: { dinner: Dinner }) => {
@@ -201,7 +209,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
-      {tab === 'madplan' && !route.day && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
       {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} />}

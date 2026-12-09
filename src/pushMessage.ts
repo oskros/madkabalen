@@ -19,3 +19,11 @@ export function pushMessage(text: string | undefined): PushMessage {
     return { title: 'Madplan', url: '#madplan' }
   }
 }
+
+type AppWindow = { url: string; focused: boolean; visibilityState: DocumentVisibilityState }
+
+/** The open app window a notification tap goes to: the one in front, else one on screen, else any. */
+export function pickWindow<T extends AppWindow>(windows: readonly T[], base: string): T | undefined {
+  const ours = windows.filter((w) => new URL(w.url).pathname.startsWith(base))
+  return ours.find((w) => w.focused) ?? ours.find((w) => w.visibilityState === 'visible') ?? ours[0]
+}
