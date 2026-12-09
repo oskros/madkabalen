@@ -5,7 +5,7 @@ import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { Check, Down, Lock, More, Plus } from './icons'
 import {
-  isPending, blocks, buildRows, groupOf, UNFILED, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
+  isPending, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
@@ -269,7 +269,7 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
                 {plain && <div className="card-head"><span>Mangler</span><span className="section-count">{s.rows.length}</span></div>}
                 <ul className="rows">
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
-                    ? <ItemRow key={b.row.key} {...rowProps(b.row)} sub={s.subs?.get(b.row.key)} place={s.id === UNFILED} />
+                    ? <ItemRow key={b.row.key} {...rowProps(b.row)} sub={s.subs?.get(b.row.key)} />
                     : (
                       <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
                         {b.rows.map((r) => <ItemRow key={r.key} {...rowProps(r)} />)}

@@ -93,3 +93,20 @@ describe('rules the ratios above rely on', () => {
     expect(tokensCss).toMatch(/--e0-ink: color-mix\(in srgb, var\(--ink\) 70%, var\(--e0\)\)/)
   })
 })
+
+describe('grocery tones', () => {
+  const tones = (dark: boolean) =>
+    [...tokensCss.matchAll(/^(:where\(\[data-theme='dark'\]\) )?\.tone-(\w+)\s*\{ --tone: (#\w+); --tone-soft: (#\w+); --tone-ink: (#\w+); \}/gm)]
+      .filter((m) => !!m[1] === dark)
+      .map((m) => [m[2], m[4], m[5]] as const)
+
+  it.each([['light', false, LIGHT], ['dark', true, DARK]] as const)('%s section labels read on their tint and on cards', (_, dark, t) => {
+    const found = tones(dark)
+    expect(found.map(([n]) => n)).toEqual(expect.arrayContaining(['house', 'care', 'kids', 'frost']))
+    for (const [, soft, ink] of found) {
+      expect(ratio(ink, soft)).toBeGreaterThanOrEqual(TEXT)
+      expect(ratio(ink, t.raised)).toBeGreaterThanOrEqual(TEXT)
+      expect(ratio(ink, t.paper)).toBeGreaterThanOrEqual(TEXT)
+    }
+  })
+})

@@ -111,7 +111,7 @@ export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'>
 
 /** `rare` groups are seldom picked by hand, so the row menu folds them under Flere. */
 export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone; rare?: true }
-export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry'
+export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry' | 'frost' | 'house' | 'care' | 'kids' | 'staple'
 
 export const STORE_GROUPS: StoreGroup[] = [
   { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'], tone: 'produce' },
@@ -122,12 +122,12 @@ export const STORE_GROUPS: StoreGroup[] = [
   { id: 'dairy', label: 'Mejeri og æg', categories: ['dairy', 'egg'], tone: 'dairy' },
   { id: 'frozen', label: 'Frost', categories: ['frozen'], tone: 'dairy' },
   { id: 'pantry', label: 'Kolonial', categories: ['grain', 'legume', 'nut', 'preserved', 'spice', 'oil', 'other'], tone: 'pantry' },
-  { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'] },
-  { id: 'household', label: 'Husholdning', categories: ['household', 'equipment'] },
-  { id: 'personal', label: 'Personlig pleje', categories: ['personal'] },
-  { id: 'kids', label: 'Baby og børn', categories: ['kids'], rare: true },
+  { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'], tone: 'frost' },
+  { id: 'household', label: 'Husholdning', categories: ['household', 'equipment'], tone: 'house' },
+  { id: 'personal', label: 'Personlig pleje', categories: ['personal'], tone: 'care' },
+  { id: 'kids', label: 'Baby og børn', categories: ['kids'], tone: 'kids', rare: true },
   { id: 'tools', label: 'Byggemarked', categories: ['tools'], rare: true },
-  { id: 'unfiled', label: 'Andet', categories: ['unfiled'] },
+  { id: 'unfiled', label: 'Andet', categories: ['unfiled'], tone: 'staple' },
 ]
 
 export const UNFILED = 'unfiled'

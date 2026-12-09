@@ -28,7 +28,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vælg lyst eller mørkt udseende under Indstillinger.
 - Husholdning, personlig pleje og baby har egne afsnit på indkøbslisten.
 - Forslag til fx toiletpapir og bleer, når du skriver, med afsnittet ved siden af.
-- Ukendte varer lander under Andet med en knap til at vælge varegruppe.
+- Ukendte varer lander under Andet.
+- Husholdning, pleje, baby og drikkevarer har egne farver på listen.
 
 ### Ændret
 - Listen husker, hvor I placerer en vare.
