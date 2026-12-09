@@ -8,7 +8,7 @@ const item = (over: Partial<ListItem>) =>
   listItem({ name: 'Persille', note: 'dag 2', key: 'persille', category: 'vegetable', added_by: null, plan_id: 'P', plan_date: '2026-12-08', ...over })
 
 const render = (items: ListItem[]) =>
-  renderToStaticMarkup(<ItemRow row={buildRows(items, true)[0]} label={(p) => p.note ?? ''} who={() => 'dig'} onSettle={() => {}} onUncheck={() => {}} onMenu={() => {}} />)
+  renderToStaticMarkup(<ItemRow row={buildRows(items, true)[0]} label={(p) => p.note ?? ''} onSettle={() => {}} onUncheck={() => {}} onMenu={() => {}} />)
 
 describe('ItemRow', () => {
   it('shows evt. after the name of an item every recipe can do without', () => {

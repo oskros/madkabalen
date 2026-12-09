@@ -1,7 +1,34 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { Lock } from './icons'
 
 export function Chip({ on, className, ...rest }: { on: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button {...rest} className={`chip${className ? ` ${className}` : ''}${on ? ' on' : ''}`} aria-pressed={on} />
+}
+
+export type SegmentOption<T> = { value: T; label: ReactNode; name?: string }
+
+export function Segmented<T>({ options, value, onChange, label, labelledBy, disabled, className }: {
+  options: SegmentOption<T>[]
+  value: T
+  onChange: (value: T) => void
+  label?: string
+  labelledBy?: string
+  disabled?: boolean
+  className?: string
+}) {
+  return (
+    <div className={`seg${className ? ` ${className}` : ''}`} role="group" aria-label={label} aria-labelledby={labelledBy}>
+      {options.map((o) => (
+        <button key={String(o.value)} type="button" aria-pressed={o.value === value} aria-label={o.name} disabled={disabled} onClick={() => onChange(o.value)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function LockedValue({ value, why }: { value: string; why: string }) {
+  return <p className="locked-value"><Lock /><span><strong>{value}</strong> · {why}</span></p>
 }
 
 export function Stepper({ value, min, max, onChange, less, more, label, small = false }: {

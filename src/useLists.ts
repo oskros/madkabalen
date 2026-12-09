@@ -294,7 +294,7 @@ export function useLists(householdId: string, userId: string) {
   const reconnectingLate = useLate(loaded && !subscribed, LATE_MS)
   const sync = syncState({ online, savingLate, reconnectingLate })
 
-  return { lists, items: data.items, me: memberNames.me, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }
+  return { householdId, lists, items: data.items, me: memberNames.me, names: memberNames.names, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }
 }
 
 export type ListsState = ReturnType<typeof useLists>

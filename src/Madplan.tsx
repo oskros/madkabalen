@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Calendar, Clock, Close, Dots, Grip, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
+import { Calendar, ChevronsRight, Clock, Close, Dots, Grip, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Sliders, Trash } from './icons'
 import { displayName, host, minutes, prePrepText, thawText, totalMinutes } from './recipeText'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
 import { useTimedValue } from './Toast'
@@ -13,7 +13,7 @@ import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
 import { limitOn, missingIncludes, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
-import { Chip } from './Controls'
+import { Segmented } from './Controls'
 import { SeasonLine } from './SeasonLine'
 import type { Diet } from '../supabase/functions/chat/diet'
 import { listText } from './text'
@@ -30,7 +30,7 @@ import { useMinute } from './useRatingPrompts'
 import { chunkRows, defaultStart, dinnerRecipeIds, dinnersText, firstDate, isOpenPlan, isReady, lastDate, planRows, ratedSoFar } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type OverviewRow } from './planView'
-import { freeDayBefore, reorderMoves } from './adjust'
+import { freeDayBefore, pushHint, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
 import { FreezerLine, FreezerSheet, useFreezable } from './Freezer'
@@ -187,21 +187,39 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       }}><Trash />Fjern middagen</button>
     </>
   )
+  const menuActions = (day: number, plan: Plan, date: string) => (
+    <>
+      <button className="menu-card move" disabled={busy} onClick={() => setSheet({ move: day })}>
+        <span className="menu-tile" aria-hidden><Calendar /></span>
+        <span className="menu-text"><strong>Flyt</strong><small>Vælg en anden dag</small></span>
+      </button>
+      <button className="menu-card push" disabled={busy} onClick={() => {
+        setSheet(null)
+        tell(state.pushDinners(day))
+      }}>
+        <span className="menu-tile" aria-hidden><ChevronsRight /></span>
+        <span className="menu-text"><strong>Skub en dag</strong><small>{pushHint(plan, date)}</small></span>
+      </button>
+      <button className="menu-card danger" disabled={busy} onClick={() => {
+        setSheet(null)
+        state.removeDinner(day)
+      }}>
+        <span className="menu-tile" aria-hidden><Trash /></span>
+        <span className="menu-text"><strong>Fjern middagen</strong></span>
+      </button>
+    </>
+  )
   const limitPick = (day: number) => {
     const hit = find(day)
     if (!hit) return null
     const current = limitOn(hit.plan.settings, hit.dinner.date)
     return (
-      <div className="limit-pick" role="group" aria-labelledby={`limit-pick-${day}`}>
+      <div className="limit-pick">
         <span id={`limit-pick-${day}`} className="limit-pick-label"><LimitDial limit={current} />Maks tid</span>
-        <div className="segmented">
-          {DAY_LIMITS.map((l) => (
-            <Chip key={String(l)} on={current === l} disabled={busy} aria-label={l ? `${l} min` : 'Ingen grænse'} onClick={() => {
-              setSheet(null)
-              state.setDayLimit(day, l)
-            }}>{l ?? 'Ingen'}</Chip>
-          ))}
-        </div>
+        <Segmented labelledBy={`limit-pick-${day}`} value={current} disabled={busy} onChange={(l) => {
+          setSheet(null)
+          state.setDayLimit(day, l)
+        }} options={DAY_LIMITS.map((l) => ({ value: l, label: l ?? 'Ingen', name: l ? `${l} min` : 'Ingen grænse' }))} />
       </div>
     )
   }
@@ -403,7 +421,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {sheet && 'more' in sheet && (() => {
         const hit = find(sheet.more)
         if (!hit) return null
-        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} anchor={sheet.anchor} onClose={() => setSheet(null)}>{limitPick(hit.dinner.day)}{dayActions(hit.dinner.day)}</DayMenu>
+        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} recipe={hit.dinner.main} anchor={sheet.anchor} onClose={() => setSheet(null)}>{limitPick(hit.dinner.day)}{menuActions(hit.dinner.day, hit.plan, hit.dinner.date)}</DayMenu>
       })()}
       {sheet && 'move' in sheet && (() => {
         const hit = find(sheet.move)
@@ -824,20 +842,26 @@ function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: string
   )
 }
 
-const MENU_ROOM = 270
+const MENU_ROOM = 440
 
 
-function DayMenu({ day, date, anchor, onClose, children }: { day: number; date: string; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {
+function DayMenu({ day, date, recipe, anchor, onClose, children }: { day: number; date: string; recipe: Recipe | null; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    list.current?.querySelector('button')?.focus()
+    list.current?.focus()
     return () => {
       document.querySelector<HTMLElement>(`.days > li[data-day="${day}"] .day-more`)?.focus()
     }
   }, [day])
   return (
     <Sheet onClose={onClose} label={`Mere for ${shortDate(date)}`} className="pop day-menu" style={anchor}>
-      <div ref={list} className="day-menu-list">{children}</div>
+      <div ref={list} tabIndex={-1} className="day-menu-list">
+        <div className="menu-head">
+          <div className="menu-kicker"><span>{dayHeading(date)}</span>{recipe && <CategoryBadge recipe={recipe} />}</div>
+          {recipe && <h2 lang="da">{displayName(recipe.name)}</h2>}
+        </div>
+        {children}
+      </div>
     </Sheet>
   )
 }

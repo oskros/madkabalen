@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
-import { isOptionalRow, partsText, rowTotal, type Block, type ListItem, type Row } from './shoppingLists'
+import { isOptionalRow, partsText, rowTotal, type Avatar, type Block, type ListItem, type Row } from './shoppingLists'
 import { reducedMotion } from './media'
 
 const SETTLE_MS = 1500
@@ -32,19 +32,20 @@ export function useSettleQueue(onSettled: (row: Row) => void) {
   }
 }
 
-function subText(row: Row, label: (p: ListItem) => string, who: (id: string | null) => string): string {
-  if (row.checked) return `Købt af ${who(row.parts[0].checked_by)}`
+function subText(row: Row, label: (p: ListItem) => string): string {
+  if (row.checked) return ''
   const p = row.parts[0]
   if (row.parts.length > 1 || p.plan_id !== null) return partsText(row.parts, label)
-  return who(p.added_by) === 'dig' ? '' : who(p.added_by)
+  return ''
 }
 
-export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride }: {
+export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null }: {
   row: Row
   amounts?: boolean
   sub?: string
+  slot?: boolean
+  avatar?: Avatar | null
   label: (p: ListItem) => string
-  who: (id: string | null) => string
   onSettle: (row: Row, el: HTMLElement) => void
   onUncheck: () => void
   onMenu: () => void
@@ -88,14 +89,14 @@ export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu, amounts 
   }
 
   const on = row.checked || settling
-  const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label, who)
+  const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label)
   return (
     <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}`}>
       <button
         type="button"
         role="checkbox"
         aria-checked={on}
-        className="item-tap"
+        className={`item-tap${slot ? ' with-slot' : ''}`}
         onClick={tap}
         onPointerDown={down}
         onPointerUp={up}
@@ -112,6 +113,7 @@ export function ItemRow({ row, label, who, onSettle, onUncheck, onMenu, amounts 
           {sub && <small className="row-hint">{sub}</small>}
         </span>
         {amounts && <span className="row-qty">{rowTotal(row)}</span>}
+        {slot && avatar && <span className="row-avatar" role="img" aria-label={`Tilføjet af ${avatar.name}`}>{avatar.initial}</span>}
       </button>
     </li>
   )

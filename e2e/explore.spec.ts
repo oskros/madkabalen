@@ -228,7 +228,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   await page.getByRole('button', { name: 'Fjern Vegansk' }).click()
 
   await openFilters(page)
-  await filterSheet(page).getByRole('textbox', { name: 'Søg ingrediens til ingredienser' }).fill('lak')
+  await filterSheet(page).getByRole('textbox', { name: 'Søg ingrediens, der skal være med' }).fill('lak')
   const options = filterSheet(page).locator('.add-list .add-hit')
   await expect(options.first()).toBeVisible({ timeout: 10_000 })
   const names = await options.locator('.add-name').allTextContents()
@@ -236,7 +236,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   expect(names[0].toLowerCase()).toMatch(/^lak/)
   await shot('ingrediensforslag lak')
   await filterSheet(page).getByRole('button', { name: 'Tilføj Laks', exact: true }).click()
-  await expect(filterSheet(page).getByRole('list', { name: 'Ingredienser' }).getByText('Laks')).toBeVisible()
+  await expect(filterSheet(page).getByRole('list', { name: 'Skal indeholde' }).getByText('Laks')).toBeVisible()
   await applyFilters(page)
   await results(page)
   const salmon = await cards(grid(page))

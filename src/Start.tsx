@@ -4,6 +4,7 @@ import * as api from './api'
 import { isLocal, supabase } from './supabase'
 import { NAME_MAX } from './limits'
 import { clearJoinCode, pendingJoinCode } from './invite'
+import { Segmented } from './Controls'
 
 function signInError() {
   const params = new URLSearchParams(location.search + '&' + location.hash.slice(1))
@@ -59,13 +60,17 @@ function LocalLogin() {
 
 const INVITE_ERROR = 'Koden virker ikke. Bed om en ny.'
 
+type Path = 'join' | 'create'
+
 export function Onboarding({ onDone }: { onDone: () => void }) {
+  const [path, setPath] = useState<Path>(() => (pendingJoinCode() ? 'join' : 'create'))
   const [name, setName] = useState('')
   const [code, setCode] = useState(pendingJoinCode() ?? '')
   const [error, setError] = useState<string | null>(null)
-  const act = (fn: () => Promise<void>) => async (e: React.FormEvent) => {
+  const act = (missing: string | null, fn: () => Promise<void>) => async (e: React.FormEvent) => {
     e.preventDefault()
-    setError(null)
+    setError(missing)
+    if (missing) return
     try {
       await fn()
       clearJoinCode()
@@ -81,30 +86,29 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       setError(known[err instanceof Error ? err.message : ''] ?? 'Det gik ikke. Prøv igen.')
     }
   }
-  const invited = Boolean(pendingJoinCode())
-  const join = (
-    <form className="card stack" onSubmit={act(() => api.joinHousehold(code))}>
-      <strong>{invited ? 'Du er inviteret' : 'Har du en kode?'}</strong>
-      <input className="text-input" placeholder="Invitationskode" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
-      <button className={`btn${invited ? ' primary' : ''}`} type="submit" disabled={!code.trim()}>Kom med</button>
-    </form>
-  )
-  const create = (
-    <form className="card stack" onSubmit={act(() => api.createHousehold(name.trim()))}>
-      <strong>Ny familie</strong>
-      <input className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} />
-      <button className={`btn${invited ? '' : ' primary'}`} type="submit" disabled={!name.trim()}>Opret</button>
-    </form>
-  )
+  const pick = (p: Path) => {
+    setPath(p)
+    setError(null)
+  }
   return (
-    <main className="app">
+    <main className="app onboarding">
       <Logo className="brand-logo" />
       <h1 className="brand" style={{ marginTop: 24 }}>Madplan</h1>
       <p className="brand-sub" style={{ marginTop: 8 }}>En familie deler madplan og indkøbsliste.</p>
       <div className="stack" style={{ marginTop: 28 }}>
-        {invited ? join : create}
-        {invited ? create : join}
-        {error && <p className="error">{error}</p>}
+        <Segmented label="Kom i gang" value={path} onChange={pick} options={[{ value: 'join', label: 'Har en kode' }, { value: 'create', label: 'Ny familie' }]} />
+        {path === 'join' ? (
+          <form className="card stack" onSubmit={act(code.trim() ? null : 'Skriv koden.', () => api.joinHousehold(code))} noValidate>
+            <input className="text-input" aria-label="Invitationskode" placeholder="Invitationskode" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" />
+            <button className="btn primary" type="submit">Kom med</button>
+          </form>
+        ) : (
+          <form className="card stack" onSubmit={act(name.trim() ? null : 'Skriv et navn.', () => api.createHousehold(name.trim()))} noValidate>
+            <input className="text-input" aria-label="Familiens navn" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} />
+            <button className="btn primary" type="submit">Opret</button>
+          </form>
+        )}
+        {error && <p className="error" role="alert">{error}</p>}
       </div>
     </main>
   )

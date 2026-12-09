@@ -13,6 +13,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter fra gastromad.dk og gastromand.dk.
 - Tal til Sous med mikrofonknappen i stedet for at skrive.
 - Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
+- Købt på en liste huskes åben eller lukket for hver liste.
 
 ### Ændret
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
@@ -38,6 +39,18 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
 - Sous-knappen er let hævet i stedet for at have et gult skær.
 - Infobokse er cremefarvede.
+- Varer, andre har tilføjet, viser personens forbogstav yderst til højre i stedet for en ekstra linje.
+- Købt ligger nederst i listens kort, og Ryd købte hedder Ryd.
+- Listeoversigten viser listens farve og antal; Indkøb står først med madplanens datoer.
+- På computer har listeoversigten to kolonner, og lister uden grupper er smallere.
+- Varegruppe i rækkemenuen står i to kolonner med farveprik; sjældne grupper ligger under Flere.
+- Privat/Delt, Gruppér efter, Tilbehør og Maks tid vælges på én linje.
+- Kan du ikke ændre Privat/Delt, står det som tekst med en lås.
+- Kategori under Filtre vælges med knapper som Slags ret.
+- Under Filtre hedder Ingredienser Skal indeholde.
+- Menuen ved ... viser retten øverst, og Flyt, Skub en dag og Fjern middagen står hver for sig med en forklaring.
+- Linjen Konfigurér madplan viser valgene, fx 1 veg, tilbehør efter behov.
+- Ved start vælger du Har en kode eller Ny familie, og knappen siger til, hvis noget mangler.
 - Fravalg dækker alle slags: kylling fanger kyllingebryst, svampe fanger kejserhat.
 - "Salt og peber" giver både salt og peber på indkøbslisten.
 - Frisk timian, rosmarin, oregano og merian står under frugt og grønt.

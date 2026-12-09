@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ListItem, ShoppingList } from './shoppingLists'
-import { applyBroadcast, applyChange, asksReload, cacheable, forgetLists, hasUnsent, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
+import { applyBroadcast, applyChange, asksReload, boughtOpenKey, cacheable, forgetLists, isBoughtOpen, setBoughtOpen, hasUnsent, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
 
 const list: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 1, is_default: true, private: false, deleted_at: null }
 const milk = { id: 'a', list_id: 'L', name: 'Mælk', checked_at: null, cleared_at: null } as ListItem
@@ -63,8 +63,8 @@ const memory = (entries: [string, string][]) => {
 }
 
 describe('forgetLists', () => {
-  it('removes cached household, plans, lists, member names, unsent changes and review drafts, keeps everything else', () => {
-    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-last-page:lister', '#lister']])
+  it('removes cached household, plans, lists, member names, open Købt groups, unsent changes and review drafts, keeps everything else', () => {
+    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-bought-open:h1', '["l1"]'], ['madplan-last-page:lister', '#lister']])
     forgetLists(storage)
     expect([...storage.data.keys()]).toEqual(['madplan-last-page:lister'])
   })
@@ -109,5 +109,38 @@ describe('applyBroadcast', () => {
     expect(applyBroadcast(base, null)).toBe(base)
     expect(applyBroadcast(base, { table: 'plans', type: 'INSERT', row_id: 'p', record: { id: 'p' } })).toBe(base)
     expect(applyBroadcast(base, { table: 'list_items', type: 'TRUNCATE', row_id: 'a', record: null })).toBe(base)
+  })
+})
+
+describe('Købt open state', () => {
+  const store = () => {
+    const data = new Map<string, string>()
+    return { data, getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => { data.set(k, v) } }
+  }
+  const key = boughtOpenKey('h1')
+
+  it('is closed until opened, and remembered per list', () => {
+    const s = store()
+    expect(isBoughtOpen(s, key, 'l1')).toBe(false)
+    setBoughtOpen(s, key, 'l1', true)
+    expect(isBoughtOpen(s, key, 'l1')).toBe(true)
+    expect(isBoughtOpen(s, key, 'l2')).toBe(false)
+    setBoughtOpen(s, key, 'l2', true)
+    setBoughtOpen(s, key, 'l1', false)
+    expect(isBoughtOpen(s, key, 'l1')).toBe(false)
+    expect(isBoughtOpen(s, key, 'l2')).toBe(true)
+    expect(JSON.parse(s.data.get(key)!)).toEqual(['l2'])
+  })
+
+  it('treats a damaged value as all closed', () => {
+    const s = store()
+    s.data.set(key, '{"not":"a list"}')
+    expect(isBoughtOpen(s, key, 'l1')).toBe(false)
+    setBoughtOpen(s, key, 'l1', true)
+    expect(JSON.parse(s.data.get(key)!)).toEqual(['l1'])
+  })
+
+  it('is kept per household', () => {
+    expect(boughtOpenKey('h1')).not.toBe(boughtOpenKey('h2'))
   })
 })

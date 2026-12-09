@@ -79,14 +79,6 @@
 .add-x { flex: none; color: var(--muted); }
 .add-head { margin: 18px 0 2px; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
 
-.bought-toggle {
-  display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none;
-  font: inherit; color: inherit; cursor: pointer;
-}
-.bought-toggle svg { width: 18px; height: 18px; transition: transform 160ms; }
-.bought-toggle[aria-expanded='false'] svg { transform: rotate(-90deg); }
-.section-card.bought.closed { padding-bottom: 12px; }
-.section-card.bought.closed h2 { margin-bottom: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .add-fab, .add-mark, .bought-toggle svg { transition: none; }

@@ -141,20 +141,17 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       <Sheet onClose={discard} title="Filtre" className="filter-sheet">
         <div className="field">
           <span className="field-label">Kategori</span>
-          <div className="sheet-type">
-            <div className="toggle" role="group" aria-label="Kategori">
-              {MEAL_TYPES.map((m) => (
-                <button key={m.value} aria-pressed={draft.mealType === m.value} onClick={() => setDraft((d) => d && setMealType(d, m.value))}>
-                  {m.label}
-                </button>
-              ))}
-            </div>
+          <div className="dish-filter" role="group" aria-label="Kategori">
+            {MEAL_TYPES.map((m) => (
+              <Chip key={m.value} on={draft.mealType === m.value} onClick={() => setDraft((d) => d && setMealType(d, m.value))}>
+                {m.label}
+              </Chip>
+            ))}
           </div>
         </div>
         <div className="field">
-          <span className="field-label">Ingredienser</span>
-          <IngredientSearch fitKeyboard label="Ingredienser" selected={draft.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => setDraft((d) => d && toggleIngredient(d, v, MAX_INGREDIENTS))} />
-          <p className="hint">Alle skal være med.</p>
+          <span className="field-label">Skal indeholde</span>
+          <IngredientSearch fitKeyboard label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={draft.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => setDraft((d) => d && toggleIngredient(d, v, MAX_INGREDIENTS))} />
         </div>
         {showDishes && (
           <div className="field">
