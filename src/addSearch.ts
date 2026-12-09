@@ -1,6 +1,7 @@
 import { SUBSTITUTES } from './grocery'
 import { capitalise } from './text'
 import { HOUR_MS } from './dates'
+import { parseInput, UNFILED } from './shoppingLists'
 
 export type Past = {
   id: string
@@ -36,6 +37,9 @@ export type Hit = {
 }
 
 export type Entry = string | { name: string; recipes: number; family: string | null }
+
+/** Supermarket goods that are not recipe ingredients, and drinks. `uses` ranks them on the scale of ingredient recipe counts. */
+export type ShopItem = { name: string; category: string; uses: number; aliases: string[] }
 
 export const fold = (s: string) => s.normalize('NFC').toLocaleLowerCase('da-DK').trim().replace(/\s+/g, ' ')
 export const keyOf = (i: { key: string; name: string }) => fold(i.key || i.name)
@@ -89,6 +93,45 @@ export const asHit = (k: Pick<Known, 'key' | 'name' | 'category'>): Hit => ({ id
 
 export const knownName = (name: string, family: string | null = null): Known => ({ key: fold(name), name: capitalise(name), category: 'other', family, count: 0, last: '', amounts: [] })
 
+const shopIndexCache = new WeakMap<ShopItem[], Map<string, ShopItem>>()
+function shopIndex(shop: ShopItem[]): Map<string, ShopItem> {
+  let index = shopIndexCache.get(shop)
+  if (!index) {
+    index = new Map()
+    for (const s of shop) for (const w of [s.name, ...s.aliases]) index.set(fold(w), s)
+    shopIndexCache.set(shop, index)
+  }
+  return index
+}
+
+/** The shop item a typed name is, by its name or one of its aliases ("WC-papir", "bleer str 4"). */
+export const shopItemOf = (text: string, shop: ShopItem[]): ShopItem | null => shopIndex(shop).get(fold(text)) ?? null
+
+/** A whole name that is a shop alias keeps its number: in "bleer str 4" the 4 is a size, not four packs. */
+export function readTyped(text: string, shop: ShopItem[], amounts: boolean): { name: string; qty: number | null; unit: string | null } {
+  if (amounts && !shopItemOf(text, shop)) return parseInput(text)
+  return { name: capitalise(text.trim().replace(/\s+/g, ' ')), qty: null, unit: null }
+}
+
+/** Categories a household chose by hand, by list key; `mine` holds a person's choices for their private lists. */
+export type Learned = { household: Record<string, string>; mine: Record<string, string> }
+
+const UNDECIDED = new Set(['other', UNFILED])
+
+/**
+ * Where a new line goes: the household's own earlier choice, then the shop catalogue, then where the same thing went
+ * before, then the picked suggestion. `other` lets the database decide from the ingredient catalogue.
+ */
+export function placeOf(name: string, picked: { key: string; category: string } | undefined, shop: ShopItem[], learned: Learned, isPrivate: boolean, history: { key: string; category: string }[]): { key: string; category: string } {
+  const item = picked ? shop.find((s) => s.name === picked.key) ?? null : shopItemOf(name, shop)
+  const key = picked?.key ?? item?.name ?? ''
+  const look = key || fold(name)
+  const chosen = (isPrivate ? learned.mine[look] : undefined) ?? learned.household[look]
+  const before = history.find((h) => h.key === look)?.category
+  const category = [chosen, item?.category, before, picked?.category].find((c) => c && !UNDECIDED.has(c)) ?? 'other'
+  return { key, category }
+}
+
 export const hold = { onMouseDown: (e: { preventDefault: () => void }) => e.preventDefault() }
 
 const entryOf = (c: Entry) => (typeof c === 'string' ? { name: c, recipes: 0, family: null } : c)
@@ -115,26 +158,33 @@ function prepare(catalog: Entry[]): Prepared {
   return p
 }
 
-export function rank(q: string, known: Known[], catalog: Entry[]): Known[] {
+export function rank(q: string, known: Known[], catalog: Entry[], shop: ShopItem[] = []): Known[] {
   const f = fold(q)
   if (!f) return []
   const { list, recipes } = prepare(catalog)
+  const goods = new Map(shop.map((s) => [s.name, s]))
   const seen = new Set(known.map((k) => k.key))
   const out: { k: Known; t: number }[] = []
-  const consider = (k: Known) => {
-    const t = Math.min(...[tier(k.name, f), tier(k.key, f)].map((t) => (t < 0 ? 9 : t)))
+  const best = (words: string[]) => Math.min(9, ...words.map((w) => tier(w, f)).filter((t) => t >= 0))
+  const consider = (k: Known, aliases: string[] = []) => {
+    const t = Math.min(best([k.name, k.key]), best(aliases) + 1)
     if (t < 9) out.push({ k, t })
   }
-  known.forEach(consider)
+  known.forEach((k) => consider(k, goods.get(k.key)?.aliases))
+  for (const s of shop) {
+    if (seen.has(s.name)) continue
+    seen.add(s.name)
+    consider({ ...knownName(s.name), category: s.category }, s.aliases)
+  }
   for (const k of list) if (!seen.has(k.key) && k.key.includes(f)) consider(k)
-  const used = (k: Known) => recipes.get(k.key) ?? 0
+  const used = (k: Known) => goods.get(k.key)?.uses ?? recipes.get(k.key) ?? 0
   return out
     .sort((a, b) => a.t - b.t || b.k.count - a.k.count || b.k.last.localeCompare(a.k.last) || used(b.k) - used(a.k) || (a.k.key < b.k.key ? -1 : a.k.key > b.k.key ? 1 : 0))
     .map((x) => x.k)
 }
 
-export function matches(q: string, known: Known[], catalog: Entry[], typedQty: boolean, max = 8): { hits: Hit[]; best: Known | null } {
-  const ranked = rank(q, known, catalog)
+export function matches(q: string, known: Known[], catalog: Entry[], typedQty: boolean, max = 8, shop: ShopItem[] = []): { hits: Hit[]; best: Known | null } {
+  const ranked = rank(q, known, catalog, shop)
   const hits: Hit[] = []
   ranked.forEach((k, i) => {
     hits.push(asHit(k))

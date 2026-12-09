@@ -168,6 +168,37 @@ test('browser back closes a sheet or Sous before leaving the page', async ({ pag
   await shot('back to previous tab')
 })
 
+test('on phone and tablet the Sous tab opens and closes the chat, and another tab closes it', async ({ page, openApp, shot }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 1024, 'from 1024px Sous is the round button, covered by the desktop specs')
+  await openApp()
+  await tab(page, 'Opskrifter').click()
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+  const sousTab = page.locator('nav.tabs').getByRole('button', { name: 'Spørg Sous', exact: true })
+  const sous = page.getByRole('dialog', { name: 'Sous' })
+
+  await sousTab.click()
+  await expect(sous).toBeVisible()
+  await expect(sousTab).toHaveAttribute('aria-expanded', 'true')
+  await expect(sousTab).toContainText('Luk')
+  await expect(tabs(page)).toBeVisible()
+  await shot('Sous window open over the tab bar')
+  await sousTab.click()
+  await expect(sous).toBeHidden()
+  await expect(sousTab).toHaveAttribute('aria-expanded', 'false')
+  await expect(sousTab).toContainText('Sous')
+  await expect(sousTab).toBeFocused()
+
+  await sousTab.click()
+  await expect(sous).toBeVisible()
+  await tab(page, 'Lister').click()
+  await expect(sous).toBeHidden()
+  await expect(tab(page, 'Lister')).toHaveAttribute('aria-current', 'page')
+  await shot('another tab closed Sous')
+  await page.goBack()
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+  await expect(sous).toBeHidden()
+})
+
 test('keyboard alone moves between tabs and closes sheets with Escape', async ({ page, openApp, shot }) => {
   await openApp()
   await page.locator('body').click({ position: { x: 1, y: 1 } })

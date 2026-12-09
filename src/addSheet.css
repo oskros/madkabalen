@@ -62,6 +62,7 @@
 }
 .add-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .add-amount { color: var(--muted); }
+.add-tag { flex: none; margin-left: auto; color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; }
 .add-row.typed .add-name { font-weight: 600; }
 .add-mark {
   flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;

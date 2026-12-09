@@ -113,6 +113,15 @@ html.pull-scope { overscroll-behavior-y: contain; }
   font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 1;
 }
 .item-row.done .row-avatar { opacity: 0.6; }
+.item-row.with-end { display: flex; align-items: center; gap: 8px; }
+.item-row.with-end .item-tap { flex: 1; min-width: 0; }
+.row + .row.with-end { border-top: 1px solid var(--line); }
+.row + .row.with-end .item-tap { border-top: 0; }
+.row-more { flex: none; color: var(--muted); }
+@media (hover: hover) {
+  .row-more { opacity: 0; transition: opacity var(--t-fast); }
+  .item-row:hover .row-more, .row-more:focus-visible { opacity: 1; }
+}
 .row + .row .item-tap { border-top: 1px solid var(--line); }
 .item-text { min-width: 0; }
 .item-text .row-name { display: block; }
