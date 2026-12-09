@@ -3,6 +3,7 @@ import { signIn } from './accounts'
 import { ORIGIN, type TestUser } from './env'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
+import { findSelf, openCards, openCreate } from './plans'
 
 export async function farExpirySession(user: TestUser) {
   const { storage } = await signIn(user)
@@ -134,8 +135,7 @@ export async function applyFilters(page: Page) {
 
 export async function makeReadyPlan(page: Page, dishes: readonly string[]) {
   await goTab(page, 'Madplan')
-  await page.getByRole('button', { name: /^Ny madplan/ }).first().click()
-  const create = page.getByRole('dialog', { name: 'Ny madplan' })
+  const create = await openCreate(page)
   const days = create.getByRole('group', { name: 'Dage i madplanen' }).getByRole('button')
   await expect(days.first()).toBeVisible()
   const pressed = await days.evaluateAll((els) => els.findIndex((e) => e.getAttribute('aria-pressed') === 'true'))
@@ -144,10 +144,9 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[]) {
   await create.getByRole('button', { name: 'Lav madplan' }).click()
   await expect(create).toBeHidden()
 
-  const finders = page.getByRole('button', { name: /^Find en ret til / })
-  await expect(finders).toHaveCount(dishes.length, { timeout: 20_000 })
+  await expect(openCards(page)).toHaveCount(dishes.length, { timeout: 20_000 })
   for (let i = 0; i < dishes.length; i++) {
-    await finders.nth(i).click()
+    await findSelf(page, openCards(page).nth(i))
     await page.getByPlaceholder('Søg opskrifter').fill(dishes[i])
     await recipeCard(page, dishes[i]).click()
     await page.getByRole('button', { name: /^Brug til / }).click()
@@ -167,8 +166,7 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[]) {
 
 export async function draftPlan(page: Page, evenings: number, configure?: (create: Locator) => Promise<void>) {
   await goTab(page, 'Madplan')
-  await page.getByRole('button', { name: /^Ny madplan/ }).first().click()
-  const create = page.getByRole('dialog', { name: 'Ny madplan' })
+  const create = await openCreate(page)
   const days = create.getByRole('group', { name: 'Dage i madplanen' }).getByRole('button')
   await expect(days.first()).toBeVisible()
   const pressed = await days.evaluateAll((els) => els.findIndex((e) => e.getAttribute('aria-pressed') === 'true'))

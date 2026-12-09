@@ -102,7 +102,6 @@ export type Card = {
   side: string | null
   sideMinutes: number | null
   kept: boolean | null
-  past: boolean
   tonight: boolean
   prep: string | null
   empty: string | null
@@ -110,6 +109,29 @@ export type Card = {
 
 export const dayCards = (page: Page) => page.locator('section.plan-group .days > li[data-date]')
 export const cardOn = (page: Page, date: string) => page.locator(`section.plan-group .days > li[data-date="${date}"]`)
+
+/** A draft card's "⋯" menu, which holds Behold, Find selv, Maks tid, Flyt, Skub en dag and Fjern middagen. */
+export async function dayMenu(page: Page, card: Locator): Promise<Locator> {
+  await card.getByRole('button', { name: /^Mere for / }).click()
+  const menu = page.getByRole('dialog', { name: /^Mere for / })
+  await expect(menu).toBeVisible()
+  return menu
+}
+
+export async function toggleKeep(page: Page, card: Locator) {
+  const menu = await dayMenu(page, card)
+  await menu.getByRole('button', { name: /^Behold/ }).click()
+  await expect(menu).toBeHidden()
+}
+
+export async function findSelf(page: Page, card: Locator) {
+  await (await dayMenu(page, card)).getByRole('button', { name: /^Find selv/ }).click()
+}
+
+export const keptTag = (card: Locator) => card.getByText('Beholdt', { exact: true })
+
+/** Draft cards that can still change, in date order. */
+export const openCards = (page: Page) => page.locator('section.plan-group .days > li.day:has(.day-more)')
 
 export async function readCards(page: Page): Promise<Card[]> {
   return dayCards(page).evaluateAll((lis) => lis.map((li) => {
@@ -119,7 +141,6 @@ export async function readCards(page: Page): Promise<Card[]> {
       const t = text(sel)
       return t ? Number(t.replace(/\D+/g, '')) : null
     }
-    const keep = el.querySelector('.day-actions button[aria-pressed]')
     const sideName = el.querySelector('button.side')
     return {
       date: el.dataset.date!,
@@ -132,8 +153,7 @@ export async function readCards(page: Page): Promise<Card[]> {
       dietNote: text('.diet-note'),
       side: sideName ? (sideName.textContent ?? '').replace(/^Tilbehør/, '').trim() : null,
       sideMinutes: mins('.side-row .dish-meta .time'),
-      kept: keep ? keep.getAttribute('aria-pressed') === 'true' : null,
-      past: el.classList.contains('past'),
+      kept: el.querySelector('.day-actions') ? Boolean(el.querySelector('.kept-tag')) : null,
       tonight: el.classList.contains('tonight'),
       prep: el.querySelector('.pre-prep-mark')?.getAttribute('aria-label') ?? null,
       empty: text('.empty-day'),
@@ -175,6 +195,9 @@ export const createSheet = (page: Page) => page.getByRole('dialog', { name: 'Ny 
 
 export async function openCreate(page: Page): Promise<Locator> {
   const button = page.getByRole('button', { name: /^Ny madplan( fra .+)?$/ })
+  const overview = page.getByRole('button', { name: 'Madplaner', exact: true })
+  await expect(button.or(overview).first()).toBeVisible({ timeout: 15_000 })
+  if (!(await button.first().isVisible())) await overview.click()
   await button.first().click()
   const sheet = createSheet(page)
   await expect(sheet).toBeVisible()

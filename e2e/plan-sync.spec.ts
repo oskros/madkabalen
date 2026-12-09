@@ -1,7 +1,7 @@
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { addDays, cardOn, copenhagenAt, copenhagenToday, createPlan, dishName, noonToday, settled, shortDate, tab, waitForDinners } from './plans'
+import { addDays, cardOn, copenhagenAt, copenhagenToday, createPlan, dishName, keptTag, noonToday, settled, shortDate, tab, toggleKeep, waitForDinners } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
@@ -33,8 +33,8 @@ test('C18 a plan made and edited by one member shows up live for the other', asy
   await expect(cardOn(second, day).locator('button.dish')).toHaveText(now, { timeout: 15_000 })
   await shotSecond('byttet live')
 
-  await cardOn(page, today).getByRole('button', { name: `Behold ${shortDate(today)}`, exact: true }).click()
-  await expect(cardOn(second, today).getByRole('button', { name: `Behold ikke ${shortDate(today)}`, exact: true })).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 })
+  await toggleKeep(page, cardOn(page, today))
+  await expect(keptTag(cardOn(second, today))).toBeVisible({ timeout: 15_000 })
   await shot('e2e-1 efter aendringer')
 })
 

@@ -48,10 +48,10 @@ export type PlanView =
   | { kind: 'missing' }
 
 /**
- * An overview is only worth a step when there is more than one plan to choose from, counting past plans.
+ * The app opens on the current plan, with the overview one step back, also when there is only one plan.
  * `past` is the asked plan when it is not an open one: undefined while it loads, null when it is gone.
  */
-export function planView(open: Plan[], param: string | undefined, loaded: boolean, today: string, hasPast: boolean | null, past?: Plan | null): PlanView {
+export function planView(open: Plan[], param: string | undefined, loaded: boolean, today: string, past?: Plan | null): PlanView {
   if (!loaded) return { kind: 'loading' }
   const asked = param === undefined || param === OVERVIEW_PARAM ? undefined : open.find((p) => p.id === param)
   if (param !== undefined && param !== OVERVIEW_PARAM && !asked) {
@@ -60,12 +60,10 @@ export function planView(open: Plan[], param: string | undefined, loaded: boolea
     return { kind: 'missing' }
   }
   if (!open.length) return { kind: 'empty' }
-  if (open.length === 1 && hasPast === null) return { kind: 'loading' }
-  const overview = open.length > 1 || hasPast === true
+  if (param === OVERVIEW_PARAM) return { kind: 'overview' }
+  if (asked) return { kind: 'plan', plan: asked, back: true, redirect: false }
   const current = currentPlan(open, today)!
-  if (asked) return { kind: 'plan', plan: asked, back: overview, redirect: false }
-  if (param === OVERVIEW_PARAM) return overview ? { kind: 'overview' } : { kind: 'plan', plan: current, back: false, redirect: false }
-  return { kind: 'plan', plan: current, back: overview, redirect: overview && Boolean(current.id) }
+  return { kind: 'plan', plan: current, back: true, redirect: Boolean(current.id) }
 }
 
 export type OverviewDay = { day: number; date: string; dish: string | null; cat: Category; today: boolean; past: boolean }
