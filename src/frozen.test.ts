@@ -72,8 +72,8 @@ describe('frozen fish on the list', () => {
   const lines = [line('a', '4 laksefileter', 'laks'), line('a', '2 løg', 'løg', 'vegetable')]
   const items = buildList(lines, 4, new Map([['a', 1]]))
   const dishOf = new Map([[1, 'Ovnbagt laks']])
-  const frozen = planLines('P', items, dishOf, new Map(), new Set(['laks']))
-  const fresh = planLines('P', items, dishOf, new Map())
+  const frozen = planLines('P', items, dishOf, new Map(), '2026-12-07', new Set(['laks']))
+  const fresh = planLines('P', items, dishOf, new Map(), '2026-12-07')
   const row = (l: (typeof frozen)[number], over: Partial<ListItem> = {}): ListItem => ({
     id: crypto.randomUUID(), list_id: 'L', name: l.name, qty: l.qty, unit: l.unit, amount_text: l.amount_text, note: l.note, key: l.key,
     category: l.category, position: 0, checked_at: null, checked_by: null, added_by: null, created_at: '2026-12-06T10:00:00Z',
