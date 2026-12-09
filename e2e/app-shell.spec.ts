@@ -50,7 +50,8 @@ test('tab bar marks the open tab and shows names and brand on desktop', async ({
   if (wide) {
     await expect(labels.first()).toBeVisible()
     await expect(brand).toBeVisible()
-    await expect(brand).toContainText('Madplan')
+    await expect(brand).toHaveAccessibleName('Madplan')
+    await expect(brand).toHaveText('')
   }
   const box = await page.locator('.bar').boundingBox()
   const vp = page.viewportSize()!

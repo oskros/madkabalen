@@ -19,9 +19,8 @@ export function TabBar({ current, onSous }: { current: Tab; onSous?: () => void 
   ))
   return (
     <div className="bar">
-      <div className="bar-brand">
+      <div className="bar-brand" role="img" aria-label="Madplan">
         <Logo />
-        <span>Madplan</span>
       </div>
       <nav className="tabs" aria-label="Hovedmenu">
         {links.slice(0, 2)}

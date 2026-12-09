@@ -288,12 +288,8 @@ textarea { min-height: 96px; resize: vertical; }
     display: flex; flex-direction: column; gap: 24px;
     padding: calc(env(safe-area-inset-top) + 22px) 14px 22px; box-shadow: none;
   }
-  .bar-brand {
-    --logo-ink: var(--bar-ink); --logo-accent: var(--bar-active);
-    display: flex; align-items: center; gap: 10px; padding: 0 10px; color: var(--bar-ink);
-    font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.03em;
-  }
-  .bar-brand .logo { width: 34px; height: 34px; }
+  .bar-brand { --logo-ink: var(--bar-ink); --logo-accent: var(--bar-active); display: flex; padding: 0 12px; }
+  .bar-brand .logo { width: 36px; height: 36px; }
   .tabs, .tabs:has(.sous-tab) { display: flex; flex-direction: column; gap: 2px; max-width: none; margin: 0; }
   .tab { flex-direction: row; gap: 12px; padding: 10px 12px; border-radius: var(--radius-s); }
   .tab svg { width: 20px; height: 20px; }
