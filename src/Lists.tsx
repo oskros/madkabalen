@@ -5,7 +5,7 @@ import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { Check, Down, Lock, More, Plus } from './icons'
 import {
-  isPending, blocks, buildRows, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
+  isPending, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
@@ -129,7 +129,7 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
   const slot = !!list && hasAvatarSlot(list, state.me, state.names)
   const rowProps = (r: Row) => ({
     row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null,
-    onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }),
+    onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide,
   })
   const boughtPart = (where: string) => bought.length > 0 && (
     <section className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
@@ -339,8 +339,11 @@ export function Lists({ state, open, freezer }: { state: ListsState; open?: stri
           label={label}
           onClose={() => setSheet(null)}
           onCategory={(c) => {
-            actions.setCategory(sheet.row, c)
+            const row = sheet.row
+            const before = row.category
+            actions.setCategory(row, c)
             setSheet(null)
+            showToast({ text: `Husket under ${groupOf(c).label}.`, undo: () => actions.setCategory(row, before), names: [], parts: [] })
           }}
           onRemove={() => {
             actions.remove(sheet.row)

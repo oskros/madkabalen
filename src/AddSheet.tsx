@@ -1,11 +1,11 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { asHit, fold, historyFor, hold, keyOf, knownName, matches, related, summarise, tier, type Entry, type Hit } from './addSearch'
+import { asHit, fold, historyFor, hold, keyOf, knownName, matches, readTyped, related, summarise, tier, type Entry, type Hit, type ShopItem } from './addSearch'
 import { AddRow } from './AddRow'
-import { useCatalog } from './catalog'
+import { useCatalog, useShopCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
-import { kindRules, onList, sameKindLists, parseInput, type ListItem, type ListKind } from './shoppingLists'
+import { groupOf, kindRules, onList, sameKindLists, type ListItem, type ListKind } from './shoppingLists'
 import { formatAmount } from './text'
 import { Toast, useTimedValue } from './Toast'
 import { BackCloses } from './Sheet'
@@ -17,6 +17,8 @@ type Undo = { text: string; run: () => void }
 type Shown = { hits: Hit[]; related: Hit[]; often: boolean }
 
 const NO_CATALOG: Entry[] = []
+const NO_SHOP: ShopItem[] = []
+const UNSHOWN = new Set(['other', 'unfiled'])
 
 function useAdd(state: ListsState, listId: string, initial: string, kind: ListKind) {
   const rules = kindRules(kind)
@@ -25,6 +27,8 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
   const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
   const fullCatalog = useCatalog()
   const catalog = rules.grocery ? fullCatalog : NO_CATALOG
+  const fullShop = useShopCatalog()
+  const shop = rules.grocery ? fullShop : NO_SHOP
   const [extra, setExtra] = useState<{ q: string; names: string[] }>({ q: '', names: [] })
   const [undo, flash, clearUndo] = useTimedValue<Undo>()
 
@@ -41,7 +45,7 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
     return next
   })
 
-  const parsed = rules.amounts ? parseInput(text) : { name: text.trim(), qty: null, unit: null }
+  const parsed = readTyped(text, shop, rules.amounts)
   const q = fold(parsed.name)
   useEffect(() => {
     if (q.length < 2 || !rules.grocery) return
@@ -68,10 +72,10 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
       const often = [...known].filter((k) => k.count > 1).sort((a, b) => b.count - a.count || b.last.localeCompare(a.last)).slice(0, 8)
       return { hits: often.map(asHit), related: [], often: true }
     }
-    const { hits, best } = matches(q, known, catalog, parsed.qty !== null || !rules.amounts)
+    const { hits, best } = matches(q, known, catalog, parsed.qty !== null || !rules.amounts, 8, shop)
     const rel = best ? related(best, known, catalog, pool, new Set(hits.map((h) => h.key))) : []
     return { hits, related: rel, often: false }
-  }, [q, known, catalog, pool, parsed.qty, rules.amounts])
+  }, [q, known, catalog, pool, parsed.qty, rules.amounts, shop])
   const live = useMemo((): Shown => {
     if (!rules.grocery || extra.q !== q || local.often) return local
     const taken = new Set([...local.hits, ...local.related].map((h) => h.key))
@@ -124,7 +128,7 @@ function Results({ add }: { add: AddState }) {
     const on = isOn(h)
     const amount = formatAmount(h.qty, h.unit)
     return (
-      <AddRow key={h.id} on={on} fresh={isFresh(h)} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}
+      <AddRow key={h.id} on={on} fresh={isFresh(h)} tag={UNSHOWN.has(h.category) ? undefined : groupOf(h.category).label} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}
         after={on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${h.name}`} onClick={() => tapHit(h)}><Close /></button>}>
         {h.name}{amount && <span className="add-amount">, {amount}</span>}
       </AddRow>

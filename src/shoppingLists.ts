@@ -111,7 +111,7 @@ export function listGrouping(list: Pick<ShoppingList, 'group_by' | 'is_default'>
 
 /** `rare` groups are seldom picked by hand, so the row menu folds them under Flere. */
 export type StoreGroup = { id: string; label: string; categories: string[]; tone?: Tone; rare?: true }
-export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry'
+export type Tone = 'produce' | 'meat' | 'dairy' | 'pantry' | 'frost' | 'house' | 'care' | 'kids' | 'staple'
 
 export const STORE_GROUPS: StoreGroup[] = [
   { id: 'produce', label: 'Frugt og grønt', categories: ['vegetable', 'fruit'], tone: 'produce' },
@@ -122,19 +122,22 @@ export const STORE_GROUPS: StoreGroup[] = [
   { id: 'dairy', label: 'Mejeri og æg', categories: ['dairy', 'egg'], tone: 'dairy' },
   { id: 'frozen', label: 'Frost', categories: ['frozen'], tone: 'dairy' },
   { id: 'pantry', label: 'Kolonial', categories: ['grain', 'legume', 'nut', 'preserved', 'spice', 'oil', 'other'], tone: 'pantry' },
-  { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'] },
-  { id: 'household', label: 'Husholdning', categories: ['household'] },
-  { id: 'personal', label: 'Personlig pleje', categories: ['personal'] },
-  { id: 'kids', label: 'Baby og børn', categories: ['kids'], rare: true },
+  { id: 'drinks', label: 'Drikkevarer', categories: ['drinks'], tone: 'frost' },
+  { id: 'household', label: 'Husholdning', categories: ['household', 'equipment'], tone: 'house' },
+  { id: 'personal', label: 'Personlig pleje', categories: ['personal'], tone: 'care' },
+  { id: 'kids', label: 'Baby og børn', categories: ['kids'], tone: 'kids', rare: true },
   { id: 'tools', label: 'Byggemarked', categories: ['tools'], rare: true },
+  { id: 'unfiled', label: 'Andet', categories: ['unfiled'], tone: 'staple' },
 ]
+
+export const UNFILED = 'unfiled'
 
 export function groupOf(category: string): StoreGroup {
   return STORE_GROUPS.find((g) => g.categories.includes(category)) ?? STORE_GROUPS.find((g) => g.id === 'pantry')!
 }
 
 export function groupChoices(current: StoreGroup): { shown: StoreGroup[]; more: StoreGroup[] } {
-  const rest = STORE_GROUPS.filter((g) => g.id !== current.id)
+  const rest = STORE_GROUPS.filter((g) => g.id !== current.id && g.id !== UNFILED)
   return { shown: [current, ...rest.filter((g) => !g.rare)], more: rest.filter((g) => g.rare) }
 }
 
@@ -292,16 +295,14 @@ export function rowTotal(row: Row): string {
 
 export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string> }
 
-// Outside groceries an item nobody filed is not a pantry staple, so it gets its own card instead of landing in Kolonial.
+// Outside groceries the default category means nobody filed it, so it is not a pantry staple either.
+const sectionOf = (r: Row, grocery: boolean) => groupOf(!grocery && r.category === 'other' ? UNFILED : r.category)
+
 export function sections(rows: Row[], grocery = true): Section[] {
   const open = rows.filter((r) => !r.checked)
-  const unfiled = grocery ? [] : open.filter((r) => r.category === 'other')
-  const rest = open.filter((r) => !unfiled.includes(r))
-  const out: Section[] = STORE_GROUPS
-    .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: rest.filter((r) => groupOf(r.category).id === g.id).sort(byName) }))
+  return STORE_GROUPS
+    .map((g) => ({ id: g.id, label: g.label, tone: g.tone, rows: open.filter((r) => sectionOf(r, grocery).id === g.id).sort(byName) }))
     .filter((s) => s.rows.length > 0)
-  if (unfiled.length) out.push({ id: 'unfiled', label: 'Andet', rows: unfiled.sort(byName) })
-  return out
 }
 
 function byName(a: Row, b: Row) {
