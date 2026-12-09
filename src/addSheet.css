@@ -84,4 +84,4 @@
   .add-fab, .add-mark, .bought-toggle svg { transition: none; }
   .add-sheet > *, .add-row.fresh .add-mark { animation: none; }
 }
-@media (max-width: 759px) { .lists-grid { padding-bottom: 96px; } }
+.app:has(.add-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 92px + 52px + 24px); }
