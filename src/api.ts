@@ -18,7 +18,7 @@ import { currentConversation, EXCLUDE_MAX, isPlanChange, rowIds, SIDE_MAX_MINUTE
 export type { Budget }
 export { isPlanChange }
 
-export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string; max_minutes: DayLimit }
+export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string; max_minutes: DayLimit; store_order: StoreOrder }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the ingredient keys of the meat and fish the household takes from its own freezer for this plan. */
@@ -27,6 +27,7 @@ export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 import type { ShopItem } from './addSearch'
+import { cleanOrder, type StoreOrder } from './shoppingLists'
 
 export function check<T>(res: { data: T; error: { message: string; code?: string } | null }): NonNullable<T> {
   if (res.error) throw new DbError(res.error.message, res.error.code)
@@ -34,8 +35,8 @@ export function check<T>(res: { data: T; error: { message: string; code?: string
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time, max_minutes').limit(1))
-  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? DINNER_DEFAULT).slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights) } : null
+  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time, max_minutes, store_order').limit(1))
+  return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? DINNER_DEFAULT).slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights), store_order: cleanOrder(rows[0].store_order) } : null
 }
 
 export async function householdMembers(): Promise<Member[]> {
@@ -62,7 +63,7 @@ export async function newInviteCode(): Promise<string> {
   return check(await supabase.rpc('new_invite_code'))
 }
 
-export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid_groups' | 'avoid' | 'allergies' | 'source_weights' | 'frozen_fish' | 'dinner_time' | 'max_minutes'>>) {
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid_groups' | 'avoid' | 'allergies' | 'source_weights' | 'frozen_fish' | 'dinner_time' | 'max_minutes' | 'store_order'>>) {
   check(await supabase.from('households').update(patch).eq('id', id))
 }
 

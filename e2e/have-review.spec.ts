@@ -102,7 +102,7 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   await expect(steps.nth(1)).toHaveAttribute('aria-current', 'step')
   const fresh = await stageItems(page)
   all.push(...fresh)
-  expect([...new Set(fresh.map((i) => i.group))]).toEqual(expect.arrayContaining(['Grønt', 'Mejeri og æg']))
+  expect([...new Set(fresh.map((i) => i.group))]).toEqual(expect.arrayContaining(['Grønt', 'Køl']))
   for (const name of ['Gulerødder', 'Løg', 'Avocado', 'Mælk', 'Creme fraiche', 'Mozzarella']) expect(fresh.map((i) => i.name)).toContain(name)
   await expect(item(page, 'Smør')).toHaveAttribute('aria-pressed', 'true')
   await expect(item(page, 'Gulerødder')).toHaveAttribute('aria-pressed', 'false')

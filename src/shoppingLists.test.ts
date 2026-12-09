@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, groupChoices, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
+import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { listItem } from './testFixtures'
 
 const item = listItem
@@ -459,7 +459,7 @@ describe('openSections', () => {
   it('files unfiled items on non-grocery lists under Andet instead of Kolonial', () => {
     const rows = buildRows([item({ name: 'Maling', key: 'maling', category: 'other' }), item({ name: 'Skruer', key: 'skruer', category: 'tools' })], true)
     expect(openSections(rows, 'varegruppe', false).map((s) => s.label)).toEqual(['Byggemarked', 'Andet'])
-    expect(openSections(rows, 'varegruppe', true).map((s) => s.label)).toEqual(['Kolonial', 'Byggemarked'])
+    expect(openSections(rows, 'varegruppe', true).map((s) => s.label)).toEqual(['Kolonial', 'Husholdning og pleje'])
   })
 
   it('keeps items in their own order without grouping', () => {
@@ -500,19 +500,59 @@ describe('avatars', () => {
   })
 })
 
-describe('groupChoices', () => {
-  const by = (id: string) => STORE_GROUPS.find((g) => g.id === id)!
+describe('zones', () => {
+  const ids = (zones: { id: string }[]) => zones.map((g) => g.id)
 
-  it('puts the current group first and folds the rare ones away', () => {
-    const { shown, more } = groupChoices(by('frozen'))
-    expect(shown[0].id).toBe('frozen')
-    expect(shown.map((g) => g.id)).not.toContain('tools')
-    expect(more.map((g) => g.id)).toEqual(['kids', 'tools'])
+  it('offers the zones in the household order, without Andet', () => {
+    expect(ids(groupChoices())).toEqual(['produce', 'bread', 'pantry', 'meat', 'chilled', 'frozen', 'drinks', 'household'])
+    expect(ids(groupChoices(true, { meat: 0, produce: 1 }))[0]).toBe('meat')
   })
 
-  it('shows a rare group first when it is the current one', () => {
-    const { shown, more } = groupChoices(by('tools'))
-    expect(shown[0].id).toBe('tools')
-    expect(more.map((g) => g.id)).toEqual(['kids'])
+  it('keeps a category already in the chosen zone and otherwise gives the zone its own', () => {
+    const chilled = STORE_GROUPS.find((g) => g.id === 'chilled')!
+    expect(movedCategory('cheese', chilled)).toBe('cheese')
+    expect(movedCategory('grain', chilled)).toBe('dairy')
+    expect(movedCategory('tools', STORE_GROUPS.find((g) => g.id === 'household')!)).toBe('tools')
+    expect(movedCategory('kids', STORE_GROUPS.find((g) => g.id === 'pantry')!)).toBe('grain')
+  })
+
+  it('orders zones by the household ranks, falling back to the default for unknown or missing ids, Andet last', () => {
+    expect(ids(zoneOrder())).toEqual(ids(STORE_GROUPS))
+    const order = { household: 0, drinks: 1, produce: 2, gone: 3, unfiled: -5 }
+    expect(ids(zoneOrder(order))).toEqual(['household', 'drinks', 'bread', 'produce', 'pantry', 'meat', 'chilled', 'frozen', 'unfiled'])
+    expect(ids(zoneOrder(cleanOrder({ meat: 'x', frozen: 0 })))[0]).toBe('frozen')
+    expect(cleanOrder(['meat'])).toEqual({})
+    expect(cleanOrder(null)).toEqual({})
+  })
+
+  it('round-trips an arranged order and knows the default', () => {
+    const arranged = [...movableZones()].reverse()
+    expect(ids(movableZones(orderOf(arranged)))).toEqual(ids(arranged))
+    expect(isDefaultOrder({})).toBe(true)
+    expect(isDefaultOrder(orderOf(movableZones()))).toBe(true)
+    expect(isDefaultOrder(orderOf(arranged))).toBe(false)
+  })
+
+  it('sorts Køl by shelf: dairy, eggs, cheese, then cold cuts, each by name', () => {
+    const rows = buildRows([
+      item({ id: '1', name: 'Rullepølse', key: 'rullepølse', category: 'chilled', plan_id: null }),
+      item({ id: '2', name: 'Cheddar', key: 'cheddar', category: 'cheese', plan_id: null }),
+      item({ id: '3', name: 'Æg', key: 'æg', category: 'egg', plan_id: null }),
+      item({ id: '4', name: 'Smør', key: 'smør', category: 'dairy', plan_id: null }),
+      item({ id: '5', name: 'Mælk', key: 'mælk', category: 'dairy', plan_id: null }),
+    ], true)
+    const [kol] = sections(rows)
+    expect(kol.label).toBe('Køl')
+    expect(kol.rows.map((r) => r.name)).toEqual(['Mælk', 'Smør', 'Æg', 'Cheddar', 'Rullepølse'])
+    expect(blocks(kol.rows).map((b) => (b.kind === 'row' ? b.row.name : b.label))).toEqual(['Mælk', 'Smør', 'Æg', 'Cheddar', 'Rullepølse'])
+  })
+
+  it('lays sections out in the household order', () => {
+    const rows = buildRows([
+      item({ id: '1', name: 'Mælk', key: 'mælk', category: 'dairy', plan_id: null }),
+      item({ id: '2', name: 'Løg', key: 'løg', category: 'vegetable', plan_id: null }),
+      item({ id: '3', name: 'Lego', key: 'lego', category: 'unfiled', plan_id: null }),
+    ], true)
+    expect(openSections(rows, 'varegruppe', true, [], { chilled: 0 }).map((s) => s.label)).toEqual(['Køl', 'Frugt og grønt', 'Andet'])
   })
 })

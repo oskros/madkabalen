@@ -6,7 +6,7 @@ export type { Tab }
 
 export type Route = { tab: Tab; list?: string; plan?: string; section?: SettingsSection; day?: DayLink; replace?: string }
 
-export const SETTINGS_SECTIONS = ['familie', 'madplan', 'paamindelser', 'appen'] as const
+export const SETTINGS_SECTIONS = ['familie', 'madplan', 'lister', 'paamindelser', 'appen'] as const
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
 export const settingsHash = (section?: SettingsSection) => (section ? `#indstillinger/${section}` : '#indstillinger')
 
