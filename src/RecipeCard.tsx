@@ -2,13 +2,13 @@ import { CategoryTile } from './CategoryBadge'
 import { CATEGORY_LABEL, proteinsOf } from './category'
 import { MEAL_LABEL } from './exploreFilters'
 import { PrepChip } from './PrepChip'
-import { displayName, host, minutes, prePrepText, prepLabel } from './recipeText'
+import { ahead, displayName, host, minutes, prePrepText } from './recipeText'
 import { Star } from './Stars'
 import type { Recipe } from './types'
 
 export function RecipeCard({ recipe: r, showType, onOpen }: { recipe: Recipe; showType: boolean; onOpen: (r: Recipe) => void }) {
   const prepText = prePrepText(r.pre_prep_minutes)
-  const prep = prepText && { label: prepLabel(r.pre_prep_minutes)!, text: prepText }
+  const prep = prepText && { kind: 'prep' as const, label: ahead(r.pre_prep_minutes!), text: prepText }
   const proteins = proteinsOf(r)
   const source = host(r.source_url)
   return (
