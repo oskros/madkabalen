@@ -7,7 +7,7 @@ import type { Recipe } from './types'
 import { reducedMotion } from './media'
 import { useLoaded } from './useLoaded'
 
-function ShelfRow({ shelf, onOpen }: { shelf: Shelf; onOpen: (r: Recipe) => void }) {
+function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) => void; onAll?: () => void }) {
   const id = useId()
   const row = useRef<HTMLUListElement>(null)
   const [edge, setEdge] = useState({ start: true, end: false })
@@ -31,21 +31,30 @@ function ShelfRow({ shelf, onOpen }: { shelf: Shelf; onOpen: (r: Recipe) => void
       <div className="shelf-head">
         <h2 id={id} className="shelf-title">{shelf.title}</h2>
         {shelf.note && <span className={`shelf-note${shelf.key === 'season' ? ' season' : ''}`}>{shelf.note}</span>}
-        <span className="shelf-nav" aria-hidden>
-          <button className="icon-btn" tabIndex={-1} onClick={() => page(-1)} disabled={edge.start}><Left /></button>
-          <button className="icon-btn" tabIndex={-1} onClick={() => page(1)} disabled={edge.end}><Right /></button>
+        <span className="shelf-tools">
+          {onAll && <button className="link-btn shelf-all" onClick={onAll}>Se alle</button>}
+          <span className="shelf-nav" aria-hidden>
+            <button className="icon-btn" tabIndex={-1} onClick={() => page(-1)} disabled={edge.start}><Left /></button>
+            <button className="icon-btn" tabIndex={-1} onClick={() => page(1)} disabled={edge.end}><Right /></button>
+          </span>
         </span>
       </div>
       <ul ref={row} className={`shelf-row${edge.start ? ' at-start' : ''}${edge.end ? ' at-end' : ''}`} onScroll={measure}>
         {shelf.recipes.map((r) => (
           <li key={r.id}><RecipeCard recipe={r} showType={false} onOpen={onOpen} /></li>
         ))}
+        {onAll && <li className="shelf-end"><button className="shelf-end-card" tabIndex={-1} onClick={onAll}>Se alle<Right /></button></li>}
       </ul>
     </section>
   )
 }
 
-export function Shelves({ household, onOpen }: { household: Household; onOpen: (r: Recipe) => void }) {
+export function Shelves({ household, onOpen, onAll, allTitle = true }: {
+  household: Household
+  onOpen: (r: Recipe) => void
+  onAll?: (key: Shelf['key']) => void
+  allTitle?: boolean
+}) {
   const shelves = useLoaded<Shelf[] | null>(() => loadShelves(household), [household], null, () => [])
 
   if (!shelves) {
@@ -63,8 +72,8 @@ export function Shelves({ household, onOpen }: { household: Household; onOpen: (
   if (shelves.length === 0) return null
   return (
     <div className="shelves">
-      {shelves.map((s) => <ShelfRow key={s.key} shelf={s} onOpen={onOpen} />)}
-      <h2 className="shelf-title all-title">Alle opskrifter</h2>
+      {shelves.map((s) => <ShelfRow key={s.key} shelf={s} onOpen={onOpen} onAll={s.key !== 'season' && onAll ? () => onAll(s.key) : undefined} />)}
+      {allTitle && <h2 className="shelf-title all-title">Alle opskrifter</h2>}
     </div>
   )
 }

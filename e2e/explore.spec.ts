@@ -2,9 +2,15 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { findSelf } from './plans'
-import { applyFilters, cards, dataIssue, draftPlan, closeSheet, filterSheet, goTab, grid, openFilters, openRecipe, recipeCard, results, search, shelf, type SheetInfo } from './recipeFlow'
+import type { Page } from '@playwright/test'
+import { applyFilters, cards, dataIssue, draftPlan, closeSheet, filterColumn, filterSheet, goTab, grid, openFilters, openRecipe, recipeCard, results, search, shelf, type SheetInfo } from './recipeFlow'
 
 test.beforeAll(wipe)
+
+async function expectFilterButton(page: Page, name: string) {
+  if (filterColumn(page)) await expect(page.getByRole('button', { name: /^Filtre/ })).toHaveCount(0)
+  else await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+}
 
 const VEGAN_MAIN = 'Persillerodssuppe med persilleolie, hvide bønner og grønkål'
 const QUICK_MAX = 30
@@ -170,7 +176,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   const sides = await applyFilters(page)
   expect(sides).toBeLessThan(all.total)
   expect((await results(page)).total).toBe(sides)
-  await expect(page.getByRole('button', { name: 'Filtre, 1 valgt' })).toBeVisible()
+  await expectFilterButton(page, 'Filtre, 1 valgt')
   await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: 'Fjern Tilbehør' })).toBeVisible()
   await expect(shelf(page, 'Hurtigt i aften')).toHaveCount(0)
   await shot('tilbehør valgt')
@@ -184,7 +190,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   observe('filter Tilbehør + Højst 15 min', quickSides)
   expect(quickSides.length).toBeGreaterThan(0)
   for (const c of quickSides) expect.soft(c.minutes ?? Infinity, `${c.name}: at most 15 min`).toBeLessThanOrEqual(15)
-  await expect(page.getByRole('button', { name: 'Filtre, 2 valgt' })).toBeVisible()
+  await expectFilterButton(page, 'Filtre, 2 valgt')
   await shot('tilbehør og 15 min')
   for (const c of quickSides.slice(0, 2)) {
     const info = await openRecipe(page, recipeCard(grid(page), c.name))
@@ -193,7 +199,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   }
 
   await page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: 'Nulstil' }).click()
-  await expect(page.getByRole('button', { name: 'Filtre', exact: true })).toBeVisible()
+  await expectFilterButton(page, 'Filtre')
   expect((await results(page)).total).toBe(all.total)
 
   await openFilters(page)
@@ -264,7 +270,8 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   await shot('suppe')
 })
 
-test('nothing applies until "Vis N opskrifter" is pressed', async ({ page, openApp }) => {
+test('in the sheet nothing applies until "Vis N opskrifter" is pressed', async ({ page, openApp }) => {
+  test.skip(filterColumn(page), 'the desktop filter column applies at once')
   await openApp()
   await goTab(page, 'Opskrifter')
   const all = await results(page)
@@ -275,6 +282,45 @@ test('nothing applies until "Vis N opskrifter" is pressed', async ({ page, openA
   await expect(filterSheet(page)).toBeHidden()
   expect((await results(page)).total).toBe(all.total)
   await expect(page.getByRole('button', { name: 'Filtre', exact: true })).toBeVisible()
+})
+
+test('the desktop filter column applies at once and Slags ret opens with Vis alle', async ({ page, openApp, shot }) => {
+  test.skip(!filterColumn(page), 'phones use the filter sheet')
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const all = await results(page)
+  const column = await openFilters(page)
+  await expect(page.getByRole('button', { name: /^Filtre/ })).toHaveCount(0)
+  const dishes = column.getByRole('group', { name: 'Slags ret' })
+  const bowlBelow = async () => {
+    const [g, b] = await Promise.all([dishes.boundingBox(), dishes.getByRole('button', { name: 'Bowl' }).boundingBox()])
+    return b!.y >= g!.y + g!.height
+  }
+  expect(await bowlBelow(), 'Bowl is past the two rows').toBe(true)
+  await column.getByRole('button', { name: /^Vis alle \(\d+\)$/ }).click()
+  await expect.poll(bowlBelow).toBe(false)
+  await column.getByRole('group', { name: 'Kategori' }).getByRole('button', { name: 'Dessert' }).click()
+  const desserts = await applyFilters(page)
+  expect(desserts).toBeLessThan(all.total)
+  await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: 'Fjern Dessert' })).toBeVisible()
+  await shot('filterkolonne dessert')
+})
+
+test('a search that finds nothing offers other words and keeps the shelves', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await results(page)
+  const none = await search(page, 'kyling qxzqxzqx')
+  expect(none.total).toBe(0)
+  const retry = page.getByRole('group', { name: 'Prøv' })
+  await expect(retry.getByRole('button').first()).toBeVisible({ timeout: 15_000 })
+  const words = await retry.getByRole('button').allTextContents()
+  observe('retry words for "kyling qxzqxzqx"', words)
+  await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
+  await shot('ingen opskrifter, prøv')
+  await retry.getByRole('button').first().click()
+  await expect(page.getByPlaceholder('Søg opskrifter')).toHaveValue(words[0])
+  expect((await results(page)).total).toBeGreaterThan(0)
 })
 
 test('sort: Hurtigst by total time, Navn alphabetically', async ({ page, openApp, shot }) => {

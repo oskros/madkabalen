@@ -1,17 +1,22 @@
 import { useEffect, useState, type CSSProperties, type RefObject } from 'react'
 
 export const WIDE_QUERY = '(min-width: 760px)'
+export const RAIL_QUERY = '(min-width: 1024px)'
 
-export function useWide() {
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE_QUERY).matches)
+function useMedia(query: string) {
+  const [match, setMatch] = useState(() => window.matchMedia(query).matches)
   useEffect(() => {
-    const m = window.matchMedia(WIDE_QUERY)
-    const on = () => setWide(m.matches)
+    const m = window.matchMedia(query)
+    const on = () => setMatch(m.matches)
+    on()
     m.addEventListener('change', on)
     return () => m.removeEventListener('change', on)
-  }, [])
-  return wide
+  }, [query])
+  return match
 }
+
+export const useWide = () => useMedia(WIDE_QUERY)
+export const useRail = () => useMedia(RAIL_QUERY)
 
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 

@@ -16,6 +16,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Købt på en liste huskes åben eller lukket for hver liste.
 - I aften viser, hvornår du skal starte madlavningen.
 - En tom madplan viser Ny madplan og Find en ret.
+- Se alle på hylderne i Opskrifter viser hele listen.
+- Finder en søgning intet, foreslår Opskrifter andre ord, og hylderne bliver stående.
+- Billedet i en opskrift viser, hvilken side det er fra, med link dertil.
 
 ### Ændret
 - Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
@@ -28,6 +31,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Konfigurér madplan har ikke længere én tidsgrænse for hele planen.
 - På computer ligger menuen i en bjælke til venstre.
 - Sous ligger i menuen i stedet for at svæve over siden.
+- Opskriftskort har kategoriens farve og ikon, og navnet fylder højst to linjer.
+- På computer står filtrene altid til venstre i Opskrifter og virker med det samme.
+- På telefonen følger billedet i en opskrift billedets form.
+- Spørg Sous i en opskrift er gul, og Hold skærmen tændt sidder ved Fremgangsmåde.
 - På telefonen bliver Nye forslag og Madplanen er klar stående over menulinjen.
 - Asparges, jordbær, melon og andre friske sæsonvarer foreslås sjældent uden for sæsonen.
 - Tomme dage i madplanen hedder Intet planlagt.

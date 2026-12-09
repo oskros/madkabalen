@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillsSharply, isPortrait, sizedImage } from './image'
+import { fillsSharply, frameRatio, isPortrait, photoFrame, sizedImage } from './image'
 
 const params = (u: string) => Object.fromEntries(new URL(u).searchParams)
 
@@ -94,5 +94,48 @@ describe('isPortrait', () => {
 
   it('rejects unknown dimensions', () => {
     expect(isPortrait({ width: 0, height: 0 })).toBe(false)
+  })
+})
+
+describe('frameRatio', () => {
+  it('follows the photo between 4:5 and 16:9', () => {
+    expect(frameRatio({ width: 1200, height: 800 })).toBe(1.5)
+    expect(frameRatio({ width: 1000, height: 1000 })).toBe(1)
+    expect(frameRatio({ width: 800, height: 1000 })).toBe(0.8)
+  })
+
+  it('clamps tall photos to 4:5 and wide photos to 16:9', () => {
+    expect(frameRatio({ width: 720, height: 1280 })).toBe(4 / 5)
+    expect(frameRatio({ width: 1800, height: 600 })).toBe(16 / 9)
+  })
+})
+
+describe('photoFrame', () => {
+  it('fills the frame when the photo has its shape', () => {
+    expect(photoFrame({ width: 1200, height: 800 }, 350, 460)).toEqual({ ratio: 1.5, cover: true })
+  })
+
+  it('crops a 3:4 photo into a 4:5 frame, losing about 6%', () => {
+    expect(photoFrame({ width: 900, height: 1200 }, 350, 460)).toEqual({ ratio: 4 / 5, cover: true })
+  })
+
+  it('crops up to a fifth of a wide photo, not more', () => {
+    expect(photoFrame({ width: 2200, height: 1000 }, 350, 460).cover).toBe(true)
+    expect(photoFrame({ width: 2250, height: 1000 }, 350, 460).cover).toBe(false)
+  })
+
+  it('crops up to a fifth of a tall photo, not more', () => {
+    expect(photoFrame({ width: 640, height: 1000 }, 350, 460).cover).toBe(true)
+    expect(photoFrame({ width: 630, height: 1000 }, 350, 460).cover).toBe(false)
+  })
+
+  it('shows a 9:16 photo or a 3:1 panorama whole', () => {
+    expect(photoFrame({ width: 720, height: 1280 }, 350, 460)).toEqual({ ratio: 4 / 5, cover: false })
+    expect(photoFrame({ width: 1800, height: 600 }, 350, 460)).toEqual({ ratio: 16 / 9, cover: false })
+  })
+
+  it('judges the crop against the frame as capped by the height limit', () => {
+    expect(photoFrame({ width: 900, height: 1200 }, 680, 704)).toEqual({ ratio: 4 / 5, cover: false })
+    expect(photoFrame({ width: 1000, height: 1000 }, 680, 704)).toEqual({ ratio: 1, cover: true })
   })
 })

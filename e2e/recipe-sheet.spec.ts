@@ -30,6 +30,11 @@ test('sheet shows photo, meta line, ingredients and method', async ({ page, open
   if (await photo.count()) {
     await expect(photo).toHaveAttribute('alt', info.name)
     await expect.poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), { timeout: 15_000 }).toBe(true)
+    if (await link.count()) {
+      const credit = s.locator('.dish-photo a.photo-credit')
+      await expect(credit).toHaveText(`Foto: ${((await link.textContent()) ?? '').trim()}`)
+      await expect(credit).toHaveAttribute('href', (await link.getAttribute('href'))!)
+    }
   }
   await s.locator('.steps').scrollIntoViewIfNeeded()
   await shot('fremgangsmåde')
@@ -50,30 +55,25 @@ test('pre-prep: "Natten over" in the meta line and the note first in the method'
   expect(first, 'pre-prep box comes first').toContain('pre-prep')
 })
 
-test('Hold skærmen tændt sits by Spørg Sous and stays on for the session', async ({ page, openApp, shot }, info) => {
+test('Hold skærmen tændt sits by Fremgangsmåde and stays on for the session', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await search(page, 'Chili con carne')
   await openRecipe(page, recipeCard(grid(page), 'Chili con carne'))
   const s = sheet(page)
   const wake = s.getByRole('switch', { name: 'Hold skærmen tændt' })
-  const ask = s.getByRole('button', { name: 'Spørg Sous' })
+  const heading = s.getByRole('heading', { name: 'Fremgangsmåde' })
   await expect(wake).toBeVisible()
-  await expect(ask).toBeVisible()
+  await expect(heading).toBeVisible()
   await expect(wake).not.toBeChecked()
 
   const w = (await wake.locator('xpath=ancestor::label[1]').boundingBox())!
-  const a = (await ask.boundingBox())!
-  observe('wake toggle and Spørg Sous boxes', [{ wake: w, ask: a }])
-  expect(await wake.evaluate((el) => Boolean(el.closest('.ing')))).toBe(false)
-  if (info.project.name.startsWith('desktop')) {
-    expect(w.y, 'under Spørg Sous').toBeGreaterThanOrEqual(a.y + a.height - 2)
-    expect(w.y - (a.y + a.height), 'right under it').toBeLessThan(48)
-    expect(Math.abs(w.x - a.x), 'lined up with it').toBeLessThan(48)
-  } else {
-    expect(Math.abs(w.y + w.height / 2 - (a.y + a.height / 2)), 'same row').toBeLessThan(24)
-    expect(w.x, 'right of Spørg Sous').toBeGreaterThanOrEqual(a.x + a.width - 2)
-  }
+  const h = (await heading.boundingBox())!
+  observe('wake toggle and Fremgangsmåde boxes', [{ wake: w, heading: h }])
+  expect(await wake.evaluate((el) => Boolean(el.closest('.method')))).toBe(true)
+  expect(await wake.evaluate((el) => Boolean(el.closest('.recipe-actions')))).toBe(false)
+  expect(Math.abs(w.y + w.height / 2 - (h.y + h.height / 2)), 'same row as the heading').toBeLessThan(16)
+  expect(w.x, 'right of the heading').toBeGreaterThanOrEqual(h.x + h.width - 2)
 
   await wake.click()
   await expect(wake).toBeChecked()

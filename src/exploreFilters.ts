@@ -85,6 +85,17 @@ export function keepByDiet(storage: Pick<Storage, 'setItem' | 'removeItem'>, byD
   else storage.setItem(DIET_OFF_KEY, '1')
 }
 
+const RETRY_MAX = 4
+
+/** Searches worth trying when a search finds nothing: each word on its own, then ingredients that start like its longest word. */
+export function retryWords(query: string, names: string[]): string[] {
+  const words = query.toLocaleLowerCase('da-DK').split(/\s+/).filter((w) => w.length >= 3)
+  const tries = [...(words.length > 1 ? words : []), ...names.map((n) => n.toLocaleLowerCase('da-DK'))]
+  return [...new Set(tries)].filter((w) => w !== words.join(' ')).slice(0, RETRY_MAX)
+}
+
+export const retryPrefix = (query: string) => query.trim().split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '').slice(0, 3)
+
 export function toQuery(f: Filters, text: string, household = false): BrowseQuery {
   return {
     household,

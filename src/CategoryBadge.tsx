@@ -7,6 +7,11 @@ export const CATEGORY_ICON: Record<Category, ComponentType> = {
   pork: Pig, meat: Steak, poultry: Drumstick, fish: Fish, vegetarian: Sprout, vegan: Leaf, other: Plate,
 }
 
+export function CategoryTile({ cat, className = '' }: { cat: Category; className?: string }) {
+  const Icon = CATEGORY_ICON[cat]
+  return <span className={`cat-tile cat-${cat}${className ? ` ${className}` : ''}`} aria-hidden="true"><Icon /></span>
+}
+
 export function CategoryBadge({ recipe, extrasOnly = false }: { recipe: Recipe; extrasOnly?: boolean }) {
   const [c, ...others] = proteinsOf(recipe)
   const Icon = CATEGORY_ICON[c]
