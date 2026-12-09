@@ -10,7 +10,7 @@
 .isearch-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .isearch-chip {
   display: inline-flex; align-items: center; gap: 4px; min-height: 36px; max-width: 100%;
-  padding: 0 4px 0 12px; border-radius: 999px; font-size: 0.92rem;
+  padding: 0 4px 0 12px; border-radius: var(--radius-pill); font-size: var(--fs-body);
   border: 1px solid var(--selected); background: var(--selected); color: var(--on-selected);
 }
 .isearch-chips.exclude .isearch-chip { border-color: var(--exclude-bg); background: var(--exclude-bg); color: var(--exclude-ink); }

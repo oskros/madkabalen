@@ -15,6 +15,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
 
 ### Ændret
+- Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
+- Antallet på klokken og nye notifikationer er pink i stedet for røde.
+- I aften har en gul kant i madplanen.
+- Tidligere dage står på en lys flade med tynd kant.
+- Mørk tilstand er grønligere, og tidligere dage er lettere at læse.
+- Færre tekststørrelser, så overskrifter, tekst og små etiketter skiller sig tydeligt ud.
+- Stjerner er mørke; forberedelse og Sous-ikonet i opskriften er gule.
 - Konfigurér madplan har ikke længere én tidsgrænse for hele planen.
 - Asparges, jordbær, melon og andre friske sæsonvarer foreslås sjældent uden for sæsonen.
 - Tomme dage i madplanen hedder Intet planlagt.

@@ -1,15 +1,15 @@
 .reviews-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .reviews-head .field-label { margin: 0; }
-.reviews-avg { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 0.9rem; }
-.reviews-avg svg { width: 13px; height: 13px; color: var(--beet); }
+.reviews-avg { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: var(--fs-meta); }
+.reviews-avg svg { width: 13px; height: 13px; color: var(--star); }
 
 .composer { display: grid; gap: 8px; min-width: 0; width: 100%; }
 .composer .star-rating { margin: 0 0 0 -6px; }
 .composer .star-effect { display: none; }
-.composer-text { min-height: 0; padding: 9px 12px; font-size: 0.94rem; line-height: 1.4; resize: none; field-sizing: content; max-height: 10lh; }
-.composer-note { margin: 0; font-size: 0.86rem; }
+.composer-text { min-height: 0; padding: 9px 12px; font-size: var(--fs-body); line-height: 1.4; resize: none; field-sizing: content; max-height: 10lh; }
+.composer-note { margin: 0; font-size: var(--fs-meta); }
 .composer-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.composer-actions .btn.small { min-height: 38px; padding: 0 18px; font-size: 0.9rem; }
+.composer-actions .btn.small { min-height: 38px; padding: 0 18px; font-size: var(--fs-body); }
 
 .reviews { list-style: none; margin: 0; padding: 0; min-width: 0; width: 100%; }
 .post { padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
@@ -18,16 +18,16 @@
   padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-s);
   background: color-mix(in srgb, var(--beet-soft) 55%, transparent);
 }
-.post-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: 0.86rem; color: var(--muted); min-width: 0; }
+.post-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: var(--fs-meta); color: var(--muted); min-width: 0; }
 .post-name { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }
 .post-date { margin-left: auto; white-space: nowrap; }
-.post-text { margin: 3px 0 0; font-size: 0.94rem; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
+.post-text { margin: 3px 0 0; font-size: var(--fs-body); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
 .post-gone { color: var(--muted); font-style: italic; }
 .post-removed { color: var(--muted); text-decoration: line-through; }
 .post-actions { display: flex; gap: 16px; margin-top: 4px; }
-.post-actions .link-btn { padding: 6px 0; font-size: 0.86rem; }
-.post-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.92rem; font-weight: 600; }
+.post-actions .link-btn { padding: 6px 0; font-size: var(--fs-meta); }
+.post-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--fs-body); font-weight: 600; }
 .post-confirm > span { flex: 1 1 auto; min-width: 0; }
-.post-confirm .btn.small { min-height: 36px; padding: 0 14px; font-size: 0.88rem; }
-.post-confirm .hint, .post-confirm .error { flex-basis: 100%; margin: 0; font-weight: 400; font-size: 0.86rem; }
-.more-reviews, .hide-dish { justify-self: start; padding: 4px 0; font-size: 0.86rem; }
+.post-confirm .btn.small { min-height: 36px; padding: 0 14px; font-size: var(--fs-meta); }
+.post-confirm .hint, .post-confirm .error { flex-basis: 100%; margin: 0; font-weight: 400; font-size: var(--fs-meta); }
+.more-reviews, .hide-dish { justify-self: start; padding: 4px 0; font-size: var(--fs-meta); }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import tokensCss from './tokens.css?raw'
 import styles from './styles.css?raw'
 import madplan from './madplan.css?raw'
 
@@ -10,8 +11,9 @@ function tokens(block: string): Theme {
   return out
 }
 
-const LIGHT = tokens(styles.slice(0, styles.indexOf('@media (prefers-color-scheme: dark)')))
-const DARK = { ...LIGHT, ...tokens(styles.slice(styles.indexOf('@media (prefers-color-scheme: dark)'), styles.indexOf('* { box-sizing'))) }
+const DARK_AT = tokensCss.indexOf('@media (prefers-color-scheme: dark)')
+const LIGHT = tokens(tokensCss.slice(0, DARK_AT))
+const DARK = { ...LIGHT, ...tokens(tokensCss.slice(DARK_AT, tokensCss.indexOf('}\n}', DARK_AT))) }
 
 const rgb = (hex: string) => {
   const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1)
@@ -35,8 +37,8 @@ const TEXT = 4.5
 const UI = 3
 
 describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (name, t) => {
-  const pastBg = mix(t.raised, t.paper, 0.6)
-  const pastInk = name === 'light' ? t.muted : mix(t.muted, t.paper, 0.8)
+  const pastBg = t.e0
+  const pastInk = name === 'light' ? t.muted : mix(t.ink, t.e0, 0.7)
 
   it.each([
     ['toast Fortryd on toast', t['toast-action'] ?? t['bar-active'], t.ink, TEXT],
@@ -46,6 +48,10 @@ describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (name, t)
     ['focus ring on card', t.beet, t.raised, UI],
     ['tab bar focus ring on bar', t['bar-active'], t.bar, UI],
     ['Spørg Sous focus ring on page', t.saffron, t.paper, UI],
+    ['badge count on badge', t['on-beet'], t.beet, TEXT],
+    ['tab bar label on bar', t['bar-ink'], t.bar, TEXT],
+    ['Spørg Sous label on its button', t['on-saffron'], t['fab-now'] ?? t.saffron, TEXT],
+    ['Tilføj label on its button', t['on-beet'], t['fab-action'] ?? t.beet, TEXT],
   ])('%s', (_, fg, bg, min) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
   })
@@ -64,5 +70,10 @@ describe('rules the ratios above rely on', () => {
   })
   it('past days keep their text opaque', () => {
     expect(madplan).not.toMatch(/\.day\.past[^{]*\{[^}]*opacity/)
+  })
+  it('past days sit on the e0 surface with e0 ink', () => {
+    expect(madplan).toMatch(/\.day\.past \{[^}]*background: var\(--e0\)/)
+    expect(madplan).toMatch(/\.day\.past :is\([^)]*\) \{ color: var\(--e0-ink\); \}/)
+    expect(tokensCss).toMatch(/--e0-ink: color-mix\(in srgb, var\(--ink\) 70%, var\(--e0\)\)/)
   })
 })
