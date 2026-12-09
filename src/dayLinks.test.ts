@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayHash, parseDayHash } from '../supabase/functions/_shared/links'
-import { dayLanding, planForDate } from './planView'
-import { safeHash } from './pushMessage'
+import { dayLanding, dayTarget, planForDate } from './planView'
+import { pickWindow, safeHash } from './pushMessage'
 import { parseHash } from './route'
 import { dinner, dish, plan } from './testFixtures'
 
@@ -72,5 +72,31 @@ describe('landing', () => {
     expect(dayLanding(d, { date: d.date, rate: true })).toEqual({ rate: d.day })
     expect(dayLanding(d, { date: d.date })).toEqual({ show: d.day })
     expect(dayLanding(dinner(d.date, null), { date: d.date, recipe: 'laks' })).toEqual({ show: d.day })
+  })
+})
+
+describe('push tap target', () => {
+  const p = plan('p1', [dinner('2026-12-08', 'laks'), dinner('2026-12-09', 'torsk')], 'locked')
+  it('shows the plan holding the dinner, opens its rating, and swaps the link for the plan page', () => {
+    const day = p.dinners[0].day
+    expect(dayTarget([p], { date: '2026-12-08', rate: true })).toEqual({ plan: 'p1', request: { rate: day }, hash: '#madplan/p1' })
+  })
+  it('falls back to Madplan when no plan holds the date', () => {
+    expect(dayTarget([p], { date: '2026-12-20', rate: true })).toEqual({ plan: undefined, request: null, hash: '#madplan' })
+  })
+})
+
+describe('window for a notification tap', () => {
+  const w = (url: string, focused = false, visibilityState: DocumentVisibilityState = 'hidden') => ({ url, focused, visibilityState })
+  const tab = w('https://oskros.github.io/madplan/#lister')
+  const app = w('https://oskros.github.io/madplan/#madplan', false, 'visible')
+  const front = w('https://oskros.github.io/madplan/#madplan/p1', true, 'visible')
+  it('prefers the window in front, then one on screen, then any', () => {
+    expect(pickWindow([tab, app, front], '/madplan/')).toBe(front)
+    expect(pickWindow([tab, app], '/madplan/')).toBe(app)
+    expect(pickWindow([tab], '/madplan/')).toBe(tab)
+  })
+  it('ignores windows outside the app', () => {
+    expect(pickWindow([w('https://oskros.github.io/other/', true, 'visible')], '/madplan/')).toBeUndefined()
   })
 })

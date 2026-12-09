@@ -1,6 +1,6 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import * as api from './api'
-import { Bell, Close } from './icons'
+import { Bell, Check, Close } from './icons'
 import { Sheet } from './Sheet'
 import { popAnchor } from './media'
 import type { Release } from './changelog'
@@ -9,7 +9,8 @@ import { dinnerDay, dishesToRate, type RatingEntry } from './ratingPrompt'
 import { Star } from './Stars'
 import { CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf } from './category'
-import { SaveError } from './Controls'
+import { COMMENT_MAX } from './reviewRules'
+import { failed, openNote, pickStars, QUICK_START, retry, saveNote, stored, syncReview, undo, type QuickRate, type Review, type ReviewWriter } from './quickRate'
 import { count } from './text'
 import type { Recipe } from './types'
 
@@ -37,53 +38,130 @@ function Remove({ label, onClick }: { label: string; onClick: () => void }) {
   )
 }
 
-function QuickStars({ name, onPick }: { name: string; onPick: (n: number) => void }) {
-  const [picked, setPicked] = useState(0)
+export function QuickStars({ name, value, busy, onPick }: { name: string; value: number; busy: boolean; onPick: (n: number) => void }) {
   return (
-    <span className="quick-stars" role="group" aria-label={`Bedøm ${name}`}>
+    <span className="quick-stars" role="radiogroup" aria-label={`Bedøm ${name}`}>
       {[1, 2, 3, 4, 5].map((n) => (
         <button
           key={n}
           type="button"
-          className={n <= picked ? 'on' : undefined}
+          role="radio"
+          aria-checked={value === n}
+          className={n <= value ? 'on' : undefined}
           aria-label={count(n, 'stjerne', 'stjerner')}
-          disabled={picked > 0}
-          onClick={() => {
-            setPicked(n)
-            onPick(n)
-          }}
+          disabled={busy}
+          onClick={() => n !== value && onPick(n)}
         >
-          <Star on={n <= picked} />
+          <Star on={n <= value} />
         </button>
       ))}
     </span>
   )
 }
 
-function RateRow({ recipe, side, onOpen, onRated, onFailed }: { recipe: Recipe; side: boolean; onOpen: () => void; onRated: () => void; onFailed: () => void }) {
-  const [rated, setRated] = useState(false)
+function NoteField({ initial, busy, onSave, onCancel }: { initial: string; busy: boolean; onSave: (note: string) => void; onCancel: () => void }) {
+  const [text, setText] = useState(initial)
+  return (
+    <form className="rate-note" onSubmit={(e) => {
+      e.preventDefault()
+      onSave(text)
+    }}>
+      <textarea
+        className="text-input"
+        value={text}
+        maxLength={COMMENT_MAX}
+        rows={2}
+        autoFocus
+        placeholder="Skriv en note"
+        aria-label="Note"
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="rate-note-actions">
+        <button type="button" className="btn small" disabled={busy} onClick={onCancel}>Annuller</button>
+        <button className="btn small primary" disabled={busy}>Gem</button>
+      </div>
+    </form>
+  )
+}
+
+export type RateRowProps = {
+  recipe: Recipe
+  side: boolean
+  state: QuickRate
+  onOpen: () => void
+  onPick: (n: number) => void
+  onNote: (open: boolean) => void
+  onSaveNote: (note: string) => void
+  onUndo: () => void
+  onRetry: () => void
+}
+
+export function RateRow({ recipe, side, state, onOpen, onPick, onNote, onSaveNote, onUndo, onRetry }: RateRowProps) {
   const Icon = CATEGORY_ICON[categoryOf(recipe)]
   const name = displayName(recipe.name)
+  const { want, saved, status, noteOpen } = state
+  const busy = status === 'saving'
   return (
-    <div className={`rate-row${rated ? ' rated' : ''}`} onAnimationEnd={(e) => e.animationName === 'rate-out' && onRated()}>
+    <div className={`rate-row${status === 'idle' ? '' : ` ${status}`}`}>
       <span className={`rate-tile cat-${categoryOf(recipe)}`} aria-hidden="true"><Icon /></span>
       <button type="button" className="rate-name" onClick={onOpen}>
         {side && <span className="rate-side">Tilbehør</span>}
         {name}
       </button>
-      <QuickStars
-        key={String(rated)}
-        name={name}
-        onPick={(n) => {
-          setRated(true)
-          api.postReview(recipe.id, n, null).catch(() => {
-            setRated(false)
-            onFailed()
-          })
-        }}
-      />
+      <QuickStars name={name} value={want.stars} busy={busy} onPick={onPick} />
+      <div className="rate-status" aria-live="polite">
+        {status === 'saving' && <span className="rate-saving">Gemmer…</span>}
+        {status === 'saved' && saved && (
+          <>
+            <span className="rate-saved"><Check />Gemt</span>
+            {!noteOpen && <button type="button" className="link-btn" onClick={() => onNote(true)}>{saved.note ? 'Ret note' : 'Tilføj note'}</button>}
+            <button type="button" className="link-btn" onClick={onUndo}>Fortryd</button>
+          </>
+        )}
+        {status === 'failed' && (
+          <>
+            <span className="error" role="alert">Kunne ikke gemme.</span>
+            <button type="button" className="link-btn" onClick={onRetry}>Prøv igen</button>
+          </>
+        )}
+      </div>
+      {saved?.note && !noteOpen && <p className="rate-note-text">{saved.note}</p>}
+      {noteOpen && <NoteField initial={want.note} busy={busy} onSave={onSaveNote} onCancel={() => onNote(false)} />}
     </div>
   )
+}
+
+const REVIEWS: ReviewWriter = { post: api.postReview, edit: api.editReview, remove: api.deleteReview }
+
+/** One dish's quick rating in the bell; it stays in the list until the bell closes, so a tap can be changed or undone. */
+function useQuickRate(recipeId: string, onStored: (rated: boolean) => void) {
+  const [state, setState] = useState<QuickRate>(QUICK_START)
+  const saved = useRef<Review | null>(null)
+  const run = (next: QuickRate) => {
+    setState(next)
+    syncReview(REVIEWS, recipeId, saved.current, next.want).then((now) => {
+      saved.current = now
+      setState((s) => stored(s, now))
+      onStored(now !== null)
+    }, () => setState(failed))
+  }
+  return {
+    state,
+    pick: (n: number) => run(pickStars(state, n)),
+    note: (open: boolean) => setState((s) => openNote(s, open)),
+    saveNote: (note: string) => run(saveNote(state, note)),
+    undo: () => run(undo(state)),
+    retry: () => run(retry(state)),
+  }
+}
+
+function QuickRateRow({ recipe, side, onOpen, onTouch, onStored }: { recipe: Recipe; side: boolean; onOpen: () => void; onTouch: () => void; onStored: (rated: boolean) => void }) {
+  const q = useQuickRate(recipe.id, onStored)
+  const pick = (n: number) => {
+    onTouch()
+    q.pick(n)
+  }
+  return <RateRow recipe={recipe} side={side} state={q.state} onOpen={onOpen} onPick={pick} onNote={q.note} onSaveNote={q.saveNote} onUndo={q.undo} onRetry={q.retry} />
 }
 
 export function NotificationsSheet({ news, ratings, unread, today, onNews, onRate, onDismissNews, onDismiss, onClose }: {
@@ -97,11 +175,17 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
   onDismiss: (dates: string[]) => void
   onClose: () => void
 }) {
-  const [done, setDone] = useState<Set<string>>(() => new Set())
-  const [failed, setFailed] = useState(false)
+  const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set())
+  const [rated, setRated] = useState<ReadonlySet<string>>(() => new Set())
   const state = (key: string) => (unread.has(key) ? 'new' : 'read')
-  const dinners = dishesToRate(ratings, done)
-  const dishes = dinners.reduce((n, d) => n + d.dishes.length, 0)
+  const dinners = dishesToRate(ratings, touched)
+  const left = dinners.reduce((n, d) => n + d.dishes.filter((x) => !rated.has(x.recipe.id)).length, 0)
+  const onStored = (id: string) => (isRated: boolean) => setRated((s) => {
+    const next = new Set(s)
+    if (isRated) next.add(id)
+    else next.delete(id)
+    return next
+  })
   const clearAll = () => {
     if (news) onDismissNews()
     onDismiss(dinners.map((d) => d.date))
@@ -125,7 +209,7 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
         <section className="notif-group" aria-label="Bedøm">
           <h3 className="notif-head">Bedøm</h3>
           <div className="notif rate-card">
-            <p className="rate-count">{count(dishes, 'ret', 'retter')} at bedømme</p>
+            <p className="rate-count">{left ? `${count(left, 'ret', 'retter')} at bedømme` : 'Alt er bedømt.'}</p>
             <ul className="rate-days">
               {dinners.map((d) => {
                 const entry = ratings.find((e) => e.dinner.date === d.date)!
@@ -137,13 +221,13 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
                       <Remove label={`Fjern ${day}`} onClick={() => onDismiss([d.date])} />
                     </div>
                     {d.dishes.map(({ recipe, side }) => (
-                      <RateRow
+                      <QuickRateRow
                         key={recipe.id}
                         recipe={recipe}
                         side={side}
                         onOpen={() => onRate(entry)}
-                        onRated={() => setDone((s) => new Set([...s, recipe.id]))}
-                        onFailed={() => setFailed(true)}
+                        onTouch={() => setTouched((s) => new Set([...s, recipe.id]))}
+                        onStored={onStored(recipe.id)}
                       />
                     ))}
                   </li>
@@ -151,7 +235,6 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
               })}
             </ul>
           </div>
-          {failed && <SaveError />}
         </section>
       )}
       {(news ? 1 : 0) + dinners.length > 1 && (

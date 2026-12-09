@@ -107,10 +107,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   useEffect(() => {
     if (!openDinner) return
     if ('show' in openDinner) showDay(openDinner.show)
-    else {
-      setSheet(openDinner)
-      showDay('rate' in openDinner ? openDinner.rate : openDinner.day)
-    }
+    else showDay('rate' in openDinner ? openDinner.rate : openDinner.day, () => setSheet(openDinner))
     onOpened?.()
   }, [openDinner])
   const rated = useRef(false)
@@ -144,10 +141,11 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const dishIds = open.flatMap((p) => dinnerRecipeIds(p.dinners))
   const prePrep = usePrePrep(dishIds)
   usePrefetchImages(dishIds)
-  const showDay = (day: number) => {
+  const showDay = (day: number, thenOpen?: () => void) => {
     setFlash(day)
     setTimeout(() => {
-      document.querySelector(`.plan-group [data-day="${day}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      document.querySelector(`.plan-group [data-day="${day}"]`)?.scrollIntoView({ block: 'center', behavior: thenOpen ? 'instant' : 'smooth' })
+      thenOpen?.()
       setTimeout(() => setFlash((f) => (f === day ? null : f)), 1600)
     }, 60)
   }

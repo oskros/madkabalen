@@ -2,7 +2,7 @@
 import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from 'workbox-precaching'
 import { NavigationRoute, registerRoute } from 'workbox-routing'
 import { clientsClaim } from 'workbox-core'
-import { pushMessage, type PushMessage } from './pushMessage'
+import { pickWindow, pushMessage, type PushMessage } from './pushMessage'
 
 declare let self: ServiceWorkerGlobalScope
 
@@ -32,7 +32,7 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
-      const open = windows.find((w) => new URL(w.url).pathname.startsWith(import.meta.env.BASE_URL))
+      const open = pickWindow(windows, import.meta.env.BASE_URL)
       if (open) {
         open.postMessage({ type: 'open', hash })
         await open.focus()

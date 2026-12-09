@@ -128,6 +128,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Bedømmelser under klokken bliver stående med Gemt, kan rettes, fortrydes og få en note.
+- En påmindelse om bedømmelse åbner Bedøm aftensmaden uden at blinke.
+- Rettens navn i Bedøm aftensmaden står over stjernerne igen.
 - Købt på en liste har samme afstand til kortene ovenover som kortene imellem.
 - Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.
 - Ribs i opskrifter er bær, ikke ribben.

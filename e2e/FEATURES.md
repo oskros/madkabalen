@@ -171,7 +171,7 @@ Totals: 148 features in 14 areas. 121 are fully testable, 19 partly, 8 not at al
 | --- | --- | --- | --- | --- | --- | --- |
 | H1 | Bedøm on a card | Past dinner, "Bedøm" | "Bedøm aftensmaden" sheet with stars for main and side, comment, "Send", "Spring over", "Se opskrift" | `post_review` | Needs past dinners: plan for today and set the browser clock past dinner time or later days | yes |
 | H2 | Rated count | Plan with past dinners | "x af y bedømt"; Bedøm stays until both dishes are rated | `ratedCount` | | yes |
-| H3 | Bell prompts | Bell, dinners of the last 7 days | Entries with weekday and date; opening one opens H1 | `rating_prompt_seen`, `rating_prompt_skips` | | yes |
+| H3 | Bell prompts | Bell, dinners of the last 7 days | Entries with weekday and date; opening one opens H1; stars save at once with "Gemt", another star changes it, "Fortryd" removes it, "Tilføj note" adds a note; the entry stays until the bell closes; a failed save shows "Kunne ikke gemme." with "Prøv igen" | `rating_prompt_seen`, `rating_prompt_skips` | | yes |
 | H4 | Skip | "Spring over" or "Fjern" | Entry gone for this person only | `rating_prompt_skips` | | yes (two users) |
 | H5 | Ratings in cards | After rating | Stars on the plan card and recipe cards | `recipe_cards.rating` | | yes |
 

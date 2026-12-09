@@ -45,13 +45,13 @@ export function dinnerDay(date: string, today: string): string {
 
 export type RateDinner = { date: string; dishes: { recipe: Recipe; side: boolean }[] }
 
-/** The dishes the bell still asks about, newest dinner first; a dish leaves once anyone in the family has rated it. */
-export function dishesToRate(entries: RatingEntry[], done: ReadonlySet<string> = new Set()): RateDinner[] {
+/** The dishes the bell still asks about, newest dinner first; a dish leaves once anyone in the family has rated it, except one rated from the bell while it is open. */
+export function dishesToRate(entries: RatingEntry[], keep: ReadonlySet<string> = new Set()): RateDinner[] {
   return entries
     .map(({ dinner }) => ({
       date: dinner.date,
       dishes: [{ recipe: dinner.main, side: false }, { recipe: dinner.side, side: true }]
-        .filter((d): d is { recipe: Recipe; side: boolean } => d.recipe !== null && unrated(d.recipe) && !done.has(d.recipe.id)),
+        .filter((d): d is { recipe: Recipe; side: boolean } => d.recipe !== null && (unrated(d.recipe) || keep.has(d.recipe.id))),
     }))
     .filter((d) => d.dishes.length > 0)
 }
