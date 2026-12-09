@@ -265,11 +265,12 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
 .menu-text small { color: var(--muted); font-size: var(--fs-meta); }
 @media (hover: hover) { .menu-card:not(:disabled):hover { border-color: var(--muted); box-shadow: var(--shadow-e1-hover); } }
 @media (min-width: 760px) {
-  .sheet.pop.day-menu { --pop-w: 23rem; }
+  .sheet.pop.day-menu { --pop-w: 23rem; max-height: calc(100dvh - 16px - var(--pop-top, 72px)); }
   .day-menu .sheet-scroll { padding: 14px; }
   .day-menu .sheet-grip { display: none; }
   .day-menu-list { padding: 0; }
-  .menu-card { min-height: 56px; }
+  .menu-card { min-height: 52px; padding-block: 7px; }
+  .menu-tile { width: 32px; height: 32px; }
 }
 
 .freezer-line { display: flex; }
