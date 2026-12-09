@@ -264,25 +264,18 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
   ) as Recipe[]
 }
 
-/** Every main any evening may take, plus extra dishes within each tighter limit so a quick evening has enough to choose from. */
+/** Every main any evening may take. */
 export async function loadPools(settings: PlanSettings, exclude: string[] = []): Promise<Pools> {
   const { avoid, include, days, vegDays, veganDays, pescDays } = settings
   const set = Object.values(settings.limits ?? {})
   const maxMinutes = set.length > 0 && set.length >= days ? Math.max(...set) : null
-  const tighter = [...new Set(set)].filter((m) => maxMinutes === null || m < maxMinutes)
   const allDiet = {
     vegan: veganDays >= days,
     vegetarian: vegDays + veganDays >= days,
     pescetarian: pescDays >= days,
   }
   const none = Promise.resolve([] as Recipe[])
-  const quick = Promise.all(tighter.map((m) => Promise.all([
-    candidates({ maxMinutes: m, avoid, include, exclude, limit: 80 }),
-    vegDays > 0 ? candidates({ maxMinutes: m, avoid, include, vegetarian: true, exclude, limit: 40 }) : none,
-    veganDays > 0 ? candidates({ maxMinutes: m, avoid, include, vegan: true, exclude, limit: 40 }) : none,
-    pescDays > 0 ? candidates({ maxMinutes: m, avoid, include, pescetarian: true, exclude, limit: 40 }) : none,
-  ])))
-  const [[mains, veg, vegan, pesc, sides, ...required], extra] = await Promise.all([Promise.all([
+  const [mains, veg, vegan, pesc, sides, ...required] = await Promise.all([
     candidates({ maxMinutes, avoid, include, exclude }),
     vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 }) : none,
     veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, limit: 60 }) : none,
@@ -292,19 +285,13 @@ export async function loadPools(settings: PlanSettings, exclude: string[] = []):
       candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, limit: 40 }),
       candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, limit: 20 }),
     ]),
-  ]), quick])
+  ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
-  const plus = (base: Recipe[], k: number) => unique([...base, ...extra.flatMap((e) => e[k])])
-  return { mains: plus(mains, 0), veg: plus(veg, 1), vegan: plus(vegan, 2), pesc: plus(pesc, 3), sides, include: byIngredient }
+  return { mains, veg, vegan, pesc, sides, include: byIngredient }
 }
 
 export async function pairingCondiments(avoid: string[] = []): Promise<Condiment[]> {
   return check(await supabase.rpc('pairing_condiments', { p_avoid: avoid.length ? avoid : null })) as Condiment[]
-}
-
-function unique(recipes: Recipe[]): Recipe[] {
-  const ids = new Set<string>()
-  return recipes.filter((r) => !ids.has(r.id) && Boolean(ids.add(r.id)))
 }
 
 export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes })

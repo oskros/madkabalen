@@ -1,6 +1,6 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayRefs, editsSince, EXCLUDE_MAX, historyDishes, historyText, hostOf,
-  isPescetarian, planSummary, ratingsText, recipeLine, replaceDish, rowIds, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, dinnerRecipeIds, withoutOffSources,
+  planSummary, ratingsText, recipeLine, replaceDish, rowIds, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, dinnerRecipeIds, withoutOffSources,
   type Change, type ChatLine, type Dinner, type Dish, type Found, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
@@ -17,7 +17,6 @@ export const NEIGHBOURS_MAX = 300
 export const PROMPT_MAX = 300_000
 export const TOOL_TEXT_MAX = 200_000
 const DATA_TOOLS = new Set(['read_list', 'item_dishes', 'recipe_details', 'recipe_ratings'])
-const ANIMAL = /kylling|kalkun|\band\b|svin|gris|flæsk|bacon|skinke|pølse|chorizo|okse|kalv|\blam\b|lamme|kød(?!fri)|fisk|laks|torsk|rejer|tun\b|makrel|sild|rødspætte|muslinger|skaldyr|krabbe|ansjos/
 
 export type DinnerRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
 export type Neighbour = { date: string; main_id: string | null }
@@ -263,13 +262,11 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       if (error) throw error
       rows = (data ?? []) as Row[]
     }
-    const meatless = input.vegetarian === true || input.vegan === true
     const hits = rows
       .filter((r) => !onPlan.has(r.id) && !exclude.has(hostOf(r.source_url)))
       .filter((r) => part !== 'side' || !r.pairing || r.pairing.role === 'side')
-      .filter((r) => !meatless || !ANIMAL.test(`${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()))
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
-      .filter((r) => input.pescetarian !== true || isPescetarian(r))
+      .filter((r) => input.pescetarian !== true || r.is_pescetarian)
       .slice(0, RESULTS)
       .map(toDish)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'

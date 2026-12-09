@@ -13,6 +13,9 @@ export const lastDate = (p: Plan) => p.dinners[p.dinners.length - 1]?.date ?? ''
 
 export const dinnerRecipeIds = (dinners: Dinner[]) => dinners.flatMap((s) => [s.main?.id, s.side?.id]).filter((x): x is string => Boolean(x))
 
+/** The retry wins only when it misses fewer evenings than the first try. */
+export const fewerMisses = <T>(first: T, retry: T, misses: (x: T) => number): T => (misses(retry) < misses(first) ? retry : first)
+
 export const sortDinners = (dinners: Dinner[]) => [...dinners].sort((a, b) => a.day - b.day)
 export const sortPlans = (plans: Plan[]) => [...plans].sort((a, b) => firstDate(a).localeCompare(firstDate(b)))
 
