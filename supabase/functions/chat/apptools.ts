@@ -2,7 +2,7 @@ import {
   ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, cleanItemNames, DINNER_RANGE, listText, matchItems, oneLine, parseAmount, pickList, recipeId, recipeText, settingsPatch,
   type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type RecipeCard, type RecipeDetailRow, type SettingChange,
 } from './context.ts'
-import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, isPescetarian, LIST_VERB, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
+import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, LIST_VERB, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
 import { capitalise } from '../_shared/text.ts'
 import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS } from './diet.ts'
@@ -233,12 +233,12 @@ export function appTools(env: AppEnv) {
     const blocked = new Set(pool.length ? await must<string[]>(db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: null })) : [])
     const hits = pool
       .filter((r) => !blocked.has(r.id))
-      .filter((r) => input.pescetarian !== true || isPescetarian(r))
+      .filter((r) => input.pescetarian !== true || r.is_pescetarian)
       .slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
     return hits.map((r) => {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
-      const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && isPescetarian(r) }
+      const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && Boolean(r.is_pescetarian) }
       remember({ id: r.id, name: r.name, minutes: dish.total ?? null, host: dish.host, part }, dish)
       return recipeLine(dish, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : r.meal_type === 'condiment' ? 'dip og sauce' : r.meal_type ?? '-')
     }).join('\n')

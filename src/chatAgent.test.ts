@@ -134,7 +134,7 @@ describe('converse on Lister', () => {
 
 describe('converse on Opskrifter', () => {
   const browse = () => [
-    { id: 'laks-i-ovn', name: 'Laks i ovn', source_url: 'https://www.valdemarsro.dk/laks', active_minutes: 20, passive_minutes: 25, proteins: ['laks'], heroes: [], is_vegetarian: false, is_vegan: false, meal_type: 'main' },
+    { id: 'laks-i-ovn', name: 'Laks i ovn', source_url: 'https://www.valdemarsro.dk/laks', active_minutes: 20, passive_minutes: 25, proteins: ['laks'], heroes: [], is_vegetarian: false, is_vegan: false, is_pescetarian: true, meal_type: 'main' },
     { id: 'svampe-risotto', name: 'Svampe risotto', source_url: null, active_minutes: 30, proteins: [], heroes: ['svampe'], is_vegetarian: true, is_vegan: false, meal_type: 'main' },
     { id: 'skjult', name: 'Skjult laks', source_url: null, active_minutes: 20, proteins: ['laks'], heroes: [], is_vegetarian: false, is_vegan: false, meal_type: 'main' },
   ]
