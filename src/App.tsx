@@ -14,7 +14,8 @@ import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NewsSheet, useNews } from './News'
 import { Madplan, type ChatPlanReport } from './Madplan'
 import { Chat } from './Chat'
-import { askClaude, useOpenRecipe } from './chatBus'
+import { SousFab } from './SousFab'
+import { askClaude, closeSous, useOpenRecipe, useSousOpen } from './chatBus'
 import { RecipeSheet } from './RecipeSheet'
 import { dayLanding, planForDate, planHash, type DinnerRequest } from './planView'
 import type { Recipe } from './types'
@@ -189,10 +190,15 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     setShowNotifs(false)
     askClaude()
   }
+  const sousOpen = useSousOpen()
+  useEffect(() => {
+    if (!sous) closeSous()
+  }, [sous])
   return (
     <DraftScope.Provider value={draftScope}>
     <main className={`app${tab === 'madplan' || tab === 'opskrifter' ? ' wide' : ''}`}>
       <TabBar current={tab} onSous={sous ? openSous : undefined} />
+      {sous && <SousFab open={sousOpen} onOpen={openSous} />}
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
       {tab === 'madplan' && !route.day && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}

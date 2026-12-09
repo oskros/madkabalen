@@ -153,10 +153,12 @@ test('browser back closes a sheet or Sous before leaving the page', async ({ pag
   await expect(heading(page, 'Opskrifter')).toBeVisible()
   await shot('sheet closed by back')
 
-  await page.getByRole('button', { name: 'Spørg Sous' }).click()
+  const sousButton = page.getByRole('button', { name: 'Spørg Sous', exact: true })
+  await sousButton.click()
   const sous = page.getByRole('dialog', { name: 'Sous' })
   await expect(sous).toBeVisible()
-  await page.goBack()
+  if ((page.viewportSize()?.width ?? 0) >= 1024) await sousButton.click()
+  else await page.goBack()
   await expect(sous).toBeHidden()
   await expect(heading(page, 'Opskrifter')).toBeVisible()
 
