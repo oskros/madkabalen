@@ -100,6 +100,11 @@ a { color: inherit; }
   background: var(--fab-now); color: var(--on-now); box-shadow: var(--ring-3) var(--bar), var(--shadow-fab);
 }
 .sous-tab .sous-disc svg { width: 28px; height: 28px; }
+.sous-icon { grid-area: 1 / 1; display: grid; transition: opacity var(--t-fast), transform var(--t-move); }
+.sous-tab .sous-icon + .sous-icon svg { width: 24px; height: 24px; }
+.sous-tab[aria-expanded='false'] .sous-icon + .sous-icon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
+.sous-tab[aria-expanded='true'] .sous-icon:first-child { opacity: 0; transform: rotate(90deg) scale(0.5); }
+.sous-tab { position: relative; }
 @media (min-width: 760px) {
   .tabs { max-width: 26rem; }
   .tabs:has(.sous-tab) { max-width: 32rem; }
@@ -632,7 +637,8 @@ html { scrollbar-gutter: stable; }
   position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px;
   border-radius: var(--radius-pill); background: color-mix(in srgb, var(--chat-head-ink) 35%, transparent);
 }
-.chat-head > svg { width: 20px; height: 20px; color: var(--chat-spark); flex: none; }
+.chat-avatar { display: grid; place-items: center; flex: none; color: var(--chat-spark); }
+.chat-avatar svg { width: 20px; height: 20px; }
 .chat-head h2 { margin: 0; font-size: var(--fs-head); flex: 1; }
 .chat-head .icon-btn { color: inherit; }
 .chat-head .icon-btn:focus-visible { outline-color: var(--chat-spark); }
@@ -777,6 +783,62 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .chat-recipe-meta svg { width: 13px; height: 13px; }
 @media (hover: hover) { .chat-recipe:hover { border-color: var(--muted); } }
 .ask-claude svg { color: var(--now); }
+
+/* Sous below 1024px: design variants behind ?sous=a|b|c (temporary) */
+@keyframes sous-grow { from { opacity: 0; transform: scale(0.6); } }
+@keyframes sous-shrink { to { opacity: 0; transform: scale(0.6); } }
+@keyframes sous-reveal { from { clip-path: circle(22px at 50% calc(100% + 18px)); } to { clip-path: circle(140% at 50% calc(100% + 18px)); } }
+@keyframes sous-unreveal { from { clip-path: circle(140% at 50% calc(100% + 18px)); } to { clip-path: circle(22px at 50% calc(100% + 18px)); } }
+@media (max-width: 1023px) {
+  :root:not([data-sous='current']) { --bar-h: calc(66px + env(safe-area-inset-bottom)); --sous-top: env(safe-area-inset-top); }
+  :root:not([data-sous='current']) .app:has(> .chat-panel) > .bar { z-index: 26; }
+  .chat-scrim {
+    position: fixed; inset: 0; z-index: 24; touch-action: none;
+    background: color-mix(in srgb, var(--scrim) 75%, transparent); animation: fade var(--t-layer);
+  }
+  .chat-scrim.leaving { opacity: 0; transition: opacity 180ms; pointer-events: none; }
+  :root:not([data-sous='current']) .chat-panel {
+    top: calc(var(--sous-top) + 10px); bottom: calc(var(--bar-h) + 12px); left: 10px; right: 10px;
+    width: auto; height: auto; margin: 0; padding: 0 14px 10px;
+    border-radius: var(--radius-l); box-shadow: var(--shadow-e3);
+    transform-origin: 50% calc(100% + 30px); animation: sous-grow var(--t-layer); transition: none;
+  }
+  :root:not([data-sous='current']) .chat-panel.leaving { animation: sous-shrink 180ms ease-in forwards; pointer-events: none; }
+  :root:not([data-sous='current']) .chat-panel.kb { top: calc(var(--vvtop) + var(--sous-top) + 8px); bottom: calc(var(--kb) + 8px); }
+  :root:not([data-sous='current']) .chat-panel:focus { outline: none; }
+  :root:not([data-sous='current']) .chat-head { margin: 0 -14px; padding: 10px 6px 10px 16px; cursor: default; touch-action: auto; }
+  :root:not([data-sous='current']) .chat-grip { display: none; }
+  :root:not([data-sous='current']) .chat-list { padding-top: 16px; }
+}
+@media (max-width: 759px) {
+  :root[data-sous='b'] .chat-panel {
+    top: 0; left: 0; right: 0; bottom: var(--bar-h); padding: 0 12px 8px;
+    border-radius: 0; box-shadow: none; animation: sous-reveal var(--t-layer);
+  }
+  :root[data-sous='b'] .chat-panel.leaving { animation: sous-unreveal 200ms ease-in forwards; }
+  :root[data-sous='b'] .chat-panel.kb { top: var(--vvtop); bottom: var(--kb); }
+  :root[data-sous='b'] .chat-head { margin: 0 -12px; padding: calc(var(--sous-top) + 8px) 8px 10px 6px; gap: 10px; }
+  :root[data-sous='b'] .chat-close { order: -1; }
+  :root[data-sous='b'] .chat-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--fab-now); color: var(--on-now); }
+  :root[data-sous='b'] .chat-avatar svg { width: 22px; height: 22px; }
+  :root[data-sous='b'] .chat-head h2 { flex: none; }
+  :root[data-sous='b'] .chat-where { margin-right: auto; }
+
+  :root[data-sous='c'] .chat-panel { top: calc(var(--sous-top) + 84px); bottom: calc(var(--bar-h) + 18px); }
+  :root[data-sous='c'] .sous-tab[aria-expanded='true']::before {
+    content: ''; position: absolute; left: 50%; top: -26px; width: 28px; height: 16px; margin-left: -14px;
+    background: var(--chat-bg, var(--raised)); clip-path: polygon(0 0, 100% 0, 50% 100%); animation: fade var(--t-layer);
+  }
+}
+@media (min-width: 760px) and (max-width: 1023px) {
+  :root:not([data-sous='current']) .chat-panel {
+    left: 0; right: 0; margin-inline: auto; width: min(440px, calc(100% - 2 * var(--edge-fixed)));
+    top: max(calc(var(--sous-top) + 24px), calc(100dvh - var(--bar-h) - 16px - 720px)); bottom: calc(var(--bar-h) + 16px);
+  }
+  :root:not([data-sous='current']) .chat-panel.kb {
+    top: max(calc(var(--vvtop) + var(--sous-top) + 16px), calc(var(--vvtop) + var(--vvh) - 12px - 720px)); bottom: calc(var(--kb) + 12px);
+  }
+}
 
 /* secondary proteins */
 .cat-badges { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
