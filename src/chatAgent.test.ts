@@ -236,6 +236,20 @@ describe('converse on Madplan', () => {
     expect(out.extras).toEqual([])
   })
 
+  it('never offers a sauce or dip as a side', async () => {
+    const card = (id: string, name: string, role?: string) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 10, proteins: [], is_vegetarian: true, is_vegan: false, pairing: role ? { role } : null })
+    const { db } = fakeDb({ household_hidden_recipes: [] }, {
+      recipe_cards: () => [card('a', 'Ret a')],
+      plan_candidates: () => [card('aioli', 'Aioli', 'condiment'), card('salat', 'Grøn salat', 'side'), card('ny', 'Nyt tilbehør')],
+    })
+    const { client, params } = fakeClient([[tool('search_recipes', { part: 'side' })], [text('Svar.')]])
+    await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Andet tilbehør'), planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'a', side_id: null, locked: false }] })
+    const sent = JSON.stringify(params)
+    expect(sent).toContain('salat | Grøn salat')
+    expect(sent).toContain('ny | Nyt tilbehør')
+    expect(sent).not.toContain('aioli | Aioli')
+  })
+
   it('tells Sous the time limit of each evening counts total time and shows it per recipe', async () => {
     const card = (id: string, name: string, passive: number | null = null) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 15, passive_minutes: passive, proteins: [], is_vegetarian: false, is_vegan: false })
     const { db, calls } = fakeDb({ household_hidden_recipes: [] }, {

@@ -28,7 +28,7 @@ export type PlanSettings = {
   freezer?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
 }
-type Row = RecipeRow
+type Row = RecipeRow & { pairing?: { role: string } | null }
 type TextBlock = { type: 'text'; text: string }
 type ToolUseBlock = { type: 'tool_use'; id: string; name: string; input: unknown }
 type Message = { content: ({ type: string } | TextBlock | ToolUseBlock)[]; stop_reason: string | null; usage: unknown }
@@ -266,6 +266,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const meatless = input.vegetarian === true || input.vegan === true
     const hits = rows
       .filter((r) => !onPlan.has(r.id) && !exclude.has(hostOf(r.source_url)))
+      .filter((r) => part !== 'side' || !r.pairing || r.pairing.role === 'side')
       .filter((r) => !meatless || !ANIMAL.test(`${r.name} ${(r.proteins ?? []).join(' ')}`.toLowerCase()))
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
       .filter((r) => input.pescetarian !== true || isPescetarian(r))

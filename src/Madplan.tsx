@@ -15,11 +15,12 @@ import { useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
-import { limitOn, missingIncludes, planDiets } from './planner'
+import { dishDiet, limitOn, missingIncludes, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
 import { Segmented } from './Controls'
 import { SeasonLine } from './SeasonLine'
-import type { Diet } from '../supabase/functions/chat/diet'
+import { sideFits, type Diet } from '../supabase/functions/chat/diet'
+import { pickCondiment, type Condiment } from './pairing'
 import { listText } from './text'
 import { Sheet } from './Sheet'
 import { PageHeader } from './PageHeader'
@@ -47,7 +48,7 @@ import './madplan.css'
 
 const DIET_DAY_LABEL: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
-type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
+type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
@@ -442,6 +443,24 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           />
         )
       })()}
+      {sheet && 'condiment' in sheet && (() => {
+        const hit = find(sheet.condiment)
+        if (!hit) return null
+        const usable = hit.plan.status === 'draft' && hit.dinner.date >= today && hit.dinner.side?.id !== sheet.recipe.id
+        return (
+          <RecipeSheet
+            recipe={sheet.recipe}
+            household={household}
+            browse
+            onClose={() => setSheet(null)}
+            onUse={usable ? () => {
+              setSheet(null)
+              state.setSide(hit.dinner.day, sheet.recipe)
+            } : undefined}
+            useLabel="Brug som tilbehør"
+          />
+        )
+      })()}
       {sheet && 'more' in sheet && (() => {
         const hit = find(sheet.more)
         if (!hit) return null
@@ -570,6 +589,18 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   const draft = !ready && !closed
   const rows = planRows(plan)
   const diets = planDiets(plan.dinners, plan.settings)
+  const condiments = useCondiments(plan.settings.avoid)
+  const condimentFor = (d: Dinner) => {
+    if (!d.main) return null
+    const main = d.main
+    const c = pickCondiment(main, condiments, (x) => sideFits(dishDiet(main), dishDiet(x), diets.get(d.day)))
+    return c && c.id !== d.side?.id ? c : null
+  }
+  const openCondiment = (day: number, c: Condiment) =>
+    api.recipeCards([c.id]).then((cards) => {
+      const recipe = cards.get(c.id)
+      if (recipe) onSheet({ condiment: day, recipe })
+    }).catch(() => {})
   const retired = retiredParts(plan.dinners).filter((h) => h.day >= dayNo(today))
   const retiredKey = retiredDismissKey(plan.id ?? 'new', retired)
   const [retiredSeen, setRetiredSeen] = useState<string | null>(null)
@@ -717,6 +748,8 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 flash={flash === row.dinner.day}
                 movable={draft && Boolean(plan.id)}
                 dragClass={dragClass(row.date)}
+                condiment={condimentFor(row.dinner)}
+                onCondiment={(c) => openCondiment(row.dinner!.day, c)}
                 state={state}
                 onSheet={onSheet}
               />
@@ -755,7 +788,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, prePrep, thaw, swapped, flash, movable, dragClass, state, onSheet }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, prePrep, thaw, swapped, flash, movable, dragClass, condiment, onCondiment, state, onSheet }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -771,6 +804,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   flash: boolean
   movable: boolean
   dragClass: string
+  condiment: Condiment | null
+  onCondiment: (c: Condiment) => void
   state: PlansState
   onSheet: (s: SheetState) => void
 }) {
@@ -821,6 +856,12 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
               <button className="add-side" disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
                 <Plus />Tilbehør
               </button>
+            )}
+            {condiment && !past && (
+              <p className="pairs-with">
+                <span className="pairs-label">Passer med</span>
+                <button className="link-btn" onClick={() => onCondiment(condiment)}>{displayName(condiment.name)}</button>
+              </p>
             )}
             {!past && retiredParts([s]).map((h) => (
               <p key={h.part} className="retired-note">
@@ -907,6 +948,11 @@ function DayMenu({ day, date, recipe, anchor, onClose, children }: { day: number
       </div>
     </Sheet>
   )
+}
+
+function useCondiments(avoid: string[]): Condiment[] {
+  const key = [...avoid].sort().join('|')
+  return useLoaded<Condiment[]>(() => api.pairingCondiments(key ? key.split('|') : []), [key], [])
 }
 
 export function usePrePrep(ids: string[]): Record<string, number> {

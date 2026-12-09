@@ -6,6 +6,7 @@ import { OUTPUT_DIR } from '../env'
 import { cases, FIRST_DATE, type Case } from './matrix'
 import { KNOWN_LABEL_BUG, planStats, summaryMarkdown, violations, type Dish, type PlanRecord } from './stats'
 import type { Dinner, Pools, Recipe } from '../../src/types'
+import { needsSide } from '../../src/pairing'
 
 vi.mock('../../src/supabase', async () => {
   const { signIn } = await import('../accounts')
@@ -62,7 +63,7 @@ function dish(r: Recipe | null, f: Map<string, Facts>): Dish | null {
   return {
     id: r.id, name: r.name, source_url: r.source_url, source_host: x?.source_host ?? null,
     active_minutes: r.active_minutes, passive_minutes: r.passive_minutes, total_minutes: r.active_minutes + (r.passive_minutes ?? 0),
-    pre_prep_minutes: x?.pre_prep_minutes ?? null, meal_type: x?.meal_type ?? null, needs_side: r.needs_side,
+    pre_prep_minutes: x?.pre_prep_minutes ?? null, meal_type: x?.meal_type ?? null, needs_side: needsSide(r),
     main_protein: x?.main_protein ?? r.main_protein ?? null, proteins: r.proteins, heroes: r.heroes,
     is_vegetarian: r.is_vegetarian, is_vegan: r.is_vegan, is_pescetarian: Boolean(r.is_pescetarian),
     dish_type: r.dish_type ?? [], tags: r.tags ?? [], season_hits: r.season_hits, rating: r.rating,

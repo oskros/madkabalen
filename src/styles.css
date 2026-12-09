@@ -777,7 +777,7 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .day.clickable .dish::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
 .day.clickable .dish:focus-visible { outline: none; }
 .day.clickable:has(.dish:focus-visible) { outline: 2px solid var(--beet); outline-offset: 2px; }
-.day .side, .day .side-remove, .day .add-side, .day .day-actions, .day .retired-note .link-btn { position: relative; z-index: 1; }
+.day .side, .day .side-remove, .day .add-side, .day .day-actions, .day .retired-note .link-btn, .day .pairs-with .link-btn { position: relative; z-index: 1; }
 .day.clickable { cursor: pointer; }
 @media (hover: hover) {
   .day.clickable { transition: border-color var(--t-fast), box-shadow var(--t-fast); }
@@ -886,3 +886,7 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .logo { display: block; flex: none; }
 .logo-pot { stroke: var(--logo-ink, var(--kale)); }
 .logo-steam { fill: var(--logo-accent, var(--beet)); }
+.pairs-with { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; margin: 6px 0 0; font-size: var(--fs-meta); }
+.pairs-label { color: var(--muted); font-size: var(--fs-tag); font-weight: var(--fw-tag); }
+.pairs-with .link-btn { padding: 0; color: var(--ink); font-size: var(--fs-meta); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.pairs-with .link-btn:hover { color: var(--beet); }

@@ -237,7 +237,7 @@ ${broken.length ? broken.map((b) => `- ${b}`).join('\n') : 'No diet, avoid, incl
 | Distinct main_protein classes, mean per plan | ${avg(stats.map((s) => s.distinct_main_proteins))} |
 | Mains needing a side that got none | ${stats.reduce((a, s) => a + s.needs_side_without_side, 0)} of ${needs.length} |
 | Complete mains given a side (Tilbehør: Hver dag) | ${stats.reduce((a, s) => a + s.side_on_complete_main, 0)} |
-| Mains marked needs_side | ${pct(needs.length, mains.length)} |
+| Mains lacking something a side covers | ${pct(needs.length, mains.length)} |
 | Median total minutes of a main | ${avg(stats.map((s) => s.minutes_median))} |
 | Mains over the plan's time limit, total time | ${pct(stats.reduce((a, s) => a + s.over_total_limit, 0), limitedMains.length)} (${stats.reduce((a, s) => a + s.over_total_limit, 0)} of ${limitedMains.length}) |
 | Mains over the plan's time limit, working time | ${stats.reduce((a, s) => a + s.over_active_limit, 0)} |
