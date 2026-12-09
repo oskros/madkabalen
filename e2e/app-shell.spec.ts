@@ -51,9 +51,17 @@ test('tab bar marks the open tab and shows names and brand on desktop', async ({
     await expect(labels.first()).toBeVisible()
     await expect(brand).toBeVisible()
     await expect(brand).toHaveAccessibleName('Madplan')
-    await expect(brand).toHaveText('')
+    await expect(brand.locator('.bar-brand-name')).toHaveText('Madplan')
+    await expect(brand.locator('.bar-brand-name')).toHaveAttribute('aria-hidden', 'true')
   }
   const box = await page.locator('.bar').boundingBox()
+  if (wide) {
+    const brandBox = (await brand.boundingBox())!
+    const navBox = (await tabs(page).boundingBox())!
+    expect(navBox.y - box!.y).toBeCloseTo(20, 0)
+    expect(box!.y + box!.height - (brandBox.y + brandBox.height)).toBeCloseTo(22, 0)
+    expect(brandBox.x + brandBox.width / 2).toBeCloseTo(box!.x + box!.width / 2, 0)
+  }
   const vp = page.viewportSize()!
   observe('tab bar', [{ wide, box, viewport: vp, labelsVisible: await labels.first().isVisible() }])
   if (wide) expect(box!.x).toBeLessThan(vp.width / 2)
