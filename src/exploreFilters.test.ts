@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
 
 const full: Filters = { mealType: 'main', ingredients: ['løg', 'ris'], diet: 'vegetar', dish: 'risotto', source: 'valdemarsro.dk', maxMinutes: 30, sort: 'time' }
 
@@ -96,5 +96,27 @@ describe('household diet', () => {
     keepByDiet(storage, true)
     expect(readByDiet(storage)).toBe(true)
     expect(map.size).toBe(0)
+  })
+})
+
+describe('retryWords', () => {
+  it('tries each word of a longer search on its own', () => {
+    expect(retryWords('kyling laks', [])).toEqual(['kyling', 'laks'])
+  })
+
+  it('adds ingredients that start like the search, without repeating it', () => {
+    expect(retryWords('kyling', ['Kylling', 'kyllingebryst'])).toEqual(['kylling', 'kyllingebryst'])
+    expect(retryWords('laks', ['laks', 'laksefilet'])).toEqual(['laksefilet'])
+  })
+
+  it('skips short words and keeps at most four', () => {
+    expect(retryWords('ål i ovn', [])).toEqual([])
+    expect(retryWords('kyling med laks', ['abc', 'bcd'])).toEqual(['kyling', 'med', 'laks', 'abc'])
+  })
+})
+
+describe('retryPrefix', () => {
+  it('takes the start of the longest word', () => {
+    expect(retryPrefix(' laks kyling ')).toBe('kyl')
   })
 })

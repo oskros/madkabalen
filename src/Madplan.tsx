@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
-import { CATEGORY_ICON, CategoryBadge } from './CategoryBadge'
-import { categoryOf, dietDiffers, type Category } from './category'
+import { CategoryBadge, CategoryTile } from './CategoryBadge'
+import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
 import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Hourglass, Loader, Pin, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
@@ -544,10 +544,6 @@ function PlanStatus({ ready }: { ready: boolean }) {
     : <span className="plan-status">Forslag</span>
 }
 
-function CategoryTile({ cat, className = '' }: { cat: Category; className?: string }) {
-  const Icon = CATEGORY_ICON[cat]
-  return <span className={`cat-tile cat-${cat}${className ? ` ${className}` : ''}`} aria-hidden="true"><Icon /></span>
-}
 
 function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell }: {
   plan: Plan

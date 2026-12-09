@@ -116,15 +116,22 @@ export async function closeSheet(page: Page) {
   await expect(sheet(page)).toBeHidden()
 }
 
-export const filterSheet = (page: Page) => page.getByRole('dialog', { name: 'Filtre' })
+export const filterColumn = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024
+
+export const filterSheet = (page: Page) =>
+  filterColumn(page) ? page.getByRole('complementary', { name: 'Filtre' }) : page.getByRole('dialog', { name: 'Filtre' })
 
 export async function openFilters(page: Page) {
-  await page.getByRole('button', { name: /^Filtre/ }).click()
+  if (!filterColumn(page)) await page.getByRole('button', { name: /^Filtre/ }).click()
   await expect(filterSheet(page)).toBeVisible()
   return filterSheet(page)
 }
 
 export async function applyFilters(page: Page) {
+  if (filterColumn(page)) {
+    await page.waitForTimeout(400)
+    return (await results(page)).total
+  }
   const apply = filterSheet(page).getByRole('button', { name: /^Vis / })
   await expect(apply).toHaveText(/^Vis [\d.]+ opskrift(er)?$/, { timeout: 15_000 })
   const n = Number(((await apply.textContent()) ?? '').replace(/\D/g, ''))

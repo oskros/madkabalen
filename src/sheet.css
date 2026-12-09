@@ -15,23 +15,34 @@
 }
 .sheet-scroll::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 .dish-photo {
+  position: relative; display: grid; place-items: center; container-type: size;
   margin: 0 0 16px; overflow: hidden; border-radius: var(--radius-m); isolation: isolate;
   background: color-mix(in srgb, var(--ink) 7%, transparent);
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--frame-ratio, 4 / 3); max-height: 55vh;
 }
-.dish-photo-layers { position: relative; height: 100%; opacity: 0; transition: opacity 250ms ease; }
-.dish-photo.sharp .dish-photo-layers, .dish-photo.small .dish-photo-layers { opacity: 1; }
-.dish-photo img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
-.dish-photo.small .dish-photo-img { object-fit: scale-down; }
-.dish-photo-fill { transform: scale(1.15); filter: blur(22px) brightness(0.8) saturate(1.15); }
+.dish-photo-fit { position: absolute; inset: 0; opacity: 0; transition: opacity 250ms ease; }
+.dish-photo:is(.cover, .contain) .dish-photo-fit { opacity: 1; }
+.dish-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+.dish-photo.contain .dish-photo-fit {
+  position: relative; inset: auto; aspect-ratio: var(--photo-ratio);
+  width: min(100cqw, 100cqh * var(--photo-ratio), var(--photo-w));
+}
+.dish-photo-fill { position: absolute; inset: 0; transform: scale(1.15); filter: blur(22px) brightness(0.8) saturate(1.15); }
 @media (prefers-color-scheme: dark) {
   .dish-photo-fill { filter: blur(22px) brightness(0.55) saturate(1.1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .dish-photo-layers { transition: none; }
+  .dish-photo-fit { transition: none; }
 }
+.photo-credit {
+  position: absolute; right: 8px; bottom: 8px; padding: 2px 9px; border-radius: var(--radius-pill);
+  background: rgb(0 0 0 / 0.6); color: #fff; font-size: var(--fs-tag); font-weight: 600; line-height: 1.5; text-decoration: none;
+  max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+a.photo-credit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (hover: hover) { a.photo-credit:hover { background: rgb(0 0 0 / 0.78); text-decoration: underline; } }
 @media (min-width: 760px) {
-  .dish-photo { aspect-ratio: auto; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
+  .dish-photo { aspect-ratio: auto; max-height: none; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
   .recipe-sheet .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; }
   .recipe-main:has(> .dish-photo.portrait) {
     display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: center;
@@ -43,12 +54,12 @@
   .recipe-main:has(> .dish-photo.portrait) .recipe-text { display: contents; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-text > :not(.sheet-head) { grid-column: 1 / -1; }
   .dish-photo.portrait {
-    height: auto; margin: 0 0 4px;
+    display: block; container-type: normal; height: auto; margin: 0 0 4px;
     overflow: visible; border-radius: 0; background: none; isolation: auto;
   }
-  .dish-photo.portrait .dish-photo-fill { display: none; }
+  .dish-photo.portrait .dish-photo-fit { position: relative; inset: auto; width: fit-content; aspect-ratio: auto; }
   .dish-photo.portrait .dish-photo-img {
-    position: static; width: auto; height: auto; max-width: 22rem; max-height: clamp(240px, 42vh, 400px);
+    width: auto; height: auto; max-width: 22rem; max-height: clamp(240px, 42vh, 400px);
     object-fit: contain; border-radius: var(--radius-m);
   }
 }
@@ -70,16 +81,18 @@
   .scrim:has(+ .sheet.pop) { background: transparent; }
 }
 
-.ask-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.wake-toggle {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 0 0 4px; margin-block: -4px;
-  font-size: var(--fs-meta); font-weight: 600; white-space: nowrap; cursor: pointer;
+.recipe-actions .ask-claude {
+  border-color: color-mix(in srgb, var(--now) 35%, var(--now-soft)); background: var(--now-soft); color: var(--now); box-shadow: none;
 }
+@media (hover: hover) { .recipe-actions .ask-claude:hover { border-color: var(--now); box-shadow: none; } }
+.method-head { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; }
+.method-head h3 { flex: 1; margin: 0; }
+.wake-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-block: -10px; color: var(--muted); cursor: pointer; }
+.wake-toggle svg { width: 18px; height: 18px; }
+.wake-toggle:has(:checked) { color: var(--done); }
 .wake-toggle .switch { width: 40px; height: 24px; border-radius: var(--radius-pill); }
 .wake-toggle .switch::after { width: 18px; height: 18px; }
 .wake-toggle .switch:checked::after { transform: translateX(16px); }
 @media (min-width: 760px) {
-  .ask-group { flex-direction: column; align-items: flex-start; }
-  .wake-toggle { min-height: 36px; margin-block: 0; }
   .recipe-body > .pre-prep { grid-column: 1 / -1; margin: 0; }
 }

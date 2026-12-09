@@ -50,3 +50,18 @@ export function fillsSharply(natural: Size, box: Size, dpr = 1): boolean {
   const need = Math.min(Math.max(dpr, 1), 2) * 0.8
   return natural.width >= box.width * need && natural.height >= box.height * need && keptByCover(natural, box) >= MIN_KEPT
 }
+
+export const FRAME_MIN = 4 / 5
+export const FRAME_MAX = 16 / 9
+export const CROP_MAX = 0.2
+
+export function frameRatio(natural: Size): number {
+  return Math.min(FRAME_MAX, Math.max(FRAME_MIN, natural.width / natural.height))
+}
+
+/** On a phone the photo frame takes the photo's own shape within 4:5 to 16:9, and fills the frame only if that crops away at most a fifth of the photo. */
+export function photoFrame(natural: Size, width: number, maxHeight: number): { ratio: number; cover: boolean } {
+  const ratio = frameRatio(natural)
+  const box = { width, height: Math.min(width / ratio, maxHeight) }
+  return { ratio, cover: 1 - keptByCover(natural, box) <= CROP_MAX + 1e-9 }
+}

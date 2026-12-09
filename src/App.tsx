@@ -190,7 +190,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   }
   return (
     <DraftScope.Provider value={draftScope}>
-    <main className={`app${tab === 'madplan' ? ' wide' : ''}`}>
+    <main className={`app${tab === 'madplan' || tab === 'opskrifter' ? ' wide' : ''}`}>
       <TabBar current={tab} onSous={sous ? openSous : undefined} />
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />

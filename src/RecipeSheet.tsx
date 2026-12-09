@@ -1,11 +1,11 @@
-import { Fragment, useEffect, useState, type ReactNode, type SyntheticEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
 import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
-import { ChefHat, Clock, External, Hourglass, Pin, Plate, Search, Shuffle, Sprout } from './icons'
+import { ChefHat, Clock, External, Hourglass, Phone, Pin, Plate, Search, Shuffle, Sprout } from './icons'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { ahead, displayName, safeUrl, timeText } from './recipeText'
@@ -13,7 +13,8 @@ import { listText } from './text'
 import { RecipeReviews } from './RecipeReviews'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
 import { Sheet } from './Sheet'
-import { fillsSharply, isPortrait, sizedImage } from './image'
+import { fillsSharply, isPortrait, photoFrame, sizedImage } from './image'
+import { WIDE_QUERY } from './media'
 import type { Recipe } from './types'
 import { useChatOff } from './chatPref'
 
@@ -40,26 +41,51 @@ export function usePrefetchImages(ids: string[]) {
   }, [key])
 }
 
-const portraits = new Map<string, boolean>()
+type Natural = { width: number; height: number }
+type PhotoShape = { natural: Natural; portrait: boolean; frame: number | null; cover: boolean }
 
-function DishPhoto({ src, alt }: { src: string; alt: string }) {
-  const [state, setState] = useState<'loading' | 'sharp' | 'small' | 'failed'>('loading')
-  const [portrait, setPortrait] = useState(() => portraits.get(src) ?? false)
-  if (state === 'failed' || !src.startsWith('https://')) return null
+const shapes = new Map<string, PhotoShape>()
+const PHOTO_VH = 0.55
+
+function photoShape(natural: Natural, frame: HTMLElement): PhotoShape {
+  const dpr = window.devicePixelRatio
+  const box = frame.getBoundingClientRect()
+  if (window.matchMedia(WIDE_QUERY).matches) return { natural, portrait: isPortrait(natural), frame: null, cover: fillsSharply(natural, box, dpr) }
+  const maxHeight = window.innerHeight * PHOTO_VH
+  const { ratio, cover } = photoFrame(natural, box.width, maxHeight)
+  const shown = { width: box.width, height: Math.min(box.width / ratio, maxHeight) }
+  return { natural, portrait: false, frame: ratio, cover: cover && fillsSharply(natural, shown, dpr) }
+}
+
+function DishPhoto({ src, alt, credit }: { src: string; alt: string; credit: { host: string; href: string | null } | null }) {
+  const [shape, setShape] = useState<PhotoShape | null>(null)
+  const [failed, setFailed] = useState(false)
+  const frame = useRef<HTMLDivElement>(null)
+  if (failed || !src.startsWith('https://')) return null
   const sized = sizedImage(src, 1600)
   const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget
-    const natural = { width: img.naturalWidth, height: img.naturalHeight }
-    const box = img.parentElement!.getBoundingClientRect()
-    portraits.set(src, isPortrait(natural))
-    setPortrait(isPortrait(natural))
-    setState(fillsSharply(natural, box, window.devicePixelRatio) ? 'sharp' : 'small')
+    const s = photoShape({ width: img.naturalWidth, height: img.naturalHeight }, frame.current!)
+    shapes.set(src, s)
+    setShape(s)
   }
+  const known = shape ?? shapes.get(src)
+  const style = known
+    ? ({
+        '--photo-ratio': known.natural.width / known.natural.height,
+        '--photo-w': `${known.natural.width / Math.min(Math.max(window.devicePixelRatio, 1), 2)}px`,
+        ...(known.frame && { '--frame-ratio': known.frame }),
+      } as CSSProperties)
+    : undefined
+  const fit = shape ? (shape.cover ? ' cover' : ' contain') : ''
   return (
-    <div className={`dish-photo ${state}${portrait ? ' portrait' : ''}`}>
-      <div className="dish-photo-layers">
-        {state === 'small' && <img className="dish-photo-fill" src={sized} alt="" aria-hidden="true" referrerPolicy="no-referrer" />}
-        <img className="dish-photo-img" src={sized} alt={alt} decoding="async" referrerPolicy="no-referrer" onLoad={onLoad} onError={() => setState('failed')} />
+    <div ref={frame} className={`dish-photo${fit}${known?.portrait ? ' portrait' : ''}`} style={style}>
+      {shape && !shape.cover && !shape.portrait && <img className="dish-photo-fill" src={sized} alt="" aria-hidden="true" referrerPolicy="no-referrer" />}
+      <div className="dish-photo-fit">
+        <img className="dish-photo-img" src={sized} alt={alt} decoding="async" referrerPolicy="no-referrer" onLoad={onLoad} onError={() => setFailed(true)} />
+        {credit && (credit.href
+          ? <a className="photo-credit" href={credit.href} target="_blank" rel="noreferrer">Foto: {credit.host}</a>
+          : <span className="photo-credit">Foto: {credit.host}</span>)}
       </div>
     </div>
   )
@@ -107,6 +133,7 @@ export function RecipeSheet(props: {
   const wake = wakeLockSupported()
   const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
   const link = safeUrl(recipe.source_url)
+  const host = link?.hostname.replace(/^www\./, '') ?? ''
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
@@ -118,7 +145,7 @@ export function RecipeSheet(props: {
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet">
       {props.header}
       <div className="recipe-main">
-        {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} />}
+        {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={link && { host, href: recipe.source_dead ? null : link.href }} />}
         <div className="recipe-text">
           <div className="sheet-head">
             {props.header ? (
@@ -132,13 +159,13 @@ export function RecipeSheet(props: {
               {detail?.id === recipe.id && detail.pre_prep_minutes ? <span className="prep-meta"><Hourglass />{ahead(detail.pre_prep_minutes)}</span> : null}
               {servings && <span><Plate />Til {servings} personer</span>}
               {link && (recipe.source_dead
-                ? <span>{link.hostname.replace(/^www\./, '')}</span>
-                : <a href={link.href} target="_blank" rel="noreferrer"><External />{link.hostname.replace(/^www\./, '')}</a>)}
+                ? <span>{host}</span>
+                : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.join(', ')} i sæson</span>}
             </div>
             {props.notice}
 
-            {(props.onUse || props.editable || ask || wake) && (
+            {(props.onUse || props.editable || ask) && (
               <div className="recipe-actions">
                 {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
                 {props.editable && (
@@ -149,17 +176,7 @@ export function RecipeSheet(props: {
                     <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
                   </>
                 )}
-                {(ask || wake) && (
-                  <div className="ask-group">
-                    {ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
-                    {wake && (
-                      <label className="wake-toggle">
-                        <span>Hold skærmen tændt</span>
-                        <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
-                      </label>
-                    )}
-                  </div>
-                )}
+                {ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
               </div>
             )}
             {props.dayActions && <div className="recipe-actions day-moves">{props.dayActions}</div>}
@@ -202,7 +219,15 @@ export function RecipeSheet(props: {
               )}
               {detail.instructions && detail.instructions.length > 0 && (
                 <section className="method">
-                  <h3>Fremgangsmåde</h3>
+                  <div className="method-head">
+                    <h3>Fremgangsmåde</h3>
+                    {wake && (
+                      <label className="wake-toggle" title="Hold skærmen tændt">
+                        <Phone />
+                        <input type="checkbox" role="switch" className="switch" aria-label="Hold skærmen tændt" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
+                      </label>
+                    )}
+                  </div>
                   <ol className="steps">
                     {splitSteps((detail.instructions ?? []).map(fixSpelling)).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
                   </ol>
