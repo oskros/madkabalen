@@ -249,10 +249,10 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid:has(+ .bought-strip) { padding-bottom: 40px; }
   .lists-grid:empty + .bought-strip { margin-top: 18px; }
   .bought-head {
-    margin: 0 calc(-1 * var(--edge)); padding: 2px var(--edge) 0;
-    border-top: 2px solid color-mix(in srgb, var(--muted) 45%, var(--raised));
-    background: color-mix(in srgb, var(--muted) 12%, var(--raised));
+    margin: 0 calc(-1 * var(--edge)); padding: 4px var(--edge) 0;
+    border-top: 1px solid var(--line);
   }
+  .lists-grid:empty + .bought-strip .bought-head { border-top: 0; }
   .bought-toggle { color: var(--ink); }
   .bought-icon {
     order: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
