@@ -353,6 +353,7 @@ describe('Passer med by food', () => {
     expect(mainFood({ main_protein: 'poultry', is_vegetarian: false })).toBe('poultry')
     expect(mainFood({ main_protein: 'none', is_vegetarian: true })).toBe('veg')
     expect(mainFood({ main_protein: 'none', is_vegetarian: false })).toBeNull()
+    expect(mainFood({ main_protein: 'plant', is_vegetarian: true })).toBe('veg')
   })
 
   it('suggests only a sauce served with the main’s fish or meat', () => {
