@@ -141,7 +141,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       state.reload()
     }).catch(() => {})
   }
-  const [picking, setPicking] = useState<number | null>(null)
+  const [picking, setPicking] = useState<{ day: number; part: 'main' | 'side' } | null>(null)
   const [refusal, showRefusal] = useTimedValue<string>()
   const tell = (refused: string | null) => {
     if (refused) showRefusal(refused)
@@ -209,11 +209,17 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       }}>Fjern middagen</MenuItem>
     </>
   )
+  const sideActions = (day: number) => (
+    <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
+      setSheet(null)
+      state.removeSide(day)
+    }}>Fjern tilbehør</MenuItem>
+  )
   const menuActions = (day: number, plan: Plan, date: string) => (
     <>
       <button className="menu-card find" disabled={busy} onClick={() => {
         setSheet(null)
-        setPicking(day)
+        setPicking({ day, part: 'main' })
       }}>
         <span className="menu-tile" aria-hidden><Search /></span>
         <span className="menu-text"><strong>Søg</strong><small>Vælg en opskrift</small></span>
@@ -441,7 +447,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             ready={isReady(plan) || past}
             editable={editable}
             onClose={() => setSheet(null)}
-            dayActions={editable && dayActions(dinner.day)}
+            dayActions={editable && (isSide ? sideActions(dinner.day) : dayActions(dinner.day))}
             notice={retiredText(recipe) && (
               <p className="retired-note sheet-note">
                 <span>{retiredText(recipe)}</span>
@@ -451,7 +457,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             onShuffle={() => state.shufflePart(sheet.day, isSide ? 'side' : 'main')}
             onSearch={() => {
               setSheet(null)
-              setPicking(sheet.day)
+              setPicking({ day: sheet.day, part: isSide ? 'side' : 'main' })
             }}
           />
         )
@@ -507,7 +513,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         }} />
       )}
       {picking !== null && (() => {
-        const hit = find(picking)
+        const { day, part } = picking
+        const hit = find(day)
         return (
           <div className="picker-layer">
             <div className="app">
@@ -515,10 +522,12 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
                 household={household}
                 pick={{
                   label: hit ? shortDate(hit.dinner.date) : '',
+                  part,
                   onClose: () => setPicking(null),
                   onPick: (r) => {
                     setPicking(null)
-                    state.setMain(picking, r)
+                    if (part === 'side') state.setSide(day, r)
+                    else state.setMain(day, r)
                   },
                 }}
               />

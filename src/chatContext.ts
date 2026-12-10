@@ -36,7 +36,7 @@ export function introFor(p: ChatPlace): string {
   if (p.tab === 'opskrifter') return 'Find opskrifter.'
   if (p.tab === 'indstillinger') return 'Spørg om appen eller ret indstillinger.'
   if (p.planId && p.planSaved) return 'Skriv, hvad der skal ændres. Hvert byt skal godkendes.'
-  return p.planId ? 'Skriv, hvad der skal ændres. Beholdte retter røres ikke.' : 'Spørg om madplaner, lister og opskrifter.'
+  return p.planId ? 'Skriv, hvad der skal ændres.' : 'Spørg om madplaner, lister og opskrifter.'
 }
 
 /** A user message shows where it was asked whenever that differs from the message before. */

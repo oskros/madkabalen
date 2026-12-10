@@ -342,10 +342,19 @@ describe('converse on Madplan', () => {
       expect(proposed.reply).toBe('Jeg nåede kun en del af det. Se forslagene herunder, og skriv igen hvis noget mangler.')
     })
 
-    it('treats every evening ahead as open to a proposal, since a saved plan shows no Behold', async () => {
+    it('treats every evening ahead as open to a proposal, whatever the stored lock', async () => {
       const { params } = await saved(twoWeeks.map((s) => ({ ...s, locked: true })))
       expect(JSON.stringify(params[0].messages)).toContain('Dage der kan ændres: tir 8. dec (2026-12-08), ons 9. dec (2026-12-09), tir 15. dec (2026-12-15)')
     })
+  })
+
+  it('treats every coming evening of a draft as open, even one stored locked from an old pin', async () => {
+    const { db } = fakeDb({ household_hidden_recipes: [] }, { recipe_cards: () => [card('a', 'Ret a'), card('b', 'Ret b'), card('d', 'Ret d')] })
+    const { client, params } = fakeClient([[text('Svar.')]])
+    await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Hvad skal vi have?'), planId: 'p1', slots: twoWeeks.map((s) => ({ ...s, locked: true })) })
+    const prompt = JSON.stringify(params[0].messages)
+    expect(prompt).toContain('Dage der kan ændres: tir 8. dec (2026-12-08), ons 9. dec (2026-12-09), tir 15. dec (2026-12-15)')
+    expect(prompt).not.toMatch(/behold/i)
   })
 
   it('refuses to guess when the message names a dinner number the plan does not have', async () => {
@@ -789,8 +798,8 @@ describe('persist', () => {
   it('keeps the swaps saved before a failing one', async () => {
     const dish = (id: string) => ({ id, name: id, host: null, minutes: 20, proteins: [], vegetarian: false, vegan: false })
     const dinners = [
-      { date: '2026-12-08', locked: false, main: dish('a'), side: dish('a-side') },
-      { date: '2026-12-09', locked: false, main: dish('b'), side: null },
+      { date: '2026-12-08', main: dish('a'), side: dish('a-side') },
+      { date: '2026-12-09', main: dish('b'), side: null },
     ]
     const changes = [
       { date: '2026-12-08', part: 'main' as const, recipe_id: 'a', from: 'x', from_id: 'x', to: 'a' },
