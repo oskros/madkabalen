@@ -242,6 +242,7 @@ type CandidateQuery = {
   exclude?: string[]
   require?: string
   limit?: number
+  month?: number
 }
 
 async function candidates(q: CandidateQuery): Promise<Recipe[]> {
@@ -256,7 +257,7 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
       p_include: q.include?.length ? q.include : null,
       p_keywords: q.keywords?.length ? q.keywords : null,
       p_exclude: (q.exclude ?? []).slice(-EXCLUDE_MAX),
-      p_month: new Date().getMonth() + 1,
+      p_month: q.month ?? new Date().getMonth() + 1,
       p_limit: q.limit ?? 150,
       p_require: q.require ?? null,
       p_pescetarian: q.pescetarian ?? false,
@@ -265,7 +266,7 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
 }
 
 /** Every main any evening may take. */
-export async function loadPools(settings: PlanSettings, exclude: string[] = []): Promise<Pools> {
+export async function loadPools(settings: PlanSettings, exclude: string[] = [], month?: number): Promise<Pools> {
   const { avoid, include, days, vegDays, veganDays, pescDays } = settings
   const set = Object.values(settings.limits ?? {})
   const maxMinutes = set.length > 0 && set.length >= days ? Math.max(...set) : null
@@ -276,14 +277,14 @@ export async function loadPools(settings: PlanSettings, exclude: string[] = []):
   }
   const none = Promise.resolve([] as Recipe[])
   const [mains, veg, vegan, pesc, sides, ...required] = await Promise.all([
-    candidates({ maxMinutes, avoid, include, exclude }),
-    vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, limit: 80 }) : none,
-    veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, limit: 60 }) : none,
-    pescDays > 0 ? candidates({ maxMinutes, avoid, include, pescetarian: true, exclude, limit: 60 }) : none,
-    candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, include, exclude, limit: 100 }),
+    candidates({ maxMinutes, avoid, include, exclude, month }),
+    vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, month, limit: 80 }) : none,
+    veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, month, limit: 60 }) : none,
+    pescDays > 0 ? candidates({ maxMinutes, avoid, include, pescetarian: true, exclude, month, limit: 60 }) : none,
+    candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, include, exclude, month, limit: 100 }),
     ...include.flatMap((name) => [
-      candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, limit: 40 }),
-      candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, limit: 20 }),
+      candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, month, limit: 40 }),
+      candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, month, limit: 20 }),
     ]),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
