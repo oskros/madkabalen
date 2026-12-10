@@ -930,8 +930,10 @@ body:has(.picker-layer) .chat-panel { display: none; }
 
 /* logo */
 .logo { display: block; flex: none; }
-.logo-pot { stroke: var(--logo-ink, var(--kale)); }
-.logo-steam { fill: var(--logo-accent, var(--beet)); }
+.logo-ink-fill { fill: var(--logo-ink, var(--kale)); }
+.logo-ink-stroke { stroke: var(--logo-ink, var(--kale)); }
+.logo-accent-fill { fill: var(--logo-accent, var(--beet)); }
+.logo-accent-stroke { stroke: var(--logo-accent, var(--beet)); }
 .pairs-with { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 6px; margin: 6px 0 0; font-size: var(--fs-meta); }
 .pairs-label { color: var(--muted); font-size: var(--fs-tag); font-weight: var(--fw-tag); }
 .pairs-with .link-btn { padding: 0; color: var(--ink); font-size: var(--fs-meta); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
