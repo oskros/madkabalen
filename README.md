@@ -1,18 +1,20 @@
 # Madplan
 
-Aftensmad til hele ugen og en indkøbsliste, der passer. Kører i browseren og kan installeres på telefonen via "Føj til hjemmeskærm".
+Weekly dinner plans and the shopping list to match. It runs in the browser and installs on a phone via "Add to Home Screen".
 
 https://oskros.github.io/madplan/
 
-## Sådan virker det
+## How it works
 
-- Appen er en statisk side (Vite, React, PWA) på GitHub Pages.
-- Data ligger i Supabase. Opskrifterne er fælles, mens planer, indkøbslister og vurderinger hører til en familie. Row level security sørger for, at en familie kun ser sine egne rækker.
-- Ugeplanen laves af `src/planner.ts` ud fra kandidater fra databasefunktionen `plan_candidates`.
-- Fritekst-ønsker går gennem edge-funktionen `supabase/functions/wish`, der bruger Claude. Hver familie har 20 ønsker om dagen.
-- Databaseskemaet ligger i et privat repo og migreres med Alembic.
+- The app is a static site (Vite, React, PWA) hosted on GitHub Pages.
+- Data lives in Supabase. Recipes are shared by everyone; plans, shopping lists and ratings belong to a household, and row-level security keeps each household to its own rows.
+- `src/planner.ts` builds the weekly plan from the candidates that the database function `plan_candidates` returns.
+- Two edge functions run in `supabase/functions`:
+  - `chat` is Sous, the in-app assistant, which calls Claude;
+  - `send-reminders` sends reminders.
+- The database schema lives in a private repo and is migrated with Alembic.
 
-## Lokalt
+## Running locally
 
 ```bash
 npm install
@@ -24,18 +26,18 @@ npm run dev
 
 ```
 VITE_SUPABASE_URL=http://127.0.0.1:54321
-VITE_SUPABASE_PUBLISHABLE_KEY=<fra supabase start>
+VITE_SUPABASE_PUBLISHABLE_KEY=<from supabase start>
 ```
 
-Lokalt kan du logge ind med e-mail i stedet for Google.
+Locally you can sign in with email instead of Google.
 
-## Deploy
+## Deploying
 
-Push til `main` bygger og udgiver siden. Repo-variablerne `SUPABASE_URL` og `SUPABASE_PUBLISHABLE_KEY` skal være sat, og keep-alive-jobbet bruger hemmeligheden `SUPABASE_SECRET_KEY`.
+Pushing to `main` builds and publishes the site. This needs the repo variables `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`. The keep-alive job also uses the secret `SUPABASE_SECRET_KEY`.
 
-Edge-funktionen:
+Edge functions are deployed by hand:
 
 ```bash
-npx supabase functions deploy wish --project-ref <ref>
-npx supabase secrets set ANTHROPIC_API_KEY=<nøgle> --project-ref <ref>
+npx supabase functions deploy chat --project-ref <ref>
+npx supabase secrets set ANTHROPIC_API_KEY=<key> --project-ref <ref>
 ```
