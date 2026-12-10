@@ -12,7 +12,7 @@ export function PageHeader({ title, lead, back, trail, sub, className }: {
   return (
     <header className={`page-head${className ? ` ${className}` : ''}`}>
       {back && (
-        <button type="button" className="btn small page-back" aria-label={back.name} onClick={back.onClick}>
+        <button type="button" className="btn small page-back back-ink" aria-label={back.name} onClick={back.onClick}>
           <Left />
           <span>{back.label}</span>
         </button>

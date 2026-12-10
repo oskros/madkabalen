@@ -481,9 +481,11 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 }
 
 /* plan tools */
-.bell {
+.bell, .back-raised {
   --bell-bg: var(--raised);
   --bell-edge: color-mix(in srgb, var(--ink) 14%, var(--raised));
+}
+.bell {
   position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: var(--edge); z-index: 5; width: 48px; height: 48px;
   border: 1px solid var(--bell-edge); background: var(--bell-bg);
   box-shadow: var(--shadow-e2);
@@ -501,7 +503,7 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
   background: var(--badge); color: var(--on-badge); font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 20px; text-align: center;
   box-shadow: var(--ring-2) var(--paper);
 }
-:where([data-theme='dark']) .bell {
+:where([data-theme='dark']) :is(.bell, .back-raised) {
   --bell-bg: color-mix(in srgb, var(--ink) 13%, var(--raised));
   --bell-edge: color-mix(in srgb, var(--ink) 24%, var(--raised));
 }
