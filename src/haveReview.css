@@ -66,8 +66,19 @@
 .have-finish .have-icon { width: 64px; height: 64px; border-radius: 50%; }
 .have-finish .have-icon svg { width: 32px; height: 32px; stroke-width: 2.5; }
 .have-finish h2 { margin: 0; font-size: var(--fs-title); }
-.have-summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; color: var(--muted); }
-.have-summary strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.have-stats { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, 22rem); }
+.have-stat {
+  display: grid; gap: 2px; justify-items: center; padding: 16px 10px 14px; border-radius: var(--radius-l);
+  background: var(--raised); border: 1px solid var(--card-edge); box-shadow: var(--shadow-e1); color: var(--muted);
+}
+.have-stat strong { color: var(--ink); font-size: var(--fs-display); font-weight: 750; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.have-stat.lead { background: var(--tone-soft); border-color: transparent; color: var(--tone-ink); }
+.have-stat.lead strong { color: var(--tone-ink); }
+.have-thaw {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 14px; border-radius: var(--radius-m);
+  background: var(--tone-soft); color: var(--tone-ink); font-size: var(--fs-meta); font-weight: 600; text-align: left;
+}
+.have-thaw svg { flex: none; width: 18px; height: 18px; }
 .have-finish .btn { min-width: 15rem; margin-top: 8px; }
 
 @media (min-width: 760px) {

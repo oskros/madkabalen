@@ -11,7 +11,7 @@ import { displayName, host, minutes, totalMinutes } from './recipeText'
 import { PrepChips, type Prep } from './PrepChip'
 import { cookMinutes, prepChips } from './prepTime'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
-import { useTimedValue } from './Toast'
+import { Toast, useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
@@ -22,14 +22,15 @@ import { SeasonLine } from './SeasonLine'
 import { DIET_DAY_WORDS, sideFits, type Diet } from '../supabase/functions/_shared/diet'
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
-import { listText } from './text'
+import { count, listText } from './text'
 import { Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
 import { DAY_LIMITS, type DayLimit, type Recipe, type Dinner } from './types'
-import type { ListItem } from './shoppingLists'
+import { planPendingCount, type ListItem } from './shoppingLists'
+import { listHash, PLAN_LIST } from './route'
 import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { useMinute } from './useRatingPrompts'
@@ -142,6 +143,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const tell = (refused: string | null) => {
     if (refused) showRefusal(refused)
   }
+  const [saved, showSaved, hideSaved] = useTimedValue<string>(8000)
+  const savedCount = saved ? planPendingCount(shopping, saved) : 0
   const [flash, setFlash] = useState<number | null>(null)
   const dishIds = open.flatMap((p) => dinnerRecipeIds(p.dinners))
   const prePrep = usePrePrep(dishIds)
@@ -306,6 +309,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           closed={closed}
           onSheet={setSheet}
           onTell={tell}
+          onSaved={showSaved}
         />
       )}
 
@@ -488,6 +492,12 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         )
       })()}
       {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
+      {saved && !refusal && (
+        <Toast className="plan-saved" text={<><strong>Madplanen er gemt.</strong>{savedCount > 0 && <small> {count(savedCount, 'vare', 'varer')} klar til listen.</small>}</>} action="Se listen" onAction={() => {
+          hideSaved()
+          location.hash = listHash(PLAN_LIST)
+        }} />
+      )}
       {picking !== null && (() => {
         const hit = find(picking)
         return (
@@ -570,7 +580,7 @@ function PlanStatus({ ready }: { ready: boolean }) {
 }
 
 
-function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell }: {
+function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved }: {
   plan: Plan
   household: Household
   state: PlansState
@@ -585,6 +595,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   closed: boolean
   onSheet: (s: SheetState) => void
   onTell: (refused: string | null) => void
+  onSaved: (planId: string) => void
 }) {
   const { busy, swapped } = state
   const ready = isReady(plan)
@@ -773,7 +784,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
       {draft && plan.id && (
         <div className="actions plan-actions draft-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
-          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
+          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
         </div>
       )}
       {draft && plan.id && (

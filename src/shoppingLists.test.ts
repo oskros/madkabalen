@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
+import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planPendingCount, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { line as baseLine, listItem } from './testFixtures'
 
 const item = listItem
@@ -555,5 +555,21 @@ describe('zones', () => {
       item({ id: '3', name: 'Lego', key: 'lego', category: 'unfiled', plan_id: null }),
     ], true)
     expect(openSections(rows, 'varegruppe', true, [], { chilled: 0 }).map((s) => s.label)).toEqual(['Køl', 'Frugt og grønt', 'Andet'])
+  })
+})
+
+describe('planPendingCount', () => {
+  it('counts the lines a plan put on the list that still wait for the review, one per row', () => {
+    const items = [
+      item({ plan_id: 'P', pending: true, key: 'løg', name: 'Løg' }),
+      item({ plan_id: 'P', pending: true, key: 'mælk', name: 'Mælk', plan_date: '2026-12-14' }),
+      item({ plan_id: 'P', pending: true, key: 'mælk', name: 'Mælk', plan_date: '2026-12-15' }),
+      item({ plan_id: 'P', pending: true, key: 'salt', name: 'Salt', have_at: '2026-12-10T10:00:00Z' }),
+      item({ plan_id: 'P', pending: false, key: 'ris', name: 'Ris' }),
+      item({ plan_id: 'P', pending: true, key: 'smør', name: 'Smør', cleared_at: '2026-12-10T10:00:00Z' }),
+      item({ plan_id: 'Q', pending: true, key: 'æg', name: 'Æg' }),
+    ]
+    expect(planPendingCount(items, 'P')).toBe(3)
+    expect(planPendingCount(items, 'R')).toBe(0)
   })
 })

@@ -406,6 +406,9 @@ export function checkedRows(rows: Row[]): Row[] {
 export const onList = (i: ListItem) => i.cleared_at === null && !i.pending && i.have_at === null
 export const isPending = (i: ListItem) => i.cleared_at === null && i.pending
 
+/** The new lines a plan has put on the list that wait for the review, counted as the list shows them. */
+export const planPendingCount = (items: ListItem[], planId: string): number => buildRows(items.filter((i) => i.plan_id === planId && isPending(i)), true).length
+
 export function partLabel(p: ListItem, who: (userId: string | null) => string): string {
   if (p.plan_id === null) return who(p.added_by)
   return p.note ?? 'madplanen'
