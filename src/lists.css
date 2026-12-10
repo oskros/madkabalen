@@ -138,6 +138,17 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .item-row.done { animation: row-in 250ms ease-out; }
 .item-row.done .item-tap { color: var(--muted); }
 @keyframes row-in { from { opacity: 0; transform: translateY(-4px); } }
+.item-row.arrived { margin: 0 -8px; padding: 0 8px; border-radius: var(--radius-s); animation: row-arrive 2s ease-out; }
+@keyframes row-arrive {
+  0%, 20%, 60% { background: color-mix(in srgb, var(--kale) 18%, transparent); }
+  40%, 100% { background: transparent; }
+}
+.row-by {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: var(--radius-pill); vertical-align: 1px;
+  background: color-mix(in srgb, var(--kale) 16%, var(--raised)); color: var(--kale);
+  font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 1.5; animation: row-by-out 4s both;
+}
+@keyframes row-by-out { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 
 .tick {
   width: 22px; height: 22px; border-radius: var(--radius-xs); border: 1.5px solid var(--control-edge); display: grid; place-items: center;
@@ -274,7 +285,8 @@ html.pull-scope { overscroll-behavior-y: contain; }
 
 @media (prefers-reduced-motion: reduce) {
   .strike, .tick, .tick svg, .item-row { transition: none; }
-  .item-row.done { animation: none; }
+  .item-row.done, .row-by { animation: none; }
+  .item-row.arrived { animation: none; background: color-mix(in srgb, var(--kale) 12%, transparent); }
   .sync-line::before, .pull-ind.busy svg { animation: none; }
   .pull-ind { transition: none; }
 }
