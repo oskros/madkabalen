@@ -214,6 +214,20 @@ export function boughtWith(key: string, past: Past[]): Map<string, number> {
   return out
 }
 
+export type Pop = 'in' | 'out'
+export type Typed = { text: string; name: string; qty: number | null; unit: string | null }
+export type Shown = { typed: Typed | null; hits: Hit[]; related: Hit[]; often: boolean }
+export type Field = { text: string; held: Shown | null }
+
+export const typeText = (text: string): Field => ({ text, held: null })
+export const tapped = (f: Field, live: Shown): Field => ({ text: '', held: f.held ?? live })
+export const shownOf = (f: Field, live: Shown): Shown => f.held ?? live
+
+export const TYPED_ID = 'typed'
+export const typedHit = (t: Typed): Hit => ({ id: TYPED_ID, key: fold(t.name), name: t.name, category: 'other', qty: t.qty, unit: t.unit })
+
+export const addedCount = (mine: ReadonlySet<string>, open: ReadonlySet<string>) => [...mine].filter((id) => open.has(id)).length
+
 export function related(best: Known, known: Known[], catalog: Entry[], past: Past[], exclude: Set<string>, max = 5): Hit[] {
   const all = new Map<string, Known>()
   for (const k of known) all.set(k.key, k)

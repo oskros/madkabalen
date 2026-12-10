@@ -56,12 +56,13 @@
   padding: 2px 16px 12px; background: var(--raised); border: 1px solid var(--beet); border-top: 1px solid var(--line);
   border-radius: 0 0 var(--radius-s) var(--radius-s); box-shadow: var(--shadow-e3);
 }
+.add-drop { --add-bg: var(--raised); }
 .add-drop .add-hint { padding-top: 8px; border-top: 1px solid var(--line); }
 .add-drop .add-hit:hover .add-mark { border-color: var(--beet); }
 
 .add-results { padding-bottom: 4px; }
 .add-list { list-style: none; margin: 0; padding: 0; }
-.add-row { display: flex; align-items: center; }
+.add-row { position: relative; display: flex; align-items: center; }
 .add-list + .add-list .add-row:first-child, .add-row + .add-row { border-top: 1px solid var(--line); }
 .add-hit {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 11px 2px; border: 0; background: none;
@@ -72,7 +73,7 @@
 .add-tag { flex: none; margin-left: auto; color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; }
 .add-row.typed .add-name { font-weight: 600; }
 .add-mark {
-  flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  position: relative; flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
   border: 1.5px solid var(--control-edge); color: var(--beet); transition: background-color var(--t-fast), border-color var(--t-fast);
 }
 .add-mark svg { width: 16px; height: 16px; }
@@ -80,17 +81,37 @@
 .add-row.on .add-mark { background: var(--kale); border-color: var(--kale); }
 .add-row.on .add-mark svg { fill: none; stroke: var(--on-accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .add-row.on .add-name { color: var(--muted); }
-.add-row.fresh .add-mark { background: var(--beet); border-color: var(--beet); animation: add-pop 320ms ease-out; }
+.add-row.fresh .add-mark { background: var(--beet); border-color: var(--beet); }
 .add-row.fresh .add-mark svg { stroke: var(--on-beet); }
 .add-row.fresh .add-name { color: var(--ink); font-weight: 600; }
 @keyframes add-pop { 40% { transform: scale(1.22); } }
-.add-x { flex: none; color: var(--muted); }
+.add-x.icon-btn { flex: none; width: 44px; height: 44px; color: var(--danger); }
+.add-turn { position: absolute; inset: 0; display: grid; place-items: center; animation: add-turn var(--t-move) forwards; }
+.add-row.pop-in .add-mark > svg { animation: add-check var(--t-move) backwards; }
+.add-row.pop-out .add-mark > svg { animation: add-unturn var(--t-move); }
+@keyframes add-turn { 60% { transform: rotate(90deg); opacity: 1; } to { transform: rotate(90deg); opacity: 0; } }
+@keyframes add-check { 0%, 55% { opacity: 0; transform: scale(0.6); } }
+@keyframes add-unturn { from { transform: rotate(90deg); } }
+.add-flag {
+  position: absolute; right: 0; top: 50%; translate: 0 -50%; padding: 4px 4px 4px 12px; pointer-events: none;
+  background: var(--add-bg, var(--paper)); color: var(--done); font-size: var(--fs-meta); font-weight: 700;
+  animation: add-flag 1s ease-out forwards;
+}
+@keyframes add-flag-still { to { visibility: hidden; } }
+@keyframes add-flag { 0% { opacity: 0; } 12%, 80% { opacity: 1; } to { opacity: 0; visibility: hidden; } }
+.add-row.pop-in .add-x { animation: add-x var(--t-fast) 850ms backwards; }
+@keyframes add-x { from { opacity: 0; visibility: hidden; } }
+.add-count { display: inline-block; animation: add-bump var(--t-move); }
+@keyframes add-bump { 50% { transform: scale(1.15); } }
 .add-head { margin: 18px 0 2px; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
 
 
 @media (prefers-reduced-motion: reduce) {
   .add-fab, .add-fab-label, .add-mark, .bought-toggle svg { transition: none; }
-  .add-sheet > *, .add-row.fresh .add-mark { animation: none; }
+  .add-sheet > *, .add-row.pop-in .add-mark > svg, .add-row.pop-out .add-mark > svg, .add-count { animation: none; }
+  .add-turn { display: none; }
+  .add-flag { animation: add-flag-still 900ms forwards; }
+  .add-row.pop-in .add-x { animation-duration: 1ms; animation-delay: 900ms; }
 }
 .app:has(.add-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 92px + 52px + 24px); }
 @media (max-width: 759px) { .app:has(.add-fab) { padding-bottom: calc(var(--bar-h) + var(--card-gap) + 52px + 24px); } }

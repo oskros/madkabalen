@@ -230,10 +230,10 @@ export function useLists(householdId: string, userId: string) {
     parts.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch }))
 
   const actions = {
-    add(listId: string, text: string, picked?: Suggestion, amounts = true) {
+    add(listId: string, text: string, picked?: Suggestion, amounts = true): string | null {
       const shop = getShopCatalog()
       const parsed = readTyped(text, shop, amounts)
-      if (!parsed.name) return
+      if (!parsed.name) return null
       const name = picked ? capitalise(picked.name) : parsed.name
       const isPrivate = data.lists.find((l) => l.id === listId)?.private ?? false
       const { key, category } = placeOf(name, picked, shop, learned, isPrivate, history)
@@ -244,6 +244,7 @@ export function useLists(householdId: string, userId: string) {
         recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null,
       }
       run([{ type: 'insert', table: 'list_items', id: row.id, row }])
+      return row.id
     },
     toggle(row: Row) {
       run(patchParts(row.parts, row.checked ? { checked_at: null, checked_by: null } : { checked_at: now(), checked_by: memberNames.me }))
