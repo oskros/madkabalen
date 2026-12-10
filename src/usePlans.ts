@@ -13,6 +13,7 @@ import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
 import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
 import { poolCache, type Draw } from './poolCache'
+import { planLoads } from './planLoads'
 
 export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: string, groups: FoodGroup[]) {
   const [plans, setPlans] = useState<Plan[]>([])
@@ -45,8 +46,13 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     for (const id of dinnerRecipeIds(dinners)) seen.current.add(id)
   }
 
+  const loads = useRef(planLoads()).current
+
   const load = useCallback(async () => {
+    const ticket = loads.start()
+    if (ticket === null) return
     const loadedPlans = sortPlans(await cachedOrFetch(plansKey(userId), () => api.loadPlans(addDays(todayIn(), -CONTEXT_DAYS)))).map((p) => ({ ...p, settings: forDiet(p.settings, groups) }))
+    if (!loads.fresh(ticket)) return
     for (const p of loadedPlans) remember(p.dinners)
     plansRef.current = loadedPlans
     setPlans(loadedPlans)
@@ -64,15 +70,25 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const reloadIfRemote = () => {
       if (Date.now() - lastSave.current > 2000) load().catch(() => {})
     }
+    const seen = () => document.visibilityState === 'visible' && reloadIfRemote()
     let live = true
+    let missed = false
     const channel = supabase
       .channel(`user:${userId}:plans`, { config: { private: true } })
       .on('broadcast', { event: 'change' }, reloadIfRemote)
-    supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe())
+    supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe((status) => {
+      if (status !== 'SUBSCRIBED') missed = true
+      else if (missed) {
+        missed = false
+        reloadIfRemote()
+      }
+    }))
     window.addEventListener('online', reloadIfRemote)
+    document.addEventListener('visibilitychange', seen)
     return () => {
       live = false
       window.removeEventListener('online', reloadIfRemote)
+      document.removeEventListener('visibilitychange', seen)
       supabase.removeChannel(channel)
     }
   }, [userId, load])
@@ -84,14 +100,17 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     plansRef.current = sortPlans(optimistic)
     setPlans(plansRef.current)
     lastSave.current = Date.now()
+    loads.saveStarted()
+    let id: string | null
     try {
-      const id = await api.savePlan(next, replace)
-      lastSave.current = Date.now()
-      if (replace.length || !id || !next.id) await load()
+      id = await api.savePlan(next, replace)
     } catch (e) {
+      loads.saveEnded()
       await load().catch(() => {})
       throw e
     }
+    lastSave.current = Date.now()
+    if (loads.saveEnded() || replace.length || !id || !next.id) await load()
   }, [load])
 
   const running = useRef(0)
