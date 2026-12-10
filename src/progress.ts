@@ -13,6 +13,40 @@ export const STAGE_TEXT: Record<Stage, string> = {
 }
 export const REDO_TEXT = 'Finder en ny ret…'
 export const MIN_SHOWN_MS = 800
+export const STAGES: Stage[] = ['pools', 'dishes', 'sides', 'save']
+export const STEP_MS = 150
+
+export function stagePacer(show: (stage: Stage) => void, stepMs = STEP_MS) {
+  let shown = -1
+  let target = -1
+  let changed = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const step = () => {
+    timer = undefined
+    if (shown >= target) return
+    const wait = changed + stepMs - Date.now()
+    if (shown >= 0 && wait > 0) {
+      timer = setTimeout(step, wait)
+      return
+    }
+    shown++
+    changed = Date.now()
+    show(STAGES[shown])
+    step()
+  }
+  return {
+    to(stage: Stage) {
+      target = STAGES.indexOf(stage)
+      if (target < shown) {
+        shown = target
+        changed = Date.now()
+        show(stage)
+      }
+      if (!timer) step()
+    },
+    stop: () => clearTimeout(timer),
+  }
+}
 
 export async function heldFor<T>(work: Promise<T>, ms: () => number = () => MIN_SHOWN_MS): Promise<T> {
   const start = Date.now()

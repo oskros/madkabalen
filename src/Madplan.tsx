@@ -45,7 +45,8 @@ import { popAnchor } from './media'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
 import { MenuItem } from './MoreMenu'
-import { REDO_TEXT, STAGE_TEXT, type Stage } from './progress'
+import { SuitRow, SuitTile } from './Suits'
+import { REDO_TEXT, STAGE_TEXT, STAGES, stagePacer, type Stage } from './progress'
 import './lists.css'
 import './madplan.css'
 
@@ -810,10 +811,26 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
 }
 
 function Making({ stage }: { stage: Stage }) {
+  const [shown, setShown] = useState<Stage>(stage)
+  const pacer = useRef<ReturnType<typeof stagePacer> | null>(null)
+  useEffect(() => {
+    pacer.current = stagePacer(setShown)
+    return () => pacer.current?.stop()
+  }, [])
+  useEffect(() => {
+    pacer.current?.to(stage)
+  }, [stage])
+  const n = STAGES.indexOf(shown) + 1
   return (
     <div className="making" role="status" aria-live="polite">
-      <Loader />
-      <p>{STAGE_TEXT[stage]}</p>
+      <SuitTile />
+      <p key={shown} className="making-stage">{STAGE_TEXT[shown]}</p>
+      <p className="making-step">
+        <span className="making-bar" aria-hidden="true">
+          {STAGES.map((s, i) => <span key={s} className={i < n ? 'on' : undefined} />)}
+        </span>
+        Trin {n} af {STAGES.length}
+      </p>
     </div>
   )
 }
@@ -936,7 +953,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
       </div>}
       {redoing && (
         <div className="day-wait">
-          <Loader />
+          <SuitRow />
           <span>{REDO_TEXT}</span>
         </div>
       )}
