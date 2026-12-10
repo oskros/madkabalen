@@ -181,7 +181,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   expect(await dishName(page, d3)).toBe(before[d4])
 })
 
-test('C6 C8 a dish moved onto an evening with a shorter limit is flagged and Byt replaces it', async ({ page, openApp, shot }) => {
+test('C6 C8 a dish moved onto an evening with a shorter limit is flagged, and Byt replaces it', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
   const [d0, d1] = [today, addDays(today, 1)]
@@ -213,12 +213,13 @@ test('C6 C8 a dish moved onto an evening with a shorter limit is flagged and Byt
   await settled(page)
   await expect.poll(() => dishName(page, d1)).toBe(slow)
   const note = cardOn(page, d1).locator('.limit-note')
-  await expect(note).toHaveText(/Længere end aftenens 30 min\./)
+  await expect(note).toHaveText('Længere end aftenens 30 min.')
   await expect(cardOn(page, d1).getByRole('img', { name: 'Over 30 min' })).toBeVisible()
   await expect(cardOn(page, addDays(today, 2)).locator('.limit-note')).toHaveCount(0)
   await shot('skubbet over tidsgraensen')
 
-  await note.getByRole('button', { name: `Byt ${shortDate(d1)} til en ret på højst 30 min`, exact: true }).click()
+  await expect(note.getByRole('button')).toHaveCount(0)
+  await cardOn(page, d1).getByRole('button', { name: `Byt ${shortDate(d1)}`, exact: true }).click()
   await settled(page)
   await expect.poll(() => dishName(page, d1)).not.toBe(slow)
   await expect(note).toHaveCount(0)
