@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { capitalise, listText } from './text'
 import { Right, Sliders } from './icons'
 import { dietDayKeys, forDiet, type FoodGroup } from './diet'
+import { DIET_DAY_WORDS } from '../supabase/functions/_shared/diet'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { InfoTitle } from './InfoTitle'
@@ -10,11 +11,7 @@ import { Segmented, Stepper } from './Controls'
 import './planSettings.css'
 import type { PlanSettings } from './types'
 
-const DIET_FIELDS = [
-  { key: 'vegDays', label: 'Vegetardage', tiny: 'veg' },
-  { key: 'veganDays', label: 'Veganske dage', tiny: 'vegan' },
-  { key: 'pescDays', label: 'Fiskedage', tiny: 'fisk' },
-] as const
+const DIET_FIELDS = Object.values(DIET_DAY_WORDS)
 
 const INCLUDE_MAX = 6
 
@@ -82,16 +79,16 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
           <div className="diet-rows">
             {counters.map((f) => (
               <div className="diet-row" key={f.key}>
-                <span>{f.label}</span>
+                <span>{f.days}</span>
                 <Stepper
                   small
                   value={s[f.key]}
                   min={0}
                   max={s[f.key] + s.days - dietTotal}
                   onChange={(n) => set({ ...s, [f.key]: n })}
-                  less={`Færre ${f.label.toLowerCase()}`}
-                  more={`Flere ${f.label.toLowerCase()}`}
-                  label={f.label}
+                  less={`Færre ${f.days.toLowerCase()}`}
+                  more={`Flere ${f.days.toLowerCase()}`}
+                  label={f.days}
                 />
               </div>
             ))}

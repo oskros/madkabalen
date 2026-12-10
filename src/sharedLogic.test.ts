@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { AVOID_MAX } from '../supabase/functions/chat/context'
+import { DIET_DAY_WORDS } from '../supabase/functions/_shared/diet'
 import { CANDIDATE_LIMITS, candidateArgs, EXCLUDE_MAX, fitsTime, POOL_LIMITS } from '../supabase/functions/_shared/planning'
 
 const SHARED = '../supabase/functions/_shared/'
@@ -13,7 +14,7 @@ const FILES = Object.entries(RAW).map(([path, text]) => ({ path, text }))
 /** Rules the planner and Sous must apply the same way; each is defined once, in _shared, and imported by both. */
 const SHARED_RULES = [
   'seasonMonth', 'fitsTime', 'dinnerRecipeIds', 'candidateArgs', 'NEIGHBOUR_DAYS', 'CONTEXT_DAYS', 'EXCLUDE_MAX', 'SIDE_MAX_MINUTES',
-  'POOL_LIMITS', 'CANDIDATE_LIMITS', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'spreadDays', 'clampDiet',
+  'POOL_LIMITS', 'CANDIDATE_LIMITS', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'DIET_DAY_WORDS', 'spreadDays', 'clampDiet',
   'sideSuits', 'needsSide', 'covered', 'pairs', 'condimentSuits', 'inSidePool',
   'keyIngredients', 'dinnerKeys', 'keyOverlap', 'SHARED_PROTEIN_WEIGHT', 'PROTEIN_PER_WEEK', 'WEEK_DAYS', 'TIERS', 'proteinFits', 'firstByTier', 'tierOf',
 ]
@@ -24,6 +25,11 @@ describe('shared planning logic', () => {
     const where = FILES.filter((f) => declares.test(f.text)).map((f) => f.path)
     expect(where).toHaveLength(1)
     expect(where[0].startsWith(SHARED)).toBe(true)
+  })
+
+  it.each(Object.values(DIET_DAY_WORDS).flatMap((w) => [w.day, w.days]))('spells the diet day label %s only in _shared/diet', (word) => {
+    const where = FILES.filter((f) => f.text.includes(`'${word}'`)).map((f) => f.path)
+    expect(where).toEqual([`${SHARED}diet.ts`])
   })
 
   it('loads every plan_candidates pool through candidateArgs, so the app and Sous send the same month and limits', () => {
