@@ -244,15 +244,11 @@ html.pull-scope { overscroll-behavior-y: contain; }
 
 .bought-icon { display: none; }
 @media (max-width: 759px) {
-  .bought-strip { margin-top: 0; padding-bottom: 4px; background: var(--raised); }
+  .bought-strip { margin-top: 12px; padding-bottom: 4px; background: none; }
   .bought-strip.closed { padding-bottom: 0; }
-  .lists-grid:has(+ .bought-strip) { padding-bottom: 40px; }
-  .lists-grid:empty + .bought-strip { margin-top: 18px; }
-  .bought-head {
-    margin: 0 calc(-1 * var(--edge)); padding: 4px var(--edge) 0;
-    border-top: 1px solid var(--line);
-  }
-  .lists-grid:empty + .bought-strip .bought-head { border-top: 0; }
+  .lists-grid:has(+ .bought-strip) { padding-bottom: 16px; }
+  .lists-grid:empty + .bought-strip { margin-top: 10px; }
+  .bought-head { margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); }
   .bought-toggle { color: var(--ink); }
   .bought-icon {
     order: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
