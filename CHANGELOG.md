@@ -6,7 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Flere varer genkendes, fx smørbart og kaffekapsler.
-- Under Appen: Sådan virker Madmatikken (på engelsk).
+- Under Appen: Sådan virker Madkabalen (på engelsk).
 
 ### Ændret
 - Appen hedder Madkabalen.

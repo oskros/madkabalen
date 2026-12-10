@@ -20,7 +20,6 @@
 .group > .row:first-child, .group > form:first-child > .row, .group > li.row:first-child { border-top: 0; }
 .row > span:first-child, .row > label:first-child { display: grid; min-width: 0; }
 .row-sub { color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
-.madmatik-link { display: block; margin: 20px 4px 4px; color: var(--muted); font-size: var(--fs-meta); }
 .row-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .row-action { color: var(--kale); font-weight: 600; cursor: pointer; }
 .reminder-note { margin: 0; color: var(--muted); }
