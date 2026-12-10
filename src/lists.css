@@ -172,12 +172,77 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid, .bought-strip, .list-cards { margin-inline: calc(-1 * var(--edge)); }
   .lists-grid { columns: auto; }
   .lists-grid .section-card, .bought-strip, .list-cards .list-card { border: 0; border-radius: 0; box-shadow: none; }
-  .lists-grid .section-card { padding-inline: var(--edge); border-top: 2px solid var(--tone, var(--line)); }
+  .lists-grid .section-card { padding-inline: var(--edge); border-top: 0; }
   .bought-strip { padding-inline: var(--edge); }
   .bought-fold { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); border-radius: 0; }
   .list-cards .list-card-open { padding-inline: var(--edge) calc(var(--edge) + 48px); }
   .list-cards .list-card-more { right: var(--edge); }
+
+  .tick { position: relative; justify-self: center; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: var(--radius-xxs); }
+  .tick::before {
+    content: ''; position: absolute; inset: -13px; border-radius: 50%; background: var(--ink); opacity: 0;
+    transition: opacity var(--t-fast); pointer-events: none;
+  }
+  .item-tap:active .tick::before { opacity: 0.12; }
+  .item-tap[aria-checked='true'] .tick::before { background: var(--done); }
+  .tick svg { width: 14px; height: 14px; }
+
+  .row + .row .item-tap, .row + .row.with-end, .row + .family .family-head, .family + .family .family-head,
+  .family + .row .item-tap, .bought .row:first-child .item-tap { border-top: 0; }
+  .rows > li { position: relative; }
+  .row + .row::before, .row + .family::before, .family + .family::before, .family + .row::before {
+    content: ''; position: absolute; top: 0; left: 34px; right: calc(-1 * var(--edge)); border-top: 1px solid var(--line);
+  }
+  .bought-strip { margin-top: 0; }
 }
+
+@media (max-width: 759px) {
+  .list-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; }
+  .list-head .btn.page-back, .list-head .btn.page-back:active {
+    grid-row: 1; width: 48px; height: 48px; min-height: 0; margin: 0 4px 0 -14px; padding: 0; justify-content: center;
+    border: 0; border-radius: 50%; background: none; box-shadow: none; transform: none;
+  }
+  .list-head .btn.page-back:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  .list-head .page-back span, .list-head .list-tile { display: none; }
+  .list-head .page-back svg { width: 24px; height: 24px; }
+  .list-head .page-head-row { grid-column: 2; min-height: 48px; margin: 0; }
+  .list-head .page-title { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
+  .list-head .page-sub { grid-column: 2; margin: -8px 0 0; }
+  :root .app:has(.lists-head) .bell, :root .app:has(.lists-head) .bell:active {
+    top: calc(env(safe-area-inset-top) + 20px); right: calc(var(--edge) - 12px);
+    border-color: transparent; background: none; box-shadow: none; transform: none;
+  }
+  :root .app:has(.lists-head) .bell:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+  .item-tap.with-slot { grid-template-columns: 22px 1fr auto; }
+  .item-tap .row-avatar { display: none; }
+  .list-cards .icon-btn.list-card-more { border-color: transparent; background: none; box-shadow: none; }
+  .list-cards .icon-btn.list-card-more:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+  .bought-toggle { gap: 8px; font-size: var(--fs-meta); font-weight: 650; }
+  .bought-toggle svg { width: 16px; height: 16px; }
+  .bought-label { display: none; }
+  .bought-toggle::before { content: 'Købt'; order: 1; }
+  .bought-toggle::after { content: attr(data-count); order: 2; color: var(--muted); font-weight: var(--fw-meta); font-variant-numeric: tabular-nums; }
+  .bought-head .link-btn { min-height: 48px; margin-right: -12px; padding: 0 12px; border-radius: var(--radius-s); text-decoration: none; font-weight: 650; }
+  .bought-head .link-btn:active { background: color-mix(in srgb, var(--beet) 10%, transparent); }
+
+  .lists-grid { background: var(--raised); }
+  .lists-grid .section-card { margin: 0; padding-block: 0; }
+  .lists-grid .section-card + .section-card { margin-top: 20px; }
+  .lists-grid:has(+ .bought-strip) { padding-bottom: 20px; }
+  .lists-grid .section-card > :is(h2, .card-head) {
+    align-items: flex-end; margin: 0 calc(-1 * var(--edge)); padding: 14px var(--edge) 6px;
+    font-size: var(--fs-meta); font-weight: 650; line-height: 1.3;
+    border-top: 2px solid color-mix(in srgb, var(--tone, var(--line)) 60%, var(--raised));
+    background: color-mix(in srgb, var(--tone, var(--muted)) 8%, var(--raised));
+  }
+  .lists-grid .section-card .section-count {
+    display: inline; min-width: 0; height: auto; padding: 0; background: none;
+    color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-meta); font-variant-numeric: tabular-nums;
+  }
+}
+
 
 .pantry-step { margin-top: 4px; }
 .pantry-step .lists-grid { margin-top: 0; }

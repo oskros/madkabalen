@@ -36,6 +36,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle retter i sæson under Opskrifter.
 
 ### Ændret
+- Indkøbslisten ligner en app på telefonen: tydeligere afkrydsning, kompakt top og afsnit.
 - Tekst markeres ikke længere ved et tryk på knapper og kort.
 - Råvarer i sæson er delt i høstet nu og fra lager.
 - Lagrede danske afgrøder som rødkål, rødbeder og æbler tæller som i sæson.
