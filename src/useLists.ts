@@ -9,6 +9,7 @@ import { applyBroadcast, applyChange, arrivalOf, asksReload, applyOp, cacheable,
 import { supabase } from './supabase'
 import { DbError, userMessage } from './errors'
 import { itemName } from './text'
+import { renamePatch, unrenamePatch } from './rename'
 import { isReady } from './plans'
 import { dinnerDates } from './planFeed'
 import { today as todayIn } from './dates'
@@ -265,6 +266,16 @@ export function useLists(householdId: string, userId: string) {
     },
     restore(parts: ListItem[]) {
       run(patchParts(parts, { cleared_at: null }))
+    },
+    rename(row: Row, text: string): Partial<ListItem> | null {
+      const isPrivate = data.lists.find((l) => l.id === row.parts[0]?.list_id)?.private ?? false
+      const patch = renamePatch(row, text, getShopCatalog(), learned, isPrivate, history)
+      if (!patch) return null
+      run(patchParts(row.parts, patch))
+      return patch
+    },
+    unrename(parts: ListItem[]) {
+      run(parts.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch: unrenamePatch(p) })))
     },
     remove(row: Row) {
       run(row.parts.map((p) => ({ type: 'delete', table: 'list_items', id: p.id })))

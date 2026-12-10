@@ -1,4 +1,4 @@
-import { useState, type ComponentType } from 'react'
+import { useRef, useState, type ComponentType } from 'react'
 import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
   canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOptions, listGrouping, listKind, LIST_KINDS, movedCategory, partsText, rowTotal, zoneOf,
@@ -6,7 +6,8 @@ import {
 } from './shoppingLists'
 import { Sheet } from './Sheet'
 import { Chip, LockedValue, Segmented } from './Controls'
-import { NAME_MAX } from './limits'
+import { ITEM_NAME_MAX, NAME_MAX } from './limits'
+import { itemName } from './text'
 
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
   return (
@@ -112,7 +113,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   )
 }
 
-export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit }: {
+export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit, onRename }: {
   row: Row
   aisles: boolean
   grocery: boolean
@@ -123,10 +124,35 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
   onCategory: (c: string) => void
   onRemove: () => void
   onSplit?: () => void
+  onRename?: (name: string) => void
 }) {
+  const [name, setName] = useState(row.name)
+  const saved = useRef(row.name)
+  const commit = () => {
+    if (!onRename) return
+    const text = itemName(name.trim().replace(/\s+/g, ' '))
+    if (!text) return setName(saved.current)
+    if (text === saved.current) return
+    saved.current = text
+    setName(text)
+    onRename(text)
+  }
+  const close = () => {
+    commit()
+    onClose()
+  }
   const current = zoneOf(row.category, grocery)
+  const title = onRename ? (
+    <input className="row-name-input" aria-label="Navn" value={name} maxLength={ITEM_NAME_MAX} autoCapitalize="none" autoComplete="off" enterKeyHint="done"
+      onChange={(e) => setName(e.target.value)} onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter') return
+        e.preventDefault()
+        close()
+      }} />
+  ) : row.name
   return (
-    <Sheet onClose={onClose} title={row.name}>
+    <Sheet onClose={close} title={title} label={row.name}>
       <p className="hint">{[amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
       {aisles && (
         <div className="field">
@@ -134,7 +160,7 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
           <div className="group-pick" role="group" aria-labelledby="row-group-label">
             {groupChoices(grocery, order).map((g) => (
               <button key={g.id} type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id}
-                onClick={() => (g.id === current.id ? onClose() : onCategory(movedCategory(row.category, g, grocery)))}>
+                onClick={() => (g.id === current.id ? close() : onCategory(movedCategory(row.category, g, grocery)))}>
                 <span className="group-dot" aria-hidden />{g.label}
               </button>
             ))}
