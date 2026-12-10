@@ -1,17 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const db: { errors: ({ message: string; code?: string } | null)[]; calls: number } = { errors: [], calls: 0 }
+const db: { errors: ({ message: string; code?: string } | null)[]; calls: number; names: string[] } = { errors: [], calls: 0, names: [] }
 vi.mock('./supabase', () => ({
   supabase: {
     auth: { onAuthStateChange: () => {} },
-    rpc: async () => {
+    rpc: async (name: string) => {
       db.calls++
+      db.names.push(name)
       const error = db.errors.shift() ?? null
       return { data: error ? null : [{ id: 'r1', name: 'Lasagne', total: 1 }], error }
     },
   },
 }))
-import { browse } from './api'
+import { browse, loadPools } from './api'
+import { DEFAULT_PLAN_SETTINGS } from './types'
 import { DbError, FAILED_MESSAGE, OFFLINE_MESSAGE, TIMEOUT_MESSAGE, userMessage } from './errors'
 
 const TIMEOUT = { message: 'canceling statement due to statement timeout', code: '57014' }
@@ -19,6 +21,7 @@ const TIMEOUT = { message: 'canceling statement due to statement timeout', code:
 beforeEach(() => {
   db.errors = []
   db.calls = 0
+  db.names = []
 })
 
 describe('userMessage', () => {
@@ -53,5 +56,25 @@ describe('browse', () => {
     db.errors = [{ message: 'invalid filters', code: 'P0001' }]
     await expect(browse({})).rejects.toThrow('invalid filters')
     expect(db.calls).toBe(1)
+  })
+})
+
+describe('plan_candidates', () => {
+  it('tries a pool once more after a timeout', async () => {
+    db.errors = [TIMEOUT]
+    const pools = await loadPools(DEFAULT_PLAN_SETTINGS, [], 12)
+    expect(pools.mains.map((r) => r.id)).toEqual(['r1'])
+    expect(db.names).toEqual(['plan_candidates', 'plan_candidates', 'plan_candidates'])
+  })
+  it('shows the timeout after a second one', async () => {
+    db.errors = [TIMEOUT, null, TIMEOUT]
+    const failed = await loadPools(DEFAULT_PLAN_SETTINGS, [], 12).catch((e: unknown) => e)
+    expect(userMessage(failed, true)).toBe(TIMEOUT_MESSAGE)
+    expect(db.calls).toBe(3)
+  })
+  it('does not retry other errors', async () => {
+    db.errors = [{ message: 'too many avoided ingredients', code: 'MP413' }]
+    await expect(loadPools(DEFAULT_PLAN_SETTINGS, [], 12)).rejects.toThrow('too many avoided')
+    expect(db.calls).toBe(2)
   })
 })
