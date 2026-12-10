@@ -3,6 +3,7 @@ import { expect, test } from './fixtures'
 import { wipe } from './accounts'
 import { observe } from './observe'
 import { createSheet, PLAN_HEADING } from './plans'
+import { settingsSection } from './recipeFlow'
 
 test.beforeAll(wipe)
 
@@ -182,6 +183,31 @@ test('browser back closes a sheet or Sous before leaving the page', async ({ pag
   await expect(heading(page, PLAN_HEADING)).toBeVisible()
   await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
   await shot('back to previous tab')
+})
+
+test('back from Sådan virker Madkabalen returns to Indstillinger, Appen', async ({ page, openApp, shot }) => {
+  await openApp()
+  await settingsSection(page, 'Appen')
+  const hash = new URL(page.url()).hash
+  const row = page.getByRole('button', { name: /^Sådan virker Madkabalen/ })
+  const explainer = page.getByRole('dialog', { name: 'Sådan virker Madkabalen' })
+  const title = page.frameLocator('iframe[title="Sådan virker Madkabalen"]').locator('h1')
+
+  await row.click()
+  await expect(title).toBeVisible()
+  await shot('explainer')
+  await page.goBack()
+  await expect(explainer).toBeHidden()
+  await expect(row).toBeVisible()
+  expect(new URL(page.url()).hash).toBe(hash)
+
+  await row.click()
+  await expect(title).toBeVisible()
+  await explainer.getByRole('button', { name: 'Tilbage til Indstillinger' }).click()
+  await expect(explainer).toBeHidden()
+  await expect(row).toBeVisible()
+  expect(new URL(page.url()).hash).toBe(hash)
+  await shot('back on Appen')
 })
 
 test('on phone and tablet the Sous tab opens and closes the chat, and another tab closes it', async ({ page, openApp, shot }) => {

@@ -20,6 +20,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Rettet
 - Madplanen prøver selv igen, hvis databasen er for langsom.
+- Tilbage fra forklaringen fører til Indstillinger igen.
 
 ## 0.17.0 - 2026-12-10
 
