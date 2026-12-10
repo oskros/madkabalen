@@ -30,6 +30,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanen prøver selv igen, hvis databasen er for langsom.
 - Tilbage fra forklaringen fører til Indstillinger igen.
 - Varer på listen skrives med lille begyndelsesbogstav.
+- Indkøbslisten lægger antal sammen, med og uden stk.
+- Sæsonlinjen i madplanen hedder I planen og bruger samme navne som I sæson nu.
 - Mikrofonen viser, når den starter, og et tryk mere annullerer.
 - Madplanen henter de nyeste ændringer, når du åbner appen igen.
 - Forklaringen af Tilbehør passer nu: Efter behov gælder alle retter, der mangler noget.

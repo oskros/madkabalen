@@ -1,6 +1,7 @@
 import { dietDays, dinnerDiet, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/_shared/diet'
 import { DAY_LIMITS, type DayLimit, type Pools, type Recipe, type PlanSettings, type Dinner } from './types'
 import { retiredParts } from './retired'
+import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
 import { covered, needsSide, pairs, sideSuits } from '../supabase/functions/_shared/pairing'
@@ -324,8 +325,8 @@ export function replaceRetired(dinners: Dinner[], pools: Pools, settings: PlanSe
   return next
 }
 
-export function seasonInPlan(dinners: Dinner[]): string[] {
-  const all = new Set<string>()
-  for (const s of dinners) for (const h of [...(s.main?.season_hits ?? []), ...(s.side?.season_hits ?? [])]) all.add(h)
-  return [...all].sort((a, b) => a.localeCompare(b, 'da'))
+/** The plan's season ingredients under the names the "I sæson nu" line uses. */
+export function seasonInPlan(dinners: Dinner[], under: (name: string) => string | null): string[] {
+  const hits = dinners.flatMap((s) => [...(s.main?.season_hits ?? []), ...(s.side?.season_hits ?? [])])
+  return listedNames(hits, under).sort((a, b) => a.localeCompare(b, 'da'))
 }

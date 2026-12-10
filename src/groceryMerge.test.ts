@@ -26,6 +26,20 @@ describe('shopping list names', () => {
   })
 })
 
+describe('piece counts', () => {
+  const amounts = (lines: Line[]) => formatAmounts(list(lines)[0].amounts)
+  it('adds a bare count to stk', () => {
+    expect(amounts([line('a', 0, '1 løg', 'løg'), line('b', 0, '2 stk løg', 'løg')])).toBe('3 stk')
+    expect(amounts([line('a', 0, '2 stk løg', 'løg'), line('b', 0, '1 løg', 'løg')])).toBe('3 stk')
+  })
+  it('keeps two bare counts bare', () => {
+    expect(amounts([line('a', 0, '1 løg', 'løg'), line('b', 0, '2 løg', 'løg')])).toBe('3')
+  })
+  it('keeps stk and grams apart', () => {
+    expect(amounts([line('a', 0, '2 stk løg', 'løg'), line('b', 0, '100 g løg', 'løg')])).toBe('2 stk + 100 g')
+  })
+})
+
 describe('products bought as one', () => {
   it('buys whipping cream for both cream and cooking cream', () => {
     const items = list([line('a', 0, '1½ dl fløde', 'fløde'), line('b', 0, '1½ dl madlavningsfløde', 'madlavningsfløde')])

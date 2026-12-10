@@ -15,19 +15,23 @@ const loadSeasonNow = () =>
     }))
 
 export function SeasonLine({ dinners }: { dinners: Dinner[] }) {
-  const hits = seasonInPlan(dinners)
   const [now, setNow] = useState<string[]>([])
+  const [season, setSeason] = useState<api.SeasonItem[] | null>(null)
   const planned = dinners.some((s) => s.main)
 
   useEffect(() => {
-    if (planned) loadSeasonNow().then(setNow)
+    if (!planned) return
+    loadSeasonNow().then(setNow)
+    loadInSeason().then((s) => setSeason(s.items), () => setSeason([]))
   }, [planned])
 
+  const hits = season ? seasonInPlan(dinners, listedUnder(season)) : []
   if (!planned || (now.length === 0 && hits.length === 0)) return null
   return (
     <p className="season-line">
-      {now.length > 0 && <>I sæson nu: <SeasonPop text={now.join(', ')} /><br /></>}
-      Inkluderet i planen: {hits.length > 0 ? <strong>{hits.join(', ')}</strong> : 'intet'}
+      {now.length > 0 && <>I sæson nu: <SeasonPop text={now.join(', ')} /></>}
+      {now.length > 0 && hits.length > 0 && <br />}
+      {hits.length > 0 && <>I planen: <strong>{hits.join(', ')}</strong></>}
     </p>
   )
 }
