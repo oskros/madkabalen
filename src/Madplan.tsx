@@ -206,7 +206,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         setPicking(day)
       }}>
         <span className="menu-tile" aria-hidden><Search /></span>
-        <span className="menu-text"><strong>Find selv</strong><small>Vælg en opskrift</small></span>
+        <span className="menu-text"><strong>Søg</strong><small>Vælg en opskrift</small></span>
       </button>
       <button className="menu-card move" disabled={busy} onClick={() => setSheet({ move: day })}>
         <span className="menu-tile" aria-hidden><Calendar /></span>
@@ -773,7 +773,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
       {draft && plan.id && (
         <div className="actions plan-actions draft-actions">
           <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
-          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.dinners.some((s) => !s.main)}>Madplanen er klar</button>
+          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
         </div>
       )}
       {draft && plan.id && (

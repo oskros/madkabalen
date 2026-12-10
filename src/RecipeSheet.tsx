@@ -187,7 +187,7 @@ export function RecipeSheet(props: {
                     <button className="btn small" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel}</button>
                     <MoreMenu>
                       {props.onShuffleDay && <MenuItem icon={<Shuffle />} onClick={props.onShuffleDay} disabled={props.kept}>Hele dagen</MenuItem>}
-                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Find selv</MenuItem>
+                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Søg</MenuItem>
                       {ask && <MenuItem icon={<ChefHat />} onClick={askClaude}>Spørg Sous</MenuItem>}
                       {props.dayActions}
                     </MoreMenu>
