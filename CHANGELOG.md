@@ -29,6 +29,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Varer på listen skrives med lille begyndelsesbogstav.
 - Mikrofonen viser, når den starter, og et tryk mere annullerer.
 - Madplanen henter de nyeste ændringer, når du åbner appen igen.
+- Forklaringen af Tilbehør passer nu: Efter behov gælder alle retter, der mangler noget.
 
 ## 0.17.0 - 2026-12-10
 
