@@ -47,7 +47,8 @@ export type Dinner = { date: string; locked: boolean; past?: boolean; main: Dish
 
 export type Change = { date: string; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
 
-export type StoredChange = Omit<Change, 'date'> & { date?: string; kind?: undefined; plan_id?: string | null }
+/** A change to a saved plan is only proposed: it reaches the plan when the family taps Byt. */
+export type StoredChange = Omit<Change, 'date'> & { date?: string; kind?: undefined; plan_id?: string | null; proposed?: boolean }
 
 export function isIsoDate(x: unknown): x is string {
   if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return false
@@ -440,11 +441,14 @@ export const LIST_VERB: Record<ListChange['op'], string> = { add: 'tilføjet', r
 const shownValue = (v: unknown) => (Array.isArray(v) ? v.join(', ') || 'ingen' : typeof v === 'boolean' ? (v ? 'til' : 'fra') : String(v))
 
 export const isPlanChange = (c: AnyChange): c is StoredChange => !c.kind
+export const isProposal = (c: AnyChange): c is StoredChange => isPlanChange(c) && c.proposed === true
 
 function changesText(changes: NonNullable<ChatLine['changes']>): string {
-  const plan = changes.filter(isPlanChange)
+  const plan = changes.filter((c) => isPlanChange(c) && !isProposal(c)) as StoredChange[]
+  const proposed = changes.filter(isProposal)
   const parts: string[] = []
   if (plan.length) parts.push(`Byttet: ${plan.map(changeText).join('; ')}`)
+  if (proposed.length) parts.push(`Foreslået i den gemte madplan, byttes først når familien trykker Byt: ${proposed.map(changeText).join('; ')}`)
   for (const c of changes) {
     if (isPlanChange(c)) continue
     if (c.kind === 'list') parts.push(`${c.list} ${LIST_VERB[c.op]}: ${c.names.join(', ')}`)

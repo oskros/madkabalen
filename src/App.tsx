@@ -26,7 +26,7 @@ import { DraftScope } from './Reviews'
 import type { Dinner } from './types'
 import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
-import { isOpenPlan } from './plans'
+import { firstDate, isOpenPlan, isReady } from './plans'
 import { today as todayIn } from './dates'
 import { listHash, parseHash, PLAN_LIST, rememberPage, settingsHash, type Route } from './route'
 import { settingSection } from './settingsSummary'
@@ -193,7 +193,8 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     showDayRef.current = show
   }, [])
   const firstDraft = state.plans.find((p) => p.status === 'draft' && p.id && isOpenPlan(p, today))
-  const chatPlan = madplanChat === 'none' ? undefined : madplanChat ? state.plans.find((p) => p.id === madplanChat) : firstDraft
+  const current = state.plans.find((p) => p.id && isOpenPlan(p, today) && firstDate(p) <= today)
+  const chatPlan = madplanChat === 'none' ? undefined : madplanChat ? state.plans.find((p) => p.id === madplanChat) : firstDraft ?? current
   const sheetRecipe = useOpenRecipe()
   const chatList = tab === 'lister' && openList ? lists.lists.find((l) => (openList === PLAN_LIST ? l.is_default : l.id === openList)) : undefined
   const [chatRecipe, setChatRecipe] = useState<Recipe | null>(null)
@@ -254,6 +255,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
             recipeId: sheetRecipe?.id ?? null,
             recipeName: sheetRecipe?.name ?? null,
             planId: chatPlan?.id ?? null,
+            planSaved: chatPlan ? isReady(chatPlan) : false,
           }}
           dinners={chatPlan?.dinners ?? []}
           items={lists.items}
@@ -265,6 +267,11 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
             if (changes.some((c) => c.kind === 'setting')) reload()
           }}
           onUndoPlan={(day, part, recipeId) => state.putBack(day, part, recipeId)}
+          onAcceptPlan={async (day, part, recipeId) => {
+            const recipe = (await api.recipeCards([recipeId])).get(recipeId)
+            if (!recipe) throw new Error('Fandt ikke retten.')
+            await (part === 'main' ? state.setMain(day, recipe) : state.setSide(day, recipe))
+          }}
           onUndoList={lists.actions.undoChat}
           onUndoSetting={async (c) => {
             await api.updateHousehold(household.id, { [c.field]: c.from })

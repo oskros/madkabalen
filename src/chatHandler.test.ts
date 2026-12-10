@@ -7,7 +7,7 @@ type Block = { type: 'text'; text: string } | { type: 'tool_use'; id: string; na
 const plan = '0f8b2c3e-1d4a-4b5c-9e6f-7a8b9c0d1e2f'
 const list = '1f8b2c3e-1d4a-4b5c-9e6f-7a8b9c0d1e2f'
 
-function setup(opts: { started?: number; tables?: Record<string, Row[]>; failTable?: string; turns?: (Block[] | Error)[] } = {}) {
+function setup(opts: { started?: number; tables?: Record<string, Row[]>; failTable?: string; turns?: (Block[] | Error)[]; rpcs?: Record<string, unknown> } = {}) {
   const log: string[] = []
   const tables: Record<string, Row[]> = {
     shopping_lists: [{ id: 'l1', name: 'Indkøb', kind: 'dagligvarer', is_default: true, private: false, deleted_at: null }],
@@ -28,6 +28,10 @@ function setup(opts: { started?: number; tables?: Record<string, Row[]>; failTab
         rows.push(...out)
         return { data: out, error: null }
       }
+      if (q.op === 'update') {
+        log.push(`${who}:update:${table}:${JSON.stringify(q.payload)}`)
+        return { data: [], error: null }
+      }
       return { data: q.single ? rows[0] ?? null : rows, error: null }
     }
     Object.assign(chain, {
@@ -44,7 +48,7 @@ function setup(opts: { started?: number; tables?: Record<string, Row[]>; failTab
     if (fn === 'my_household') return { data: 'h1', error: null }
     if (fn === 'begin_llm_request') return { data: opts.started ?? 0, error: null }
     if (fn === 'my_llm_budget') return { data: [{ spent_micro_usd: 10, budget_micro_usd: 100 }], error: null }
-    return { data: [], error: null }
+    return { data: opts.rpcs?.[fn] ?? [], error: null }
   }
   const userDb = { from: from('user'), rpc: rpc('user'), auth: { getUser: async () => ({ data: { user: { id: 'u1' } }, error: null }) } } as unknown as UserDb
   const adminDb = { from: from('admin'), rpc: rpc('admin') }
@@ -181,5 +185,37 @@ describe('conversation history', () => {
     const prompt = await ask({ chat_messages: [line('Efter', 0.1), line('Før', 0.5)], person_prefs: [{ user_id: 'u1', chat_fresh_from: ago(0.2) }] })
     expect(prompt).toContain('Efter')
     expect(prompt).not.toContain('Før')
+  })
+})
+
+describe('a saved plan', () => {
+  const card = (id: string, name: string) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 25, proteins: [], is_vegetarian: false, is_vegan: false })
+  const swap = (status: string) => setup({
+    tables: {
+      plans: [{ id: plan, household_id: 'h1', status, settings: {}, freezer: [] }],
+      plan_slots: [{ date: '2099-01-01', main_id: 'a', side_id: null, locked: true }, { date: '2099-01-02', main_id: 'b', side_id: null, locked: false }],
+    },
+    rpcs: { recipe_cards: [card('a', 'Ret a'), card('b', 'Ret b')], plan_candidates: [card('c', 'Kylling i karry')] },
+    turns: [
+      [{ type: 'tool_use', id: 't1', name: 'search_recipes', input: { part: 'main', words: ['kylling'], date: '2099-01-02', max_minutes: 30 } }],
+      [{ type: 'tool_use', id: 't2', name: 'replace_dish', input: { date: '2099-01-02', part: 'main', recipe_id: 'c' } }],
+      [{ type: 'text', text: 'Forslag til fredag: Kylling i karry.' }],
+    ],
+  })
+
+  it('gets a proposal back and leaves the plan untouched until Byt', async () => {
+    const { log, tables, deps } = swap('locked')
+    const done = (await events(await handle(post({ text: 'Byt fredag til noget med kylling under en halv time', context: { tab: 'madplan', planId: plan } }), {}, json, deps))).at(-1)!
+    const proposal = { date: '2099-01-02', part: 'main', recipe_id: 'c', from: 'Ret b', from_id: 'b', to: 'Kylling i karry', plan_id: plan, proposed: true }
+    expect(done).toMatchObject({ type: 'done', reply: 'Forslag til fredag: Kylling i karry.', changes: [proposal] })
+    expect(log.filter((l) => l.includes(':update:'))).toEqual([])
+    expect(tables.chat_messages[1]).toMatchObject({ changes: [proposal], plan_after: null })
+  })
+
+  it('still writes a draft at once, with no confirm step', async () => {
+    const { log, deps } = swap('draft')
+    const done = (await events(await handle(post({ text: 'Byt fredag til noget med kylling under en halv time', context: { tab: 'madplan', planId: plan } }), {}, json, deps))).at(-1)!
+    expect(done.changes).toEqual([{ date: '2099-01-02', part: 'main', recipe_id: 'c', from: 'Ret b', from_id: 'b', to: 'Kylling i karry', plan_id: plan }])
+    expect(log).toContain('user:update:plan_slots:{"main_id":"c","side_id":null,"locked":false}')
   })
 })
