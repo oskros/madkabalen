@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Rettet
+- Madplanen prøver selv igen, hvis databasen er for langsom.
+
 ## 0.17.0 - 2026-12-10
 
 Appen hedder nu Madkabalen og har nyt ikon. Madplanen varierer bedre mellem aftenerne, og retterne har mere præcise typer.

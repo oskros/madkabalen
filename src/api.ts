@@ -31,6 +31,15 @@ import type { ShopItem } from './addSearch'
 import type { ShopFactsRow } from './shopFacts'
 import { cleanOrder, type StoreOrder } from './shoppingLists'
 
+async function againOnTimeout<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call()
+  } catch (e) {
+    if (!isTimeout(e)) throw e
+    return call()
+  }
+}
+
 export function check<T>(res: { data: T; error: { message: string; code?: string } | null }): NonNullable<T> {
   if (res.error) throw new DbError(res.error.message, res.error.code)
   return res.data as NonNullable<T>
@@ -232,7 +241,7 @@ export async function markRatingsSeen(dates: string[]) {
 }
 
 async function candidates(q: CandidateQuery): Promise<Recipe[]> {
-  return check(await supabase.rpc('plan_candidates', candidateArgs(q))) as Recipe[]
+  return againOnTimeout(async () => check(await supabase.rpc('plan_candidates', candidateArgs(q))) as Recipe[])
 }
 
 /** Every main any evening may take. */
@@ -491,12 +500,7 @@ export type BrowseQuery = {
 }
 
 export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ recipes: Recipe[]; total: number }> {
-  try {
-    return await browseOnce(q, offset, limit)
-  } catch (e) {
-    if (!isTimeout(e)) throw e
-    return browseOnce(q, offset, limit)
-  }
+  return againOnTimeout(() => browseOnce(q, offset, limit))
 }
 
 async function browseOnce(q: BrowseQuery, offset: number, limit: number): Promise<{ recipes: Recipe[]; total: number }> {
