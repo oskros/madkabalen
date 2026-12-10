@@ -431,7 +431,11 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
 
   const changes = changesBetween(original, dinners)
   const extras = app?.extras ?? []
-  if (!reply) reply = changes.length || extras.length ? 'Jeg nåede kun en del af det. Se hvad der er byttet, og skriv igen hvis noget mangler.' : 'Jeg kunne ikke finde ud af det. Prøv at skrive det anderledes.'
+  if (!reply) {
+    reply = ctx.saved && changes.length ? 'Jeg nåede kun en del af det. Se forslagene herunder, og skriv igen hvis noget mangler.'
+      : changes.length || extras.length ? 'Jeg nåede kun en del af det. Se hvad der er byttet, og skriv igen hvis noget mangler.'
+      : 'Jeg kunne ikke finde ud af det. Prøv at skrive det anderledes.'
+  }
   return { reply: tidyReply(reply), changes, extras, turns, dinners }
 }
 
