@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Madplanen er klar hedder Gem, og Find selv hedder Søg.
 - Sous forstår navnene Madkabalen og Sous, når du taler.
+- Købt står nederst uden farvet baggrund.
 
 ### Rettet
 - Madplanen prøver selv igen, hvis databasen er for langsom.
