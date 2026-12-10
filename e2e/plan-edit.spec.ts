@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { settingsSection } from './recipeFlow'
 import {
-  addDays, cardOn, copenhagenAt, findSelf, holdSession, keptTag, toggleKeep, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes,
+  addDays, cardOn, copenhagenAt, displayName, findSelf, holdSession, keptTag, toggleKeep, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes,
   refusal, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel,
 } from './plans'
 
@@ -179,6 +179,52 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await reloadPlans(page)
   await waitForDinners(page, [d0, d3, d4])
   expect(await dishName(page, d3)).toBe(before[d4])
+})
+
+test('C6 C8 a dish moved onto an evening with a shorter limit is flagged and Byt replaces it', async ({ page, openApp, shot }) => {
+  const today = await noonToday(page)
+  await openApp()
+  const [d0, d1] = [today, addDays(today, 1)]
+  await createPlan(page, { dates: [d0, d1], maxMinutes: null })
+  await cardOn(page, d1).getByRole('button', { name: `Mere for ${shortDate(d1)}`, exact: true }).click()
+  const menu = page.getByRole('dialog', { name: `Mere for ${shortDate(d1)}` })
+  await menu.getByRole('button', { name: '30 min', exact: true }).click()
+  await expect(menu).toBeHidden()
+  await settled(page)
+
+  const slow = await dishName(page, d0)
+  await page.route('**/rest/v1/rpc/recipe_cards', async (route) => {
+    const res = await route.fetch()
+    const rows = (await res.json()) as { name: string; active_minutes: number; passive_minutes: number | null }[]
+    for (const r of rows) {
+      if (displayName(r.name) === slow) {
+        r.active_minutes = 40
+        r.passive_minutes = 0
+      }
+    }
+    await route.fulfill({ response: res, json: rows })
+  })
+  await reloadPlans(page)
+  await waitForDinners(page, [d0, d1])
+  await expect(page.locator('.limit-note')).toHaveCount(0)
+
+  await cardOn(page, d0).getByRole('button', { name: `Mere for ${shortDate(d0)}`, exact: true }).click()
+  await page.getByRole('dialog', { name: `Mere for ${shortDate(d0)}` }).getByRole('button', { name: 'Skub en dag' }).click()
+  await settled(page)
+  await expect.poll(() => dishName(page, d1)).toBe(slow)
+  const note = cardOn(page, d1).locator('.limit-note')
+  await expect(note).toHaveText(/Længere end aftenens 30 min\./)
+  await expect(cardOn(page, d1).getByRole('img', { name: 'Over 30 min' })).toBeVisible()
+  await expect(cardOn(page, addDays(today, 2)).locator('.limit-note')).toHaveCount(0)
+  await shot('skubbet over tidsgraensen')
+
+  await note.getByRole('button', { name: `Byt ${shortDate(d1)} til en ret på højst 30 min`, exact: true }).click()
+  await settled(page)
+  await expect.poll(() => dishName(page, d1)).not.toBe(slow)
+  await expect(note).toHaveCount(0)
+  const card = (await readCards(page)).find((c) => c.date === d1)!
+  expect(card.minutes!, 'the new dish fits 30 min').toBeLessThanOrEqual(30)
+  await shot('byttet inden for tidsgraensen')
 })
 
 test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, shot }) => {

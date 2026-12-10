@@ -7,7 +7,7 @@ import { Explore } from './Explore'
 import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Loader, Pin, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayWhen, pastDays, tonightState } from './tonight'
-import { displayName, host, minutes, totalMinutes } from './recipeText'
+import { displayName, host, minutes } from './recipeText'
 import { PrepChips, type Prep } from './PrepChip'
 import { cookMinutes, prepChips } from './prepTime'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
@@ -15,7 +15,7 @@ import { Toast, useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
-import { dishDiet, limitOn, missingIncludes, planDiets } from './planner'
+import { dishDiet, limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
 import { Segmented } from './Controls'
 import { SeasonLine } from './SeasonLine'
@@ -759,6 +759,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 busy={busy}
                 diet={diets.get(row.dinner.day)}
                 limit={limitOn(plan.settings, row.dinner.date)}
+                over={overLimit(row.dinner, plan.settings)}
                 prePrep={prePrep}
                 thaw={thaw}
                 swapped={swapped.has(row.dinner.day)}
@@ -805,7 +806,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, prePrep, thaw, swapped, flash, movable, dragClass, condiment, onCondiment, state, onSheet }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, flash, movable, dragClass, condiment, onCondiment, state, onSheet }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -815,6 +816,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   busy: boolean
   diet: Diet | undefined
   limit: DayLimit
+  over: DayLimit
   prePrep: Record<string, number>
   thaw: Map<string, string[]>
   swapped: boolean
@@ -874,6 +876,12 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
                 <Plus />Tilbehør
               </button>
             )}
+            {editable && over && (
+              <p className="limit-note">
+                <span>Længere end aftenens {over} min.</span>
+                {!s.kept && <button className="link-btn" aria-label={`Byt ${label} til en ret på højst ${over} min`} disabled={busy} onClick={() => state.shuffle(s.day)}>Byt</button>}
+              </p>
+            )}
             {condiment && !past && (
               <p className="pairs-with">
                 <span className="pairs-label">Passer med</span>
@@ -924,7 +932,7 @@ function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: Prep[]
   const time = minutes(recipe)
   const source = host(recipe.source_url)
   if (!time && !source && !prep.length) return null
-  const over = limit !== null && totalMinutes(recipe) > limit
+  const over = overTime(recipe, limit)
   const limitText = limit && (over ? `Over ${limit} min` : `Maks ${limit} min`)
   return (
     <span className="meta dish-meta">

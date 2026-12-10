@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Gem viser, hvor mange varer der er klar til listen, og Gennemgå går direkte til dem.
 
 ### Ændret
+- Flytter du en ret til en aften med for kort tid, får du tilbudt en anden.
 - Tilbage-knappen står tydeligere.
 - Nye varer fra madplanen står tydeligere på Lister.
 - Listen er klar viser tydeligt, hvor mange varer der kom på, og hvor mange I havde.
