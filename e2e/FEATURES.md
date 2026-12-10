@@ -233,6 +233,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 | L9 | Chat med Sous | Appen | See I12 | `person_prefs` | | yes |
 | L10 | Info boxes | Info icons | Open on tap (phone) or hover (desktop), cream coloured | `InfoTitle.tsx` | | yes |
 | L11 | Save errors | Any setting while offline | Error message, value goes back | `SaveError` | | yes (offline) |
+| L12 | Sådan virker Madkabalen | Appen | `madmatik.html` in a full-screen view inside the app; back, Tilbage or Escape return to Appen | `Explainer.tsx`, CSP `frame-src` | In-page links in the frame must not add history entries | yes |
 
 ## M. PWA, offline, sync, navigation
 

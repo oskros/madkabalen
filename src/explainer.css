@@ -1,0 +1,11 @@
+.explainer {
+  position: fixed; inset: 0; z-index: 27; display: flex; flex-direction: column;
+  background: var(--paper); animation: fade var(--t-layer);
+}
+.explainer-bar {
+  flex: none; display: flex; align-items: center;
+  padding: calc(env(safe-area-inset-top) + 8px) var(--edge, 16px) 8px;
+  border-bottom: 1px solid var(--line);
+}
+.explainer-bar .page-back { margin: 0; }
+.explainer-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: var(--paper); }

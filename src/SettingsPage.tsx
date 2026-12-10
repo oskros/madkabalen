@@ -9,7 +9,9 @@ import { IngredientSearch } from './IngredientSearch'
 import { Chip, SaveError, Segmented, Stepper } from './Controls'
 import { DAY_LIMITS, type DayLimit } from './types'
 import './household.css'
-import { External, LogOut } from './icons'
+import { LogOut } from './icons'
+import { createPortal } from 'react-dom'
+import { Explainer, EXPLAINER_TITLE } from './Explainer'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
 import { disablePush, pushConfigured, pushState, type PushState } from './push'
@@ -61,6 +63,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   const [codeMsg, setCodeMsg] = useTimedValue<string>()
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
+  const [explainer, setExplainer] = useState(false)
   const [typed, setTyped] = useState('')
   const [adults, setAdults] = useSynced(household.adults)
   const [ages, setAges] = useSynced<number[]>(household.child_ages)
@@ -255,10 +258,11 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
         <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
         <span aria-hidden="true">›</span>
       </button>
-      <a className="row row-link" href={`${import.meta.env.BASE_URL}madmatik.html`} target="_blank" rel="noopener">
-        <span>Sådan virker Madkabalen<small className="row-sub">Forklaring af madplanen, på engelsk</small></span>
-        <External />
-      </a>
+      <button className="row row-link" onClick={() => setExplainer(true)}>
+        <span>{EXPLAINER_TITLE}<small className="row-sub">Forklaring af madplanen, på engelsk</small></span>
+        <span aria-hidden="true">›</span>
+      </button>
+      {explainer && createPortal(<Explainer onClose={() => setExplainer(false)} />, document.body)}
       {!confirmSignOut ? (
         <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
           <span>Log ud</span>
