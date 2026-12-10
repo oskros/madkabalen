@@ -242,7 +242,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
 }
 
 
-.bought-icon { display: none; }
 @media (max-width: 759px) {
   .bought-strip { margin-top: 12px; padding-bottom: 4px; background: none; }
   .bought-strip.closed { padding-bottom: 0; }
@@ -250,11 +249,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid:empty + .bought-strip { margin-top: 10px; }
   .bought-head { margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); }
   .bought-toggle { color: var(--ink); }
-  .bought-icon {
-    order: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--done); color: var(--on-accent);
-  }
-  .bought-icon svg { width: 14px; height: 14px; stroke-width: 3; }
   .bought .item-row { opacity: 0.6; }
 }
 
