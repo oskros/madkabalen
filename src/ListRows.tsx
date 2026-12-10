@@ -106,6 +106,11 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
         onPointerCancel={up}
         onContextMenu={(e) => {
           e.preventDefault()
+          if (press.current?.fired) return
+          if (press.current) {
+            clearTimeout(press.current.timer)
+            press.current.fired = true
+          }
           onMenu()
         }}
       >

@@ -134,8 +134,8 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
   const boughtPart = (where: string) => bought.length > 0 && (
     <section className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
       <div className="bought-head">
-        <button type="button" className="bought-toggle" aria-expanded={boughtOpen} onClick={toggleBought}>
-          <Down />Købt ({bought.length})
+        <button type="button" className="bought-toggle" aria-label={`Købt (${bought.length})`} data-count={bought.length} aria-expanded={boughtOpen} onClick={toggleBought}>
+          <Down /><span className="bought-label">Købt ({bought.length})</span>
         </button>
         <button type="button" className="link-btn" onClick={clearBought}>Ryd</button>
       </div>
