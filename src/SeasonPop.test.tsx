@@ -28,8 +28,8 @@ describe('loadInSeason', () => {
   it('asks the database once a day and again after a failure', async () => {
     inSeasonNow.mockRejectedValueOnce(new Error('offline'))
     await expect(loadInSeason('a')).rejects.toThrow('offline')
-    inSeasonNow.mockResolvedValue({ month: 12, names: ['grønkål', 'rødkål'] })
-    expect(await loadInSeason('a')).toEqual({ month: 12, names: ['grønkål', 'rødkål'] })
+    inSeasonNow.mockResolvedValue({ month: 12, items: [{ name: 'grønkål' }, { name: 'rødkål' }] })
+    expect(await loadInSeason('a')).toEqual({ month: 12, items: [{ name: 'grønkål' }, { name: 'rødkål' }] })
     await loadInSeason('a')
     expect(inSeasonNow).toHaveBeenCalledTimes(2)
     await loadInSeason('b')
