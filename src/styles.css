@@ -836,6 +836,7 @@ body:has(.picker-layer) .chat-panel { display: none; }
   border: 1px solid var(--card-edge); box-shadow: var(--shadow-e1); background: var(--e1); color: var(--ink); text-align: left; font-size: var(--fs-body); font-weight: 600; line-height: 1.3;
 }
 .settings-summary .summary-text { flex: 1; min-width: 0; }
+.summary-rules { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-meta); font-weight: 500; }
 .settings-summary svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
 @media (hover: hover) { .settings-summary:hover { border-color: var(--muted); } }
 @media (max-width: 759px) {
