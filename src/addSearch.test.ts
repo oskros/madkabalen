@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatAmount } from './text'
-import { amountVariants, boughtWith, fold, historyFor, matches, rank, related, summarise, tier, type Past } from './addSearch'
+import { addedCount, amountVariants, boughtWith, fold, historyFor, matches, rank, related, shownOf, summarise, tapped, tier, typedHit, typeText, type Hit, type Past, type Shown } from './addSearch'
 
 let n = 0
 function past(over: Partial<Past>): Past {
@@ -153,5 +153,31 @@ describe('historyFor', () => {
 
   it('suggests nothing from the grocery catalogue when it is left out', () => {
     expect(matches('le', summarise(historyFor([gifts, milk], [], new Set(['GIFTS']))), [], false).hits.map((h) => h.name)).toEqual(['Lego'])
+  })
+})
+
+describe('frozen results', () => {
+  const hit = (name: string): Hit => ({ id: fold(name), key: fold(name), name, category: 'other', qty: null, unit: null })
+  const toma: Shown = { typed: { text: 'Toma', name: 'Toma', qty: null, unit: null }, hits: ['Tomatpuré', 'Tomater', 'Tomatpassata'].map(hit), related: [], often: false }
+  const often: Shown = { typed: null, hits: ['Mælk', 'Tomatpuré'].map(hit), related: [], often: true }
+
+  it('a tap clears the field but keeps the rows, the typed one included, in place', () => {
+    const f = tapped(typeText('Toma'), toma)
+    expect(f.text).toBe('')
+    expect(shownOf(f, often)).toBe(toma)
+  })
+  it('a second tap keeps the first list rather than the one for the empty field', () => {
+    const f = tapped(tapped(typeText('Toma'), toma), often)
+    expect(shownOf(f, often).hits.map((h) => h.name)).toEqual(['Tomatpuré', 'Tomater', 'Tomatpassata'])
+  })
+  it('typing again shows fresh results', () => {
+    const tom: Shown = { ...toma, typed: { text: 'Tom', name: 'Tom', qty: null, unit: null } }
+    expect(shownOf(typeText('Tom'), tom)).toBe(tom)
+  })
+  it('the typed row is its own line, keyed by the typed name', () => {
+    expect(typedHit({ text: '2 l Mælk', name: 'Mælk', qty: 2, unit: 'l' })).toMatchObject({ id: 'typed', key: 'mælk', qty: 2, unit: 'l' })
+  })
+  it('counts what this visit added and is still on the list', () => {
+    expect(addedCount(new Set(['a', 'b', 'c']), new Set(['a', 'c', 'x']))).toBe(2)
   })
 })

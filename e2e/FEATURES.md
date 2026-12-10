@@ -116,6 +116,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | E3 | Ny liste | Overview, "Ny liste" | Navn, "Hvem kan se listen" (privat or delt), Type (10 kinds), "Gruppér efter"; opens the new list | `shopping_lists` | | yes |
 | E4 | Ret listen | Overview "Ret <navn>" (…) or list menu | Rename, type, grouping, privacy (creator only), "Slet listen" | | Indkøb keeps its type | yes |
 | E5 | Add on phone | Open list, "Tilføj" | Full-screen add, "2 l mælk" parsed, stays open, "Ofte købt" and "Relaterede" suggestions, tap again removes, "Færdig" | `ingredient_catalog`, `addSearch.ts` | Suggestions from lists of the same type only | yes (phone) |
+| E5b | Tapped suggestion stays put | Open list, "Tilføj", type "Toma", tap row 2 | Field clears, rows (typed row included) stay until the next keystroke, tapped row shows ✓ "Tilføjet" then ×, "Færdig · 1"; × takes it off in place | `addSearch.ts` | | yes (phone) |
 | E6 | Add on desktop | Open list, field at the top; type anywhere or "/" | "Enter tilføjer, Esc lukker" | | | yes (desktop) |
 | E7 | Check off | Tap a row | After a moment the row moves to "Købt (n)"; toast "X købt." with "Fortryd" | `list_items.checked_at, checked_by` | | yes |
 | E8 | Ryd købte | "Købt (n)", "Ryd købte" | "N varer ryddet." with "Fortryd"; singular "1 vare ryddet" | `cleared_at` | | yes |

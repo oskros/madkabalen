@@ -36,6 +36,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle retter i sæson under Opskrifter.
 
 ### Ændret
+- Varer bliver stående, hvor du trykker, når du tilføjer dem.
+- En tilføjet vare viser kort Tilføjet, derefter × til at fortryde; Færdig viser antallet.
 - Købte varer står for sig selv nederst, og Tilføj bliver til + når du scroller.
 - Indkøbslisten ligner en app på telefonen: tydeligere afkrydsning, kompakt top og afsnit.
 - Tekst markeres ikke længere ved et tryk på knapper og kort.

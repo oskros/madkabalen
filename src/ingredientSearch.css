@@ -6,6 +6,7 @@
 .isearch .add-hit { padding: 9px 2px; }
 .isearch .add-hit:disabled { opacity: 0.45; }
 .isearch .add-row.hl .add-mark { border-color: var(--beet); }
+.isearch .add-row.fresh .add-mark { animation: add-pop 320ms ease-out; }
 
 .isearch-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .isearch-chip {
@@ -27,5 +28,5 @@
   .isearch-chip button:hover { background: color-mix(in srgb, var(--paper) 22%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .isearch-chip.fresh, .isearch-chip.leaving { animation: none; }
+  .isearch-chip.fresh, .isearch-chip.leaving, .isearch .add-row.fresh .add-mark { animation: none; }
 }

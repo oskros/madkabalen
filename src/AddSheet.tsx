@@ -1,7 +1,7 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { asHit, fold, historyFor, hold, keyOf, knownName, matches, readTyped, related, summarise, tier, type Entry, type Hit, type ShopItem } from './addSearch'
+import { addedCount, asHit, fold, historyFor, hold, keyOf, knownName, matches, readTyped, related, shownOf, summarise, tapped, tier, typedHit, typeText, TYPED_ID, type Entry, type Hit, type Pop, type ShopItem, type Shown, type Typed } from './addSearch'
 import { AddRow } from './AddRow'
 import { useCatalog, useShopCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
@@ -14,17 +14,21 @@ import { useKeyboardFit } from './useKeyboardFit'
 import { useVisualViewport } from './media'
 
 type Undo = { text: string; run: () => void }
-type Shown = { hits: Hit[]; related: Hit[]; often: boolean }
+type Found = Omit<Shown, 'typed'>
 
 const NO_CATALOG: Entry[] = []
 const NO_SHOP: ShopItem[] = []
 const UNSHOWN = new Set(['other', 'unfiled'])
 
+const tick = () => navigator.vibrate?.(10)
+
 function useAdd(state: ListsState, listId: string, initial: string, kind: ListKind) {
   const rules = kindRules(kind)
-  const [text, setTyped] = useState(initial)
-  const [held, setHeld] = useState<{ results: Shown; qty: number | null; unit: string | null } | null>(null)
-  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set())
+  const [field, setField] = useState(() => typeText(initial))
+  const text = field.text
+  const [mine, setMine] = useState<ReadonlySet<string>>(new Set())
+  const [typedIds, setTypedIds] = useState<string[]>([])
+  const [pops, setPops] = useState<ReadonlyMap<string, Pop>>(new Map())
   const fullCatalog = useCatalog()
   const catalog = rules.grocery ? fullCatalog : NO_CATALOG
   const fullShop = useShopCatalog()
@@ -33,17 +37,15 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
   const [undo, flash, clearUndo] = useTimedValue<Undo>()
 
   const setText = (t: string) => {
-    setHeld(null)
-    setTyped(t)
+    setField(typeText(t))
+    setTypedIds([])
+    setPops(new Map())
   }
-  const mark = (keys: string[], on: boolean) => setFresh((prev) => {
-    const next = new Set(prev)
-    for (const k of keys) {
-      if (on) next.add(k)
-      else next.delete(k)
-    }
-    return next
-  })
+  const pop = (id: string, dir: Pop) => setPops((prev) => new Map(prev).set(id, dir))
+  const own = (id: string | null) => {
+    if (id) setMine((prev) => new Set(prev).add(id))
+    return id
+  }
 
   const parsed = readTyped(text, shop, rules.amounts)
   const q = fold(parsed.name)
@@ -66,8 +68,9 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
     for (const i of items) if (i.list_id === listId && onList(i) && i.checked_at === null) m.set(keyOf(i), [...(m.get(keyOf(i)) ?? []), i])
     return m
   }, [items, listId])
+  const openIds = useMemo(() => new Set([...open.values()].flat().map((i) => i.id)), [open])
 
-  const local = useMemo((): Shown => {
+  const local = useMemo((): Found => {
     if (!q) {
       const often = [...known].filter((k) => k.count > 1).sort((a, b) => b.count - a.count || b.last.localeCompare(a.last)).slice(0, 8)
       return { hits: often.map(asHit), related: [], often: true }
@@ -76,7 +79,7 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
     const rel = best ? related(best, known, catalog, pool, new Set(hits.map((h) => h.key))) : []
     return { hits, related: rel, often: false }
   }, [q, known, catalog, pool, parsed.qty, rules.amounts, shop])
-  const live = useMemo((): Shown => {
+  const found = useMemo((): Found => {
     if (!rules.grocery || extra.q !== q || local.often) return local
     const taken = new Set([...local.hits, ...local.related].map((h) => h.key))
     const more = extra.names.map((n) => asHit(knownName(n)))
@@ -84,74 +87,76 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
       .slice(0, Math.max(0, 8 - local.hits.length))
     return more.length ? { ...local, hits: [...local.hits, ...more] } : local
   }, [local, extra, q, rules.grocery])
-  const results = held?.results ?? live
-  const typedQty = held ?? { qty: parsed.qty, unit: parsed.unit }
+  const typed: Typed | null = parsed.name ? { text: text.trim(), name: parsed.name, qty: parsed.qty, unit: parsed.unit } : null
+  const live: Shown = { typed, ...found }
+  const results = shownOf(field, live)
+  const typedQty = results.typed ?? { qty: null, unit: null }
 
-  const settle = () => {
-    setHeld({ results, ...typedQty })
-    setTyped('')
-  }
+  const settle = () => setField((f) => tapped(f, live))
 
-  const partsOf = (h: Hit) => (open.get(h.key) ?? []).filter((i) => h.qty === null || (Number(i.qty) === h.qty && i.unit === h.unit))
+  const partsOf = (h: Hit) => h.id === TYPED_ID
+    ? [...open.values()].flat().filter((i) => typedIds.includes(i.id))
+    : (open.get(h.key) ?? []).filter((i) => h.qty === null || (Number(i.qty) === h.qty && i.unit === h.unit))
   const isOn = (h: Hit) => partsOf(h).length > 0
-  const isFresh = (h: Hit) => fresh.has(h.id) || fresh.has(h.key)
+  const isFresh = (h: Hit) => partsOf(h).some((i) => mine.has(i.id))
 
-  const addTyped = () => {
-    if (!parsed.name) return
-    state.actions.add(listId, text, undefined, rules.amounts)
-    mark([fold(parsed.name)], true)
+  const addLine = (t: Typed) => {
+    const id = own(state.actions.add(listId, t.text, undefined, rules.amounts))
+    if (id) setTypedIds((prev) => [...prev, id])
+    pop(TYPED_ID, 'in')
     settle()
   }
+  const addTyped = () => {
+    if (typed) addLine(typed)
+  }
   const tapHit = (h: Hit) => {
+    tick()
     const parts = partsOf(h)
     if (parts.length > 0) {
       state.actions.clear(parts)
-      mark([h.id, h.key], false)
+      pop(h.id, 'out')
       flash({ text: `${h.name} fjernet.`, run: () => state.actions.restore(parts) })
+      return
+    }
+    if (h.id === TYPED_ID) {
+      if (results.typed) addLine(results.typed)
       return
     }
     const qty = !rules.amounts ? null : h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
     const amount = qty ? `${formatAmount(qty.qty, qty.unit)} ` : ''
-    state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category }, rules.amounts)
-    mark([h.id], true)
+    own(state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category }, rules.amounts))
+    pop(h.id, 'in')
     settle()
   }
 
-  return { text, setText, parsed, results, isOn, isFresh, addTyped, tapHit, undo, clearUndo, grocery: rules.grocery }
+  return { text, setText, results, isOn, isFresh, pops, addTyped, tapHit, undo, clearUndo, count: addedCount(mine, openIds), grocery: rules.grocery }
 }
 
 type AddState = ReturnType<typeof useAdd>
 
 function Results({ add }: { add: AddState }) {
-  const { text, parsed, results, isOn, isFresh, addTyped, tapHit, grocery } = add
-  const row = (h: Hit) => {
+  const { results, isOn, isFresh, pops, tapHit, grocery } = add
+  const row = (h: Hit, typed = false) => {
     const on = isOn(h)
-    const amount = formatAmount(h.qty, h.unit)
+    const amount = typed ? '' : formatAmount(h.qty, h.unit)
+    const tag = typed || UNSHOWN.has(h.category) ? undefined : groupOf(h.category, grocery).label
+    const name = typed ? results.typed?.text ?? h.name : h.name
     return (
-      <AddRow key={h.id} on={on} fresh={isFresh(h)} tag={UNSHOWN.has(h.category) ? undefined : groupOf(h.category, grocery).label} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${h.name}${amount ? `, ${amount}` : ''}`}
-        after={on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${h.name}`} onClick={() => tapHit(h)}><Close /></button>}>
-        {h.name}{amount && <span className="add-amount">, {amount}</span>}
+      <AddRow key={h.id} on={on} fresh={isFresh(h)} pop={pops.get(h.id)} className={typed ? 'typed' : ''} tag={tag} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${name}${amount ? `, ${amount}` : ''}`}
+        after={on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${name}`} onClick={() => tapHit(h)}><Close /></button>}>
+        {name}{amount && <span className="add-amount">, {amount}</span>}
       </AddRow>
     )
   }
   return (
     <div className="add-results">
-      {parsed.name && (
-        <ul className="add-list">
-          <li className="add-row typed">
-            <button type="button" className="add-hit" {...hold} onClick={addTyped}>
-              <span className="add-mark" aria-hidden><Plus /></span>
-              <span className="add-name">{text.trim()}</span>
-            </button>
-          </li>
-        </ul>
-      )}
+      {results.typed && <ul className="add-list">{row(typedHit(results.typed), true)}</ul>}
       {results.often && results.hits.length > 0 && <h3 className="add-head">Ofte købt</h3>}
-      <ul className="add-list">{results.hits.map(row)}</ul>
+      <ul className="add-list">{results.hits.map((h) => row(h))}</ul>
       {results.related.length > 0 && (
         <>
           <h3 className="add-head">Relaterede</h3>
-          <ul className="add-list">{results.related.map(row)}</ul>
+          <ul className="add-list">{results.related.map((h) => row(h))}</ul>
         </>
       )}
     </div>
@@ -225,7 +230,7 @@ export function AddSheet({ state, listId, listName, kind, initial = '', onClose 
       </form>
       <div className="add-sheet-body"><Results add={add} /></div>
       <div className="add-foot">
-        <button type="button" className="btn small primary add-done" {...hold} onClick={onClose}><Check />Færdig</button>
+        <button type="button" className="btn small primary add-done" {...hold} onClick={onClose}><Check />Færdig{add.count > 0 && <span key={add.count} className="add-count"> · {add.count}</span>}</button>
       </div>
       <UndoBar add={add} />
     </div>
