@@ -5,7 +5,7 @@ import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { splitSteps } from './steps'
 import { fixSpelling } from './spelling'
-import { ChefHat, Clock, External, Phone, Pin, Plate, Search, Shuffle, Sprout } from './icons'
+import { ChefHat, Clock, External, Phone, Plate, Search, Shuffle, Sprout } from './icons'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { displayName, safeUrl, timeText } from './recipeText'
@@ -112,12 +112,9 @@ export function RecipeSheet(props: {
   browse?: boolean
   ready?: boolean
   editable?: boolean
-  kept?: boolean
   onClose: () => void
   onShuffle?: () => void
   shuffleLabel?: string
-  onShuffleDay?: () => void
-  onKeep?: () => void
   onSearch?: () => void
   onUse?: () => void
   useLabel?: string
@@ -183,10 +180,8 @@ export function RecipeSheet(props: {
                 {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
                 {props.editable ? (
                   <>
-                    <button className="btn small" onClick={props.onKeep} aria-pressed={props.kept}><Pin />{props.kept ? 'Behold ikke' : 'Behold'}</button>
-                    <button className="btn small" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel}</button>
+                    <button className="btn small" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
                     <MoreMenu>
-                      {props.onShuffleDay && <MenuItem icon={<Shuffle />} onClick={props.onShuffleDay} disabled={props.kept}>Hele dagen</MenuItem>}
                       <MenuItem icon={<Search />} onClick={props.onSearch!}>Søg</MenuItem>
                       {ask && <MenuItem icon={<ChefHat />} onClick={askClaude}>Spørg Sous</MenuItem>}
                       {props.dayActions}

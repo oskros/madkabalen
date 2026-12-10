@@ -34,10 +34,6 @@
   .day.tonight { border-top-width: 8px; }
   .day.tonight .day-top { margin: 0; padding: 10px 14px; border-radius: 0; }
 }
-.kept-tag {
-  padding: 0 8px; border-radius: var(--radius-pill); font-size: var(--fs-tag); font-weight: var(--fw-tag);
-  background: color-mix(in srgb, var(--done) 16%, var(--raised)); color: var(--done); white-space: nowrap;
-}
 .day-actions .swap-btn { min-height: 34px; padding-inline: 12px 14px; font-size: var(--fs-meta); }
 .day-actions .swap-btn svg { width: 15px; height: 15px; }
 .day-foot:has(.day-actions) .day-actions { margin-left: auto; }

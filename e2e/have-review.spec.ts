@@ -3,7 +3,7 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { DISHES, dish, goTab, listLines, makeReadyPlan, planDates, reviewItems, row, stageItems, settle, shortDay, weekday, synced } from './listFlow'
 import { observe } from './observe'
-import { noonToday, openCards, toggleKeep } from './plans'
+import { noonToday } from './plans'
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(wipe)
@@ -358,7 +358,6 @@ test('Quick swap: a dish swapped right before "Gem" gets its groceries, and no s
   await openApp()
   await goTab(page, 'Madplan')
   await page.getByRole('button', { name: 'Redigér madplanen' }).click()
-  await toggleKeep(page, openCards(page).nth(1))
   await expect(page.getByRole('button', { name: /^Byt / }).nth(1)).toBeEnabled()
   await page.getByRole('button', { name: /^Byt / }).nth(1).click()
   await page.getByRole('button', { name: 'Gem madplanen' }).click()

@@ -15,6 +15,9 @@ export const lastDate = (p: Plan) => p.dinners[p.dinners.length - 1]?.date ?? ''
 export const fewerMisses = <T>(first: T, retry: T, misses: (x: T) => number): T => (misses(retry) < misses(first) ? retry : first)
 
 export const sortDinners = (dinners: Dinner[]) => [...dinners].sort((a, b) => a.day - b.day)
+
+/** A draft holds no kept dinners: "Nye forslag" redoes every evening that is still ahead. */
+export const draftDinners = (p: Pick<Plan, 'status' | 'dinners'>) => (p.status === 'draft' ? p.dinners.map((s) => (s.kept ? { ...s, kept: false } : s)) : p.dinners)
 export const sortPlans = (plans: Plan[]) => [...plans].sort((a, b) => firstDate(a).localeCompare(firstDate(b)))
 
 export const isOpenPlan = (p: Plan, today: string) => p.dinners.length > 0 && lastDate(p) >= today

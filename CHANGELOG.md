@@ -13,6 +13,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slettede madplaner kan gendannes i 30 dage under Madplaner.
 
 ### Ændret
+- Behold er fjernet. Byt de retter, I ikke vil have.
+- Byttes en hovedret, vælges tilbehøret forfra.
 - Forklaringen af madplanen er nu på dansk.
 - Flytter du en ret til en aften med for kort tid, står det på kortet.
 - Tilbage-knappen står tydeligere.
