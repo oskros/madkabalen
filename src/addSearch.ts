@@ -1,6 +1,7 @@
 import { factsOf, substituteMembers } from './shopFacts'
 import { listKeyOf } from '../supabase/functions/_shared/listKey'
 import { HOUR_MS } from './dates'
+import { itemName } from './text'
 import { parseInput, UNFILED } from './shoppingLists'
 
 export type Past = {
@@ -109,8 +110,8 @@ export const shopItemOf = (text: string, shop: ShopItem[]): ShopItem | null => s
 
 /** A whole name that is a shop alias keeps its number: in "bleer str 4" the 4 is a size, not four packs. */
 export function readTyped(text: string, shop: ShopItem[], amounts: boolean): { name: string; qty: number | null; unit: string | null } {
-  if (amounts && !shopItemOf(text, shop)) return parseInput(text)
-  return { name: text.trim().replace(/\s+/g, ' '), qty: null, unit: null }
+  const read = amounts && !shopItemOf(text, shop) ? parseInput(text) : { name: text.trim().replace(/\s+/g, ' '), qty: null, unit: null }
+  return { ...read, name: itemName(read.name) }
 }
 
 /** Categories a household chose by hand, by list key; `mine` holds a person's choices for their private lists. */

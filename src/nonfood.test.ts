@@ -65,6 +65,8 @@ describe('reading a typed name', () => {
   it('keeps the size in "bleer str 4" instead of reading it as four packs', () => {
     expect(readTyped('bleer str 4', SHOP, true)).toEqual({ name: 'bleer str 4', qty: null, unit: null })
     expect(readTyped('2 køkkenruller', SHOP, true)).toEqual({ name: 'køkkenruller', qty: 2, unit: null })
+    expect(readTyped('2 Køkkenruller', SHOP, true)).toEqual({ name: 'køkkenruller', qty: 2, unit: null })
+    expect(readTyped('Earl Grey', SHOP, false)).toEqual({ name: 'Earl Grey', qty: null, unit: null })
   })
 })
 

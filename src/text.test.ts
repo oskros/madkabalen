@@ -1,11 +1,29 @@
 import { describe, expect, it } from 'vitest'
-import { capitalise, formatAmount, listText } from './text'
+import { capitalise, formatAmount, itemName, listText } from './text'
 
 describe('capitalise', () => {
   it('uppercases the first letter only', () => {
     expect(capitalise('æbler og pærer')).toBe('Æbler og pærer')
     expect(capitalise('Mælk')).toBe('Mælk')
     expect(capitalise('')).toBe('')
+  })
+})
+
+describe('itemName', () => {
+  it('lowercases the first letter of a plainly written name', () => {
+    expect(itemName('Citron')).toBe('citron')
+    expect(itemName('Rød peberfrugt')).toBe('rød peberfrugt')
+    expect(itemName('Æg')).toBe('æg')
+    expect(itemName('Ø')).toBe('ø')
+  })
+  it('keeps names with capitals inside', () => {
+    expect(itemName('Earl Grey')).toBe('Earl Grey')
+    expect(itemName('PH')).toBe('PH')
+    expect(itemName('iPhone-oplader')).toBe('iPhone-oplader')
+  })
+  it('leaves lowercase and empty names alone', () => {
+    expect(itemName('smør')).toBe('smør')
+    expect(itemName('')).toBe('')
   })
 })
 
