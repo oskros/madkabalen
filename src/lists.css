@@ -216,6 +216,16 @@ html.pull-scope { overscroll-behavior-y: contain; }
 
   .item-tap.with-slot { grid-template-columns: 22px 1fr auto; }
   .item-tap .row-avatar { display: none; }
+  .list-cards .icon-btn.list-card-more { border-color: transparent; background: none; box-shadow: none; }
+  .list-cards .icon-btn.list-card-more:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+  .bought-toggle { gap: 8px; font-size: var(--fs-meta); font-weight: 650; }
+  .bought-toggle svg { width: 16px; height: 16px; }
+  .bought-label { display: none; }
+  .bought-toggle::before { content: 'Købt'; order: 1; }
+  .bought-toggle::after { content: attr(data-count); order: 2; color: var(--muted); font-weight: var(--fw-meta); font-variant-numeric: tabular-nums; }
+  .bought-head .link-btn { min-height: 48px; margin-right: -12px; padding: 0 12px; border-radius: var(--radius-s); text-decoration: none; font-weight: 650; }
+  .bought-head .link-btn:active { background: color-mix(in srgb, var(--beet) 10%, transparent); }
 
   .lists-grid { background: var(--raised); }
   .lists-grid .section-card { margin: 0; padding-block: 0; }
@@ -224,6 +234,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid .section-card > :is(h2, .card-head) {
     align-items: flex-end; margin: 0 calc(-1 * var(--edge)); padding: 14px var(--edge) 6px;
     font-size: var(--fs-meta); font-weight: 650; line-height: 1.3;
+    border-top: 2px solid color-mix(in srgb, var(--tone, var(--line)) 60%, var(--raised));
     background: color-mix(in srgb, var(--tone, var(--muted)) 8%, var(--raised));
   }
   .lists-grid .section-card .section-count {
@@ -232,16 +243,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
   }
 }
 
-/* Phone zone grouping options, to be cut to one: A1 (default) white space above each header,
-   A2 (html.grp-2) adds a hairline on the header's top edge, A3 (html.grp-3) runs a zone-colour band down the section */
-@media (max-width: 759px) {
-  :root.grp-2 .lists-grid .section-card > :is(h2, .card-head) { border-top: 1px solid color-mix(in srgb, var(--tone, var(--line)) 45%, var(--raised)); }
-  :root.grp-3 .lists-grid .section-card { background: linear-gradient(var(--tone, var(--line)), var(--tone, var(--line))) left / 4px 100% no-repeat, var(--raised); }
-  :root.grp-3 .lists-grid .section-card > :is(h2, .card-head) {
-    background: linear-gradient(var(--tone, var(--line)), var(--tone, var(--line))) left / 4px 100% no-repeat, color-mix(in srgb, var(--tone, var(--muted)) 8%, var(--raised));
-  }
-  :root.grp-3 .lists-grid .section-card + .section-card { margin-top: 12px; }
-}
 
 .pantry-step { margin-top: 4px; }
 .pantry-step .lists-grid { margin-top: 0; }
@@ -260,8 +261,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .pull-ind { transition: none; }
 }
 .item-row .row-hint { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.item-row .row-hint.row-by { display: none; }
-@media (max-width: 759px) { .item-row .row-hint.row-by { display: block; } }
 .lists-grid { padding-bottom: 0; }
 
 .family { list-style: none; }

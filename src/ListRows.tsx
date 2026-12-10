@@ -118,7 +118,6 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
         <span className="item-text">
           <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
-          {slot && avatar && <small className="row-hint row-by">Tilføjet af {avatar.name}</small>}
         </span>
         {amounts && <span className="row-qty">{rowTotal(row)}</span>}
         {slot && avatar && <span className="row-avatar" role="img" aria-label={`Tilføjet af ${avatar.name}`}>{avatar.initial}</span>}

@@ -21,10 +21,4 @@ describe('ItemRow', () => {
     expect(html).not.toContain('row-optional')
     expect(html).toContain('<span class="row-qty">1 bundt</span>')
   })
-  it('names who added an item, for the phone layout that has no avatar column', () => {
-    const row = buildRows([item({ plan_id: null, added_by: 'u2' })], true)[0]
-    const html = renderToStaticMarkup(<ItemRow row={row} label={() => ''} slot avatar={{ initial: 'E', name: 'Emma' }} onSettle={() => {}} onUncheck={() => {}} onMenu={() => {}} />)
-    expect(html).toContain('<small class="row-hint row-by">Tilføjet af Emma</small>')
-    expect(html).toContain('aria-label="Tilføjet af Emma">E</span>')
-  })
 })
