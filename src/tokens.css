@@ -27,6 +27,7 @@
   --info-pop-bg: #f6eedb;
   --info-pop-ink: #2b2418;
   --info-pop-edge: rgb(120 90 30 / 0.18);
+  --info-pop-muted: #6b5f48;
   --chat-head-bg: var(--bar);
   --chat-head-ink: #fbf6ec;
   --chat-spark: #e3b45a;
