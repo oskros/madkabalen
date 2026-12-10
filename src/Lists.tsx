@@ -22,6 +22,7 @@ import { usePullToRefresh } from './usePull'
 import { count } from './text'
 import { useOverviewBack } from './useOverviewBack'
 import { HaveReview, type FreezerChoice } from './HaveReview'
+import { useFabCollapsed } from './fabScroll'
 
 const KIND_TONES: Record<ListKind, string> = {
   dagligvarer: 'produce',
@@ -106,6 +107,8 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
   const inPendingStep = reviewingPending && !!list?.is_default
   const tone = `tone-${KIND_TONES[kind]}`
   const plain = grouping === 'ingen'
+  const fab = !!list && !wide && !inPendingStep
+  const fabCollapsed = useFabCollapsed(fab)
 
   const actionsRef = useRef(actions)
   actionsRef.current = actions
@@ -135,7 +138,7 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
     <section className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
       <div className="bought-head">
         <button type="button" className="bought-toggle" aria-label={`Købt (${bought.length})`} data-count={bought.length} aria-expanded={boughtOpen} onClick={toggleBought}>
-          <Down /><span className="bought-label">Købt ({bought.length})</span>
+          <span className="bought-icon" aria-hidden><Check /></span><Down /><span className="bought-label">Købt ({bought.length})</span>
         </button>
         <button type="button" className="link-btn" onClick={clearBought}>Ryd</button>
       </div>
@@ -276,11 +279,11 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
                       </Family>
                     ))}
                 </ul>
-                {plain && boughtPart('bought-fold')}
+                {plain && wide && boughtPart('bought-fold')}
               </section>
             ))}
           </div>
-          {!(plain && groups.length > 0) && boughtPart('bought-strip')}
+          {!(plain && wide && groups.length > 0) && boughtPart('bought-strip')}
         </>
       ))}
 
@@ -289,8 +292,10 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
         hideToast()
       }} />}
 
-      {list && !wide && !inPendingStep && (
-        <button type="button" className={`add-fab${toast ? ' raised' : ''}`} onClick={() => setAdding('')}><Plus />Tilføj</button>
+      {fab && (
+        <button type="button" className={`add-fab${toast ? ' raised' : ''}${fabCollapsed ? ' collapsed' : ''}`} aria-label="Tilføj" onClick={() => setAdding('')}>
+          <Plus /><span className="add-fab-label" aria-hidden>Tilføj</span>
+        </button>
       )}
       {adding !== null && list && !wide && <AddSheet state={state} listId={list.id} listName={list.name} kind={kind} initial={adding} onClose={() => setAdding(null)} />}
 

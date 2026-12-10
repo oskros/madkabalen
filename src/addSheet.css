@@ -3,9 +3,12 @@
   display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: var(--radius-pill);
   background: var(--fab-action); color: var(--on-action); font-size: var(--fs-body); font-weight: 700;
   box-shadow: var(--shadow-fab);
-  transition: transform 180ms ease-out;
+  transition: transform 180ms ease-out, padding var(--t-move), gap var(--t-move);
 }
-.add-fab svg { width: 22px; height: 22px; }
+.add-fab svg { flex: none; width: 22px; height: 22px; }
+.add-fab-label { display: inline-block; max-width: 5em; overflow: hidden; white-space: nowrap; transition: max-width var(--t-move), opacity var(--t-fast); }
+.add-fab.collapsed { gap: 0; padding: 0 15px; }
+.add-fab.collapsed .add-fab-label { max-width: 0; opacity: 0; }
 .add-fab.raised { transform: translateY(-60px); }
 .add-fab:focus-visible { outline: 3px solid var(--beet); outline-offset: 3px; }
 @media (min-width: 1024px) { .add-fab { bottom: 32px; } }
@@ -86,7 +89,7 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-  .add-fab, .add-mark, .bought-toggle svg { transition: none; }
+  .add-fab, .add-fab-label, .add-mark, .bought-toggle svg { transition: none; }
   .add-sheet > *, .add-row.fresh .add-mark { animation: none; }
 }
 .app:has(.add-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 92px + 52px + 24px); }
