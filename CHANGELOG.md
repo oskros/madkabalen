@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Hold en vare nede for at rette navnet.
 
 ### Ændret
+- Forklaringen af madplanen er nu på dansk.
 - Flytter du en ret til en aften med for kort tid, står det på kortet.
 - Tilbage-knappen står tydeligere.
 - Nye varer fra madplanen står tydeligere på Lister.
