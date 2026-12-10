@@ -349,7 +349,8 @@ export function toolStatus(name: string, input: unknown): string {
 
 export const MEAL_TYPE_WORD: Record<string, string> = {
   main: 'hovedret', side: 'tilbehør', condiment: 'dip og sauce', appetizer: 'forret', dessert: 'dessert',
-  smorrebrod: 'smørrebrød og pålæg', baking: 'bagværk', drink: 'drikke', snack: 'slik og snacks', other: 'andet',
+  smorrebrod: 'smørrebrød og pålæg', baking: 'bagværk', drink: 'drikke', snack: 'slik og snacks', breakfast: 'morgenmad',
+  other: 'andet',
 }
 
 export type RatingLine = {
