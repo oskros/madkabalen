@@ -41,7 +41,8 @@ const KIND_TONES: Record<ListKind, string> = {
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
-export function Lists({ state, open, freezer, storeOrder }: { state: ListsState; open?: string; freezer: FreezerChoice; storeOrder: StoreOrder }) {
+/** `reviewAsked`: Gennemgå after saving a plan, so the review of the plan's new items starts as soon as they are on the list. */
+export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, onReviewTaken }: { state: ListsState; open?: string; freezer: FreezerChoice; storeOrder: StoreOrder; reviewAsked?: boolean; onReviewTaken?: () => void }) {
   const { lists, items, actions, loaded, error, sync, unsent } = state
   const [browsing, setBrowsing] = useState(false)
   const view = listView(lists, open, loaded, PLAN_LIST, !browsing)
@@ -98,6 +99,11 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
   const planTarget = lists.find((l) => l.is_default)
   const pendingItems = useMemo(() => items.filter((i) => i.list_id === planTarget?.id && isPending(i)), [items, planTarget?.id])
   const pendingCount = buildRows(pendingItems, true).length
+  useEffect(() => {
+    if (!reviewAsked || pendingCount === 0 || !list?.is_default) return
+    setReviewingPending(true)
+    onReviewTaken?.()
+  }, [reviewAsked, pendingCount, list?.id])
   const mine = useMemo(() => items.filter((i) => i.list_id === list?.id), [items, list?.id])
   const visible = useMemo(() => mine.filter(onList), [mine])
   const grouping = list ? listGrouping(list) : 'varegruppe'

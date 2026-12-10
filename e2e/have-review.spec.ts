@@ -207,7 +207,7 @@ test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums
   const done = page.locator('.have-finish')
   await expect(done.getByRole('heading', { name: 'Listen er klar' })).toBeVisible()
   await expect(done).toContainText(`${toList} på listen`)
-  await expect(done).toContainText(`${pending - toList} havde I`)
+  await expect(done).toContainText(`${pending - toList} I havde`)
   await expect(done).toContainText('Tø hakket oksekød op aftenen før')
   await shot('listen er klar')
   await done.getByRole('button', { name: 'Færdig' }).click()

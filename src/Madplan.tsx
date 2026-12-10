@@ -30,7 +30,6 @@ import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
 import { DAY_LIMITS, type DayLimit, type Recipe, type Dinner } from './types'
 import { planPendingCount, type ListItem } from './shoppingLists'
-import { listHash, PLAN_LIST } from './route'
 import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
 import { useMinute } from './useRatingPrompts'
@@ -53,7 +52,7 @@ type SheetState = null | { settings: string } | { delete: string } | { create: t
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
-export function Madplan({ state, household, open: param, shopping, unratedDinners, thaw, onFreezer, openDinner, onOpened, onChatPlan }: {
+export function Madplan({ state, household, open: param, shopping, unratedDinners, thaw, onFreezer, openDinner, onOpened, onChatPlan, onReview }: {
   state: PlansState
   household: Household
   open?: string
@@ -64,6 +63,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   openDinner?: DinnerRequest | null
   onOpened?: () => void
   onChatPlan?: ChatPlanReport
+  onReview: () => void
 }) {
   const { plans, loaded, busy, error } = state
   const now = useMinute()
@@ -280,7 +280,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           <div className="empty-body">
             <Logo className="empty-logo" />
             <p>Ingen middage planlagt.</p>
-            <span className="hint">Vælg aftener, og få forslag til retter.</span>
             <div className="empty-actions">
               <button className="btn primary" onClick={() => setSheet({ create: true })}><Plus />Ny madplan</button>
               <a className="btn" href="#opskrifter"><Book />Find en ret</a>
@@ -498,9 +497,9 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       })()}
       {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
       {saved && !refusal && (
-        <Toast className="plan-saved" text={<><strong>Madplanen er gemt.</strong>{savedCount > 0 && <small> {count(savedCount, 'vare', 'varer')} klar til listen.</small>}</>} action="Se listen" onAction={() => {
+        <Toast className="plan-saved" text={<><strong>Madplanen er gemt.</strong>{savedCount > 0 && <small> {count(savedCount, 'vare', 'varer')} klar til listen.</small>}</>} action="Gennemgå" onAction={() => {
           hideSaved()
-          location.hash = listHash(PLAN_LIST)
+          onReview()
         }} />
       )}
       {picking !== null && (() => {
