@@ -363,9 +363,16 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   const remove = (planId: string) =>
     run(async () => {
       lastSave.current = Date.now()
-      await api.deletePlan(planId)
+      await api.trashPlan(planId)
       plansRef.current = plansRef.current.filter((p) => p.id !== planId)
       setPlans(plansRef.current)
+    })
+
+  const restore = (planId: string) =>
+    run(async () => {
+      lastSave.current = Date.now()
+      await api.restorePlan(planId)
+      await load()
     })
 
   const setStatus = (planId: string, status: PlanStatus) => {
@@ -431,7 +438,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped, stage, redoing,
-    create, shuffle, shuffleRest, setDayLimit, toggleKeep, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, changeSettings, setStatus, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setDayLimit, toggleKeep, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, restore, changeSettings, setStatus, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }
