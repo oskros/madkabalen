@@ -4,16 +4,20 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.17.0 - 2026-12-10
+
+Appen hedder nu Madkabalen og har nyt ikon. Madplanen varierer bedre mellem aftenerne, og retterne har mere præcise typer.
+
 ### Nyt
 - Flere varer genkendes, fx smørbart og kaffekapsler.
 - Under Appen: Sådan virker Madkabalen (på engelsk).
 
 ### Ændret
+- Appen hedder Madkabalen.
+- Nyt ikon: fire råvarer som kortenes kulører.
 - Opskriften i en ikke-klar madplan har færre knapper; resten ligger under Mere.
 - Slags ret Frikadelle hedder Farsret og tæller også hakkebøf, kødboller og farsbrød.
 - Kager, brød og desserter står ikke længere som ovnret eller tærte.
-- Appen hedder Madkabalen.
-- Nyt ikon: fire råvarer som kortenes kulører.
 - Varer på listen står, som du skriver dem.
 - Samme protein kommer ikke to aftener i træk og højst to gange på en uge.
 - Madplanen undgår samme kød eller fisk inden for en uge, også laks og bacon.
