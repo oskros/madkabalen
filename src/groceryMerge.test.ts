@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, combineMeasures, formatAmounts, roundQty, type Line } from './grocery'
-import { line as baseLine } from './testFixtures'
+import { factsFor, line as baseLine } from './testFixtures'
 
 const line = (recipe_id: string, i: number, raw: string, name: string) => baseLine(recipe_id, i, raw, { name, category: 'dairy' })
 const list = (lines: Line[]) => buildList(lines, 4, new Map([['a', 1], ['b', 2]]))
@@ -56,7 +56,7 @@ describe('combineMeasures', () => {
 
 describe('water and spoons', () => {
   it('never puts tap water on the list', () => {
-    const items = list([line('a', 0, '4 dl vand', 'vand'), line('a', 1, '2 dl kogende vand', 'kogende vand'), line('b', 0, '1 l danskvand', 'danskvand')])
+    const items = list([line('a', 0, '4 dl vand', 'vand'), line('a', 1, '2 dl kogende vand', 'vand'), line('a', 2, '1 dl isvand', 'isvand'), line('b', 0, '1 l danskvand', 'danskvand')])
     expect(items.map((i) => i.name)).toEqual(['danskvand'])
   })
   it('folds spoons into dl when the item is also measured in dl', () => {
@@ -97,10 +97,10 @@ describe('spoons next to a pack', () => {
     expect(amountOf(lines, 'tomatpuré')).toBe('2 dåser')
   })
   it('folds spoons into any pack unit', () => {
-    expect(combineMeasures([{ qty: 1, unit: 'glas' }, { qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }], 'kapers')).toEqual([{ qty: 1, unit: 'glas' }])
+    expect(combineMeasures([{ qty: 1, unit: 'glas' }, { qty: 2, unit: 'spsk' }, { qty: 1, unit: 'tsk' }], factsFor('kapers'))).toEqual([{ qty: 1, unit: 'glas' }])
   })
   it('leaves spoons alone when two different packs make it unclear', () => {
-    expect(combineMeasures([{ qty: 1, unit: 'glas' }, { qty: 1, unit: 'dåse' }, { qty: 2, unit: 'spsk' }], 'x')).toEqual([
+    expect(combineMeasures([{ qty: 1, unit: 'glas' }, { qty: 1, unit: 'dåse' }, { qty: 2, unit: 'spsk' }], factsFor('x'))).toEqual([
       { qty: 1, unit: 'glas' }, { qty: 1, unit: 'dåse' }, { qty: 2, unit: 'spsk' },
     ])
   })
@@ -113,7 +113,7 @@ describe('fresh herbs', () => {
   })
   it('rounds handfuls up to half bundles for every fresh herb', () => {
     for (const herb of ['dild', 'mynte', 'basilikum', 'koriander', 'purløg', 'bredbladet persille']) {
-      const [a] = combineMeasures([{ qty: 3, unit: 'håndfuld' }], herb)
+      const [a] = combineMeasures([{ qty: 3, unit: 'håndfuld' }], factsFor(herb))
       expect(a.unit).toBe('bundt')
       expect(roundQty(a.qty!, a.unit)).toBe(1.5)
     }
@@ -130,8 +130,8 @@ describe('fresh herbs', () => {
     expect(amountOf([line('a', 0, '4 stilke dild', 'dild')], 'dild')).toBe('4 stilk')
   })
   it('leaves handfuls of other things alone', () => {
-    expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], 'spinat')).toEqual([{ qty: 1, unit: 'håndfuld' }])
-    expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], 'tørret timian')).toEqual([{ qty: 1, unit: 'håndfuld' }])
+    expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], factsFor('spinat'))).toEqual([{ qty: 1, unit: 'håndfuld' }])
+    expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], factsFor('tørret timian'))).toEqual([{ qty: 1, unit: 'håndfuld' }])
   })
 })
 

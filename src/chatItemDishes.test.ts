@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { appTools, type Db } from '../supabase/functions/chat/apptools'
 import { dateLabel } from '../supabase/functions/chat/logic'
+import { factsFor, SHOP_FACTS } from './testFixtures'
 
 type Row = Record<string, unknown>
 
@@ -45,7 +46,7 @@ const SLOTS = [
   { plan_id: PLAN, date: '2026-12-12', main_id: GRYDE, side_id: null },
 ]
 
-const line = (recipe_id: string, raw: string, name: string) => ({ recipe_id, raw, name })
+const line = (recipe_id: string, raw: string, name: string) => ({ recipe_id, raw, name, shop: factsFor(name) })
 const LINES = [
   line(WRAPS, '1 citron', 'citron'),
   line(RIBS, '300 g frosne ærter', 'ærter'),
@@ -74,6 +75,7 @@ function tools(items: Row[] = [item('Dild', 'dild', '2026-12-09'), item('Citrone
       list_items: items,
       shopping_lists: [{ id: LIST, name: 'Indkøb', kind: 'dagligvarer', is_default: true, private: false, deleted_at: null }],
       ingredients: [{ name: 'burgerbolle', list_name: 'burgerboller' }, { name: 'citron', list_name: 'citroner' }],
+      ingredient_shopping: SHOP_FACTS,
     },
     {
       grocery_items: (a) => (a.p_plan_id === PLAN ? LINES : []),

@@ -1,4 +1,4 @@
-import { CITRUS_PARTS, SUBSTITUTE_MEMBERS, type CitrusPart } from '../supabase/functions/_shared/listKey'
+import { listKeyOf, type CitrusPart, type Facts, type ShopFacts } from '../supabase/functions/_shared/listKey'
 
 export type Line = {
   recipe_id: string
@@ -14,6 +14,10 @@ export type Line = {
   list_name?: string | null
   /** Another ingredient the same recipe line names ("salt og peber"): listed without an amount. */
   extra?: boolean
+  /** How the line's ingredient is bought. */
+  shop?: ShopFacts | null
+  /** How the ingredient it is bought as (`shop.buy_as`) is bought. */
+  buy?: ShopFacts | null
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }
@@ -139,7 +143,7 @@ export type Amount = { qty: number | null; unit: string | null }
 
 /** A dinner day and the recipe on it that needs the item. */
 export type Use = { day: number; recipe: string }
-export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; uses: Use[]; lines: string[] }
+export type Item = { key: string; name: string; category: string; amounts: Amount[]; days: number[]; uses: Use[]; lines: string[]; facts: ShopFacts | null }
 
 function addUse(x: { days: number[]; uses: Use[] }, day: number | undefined, recipe: string) {
   if (!day) return
@@ -151,36 +155,11 @@ function addUse(x: { days: number[]; uses: Use[] }, day: number | undefined, rec
 export const isMetaLine = (raw: string) => /^(tid|antal( personer)?|energi pr\.[^:]*|fordelt på|tip|prøv også)\s*:/i.test(raw.trim())
 const JUNK = /^(læs mere|se også|se opskrift|tip\b)|https?:|www\.|:\s*$/i
 
-// Products close enough to buy as one: the list shows the one that covers every recipe in the group.
-export const SUBSTITUTES: { key: string; members: string[]; buy: (present: Set<string>) => string }[] = [
-  {
-    key: 'fløde', members: SUBSTITUTE_MEMBERS.fløde,
-    buy: (p) => (p.has('piskefløde') || p.has('fløde') ? 'piskefløde' : p.has('madlavningsfløde') || p.has('madfløde') ? 'madlavningsfløde' : 'kaffefløde'),
-  },
-  { key: 'mælk', members: SUBSTITUTE_MEMBERS.mælk, buy: () => 'mælk' },
-]
-
-// A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
-const WHOLE_JOINT = /(steg|lammekølle|kalkun|^hel kylling|^and|^gås|^hamburgerryg)$/
-
-// Danish tap water is drinkable, so water is never bought.
-const TAP_WATER = /^((kogende|koldt|iskoldt|lunkent|lunt|varmt) )?vand$|^(hanevand|isvand)$/
-
-// Recipes list the kitchen tools they need alongside the food; tools are checked for in the kitchen, not bought per meal.
-const EQUIPMENT = new Set([
-  'kødsnor', 'husholdningssnor', 'bambusspyd', 'trætandstikker', 'træspyd', 'tandstikker', 'tærteform', 'bagepapir',
-  'spyd', 'muffinform', 'gryde', 'trægrillspyd', 'bradepande', 'alufolie', 'glas', 'sylteglas', 'cocktailpinde', 'skål',
-  'grillpande', 'støbejernsgryde', 'bambuspind', 'grillspyd', 'isforme', 'ispinde', 'ispindeform', 'isterningebakke',
-  'isterningspose', 'papirforme', 'papirmuffinform', 'runde forme', 'snobrødspinde', 'sprøjtepose', 'form', 'bageform',
-  'køkkenrulle', 'pande', 'springform', 'sukkertermometer',
-])
-
 const MEASURES: Record<string, [string, number]> = { g: ['g', 1], kg: ['g', 1000], ml: ['dl', 0.01], cl: ['dl', 0.1], dl: ['dl', 1], l: ['dl', 10] }
 const SPOONS_IN_DL: Record<string, number> = { spsk: 0.15, tsk: 0.05 }
 const SPOONS_IN_TBSP: Record<string, number> = { spsk: 1, tsk: 1 / 3 }
 
-// Fresh herbs are sold by the bundle; a handful picked from one is about half of it.
-const FRESH_HERB = /^(?!tørret )(.* )?(persille|bladpersille|kruspersille|dild|mynte|pebermynte|basilikum|thaibasilikum|koriander|purløg|estragon|kørvel|timian|citrontimian|rosmarin|salvie|oregano|merian|citronmelisse|løvstikke)$/
+// A handful picked from a bundle is about half of it.
 const BUNDT_PER_HANDFUL = 0.5
 // Stems, sprigs and leaves counted out when another recipe needs the herb by the spoon or bundle: one bundle holds about ten.
 const HERB_PIECES = new Set([null, 'stk', 'stilk'])
@@ -188,12 +167,9 @@ const PIECES_PER_BUNDT = 10
 
 // Spoonfuls of something bought in packs come out of a pack already on the list.
 const PACK_UNITS = new Set(['dåse', 'pakke', 'glas', 'bundt', 'tube', 'pose', 'flaske', 'bakke'])
-// Tablespoons in one pack, for packs small enough that spoonfuls can use one up: a small can of tomato paste is about 70 g.
-// Spoonfuls short of a whole pack fit in the leftovers of the packs already bought.
-const TBSP_PER_PACK: Record<string, number> = { tomatpuré: 4 }
 
-function herbBundles(amounts: Amount[], name: string): Amount[] {
-  if (!FRESH_HERB.test(name)) return amounts
+function herbBundles(amounts: Amount[], facts: Facts): Amount[] {
+  if (facts?.sold_as !== 'bundle') return amounts
   const has = (test: (u: string | null) => boolean) => amounts.some((a) => a.qty !== null && test(a.unit))
   const pieces = has((u) => HERB_PIECES.has(u))
   const measured = has((u) => u === 'bundt' || (u !== null && SPOONS_IN_TBSP[u] !== undefined))
@@ -209,7 +185,8 @@ function herbBundles(amounts: Amount[], name: string): Amount[] {
   return [{ qty: bundt, unit: 'bundt' }, ...out]
 }
 
-function foldSpoons(amounts: Amount[], name: string): Amount[] {
+// Spoonfuls short of a whole pack fit in the leftovers of the packs already bought.
+function foldSpoons(amounts: Amount[], facts: Facts): Amount[] {
   const isSpoon = (a: Amount) => a.qty !== null && a.unit !== null && SPOONS_IN_TBSP[a.unit] !== undefined
   const spoonAmounts = amounts.filter(isSpoon)
   if (spoonAmounts.length === 0) return amounts
@@ -217,7 +194,8 @@ function foldSpoons(amounts: Amount[], name: string): Amount[] {
   const rest = amounts.filter((a) => !isSpoon(a))
   const packs = new Set(rest.filter((a) => a.qty !== null && a.unit && PACK_UNITS.has(a.unit)).map((a) => a.unit))
   if (packs.size === 1) {
-    const extra = TBSP_PER_PACK[name] ? Math.floor(tbsp / TBSP_PER_PACK[name] + 1e-9) : 0
+    const perPack = facts?.tbsp_per_pack
+    const extra = perPack ? Math.floor(tbsp / perPack + 1e-9) : 0
     let added = false
     return rest.map((a) => {
       if (added || a.qty === null || !a.unit || !packs.has(a.unit)) return a
@@ -229,8 +207,8 @@ function foldSpoons(amounts: Amount[], name: string): Amount[] {
   return [...rest, tbsp >= 1 - 1e-9 ? { qty: tbsp, unit: 'spsk' } : { qty: tbsp * 3, unit: 'tsk' }]
 }
 
-export function combineMeasures(amounts: Amount[], name = ''): Amount[] {
-  return foldSpoons(combineMetric(herbBundles(amounts, name)), name)
+export function combineMeasures(amounts: Amount[], facts: Facts = null): Amount[] {
+  return foldSpoons(combineMetric(herbBundles(amounts, facts)), facts)
 }
 
 function combineMetric(amounts: Amount[]): Amount[] {
@@ -259,31 +237,20 @@ function combineMetric(amounts: Amount[]): Amount[] {
   return out
 }
 
-// What one fruit gives, in tablespoons of juice and of grated zest, and slices.
-const FRUIT_YIELD: Record<string, { juice: number; zest: number; slice: number; bottled: boolean; plural: string }> = {
-  citron: { juice: 3, zest: 1, slice: 8, bottled: false, plural: 'citroner' },
-  lime: { juice: 2, zest: 2 / 3, slice: 8, bottled: false, plural: 'limefrugter' },
-  appelsin: { juice: 6, zest: 2, slice: 10, bottled: true, plural: 'appelsiner' },
-}
 const SPOONS: Record<string, number> = { spsk: 1, tsk: 1 / 3, dl: 20 / 3, cl: 2 / 3, ml: 1 / 15, l: 200 / 3 }
 
 /** How many whole fruits an amount of a citrus part takes: null for an amount without a number, undefined when it can't be told. */
-function citrusFruits(fruit: string, part: CitrusPart, a: Amount): number | null | undefined {
+function citrusFruits(y: ShopFacts, part: CitrusPart, a: Amount): number | null | undefined {
   if (a.qty === null) return a.unit === null || a.unit === 'stk' ? null : undefined
-  const y = FRUIT_YIELD[fruit]
-  if (a.unit === null || a.unit === 'stk') return part === 'slice' ? a.qty / y.slice : a.qty
-  if (part === 'slice' && a.unit === 'skive') return a.qty / y.slice
+  if (a.unit === null || a.unit === 'stk') return part === 'slice' ? a.qty / y.slices! : a.qty
+  if (part === 'slice' && a.unit === 'skive') return a.qty / y.slices!
   const tbsp = SPOONS[a.unit]
   if (tbsp === undefined || part === 'whole' || part === 'slice') return undefined
-  if (part === 'juice' && y.bottled && tbsp * a.qty > 3 * y.juice) return undefined
-  return (a.qty * tbsp) / (part === 'juice' ? y.juice : y.zest)
+  if (part === 'juice' && y.juice_bottled && tbsp * a.qty > 3 * y.juice_tbsp!) return undefined
+  return (a.qty * tbsp) / (part === 'juice' ? y.juice_tbsp! : y.zest_tbsp!)
 }
 
-// Everyone at the table gets a whole bun or wrap, children included, so bread follows the number of people rather than portions.
-const ONE_PER_PERSON = new Set([
-  'burgerbolle', 'burgerboller', 'fladbrød', 'tortilla', 'tortillas', 'pitabrød', 'wrap', 'wraps', 'hotdogbrød', 'pølsebrød',
-  'naanbrød', 'naan', 'bagel', 'bagels', 'sandwichbolle', 'sandwichboller', 'briochebolle', 'briocheboller',
-])
+const isPieces = (a: Amount) => a.qty !== null && (a.unit === null || a.unit === 'stk')
 
 export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>, people?: number): Item[] {
   const byRecipe = new Map<string, Line[]>()
@@ -294,8 +261,8 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
 
   const order = [...dayOf.keys()]
   const items = new Map<string, Item>()
-  const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; slice: number; vague: boolean; category: string; days: number[]; uses: Use[]; lines: string[] }>()
-  const groupMembers = new Map<string, Set<string>>()
+  const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; slice: number; vague: boolean; category: string; facts: ShopFacts; days: number[]; uses: Use[]; lines: string[] }>()
+  const groupBuys = new Map<string, { rank: number; buys: string }>()
   const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
     const sorted = [...recipeLines].filter((l) => !l.extra).sort((a, b) => a.ingredient_index - b.ingredient_index)
@@ -319,31 +286,34 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         amount = { qty: p.qty === null ? null : p.qty * factor, unit: p.unit }
         itemText = p.item
       }
+      const shop = l.shop ?? null
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
-      if (!named || TAP_WATER.test(named)) continue
-      if (l.name && EQUIPMENT.has(l.name)) {
-        if (!items.has(l.name)) items.set(l.name, { key: l.name, name: l.name, category: 'equipment', amounts: [], days: [], uses: [], lines: [] })
+      // Danish tap water is drinkable, so water is never bought.
+      if (!named || shop?.not_bought === 'tap_water') continue
+      // Recipes list the kitchen tools they need alongside the food; tools are checked for in the kitchen, not bought per meal.
+      if (l.name && shop?.not_bought === 'equipment') {
+        if (!items.has(l.name)) items.set(l.name, { key: l.name, name: l.name, category: 'equipment', amounts: [], days: [], uses: [], lines: [], facts: shop })
         const tool = items.get(l.name)!
         addUse(tool, dayOf.get(recipeId), recipeId)
         tool.lines.push(l.raw)
         continue
       }
       if (l.list_name && !labels.has(named)) labels.set(named, l.list_name)
-      if (WHOLE_JOINT.test(named) && amount.qty !== null && (amount.unit === null || amount.unit === 'stk') && factor > 1) {
-        amount.qty = Math.max(amount.qty / factor, Math.floor(amount.qty))
+      // A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
+      if (shop?.whole_joint && isPieces(amount) && factor > 1) {
+        amount.qty = Math.max(amount.qty! / factor, Math.floor(amount.qty!))
       }
-      if (people && !variant && ONE_PER_PERSON.has(named) && amount.qty !== null && (amount.unit === null || amount.unit === 'stk')) {
-        amount.qty = Math.ceil(amount.qty * people / servings - 1e-9)
+      // Everyone at the table gets a whole bun or wrap, children included, so bread follows the number of people rather than portions.
+      if (people && !variant && shop?.per_person && isPieces(amount)) {
+        amount.qty = Math.ceil(amount.qty! * people / servings - 1e-9)
       }
-      const group = SUBSTITUTES.find((g) => g.members.includes(named))
-      const name = group ? group.key : named
-      if (group) groupMembers.set(group.key, new Set([...(groupMembers.get(group.key) ?? []), named]))
       const day = dayOf.get(recipeId)
-      const citrus = CITRUS_PARTS[name]
-      const fruits = citrus ? citrusFruits(citrus[0], citrus[1], amount) : undefined
-      if (citrus && fruits !== undefined) {
-        const [fruit, part] = citrus
-        const acc = fruitNeeds.get(fruit) ?? { whole: 0, juice: 0, zest: 0, slice: 0, vague: false, category: 'fruit', days: [], uses: [], lines: [] }
+      const part = shop?.citrus_part
+      const fruitFacts = part ? (l.buy ?? shop)! : null
+      const fruits = fruitFacts ? citrusFruits(fruitFacts, part!, amount) : undefined
+      if (part && fruits !== undefined) {
+        const fruit = listKeyOf(named, shop)
+        const acc = fruitNeeds.get(fruit) ?? { whole: 0, juice: 0, zest: 0, slice: 0, vague: false, category: 'fruit', facts: fruitFacts!, days: [], uses: [], lines: [] }
         if (fruits === null) acc.vague = true
         else acc[part] += fruits
         if (part === 'whole') acc.category = l.category
@@ -352,7 +322,14 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         fruitNeeds.set(fruit, acc)
         continue
       }
-      const item = items.get(name) ?? { key: name, name, category: l.category, amounts: [], days: [], uses: [], lines: [] }
+      const substitute = shop?.substitute_rank != null
+      const name = substitute ? listKeyOf(named, shop) : named
+      const facts = substitute && shop!.buy_as ? l.buy ?? null : shop
+      if (substitute) {
+        const best = groupBuys.get(name)
+        if (!best || shop!.substitute_rank! > best.rank) groupBuys.set(name, { rank: shop!.substitute_rank!, buys: shop!.substitute_buys! })
+      }
+      const item = items.get(name) ?? { key: name, name, category: l.category, amounts: [], days: [], uses: [], lines: [], facts }
       const same = item.amounts.find((a) => a.unit === amount.unit && a.qty !== null && amount.qty !== null)
       if (same && amount.qty !== null) same.qty! += amount.qty
       else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
@@ -363,8 +340,8 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   }
 
   for (const [fruit, need] of fruitNeeds) {
-    const item = items.get(fruit) ?? { key: fruit, name: fruit, category: need.category, amounts: [], days: [], uses: [], lines: [] }
-    item.name = FRUIT_YIELD[fruit].plural
+    const item = items.get(fruit) ?? { key: fruit, name: fruit, category: need.category, amounts: [], days: [], uses: [], lines: [], facts: need.facts }
+    item.name = need.facts.plural ?? fruit
     // Any fruit not sliced can give its peel, so zest comes from the whole and juiced fruit.
     const count = Math.ceil(need.slice + Math.max(need.whole + need.juice, need.zest) - 1e-9)
     if (count > 0) item.amounts.unshift({ qty: count, unit: 'stk' })
@@ -374,15 +351,15 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
     items.set(fruit, item)
   }
 
-  for (const [key, members] of groupMembers) {
+  // Products close enough to buy as one: the list shows the one that covers every recipe in the group.
+  for (const [key, { buys }] of groupBuys) {
     const item = items.get(key)
-    const group = SUBSTITUTES.find((g) => g.key === key)
-    if (item && group) item.name = group.buy(members)
+    if (item) item.name = buys
   }
 
   for (const item of items.values()) {
     item.name = labels.get(item.name) ?? item.name
-    item.amounts = combineMeasures(item.amounts, item.key)
+    item.amounts = combineMeasures(item.amounts, item.facts)
     item.days.sort((a, b) => a - b)
     item.uses.sort((a, b) => a.day - b.day || order.indexOf(a.recipe) - order.indexOf(b.recipe))
     item.amounts = item.amounts.map((a) => (a.qty === null ? a : { ...a, qty: roundQty(a.qty, a.unit) }))
@@ -390,25 +367,9 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   return [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'da'))
 }
 
-// A recipe counting fish in pieces means fillets; a portion fillet is about 125 g, and a tin holds about 10 anchovy fillets.
-const FILLETS: Record<string, { grams?: number; perTin?: number }> = {
-  laks: { grams: 125 }, torsk: { grams: 125 }, torskefilet: { grams: 125 }, sej: { grams: 125 }, kuller: { grams: 125 },
-  rødspætte: { grams: 125 }, hellefisk: { grams: 125 }, havkat: { grams: 125 }, kulmule: { grams: 125 }, pangasius: { grams: 125 },
-  ørred: { grams: 125 }, ansjos: { perTin: 10 },
-}
-
-// What one standard Danish tin holds, drained for beans and corn, as recipes that weigh them mean the drained contents.
-const TIN_CONTENTS: Record<string, [string, number]> = {
-  'hakkede tomater': ['g', 400], 'flåede tomater': ['g', 400], tomatpuré: ['g', 70], 'kondenseret mælk': ['g', 400],
-  kikærter: ['g', 240], bønner: ['g', 240], kidneybønner: ['g', 240], butterbønner: ['g', 240], majs: ['g', 285],
-  'sorte bønner': ['g', 240], 'hvide bønner': ['g', 240], cannellinibønner: ['g', 240], borlottibønner: ['g', 240],
-  pintobønner: ['g', 240], 'black eye bønner': ['g', 240],
-  kokosmælk: ['dl', 4],
-}
-
-function describeTins(key: string, amounts: Amount[]): string | null {
-  const tin = TIN_CONTENTS[key]
-  if (!tin) return null
+function describeTins(facts: Facts, amounts: Amount[]): string | null {
+  if (!facts?.tin_unit || !facts.tin_amount) return null
+  const tin: [string, number] = [facts.tin_unit, facts.tin_amount]
   const isTin = (a: Amount) => a.qty !== null && a.unit === 'dåse'
   const isLoose = (a: Amount) => a.qty !== null && a.unit !== null && MEASURES[a.unit]?.[0] === tin[0]
   if (!amounts.some(isTin) || !amounts.some(isLoose)) return null
@@ -420,15 +381,17 @@ function describeTins(key: string, amounts: Amount[]): string | null {
   return [`${formatAmounts([{ qty: tins, unit: 'dåse' }])}${exact ? '' : `, ca. ${loose}`}`, rest].filter(Boolean).join(' + ')
 }
 
-export function describeAmounts(key: string, amounts: Amount[]): string {
-  const tins = describeTins(key, amounts)
+/** Amounts as the list shows them: tins for loose tinned food, fillets for fish counted in pieces. */
+export function describeAmounts(amounts: Amount[], facts: Facts): string {
+  const tins = describeTins(facts, amounts)
   if (tins) return tins
-  const f = FILLETS[key]
+  const grams = facts?.fillet_g
+  const perTin = facts?.fillets_per_tin
   const pieces = amounts.filter((a) => a.qty !== null && (a.unit === null || a.unit === 'stk'))
-  if (!f || pieces.length === 0) return formatAmounts(amounts)
+  if ((!grams && !perTin) || pieces.length === 0) return formatAmounts(amounts)
   const n = pieces.reduce((t, a) => t + a.qty!, 0)
   const count = `${formatQty(n)} ${n === 1 ? 'filet' : 'fileter'}`
-  const hint = f.grams ? `ca. ${roundQty(n * f.grams, 'g')} g` : `ca. ${formatAmounts([{ qty: Math.max(1, Math.ceil(n / f.perTin!)), unit: 'dåse' }])}`
+  const hint = grams ? `ca. ${roundQty(n * grams, 'g')} g` : `ca. ${formatAmounts([{ qty: Math.max(1, Math.ceil(n / perTin!)), unit: 'dåse' }])}`
   const rest = formatAmounts(amounts.filter((a) => !pieces.includes(a)))
   return [`${count}, ${hint}`, rest].filter(Boolean).join(' + ')
 }

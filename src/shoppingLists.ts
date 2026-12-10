@@ -1,7 +1,7 @@
 import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item, type Use } from './grocery'
 import { FROZEN_SUFFIX, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
-import { isStaple } from './staples'
+import { factsOf, type ShopFacts } from './shopFacts'
 import { capitalise, count, formatAmount, listText } from './text'
 import { dayHeading, shortDate } from './dates'
 import { UNITS } from '../supabase/functions/chat/context'
@@ -197,7 +197,8 @@ export function totalOf(parts: ListItem[]): string {
   const counted = parts.filter((p) => !p.amount_text && p.qty !== null)
   const stk = counted.some((p) => p.unit === 'stk')
   const amounts = counted.map((p) => ({ qty: p.qty, unit: stk && p.unit === null ? 'stk' : p.unit }))
-  const summed = counted.length > 1 ? describeAmounts(parts[0].key, sumAmounts(amounts, parts[0].key)) : counted.map(amountOf).join('')
+  const facts = factsOf(parts[0].key)
+  const summed = counted.length > 1 ? describeAmounts(sumAmounts(amounts, facts), facts) : counted.map(amountOf).join('')
   return [summed, ...parts.filter((p) => p.amount_text && p.amount_text !== OPTIONAL_AMOUNT).map(amountOf)].filter(Boolean).join(' + ')
 }
 
@@ -231,13 +232,7 @@ export function buildRows(items: ListItem[], byStore: boolean): Row[] {
 
 const buyKey = (i: ListItem) => i.merged_into_key ?? (i.key || i.name.toLowerCase())
 
-const FAMILY_LABELS: Record<string, string> = {
-  tomat: 'Tomater', salat: 'Salat', spinat: 'Spinat', løg: 'Løg', peberfrugt: 'Peberfrugter', chili: 'Chili', kål: 'Kål',
-  kinakål: 'Kinakål', grønkål: 'Grønkål', svampe: 'Svampe', squash: 'Squash', græskar: 'Græskar', kartoffel: 'Kartofler',
-  æble: 'Æbler', pære: 'Pærer', vindruer: 'Vindruer', melon: 'Meloner',
-}
-
-const familyLabel = (family: string) => FAMILY_LABELS[family] ?? capitalise(family)
+const familyLabel = (family: string) => capitalise(factsOf(family)?.plural ?? family)
 
 export type Block = { kind: 'row'; row: Row } | { kind: 'family'; family: string; label: string; rows: Row[] }
 
@@ -279,16 +274,6 @@ export function splitPatches(rows: Row[]): Patch[] {
     .map((p) => ({ id: p.id, patch: { merged_into_key: null, merged_into_name: null } }))
 }
 
-// About what one piece weighs, so varieties counted in pieces and in grams can be added up when bought as one kind.
-const PIECE_GRAMS: Record<string, number> = {
-  tomat: 100, cherrytomat: 15, bøftomat: 250, cocktailtomat: 30, blommetomat: 80, daddeltomater: 15, flasketomat: 80,
-  kryddertomat: 20, stilktomat: 90, babytomat: 10, 'små tomater': 30,
-  løg: 120, 'gult løg': 120, rødløg: 120, skalotteløg: 30, bananskalotteløg: 60, salatløg: 200,
-  peberfrugt: 180, 'rød peberfrugt': 180, 'gul peberfrugt': 180, 'grøn peberfrugt': 180, snackpeberfrugt: 30, 'rød snackpeberfrugt': 30,
-  kartoffel: 100, babykartoffel: 30, 'små kartoffel': 40, bagekartoffel: 250, spisekartoffel: 100,
-  squash: 300, courgette: 300, æble: 150, madæble: 200, pære: 170, conferencepære: 170,
-}
-
 const pieces = (unit: string | null) => unit === null || unit === 'stk'
 
 function amountsOf(p: ListItem): Amount[] | null {
@@ -302,11 +287,13 @@ function amountsOf(p: ListItem): Amount[] | null {
   return out
 }
 
+// Varieties counted in pieces and in grams add up by what one piece weighs when bought as one kind.
 function grams(key: string, a: Amount): number | null {
   if (a.qty === null) return null
   if (a.unit === 'g') return a.qty
   if (a.unit === 'kg') return a.qty * 1000
-  if (pieces(a.unit) && PIECE_GRAMS[key]) return a.qty * PIECE_GRAMS[key]
+  const each = factsOf(key)?.piece_g
+  if (pieces(a.unit) && each) return a.qty * each
   return null
 }
 
@@ -322,7 +309,8 @@ export function rowTotal(row: Row): string {
   const summable = units.size < 2 && !units.has('stk') && !parts.some((p) => p.text)
   if (!foreign || summable || all.some(({ key, a }) => grams(key, a) === null)) return plain
   const total = all.reduce((n, { key, a }) => n + grams(key, a)!, 0)
-  if (PIECE_GRAMS[target] && all.some(({ key, a }) => key === target && pieces(a.unit))) return `ca. ${Math.ceil(total / PIECE_GRAMS[target] - 0.05)} stk`
+  const each = factsOf(target)?.piece_g
+  if (each && all.some(({ key, a }) => key === target && pieces(a.unit))) return `ca. ${Math.ceil(total / each - 0.05)} stk`
   return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
@@ -445,9 +433,6 @@ export type PlanLine = {
   note: string | null
 }
 
-// Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
-const VAGUE = new Set(['krydderurter', 'urter', 'grøntsager', 'blandede grøntsager', 'grønt', 'salat', 'frugt', 'bær', 'nødder', 'kerner', 'ost', 'svampe', 'kål', 'rodfrugter', 'fisk', 'kød', 'hakket kød', 'krydderier', 'dressing', 'topping', 'pynt'])
-
 function dayLabel(days: number[], dishOf: Map<number, string>, dateOf: Map<number, string>): string {
   const dated = [...days].sort((a, b) => a - b).filter((d) => dateOf.has(d))
   if (dated.length === 0) return ''
@@ -473,10 +458,11 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
     const suffix = frozen.has(i.key) ? FROZEN_SUFFIX : ''
     const name = `${capitalise(i.name.slice(0, ITEM_NAME_MAX - suffix.length))}${suffix}`
     const amounts = i.amounts.filter((a) => a.qty !== null)
-    const text = describeAmounts(i.key, amounts)
+    const text = describeAmounts(amounts, i.facts)
     const single = amounts.length === 1 ? amounts[0] : null
     const plain = single && text === formatAmount(single.qty, single.unit)
-    const words = VAGUE.has(i.key) ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
+    // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
+    const words = i.facts?.vague ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
     const note = [dayLabel(i.days, dishOf, dateOf), words].filter(Boolean).join(' · ')
     const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
     return {
@@ -494,13 +480,14 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
   })
 }
 
-function sumAmounts(amounts: Amount[], name: string): Amount[] {
+function sumAmounts(amounts: Amount[], facts: ShopFacts | null): Amount[] {
   const byUnit = new Map<string | null, number>()
   for (const a of amounts) if (a.qty !== null) byUnit.set(a.unit, (byUnit.get(a.unit) ?? 0) + a.qty)
-  return combineMeasures([...byUnit].map(([unit, qty]) => ({ qty: Math.round(qty * 100) / 100, unit })), name)
+  return combineMeasures([...byUnit].map(([unit, qty]) => ({ qty: Math.round(qty * 100) / 100, unit })), facts)
 }
 
-const startsAsHave = (l: { key: string; category: string }) => l.category === 'equipment' || isStaple(l)
+// Basics nearly every kitchen keeps start as had, like the kitchen tools; unticking puts one on the list.
+const startsAsHave = (l: { key: string; category: string }, staples: Set<string>) => l.category === 'equipment' || staples.has(l.key)
 
 export type Reconcile = {
   insert: (PlanLine & { have: boolean })[]
@@ -508,7 +495,8 @@ export type Reconcile = {
   remove: string[]
 }
 
-export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem[]): Reconcile {
+/** `staples` holds the keys of the plan's pantry staples. */
+export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem[], staples: Set<string> = new Set()): Reconcile {
   const mine = existing.filter((i) => i.plan_id === planId && i.cleared_at === null)
   const have = new Map(mine.map((i) => [i.key, i]))
   const want = new Map(wanted.map((l) => [l.key, l]))
@@ -523,7 +511,7 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
   for (const [k, line] of want) {
     const item = have.get(k)
     if (!item) {
-      if (!cleared.has(k)) out.insert.push({ ...line, have: startsAsHave(line) })
+      if (!cleared.has(k)) out.insert.push({ ...line, have: startsAsHave(line, staples) })
       continue
     }
     const patch: Partial<ListItem> = {}

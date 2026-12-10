@@ -27,6 +27,7 @@ export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 import type { ShopItem } from './addSearch'
+import type { ShopFactsRow } from './shopFacts'
 import { cleanOrder, type StoreOrder } from './shoppingLists'
 
 export function check<T>(res: { data: T; error: { message: string; code?: string } | null }): NonNullable<T> {
@@ -338,7 +339,13 @@ export async function prePrep(ids: string[]): Promise<Record<string, number>> {
 }
 
 export async function groceryLines(planId: string): Promise<GroceryLine[]> {
-  return check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
+  const lines = check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
+  if (lines.some((l) => l.shop === undefined)) throw new Error('grocery_items has no shopping facts')
+  return lines
+}
+
+export async function shopFacts(): Promise<ShopFactsRow[]> {
+  return check(await supabase.from('ingredient_shopping').select('*')) as ShopFactsRow[]
 }
 
 export const REVIEW_CHANGED_EVENT = 'madplan:rated'

@@ -1,4 +1,5 @@
-import { SUBSTITUTES } from './grocery'
+import { factsOf, substituteMembers } from './shopFacts'
+import { listKeyOf } from '../supabase/functions/_shared/listKey'
 import { capitalise } from './text'
 import { HOUR_MS } from './dates'
 import { parseInput, UNFILED } from './shoppingLists'
@@ -237,9 +238,9 @@ export function related(best: Known, known: Known[], catalog: Entry[], past: Pas
 
   const kin: Known[] = []
   if (best.family) kin.push(...[...all.values()].filter((k) => k.family === best.family).sort(byUse))
-  const group = SUBSTITUTES.find((g) => g.members.includes(best.key) || g.key === best.key)
-  const head = group?.key
-  if (group) kin.push(...group.members.map(pick))
+  const members = substituteMembers(best.key)
+  const head = members.length ? listKeyOf(best.key, factsOf(best.key)) : undefined
+  kin.push(...members.map(pick))
   if (head) kin.push(...[...all.values()].filter((k) => k.key !== head && (k.key.endsWith(` ${head}`) || k.key.endsWith(head))).sort(byUse))
   const together = [...boughtWith(best.key, past)].sort((a, b) => b[1] - a[1]).map(([k]) => pick(k))
 

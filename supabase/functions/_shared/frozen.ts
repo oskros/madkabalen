@@ -1,12 +1,7 @@
-export type FishLine = { recipe_id: string; raw: string; name: string | null }
+import type { Facts } from './listKey.ts'
 
-// Fillet fish and peeled prawns that Danish supermarkets sell frozen, so a frozen pack does the job of fresh.
-const SOLD_FROZEN = new Set([
-  'laks', 'torsk', 'torskefilet', 'torskeloins', 'torskehale', 'sej', 'mørksej', 'lyssej', 'alaskasej', 'kuller', 'kullerfilet',
-  'rødspætte', 'skrubbefilet', 'pangasius', 'hvilling', 'kulmule', 'kulmulefilet', 'hellefisk', 'rødfisk', 'nilaborre',
-  'fiskefilet', 'hvid fisk', 'reje', 'tigerreje', 'tigreje', 'kæmpereje', 'vannameireje', 'kinareje', 'argentinske rejer',
-  'skalrejer', 'gambas', 'kammusling',
-])
+/** `sold_frozen`: fillet fish or peeled prawns Danish supermarkets sell frozen, so a frozen pack does the job of fresh. */
+export type FishLine = { recipe_id: string; raw: string; name: string | null; sold_frozen?: boolean }
 
 // Smoked, cured or tinned fish, whole fish, and fish the recipe wants fresh or with skin to crisp are bought chilled.
 const BOUGHT_CHILLED = new RegExp(`røg|gravad|graved|gravet|gravlaks|rimmet|saltet|dåse|sushi|sashimi|med skind|${word('lage|glas|hele?|frisk(e|t|pillet|pillede|fanget|fangede)?')}`, 'i')
@@ -27,30 +22,23 @@ function word(alternatives: string) {
 export const FROZEN_SUFFIX = ', frost'
 export const isFrozenName = (name: string) => name.endsWith(FROZEN_SUFFIX)
 
-export function frozenLine(line: Pick<FishLine, 'name' | 'raw'>, dish: string): boolean {
-  return line.name !== null && SOLD_FROZEN.has(line.name) && (SAYS_FROZEN.test(line.raw) || !BOUGHT_CHILLED.test(line.raw)) && !EATEN_RAW.test(dish)
+export function frozenLine(line: Pick<FishLine, 'name' | 'raw' | 'sold_frozen'>, dish: string): boolean {
+  return line.name !== null && Boolean(line.sold_frozen) && (SAYS_FROZEN.test(line.raw) || !BOUGHT_CHILLED.test(line.raw)) && !EATEN_RAW.test(dish)
 }
 
 /** Fish bought frozen this week: every recipe line asking for it can use a frozen pack. */
 export function frozenKeys(lines: FishLine[], dishOf: (recipeId: string) => string): Set<string> {
   const ok = new Map<string, boolean>()
   for (const l of lines) {
-    if (!l.name || !SOLD_FROZEN.has(l.name)) continue
+    if (!l.name || !l.sold_frozen) continue
     ok.set(l.name, (ok.get(l.name) ?? true) && frozenLine(l, dishOf(l.recipe_id)))
   }
   return new Set([...ok].filter(([, v]) => v).map(([k]) => k))
 }
 
-// Raw meat and poultry a household buys in bulk or from a butcher and freezes itself. Cured, smoked and dried meat,
-// cold cuts keep for weeks in the fridge, so nobody plans a dinner around thawing them. Bacon is often bought in bulk and frozen.
-const KEEPS_CHILLED = /skinke$|salami|pepperoni|chorizo|pancetta|guanciale|bresaola|prosciutto|parma|serrano|mortadella|nduja|ventricina|ventrèche|pastirma|pastrami|roastbeef|rullepølse|spegepølse|pålæg|postej|røget|spæk|sylte|saltkød|hamburgerryg|kassler|lardo|coppa|krydderi|suppe|fedt/
-
-// Smoked, pickled, tinned and dried fish, roe and fish sauces keep or come from a tin, and mussels and oysters are bought live.
-const FISH_KEEPS_AS_IS = /røget|karrysild|kryddersild|matjes|saltsild|spegesild|kaviar|caviar|rogn|l[øo][gj]rom|ansjos|dashi|bouillabaisse|paste|tørrede|sardiner|^tun|kippers|pebermakrel|surimi|krabbestang|fiskeboller|fumé|muslinger|vongole|østers/
-
-/** Meat and fish a household may take from its own freezer instead of buying. */
-export const isFreezable = (name: string, category: string) =>
-  (category === 'meat' && !KEEPS_CHILLED.test(name)) || (category === 'fish' && !FISH_KEEPS_AS_IS.test(name))
+/** Meat and fish a household may take from its own freezer instead of buying: raw meat and poultry it buys in bulk or
+ * from a butcher and freezes itself, and fish, except what keeps in the fridge or a tin or is bought live. */
+export const isFreezable = (facts: Facts, category: string) => (category === 'meat' || category === 'fish') && !facts?.keeps_chilled
 
 export type ThawSource = FishLine & { label?: string | null }
 
