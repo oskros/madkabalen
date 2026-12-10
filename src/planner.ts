@@ -24,6 +24,15 @@ export function limitsFor(dinners: Dinner[], limits: Record<string, number>): Re
   return Object.fromEntries(dinners.filter((s) => limits[s.date]).map((s) => [s.date, limits[s.date]]))
 }
 
+/** Season follows the evenings being planned: the month most of them fall in, the earlier one on a tie. */
+export function seasonMonth(dates: string[]): number {
+  const n = new Map<string, number>()
+  for (const d of [...dates].sort()) n.set(d.slice(0, 7), (n.get(d.slice(0, 7)) ?? 0) + 1)
+  let best = ''
+  for (const [month, k] of n) if (!best || k > n.get(best)!) best = month
+  return Number(best.slice(5, 7))
+}
+
 const inTime = (r: Recipe, limit: DayLimit) => limit === null || totalMinutes(r) <= limit
 
 const counts = (settings: PlanSettings) => ({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 })
@@ -38,30 +47,65 @@ export function planDiets(dinners: Dinner[], settings: PlanSettings, open?: numb
   return new Map([...byOrdinal].map(([i, diet]) => [order[i - 1].day, diet]))
 }
 
+const keyIngredients = (r: Recipe | null) => [...(r?.heroes ?? []), ...(r?.proteins ?? [])]
+
 function dinnerHeroes(dinner: Dinner): string[] {
-  return [...(dinner.main?.heroes ?? []), ...(dinner.side?.heroes ?? []), ...(dinner.main?.proteins ?? [])]
+  return [...keyIngredients(dinner.main), ...keyIngredients(dinner.side)]
+}
+
+/** A shared meat or fish weighs more against variety than a shared vegetable: it is what the dinner is. */
+export const SHARED_PROTEIN_WEIGHT = 2
+
+/**
+ * How much a dish repeats the dinners around it. Each key ingredient counts once, and meat and fish count however
+ * common they are, so a second salmon dinner weighs the same as a second cod dinner, and bacon in a side counts too.
+ */
+function keyOverlap(r: Recipe, others: Set<string>): number {
+  const proteins = new Set(r.proteins)
+  let n = 0
+  for (const x of new Set(keyIngredients(r))) if (others.has(x)) n += proteins.has(x) ? SHARED_PROTEIN_WEIGHT : 1
+  return n
+}
+
+/** At most this many mains with the same main protein in any seven days, and never two evenings running. */
+export const PROTEIN_PER_WEEK = 2
+const WEEK_DAYS = 7
+
+type ProteinRule = 'week' | 'nextDay' | 'off'
+
+const TIERS: { overlap: number; protein: ProteinRule }[] = [
+  { overlap: 0, protein: 'week' },
+  { overlap: 1, protein: 'week' },
+  { overlap: 3, protein: 'week' },
+  { overlap: 3, protein: 'nextDay' },
+  { overlap: 3, protein: 'off' },
+]
+
+const proteinOf = (r: Recipe) => (r.main_protein && r.main_protein !== 'none' ? r.main_protein : null)
+
+/** A fish evening the household asked for is always fish, so it is never held back by the fish around it. */
+function proteinFits(r: Recipe, day: number, dinners: Dinner[], diet: Diet | undefined, rule: ProteinRule): boolean {
+  const kind = proteinOf(r)
+  if (rule === 'off' || !kind || (diet === 'pesc' && kind === 'fish')) return true
+  const days = dinners.filter((s) => s.day !== day && s.main && proteinOf(s.main) === kind).map((s) => s.day)
+  if (days.some((d) => Math.abs(d - day) === 1)) return false
+  if (rule === 'nextDay') return true
+  for (let start = day - WEEK_DAYS + 1; start <= day; start++) {
+    if (days.filter((d) => d >= start && d < start + WEEK_DAYS).length >= PROTEIN_PER_WEEK) return false
+  }
+  return true
 }
 
 function usedIds(dinners: Dinner[]): Set<string> {
   return new Set(dinnerRecipeIds(dinners))
 }
 
-function overlap(a: string[], b: Set<string>): number {
-  let n = 0
-  for (const x of a) if (b.has(x)) n++
-  return n
-}
-
-function fitsMain(r: Recipe, day: number, dinners: Dinner[], diet: Diet | undefined, maxOverlap: number, limit: DayLimit): boolean {
-  if (!inTime(r, limit) || !fitsDiet(dishDiet(r), diet)) return false
-  if (usedIds(dinners).has(r.id)) return false
-  const others = new Set(dinners.filter((s) => s.day !== day).flatMap(dinnerHeroes))
-  return overlap([...r.heroes, ...r.proteins], others) <= maxOverlap
-}
-
 function pickFrom(pool: Recipe[], day: number, dinners: Dinner[], diet: Diet | undefined, skip: Set<string>, limit: DayLimit): Recipe | null {
-  for (const maxOverlap of [0, 1, 3]) {
-    const hit = pool.find((r) => !skip.has(r.id) && fitsMain(r, day, dinners, diet, maxOverlap, limit))
+  const used = usedIds(dinners)
+  const others = new Set(dinners.filter((s) => s.day !== day).flatMap(dinnerHeroes))
+  const open = pool.filter((r) => !skip.has(r.id) && !used.has(r.id) && inTime(r, limit) && fitsDiet(dishDiet(r), diet))
+  for (const tier of TIERS) {
+    const hit = open.find((r) => keyOverlap(r, others) <= tier.overlap && proteinFits(r, day, dinners, diet, tier.protein))
     if (hit) return hit
   }
   return null
@@ -95,16 +139,16 @@ type SideMode = 'gap' | 'any'
  */
 function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap'): Recipe | null {
   const used = usedIds(dinners)
-  const taken = new Set([...dinners.filter((s) => s.day !== day).flatMap(dinnerHeroes), ...main.heroes])
+  const taken = new Set([...dinners.filter((s) => s.day !== day).flatMap(dinnerHeroes), ...keyIngredients(main)])
   const free = sides.filter((r) => sideSuits(main, r) && !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet))
-  const loose = () => free.find((r) => overlap(r.heroes, taken) === 0) ?? free.find((r) => overlap(r.heroes, taken) <= 1) ?? null
+  const loose = () => free.find((r) => keyOverlap(r, taken) === 0) ?? free.find((r) => keyOverlap(r, taken) <= 1) ?? null
   const m = main.pairing
   if (!m) return loose()
   const best = free
-    .filter((r) => overlap(r.heroes, taken) <= 1)
+    .filter((r) => keyOverlap(r, taken) <= 1)
     .map((r) => {
       const got = r.pairing ? covered(m, r.pairing) : []
-      return { r, n: got.length, o: overlap(r.heroes, taken) }
+      return { r, n: got.length, o: keyOverlap(r, taken) }
     })
     .filter((x) => mode === 'any' || x.n > 0)
     .sort((a, b) => b.n - a.n || a.o - b.o)[0]

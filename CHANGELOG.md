@@ -4,6 +4,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Samme protein kommer ikke to aftener i træk og højst to gange på en uge.
+- Madplanen undgår samme kød eller fisk inden for en uge, også laks og bacon.
+
+### Rettet
+- Nye forslag og Byt giver nye retter hver gang.
+- Sæsonvarer følger madplanens dage, ikke dagens dato.
+
 ## 0.16.0 - 2026-12-10
 
 Madplanen passer bedre til jeres aftener med tid pr. aften og tilbehør efter retten, og indkøbslisten følger jeres butik.
