@@ -51,8 +51,8 @@ test('tab bar marks the open tab and shows names and brand on desktop', async ({
   if (wide) {
     await expect(labels.first()).toBeVisible()
     await expect(brand).toBeVisible()
-    await expect(brand).toHaveAccessibleName('Madplan')
-    await expect(brand.locator('.bar-brand-name')).toHaveText('Madplan')
+    await expect(brand).toHaveAccessibleName('Madkabalen')
+    await expect(brand.locator('.bar-brand-name')).toHaveText('Madkabalen')
     await expect(brand.locator('.bar-brand-name')).toHaveAttribute('aria-hidden', 'true')
   }
   const box = await page.locator('.bar').boundingBox()

@@ -20,7 +20,7 @@ const NOTES: Partial<Record<PushState, string>> = {
   blocked: 'Påmindelser er slået fra i browseren.',
 }
 
-const unblockHint = () => (isIphone() ? 'Åbn Indstillinger › Notifikationer › Madplan, og slå dem til.' : 'Tryk på ikonet ved adressen, og tillad notifikationer.')
+const unblockHint = () => (isIphone() ? 'Åbn Indstillinger › Notifikationer › Madkabalen, og slå dem til.' : 'Tryk på ikonet ved adressen, og tillad notifikationer.')
 
 export function Reminders() {
   const [state, setState] = useState<PushState | null>(null)

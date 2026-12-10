@@ -1,4 +1,4 @@
-# Madplan
+# Madkabalen
 
 Weekly dinner plans and the shopping list to match. It runs in the browser and installs on a phone via "Add to Home Screen".
 

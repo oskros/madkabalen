@@ -1,4 +1,4 @@
-# Madplan feature inventory
+# Madkabalen feature inventory
 
 Every user-facing feature as of `main` at 83085fe (0.15.0 plus `## Næste version`). Sources: `src/*.tsx`, `supabase/functions/chat` and `send-reminders`, CHANGELOG.md, AGENTS.md and the live schema. On-screen names are quoted as the app shows them.
 
@@ -36,7 +36,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| A1 | Login screen | Root, signed out | Logo, "Madplan", "Fortsæt med Google". No other sign-in on live. | `auth` | | partly: renders signed out (clear storage); Google itself cannot be scripted |
+| A1 | Login screen | Root, signed out | Logo, "Madkabalen", "Fortsæt med Google". No other sign-in on live. | `auth` | | partly: renders signed out (clear storage); Google itself cannot be scripted |
 | A2 | Google sign-in | "Fortsæt med Google" | Returns signed in; an unlisted email sees "Din konto mangler adgang. Spørg den, der inviterede dig." | `auth`, `signup_allowlist` | | no: Google OAuth |
 | A3 | Session restore | Root with a stored session | Opens the app without the login screen | `auth` | Session tokens expire after 1 hour; a long run needs a fresh global setup | yes (global setup) |
 | A4 | Onboarding: Ny familie | Signed in without a household: "Ny familie", type name, "Opret" | Household created, app opens on Madplan | `create_household` | | partly: needs e2e-2 to leave first (A13), then the wipe moves it back |

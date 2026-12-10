@@ -75,7 +75,7 @@ Assertions are only for clear-cut rules (`violations` in `stats.ts`): a main or 
 `e2e-output/REPORT.md`, written by the skill:
 
 ```markdown
-# Madplan e2e, <date> <time>
+# Madkabalen e2e, <date> <time>
 
 Commit <sha> on <branch>. Backup <file>. Run <minutes> min. Sous <$cost>. Wipe: ok (<counts>).
 

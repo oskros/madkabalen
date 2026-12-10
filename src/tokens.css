@@ -79,7 +79,7 @@
 
   --card-gap: 14px;
 
-  --fs-brand: 3.4rem;
+  --fs-brand: min(3.4rem, 14vw);
   --fs-display: 1.75rem;
   --fs-title: 1.25rem;
   --fs-head: 1.05rem;

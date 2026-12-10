@@ -17,7 +17,7 @@ describe('pushMessage', () => {
   })
 
   it('falls back on anything unreadable', () => {
-    expect(pushMessage('nope')).toEqual({ title: 'Madplan', url: '#madplan' })
-    expect(pushMessage(undefined)).toEqual({ title: 'Madplan', url: '#madplan' })
+    expect(pushMessage('nope')).toEqual({ title: 'Madkabalen', url: '#madplan' })
+    expect(pushMessage(undefined)).toEqual({ title: 'Madkabalen', url: '#madplan' })
   })
 })
