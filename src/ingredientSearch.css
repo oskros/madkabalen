@@ -2,6 +2,7 @@
 .isearch .add-field { margin-top: 0; min-width: 0; }
 .isearch .add-input { min-width: 0; }
 .isearch .add-drop { max-height: var(--drop-max, 18rem); padding: 0 12px 4px; }
+.sheet .isearch .add-drop { position: static; box-shadow: none; }
 .isearch .add-drop .add-hint { padding: 10px 0 6px; border-top: 0; }
 .isearch .add-hit { padding: 9px 2px; }
 .isearch .add-hit:disabled { opacity: 0.45; }
