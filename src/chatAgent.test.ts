@@ -326,6 +326,22 @@ describe('converse on Madplan', () => {
       expect(JSON.stringify(params[0].system)).toContain('Er den gemt, ændrer replace_dish den ikke')
     })
 
+    it('points to the proposals, not to swaps, when the model stops before answering', async () => {
+      const { db } = fakeDb({ household_hidden_recipes: [] }, {
+        recipe_cards: () => [card('a', 'Ret a'), card('b', 'Ret b'), card('d', 'Ret d')],
+        plan_candidates: () => [card('c', 'Ret c')],
+      })
+      const { client } = fakeClient([
+        [tool('search_recipes', { part: 'main', words: ['kylling'], date: '2026-12-15' })],
+        [tool('replace_dish', { date: '2026-12-15', part: 'main', recipe_id: 'c' })],
+        [],
+      ])
+      const msg = base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Byt tirsdag den 15. til noget med kylling')
+      const proposed = await converse({ ...msg, planId: 'p1', slots: twoWeeks, saved: true })
+      expect(proposed.changes).toHaveLength(1)
+      expect(proposed.reply).toBe('Jeg nåede kun en del af det. Se forslagene herunder, og skriv igen hvis noget mangler.')
+    })
+
     it('treats every evening ahead as open to a proposal, since a saved plan shows no Behold', async () => {
       const { params } = await saved(twoWeeks.map((s) => ({ ...s, locked: true })))
       expect(JSON.stringify(params[0].messages)).toContain('Dage der kan ændres: tir 8. dec (2026-12-08), ons 9. dec (2026-12-09), tir 15. dec (2026-12-15)')
