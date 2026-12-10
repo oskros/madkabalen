@@ -508,7 +508,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           <button
             type="button"
             className={`chat-mic${voice.state.kind === 'recording' ? ' on' : voice.state.kind === 'opening' ? ' starting' : ''}`}
-            aria-label={voice.state.kind === 'recording' ? 'Stop' : voice.state.kind === 'opening' ? 'Starter…' : 'Tal'}
+            aria-label={voice.state.kind === 'recording' ? 'Stop' : voice.state.kind === 'opening' ? 'Annullér' : 'Tal'}
             aria-busy={voice.state.kind === 'opening' || undefined}
             disabled={voice.state.kind === 'transcribing' || sending || spent}
             onClick={() => {
