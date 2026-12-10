@@ -9,6 +9,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Under Appen: Sådan virker Madkabalen (på engelsk).
 
 ### Ændret
+- Slags ret Frikadelle hedder Farsret og tæller også hakkebøf, kødboller og farsbrød.
+- Kager, brød og desserter står ikke længere som ovnret eller tærte.
 - Appen hedder Madkabalen.
 - Nyt ikon: fire råvarer som kortenes kulører.
 - Varer på listen står, som du skriver dem.
