@@ -44,6 +44,7 @@ import { freezerChosen } from './haveStages'
 import { popAnchor } from './media'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
+import { MenuItem } from './MoreMenu'
 import './lists.css'
 import './madplan.css'
 
@@ -182,15 +183,15 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   )
   const dayActions = (day: number) => (
     <>
-      <button className="btn small" disabled={busy} onClick={() => setSheet({ move: day })}><Calendar />Flyt</button>
-      <button className="btn small" disabled={busy} onClick={() => {
+      <MenuItem icon={<Calendar />} disabled={busy} onClick={() => setSheet({ move: day })}>Flyt</MenuItem>
+      <MenuItem icon={<ChevronsRight />} disabled={busy} onClick={() => {
         setSheet(null)
         tell(state.pushDinners(day))
-      }}><Right />Skub en dag</button>
-      <button className="btn small danger" disabled={busy} onClick={() => {
+      }}>Skub en dag</MenuItem>
+      <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
         setSheet(null)
         state.removeDinner(day)
-      }}><Trash />Fjern middagen</button>
+      }}>Fjern middagen</MenuItem>
     </>
   )
   const menuActions = (day: number, plan: Plan, date: string, kept: boolean) => (

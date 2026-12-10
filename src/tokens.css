@@ -53,6 +53,7 @@
   --e0-ink: var(--muted);
   --e1: var(--raised);
   --e3: var(--paper);
+  --menu-bg: var(--raised);
   --track: color-mix(in srgb, var(--ink) 9%, var(--paper));
   --thumb: var(--raised);
 
@@ -148,6 +149,7 @@
   --e0: #16221e;
   --e0-ink: color-mix(in srgb, var(--ink) 70%, var(--e0));
   --e3: #2a3e36;
+  --menu-bg: color-mix(in srgb, var(--ink) 7%, var(--e3));
   --track: color-mix(in srgb, var(--ink) 6%, var(--paper));
   --thumb: color-mix(in srgb, var(--ink) 16%, var(--raised));
 
