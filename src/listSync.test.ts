@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ListItem, ShoppingList } from './shoppingLists'
-import { applyBroadcast, applyChange, asksReload, boughtOpenKey, cacheable, forgetLists, isBoughtOpen, setBoughtOpen, hasUnsent, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
+import { applyBroadcast, applyChange, arrivalOf, asksReload, boughtOpenKey, cacheable, forgetLists, isBoughtOpen, setBoughtOpen, hasUnsent, isNetworkError, readJson, readQueue, withQueue, type Data, type Op } from './listSync'
 
 const list: ShoppingList = { id: 'L', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 1, is_default: true, private: false, deleted_at: null }
 const milk = { id: 'a', list_id: 'L', name: 'Mælk', checked_at: null, cleared_at: null } as ListItem
@@ -142,5 +142,27 @@ describe('Købt open state', () => {
 
   it('is kept per household', () => {
     expect(boughtOpenKey('h1')).not.toBe(boughtOpenKey('h2'))
+  })
+})
+
+describe('arrivalOf', () => {
+  const insert = (record: Record<string, unknown>, table = 'list_items', type = 'INSERT') => ({ table, type, row_id: record.id, record })
+  const line = { id: 'i1', added_by: 'jonas', plan_id: null }
+
+  it('names the member who typed a new line', () => {
+    expect(arrivalOf(insert(line), 'me')).toEqual({ id: 'i1', by: 'jonas' })
+  })
+
+  it('leaves out own lines, plan lines, updates and lists', () => {
+    expect(arrivalOf(insert({ ...line, added_by: 'me' }), 'me')).toBeNull()
+    expect(arrivalOf(insert({ ...line, plan_id: 'p1' }), 'me')).toBeNull()
+    expect(arrivalOf(insert({ ...line, added_by: null }), 'me')).toBeNull()
+    expect(arrivalOf(insert(line, 'list_items', 'UPDATE'), 'me')).toBeNull()
+    expect(arrivalOf(insert(line, 'shopping_lists'), 'me')).toBeNull()
+  })
+
+  it('waits until it knows who this member is', () => {
+    expect(arrivalOf(insert(line), null)).toBeNull()
+    expect(arrivalOf(null, 'me')).toBeNull()
   })
 })

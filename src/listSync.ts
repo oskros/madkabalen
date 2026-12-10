@@ -81,6 +81,15 @@ export function applyBroadcast(data: Data, msg: unknown): Data {
   return data
 }
 
+/** A line another member typed onto a list, arriving live: its id and who added it. Plan lines and this member's own lines are not arrivals. */
+export function arrivalOf(msg: unknown, me: string | null): { id: string; by: string } | null {
+  const m = msg as Partial<Broadcast> | null
+  const r = m?.record
+  if (!me || !r || m.table !== 'list_items' || m.type !== 'INSERT') return null
+  if (typeof r.id !== 'string' || typeof r.added_by !== 'string' || r.added_by === me || r.plan_id != null) return null
+  return { id: r.id, by: r.added_by }
+}
+
 type Keys = Pick<Storage, 'length' | 'key'>
 
 const keysMatching = (storage: Keys, pattern: RegExp) =>

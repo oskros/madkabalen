@@ -5,7 +5,7 @@ import { getShopCatalog } from './catalog'
 import type { Plan } from './api'
 import { mergePatches, newList, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
-import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
+import { applyBroadcast, applyChange, arrivalOf, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
 import { DbError, userMessage } from './errors'
 import { isReady } from './plans'
@@ -29,6 +29,7 @@ async function send(op: Op): Promise<Result> {
 
 const now = () => new Date().toISOString()
 const STALL_MS = 20000
+const ARRIVAL_MS = 4000
 
 function useLate(on: boolean, ms: number) {
   const [late, setLate] = useState(false)
@@ -54,6 +55,9 @@ export function useLists(householdId: string, userId: string) {
   const [loaded, setLoaded] = useState(server.lists.length > 0)
   const [error, setError] = useState<string | null>(null)
   const [memberNames, setMemberNames] = useState<{ me: string | null; names: Record<string, string> }>(() => readJson(localStorage, memberNamesKey, { me: null, names: {} }))
+  const meRef = useRef(memberNames.me)
+  meRef.current = memberNames.me
+  const [arrived, setArrived] = useState<Record<string, string>>({})
   const [past, setPast] = useState<Past[]>([])
   const learnedKey = `madplan-household:${householdId}:learned`
   const [learned, setLearned] = useState<Learned>(() => readJson(localStorage, learnedKey, { household: {}, mine: {} }))
@@ -185,8 +189,12 @@ export function useLists(householdId: string, userId: string) {
     const channel = supabase
       .channel(`user:${userId}:lists`, { config: { private: true } })
       .on('broadcast', { event: 'change' }, ({ payload }) => {
-        if (asksReload(payload)) load()
-        else setServer((d) => applyBroadcast(d, payload))
+        if (asksReload(payload)) return load()
+        setServer((d) => applyBroadcast(d, payload))
+        const arrival = arrivalOf(payload, meRef.current)
+        if (!arrival) return
+        setArrived((a) => ({ ...a, [arrival.id]: arrival.by }))
+        window.setTimeout(() => setArrived(({ [arrival.id]: _, ...rest }) => rest), ARRIVAL_MS)
       })
     supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe((status) => {
       if (!live) return
@@ -310,7 +318,7 @@ export function useLists(householdId: string, userId: string) {
   const reconnectingLate = useLate(loaded && !subscribed, LATE_MS)
   const sync = syncState({ online, savingLate, reconnectingLate })
 
-  return { householdId, lists, items: data.items, me: memberNames.me, names: memberNames.names, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }
+  return { householdId, lists, items: data.items, me: memberNames.me, names: memberNames.names, arrived, loaded, error, sync, unsent: queue.length, history, past, who, actions, reload: load, refresh }
 }
 
 export type ListsState = ReturnType<typeof useLists>
