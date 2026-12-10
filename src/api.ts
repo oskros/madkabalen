@@ -547,11 +547,14 @@ export async function includeSuggestions(limit = 16): Promise<{ name: string; in
   return check(await supabase.rpc('include_suggestions', { p_limit: limit })) as { name: string; in_season: boolean }[]
 }
 
-export type SeasonItem = { name: string; fresh?: boolean; category?: string | null }
+export type SeasonItem = { name: string; fresh?: boolean; category?: string | null; varieties?: string[]; members?: string[] }
 
 export async function inSeasonNow(): Promise<{ month: number; items: SeasonItem[] }> {
   const rows = check(await supabase.rpc('in_season_now')) as ({ month: number } & SeasonItem)[]
-  return { month: rows[0]?.month ?? 0, items: rows.map(({ name, fresh, category }) => ({ name, fresh, category })) }
+  return {
+    month: rows[0]?.month ?? 0,
+    items: rows.map(({ name, fresh, category, varieties, members }) => ({ name, fresh, category, varieties, members })),
+  }
 }
 
 type CatalogRow = { name: string; recipes: number; family: string | null }

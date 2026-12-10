@@ -86,4 +86,16 @@ describe('seasonNote', () => {
     expect(seasonNote(rs)).toBe('Torsk, grønkål')
     expect(seasonNote([])).toBeUndefined()
   })
+
+  it('names varieties by their produce, once per dish, and leaves out umbrella names', () => {
+    const parent: Record<string, string> = { rødbede: 'beder', bolsjebede: 'beder', 'grønt æble': 'æble', grønkål: 'grønkål', torsk: 'torsk' }
+    const under = (n: string) => parent[n] ?? null
+    const rs = [
+      recipe('a', { season_hits: ['rødbede', 'bolsjebede', 'rodfrugt'], heroes: ['rødbede', 'bolsjebede', 'rodfrugt'] }),
+      recipe('b', { season_hits: ['rødbede', 'grønt æble'], heroes: ['rødbede', 'grønt æble'] }),
+      recipe('c', { season_hits: ['grønkål', 'torsk'], heroes: ['grønkål', 'torsk'] }),
+    ]
+    expect(seasonNote(rs, under)).toBe('Beder, grønkål, torsk')
+    expect(buildShelves(rs, [], [], under).find((s) => s.key === 'season')?.note).toBe('Beder, grønkål, torsk')
+  })
 })
