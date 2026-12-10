@@ -18,6 +18,7 @@ import { fillsSharply, isPortrait, photoFrame, sizedImage } from './image'
 import { WIDE_QUERY } from './media'
 import type { Recipe } from './types'
 import { useChatOff } from './chatPref'
+import { MenuItem, MoreMenu } from './MoreMenu'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -180,18 +181,20 @@ export function RecipeSheet(props: {
             {(props.onUse || props.editable || ask) && (
               <div className="recipe-actions">
                 {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
-                {props.editable && (
+                {props.editable ? (
                   <>
                     <button className="btn small" onClick={props.onKeep} aria-pressed={props.kept}><Pin />{props.kept ? 'Behold ikke' : 'Behold'}</button>
                     <button className="btn small" onClick={props.onShuffle} disabled={props.kept}><Shuffle />{props.shuffleLabel}</button>
-                    {props.onShuffleDay && <button className="btn small" onClick={props.onShuffleDay} disabled={props.kept}><Shuffle />Hele dagen</button>}
-                    <button className="btn small" onClick={props.onSearch}><Search />Find selv</button>
+                    <MoreMenu>
+                      {props.onShuffleDay && <MenuItem icon={<Shuffle />} onClick={props.onShuffleDay} disabled={props.kept}>Hele dagen</MenuItem>}
+                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Find selv</MenuItem>
+                      {ask && <MenuItem icon={<ChefHat />} onClick={askClaude}>Spørg Sous</MenuItem>}
+                      {props.dayActions}
+                    </MoreMenu>
                   </>
-                )}
-                {ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+                ) : ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
               </div>
             )}
-            {props.dayActions && <div className="recipe-actions day-moves">{props.dayActions}</div>}
           </div>
 
           {!detail && (

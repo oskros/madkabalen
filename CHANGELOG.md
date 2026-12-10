@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Under Appen: Sådan virker Madkabalen (på engelsk).
 
 ### Ændret
+- Opskriften i en ikke-klar madplan har færre knapper; resten ligger under Mere.
 - Slags ret Frikadelle hedder Farsret og tæller også hakkebøf, kødboller og farsbrød.
 - Kager, brød og desserter står ikke længere som ovnret eller tærte.
 - Appen hedder Madkabalen.

@@ -78,17 +78,17 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | --- | --- | --- | --- | --- | --- | --- |
 | C1 | Behold | Plan card, pin | Pressed state; kept day survives Nye forslag and Konfigurér | `plan_slots.locked` | | yes |
 | C2 | Nyt forslag for a day | Plan card, shuffle "Byt <dato>" | New dish, old one gone, flash on the card | planner | | yes |
-| C3 | Find selv | Plan card, search icon, or recipe sheet "Find selv" | Opskrifter opens as "Ret til <dato>"; open a recipe, "Brug til <dato>" sets it | `browse_recipes` | Picker defaults to Aftensmad | yes |
+| C3 | Find selv | Plan card, search icon, or recipe sheet "Mere", "Find selv" | Opskrifter opens as "Ret til <dato>"; open a recipe, "Brug til <dato>" sets it | `browse_recipes` | Picker defaults to Aftensmad | yes |
 | C4 | Day menu | Plan card, "Mere for <dato>" | Pop-up with "Flyt", "Skub en dag", "Fjern middagen" | | | yes |
 | C5 | Flyt | Day menu, "Flyt" | Strip of days; picking a free day moves, a planned day swaps ("Byt") | `adjust.ts` | Moving into another plan or a ready plan refused | yes |
 | C6 | Skub en dag | Day menu, "Skub en dag" | That dinner and the rest of the plan move one evening on | `adjust.ts` | | yes |
-| C7 | Fjern middagen | Day menu, recipe sheet, or empty card | Day becomes "Ingen middag" | `plan_slots` | | yes |
+| C7 | Fjern middagen | Day menu, recipe sheet "Mere", or empty card | Day becomes "Ingen middag" | `plan_slots` | | yes |
 | C8 | Drag to another day | Grip on a card (mouse or touch) | Others shift; screen reader text; refused drops say why | `useDinnerDrag`, `reorderMoves` | | yes (mouse on desktop, touch on phone) |
 | C9 | Tilbehør | "+ Tilbehør", "×" (Fjern tilbehør), recipe sheet "Nyt tilbehør", "Hele dagen" | Side added, removed or swapped; vegetarian main gets a vegetarian side | `plan_candidates meal_type=side` | Side diet must follow the main (fixed in 0.15) | yes |
 | C10 | Tilføj dag | "Tilføj dag" above or below the days | Adds the evening before or after; disabled with reason when it is past or in another plan | `freeDayBefore` | | yes |
 | C11 | Gap | "Intet planlagt" day: "Tilføj" or "Fjern" | Adds a dinner there, or closes the gap so later dinners move up | `closeGap` | | yes |
 | C12 | No dish fits | Strict settings | "Ingen ret passer. Løsn kravene." with "Fjern middagen" | | | yes |
-| C13 | Recipe sheet from a plan | Tap the dish name or "Tilbehør ..." | Tabs "Ret" and "Tilbehør"; draft adds Behold, Ny ret, Hele dagen, Find selv and day actions; "Tilbehør: <navn>" link at the end | `recipeDetail` | | yes |
+| C13 | Recipe sheet from a plan | Tap the dish name or "Tilbehør ..." | Tabs "Ret" and "Tilbehør"; draft adds Behold, Ny ret and a "Mere" menu with Hele dagen, Find selv, Spørg Sous, Flyt, Skub en dag and Fjern middagen (Escape closes it, focus back on "Mere"); "Tilbehør: <navn>" link at the end | `recipeDetail` | | yes |
 | C14 | Refusals | Moves into taken or ready days | Toast: "En af dagene er optaget." and the like | MP409, MP422, MP423 | | yes |
 | C15 | Tonight and past days | Today's card | "I aften", stronger frame; greyed two hours after "Vi spiser kl."; past days dimmed and read-only | `households.dinner_time` | Copenhagen time; the suite sets `timezoneId` | yes, using a dinner time set in Indstillinger |
 | C16 | Hourglass and thaw marks | Card with a pre-prep or frozen dish | Hourglass by the dish, text in the tooltip | `recipes.pre_prep_minutes`, `plans.freezer` | B12: 78 dishes ask for more than 3 days | yes |

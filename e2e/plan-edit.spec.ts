@@ -212,9 +212,18 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   const tabs = sheet.getByRole('tablist', { name: 'Retter' })
   await expect(tabs.getByRole('tab', { name: /^Ret/ })).toHaveAttribute('aria-selected', 'true')
   await expect(tabs.getByRole('tab', { name: /^Tilbehør/ })).toContainText(side)
-  for (const name of ['Behold', 'Ny ret', 'Hele dagen', 'Find selv', 'Flyt', 'Skub en dag', 'Fjern middagen']) {
-    await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible()
+  for (const name of ['Behold', 'Ny ret']) await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible()
+  const more = sheet.getByRole('button', { name: 'Mere', exact: true })
+  await more.click()
+  await expect(more).toHaveAttribute('aria-expanded', 'true')
+  const menu = sheet.getByRole('menu', { name: 'Mere' })
+  for (const name of ['Hele dagen', 'Find selv', 'Flyt', 'Skub en dag', 'Fjern middagen']) {
+    await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
   }
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+  await expect(more).toBeFocused()
+  await expect(sheet).toBeVisible()
   await expect(sheet.getByRole('button', { name: `Tilbehør: ${side}` })).toBeAttached({ timeout: 20_000 })
   await shot('opskrift fra madplan')
   await sheet.getByRole('button', { name: `Tilbehør: ${side}` }).click()
@@ -231,7 +240,8 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await cardOn(page, today).locator('button.dish').click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Hele dagen', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Mere', exact: true }).click()
+  await page.getByRole('dialog').getByRole('menuitem', { name: 'Hele dagen', exact: true }).click()
   await settled(page)
   await expect.poll(() => dishName(page, today)).not.toBe(main)
   await shot('hele dagen ny')
