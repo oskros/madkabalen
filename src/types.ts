@@ -1,6 +1,8 @@
 import type { Pairing } from '../supabase/functions/_shared/pairing'
 export type { Pairing, PairingDim, PairingLevel, StarchKind } from '../supabase/functions/_shared/pairing'
 
+export type Protein = 'pork' | 'red_meat' | 'poultry' | 'fish'
+
 export type Recipe = {
   id: string
   name: string
@@ -15,7 +17,7 @@ export type Recipe = {
   is_vegetarian: boolean
   is_vegan: boolean
   is_pescetarian?: boolean
-  main_protein?: 'pork' | 'red_meat' | 'poultry' | 'fish' | 'none' | null
+  main_protein?: Protein | 'none' | null
   proteins: string[]
   heroes: string[]
   season_hits: string[]

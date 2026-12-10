@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
 import { MEAL_TYPES } from '../supabase/functions/chat/apptools'
+import { CATEGORY_LABEL, categoryOf } from './category'
+import { dish } from './testFixtures'
 
 const full: Filters = { mealType: 'main', ingredients: ['løg', 'ris'], diet: 'vegetar', dish: 'risotto', source: 'valdemarsro.dk', maxMinutes: 30, sort: 'time' }
 
@@ -74,6 +76,38 @@ describe('toQuery', () => {
 describe('MEAL_LABEL', () => {
   it('offers the same meal types as the chat and browse_recipes accept', () => {
     expect(Object.keys(MEAL_LABEL).sort()).toEqual([...MEAL_TYPES].sort())
+  })
+})
+
+describe('pescetarian and protein filters', () => {
+  const fishy: Filters = { ...initialFilters(''), diet: 'pescetar', protein: 'fish' }
+
+  it('show as chips that remove them', () => {
+    expect(activeFilters(fishy, '')).toEqual([{ key: 'diet', label: 'Pescetar' }, { key: 'protein', label: 'Fisk' }])
+    expect(withoutFilter(fishy, 'protein', '').protein).toBeUndefined()
+    expect(withoutFilter(fishy, 'diet', '').diet).toBe('')
+  })
+
+  it('are sent only when set', () => {
+    expect(toQuery(fishy, '')).toMatchObject({ pescetarian: true, protein: 'fish', vegetarian: false, vegan: false })
+    expect(toQuery(initialFilters(''), '')).not.toHaveProperty('pescetarian')
+    expect(toQuery(initialFilters(''), '')).not.toHaveProperty('protein')
+  })
+
+  it('are cleared by a reset', () => {
+    expect(resetFilters(fishy, '')).toEqual(initialFilters(''))
+  })
+})
+
+describe('PROTEIN_LABEL', () => {
+  it('offers exactly the main proteins browse_recipes accepts', () => {
+    expect(Object.keys(PROTEIN_LABEL).sort()).toEqual(['fish', 'pork', 'poultry', 'red_meat'])
+  })
+
+  it('uses the label the recipe card shows for that main protein', () => {
+    for (const [protein, label] of Object.entries(PROTEIN_LABEL)) {
+      expect(CATEGORY_LABEL[categoryOf(dish(protein, { main_protein: protein as keyof typeof PROTEIN_LABEL }))]).toBe(label)
+    }
   })
 })
 

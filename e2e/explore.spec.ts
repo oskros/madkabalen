@@ -270,7 +270,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   await shot('suppe')
 })
 
-test('every Kategori and I sæson finds recipes: the app and browse_recipes agree on meal types', async ({ page, openApp }) => {
+test('every Kategori, Kost, Protein and I sæson finds recipes: the app and browse_recipes agree on filter values', async ({ page, openApp }) => {
   test.setTimeout(180_000)
   await openApp()
   await goTab(page, 'Opskrifter')
@@ -286,6 +286,23 @@ test('every Kategori and I sæson finds recipes: the app and browse_recipes agre
     expect((await results(page)).total, kind).toBeGreaterThan(0)
     await page.getByRole('button', { name: `Fjern ${kind}` }).click()
   }
+
+  const totals = new Map<string, number>()
+  for (const pill of ['Kost', 'Protein']) {
+    const labels = (await (await openFilters(page)).getByLabel(pill).locator('option').allTextContents()).filter((o) => o !== 'Alle')
+    expect(labels.length, pill).toBeGreaterThan(2)
+    if (!filterColumn(page)) await page.keyboard.press('Escape')
+    for (const label of labels) {
+      await openFilters(page)
+      await filterSheet(page).getByLabel(pill).selectOption({ label })
+      expect(await applyFilters(page), `${pill} ${label}`).toBeGreaterThan(0)
+      await expect(page.getByText('Det gik ikke. Prøv igen.')).toHaveCount(0)
+      totals.set(label, (await results(page)).total)
+      expect(totals.get(label), `${pill} ${label}`).toBeGreaterThan(0)
+      await page.getByRole('button', { name: `Fjern ${label}` }).click()
+    }
+  }
+  expect(totals.get('Pescetar'), 'Pescetar keeps vegetarian dishes as well as fish').toBeGreaterThan(totals.get('Vegetar')!)
 
   await openFilters(page)
   await filterSheet(page).getByLabel('Sæson').selectOption({ label: 'I sæson' })
