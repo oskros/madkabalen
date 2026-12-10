@@ -175,7 +175,8 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid .section-card { padding-inline: var(--edge); border-top: 2px solid var(--tone, var(--line)); }
   .bought-strip { padding-inline: var(--edge); }
   .bought-fold { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); border-radius: 0; }
-  .list-cards .list-card-open { padding-left: var(--edge); }
+  .list-cards .list-card-open { padding-inline: var(--edge) calc(var(--edge) + 48px); }
+  .list-cards .list-card-more { right: var(--edge); }
 }
 
 .pantry-step { margin-top: 4px; }
