@@ -157,6 +157,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Sous foreslår kun saucer og tilbehør, der passer til aftenens kost.
 - Bundmenuen bliver ikke længere skubbet ned på Indstillinger.
 - Filteret Dip og sauce virker igen.
 - I sæson viser ikke retter med råvarer, man ikke kan købe nu.

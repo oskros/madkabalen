@@ -4,14 +4,14 @@ import {
   type SettingChange, type SlotRow,
 } from './context.ts'
 import {
-  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, LIST_VERB, recipeLine, SIDE_MAX_MINUTES, suits, toDish, WORD_MAX, WORD_MIN,
+  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, recipeLine, SIDE_MAX_MINUTES, suits, toDish, WORD_MAX, WORD_MIN,
   type Dish, type Found, type Pairs, type Part, type RecipeRow,
 } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
 import { capitalise } from '../_shared/text.ts'
 import { today as todayOf } from '../_shared/dates.ts'
 import { listKeyOf } from '../_shared/listKey.ts'
-import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS } from './diet.ts'
+import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, sideFits, type Diet } from './diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
 type Query = PromiseLike<Res> & Record<string, (...args: unknown[]) => Query>
@@ -188,13 +188,19 @@ export function unaskedLoosening(asked: string, changes: SettingChange[]): strin
 
 type BrowseRow = RecipeRow & { heroes?: string[] | null; meal_type: string | null }
 
-/** The rows that go with the main, judged on their stored pairing. */
-export async function pairedWith<T extends { id: string }>(db: Db, main: Dish | null, rows: T[], kind: Pairs): Promise<T[]> {
+type DietRow = Pick<RecipeRow, 'id' | 'is_vegetarian' | 'is_vegan' | 'is_pescetarian'>
+
+const rowDiet = (r: DietRow) => dishDiet({ vegan: Boolean(r.is_vegan), vegetarian: Boolean(r.is_vegetarian), pescetarian: Boolean(r.is_pescetarian) })
+
+/** The rows that go with the main, judged on their stored pairing and the evening's diet day. */
+export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, rows: T[], kind: Pairs, diet?: Diet): Promise<T[]> {
   if (!main || !rows.length) return rows
-  const { data, error } = await db.rpc('recipe_cards', { p_ids: rows.map((r) => r.id) })
+  const fit = rows.filter((r) => sideFits(dishDiet(main), rowDiet(r), diet))
+  if (!fit.length) return fit
+  const { data, error } = await db.rpc('recipe_cards', { p_ids: fit.map((r) => r.id) })
   if (error) throw new Error(error.message)
   const pairing = new Map(((data ?? []) as RecipeRow[]).map((c) => [c.id, c.pairing ?? null]))
-  return rows.filter((r) => suits(main, { pairing: pairing.get(r.id) ?? null }, kind))
+  return fit.filter((r) => suits(main, { pairing: pairing.get(r.id) ?? null }, kind))
 }
 
 /** The family's hidden recipes, read once per chat turn. */
@@ -222,6 +228,8 @@ export type AppEnv = {
   asked: string
   /** The main of the planned dinner on this date. */
   mainOn?: (date: string) => Dish | null
+  /** The diet day of the planned dinner on this date. */
+  dietOn?: (date: string) => Diet | undefined
 }
 
 export function appTools(env: AppEnv) {
@@ -265,7 +273,8 @@ export function appTools(env: AppEnv) {
     const pool = (rows ?? []).filter((r) => !skip.has(r.id) && !off.has(hostOf(r.source_url) ?? '')).slice(0, 40)
     const blocked = new Set(pool.length ? await must<string[]>(db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: null })) : [])
     const kept = pool.filter((r) => !blocked.has(r.id)).filter((r) => input.pescetarian !== true || r.is_pescetarian)
-    const hits = (await pairedWith(db, main, kept, pairs ?? 'side')).slice(0, FOUND)
+    const diet = main ? env.dietOn?.(input.date as string) : undefined
+    const hits = (await pairedWith(db, main, kept, pairs ?? 'side', diet)).slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
     return hits.map((r) => {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null

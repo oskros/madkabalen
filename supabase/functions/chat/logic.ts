@@ -1,4 +1,4 @@
-import { dietDays, sideFits, type Diet, type DietCounts, type DishDiet } from './diet.ts'
+import { dietDays, dinnerDiet, sideFits, type Diet, type DietCounts, type DishDiet } from './diet.ts'
 import { addDays, dateLabel as dayLabel, MONTHS_SHORT } from '../_shared/dates.ts'
 import { listText } from '../_shared/text.ts'
 import { condimentSuits, sideSuits, type Pairing } from '../_shared/pairing.ts'
@@ -196,13 +196,13 @@ export function unclearTarget(refs: DayRef[], date: unknown): string | null {
   return null
 }
 
-const dishDiet = (d: Dish): DishDiet => ({ vegan: d.vegan, vegetarian: d.vegetarian, pescetarian: Boolean(d.pescetarian) })
+export const dishDiet = (d: Pick<Dish, 'vegan' | 'vegetarian' | 'pescetarian'>): DishDiet => ({ vegan: d.vegan, vegetarian: d.vegetarian, pescetarian: Boolean(d.pescetarian) })
 
 /** Diet days are counted per dinner in the plan, the same way the app's planner counts them. */
-function dayDiet(dinners: Dinner[], date: string, need?: DietCounts): Diet | undefined {
+export function dayDiet(dinners: Dinner[], date: string, need?: DietCounts): Diet | undefined {
   if (!need) return undefined
   const order = [...dinners].sort((a, b) => a.date.localeCompare(b.date))
-  const kept = order.flatMap((d, i) => (d.main ? [{ day: i + 1, dish: dishDiet(d.main) }] : []))
+  const kept = order.flatMap((d, i) => (d.main ? [{ day: i + 1, dish: dinnerDiet(dishDiet(d.main), d.side ? dishDiet(d.side) : null) }] : []))
   return dietDays(order.length, need, kept).get(order.findIndex((d) => d.date === date) + 1)
 }
 
@@ -217,7 +217,7 @@ export function replaceDish(dinners: Dinner[], input: unknown, found: Map<string
   if (!hit) return 'Ukendt opskrift. Brug et id fra en søgning.'
   if (hit.part !== part) return part === 'main' ? 'Opskriften er tilbehør, ikke en hovedret.' : 'Opskriften er en hovedret, ikke tilbehør.'
   if (part === 'side' && day.main) {
-    const diet = dayDiet(dinners, day.date, need)
+    const diet = dayDiet(dinners.map((d) => (d === day ? { ...d, side: null } : d)), day.date, need)
     if (!sideFits(dishDiet(day.main), dishDiet(hit.dish), diet)) {
       if (diet === 'vegan') return 'Middagen er vegansk, så tilbehøret skal også være vegansk.'
       if (day.main.vegetarian) return 'Hovedretten er vegetarisk, så tilbehøret skal også være vegetarisk.'

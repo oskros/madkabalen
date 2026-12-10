@@ -1,4 +1,4 @@
-import { dietDays, fitsDiet, sideFits, spreadDays, type Diet, type DishDiet } from '../supabase/functions/chat/diet'
+import { dietDays, dinnerDiet, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/chat/diet'
 import { DAY_LIMITS, type DayLimit, type Pools, type Recipe, type PlanSettings, type Dinner } from './types'
 import { retiredParts } from './retired'
 import { fromDayNo } from './dates'
@@ -28,19 +28,12 @@ const inTime = (r: Recipe, limit: DayLimit) => limit === null || totalMinutes(r)
 
 const counts = (settings: PlanSettings) => ({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 })
 
-/** A dinner keeps a diet only when its side does too: a vegan evening needs a vegan side. */
-function dinnerDiet(s: Dinner): DishDiet {
-  const main = dishDiet(s.main!)
-  if (!s.side) return main
-  const side = dishDiet(s.side)
-  return { vegan: main.vegan && side.vegan, vegetarian: main.vegetarian && side.vegetarian, pescetarian: main.pescetarian && (side.pescetarian || side.vegetarian) }
-}
 
 /** Diet days are counted per dinner in the plan, so a skipped date never takes a diet day. */
 export function planDiets(dinners: Dinner[], settings: PlanSettings, open?: number): Map<number, Diet> {
   const order = [...dinners].sort((a, b) => a.day - b.day)
   const ordinal = new Map(order.map((s, i) => [s.day, i + 1]))
-  const kept = order.filter((s) => s.main && s.day !== open).map((s) => ({ day: ordinal.get(s.day)!, dish: dinnerDiet(s) }))
+  const kept = order.filter((s) => s.main && s.day !== open).map((s) => ({ day: ordinal.get(s.day)!, dish: dinnerDiet(dishDiet(s.main!), s.side ? dishDiet(s.side) : null) }))
   const byOrdinal = dietDays(order.length, counts(settings), kept)
   return new Map([...byOrdinal].map(([i, diet]) => [order[i - 1].day, diet]))
 }
