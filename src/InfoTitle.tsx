@@ -1,20 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Info } from './icons'
+import { placeNear, useDismiss } from './popover'
 
 export const infoTitleId = (id: string) => `${id}-title`
 export const infoTextId = (id: string) => `${id}-info`
-
-const EDGE = 12
-const WIDTH = 300
-
-function placeNear(button: HTMLElement): CSSProperties {
-  const r = button.getBoundingClientRect()
-  const width = Math.min(WIDTH, window.innerWidth - 2 * EDGE)
-  const left = Math.max(EDGE, Math.min(r.left - EDGE, window.innerWidth - width - EDGE))
-  const below = r.top < window.innerHeight / 2
-  return below ? { left, width, top: r.bottom + 6 } : { left, width, bottom: window.innerHeight - r.top + 6 }
-}
 
 export function InfoTitle({ id, title, info, heading = false, onToggle }: {
   id: string
@@ -45,30 +35,7 @@ export function InfoTitle({ id, title, info, heading = false, onToggle }: {
 
   useEffect(() => () => clearTimeout(leave.current), [])
 
-  useEffect(() => {
-    if (!open) return
-    const close = () => toggle(false)
-    const outside = (e: PointerEvent) => {
-      const t = e.target as Node
-      if (!pop.current?.contains(t) && !button.current?.contains(t)) close()
-    }
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      close()
-      button.current?.focus()
-    }
-    document.addEventListener('pointerdown', outside)
-    document.addEventListener('keydown', key, true)
-    window.addEventListener('scroll', close, true)
-    window.addEventListener('resize', close)
-    return () => {
-      document.removeEventListener('pointerdown', outside)
-      document.removeEventListener('keydown', key, true)
-      window.removeEventListener('scroll', close, true)
-      window.removeEventListener('resize', close)
-    }
-  })
+  useDismiss(open, button, pop, () => toggle(false))
 
   return (
     <Title className="row-title">
