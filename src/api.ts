@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 import { DbError, isTimeout } from './errors'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
-import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
+import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner } from './types'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { limitsFor } from './planner'
 import { splitEvents } from './chatStream'
@@ -503,6 +503,8 @@ export type BrowseQuery = {
   maxMinutes?: number | null
   vegetarian?: boolean
   vegan?: boolean
+  pescetarian?: boolean
+  protein?: Protein
   dish?: string
   sort?: 'suggested' | 'name' | 'time' | 'rating'
   household?: boolean
@@ -534,6 +536,8 @@ async function browseOnce(q: BrowseQuery, offset: number, limit: number): Promis
       p_offset: offset,
       p_household: q.household ?? false,
       ...(q.season ? { p_season: true } : {}),
+      ...(q.pescetarian ? { p_pescetarian: true } : {}),
+      ...(q.protein ? { p_protein: q.protein } : {}),
     }),
   ) as (Recipe & { total: number })[]
   return { recipes: rows, total: rows[0]?.total ?? 0 }

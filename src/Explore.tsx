@@ -3,7 +3,7 @@ import './explore.css'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
 import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
@@ -12,7 +12,7 @@ import { Sheet } from './Sheet'
 import { Chip } from './Controls'
 import { Shelves } from './Shelves'
 import type { Shelf } from './shelfPicks'
-import type { Recipe } from './types'
+import type { Protein, Recipe } from './types'
 import { capitalise } from './text'
 import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
@@ -21,6 +21,7 @@ import { useRail } from './media'
 
 const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).map(([value, label]) => ({ value, label }))]
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
+const PROTEIN_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(PROTEIN_LABEL).map(([value, label]) => ({ value, label }))]
 const SEASON_OPTIONS = [{ value: '', label: 'Alle' }, { value: 'on', label: 'I sæson' }]
 const DISHES = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl', 'sandwich', 'grillet', 'frikadelle', 'omelet']
 const PAGE = BROWSE_MAX
@@ -217,6 +218,8 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
               options={[{ value: '', label: 'Alle' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
             <Pill label="Kost" value={f.diet} onChange={(v) => set({ diet: v as Diet })}
               options={DIET_OPTIONS} />
+            <Pill label="Protein" value={f.protein ?? ''} onChange={(v) => set({ protein: (v || undefined) as Protein | undefined })}
+              options={PROTEIN_OPTIONS} />
             <Pill label="Sæson" value={f.season ? 'on' : ''} onChange={(v) => set({ season: v ? true : undefined })}
               options={SEASON_OPTIONS} />
             <Pill label="Sortér" value={f.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={SORTS} />

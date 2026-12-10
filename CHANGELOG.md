@@ -5,6 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Filtrér på protein og pescetar.
 - Vælg I sæson under Filtre.
 - Nye slags ret: sandwich, grillet, frikadelle og omelet.
 - Tilbehør vælges efter, hvad retten mangler, og efter køkken, fx ris til asiatiske retter.

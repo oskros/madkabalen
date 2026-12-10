@@ -2,8 +2,10 @@ import type { BrowseQuery, Household } from './api'
 import { capitalise } from './text'
 import { QUERY_MAX } from './limits'
 import type { Shelf } from './shelfPicks'
+import type { Protein } from './types'
+import { CATEGORY_LABEL } from './category'
 
-export type Diet = '' | 'vegetar' | 'vegansk'
+export type Diet = '' | 'vegetar' | 'vegansk' | 'pescetar'
 
 export type Filters = {
   mealType: string
@@ -13,15 +15,17 @@ export type Filters = {
   source: string
   maxMinutes: number | null
   season?: boolean
+  protein?: Protein
   sort: NonNullable<BrowseQuery['sort']>
 }
 
-export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' | `i-${string}`
+export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' | 'protein' | `i-${string}`
 
 export type ActiveFilter = { key: FilterKey; label: string }
 
 export const MEAL_LABEL: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', condiment: 'Dip og sauce', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
-export const DIET_LABEL = { vegetar: 'Vegetar', vegansk: 'Vegansk' } as const
+export const DIET_LABEL = { vegetar: 'Vegetar', vegansk: 'Vegansk', pescetar: 'Pescetar' } as const
+export const PROTEIN_LABEL: Record<Protein, string> = { fish: CATEGORY_LABEL.fish, poultry: CATEGORY_LABEL.poultry, pork: CATEGORY_LABEL.pork, red_meat: CATEGORY_LABEL.meat }
 
 export function initialFilters(defaultType: string): Filters {
   return { mealType: defaultType, ingredients: [], diet: '', source: '', maxMinutes: null, sort: 'suggested' }
@@ -36,6 +40,7 @@ export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
     ...(f.mealType !== defaultType ? [{ key: 'type' as const, label: MEAL_LABEL[f.mealType] ?? 'Alle' }] : []),
     ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: capitalise(i) })),
     ...(f.diet ? [{ key: 'diet' as const, label: DIET_LABEL[f.diet] }] : []),
+    ...(f.protein ? [{ key: 'protein' as const, label: PROTEIN_LABEL[f.protein] }] : []),
     ...(f.dish ? [{ key: 'dish' as const, label: capitalise(f.dish) }] : []),
     ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),
     ...(f.maxMinutes ? [{ key: 'time' as const, label: `Højst ${f.maxMinutes} min` }] : []),
@@ -52,6 +57,7 @@ export function withoutFilter(f: Filters, key: FilterKey, defaultType: string): 
     case 'source': return { ...f, source: '' }
     case 'time': return { ...f, maxMinutes: null }
     case 'season': return { ...f, season: undefined }
+    case 'protein': return { ...f, protein: undefined }
   }
   return f
 }
@@ -125,6 +131,8 @@ export function toQuery(f: Filters, text: string, household = false): BrowseQuer
     sort: f.sort,
     vegetarian: f.diet === 'vegetar',
     vegan: f.diet === 'vegansk',
+    ...(f.diet === 'pescetar' ? { pescetarian: true } : {}),
+    ...(f.protein ? { protein: f.protein } : {}),
     ...(f.season ? { season: true } : {}),
   }
 }
