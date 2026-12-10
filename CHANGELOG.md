@@ -4,214 +4,144 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.16.0 - 2026-12-10
+
+Madplanen passer bedre til jeres aftener med tid pr. aften og tilbehør efter retten, og indkøbslisten følger jeres butik.
+
 ### Nyt
-- Filtrér på protein og pescetar.
-- Protein: Bælgfrugter og tofu.
-- Vælg I sæson under Filtre.
-- Nye slags ret: sandwich, grillet, frikadelle og omelet.
+- Vælg tid for hver aften i en ny madplan: tryk på dagen for 30, 45, 60 min eller ingen grænse.
+- Skift en aftens tid under ... ved dagen; kun den aften får en ny ret.
 - Tilbehør vælges efter, hvad retten mangler, og efter køkken, fx ris til asiatiske retter.
 - Suppe får brød eller intet tilbehør.
 - Madplanen foreslår en dip eller sauce, når retten passer til det.
-- Ny kategori: Dip og sauce.
-- Vælg tid for hver aften i en ny madplan: tryk på dagen for 30, 45, 60 min eller ingen grænse.
-- Skift en aftens tid under ... ved dagen; kun den aften får en ny ret.
-- Maks tid i indstillinger er starttiden for hver aften i nye madplaner.
+- Ny kategori: Dip og sauce, og nogle opskrifter har skiftet kategori.
 - Nye varer fra madplanen gennemgås i trin: Fra fryseren, Friske varer og Holdbare varer; det, I har, kommer ikke på listen.
 - Kød og fisk fra fryseren huskes at tø op aftenen før og kan rettes under Fra fryseren i madplanen.
-- Opskrifter fra gastromad.dk og gastromand.dk.
-- Tal til Sous med mikrofonknappen i stedet for at skrive.
-- Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
-- Købt på en liste huskes åben eller lukket for hver liste.
-- I aften viser, hvornår du skal starte madlavningen.
-- En tom madplan viser Ny madplan og Find en ret.
-- Se alle på hylderne i Opskrifter viser hele listen.
-- Finder en søgning intet, foreslår Opskrifter andre ord, og hylderne bliver stående.
-- Billedet i en opskrift viser, hvilken side det er fra, med link dertil.
-- Bedøm retter direkte under klokken: tryk på en stjerne.
-- Påmindelser slået fra i browseren viser, hvordan du slår dem til.
-- Tryk på den valgte fane for at komme tilbage til oversigten.
-- Vælg lyst eller mørkt udseende under Indstillinger.
+- Træk afsnittene på indkøbslisten i jeres butiks rækkefølge under Indstillinger.
 - Husholdning og pleje har eget afsnit på indkøbslisten.
 - Forslag til fx toiletpapir og bleer, når du skriver, med afsnittet ved siden af.
 - Ukendte varer lander under Andet.
-- Hvert afsnit på indkøbslisten har sin egen farve.
-- Træk afsnittene i jeres butiks rækkefølge under Indstillinger.
-- Tryk på råvarerne ved I sæson for at se alle råvarer i sæson.
-- Se alle retter i sæson under Opskrifter.
+- Købt på en liste huskes åben eller lukket for hver liste.
+- Tal til Sous med mikrofonknappen i stedet for at skrive.
+- Sous starter forfra efter tre timers pause, eller når du trykker Ny samtale.
+- Filtrér på Pescetar og på protein, fx Fisk eller Bælgfrugter og tofu.
+- Vælg I sæson under Filtre for at se alle retter i sæson.
+- Tryk på råvarerne ved I sæson for at se dem alle, delt i høstet nu og fra lager.
+- Nye slags ret: sandwich, grillet, frikadelle og omelet.
+- Opskrifter fra gastromad.dk og gastromand.dk.
+- Se alle på hylderne i Opskrifter viser hele listen.
+- Finder en søgning intet, foreslår Opskrifter andre ord, og hylderne bliver stående.
+- Billedet i en opskrift viser, hvilken side det er fra, med link dertil.
+- I aften viser, hvornår du skal starte madlavningen.
+- En tom madplan viser Ny madplan og Find en ret.
+- Bedøm retter direkte under klokken; ret, fortryd eller tilføj en note bagefter.
+- Påmindelser slået fra i browseren viser, hvordan du slår dem til.
+- Vælg lyst eller mørkt udseende under Indstillinger.
+- Tryk på den valgte fane for at komme tilbage til oversigten.
 
 ### Ændret
-- Varer bliver stående, hvor du trykker, når du tilføjer dem.
-- En tilføjet vare viser kort Tilføjet, derefter × til at fortryde; Færdig viser antallet.
-- Købte varer står for sig selv nederst, og Tilføj bliver til + når du scroller.
-- Indkøbslisten ligner en app på telefonen: tydeligere afkrydsning, kompakt top og afsnit.
-- Tekst markeres ikke længere ved et tryk på knapper og kort.
-- Råvarer i sæson er delt i høstet nu og fra lager.
-- Lagrede danske afgrøder som rødkål, rødbeder og æbler tæller som i sæson.
-- Sorter står under deres råvare i I sæson.
-- Listerne fylder hele skærmen på telefonen, og Tilføj sidder tættere på menuen.
-- Indkøbslisten har færre afsnit, i samme rækkefølge som i butikken.
-- Listen husker, hvor I placerer en vare.
-- Drikkevarer som øl, vin og juice ligger under Drikkevarer, ikke Kolonial.
-- Nogle opskrifter har skiftet kategori, fx saucer til Dip og sauce.
-- Tilbehør, pålæg og saucer foreslås ikke som aftensmad.
+- Maks tid i Indstillinger er starttid for hver aften og erstatter madplanens fælles tidsgrænse.
+- Retterne viser tid i alt, og Hurtigst og tidsgrænser regner med den.
+- Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.
+- Hurtigt i aften viser kun retter, der er på bordet inden for 30 min, uden forberedelse i forvejen.
+- Retter fra de sidste fire uger kommer kun igen, når intet andet passer.
+- Tilbehør, saucer, pålæg, babymad og desserter foreslås ikke som aftensmad.
 - Tilbehør må tage op til 45 min.
 - Tunge retter kan få tungt tilbehør.
 - Tilbehør gentager ikke rettens salat, kål, bønner, svampe, ost eller selleri.
-- Retter fra de sidste fire uger kommer kun igen, når intet andet passer.
-- Knapper har skygge, så det er tydeligt, hvad man kan trykke på; kort ligger let hævet.
-- Antallet på klokken og nye notifikationer er pink i stedet for røde.
+- Sous foreslår tilbehør og sauce efter samme regler og kost som madplanen.
+- Asparges, jordbær, melon og andre friske sæsonvarer foreslås sjældent uden for sæsonen.
+- Lagrede danske afgrøder som rødkål, rødbeder og æbler tæller som i sæson.
+- Tørrede, frosne og konserverede råvarer tæller ikke som sæsonvarer.
 - I aften er fremhævet i madplanen og kan bedømmes der efter maden; i morgen hedder I morgen.
 - Dage, der er gået, er samlet i én række øverst, hvor du også bedømmer dem.
-- Mørk tilstand er grønligere, og tidligere dage er lettere at læse.
-- Dagene i madplanen står tydeligere som hvert sit kort, især i mørk tilstand.
-- Optøning og forberedelse viser samme tidspunkt som påmindelsen, fx I aften kl. 20, hver med sit eget ikon.
-- Færre tekststørrelser, så overskrifter, tekst og små etiketter skiller sig tydeligt ud.
-- Stjerner er mørke; forberedelse og Sous-ikonet i opskriften er gule.
-- Konfigurér madplan har ikke længere én tidsgrænse for hele planen.
-- På computer ligger menuen i en bjælke til venstre.
-- Sous ligger i bundmenuen på telefon og tablet, åbner som et vindue fra knappen og lukker på samme knap.
-- Sous ligger som en rund knap nederst til højre på computer.
-- Opskriftskort har kategoriens farve og ikon, og navnet fylder højst to linjer.
-- På computer står filtrene altid til venstre i Opskrifter og virker med det samme.
-- På telefonen følger billedet i en opskrift billedets form.
-- Spørg Sous i en opskrift er gul, og Hold skærmen tændt sidder ved Fremgangsmåde.
-- På telefonen bliver Nye forslag og Madplanen er klar stående over menulinjen.
-- Asparges, jordbær, melon og andre friske sæsonvarer foreslås sjældent uden for sæsonen.
-- Tomme dage i madplanen hedder Intet planlagt.
-- Tryk på en påmindelse åbner retten eller dagen, den handler om.
-- Kostvalg fanger nu kød og fisk i forretter, desserter og nye opskrifter.
-- Kun basisvarer som salt, peber, olie, smør, mel og sukker har flueben på forhånd.
-- På computer står logo og navn nederst til venstre.
-- Logoet står over navnet ved login.
-- Tydeligere knapper og valg i mørk tilstand.
-- Fravalg er røde med kryds, valg har flueben.
+- Aftenens ret gråtones to timer efter spisetid.
+- Madplanen viser rettens fulde navn og kilde, og på computer står den i tre kolonner.
 - Tidligere madplaner er foldet sammen; tryk på overskriften for at se dem.
-- Sous-knappen er let hævet i stedet for at have et gult skær.
-- Infobokse er cremefarvede.
-- Varer, andre har tilføjet, viser personens forbogstav yderst til højre i stedet for en ekstra linje.
-- Købt ligger nederst i listens kort, og Ryd købte hedder Ryd.
-- Listeoversigten viser listens farve og antal; Indkøb står først med madplanens datoer.
-- På computer har listeoversigten to kolonner, og lister uden grupper er smallere.
-- Varegruppe i rækkemenuen står i to kolonner med farveprik; sjældne grupper ligger under Flere.
-- Privat/Delt, Gruppér efter, Tilbehør og Maks tid vælges på én linje.
-- Kan du ikke ændre Privat/Delt, står det som tekst med en lås.
-- Kategori under Filtre vælges med knapper som Slags ret.
-- Under Filtre hedder Ingredienser Skal indeholde.
-- På computer står madplanen i tre kolonner, og hele navnet og kilden vises.
-- Madplaner viser hele navnet på hver ret.
 - Hver madplan har et link til Madplaner, også når der kun er én, og Ny madplan ligger kun der.
 - Kort i et forslag har Byt og ...; Behold og Find selv ligger under ....
-- En beholdt ret har mærket Beholdt.
-- Forslag har stiplet kant, og Klar har flueben; antal bedømte står ikke længere ved datoerne.
-- På computer bliver Nye forslag og Madplanen er klar stående nederst.
+- Nye forslag og Madplanen er klar bliver stående nederst, når du scroller.
 - Menuen ved ... viser retten øverst, og Flyt, Skub en dag og Fjern middagen står hver for sig med en forklaring.
 - Linjen Konfigurér madplan viser valgene, fx 1 veg, tilbehør efter behov.
-- Ved start vælger du Har en kode eller Ny familie, og knappen siger til, hvis noget mangler.
-- Fravalg dækker alle slags: kylling fanger kyllingebryst, svampe fanger kejserhat.
-- "Salt og peber" giver både salt og peber på indkøbslisten.
-- Frisk timian, rosmarin, oregano og merian står under frugt og grønt.
-- Lister som Julegaver har ikon i toppen, luftigere rækker og hjælp, når de er tomme.
-- På computer står siderne i en smallere midterkolonne, med klokke og knapper ud for kanten.
-- Klokken ligner en knap.
-- Opskriftskilder vælges i en lille menu pr. side, og ændrede kilder skiller sig ud.
-- Hold skærmen tændt sidder ved Spørg Sous.
-- Allergier står under Madplan i indstillinger, mellem Kost og Ekskluderede ingredienser.
-- Klokken er større og tydeligere, og antallet af nye notifikationer står på den.
-- Nyheder er bredere og lettere at læse på computer.
-- Kost-knapperne ligner resten af indstillingerne.
-- Infoteksterne for Kost, Allergier og Ekskluderede ingredienser siger det samme.
-- Timeglasset står ved den ret, der skal forberedes, og forberedelsen står øverst i opskriften.
-- Aftenens ret gråtones to timer efter spisetid.
-- Påmindelser til samme middag på samme tid kommer som én notifikation.
-- Påmindelser og tallet på app-ikonet forsvinder, når du åbner appen.
-- Efter jeres kost hedder nu Skjul fravalgt kost.
-- Hurtigt i aften viser kun retter, der er på bordet inden for 30 min, uden forberedelse i forvejen.
-- Tid i alt regner med, at noget kan laves samtidig, så den passer bedre.
-- Tidsgrænser tæller tid i alt.
-- Retterne viser tid i alt, og Hurtigst sorterer efter den.
+- Optøning og forberedelse viser samme tidspunkt som påmindelsen, fx I aften kl. 20, hver med sit eget ikon.
+- Forberedelse står øverst i opskriften.
 - Fri dage i en madplan kan ikke fyldes fra en anden madplan.
+- Indkøbslisten har færre afsnit i butikkens rækkefølge, hver med sin egen farve.
+- Drikkevarer som øl, vin og juice ligger under Drikkevarer, ikke Kolonial.
+- Listen husker, hvor I placerer en vare.
+- På telefonen fylder listerne hele skærmen, med tydeligere afkrydsning og kompakt top.
+- Tilføj sidder tættere på menuen og bliver til +, når du scroller.
+- Købte varer står for sig selv nederst, og Ryd købte hedder Ryd.
+- I Tilføj bliver forslag stående, når du trykker; × fortryder, og Færdig viser antallet.
+- Varer, andre har tilføjet, viser personens forbogstav yderst til højre i stedet for en ekstra linje.
+- Listeoversigten viser listens farve og antal; Indkøb står først med madplanens datoer.
+- "Salt og peber" giver både salt og peber på indkøbslisten.
+- Friske krydderurter står under frugt og grønt, og krydderurter i potte står i potter.
+- Kun basisvarer som salt, peber, olie, smør, mel og sukker har flueben på forhånd.
+- Opskriftskilder vælges på en skala med fire trin; kun ændrede kilder har farve.
+- Opskrifter, hvis side er væk, linker ikke længere til den.
+- Kostvalg fanger kød og fisk i forretter, desserter og nye opskrifter.
+- Fravalg dækker alle slags: kylling fanger kyllingebryst, svampe fanger kejserhat.
+- Allergier følger hver ingrediens, og sulfitter er kommet med.
+- Gelatine tæller som svinekød, men ikke som rødt kød.
 - Anmeldelser kan fjernes af en administrator; stjernerne tæller stadig.
+- Sous ligger i bundmenuen på telefon og tablet og som en rund knap på computer.
+- Sous foreslår spørgsmål til siden, du er på, lige over feltet.
 - Sous kan kun sætte spisetid mellem 16:00 og 22:00, som i Indstillinger.
-- Sous vælger tilbehør efter samme kostregler som madplanen.
 - Sous svarer på én besked ad gangen pr. person.
 - Sous fjerner kun allergier, kost og ekskluderede ingredienser, når du selv nævner dem.
 - Sous viser ikke opskrifter, I har skjult eller fravalgt kilden for.
-- Log ud spørger først, hvis noget ikke er gemt, og sletter ugemte ændringer og kladder.
-- Opskrifter, hvis side er væk, linker ikke længere til den.
-- Tidligere dage i madplanen er grå, men lettere at læse.
-- Hørte ikke noget står som en grå note, ikke en fejl.
-- Allergier følger hver ingrediens, og sulfitter er kommet med.
-- Gelatine tæller som svinekød, men ikke som rødt kød.
-- Asparges, jordbær og andre friske sæsonvarer foreslås sjældnere uden for sæsonen.
-- Frosne og tørrede bær og frugt tæller ikke som sæsonvarer.
-- På telefonen er Indstillinger en oversigt; hvert afsnit åbner på sin egen side.
-- Opskriftskilder vælges på en skala med fire trin; kun ændrede kilder har farve.
-- Kost og allergier står i lige brede kolonner.
+- Klokken ligner en knap og viser antallet af nye notifikationer.
 - Klokken samler nyheder under Nyt og retter, der venter, under Bedøm; bedømte retter forsvinder.
-- Påmindelser viser kun de enkelte valg, når de er slået til.
-- Sous foreslår spørgsmål til siden, du er på, lige over feltet.
-- Login viser eksempler på dage fra en madplan.
-- Opret familie og Har en kode viser fejl lige under feltet.
-- Logoet sidder nederst i menuen på computer.
-- Tilbage-knappen øverst er tydeligere.
-- En madplan har datoerne som overskrift.
+- Påmindelser til samme middag på samme tid kommer som én notifikation.
+- Påmindelser og tallet på app-ikonet forsvinder, når du åbner appen.
+- Tryk på en påmindelse åbner retten eller dagen, den handler om.
+- Nyt udseende med tydeligere knapper, færre tekststørrelser og cremefarvede infobokse.
+- Mørk tilstand er grønligere, med tydeligere knapper, valg og dagkort.
+- På computer ligger menuen i en bjælke til venstre med logoet nederst.
+- På telefonen er Indstillinger en oversigt; hvert afsnit åbner på sin egen side.
+- Allergier står under Madplan i indstillinger, mellem Kost og Ekskluderede ingredienser.
+- Ved start vælger du Har en kode eller Ny familie, og fejl står under feltet.
+- Login viser logoet og eksempler på dage fra en madplan.
+- Log ud spørger først, hvis noget ikke er gemt, og sletter ugemte ændringer og kladder.
 
 ### Rettet
-- Sous foreslår kun saucer og tilbehør, der passer til aftenens kost.
-- Bundmenuen bliver ikke længere skubbet ned på Indstillinger.
-- Filteret Dip og sauce virker igen.
-- I sæson viser ikke retter med råvarer, man ikke kan købe nu.
-- Sous foreslår tilbehør og sauce efter samme regler som madplanen.
-- Samme råvare står ikke længere flere gange under I sæson, og søgning finder fx mangold og kronhjort.
-- Tørrede, frosne og konserverede råvarer tæller ikke som sæsonvarer.
-- Indkøbslisten følger med, når dage flyttes i madplanen.
-- Sous kan svare på, hvilken ret en vare skal bruges til.
 - Smalle kostvalg giver færre tomme aftener.
-- Tilbehør: hver dag virker også på en eksisterende madplan.
 - En vegansk dag får altid vegansk tilbehør.
+- Tilbehør: hver dag virker også på en eksisterende madplan.
+- En vegansk ret på en vegetardag er ikke længere markeret som forkert.
+- Huskede vegetardage fylder ikke længere alle valgte aftener i Ny madplan.
+- Efter Erstat åbner Lav madplan den nye madplan, ikke den gamle.
+- En beholdt ret mistes ikke, hvis Behold trykkes, mens en anden dag byttes.
+- Nye forslag fejler ikke, når familien har mange madplaner.
+- En ret byttet lige før Madplanen er klar får sine varer på Indkøb, og madplanen forbliver klar.
+- Redigér madplanen tager madplanens nye varer af Indkøb.
+- Egne varer lægges sammen med madplanens: 5 stk, ikke 2 + 3 stk.
+- Indkøbslisten følger med, når dage flyttes i madplanen.
 - Undgår I oliven, gælder det også kalamata og andre oliven.
+- Ribs er bær, ikke ribben, og korianderfrø tæller ikke som frisk koriander.
 - Crostini med avokadocreme er markeret med gluten.
-- Bedømmelser under klokken bliver stående med Gemt, kan rettes, fortrydes og få en note.
-- En påmindelse om bedømmelse åbner Bedøm aftensmaden uden at blinke.
-- Rettens navn i Bedøm aftensmaden står over stjernerne igen.
-- Købt på en liste har samme afstand til kortene ovenover som kortene imellem.
-- Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.
-- Ribs i opskrifter er bær, ikke ribben.
-- Ekskluderet koriander udelukker ikke korianderfrø og stødt koriander.
-- Babymad og desserter foreslås ikke som aftensmad.
+- Opskrifter, der mangler ingredienser, er skjult, indtil de er rettet.
 - Retter, der skal stå i dagevis, viser fx "Start 10 dage før" i stedet for tusindvis af minutter.
-- Krydderurter i potte står i potter på indkøbslisten.
-- Menuen under ⋯ på computer går ikke længere ud over skærmkanten.
+- I sæson viser ikke retter med råvarer, man ikke kan købe nu.
+- Samme råvare står kun én gang under I sæson, og søgning finder fx mangold og kronhjort.
+- Sous kan svare på, hvilken ret en vare skal bruges til.
+- Sous forstår de samme mængder som listerne, fx 2 net løg.
+- Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
+- Fejlbeskeder kalder assistenten Sous, og Sous kalder sin knap Spørg Sous.
+- Chat med Sous slået til eller fra lige efter åbning bliver ved.
+- Indstillinger viser straks et tidspunkt, Sous har ændret.
 - Spørg Sous dækker ikke længere beskeder og den knap, du står på.
 - Fortryd, Sous-forslag og rammen om den knap, du står på, er lettere at se.
 - Spisetiden læses op som Vi spiser kl. af skærmlæsere.
-- Hurtigt i aften viser flere retter igen.
 - Kortet for i aften beholder farven for rettens type.
+- Tekst markeres ikke længere ved et tryk på knapper og kort.
 - Tastaturet skjuler ikke længere forslag.
-- Nye forslag fejler ikke, når familien har mange madplaner.
+- Menuen under ⋯ på computer går ikke længere ud over skærmkanten.
+- Rækkerne under Opskrifter toner ud i kanten i stedet for at blive skåret af.
 - Browserens topbjælke har samme farve som appen i lys tilstand.
-- Sous kalder sin knap Spørg Sous.
-- Sous forstår de samme mængder som listerne, fx 2 net løg.
-- Fejler en del af et svar fra Sous, gemmes resten med Fortryd.
-- Fejlbeskeder fra chatten kalder assistenten Sous.
-- Opskrifter, der mangler ingredienser, er skjult, indtil de er rettet.
-- Efter Erstat åbner Lav madplan den nye madplan, ikke den gamle.
-- En vegansk ret på en vegetardag er ikke længere markeret som forkert.
-- Antal bedømte middage tæller aftenens ret med efter spisetid.
-- Huskede vegetardage fylder ikke længere alle valgte aftener i Ny madplan.
-- En beholdt ret mistes ikke, hvis Behold trykkes, mens en anden dag byttes.
 - Appen åbner uden net med madplan og lister fra sidst.
 - Fejl vises på dansk, og Opskrifter prøver igen, hvis søgningen tager for lang tid.
-- Chat med Sous slået til eller fra lige efter åbning bliver ved.
-- Indstillinger viser straks et tidspunkt, Sous har ændret.
-- Madplanen forbliver klar, når en ret byttes lige før Madplanen er klar.
-- En ret byttet lige før Madplanen er klar får sine varer på Indkøb, uden den gamle rets varer.
-- Redigér madplanen tager madplanens nye varer af Indkøb.
-- Kød fra fryseren valgt i gennemgangen gemmes, også når varerne hentes langsomt.
-- Flere hurtige valg under Fra fryseren gemmes alle.
-- Egne varer lægges sammen med madplanens: 5 stk, ikke 2 + 3 stk.
-- Menulinjens navne bliver ikke skåret af på smalle telefoner.
-- På computer virker menuen i siden med det samme, selv når klokken er åben.
 
 ## 0.15.0 - 2026-12-07
 
