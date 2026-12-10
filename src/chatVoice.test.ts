@@ -97,6 +97,7 @@ describe('voice route', () => {
     expect(String(call.form.get('prompt'))).toMatch(/indkøbsliste/)
     const words = call.form.getAll('keywords[]')
     expect(words.slice(0, BASE_KEYWORDS.length)).toEqual(BASE_KEYWORDS)
+    expect(words).toContain('Madkabalen')
     expect(words.slice(BASE_KEYWORDS.length)).toEqual(['Tærte med porrer', 'Rødkålssalat'])
     const file = call.form.get('file') as File
     expect(file.name).toBe('tale.webm')
