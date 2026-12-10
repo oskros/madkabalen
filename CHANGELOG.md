@@ -40,6 +40,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle retter i sæson under Opskrifter.
 
 ### Ændret
+- Samme protein kommer ikke to aftener i træk og højst to gange på en uge.
+- Madplanen undgår samme kød eller fisk inden for en uge, også laks og bacon.
 - Varer bliver stående, hvor du trykker, når du tilføjer dem.
 - En tilføjet vare viser kort Tilføjet, derefter × til at fortryde; Færdig viser antallet.
 - Købte varer står for sig selv nederst, og Tilføj bliver til + når du scroller.
@@ -157,6 +159,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Nye forslag og Byt giver nye retter hver gang.
+- Sæsonvarer følger madplanens dage, ikke dagens dato.
 - Sous foreslår kun saucer og tilbehør, der passer til aftenens kost.
 - Bundmenuen bliver ikke længere skubbet ned på Indstillinger.
 - Filteret Dip og sauce virker igen.
