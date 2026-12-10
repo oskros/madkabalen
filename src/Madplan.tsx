@@ -877,10 +877,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
               </button>
             )}
             {editable && over && (
-              <p className="limit-note">
-                <span>Længere end aftenens {over} min.</span>
-                {!s.kept && <button className="link-btn" aria-label={`Byt ${label} til en ret på højst ${over} min`} disabled={busy} onClick={() => state.shuffle(s.day)}>Byt</button>}
-              </p>
+              <p className="limit-note">Længere end aftenens {over} min.</p>
             )}
             {condiment && !past && (
               <p className="pairs-with">
