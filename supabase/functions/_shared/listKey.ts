@@ -1,22 +1,36 @@
 export type CitrusPart = 'whole' | 'juice' | 'zest' | 'slice'
 
-// Juice, zest and slices are bought as whole fruit.
-export const CITRUS_PARTS: Record<string, [string, CitrusPart]> = {
-  citron: ['citron', 'whole'], citronsaft: ['citron', 'juice'], citronjuice: ['citron', 'juice'],
-  citronskal: ['citron', 'zest'], citronskræl: ['citron', 'zest'], citronskive: ['citron', 'slice'],
-  lime: ['lime', 'whole'], limefrugt: ['lime', 'whole'], limesaft: ['lime', 'juice'], limejuice: ['lime', 'juice'],
-  limeskal: ['lime', 'zest'], limeskiver: ['lime', 'slice'],
-  appelsin: ['appelsin', 'whole'], appelsinsaft: ['appelsin', 'juice'], appelsinskal: ['appelsin', 'zest'],
+/** How the shopping list buys an ingredient (table ingredient_shopping). A null field or false flag does not apply. */
+export type ShopFacts = {
+  buy_as: string | null
+  citrus_part: CitrusPart | null
+  substitute_rank: number | null
+  substitute_buys: string | null
+  sold_as: 'bundle' | null
+  whole_joint: boolean
+  per_person: boolean
+  not_bought: 'tap_water' | 'equipment' | null
+  tbsp_per_pack: number | null
+  tin_amount: number | null
+  tin_unit: 'g' | 'dl' | null
+  fillet_g: number | null
+  fillets_per_tin: number | null
+  piece_g: number | null
+  plural: string | null
+  juice_tbsp: number | null
+  zest_tbsp: number | null
+  slices: number | null
+  juice_bottled: boolean
+  staple: boolean
+  vague: boolean
+  sold_frozen: boolean
+  keeps_chilled: boolean
+  freezer_bread: boolean
+  shelf_fish: boolean
+  frozen: boolean
 }
 
-// Products close enough to buy as one, under the group's key.
-export const SUBSTITUTE_MEMBERS: Record<string, string[]> = {
-  fløde: ['piskefløde', 'fløde', 'madlavningsfløde', 'madfløde', 'kaffefløde'],
-  mælk: ['mælk', 'sødmælk', 'letmælk', 'minimælk', 'skummetmælk'],
-}
+export type Facts = ShopFacts | null | undefined
 
 /** The shopping-list key a recipe ingredient is bought under. */
-export function listKeyOf(ingredient: string): string {
-  const group = Object.keys(SUBSTITUTE_MEMBERS).find((k) => SUBSTITUTE_MEMBERS[k].includes(ingredient)) ?? ingredient
-  return CITRUS_PARTS[group]?.[0] ?? group
-}
+export const listKeyOf = (ingredient: string, facts: Pick<ShopFacts, 'buy_as'> | null | undefined): string => facts?.buy_as ?? ingredient

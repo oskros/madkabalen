@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
 import { isFreezable, frozenKeys, frozenLine, thawNames } from './frozen'
 import { buildRows, planLines, reconcile, sections, type ListItem } from './shoppingLists'
+import { factsFor } from './testFixtures'
 
-const line = (recipe_id: string, raw: string, name: string, category = 'fish'): Line => ({
+const line = (recipe_id: string, raw: string, name: string, category = 'fish'): Line & { sold_frozen: boolean } => ({
   recipe_id, ingredient_index: 0, raw, name, category, parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4',
+  shop: factsFor(name), buy: null, sold_frozen: Boolean(factsFor(name)?.sold_frozen),
 })
 
 describe('frozenLine', () => {
-  const ok = (raw: string, name: string, dish = 'Ovnbagt fisk') => frozenLine({ raw, name }, dish)
+  const ok = (raw: string, name: string, dish = 'Ovnbagt fisk') => frozenLine({ raw, name, sold_frozen: factsFor(name)?.sold_frozen }, dish)
   it('takes fillet fish and prawns sold frozen', () => {
     expect(ok('4 laksefileter', 'laks')).toBe(true)
     expect(ok('600 g ferske laksefileter uden skind', 'laks')).toBe(true)
@@ -118,27 +120,27 @@ describe('frozen fish on the list', () => {
 describe('isFreezable', () => {
   it('takes raw meat and poultry a household freezes', () => {
     for (const name of ['hakket oksekød', 'kylling', 'kyllingeoverlår', 'svinemørbrad', 'lammekølle', 'medister', 'pølse', 'andebryst', 'kotelet']) {
-      expect(isFreezable(name, 'meat')).toBe(true)
+      expect(isFreezable(factsFor(name), 'meat')).toBe(true)
     }
   })
   it('leaves cured, smoked and dried meat and cold cuts', () => {
     for (const name of ['parmaskinke', 'skinke', 'kogt skinke', 'chorizo', 'salami', 'pancetta', 'røget spæk', 'leverpostej', 'rullepølse', 'roastbeef', 'hamburgerryg']) {
-      expect(isFreezable(name, 'meat')).toBe(false)
+      expect(isFreezable(factsFor(name), 'meat')).toBe(false)
     }
   })
   it('takes raw fish and shellfish a household freezes', () => {
     for (const name of ['laks', 'torsk', 'torskefilet', 'rødspætte', 'reje', 'tigerreje', 'kammusling', 'makrel', 'sild', 'fiskefars', 'blæksprutte', 'hummer']) {
-      expect(isFreezable(name, 'fish')).toBe(true)
+      expect(isFreezable(factsFor(name), 'fish')).toBe(true)
     }
   })
   it('leaves smoked, pickled, tinned and dried fish, roe, fish sauces and shellfish bought live', () => {
-    for (const name of ['røget laks', 'røget makrel', 'kryddersild', 'matjessild', 'spegesild', 'tun', 'tunfisk', 'sardiner', 'ansjos', 'kaviar', 'lakserogn', 'stenbiderrogn', 'løgrom', 'dashi', 'shrimp paste', 'tørrede rejer', 'kippers', 'surimi', 'krabbestang', 'fiskeboller', 'blåmuslinger', 'muslinger', 'vongole', 'østers']) {
-      expect(isFreezable(name, 'fish')).toBe(false)
+    for (const name of ['røget laks', 'røget makrel', 'kryddersild', 'matjesild', 'spegesild', 'tun', 'tunfisk', 'sardiner', 'ansjos', 'kaviar', 'lakserogn', 'stenbiderrogn', 'løgrom', 'dashi', 'shrimp paste', 'tørrede rejer', 'kippers', 'surimi', 'krabbestang', 'fiskeboller', 'blåmuslinger', 'muslinger', 'vongole', 'østers']) {
+      expect(isFreezable(factsFor(name), 'fish')).toBe(false)
     }
   })
   it('only counts meat and fish', () => {
-    expect(isFreezable('kyllingebouillon', 'spice')).toBe(false)
-    expect(isFreezable('ærter', 'frozen')).toBe(false)
+    expect(isFreezable(factsFor('kyllingebouillon'), 'spice')).toBe(false)
+    expect(isFreezable(factsFor('ærter'), 'frozen')).toBe(false)
   })
 })
 

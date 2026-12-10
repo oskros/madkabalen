@@ -13,7 +13,7 @@ const laks: Dinner = {
   dishes: [{ id: 'r1', name: 'Ovnbagt laks', side: false, pre_prep_minutes: null, pre_prep_note: null }],
   done: [],
 }
-const lines: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', dish: 'Ovnbagt laks', raw: '4 laksefileter', name: 'laks', label: 'laks' }]
+const lines: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', dish: 'Ovnbagt laks', raw: '4 laksefileter', name: 'laks', label: 'laks', sold_frozen: true }]
 
 const input = (over: Partial<Input> = {}): Input => ({ people: [signe], subscriptions: [], dinners: [], plans: [], plan_changes: [], list_changes: [], lines: [], ...over })
 // December is UTC+1 in Copenhagen.

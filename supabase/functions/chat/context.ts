@@ -1,6 +1,6 @@
 import { ALLERGY_ORDER, allergyText, isAllergy, type Allergy } from './allergies.ts'
 import { FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, orderedGroups, PRESET_GROUPS, presetOf, PRESET_WORDS, type Preset } from './diet.ts'
-import { listKeyOf } from '../_shared/listKey.ts'
+import { listKeyOf, type Facts } from '../_shared/listKey.ts'
 
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
 export const TABS: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
@@ -235,7 +235,7 @@ export function withCurrentDates<T extends ItemRow>(items: T[], slots: SlotRow[]
   })
 }
 
-export type PlanLineRow = { recipe_id: string; raw: string; name: string | null }
+export type PlanLineRow = { recipe_id: string; raw: string; name: string | null; shop?: Facts }
 
 /** Which dinners on the plans use an item, matched on the shopping-list key its recipe lines are bought under. */
 export function itemDishesText(
@@ -245,7 +245,7 @@ export function itemDishesText(
   const hits: { date: string; id: string; part: string; lines: string[] }[] = []
   for (const { plan_id, lines } of plans) {
     const byRecipe = new Map<string, Set<string>>()
-    for (const l of lines) if (l.name && keys.has(listKeyOf(l.name))) byRecipe.set(l.recipe_id, (byRecipe.get(l.recipe_id) ?? new Set()).add(oneLine(l.raw, 120)))
+    for (const l of lines) if (l.name && keys.has(listKeyOf(l.name, l.shop))) byRecipe.set(l.recipe_id, (byRecipe.get(l.recipe_id) ?? new Set()).add(oneLine(l.raw, 120)))
     for (const s of slots) {
       if (s.plan_id !== plan_id) continue
       for (const [id, part] of [[s.main_id, 'hovedret'], [s.side_id, 'tilbehør']] as const) {

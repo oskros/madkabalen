@@ -2,6 +2,8 @@ import type { Plan } from './api'
 import { dayNo } from './dates'
 import type { Line } from './grocery'
 import type { ListItem } from './shoppingLists'
+import type { ShopFacts, ShopFactsRow } from './shopFacts'
+import shopCsv from './fixtures/ingredient_shopping.csv?raw'
 import { DEFAULT_PLAN_SETTINGS, type Recipe, type Dinner } from './types'
 
 export const dish = (id: string, over: Partial<Recipe> = {}) =>
@@ -20,7 +22,25 @@ export const listItem = (over: Partial<ListItem> = {}): ListItem => ({
   merged_into_key: null, merged_into_name: null, ...over,
 })
 
-export const line = (recipe_id: string, i: number, raw: string, over: Partial<Line> = {}): Line => ({
-  recipe_id, ingredient_index: i, raw, name: null, category: 'other',
-  parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4', ...over,
-})
+const FLAGS = new Set(['whole_joint', 'per_person', 'juice_bottled', 'staple', 'vague', 'sold_frozen', 'keeps_chilled', 'freezer_bread', 'shelf_fish', 'frozen'])
+const NUMBERS = new Set(['substitute_rank', 'tbsp_per_pack', 'tin_amount', 'fillet_g', 'fillets_per_tin', 'piece_g', 'juice_tbsp', 'zest_tbsp', 'slices'])
+
+/** Snapshot of the ingredient_shopping data the migration loads. */
+export function parseShopFacts(csv: string): ShopFactsRow[] {
+  const [head, ...rows] = csv.trim().split('\n').map((r) => r.split(','))
+  return rows.map((r) => Object.fromEntries(head.map((c, i) => [c, FLAGS.has(c) ? r[i] === 'true' : r[i] === '' ? null : NUMBERS.has(c) ? Number(r[i]) : r[i]])) as ShopFactsRow)
+}
+
+export const SHOP_FACTS = parseShopFacts(shopCsv)
+const SHOP_BY_NAME = new Map(SHOP_FACTS.map((r) => [r.name, r]))
+export const factsFor = (name: string | null | undefined): ShopFacts | null => (name && SHOP_BY_NAME.get(name)) || null
+
+/** A grocery line, with the shopping facts its ingredient has in the snapshot unless given. */
+export const line = (recipe_id: string, i: number, raw: string, over: Partial<Line> = {}): Line => {
+  const base: Line = {
+    recipe_id, ingredient_index: i, raw, name: null, category: 'other',
+    parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4', ...over,
+  }
+  const shop = 'shop' in over ? over.shop ?? null : factsFor(base.name)
+  return { ...base, shop, buy: 'buy' in over ? over.buy ?? null : factsFor(shop?.buy_as) }
+}
