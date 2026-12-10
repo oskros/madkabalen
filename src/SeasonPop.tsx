@@ -5,7 +5,7 @@ import { Down, Loader } from './icons'
 import { placeNear, useDismiss } from './popover'
 import { useLoaded } from './useLoaded'
 import { FAILED_MESSAGE } from './errors'
-import { seasonGroups } from './seasonGroups'
+import { seasonEntry, seasonGroups, type SeasonEntry } from './seasonGroups'
 
 const WIDTH = 320
 const MAX_SHARE = 0.55
@@ -49,20 +49,25 @@ function SeasonList({ headId }: { headId: string }) {
               {g.kinds.map((k) => (
                 <div key={k.kind} className="season-pop-kind">
                   <h5 className="season-pop-kind-head">{k.kind}</h5>
-                  <NameList names={k.names} />
+                  <EntryList entries={k.entries} />
                 </div>
               ))}
             </section>
           ))
-        : <NameList names={data.items.map((i) => i.name)} />}
+        : <EntryList entries={data.items.map(seasonEntry)} />}
     </>
   )
 }
 
-function NameList({ names }: { names: string[] }) {
+function EntryList({ entries }: { entries: SeasonEntry[] }) {
   return (
     <ul className="season-pop-list">
-      {names.map((n) => <li key={n}>{n}</li>)}
+      {entries.map((e) => (
+        <li key={e.name}>
+          <span className="season-pop-name">{e.name}</span>
+          {e.varieties.length > 0 && <span className="season-pop-varieties">{e.varieties.join(', ')}</span>}
+        </li>
+      ))}
     </ul>
   )
 }
