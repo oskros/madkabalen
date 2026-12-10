@@ -89,6 +89,9 @@ export function dinnerDay(row: Row, severalPlans: boolean): string | null {
 
 export const isHad = (r: Row) => r.parts.every((p) => p.have_at !== null)
 
+/** What goes on the list if the review ended now: every row the household has not ticked as had. */
+export const toListCount = (rows: Row[]): number => rows.filter((r) => !isHad(r)).length
+
 /** Freezer choices for all plans at once after ticking or unticking several rows, so one plan's choice does not overwrite another. */
 export function freezerChanges(rows: Row[], on: boolean, plans: Plan[], freezable: FreezableByPlan): Map<string, string[]> {
   const out = new Map<string, string[]>()

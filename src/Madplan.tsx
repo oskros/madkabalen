@@ -266,16 +266,21 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       )}
 
       {error && <p className="error">{error}</p>}
-      {view.kind === 'loading' && <p className="hint quiet-load">Henter madplanerne…</p>}
-      {view.kind === 'missing' && <p className="hint gone-page">Madplanen findes ikke længere.</p>}
-      {loaded && open.length === 0 && !busy && view.kind !== 'missing' && (
-        <div className="empty-plan">
+      {view.kind === 'loading' && (
+        <div className="plan-loading quiet-load" role="status">
+          <span className="sr-only">Henter madplanerne…</span>
           <ol className="ghost-week" aria-hidden="true">
             {[0, 1, 2].map((i) => <li key={i}><span /><span /><span /></li>)}
           </ol>
+        </div>
+      )}
+      {view.kind === 'missing' && <p className="hint gone-page">Madplanen findes ikke længere.</p>}
+      {loaded && open.length === 0 && !busy && view.kind !== 'missing' && (
+        <div className="empty-plan">
           <div className="empty-body">
             <Logo className="empty-logo" />
             <p>Ingen middage planlagt.</p>
+            <span className="hint">Vælg aftener, og få forslag til retter.</span>
             <div className="empty-actions">
               <button className="btn primary" onClick={() => setSheet({ create: true })}><Plus />Ny madplan</button>
               <a className="btn" href="#opskrifter"><Book />Find en ret</a>

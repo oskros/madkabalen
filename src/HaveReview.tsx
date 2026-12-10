@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react'
 import './haveReview.css'
 import type { Plan } from './api'
 import {
-  dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT,
+  dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT, toListCount,
   type FreezableByPlan, type ReviewSummary, type Stage,
 } from './haveStages'
 import { Check, Jar, Leaf, Snowflake } from './icons'
@@ -47,7 +47,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
     scrollTop()
   }
   const last = index === stages.length - 1
-  const toList = rows.filter((r) => !isHad(r)).length
+  const toList = toListCount(rows)
   const hadHere = current.rows.filter(isHad).length
   const allHad = hadHere === current.rows.length
   const finish = () => {
@@ -106,7 +106,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
         ))}
       </div>
       <div className="have-footer">
-        <p className="have-count" aria-live="polite">{toList} kommer på listen</p>
+        <p className="have-count" aria-live="polite"><strong key={toList}>{toList}</strong> på listen</p>
         <div className="have-buttons">
           <button type="button" className="btn" onClick={() => (index ? go(index - 1) : onDone())}>Tilbage</button>
           {last

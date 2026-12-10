@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
-import { dinnerDay, freezerChanges, freezerChosen, freezerHave, freezerPlans, haveStages, reviewSummary, stageGroups, stageOf, toggleFreezer } from './haveStages'
+import { dinnerDay, freezerChanges, freezerChosen, freezerHave, freezerPlans, haveStages, reviewSummary, stageGroups, stageOf, toggleFreezer, toListCount } from './haveStages'
 import { buildRows, reconcile, type ListItem, type PlanLine } from './shoppingLists'
 
 const plan = (id: string, freezer: string[] = []): Plan => ({ id, status: 'locked', settings: {} as Plan['settings'], dinners: [], freezer })
@@ -152,5 +152,22 @@ describe('reviewSummary', () => {
       item({ key: 'løg', name: 'Løg' }), item({ key: 'salt', name: 'Salt', have_at: had }),
     ], true)
     expect(reviewSummary(rows, { P: [laks] })).toEqual({ toList: 1, had: 3, thaw: ['laks'] })
+  })
+})
+
+describe('toListCount', () => {
+  it('drops as rows are ticked as had, and a merged row counts once', () => {
+    const had = '2026-12-06T11:00:00Z'
+    const lines = [
+      item({ key: 'løg', name: 'Løg', plan_date: '2026-12-07' }), item({ key: 'løg', name: 'Løg', plan_date: '2026-12-08' }),
+      item({ key: 'mælk', name: 'Mælk', category: 'dairy' }), item({ key: 'ris', name: 'Ris', category: 'grain' }),
+    ]
+    expect(toListCount(buildRows(lines, true))).toBe(3)
+    lines[2].have_at = had
+    expect(toListCount(buildRows(lines, true))).toBe(2)
+    lines[0].have_at = had
+    expect(toListCount(buildRows(lines, true)), 'a row is had only when all its lines are').toBe(2)
+    lines[1].have_at = had
+    expect(toListCount(buildRows(lines, true))).toBe(1)
   })
 })

@@ -55,7 +55,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Empty state | Madplan with no plans | "Ingen middage planlagt." and "Ny madplan" | `plan_slots` | | yes |
+| B1 | Empty state | Madplan with no plans | "Ingen middage planlagt.", "Vælg aftener, og få forslag til retter." and "Ny madplan"; grey placeholder bars only while loading | `plan_slots` | | yes |
 | B2 | Ny madplan: pick evenings | "Ny madplan" or "Ny madplan fra <dato>" | Calendar strip, next free evening preselected, more days on demand, summary "N middage, <range>" | `plans`, `plan_slots` | A skipped evening inside another plan cannot be picked | yes |
 | B3 | Replace a planned evening | In the strip, a day that has a dinner | "Erstat?" with "Behold" and "Erstat"; summary says how many are replaced | `save_plan_dinners p_replace` | MP409, MP422, MP423 refusals | yes |
 | B4 | Konfigurér madplan (new) | Ny madplan, "Konfigurér madplan" | Højst tid (30, 45, 60 min, Ingen grænse), Tilbehør (Efter behov, Hver dag), Kost day counters, Inkluderede ingredienser (max 6) | `plan_candidates`, `ingredient_search` | Diet counters hidden when the family diet already covers them | yes |
@@ -101,7 +101,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | --- | --- | --- | --- | --- | --- | --- |
 | D1 | New items notice | After B12: Lister overview or Indkøb | Banner "N nye varer fra madplanen", "Tjek, hvad I har." and "Se dem" | `list_items.pending` | | yes |
 | D2 | Stages | "Se dem" | Steps "Fra fryseren", "Friske varer", "Holdbare varer" (only those with items), progress "x af y har I" | `haveStages.ts`, `ingredients.category` | An ingredient in the wrong category lands in the wrong step | yes |
-| D3 | Mark had | Tap an item, "Har alt", "Ryd" | Pressed state, count "N kommer på listen" | `list_items.have_at` | | yes |
+| D3 | Mark had | Tap an item, "Har alt", "Ryd" | Pressed state, large running count "N på listen" that drops as items are ticked | `list_items.have_at` | | yes |
 | D4 | Staples pre-ticked | First visit to a stage | Salt, peber, olie, smør, mel, sukker already ticked | `staples.ts` | | yes |
 | D5 | Fra fryseren | Freezer step, tick meat or fish | Plan's "Fra fryseren" line lists it; "Natten over" in the recipe; thaw reminder | `plans.freezer` | Rekeyed ingredients (AGENTS.md) drop the mark | yes |
 | D6 | Finish | Last step, "Tilføj N til listen" or "Færdig" | "Listen er klar" with two count tiles ("N på listen", "N havde I") and "Tø ... op aftenen før" | | | yes |
