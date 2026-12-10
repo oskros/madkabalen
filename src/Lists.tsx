@@ -334,7 +334,7 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
           onPick={(target) => {
             const patches = actions.merge(sheet.family.rows, target)
             setSheet(null)
-            showToast({ text: `Køber ${target.name.toLocaleLowerCase('da-DK')}.`, undo: () => actions.unmerge(patches.map((p) => p.id)), names: [], parts: [] })
+            showToast({ text: `Køber ${target.name}.`, undo: () => actions.unmerge(patches.map((p) => p.id)), names: [], parts: [] })
           }}
         />
       )}

@@ -103,9 +103,9 @@ describe('converse on Lister', () => {
     const out = await converse(base(db, client, where({ listId: 'l1' }, { listName: 'Indkøb' }), 'Sæt ting til tacos på'))
     expect(out.reply).toBe('Tilføjet tortillas.')
     expect(out.changes).toEqual([])
-    expect(out.extras).toEqual([{ kind: 'list', op: 'add', list_id: 'l1', list: 'Indkøb', ids: ['new-1'], names: ['Tortillas'] }])
+    expect(out.extras).toEqual([{ kind: 'list', op: 'add', list_id: 'l1', list: 'Indkøb', ids: ['new-1'], names: ['tortillas'] }])
     const insert = calls.find((c) => c.op === 'insert')!
-    expect(insert.payload).toEqual([{ list_id: 'l1', name: 'Tortillas', qty: 8, unit: 'stk', amount_text: null }])
+    expect(insert.payload).toEqual([{ list_id: 'l1', name: 'tortillas', qty: 8, unit: 'stk', amount_text: null }])
     expect(tables.list_items).toHaveLength(2)
     const first = (params[0].messages as { content: { text: string }[] }[])[0].content[0].text
     expect(first).toContain('Brugeren er på fanen Lister, åben liste: Indkøb.')

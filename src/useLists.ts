@@ -8,7 +8,6 @@ import type { Item } from './grocery'
 import { applyBroadcast, applyChange, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
 import { DbError, userMessage } from './errors'
-import { capitalise } from './text'
 import { isReady } from './plans'
 import { dinnerDates } from './planFeed'
 import { today as todayIn } from './dates'
@@ -234,7 +233,7 @@ export function useLists(householdId: string, userId: string) {
       const shop = getShopCatalog()
       const parsed = readTyped(text, shop, amounts)
       if (!parsed.name) return null
-      const name = picked ? capitalise(picked.name) : parsed.name
+      const name = picked ? picked.name : parsed.name
       const isPrivate = data.lists.find((l) => l.id === listId)?.private ?? false
       const { key, category } = placeOf(name, picked, shop, learned, isPrivate, history)
       const row: ListItem = {

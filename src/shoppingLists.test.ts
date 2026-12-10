@@ -7,15 +7,17 @@ const item = listItem
 
 describe('parseInput', () => {
   it.each([
-    ['2 l mælk', { name: 'Mælk', qty: 2, unit: 'l' }],
-    ['mælk 2 l', { name: 'Mælk', qty: 2, unit: 'l' }],
-    ['500 g hakket oksekød', { name: 'Hakket oksekød', qty: 500, unit: 'g' }],
-    ['1,5 kg kartofler', { name: 'Kartofler', qty: 1.5, unit: 'kg' }],
-    ['3 avocadoer', { name: 'Avocadoer', qty: 3, unit: null }],
-    ['agurk x2', { name: 'Agurk', qty: 2, unit: null }],
-    ['opvasketabs', { name: 'Opvasketabs', qty: null, unit: null }],
-    ['skruer 4x40', { name: 'Skruer 4x40', qty: null, unit: null }],
-    ['½ l fløde', { name: 'Fløde', qty: 0.5, unit: 'l' }],
+    ['2 l mælk', { name: 'mælk', qty: 2, unit: 'l' }],
+    ['mælk 2 l', { name: 'mælk', qty: 2, unit: 'l' }],
+    ['500 g hakket oksekød', { name: 'hakket oksekød', qty: 500, unit: 'g' }],
+    ['1,5 kg kartofler', { name: 'kartofler', qty: 1.5, unit: 'kg' }],
+    ['3 avocadoer', { name: 'avocadoer', qty: 3, unit: null }],
+    ['agurk x2', { name: 'agurk', qty: 2, unit: null }],
+    ['opvasketabs', { name: 'opvasketabs', qty: null, unit: null }],
+    ['skruer 4x40', { name: 'skruer 4x40', qty: null, unit: null }],
+    ['½ l fløde', { name: 'fløde', qty: 0.5, unit: 'l' }],
+    ['2 l Mælk', { name: 'Mælk', qty: 2, unit: 'l' }],
+    ['Nutella', { name: 'Nutella', qty: null, unit: null }],
   ])('%s', (text, want) => {
     expect(parseInput(text)).toEqual(want)
   })
@@ -139,7 +141,7 @@ describe('planLines', () => {
   const week = (lines: Line[]) => planLines('P', buildList(lines, 4, new Map([['a', 1], ['b', 5], ['c', 2]])), dishOf, dateOf, '2026-12-07')
   it('makes one line per ingredient for the week, labelled with its days and dishes', () => {
     const [l] = week([line('a', 0, '2 løg', 'løg'), line('b', 0, '1 løg', 'løg')])
-    expect(l).toMatchObject({ plan_date: '2026-12-07', key: 'løg', name: 'Løg', qty: 3, unit: null, amount_text: null, note: 'man 7. og fre 11.: Paneret torsk, Grønne deller' })
+    expect(l).toMatchObject({ plan_date: '2026-12-07', key: 'løg', name: 'løg', qty: 3, unit: null, amount_text: null, note: 'man 7. og fre 11.: Paneret torsk, Grønne deller' })
   })
   it('buys a spoonful of dill and a few stems as part of one bundle', () => {
     const [dill] = week([line('a', 0, '1 spsk hakket dild', 'dild'), line('b', 0, '4 stilke dild', 'dild')])
@@ -177,7 +179,7 @@ describe('families', () => {
   it('puts two varieties of one kind under a heading and leaves a lone variety as a plain row', () => {
     const b = blocks(buildRows([cherry(), beef(), onion(), item({ name: 'Agurk', key: 'agurk', category: 'vegetable' })], true))
     expect(b.map((x) => (x.kind === 'row' ? x.row.name : `${x.label}: ${x.rows.map((r) => r.name).join(', ')}`)))
-      .toEqual(['Agurk', 'Rødløg', 'Tomater: Bøftomater, Cherrytomater'])
+      .toEqual(['Agurk', 'Rødløg', 'tomater: Bøftomater, Cherrytomater'])
   })
 
   it('buys the other varieties as the one picked, showing each part', () => {
@@ -189,9 +191,9 @@ describe('families', () => {
     const merged = buildRows(items.map((i) => ({ ...i, ...patches.find((p) => p.id === i.id)?.patch })), true)
     expect(merged).toHaveLength(1)
     expect(merged[0].name).toBe('Cherrytomater')
-    expect(partsText(merged[0].parts, label)).toBe('250 g (dag 2) + 2 bøftomater (dag 4)')
+    expect(partsText(merged[0].parts, label)).toBe('250 g (dag 2) + 2 Bøftomater (dag 4)')
     expect(rowTotal(merged[0])).toBe('ca. 750 g')
-    expect(blocks(merged)[0]).toMatchObject({ kind: 'family', label: 'Tomater' })
+    expect(blocks(merged)[0]).toMatchObject({ kind: 'family', label: 'tomater' })
   })
 
   it('counts pieces of the variety picked when it is bought by the piece', () => {

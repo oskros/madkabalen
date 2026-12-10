@@ -10,7 +10,7 @@ import { NAME_MAX } from './limits'
 
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
   return (
-    <Sheet onClose={onClose} label={`Køb én slags ${block.label.toLocaleLowerCase('da-DK')}`} title="Køb én slags">
+    <Sheet onClose={onClose} label={`Køb én slags ${block.label}`} title="Køb én slags">
       <p className="hint">Resten lægges sammen med den valgte.</p>
       <ul className="merge-pick">
         {block.rows.map((r) => (

@@ -28,7 +28,7 @@ describe('tier', () => {
 describe('rank', () => {
   it('drops catalog names that only match through an alias (sødm gave Yoghurt)', () => {
     const got = rank('sødm', [], ['yoghurt', 'sødmælk'])
-    expect(got.map((k) => k.name)).toEqual(['Sødmælk'])
+    expect(got.map((k) => k.name)).toEqual(['sødmælk'])
   })
   it('puts prefix matches before word starts, then by how often and how lately it was bought', () => {
     const known = summarise([

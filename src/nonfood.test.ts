@@ -34,7 +34,7 @@ describe('shop items in suggestions', () => {
 
   it('finds an item through its alias and carries its category to the hit', () => {
     const { hits } = matches('wc', [], CATALOG, false, 8, SHOP)
-    expect(hits[0]).toMatchObject({ key: 'toiletpapir', name: 'Toiletpapir', category: 'household' })
+    expect(hits[0]).toMatchObject({ key: 'toiletpapir', name: 'toiletpapir', category: 'household' })
   })
 
   it('lets the shop catalogue file an ingredient that is also a drink', () => {
@@ -63,8 +63,8 @@ describe('reading a typed name', () => {
   })
 
   it('keeps the size in "bleer str 4" instead of reading it as four packs', () => {
-    expect(readTyped('bleer str 4', SHOP, true)).toEqual({ name: 'Bleer str 4', qty: null, unit: null })
-    expect(readTyped('2 køkkenruller', SHOP, true)).toEqual({ name: 'Køkkenruller', qty: 2, unit: null })
+    expect(readTyped('bleer str 4', SHOP, true)).toEqual({ name: 'bleer str 4', qty: null, unit: null })
+    expect(readTyped('2 køkkenruller', SHOP, true)).toEqual({ name: 'køkkenruller', qty: 2, unit: null })
   })
 })
 

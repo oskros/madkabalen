@@ -1,6 +1,5 @@
 import { factsOf, substituteMembers } from './shopFacts'
 import { listKeyOf } from '../supabase/functions/_shared/listKey'
-import { capitalise } from './text'
 import { HOUR_MS } from './dates'
 import { parseInput, UNFILED } from './shoppingLists'
 
@@ -52,13 +51,13 @@ export function summarise(past: Past[]): Known[] {
     if (!key) continue
     let k = byKey.get(key)
     if (!k) {
-      k = { key, name: capitalise(p.name), category: p.category, family: p.family, count: 0, last: '', amounts: [] }
+      k = { key, name: p.name, category: p.category, family: p.family, count: 0, last: '', amounts: [] }
       byKey.set(key, k)
     }
     k.count++
     if (p.created_at > k.last) {
       k.last = p.created_at
-      k.name = capitalise(p.name)
+      k.name = p.name
       k.category = p.category
     }
     k.family ??= p.family
@@ -92,7 +91,7 @@ export function amountVariants(k: Known, max = 2): Hit[] {
 
 export const asHit = (k: Pick<Known, 'key' | 'name' | 'category'>): Hit => ({ id: k.key, key: k.key, name: k.name, category: k.category, qty: null, unit: null })
 
-export const knownName = (name: string, family: string | null = null): Known => ({ key: fold(name), name: capitalise(name), category: 'other', family, count: 0, last: '', amounts: [] })
+export const knownName = (name: string, family: string | null = null): Known => ({ key: fold(name), name, category: 'other', family, count: 0, last: '', amounts: [] })
 
 const shopIndexCache = new WeakMap<ShopItem[], Map<string, ShopItem>>()
 function shopIndex(shop: ShopItem[]): Map<string, ShopItem> {
@@ -111,7 +110,7 @@ export const shopItemOf = (text: string, shop: ShopItem[]): ShopItem | null => s
 /** A whole name that is a shop alias keeps its number: in "bleer str 4" the 4 is a size, not four packs. */
 export function readTyped(text: string, shop: ShopItem[], amounts: boolean): { name: string; qty: number | null; unit: string | null } {
   if (amounts && !shopItemOf(text, shop)) return parseInput(text)
-  return { name: capitalise(text.trim().replace(/\s+/g, ' ')), qty: null, unit: null }
+  return { name: text.trim().replace(/\s+/g, ' '), qty: null, unit: null }
 }
 
 /** Categories a household chose by hand, by list key; `mine` holds a person's choices for their private lists. */
@@ -233,7 +232,7 @@ export function related(best: Known, known: Known[], catalog: Entry[], past: Pas
   const all = new Map<string, Known>()
   for (const k of known) all.set(k.key, k)
   for (const k of prepare(catalog).list) if (!all.has(k.key)) all.set(k.key, k)
-  const pick = (key: string): Known => all.get(key) ?? { key, name: capitalise(key), category: 'other', family: null, count: 0, last: '', amounts: [] }
+  const pick = (key: string): Known => all.get(key) ?? { key, name: key, category: 'other', family: null, count: 0, last: '', amounts: [] }
   const byUse = (a: Known, b: Known) => b.count - a.count || a.name.localeCompare(b.name, 'da')
 
   const kin: Known[] = []
