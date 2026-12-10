@@ -1,7 +1,7 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
-import { addSides, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, settingsRepairs } from './planner'
+import { addSides, emptyDinner, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, settingsRepairs, seasonMonth, PROTEIN_PER_WEEK } from './planner'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText, withoutRetired } from './retired'
 import type { Pools, Recipe } from './types'
 
@@ -400,5 +400,62 @@ describe('switching on a side every day', () => {
     const plan = fillPlan(emptyDinners(2), { mains, veg: [], sides: [] }, after)
     const next = addSides(plan, [1, 2], { mains, veg: [], sides }, after, new Set(), [], (day) => day === 1)
     expect(next.map((d) => Boolean(d.side))).toEqual([false, true])
+  })
+})
+
+describe('variety', () => {
+  const kept = (day: number, main: Recipe, side: Recipe | null = null) => ({ day, date: fromDayNo(day), main, side, kept: true })
+  const pick = (dinners: ReturnType<typeof kept>[], day: number, pools: Pools, s = settings) =>
+    fillPlan([...dinners, emptyDinner(day)], pools, { ...s, days: dinners.length + 1 }).find((d) => d.day === day)!.main?.id
+
+  it('weighs a second salmon dinner like a second cod dinner', () => {
+    const before = [kept(1, r({ proteins: ['laks'], heroes: ['dild'] })), kept(2, r({ proteins: ['torsk'], heroes: ['torsk', 'porre'] }))]
+    const salmon = r({ id: 'salmon', proteins: ['laks'] })
+    const cod = r({ id: 'cod', proteins: ['torsk'], heroes: ['torsk'] })
+    const dill = r({ id: 'dill', heroes: ['dild', 'kartoffel'] })
+    expect(pick(before, 5, { mains: [salmon, cod, dill], veg: [], sides: [] })).toBe('dill')
+    expect(pick(before, 5, { mains: [salmon, cod], veg: [], sides: [] })).toBe('salmon')
+    expect(pick(before, 5, { mains: [cod, salmon], veg: [], sides: [] })).toBe('cod')
+  })
+
+  it('counts meat in a side', () => {
+    const before = [kept(1, r({ heroes: ['ris'] }), r({ id: 'bacon-side', proteins: ['bacon'] }))]
+    const bacon = r({ id: 'bacon', proteins: ['bacon'] })
+    const rice = r({ id: 'rice', heroes: ['ris'] })
+    expect(pick(before, 4, { mains: [bacon, rice], veg: [], sides: [] })).toBe('rice')
+  })
+
+  it('never serves the same main protein two evenings running when another fits', () => {
+    const before = [kept(1, r({ main_protein: 'fish' }))]
+    const pools = { mains: [r({ id: 'fish', main_protein: 'fish' }), r({ id: 'pork', main_protein: 'pork' })], veg: [], sides: [] }
+    expect(pick(before, 2, pools)).toBe('pork')
+  })
+
+  it(`serves at most ${PROTEIN_PER_WEEK} mains of one protein in a week when another fits`, () => {
+    const before = [kept(1, r({ main_protein: 'pork' })), kept(3, r({ main_protein: 'pork' }))]
+    const pools = { mains: [r({ id: 'pork', main_protein: 'pork' }), r({ id: 'fish', main_protein: 'fish' })], veg: [], sides: [] }
+    expect(pick(before, 5, pools)).toBe('fish')
+    expect(pick(before, 10, pools)).toBe('pork')
+  })
+
+  it('repeats a protein rather than leave the evening empty', () => {
+    const before = [kept(1, r({ main_protein: 'fish' }))]
+    expect(pick(before, 2, { mains: [r({ id: 'fish', main_protein: 'fish' })], veg: [], sides: [] })).toBe('fish')
+  })
+
+  it('lets a fish evening follow fish', () => {
+    const fish = (p: Partial<Recipe>) => r({ main_protein: 'fish', is_pescetarian: true, ...p })
+    const before = [kept(1, fish({ heroes: ['dild', 'fennikel'] }))]
+    const pools = { mains: [], veg: [], pesc: [fish({ id: 'alike', heroes: ['dild', 'fennikel'] }), fish({ id: 'other', heroes: ['porre'] })], sides: [] }
+    expect(pick(before, 2, pools, { ...settings, pescDays: 2 })).toBe('other')
+  })
+})
+
+describe('seasonMonth', () => {
+  it('takes the month most evenings fall in, the earlier on a tie', () => {
+    expect(seasonMonth(['2026-12-30', '2026-12-31', '2027-01-01'])).toBe(12)
+    expect(seasonMonth(['2027-01-01', '2026-12-31', '2027-01-02'])).toBe(1)
+    expect(seasonMonth(['2027-01-01', '2026-12-31'])).toBe(12)
+    expect(seasonMonth(['2027-03-15'])).toBe(3)
   })
 })
