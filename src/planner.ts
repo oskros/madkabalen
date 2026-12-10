@@ -1,10 +1,10 @@
-import { dietDays, dinnerDiet, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/chat/diet'
+import { dietDays, dinnerDiet, fitsDiet, sideFits, spreadDays, type Diet } from '../supabase/functions/_shared/diet'
 import { DAY_LIMITS, type DayLimit, type Pools, type Recipe, type PlanSettings, type Dinner } from './types'
 import { retiredParts } from './retired'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
-import { dinnerRecipeIds } from './plans'
 import { covered, needsSide, pairs, sideSuits } from '../supabase/functions/_shared/pairing'
+import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 
 export function dishDiet(r: Pick<Recipe, 'is_vegan' | 'is_vegetarian' | 'is_pescetarian'>) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -24,16 +24,7 @@ export function limitsFor(dinners: Dinner[], limits: Record<string, number>): Re
   return Object.fromEntries(dinners.filter((s) => limits[s.date]).map((s) => [s.date, limits[s.date]]))
 }
 
-/** Season follows the evenings being planned: the month most of them fall in, the earlier one on a tie. */
-export function seasonMonth(dates: string[]): number {
-  const n = new Map<string, number>()
-  for (const d of [...dates].sort()) n.set(d.slice(0, 7), (n.get(d.slice(0, 7)) ?? 0) + 1)
-  let best = ''
-  for (const [month, k] of n) if (!best || k > n.get(best)!) best = month
-  return Number(best.slice(5, 7))
-}
-
-const inTime = (r: Recipe, limit: DayLimit) => limit === null || totalMinutes(r) <= limit
+const inTime = (r: Recipe, limit: DayLimit) => fitsTime(r.active_minutes, r.passive_minutes, limit)
 
 const counts = (settings: PlanSettings) => ({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 })
 
@@ -121,13 +112,14 @@ function poolFor(pools: Pools, diet: Diet | undefined): Recipe[] {
 
 /**
  * A dish cooked recently (`skip`) comes back only when nothing else fits; `keep` is never picked. When nothing fits the
- * evening's time limit, the quickest dish that fits everything else.
+ * evening's time limit, the quickest dish that fits everything else, a recent one last of all.
  */
 function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | undefined, skip: Set<string>, limit: DayLimit, keep = new Set<string>()): Recipe | null {
   const pool = poolFor(pools, diet)
   const hit = pickFrom(pool, day, dinners, diet, skip, limit) ?? pickFrom(pool, day, dinners, diet, keep, limit)
   if (hit || limit === null) return hit
-  return pickFrom([...pool].sort((a, b) => totalMinutes(a) - totalMinutes(b)), day, dinners, diet, skip, null)
+  const quickest = [...pool].sort((a, b) => totalMinutes(a) - totalMinutes(b))
+  return pickFrom(quickest, day, dinners, diet, skip, null) ?? pickFrom(quickest, day, dinners, diet, keep, null)
 }
 
 /** `gap`: only a side covering something the main lacks. `any`: the best fitting side even when it covers nothing. */

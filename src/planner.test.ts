@@ -1,7 +1,8 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
-import { dietDays, clampDiet, spreadDays } from '../supabase/functions/chat/diet'
-import { addSides, emptyDinner, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, settingsRepairs, seasonMonth, PROTEIN_PER_WEEK } from './planner'
+import { dietDays, clampDiet, spreadDays } from '../supabase/functions/_shared/diet'
+import { addSides, emptyDinner, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, settingsRepairs, PROTEIN_PER_WEEK } from './planner'
+import { seasonMonth } from '../supabase/functions/_shared/planning'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText, withoutRetired } from './retired'
 import type { Pools, Recipe } from './types'
 
@@ -69,6 +70,16 @@ describe('fillPlan', () => {
     const pools = { mains: [recent, fresh], veg: [], sides: [] }
     expect(fillPlan(emptyDinners(1), pools, { ...settings, days: 1 }, new Set(['recent']))[0].main?.id).toBe('fresh')
     expect(fillPlan(emptyDinners(2), pools, { ...settings, days: 2 }, new Set(['recent'])).map((s) => s.main?.id)).toEqual(['fresh', 'recent'])
+  })
+
+  it('leaves an evening empty only when no dish fits, not even a recent one over the time limit', () => {
+    const slow = r({ id: 'slow', active_minutes: 60 })
+    const pools = { mains: [slow], veg: [], sides: [] }
+    const limited = { ...settings, days: 1, limits: { [fromDayNo(1)]: 30 } }
+    expect(fillPlan(emptyDinners(1), pools, limited, new Set())[0].main?.id).toBe('slow')
+    expect(fillPlan(emptyDinners(1), pools, limited, new Set(['slow']))[0].main?.id).toBe('slow')
+    const planned = fillPlan(emptyDinners(1), pools, limited, new Set())
+    expect(reshuffleDay(planned, 1, pools, limited, new Set(['slow']))[0].main).toBeNull()
   })
 
   it('never swaps a main for itself, even when it is all that fits', () => {

@@ -226,7 +226,7 @@ export async function openSettings(sheet: Locator) {
   if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
 }
 
-export async function setDiet(scope: Locator, label: 'Vegetardage' | 'Veganske dage' | 'Pescetardage', n: number) {
+export async function setDiet(scope: Locator, label: 'Vegetardage' | 'Veganske dage' | 'Fiskedage', n: number) {
   const value = scope.locator(`output[aria-label="${label}"]`)
   for (let guard = 0; guard < 30; guard++) {
     const now = Number(await value.textContent())
@@ -262,7 +262,7 @@ export async function fillSettings(scope: Locator, p: Omit<NewPlan, 'dates' | 's
   if (p.sides) await chip(scope, p.sides).click()
   if (p.vegDays !== undefined) await setDiet(scope, 'Vegetardage', p.vegDays)
   if (p.veganDays !== undefined) await setDiet(scope, 'Veganske dage', p.veganDays)
-  if (p.pescDays !== undefined) await setDiet(scope, 'Pescetardage', p.pescDays)
+  if (p.pescDays !== undefined) await setDiet(scope, 'Fiskedage', p.pescDays)
   for (const q of p.include ?? []) await includeIngredient(scope, q)
 }
 

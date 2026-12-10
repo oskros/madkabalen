@@ -1,4 +1,5 @@
-import { dietDays, dinnerDiet, sideFits, type Diet, type DietCounts, type DishDiet } from './diet.ts'
+import { DIET_LABEL, dietDays, dinnerDiet, sideFits, type Diet, type DietCounts, type DishDiet } from '../_shared/diet.ts'
+import { dinnerRecipeIds, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
 import { addDays, dateLabel as dayLabel, MONTHS_SHORT } from '../_shared/dates.ts'
 import { listText } from '../_shared/text.ts'
 import { condimentSuits, sideSuits, type Pairing } from '../_shared/pairing.ts'
@@ -88,7 +89,7 @@ export function suits(main: Dish, dish: Pick<Dish, 'pairing'>, kind: Pairs): boo
   return !dish.pairing || condimentSuits({ pairing: main.pairing, main_protein: main.mainProtein, is_vegetarian: main.vegetarian }, dish.pairing)
 }
 
-export const dietWord = (d: Dish): string | null => (d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : null)
+export const dietWord = (d: Dish): string | null => (d.vegan ? DIET_LABEL.vegan : d.vegetarian ? DIET_LABEL.veg : d.pescetarian ? DIET_LABEL.pesc : null)
 
 /** A search hit for the model: id | navn | kilde | tid | kost | [type |] proteiner. */
 export const recipeLine = (d: Dish, type?: string): string =>
@@ -100,17 +101,8 @@ const MAX_MINUTES = 600
 export const cleanMaxMinutes = (x: unknown): number | null =>
   Number.isInteger(x) && (x as number) >= MIN_MINUTES ? Math.min(x as number, MAX_MINUTES) : null
 
-/** plan_candidates refuses longer exclude lists. */
-export const EXCLUDE_MAX = 200
-/** A side dish cooks while the main does, so it may take as long as a quick main. */
-export const SIDE_MAX_MINUTES = 45
-/** The ingredient RPCs accept words of this length. */
-export const WORD_MIN = 2
-export const WORD_MAX = 40
 /** browse_recipes returns at most this many rows per call. */
 export const BROWSE_MAX = 60
-/** Dinners this many days around a plan count for variety. */
-export const NEIGHBOUR_DAYS = 7
 
 export function cleanWords(xs: unknown, max: number): string[] {
   if (!Array.isArray(xs)) return []
@@ -139,9 +131,6 @@ export function withoutOffSources<T extends { host: string | null }>(dishes: T[]
 
 export const rowIds = (rows: { main_id: string | null; side_id: string | null }[]) => rows.flatMap((r) => [r.main_id, r.side_id]).filter((x): x is string => Boolean(x))
 
-export function dinnerRecipeIds(dinners: Dinner[]): Set<string> {
-  return new Set(dinners.flatMap((d) => [d.main?.id, d.side?.id]).filter((x): x is string => Boolean(x)))
-}
 
 export type DayRef = { text: string; dates: string[] }
 
@@ -221,12 +210,12 @@ export function replaceDish(dinners: Dinner[], input: unknown, found: Map<string
     if (!sideFits(dishDiet(day.main), dishDiet(hit.dish), diet)) {
       if (diet === 'vegan') return 'Middagen er vegansk, så tilbehøret skal også være vegansk.'
       if (day.main.vegetarian) return 'Hovedretten er vegetarisk, så tilbehøret skal også være vegetarisk.'
-      return 'Middagen er pescetarisk, så tilbehøret må ikke have kød.'
+      return 'Middagen er en fiskemiddag, så tilbehøret må ikke have kød.'
     }
   }
   const current = part === 'main' ? day.main : day.side
   if (current?.id === hit.dish.id) return null
-  if (dinnerRecipeIds(dinners).has(hit.dish.id)) return 'Retten er allerede på planen.'
+  if (dinnerRecipeIds(dinners).includes(hit.dish.id)) return 'Retten er allerede på planen.'
   if (part === 'main') {
     day.main = hit.dish
     day.side = null
@@ -262,7 +251,7 @@ export function planSummary(dinners: Dinner[], original: Dinner[], need?: DietCo
   const veg = mains.filter((m) => m.vegetarian).length
   const vegan = mains.filter((m) => m.vegan).length
   const pesc = mains.filter((m) => m.pescetarian).length
-  lines.push(`Optælling af hovedretter i hele planen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}. Pescetar: ${pesc}.`)
+  lines.push(`Optælling af hovedretter i hele planen: kilder: ${hostText || 'ingen'}. Vegetar: ${veg}. Vegansk: ${vegan}. Fisk: ${pesc}.`)
   if (need) lines.push(dietNeed(need, { veg, vegan, pesc }))
   return lines.join('\n')
 }
@@ -271,7 +260,7 @@ export function dietNeed(need: DietCounts, have: { veg: number; vegan: number; p
   const parts: string[] = []
   if (need.veganDays) parts.push(`vegansk mindst ${need.veganDays}, har ${have.vegan}`)
   if (need.vegDays || need.veganDays) parts.push(`vegetar (veganske tæller med) mindst ${need.vegDays + need.veganDays}, har ${have.veg}`)
-  if (need.pescDays) parts.push(`pescetar mindst ${need.pescDays}, har ${have.pesc}`)
+  if (need.pescDays) parts.push(`${DIET_LABEL.pesc} mindst ${need.pescDays}, har ${have.pesc}`)
   return parts.length ? `Kostkrav for planen (antal middage i planen, ikke bestemte datoer): ${parts.join('; ')}.` : 'Kostkrav for planen: ingen.'
 }
 

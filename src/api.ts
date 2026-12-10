@@ -10,10 +10,11 @@ import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, type RecipeSource } from './sourceCache'
 import type { ReviewRow } from './reviewRules'
 import type { Condiment } from '../supabase/functions/_shared/pairing'
-import { addDays, dayNo } from './dates'
+import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
-import { currentConversation, EXCLUDE_MAX, isPlanChange, rowIds, SIDE_MAX_MINUTES, WORD_MAX, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
+import { currentConversation, isPlanChange, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
+import { candidateArgs, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
 
 export type { Budget }
 export { isPlanChange }
@@ -230,44 +231,12 @@ export async function markRatingsSeen(dates: string[]) {
   check(await supabase.from('rating_prompt_seen').upsert(dates.map((date) => ({ date })), { onConflict: 'user_id,household_id,date', ignoreDuplicates: true }))
 }
 
-type CandidateQuery = {
-  mealType?: 'main' | 'side'
-  maxMinutes?: number | null
-  vegetarian?: boolean
-  vegan?: boolean
-  pescetarian?: boolean
-  avoid?: string[]
-  dish?: string[]
-  include?: string[]
-  keywords?: string[]
-  exclude?: string[]
-  require?: string
-  limit?: number
-  month?: number
-}
-
 async function candidates(q: CandidateQuery): Promise<Recipe[]> {
-  return check(
-    await supabase.rpc('plan_candidates', {
-      p_meal_type: q.mealType ?? 'main',
-      p_max_minutes: q.maxMinutes ?? null,
-      p_vegetarian: q.vegetarian ?? false,
-      p_vegan: q.vegan ?? false,
-      p_avoid: q.avoid?.length ? q.avoid : null,
-      p_dish: q.dish?.length ? q.dish : null,
-      p_include: q.include?.length ? q.include : null,
-      p_keywords: q.keywords?.length ? q.keywords : null,
-      p_exclude: (q.exclude ?? []).slice(-EXCLUDE_MAX),
-      p_month: q.month ?? new Date().getMonth() + 1,
-      p_limit: q.limit ?? 150,
-      p_require: q.require ?? null,
-      p_pescetarian: q.pescetarian ?? false,
-    }),
-  ) as Recipe[]
+  return check(await supabase.rpc('plan_candidates', candidateArgs(q))) as Recipe[]
 }
 
 /** Every main any evening may take. */
-export async function loadPools(settings: PlanSettings, exclude: string[] = [], month?: number): Promise<Pools> {
+export async function loadPools(settings: PlanSettings, exclude: string[], month: number): Promise<Pools> {
   const { avoid, include, days, vegDays, veganDays, pescDays } = settings
   const set = Object.values(settings.limits ?? {})
   const maxMinutes = set.length > 0 && set.length >= days ? Math.max(...set) : null
@@ -276,27 +245,29 @@ export async function loadPools(settings: PlanSettings, exclude: string[] = [], 
     vegetarian: vegDays + veganDays >= days,
     pescetarian: pescDays >= days,
   }
+  const base = { avoid, exclude, month }
+  const sides = { ...base, mealType: 'side' as const, maxMinutes: SIDE_MAX_MINUTES }
   const none = Promise.resolve([] as Recipe[])
-  const [mains, veg, vegan, pesc, sides, ...required] = await Promise.all([
-    candidates({ maxMinutes, avoid, include, exclude, month }),
-    vegDays > 0 ? candidates({ maxMinutes, avoid, include, vegetarian: true, exclude, month, limit: 80 }) : none,
-    veganDays > 0 ? candidates({ maxMinutes, avoid, include, vegan: true, exclude, month, limit: 60 }) : none,
-    pescDays > 0 ? candidates({ maxMinutes, avoid, include, pescetarian: true, exclude, month, limit: 60 }) : none,
-    candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, include, exclude, month, limit: 100 }),
+  const [mains, veg, vegan, pesc, sidePool, ...required] = await Promise.all([
+    candidates({ ...base, maxMinutes, include }),
+    vegDays > 0 ? candidates({ ...base, maxMinutes, include, vegetarian: true, limit: POOL_LIMITS.veg }) : none,
+    veganDays > 0 ? candidates({ ...base, maxMinutes, include, vegan: true, limit: POOL_LIMITS.vegan }) : none,
+    pescDays > 0 ? candidates({ ...base, maxMinutes, include, pescetarian: true, limit: POOL_LIMITS.pesc }) : none,
+    candidates({ ...sides, include, limit: POOL_LIMITS.sides }),
     ...include.flatMap((name) => [
-      candidates({ maxMinutes, avoid, ...allDiet, require: name, exclude, month, limit: 40 }),
-      candidates({ mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, avoid, require: name, exclude, month, limit: 20 }),
+      candidates({ ...base, maxMinutes, ...allDiet, require: name, limit: POOL_LIMITS.includeMains }),
+      candidates({ ...sides, require: name, limit: POOL_LIMITS.includeSides }),
     ]),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
-  return { mains, veg, vegan, pesc, sides, include: byIngredient }
+  return { mains, veg, vegan, pesc, sides: sidePool, include: byIngredient }
 }
 
 export async function pairingCondiments(avoid: string[] = []): Promise<Condiment[]> {
   return check(await supabase.rpc('pairing_condiments', { p_avoid: avoid.length ? avoid : null })) as Condiment[]
 }
 
-export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes })
+export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes, month: seasonMonth([today()]) })
 
 export type HouseholdRating = { recipe_id: string; meal_type: string | null; rating: number; updated_at: string }
 

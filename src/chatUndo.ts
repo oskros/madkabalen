@@ -1,5 +1,5 @@
 import type { Dinner } from './types'
-import { dinnerRecipeIds } from './plans'
+import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 
 export type UndoChange = { part: 'main' | 'side'; recipe_id: string; from_id?: string | null }
 

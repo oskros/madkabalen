@@ -46,7 +46,7 @@ test('B2 B4 the new plan sheet picks evenings and shows every setting', async ({
   await expect(limits.getByRole('button')).toHaveCount(3)
   for (const d of [today, addDays(today, 1), addDays(today, 2)]) await expect(limits.getByRole('button', { name: new RegExp(`^${dateLabel(d)}: `) })).toBeVisible()
   for (const name of ['Efter behov', 'Hver dag']) await expect(chip(sheet, name)).toBeVisible()
-  for (const label of ['Vegetardage', 'Veganske dage', 'Pescetardage']) await expect(sheet.locator(`output[aria-label="${label}"]`)).toHaveText('0')
+  for (const label of ['Vegetardage', 'Veganske dage', 'Fiskedage']) await expect(sheet.locator(`output[aria-label="${label}"]`)).toHaveText('0')
   await sheet.getByRole('button', { name: 'Flere vegetardage' }).click()
   await sheet.getByRole('button', { name: 'Flere vegetardage' }).click()
   await sheet.getByRole('button', { name: 'Flere veganske dage' }).click()

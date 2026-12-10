@@ -83,7 +83,7 @@ describe('replaceDish', () => {
     const week = plan()
     week[1].main = { ...dish('b', 'skagenfood.dk'), pescetarian: true }
     const meatSide = new Map<string, Found>([['s3', { dish: dish('s3', 'nemlig.com'), part: 'side' }]])
-    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, meatSide, { vegDays: 0, veganDays: 0, pescDays: 1 })).toContain('pescetarisk')
+    expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, meatSide, { vegDays: 0, veganDays: 0, pescDays: 1 })).toContain('fiskemiddag')
     expect(replaceDish(week, { date: '2026-12-09', part: 'side', recipe_id: 's3' }, meatSide, { vegDays: 0, veganDays: 0, pescDays: 0 })).toBeNull()
   })
   it('replaces a side only', () => {
@@ -132,7 +132,7 @@ describe('planSummary', () => {
   })
   it('states diet needs as counts of dinners in the plan, not fixed dates', () => {
     const text = planSummary(plan(), plan(), { vegDays: 2, veganDays: 0, pescDays: 1 })
-    expect(text).toContain('Kostkrav for planen (antal middage i planen, ikke bestemte datoer): vegetar (veganske tæller med) mindst 2, har 0; pescetar mindst 1, har 0.')
+    expect(text).toContain('Kostkrav for planen (antal middage i planen, ikke bestemte datoer): vegetar (veganske tæller med) mindst 2, har 0; fisk mindst 1, har 0.')
     expect(text).not.toMatch(/skal være/)
   })
 })

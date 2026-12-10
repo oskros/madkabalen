@@ -1,5 +1,6 @@
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
-import { CHAT_HISTORY_MAX, currentConversation, NEIGHBOUR_DAYS, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
+import { NEIGHBOUR_DAYS } from '../_shared/planning.ts'
+import { CHAT_HISTORY_MAX, currentConversation, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
 import { converse, NEIGHBOURS_MAX, persist, SLOTS_MAX, type Converse, type Neighbour, type DinnerRow } from './agent.ts'
 import type { Db } from './apptools.ts'
 import { budgetFrom, DINNER_DEFAULT, fitChanges, MAX_TEXT, parseContext, readBody, storedContext, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'

@@ -4,14 +4,15 @@ import {
   type SettingChange, type SlotRow,
 } from './context.ts'
 import {
-  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, recipeLine, SIDE_MAX_MINUTES, suits, toDish, WORD_MAX, WORD_MIN,
+  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, recipeLine, suits, toDish,
   type Dish, type Found, type Pairs, type Part, type RecipeRow,
 } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
+import { SIDE_MAX_MINUTES, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
 import { capitalise } from '../_shared/text.ts'
 import { today as todayOf } from '../_shared/dates.ts'
 import { listKeyOf } from '../_shared/listKey.ts'
-import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, sideFits, type Diet } from './diet.ts'
+import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, sideFits, type Diet } from '../_shared/diet.ts'
 
 type Res = { data: unknown; error: { message: string } | null }
 type Query = PromiseLike<Res> & Record<string, (...args: unknown[]) => Query>

@@ -1,5 +1,5 @@
 import type { Recipe } from './types'
-import type { Diet } from '../supabase/functions/chat/diet'
+import type { Diet } from '../supabase/functions/_shared/diet'
 
 export type Category = 'pork' | 'meat' | 'poultry' | 'fish' | 'vegetarian' | 'vegan' | 'other'
 
