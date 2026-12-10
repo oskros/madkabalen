@@ -5,6 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Du kan se, mens madplanen bliver lavet, og mens en aften får en ny ret.
 - Varer, som andre tilføjer, viser deres forbogstav, og navnet står kort, når de kommer ind.
 - Gem viser, hvor mange varer der er klar til listen, og Gennemgå går direkte til dem.
 - Sous kan også ændre en gemt madplan, når du har sagt ja.

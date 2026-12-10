@@ -317,3 +317,10 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
 .day-limit .limit-dial { width: 13px; height: 13px; }
 .day-limit.over { color: var(--danger); }
 .day-limit.over .limit-dial { --dial: var(--danger); }
+
+.making { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 50dvh; margin-top: 24px; color: var(--muted); text-align: center; }
+.making svg { width: 32px; height: 32px; color: var(--kale); }
+.making p { margin: 0; font-size: var(--fs-meta); font-weight: var(--fw-meta); }
+.day.redoing > :not(.day-wait, .day-top), .day.redoing .day-top > :not(.day-num) { visibility: hidden; }
+.day-wait { grid-row: 2 / -1; grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 3.5rem; color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-meta); }
+.day-wait svg { width: 18px; height: 18px; flex: none; color: var(--kale); }

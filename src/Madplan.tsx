@@ -45,6 +45,7 @@ import { popAnchor } from './media'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
 import { MenuItem } from './MoreMenu'
+import { REDO_TEXT, STAGE_TEXT, type Stage } from './progress'
 import './lists.css'
 import './madplan.css'
 
@@ -65,7 +66,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   onChatPlan?: ChatPlanReport
   onReview: () => void
 }) {
-  const { plans, loaded, busy, error } = state
+  const { plans, loaded, busy, error, stage } = state
   const now = useMinute()
   const today = todayIn(now)
   const eaten = isDue(today, now, household.dinner_time)
@@ -266,6 +267,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       )}
 
       {error && <p className="error">{error}</p>}
+      {stage ? <Making stage={stage} /> : <>
       {view.kind === 'loading' && (
         <div className="plan-loading quiet-load" role="status">
           <span className="sr-only">Henter madplanerne…</span>
@@ -287,7 +289,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           </div>
         </div>
       )}
-      {loaded && open.length === 0 && busy && view.kind !== 'missing' && <p className="hint">Finder retter…</p>}
 
       {view.kind === 'overview' && (
         <>
@@ -337,6 +338,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           )}
         </section>
       )}
+      </>}
 
       {sheet && 'create' in sheet && (
         <CreateSheet
@@ -601,7 +603,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   onTell: (refused: string | null) => void
   onSaved: (planId: string) => void
 }) {
-  const { busy, swapped } = state
+  const { busy, swapped, redoing } = state
   const ready = isReady(plan)
   const draft = !ready && !closed
   const rows = planRows(plan)
@@ -763,6 +765,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 prePrep={prePrep}
                 thaw={thaw}
                 swapped={swapped.has(row.dinner.day)}
+                redoing={redoing.has(row.dinner.day)}
                 flash={flash === row.dinner.day}
                 movable={draft && Boolean(plan.id)}
                 dragClass={dragClass(row.date)}
@@ -782,13 +785,13 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
         </div>
       )}
 
-      <p className="sr-only" role="status">{said}</p>
+      <p className="sr-only" role="status">{redoing.size ? REDO_TEXT : said}</p>
 
       {draft && <SeasonLine dinners={plan.dinners.filter((s) => s.date >= today)} />}
 
       {draft && plan.id && (
         <div className="actions plan-actions draft-actions">
-          <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy ? <Loader /> : <Shuffle />}Nye forslag</button>
+          <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Nye forslag</button>
           <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
         </div>
       )}
@@ -806,7 +809,16 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, flash, movable, dragClass, condiment, onCondiment, state, onSheet }: {
+function Making({ stage }: { stage: Stage }) {
+  return (
+    <div className="making" role="status" aria-live="polite">
+      <Loader />
+      <p>{STAGE_TEXT[stage]}</p>
+    </div>
+  )
+}
+
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, state, onSheet }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -820,6 +832,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   prePrep: Record<string, number>
   thaw: Map<string, string[]>
   swapped: boolean
+  redoing: boolean
   flash: boolean
   movable: boolean
   dragClass: string
@@ -841,7 +854,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
       data-day={s.day}
       data-date={s.date}
       data-drag={drags ? s.date : undefined}
-      className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${tonight ? ' tonight' : ''}${when === 'I morgen' ? ' tomorrow' : ''}${drags ? ' movable' : ''}${dragClass}`}
+      aria-busy={redoing || undefined}
+      className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${redoing ? ' redoing' : ''}${tonight ? ' tonight' : ''}${when === 'I morgen' ? ' tomorrow' : ''}${drags ? ' movable' : ''}${dragClass}`}
     >
       <div className="day-top">
         <span className="day-num" aria-current={tonight ? 'date' : undefined}>{when ?? dayHeading(s.date)}</span>
@@ -920,6 +934,12 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
           </span>
         )}
       </div>}
+      {redoing && (
+        <div className="day-wait">
+          <Loader />
+          <span>{REDO_TEXT}</span>
+        </div>
+      )}
     </li>
   )
 }
