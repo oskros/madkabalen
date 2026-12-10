@@ -1,0 +1,12 @@
+body {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+input, textarea, [contenteditable]:not([contenteditable='false']),
+.recipe-sheet .ing table, .recipe-sheet .steps p,
+.chat-msg p,
+.news-summary, .news-section li,
+.rate-note-text, .post-text,
+.invite .code {
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+}
