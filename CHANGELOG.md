@@ -25,6 +25,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Købt står nederst uden farvet baggrund.
 
 ### Rettet
+- Tastaturet dækker ikke længere ingredienslisten i indstillingerne.
 - Trinene vises, mens madplanen bliver lavet.
 - Notifikationer viser kun ikonet én gang.
 - Madplanen prøver selv igen, hvis databasen er for langsom.
