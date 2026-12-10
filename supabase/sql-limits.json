@@ -1,0 +1,10 @@
+{
+  "exclude": 200,
+  "rows": 300,
+  "avoid": 20,
+  "include": 20,
+  "keywords": 15,
+  "WORD_MIN": 2,
+  "WORD_MAX": 40,
+  "BROWSE_MAX": 60
+}
