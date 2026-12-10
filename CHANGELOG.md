@@ -20,6 +20,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous bytter retter efter samme regler for variation som madplanen.
 
 ### Rettet
+- Klokken dækker ikke længere madplanens første kort.
+- Madplanens datoer vises helt.
 - Nye forslag og Byt giver nye retter hver gang.
 - Sæsonvarer følger madplanens dage, ikke dagens dato.
 - En aften står kun tom, hvis ingen ret passer, heller ikke en nylig.

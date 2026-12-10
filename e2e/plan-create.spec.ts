@@ -219,7 +219,6 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
 
   await page.getByRole('button', { name: 'Madplanen er klar' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
-  await expect(page.locator('.madplan-head .plan-status')).toHaveText('Klar')
   await expect(page.getByRole('button', { name: 'Nye forslag' })).toHaveCount(0)
   await expect(cardOn(page, today).getByRole('button', { name: /^Byt / })).toHaveCount(0)
   await shot('madplanen er klar')
@@ -241,7 +240,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
 
   await tab(page, 'Madplan').click()
   await page.getByRole('button', { name: 'Redigér madplanen' }).click()
-  await expect(page.locator('.madplan-head .plan-status')).toHaveText('Forslag')
+  await expect(page.getByRole('button', { name: 'Madplanen er klar' })).toBeVisible()
   await settled(page)
   await shot('redigerer igen')
 
@@ -280,7 +279,7 @@ test('B13 Redigér madplanen takes the plan\'s new items back off the list', asy
   }
   await tab(page, 'Madplan').click()
   await page.getByRole('button', { name: 'Redigér madplanen' }).click()
-  await expect(page.locator('.madplan-head .plan-status')).toHaveText('Forslag')
+  await expect(page.getByRole('button', { name: 'Madplanen er klar' })).toBeVisible()
   await settled(page)
   await page.waitForTimeout(3000)
   await reloadPlans(page)
