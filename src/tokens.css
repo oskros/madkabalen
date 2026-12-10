@@ -33,6 +33,9 @@
   --chat-spark: #e3b45a;
   --chat-tint: color-mix(in srgb, var(--kale) 10%, var(--raised));
   --scrim: rgb(0 0 0 / 0.35);
+  --icon-tile: #24513f;
+  --icon-ink: #9cc7a4;
+  --icon-accent: #e0679c;
   --shade: #000;
 
   /* colour roles: one accent per job */
