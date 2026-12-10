@@ -90,10 +90,10 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   const all: Awaited<ReturnType<typeof reviewItems>> = []
   const freezer = await stageItems(page)
   all.push(...freezer)
-  expect(freezer.map((i) => i.name)).toEqual(['Hakket oksekød', 'Laks'])
+  expect(freezer.map((i) => i.name)).toEqual(['hakket oksekød', 'laks'])
   expect(freezer.every((i) => !i.had)).toBe(true)
-  await expect(item(page, 'Hakket oksekød')).toContainText(`450 g · ${weekday(dates[0])}`)
-  await expect(item(page, 'Laks')).toContainText(`300 g · ${weekday(dates[2])}`)
+  await expect(item(page, 'hakket oksekød')).toContainText(`450 g · ${weekday(dates[0])}`)
+  await expect(item(page, 'laks')).toContainText(`300 g · ${weekday(dates[2])}`)
   await expect(progress(page)).toHaveText('0 af 2 har I')
   await expect(page.getByText('Tryk på det, I har. Kød og fisk huskes at tø op.')).toBeVisible()
   await shot('fra fryseren')
@@ -104,9 +104,9 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   const fresh = await stageItems(page)
   all.push(...fresh)
   expect([...new Set(fresh.map((i) => i.group))]).toEqual(expect.arrayContaining(['Grønt', 'Køl']))
-  for (const name of ['Gulerødder', 'Løg', 'Avocado', 'Mælk', 'Creme fraiche', 'Mozzarella']) expect(fresh.map((i) => i.name)).toContain(name)
-  await expect(item(page, 'Smør')).toHaveAttribute('aria-pressed', 'true')
-  await expect(item(page, 'Gulerødder')).toHaveAttribute('aria-pressed', 'false')
+  for (const name of ['gulerødder', 'løg', 'avocado', 'mælk', 'creme fraiche', 'mozzarella']) expect(fresh.map((i) => i.name)).toContain(name)
+  await expect(item(page, 'smør')).toHaveAttribute('aria-pressed', 'true')
+  await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'false')
   await expect(progress(page)).toHaveText(`1 af ${fresh.length} har I`)
   await shot('friske varer', { fullPage: true })
 
@@ -152,13 +152,13 @@ test('D3: tapping marks had, Har alt and Ryd do the whole step', async ({ page, 
   const before = await countOf(page)
   const total = (await stageItems(page)).length
 
-  await item(page, 'Gulerødder').click()
-  await expect(item(page, 'Gulerødder')).toHaveAttribute('aria-pressed', 'true')
+  await item(page, 'gulerødder').click()
+  await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'true')
   await expect(progress(page)).toHaveText(`2 af ${total} har I`)
   await expect(toListCount(page)).toHaveText(`${before - 1} kommer på listen`)
   await shot('gulerødder har vi')
-  await item(page, 'Gulerødder').click()
-  await expect(item(page, 'Gulerødder')).toHaveAttribute('aria-pressed', 'false')
+  await item(page, 'gulerødder').click()
+  await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'false')
   await expect(toListCount(page)).toHaveText(`${before} kommer på listen`)
 
   await page.getByRole('button', { name: 'Har alt' }).click()
@@ -168,16 +168,16 @@ test('D3: tapping marks had, Har alt and Ryd do the whole step', async ({ page, 
   await page.getByRole('button', { name: 'Ryd' }).click()
   await expect(progress(page)).toHaveText(`0 af ${total} har I`)
   await expect(page.getByRole('button', { name: 'Har alt' })).toBeVisible()
-  await item(page, 'Smør').click()
+  await item(page, 'smør').click()
   await expect(progress(page)).toHaveText(`1 af ${total} har I`)
 
   // Marks are saved as they are made: leaving and coming back keeps them.
-  await item(page, 'Mozzarella').click()
+  await item(page, 'mozzarella').click()
   await openApp()
   await openReview(page)
   await next(page).click()
-  await expect(item(page, 'Mozzarella')).toHaveAttribute('aria-pressed', 'true')
-  await expect(item(page, 'Smør')).toHaveAttribute('aria-pressed', 'true')
+  await expect(item(page, 'mozzarella')).toHaveAttribute('aria-pressed', 'true')
+  await expect(item(page, 'smør')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums up', async ({ page, openApp, shot }) => {
@@ -193,8 +193,8 @@ test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums
   const groceryLoaded = page.waitForResponse((r) => r.url().includes('/rpc/grocery_items'), { timeout: 30_000 })
   await openApp()
   await openReview(page)
-  await item(page, 'Hakket oksekød').click()
-  await expect(item(page, 'Hakket oksekød')).toHaveAttribute('aria-pressed', 'true')
+  await item(page, 'hakket oksekød').click()
+  await expect(item(page, 'hakket oksekød')).toHaveAttribute('aria-pressed', 'true')
   await expect(progress(page)).toHaveText('1 af 2 har I')
   await shot('hakket oksekød fra fryseren')
   await next(page).click()
@@ -218,8 +218,8 @@ test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums
   await shot('indkøb efter gennemgang', { fullPage: true })
   expect(lines.length).toBe(toList)
   for (const had of [...STAPLES, 'Hakket oksekød', 'Mozzarella']) await expect(row(page, had)).toHaveCount(0)
-  await expect(row(page, 'Laks')).toContainText('300 g')
-  await expect(row(page, 'Gulerødder')).toBeVisible()
+  await expect(row(page, 'laks')).toContainText('300 g')
+  await expect(row(page, 'gulerødder')).toBeVisible()
   await settle(page)
   observe('freezer saves from the review', saves)
 })
@@ -236,21 +236,21 @@ test('D5: the freezer choice made in the review shows on the plan', async ({ pag
 test('E12: plan lines name their days and dishes; amounts merge across dishes for two people', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Lister')
-  await expect(row(page, 'Laks')).toBeVisible()
+  await expect(row(page, 'laks')).toBeVisible()
   const lines = await listLines(page)
   const plan = lines.filter((l) => !l.checked)
   const orphans = plan.filter((l) => !/^\w{3} \d+\./.test(l.sub))
   expect(orphans, 'every plan line names the dinner it is for').toEqual([])
 
-  const carrots = lines.find((l) => l.name === 'Gulerødder')!
+  const carrots = lines.find((l) => l.name === 'gulerødder')!
   // 1 stk (bolognese) + 4 stk (laks), both for 4, halved for 2 and rounded up.
   expect(carrots.amount).toBe('3 stk')
   expect(carrots.sub).toBe(`${shortDay(dates[1])} og ${shortDay(dates[2])}: ${DISHES[1]}, ${DISHES[2]}`)
-  const milk = lines.find((l) => l.name === 'Mælk')!
+  const milk = lines.find((l) => l.name === 'mælk')!
   expect(milk.amount).toBe('2½ dl')
   expect(milk.sub).toBe(`${shortDay(dates[1])}: ${DISHES[1]}`)
-  expect(lines.find((l) => l.name === 'Ris')?.amount).toBe('150 g')
-  expect(lines.find((l) => l.name === 'Laks')?.sub).toBe(`${shortDay(dates[2])}: ${DISHES[2]}`)
+  expect(lines.find((l) => l.name === 'ris')?.amount).toBe('150 g')
+  expect(lines.find((l) => l.name === 'laks')?.sub).toBe(`${shortDay(dates[2])}: ${DISHES[2]}`)
 
   // An own item of the same kind joins the plan's line instead of making a second one.
   const wide = (page.viewportSize()?.width ?? 0) >= 900
@@ -267,9 +267,9 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
     await sheet.getByRole('textbox', { name: 'Tilføj' }).press('Enter')
     await sheet.getByRole('button', { name: 'Færdig' }).click()
   }
-  await expect(row(page, 'Gulerødder')).toHaveCount(1)
-  await expect(row(page, 'Gulerødder')).toContainText('(dig)')
-  await expect(row(page, 'Gulerødder')).toContainText(`(${shortDay(dates[1])} og ${shortDay(dates[2])}: ${DISHES[1]}, ${DISHES[2]})`)
+  await expect(row(page, 'gulerødder')).toHaveCount(1)
+  await expect(row(page, 'gulerødder')).toContainText('(dig)')
+  await expect(row(page, 'gulerødder')).toContainText(`(${shortDay(dates[1])} og ${shortDay(dates[2])}: ${DISHES[1]}, ${DISHES[2]})`)
   await shot('gulerødder samlet')
   observe('Indkøb with own carrots', await listLines(page))
 })
@@ -277,7 +277,7 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
 test('E12: an own count of carrots adds up with the plan\'s carrots', async ({ page, openApp }) => {
   await openApp()
   await goTab(page, 'Lister')
-  await expect(row(page, 'Gulerødder').locator('.row-qty')).toHaveText('5 stk', { timeout: 5_000 })
+  await expect(row(page, 'gulerødder').locator('.row-qty')).toHaveText('5 stk', { timeout: 5_000 })
 })
 
 test('E11: Gruppér efter Opskrift shows the dishes in day order; Ingen gruppering one list', async ({ page, openApp, shot }) => {
@@ -342,7 +342,7 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
 
   // Taking the laks from the freezer means it no longer needs buying.
   await goTab(page, 'Lister')
-  await expect(row(page, 'Laks')).toHaveCount(0)
+  await expect(row(page, 'laks')).toHaveCount(0)
 
 })
 

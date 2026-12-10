@@ -425,7 +425,7 @@ export function appTools(env: AppEnv) {
         return false
       }
       return true
-    }).map((w) => ({ list_id: list.id, name: capitalise(w.name), ...parseAmount(w.amount) }))
+    }).map((w) => ({ list_id: list.id, name: w.name, ...parseAmount(w.amount) }))
     const added = rows.length ? await must<{ id: string; name: string }[]>(db.from('list_items').insert(rows).select('id, name')) : []
     record('add', list, added)
     const parts = [added.length ? `Tilføjet til ${list.name}: ${added.map((a) => a.name).join(', ')}.` : `Intet nyt tilføjet til ${list.name}.`]

@@ -2,7 +2,7 @@ import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, typ
 import { FROZEN_SUFFIX, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { factsOf, type ShopFacts } from './shopFacts'
-import { capitalise, count, formatAmount, listText } from './text'
+import { count, formatAmount, listText } from './text'
 import { dayHeading, shortDate } from './dates'
 import { UNITS } from '../supabase/functions/chat/context'
 import { AMOUNT_TEXT_MAX, ITEM_NAME_MAX, NAME_MAX } from './limits'
@@ -57,12 +57,12 @@ export function parseInput(text: string): { name: string; qty: number | null; un
   if (lead && lead[3]) return clean(lead[3], parseNumber(lead[1]), lead[2] ?? null)
   const trail = t.match(TRAILING)
   if (trail) return clean(trail[1], parseNumber(trail[2]), trail[3] ?? null)
-  return { name: capitalise(t), qty: null, unit: null }
+  return { name: t, qty: null, unit: null }
 }
 
 function clean(name: string, qty: number | null, unit: string | null) {
-  if (qty === null || qty <= 0) return { name: capitalise(name), qty: null, unit: null }
-  return { name: capitalise(name.trim()), qty, unit: unit ? unit.toLowerCase() : null }
+  if (qty === null || qty <= 0) return { name, qty: null, unit: null }
+  return { name: name.trim(), qty, unit: unit ? unit.toLowerCase() : null }
 }
 
 export type ListKind = 'dagligvarer' | 'gaver' | 'apotek' | 'byggemarked' | 'toj' | 'fest' | 'rejse' | 'husprojekter' | 'haveprojekter' | 'andet'
@@ -232,7 +232,7 @@ export function buildRows(items: ListItem[], byStore: boolean): Row[] {
 
 const buyKey = (i: ListItem) => i.merged_into_key ?? (i.key || i.name.toLowerCase())
 
-const familyLabel = (family: string) => capitalise(factsOf(family)?.plural ?? family)
+const familyLabel = (family: string) => factsOf(family)?.plural ?? family
 
 export type Block = { kind: 'row'; row: Row } | { kind: 'family'; family: string; label: string; rows: Row[] }
 
@@ -415,7 +415,7 @@ export function partsText(parts: ListItem[], label: (p: ListItem) => string): st
   const other = (p: ListItem) => p.merged_into_key !== null && p.merged_into_key !== p.key
   if (parts.length === 1 && !other(parts[0])) return label(parts[0])
   return parts.map((p) => {
-    const amount = [amountOf(p), other(p) ? p.name.toLocaleLowerCase('da-DK') : ''].filter(Boolean).join(' ')
+    const amount = [amountOf(p), other(p) ? p.name : ''].filter(Boolean).join(' ')
     return amount ? `${amount} (${label(p)})` : label(p)
   }).join(' + ')
 }
@@ -456,7 +456,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
   return items.map((i) => {
     const dinner = dinnerFor(i.uses, dateOf, today)
     const suffix = frozen.has(i.key) ? FROZEN_SUFFIX : ''
-    const name = `${capitalise(i.name.slice(0, ITEM_NAME_MAX - suffix.length))}${suffix}`
+    const name = `${i.name.slice(0, ITEM_NAME_MAX - suffix.length)}${suffix}`
     const amounts = i.amounts.filter((a) => a.qty !== null)
     const text = describeAmounts(amounts, i.facts)
     const single = amounts.length === 1 ? amounts[0] : null

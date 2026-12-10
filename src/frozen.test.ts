@@ -85,19 +85,19 @@ describe('frozen fish on the list', () => {
 
   it('labels frozen fish and files it under Frost, keeping its amount', () => {
     const laks = frozen.find((l) => l.key === 'laks')!
-    expect(laks).toMatchObject({ name: 'Laks, frost', category: 'frozen', amount_text: '4 fileter, ca. 500 g' })
-    expect(frozen.find((l) => l.key === 'løg')).toMatchObject({ name: 'Løg', category: 'vegetable' })
+    expect(laks).toMatchObject({ name: 'laks, frost', category: 'frozen', amount_text: '4 fileter, ca. 500 g' })
+    expect(frozen.find((l) => l.key === 'løg')).toMatchObject({ name: 'løg', category: 'vegetable' })
     const s = sections(buildRows(frozen.map((l) => row(l)), true))
-    expect(s.find((x) => x.id === 'frozen')?.rows.map((r) => r.name)).toEqual(['Laks, frost'])
+    expect(s.find((x) => x.id === 'frozen')?.rows.map((r) => r.name)).toEqual(['laks, frost'])
   })
   it('waits for the pantry check like other plan items', () => {
     expect(reconcile('P', frozen, []).insert.find((i) => i.key === 'laks')).toMatchObject({ category: 'frozen', have: false })
   })
   it('relabels the open row in place when the setting changes', () => {
     const open = row(fresh.find((l) => l.key === 'laks')!)
-    expect(reconcile('P', frozen, [open]).update).toEqual([{ id: open.id, patch: { name: 'Laks, frost', category: 'frozen' } }])
+    expect(reconcile('P', frozen, [open]).update).toEqual([{ id: open.id, patch: { name: 'laks, frost', category: 'frozen' } }])
     const was = row(frozen.find((l) => l.key === 'laks')!)
-    expect(reconcile('P', fresh, [was]).update).toEqual([{ id: was.id, patch: { name: 'Laks', category: 'fish' } }])
+    expect(reconcile('P', fresh, [was]).update).toEqual([{ id: was.id, patch: { name: 'laks', category: 'fish' } }])
   })
   it('leaves bought rows as they were', () => {
     const bought = row(fresh.find((l) => l.key === 'laks')!, { checked_at: '2026-12-06T11:00:00Z' })

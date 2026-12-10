@@ -177,7 +177,6 @@ textarea { min-height: 96px; resize: vertical; }
 
 
 .rows { list-style: none; margin: 0; padding: 0; }
-.row-name::first-letter { text-transform: uppercase; }
 .row-qty { color: var(--muted); font-size: var(--fs-meta); white-space: nowrap; text-align: right; }
 .row.done .row-name { text-decoration: line-through; color: var(--muted); }
 
