@@ -9,7 +9,7 @@ import { IngredientSearch } from './IngredientSearch'
 import { Chip, SaveError, Segmented, Stepper } from './Controls'
 import { DAY_LIMITS, type DayLimit } from './types'
 import './household.css'
-import { LogOut } from './icons'
+import { External, LogOut } from './icons'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
 import { disablePush, pushConfigured, pushState, type PushState } from './push'
@@ -255,6 +255,10 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
         <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
         <span aria-hidden="true">›</span>
       </button>
+      <a className="row row-link" href={`${import.meta.env.BASE_URL}madmatik.html`} target="_blank" rel="noopener">
+        <span>Sådan virker Madkabalen<small className="row-sub">Forklaring af madplanen, på engelsk</small></span>
+        <External />
+      </a>
       {!confirmSignOut ? (
         <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
           <span>Log ud</span>
@@ -298,7 +302,6 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
           </div>
         </form>
       )}
-      <a className="madmatik-link" href={`${import.meta.env.BASE_URL}madmatik.html`} target="_blank" rel="noopener">Sådan virker Madmatikken (på engelsk)</a>
     </div>
   )
 
