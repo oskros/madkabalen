@@ -61,6 +61,13 @@ describe('buildShelves', () => {
     expect(shelves[0].recipes.map((r) => r.id)).toEqual(['two', 'one'])
   })
 
+  it('leaves dishes built on produce that cannot be bought now off the season shelf only', () => {
+    const asparagus = recipe('asp', { active_minutes: 20, season_hits: ['torsk'], heroes: ['torsk', 'asparges'], off_season: 4 })
+    const celery = { ...seasonal('celery', ['torsk']), heroes: ['torsk', 'bladselleri'], off_season: null }
+    const shelves = buildShelves([asparagus, celery, seasonal('may', ['asparges']), { ...seasonal('zero', ['grønkål']), off_season: 0 }], [], [asparagus])
+    expect(Object.fromEntries(shelves.map((s) => [s.key, s.recipes.map((r) => r.id)]))).toEqual({ quick: ['asp'], season: ['celery', 'may', 'zero'] })
+  })
+
   it('shows a recipe on one shelf only, favourites first', () => {
     const both = recipe('x', { active_minutes: 20, season_hits: ['torsk'], heroes: ['torsk'] })
     const favs = [both, recipe('f2'), recipe('f3')]
