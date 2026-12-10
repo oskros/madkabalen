@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => ({
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
-      includeAssets: ['icon.svg', 'favicon-16.svg', 'apple-touch-icon.png'],
+      includeAssets: ['icon.svg', 'favicon-16.svg', 'apple-touch-icon.png', 'badge-96.png'],
       manifest: {
         name: 'Madkabalen',
         short_name: 'Madkabalen',

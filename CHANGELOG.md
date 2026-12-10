@@ -23,6 +23,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous bytter retter efter samme regler for variation som madplanen.
 
 ### Rettet
+- Notifikationer viser ikonet på Android i stedet for en firkant.
 - Klokken dækker ikke længere madplanens første kort.
 - Madplanens datoer vises helt.
 - Nye forslag og Byt giver nye retter hver gang.
