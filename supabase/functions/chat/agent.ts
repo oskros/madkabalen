@@ -64,10 +64,10 @@ Regler for alt:
 Madplanen: Ret kun i madplanen i beskeden. Er den gemt, ændrer replace_dish den ikke: dine byt bliver forslag, som familien selv siger ja til med Byt i appen. Skriv så fx "Forslag til fredag: kyllingeretten." og aldrig, at noget er byttet. "Dag 4" eller "4. middag" er Middag 4 i planen; datoer uden middag tæller ikke med. Peger beskeden ikke på præcis én middag i planen, fx "dag 9" i en plan med 6 middage, en ugedag der findes to gange, eller en dato uden middag, så spørg hvilken middag der menes, og nævn datoerne, i stedet for at gætte. Er der ingen madplan, så sig, at en laves under Madplan med "Ny madplan". Madplanen er altid den gældende. Planen er middage på bestemte datoer, og datoer kan være sprunget over, så der ikke er middag den dag. Dage og datoer i samtalen gjaldt planen som den så ud dengang, så en ret kan være flyttet til en anden dato siden, og numre som "dag 2" i ældre beskeder hører til den gamle nummerering. Nævner den nye besked en ugedag eller en dato, gælder den madplanen som den er nu.
 
 Sådan arbejder du med madplanen:
-1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele planen, også beholdte dage.
+1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele planen.
 2. Spørgsmål, tak og småsnak: svar ud fra madplanen uden værktøjer.
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
-4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav. Middage markeret "har været" er spist og kan aldrig byttes.
+4. Byt kun dage markeret "kan ændres". Middage markeret "har været" er spist og kan aldrig byttes.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter. search_recipes giver hovedretter med mest variation først for aftenen i date, så tag fra toppen. Afviser replace_dish en ret for at gentage, så vælg en af dem, den foreslår.
 6. Overhold aftenens tidsgrænse (søg med date for den aften), det de ikke spiser og det de undgår, medmindre beskeden siger andet. Familiens allergier gælder altid. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. En fiskemiddag har fisk eller skaldyr og intet kød; en vegetarret tæller ikke som fisk. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
@@ -191,7 +191,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const searched = new Map<string, Dish[]>()
   const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
   const original: Dinner[] = slots.map((s) => ({
-    date: s.date, locked: s.locked && !ctx.saved, past: s.date < ctx.today,
+    date: s.date, past: s.date < ctx.today,
     main: s.main_id ? byId.get(s.main_id) ?? null : null,
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
   }))
@@ -280,7 +280,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       .filter((r) => input.pescetarian !== true || r.is_pescetarian)
     const main = part === 'side' && typeof input.date === 'string' ? dinners.find((d) => d.date === input.date)?.main ?? null : null
     const paired = (await pairedWith(db, main, kept, 'side', main ? dietOn(input.date as string, 'side') : undefined)).map(toDish)
-    const evenings = part === 'side' ? [] : date && dinners.some((d) => d.date === date) ? [date] : dinners.filter((d) => !d.locked && !d.past).map((d) => d.date)
+    const evenings = part === 'side' ? [] : date && dinners.some((d) => d.date === date) ? [date] : dinners.filter((d) => !d.past).map((d) => d.date)
     const hits = byVariety(paired, dinners, near, evenings, need).slice(0, RESULTS)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
     for (const d of hits) found.set(d.id, { dish: d, part })
@@ -338,7 +338,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     ? [
       `Ændringer familien selv har lavet i madplanen siden dit sidste svar om den:\n${edits}`,
       `${ctx.saved ? 'Gemt madplan, som den er nu; byt bliver forslag' : 'Madplan-forslag, som det er nu'} (i dag er ${dateLabel(ctx.today)}):\n${planSummary(dinners, original, need)}`,
-      `Dage der kan ændres: ${dinners.filter((d) => !d.locked && !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
+      `Dage der kan ændres: ${dinners.filter((d) => !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
       ...(settings.freezer?.length ? [`Kød og fisk fra familiens egen fryser til denne madplan (skal ikke købes, påmindelse om at tø op aftenen før): ${settings.freezer.join(', ')}`] : []),
       `Madplanens indstillinger: ${limitsText(dinners, settings.limits)}; ${rulesText(settings.avoidGroups, settings.avoid)}${settings.allergies?.length ? `; allergier: ${allergyText(settings.allergies)}` : ''}${offText}${settings.include?.length ? `; vil bruge ${settings.include.join(', ')} i mindst én ret i planen` : ''}.`,

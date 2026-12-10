@@ -64,9 +64,9 @@ async function retries(query: string, household: boolean): Promise<string[]> {
   return tries.filter((_, i) => hits[i]).slice(0, RETRY_SHOWN)
 }
 
-export function Explore({ household, pick }: { household: Household; pick?: { label: string; onPick: (r: Recipe) => void; onClose: () => void } }) {
+export function Explore({ household, pick }: { household: Household; pick?: { label: string; part?: 'main' | 'side'; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
-  const defaultType = pick ? 'main' : ''
+  const defaultType = pick ? pick.part ?? 'main' : ''
   const [applied, setApplied] = useState<Filters>(() => initialFilters(defaultType))
   const [draft, setDraft] = useState<Filters | null>(null)
   const [draftCount, setDraftCount] = useState<{ key: string; total: number | null } | null>(null)
@@ -247,7 +247,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   return (
     <div className={pick ? 'picker' : undefined}>
       <PageHeader
-        title={pick ? `Ret til ${pick.label}` : 'Opskrifter'}
+        title={pick ? `${pick.part === 'side' ? 'Tilbehør' : 'Ret'} til ${pick.label}` : 'Opskrifter'}
         trail={pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
       />
 

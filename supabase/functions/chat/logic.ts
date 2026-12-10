@@ -43,7 +43,7 @@ export type Dish = {
   mainProtein?: string | null
 }
 
-export type Dinner = { date: string; locked: boolean; past?: boolean; main: Dish | null; side: Dish | null }
+export type Dinner = { date: string; past?: boolean; main: Dish | null; side: Dish | null }
 
 export type Change = { date: string; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
 
@@ -261,7 +261,6 @@ export function replaceDish(dinners: Dinner[], input: unknown, found: Map<string
   } else {
     day.side = hit.dish
   }
-  day.locked = false
   return null
 }
 
@@ -279,9 +278,8 @@ export function planSummary(dinners: Dinner[], original: Dinner[], need?: DietCo
     const before = original.find((o) => o.date === d.date)
     const mainChanged = before?.main?.id !== d.main?.id
     const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
-    const unlocked = before?.locked && !d.locked ? ', Behold fjernet' : ''
-    const status = d.past ? 'har været' : d.locked ? 'beholdt' : 'kan ændres'
-    return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}${unlocked}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
+    const status = d.past ? 'har været' : 'kan ændres'
+    return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
   })
   const mains = dinners.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()
@@ -373,10 +371,10 @@ export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, 
   return { text, picked }
 }
 
-export type Snap = { date: string; id: string | null; name: string | null; locked: boolean }
+export type Snap = { date: string; id: string | null; name: string | null }
 
 export const snapshot = (dinners: Dinner[]): Snap[] =>
-  dinners.map((d) => ({ date: d.date, id: d.main?.id ?? null, name: d.main?.name ?? null, locked: d.locked }))
+  dinners.map((d) => ({ date: d.date, id: d.main?.id ?? null, name: d.main?.name ?? null }))
 
 export function editsSince(before: unknown, now: Dinner[]): string[] | null {
   if (!Array.isArray(before) || !before.every((b) => b && isIsoDate((b as Snap).date))) return null
@@ -400,7 +398,6 @@ export function editsSince(before: unknown, now: Dinner[]): string[] | null {
       continue
     }
     if (b.date !== d.date) lines.push(`${d.main.name} er flyttet fra ${dateLabel(b.date)} til ${label}.`)
-    if (b.locked !== d.locked) lines.push(`${d.main.name} ${d.locked ? 'beholdes nu' : 'beholdes ikke længere'}.`)
   }
   for (const b of snaps) {
     if (b.id && b.name && !nowDates.has(b.date) && !nowIds.has(b.id)) lines.push(`${b.name} er fjernet sammen med middagen ${dateLabel(b.date)}.`)

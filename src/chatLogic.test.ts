@@ -19,9 +19,9 @@ describe('costMicroUsd', () => {
 
 const dish = (id: string, host: string, veg = false): Dish => ({ id, name: `Ret ${id}`, host, minutes: 30, proteins: [], vegetarian: veg, vegan: false })
 const plan = (): Dinner[] => [
-  { date: '2026-12-08', locked: true, main: dish('a', 'skagenfood.dk'), side: null },
-  { date: '2026-12-09', locked: false, main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
-  { date: '2026-12-11', locked: false, main: dish('c', 'valdemarsro.dk'), side: null },
+  { date: '2026-12-08', main: dish('a', 'skagenfood.dk'), side: null },
+  { date: '2026-12-09', main: dish('b', 'skagenfood.dk'), side: dish('s1', 'nemlig.com') },
+  { date: '2026-12-11', main: dish('c', 'valdemarsro.dk'), side: null },
 ]
 const found = new Map<string, Found>([
   ['v', { dish: dish('v', 'nemlig.com', true), part: 'main' }],
@@ -92,11 +92,11 @@ describe('replaceDish', () => {
     expect(week[1].main?.id).toBe('b')
     expect(week[1].side?.id).toBe('s2')
   })
-  it('replaces a kept day when asked and drops its Behold', () => {
+  it('replaces any coming day', () => {
     const week = plan()
     expect(replaceDish(week, { date: '2026-12-08', part: 'main', recipe_id: 'v' }, found)).toBeNull()
-    expect(week[0]).toMatchObject({ locked: false, main: { id: 'v' } })
-    expect(planSummary(week, plan())).toContain('tir 8. dec (2026-12-08, kan ændres, Behold fjernet)')
+    expect(week[0]).toMatchObject({ main: { id: 'v' } })
+    expect(planSummary(week, plan())).toContain('tir 8. dec (2026-12-08, kan ændres)')
     expect(changesBetween(plan(), week)).toEqual([{ date: '2026-12-08', part: 'main', recipe_id: 'v', from: 'Ret a', from_id: 'a', to: 'Ret v' }])
   })
   it('refuses unknown dates, bad dates, unsearched recipes, wrong part and duplicates', () => {
@@ -110,11 +110,11 @@ describe('replaceDish', () => {
     expect(replaceDish(week, { date: '2026-12-11', part: 'main', recipe_id: 'v' }, found)).toMatch(/allerede/)
     expect(week[0].main?.id).toBe('a')
   })
-  it('refuses a dinner that has been, even a kept one asked for by date', () => {
+  it('refuses a dinner that has been, even when asked for by date', () => {
     const week = plan()
     week[0] = { ...week[0], past: true }
     expect(replaceDish(week, { date: '2026-12-08', part: 'main', recipe_id: 'v' }, found)).toBe('Middagen tir 8. dec har været og kan ikke ændres.')
-    expect(week[0]).toMatchObject({ locked: true, main: { id: 'a' } })
+    expect(week[0]).toMatchObject({ main: { id: 'a' } })
     expect(planSummary(week, week)).toContain('tir 8. dec (2026-12-08, har været)')
   })
 })
@@ -124,7 +124,8 @@ describe('planSummary', () => {
     const week = plan()
     replaceDish(week, { date: '2026-12-11', part: 'main', recipe_id: 'v' }, found)
     const text = planSummary(week, plan())
-    expect(text).toContain('Middag 1: tir 8. dec (2026-12-08, beholdt)')
+    expect(text).toContain('Middag 1: tir 8. dec (2026-12-08, kan ændres)')
+    expect(text).not.toMatch(/behold/i)
     expect(text).toContain('Middag 3: fre 11. dec (2026-12-11, kan ændres)')
     expect(text).toContain('fre 11. dec (2026-12-11, kan ændres)')
     expect(text).toContain('vælges af appen')
@@ -269,7 +270,7 @@ describe('ratingsText', () => {
 })
 
 describe('dinner references', () => {
-  const day = (date: string): Dinner => ({ date, locked: false, main: null, side: null })
+  const day = (date: string): Dinner => ({ date, main: null, side: null })
   const week = [day('2026-12-08'), day('2026-12-09'), day('2026-12-15')]
   const refs = (m: string) => dayRefs(m, week, '2026-12-08').map((r) => [r.text, r.dates])
   it('resolves weekdays, dates and relative days to the plan dates they can mean', () => {

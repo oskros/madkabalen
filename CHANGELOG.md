@@ -15,6 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Behold er fjernet. Byt de retter, I ikke vil have.
 - Byttes en hovedret, vælges tilbehøret forfra.
+- Tilbehør kan fjernes eller vælges med Søg i opskriften.
 - Forklaringen af madplanen er nu på dansk.
 - Flytter du en ret til en aften med for kort tid, står det på kortet.
 - Tilbage-knappen står tydeligere.

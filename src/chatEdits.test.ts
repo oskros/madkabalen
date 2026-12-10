@@ -3,9 +3,9 @@ import { editsSince, snapshot, type Dinner, type Dish } from '../supabase/functi
 
 const dish = (id: string): Dish => ({ id, name: `Ret ${id}`, host: 'nemlig.com', minutes: 30, proteins: [], vegetarian: false, vegan: false })
 const plan = (): Dinner[] => [
-  { date: '2026-12-08', locked: true, main: dish('a'), side: null },
-  { date: '2026-12-09', locked: false, main: dish('b'), side: dish('s1') },
-  { date: '2026-12-11', locked: false, main: dish('c'), side: null },
+  { date: '2026-12-08', main: dish('a'), side: null },
+  { date: '2026-12-09', main: dish('b'), side: dish('s1') },
+  { date: '2026-12-11', main: dish('c'), side: null },
 ]
 
 describe('editsSince', () => {
@@ -13,26 +13,25 @@ describe('editsSince', () => {
     expect(editsSince(snapshot(plan()), plan())).toEqual([])
   })
   it('stores the date in the snapshot', () => {
-    expect(snapshot(plan())[2]).toEqual({ date: '2026-12-11', id: 'c', name: 'Ret c', locked: false })
+    expect(snapshot(plan())[2]).toEqual({ date: '2026-12-11', id: 'c', name: 'Ret c' })
   })
-  it('reports dishes the user moved and pins they changed', () => {
+  it('reports dishes the user moved', () => {
     const [d1, d2, d3] = plan()
     const now: Dinner[] = [
       { ...d2, date: d1.date },
-      { ...d3, date: d2.date, locked: true },
+      { ...d3, date: d2.date },
       { ...d1, date: d3.date },
     ]
     expect(editsSince(snapshot(plan()), now)).toEqual([
       'Ret b er flyttet fra ons 9. dec til tir 8. dec.',
       'Ret c er flyttet fra fre 11. dec til ons 9. dec.',
-      'Ret c beholdes nu.',
       'Ret a er flyttet fra tir 8. dec til fre 11. dec.',
     ])
   })
   it('reports swapped dishes and an added dinner', () => {
     const now = plan()
     now[2] = { ...now[2], main: dish('x') }
-    now.push({ date: '2026-12-14', locked: false, main: dish('y'), side: null })
+    now.push({ date: '2026-12-14', main: dish('y'), side: null })
     expect(editsSince(snapshot(plan()), now)).toEqual([
       'Planen har nu 4 middage, før 3.',
       'fre 11. dec: Ret x er sat ind i stedet for Ret c.',
