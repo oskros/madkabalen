@@ -15,8 +15,9 @@ test.afterEach(async ({ page }) => {
   if (page.url().startsWith('http')) await synced(page)
 })
 
-// Staples among the three dishes' ingredients; salt and pepper appear as "salt & peber", which the grocery lines turn into Salt only.
-const STAPLES = ['Hvedemel', 'Olivenolie', 'Salt', 'Smør']
+// Staples among the three dishes' ingredients, as ingredient_shopping.staple marks them; "salt & peber" gives both Salt and Peber.
+const STAPLES = ['Hvedemel', 'Olivenolie', 'Peber', 'Salt', 'Smør']
+const PANTRY_STAPLES = ['Hvedemel', 'Olivenolie', 'Peber', 'Salt']
 const title = (page: Page) => page.getByRole('heading', { level: 1 })
 const stage = (page: Page) => page.locator('.have-head h2')
 const progress = (page: Page) => page.locator('.have-progress')
@@ -114,8 +115,8 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   const pantry = await stageItems(page)
   all.push(...pantry)
   for (const name of ['Ris', 'Rigatoni', 'Kidneybønner', 'Flåede tomater', 'Farin']) expect(pantry.map((i) => i.name)).toContain(name)
-  for (const name of ['Hvedemel', 'Olivenolie', 'Salt']) await expect(item(page, name)).toHaveAttribute('aria-pressed', 'true')
-  await expect(progress(page)).toHaveText(`3 af ${pantry.length} har I`)
+  for (const name of PANTRY_STAPLES) await expect(item(page, name)).toHaveAttribute('aria-pressed', 'true')
+  await expect(progress(page)).toHaveText(`${PANTRY_STAPLES.length} af ${pantry.length} har I`)
   await expect(finish(page)).toHaveText(`Tilføj ${all.length - STAPLES.length} til listen`)
   await expect(toListCount(page)).toHaveText(`${all.length - STAPLES.length} kommer på listen`)
   await shot('holdbare varer', { fullPage: true })

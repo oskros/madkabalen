@@ -7,6 +7,8 @@ const depthOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheetDepth ??
 const sheetOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheet
 const live = new Set<string>()
 
+export const sheetOnTop = () => live.size > 0 && depthOf(history.state) > 0
+
 function useBackCloses(onClose: () => void) {
   const close = useRef(onClose)
   close.current = onClose

@@ -377,11 +377,12 @@ test('C16 a dish that needs prep shows the hourglass', async ({ page, openApp, s
   await page.getByRole('button', { name: `Brug til ${shortDate(day)}` }).click()
   await expect(cardOn(page, day).locator('button.dish')).toHaveText(name)
   await settled(page)
-  const mark = cardOn(page, day).locator('.day-body > .dish-meta').getByRole('img', { name: /^Start / })
-  await expect(mark).toHaveAttribute('aria-label', prep!)
-  await expect(mark).toHaveAttribute('title', prep!)
+  const mark = cardOn(page, day).locator('.day-body > .dish-meta').getByRole('img', { name: /^Forbered fra / })
+  await expect(mark).toHaveAttribute('aria-label', /^Forbered fra .*kl\. \d/)
+  const label = await mark.getAttribute('aria-label')
+  await expect(mark).toHaveAttribute('title', label!)
   await shot('timeglas paa kortet')
-  observe('pre-prep dish', [{ name, prep }])
+  observe('pre-prep dish', [{ name, prep, label }])
 })
 
 test('C17 a retired dish is flagged and swapped', async ({ page, openApp, shot }) => {

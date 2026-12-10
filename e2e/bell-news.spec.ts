@@ -81,6 +81,7 @@ test('Nyheder lists the latest release, older ones folded, never the unreleased 
   await shot('nyheder bund')
   await page.keyboard.press('Escape')
 
+  await settingsSection(page, 'Appen')
   const row = page.getByRole('button', { name: /^Nyheder/ })
   await expect(row).toContainText(`Version ${VERSION}, testversion`)
   await row.click()

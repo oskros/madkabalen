@@ -43,7 +43,7 @@ test('section nav scrolls to each section', async ({ page, openApp, shot }, info
   await openApp()
   await goTab(page, 'Indstillinger')
   await expect(page.getByRole('heading', { name: 'Opskriftskilder' })).toBeAttached()
-  await expect(page.getByRole('switch', { name: 'Påmindelser på denne enhed' })).toBeAttached()
+  await expect(page.getByText('Påmindelser er slået fra i browseren.')).toBeAttached()
   const nav = page.getByRole('navigation', { name: 'Afsnit' })
   for (const name of ['Appen', 'Påmindelser', 'Madplan', 'Familie']) {
     await nav.getByRole('button', { name }).click()

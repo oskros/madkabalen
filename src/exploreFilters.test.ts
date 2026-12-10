@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
 import { MEAL_TYPES } from '../supabase/functions/chat/apptools'
 import { CATEGORY_LABEL, categoryOf } from './category'
 import { dish } from './testFixtures'
@@ -180,18 +180,27 @@ describe('retryWords', () => {
   })
 
   it('adds ingredients that start like the search, without repeating it', () => {
-    expect(retryWords('kyling', ['Kylling', 'kyllingebryst'])).toEqual(['kylling', 'kyllingebryst'])
-    expect(retryWords('laks', ['laks', 'laksefilet'])).toEqual(['laksefilet'])
+    expect(retryWords('kyling', [['Kylling', 'kyllingebryst']])).toEqual(['kylling', 'kyllingebryst'])
+    expect(retryWords('laks', [['laks', 'laksefilet']])).toEqual(['laksefilet'])
+  })
+
+  it('offers the ingredient spelled like a mistyped word first, not the word itself', () => {
+    expect(retryWords('kyling qxzqxzqx', [['kylling', 'kyllingebryst'], []])).toEqual(['kylling', 'kyllingebryst', 'kyling', 'qxzqxzqx'])
+  })
+
+  it('takes the words in turn, ingredients before the bare words', () => {
+    expect(retryWords('kyling laks', [['kylling', 'kyllingebryst'], ['laks', 'laksefilet']])).toEqual(['kylling', 'laks', 'kyllingebryst', 'laksefilet'])
   })
 
   it('skips short words and keeps at most four', () => {
     expect(retryWords('ål i ovn', [])).toEqual([])
-    expect(retryWords('kyling med laks', ['abc', 'bcd'])).toEqual(['kyling', 'med', 'laks', 'abc'])
+    expect(retryWords('kyling med laks', [['abc'], ['bcd']])).toEqual(['abc', 'bcd', 'kyling', 'med'])
   })
 })
 
-describe('retryPrefix', () => {
-  it('takes the start of the longest word', () => {
-    expect(retryPrefix(' laks kyling ')).toBe('kyl')
+describe('retryPrefixes', () => {
+  it('takes the start of every word, so a nonsense word does not hide the others', () => {
+    expect(retryPrefixes(' kyling qxzqxzqx ')).toEqual(['kyl', 'qxz'])
+    expect(retryPrefixes('ål i ovn')).toEqual(['ovn'])
   })
 })

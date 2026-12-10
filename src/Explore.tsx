@@ -3,7 +3,7 @@ import './explore.css'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
 import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
@@ -58,7 +58,7 @@ function useDebounced<T>(value: T, ms = 300): T {
 const countText = (n: number) => `${n.toLocaleString('da-DK')} ${n === 1 ? 'opskrift' : 'opskrifter'}`
 
 async function retries(query: string, household: boolean): Promise<string[]> {
-  const names = await api.ingredientNames(retryPrefix(query), 6).catch(() => [])
+  const names = await Promise.all(retryPrefixes(query).map((p) => api.ingredientNames(p, 6).catch(() => [])))
   const tries = retryWords(query, names)
   const hits = await Promise.all(tries.map((w) => api.browse(toQuery(initialFilters(''), w, household), 0, 1).then((r) => r.total > 0, () => false)))
   return tries.filter((_, i) => hits[i]).slice(0, RETRY_SHOWN)
