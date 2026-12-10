@@ -12,7 +12,7 @@ const VAD_FLOOR_RISE_MS = 2000
 const VAD_TICK_MS = 50
 const VAD_FFT_SIZE = 1024
 
-export type VoiceState = { kind: 'idle' } | { kind: 'recording'; startedAt: number } | { kind: 'transcribing' }
+export type VoiceState = { kind: 'idle' } | { kind: 'opening' } | { kind: 'recording'; startedAt: number } | { kind: 'transcribing' }
 
 type Track = { stop(): void }
 export type MicStream = { getTracks(): Track[] }
@@ -105,7 +105,6 @@ export class VoiceInput {
   state: VoiceState = IDLE
   private listeners = new Set<() => void>()
   private take = 0
-  private opening = false
   private recorder: Recorder | null = null
   private stream: MicStream | null = null
   private timer: unknown = null
@@ -132,9 +131,9 @@ export class VoiceInput {
   }
 
   async start() {
-    if (this.state.kind !== 'idle' || this.opening) return
-    this.opening = true
+    if (this.state.kind !== 'idle') return
     const take = ++this.take
+    this.set({ kind: 'opening' })
     let meter: LevelMeter | null = null
     try {
       meter = this.deps.meter()
@@ -145,12 +144,12 @@ export class VoiceInput {
     try {
       stream = await this.deps.getUserMedia()
     } catch (e) {
-      this.opening = false
       meter?.close()
-      if (take === this.take) this.onError(micError(e))
+      if (take !== this.take) return
+      this.set(IDLE)
+      this.onError(micError(e))
       return
     }
-    this.opening = false
     if (take !== this.take) {
       meter?.close()
       for (const t of stream.getTracks()) t.stop()
@@ -168,6 +167,7 @@ export class VoiceInput {
     } catch (e) {
       meter?.close()
       for (const t of stream.getTracks()) t.stop()
+      this.set(IDLE)
       this.onError(micError(e))
       return
     }
