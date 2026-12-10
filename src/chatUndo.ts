@@ -20,6 +20,18 @@ export function undoState(change: UndoChange, dinners: Dinner[]): UndoState {
   return { kind: 'changed' }
 }
 
+export type ProposalState = UndoState | { kind: 'ask'; day: number } | { kind: 'declined' } | { kind: 'over' }
+
+/** A proposal for a saved plan can be taken while its evening is ahead and still holds the dish Sous meant to replace; once taken it undoes like any change. */
+export function proposalState(change: UndoChange & { date?: string }, dinners: Dinner[], today: string, declined: boolean): ProposalState {
+  if (dinners.some((s) => s[change.part]?.id === change.recipe_id)) return undoState(change, dinners)
+  if (declined) return { kind: 'declined' }
+  const day = dinners.find((s) => s.date === change.date)
+  if (!day || day.date < today) return { kind: 'over' }
+  if ((day[change.part]?.id ?? null) !== (change.from_id ?? null)) return { kind: 'changed' }
+  return { kind: 'ask', day: day.day }
+}
+
 export type ListUndoChange = { op: 'add' | 'remove' | 'check' | 'uncheck'; ids: string[] }
 export type ListUndoItem = { id: string; cleared_at: string | null; checked_at: string | null }
 export type ListUndoOp = { id: string; patch: Record<string, unknown> | null }

@@ -13,11 +13,11 @@ import type { Condiment } from '../supabase/functions/_shared/pairing'
 import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
-import { currentConversation, isPlanChange, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
+import { currentConversation, isPlanChange, isProposal, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
 import { candidateArgs, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
 
 export type { Budget }
-export { isPlanChange }
+export { isPlanChange, isProposal }
 
 export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string; max_minutes: DayLimit; store_order: StoreOrder }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }

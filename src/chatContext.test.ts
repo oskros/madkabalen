@@ -18,6 +18,7 @@ describe('chat place', () => {
     expect(placeholderFor(place({ tab: 'madplan' }))).toBe('Spørg Sous…')
     expect(placeholderFor(place({ tab: 'lister', recipeId: 'r' }))).toBe('Spørg om opskriften…')
     expect(introFor(place({ tab: 'madplan', planId: 'p1' }))).toMatch(/Beholdte retter/)
+    expect(introFor(place({ tab: 'madplan', planId: 'p1', planSaved: true }))).toBe('Skriv, hvad der skal ændres. Hvert byt skal godkendes.')
   })
   it('sends the open list only from Lister, and always the plan and recipe', () => {
     expect(requestContext(place({ tab: 'opskrifter', listId: 'l1', recipeId: 'r', planId: 'p' }))).toEqual({ tab: 'opskrifter', listId: null, recipeId: 'r', planId: 'p' })
