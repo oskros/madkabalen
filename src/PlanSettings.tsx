@@ -69,7 +69,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
     <>
       <div className="field">
         <div className="field-label">
-          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: kun til kød eller fisk uden andet til, fx bagt torsk. Hver dag: til alle retter." />
+          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: når retten mangler fx kartofler eller grønt. Hver dag: til alle retter." />
         </div>
         <Segmented<'needed' | 'always'> label="Tilbehør" value={s.sides ?? 'needed'} onChange={(v) => set({ ...s, sides: v })}
           options={[{ value: 'needed', label: 'Efter behov' }, { value: 'always', label: 'Hver dag' }]} />
