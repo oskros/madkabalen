@@ -97,9 +97,6 @@ export async function hadBefore(recipeId: string, before: string): Promise<boole
   return rows.length > 0
 }
 
-export async function deletePlan(id: string) {
-  check(await supabase.from('plans').delete().eq('id', id))
-}
 
 export async function lastPlanSettings(): Promise<PlanSettings> {
   const rows = check(await supabase.from('plans').select('settings').order('created_at', { ascending: false }).limit(1)) as { settings: Partial<PlanSettings> | null }[]
@@ -179,6 +176,23 @@ const PLAN_ERRORS: Record<string, string> = {
   MP409: 'En af dagene er optaget.',
   MP423: 'En af dagene ligger i en klar madplan. Ret i den først.',
   MP422: 'En af dagene er fri i en anden madplan.',
+}
+
+export async function trashPlan(id: string) {
+  check(await supabase.rpc('trash_plan', { p_plan: id }))
+}
+
+export async function restorePlan(id: string) {
+  const res = await supabase.rpc('restore_plan', { p_plan: id })
+  const known = res.error && PLAN_ERRORS[res.error.code]
+  if (known) throw new Error(known)
+  check(res)
+}
+
+export type TrashedPlan = { id: string; deleted_at: string; status: PlanStatus; first: string | null; last: string | null; dinners: number }
+
+export async function trashedPlans(): Promise<TrashedPlan[]> {
+  return check(await supabase.rpc('trashed_plans')) as TrashedPlan[]
 }
 
 /** Saves the plan and its dinners in one go and gives back its id, or null when it has no dinners left and is gone. */

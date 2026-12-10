@@ -44,6 +44,7 @@ import { freezerChosen } from './haveStages'
 import { popAnchor } from './media'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
+import { PlanTrash, TRASH_DAYS } from './PlanTrash'
 import { MenuItem } from './MoreMenu'
 import { SuitRow, SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
@@ -146,6 +147,17 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     if (refused) showRefusal(refused)
   }
   const [saved, showSaved, hideSaved] = useTimedValue<string>(8000)
+  const [deleted, showDeleted, hideDeleted] = useTimedValue<string>(8000)
+  const [trashTick, setTrashTick] = useState(0)
+  const listsTrash = view.kind === 'overview' || view.kind === 'empty'
+  const trash = useLoaded<api.TrashedPlan[]>(() => (listsTrash ? api.trashedPlans() : null), [listsTrash, version, trashTick], [])
+  const restore = (planId: string) => {
+    hideDeleted()
+    state.restore(planId).then(() => {
+      setTrashTick((n) => n + 1)
+      setPastTick((n) => n + 1)
+    })
+  }
   const savedCount = saved ? planPendingCount(shopping, saved) : 0
   const [flash, setFlash] = useState<number | null>(null)
   const dishIds = open.flatMap((p) => dinnerRecipeIds(p.dinners))
@@ -339,6 +351,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           )}
         </section>
       )}
+      {listsTrash && <PlanTrash plans={trash} busy={busy} onRestore={restore} />}
       </>}
 
       {sheet && 'create' in sheet && (
@@ -376,13 +389,18 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         if (!plan) return null
         return (
           <Sheet onClose={() => setSheet(null)} label="Slet madplanen" title={`Slet madplanen (${dinnersText(plan.dinners.length)})?`}>
-            <p className="hint">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Bedømmelser bevares.</p>
+            <p className="hint">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Kan gendannes i {TRASH_DAYS} dage.</p>
             <div className="actions sheet-actions">
               <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
               <button className="btn danger-fill" onClick={() => {
                 setSheet(null)
                 if (param === plan.id) location.replace(OVERVIEW_HASH)
-                state.remove(plan.id!)
+                state.remove(plan.id!).then((ok) => {
+                  if (!ok) return
+                  hideSaved()
+                  showDeleted(plan.id!)
+                  setTrashTick((n) => n + 1)
+                })
               }}>Slet madplanen</button>
             </div>
           </Sheet>
@@ -499,7 +517,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         )
       })()}
       {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
-      {saved && !refusal && (
+      {deleted && !refusal && <Toast className="plan-deleted" text="Madplanen er slettet." onAction={() => restore(deleted)} />}
+      {saved && !refusal && !deleted && (
         <Toast className="plan-saved" text={<><strong>Madplanen er gemt.</strong>{savedCount > 0 && <small> {count(savedCount, 'vare', 'varer')} klar til listen.</small>}</>} action="Gennemgå" onAction={() => {
           hideSaved()
           onReview()
