@@ -154,6 +154,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await expect.poll(() => dishName(page, d4)).toBe(start[d1])
   await expect.poll(() => dishName(page, d5)).toBe(start[d0])
   expect(await dishName(page, d0)).toBe(start[d2])
+  await expect(page.locator('.page-title')).toHaveText(new RegExp(`-${Number(d5.slice(8))}\\. `))
   await shot('skubbet en dag')
   observe('after move, swap and push', await readCards(page))
 
