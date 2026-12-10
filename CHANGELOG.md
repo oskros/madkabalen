@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Nyt
+- Flere varer genkendes, fx smørbart og kaffekapsler.
+
 ### Ændret
 - Varer på listen står, som du skriver dem.
 - Samme protein kommer ikke to aftener i træk og højst to gange på en uge.
