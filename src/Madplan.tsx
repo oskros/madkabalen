@@ -46,7 +46,7 @@ import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
 import { MenuItem } from './MoreMenu'
 import { SuitRow, SuitTile } from './Suits'
-import { REDO_TEXT, STAGE_TEXT, STAGES, stagePacer, type Stage } from './progress'
+import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import './lists.css'
 import './madplan.css'
 
@@ -810,16 +810,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   )
 }
 
-function Making({ stage }: { stage: Stage }) {
-  const [shown, setShown] = useState<Stage>(stage)
-  const pacer = useRef<ReturnType<typeof stagePacer> | null>(null)
-  useEffect(() => {
-    pacer.current = stagePacer(setShown)
-    return () => pacer.current?.stop()
-  }, [])
-  useEffect(() => {
-    pacer.current?.to(stage)
-  }, [stage])
+function Making({ stage: shown }: { stage: Stage }) {
   const n = STAGES.indexOf(shown) + 1
   return (
     <div className="making" role="status" aria-live="polite">
