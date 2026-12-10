@@ -4,7 +4,10 @@ import type { Household } from './api'
 import { SaveError } from './Controls'
 import { Down, Grip, Lock } from './icons'
 import { InfoTitle } from './InfoTitle'
+import { latestWriter } from './latestWriter'
 import { isDefaultOrder, movableZones, orderOf, type StoreGroup } from './shoppingLists'
+
+const zonesKey = (zones: StoreGroup[]) => zones.map((z) => z.id).join()
 
 const moved = <T,>(list: T[], from: number, to: number): T[] => {
   const next = [...list]
@@ -21,18 +24,20 @@ export function StoreOrderSettings({ household, onChange }: { household: Househo
   const [drag, setDrag] = useState<{ id: string; pointer: number; dy: number } | null>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const start = useRef<{ y: number; tops: number[]; height: number; from: number } | null>(null)
-  const savedKey = saved.map((z) => z.id).join()
+  const savedKey = zonesKey(saved)
   const [seen, setSeen] = useState(savedKey)
   if (seen !== savedKey) {
     setSeen(savedKey)
-    setLocal(null)
+    if (local && zonesKey(local) === savedKey) setLocal(null)
   }
   const zones = local ?? saved
 
+  const [write] = useState(() => latestWriter(({ id, next }: { id: string; next: StoreGroup[] }) =>
+    api.updateHousehold(id, { store_order: isDefaultOrder(orderOf(next)) ? {} : orderOf(next) })))
   const save = async (next: StoreGroup[]) => {
     setLocal(next)
     try {
-      await api.updateHousehold(household.id, { store_order: isDefaultOrder(orderOf(next)) ? {} : orderOf(next) })
+      if (!(await write({ id: household.id, next }))) return
       setFailed(false)
       onChange()
     } catch {

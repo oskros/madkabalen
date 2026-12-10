@@ -199,7 +199,7 @@ test('B3 after Erstat the new plan opens', async ({ page, openApp, shot }) => {
   await expect(page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })).toBeVisible({ timeout: 30_000 })
   await settled(page)
   await shot('aabnet plan efter erstat')
-  await expect(page.locator('section.plan-group h2')).toHaveText(rangeOf(addDays(today, 1), addDays(today, 2)), { timeout: 5_000 })
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(rangeOf(addDays(today, 1), addDays(today, 2)), { timeout: 5_000 })
 })
 
 test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page, openApp, shot }) => {
@@ -219,7 +219,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
 
   await page.getByRole('button', { name: 'Madplanen er klar' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
-  await expect(page.locator('.madplan-head .plan-status')).toHaveCount(0)
+  await expect(page.locator('.madplan-head .plan-status')).toHaveText('Klar')
   await expect(page.getByRole('button', { name: 'Nye forslag' })).toHaveCount(0)
   await expect(cardOn(page, today).getByRole('button', { name: /^Byt / })).toHaveCount(0)
   await shot('madplanen er klar')
@@ -319,7 +319,7 @@ test('B15 the overview lists open plans and opens one', async ({ page, openApp, 
   observe('overview', await cards.allTextContents())
 
   await cards.nth(1).getByRole('link').click()
-  await expect(page.getByRole('heading', { level: 2, name: rangeOf(addDays(today, 2), addDays(today, 3)) })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: rangeOf(addDays(today, 2), addDays(today, 3)) })).toBeVisible()
   await shot('aabnet fra oversigten')
 })
 

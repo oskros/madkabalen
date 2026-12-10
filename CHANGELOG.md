@@ -11,6 +11,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Rettet
 - Nye forslag og Byt giver nye retter hver gang.
 - Sæsonvarer følger madplanens dage, ikke dagens dato.
+- Butikkens rækkefølge gemmer alle flyt, også ved hurtige tryk.
+- Finder en søgning intet, foreslår Prøv rettede ord, fx kylling for kyling.
+- Sous lukker ikke af sig selv, når Madplan åbner jeres madplan.
 
 ## 0.16.0 - 2026-12-10
 

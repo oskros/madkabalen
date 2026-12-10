@@ -22,7 +22,7 @@ import { SeasonLine } from './SeasonLine'
 import { sideFits, type Diet } from '../supabase/functions/chat/diet'
 import { pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
 import { listText } from './text'
-import { Sheet } from './Sheet'
+import { Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
@@ -82,6 +82,11 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
   useEffect(() => {
     if (!redirect) return
+    if (sheetOnTop()) {
+      history.replaceState(history.state, '', planHash(redirect))
+      window.dispatchEvent(new HashChangeEvent('hashchange'))
+      return
+    }
     history.replaceState(null, '', OVERVIEW_HASH)
     markFromOverview()
     location.hash = planHash(redirect)

@@ -360,3 +360,35 @@ test('a walk through every tab, sheet and Sous logs no console errors', async ({
   observe('console errors', errors)
   expect(errors).toEqual([])
 })
+
+test('Sous stays open when Madplan opens its plan after Sous was asked', async ({ page, openApp, shot }) => {
+  await openApp()
+  const back = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
+  const create = page.getByRole('button', { name: /^Ny madplan/ }).first()
+  await expect(back.or(create).first()).toBeVisible({ timeout: 15_000 })
+  if (!(await back.isVisible())) {
+    await create.click()
+    const sheet = createSheet(page)
+    await sheet.getByRole('button', { name: 'Lav madplan' }).click()
+    await expect(sheet).toBeHidden()
+    await expect(back).toBeVisible({ timeout: 30_000 })
+  }
+  await page.route('**/rest/v1/plan_slots*', async (route) => {
+    await new Promise((r) => setTimeout(r, 1500))
+    await route.continue()
+  })
+  await openApp()
+  const ask = page.getByRole('button', { name: 'Spørg Sous', exact: true })
+  await ask.click()
+  const sous = page.getByRole('dialog', { name: 'Sous' })
+  await expect(sous).toBeVisible()
+  await expect(back).toBeVisible({ timeout: 20_000 })
+  await expect(sous).toBeVisible()
+  await expect(ask).toHaveAttribute('aria-expanded', 'true')
+  await shot('sous aaben efter madplanen')
+  await page.unroute('**/rest/v1/plan_slots*')
+  if ((page.viewportSize()?.width ?? 0) >= 1024) return
+  await page.goBack()
+  await expect(sous).toBeHidden()
+  await expect(back).toBeVisible()
+})

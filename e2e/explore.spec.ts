@@ -257,7 +257,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
     await closeSheet(page)
   }
   observe('filter ingredient laks sheets', salmonSheets)
-  await page.getByRole('button', { name: 'Fjern Laks' }).click()
+  await page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: 'Fjern Laks' }).click()
 
   await openFilters(page)
   await filterSheet(page).getByRole('group', { name: 'Slags ret' }).getByRole('button', { name: 'Suppe' }).click()
@@ -358,10 +358,13 @@ test('a search that finds nothing offers other words and keeps the shelves', asy
   await expect(retry.getByRole('button').first()).toBeVisible({ timeout: 15_000 })
   const words = await retry.getByRole('button').allTextContents()
   observe('retry words for "kyling qxzqxzqx"', words)
+  expect(words, 'the ingredient spelled like the typo').toContain('kylling')
+  expect(words[0]).not.toBe('kyling')
   await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
   await shot('ingen opskrifter, prøv')
   await retry.getByRole('button').first().click()
   await expect(page.getByPlaceholder('Søg opskrifter')).toHaveValue(words[0])
+  await page.waitForTimeout(400)
   expect((await results(page)).total).toBeGreaterThan(0)
 })
 

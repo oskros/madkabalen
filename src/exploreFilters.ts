@@ -110,14 +110,21 @@ export function keepByDiet(storage: Pick<Storage, 'setItem' | 'removeItem'>, byD
 
 const RETRY_MAX = 4
 
-/** Searches worth trying when a search finds nothing: each word on its own, then ingredients that start like its longest word. */
-export function retryWords(query: string, names: string[]): string[] {
-  const words = query.toLocaleLowerCase('da-DK').split(/\s+/).filter((w) => w.length >= 3)
-  const tries = [...(words.length > 1 ? words : []), ...names.map((n) => n.toLocaleLowerCase('da-DK'))]
+const lower = (s: string) => s.toLocaleLowerCase('da-DK')
+const retryTerms = (query: string) => [...new Set(lower(query).split(/\s+/).filter((w) => w.length >= 3))].slice(0, RETRY_MAX)
+
+/** Searches worth trying when a search finds nothing: ingredients that start like each word, a word at a time, then each word on its own. */
+export function retryWords(query: string, names: string[][]): string[] {
+  const words = retryTerms(query)
+  const lists = words.map((_, i) => (names[i] ?? []).map(lower))
+  const longest = Math.max(0, ...lists.map((l) => l.length))
+  const spelled = Array.from({ length: longest }, (_, k) => lists.flatMap((l) => (k < l.length ? [l[k]] : [])))
+  const tries = [...spelled.flat(), ...(words.length > 1 ? words : [])]
   return [...new Set(tries)].filter((w) => w !== words.join(' ')).slice(0, RETRY_MAX)
 }
 
-export const retryPrefix = (query: string) => query.trim().split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), '').slice(0, 3)
+/** The start of each word, to look up ingredients spelled like it. */
+export const retryPrefixes = (query: string) => retryTerms(query).map((w) => w.slice(0, 3))
 
 export function toQuery(f: Filters, text: string, household = false): BrowseQuery {
   return {
