@@ -257,23 +257,13 @@ html.pull-scope { overscroll-behavior-y: contain; }
 }
 
 
-.bought-icon { display: none; }
 @media (max-width: 759px) {
-  .bought-strip { margin-top: 0; padding-bottom: 4px; background: var(--raised); }
+  .bought-strip { margin-top: 12px; padding-bottom: 4px; background: none; }
   .bought-strip.closed { padding-bottom: 0; }
-  .lists-grid:has(+ .bought-strip) { padding-bottom: 40px; }
-  .lists-grid:empty + .bought-strip { margin-top: 18px; }
-  .bought-head {
-    margin: 0 calc(-1 * var(--edge)); padding: 2px var(--edge) 0;
-    border-top: 2px solid color-mix(in srgb, var(--muted) 45%, var(--raised));
-    background: color-mix(in srgb, var(--muted) 12%, var(--raised));
-  }
+  .lists-grid:has(+ .bought-strip) { padding-bottom: 16px; }
+  .lists-grid:empty + .bought-strip { margin-top: 10px; }
+  .bought-head { margin: 0 calc(-1 * var(--edge)); padding: 0 var(--edge); }
   .bought-toggle { color: var(--ink); }
-  .bought-icon {
-    order: 0; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
-    background: var(--done); color: var(--on-accent);
-  }
-  .bought-icon svg { width: 14px; height: 14px; stroke-width: 3; }
   .bought .item-row { opacity: 0.6; }
 }
 
