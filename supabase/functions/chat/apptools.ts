@@ -25,7 +25,7 @@ const LIST_NAMES = 40
 const PLANS_MAX = 4
 const SLOTS_AHEAD = 60
 const NAMED_MAX = 60
-const MEAL_TYPES = ['main', 'side', 'condiment', 'dessert', 'appetizer', 'other']
+export const MEAL_TYPES = ['main', 'side', 'condiment', 'dessert', 'appetizer', 'other']
 const LIST_PARAM = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
 
 export const APP_TOOLS = [

@@ -5,6 +5,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Vælg I sæson under Filtre.
+- Nye slags ret: sandwich, grillet, frikadelle og omelet.
 - Tilbehør vælges efter, hvad retten mangler, og efter køkken, fx ris til asiatiske retter.
 - Suppe får brød eller intet tilbehør.
 - Madplanen foreslår en dip eller sauce, når retten passer til det.
@@ -153,6 +155,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Filteret Dip og sauce virker igen.
 - I sæson viser ikke retter med råvarer, man ikke kan købe nu.
 - Sous foreslår tilbehør og sauce efter samme regler som madplanen.
 - Samme råvare står ikke længere flere gange under I sæson, og søgning finder fx mangold og kronhjort.
