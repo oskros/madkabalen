@@ -7,14 +7,13 @@ import * as adjust from './adjust'
 import { addSides, fillPlan, limitOn, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, withLimit, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
-import { contextFor, dinnerRecipeIds, fewerMisses, sortPlans, sortDinners } from './plans'
+import { contextFor, fewerMisses, sortPlans, sortDinners } from './plans'
+import { CONTEXT_DAYS, dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
 import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
 import { totalMinutes } from './recipeText'
 import { poolCache, type Draw } from './poolCache'
-
-const CONTEXT_DAYS = 28
 
 export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: string, groups: FoodGroup[]) {
   const [plans, setPlans] = useState<Plan[]>([])

@@ -13,7 +13,7 @@ import type { PlanSettings } from './types'
 const DIET_FIELDS = [
   { key: 'vegDays', label: 'Vegetardage', tiny: 'veg' },
   { key: 'veganDays', label: 'Veganske dage', tiny: 'vegan' },
-  { key: 'pescDays', label: 'Pescetardage', tiny: 'pescetar' },
+  { key: 'pescDays', label: 'Fiskedage', tiny: 'fisk' },
 ] as const
 
 const INCLUDE_MAX = 6

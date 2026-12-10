@@ -51,6 +51,10 @@ These protect other households' data and the shared budget. A change that touche
 - **Database side** (migrations in the private oar_configs repo): new tables get no grants by default, so a migration grants explicitly and enables row-level security; `recipes` is readable column by column, so `select('*')` on it fails and a new column needs a grant; write ceilings raise `MP413`; `recipes.source_dead` hides a dead source link while `source_url` stays.
 - **Edge function imports** are pinned to exact versions; the Supabase CLI ignores `deno.lock`. CI (`ci.yml`) runs tsc and vitest on every pull request, which Dependabot security updates rely on.
 
+## Shared logic
+
+Rules the planner and Sous both apply live once in `supabase/functions/_shared`; `docs/shared-logic.md` lists where each rule lives and what guards it.
+
 ## Code style: constants
 
 Module-level fixed values (numbers, strings, regexes, lookup tables, limits) are SCREAMING_SNAKE_CASE, e.g. `NEIGHBOURS_MAX`, `HOUR_MS`. Mutable module state, functions and components keep camelCase or PascalCase.

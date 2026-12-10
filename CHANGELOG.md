@@ -12,10 +12,15 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Varer på listen står, som du skriver dem.
 - Samme protein kommer ikke to aftener i træk og højst to gange på en uge.
 - Madplanen undgår samme kød eller fisk inden for en uge, også laks og bacon.
+- Sæson tæller kun rettens hovedråvarer, ikke pynt.
+- Pescetardage hedder Fiskedage.
+- Ekskluderede ingredienser skjuler kun retter med ingrediensen, ikke fx alle retter med salat til.
 
 ### Rettet
 - Nye forslag og Byt giver nye retter hver gang.
 - Sæsonvarer følger madplanens dage, ikke dagens dato.
+- En aften står kun tom, hvis ingen ret passer, heller ikke en nylig.
+- Sous foreslår retter efter sæsonen på aftenens dato.
 - Butikkens rækkefølge gemmer alle flyt, også ved hurtige tryk.
 - Finder en søgning intet, foreslår Prøv rettede ord, fx kylling for kyling.
 - Sous lukker ikke af sig selv, når Madplan åbner jeres madplan.

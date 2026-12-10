@@ -1,5 +1,5 @@
 import { ALLERGY_ORDER, allergyText, isAllergy, type Allergy } from './allergies.ts'
-import { FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, orderedGroups, PRESET_GROUPS, presetOf, PRESET_WORDS, type Preset } from './diet.ts'
+import { FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, orderedGroups, PRESET_GROUPS, presetOf, PRESET_WORDS, type Preset } from '../_shared/diet.ts'
 import { listKeyOf, type Facts } from '../_shared/listKey.ts'
 
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'

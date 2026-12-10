@@ -1,4 +1,4 @@
-import { seasonMonth } from './planner'
+import { seasonMonth } from '../supabase/functions/_shared/planning'
 import { today } from './dates'
 import type { PlanSettings, Pools } from './types'
 

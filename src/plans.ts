@@ -2,7 +2,7 @@ import type { Plan } from './api'
 import { addDays, dayNo, datesBetween, daysBetween } from './dates'
 import type { Dinner } from './types'
 import { needsRating } from './ratingPrompt'
-import { NEIGHBOUR_DAYS } from '../supabase/functions/chat/logic'
+import { NEIGHBOUR_DAYS } from '../supabase/functions/_shared/planning'
 import { count } from './text'
 
 /** A ready plan ("Klar") is stored with status 'locked'. */
@@ -10,8 +10,6 @@ export const isReady = (p: Pick<Plan, 'status'>) => p.status === 'locked'
 
 export const firstDate = (p: Plan) => p.dinners[0]?.date ?? ''
 export const lastDate = (p: Plan) => p.dinners[p.dinners.length - 1]?.date ?? ''
-
-export const dinnerRecipeIds = (dinners: Dinner[]) => dinners.flatMap((s) => [s.main?.id, s.side?.id]).filter((x): x is string => Boolean(x))
 
 /** The retry wins only when it misses fewer evenings than the first try. */
 export const fewerMisses = <T>(first: T, retry: T, misses: (x: T) => number): T => (misses(retry) < misses(first) ? retry : first)

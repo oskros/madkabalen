@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dietDayKeys, FOOD_GROUPS, forDiet, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { toggled } from './exploreFilters'
-import { rulesText, sideFits } from '../supabase/functions/chat/diet'
+import { rulesText, sideFits } from '../supabase/functions/_shared/diet'
 
 const all8 = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg', 'honey'] as const
 

@@ -1,12 +1,13 @@
 import {
-  addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, editsSince, EXCLUDE_MAX, historyDishes, historyText, hostOf,
-  planSummary, ratingsText, recipeLine, replaceDish, rowIds, SIDE_MAX_MINUTES, toDish, toolStatus, unclearTarget, dinnerRecipeIds, withoutOffSources,
+  addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, editsSince, historyDishes, historyText, hostOf, isIsoDate,
+  planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, unclearTarget, withoutOffSources,
   type Change, type ChatLine, type Dinner, type Dish, type Found, type Pairs, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
-import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from './diet.ts'
+import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
 import { APP_TOOLS, appTools, hiddenLoader, pairedWith, type Db, type Extra } from './apptools.ts'
 import { inSidePool } from '../_shared/pairing.ts'
+import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES } from '../_shared/planning.ts'
 import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
@@ -67,7 +68,7 @@ Sådan arbejder du med madplanen:
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
 4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav. Middage markeret "har været" er spist og kan aldrig byttes.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter.
-6. Overhold aftenens tidsgrænse (søg med date for den aften), det de ikke spiser og det de undgår, medmindre beskeden siger andet. Familiens allergier gælder altid. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. Pescetar betyder fisk eller skaldyr og intet kød; en vegetarret tæller ikke som pescetar. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
+6. Overhold aftenens tidsgrænse (søg med date for den aften), det de ikke spiser og det de undgår, medmindre beskeden siger andet. Familiens allergier gælder altid. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. En fiskemiddag har fisk eller skaldyr og intet kød; en vegetarret tæller ikke som fisk. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
 8. Afslut med svaret til familien. Nævn for hvert byt datoen og retten der blev skiftet ud, fx "Tirsdag 9. dec: lasagnen er skiftet ud." Gentag ikke tider og kilder, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen.
@@ -235,11 +236,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const words = cleanWords(input.words, 8)
     const avoid = cleanWords([...(settings.avoid ?? []), ...(Array.isArray(input.avoid) ? input.avoid : [])], AVOID_MAX)
     const asked = cleanMaxMinutes(input.max_minutes)
-    const maxMinutes = asked ?? (part === 'side' ? SIDE_MAX_MINUTES : typeof input.date === 'string' ? settings.limits?.[input.date] ?? null : null)
+    const date = isIsoDate(input.date) ? input.date : null
+    const maxMinutes = asked ?? (part === 'side' ? SIDE_MAX_MINUTES : date ? settings.limits?.[date] ?? null : null)
     const source = cleanHost(input.source)
     const off = new Set(settings.offSources ?? [])
     const exclude = new Set([...(Array.isArray(input.exclude_sources) ? input.exclude_sources : []).map(cleanHost).filter(Boolean), ...off])
-    const onPlan = new Set([...dinnerRecipeIds(dinners), ...nearIds])
+    const onPlan = new Set([...nearIds, ...dinnerRecipeIds(dinners)])
+    const month = seasonMonth(date ? [date] : dinners.length ? dinners.map((d) => d.date) : [ctx.today])
     if (source && off.has(source)) return `Familien har slået ${source} fra i Indstillinger, så retter derfra kan ikke vælges. Søg i andre kilder.`
     let rows: Row[]
     if (source) {
@@ -257,11 +260,10 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       const out = new Set((blocked ?? []) as string[])
       rows = pool.filter((r) => !out.has(r.id))
     } else {
-      const { data, error } = await db.rpc('plan_candidates', {
-        p_meal_type: part, p_max_minutes: maxMinutes, p_vegetarian: input.vegetarian === true, p_vegan: input.vegan === true,
-        p_pescetarian: input.pescetarian === true,
-        p_avoid: avoid.length ? avoid : null, p_keywords: words.length ? words : null, p_exclude: [...onPlan].slice(0, EXCLUDE_MAX), p_limit: 80,
-      })
+      const { data, error } = await db.rpc('plan_candidates', candidateArgs({
+        month, mealType: part, maxMinutes, vegetarian: input.vegetarian === true, vegan: input.vegan === true, pescetarian: input.pescetarian === true,
+        avoid, include: settings.include, keywords: words, exclude: [...onPlan], limit: POOL_LIMITS.search,
+      }))
       if (error) throw error
       rows = (data ?? []) as Row[]
     }

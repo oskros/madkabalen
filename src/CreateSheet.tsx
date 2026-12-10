@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
-import { clampDiet } from '../supabase/functions/chat/diet'
+import { clampDiet } from '../supabase/functions/_shared/diet'
 import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
 import { SettingsFields, settingsSummary } from './PlanSettings'

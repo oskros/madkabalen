@@ -7,6 +7,7 @@ import { cases, FIRST_DATE, type Case } from './matrix'
 import { KNOWN_LABEL_BUG, planStats, summaryMarkdown, violations, type Dish, type PlanRecord } from './stats'
 import type { Dinner, Pools, Recipe } from '../../src/types'
 import { needsSide } from '../../supabase/functions/_shared/pairing'
+import { seasonMonth } from '../../supabase/functions/_shared/planning'
 
 vi.mock('../../src/supabase', async () => {
   const { signIn } = await import('../accounts')
@@ -37,10 +38,11 @@ async function generate(c: Case): Promise<{ dinners: Dinner[]; pools: Pools; ret
     if (!first.some((s) => !s.main) || !saved.pools[1]) return { dinners: first, pools: saved.pools[0], retried: false }
     return { dinners: fillPlan(kept, saved.pools[1], c.settings, new Set()), pools: saved.pools[1], retried: true }
   }
-  const all: Pools[] = [await loadPools(c.settings)]
+  const month = seasonMonth(dates)
+  const all: Pools[] = [await loadPools(c.settings, [], month)]
   let dinners = fillPlan(kept, all[0], c.settings, new Set())
   if (dinners.some((s) => !s.main)) {
-    all.push(await loadPools(c.settings, []))
+    all.push(await loadPools(c.settings, [], month))
     dinners = fillPlan(kept, all[1], c.settings, new Set())
   }
   writeFileSync(poolFile, JSON.stringify({ pools: all }))

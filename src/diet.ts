@@ -1,7 +1,7 @@
-import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, PRESET_GROUPS, PRESET_WORDS, type FoodGroup, type Preset } from '../supabase/functions/chat/diet'
+import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, PRESET_GROUPS, PRESET_WORDS, type FoodGroup, type Preset } from '../supabase/functions/_shared/diet'
 import { capitalise } from './text'
 
-export { presetOf, type FoodGroup, type Preset } from '../supabase/functions/chat/diet'
+export { presetOf, type FoodGroup, type Preset } from '../supabase/functions/_shared/diet'
 
 export const presets: { value: Preset; label: string }[] = (Object.keys(PRESET_WORDS) as Preset[]).map((value) => ({ value, label: capitalise(PRESET_WORDS[value]) }))
 

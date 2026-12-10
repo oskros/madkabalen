@@ -148,7 +148,7 @@ describe('converse on Opskrifter', () => {
     const out = await converse(base(db, client, where({ tab: 'opskrifter' }), 'Noget med laks'))
     expect(calls.find((c) => c.table === 'rpc:browse_recipes')!.payload).toMatchObject({ p_query: 'laks', p_max_minutes: 30, p_meal_type: 'main' })
     const found = JSON.stringify(params[1].messages)
-    expect(found).toContain('laks-i-ovn | Laks i ovn | valdemarsro.dk | 20 min arbejde, 45 min i alt | pescetar')
+    expect(found).toContain('laks-i-ovn | Laks i ovn | valdemarsro.dk | 20 min arbejde, 45 min i alt | fisk')
     expect(found).not.toContain('svampe-risotto')
     expect(found).not.toContain('Skjult laks')
     expect(out.extras).toEqual([{ kind: 'recipe', id: 'laks-i-ovn', name: 'Laks i ovn', minutes: 45, host: 'valdemarsro.dk', part: 'main' }])
@@ -265,6 +265,16 @@ describe('converse on Madplan', () => {
     expect(sent).toContain('Ret a [nemlig.com, 15 min arbejde, 35 min i alt')
     expect(sent).toContain('Ret b [nemlig.com, 15 min i alt')
     expect(sent).toContain('c | Ret c | nemlig.com | 15 min arbejde, 40 min i alt |')
+  })
+
+  it('searches in the season of the evening, or of the plan, as the planner does', async () => {
+    const { db, calls } = fakeDb({ household_hidden_recipes: [] }, { recipe_cards: () => [] })
+    const { client } = fakeClient([[tool('search_recipes', { part: 'main', date: '2026-12-31' }, 's1'), tool('search_recipes', { part: 'main' }, 's2')], [text('Svar.')]])
+    const msg = base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Noget nyt')
+    const slots = ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'].map((date) => ({ date, main_id: null, side_id: null, locked: false }))
+    await converse({ ...msg, settings: { ...msg.settings, include: ['grønkål'] }, planId: 'p1', slots })
+    const searches = calls.filter((c) => c.table === 'rpc:plan_candidates').map((c) => c.payload)
+    expect(searches).toMatchObject([{ p_month: 12, p_include: ['grønkål'], p_limit: 80 }, { p_month: 1 }])
   })
 
   const card = (id: string, name: string) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 30, proteins: [], is_vegetarian: false, is_vegan: false })
