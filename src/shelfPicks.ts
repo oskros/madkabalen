@@ -41,7 +41,7 @@ export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCa
   const season = take(
     candidates
       .map((r, i) => ({ r, i, n: seasonHeroes(r).length }))
-      .filter((x) => x.n > 0)
+      .filter((x) => x.n > 0 && !x.r.off_season)
       .sort((a, b) => b.n - a.n || a.i - b.i)
       .map((x) => x.r),
   )

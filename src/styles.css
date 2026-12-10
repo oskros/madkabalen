@@ -916,9 +916,14 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .season-btn svg { display: inline; width: 14px; height: 14px; margin-left: 2px; vertical-align: -2px; transition: transform var(--t-fast); }
 .season-btn-lead { white-space: normal; }
 .season-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-.season-pop { overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 14px; }
+.season-pop { overflow-y: auto; overscroll-behavior: contain; padding: 12px 14px 14px; scrollbar-width: thin; scrollbar-color: var(--info-pop-edge) transparent; }
 .season-pop-title { margin: 0 0 8px; font-size: var(--fs-body); font-weight: 650; }
-.season-pop-list { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; gap: 3px 16px; }
+.season-pop-group + .season-pop-group { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--info-pop-edge); }
+.season-pop-group-head { margin: 0 0 2px; font-size: var(--fs-meta); font-weight: 700; }
+.season-pop-count { color: var(--info-pop-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.season-pop-kind-head { margin: 6px 0 2px; font-size: var(--fs-tag); font-weight: var(--fw-tag); letter-spacing: 0.04em; color: var(--info-pop-muted); }
+.season-pop-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; }
+.season-pop-list li { break-inside: avoid; padding-block: 1.5px; }
 .season-pop-list li::first-letter { text-transform: uppercase; }
 .season-pop-wait { margin: 0; display: grid; place-items: center; min-height: 40px; }
 

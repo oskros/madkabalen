@@ -5,47 +5,84 @@ import { Down, Loader } from './icons'
 import { placeNear, useDismiss } from './popover'
 import { useLoaded } from './useLoaded'
 import { FAILED_MESSAGE } from './errors'
+import { seasonGroups } from './seasonGroups'
 
 const WIDTH = 320
 const MAX_SHARE = 0.55
+const EDGE = 12
+const GAP = 6
+const MIN_HEIGHT = 120
 const MONTH = new Intl.DateTimeFormat('da-DK', { month: 'long' })
 
 export const seasonHeading = (month: number) => `I sæson i ${MONTH.format(new Date(2000, month - 1, 1))}`
 
-let inSeason: { day: string; names: Promise<{ month: number; names: string[] }> } | null = null
+type InSeason = { month: number; items: api.SeasonItem[] }
+
+let inSeason: { day: string; data: Promise<InSeason> } | null = null
 
 export function loadInSeason(day = new Date().toDateString()) {
   if (inSeason?.day !== day) {
     const entry = {
       day,
-      names: api.inSeasonNow().catch((e) => {
+      data: api.inSeasonNow().catch((e) => {
         if (inSeason === entry) inSeason = null
         throw e
       }),
     }
     inSeason = entry
   }
-  return inSeason.names
+  return inSeason.data
 }
 
 function SeasonList({ headId }: { headId: string }) {
-  const data = useLoaded<{ month: number; names: string[] } | null | 'failed'>(() => loadInSeason(), [], null, () => 'failed')
+  const data = useLoaded<InSeason | null | 'failed'>(() => loadInSeason(), [], null, () => 'failed')
   if (data === null) return <p className="season-pop-wait"><Loader /></p>
   if (data === 'failed') return <p id={headId}>{FAILED_MESSAGE}</p>
-  const rows = Math.ceil(data.names.length / 2)
+  const groups = seasonGroups(data.items)
   return (
     <>
       <h3 id={headId} className="season-pop-title">{seasonHeading(data.month || new Date().getMonth() + 1)}</h3>
-      <ul className="season-pop-list" style={{ gridTemplateRows: `repeat(${rows}, auto)` }}>
-        {data.names.map((n) => <li key={n}>{n}</li>)}
-      </ul>
+      {groups
+        ? groups.map((g) => (
+            <section key={g.title} className="season-pop-group">
+              <h4 className="season-pop-group-head">{g.title} <span className="season-pop-count">· {g.count}</span></h4>
+              {g.kinds.map((k) => (
+                <div key={k.kind} className="season-pop-kind">
+                  <h5 className="season-pop-kind-head">{k.kind}</h5>
+                  <NameList names={k.names} />
+                </div>
+              ))}
+            </section>
+          ))
+        : <NameList names={data.items.map((i) => i.name)} />}
     </>
   )
 }
 
+function NameList({ names }: { names: string[] }) {
+  return (
+    <ul className="season-pop-list">
+      {names.map((n) => <li key={n}>{n}</li>)}
+    </ul>
+  )
+}
+
+function safeTop(): number {
+  const probe = document.createElement('div')
+  probe.style.paddingTop = 'env(safe-area-inset-top)'
+  document.body.append(probe)
+  const top = parseFloat(getComputedStyle(probe).paddingTop) || 0
+  probe.remove()
+  return top
+}
+
 function placeSeason(button: HTMLElement): CSSProperties {
   const p = placeNear(button, WIDTH)
-  return { ...p, maxHeight: Math.min(Number(p.maxHeight), window.innerHeight * MAX_SHARE) }
+  const r = button.getBoundingClientRect()
+  const bar = document.querySelector('.bar')?.getBoundingClientRect()
+  const floor = bar && bar.top > window.innerHeight / 2 ? bar.top : window.innerHeight
+  const room = p.top !== undefined ? floor - r.bottom - GAP - EDGE : r.top - GAP - EDGE - safeTop()
+  return { ...p, maxHeight: Math.max(MIN_HEIGHT, Math.min(room, window.innerHeight * MAX_SHARE)) }
 }
 
 /** A tappable bit of text that opens the list of everything in season this month. */
