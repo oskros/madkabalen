@@ -1,4 +1,30 @@
-import type { Pairing, PairingDim, Recipe } from './types'
+export type PairingLevel = 'none' | 'some' | 'full'
+export type PairingDim = 'stivelse' | 'groent' | 'protein' | 'friskhed'
+export type StarchKind = 'potato' | 'rice' | 'bread' | 'pasta' | 'grain' | 'other' | 'none'
+
+/** What a condiment is served with. */
+export type GoesWith = 'fish' | 'meat' | 'poultry' | 'veg' | 'any'
+
+/** What a dish has on the plate, from recipe_pairing. */
+export type Pairing = Record<PairingDim, PairingLevel> & {
+  role: 'main' | 'side' | 'condiment' | 'other'
+  role_confidence: 'sure' | 'unsure'
+  tyngde: 'heavy' | 'light'
+  cuisine: string
+  needs_condiment: boolean
+  /** What the starch is, from the ingredients. */
+  starch_kind?: StarchKind
+  /** The cuisines that serve this starch kind. */
+  starch_cuisines?: string[]
+  soup?: boolean
+  /** The ingredient families of the main ingredients (kål, bønner, svampe, ost, selleri). */
+  families?: string[]
+  /** On a condiment: what it is served with. */
+  goes_with?: GoesWith[] | null
+}
+
+type Paired = { pairing?: Pairing | null }
+export type MainFacts = Paired & { main_protein?: string | null; is_vegetarian: boolean }
 
 const GAP_DIMS: PairingDim[] = ['stivelse', 'groent', 'protein']
 const DIMS: PairingDim[] = [...GAP_DIMS, 'friskhed']
@@ -53,17 +79,19 @@ export function covered(main: Pairing, side: Pairing): PairingDim[] {
 }
 
 /** Dishes tagged as something other than a side (a condiment, a main, a cake) stay out of the side pool. */
-export const inSidePool = (r: Recipe) => !r.pairing || r.pairing.role === 'side'
+export const inSidePool = (r: Paired) => !r.pairing || r.pairing.role === 'side'
 
-export const needsSide = (main: Recipe) => (main.pairing ? gaps(main.pairing).length > 0 : main.needs_side)
+/** An untagged main or side pairs with anything. */
+export const pairs = (main: Paired, side: Paired) => !main.pairing || !side.pairing || goesWith(main.pairing, side.pairing)
 
-/** What a condiment is served with. */
-export type GoesWith = 'fish' | 'meat' | 'poultry' | 'veg' | 'any'
+export const sideSuits = (main: Paired, side: Paired) => inSidePool(side) && pairs(main, side)
+
+export const needsSide = (main: Paired & { needs_side: boolean }) => (main.pairing ? gaps(main.pairing).length > 0 : main.needs_side)
 
 export type Condiment = { id: string; name: string; cuisine: string; is_vegetarian: boolean; is_vegan: boolean; is_pescetarian: boolean; goes_with?: GoesWith[] | null }
 
 /** The food a main is built on, as a condiment's goes_with names it; null when it is none of them. */
-export function mainFood(main: Pick<Recipe, 'main_protein' | 'is_vegetarian'>): Exclude<GoesWith, 'any'> | null {
+export function mainFood(main: Pick<MainFacts, 'main_protein' | 'is_vegetarian'>): Exclude<GoesWith, 'any'> | null {
   if (main.main_protein === 'fish') return 'fish'
   if (main.main_protein === 'red_meat' || main.main_protein === 'pork') return 'meat'
   if (main.main_protein === 'poultry') return 'poultry'
@@ -71,11 +99,15 @@ export function mainFood(main: Pick<Recipe, 'main_protein' | 'is_vegetarian'>): 
 }
 
 /** A condiment not yet tagged with what it goes with is taken to go with anything. */
-function servedWith(main: Recipe, c: Condiment): boolean {
+function servedWith(main: MainFacts, c: Pick<Condiment, 'goes_with'>): boolean {
   if (!c.goes_with?.length || c.goes_with.includes('any')) return true
   const food = mainFood(main)
   return food !== null && c.goes_with.includes(food)
 }
+
+/** A condiment of a cuisine that shares the main's table, served with the main's food. */
+export const condimentSuits = (main: MainFacts, c: Pick<Condiment, 'cuisine' | 'goes_with'>) =>
+  (!main.pairing || compatible(main.pairing.cuisine, c.cuisine)) && servedWith(main, c)
 
 function hash(s: string): number {
   let h = 0
@@ -84,10 +116,10 @@ function hash(s: string): number {
 }
 
 /** A sure condiment served with the main's food, of the main's own cuisine when there is one, else of a neighbouring or neutral one; the same main always gets the same. */
-export function pickCondiment(main: Recipe, condiments: Condiment[], fits: (c: Condiment) => boolean = () => true): Condiment | null {
+export function pickCondiment(main: MainFacts & { id: string }, condiments: Condiment[], fits: (c: Condiment) => boolean = () => true): Condiment | null {
   const p = main.pairing
   if (!p?.needs_condiment) return null
-  const ok = condiments.filter((c) => compatible(p.cuisine, c.cuisine) && servedWith(main, c) && fits(c))
+  const ok = condiments.filter((c) => condimentSuits(main, c) && fits(c))
   const same = ok.filter((c) => c.cuisine === p.cuisine)
   const tier = same.length ? same : ok
   return tier.length ? tier[hash(main.id) % tier.length] : null

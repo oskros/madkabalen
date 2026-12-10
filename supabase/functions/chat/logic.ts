@@ -1,6 +1,7 @@
 import { dietDays, sideFits, type Diet, type DietCounts, type DishDiet } from './diet.ts'
 import { addDays, dateLabel as dayLabel, MONTHS_SHORT } from '../_shared/dates.ts'
 import { listText } from '../_shared/text.ts'
+import { condimentSuits, sideSuits, type Pairing } from '../_shared/pairing.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
@@ -35,6 +36,8 @@ export type Dish = {
   vegetarian: boolean
   vegan: boolean
   pescetarian?: boolean
+  pairing?: Pairing | null
+  mainProtein?: string | null
 }
 
 export type Dinner = { date: string; locked: boolean; past?: boolean; main: Dish | null; side: Dish | null }
@@ -65,6 +68,7 @@ export function hostOf(url: string | null | undefined): string | null {
 export type RecipeRow = {
   id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null
   proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
+  main_protein?: string | null; pairing?: Pairing | null
 }
 
 export function toDish(r: RecipeRow): Dish {
@@ -72,7 +76,16 @@ export function toDish(r: RecipeRow): Dish {
     id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
     total: r.active_minutes ? r.active_minutes + (r.passive_minutes ?? 0) : null,
     proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
+    pairing: r.pairing ?? null, mainProtein: r.main_protein ?? null,
   }
+}
+
+export type Pairs = 'side' | 'condiment'
+
+/** Whether a dish goes with the main by the madplan's own rules: a side as the planner picks one, a sauce as Passer med does. */
+export function suits(main: Dish, dish: Pick<Dish, 'pairing'>, kind: Pairs): boolean {
+  if (kind === 'side') return sideSuits(main, dish)
+  return !dish.pairing || condimentSuits({ pairing: main.pairing, main_protein: main.mainProtein, is_vegetarian: main.vegetarian }, dish.pairing)
 }
 
 export const dietWord = (d: Dish): string | null => (d.vegan ? 'vegansk' : d.vegetarian ? 'vegetar' : d.pescetarian ? 'pescetar' : null)

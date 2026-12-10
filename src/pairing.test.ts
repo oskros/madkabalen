@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compatible, covered, covers, gaps, goesWith, inSidePool, mainFood, needsSide, pickCondiment, type Condiment } from './pairing'
+import { compatible, covered, covers, gaps, goesWith, inSidePool, mainFood, needsSide, pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
 import { fillPlan, pickSide, reshufflePart, wantsSide } from './planner'
 import { dish } from './testFixtures'
 import { DEFAULT_PLAN_SETTINGS, type Pairing, type PairingLevel, type Pools, type Recipe, type StarchKind } from './types'

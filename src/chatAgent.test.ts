@@ -351,6 +351,62 @@ describe('converse on Madplan', () => {
   })
 })
 
+describe('Sous pairs sides and sauces by the madplan rules', () => {
+  type Has = [string, string, string, string]
+  const tags = (role: string, [stivelse, groent, protein, friskhed]: Has, cuisine: string, over: Row = {}) =>
+    ({ role, role_confidence: 'sure', stivelse, groent, protein, friskhed, tyngde: 'light', cuisine, needs_condiment: false, ...over })
+  const card = (id: string, extra: Row = {}) =>
+    ({ id, name: id, source_url: 'https://nemlig.com/x', active_minutes: 15, proteins: [], heroes: [], is_vegetarian: false, is_vegan: false, meal_type: 'side', ...extra })
+  const setup = (mainCard: Row, pool: Row[], rpc: 'plan_candidates' | 'browse_recipes') => {
+    const all = [mainCard, ...pool]
+    return fakeDb({ household_hidden_recipes: [] }, {
+      recipe_cards: (a) => all.filter((c) => (a.p_ids as string[]).includes(c.id as string)),
+      [rpc]: () => pool.map(({ pairing: _p, ...rest }) => (rpc === 'plan_candidates' ? { ...rest, pairing: _p } : rest)),
+      avoid_hits: () => [],
+    })
+  }
+  const ask = async (db: Db, call: Block) => {
+    const { client, params } = fakeClient([[call], [text('Svar.')]])
+    await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Forslag'), planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'm', side_id: null, locked: false }] })
+    return JSON.stringify((params[1].messages as unknown[]).at(-1))
+  }
+
+  it('offers a fish dinner no meat-only sauce, and counts an untagged sauce as any', async () => {
+    const fish = card('m', { meal_type: 'main', main_protein: 'fish', pairing: tags('main', ['full', 'full', 'full', 'none'], 'nordisk') })
+    const sauce = (id: string, goes: string[] | null) => card(id, { meal_type: 'condiment', pairing: tags('condiment', ['none', 'none', 'none', 'none'], 'fransk', { goes_with: goes }) })
+    const { db } = setup(fish, [sauce('remoulade', ['fish']), sauce('bearnaise', ['meat']), sauce('aioli', null), card('dip', { meal_type: 'condiment' })], 'browse_recipes')
+    const out = await ask(db, tool('find_recipes', { meal_type: 'condiment', date: '2026-12-09' }))
+    expect(out).toContain('remoulade |')
+    expect(out).toContain('aioli |')
+    expect(out).toContain('dip |')
+    expect(out).not.toContain('bearnaise')
+  })
+
+  it('gives a soup bread or nothing', async () => {
+    const soup = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'none'], 'nordisk', { soup: true }) })
+    const bread = card('brød', { pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'bread' }) })
+    const potatoes = card('kartofler', { pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'potato' }) })
+    const salad = card('salat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
+    const { db } = setup(soup, [bread, potatoes, salad], 'plan_candidates')
+    const out = await ask(db, tool('search_recipes', { part: 'side', date: '2026-12-09' }))
+    expect(out).toContain('brød |')
+    expect(out).not.toContain('kartofler')
+    expect(out).not.toContain('salat')
+  })
+
+  it('finds no second salad for a dinner that has one', async () => {
+    const fresh = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'full'], 'nordisk') })
+    const salad = card('salat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
+    const rice = card('ris', { pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'rice' }) })
+    for (const rpc of ['plan_candidates', 'browse_recipes'] as const) {
+      const { db } = setup(fresh, [salad, rice], rpc)
+      const out = await ask(db, rpc === 'plan_candidates' ? tool('search_recipes', { part: 'side', date: '2026-12-09' }) : tool('search_recipes', { part: 'side', date: '2026-12-09', source: 'nemlig.com' }))
+      expect(out).toContain('ris |')
+      expect(out).not.toContain('salat')
+    }
+  })
+})
+
 describe('prompt limits', () => {
   const plan = (db: Db, client: Converse['client'], settings: Record<string, unknown>): Converse => ({
     ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Hej'),

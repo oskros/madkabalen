@@ -5,7 +5,8 @@ import {
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from './diet.ts'
-import { APP_TOOLS, appTools, hiddenLoader, type Db, type Extra } from './apptools.ts'
+import { APP_TOOLS, appTools, hiddenLoader, pairedWith, type Db, type Extra } from './apptools.ts'
+import { inSidePool } from '../_shared/pairing.ts'
 import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
@@ -89,7 +90,7 @@ const PLAN_TOOLS = [
         vegetarian: { type: 'boolean' },
         vegan: { type: 'boolean' },
         pescetarian: { type: 'boolean', description: 'Kun retter med fisk eller skaldyr og intet kød' },
-        date: { type: 'string', description: 'Datoen retten skal stå på som ÅÅÅÅ-MM-DD; søgningen bruger den aftens tidsgrænse' },
+        date: { type: 'string', description: 'Datoen retten skal stå på som ÅÅÅÅ-MM-DD; søgningen bruger den aftens tidsgrænse, og tilbehør passer til aftenens hovedret' },
         max_minutes: { type: 'integer', description: 'Højeste samlede tid i minutter, uden forberedelse dagen før. Udelad for at bruge tidsgrænsen for date.' },
         source: { type: 'string', description: 'Kun opskrifter fra denne kilde, fx nemlig.com' },
         exclude_sources: { type: 'array', items: { type: 'string' }, description: 'Udelad opskrifter fra disse kilder, fx ["skagenfood.dk"]' },
@@ -262,13 +263,13 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       if (error) throw error
       rows = (data ?? []) as Row[]
     }
-    const hits = rows
+    const kept = rows
       .filter((r) => !onPlan.has(r.id) && !exclude.has(hostOf(r.source_url)))
-      .filter((r) => part !== 'side' || !r.pairing || r.pairing.role === 'side')
+      .filter((r) => part !== 'side' || inSidePool(r))
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
       .filter((r) => input.pescetarian !== true || r.is_pescetarian)
-      .slice(0, RESULTS)
-      .map(toDish)
+    const main = part === 'side' && typeof input.date === 'string' ? dinners.find((d) => d.date === input.date)?.main ?? null : null
+    const hits = (await pairedWith(db, main, kept, 'side')).slice(0, RESULTS).map(toDish)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
     for (const d of hits) found.set(d.id, { dish: d, part })
     return hits.map((d) => recipeLine(d)).join('\n')
@@ -278,6 +279,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const app = where ? appTools({
     db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
     household: where.household, offSources: settings.offSources ?? [], found, hiddenIds, asked: ctx.text,
+    mainOn: (date) => dinners.find((d) => d.date === date)?.main ?? null,
   }) : null
   const refs = dayRefs(ctx.text, dinners, ctx.today)
   const noPlan = 'Der er intet madplan-forslag at rette i. Et laves under Madplan med "Ny madplan".'
