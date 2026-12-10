@@ -23,7 +23,7 @@ const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
 const PROTEIN_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(PROTEIN_LABEL).map(([value, label]) => ({ value, label }))]
 const SEASON_OPTIONS = [{ value: '', label: 'Alle' }, { value: 'on', label: 'I sæson' }]
-const DISHES = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl', 'sandwich', 'grillet', 'frikadelle', 'omelet']
+const DISHES = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl', 'sandwich', 'grillet', 'farsret', 'omelet']
 const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
 const RETRY_SHOWN = 3
