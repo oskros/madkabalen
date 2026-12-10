@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
-import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
+import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, draftDinners, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { dinner, plan as planOf } from './testFixtures'
 
@@ -18,6 +18,19 @@ describe('retry with fresh pools', () => {
   })
   it('keeps the first try on a tie', () => {
     expect(fewerMisses(['a', null], [null, 'b'], empties)).toEqual(['a', null])
+  })
+})
+
+describe('kept dinners in a draft', () => {
+  const pinned = (status: Plan['status']) => {
+    const p = plan('p', ['2026-12-09', '2026-12-10'], status)
+    return { ...p, dinners: p.dinners.map((s) => ({ ...s, kept: true })) }
+  }
+  it('a draft keeps none, so Nye forslag redoes every evening', () => {
+    expect(draftDinners(pinned('draft')).map((s) => s.kept)).toEqual([false, false])
+  })
+  it('a saved plan keeps its flags', () => {
+    expect(draftDinners(pinned('locked')).map((s) => s.kept)).toEqual([true, true])
   })
 })
 

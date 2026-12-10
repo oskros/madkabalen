@@ -2,7 +2,7 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import {
-  addDays, cardOn, chip, findSelf, keptTag, toggleKeep, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows,
+  addDays, cardOn, chip, findSelf, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows,
   holdSession, openCreate, openSettings, pickDates, readCards, setLimit, recordRecipes, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, copenhagenAt,
 } from './plans'
 
@@ -208,14 +208,11 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   const dates = [today, addDays(today, 1), addDays(today, 2)]
   await createPlan(page, { dates })
   const before = await dishesByDate(page)
-  await toggleKeep(page, cardOn(page, today))
-  await expect(keptTag(cardOn(page, today))).toBeVisible()
   await page.getByRole('button', { name: 'Nye forslag' }).click()
   await settled(page)
   const after = await dishesByDate(page)
   await shot('nye forslag')
-  expect(after[today]).toBe(before[today])
-  for (const d of dates.slice(1)) expect(after[d], `new dish on ${d}`).not.toBe(before[d])
+  for (const d of dates) expect(after[d], `new dish on ${d}`).not.toBe(before[d])
 
   await page.getByRole('button', { name: 'Gem madplanen' }).click()
   const saved = page.getByRole('status').filter({ hasText: 'Madplanen er gemt.' })

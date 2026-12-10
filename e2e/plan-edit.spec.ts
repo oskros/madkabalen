@@ -3,14 +3,14 @@ import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { settingsSection } from './recipeFlow'
 import {
-  addDays, cardOn, copenhagenAt, displayName, findSelf, holdSession, keptTag, toggleKeep, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes,
+  addDays, cardOn, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes,
   refusal, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel,
 } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
 
-test('C1 C2 B7 Behold keeps a dish through Byt, and Maks tid re-picks only its evening', async ({ page, openApp, shot }) => {
+test('C2 B7 Byt changes one evening, and Maks tid re-picks only its evening', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   const seen = recordRecipes(page)
   await openApp()
@@ -18,10 +18,12 @@ test('C1 C2 B7 Behold keeps a dish through Byt, and Maks tid re-picks only its e
   await createPlan(page, { dates, maxMinutes: null })
   const first = await dishesByDate(page)
 
-  await toggleKeep(page, cardOn(page, today))
-  await expect(keptTag(cardOn(page, today))).toBeVisible()
-  await expect(cardOn(page, today).getByRole('button', { name: `Byt ${shortDate(today)}`, exact: true })).toBeDisabled()
-  await shot('behold')
+  const menu0 = await dayMenu(page, cardOn(page, today))
+  await expect(menu0.getByRole('button', { name: /^Behold/ })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(menu0).toBeHidden()
+  await expect(cardOn(page, today).getByRole('button', { name: `Byt ${shortDate(today)}`, exact: true })).toBeEnabled()
+  await expect(cardOn(page, today).getByText('Beholdt', { exact: true })).toHaveCount(0)
 
   const day = addDays(today, 1)
   await cardOn(page, day).getByRole('button', { name: `Byt ${shortDate(day)}`, exact: true }).click()
@@ -41,36 +43,10 @@ test('C1 C2 B7 Behold keeps a dish through Byt, and Maks tid re-picks only its e
   await settled(page)
   const cards = await readCards(page)
   await shot('efter maks tid')
-  observe('after Maks tid 30 min on one evening, today kept', observedRows(cards, seen))
+  observe('after Maks tid 30 min on one evening', observedRows(cards, seen))
   expect(cards.find((c) => c.date === quick)!.minutes!, 'that evening fits 30 min').toBeLessThanOrEqual(30)
   for (const c of cards.filter((c) => c.date !== quick)) expect(c.dish, `${c.date} stays`).toBe(second[c.date])
   await expect(cardOn(page, quick).getByRole('img', { name: 'Maks 30 min' })).toBeVisible()
-
-  await reloadPlans(page)
-  await waitForDinners(page, dates)
-  await expect(keptTag(cardOn(page, today))).toBeVisible()
-})
-
-test('C1 Behold while Byt is still saving keeps the dish', async ({ page, openApp }) => {
-  const today = await noonToday(page)
-  await openApp()
-  const day = addDays(today, 1)
-  await createPlan(page, { dates: [today, day] })
-  let held = false
-  await page.route('**/rpc/save_plan_dinners', async (route) => {
-    if (!held) {
-      held = true
-      await new Promise((r) => setTimeout(r, 2_000))
-    }
-    await route.continue()
-  })
-  await cardOn(page, day).getByRole('button', { name: `Byt ${shortDate(day)}`, exact: true }).click()
-  await toggleKeep(page, cardOn(page, today))
-  await settled(page)
-  await page.waitForTimeout(2_500)
-  await reloadPlans(page)
-  await waitForDinners(page, [today, day])
-  await expect(keptTag(cardOn(page, today))).toBeVisible()
 })
 
 test('C3 Søg picks a dish from Opskrifter for a day', async ({ page, openApp, shot }) => {
@@ -97,7 +73,7 @@ test('C3 Søg picks a dish from Opskrifter for a day', async ({ page, openApp, s
   await page.getByRole('button', { name: `Brug til ${shortDate(day)}` }).click()
   await expect(page.getByRole('heading', { name: `Ret til ${shortDate(day)}` })).toBeHidden()
   await expect(cardOn(page, day).locator('button.dish')).toHaveText(name)
-  await expect(keptTag(cardOn(page, day))).toBeVisible()
+  await expect(cardOn(page, day).getByRole('button', { name: `Byt ${shortDate(day)}`, exact: true })).toBeEnabled()
   await settled(page)
   await shot('valgt ret')
   await reloadPlans(page)
@@ -260,14 +236,16 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   const tabs = sheet.getByRole('tablist', { name: 'Retter' })
   await expect(tabs.getByRole('tab', { name: /^Ret/ })).toHaveAttribute('aria-selected', 'true')
   await expect(tabs.getByRole('tab', { name: /^Tilbehør/ })).toContainText(side)
-  for (const name of ['Behold', 'Ny ret']) await expect(sheet.getByRole('button', { name, exact: true })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Ny ret', exact: true })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: /^Behold/ })).toHaveCount(0)
   const more = sheet.getByRole('button', { name: 'Mere', exact: true })
   await more.click()
   await expect(more).toHaveAttribute('aria-expanded', 'true')
   const menu = sheet.getByRole('menu', { name: 'Mere' })
-  for (const name of ['Hele dagen', 'Søg', 'Flyt', 'Skub en dag', 'Fjern middagen']) {
+  for (const name of ['Søg', 'Flyt', 'Skub en dag', 'Fjern middagen']) {
     await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
   }
+  await expect(menu.getByRole('menuitem', { name: 'Hele dagen', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(menu).toHaveCount(0)
   await expect(more).toBeFocused()
@@ -277,6 +255,10 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await sheet.getByRole('button', { name: `Tilbehør: ${side}` }).click()
   await expect(tabs.getByRole('tab', { name: /^Tilbehør/ })).toHaveAttribute('aria-selected', 'true')
   await expect(sheet.getByRole('heading', { level: 2, name: side })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Mere', exact: true }).click()
+  await expect(sheet.getByRole('menu', { name: 'Mere' }).getByRole('menuitem', { name: 'Søg', exact: true })).toBeVisible()
+  await expect(sheet.getByRole('menuitem', { name: 'Hele dagen', exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
   await shot('tilbehoer i opskrift')
   await sheet.getByRole('button', { name: 'Nyt tilbehør', exact: true }).click()
   await expect(cardOn(page, today).locator('button.side')).not.toContainText(side, { timeout: 30_000 })
@@ -288,11 +270,13 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await cardOn(page, today).locator('button.dish').click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Mere', exact: true }).click()
-  await page.getByRole('dialog').getByRole('menuitem', { name: 'Hele dagen', exact: true }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Ny ret', exact: true }).click()
   await settled(page)
   await expect.poll(() => dishName(page, today)).not.toBe(main)
-  await shot('hele dagen ny')
+  const after = (await readCards(page))[0]
+  expect(after.side, `${after.dish} gets a side picked for it`).toBeTruthy()
+  expect(seen.get(after.side!)?.is_vegetarian, `side ${after.side} to the new main is vegetarian`).toBe(true)
+  await shot('ny ret med nyt tilbehoer')
 })
 
 test('C10 Tilføj dag before and after the plan', async ({ page, openApp, shot }) => {
@@ -403,7 +387,7 @@ test('C15 tonight, after dinner and past days follow the dinner time', async ({ 
   await expect(past.locator('.past-days-head')).toContainText('1 at bedømme')
   await past.locator('.past-days-head').click()
   await expect(past.locator(`li[data-date="${today}"]`).getByRole('button', { name: 'Bedøm' })).toBeVisible()
-  await expect(past.getByRole('button', { name: /^(Behold|Byt|Mere for) / })).toHaveCount(0)
+  await expect(past.getByRole('button', { name: /^(Byt|Mere for) / })).toHaveCount(0)
   await expect(cardOn(page, addDays(today, 1)).locator('.day-num')).toHaveText('I aften')
   await expect(cardOn(page, addDays(today, 2)).locator('.day-num')).toHaveText('I morgen')
   await shot('gaarsdagen laest')

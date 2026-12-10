@@ -130,7 +130,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
           date: s.date,
           main: s.main_id ? cards.get(s.main_id) ?? null : null,
           side: s.side_id ? cards.get(s.side_id) ?? null : null,
-          kept: s.locked,
+          kept: s.locked && p.status !== 'draft',
         })),
       }
     })

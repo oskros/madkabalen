@@ -4,7 +4,7 @@ import { retiredParts } from './retired'
 import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
-import { covered, needsSide, pairs, sideSuits } from '../supabase/functions/_shared/pairing'
+import { covered, needsSide, sideSuits } from '../supabase/functions/_shared/pairing'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { dinnerKeys, firstByTier, keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
 
@@ -294,7 +294,7 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
   const current = dinners.find((s) => s.day === day)
   if (!current) return dinners
   const skip = new Set([...seen, ...dinnerRecipeIds([current])])
-  const lost = onlyHere(dinners, day, settings.include ?? []).filter((i) => !uses(part === 'side' ? current.main : current.side, i))
+  const lost = onlyHere(dinners, day, settings.include ?? []).filter((i) => part === 'main' || !uses(current.main, i))
   const diet = planDiets(part === 'side' ? dinners.map((s) => (s.day === day ? { ...s, side: null } : s)) : dinners, settings, part === 'main' ? day : undefined).get(day)
   if (part === 'side') {
     if (!current.main) return dinners
@@ -305,13 +305,12 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
     const side = keep ?? pickSide(pools, day, all, current.main, skip, diet, 'any')
     return side ? others.map((s) => (s.day === day ? { ...s, side } : s)) : dinners
   }
-  const others = dinners.map((s) => (s.day === day ? { ...s, main: null } : s))
+  const others = dinners.map((s) => (s.day === day ? { ...s, main: null, side: null } : s))
   const all = [...others, ...context]
   const limit = limitOn(settings, current.date)
   const main = keepingIncludes(pools, day, all, diet, skip, dayIds(dinners, day), lost, limit) ?? pickMain(pools, day, all, diet, skip, limit, dayIds(dinners, day))
   if (!main) return dinners
-  const fits = (side: Recipe) => sideFits(dishDiet(main), dishDiet(side), diet) && pairs(main, side)
-  const side = current.side && !fits(current.side) ? (wantsSide(main, settings) ? pickSide(pools, day, all, main, skip, diet, sideMode(settings)) : null) : current.side
+  const side = wantsSide(main, settings) ? pickSide(pools, day, all, main, seen, diet, sideMode(settings)) : null
   return others.map((s) => (s.day === day ? { ...s, main, side } : s))
 }
 

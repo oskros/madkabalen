@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Loader, Pin, Plus, Right, Search, Shuffle, Trash } from './icons'
+import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
@@ -209,15 +209,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       }}>Fjern middagen</MenuItem>
     </>
   )
-  const menuActions = (day: number, plan: Plan, date: string, kept: boolean) => (
+  const menuActions = (day: number, plan: Plan, date: string) => (
     <>
-      <button className="menu-card keep" aria-pressed={kept} disabled={busy} onClick={() => {
-        setSheet(null)
-        state.toggleKeep(day)
-      }}>
-        <span className="menu-tile" aria-hidden><Pin /></span>
-        <span className="menu-text"><strong>Behold</strong><small>{kept ? 'Beholdt' : 'Nye forslag rører den ikke'}</small></span>
-      </button>
       <button className="menu-card find" disabled={busy} onClick={() => {
         setSheet(null)
         setPicking(day)
@@ -447,26 +440,15 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             preps={dishPreps(dinner, recipe, past, now, household.dinner_time, prePrep, thaw)}
             ready={isReady(plan) || past}
             editable={editable}
-            kept={dinner.kept}
             onClose={() => setSheet(null)}
             dayActions={editable && dayActions(dinner.day)}
             notice={retiredText(recipe) && (
               <p className="retired-note sheet-note">
                 <span>{retiredText(recipe)}</span>
-                {!past && plan.status === 'draft' && dinner.kept && (
-                  <button className="btn small" disabled={busy} onClick={() => state.swapRetired(plan.id!, { day: sheet.day, part: isSide ? 'side' : 'main' })}>
-                    <Shuffle />{isSide ? 'Nyt tilbehør' : 'Ny ret'}
-                  </button>
-                )}
               </p>
             )}
             shuffleLabel={isSide ? 'Nyt tilbehør' : 'Ny ret'}
             onShuffle={() => state.shufflePart(sheet.day, isSide ? 'side' : 'main')}
-            onShuffleDay={dinner.side ? () => {
-              setSheet(null)
-              state.shuffle(sheet.day)
-            } : undefined}
-            onKeep={() => state.toggleKeep(sheet.day)}
             onSearch={() => {
               setSheet(null)
               setPicking(sheet.day)
@@ -495,7 +477,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {sheet && 'more' in sheet && (() => {
         const hit = find(sheet.more)
         if (!hit) return null
-        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} recipe={hit.dinner.main} anchor={sheet.anchor} onClose={() => setSheet(null)}>{limitPick(hit.dinner.day)}{menuActions(hit.dinner.day, hit.plan, hit.dinner.date, hit.dinner.kept)}</DayMenu>
+        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} recipe={hit.dinner.main} anchor={sheet.anchor} onClose={() => setSheet(null)}>{limitPick(hit.dinner.day)}{menuActions(hit.dinner.day, hit.plan, hit.dinner.date)}</DayMenu>
       })()}
       {sheet && 'move' in sheet && (() => {
         const hit = find(sheet.move)
@@ -890,7 +872,6 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
         {diet && !past && <span className="diet-day">{DIET_DAY_WORDS[diet].day}</span>}
         {s.main && <CategoryBadge recipe={s.main} />}
         {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({DIET_DAY_WORDS[diet].day.toLowerCase()})</span>}
-        {draft && s.kept && <span className="kept-tag">Beholdt</span>}
         {drags && <span className="drag-grip" title="Træk til en anden dag" aria-hidden="true"><Grip /></span>}
       </div>
       <div className="day-body">
@@ -952,7 +933,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
         )}
         {editable && (
           <span className="day-actions">
-            <button className="btn small swap-btn" aria-label={`Byt ${label}`} disabled={s.kept || busy} onClick={() => state.shuffle(s.day)}>
+            <button className="btn small swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={() => state.shuffle(s.day)}>
               <Shuffle />Byt
             </button>
             <button className="icon-btn day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>

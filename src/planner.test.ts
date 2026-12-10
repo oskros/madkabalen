@@ -156,10 +156,17 @@ describe('reshufflePart', () => {
     expect(next[0].side?.id).toBe('s2')
   })
 
-  it('swaps only the main and keeps the side', () => {
-    const next = reshufflePart(dinners, 1, 'main', pools, one, new Set())
+  it('picks the side again for a new main', () => {
+    const next = reshufflePart(dinners, 1, 'main', pools, one, new Set(['s1']))
     expect(next[0].main?.id).toBe('m2')
-    expect(next[0].side?.id).toBe('s1')
+    expect(next[0].side?.id).toBe('s2')
+  })
+
+  it('drops the side when the new main needs none', () => {
+    const alone = r({ id: 'm3', needs_side: false, heroes: ['c'] })
+    const next = reshufflePart(dinners, 1, 'main', { ...pools, mains: [mains[0], alone] }, one, new Set())
+    expect(next[0].main?.id).toBe('m3')
+    expect(next[0].side).toBeNull()
   })
 
   it('returns the same dinners when nothing else fits', () => {
