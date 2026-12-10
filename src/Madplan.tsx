@@ -258,7 +258,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           className="madplan-head list-head"
           back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
           title={shown ? rangeLabel(firstDate(shown), lastDate(shown)) : 'Madplan'}
-          trail={shown && !closed && <PlanStatus ready={isReady(shown)} />}
         />
       ) : (
         <PageHeader title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'} className="madplan-head" />
