@@ -190,7 +190,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .row + .row .item-tap, .row + .row.with-end, .row + .family .family-head, .family + .family .family-head,
   .family + .row .item-tap, .bought .row:first-child .item-tap { border-top: 0; }
   .rows > li { position: relative; }
-  .row + .row::before, .row + .family::before, .family + .family::before, .family + .row::before {
+  .rows > .row + .row::before, .rows > .row + .family::before, .rows > .family + .family::before, .rows > .family + .row::before {
     content: ''; position: absolute; top: 0; left: 34px; right: calc(-1 * var(--edge)); border-top: 1px solid var(--line);
   }
 }
