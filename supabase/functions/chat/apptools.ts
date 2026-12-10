@@ -9,7 +9,7 @@ import {
 } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
 import { SIDE_MAX_MINUTES, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
-import { capitalise } from '../_shared/text.ts'
+import { capitalise, itemName } from '../_shared/text.ts'
 import { today as todayOf } from '../_shared/dates.ts'
 import { listKeyOf } from '../_shared/listKey.ts'
 import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, sideFits, type Diet } from '../_shared/diet.ts'
@@ -426,7 +426,7 @@ export function appTools(env: AppEnv) {
         return false
       }
       return true
-    }).map((w) => ({ list_id: list.id, name: w.name, ...parseAmount(w.amount) }))
+    }).map((w) => ({ list_id: list.id, name: itemName(w.name), ...parseAmount(w.amount) }))
     const added = rows.length ? await must<{ id: string; name: string }[]>(db.from('list_items').insert(rows).select('id, name')) : []
     record('add', list, added)
     const parts = [added.length ? `Tilføjet til ${list.name}: ${added.map((a) => a.name).join(', ')}.` : `Intet nyt tilføjet til ${list.name}.`]

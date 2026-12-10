@@ -679,11 +679,11 @@ describe('writes the person did not ask for', () => {
       [text('Ok.')],
     ])
     await converse(base(db, client, where(), 'Tilføj en bog'))
-    expect(tables.list_items.map((i) => i.name)).toEqual(['Ur', 'Bog'])
+    expect(tables.list_items.map((i) => i.name)).toEqual(['Ur', 'bog'])
     const second = fakeDb({ shopping_lists: privateLists(), list_items: [] })
-    const run = fakeClient([[tool('read_list', {})], [tool('add_list_items', { items: [{ name: 'Mælk' }] })], [text('Ok.')]])
+    const run = fakeClient([[tool('read_list', {})], [tool('add_list_items', { items: [{ name: 'Mælk' }, { name: 'Earl Grey' }] })], [text('Ok.')]])
     await converse(base(second.db, run.client, where(), 'Mangler vi noget?'))
-    expect(second.tables.list_items.map((i) => i.name)).toEqual(['Mælk'])
+    expect(second.tables.list_items.map((i) => i.name)).toEqual(['mælk', 'Earl Grey'])
   })
 
   it('removes an allergy, food group or excluded ingredient only when the message names it', async () => {

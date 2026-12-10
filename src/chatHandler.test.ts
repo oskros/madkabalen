@@ -135,7 +135,7 @@ describe('partial answers', () => {
     const all = await events(await handle(post({ text: 'Sæt mælk på Indkøb' }), {}, json, deps))
     const done = all.at(-1)!
     expect(done).toMatchObject({ type: 'done', reply: expect.stringContaining('Jeg nåede kun en del af det.') })
-    expect(done.changes).toEqual([{ kind: 'list', op: 'add', list_id: 'l1', list: 'Indkøb', ids: ['new-1'], names: ['Mælk'] }])
+    expect(done.changes).toEqual([{ kind: 'list', op: 'add', list_id: 'l1', list: 'Indkøb', ids: ['new-1'], names: ['mælk'] }])
     expect(tables.chat_messages.map((m) => m.role)).toEqual(['user', 'assistant'])
     expect(tables.chat_messages[1].changes).toEqual(done.changes)
   })

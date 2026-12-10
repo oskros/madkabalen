@@ -222,6 +222,7 @@ export function AddSheet({ state, listId, listName, kind, initial = '', onClose 
           aria-label="Tilføj"
           enterKeyHint="done"
           autoComplete="off"
+          autoCapitalize="none"
         />
         {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => {
           add.setText('')
@@ -286,6 +287,7 @@ export function AddField({ state, listId, listName, kind, ref }: {
           aria-expanded={open}
           aria-controls={dropId}
           autoComplete="off"
+          autoCapitalize="none"
         />
         {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => add.setText('')}><Close /></button>}
       </form>
