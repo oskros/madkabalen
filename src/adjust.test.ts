@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { addDates, closeGap, freeDayBefore, addDayBefore, addDaysAfter, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDinners, pushHint, pushTarget, removeDinner, type Adjusted } from './adjust'
 import { dayNo } from './dates'
+import { overLimit, planDiets } from './planner'
 import type { Dinner } from './types'
-import { dinner, plan } from './testFixtures'
+import { dinner, dish, plan } from './testFixtures'
 
 const dinnerAt = (date: string, name: string | null, kept = false) => dinner(date, name, { kept })
 
@@ -245,5 +246,51 @@ describe("another plan's free evening", () => {
   it('stays open to the plan it belongs to', () => {
     expect(shape(ok(addDates([a, b], a, ['2026-12-10'], today)).dinners)).toContain('10:-')
     expect(moveChoices([a, b], a, '2026-12-07', today, 7).find((c) => c.date === '2026-12-10')!.ok).toBe(true)
+  })
+})
+
+describe('time limits after a move', () => {
+  const timed = (date: string, name: string, active: number, passive: number | null = null) =>
+    dinner(date, null, { main: dish(name, { active_minutes: active, passive_minutes: passive }) })
+  const limited = {
+    ...plan('l', [timed('2026-12-07', 'Æg', 20), timed('2026-12-08', 'Pasta', 25), timed('2026-12-09', 'Dahl', 30, 10)]),
+    settings: { ...plan('l', []).settings, days: 3, limits: { '2026-12-07': 30, '2026-12-08': 30 } },
+  }
+  const flagged = (dinners: Dinner[]) => dinners.filter((s) => overLimit(s, limited.settings)).map((s) => `${s.date.slice(8)}:${s.main!.name}:${overLimit(s, limited.settings)}`)
+
+  it('flags nothing while every dish fits its evening', () => {
+    expect(flagged(limited.dinners)).toEqual([])
+  })
+  it('Skub en dag flags the evening a longer dish lands on', () => {
+    const sunday = { ...limited, dinners: [timed('2026-12-06', 'Dahl', 30, 10), ...limited.dinners.slice(0, 2)] }
+    expect(flagged(sunday.dinners)).toEqual([])
+    const r = ok(pushDinners([sunday], sunday, '2026-12-06', '2026-12-06'))
+    expect(shape(r.dinners)).toEqual(['07:Dahl', '08:Æg', '09:Pasta'])
+    expect(flagged(r.dinners)).toEqual(['07:Dahl:30'])
+  })
+  it('flags a swap between days', () => {
+    expect(flagged(ok(moveDinner([limited], limited, '2026-12-09', '2026-12-07', today)).dinners)).toEqual(['07:Dahl:30'])
+  })
+  it('flags a drag and a closed gap', () => {
+    expect(flagged(ok(reorderDinners([limited], limited, '2026-12-09', '2026-12-08', today)).dinners)).toEqual(['08:Dahl:30'])
+    const gap = { ...limited, dinners: [limited.dinners[0], timed('2026-12-10', 'Dahl', 30, 10)] }
+    expect(flagged(gap.dinners)).toEqual([])
+    const closed = ok(closeGap(gap, '2026-12-08', today))
+    expect(flagged(closed.dinners)).toEqual([])
+    const closedTwice = ok(closeGap({ ...gap, dinners: closed.dinners }, '2026-12-08', today))
+    expect(flagged(closedTwice.dinners)).toEqual(['08:Dahl:30'])
+  })
+  it('never flags an evening without a limit, an empty dinner or a dish with unknown time', () => {
+    expect(overLimit(timed('2026-12-09', 'Dahl', 30, 10), limited.settings)).toBeNull()
+    expect(overLimit(dinner('2026-12-07', null), limited.settings)).toBeNull()
+    expect(overLimit(timed('2026-12-07', 'Ukendt', 0, 90), limited.settings)).toBeNull()
+    expect(overLimit(timed('2026-12-07', 'Præcis', 30), limited.settings)).toBeNull()
+  })
+  it('diet days follow the dishes, so a move never puts a dish on a vegetarian evening', () => {
+    const veg = (date: string, name: string) => dinner(date, null, { main: dish(name, { is_vegetarian: true }) })
+    const mixed = { ...plan('v', [dinnerAt('2026-12-07', 'Kylling'), veg('2026-12-08', 'Linser'), dinnerAt('2026-12-09', 'Laks')]), settings: { ...plan('v', []).settings, days: 3, vegDays: 1 } }
+    const r = ok(pushDinners([mixed], mixed, '2026-12-07', today))
+    const diets = planDiets(r.dinners, mixed.settings)
+    expect([...diets].map(([day, diet]) => [r.dinners.find((s) => s.day === day)!.main!.name, diet])).toEqual([['Linser', 'veg']])
   })
 })

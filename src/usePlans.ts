@@ -4,7 +4,7 @@ import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { addSides, fillPlan, limitOn, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, withLimit, type Repairs } from './planner'
+import { addSides, fillPlan, limitOn, overLimit, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, withLimit, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, fewerMisses, sortPlans, sortDinners } from './plans'
@@ -12,7 +12,6 @@ import { CONTEXT_DAYS, dinnerRecipeIds } from '../supabase/functions/_shared/pla
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
 import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
-import { totalMinutes } from './recipeText'
 import { poolCache, type Draw } from './poolCache'
 
 export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: string, groups: FoodGroup[]) {
@@ -184,7 +183,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const dinner = plan?.dinners.find((s) => s.day === day)
     if (!plan || !dinner || isPastDay(day) || limitOn(plan.settings, dinner.date) === limit) return
     const settings = { ...plan.settings, limits: withLimit(plan.settings.limits, dinner.date, limit) }
-    if (dinner.kept && dinner.main && (limit === null || totalMinutes(dinner.main) <= limit)) return run(() => persist({ ...latest(plan), settings }))
+    if (dinner.kept && dinner.main && !overLimit(dinner, settings)) return run(() => persist({ ...latest(plan), settings }))
     return run(async () => {
       const context = around(plan)
       const open = plan.dinners.map((s) => (s.day === day ? { ...s, kept: false } : s))

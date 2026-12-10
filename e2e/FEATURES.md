@@ -81,9 +81,9 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | C3 | Søg | Plan card, search icon, or recipe sheet "Mere", "Søg" | Opskrifter opens as "Ret til <dato>"; open a recipe, "Brug til <dato>" sets it | `browse_recipes` | Picker defaults to Aftensmad | yes |
 | C4 | Day menu | Plan card, "Mere for <dato>" | Pop-up with "Flyt", "Skub en dag", "Fjern middagen" | | | yes |
 | C5 | Flyt | Day menu, "Flyt" | Strip of days; picking a free day moves, a planned day swaps ("Byt") | `adjust.ts` | Moving into another plan or a ready plan refused | yes |
-| C6 | Skub en dag | Day menu, "Skub en dag" | That dinner and the rest of the plan move one evening on | `adjust.ts` | | yes |
+| C6 | Skub en dag | Day menu, "Skub en dag" | That dinner and the rest of the plan move one evening on; an evening whose dish is now longer than its "Maks tid" shows "Længere end aftenens N min." with "Byt" (C2's picker), never swapped by itself | `adjust.ts`, `overLimit`, `plans.settings.limits` | Diet days follow the dishes, so no move breaks one | yes, inflating one dish's minutes with `page.route` |
 | C7 | Fjern middagen | Day menu, recipe sheet "Mere", or empty card | Day becomes "Ingen middag" | `plan_slots` | | yes |
-| C8 | Drag to another day | Grip on a card (mouse or touch) | Others shift; screen reader text; refused drops say why | `useDinnerDrag`, `reorderMoves` | | yes (mouse on desktop, touch on phone) |
+| C8 | Drag to another day | Grip on a card (mouse or touch) | Others shift; screen reader text; refused drops say why; over-limit evenings flagged as in C6 (also after Flyt and a closed gap) | `useDinnerDrag`, `reorderMoves` | | yes (mouse on desktop, touch on phone) |
 | C9 | Tilbehør | "+ Tilbehør", "×" (Fjern tilbehør), recipe sheet "Nyt tilbehør", "Hele dagen" | Side added, removed or swapped; vegetarian main gets a vegetarian side | `plan_candidates meal_type=side` | Side diet must follow the main (fixed in 0.15) | yes |
 | C10 | Tilføj dag | "Tilføj dag" above or below the days | Adds the evening before or after; disabled with reason when it is past or in another plan | `freeDayBefore` | | yes |
 | C11 | Gap | "Intet planlagt" day: "Tilføj" or "Fjern" | Adds a dinner there, or closes the gap so later dinners move up | `closeGap` | | yes |

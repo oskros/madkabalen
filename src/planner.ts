@@ -25,7 +25,15 @@ export function limitsFor(dinners: Dinner[], limits: Record<string, number>): Re
   return Object.fromEntries(dinners.filter((s) => limits[s.date]).map((s) => [s.date, limits[s.date]]))
 }
 
-const inTime = (r: Recipe, limit: DayLimit) => fitsTime(r.active_minutes, r.passive_minutes, limit)
+const inTime = (r: Pick<Recipe, 'active_minutes' | 'passive_minutes'>, limit: DayLimit) => fitsTime(r.active_minutes, r.passive_minutes, limit)
+
+export const overTime = (r: Pick<Recipe, 'active_minutes' | 'passive_minutes'>, limit: DayLimit) => !inTime(r, limit)
+
+/** The evening's time limit when its main dish takes longer, else null. A dish with unknown time never counts as over. */
+export function overLimit(dinner: Pick<Dinner, 'date' | 'main'>, settings: Pick<PlanSettings, 'limits'>): DayLimit {
+  const limit = limitOn(settings, dinner.date)
+  return dinner.main && overTime(dinner.main, limit) ? limit : null
+}
 
 const counts = (settings: PlanSettings) => ({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 })
 
