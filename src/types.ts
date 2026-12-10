@@ -1,23 +1,5 @@
-export type PairingLevel = 'none' | 'some' | 'full'
-export type PairingDim = 'stivelse' | 'groent' | 'protein' | 'friskhed'
-
-/** What a dish has on the plate, from recipe_pairing. */
-export type Pairing = Record<PairingDim, PairingLevel> & {
-  role: 'main' | 'side' | 'condiment' | 'other'
-  role_confidence: 'sure' | 'unsure'
-  tyngde: 'heavy' | 'light'
-  cuisine: string
-  needs_condiment: boolean
-  /** What the starch is, from the ingredients. */
-  starch_kind?: StarchKind
-  /** The cuisines that serve this starch kind. */
-  starch_cuisines?: string[]
-  soup?: boolean
-  /** The ingredient families of the main ingredients (kål, bønner, svampe, ost, selleri). */
-  families?: string[]
-}
-
-export type StarchKind = 'potato' | 'rice' | 'bread' | 'pasta' | 'grain' | 'other' | 'none'
+import type { Pairing } from '../supabase/functions/_shared/pairing'
+export type { Pairing, PairingDim, PairingLevel, StarchKind } from '../supabase/functions/_shared/pairing'
 
 export type Recipe = {
   id: string

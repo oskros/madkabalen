@@ -3,7 +3,10 @@ import {
   withCurrentDates, type HouseholdSettings, type ItemRow, type ListChange, type ListOp, type ListRef, type PlanLineRow, type RecipeCard, type RecipeDetailRow,
   type SettingChange, type SlotRow,
 } from './context.ts'
-import { BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, LIST_VERB, recipeLine, toDish, WORD_MAX, WORD_MIN, type Dish, type Found, type Part, type RecipeRow } from './logic.ts'
+import {
+  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, LIST_VERB, recipeLine, SIDE_MAX_MINUTES, suits, toDish, WORD_MAX, WORD_MIN,
+  type Dish, type Found, type Pairs, type Part, type RecipeRow,
+} from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
 import { capitalise } from '../_shared/text.ts'
 import { today as todayOf } from '../_shared/dates.ts'
@@ -40,6 +43,7 @@ export const APP_TOOLS = [
         vegan: { type: 'boolean' },
         pescetarian: { type: 'boolean', description: 'Kun fisk eller skaldyr og intet kød' },
         source: { type: 'string', description: 'Kun fra denne kilde, fx valdemarsro.dk' },
+        date: { type: 'string', description: 'Til tilbehør eller dip og sauce: datoen på middagen i madplanen, ÅÅÅÅ-MM-DD, som det skal passe til' },
       },
       additionalProperties: false,
     },
@@ -184,6 +188,15 @@ export function unaskedLoosening(asked: string, changes: SettingChange[]): strin
 
 type BrowseRow = RecipeRow & { heroes?: string[] | null; meal_type: string | null }
 
+/** The rows that go with the main, judged on their stored pairing. */
+export async function pairedWith<T extends { id: string }>(db: Db, main: Dish | null, rows: T[], kind: Pairs): Promise<T[]> {
+  if (!main || !rows.length) return rows
+  const { data, error } = await db.rpc('recipe_cards', { p_ids: rows.map((r) => r.id) })
+  if (error) throw new Error(error.message)
+  const pairing = new Map(((data ?? []) as RecipeRow[]).map((c) => [c.id, c.pairing ?? null]))
+  return rows.filter((r) => suits(main, { pairing: pairing.get(r.id) ?? null }, kind))
+}
+
 /** The family's hidden recipes, read once per chat turn. */
 export function hiddenLoader(db: Db): () => Promise<Set<string>> {
   let hidden: Promise<Set<string>> | null = null
@@ -207,6 +220,8 @@ export type AppEnv = {
   hiddenIds: () => Promise<Set<string>>
   now?: () => string
   asked: string
+  /** The main of the planned dinner on this date. */
+  mainOn?: (date: string) => Dish | null
 }
 
 export function appTools(env: AppEnv) {
@@ -235,7 +250,9 @@ export function appTools(env: AppEnv) {
     const query = typeof input.query === 'string' && input.query.trim().length >= WORD_MIN ? input.query.trim().toLowerCase().slice(0, WORD_MAX) : null
     const ingredients = cleanWords(input.ingredients, 4)
     const mealType = MEAL_TYPES.includes(input.meal_type as string) ? (input.meal_type as string) : 'main'
-    const maxMinutes = cleanMaxMinutes(input.max_minutes)
+    const pairs: Pairs | null = mealType === 'side' || mealType === 'condiment' ? mealType : null
+    const main = pairs && typeof input.date === 'string' ? env.mainOn?.(input.date) ?? null : null
+    const maxMinutes = cleanMaxMinutes(input.max_minutes) ?? (main && pairs === 'side' ? SIDE_MAX_MINUTES : null)
     const source = cleanHost(input.source)
     if (source && env.offSources.includes(source)) return `Familien har slået ${source} fra i Indstillinger.`
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
@@ -247,10 +264,8 @@ export function appTools(env: AppEnv) {
     const off = new Set(env.offSources)
     const pool = (rows ?? []).filter((r) => !skip.has(r.id) && !off.has(hostOf(r.source_url) ?? '')).slice(0, 40)
     const blocked = new Set(pool.length ? await must<string[]>(db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: null })) : [])
-    const hits = pool
-      .filter((r) => !blocked.has(r.id))
-      .filter((r) => input.pescetarian !== true || r.is_pescetarian)
-      .slice(0, FOUND)
+    const kept = pool.filter((r) => !blocked.has(r.id)).filter((r) => input.pescetarian !== true || r.is_pescetarian)
+    const hits = (await pairedWith(db, main, kept, pairs ?? 'side')).slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
     return hits.map((r) => {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null

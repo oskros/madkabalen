@@ -146,6 +146,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En madplan har datoerne som overskrift.
 
 ### Rettet
+- Sous foreslår tilbehør og sauce efter samme regler som madplanen.
 - Indkøbslisten følger med, når dage flyttes i madplanen.
 - Sous kan svare på, hvilken ret en vare skal bruges til.
 - Smalle kostvalg giver færre tomme aftener.

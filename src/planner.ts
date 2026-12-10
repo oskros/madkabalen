@@ -4,7 +4,7 @@ import { retiredParts } from './retired'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
 import { dinnerRecipeIds } from './plans'
-import { covered, goesWith, inSidePool, needsSide } from './pairing'
+import { covered, needsSide, pairs, sideSuits } from '../supabase/functions/_shared/pairing'
 
 export function dishDiet(r: Pick<Recipe, 'is_vegan' | 'is_vegetarian' | 'is_pescetarian'>) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -96,8 +96,6 @@ function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | und
 /** `gap`: only a side covering something the main lacks. `any`: the best fitting side even when it covers nothing. */
 type SideMode = 'gap' | 'any'
 
-const pairs = (main: Recipe, side: Recipe) => !main.pairing || !side.pairing || goesWith(main.pairing, side.pairing)
-
 /**
  * The side covering most of what the main lacks; ties go to the first in the
  * pool, which arrives in random order. Every side, also one picked when nothing covers a gap, keeps the pairing rules.
@@ -105,7 +103,7 @@ const pairs = (main: Recipe, side: Recipe) => !main.pairing || !side.pairing || 
 function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap'): Recipe | null {
   const used = usedIds(dinners)
   const taken = new Set([...dinners.filter((s) => s.day !== day).flatMap(dinnerHeroes), ...main.heroes])
-  const free = sides.filter((r) => inSidePool(r) && !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet) && pairs(main, r))
+  const free = sides.filter((r) => sideSuits(main, r) && !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet))
   const loose = () => free.find((r) => overlap(r.heroes, taken) === 0) ?? free.find((r) => overlap(r.heroes, taken) <= 1) ?? null
   const m = main.pairing
   if (!m) return loose()

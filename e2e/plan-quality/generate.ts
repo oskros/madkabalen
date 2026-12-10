@@ -6,7 +6,7 @@ import { OUTPUT_DIR } from '../env'
 import { cases, FIRST_DATE, type Case } from './matrix'
 import { KNOWN_LABEL_BUG, planStats, summaryMarkdown, violations, type Dish, type PlanRecord } from './stats'
 import type { Dinner, Pools, Recipe } from '../../src/types'
-import { needsSide } from '../../src/pairing'
+import { needsSide } from '../../supabase/functions/_shared/pairing'
 
 vi.mock('../../src/supabase', async () => {
   const { signIn } = await import('../accounts')
