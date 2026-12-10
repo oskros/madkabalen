@@ -1,6 +1,6 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
-import { undoState } from './chatUndo'
+import { proposalState, undoState } from './chatUndo'
 import type { Recipe, Dinner } from './types'
 
 const r = (id: string) => ({ id, name: id }) as Recipe
@@ -33,5 +33,38 @@ describe('undoState', () => {
     expect(undoState(side, [dinner(1, 'a', 's2')])).toEqual({ kind: 'undo', day: 1 })
     expect(undoState(side, [dinner(1, 'a', 's1')])).toEqual({ kind: 'undone' })
     expect(undoState(side, [dinner(1, 's2', null)])).toEqual({ kind: 'changed' })
+  })
+})
+
+describe('proposalState', () => {
+  const today = fromDayNo(2)
+  const change = { date: fromDayNo(3), part: 'main' as const, recipe_id: 'new', from_id: 'old' }
+
+  it('asks while the evening is ahead and still holds the dish Sous meant to replace', () => {
+    expect(proposalState(change, [dinner(2, 'a'), dinner(3, 'old')], today, false)).toEqual({ kind: 'ask', day: 3 })
+  })
+  it('turns into an undoable change once Byt put the dish on the plan', () => {
+    expect(proposalState(change, [dinner(2, 'a'), dinner(3, 'new')], today, false)).toEqual({ kind: 'undo', day: 3 })
+    expect(proposalState(change, [dinner(2, 'a'), dinner(3, 'new')], today, true)).toEqual({ kind: 'undo', day: 3 })
+  })
+  it('asks again after Fortryd put the old dish back', () => {
+    const after = undoState(change, [dinner(3, 'old')])
+    expect(after).toEqual({ kind: 'undone' })
+    expect(proposalState(change, [dinner(3, 'old')], today, false)).toEqual({ kind: 'ask', day: 3 })
+  })
+  it('stays declined after Behold', () => {
+    expect(proposalState(change, [dinner(3, 'old')], today, true)).toEqual({ kind: 'declined' })
+  })
+  it('is over once the evening has passed or left the plan', () => {
+    expect(proposalState(change, [dinner(3, 'old')], fromDayNo(4), false)).toEqual({ kind: 'over' })
+    expect(proposalState(change, [dinner(2, 'a')], today, false)).toEqual({ kind: 'over' })
+  })
+  it('shows changed when the evening holds another dish than the one Sous saw', () => {
+    expect(proposalState(change, [dinner(3, 'other')], today, false)).toEqual({ kind: 'changed' })
+  })
+  it('asks to fill an empty side', () => {
+    const side = { date: fromDayNo(3), part: 'side' as const, recipe_id: 's2', from_id: null }
+    expect(proposalState(side, [dinner(3, 'a')], today, false)).toEqual({ kind: 'ask', day: 3 })
+    expect(proposalState(side, [dinner(3, 'a', 's1')], today, false)).toEqual({ kind: 'changed' })
   })
 })

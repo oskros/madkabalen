@@ -1,8 +1,9 @@
 import type { Page, Route } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { wipe } from './accounts'
+import { signIn, wipe } from './accounts'
 import { reload, trackWrites } from './network'
 import { observe } from './observe'
+import { copenhagenToday } from './plans'
 import { settingsSection } from './recipeFlow'
 
 test.beforeAll(wipe)
@@ -187,6 +188,54 @@ test('Sous swaps a dinner in the draft plan and Fortryd puts it back, then the c
   await openSous(page)
   await expect(sous(page).locator('.change-card.gone').getByText('Madplan slettet')).toBeVisible()
   await shot('card after plan deleted')
+})
+
+test('on a saved plan Sous only proposes; Byt swaps the dinner, keeps the plan saved and the list follows', async ({ page, openApp, shot }) => {
+  await openApp()
+  const recipe = await recipeFromExplore(page)
+  await makePlan(page)
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeVisible()
+
+  const { client } = await signIn('e2e-1')
+  const { data: slots, error } = await client.from('plan_slots').select('plan_id, date, main_id').gte('date', copenhagenToday()).order('date').limit(1)
+  if (error || !slots?.length) throw new Error(`No saved dinner ahead: ${error?.message}`)
+  const slot = slots[0] as { plan_id: string; date: string; main_id: string }
+  expect(slot.main_id).not.toBe(recipe.id)
+  const dish = page.locator(`li.day[data-date="${slot.date}"] button.dish`)
+  const before = (await dish.innerText()).trim()
+  const proposal = { date: slot.date, part: 'main', recipe_id: recipe.id, from: before, from_id: slot.main_id, to: recipe.name, plan_id: slot.plan_id, proposed: true }
+  await page.route('**/functions/v1/chat', done('Forslag klar.', [proposal]))
+
+  await openSous(page)
+  await expect(sous(page).locator('.chat-where')).toHaveText('Madplan')
+  await field(page).fill('Byt middagen til noget med kylling under en halv time')
+  await field(page).press('Enter')
+  const card = lastAnswer(page).locator('.change-card')
+  await expect(card).toHaveClass(/\bask\b/)
+  await expect(card.locator('s')).toHaveText(before)
+  await expect(card.getByRole('button', { name: /^Behold / })).toBeEnabled()
+  await shot('proposal on saved plan')
+  await closeSous(page)
+  await expect(dish).toHaveText(before)
+
+  const lines = async () => {
+    const { data } = await client.from('list_items').select('recipe_id').eq('plan_id', slot.plan_id)
+    return ((data ?? []) as { recipe_id: string | null }[]).map((r) => r.recipe_id)
+  }
+  await expect.poll(async () => (await lines()).includes(slot.main_id), { timeout: 15_000 }).toBe(true)
+
+  await openSous(page)
+  const to = (await card.locator('.change-to').innerText()).trim()
+  await card.getByRole('button', { name: /^Byt / }).click()
+  await expect(card.getByRole('button', { name: 'Fortryd' })).toBeEnabled()
+  await closeSous(page)
+  await expect(dish).toHaveText(to)
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeVisible()
+  await shot('saved plan after Byt')
+
+  await expect.poll(async () => (await lines()).includes(slot.main_id), { timeout: 15_000 }).toBe(false)
+  observe('list after Byt', [{ before, to, newDishLines: (await lines()).filter((id) => id === recipe.id).length }])
 })
 
 test('Sous refuses to rename the family; the conversation follows across tabs and stays private', async ({ page, second, openApp, shot, shotSecond }) => {

@@ -683,7 +683,17 @@ html { scrollbar-gutter: stable; }
 .change-undo:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; }
 .change-note { flex: none; padding: 0 8px; color: var(--muted); font-size: var(--fs-meta); }
 .change-card.gone .change-body { cursor: default; }
-.change-card.undone .change-to, .change-card.changed .change-to, .change-card.gone .change-to { font-weight: 400; color: var(--muted); }
+.change-card.undone .change-to, .change-card.changed .change-to, .change-card.gone .change-to, .change-card.declined .change-to, .change-card.over .change-to { font-weight: 400; color: var(--muted); }
+.change-card.ask { flex-wrap: wrap; padding: 4px 8px 8px 0; }
+.change-card.ask .change-body { flex-basis: 100%; }
+.change-actions { display: flex; justify-content: flex-end; gap: 8px; width: 100%; }
+.change-actions button { min-height: 40px; padding: 7px 18px; }
+.change-take {
+  flex: none; border-radius: var(--radius-pill); border: 1px solid var(--beet); background: var(--beet);
+  color: var(--on-accent); font-size: var(--fs-meta); font-weight: 600; cursor: pointer;
+}
+.change-take:disabled { opacity: 0.5; cursor: default; }
+.change-take:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; }
 @media (hover: hover) {
   button.change-body:hover .change-to { text-decoration: underline; text-underline-offset: 2px; }
   .change-undo:not(:disabled):hover { border-color: var(--beet); }

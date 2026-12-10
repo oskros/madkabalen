@@ -12,7 +12,7 @@ Columns:
 
 Test household facts the specs can rely on after each wipe: name `E2E`, 2 adults, no children, no diet, allergies or excluded ingredients, dinner at 18:00, `Fisk fra frost` off, Sous on, no plans, no lists (the default `Indkøb` list is created on first load by `ensure_default_list`), no reviews.
 
-Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at all.
+Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at all.
 
 | Area | Features | yes | partly | no |
 | --- | ---: | ---: | ---: | ---: |
@@ -24,13 +24,13 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | F Recipes, explore, shelves, filters, search | 12 | 12 | 0 | 0 |
 | G Recipe sheet | 12 | 8 | 3 | 1 |
 | H Rating dinners | 5 | 5 | 0 | 0 |
-| I Sous chat | 13 | 11 | 2 | 0 |
+| I Sous chat | 14 | 12 | 2 | 0 |
 | J Reminders, notifications, push | 7 | 3 | 2 | 2 |
 | K News and changelog | 4 | 4 | 0 | 0 |
 | L Settings | 11 | 11 | 0 | 0 |
 | M PWA, offline, sync, navigation | 8 | 3 | 4 | 1 |
 | N Cross-cutting look and feel | 2 | 0 | 2 | 0 |
-| **Total** | **149** | **122** | **19** | **8** |
+| **Total** | **150** | **123** | **19** | **8** |
 
 ## A. Sign-in, household, invites
 
@@ -186,7 +186,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 | I1 | Open and close | "Spørg Sous" on any tab | Panel titled "Sous" with the place (tab, list or recipe); "Hej, jeg er Sous, din souschef." and chips for the place; "Luk", back button and Escape close it; below 1024px a window rises from the Sous tab above the tab bar with a scrim (tapping it closes), the tab turns into an X labelled "Luk" and closes it again, another tab closes it without an extra back step; from 1024px a round button bottom-right that turns into a close button, no scrim | `chatContext.ts` | | yes |
 | I2 | History | Reopen | The same conversation on every tab; only your own | `chat_messages` | | yes (two users see separate histories) |
 | I3 | Ask about a recipe | Recipe sheet, "Spørg Sous", "Kan jeg erstatte fløde?" | Answer about that recipe | `recipe_details` tool | | yes |
-| I4 | Swap a dinner | Draft plan, "Mere fisk" | Card per change with date and old to new; "Fortryd" puts it back; "Ændret siden" when changed again | `replace_dish`, `search_recipes` | Never touches kept days unless named; diet rules (B11b) | yes |
+| I4 | Swap a dinner | Draft plan, "Mere fisk" (a saved plan: see I14) | Card per change with date and old to new; "Fortryd" puts it back; "Ændret siden" when changed again | `replace_dish`, `search_recipes` | Never touches kept days unless named; diet rules (B11b) | yes |
 | I5 | Show recipes | Opskrifter, "Noget med laks" | Recipe cards in the answer; tap opens the recipe | `find_recipes`, `show_recipes` | Never shows hidden dishes or turned-off sources | yes |
 | I6 | List changes | Lister, "Tilføj til tacos" | Items added to the list with a card and "Fortryd" | `add_list_items`, `remove_list_items`, `check_list_items` | Writing to a shared list after reading a private one needs the list named | yes |
 | I7 | Settings changes | Indstillinger, "Vi spiser kl. 18.30" | Setting changes, card with "Fortryd"; time only 16:00 to 22:00 | `update_settings` | Removing an allergy, diet rule or excluded ingredient only when the message names it | yes |
@@ -196,6 +196,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 | I11 | Errors | Network failure | "Sous svarede ikke. Prøv igen."; partial answers keep their undo | `api.chat` | | partly: mock with `page.route` |
 | I12 | Chat off | Indstillinger, "Chat med Sous" off | Button gone on every tab, for this person only | `person_prefs.chat_off` | | yes |
 | I13 | Deleted plan in history | Delete a plan Sous changed | Old cards say "Madplan slettet" | `chat_messages.plan_id` | | yes |
+| I14 | Swap in a saved plan | Saved (Klar) plan shown, or the current plan from another tab, "Byt fredag til noget med kylling under en halv time", typed or spoken | Nothing changes yet: a card with the old dish crossed out, the new dish, "Behold" and "Byt"; "Byt" swaps it the same way as "Søg" by hand, the plan stays saved and Indkøb follows; then "Fortryd"; "Behold" leaves the plan and says "Beholdt"; "Ændret siden" or "Ikke byttet" when the evening changed or passed | `replace_dish` with `proposed`, `proposalState` | Sous never writes a saved plan itself; drafts still change at once | yes (chat mocked with `page.route`) |
 
 ## J. Reminders, notifications, push
 
