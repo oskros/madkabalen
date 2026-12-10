@@ -140,7 +140,7 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
     <section className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
       <div className="bought-head">
         <button type="button" className="bought-toggle" aria-label={`Købt (${bought.length})`} data-count={bought.length} aria-expanded={boughtOpen} onClick={toggleBought}>
-          <span className="bought-icon" aria-hidden><Check /></span><Down /><span className="bought-label">Købt ({bought.length})</span>
+          <Down /><span className="bought-label">Købt ({bought.length})</span>
         </button>
         <button type="button" className="link-btn" onClick={clearBought}>Ryd</button>
       </div>
