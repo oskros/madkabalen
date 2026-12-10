@@ -506,6 +506,7 @@ export type BrowseQuery = {
   dish?: string
   sort?: 'suggested' | 'name' | 'time' | 'rating'
   household?: boolean
+  season?: boolean
 }
 
 export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ recipes: Recipe[]; total: number }> {
@@ -532,6 +533,7 @@ async function browseOnce(q: BrowseQuery, offset: number, limit: number): Promis
       p_limit: limit,
       p_offset: offset,
       p_household: q.household ?? false,
+      ...(q.season ? { p_season: true } : {}),
     }),
   ) as (Recipe & { total: number })[]
   return { recipes: rows, total: rows[0]?.total ?? 0 }
@@ -543,6 +545,11 @@ export function recipeSources(): Promise<RecipeSource[]> {
 
 export async function includeSuggestions(limit = 16): Promise<{ name: string; in_season: boolean }[]> {
   return check(await supabase.rpc('include_suggestions', { p_limit: limit })) as { name: string; in_season: boolean }[]
+}
+
+export async function inSeasonNow(): Promise<{ month: number; names: string[] }> {
+  const rows = check(await supabase.rpc('in_season_now')) as { month: number; name: string }[]
+  return { month: rows[0]?.month ?? 0, names: rows.map((r) => r.name) }
 }
 
 type CatalogRow = { name: string; recipes: number; family: string | null }

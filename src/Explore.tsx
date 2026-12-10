@@ -3,7 +3,7 @@ import './explore.css'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
 import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
@@ -11,7 +11,7 @@ import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
 import { Chip } from './Controls'
 import { Shelves } from './Shelves'
-import { QUICK_MINUTES, type Shelf } from './shelfPicks'
+import type { Shelf } from './shelfPicks'
 import type { Recipe } from './types'
 import { capitalise } from './text'
 import { BROWSE_MAX } from '../supabase/functions/chat/logic'
@@ -162,7 +162,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const retryShown = tries && tries.query === retryQuery ? tries.words : []
 
   const seeAll = (shelf: Shelf['key']) => {
-    setApplied((f) => ({ ...resetFilters(f, defaultType), mealType: 'main', ...(shelf === 'quick' ? { maxMinutes: QUICK_MINUTES } : { sort: 'rating' }) }))
+    setApplied((f) => shelfFilters(f, shelf, defaultType))
     window.scrollTo({ top: 0 })
     document.body.scrollTo({ top: 0 })
   }

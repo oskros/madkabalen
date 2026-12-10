@@ -1,6 +1,7 @@
 import type { BrowseQuery, Household } from './api'
 import { capitalise } from './text'
 import { QUERY_MAX } from './limits'
+import type { Shelf } from './shelfPicks'
 
 export type Diet = '' | 'vegetar' | 'vegansk'
 
@@ -11,10 +12,11 @@ export type Filters = {
   dish?: string
   source: string
   maxMinutes: number | null
+  season?: boolean
   sort: NonNullable<BrowseQuery['sort']>
 }
 
-export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | `i-${string}`
+export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' | `i-${string}`
 
 export type ActiveFilter = { key: FilterKey; label: string }
 
@@ -37,6 +39,7 @@ export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
     ...(f.dish ? [{ key: 'dish' as const, label: capitalise(f.dish) }] : []),
     ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),
     ...(f.maxMinutes ? [{ key: 'time' as const, label: `Højst ${f.maxMinutes} min` }] : []),
+    ...(f.season ? [{ key: 'season' as const, label: 'I sæson' }] : []),
   ]
 }
 
@@ -48,8 +51,22 @@ export function withoutFilter(f: Filters, key: FilterKey, defaultType: string): 
     case 'dish': return { ...f, dish: undefined }
     case 'source': return { ...f, source: '' }
     case 'time': return { ...f, maxMinutes: null }
+    case 'season': return { ...f, season: undefined }
   }
   return f
+}
+
+export const QUICK_MINUTES = 30
+
+const SHELF_FILTERS: Record<Shelf['key'], Partial<Filters>> = {
+  quick: { maxMinutes: QUICK_MINUTES },
+  season: { season: true, sort: 'suggested' },
+  favourites: { sort: 'rating' },
+}
+
+/** The full list behind a shelf's "Se alle": every dinner, narrowed the way the shelf is. */
+export function shelfFilters(f: Filters, shelf: Shelf['key'], defaultType: string): Filters {
+  return { ...resetFilters(f, defaultType), mealType: 'main', ...SHELF_FILTERS[shelf] }
 }
 
 export function setMealType(f: Filters, mealType: string): Filters {
@@ -108,5 +125,6 @@ export function toQuery(f: Filters, text: string, household = false): BrowseQuer
     sort: f.sort,
     vegetarian: f.diet === 'vegetar',
     vegan: f.diet === 'vegansk',
+    ...(f.season ? { season: true } : {}),
   }
 }

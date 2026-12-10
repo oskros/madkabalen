@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
 
 const full: Filters = { mealType: 'main', ingredients: ['løg', 'ris'], diet: 'vegetar', dish: 'risotto', source: 'valdemarsro.dk', maxMinutes: 30, sort: 'time' }
 
@@ -67,6 +67,32 @@ describe('toQuery', () => {
   it('asks for the household filter only when told to', () => {
     expect(toQuery(full, '').household).toBe(false)
     expect(toQuery(full, '', true).household).toBe(true)
+  })
+})
+
+describe('season filter', () => {
+  const season = { ...initialFilters(''), season: true }
+
+  it('shows as a chip that removes it', () => {
+    expect(activeFilters(season, '')).toEqual([{ key: 'season', label: 'I sæson' }])
+    expect(withoutFilter(season, 'season', '').season).toBeUndefined()
+  })
+
+  it('asks the database for in-season dinners only when on', () => {
+    expect(toQuery(season, '').season).toBe(true)
+    expect(toQuery(initialFilters(''), '')).not.toHaveProperty('season')
+  })
+
+  it('is cleared by a reset', () => {
+    expect(resetFilters(season, '').season).toBeUndefined()
+  })
+})
+
+describe('shelfFilters', () => {
+  it('opens each shelf as dinners narrowed the same way, dropping other filters', () => {
+    expect(shelfFilters(full, 'quick', '')).toEqual({ ...initialFilters(''), mealType: 'main', maxMinutes: 30, sort: 'time' })
+    expect(shelfFilters(full, 'season', '')).toEqual({ ...initialFilters(''), mealType: 'main', season: true, sort: 'suggested' })
+    expect(shelfFilters(full, 'favourites', '')).toEqual({ ...initialFilters(''), mealType: 'main', sort: 'rating' })
   })
 })
 

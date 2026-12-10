@@ -32,8 +32,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ukendte varer lander under Andet.
 - Hvert afsnit på indkøbslisten har sin egen farve.
 - Træk afsnittene i jeres butiks rækkefølge under Indstillinger.
+- Tryk på råvarerne ved I sæson for at se alle råvarer i sæson.
+- Se alle retter i sæson under Opskrifter.
 
 ### Ændret
+- Lagrede danske afgrøder som rødkål, rødbeder og æbler tæller som i sæson.
 - Indkøbslisten har færre afsnit, i samme rækkefølge som i butikken.
 - Listen husker, hvor I placerer en vare.
 - Drikkevarer som øl, vin og juice ligger under Drikkevarer, ikke Kolonial.

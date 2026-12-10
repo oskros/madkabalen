@@ -1,6 +1,7 @@
 import * as api from './api'
 import type { Household, HouseholdRating } from './api'
 import { today } from './dates'
+import { QUICK_MINUTES } from './exploreFilters'
 import { totalMinutes } from './recipeText'
 import { capitalise } from './text'
 import type { Recipe } from './types'
@@ -8,7 +9,6 @@ import type { Recipe } from './types'
 export type Shelf = { key: 'quick' | 'season' | 'favourites'; title: string; note?: string; recipes: Recipe[] }
 
 const SIZE = 12
-export const QUICK_MINUTES = 30
 export const MIN_FAVOURITES = 3
 
 export function favouriteIds(rows: HouseholdRating[]): string[] {

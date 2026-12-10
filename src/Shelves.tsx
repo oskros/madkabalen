@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { Household } from './api'
 import { Left, Right } from './icons'
 import { RecipeCard } from './RecipeCard'
+import { SeasonPop } from './SeasonPop'
 import { loadShelves, type Shelf } from './shelfPicks'
 import type { Recipe } from './types'
 import { reducedMotion } from './media'
@@ -30,7 +31,9 @@ function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) 
     <section className="shelf" aria-labelledby={id}>
       <div className="shelf-head">
         <h2 id={id} className="shelf-title">{shelf.title}</h2>
-        {shelf.note && <span className={`shelf-note${shelf.key === 'season' ? ' season' : ''}`}>{shelf.note}</span>}
+        {shelf.note && (shelf.key === 'season'
+          ? <SeasonPop className="shelf-note season" text={shelf.note} />
+          : <span className="shelf-note">{shelf.note}</span>)}
         <span className="shelf-tools">
           {onAll && <button className="link-btn shelf-all" onClick={onAll}>Se alle</button>}
           <span className="shelf-nav" aria-hidden>
@@ -72,7 +75,7 @@ export function Shelves({ household, onOpen, onAll, allTitle = true }: {
   if (shelves.length === 0) return null
   return (
     <div className="shelves">
-      {shelves.map((s) => <ShelfRow key={s.key} shelf={s} onOpen={onOpen} onAll={s.key !== 'season' && onAll ? () => onAll(s.key) : undefined} />)}
+      {shelves.map((s) => <ShelfRow key={s.key} shelf={s} onOpen={onOpen} onAll={onAll && (() => onAll(s.key))} />)}
       {allTitle && <h2 className="shelf-title all-title">Alle opskrifter</h2>}
     </div>
   )
