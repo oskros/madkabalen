@@ -44,9 +44,9 @@ export function TabBar({ current, onSous, sousOpen = false }: { current: Tab; on
         )}
         {links.slice(2)}
       </nav>
-      <div className="bar-brand" role="img" aria-label="Madplan">
+      <div className="bar-brand" role="img" aria-label="Madkabalen">
         <Logo />
-        <span className="bar-brand-name" aria-hidden="true">Madplan</span>
+        <span className="bar-brand-name" aria-hidden="true">Madkabalen</span>
       </div>
     </div>
   )

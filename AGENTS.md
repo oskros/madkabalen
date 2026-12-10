@@ -1,4 +1,6 @@
-# Madplan
+# Madkabalen
+
+The app is called Madkabalen. The repo, the Pages URL `/madplan/`, file names, storage keys and other code identifiers keep `madplan`. In copy, "madplan" is the ordinary noun for a meal plan, and Madplan is also the name of a tab: only the app's own name is Madkabalen.
 
 ## Status: UAT
 

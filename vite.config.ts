@@ -50,8 +50,8 @@ export default defineConfig(({ mode }) => ({
       filename: 'sw.ts',
       includeAssets: ['icon.svg', 'favicon-16.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Madplan',
-        short_name: 'Madplan',
+        name: 'Madkabalen',
+        short_name: 'Madkabalen',
         description: 'Ugens aftensmad, klar på et øjeblik.',
         lang: 'da',
         theme_color: '#0B1210',

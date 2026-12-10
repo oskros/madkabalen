@@ -27,7 +27,7 @@ test('login screen shows the Google button when signed out', async ({ browser },
   const context = await browser.newContext({ baseURL: p.baseURL, viewport: p.viewport, isMobile: p.isMobile, hasTouch: p.hasTouch, deviceScaleFactor: p.deviceScaleFactor, colorScheme: p.colorScheme, locale: p.locale, timezoneId: p.timezoneId, storageState: undefined })
   const page = await context.newPage()
   await page.goto('./')
-  await expect(page.getByRole('heading', { name: 'Madplan' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Madkabalen' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Fortsæt med Google' })).toBeVisible()
   await expect(page.locator('nav.tabs')).toHaveCount(0)
   await shooter(page, info, 'signed-out')('login screen')

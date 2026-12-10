@@ -88,7 +88,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   const share = async () => {
     const url = inviteLink(`${location.origin}${import.meta.env.BASE_URL}`, code)
     if (navigator.share) {
-      await navigator.share({ title: 'Madplan', text: `Kom med i ${household.name} på Madplan`, url }).catch(() => {})
+      await navigator.share({ title: 'Madkabalen', text: `Kom med i ${household.name} på Madkabalen`, url }).catch(() => {})
     } else {
       await navigator.clipboard.writeText(url)
       setMsg('Link kopieret.')

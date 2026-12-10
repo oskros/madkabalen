@@ -8,6 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Flere varer genkendes, fx smørbart og kaffekapsler.
 
 ### Ændret
+- Appen hedder Madkabalen.
 - Varer på listen står, som du skriver dem.
 - Samme protein kommer ikke to aftener i træk og højst to gange på en uge.
 - Madplanen undgår samme kød eller fisk inden for en uge, også laks og bacon.

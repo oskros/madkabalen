@@ -36,7 +36,7 @@ export function Login() {
   return (
     <main className="app center login">
       <Logo className="brand-logo" />
-      <h1 className="brand">Madplan</h1>
+      <h1 className="brand">Madkabalen</h1>
       <p className="brand-sub">Madplaner bygget på opskrifter fra danske madsider.</p>
       <ul className="login-days" aria-hidden="true">
         {SAMPLE_DAYS.map((d) => (
@@ -113,7 +113,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   return (
     <main className="app onboarding">
       <Logo className="brand-logo" />
-      <h1 className="brand" style={{ marginTop: 24 }}>Madplan</h1>
+      <h1 className="brand" style={{ marginTop: 24 }}>Madkabalen</h1>
       <p className="brand-sub" style={{ marginTop: 8 }}>En familie deler madplan og indkøbsliste.</p>
       <div className="stack" style={{ marginTop: 28 }}>
         <Segmented label="Kom i gang" value={path} onChange={pick} options={[{ value: 'join', label: 'Har en kode' }, { value: 'create', label: 'Ny familie' }]} />

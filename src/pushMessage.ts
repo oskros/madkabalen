@@ -10,13 +10,13 @@ export function pushMessage(text: string | undefined): PushMessage {
   try {
     const m = JSON.parse(text ?? '') as Partial<PushMessage>
     return {
-      title: typeof m.title === 'string' && m.title ? m.title : 'Madplan',
+      title: typeof m.title === 'string' && m.title ? m.title : 'Madkabalen',
       body: typeof m.body === 'string' ? m.body : undefined,
       url: safeHash(m.url),
       tag: typeof m.tag === 'string' ? m.tag : undefined,
     }
   } catch {
-    return { title: 'Madplan', url: '#madplan' }
+    return { title: 'Madkabalen', url: '#madplan' }
   }
 }
 
