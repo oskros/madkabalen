@@ -168,6 +168,16 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid.plain, .lists-grid.plain + .bought-strip, .add-field:has(~ .lists-grid.plain), .list-empty:has(~ .lists-grid.plain) { max-width: 34rem; }
 }
 
+@media (max-width: 759px) {
+  .lists-grid, .bought-strip, .list-cards { margin-inline: calc(-1 * var(--edge)); }
+  .lists-grid { columns: auto; }
+  .lists-grid .section-card, .bought-strip, .list-cards .list-card { border: 0; border-radius: 0; box-shadow: none; }
+  .lists-grid .section-card { padding-inline: var(--edge); border-top: 2px solid var(--tone, var(--line)); }
+  .bought-strip { padding-inline: var(--edge); }
+  .bought-fold { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); border-radius: 0; }
+  .list-cards .list-card-open { padding-left: var(--edge); }
+}
+
 .pantry-step { margin-top: 4px; }
 .pantry-step .lists-grid { margin-top: 0; }
 .pantry-title { font-size: var(--fs-display); line-height: 1.2; margin: 4px 0 0; letter-spacing: -0.01em; }

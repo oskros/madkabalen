@@ -34,6 +34,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Træk afsnittene i jeres butiks rækkefølge under Indstillinger.
 
 ### Ændret
+- Listerne fylder hele skærmen på telefonen, og Tilføj sidder tættere på menuen.
 - Indkøbslisten har færre afsnit, i samme rækkefølge som i butikken.
 - Listen husker, hvor I placerer en vare.
 - Drikkevarer som øl, vin og juice ligger under Drikkevarer, ikke Kolonial.
