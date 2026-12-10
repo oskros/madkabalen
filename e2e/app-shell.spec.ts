@@ -77,7 +77,23 @@ test('tab bar marks the open tab and shows names and brand on desktop', async ({
   ]))
 })
 
-test('each tab reopens its last page and tapping the open tab goes to its overview', async ({ page, openApp, shot }) => {
+test('no page is wider than the screen, so the bottom bar sits at the bottom on every tab', async ({ page, openApp, shot }, info) => {
+  test.skip(info.project.name.startsWith('desktop'), 'the bar is a left rail on desktop')
+  await openApp()
+  const vp = page.viewportSize()!
+  for (const [name, title] of [['Lister', /.+/], ['Opskrifter', 'Opskrifter'], ['Madplan', /.+/], ['Indstillinger', 'Indstillinger']] as const) {
+    await tab(page, name).click()
+    await expect(heading(page, title).first()).toBeVisible()
+    const fit = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, innerWidth, barBottom: document.querySelector('.bar')!.getBoundingClientRect().bottom, innerHeight }))
+    observe(`fit ${name}`, [fit])
+    expect(fit.width, name).toBe(vp.width)
+    expect(fit.innerWidth, name).toBe(vp.width)
+    expect(fit.barBottom, name).toBeCloseTo(fit.innerHeight, 0)
+  }
+  await shot('bar on Indstillinger')
+})
+
+test('each tab reopens its last page and tapping the open tab goes to its overview',async ({ page, openApp, shot }) => {
   await openApp()
   await openList(page, 'Indkøb')
   await shot('list open')
