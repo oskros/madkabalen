@@ -172,11 +172,44 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid, .bought-strip, .list-cards { margin-inline: calc(-1 * var(--edge)); }
   .lists-grid { columns: auto; }
   .lists-grid .section-card, .bought-strip, .list-cards .list-card { border: 0; border-radius: 0; box-shadow: none; }
-  .lists-grid .section-card { padding-inline: var(--edge); border-top: 2px solid var(--tone, var(--line)); }
+  .lists-grid .section-card { padding-inline: var(--edge); border-top: 0; }
   .bought-strip { padding-inline: var(--edge); }
   .bought-fold { margin-inline: calc(-1 * var(--edge)); padding-inline: var(--edge); border-radius: 0; }
   .list-cards .list-card-open { padding-inline: var(--edge) calc(var(--edge) + 48px); }
   .list-cards .list-card-more { right: var(--edge); }
+
+  .tick { position: relative; justify-self: center; width: 18px; height: 18px; border: 2px solid var(--muted); border-radius: var(--radius-xxs); }
+  .tick::before {
+    content: ''; position: absolute; inset: -13px; border-radius: 50%; background: var(--ink); opacity: 0;
+    transition: opacity var(--t-fast); pointer-events: none;
+  }
+  .item-tap:active .tick::before { opacity: 0.12; }
+  .item-tap[aria-checked='true'] .tick::before { background: var(--done); }
+  .tick svg { width: 14px; height: 14px; }
+
+  .row + .row .item-tap, .row + .row.with-end, .row + .family .family-head, .family + .family .family-head,
+  .family + .row .item-tap, .bought .row:first-child .item-tap { border-top: 0; }
+  .rows > li { position: relative; }
+  .row + .row::before, .row + .family::before, .family + .family::before, .family + .row::before {
+    content: ''; position: absolute; top: 0; left: 34px; right: calc(-1 * var(--edge)); border-top: 1px solid var(--line);
+  }
+  .bought-strip { margin-top: 0; }
+}
+
+/* Phone zone boundaries, variant A (default): one continuous surface with tinted subheader rows */
+@media (max-width: 759px) {
+  :root:not(.list-b) .lists-grid .section-card { margin: 0; padding-block: 0; }
+  :root:not(.list-b) .lists-grid .section-card > :is(h2, .card-head) {
+    margin: 0 calc(-1 * var(--edge)); padding: 10px var(--edge);
+    background: color-mix(in srgb, var(--tone, var(--muted)) 8%, var(--raised));
+  }
+}
+
+/* Phone zone boundaries, variant B (html.list-b): a narrow near-white gap between white sections */
+@media (max-width: 759px) {
+  :root.list-b .lists-grid { background: var(--e0); }
+  :root.list-b .lists-grid .section-card { margin-bottom: 8px; }
+  :root.list-b .lists-grid .section-card:last-child { margin-bottom: 0; }
 }
 
 .pantry-step { margin-top: 4px; }
