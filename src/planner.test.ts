@@ -1,7 +1,8 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/_shared/diet'
-import { addSides, emptyDinner, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, settingsRepairs } from './planner'
+import { addSides, emptyDinner, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, seasonInPlan, settingsRepairs } from './planner'
+import { listedUnder } from './seasonGroups'
 import { PROTEIN_PER_WEEK } from '../supabase/functions/_shared/variety'
 import { seasonMonth } from '../supabase/functions/_shared/planning'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText, withoutRetired } from './retired'
@@ -469,5 +470,29 @@ describe('seasonMonth', () => {
     expect(seasonMonth(['2027-01-01', '2026-12-31', '2027-01-02'])).toBe(1)
     expect(seasonMonth(['2027-01-01', '2026-12-31'])).toBe(12)
     expect(seasonMonth(['2027-03-15'])).toBe(3)
+  })
+})
+
+describe('season ingredients in the plan', () => {
+  const season = [
+    { name: 'beder', fresh: false, category: 'vegetable', members: ['rødbede', 'gulbede'] },
+    { name: 'græskar', fresh: false, category: 'vegetable', members: ['butternutsquash', 'hokkaidogræskar'] },
+    { name: 'grønkål', fresh: true, category: 'vegetable', members: ['grønkål'] },
+  ]
+  const plan = (...hits: string[][]) => hits.map((h, i) => ({ ...emptyDinner(i + 1), main: r({ season_hits: h }) }))
+
+  it('names them as the I sæson nu line does, once each', () => {
+    const dinners = plan(['rødbede', 'grønkål'], ['butternutsquash', 'gulbede'])
+    dinners[0].side = r({ season_hits: ['hokkaidogræskar'] })
+    expect(seasonInPlan(dinners, listedUnder(season))).toEqual(['beder', 'græskar', 'grønkål'])
+  })
+
+  it('leaves out names the season list does not show', () => {
+    expect(seasonInPlan(plan(['rodfrugt'], ['grønkål']), listedUnder(season))).toEqual(['grønkål'])
+    expect(seasonInPlan(plan(['rodfrugt']), listedUnder(season))).toEqual([])
+  })
+
+  it('keeps the plan names when the season list has no groups', () => {
+    expect(seasonInPlan(plan(['rødbede'], ['rødbede']), listedUnder([]))).toEqual(['rødbede'])
   })
 })

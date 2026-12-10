@@ -1,4 +1,4 @@
-import { combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item, type Use } from './grocery'
+import { addAmount, combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item, type Use } from './grocery'
 import { FROZEN_SUFFIX, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { factsOf, type ShopFacts } from './shopFacts'
@@ -195,8 +195,7 @@ export const isOptionalRow = (row: Row) => row.parts.every((p) => p.amount_text 
 
 export function totalOf(parts: ListItem[]): string {
   const counted = parts.filter((p) => !p.amount_text && p.qty !== null)
-  const stk = counted.some((p) => p.unit === 'stk')
-  const amounts = counted.map((p) => ({ qty: p.qty, unit: stk && p.unit === null ? 'stk' : p.unit }))
+  const amounts = counted.map((p) => ({ qty: p.qty, unit: p.unit }))
   const facts = factsOf(parts[0].key)
   const summed = counted.length > 1 ? describeAmounts(sumAmounts(amounts, facts), facts) : counted.map(amountOf).join('')
   return [summed, ...parts.filter((p) => p.amount_text && p.amount_text !== OPTIONAL_AMOUNT).map(amountOf)].filter(Boolean).join(' + ')
@@ -484,9 +483,9 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
 }
 
 function sumAmounts(amounts: Amount[], facts: ShopFacts | null): Amount[] {
-  const byUnit = new Map<string | null, number>()
-  for (const a of amounts) if (a.qty !== null) byUnit.set(a.unit, (byUnit.get(a.unit) ?? 0) + a.qty)
-  return combineMeasures([...byUnit].map(([unit, qty]) => ({ qty: Math.round(qty * 100) / 100, unit })), facts)
+  const summed: Amount[] = []
+  for (const a of amounts) if (a.qty !== null) addAmount(summed, a)
+  return combineMeasures(summed.map((a) => ({ ...a, qty: Math.round(a.qty! * 100) / 100 })), facts)
 }
 
 // Basics nearly every kitchen keeps start as had, like the kitchen tools; unticking puts one on the list.

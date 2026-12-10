@@ -252,6 +252,18 @@ function citrusFruits(y: ShopFacts, part: CitrusPart, a: Amount): number | null 
 
 const isPieces = (a: Amount) => a.qty !== null && (a.unit === null || a.unit === 'stk')
 
+/** A bare count and stk both count pieces, so they add up, as stk when either says stk. */
+export function addAmount(amounts: Amount[], amount: Amount) {
+  const pieces = amount.unit === null || amount.unit === 'stk'
+  const same = amounts.find((a) => a.qty !== null && (a.unit === amount.unit || (pieces && (a.unit === null || a.unit === 'stk'))))
+  if (!same) {
+    amounts.push({ ...amount })
+    return
+  }
+  same.qty! += amount.qty!
+  if (amount.unit === 'stk') same.unit = 'stk'
+}
+
 export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>, people?: number): Item[] {
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
@@ -330,9 +342,8 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         if (!best || shop!.substitute_rank! > best.rank) groupBuys.set(name, { rank: shop!.substitute_rank!, buys: shop!.substitute_buys! })
       }
       const item = items.get(name) ?? { key: name, name, category: l.category, amounts: [], days: [], uses: [], lines: [], facts }
-      const same = item.amounts.find((a) => a.unit === amount.unit && a.qty !== null && amount.qty !== null)
-      if (same && amount.qty !== null) same.qty! += amount.qty
-      else if (amount.qty !== null || !item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
+      if (amount.qty !== null) addAmount(item.amounts, amount)
+      else if (!item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
       addUse(item, day, recipeId)
       item.lines.push(l.raw)
       items.set(name, item)

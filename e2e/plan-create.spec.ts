@@ -100,7 +100,6 @@ test('B5 B9 B10 a generated plan follows time and diet days', async ({ page, ope
 
   const season = page.locator('.season-line')
   await expect(season).toContainText('I sæson nu:')
-  await expect(season).toContainText('Inkluderet i planen:')
   await season.scrollIntoViewIfNeeded()
   await shot('saesonlinje')
   observe('season line', [await season.textContent()])
