@@ -260,6 +260,31 @@ test('E9: a moved aisle is remembered the next time the item is added', async ({
   await expect(row(frost, 'bananer')).toBeVisible()
 })
 
+test('E9: the name in the row menu of a typed item is editable, with undo', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Lister')
+  await addTyped(page, ['pålæg'])
+  const sheet = await openRowMenu(page, 'pålæg')
+  const name = sheet.getByRole('textbox', { name: 'Navn' })
+  await expect(name).toHaveValue('pålæg')
+  await expect(name).not.toBeFocused()
+  await expect(sheet.getByRole('button', { name: 'Omdøb' })).toHaveCount(0)
+  await name.fill('Røget skinke')
+  await shot('rækkemenu ret navn')
+  await name.press('Enter')
+  await expect(sheet).toBeHidden()
+  await expect(toast(page)).toContainText('Omdøbt til røget skinke.')
+  await expect(row(page, 'røget skinke')).toBeVisible()
+  await expect(row(page, 'pålæg')).toHaveCount(0)
+  await toast(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(row(page, 'pålæg')).toBeVisible()
+
+  const again = await openRowMenu(page, 'pålæg')
+  await again.getByRole('textbox', { name: 'Navn' }).fill('')
+  await again.getByRole('button', { name: 'Fjern fra listen' }).click()
+  await expect(row(page, 'pålæg')).toHaveCount(0)
+})
+
 test('E3/E1: Ny liste opens the new list; overview shows cards with notes, preview and lock', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Lister')
