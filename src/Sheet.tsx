@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import './sheet.css'
-import { WIDE_QUERY } from './media'
+import { WIDE_QUERY, useVisualViewport } from './media'
 
 type SheetState = { sheet: string; sheetDepth: number }
 const depthOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheetDepth ?? 0
@@ -54,6 +54,14 @@ export function BackCloses({ onClose }: { onClose: () => void }) {
 export function Sheet({ onClose, title, label, children, className, style }: { onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string; style?: CSSProperties }) {
   useBackCloses(onClose)
   const titleId = useId()
+  const box = useRef<HTMLDivElement>(null)
+  useVisualViewport(box, true, (el, vv) => {
+    const zoomed = Math.abs(vv.scale - 1) > 0.01
+    const inset = zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+    el.style.setProperty('--sheet-kb', `${inset}px`)
+    el.style.setProperty('--sheet-vvh', `${Math.round(zoomed ? window.innerHeight : vv.height)}px`)
+    el.style.setProperty('--sheet-vvtop', `${zoomed ? 0 : Math.round(vv.offsetTop)}px`)
+  })
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -69,7 +77,7 @@ export function Sheet({ onClose, title, label, children, className, style }: { o
         onClose()
         if (className?.split(' ').includes('pop')) clickThrough(e.clientX, e.clientY)
       }} />
-      <div className={`sheet${className ? ` ${className}` : ''}`} style={style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
+      <div ref={box} className={`sheet${className ? ` ${className}` : ''}`} style={style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
         <div className="sheet-scroll">
           <div className="sheet-grip" />
           {title && <h2 id={titleId}>{title}</h2>}
