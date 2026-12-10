@@ -203,6 +203,11 @@
 @media (hover: hover) { .past-toggle:hover { color: var(--ink); } }
 .past-plans .ov-cards { margin-top: 10px; }
 .past-more { margin-top: 12px; }
+.past-plans:has(+ .trash-plans) { padding-bottom: 0; }
+.trash-list { display: grid; gap: 8px; list-style: none; margin: 10px 0 0; padding: 0; }
+.trash-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--raised); border: 1px solid var(--card-edge); border-radius: var(--radius-m); }
+.trash-text { flex: 1; min-width: 0; display: grid; }
+.trash-text small { font-size: var(--fs-meta); color: var(--muted); }
 @media (min-width: 760px) { .past-plans { padding-bottom: 24px; } }
 .remove-dinner { margin-top: 12px; }
 .days.dated .day-num { font-variant-numeric: normal; }

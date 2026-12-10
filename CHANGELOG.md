@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Gem viser, hvor mange varer der er klar til listen, og Gennemgå går direkte til dem.
 - Sous kan også ændre en gemt madplan, når du har sagt ja.
 - Hold en vare nede for at rette navnet.
+- Slettede madplaner kan gendannes i 30 dage under Madplaner.
 
 ### Ændret
 - Forklaringen af madplanen er nu på dansk.
