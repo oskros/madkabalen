@@ -38,7 +38,7 @@ async function openReview(page: Page) {
 }
 
 async function countOf(page: Page) {
-  return Number((await toListCount(page).textContent())!.match(/^(\d+) kommer på listen$/)![1])
+  return Number((await toListCount(page).textContent())!.match(/^(\d+) på listen$/)![1])
 }
 
 test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openApp, shot }) => {
@@ -118,7 +118,7 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   for (const name of PANTRY_STAPLES) await expect(item(page, name)).toHaveAttribute('aria-pressed', 'true')
   await expect(progress(page)).toHaveText(`${PANTRY_STAPLES.length} af ${pantry.length} har I`)
   await expect(finish(page)).toHaveText(`Tilføj ${all.length - STAPLES.length} til listen`)
-  await expect(toListCount(page)).toHaveText(`${all.length - STAPLES.length} kommer på listen`)
+  await expect(toListCount(page)).toHaveText(`${all.length - STAPLES.length} på listen`)
   await shot('holdbare varer', { fullPage: true })
 
   expect(all.length).toBe(pending)
@@ -155,15 +155,15 @@ test('D3: tapping marks had, Har alt and Ryd do the whole step', async ({ page, 
   await item(page, 'gulerødder').click()
   await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'true')
   await expect(progress(page)).toHaveText(`2 af ${total} har I`)
-  await expect(toListCount(page)).toHaveText(`${before - 1} kommer på listen`)
+  await expect(toListCount(page)).toHaveText(`${before - 1} på listen`)
   await shot('gulerødder har vi')
   await item(page, 'gulerødder').click()
   await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'false')
-  await expect(toListCount(page)).toHaveText(`${before} kommer på listen`)
+  await expect(toListCount(page)).toHaveText(`${before} på listen`)
 
   await page.getByRole('button', { name: 'Har alt' }).click()
   await expect(progress(page)).toHaveText(`${total} af ${total} har I`)
-  await expect(toListCount(page)).toHaveText(`${before - (total - 1)} kommer på listen`)
+  await expect(toListCount(page)).toHaveText(`${before - (total - 1)} på listen`)
   await shot('har alt')
   await page.getByRole('button', { name: 'Ryd' }).click()
   await expect(progress(page)).toHaveText(`0 af ${total} har I`)

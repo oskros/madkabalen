@@ -147,21 +147,26 @@
   .days.dated { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-/* empty: a ghost week and the ways in */
-.empty-plan { margin-top: 24px; }
-.ghost-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+/* loading: a ghost week; empty: the ways in */
+.empty-plan, .plan-loading { margin-top: 24px; }
+.ghost-week { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; animation: ghost-pulse 1.4s ease-in-out infinite alternate; }
+@keyframes ghost-pulse { to { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .ghost-week { animation: none; } }
 .ghost-week li { display: grid; gap: 10px; padding: 14px; border: 1px dashed var(--line); border-radius: var(--radius-m); background: var(--e0); }
 .ghost-week span { height: 10px; width: 40%; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 7%, var(--e0)); }
 .ghost-week span:nth-child(2) { width: 85%; height: 14px; }
 .ghost-week span:nth-child(3) { width: 30%; }
 .empty-body {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-  margin-top: 20px; text-align: center; color: var(--muted);
+  padding: 36px 20px 28px; border-radius: var(--radius-l); border: 1px solid var(--card-edge); background: var(--e1); box-shadow: var(--shadow-e1);
+  text-align: center; color: var(--muted);
 }
+.empty-body .hint { margin: 0; }
 .empty-body p { margin: 0; color: var(--ink); font-size: var(--fs-head); font-weight: var(--fw-head); }
-.empty-logo { width: 56px; height: 56px; }
-.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
-.empty-actions .btn { flex: 0 0 auto; color: var(--ink); text-decoration: none; }
+.empty-logo { width: 72px; height: 72px; margin-bottom: 8px; }
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.empty-actions .btn { flex: 0 0 auto; text-decoration: none; }
+.empty-actions .btn:not(.primary) { color: var(--ink); }
 @media (min-width: 760px) {
   .ghost-week { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ghost-week li { min-height: 9rem; align-content: start; }

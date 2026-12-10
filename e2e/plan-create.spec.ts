@@ -14,6 +14,7 @@ test('B1 empty state offers a new plan', async ({ page, openApp, shot }) => {
   await openApp()
   await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ny madplan', exact: true })).toBeVisible()
+  await expect(page.locator('.ghost-week'), 'loading bars only while loading').toHaveCount(0)
   await shot('tom madplan')
 })
 

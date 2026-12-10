@@ -12,6 +12,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nye varer fra madplanen står tydeligere på Lister.
 - Listen er klar viser tydeligt, hvor mange varer der kom på, og hvor mange I havde.
 - Madplanens indstillinger viser også tidsgrænser og allergier, fx "uden nødder".
+- Antal varer til listen står med store tal, mens I krydser af.
+- En tom madplan ligner ikke længere en, der henter.
 - Madplanen er klar hedder Gem, og Find selv hedder Søg.
 - Sous forstår navnene Madkabalen og Sous, når du taler.
 
