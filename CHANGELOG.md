@@ -27,7 +27,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanen prøver selv igen, hvis databasen er for langsom.
 - Tilbage fra forklaringen fører til Indstillinger igen.
 - Varer på listen skrives med lille begyndelsesbogstav.
+<<<<<<< HEAD
 - Mikrofonen viser, når den starter, og et tryk mere annullerer.
+=======
+- Madplanen henter de nyeste ændringer, når du åbner appen igen.
+>>>>>>> plan-dates
 
 ## 0.17.0 - 2026-12-10
 
