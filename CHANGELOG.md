@@ -6,7 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Varer, som andre i familien tilføjer, lyser kort op på listen med deres navn.
-- Gem viser, hvor mange varer der er klar til listen, med en genvej dertil.
+- Gem viser, hvor mange varer der er klar til listen, og Gennemgå går direkte til dem.
 
 ### Ændret
 - Nye varer fra madplanen står tydeligere på Lister.

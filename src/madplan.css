@@ -161,7 +161,6 @@
   padding: 36px 20px 28px; border-radius: var(--radius-l); border: 1px solid var(--card-edge); background: var(--e1); box-shadow: var(--shadow-e1);
   text-align: center; color: var(--muted);
 }
-.empty-body .hint { margin: 0; }
 .empty-body p { margin: 0; color: var(--ink); font-size: var(--fs-head); font-weight: var(--fw-head); }
 .empty-logo { width: 72px; height: 72px; margin-bottom: 8px; }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }

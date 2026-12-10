@@ -221,7 +221,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   await page.getByRole('button', { name: 'Gem madplanen' }).click()
   const saved = page.getByRole('status').filter({ hasText: 'Madplanen er gemt.' })
   await expect(saved).toBeVisible()
-  await expect(saved.getByRole('button', { name: 'Se listen' })).toBeVisible()
+  await expect(saved.getByRole('button', { name: 'Gennemgå' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Nye forslag' })).toHaveCount(0)
   await expect(cardOn(page, today).getByRole('button', { name: /^Byt / })).toHaveCount(0)

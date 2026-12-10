@@ -129,6 +129,10 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const state = usePlans(userId, [...household.avoid_groups, ...household.avoid, ...household.allergies.map((a) => `allergy:${a}`)], weightsKey(household.source_weights), household.avoid_groups)
   const lists = useLists(household.id, userId)
   const today = todayIn()
+  const [reviewAsked, setReviewAsked] = useState(false)
+  useEffect(() => {
+    if (tab !== 'lister') setReviewAsked(false)
+  }, [tab])
   const [thawByPlan, setThawByPlan] = useState<Record<string, ThawEntries>>({})
   const openPlans = state.plans.filter((p) => isOpenPlan(p, today))
   const openIds = openPlans.map((p) => p.id).join(',')
@@ -209,8 +213,11 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} />}
-      {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} storeOrder={household.store_order} />}
+      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} onReview={() => {
+        setReviewAsked(true)
+        location.hash = listHash(PLAN_LIST)
+      }} />}
+      {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} storeOrder={household.store_order} reviewAsked={reviewAsked} onReviewTaken={() => setReviewAsked(false)} />}
       {tab === 'opskrifter' && <Explore household={household} />}
       {tab === 'indstillinger' && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} />}
       {showNotifs && (

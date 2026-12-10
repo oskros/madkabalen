@@ -55,7 +55,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Empty state | Madplan with no plans | "Ingen middage planlagt.", "Vælg aftener, og få forslag til retter." and "Ny madplan"; grey placeholder bars only while loading | `plan_slots` | | yes |
+| B1 | Empty state | Madplan with no plans | "Ingen middage planlagt." and "Ny madplan"; grey placeholder bars only while loading | `plan_slots` | | yes |
 | B2 | Ny madplan: pick evenings | "Ny madplan" or "Ny madplan fra <dato>" | Calendar strip, next free evening preselected, more days on demand, summary "N middage, <range>" | `plans`, `plan_slots` | A skipped evening inside another plan cannot be picked | yes |
 | B3 | Replace a planned evening | In the strip, a day that has a dinner | "Erstat?" with "Behold" and "Erstat"; summary says how many are replaced | `save_plan_dinners p_replace` | MP409, MP422, MP423 refusals | yes |
 | B4 | Konfigurér madplan (new) | Ny madplan, "Konfigurér madplan" | Højst tid (30, 45, 60 min, Ingen grænse), Tilbehør (Efter behov, Hver dag), Kost day counters, Inkluderede ingredienser (max 6) | `plan_candidates`, `ingredient_search` | Diet counters hidden when the family diet already covers them | yes |
@@ -66,7 +66,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | B9 | Diet days on cards | Plan with Vegetardage etc. | "Vegetardag", "Fiskedag", "Vegansk dag" labels; a note when the dish does not match | `recipe_facts.is_vegetarian, is_vegan, is_pescetarian` | B11: facts contradict ingredients (600 dishes with unresolved meat) | yes |
 | B10 | Sæsonlinje | Draft plan, below the days | "I sæson nu: ..." and "Inkluderet i planen: ..." | `include_suggestions`, `season_hits` | | yes |
 | B11 | Nye forslag | Draft, "Nye forslag" | Every unkept dish replaced, kept ones stay | planner | | yes |
-| B12 | Gem madplanen | Draft, "Gem" | Toast "Madplanen er gemt." with "N varer klar til listen." once the list is fed, and "Se listen"; "Redigér madplanen" replaces the draft buttons; groceries go to Indkøb as pending; other member gets a plan push (J3) | `save_plan_dinners`, `list_items.pending`, `grocery_items` | Both members' open apps feed the list (`PlanFeeds`): check for duplicate lines with two contexts open | yes |
+| B12 | Gem madplanen | Draft, "Gem" | Toast "Madplanen er gemt." with "N varer klar til listen." once the list is fed, and "Gennemgå", which opens the review on Indkøb; "Redigér madplanen" replaces the draft buttons; groceries go to Indkøb as pending; other member gets a plan push (J3) | `save_plan_dinners`, `list_items.pending`, `grocery_items` | Both members' open apps feed the list (`PlanFeeds`): check for duplicate lines with two contexts open | yes |
 | B13 | Redigér madplanen | Ready plan, "Redigér madplanen" | Back to Forslag; its untouched list items are taken back | `list_items` | Items already marked bought or had should stay | yes |
 | B14 | Slet madplanen | Draft, bottom, "Slet madplanen", confirm | Plan and its groceries gone, ratings kept | `plans` cascade | | yes |
 | B15 | Madplaner overview | Two or more plans, or a past plan: "Alle madplaner" | Cards with range, Klar or Forslag, notes (missing items, waiting ratings), dinner strip with "I aften"; whole card opens the plan | `overviewRows` | | yes |
@@ -104,7 +104,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | D3 | Mark had | Tap an item, "Har alt", "Ryd" | Pressed state, large running count "N på listen" that drops as items are ticked | `list_items.have_at` | | yes |
 | D4 | Staples pre-ticked | First visit to a stage | Salt, peber, olie, smør, mel, sukker already ticked | `staples.ts` | | yes |
 | D5 | Fra fryseren | Freezer step, tick meat or fish | Plan's "Fra fryseren" line lists it; "Natten over" in the recipe; thaw reminder | `plans.freezer` | Rekeyed ingredients (AGENTS.md) drop the mark | yes |
-| D6 | Finish | Last step, "Tilføj N til listen" or "Færdig" | "Listen er klar" with two count tiles ("N på listen", "N havde I") and "Tø ... op aftenen før" | | | yes |
+| D6 | Finish | Last step, "Tilføj N til listen" or "Færdig" | "Listen er klar" with two count tiles ("N på listen", "N I havde") and "Tø ... op aftenen før" | | | yes |
 | D7 | Back | "Tilbage" | Previous step, or out of the review on the first | | | yes |
 
 ## E. Shopping lists and live sync

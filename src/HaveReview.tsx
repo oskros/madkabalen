@@ -125,7 +125,7 @@ function Finish({ summary, onDone }: { summary: ReviewSummary; onDone: () => voi
       <h2>Listen er klar</h2>
       <ul className="have-stats">
         <li className="have-stat lead"><strong>{summary.toList}</strong> <span>på listen</span></li>
-        <li className="have-stat"><strong>{summary.had}</strong> <span>havde I</span></li>
+        <li className="have-stat"><strong>{summary.had}</strong> <span>I havde</span></li>
       </ul>
       {summary.thaw.length > 0 && <p className="have-thaw tone-frost"><Snowflake />Tø {listText(summary.thaw)} op aftenen før</p>}
       <button type="button" className="btn primary" onClick={onDone}>Færdig</button>
