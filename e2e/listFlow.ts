@@ -16,7 +16,7 @@ export async function goTab(page: Page, name: 'Madplan' | 'Lister' | 'Opskrifter
   await expect(tabs(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
 }
 
-/** Ny madplan for the next free evenings, each dinner set through "Find selv", sides removed, then "Madplanen er klar". */
+/** Ny madplan for the next free evenings, each dinner set through "Søg", sides removed, then "Gem". */
 export async function makeReadyPlan(page: Page, dishes: readonly string[] = DISHES) {
   await goTab(page, 'Madplan')
   const sheet = await openCreate(page)
@@ -44,7 +44,7 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[] = DISH
     await expect(sides).toHaveCount(before - 1)
   }
   await settle(page)
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await settle(page)
 }

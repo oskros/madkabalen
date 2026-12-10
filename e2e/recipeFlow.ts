@@ -176,7 +176,7 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[]) {
     await expect(sides).toHaveCount(before - 1)
   }
   const dates = await page.locator('li.day[data-date]').evaluateAll((els) => els.map((e) => e.getAttribute('data-date')!))
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeVisible()
   return dates
 }
@@ -195,7 +195,7 @@ export async function draftPlan(page: Page, evenings: number, configure?: (creat
   }
   await create.getByRole('button', { name: 'Lav madplan' }).click()
   await expect(create).toBeHidden()
-  await expect(page.getByRole('button', { name: 'Madplanen er klar' })).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('li.day[data-date]')).toHaveCount(evenings)
   return planDishes(page)
 }

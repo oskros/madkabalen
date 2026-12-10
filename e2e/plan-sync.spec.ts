@@ -47,7 +47,7 @@ test('B12 a plan made ready with both members open fills the list once', async (
   await createPlan(page, { dates })
   await waitForDinners(second, dates)
 
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await expect(second.getByRole('button', { name: 'Redigér madplanen' })).toBeVisible({ timeout: 15_000 })
   await shotSecond('klar hos den anden')

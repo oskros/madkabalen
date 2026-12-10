@@ -217,7 +217,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   expect(after[today]).toBe(before[today])
   for (const d of dates.slice(1)) expect(after[d], `new dish on ${d}`).not.toBe(before[d])
 
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Nye forslag' })).toHaveCount(0)
   await expect(cardOn(page, today).getByRole('button', { name: /^Byt / })).toHaveCount(0)
@@ -240,7 +240,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
 
   await tab(page, 'Madplan').click()
   await page.getByRole('button', { name: 'Redigér madplanen' }).click()
-  await expect(page.getByRole('button', { name: 'Madplanen er klar' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeVisible()
   await settled(page)
   await shot('redigerer igen')
 
@@ -265,7 +265,7 @@ test('B13 Redigér madplanen takes the plan\'s new items back off the list', asy
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today, addDays(today, 1), addDays(today, 2)] })
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await tab(page, 'Lister').click()
   const news = page.getByRole('status').filter({ hasText: /\d+ nye? varer? fra madplanen/ })
@@ -279,7 +279,7 @@ test('B13 Redigér madplanen takes the plan\'s new items back off the list', asy
   }
   await tab(page, 'Madplan').click()
   await page.getByRole('button', { name: 'Redigér madplanen' }).click()
-  await expect(page.getByRole('button', { name: 'Madplanen er klar' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeVisible()
   await settled(page)
   await page.waitForTimeout(3000)
   await reloadPlans(page)
@@ -295,7 +295,7 @@ test('B15 the overview lists open plans and opens one', async ({ page, openApp, 
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today, addDays(today, 1)] })
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true }).click()
   await page.getByRole('button', { name: `Ny madplan fra ${shortDate(addDays(today, 2))}` }).click()

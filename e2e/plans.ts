@@ -110,7 +110,7 @@ export type Card = {
 export const dayCards = (page: Page) => page.locator('section.plan-group .days > li[data-date]')
 export const cardOn = (page: Page, date: string) => page.locator(`section.plan-group .days > li[data-date="${date}"]`)
 
-/** A draft card's "⋯" menu, which holds Behold, Find selv, Maks tid, Flyt, Skub en dag and Fjern middagen. */
+/** A draft card's "⋯" menu, which holds Behold, Søg, Maks tid, Flyt, Skub en dag and Fjern middagen. */
 export async function dayMenu(page: Page, card: Locator): Promise<Locator> {
   await card.getByRole('button', { name: /^Mere for / }).click()
   const menu = page.getByRole('dialog', { name: /^Mere for / })
@@ -125,7 +125,7 @@ export async function toggleKeep(page: Page, card: Locator) {
 }
 
 export async function findSelf(page: Page, card: Locator) {
-  await (await dayMenu(page, card)).getByRole('button', { name: /^Find selv/ }).click()
+  await (await dayMenu(page, card)).getByRole('button', { name: /^Søg/ }).click()
 }
 
 export const keptTag = (card: Locator) => card.getByText('Beholdt', { exact: true })

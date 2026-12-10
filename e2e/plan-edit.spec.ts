@@ -73,7 +73,7 @@ test('C1 Behold while Byt is still saving keeps the dish', async ({ page, openAp
   await expect(keptTag(cardOn(page, today))).toBeVisible()
 })
 
-test('C3 Find selv picks a dish from Opskrifter for a day', async ({ page, openApp, shot }) => {
+test('C3 Søg picks a dish from Opskrifter for a day', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
   await createPlan(page, { dates: [today, addDays(today, 1)] })
@@ -89,7 +89,7 @@ test('C3 Find selv picks a dish from Opskrifter for a day', async ({ page, openA
   await expect(page.locator('.recipe-grid')).not.toHaveAttribute('aria-busy', 'true')
   await shot('soegning')
   const types = await page.locator('.recipe-grid .recipe-card').allTextContents()
-  observe('Find selv results for lasagne', types)
+  observe('Søg results for lasagne', types)
   const name = ((await card.locator('.recipe-card-name').textContent()) ?? '').trim()
   await card.click()
   await expect(page.getByRole('dialog', { name: new RegExp(name.slice(0, 20).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toBeVisible()
@@ -217,7 +217,7 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await more.click()
   await expect(more).toHaveAttribute('aria-expanded', 'true')
   const menu = sheet.getByRole('menu', { name: 'Mere' })
-  for (const name of ['Hele dagen', 'Find selv', 'Flyt', 'Skub en dag', 'Fjern middagen']) {
+  for (const name of ['Hele dagen', 'Søg', 'Flyt', 'Skub en dag', 'Fjern middagen']) {
     await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
   }
   await page.keyboard.press('Escape')
@@ -274,7 +274,7 @@ test('C12 a day no dish fits says so and can be removed', async ({ page, openApp
   await s.getByRole('button', { name: 'Lav madplan' }).click()
   const card = cardOn(page, today)
   await expect(card).toContainText('Ingen ret passer. Løsn kravene.', { timeout: 30_000 })
-  await expect(page.getByRole('button', { name: 'Madplanen er klar' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeDisabled()
   await shot('ingen ret passer')
   await card.getByRole('button', { name: 'Fjern middagen' }).click()
   await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
@@ -289,7 +289,7 @@ test('C14 refusals name the reason', async ({ page, openApp, shot }) => {
   const sheet = page.getByRole('dialog', { name: 'Ny madplan' })
   await sheet.getByRole('button', { name: 'Lav madplan' }).click()
   await waitForDinners(page, [addDays(today, 2)])
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
 
   await page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true }).click()

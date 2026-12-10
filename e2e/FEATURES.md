@@ -66,7 +66,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | B9 | Diet days on cards | Plan with Vegetardage etc. | "Vegetardag", "Fiskedag", "Vegansk dag" labels; a note when the dish does not match | `recipe_facts.is_vegetarian, is_vegan, is_pescetarian` | B11: facts contradict ingredients (600 dishes with unresolved meat) | yes |
 | B10 | Sæsonlinje | Draft plan, below the days | "I sæson nu: ..." and "Inkluderet i planen: ..." | `include_suggestions`, `season_hits` | | yes |
 | B11 | Nye forslag | Draft, "Nye forslag" | Every unkept dish replaced, kept ones stay | planner | | yes |
-| B12 | Madplanen er klar | Draft, "Madplanen er klar" | "Redigér madplanen" replaces the draft buttons; groceries go to Indkøb as pending; other member gets a plan push (J3) | `save_plan_dinners`, `list_items.pending`, `grocery_items` | Both members' open apps feed the list (`PlanFeeds`): check for duplicate lines with two contexts open | yes |
+| B12 | Gem madplanen | Draft, "Gem" | "Redigér madplanen" replaces the draft buttons; groceries go to Indkøb as pending; other member gets a plan push (J3) | `save_plan_dinners`, `list_items.pending`, `grocery_items` | Both members' open apps feed the list (`PlanFeeds`): check for duplicate lines with two contexts open | yes |
 | B13 | Redigér madplanen | Ready plan, "Redigér madplanen" | Back to Forslag; its untouched list items are taken back | `list_items` | Items already marked bought or had should stay | yes |
 | B14 | Slet madplanen | Draft, bottom, "Slet madplanen", confirm | Plan and its groceries gone, ratings kept | `plans` cascade | | yes |
 | B15 | Madplaner overview | Two or more plans, or a past plan: "Alle madplaner" | Cards with range, Klar or Forslag, notes (missing items, waiting ratings), dinner strip with "I aften"; whole card opens the plan | `overviewRows` | | yes |
@@ -78,7 +78,7 @@ Totals: 149 features in 14 areas. 122 are fully testable, 19 partly, 8 not at al
 | --- | --- | --- | --- | --- | --- | --- |
 | C1 | Behold | Plan card, pin | Pressed state; kept day survives Nye forslag and Konfigurér | `plan_slots.locked` | | yes |
 | C2 | Nyt forslag for a day | Plan card, shuffle "Byt <dato>" | New dish, old one gone, flash on the card | planner | | yes |
-| C3 | Find selv | Plan card, search icon, or recipe sheet "Mere", "Find selv" | Opskrifter opens as "Ret til <dato>"; open a recipe, "Brug til <dato>" sets it | `browse_recipes` | Picker defaults to Aftensmad | yes |
+| C3 | Søg | Plan card, search icon, or recipe sheet "Mere", "Søg" | Opskrifter opens as "Ret til <dato>"; open a recipe, "Brug til <dato>" sets it | `browse_recipes` | Picker defaults to Aftensmad | yes |
 | C4 | Day menu | Plan card, "Mere for <dato>" | Pop-up with "Flyt", "Skub en dag", "Fjern middagen" | | | yes |
 | C5 | Flyt | Day menu, "Flyt" | Strip of days; picking a free day moves, a planned day swaps ("Byt") | `adjust.ts` | Moving into another plan or a ready plan refused | yes |
 | C6 | Skub en dag | Day menu, "Skub en dag" | That dinner and the rest of the plan move one evening on | `adjust.ts` | | yes |

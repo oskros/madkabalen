@@ -76,7 +76,7 @@ test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openA
   await shot('oversigt med nye varer')
 })
 
-test('D1: the count shown right after "Madplanen er klar" is the one the review ends up with', async () => {
+test('D1: the count shown right after "Gem" is the one the review ends up with', async () => {
   expect(firstCount).toBe(pending)
 })
 
@@ -353,7 +353,7 @@ test('D5: the freezer choice made in the sheet is still there after reopening th
   await expect(dish(page, DISHES[2])).toBeVisible()
 })
 
-test('Quick swap: a dish swapped right before "Madplanen er klar" gets its groceries, and no stale lines stay', async ({ page, openApp, shot }) => {
+test('Quick swap: a dish swapped right before "Gem" gets its groceries, and no stale lines stay', async ({ page, openApp, shot }) => {
   test.setTimeout(90_000)
   await openApp()
   await goTab(page, 'Madplan')
@@ -361,7 +361,7 @@ test('Quick swap: a dish swapped right before "Madplanen er klar" gets its groce
   await toggleKeep(page, openCards(page).nth(1))
   await expect(page.getByRole('button', { name: /^Byt / }).nth(1)).toBeEnabled()
   await page.getByRole('button', { name: /^Byt / }).nth(1).click()
-  await page.getByRole('button', { name: 'Madplanen er klar' }).click()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await settle(page)
   const swapped = await page.locator('li.day').nth(1).locator('button.dish').textContent()
