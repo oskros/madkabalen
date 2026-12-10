@@ -259,6 +259,11 @@ describe('ratingsText', () => {
   it('offers only mains and sides for replace_dish', () => {
     expect(ratingsText(rows, {}).picked).toEqual([{ id: 'lasagne', part: 'main' }, { id: 'ris', part: 'side' }, { id: 'lever', part: 'main' }])
   })
+  it('names the type of a dish that is no main or side and never offers it for the plan', () => {
+    const sild = [line({ recipe_id: 'karrysild', recipe_name: 'Karrysild', meal_type: 'smorrebrod', rating: 5 })]
+    expect(ratingsText(sild, {}).text).toBe('karrysild | Karrysild | smørrebrød og pålæg | Anna 5★ | alle: 3,0 (1)')
+    expect(ratingsText(sild, {}).picked).toEqual([])
+  })
   it('ignores nonsense star limits and says when nothing matches', () => {
     expect(ratingsText(rows, { min_stars: 9 }).picked).toHaveLength(3)
     expect(ratingsText([], {}).text).toBe('Ingen i familien har bedømt retter, der passer.')

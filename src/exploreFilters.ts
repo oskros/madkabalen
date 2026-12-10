@@ -23,7 +23,10 @@ export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' 
 
 export type ActiveFilter = { key: FilterKey; label: string }
 
-export const MEAL_LABEL: Record<string, string> = { main: 'Aftensmad', side: 'Tilbehør', condiment: 'Dip og sauce', appetizer: 'Forret', dessert: 'Dessert', other: 'Andet' }
+export const MEAL_LABEL: Record<string, string> = {
+  main: 'Aftensmad', side: 'Tilbehør', condiment: 'Dip og sauce', appetizer: 'Forret', dessert: 'Dessert',
+  smorrebrod: 'Smørrebrød og pålæg', baking: 'Bagværk', drink: 'Drikke', snack: 'Slik og snacks', other: 'Andet',
+}
 export const DIET_LABEL = { vegetar: 'Vegetar', vegansk: 'Vegansk', pescetar: 'Pescetar' } as const
 export const PROTEIN_LABEL: Record<Protein, string> = { fish: CATEGORY_LABEL.fish, poultry: CATEGORY_LABEL.poultry, pork: CATEGORY_LABEL.pork, red_meat: CATEGORY_LABEL.meat, plant: 'Bælgfrugter og tofu' }
 
