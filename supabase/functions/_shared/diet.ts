@@ -4,6 +4,12 @@ export type DishDiet = { vegan: boolean; vegetarian: boolean; pescetarian: boole
 
 export const DIET_LABEL: Record<Diet, string> = { vegan: 'vegansk', veg: 'vegetar', pesc: 'fisk' }
 
+export const DIET_DAY_WORDS: Record<Diet, { key: keyof DietCounts; day: string; days: string; tiny: string }> = {
+  veg: { key: 'vegDays', day: 'Vegetardag', days: 'Vegetardage', tiny: 'veg' },
+  vegan: { key: 'veganDays', day: 'Vegansk dag', days: 'Veganske dage', tiny: 'vegan' },
+  pesc: { key: 'pescDays', day: 'Fiskedag', days: 'Fiskedage', tiny: 'fisk' },
+}
+
 export const FOOD_GROUP_ORDER = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg', 'honey'] as const
 export type FoodGroup = (typeof FOOD_GROUP_ORDER)[number]
 export type Preset = 'all' | 'pescetarian' | 'vegetarian' | 'vegan'

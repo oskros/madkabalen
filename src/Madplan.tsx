@@ -19,7 +19,7 @@ import { dishDiet, limitOn, missingIncludes, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
 import { Segmented } from './Controls'
 import { SeasonLine } from './SeasonLine'
-import { sideFits, type Diet } from '../supabase/functions/_shared/diet'
+import { DIET_DAY_WORDS, sideFits, type Diet } from '../supabase/functions/_shared/diet'
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
 import { listText } from './text'
@@ -47,8 +47,6 @@ import { useOverviewBack } from './useOverviewBack'
 import { MenuItem } from './MoreMenu'
 import './lists.css'
 import './madplan.css'
-
-const DIET_DAY_LABEL: Record<Diet, string> = { pesc: 'Fiskedag', veg: 'Vegetardag', vegan: 'Vegansk dag' }
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
 
@@ -831,9 +829,9 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
       <div className="day-top">
         <span className="day-num" aria-current={tonight ? 'date' : undefined}>{when ?? dayHeading(s.date)}</span>
         {tonight?.start && <span className="start-at">Start kl. {tonight.start}</span>}
-        {diet && !past && <span className="diet-day">{DIET_DAY_LABEL[diet]}</span>}
+        {diet && !past && <span className="diet-day">{DIET_DAY_WORDS[diet].day}</span>}
         {s.main && <CategoryBadge recipe={s.main} />}
-        {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({DIET_DAY_LABEL[diet].toLowerCase()})</span>}
+        {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({DIET_DAY_WORDS[diet].day.toLowerCase()})</span>}
         {draft && s.kept && <span className="kept-tag">Beholdt</span>}
         {drags && <span className="drag-grip" title="Træk til en anden dag" aria-hidden="true"><Grip /></span>}
       </div>
