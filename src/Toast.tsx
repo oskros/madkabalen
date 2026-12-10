@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 export function useTimedValue<T>(ms = 4000) {
   const [value, setValue] = useState<T | null>(null)
@@ -16,11 +16,11 @@ export function useTimedValue<T>(ms = 4000) {
   return [value, show, clear] as const
 }
 
-export function Toast({ text, onUndo, className, keepFocus }: { text: string; onUndo: () => void; className?: string; keepFocus?: boolean }) {
+export function Toast({ text, onAction, action = 'Fortryd', className, keepFocus }: { text: ReactNode; onAction: () => void; action?: string; className?: string; keepFocus?: boolean }) {
   return (
     <div className={`toast${className ? ` ${className}` : ''}`} role="status">
       <span>{text}</span>
-      <button type="button" onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined} onClick={onUndo}>Fortryd</button>
+      <button type="button" onMouseDown={keepFocus ? (e) => e.preventDefault() : undefined} onClick={onAction}>{action}</button>
     </div>
   )
 }

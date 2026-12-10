@@ -123,11 +123,11 @@ function Finish({ summary, onDone }: { summary: ReviewSummary; onDone: () => voi
     <div className="have-review have-finish tone-produce">
       <span className="have-icon"><Check /></span>
       <h2>Listen er klar</h2>
-      <ul className="have-summary">
-        <li><strong>{summary.toList}</strong> på listen</li>
-        <li><strong>{summary.had}</strong> havde I</li>
-        {summary.thaw.length > 0 && <li>Tø {listText(summary.thaw)} op aftenen før</li>}
+      <ul className="have-stats">
+        <li className="have-stat lead"><strong>{summary.toList}</strong> <span>på listen</span></li>
+        <li className="have-stat"><strong>{summary.had}</strong> <span>havde I</span></li>
       </ul>
+      {summary.thaw.length > 0 && <p className="have-thaw tone-frost"><Snowflake />Tø {listText(summary.thaw)} op aftenen før</p>}
       <button type="button" className="btn primary" onClick={onDone}>Færdig</button>
     </div>
   )

@@ -901,6 +901,10 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .toast button { border: 0; background: none; color: var(--toast-action); font-weight: 700; padding: 10px 14px; border-radius: var(--radius-pill); }
 .toast button:focus-visible { outline-color: var(--toast-action); }
 @keyframes toast-in { from { opacity: 0; transform: translate(-50%, 10px); } }
+.toast.plan-saved { border-radius: var(--radius-l); padding-block: 8px; }
+.toast.plan-saved span { white-space: normal; line-height: 1.35; }
+.toast.plan-saved strong, .toast.plan-saved small { display: block; font-size: inherit; }
+.toast.plan-saved strong { font-weight: 650; }
 @media (min-width: 1024px) { .app:has(> .bar) .toast:not(.add-undo) { left: calc(50% + var(--rail) / 2); bottom: 32px; } }
 
 .info-pop {

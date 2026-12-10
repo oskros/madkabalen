@@ -6,8 +6,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Varer, som andre i familien tilføjer, lyser kort op på listen med deres navn.
+- Gem viser, hvor mange varer der er klar til listen, med en genvej dertil.
 
 ### Ændret
+- Nye varer fra madplanen står tydeligere på Lister.
+- Listen er klar viser tydeligt, hvor mange varer der kom på, og hvor mange I havde.
 - Madplanens indstillinger viser også tidsgrænser og allergier, fx "uden nødder".
 - Madplanen er klar hedder Gem, og Find selv hedder Søg.
 - Sous forstår navnene Madkabalen og Sous, når du taler.

@@ -4,7 +4,7 @@ import { AddField, AddSheet, type AddFieldHandle } from './AddSheet'
 import { useWide } from './media'
 import { checkCatalog } from './catalog'
 import { useShopFacts } from './shopFacts'
-import { Check, Down, Lock, More, Plus } from './icons'
+import { Calendar, Check, Down, Lock, More, Plus } from './icons'
 import {
   isPending, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
@@ -168,9 +168,13 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
   ) : pullNote && <span className={`sync-line${pullNote.ok ? ' sync-done' : ' sync-failed'}`}>{pullNote.text}</span>
   const statusSub = statusLine ? <span className="sync-status" role="status">{statusLine}</span> : undefined
   const pendingNotice = pendingCount > 0 && planTarget && (
-    <div className="notice plan-news" role="status">
-      <span>{count(pendingCount, 'ny vare', 'nye varer')} fra madplanen</span>
-      <button className="btn small primary" onClick={() => {
+    <div className="plan-news" role="status">
+      <span className="plan-news-icon" aria-hidden><Calendar /></span>
+      <span className="plan-news-text">
+        <strong>{count(pendingCount, 'ny vare', 'nye varer')} fra madplanen</strong>
+        <small>Tjek, hvad I har.</small>
+      </span>
+      <button className="btn primary" onClick={() => {
         setReviewingPending(true)
         if (list?.id !== planTarget.id) show(planTarget.id)
       }}>Se dem</button>
@@ -293,7 +297,7 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
         </>
       ))}
 
-      {toast && <Toast text={toast.text} onUndo={() => {
+      {toast && <Toast text={toast.text} onAction={() => {
         toast.undo()
         hideToast()
       }} />}

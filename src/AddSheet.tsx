@@ -166,7 +166,7 @@ function Results({ add }: { add: AddState }) {
 function UndoBar({ add }: { add: AddState }) {
   if (!add.undo) return null
   const u = add.undo
-  return <Toast className="add-undo" keepFocus text={u.text} onUndo={() => {
+  return <Toast className="add-undo" keepFocus text={u.text} onAction={() => {
     u.run()
     add.clearUndo()
   }} />
