@@ -49,9 +49,21 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
         clearTimeout(timer)
         timer = window.setTimeout(toTop, ms)
       }
+      let top = box?.scrollTop ?? 0
+      const onBoxScroll = () => {
+        if (box) top = box.scrollTop
+      }
+      const trim = () => {
+        if (!box) return
+        box.style.paddingBottom = padding
+        const over = top - (box.scrollHeight - box.clientHeight)
+        if (over > 0) box.style.paddingBottom = `${parseFloat(getComputedStyle(box).paddingBottom) + over}px`
+        box.scrollTop = top
+      }
       const onResize = () => {
         fit()
         if (vv.height < lastHeight - 1) later(SETTLE_MS)
+        else if (vv.height > lastHeight + 1) trim()
         lastHeight = vv.height
       }
       const onUser = () => {
@@ -63,6 +75,7 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
       vv.addEventListener('resize', onResize)
       vv.addEventListener('scroll', fit)
       window.addEventListener('scroll', fit, true)
+      box?.addEventListener('scroll', onBoxScroll)
       document.addEventListener('touchmove', onUser, { passive: true })
       document.addEventListener('wheel', onUser, { passive: true })
       return () => {
@@ -70,6 +83,7 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
         vv.removeEventListener('resize', onResize)
         vv.removeEventListener('scroll', fit)
         window.removeEventListener('scroll', fit, true)
+        box?.removeEventListener('scroll', onBoxScroll)
         document.removeEventListener('touchmove', onUser)
         document.removeEventListener('wheel', onUser)
         el.style.removeProperty('--drop-max')

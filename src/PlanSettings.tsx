@@ -106,6 +106,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
           onToggle={(v) => set({ ...s, include: toggled(s.include, v, INCLUDE_MAX) })}
           taken={householdAvoid}
           max={INCLUDE_MAX}
+          fitKeyboard
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>
