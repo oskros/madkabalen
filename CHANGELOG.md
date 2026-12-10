@@ -20,6 +20,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Købt står nederst uden farvet baggrund.
 
 ### Rettet
+- Notifikationer viser kun ikonet én gang.
 - Madplanen prøver selv igen, hvis databasen er for langsom.
 - Tilbage fra forklaringen fører til Indstillinger igen.
 - Varer på listen skrives med lille begyndelsesbogstav.

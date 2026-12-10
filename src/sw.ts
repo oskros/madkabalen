@@ -19,7 +19,6 @@ self.addEventListener('push', (event) => {
       body: m.body,
       tag: m.tag,
       data: m,
-      icon: `${import.meta.env.BASE_URL}pwa-192.png`,
       badge: `${import.meta.env.BASE_URL}badge-96.png`,
       lang: 'da',
     }),
