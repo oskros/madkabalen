@@ -138,12 +138,8 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
 
   const label = (p: ListItem) => partLabel(p, state.who)
   const slot = !!list && hasAvatarSlot(list, state.me, state.names)
-  const arrivedBy = (r: Row) => {
-    const by = r.parts.map((p) => state.arrived[p.id]).find(Boolean)
-    return by ? state.names[by] ?? '' : null
-  }
   const rowProps = (r: Row) => ({
-    row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null, arrived: arrivedBy(r),
+    row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null, arrived: r.parts.some((p) => p.id in state.arrived),
     onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide,
   })
   const boughtPart = (where: string) => bought.length > 0 && (

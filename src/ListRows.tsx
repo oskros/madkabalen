@@ -40,10 +40,10 @@ function subText(row: Row, label: (p: ListItem) => string): string {
   return ''
 }
 
-export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = null, more = false }: {
+export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false }: {
   row: Row
-  /** Set while a line another member just added is new here: their name, or '' when unknown. */
-  arrived?: string | null
+  /** A line another member just added: the badge shows their name before folding to the initial. */
+  arrived?: boolean
   amounts?: boolean
   more?: boolean
   sub?: string
@@ -95,7 +95,7 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   const on = row.checked || settling
   const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label)
   return (
-    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}${arrived !== null ? ' arrived' : ''}${more ? ' with-end' : ''}`}>
+    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}${more ? ' with-end' : ''}`}>
       <button
         type="button"
         role="checkbox"
@@ -118,11 +118,15 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
       >
         <span className="tick" aria-hidden><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         <span className="item-text">
-          <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}{arrived && <span className="row-by">{arrived}</span>}</span>
+          <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
         </span>
         {amounts && <span className="row-qty">{rowTotal(row)}</span>}
-        {slot && avatar && <span className="row-avatar" role="img" aria-label={`Tilføjet af ${avatar.name}`}>{avatar.initial}</span>}
+        {slot && avatar && (
+          <span className={`row-avatar${arrived ? ' arrived' : ''}`} role="img" aria-label={`Tilføjet af ${avatar.name}`}>
+            {avatar.initial}{arrived && avatar.initial !== '?' && <span className="avatar-rest" aria-hidden>{avatar.name.trim().slice(1)}</span>}
+          </span>
+        )}
       </button>
       {more && <button type="button" className="icon-btn quiet small row-more" aria-label={`Mere om ${row.name}`} onClick={onMenu}><More /></button>}
     </li>
