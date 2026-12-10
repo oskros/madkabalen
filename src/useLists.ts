@@ -29,7 +29,7 @@ async function send(op: Op): Promise<Result> {
 
 const now = () => new Date().toISOString()
 const STALL_MS = 20000
-const ARRIVAL_MS = 1800
+const ARRIVAL_MS = 2600
 
 function useLate(on: boolean, ms: number) {
   const [late, setLate] = useState(false)

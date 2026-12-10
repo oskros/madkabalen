@@ -120,10 +120,15 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .item-tap.with-slot { grid-template-columns: 22px 1fr auto 20px; }
 .item-tap .row-qty { grid-column: 3; font-variant-numeric: tabular-nums; }
 .row-avatar {
-  grid-column: 4; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  grid-column: 4; justify-self: end; position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 20px; height: 20px; border-radius: var(--radius-pill); white-space: nowrap;
   background: color-mix(in srgb, var(--kale) 16%, var(--raised)); color: var(--kale);
   font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 1;
 }
+.row-avatar.arrived { animation: avatar-fold 320ms ease-in-out 2s both; }
+.avatar-rest { display: inline-block; overflow: hidden; max-width: 8em; animation: avatar-rest-fold 320ms ease-in-out 2s both; }
+@keyframes avatar-fold { from { padding-inline: 8px; } to { padding-inline: 0; } }
+@keyframes avatar-rest-fold { from { max-width: 8em; opacity: 1; } to { max-width: 0; opacity: 0; } }
 .item-row.done .row-avatar { opacity: 0.6; }
 .item-row.with-end { display: flex; align-items: center; gap: 8px; }
 .item-row.with-end .item-tap { flex: 1; min-width: 0; }
@@ -150,14 +155,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .item-row.done { animation: row-in 250ms ease-out; }
 .item-row.done .item-tap { color: var(--muted); }
 @keyframes row-in { from { opacity: 0; transform: translateY(-4px); } }
-.item-row.arrived { margin: 0 -8px; padding: 0 8px; border-radius: var(--radius-s); animation: row-arrive 1.8s ease-out both; }
-@keyframes row-arrive {
-  0% { background: transparent; }
-  12%, 65% { background: var(--now-soft); }
-  100% { background: transparent; }
-}
-.row-by { margin-left: 6px; color: var(--muted); font-size: var(--fs-meta); font-weight: 400; animation: row-by-out 1.8s ease-out both; }
-@keyframes row-by-out { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
 
 .tick {
   width: 22px; height: 22px; border-radius: var(--radius-xs); border: 1.5px solid var(--control-edge); display: grid; place-items: center;
@@ -233,8 +230,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
   }
   :root .app:has(.lists-head) .bell:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
-  .item-tap.with-slot { grid-template-columns: 22px 1fr auto; }
-  .item-tap .row-avatar { display: none; }
   .list-cards .icon-btn.list-card-more { border-color: transparent; background: none; box-shadow: none; }
   .list-cards .icon-btn.list-card-more:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
@@ -294,8 +289,9 @@ html.pull-scope { overscroll-behavior-y: contain; }
 
 @media (prefers-reduced-motion: reduce) {
   .strike, .tick, .tick svg, .item-row { transition: none; }
-  .item-row.done, .row-by { animation: none; }
-  .item-row.arrived { animation: none; background: var(--now-soft); }
+  .item-row.done { animation: none; }
+  .row-avatar.arrived { animation: none; }
+  .avatar-rest { display: none; }
   .sync-line::before, .pull-ind.busy svg { animation: none; }
   .pull-ind { transition: none; }
 }

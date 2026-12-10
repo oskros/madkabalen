@@ -5,7 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Varer, som andre i familien tilføjer, lyser kort op på listen med deres navn.
+- Varer, som andre tilføjer, viser deres forbogstav, og navnet står kort, når de kommer ind.
 - Gem viser, hvor mange varer der er klar til listen, og Gennemgå går direkte til dem.
 
 ### Ændret
