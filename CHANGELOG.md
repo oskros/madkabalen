@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Sous forstår navnene Madkabalen og Sous, når du taler.
+
 ### Rettet
 - Madplanen prøver selv igen, hvis databasen er for langsom.
 

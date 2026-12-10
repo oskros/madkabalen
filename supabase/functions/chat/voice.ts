@@ -12,7 +12,7 @@ const VOICE_BYTES_PER_SECOND_MAX = 24_000
 const TRANSCRIBE_TIMEOUT_MS = 30_000
 const TRANSCRIBE_CONTEXT = 'Madplan og indkøbsliste på dansk.'
 export const BASE_KEYWORDS = [
-  'aftensmad', 'madplan', 'opskrift', 'indkøbsliste', 'kartofler', 'brunede kartofler', 'gulerødder', 'løg', 'rødløg', 'hvidløg',
+  'Madkabalen', 'Sous', 'aftensmad', 'madplan', 'opskrift', 'indkøbsliste', 'kartofler', 'brunede kartofler', 'gulerødder', 'løg', 'rødløg', 'hvidløg',
   'porrer', 'squash', 'rødkål', 'hvidkål', 'broccoli', 'agurk', 'peberfrugt', 'hakkede tomater', 'hakket oksekød', 'hakket svinekød',
   'kyllingebryst', 'laks', 'torsk', 'flæsk', 'flæskesteg', 'medisterpølse', 'leverpostej', 'rugbrød', 'havregryn', 'skyr', 'ymer',
   'letmælk', 'piskefløde', 'madlavningsfløde', 'creme fraiche', 'smør', 'mayonnaise', 'remoulade', 'ketchup', 'sennep', 'kardemomme',
