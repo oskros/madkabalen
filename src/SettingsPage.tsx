@@ -298,6 +298,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
           </div>
         </form>
       )}
+      <a className="madmatik-link" href={`${import.meta.env.BASE_URL}madmatik.html`} target="_blank" rel="noopener">Sådan virker Madmatikken (på engelsk)</a>
     </div>
   )
 
