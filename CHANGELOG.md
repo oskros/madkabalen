@@ -36,6 +36,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle retter i sæson under Opskrifter.
 
 ### Ændret
+- Købte varer står for sig selv nederst, og Tilføj bliver til + når du scroller.
 - Indkøbslisten ligner en app på telefonen: tydeligere afkrydsning, kompakt top og afsnit.
 - Tekst markeres ikke længere ved et tryk på knapper og kort.
 - Råvarer i sæson er delt i høstet nu og fra lager.

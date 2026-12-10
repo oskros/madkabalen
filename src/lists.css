@@ -244,9 +244,10 @@ html.pull-scope { overscroll-behavior-y: contain; }
 
 .bought-icon { display: none; }
 @media (max-width: 759px) {
-  .bought-strip { margin-top: 28px; padding-bottom: 4px; background: var(--raised); }
+  .bought-strip { margin-top: 0; padding-bottom: 4px; background: var(--raised); }
   .bought-strip.closed { padding-bottom: 0; }
-  .lists-grid:has(+ .bought-strip) { padding-bottom: 12px; }
+  .lists-grid:has(+ .bought-strip) { padding-bottom: 40px; }
+  .lists-grid:empty + .bought-strip { margin-top: 18px; }
   .bought-head {
     margin: 0 calc(-1 * var(--edge)); padding: 2px var(--edge) 0;
     border-top: 2px solid color-mix(in srgb, var(--muted) 45%, var(--raised));
