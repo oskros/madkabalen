@@ -53,6 +53,12 @@ export function fitsDiet(d: DishDiet, diet: Diet | undefined): boolean {
   return true
 }
 
+/** A dinner keeps a diet only when its side does too: a vegan evening needs a vegan side. */
+export function dinnerDiet(main: DishDiet, side: DishDiet | null): DishDiet {
+  if (!side) return main
+  return { vegan: main.vegan && side.vegan, vegetarian: main.vegetarian && side.vegetarian, pescetarian: main.pescetarian && (side.pescetarian || side.vegetarian) }
+}
+
 /** The day's diet decides the side, and a vegetarian main never gets a side with meat or fish. */
 export function sideFits(main: DishDiet, side: DishDiet, diet: Diet | undefined): boolean {
   if (main.vegetarian && !side.vegetarian) return false

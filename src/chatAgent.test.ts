@@ -365,9 +365,10 @@ describe('Sous pairs sides and sauces by the madplan rules', () => {
       avoid_hits: () => [],
     })
   }
-  const ask = async (db: Db, call: Block) => {
+  const ask = async (db: Db, call: Block, days: Partial<Converse['settings']> = {}) => {
     const { client, params } = fakeClient([[call], [text('Svar.')]])
-    await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Forslag'), planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'm', side_id: null, locked: false }] })
+    const b = base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Forslag')
+    await converse({ ...b, settings: { ...b.settings, ...days }, planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'm', side_id: null, locked: false }] })
     return JSON.stringify((params[1].messages as unknown[]).at(-1))
   }
 
@@ -380,6 +381,46 @@ describe('Sous pairs sides and sauces by the madplan rules', () => {
     expect(out).toContain('aioli |')
     expect(out).toContain('dip |')
     expect(out).not.toContain('bearnaise')
+  })
+
+  describe('keeps the evening\'s diet day', () => {
+    const sauce = (id: string, diet: Row) => card(id, { meal_type: 'condiment', pairing: tags('condiment', ['none', 'none', 'none', 'none'], 'neutral', { goes_with: null }), ...diet })
+    const VEG = { is_vegetarian: true, is_vegan: false }
+    const VEGAN = { is_vegetarian: true, is_vegan: true }
+    const main = (diet: Row) => card('m', { meal_type: 'main', pairing: tags('main', ['full', 'full', 'full', 'none'], 'neutral'), ...diet })
+    const pool = [sauce('baconsauce', {}), sauce('tzatziki', VEG), sauce('hummus', VEGAN)]
+    const findSauce = tool('find_recipes', { meal_type: 'condiment', date: '2026-12-09' })
+
+    it('offers a vegetarian evening no sauce with meat', async () => {
+      const { db } = setup(main(VEG), pool, 'browse_recipes')
+      const out = await ask(db, findSauce, { vegDays: 1 })
+      expect(out).not.toContain('baconsauce')
+      expect(out).toContain('tzatziki |')
+      expect(out).toContain('hummus |')
+    })
+
+    it('offers a vegan evening only vegan sauces', async () => {
+      const { db } = setup(main(VEGAN), pool, 'browse_recipes')
+      const out = await ask(db, findSauce, { veganDays: 1 })
+      expect(out).not.toContain('baconsauce')
+      expect(out).not.toContain('tzatziki')
+      expect(out).toContain('hummus |')
+    })
+
+    it('offers an evening without a diet day any sauce', async () => {
+      const { db } = setup(main({}), pool, 'browse_recipes')
+      const out = await ask(db, findSauce)
+      expect(out).toContain('baconsauce |')
+      expect(out).toContain('tzatziki |')
+    })
+
+    it('searches a vegan evening only vegan sides', async () => {
+      const side = (id: string, diet: Row) => card(id, { pairing: tags('side', ['none', 'full', 'none', 'none'], 'neutral'), ...diet })
+      const { db } = setup(main(VEGAN), [side('raita', VEG), side('salat', VEGAN)], 'plan_candidates')
+      const out = await ask(db, tool('search_recipes', { part: 'side', date: '2026-12-09' }), { veganDays: 1 })
+      expect(out).not.toContain('raita')
+      expect(out).toContain('salat |')
+    })
   })
 
   it('gives a soup bread or nothing', async () => {
