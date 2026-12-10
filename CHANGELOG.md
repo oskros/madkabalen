@@ -8,6 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Varer, som andre i familien tilføjer, lyser kort op på listen med deres navn.
 
 ### Ændret
+- Madplanens indstillinger viser også tidsgrænser og allergier, fx "uden nødder".
 - Madplanen er klar hedder Gem, og Find selv hedder Søg.
 - Sous forstår navnene Madkabalen og Sous, når du taler.
 
