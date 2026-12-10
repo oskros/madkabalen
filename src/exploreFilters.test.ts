@@ -101,12 +101,20 @@ describe('pescetarian and protein filters', () => {
 
 describe('PROTEIN_LABEL', () => {
   it('offers exactly the main proteins browse_recipes accepts', () => {
-    expect(Object.keys(PROTEIN_LABEL).sort()).toEqual(['fish', 'pork', 'poultry', 'red_meat'])
+    expect(Object.keys(PROTEIN_LABEL).sort()).toEqual(['fish', 'plant', 'pork', 'poultry', 'red_meat'])
+    expect(PROTEIN_LABEL.plant).toBe('Bælgfrugter og tofu')
   })
 
-  it('uses the label the recipe card shows for that main protein', () => {
+  it('uses the label the recipe card shows for a meat or fish main protein', () => {
     for (const [protein, label] of Object.entries(PROTEIN_LABEL)) {
+      if (protein === 'plant') continue
       expect(CATEGORY_LABEL[categoryOf(dish(protein, { main_protein: protein as keyof typeof PROTEIN_LABEL }))]).toBe(label)
+    }
+  })
+
+  it('leaves the card label of a plant dish as it was under none', () => {
+    for (const over of [{ is_vegetarian: true }, { is_vegetarian: true, is_vegan: true }, {}]) {
+      expect(categoryOf(dish('dahl', { ...over, main_protein: 'plant' }))).toBe(categoryOf(dish('dahl', { ...over, main_protein: 'none' })))
     }
   })
 })

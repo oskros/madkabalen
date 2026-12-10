@@ -1,7 +1,7 @@
 import type { Pairing } from '../supabase/functions/_shared/pairing'
 export type { Pairing, PairingDim, PairingLevel, StarchKind } from '../supabase/functions/_shared/pairing'
 
-export type Protein = 'pork' | 'red_meat' | 'poultry' | 'fish'
+export type Protein = 'pork' | 'red_meat' | 'poultry' | 'fish' | 'plant'
 
 export type Recipe = {
   id: string

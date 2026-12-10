@@ -30,6 +30,7 @@ const MAIN_CATEGORY: Record<NonNullable<Recipe['main_protein']>, Category | unde
   red_meat: 'meat',
   poultry: 'poultry',
   fish: 'fish',
+  plant: undefined,
   none: undefined,
 }
 
