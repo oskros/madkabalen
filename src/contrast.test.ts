@@ -46,6 +46,7 @@ describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (name, t)
     ['past-day text on past card', pastInk, pastBg, TEXT],
     ['focus ring on page', t.beet, t.paper, UI],
     ['focus ring on card', t.beet, t.raised, UI],
+    ['back button ring on page', t.ink, t.paper, UI],
     ['tab bar focus ring on bar', t['bar-active'], t.bar, UI],
     ['Spørg Sous focus ring on page', t.saffron, t.paper, UI],
     ['badge count on badge', t['on-beet'], t.beet, TEXT],
