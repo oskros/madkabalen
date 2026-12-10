@@ -174,6 +174,11 @@ describe('historyText', () => {
     expect(historyText(lines)).toContain('Claude: Done [Byttet: ons 9. dec hovedret: Wraps (id w1) blev til Burger (id b2)]')
     expect(historyDishes(lines)).toEqual([{ id: 'b2', part: 'main' }, { id: 'w1', part: 'main' }])
   })
+  it('tells proposals for a saved plan apart from swaps', () => {
+    const changes = [{ date: '2026-12-11', part: 'main' as const, recipe_id: 'k1', from: 'Lasagne', from_id: 'l1', to: 'Kylling', proposed: true }]
+    expect(historyText([{ role: 'assistant' as const, content: 'Forslag', changes }]))
+      .toBe('Claude: Forslag [Foreslået i den gemte madplan, byttes først når familien trykker Byt: fre 11. dec hovedret: Lasagne (id l1) blev til Kylling (id k1)]')
+  })
   it('leaves out the day for changes saved before plans had dates', () => {
     const changes = [{ day: 1, part: 'side' as const, recipe_id: 'r2', from: null, from_id: null, to: 'Ris' }]
     expect(historyText([{ role: 'assistant' as const, content: 'Done', changes }])).toBe('Claude: Done [Byttet: tilbehør: ingen blev til Ris (id r2)]')

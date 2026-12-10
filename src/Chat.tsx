@@ -3,11 +3,11 @@ import { BackCloses } from './Sheet'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
-import { isPlanChange } from './api'
+import { isPlanChange, isProposal } from './api'
 import { Arrow, ChefHat, Clock, Close, Mic, NewChat, Send, Stop } from './icons'
 import { budgetLeftPct, currentConversation, LIST_VERB } from '../supabase/functions/chat/logic'
 import { MAX_TEXT, TAB_NAMES, type ListChange, type RecipeCard, type SettingChange } from '../supabase/functions/chat/context'
-import { listUndo, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
+import { listUndo, proposalState, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
 import { FOOD_GROUPS, presets } from './diet'
 import { ALLERGIES } from './allergies'
 import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
@@ -16,7 +16,7 @@ import { RAIL_QUERY, reducedMotion, useRail, useVisualViewport } from './media'
 import { useVoice } from './useVoice'
 import { appendTranscript, elapsedText, VOICE_MAX_MS } from './voice'
 import { displayName, minutesText } from './recipeText'
-import { dayHeading, dayNo, fromDayNo } from './dates'
+import { dayHeading, dayNo, fromDayNo, today as todayIn } from './dates'
 import type { ListItem } from './shoppingLists'
 import type { Dinner } from './types'
 const LEAVE_MS = 180
@@ -27,6 +27,20 @@ function UndoTail({ state, busy, onUndo }: { state: SimpleUndoState | { kind: 'k
   if (state.kind === 'undone') return <span className="change-note">Fortrudt</span>
   if (state.kind === 'changed') return <span className="change-note">Ændret siden</span>
   return null
+}
+
+const changeLabel = (day: number | null, side: boolean) => (day !== null ? `${dayHeading(fromDayNo(day))}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : '')
+
+function ChangeNames({ change, label }: { change: PlanChange; label: string }) {
+  return (
+    <>
+      <span className="change-day">{label}</span>
+      <span className="change-names">
+        {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
+        <span className="change-to">{displayName(change.to)}</span>
+      </span>
+    </>
+  )
 }
 
 function PlanCard({ change, dinners, elsewhere, gone, busy, onUndo, onShow }: {
@@ -40,17 +54,7 @@ function PlanCard({ change, dinners, elsewhere, gone, busy, onUndo, onShow }: {
 }) {
   const state = elsewhere || gone ? { kind: 'kept' as const, day: null } : undoState(change, dinners)
   const day = state.kind === 'undo' || (state.kind === 'kept' && state.day !== null) ? state.day : change.date ? dayNo(change.date) : null
-  const side = change.part === 'side'
-  const label = day !== null ? `${dayHeading(fromDayNo(day))}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : ''
-  const body = (
-    <>
-      <span className="change-day">{label}</span>
-      <span className="change-names">
-        {change.from && <><s>{displayName(change.from)}</s><Arrow /></>}
-        <span className="change-to">{displayName(change.to)}</span>
-      </span>
-    </>
-  )
+  const body = <ChangeNames change={change} label={changeLabel(day, change.part === 'side')} />
   if (gone) {
     return (
       <li className="change-card gone">
@@ -67,6 +71,37 @@ function PlanCard({ change, dinners, elsewhere, gone, busy, onUndo, onShow }: {
   )
 }
 
+const PROPOSAL_NOTE = { declined: 'Beholdt', over: 'Ikke byttet', changed: 'Ændret siden' } as const
+
+function ProposalCard({ change, dinners, today, declined, busy, onAccept, onDecline, onUndo, onShow }: {
+  change: PlanChange
+  dinners: Dinner[]
+  today: string
+  declined: boolean
+  busy: boolean
+  onAccept: (day: number) => void
+  onDecline: () => void
+  onUndo: (day: number, part: 'main' | 'side', recipeId: string) => void
+  onShow: (day: number | null) => void
+}) {
+  const state = proposalState(change, dinners, today, declined)
+  const day = 'day' in state ? state.day : change.date ? dayNo(change.date) : null
+  const label = changeLabel(day, change.part === 'side')
+  const note = state.kind in PROPOSAL_NOTE ? PROPOSAL_NOTE[state.kind as keyof typeof PROPOSAL_NOTE] : null
+  return (
+    <li className={`change-card proposal ${state.kind}`}>
+      <button type="button" className="change-body" onClick={() => onShow(day)}><ChangeNames change={change} label={label} /></button>
+      {state.kind === 'ask' && (
+        <span className="change-actions">
+          <button type="button" className="change-undo" disabled={busy} aria-label={`Behold ${label}`} onClick={onDecline}>Behold</button>
+          <button type="button" className="change-take" disabled={busy} aria-label={`Byt ${label}`} onClick={() => onAccept(state.day)}>Byt</button>
+        </span>
+      )}
+      {state.kind === 'undo' && <button type="button" className="change-undo" disabled={busy} onClick={() => onUndo(state.day, change.part, change.from_id!)}>Fortryd</button>}
+      {note && <span className="change-note">{note}</span>}
+    </li>
+  )
+}
 
 function ListCard({ change, items, busy, onUndo, onShow }: { change: ListChange; items: ListItem[]; busy: boolean; onUndo: (ops: ListUndoOp[]) => void; onShow: () => void }) {
   const { state, ops } = listUndo(change, items)
@@ -134,6 +169,7 @@ export type ChatProps = {
   busy: boolean
   onChanged: (changes: ChatChange[]) => Promise<void>
   onUndoPlan: (day: number, part: 'main' | 'side', recipeId: string) => void
+  onAcceptPlan: (day: number, part: 'main' | 'side', recipeId: string) => Promise<void>
   onUndoList: (ops: ListUndoOp[]) => void
   onUndoSetting: (change: SettingChange) => Promise<void>
   onShowPlan: (planId: string | null, day: number | null) => void
@@ -142,7 +178,7 @@ export type ChatProps = {
   onOpenRecipe: (card: RecipeCard) => void
 }
 
-export function Chat({ place, dinners, items, household, busy, onChanged, onUndoPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe }: ChatProps) {
+export function Chat({ place, dinners, items, household, busy, onChanged, onUndoPlan, onAcceptPlan, onUndoList, onUndoSetting, onShowPlan, onShowList, onShowSettings, onOpenRecipe }: ChatProps) {
   const open = useSousOpen()
   const rail = useRail()
   const [messages, setMessages] = useState<ChatMessage[] | null>(null)
@@ -152,6 +188,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const [status, setStatus] = useState('Tænker…')
   const [error, setError] = useState<string | null>(null)
   const [unheard, setUnheard] = useState(false)
+  const [declined, setDeclined] = useState<Set<string>>(() => new Set())
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -356,6 +393,30 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                   {plan.map((c, n) => {
                     const planId = changePlanId(m, c)
                     const here = planId !== null && planId === place.planId
+                    const key = `${m.id}:${n}`
+                    const show = (day: number | null) => {
+                      close()
+                      onShowPlan(planId, here ? day : null)
+                    }
+                    if (isProposal(c) && here) {
+                      return (
+                        <ProposalCard
+                          key={`p-${c.date ?? n}-${c.part}`}
+                          change={c}
+                          dinners={dinners}
+                          today={todayIn()}
+                          declined={declined.has(key)}
+                          busy={busy || sending}
+                          onAccept={(day) => {
+                            setError(null)
+                            onAcceptPlan(day, c.part, c.recipe_id).catch((e) => setError(userMessage(e)))
+                          }}
+                          onDecline={() => setDeclined((d) => new Set(d).add(key))}
+                          onUndo={onUndoPlan}
+                          onShow={show}
+                        />
+                      )
+                    }
                     return (
                       <PlanCard
                         key={`p-${c.date ?? n}-${c.part}`}
@@ -365,10 +426,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                         gone={planId === null}
                         busy={busy || sending}
                         onUndo={onUndoPlan}
-                        onShow={(day) => {
-                          close()
-                          onShowPlan(planId, here ? day : null)
-                        }}
+                        onShow={show}
                       />
                     )
                   })}

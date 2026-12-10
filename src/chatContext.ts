@@ -1,7 +1,7 @@
 import type { ChatContext, StoredContext, Tab } from '../supabase/functions/chat/context'
 import { contextLabel } from '../supabase/functions/chat/context'
 
-export type ChatPlace = { tab: Tab; listId: string | null; listName: string | null; recipeId: string | null; recipeName: string | null; planId: string | null }
+export type ChatPlace = { tab: Tab; listId: string | null; listName: string | null; recipeId: string | null; recipeName: string | null; planId: string | null; planSaved?: boolean }
 
 export function requestContext(p: ChatPlace): ChatContext {
   return { tab: p.tab, listId: p.tab === 'lister' ? p.listId : null, recipeId: p.recipeId, planId: p.planId }
@@ -35,6 +35,7 @@ export function introFor(p: ChatPlace): string {
   if (p.tab === 'lister') return 'Tilføj, fjern eller kryds varer af.'
   if (p.tab === 'opskrifter') return 'Find opskrifter.'
   if (p.tab === 'indstillinger') return 'Spørg om appen eller ret indstillinger.'
+  if (p.planId && p.planSaved) return 'Skriv, hvad der skal ændres. Hvert byt skal godkendes.'
   return p.planId ? 'Skriv, hvad der skal ændres. Beholdte retter røres ikke.' : 'Spørg om madplaner, lister og opskrifter.'
 }
 

@@ -109,7 +109,7 @@ describe('converse on Lister', () => {
     expect(tables.list_items).toHaveLength(2)
     const first = (params[0].messages as { content: { text: string }[] }[])[0].content[0].text
     expect(first).toContain('Brugeren er på fanen Lister, åben liste: Indkøb.')
-    expect(first).toContain('Madplan-forslag: intet')
+    expect(first).toContain('Madplan: ingen')
     const secondResult = JSON.stringify(params[2].messages)
     expect(secondResult).toContain('Stod der allerede: mælk.')
   })
@@ -158,7 +158,7 @@ describe('converse on Opskrifter', () => {
     const { client, params } = fakeClient([[tool('replace_dish', { date: '2026-12-08', part: 'main', recipe_id: 'x' })], [text('Der er ingen madplan.')]])
     const out = await converse(base(db, client, where({ tab: 'opskrifter' }), 'Sæt den på tirsdag'))
     expect(out.changes).toEqual([])
-    expect(JSON.stringify(params[1].messages)).toContain('Der er intet madplan-forslag at rette i.')
+    expect(JSON.stringify(params[1].messages)).toContain('Der er ingen madplan at rette i.')
   })
 })
 
@@ -296,6 +296,57 @@ describe('converse on Madplan', () => {
     const out = await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), message), planId: 'p1', slots: twoWeeks })
     return { out, toolResult: JSON.stringify((params[2].messages as unknown[]).at(-1)) }
   }
+
+  describe('on a saved plan', () => {
+    const saved = async (slots = twoWeeks) => {
+      const { db, calls } = fakeDb({ household_hidden_recipes: [] }, {
+        recipe_cards: () => [card('a', 'Ret a'), card('b', 'Ret b'), card('d', 'Ret d')],
+        plan_candidates: () => [card('c', 'Ret c')],
+      })
+      const { client, params } = fakeClient([
+        [tool('search_recipes', { part: 'main', words: ['kylling'], date: '2026-12-15', max_minutes: 30 })],
+        [tool('replace_dish', { date: '2026-12-15', part: 'main', recipe_id: 'c' })],
+        [text('Forslag til tirsdag: Ret c.')],
+      ])
+      const out = await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Byt tirsdag den 15. til noget med kylling under en halv time'), planId: 'p1', slots, saved: true })
+      return { out, calls, params }
+    }
+
+    it('proposes the swap with the same variety search and writes nothing', async () => {
+      const { out, calls, params } = await saved()
+      expect(out.changes).toEqual([{ date: '2026-12-15', part: 'main', recipe_id: 'c', from: 'Ret d', from_id: 'd', to: 'Ret c' }])
+      expect(calls.filter((c) => c.op !== 'select' && c.op !== 'rpc')).toEqual([])
+      expect(calls.find((c) => c.table === 'rpc:plan_candidates')!.payload).toMatchObject({ p_max_minutes: 30 })
+      expect(JSON.stringify((params[2].messages as unknown[]).at(-1))).toContain('Foreslået tir 15. dec: Ret c i stedet for Ret d. Familien bytter selv med Byt')
+    })
+
+    it('tells Sous the plan is saved and that its swaps are proposals', async () => {
+      const { params } = await saved()
+      expect(JSON.stringify(params[0].messages)).toContain('Gemt madplan, som den er nu; byt bliver forslag')
+      expect(JSON.stringify(params[0].system)).toContain('Er den gemt, ændrer replace_dish den ikke')
+    })
+
+    it('points to the proposals, not to swaps, when the model stops before answering', async () => {
+      const { db } = fakeDb({ household_hidden_recipes: [] }, {
+        recipe_cards: () => [card('a', 'Ret a'), card('b', 'Ret b'), card('d', 'Ret d')],
+        plan_candidates: () => [card('c', 'Ret c')],
+      })
+      const { client } = fakeClient([
+        [tool('search_recipes', { part: 'main', words: ['kylling'], date: '2026-12-15' })],
+        [tool('replace_dish', { date: '2026-12-15', part: 'main', recipe_id: 'c' })],
+        [],
+      ])
+      const msg = base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Byt tirsdag den 15. til noget med kylling')
+      const proposed = await converse({ ...msg, planId: 'p1', slots: twoWeeks, saved: true })
+      expect(proposed.changes).toHaveLength(1)
+      expect(proposed.reply).toBe('Jeg nåede kun en del af det. Se forslagene herunder, og skriv igen hvis noget mangler.')
+    })
+
+    it('treats every evening ahead as open to a proposal, since a saved plan shows no Behold', async () => {
+      const { params } = await saved(twoWeeks.map((s) => ({ ...s, locked: true })))
+      expect(JSON.stringify(params[0].messages)).toContain('Dage der kan ændres: tir 8. dec (2026-12-08), ons 9. dec (2026-12-09), tir 15. dec (2026-12-15)')
+    })
+  })
 
   it('refuses to guess when the message names a dinner number the plan does not have', async () => {
     const { out, toolResult } = await swapTo('Byt dag 4 til noget med karry', '2026-12-09')

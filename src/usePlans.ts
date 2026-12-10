@@ -355,8 +355,9 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   const afterChat = async (planId: string, changes: api.ChatChange[]) => {
     const before = byId(planId)
-    if (!before || !changes.some(api.isPlanChange)) return
-    const days = [...new Set(changes.filter(api.isPlanChange).flatMap((c) => (c.date ? [dayNo(c.date)] : [])))]
+    const applied = changes.filter((c) => api.isPlanChange(c) && !api.isProposal(c)) as api.PlanChange[]
+    if (!before || !applied.length) return
+    const days = [...new Set(applied.flatMap((c) => (c.date ? [dayNo(c.date)] : [])))]
     lastSave.current = Date.now()
     await load()
     const loaded = byId(planId)

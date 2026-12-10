@@ -158,7 +158,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     }, 60)
   }
   const start = defaultStart(plans, today)
-  const chatPlan = shown?.status === 'draft' && shown.id && !closed ? shown : undefined
+  const chatPlan = shown?.id && !closed ? shown : undefined
   const showDayRef = useRef(showDay)
   showDayRef.current = showDay
   const chatPlanId = view.kind === 'plan' ? chatPlan?.id ?? 'none' : null

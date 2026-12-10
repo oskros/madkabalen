@@ -85,13 +85,15 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
   let slots: DinnerRow[] = []
   let neighbours: Neighbour[] = []
   let planSettings: Record<string, unknown> = {}
+  let planSaved = false
   if (ctx.planId) {
-    const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, settings, freezer').eq('id', ctx.planId).maybeSingle()
+    const { data: plan, error: planError } = await userDb.from('plans').select('id, household_id, status, settings, freezer').eq('id', ctx.planId).maybeSingle()
     if (planError) throw planError
     if (!plan || plan.household_id !== household) {
       ctx.planId = null
     } else {
       planSettings = { ...(plan.settings ?? {}), freezer: plan.freezer ?? [] }
+      planSaved = plan.status === 'locked'
       const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', ctx.planId).order('date').limit(SLOTS_MAX)
       if (slotsError) throw slotsError
       slots = (slotRows ?? []) as DinnerRow[]
@@ -167,16 +169,17 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
   const work = async (onStatus: (text: string) => void) => {
     const usage = { total: NO_USAGE }
     const out = await converse({
-      db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, onUsage: recordUsage, where, onStatus,
+      db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, onUsage: recordUsage, where, onStatus, saved: planSaved,
       onError: (e) => logError('tool failed', e),
     })
-    const saved = ctx.planId ? await persist(db, ctx.planId, out.dinners, out.changes) : { changes: [], error: null }
+    const proposing = planSaved
+    const saved = !ctx.planId ? { changes: [], error: null } : proposing ? { changes: out.changes, error: null } : await persist(db, ctx.planId, out.dinners, out.changes)
     if (saved.error) logError('plan not saved', saved.error)
     const result: { reply: string; changes: Change[]; extras: unknown[]; after: Snap[] | null } = {
       reply: saved.error ? `${out.reply}\n\nNogle byt blev ikke gemt.` : out.reply,
-      changes: saved.changes, extras: out.extras, after: ctx.planId && !saved.error ? snapshot(out.dinners) : null,
+      changes: saved.changes, extras: out.extras, after: ctx.planId && !saved.error && !proposing ? snapshot(out.dinners) : null,
     }
-    const planChanges = result.changes.map((c) => ({ ...c, plan_id: ctx.planId }))
+    const planChanges = result.changes.map((c) => ({ ...c, plan_id: ctx.planId, ...(proposing ? { proposed: true } : {}) }))
     const stored = fitChanges<unknown>([...planChanges, ...result.extras])
     const { error: insertError } = await adminDb.from('chat_messages').insert([
       { plan_id: ctx.planId, household_id: household, user_id: userId, role: 'user', content: text, changes: [], context },
