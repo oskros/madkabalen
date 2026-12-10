@@ -924,7 +924,9 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .season-pop-kind-head { margin: 6px 0 2px; font-size: var(--fs-tag); font-weight: var(--fw-tag); letter-spacing: 0.04em; color: var(--info-pop-muted); }
 .season-pop-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 16px; }
 .season-pop-list li { break-inside: avoid; padding-block: 1.5px; }
-.season-pop-list li::first-letter { text-transform: uppercase; }
+.season-pop-name { display: block; }
+.season-pop-name::first-letter { text-transform: uppercase; }
+.season-pop-varieties { display: block; font-size: var(--fs-tag); line-height: 1.3; color: var(--info-pop-muted); }
 .season-pop-wait { margin: 0; display: grid; place-items: center; min-height: 40px; }
 
 /* logo */
