@@ -21,7 +21,8 @@ import { useRail } from './media'
 
 const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).map(([value, label]) => ({ value, label }))]
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
-const DISHES = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl']
+const SEASON_OPTIONS = [{ value: '', label: 'Alle' }, { value: 'on', label: 'I sæson' }]
+const DISHES = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl', 'sandwich', 'grillet', 'frikadelle', 'omelet']
 const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
 const RETRY_SHOWN = 3
@@ -216,6 +217,8 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
               options={[{ value: '', label: 'Alle' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
             <Pill label="Kost" value={f.diet} onChange={(v) => set({ diet: v as Diet })}
               options={DIET_OPTIONS} />
+            <Pill label="Sæson" value={f.season ? 'on' : ''} onChange={(v) => set({ season: v ? true : undefined })}
+              options={SEASON_OPTIONS} />
             <Pill label="Sortér" value={f.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={SORTS} />
           </div>
         </div>

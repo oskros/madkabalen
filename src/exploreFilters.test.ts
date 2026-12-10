@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, readByDiet, resetFilters, retryPrefix, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { MEAL_TYPES } from '../supabase/functions/chat/apptools'
 
 const full: Filters = { mealType: 'main', ingredients: ['løg', 'ris'], diet: 'vegetar', dish: 'risotto', source: 'valdemarsro.dk', maxMinutes: 30, sort: 'time' }
 
@@ -67,6 +68,12 @@ describe('toQuery', () => {
   it('asks for the household filter only when told to', () => {
     expect(toQuery(full, '').household).toBe(false)
     expect(toQuery(full, '', true).household).toBe(true)
+  })
+})
+
+describe('MEAL_LABEL', () => {
+  it('offers the same meal types as the chat and browse_recipes accept', () => {
+    expect(Object.keys(MEAL_LABEL).sort()).toEqual([...MEAL_TYPES].sort())
   })
 })
 

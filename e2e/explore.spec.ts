@@ -270,6 +270,31 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   await shot('suppe')
 })
 
+test('every Kategori and I sæson finds recipes: the app and browse_recipes agree on meal types', async ({ page, openApp }) => {
+  test.setTimeout(180_000)
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await results(page)
+  const kinds = (await (await openFilters(page)).getByRole('group', { name: 'Kategori' }).getByRole('button').allTextContents()).filter((k) => k !== 'Alle')
+  expect(kinds.length).toBeGreaterThan(5)
+  if (!filterColumn(page)) await page.keyboard.press('Escape')
+  for (const kind of kinds) {
+    await openFilters(page)
+    await filterSheet(page).getByRole('group', { name: 'Kategori' }).getByRole('button', { name: kind, exact: true }).click()
+    expect(await applyFilters(page), kind).toBeGreaterThan(0)
+    await expect(page.getByText('Det gik ikke. Prøv igen.')).toHaveCount(0)
+    expect((await results(page)).total, kind).toBeGreaterThan(0)
+    await page.getByRole('button', { name: `Fjern ${kind}` }).click()
+  }
+
+  await openFilters(page)
+  await filterSheet(page).getByLabel('Sæson').selectOption({ label: 'I sæson' })
+  expect(await applyFilters(page)).toBeGreaterThan(0)
+  await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: 'Fjern I sæson' })).toBeVisible()
+  await page.getByRole('button', { name: 'Fjern I sæson' }).click()
+  await expectFilterButton(page, 'Filtre')
+})
+
 test('in the sheet nothing applies until "Vis N opskrifter" is pressed', async ({ page, openApp }) => {
   test.skip(filterColumn(page), 'the desktop filter column applies at once')
   await openApp()
