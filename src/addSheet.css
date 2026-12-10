@@ -9,6 +9,10 @@
 .add-fab.raised { transform: translateY(-60px); }
 .add-fab:focus-visible { outline: 3px solid var(--beet); outline-offset: 3px; }
 @media (min-width: 1024px) { .add-fab { bottom: 32px; } }
+@media (max-width: 759px) {
+  .add-fab { bottom: calc(var(--bar-h) + var(--card-gap)); }
+  .add-fab.raised { transform: translateY(-72px); }
+}
 
 .add-sheet {
   position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 22;
@@ -86,3 +90,4 @@
   .add-sheet > *, .add-row.fresh .add-mark { animation: none; }
 }
 .app:has(.add-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 92px + 52px + 24px); }
+@media (max-width: 759px) { .app:has(.add-fab) { padding-bottom: calc(var(--bar-h) + var(--card-gap) + 52px + 24px); } }
