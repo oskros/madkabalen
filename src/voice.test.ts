@@ -4,7 +4,7 @@ import {
   type MicStream, type Recorder, type VoiceDeps,
 } from './voice'
 
-function setup(opts: { mic?: Error; transcript?: string | Error; noAudioContext?: boolean } = {}) {
+function setup(opts: { mic?: Error; transcript?: string | Error; noAudioContext?: boolean; slowMic?: boolean } = {}) {
   let clock = 1000
   const timers = new Map<number, () => void>()
   let nextTimer = 0
@@ -14,6 +14,7 @@ function setup(opts: { mic?: Error; transcript?: string | Error; noAudioContext?
   let recorder: (Recorder & { fire(): void }) | null = null
   const stream: MicStream = { getTracks: () => [{ stop: () => stopped.push('track') }] }
   const meter = { made: 0, closed: 0, onLevel: null as ((level: number) => void) | null }
+  let grant: (() => void) | null = null
   const deps: VoiceDeps = {
     meter: () => {
       if (opts.noAudioContext) return null
@@ -24,6 +25,7 @@ function setup(opts: { mic?: Error; transcript?: string | Error; noAudioContext?
       }
     },
     getUserMedia: async () => {
+      if (opts.slowMic) await new Promise<void>((resolve) => void (grant = resolve))
       if (opts.mic) throw opts.mic
       return stream
     },
@@ -77,6 +79,10 @@ function setup(opts: { mic?: Error; transcript?: string | Error; noAudioContext?
       await settle()
     },
     recorder: () => recorder,
+    grant: async () => {
+      grant?.()
+      await settle()
+    },
   }
 }
 
@@ -93,7 +99,7 @@ describe('voice input', () => {
     expect(v.stopped).toEqual(['track'])
     await v.answer()
     expect(v.texts).toEqual(['to løg'])
-    expect(v.states).toEqual(['recording', 'transcribing', 'idle'])
+    expect(v.states).toEqual(['opening', 'recording', 'transcribing', 'idle'])
     expect(v.errors).toEqual([])
   })
 
@@ -161,12 +167,52 @@ describe('voice input', () => {
     expect(v.input.state.kind).toBe('idle')
   })
 
-  it('ignores a second tap while the microphone opens', async () => {
-    const v = setup()
-    const first = v.input.start()
+  it('shows the microphone opening until it is ready', async () => {
+    const v = setup({ slowMic: true })
+    const started = v.input.start()
+    expect(v.input.state.kind).toBe('opening')
     await v.input.start()
-    await first
-    expect(v.states).toEqual(['recording'])
+    expect(v.input.state.kind).toBe('opening')
+    await v.grant()
+    await started
+    expect(v.input.state.kind).toBe('recording')
+    expect(v.states).toEqual(['opening', 'recording'])
+  })
+
+  it('cancels while opening and stops the microphone once it arrives', async () => {
+    const v = setup({ slowMic: true })
+    const started = v.input.start()
+    v.input.cancel()
+    expect(v.input.state.kind).toBe('idle')
+    await v.grant()
+    await started
+    expect(v.input.state.kind).toBe('idle')
+    expect(v.stopped).toEqual(['track'])
+    expect(v.recorder()).toBeNull()
+    expect(v.meter.closed).toBe(v.meter.made)
+    expect(v.errors).toEqual([])
+    expect(v.states).toEqual(['opening', 'idle'])
+  })
+
+  it('goes back to idle with a hint when the microphone is denied while opening', async () => {
+    const v = setup({ slowMic: true, mic: Object.assign(new Error('denied'), { name: 'NotAllowedError' }) })
+    const started = v.input.start()
+    expect(v.input.state.kind).toBe('opening')
+    await v.grant()
+    await started
+    expect(v.input.state.kind).toBe('idle')
+    expect(v.errors).toEqual(['Giv adgang til mikrofonen.'])
+    expect(v.states).toEqual(['opening', 'idle'])
+  })
+
+  it('stays quiet about a denial that arrives after cancel', async () => {
+    const v = setup({ slowMic: true, mic: Object.assign(new Error('denied'), { name: 'NotAllowedError' }) })
+    const started = v.input.start()
+    v.input.cancel()
+    await v.grant()
+    await started
+    expect(v.errors).toEqual([])
+    expect(v.input.state.kind).toBe('idle')
   })
 })
 
@@ -180,7 +226,7 @@ describe('voice input stopping on silence', () => {
     expect(v.input.state.kind).toBe('recording')
     v.hear(0.001, 150)
     await v.settle()
-    expect([v.states, v.errors]).toEqual([['recording', 'transcribing'], []])
+    expect([v.states, v.errors]).toEqual([['opening', 'recording', 'transcribing'], []])
     expect(v.meter.closed).toBe(1)
     expect(v.timers.size).toBe(0)
     await v.answer()

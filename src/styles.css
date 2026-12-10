@@ -739,6 +739,12 @@ html { scrollbar-gutter: stable; }
 .chat-mic:disabled { opacity: 0.4; }
 .chat-mic.on { background: var(--beet); color: var(--on-accent); animation: mic-pulse 1.4s infinite ease-out; }
 .chat-mic.on svg { width: 15px; height: 15px; }
+.chat-mic.starting { position: relative; color: var(--beet); }
+.chat-mic.starting::after {
+  content: ''; position: absolute; inset: 2px; border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--beet) 18%, transparent); border-top-color: var(--beet);
+  animation: spin 0.9s linear infinite;
+}
 .chat-mic:focus-visible, .chat-voice-cancel:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; }
 @keyframes mic-pulse {
   from { box-shadow: var(--ring) color-mix(in srgb, var(--beet) 50%, transparent); }
