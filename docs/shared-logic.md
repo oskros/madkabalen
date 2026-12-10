@@ -2,7 +2,7 @@
 
 The planner (`src/`) and Sous (`supabase/functions/chat`) must pick dishes by the same rules. Code both need lives in `supabase/functions/_shared/` and is imported by both: the app imports `../supabase/functions/_shared/x` (Vite resolves it, no alias), the Deno functions import `../_shared/x.ts`. Nothing there may import from `src/` or use Node or browser APIs.
 
-`src/sharedLogic.test.ts` fails if a rule listed there is declared outside `_shared`, or if a `plan_candidates` call skips `candidateArgs`. SQL rules live in the private oar_configs migrations; `scripts/meal-plans/check-app-limits.py` there fails when the limits below differ between the app and the database. Run it after a migration that touches `plan_candidates` or `browse_recipes`.
+`src/sharedLogic.test.ts` fails if a rule listed there is declared outside `_shared`, or if a `plan_candidates` call skips `candidateArgs`. SQL rules live in the private oar_configs migrations. `supabase/sql-limits.json` is a snapshot of the database caps below, and `src/sqlLimits.test.ts` fails when the TS mirror differs from it. After a migration that touches `plan_candidates` or `browse_recipes`, run `scripts/meal-plans/check-app-limits.py <app> --write` in oar_configs against that database and commit the refreshed snapshot with the TS change.
 
 ## Where each rule lives
 
@@ -10,7 +10,7 @@ The planner (`src/`) and Sous (`supabase/functions/chat`) must pick dishes by th
 |---|---|---|---|
 | Season month: the month most planned evenings fall in (`seasonMonth`) | `_shared/planning.ts` | planner pools (`poolCache`), Sous search (`agent.ts`); SQL only receives `p_month` | sharedLogic test; chatAgent test |
 | Pool arguments: limits per pool, exclude keeps the newest 200, month required (`candidateArgs`, `POOL_LIMITS`) | `_shared/planning.ts` | `api.loadPools`, Sous `search_recipes` | sharedLogic test |
-| Database caps on `plan_candidates` / `browse_recipes` (`CANDIDATE_LIMITS`, `WORD_MIN`, `WORD_MAX`, `BROWSE_MAX`) | SQL | `_shared/planning.ts`, `chat/logic.ts` | `check-app-limits.py` |
+| Database caps on `plan_candidates` / `browse_recipes` (`CANDIDATE_LIMITS`, `WORD_MIN`, `WORD_MAX`, `BROWSE_MAX`) | SQL | `_shared/planning.ts`, `chat/logic.ts` | sqlLimits test against `supabase/sql-limits.json`; `check-app-limits.py` refreshes the snapshot |
 | Time limit: total = active + passive, unknown time passes (`fitsTime`) | SQL `plan_candidates` | planner per evening via `fitsTime` | sharedLogic test (TS side only) |
 | Side dishes take at most 45 min (`SIDE_MAX_MINUTES`) | `_shared/planning.ts` | planner sides pool, Sous side search, `find_recipes` | sharedLogic test |
 | Neighbouring plans count ±7 days (`NEIGHBOUR_DAYS`) | `_shared/planning.ts` | `contextFor` (app), neighbour query (`handler.ts`) | sharedLogic test |
