@@ -15,6 +15,7 @@ const SHARED_RULES = [
   'seasonMonth', 'fitsTime', 'dinnerRecipeIds', 'candidateArgs', 'NEIGHBOUR_DAYS', 'CONTEXT_DAYS', 'EXCLUDE_MAX', 'SIDE_MAX_MINUTES',
   'POOL_LIMITS', 'CANDIDATE_LIMITS', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'spreadDays', 'clampDiet',
   'sideSuits', 'needsSide', 'covered', 'pairs', 'condimentSuits', 'inSidePool',
+  'keyIngredients', 'dinnerKeys', 'keyOverlap', 'SHARED_PROTEIN_WEIGHT', 'PROTEIN_PER_WEEK', 'WEEK_DAYS', 'TIERS', 'proteinFits', 'firstByTier', 'tierOf',
 ]
 
 describe('shared planning logic', () => {

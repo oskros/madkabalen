@@ -187,7 +187,7 @@ export function unaskedLoosening(asked: string, changes: SettingChange[]): strin
   return null
 }
 
-type BrowseRow = RecipeRow & { heroes?: string[] | null; meal_type: string | null }
+type BrowseRow = RecipeRow & { meal_type: string | null }
 
 type DietRow = Pick<RecipeRow, 'id' | 'is_vegetarian' | 'is_vegan' | 'is_pescetarian'>
 

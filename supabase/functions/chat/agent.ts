@@ -1,7 +1,7 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, editsSince, historyDishes, historyText, hostOf, isIsoDate,
-  planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, unclearTarget, withoutOffSources,
-  type Change, type ChatLine, type Dinner, type Dish, type Found, type Pairs, type Part, type RatingLine, type RecipeRow, type Usage,
+  byVariety, moreVaried, planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, unclearTarget, withoutOffSources,
+  type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Pairs, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
@@ -14,6 +14,7 @@ export const MODEL = 'claude-haiku-5-5'
 const MAX_TURNS = 6
 const MAX_TOKENS = 1600
 const RESULTS = 15
+const VARIED_MAX = 5
 export const SLOTS_MAX = 600
 export const NEIGHBOURS_MAX = 300
 export const PROMPT_MAX = 300_000
@@ -67,7 +68,7 @@ Sådan arbejder du med madplanen:
 2. Spørgsmål, tak og småsnak: svar ud fra madplanen uden værktøjer.
 3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
 4. Byt kun dage markeret "kan ændres", medmindre beskeden udtrykkeligt beder om at ændre netop en beholdt dag eller dens ret. Så byt den; appen fjerner "Behold" på dagen. Byt aldrig en beholdt dag for at opfylde et andet krav. Middage markeret "har været" er spist og kan aldrig byttes.
-5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter.
+5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter. search_recipes giver hovedretter med mest variation først for aftenen i date, så tag fra toppen. Afviser replace_dish en ret for at gentage, så vælg en af dem, den foreslår.
 6. Overhold aftenens tidsgrænse (søg med date for den aften), det de ikke spiser og det de undgår, medmindre beskeden siger andet. Familiens allergier gælder altid. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. En fiskemiddag har fisk eller skaldyr og intet kød; en vegetarret tæller ikke som fisk. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
@@ -79,7 +80,7 @@ ${HELP}`
 const PLAN_TOOLS = [
   {
     name: 'search_recipes',
-    description: `Søg i opskriftsbiblioteket. Returnerer op til ${RESULTS} opskrifter som linjer: id | navn | kilde | tid | kost | proteiner. Retter der allerede er på planen er udeladt, og familiens fravalg, også fravalgte kilder, er altid med.`,
+    description: `Søg i opskriftsbiblioteket. Returnerer op til ${RESULTS} opskrifter som linjer: id | navn | kilde | tid | kost | proteiner. Retter der allerede er på planen er udeladt, og familiens fravalg, også fravalgte kilder, er altid med. Hovedretter står med mest variation først, målt mod resten af planen og middagene lige før og efter, for aftenen i date eller ellers de aftener der kan ændres.`,
     input_schema: {
       type: 'object',
       properties: {
@@ -110,6 +111,7 @@ const PLAN_TOOLS = [
         date: { type: 'string', description: 'Middagens dato som ÅÅÅÅ-MM-DD, som den står i madplanen' },
         part: { type: 'string', enum: ['main', 'side'] },
         recipe_id: { type: 'string' },
+        requested: { type: 'boolean', description: 'true når familien selv bad om netop denne ret, fx ved navn eller som en tidligere ret. Ellers afviser værktøjet en hovedret fra en søgning, der gentager protein eller hovedingrediens, når søgningen havde en med mere variation.' },
       },
       required: ['date', 'part', 'recipe_id'],
       additionalProperties: false,
@@ -183,6 +185,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const { data: cards, error: cardsError } = cardIds.length ? await db.rpc('recipe_cards', { p_ids: cardIds }) : { data: [], error: null }
   if (cardsError) throw cardsError
   const cardById = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
+  const near: Near[] = neighbours.map((n) => ({ date: n.date, main: cardById.get(n.main_id) ?? null }))
+  const searched = new Map<string, Dish[]>()
   const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
   const original: Dinner[] = slots.map((s) => ({
     date: s.date, locked: s.locked, past: s.date < ctx.today,
@@ -273,9 +277,12 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
       .filter((r) => input.pescetarian !== true || r.is_pescetarian)
     const main = part === 'side' && typeof input.date === 'string' ? dinners.find((d) => d.date === input.date)?.main ?? null : null
-    const hits = (await pairedWith(db, main, kept, 'side', main ? dietOn(input.date as string, 'side') : undefined)).slice(0, RESULTS).map(toDish)
+    const paired = (await pairedWith(db, main, kept, 'side', main ? dietOn(input.date as string, 'side') : undefined)).map(toDish)
+    const evenings = part === 'side' ? [] : date && dinners.some((d) => d.date === date) ? [date] : dinners.filter((d) => !d.locked && !d.past).map((d) => d.date)
+    const hits = byVariety(paired, dinners, near, evenings, need).slice(0, RESULTS)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
     for (const d of hits) found.set(d.id, { dish: d, part })
+    if (part === 'main') for (const d of hits) searched.set(d.id, hits)
     return hits.map((d) => recipeLine(d)).join('\n')
   }
 
@@ -299,6 +306,17 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       if (unclear) return { text: unclear, error: true }
       const day = dinners.find((d) => d.date === input.date)
       const before = day ? (input.part === 'side' ? day.side : day.main) : null
+      const chosen = typeof input.recipe_id === 'string' ? found.get(input.recipe_id) : undefined
+      const pool = chosen?.part === 'main' && input.part === 'main' && input.requested !== true ? searched.get(chosen.dish.id) : undefined
+      if (chosen && pool && day && !day.past && day.main?.id !== chosen.dish.id) {
+        const better = moreVaried(chosen.dish, pool, dinners, near, day.date, settings.limits?.[day.date] ?? null, need).slice(0, VARIED_MAX)
+        if (better.length) {
+          return {
+            text: `${chosen.dish.name} gentager protein eller hovedingrediens fra middagene omkring ${dateLabel(day.date)}. Vælg en af disse fra søgningen, eller sæt requested, hvis familien selv bad om netop denne ret:\n${better.map((d) => recipeLine(d)).join('\n')}`,
+            error: true,
+          }
+        }
+      }
       const problem = replaceDish(dinners, input, found, need)
       if (problem) return { text: problem, error: true }
       const now = input.part === 'side' ? day!.side : day!.main

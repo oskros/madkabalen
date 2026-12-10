@@ -15,6 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sæson tæller kun rettens hovedråvarer, ikke pynt.
 - Pescetardage hedder Fiskedage.
 - Ekskluderede ingredienser skjuler kun retter med ingrediensen, ikke fx alle retter med salat til.
+- Sous bytter retter efter samme regler for variation som madplanen.
 
 ### Rettet
 - Nye forslag og Byt giver nye retter hver gang.

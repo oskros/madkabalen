@@ -361,6 +361,58 @@ describe('converse on Madplan', () => {
   })
 })
 
+describe('Sous keeps the planner\'s variety', () => {
+  const dish = (id: string, protein: string, proteins: string[], heroes: string[] = []) =>
+    ({ id, name: `Ret ${id}`, source_url: 'https://nemlig.com/x', active_minutes: 30, proteins, heroes, main_protein: protein, is_vegetarian: false, is_vegan: false })
+  const slots = [
+    { date: '2026-12-08', main_id: 'laks1', side_id: null, locked: false },
+    { date: '2026-12-09', main_id: 'b', side_id: null, locked: false },
+    { date: '2026-12-10', main_id: 'kylling1', side_id: null, locked: false },
+  ]
+  const cards = [dish('laks1', 'fish', ['laks']), dish('b', 'red_meat', ['oksekød']), dish('kylling1', 'poultry', ['kylling']), dish('svin0', 'pork', ['svinekød'])]
+  const found = [dish('laks2', 'fish', ['laks'], ['dild']), dish('kylling2', 'poultry', ['kylling']), dish('svin2', 'pork', ['svinekød']), dish('pasta', 'none', [], ['tomat'])]
+  const run = async (turns: Block[][]) => {
+    const { db } = fakeDb({ household_hidden_recipes: [] }, { recipe_cards: () => cards, plan_candidates: () => found })
+    const { client, params } = fakeClient(turns)
+    const out = await converse({
+      ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Noget andet onsdag'),
+      planId: 'p1', slots, neighbours: [{ date: '2026-12-07', main_id: 'svin0' }],
+    })
+    const results = params.slice(1).map((p) => JSON.stringify((p.messages as unknown[]).at(-1)))
+    return { out, results }
+  }
+  const search = tool('search_recipes', { part: 'main', date: '2026-12-09' }, 's')
+
+  it('lists mains by the planner\'s tiers against the plan and the neighbouring plans', async () => {
+    const { results } = await run([[search], [text('Svar.')]])
+    const order = ['pasta', 'svin2', 'laks2', 'kylling2'].map((id) => results[0].indexOf(`${id} | Ret ${id}`))
+    expect(order.every((i) => i >= 0)).toBe(true)
+    expect(order).toEqual([...order].sort((a, b) => a - b))
+  })
+
+  it('refuses a second salmon or the protein of the next evening and swaps to a varied dish', async () => {
+    const { out, results } = await run([
+      [search],
+      [tool('replace_dish', { date: '2026-12-09', part: 'main', recipe_id: 'laks2' }, 'r1'), tool('replace_dish', { date: '2026-12-09', part: 'main', recipe_id: 'kylling2' }, 'r2')],
+      [tool('replace_dish', { date: '2026-12-09', part: 'main', recipe_id: 'pasta' }, 'r3')],
+      [text('Byttet.')],
+    ])
+    expect(results[1]).toContain('Ret laks2 gentager protein eller hovedingrediens')
+    expect(results[1]).toContain('Ret kylling2 gentager protein eller hovedingrediens')
+    expect(results[1]).toContain('pasta | Ret pasta')
+    expect(out.changes).toEqual([{ date: '2026-12-09', part: 'main', recipe_id: 'pasta', from: 'Ret b', from_id: 'b', to: 'Ret pasta' }])
+  })
+
+  it('places a dish the family asked for even when it repeats', async () => {
+    const { out } = await run([
+      [search],
+      [tool('replace_dish', { date: '2026-12-09', part: 'main', recipe_id: 'laks2', requested: true }, 'r1')],
+      [text('Byttet.')],
+    ])
+    expect(out.changes.map((c) => c.recipe_id)).toEqual(['laks2'])
+  })
+})
+
 describe('Sous pairs sides and sauces by the madplan rules', () => {
   type Has = [string, string, string, string]
   const tags = (role: string, [stivelse, groent, protein, friskhed]: Has, cuisine: string, over: Row = {}) =>
