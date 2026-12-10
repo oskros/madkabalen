@@ -1,6 +1,7 @@
-import { DIET_LABEL, dietDays, dinnerDiet, sideFits, type Diet, type DietCounts, type DishDiet } from '../_shared/diet.ts'
-import { dinnerRecipeIds, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
-import { addDays, dateLabel as dayLabel, MONTHS_SHORT } from '../_shared/dates.ts'
+import { DIET_LABEL, dietDays, dinnerDiet, fitsDiet, sideFits, type Diet, type DietCounts, type DishDiet } from '../_shared/diet.ts'
+import { dinnerRecipeIds, fitsTime, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
+import { tierOf, type VarietyDinner, type VarietyDish } from '../_shared/variety.ts'
+import { addDays, dateLabel as dayLabel, dayNo, MONTHS_SHORT } from '../_shared/dates.ts'
 import { listText } from '../_shared/text.ts'
 import { condimentSuits, sideSuits, type Pairing } from '../_shared/pairing.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
@@ -34,6 +35,7 @@ export type Dish = {
   minutes: number | null
   total?: number | null
   proteins: string[]
+  heroes?: string[]
   vegetarian: boolean
   vegan: boolean
   pescetarian?: boolean
@@ -68,7 +70,7 @@ export function hostOf(url: string | null | undefined): string | null {
 
 export type RecipeRow = {
   id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null
-  proteins: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
+  proteins: string[] | null; heroes?: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
   main_protein?: string | null; pairing?: Pairing | null
 }
 
@@ -76,7 +78,7 @@ export function toDish(r: RecipeRow): Dish {
   return {
     id: r.id, name: r.name, host: hostOf(r.source_url), minutes: r.active_minutes || null,
     total: r.active_minutes ? r.active_minutes + (r.passive_minutes ?? 0) : null,
-    proteins: r.proteins ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
+    proteins: r.proteins ?? [], heroes: r.heroes ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
     pairing: r.pairing ?? null, mainProtein: r.main_protein ?? null,
   }
 }
@@ -193,6 +195,42 @@ export function dayDiet(dinners: Dinner[], date: string, need?: DietCounts): Die
   const order = [...dinners].sort((a, b) => a.date.localeCompare(b.date))
   const kept = order.flatMap((d, i) => (d.main ? [{ day: i + 1, dish: dinnerDiet(dishDiet(d.main), d.side ? dishDiet(d.side) : null) }] : []))
   return dietDays(order.length, need, kept).get(order.findIndex((d) => d.date === date) + 1)
+}
+
+/** A dinner on another plan within `NEIGHBOUR_DAYS`. */
+export type Near = { date: string; main: Dish | null }
+
+const asVariety = (d: Dish | null): VarietyDish | null => (d ? { heroes: d.heroes, proteins: d.proteins, main_protein: d.mainProtein } : null)
+
+/** The rung of the planner's `TIERS` a main reaches on this evening, against the rest of the plan and the neighbouring plans. */
+export function mainTier(dish: Dish, dinners: Dinner[], near: Near[], date: string, need?: DietCounts): number {
+  const open = dinners.map((d) => (d.date === date ? { ...d, main: null, side: null } : d))
+  const around: VarietyDinner[] = [
+    ...open.map((d) => ({ day: dayNo(d.date), main: asVariety(d.main), side: asVariety(d.side) })),
+    ...near.map((n) => ({ day: dayNo(n.date), main: asVariety(n.main), side: null })),
+  ]
+  return tierOf(asVariety(dish)!, dayNo(date), around, dayDiet(open, date, need))
+}
+
+/** Mains in their best tier on any of these evenings first, in search order within a tier. */
+export function byVariety(dishes: Dish[], dinners: Dinner[], near: Near[], dates: string[], need?: DietCounts): Dish[] {
+  if (!dates.length) return dishes
+  const tier = new Map(dishes.map((d) => [d.id, Math.min(...dates.map((date) => mainTier(d, dinners, near, date, need)))]))
+  return [...dishes].sort((a, b) => tier.get(a.id)! - tier.get(b.id)!)
+}
+
+const dietKind = (d: Dish): Diet | undefined => (d.vegan ? 'vegan' : d.vegetarian ? 'veg' : d.pescetarian ? 'pesc' : undefined)
+
+/** Mains from the same search that repeat less on this evening than the chosen one, keeping its diet and the evening's time limit; best first. */
+export function moreVaried(chosen: Dish, pool: Dish[], dinners: Dinner[], near: Near[], date: string, limit: number | null, need?: DietCounts): Dish[] {
+  const taken = new Set([...dinnerRecipeIds(dinners), ...near.flatMap((n) => (n.main ? [n.main.id] : []))])
+  const mine = mainTier(chosen, dinners, near, date, need)
+  return pool
+    .filter((d) => d.id !== chosen.id && !taken.has(d.id) && fitsDiet(dishDiet(d), dietKind(chosen)) && fitsTime(d.minutes ?? 0, (d.total ?? 0) - (d.minutes ?? 0), limit))
+    .map((d) => ({ d, tier: mainTier(d, dinners, near, date, need) }))
+    .filter((x) => x.tier < mine)
+    .sort((a, b) => a.tier - b.tier)
+    .map((x) => x.d)
 }
 
 export function replaceDish(dinners: Dinner[], input: unknown, found: Map<string, Found>, need?: DietCounts): string | null {
