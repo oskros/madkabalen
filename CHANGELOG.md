@@ -40,6 +40,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tekst markeres ikke længere ved et tryk på knapper og kort.
 - Råvarer i sæson er delt i høstet nu og fra lager.
 - Lagrede danske afgrøder som rødkål, rødbeder og æbler tæller som i sæson.
+- Sorter står under deres råvare i I sæson.
 - Listerne fylder hele skærmen på telefonen, og Tilføj sidder tættere på menuen.
 - Indkøbslisten har færre afsnit, i samme rækkefølge som i butikken.
 - Listen husker, hvor I placerer en vare.
@@ -152,6 +153,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - I sæson viser ikke retter med råvarer, man ikke kan købe nu.
 - Sous foreslår tilbehør og sauce efter samme regler som madplanen.
 - Samme råvare står ikke længere flere gange under I sæson, og søgning finder fx mangold og kronhjort.
+- Tørrede, frosne og konserverede råvarer tæller ikke som sæsonvarer.
 - Indkøbslisten følger med, når dage flyttes i madplanen.
 - Sous kan svare på, hvilken ret en vare skal bruges til.
 - Smalle kostvalg giver færre tomme aftener.
