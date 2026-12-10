@@ -14,37 +14,34 @@ export const STAGE_TEXT: Record<Stage, string> = {
 export const REDO_TEXT = 'Finder en ny ret…'
 export const MIN_SHOWN_MS = 800
 export const STAGES: Stage[] = ['pools', 'dishes', 'sides', 'save']
-export const STEP_MS = 150
+export const STEP_MS = 200
 
-export function stagePacer(show: (stage: Stage) => void, stepMs = STEP_MS) {
-  let shown = -1
-  let target = -1
-  let changed = 0
-  let timer: ReturnType<typeof setTimeout> | undefined
-  const step = () => {
-    timer = undefined
-    if (shown >= target) return
-    const wait = changed + stepMs - Date.now()
-    if (shown >= 0 && wait > 0) {
-      timer = setTimeout(step, wait)
-      return
-    }
-    shown++
-    changed = Date.now()
-    show(STAGES[shown])
-    step()
+export function pacedStages(show: (stage: Stage) => void, stepMs = STEP_MS) {
+  let since: number | null = null
+  const rest = () => {
+    const left = since === null ? 0 : since + stepMs - Date.now()
+    return left > 0 ? new Promise<void>((r) => setTimeout(r, left)) : Promise.resolve()
   }
   return {
-    to(stage: Stage) {
-      target = STAGES.indexOf(stage)
-      if (target < shown) {
-        shown = target
-        changed = Date.now()
-        show(stage)
-      }
-      if (!timer) step()
+    async report(stage: Stage) {
+      await rest()
+      show(stage)
+      since = Date.now()
     },
-    stop: () => clearTimeout(timer),
+    settle: rest,
+  }
+}
+
+export async function runStaged(work: (report: Report) => Promise<void>, show: (stage: Stage | null) => void, paint: () => Promise<void> = async () => {}) {
+  const paced = pacedStages(show)
+  const report = async (stage: Stage) => {
+    await paced.report(stage)
+    await paint()
+  }
+  try {
+    await heldFor(work(report).finally(paced.settle))
+  } finally {
+    show(null)
   }
 }
 

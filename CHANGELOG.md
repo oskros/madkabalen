@@ -24,6 +24,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Købt står nederst uden farvet baggrund.
 
 ### Rettet
+- Trinene vises, mens madplanen bliver lavet.
 - Notifikationer viser kun ikonet én gang.
 - Madplanen prøver selv igen, hvis databasen er for langsom.
 - Tilbage fra forklaringen fører til Indstillinger igen.

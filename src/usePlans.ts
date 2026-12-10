@@ -14,7 +14,7 @@ import { cachedOrFetch, plansKey } from './offlineStart'
 import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
 import { poolCache, type Draw } from './poolCache'
 import { planLoads } from './planLoads'
-import { drawDinners, heldFor, MIN_SHOWN_MS, nextPaint, type Report, type Stage } from './progress'
+import { drawDinners, heldFor, MIN_SHOWN_MS, nextPaint, runStaged, type Report, type Stage } from './progress'
 
 type Track = { report?: Report; redoing?: (days: number[]) => void }
 
@@ -134,17 +134,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     setTimeout(() => setSwapped(new Set()), 500)
   }
 
-  const staged = async (work: (report: Report) => Promise<void>) => {
-    const report = async (s: Stage) => {
-      setStage(s)
-      await nextPaint()
-    }
-    try {
-      await heldFor(work(report))
-    } finally {
-      setStage(null)
-    }
-  }
+  const staged = (work: (report: Report) => Promise<void>) => runStaged(work, setStage, nextPaint)
 
   const redo = (work: (redoing: (days: number[]) => void) => Promise<void>) =>
     run(async () => {

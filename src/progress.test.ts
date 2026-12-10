@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { drawDinners, heldFor, MIN_SHOWN_MS, STAGE_TEXT, stagePacer, STEP_MS } from './progress'
+import { drawDinners, heldFor, MIN_SHOWN_MS, runStaged, STAGE_TEXT, STAGES, STEP_MS, type Report, type Stage } from './progress'
 import type { Dinner, Pools } from './types'
 
 const POOLS = {} as Pools
@@ -119,7 +119,7 @@ describe('heldFor', () => {
   })
 })
 
-describe('stagePacer', () => {
+describe('runStaged', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -127,56 +127,53 @@ describe('stagePacer', () => {
     vi.useRealTimers()
   })
 
-  it('shows the first stage at once', () => {
-    const shown: string[] = []
-    stagePacer((s) => shown.push(s)).to('pools')
-    expect(shown).toEqual(['pools'])
+  const record = () => {
+    const seen: { at: number; stage: Stage | null }[] = []
+    const start = Date.now()
+    return { seen, show: (stage: Stage | null) => seen.push({ at: Date.now() - start, stage }) }
+  }
+  const afterSlowPools = async (report: Report) => {
+    await report('pools')
+    await new Promise((r) => setTimeout(r, 1200))
+    await report('dishes')
+    await report('sides')
+    await report('save')
+  }
+
+  it('shows every stage in order after a slow fetch, and closes only once Gemmer has had its step', async () => {
+    const { seen, show } = record()
+    let closed = false
+    runStaged(afterSlowPools, show).then(() => {
+      closed = true
+    })
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(closed).toBe(true)
+    expect(seen.map((s) => s.stage)).toEqual(['pools', 'dishes', 'sides', 'save', null])
+    expect(seen.map((s) => s.at)).toEqual([0, 1200, 1200 + STEP_MS, 1200 + 2 * STEP_MS, 1200 + 3 * STEP_MS])
   })
 
-  it('walks through near-instant stages one step at a time instead of jumping', async () => {
-    const shown: string[] = []
-    const pacer = stagePacer((s) => shown.push(s))
-    pacer.to('pools')
-    await vi.advanceTimersByTimeAsync(400)
-    pacer.to('dishes')
-    pacer.to('sides')
-    pacer.to('save')
-    expect(shown).toEqual(['pools', 'dishes'])
-    await vi.advanceTimersByTimeAsync(STEP_MS - 1)
-    expect(shown).toEqual(['pools', 'dishes'])
-    await vi.advanceTimersByTimeAsync(1)
-    expect(shown).toEqual(['pools', 'dishes', 'sides'])
-    await vi.advanceTimersByTimeAsync(STEP_MS)
-    expect(shown).toEqual(['pools', 'dishes', 'sides', 'save'])
+  it('keeps the minimum time when every stage is quick', async () => {
+    const { seen, show } = record()
+    runStaged(async (report) => {
+      for (const s of STAGES) await report(s)
+    }, show)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(seen.map((s) => s.at)).toEqual([0, STEP_MS, 2 * STEP_MS, 3 * STEP_MS, Math.max(MIN_SHOWN_MS, 4 * STEP_MS)])
   })
 
-  it('keeps the first stage up for a step when the next one comes at once', async () => {
-    const shown: string[] = []
-    const pacer = stagePacer((s) => shown.push(s))
-    pacer.to('pools')
-    pacer.to('dishes')
-    expect(shown).toEqual(['pools'])
-    await vi.advanceTimersByTimeAsync(STEP_MS)
-    expect(shown).toEqual(['pools', 'dishes'])
-  })
-
-  it('goes back at once when fresh pools are fetched again', async () => {
-    const shown: string[] = []
-    const pacer = stagePacer((s) => shown.push(s))
-    pacer.to('pools')
-    await vi.advanceTimersByTimeAsync(STEP_MS)
-    pacer.to('dishes')
-    pacer.to('pools')
-    expect(shown).toEqual(['pools', 'dishes', 'pools'])
-  })
-
-  it('stops stepping once stopped', async () => {
-    const shown: string[] = []
-    const pacer = stagePacer((s) => shown.push(s))
-    pacer.to('pools')
-    pacer.to('save')
-    pacer.stop()
-    await vi.advanceTimersByTimeAsync(STEP_MS * 4)
-    expect(shown).toEqual(['pools'])
+  it('closes and passes the error on when the work throws', async () => {
+    const { seen, show } = record()
+    let failed: unknown = null
+    runStaged(async (report) => {
+      await report('pools')
+      await report('dishes')
+      throw new Error('offline')
+    }, show).catch((e) => {
+      failed = e
+    })
+    await vi.advanceTimersByTimeAsync(5000)
+    expect((failed as Error).message).toBe('offline')
+    expect(seen.map((s) => s.stage)).toEqual(['pools', 'dishes', null])
+    expect(seen.at(-1)!.at).toBe(MIN_SHOWN_MS)
   })
 })
