@@ -39,7 +39,7 @@ const CASES: Case[] = [
 ]
 
 const person: Person = { user_id: 'u1', household_id: 'h1', name: 'Signe', off: [], dinner_time: '18:00', frozen_fish: true }
-const lines: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', dish: 'Bagt laks', raw: '4 laksefileter', name: 'laks', label: 'laks' }]
+const lines: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', dish: 'Bagt laks', raw: '4 laksefileter', name: 'laks', label: 'laks', sold_frozen: true }]
 
 function reminderInput(c: Case, date: string): Input {
   const pre = c.what === 'thaw' ? null : c.what

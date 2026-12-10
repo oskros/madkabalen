@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { matches, placeOf, rank, readTyped, shopItemOf, summarise, type Learned, type Past, type ShopItem } from './addSearch'
 import { buildRows, groupChoices, groupOf, isPending, openSections, reconcile, sections, STORE_GROUPS, type PlanLine } from './shoppingLists'
-import { isStaple } from './staples'
 import { stageOf } from './haveStages'
-import { listItem } from './testFixtures'
+import { factsFor, listItem } from './testFixtures'
 
 const SHOP: ShopItem[] = [
   { name: 'toiletpapir', category: 'household', uses: 1500, aliases: ['wc-papir', 'toiletruller'] },
@@ -157,7 +156,7 @@ describe('non-food stays out of planning', () => {
 
   it('never waits in the have review, never counts as a pantry staple, and sits on the shelf stage', () => {
     expect(isPending(typed)).toBe(false)
-    expect(isStaple(typed)).toBe(false)
+    expect(factsFor(typed.key)).toBeNull()
     expect(stageOf(typed)).toBe('pantry')
   })
 

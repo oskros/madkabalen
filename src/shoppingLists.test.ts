@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
 import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
-import { listItem } from './testFixtures'
+import { line as baseLine, listItem } from './testFixtures'
 
 const item = listItem
 
@@ -80,7 +80,7 @@ describe('reconcile', () => {
     expect(reconcile('P', [], [item({})]).remove).toHaveLength(0)
   })
   it('brings new plan items in waiting for the pantry check, staples already marked as had', () => {
-    const r = reconcile('P', [line({}), line({ key: 'salt', name: 'Salt', category: 'spice' }), line({ key: 'bagepapir', category: 'equipment' })], [])
+    const r = reconcile('P', [line({}), line({ key: 'salt', name: 'Salt', category: 'spice' }), line({ key: 'bagepapir', category: 'equipment' })], [], new Set(['salt']))
     expect(r.insert.map((i) => [i.key, i.have])).toEqual([['mælk', false], ['salt', true], ['bagepapir', true]])
   })
   it('does not ask again about something the household has', () => {
@@ -133,9 +133,8 @@ describe('partsText', () => {
 
 describe('planLines', () => {
   const dishOf = new Map([[1, 'Paneret torsk'], [2, 'Quinoasalat'], [5, 'Grønne deller']])
-  const line = (recipe_id: string, i: number, raw: string, name: string, category = 'vegetable'): Line => ({
-    recipe_id, ingredient_index: i, raw, name, category, parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4',
-  })
+  const line = (recipe_id: string, i: number, raw: string, name: string, category = 'vegetable'): Line =>
+    baseLine(recipe_id, i, raw, { name, category })
   const dateOf = new Map([[1, '2026-12-07'], [2, '2026-12-08'], [5, '2026-12-11']])
   const week = (lines: Line[]) => planLines('P', buildList(lines, 4, new Map([['a', 1], ['b', 5], ['c', 2]])), dishOf, dateOf, '2026-12-07')
   it('makes one line per ingredient for the week, labelled with its days and dishes', () => {

@@ -2,6 +2,7 @@ import type { Plan } from './api'
 import { shortDate, weekdayNo } from './dates'
 import { isFreezable } from './frozen'
 import { groupOf, type ListItem, type Row } from './shoppingLists'
+import { factsOf } from './shopFacts'
 
 export type Freezable = { key: string; name: string }
 /** Each plan's freezable meat and fish, present once the plan's ingredients have loaded. */
@@ -12,20 +13,17 @@ export const STAGE_LABELS: Record<Stage, string> = { freezer: 'Fra fryseren', fr
 export const STAGE_SHORT: Record<Stage, string> = { freezer: 'Fryser', fresh: 'Friske', pantry: 'Holdbare' }
 const ORDER: Stage[] = ['freezer', 'fresh', 'pantry']
 
+// An item typed by hand says in its own words that it is bought frozen.
 const FROST_WORD = /frost|frossen|frosne|frosset/
-// Households keep bread in the freezer; crumbs, croutons, chips and crispbread keep on the shelf.
-const BREAD = /brød|bolle|boller|tortilla|wrap|pita|naan|baguette|ciabatta|focaccia|bagel|toast|brioche/
-const SHELF_BREAD = /krumme|crouton|chips|blanding|knækbrød|flødebolle|spinde/
 const PERISHABLE = new Set(['vegetable', 'fruit', 'dairy', 'egg', 'cheese', 'chilled', 'meat', 'fish'])
-// Tuna, sardines and anchovies come in tins and dried prawns in bags, so they sit on the shelf.
-const SHELF_FISH = /^tun|sardiner|ansjos|tørrede|shrimp paste|dashi/
 
 /** Where a household looks for an item: in the freezer, in the fridge or fruit bowl, or on the shelf. */
 export function stageOf(item: Pick<ListItem, 'key' | 'name' | 'category'>): Stage {
   const { key, category } = item
-  if (isFreezable(key, category) || category === 'frozen' || FROST_WORD.test(key) || FROST_WORD.test(item.name.toLowerCase())) return 'freezer'
-  if ((category === 'grain' || category === 'other') && BREAD.test(key) && !SHELF_BREAD.test(key)) return 'freezer'
-  return PERISHABLE.has(category) && !(category === 'fish' && SHELF_FISH.test(key)) ? 'fresh' : 'pantry'
+  const facts = factsOf(key)
+  if (isFreezable(facts, category) || category === 'frozen' || facts?.frozen || FROST_WORD.test(item.name.toLowerCase())) return 'freezer'
+  if ((category === 'grain' || category === 'other') && facts?.freezer_bread) return 'freezer'
+  return PERISHABLE.has(category) && !(category === 'fish' && facts?.shelf_fish) ? 'fresh' : 'pantry'
 }
 
 /** The stages of the review that have something to ask about, in the order a household checks its kitchen. */
@@ -39,7 +37,7 @@ export function freezerPlans(row: Row, freezable: FreezableByPlan): string[] {
   const key = row.parts[0].key
   const needs = (p: ListItem) => {
     const known = p.plan_id ? freezable[p.plan_id] : undefined
-    return known ? known.some((f) => f.key === key) : isFreezable(key, p.category)
+    return known ? known.some((f) => f.key === key) : isFreezable(factsOf(key), p.category)
   }
   return [...new Set(row.parts.flatMap((p) => (p.plan_id && needs(p) ? [p.plan_id] : [])))]
 }

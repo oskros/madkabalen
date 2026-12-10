@@ -3,6 +3,7 @@ import './lists.css'
 import { AddField, AddSheet, type AddFieldHandle } from './AddSheet'
 import { useWide } from './media'
 import { checkCatalog } from './catalog'
+import { useShopFacts } from './shopFacts'
 import { Check, Down, Lock, More, Plus } from './icons'
 import {
   isPending, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
@@ -76,6 +77,7 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
   useEffect(() => {
     checkCatalog()
   }, [])
+  const factsReady = useShopFacts()
 
   const canType = wide && !!list && !reviewingPending && sheet === null
   useEffect(() => {
@@ -251,7 +253,7 @@ export function Lists({ state, open, freezer, storeOrder }: { state: ListsState;
       )}
 
       {list && (inPendingStep ? (
-        <HaveReview items={pendingItems} state={state} freezer={freezer} onDone={() => setReviewingPending(false)} />
+        factsReady && <HaveReview items={pendingItems} state={state} freezer={freezer} onDone={() => setReviewingPending(false)} />
       ) : (
         <>
           {wide && <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} />}

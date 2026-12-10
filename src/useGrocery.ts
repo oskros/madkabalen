@@ -33,7 +33,7 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
 
   const dishOf = useMemo(() => dishNames(plan.dinners), [plan])
 
-  const freezable = useMemo(() => items.filter((i) => isFreezable(i.key, i.category)).map((i) => ({ key: i.key, name: i.name })), [items])
+  const freezable = useMemo(() => items.filter((i) => isFreezable(i.facts, i.category)).map((i) => ({ key: i.key, name: i.name })), [items])
   const freezerKey = (plan.freezer ?? []).join('|')
   const freezer = useMemo(() => new Set(freezable.filter((m) => plan.freezer?.includes(m.key)).map((m) => m.key)), [freezable, freezerKey])
 
@@ -41,8 +41,9 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
     if (!lines) return { keys: new Set<string>(), thaw: new Map<string, string[]>() }
     const names = new Map(plan.dinners.flatMap((s) => [s.main, s.side]).filter((r): r is Recipe => r !== null).map((r) => [r.id, r.name]))
     const dish = (id: string) => names.get(id) ?? ''
-    const keys = frozenFish ? frozenKeys(lines, dish) : new Set<string>()
-    return { keys, thaw: thawNames(lines.map((l) => ({ ...l, label: l.list_name })), dish, frozenFish, freezer) }
+    const fish = lines.map((l) => ({ ...l, sold_frozen: l.shop?.sold_frozen, label: l.list_name }))
+    const keys = frozenFish ? frozenKeys(fish, dish) : new Set<string>()
+    return { keys, thaw: thawNames(fish, dish, frozenFish, freezer) }
   }, [frozenFish, lines, plan, freezer])
 
   return { loaded: lines !== null, current, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, freezable, freezer }

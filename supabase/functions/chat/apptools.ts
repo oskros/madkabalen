@@ -386,7 +386,9 @@ export function appTools(env: AppEnv) {
       must<{ name: string; key: string }[]>(db.from('list_items').select('name, key').in('plan_id', planIds)),
       must<{ name: string }[]>(db.from('ingredients').select('name').eq('list_name', word)),
     ])
-    const keys = new Set([word, ...matchItems(listed, asked).map((i) => i.key), ...labelled.map((i) => i.name)].map(listKeyOf))
+    const named = [...new Set([word, ...matchItems(listed, asked).map((i) => i.key), ...labelled.map((i) => i.name)])]
+    const buyAs = new Map((await must<{ name: string; buy_as: string | null }[]>(db.from('ingredient_shopping').select('name, buy_as').in('name', named))).map((r) => [r.name, r]))
+    const keys = new Set(named.map((n) => listKeyOf(n, buyAs.get(n))))
     const names = await recipeNames(slots.flatMap((s) => [s.main_id, s.side_id]).filter((x): x is string => Boolean(x)))
     return { text: itemDishesText(asked, keys, plans, slots, (id) => names.get(id), dateLabel), error: false }
   }
