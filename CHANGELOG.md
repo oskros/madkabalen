@@ -63,6 +63,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Antal står i flertal på listen, fx 4 skiver og 2 bundter.
 - Madplaner over mere end en uge viser datoen ved varer, fx tor 17.
 - Fanenavnet står midt under ikonet på smalle skærme.
+- Forlad familien ruller ned til feltet, du skal skrive i.
 
 ## 0.17.0 - 2026-12-10
 
