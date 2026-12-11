@@ -146,12 +146,12 @@ export function Onboarding({ onDone }: { onDone: (role?: SetupRole) => void }) {
             <input id="join-code" className="text-input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
             {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
             <div className="setup-actions">
-              <button className="btn primary setup-next" type="submit">Kom med</button>
+              <button className="btn large primary setup-next" type="submit">Kom med</button>
             </div>
           </form>
         ) : (
           <div className="setup-actions setup-create">
-            <button className="btn primary setup-next" type="button" onClick={() => setNaming(true)}>Opret familie</button>
+            <button className="btn large primary setup-next" type="button" onClick={() => setNaming(true)}>Opret familie</button>
           </div>
         )}
       </section>

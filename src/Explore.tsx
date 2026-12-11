@@ -182,7 +182,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           <span className="field-label">Kategori</span>
           <div className="dish-filter" role="group" aria-label="Kategori">
             {MEAL_TYPES.map((m) => (
-              <Chip key={m.value} on={f.mealType === m.value} onClick={() => update((d) => setMealType(d, m.value))}>
+              <Chip key={m.value} className="small" on={f.mealType === m.value} onClick={() => update((d) => setMealType(d, m.value))}>
                 {m.label}
               </Chip>
             ))}
@@ -197,7 +197,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             <span className="field-label">Slags ret</span>
             <div className={`dish-filter${twoRows ? ' two-rows' : ''}`} role="group" aria-label="Slags ret" onFocus={revealHidden}>
               {DISHES.map((d) => (
-                <Chip key={d} on={f.dish === d} onClick={() => set({ dish: f.dish === d ? undefined : d })}>
+                <Chip key={d} className="small" on={f.dish === d} onClick={() => set({ dish: f.dish === d ? undefined : d })}>
                   {capitalise(d)}
                 </Chip>
               ))}
@@ -305,7 +305,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
               ) : (
                 <div className="retry" role="group" aria-label="Prøv">
                   <span aria-hidden>Prøv:</span>
-                  {retryShown.map((w) => <button key={w} className="chip" onClick={() => setText(w)}>{w}</button>)}
+                  {retryShown.map((w) => <button key={w} className="chip small" onClick={() => setText(w)}>{w}</button>)}
                 </div>
               )}
             </div>

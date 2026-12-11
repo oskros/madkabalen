@@ -57,9 +57,9 @@ Rules the planner and Sous both apply live once in `supabase/functions/_shared`;
 
 ## Styling: components own their look
 
-A shared component (`PageHeader`, `BellButton`, `Sheet`, `AddRow`, `Stars`, `.btn`, `.icon-btn`, `.chip`) is styled only in its own stylesheet, which the component imports and no other module does. A page may place one (margin, flex, grid placement, order) but never paint or size it, or reach inside it. A new look is a prop or modifier class on the component. No `:root` or doubled-class bumps, no `!important` outside reduced motion, no `:has()` that keys on another page's markup.
+A shared component (`PageHeader`, `BellButton`, `Sheet`, `AddRow`, `Stars`, `.btn`, `.icon-btn`, `.chip`) is styled only in its own stylesheet, which the component imports and no other module does. A page may place one (margin, flex, grid placement, order) but never paint or size it, or reach inside it. A new look is a prop or modifier class on the component. The primitives (`.btn`, `.icon-btn`, `.chip`, `.link-btn`, `.seg`) live in `primitives.css`, with their modifiers (`.btn.small/.tiny/.large/.ghost/.sous`, `.icon-btn.quiet/.small/.tiny/.on-color`, `.chip.small/.tinted`). No `:root` or doubled-class bumps, no `!important` outside reduced motion, no `:has()` that keys on another page's markup.
 
-`src/cssBoundaries.test.ts` enforces this for the classes in its `OWNED` map, so a new shared component goes in that map. Its lists of today's violations, unused classes and shared imports only shrink: fix one, delete its line. A styling refactor attaches a zero-diff run: `npm run visual` before and after with `VISUAL_DIR` set, then `npm run visual:compare -- <before> <after> <out>`.
+`src/cssBoundaries.test.ts` enforces this for the classes in its `OWNED` map, so a new shared component goes in that map. Its lists of today's violations, unused classes and shared imports only shrink: fix one, delete its line. A styling refactor attaches a zero-diff run: `npm run visual` before and after with `VISUAL_DIR` and `VISUAL_STYLES=1` set, then `npm run visual:compare -- <before> <after> <out>`. The style dumps catch what pixels miss: hover, press and focus states, and cascade-order flips on elements no screenshot reaches.
 
 ## Code style: constants
 

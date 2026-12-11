@@ -75,9 +75,6 @@
 .setup-note p { margin: 0 0 4px; }
 
 .setup-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
-.setup-actions .btn { flex: none; min-height: 52px; gap: 8px; font-weight: 700; }
-.setup-actions .setup-later { min-height: 44px; border-color: transparent; background: none; box-shadow: none; color: var(--muted); font-weight: 600; }
-@media (hover: hover) { .setup-actions .setup-later:hover { color: var(--ink); } }
 .setup-next svg { width: 20px; height: 20px; }
 
 @keyframes setup-in { from { opacity: 0; transform: translateX(20px); } }
@@ -87,7 +84,7 @@
 @media (min-width: 600px) {
   .setup-card { gap: 24px; padding: 24px 32px 30px; box-shadow: var(--shadow-e3); }
   .setup-actions { flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 8px; }
-  .setup-actions .btn { min-height: 48px; min-width: 11rem; }
+  .setup-actions .btn { min-width: 11rem; }
   .setup-actions .setup-later { min-width: 0; }
   .setup-actions.setup-create { flex-direction: column; align-items: stretch; }
 }

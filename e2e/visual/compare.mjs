@@ -1,8 +1,10 @@
 // Diffs two folders of visual-harness shots: node e2e/visual/compare.mjs <before> <after> <out>
 // Exits 1 when any shot differs beyond rasterisation noise, or a shot exists on one side only.
+// When both folders hold computed-style dumps (VISUAL_STYLES=1), any style difference fails too.
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { createRequire } from 'node:module'
+import { gunzipSync } from 'node:zlib'
 
 const require = createRequire(import.meta.url)
 const { PNG } = require('playwright-core/lib/utilsBundle')
@@ -15,10 +17,11 @@ if (!before || !after || !out) {
   process.exit(2)
 }
 
-const pngs = (root) => {
-  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith('.png') ? [join(dir, e.name)] : []))
+const files = (root, ext) => {
+  const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : e.name.endsWith(ext) ? [join(dir, e.name)] : []))
   return existsSync(root) ? walk(root).map((f) => relative(root, f)).sort() : []
 }
+const pngs = (root) => files(root, '.png')
 
 function exactDiff(a, b) {
   if (a.width !== b.width || a.height !== b.height) return Infinity
@@ -78,8 +81,47 @@ for (const file of left) {
 }
 for (const file of right) rows.push({ file, status: 'missing-before' })
 
+const STYLE_EXAMPLES = 20
+const styleRows = []
+const leftStyles = files(before, '.styles.json.gz')
+const rightStyles = new Set(files(after, '.styles.json.gz'))
+const label = (dump, key) => {
+  const cls = dump.classes?.[key.split('|')[0].replace(/::(before|after)$/, '')]
+  return cls ? ` (.${cls.trim().split(/\s+/).join('.')})` : ''
+}
+const parse = (s) => Object.fromEntries(s.split(';').map((d) => [d.slice(0, d.indexOf(':')), d.slice(d.indexOf(':') + 1)]))
+for (const file of leftStyles) {
+  if (!rightStyles.has(file)) {
+    styleRows.push({ file, changed: 'missing-after', examples: [] })
+    continue
+  }
+  rightStyles.delete(file)
+  const sorted = (dump) => Object.fromEntries(Object.entries(dump).filter(([kind]) => kind !== 'classes').map(([kind, styles]) => [kind, Object.fromEntries(Object.entries(styles).map(([k, v]) => [k, v.split(';').sort().join(';')]))]))
+  const raw = [before, after].map((root) => JSON.parse(gunzipSync(readFileSync(join(root, file))).toString()))
+  const [a, b] = raw.map((dump) => ({ ...sorted(dump), classes: dump.classes }))
+  const examples = []
+  let changed = 0
+  for (const kind of ['plain', 'forced']) {
+    const keys = new Set([...Object.keys(a[kind]), ...Object.keys(b[kind])])
+    for (const key of keys) {
+      if (a[kind][key] === b[kind][key]) continue
+      changed++
+      if (examples.length >= STYLE_EXAMPLES) continue
+      if (!a[kind][key] || !b[kind][key]) {
+        examples.push(`${kind} ${key}${label(b, key)}: ${a[kind][key] ? 'gone' : 'new'}`)
+        continue
+      }
+      const [x, y] = [parse(a[kind][key]), parse(b[kind][key])]
+      const props = Object.keys({ ...x, ...y }).filter((p) => x[p] !== y[p])
+      examples.push(`${kind} ${key}${label(b, key)}: ${props.map((p) => `${p} ${x[p]} -> ${y[p]}`).join(', ')}`)
+    }
+  }
+  if (changed) styleRows.push({ file, changed, examples })
+}
+for (const file of rightStyles) styleRows.push({ file, changed: 'missing-before', examples: [] })
+
 const count = (s) => rows.filter((r) => r.status === s).length
-const failing = rows.filter((r) => r.status !== 'same' && r.status !== 'noise-only')
+const failing = [...rows.filter((r) => r.status !== 'same' && r.status !== 'noise-only'), ...styleRows]
 const lines = [
   '# Visual diff',
   '',
@@ -88,13 +130,15 @@ const lines = [
   '',
   `${rows.length} shots: ${count('same')} identical, ${count('noise-only')} rasterisation noise only, ${count('diff')} different, ${count('missing-after') + count('missing-before')} on one side only.`,
   '',
-  failing.length === 0 ? '**Result: zero diff.**' : `**Result: ${failing.length} shots differ.**`,
+  ...(leftStyles.length ? [`${leftStyles.length} computed-style dumps compared: ${styleRows.length} differ.`, ''] : []),
+  failing.length === 0 ? '**Result: zero diff.**' : `**Result: ${failing.length} shots or style dumps differ.**`,
   '',
   ...(rows.some((r) => r.status !== 'same') ? ['| Shot | Status | Pixels changed | Changed by more than 8 levels | Faint, not antialiasing |', '|---|---|---|---|---|', ...rows.filter((r) => r.status !== 'same').map((r) => `| ${r.file} | ${r.status} | ${r.exact ?? ''} | ${r.strong ?? ''} | ${r.faint ?? ''} |`)] : []),
   '',
+  ...styleRows.flatMap((r) => [`## Styles: ${r.file} (${r.changed})`, '', ...r.examples.map((e) => `- \`${e}\``), '']),
 ]
 mkdirSync(out, { recursive: true })
 writeFileSync(join(out, 'summary.md'), lines.join('\n'))
-writeFileSync(join(out, 'summary.json'), JSON.stringify(rows, null, 2))
+writeFileSync(join(out, 'summary.json'), JSON.stringify({ shots: rows, styles: styleRows }, null, 2))
 console.log(lines.join('\n'))
 process.exit(failing.length ? 1 : 0)
