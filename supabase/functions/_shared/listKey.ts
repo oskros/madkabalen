@@ -1,6 +1,6 @@
 export type CitrusPart = 'whole' | 'juice' | 'zest' | 'slice'
 
-/** How the shopping list buys an ingredient (table ingredient_shopping). A null field or false flag does not apply. */
+/** How the shopping list buys an ingredient (view shop_facts over table ingredient_shopping). A null field or false flag does not apply. */
 export type ShopFacts = {
   buy_as: string | null
   citrus_part: CitrusPart | null
@@ -28,6 +28,10 @@ export type ShopFacts = {
   freezer_bread: boolean
   shelf_fish: boolean
   frozen: boolean
+  /** The store section where it differs from the food kind: bacon in chilled, bread in bread. */
+  shop_category?: string | null
+  /** The ingredient's food kind (meat, fish, grain, ...), which its store section may differ from. */
+  kind?: string | null
 }
 
 export type Facts = ShopFacts | null | undefined

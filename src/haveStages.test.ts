@@ -1,7 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { dinnerDay, freezerChanges, freezerChosen, freezerHave, freezerPlans, haveStages, reviewSummary, stageGroups, stageOf, toggleFreezer, toListCount } from './haveStages'
 import { buildRows, reconcile, type ListItem, type PlanLine } from './shoppingLists'
+import { setShopFacts } from './shopFacts'
+import { SHOP_FACTS } from './testFixtures'
 
 const plan = (id: string, freezer: string[] = []): Plan => ({ id, status: 'locked', settings: {} as Plan['settings'], dinners: [], freezer })
 const item = (over: Partial<ListItem>): ListItem => ({
@@ -169,5 +171,27 @@ describe('toListCount', () => {
     expect(toListCount(buildRows(lines, true)), 'a row is had only when all its lines are').toBe(2)
     lines[1].have_at = had
     expect(toListCount(buildRows(lines, true))).toBe(1)
+  })
+})
+
+describe('store sections apart from food kinds', () => {
+  const blank = SHOP_FACTS.find((r) => r.name === 'leverpostej')!
+  beforeAll(() => setShopFacts([
+    ...SHOP_FACTS.map((r) => (r.name === 'rugbrød' ? { ...r, kind: 'grain', shop_category: 'bread' } : r)),
+    { ...blank, name: 'bacon', keeps_chilled: false, kind: 'meat', shop_category: 'chilled' },
+    { ...blank, kind: 'meat', shop_category: 'chilled' },
+  ]))
+  afterAll(() => setShopFacts(SHOP_FACTS))
+
+  it('asks about bacon in the freezer stage although the list shelves it in Køl', () => {
+    expect(at('bacon', 'chilled')).toBe('freezer')
+    expect(at('leverpostej', 'chilled')).toBe('fresh')
+  })
+  it('asks about bread shelved in Brød in the freezer stage', () => {
+    expect(at('rugbrød', 'bread')).toBe('freezer')
+  })
+  it('offers bacon from the freezer while the plan is loading', () => {
+    const [row] = buildRows([item({ key: 'bacon', name: 'Bacon', category: 'chilled' })], true)
+    expect(freezerPlans(row, {})).toEqual(['P'])
   })
 })

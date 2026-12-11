@@ -22,7 +22,7 @@ export function stageOf(item: Pick<ListItem, 'key' | 'name' | 'category'>): Stag
   const { key, category } = item
   const facts = factsOf(key)
   if (isFreezable(facts, category) || category === 'frozen' || facts?.frozen || FROST_WORD.test(item.name.toLowerCase())) return 'freezer'
-  if ((category === 'grain' || category === 'other') && facts?.freezer_bread) return 'freezer'
+  if ((category === 'bread' || category === 'grain' || category === 'other') && facts?.freezer_bread) return 'freezer'
   return PERISHABLE.has(category) && !(category === 'fish' && facts?.shelf_fish) ? 'fresh' : 'pantry'
 }
 

@@ -29,6 +29,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanen er klar hedder Gem, og Find selv hedder Søg.
 - Sous forstår navnene Madkabalen og Sous, når du taler.
 - Købt står nederst uden farvet baggrund.
+- Smørrebrød står under Smørrebrød og pålæg, ikke Hovedret.
 
 ### Rettet
 - Tastaturet dækker ikke længere ingredienslisten i indstillingerne.
@@ -44,6 +45,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Forklaringen af Tilbehør passer nu: Efter behov gælder alle retter, der mangler noget.
 - Indkøbslisten tæller citroner og limefrugter fra linjer som "saft af 1 citron".
 - Æggeblommer og -hvider står under æg.
+- Pålæg, bacon og pølser står i Køl, brød i Brød og drikkevarer i Drikkevarer.
+- Røget laks, frisk timian og frisk rosmarin står som egne varer.
+- Opskriftslinjer, der ikke er en vare, fx et ovnfast fad, kommer ikke på listen.
 
 ## 0.17.0 - 2026-12-10
 

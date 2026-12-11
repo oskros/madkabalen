@@ -37,8 +37,12 @@ export function frozenKeys(lines: FishLine[], dishOf: (recipeId: string) => stri
 }
 
 /** Meat and fish a household may take from its own freezer instead of buying: raw meat and poultry it buys in bulk or
- * from a butcher and freezes itself, and fish, except what keeps in the fridge or a tin or is bought live. */
-export const isFreezable = (facts: Facts, category: string) => (category === 'meat' || category === 'fish') && !facts?.keeps_chilled
+ * from a butcher and freezes itself, bacon and sausages although shops shelve them chilled, and fish, except what keeps
+ * in the fridge or a tin or is bought live. */
+export const isFreezable = (facts: Facts, category: string) => {
+  const kind = facts?.kind ?? category
+  return (kind === 'meat' || kind === 'fish') && !facts?.keeps_chilled
+}
 
 export type ThawSource = FishLine & { label?: string | null }
 

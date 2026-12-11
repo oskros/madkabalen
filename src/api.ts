@@ -339,7 +339,7 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
 }
 
 export async function shopFacts(): Promise<ShopFactsRow[]> {
-  return check(await supabase.from('ingredient_shopping').select('*')) as ShopFactsRow[]
+  return check(await supabase.from('shop_facts').select('*')) as ShopFactsRow[]
 }
 
 export const REVIEW_CHANGED_EVENT = 'madplan:rated'

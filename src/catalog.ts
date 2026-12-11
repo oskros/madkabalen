@@ -6,7 +6,7 @@ import { setShopFacts, type ShopFactsRow } from './shopFacts'
 
 const STORE_KEY = 'madplan-catalog:v2'
 const SHOP_KEY = 'madplan-shop:v1'
-const FACTS_KEY = 'madplan-shopfacts:v1'
+const FACTS_KEY = 'madplan-shopfacts:v2'
 type Stored = { version: string; rows: [string, number, string | null][] }
 
 const toEntries = (s: Stored): Entry[] => s.rows.map(([name, recipes, family]) => ({ name, recipes, family }))
