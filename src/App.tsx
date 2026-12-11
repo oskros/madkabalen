@@ -209,7 +209,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   }, [sous])
   return (
     <DraftScope.Provider value={draftScope}>
-    <main className={`app${tab === 'madplan' || tab === 'opskrifter' ? ' wide' : ''}`}>
+    <main className="app">
       <TabBar current={tab} onSous={sous ? openSous : undefined} sousOpen={sousOpen} />
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />

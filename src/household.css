@@ -58,7 +58,6 @@
 .source-row.level-aldrig .source-name { color: var(--muted); font-weight: 500; }
 
 @media (min-width: 1240px) {
-  .app:has(.settings) { --col: calc(46rem + 11rem + 40px); }
   .settings { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 40px; }
   .settings-nav { display: grid; align-content: start; gap: 2px; position: sticky; top: 24px; }
   .settings-nav button {
