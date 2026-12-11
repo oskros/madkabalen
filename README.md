@@ -2,7 +2,7 @@
 
 Weekly dinner plans and the shopping list to match. It runs in the browser and installs on a phone via "Add to Home Screen".
 
-https://oskros.github.io/madplan/
+https://oskros.github.io/madkabalen/
 
 ## How it works
 

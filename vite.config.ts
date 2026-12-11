@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto'
 
 const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version
 
-const base = '/madplan/'
+const base = '/madkabalen/'
 
 function csp(env: Record<string, string>): Plugin {
   return {
