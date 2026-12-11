@@ -4,6 +4,7 @@ import { reducedMotion } from './media'
 import { More } from './icons'
 
 const SETTLE_MS = 1500
+const PRESS_SLOP_PX = 10
 
 
 export function useSettleQueue(onSettled: (row: Row) => void) {
@@ -35,9 +36,9 @@ export function useSettleQueue(onSettled: (row: Row) => void) {
 
 function subText(row: Row, label: (p: ListItem) => string): string {
   if (row.checked) return ''
-  const p = row.parts[0]
-  if (row.parts.length > 1 || p.plan_id !== null) return partsText(row.parts, label)
-  return ''
+  if (row.parts.some((x) => x.plan_id !== null)) return partsText(row.parts, label)
+  const notes = [...new Set(row.parts.map((x) => x.note).filter((n): n is string => Boolean(n)))]
+  return [row.parts.length > 1 ? partsText(row.parts, label) : '', ...notes].filter(Boolean).join(' · ')
 }
 
 export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false }: {
@@ -58,7 +59,7 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   const [settling, setSettling] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   const handed = useRef(false)
-  const press = useRef<{ timer: number; fired: boolean } | null>(null)
+  const press = useRef<{ timer: number; fired: boolean; x: number; y: number } | null>(null)
   useEffect(() => () => clearTimeout(timer.current), [])
 
   const tap = () => {
@@ -79,11 +80,15 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   }
   const down = (e: ReactPointerEvent) => {
     if (e.button !== 0) return
-    press.current = { fired: false, timer: window.setTimeout(() => {
+    press.current = { fired: false, x: e.clientX, y: e.clientY, timer: window.setTimeout(() => {
       if (press.current) press.current.fired = true
       navigator.vibrate?.(15)
       onMenu()
     }, 550) }
+  }
+  const move = (e: ReactPointerEvent) => {
+    const p = press.current
+    if (p && !p.fired && Math.hypot(e.clientX - p.x, e.clientY - p.y) > PRESS_SLOP_PX) up()
   }
   const up = () => {
     if (press.current) clearTimeout(press.current.timer)
@@ -96,16 +101,16 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label)
   return (
     <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}${more ? ' with-end' : ''}`}>
-      <button
-        type="button"
-        role="checkbox"
-        aria-checked={on}
+      <div
         className={`item-tap${slot ? ' with-slot' : ''}`}
-        onClick={tap}
         onPointerDown={down}
+        onPointerMove={move}
         onPointerUp={up}
         onPointerLeave={up}
         onPointerCancel={up}
+        onClick={() => {
+          if (!press.current?.fired) onMenu()
+        }}
         onContextMenu={(e) => {
           e.preventDefault()
           if (press.current?.fired) return
@@ -116,18 +121,23 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
           onMenu()
         }}
       >
-        <span className="tick" aria-hidden><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-        <span className="item-text">
+        <button type="button" role="checkbox" aria-checked={on} aria-label={row.name} className="tick-btn" onClick={(e) => {
+          e.stopPropagation()
+          tap()
+        }}>
+          <span className="tick" aria-hidden><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+        </button>
+        <button type="button" className="item-text" aria-haspopup="dialog">
           <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
-        </span>
+        </button>
         {amounts && <span className="row-qty">{rowTotal(row)}</span>}
         {slot && avatar && (
           <span className={`row-avatar${arrived ? ' arrived' : ''}`} role="img" aria-label={`Tilføjet af ${avatar.name}`}>
             {avatar.initial}{arrived && avatar.initial !== '?' && <span className="avatar-rest" aria-hidden>{avatar.name.trim().slice(1)}</span>}
           </span>
         )}
-      </button>
+      </div>
       {more && <button type="button" className="icon-btn quiet small row-more" aria-label={`Mere om ${row.name}`} onClick={onMenu}><More /></button>}
     </li>
   )

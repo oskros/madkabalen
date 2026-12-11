@@ -12,11 +12,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Varer, som andre tilføjer, viser deres forbogstav, og navnet står kort, når de kommer ind.
 - Gem viser, hvor mange varer der er klar til listen, og Gennemgå går direkte til dem.
 - Sous kan også ændre en gemt madplan, når du har sagt ja.
-- Hold en vare nede for at rette navnet.
+- Tryk på en vare for at rette navn, mængde og note.
 - Slettede madplaner kan gendannes i 30 dage under Madplaner.
 
 ### Ændret
 - Madplanen viser dato og ugedag øverst på hvert kort på computer.
+- Kun fluebenet krydser en vare af.
 - Opsætningen af en ny familie vises i ét kort midt på skærmen.
 - Påmindelser slået til under opsætningen gælder kun Tø op, Forberedelse og Start madlavningen.
 - Sæsonlisten åbner som et ark med Høstet nu og Fra lager.

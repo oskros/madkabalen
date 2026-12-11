@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
-import { goTab, listLines, row, synced } from './listFlow'
+import { goTab, listLines, row, rowLine, synced } from './listFlow'
 import { observe } from './observe'
 
 test.describe.configure({ mode: 'serial' })
@@ -40,7 +40,7 @@ async function addTyped(page: Page, lines: string[], listName = 'Indkøb') {
 }
 
 async function openRowMenu(page: Page, name: string) {
-  await row(page, name).click({ button: 'right' })
+  await rowLine(page, name).locator('.item-text').click()
   const sheet = page.getByRole('dialog', { name })
   await expect(sheet).toBeVisible()
   return sheet
@@ -260,7 +260,7 @@ test('E9: a moved aisle is remembered the next time the item is added', async ({
   await expect(row(frost, 'bananer')).toBeVisible()
 })
 
-test('E9: the name in the row menu of a typed item is editable, with undo', async ({ page, openApp, shot }) => {
+test('E9: tapping a typed item opens its editor: name, amount and note, with undo', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Lister')
   await addTyped(page, ['pålæg'])
@@ -268,20 +268,31 @@ test('E9: the name in the row menu of a typed item is editable, with undo', asyn
   const name = sheet.getByRole('textbox', { name: 'Navn' })
   await expect(name).toHaveValue('pålæg')
   await expect(name).not.toBeFocused()
-  await expect(sheet.getByRole('button', { name: 'Omdøb' })).toHaveCount(0)
   await name.fill('Røget skinke')
-  await shot('rækkemenu ret navn')
-  await name.press('Enter')
+  await sheet.getByRole('button', { name: 'Mere' }).click()
+  await sheet.getByRole('button', { name: 'Mere' }).click()
+  await expect(sheet.getByRole('textbox', { name: 'Mængde' })).toHaveValue('2')
+  await sheet.getByRole('combobox', { name: 'Enhed' }).selectOption('pakke')
+  await sheet.getByRole('textbox', { name: 'Note' }).fill('den tynde')
+  await shot('rækkemenu ret vare')
+  await sheet.getByRole('button', { name: 'Gem' }).click()
   await expect(sheet).toBeHidden()
   await expect(toast(page)).toContainText('Omdøbt til røget skinke.')
-  await expect(row(page, 'røget skinke')).toBeVisible()
+  await expect(rowLine(page, 'røget skinke').locator('.row-qty')).toHaveText('2 pakker')
+  await expect(rowLine(page, 'røget skinke').locator('.row-hint')).toHaveText('den tynde')
   await expect(row(page, 'pålæg')).toHaveCount(0)
   await toast(page).getByRole('button', { name: 'Fortryd' }).click()
   await expect(row(page, 'pålæg')).toBeVisible()
+  await expect(rowLine(page, 'pålæg').locator('.row-hint')).toHaveCount(0)
 
   const again = await openRowMenu(page, 'pålæg')
-  await again.getByRole('textbox', { name: 'Navn' }).fill('')
-  await again.getByRole('button', { name: 'Fjern fra listen' }).click()
+  await again.getByRole('textbox', { name: 'Navn' }).fill('ost')
+  await again.getByRole('button', { name: 'Luk' }).click()
+  await expect(row(page, 'pålæg')).toBeVisible()
+  await expect(row(page, 'pålæg')).not.toBeChecked()
+
+  const third = await openRowMenu(page, 'pålæg')
+  await third.getByRole('button', { name: 'Fjern fra listen' }).click()
   await expect(row(page, 'pålæg')).toHaveCount(0)
 })
 
