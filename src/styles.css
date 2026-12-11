@@ -601,6 +601,8 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
   background: var(--kale); color: var(--on-accent); font-size: var(--fs-tag); font-weight: var(--fw-tag);
 }
 .steps p { margin: 0; padding: 7px 12px; border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--raised); line-height: 1.5; font-size: var(--fs-body); }
+.step-group { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--kale); font-size: var(--fs-meta); font-weight: 650; }
+.steps + .step-group { margin-top: 22px; }
 @media (min-width: 760px) {
   .sheet.recipe-sheet { width: min(64rem, calc(100vw - 48px)); max-width: none; }
   .recipe-body { grid-template-columns: minmax(16rem, 20rem) 1fr; gap: 32px; }
