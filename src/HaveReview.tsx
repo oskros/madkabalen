@@ -2,7 +2,7 @@ import { useEffect, useState, type ComponentType } from 'react'
 import './haveReview.css'
 import type { Plan } from './api'
 import {
-  dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT, toListCount,
+  dinnerDay, freezerChanges, needsDate, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT, toListCount,
   type FreezableByPlan, type ReviewSummary, type Stage,
 } from './haveStages'
 import { Check, Jar, Leaf, Snowflake } from './icons'
@@ -36,7 +36,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
   if (summary) return <Finish summary={summary} onDone={onDone} />
   if (!current) return null
 
-  const severalPlans = new Set(items.map((i) => i.plan_id)).size > 1
+  const dated = needsDate(items, freezer.plans)
   const mark = (marked: Row[], on: boolean) => {
     state.actions.setHave(marked.flatMap((r) => r.parts), on)
     for (const [planId, keys] of freezerChanges(marked, on, freezer.plans, freezer.freezable)) freezer.setFreezer(planId, keys)
@@ -57,7 +57,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
   }
   const Icon = STAGE_ICONS[current.stage]
   const meta = (r: Row) => {
-    const day = current.stage === 'freezer' ? dinnerDay(r, severalPlans) : null
+    const day = current.stage === 'freezer' ? dinnerDay(r, dated) : null
     return [rowTotal(r), isOptionalRow(r) ? 'evt.' : '', day ?? ''].filter(Boolean).join(' · ')
   }
 

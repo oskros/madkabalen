@@ -46,3 +46,17 @@ describe('formatAmount', () => {
     expect(formatAmount(1.2, 'dl')).toBe('1,2 dl')
   })
 })
+
+describe('formatAmount units', () => {
+  it('uses the plural unit above one (fuldkornsrugbrød 4 skive)', () => {
+    expect(formatAmount(4, 'skive')).toBe('4 skiver')
+    expect(formatAmount(1.5, 'skive')).toBe('1½ skiver')
+    expect(formatAmount(2, 'dåse')).toBe('2 dåser')
+  })
+  it('keeps the singular for one or less, and units without a plural', () => {
+    expect(formatAmount(1, 'skive')).toBe('1 skive')
+    expect(formatAmount(0.5, 'skive')).toBe('½ skive')
+    expect(formatAmount(3, 'fed')).toBe('3 fed')
+    expect(formatAmount(500, 'g')).toBe('500 g')
+  })
+})

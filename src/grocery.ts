@@ -428,11 +428,17 @@ export function describeAmounts(amounts: Amount[], facts: Facts): string {
   return [`${count}, ${hint}`, rest].filter(Boolean).join(' + ')
 }
 
-const PACK_PLURAL: Record<string, string> = { dåse: 'dåser', pakke: 'pakker', pose: 'poser', flaske: 'flasker', bakke: 'bakker', tube: 'tuber', potte: 'potter' }
+const UNIT_PLURAL: Record<string, string> = {
+  dåse: 'dåser', pakke: 'pakker', pose: 'poser', flaske: 'flasker', bakke: 'bakker', tube: 'tuber', potte: 'potter',
+  skive: 'skiver', stilk: 'stilke', håndfuld: 'håndfulde', bundt: 'bundter', knivspids: 'knivspidser', rulle: 'ruller', kasse: 'kasser',
+}
+
+/** A unit as it reads after its amount: "1 skive", "4 skiver". */
+export const unitFor = (qty: number, unit: string) => (qty > 1 ? UNIT_PLURAL[unit] ?? unit : unit)
 
 export function formatAmounts(amounts: Amount[]): string {
   return amounts
     .filter((a) => a.qty !== null)
-    .map((a) => `${formatQty(a.qty!)}${a.unit ? ` ${a.qty! > 1 && PACK_PLURAL[a.unit] ? PACK_PLURAL[a.unit] : a.unit}` : ''}`)
+    .map((a) => `${formatQty(a.qty!)}${a.unit ? ` ${unitFor(a.qty!, a.unit)}` : ''}`)
     .join(' + ')
 }
