@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "e2e": "tsc -p e2e && playwright test",
-    "plan-quality": "vitest run --config e2e/plan-quality/vitest.config.ts"
+    "plan-quality": "vitest run --config e2e/plan-quality/vitest.config.ts",
+    "visual": "tsc -p e2e && playwright test -c playwright.visual.config.ts",
+    "visual:compare": "node e2e/visual/compare.mjs"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
