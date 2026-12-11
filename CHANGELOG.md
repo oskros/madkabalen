@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
 - Linjerne mellem varer på listen er blødere og går helt ud til kanten.
+- Søgning i opskrifter er hurtigere.
 
 ### Rettet
 - Tilføj dækker ikke længere den nederste vare.
