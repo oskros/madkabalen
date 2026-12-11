@@ -48,7 +48,6 @@ import { PlanTrash, TRASH_DAYS } from './PlanTrash'
 import { MenuItem } from './MoreMenu'
 import { SuitRow, SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
-import './lists.css'
 import './madplan.css'
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
@@ -270,7 +269,9 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     <>
       {(view.kind === 'plan' && view.back) || view.kind === 'missing' ? (
         <PageHeader
-          className="madplan-head list-head"
+          className="madplan-head"
+          compact
+          truncate
           back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
           title={shown ? rangeLabel(firstDate(shown), lastDate(shown)) : 'Madplan'}
         />
