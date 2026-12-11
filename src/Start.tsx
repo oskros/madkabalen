@@ -150,7 +150,7 @@ export function Onboarding({ onDone }: { onDone: (role?: SetupRole) => void }) {
             </div>
           </form>
         ) : (
-          <div className="setup-actions">
+          <div className="setup-actions setup-create">
             <button className="btn primary setup-next" type="button" onClick={() => setNaming(true)}>Opret familie</button>
           </div>
         )}
