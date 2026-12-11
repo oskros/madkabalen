@@ -55,6 +55,12 @@ These protect other households' data and the shared budget. A change that touche
 
 Rules the planner and Sous both apply live once in `supabase/functions/_shared`; `docs/shared-logic.md` lists where each rule lives and what guards it.
 
+## Styling: components own their look
+
+A shared component (`PageHeader`, `BellButton`, `Sheet`, `AddRow`, `Stars`, `.btn`, `.icon-btn`, `.chip`) is styled only in its own stylesheet, which the component imports and no other module does. A page may place one (margin, flex, grid placement, order) but never paint or size it, or reach inside it. A new look is a prop or modifier class on the component. No `:root` or doubled-class bumps, no `!important` outside reduced motion, no `:has()` that keys on another page's markup.
+
+`src/cssBoundaries.test.ts` enforces this for the classes in its `OWNED` map, so a new shared component goes in that map. Its lists of today's violations, unused classes and shared imports only shrink: fix one, delete its line. A styling refactor attaches a zero-diff run: `npm run visual` before and after with `VISUAL_DIR` set, then `npm run visual:compare -- <before> <after> <out>`.
+
 ## Code style: constants
 
 Module-level fixed values (numbers, strings, regexes, lookup tables, limits) are SCREAMING_SNAKE_CASE, e.g. `NEIGHBOURS_MAX`, `HOUR_MS`. Mutable module state, functions and components keep camelCase or PascalCase.
