@@ -580,7 +580,7 @@ export function listSummary(items: ListItem[], list: ShoppingList, max = 5, orde
   const waiting = buildRows(mine.filter(isPending), true)
   const pending = toListCount(waiting)
   const notes = pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : waiting.length ? ['Varer fra madplanen'] : []
-  if (!open.length && !notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')
+  if (!open.length && !notes.length) notes.push(rows.length ? 'Alt købt' : 'Ingen varer')
   const shown = open.length > max ? max - 1 : open.length
   const dates = mine.filter((i) => i.cleared_at === null && i.plan_date !== null).map((i) => i.plan_date!).sort()
   return { left: open.length, notes, preview: open.slice(0, shown).map((r) => r.name), more: open.length - shown, span: dates.length ? [dates[0], dates[dates.length - 1]] : null }

@@ -9,6 +9,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
+- En tom liste på Lister viser Ingen varer i stedet for Tom.
+- Vegetardage, Veganske dage og Fiskedage viser – i stedet for 0 under Konfigurér madplan.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
 - Linjerne mellem varer på listen er blødere og går helt ud til kanten.
