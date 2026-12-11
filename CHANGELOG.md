@@ -16,6 +16,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slettede madplaner kan gendannes i 30 dage under Madplaner.
 
 ### Ændret
+- Sæsonlisten åbner som et ark med Høstet nu og Fra lager.
 - Appen er flyttet til oskros.github.io/madkabalen. Installér den igen, og slå påmindelser til.
 - Log ind-siden siger: Får ugen til at gå op.
 - Siderne har samme bredde på computer.
