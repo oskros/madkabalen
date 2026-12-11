@@ -257,7 +257,7 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
   // An own item of the same kind joins the plan's line instead of making a second one.
   const wide = (page.viewportSize()?.width ?? 0) >= 900
   if (wide) {
-    const field = page.getByRole('textbox', { name: 'Tilføj til Indkøb' })
+    const field = page.getByRole('combobox', { name: 'Tilføj til Indkøb' })
     await field.click()
     await field.fill('2 gulerødder')
     await field.press('Enter')
@@ -265,8 +265,8 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
   } else {
     await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
-    await sheet.getByRole('textbox', { name: 'Tilføj' }).fill('2 gulerødder')
-    await sheet.getByRole('textbox', { name: 'Tilføj' }).press('Enter')
+    await sheet.getByRole('searchbox', { name: 'Tilføj' }).fill('2 gulerødder')
+    await sheet.getByRole('searchbox', { name: 'Tilføj' }).press('Enter')
     await sheet.getByRole('button', { name: 'Færdig' }).click()
   }
   await expect(row(page, 'gulerødder')).toHaveCount(1)

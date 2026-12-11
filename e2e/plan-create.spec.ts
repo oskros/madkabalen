@@ -54,7 +54,7 @@ test('B2 B4 the new plan sheet picks evenings and shows every setting', async ({
   await expect(sheet.getByRole('button', { name: 'Flere pescetardage' })).toBeDisabled()
   await shot('konfigurer madplan')
 
-  const input = sheet.getByRole('textbox', { name: 'Søg ingrediens til inkluderede ingredienser' })
+  const input = sheet.getByRole('combobox', { name: 'Søg ingrediens til inkluderede ingredienser' })
   const picked: string[] = []
   for (const q of ['hvidløg', 'gulerod', 'kartof', 'tomat', 'citron', 'ingefær']) picked.push(await includeIngredient(sheet, q))
   await expect(sheet.getByRole('list', { name: 'Inkluderede ingredienser' }).getByRole('listitem')).toHaveCount(6)

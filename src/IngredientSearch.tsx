@@ -151,6 +151,8 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
           <span className="add-lead" aria-hidden><Plus /></span>
           <input
             ref={input}
+            type="search"
+            role="combobox"
             className="add-input"
             value={text}
             onChange={(e) => {
@@ -165,6 +167,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
             aria-controls={listId}
             maxLength={WORD_MAX}
             autoComplete="off"
+            autoCapitalize="none"
             enterKeyHint="done"
           />
           {text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => setText('')}><Close /></button>}

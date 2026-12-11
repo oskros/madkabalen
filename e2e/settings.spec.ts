@@ -115,7 +115,7 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
   await expect(chip(page, 'Allergier', 'Selleri')).toHaveAttribute('aria-pressed', 'true')
   await expect(chip(page, 'Allergier', 'Sennep')).toHaveAttribute('aria-pressed', 'true')
 
-  const avoid = page.getByRole('textbox', { name: 'Søg ingrediens til ekskluderede ingredienser' })
+  const avoid = page.getByRole('combobox', { name: 'Søg ingrediens til ekskluderede ingredienser' })
   await avoid.fill('svamp')
   await page.getByRole('button', { name: 'Tilføj Svampe (alle slags)' }).click()
   await avoid.fill('korian')

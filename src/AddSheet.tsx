@@ -221,6 +221,7 @@ export function AddSheet({ state, listId, listName, kind, initial = '', onClose 
         <button type="button" className="icon-btn quiet" aria-label="Tilbage" onClick={onClose}><Left /></button>
         <input
           ref={input}
+          type="search"
           className="add-input"
           value={add.text}
           onChange={(e) => add.setText(e.target.value)}
@@ -282,6 +283,8 @@ export function AddField({ state, listId, listName, kind, ref }: {
         <span className="add-lead" aria-hidden><Plus /></span>
         <input
           ref={input}
+          type="search"
+          role="combobox"
           className="add-input"
           value={add.text}
           onChange={(e) => add.setText(e.target.value)}

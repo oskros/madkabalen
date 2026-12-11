@@ -131,6 +131,7 @@ function NameStep({ household, onCreate, onChange, onNext }: { household: Househ
     <form className="setup-form setup-name" onSubmit={submit} noValidate>
       <input
         id="family-name"
+        type="search"
         aria-labelledby="setup-title"
         className="text-input"
         placeholder="Fx Rosendal"
@@ -139,6 +140,7 @@ function NameStep({ household, onCreate, onChange, onNext }: { household: Househ
           setName(e.target.value)
           setError(null)
         }}
+        onKeyDown={(e) => e.key === 'Escape' && e.preventDefault()}
         maxLength={NAME_MAX}
         required
         autoFocus

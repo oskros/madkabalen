@@ -16,7 +16,7 @@ const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 900
 
 async function add(page: Page, lines: string[]) {
   if (wide(page)) {
-    const field = page.getByRole('textbox', { name: 'Tilføj til Indkøb' })
+    const field = page.getByRole('combobox', { name: 'Tilføj til Indkøb' })
     await field.click()
     for (const line of lines) {
       await field.fill(line)
@@ -29,9 +29,9 @@ async function add(page: Page, lines: string[]) {
   await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
   for (const line of lines) {
-    await sheet.getByRole('textbox', { name: 'Tilføj' }).fill(line)
-    await sheet.getByRole('textbox', { name: 'Tilføj' }).press('Enter')
-    await expect(sheet.getByRole('textbox', { name: 'Tilføj' })).toHaveValue('')
+    await sheet.getByRole('searchbox', { name: 'Tilføj' }).fill(line)
+    await sheet.getByRole('searchbox', { name: 'Tilføj' }).press('Enter')
+    await expect(sheet.getByRole('searchbox', { name: 'Tilføj' })).toHaveValue('')
   }
   await sheet.getByRole('button', { name: 'Færdig' }).click()
   await expect(sheet).toBeHidden()

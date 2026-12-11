@@ -244,7 +244,7 @@ test('a new family gets setup once, right after it is made, and every step can b
   const title = (name: string) => second.getByRole('heading', { level: 1, name })
   const back = second.getByRole('button', { name: 'Tilbage til forrige trin' })
   const next = second.getByRole('button', { name: 'Næste' })
-  const nameInput = second.getByRole('textbox', { name: 'Familiens navn' })
+  const nameInput = second.getByRole('searchbox', { name: 'Familiens navn' })
 
   await expect(title('Madkabalen')).toBeVisible()
   await expect(second.getByText(/^\d af \d$/)).toHaveCount(0)
