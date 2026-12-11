@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { TrashedPlan } from './api'
 import { rangeLabel } from './dates'
 import { Right } from './icons'
+import { Collapse } from './Collapse'
 import { dinnersText } from './plans'
 
 export const TRASH_DAYS = 30
@@ -16,7 +17,7 @@ export function PlanTrash({ plans, busy, onRestore }: { plans: TrashedPlan[]; bu
           Slettede madplaner<Right />
         </button>
       </h2>
-      {open && <TrashList plans={plans} busy={busy} onRestore={onRestore} />}
+      <Collapse open={open}><TrashList plans={plans} busy={busy} onRestore={onRestore} /></Collapse>
     </section>
   )
 }

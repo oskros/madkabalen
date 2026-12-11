@@ -62,7 +62,7 @@ describe('PlanTrash', () => {
     const html = renderToStaticMarkup(<PlanTrash plans={TRASHED} busy={false} onRestore={() => {}} />)
     expect(html).toContain('Slettede madplaner')
     expect(html).toContain('aria-expanded="false"')
-    expect(html).not.toContain('Gendan')
+    expect(html).toMatch(/<div class="collapse" inert="">[\s\S]*Gendan/)
   })
 
   it('lists each plan by its dates and dinners with a restore button', () => {

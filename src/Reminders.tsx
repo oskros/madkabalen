@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { InfoTitle, infoTitleId } from './InfoTitle'
 import { SaveError } from './Controls'
+import { Collapse } from './Collapse'
 import { START_AT, THAW_AT } from '../supabase/functions/send-reminders/reminders'
 import { DEFAULT_OFF, disablePush, enablePush, isIphone, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
 
@@ -70,8 +71,8 @@ export function Reminders() {
             <span>
               {note}
               {state === 'blocked' && <button type="button" className="link-btn reminder-how" aria-expanded={how} onClick={() => setHow(!how)}>Sådan slår du dem til</button>}
+              {state === 'blocked' && <Collapse open={how}><p className="reminder-help">{unblockHint()}</p></Collapse>}
             </span>
-            {how && state === 'blocked' && <p className="reminder-help">{unblockHint()}</p>}
           </div>
         ) : (
           <div className="row switch-line">
@@ -87,23 +88,21 @@ export function Reminders() {
             />
           </div>
         )}
-        <div className={`reminder-kinds${on ? ' open' : ''}`} inert={!on}>
-          <div>
-            {REMINDER_ROWS.map((r) => (
-              <div key={r.kind} className="row switch-line">
-                <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
-                <input
-                  type="checkbox"
-                  role="switch"
-                  className="switch"
-                  aria-labelledby={infoTitleId(`push-${r.kind}`)}
-                  checked={!muted.includes(r.kind)}
-                  onChange={(e) => toggle(r.kind, e.target.checked)}
-                />
-              </div>
-            ))}
-          </div>
-        </div>
+        <Collapse open={on}>
+          {REMINDER_ROWS.map((r) => (
+            <div key={r.kind} className="row switch-line">
+              <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
+              <input
+                type="checkbox"
+                role="switch"
+                className="switch"
+                aria-labelledby={infoTitleId(`push-${r.kind}`)}
+                checked={!muted.includes(r.kind)}
+                onChange={(e) => toggle(r.kind, e.target.checked)}
+              />
+            </div>
+          ))}
+        </Collapse>
       </div>
       {failed && <SaveError />}
     </>

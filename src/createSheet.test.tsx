@@ -18,7 +18,7 @@ describe('Konfigurér madplan', () => {
     const id = toggle.match(/aria-controls="([^"]+)"/)?.[1]
     expect(id).toBeTruthy()
     const panel = html.match(new RegExp(`<div id="${id}"[^>]*>`))?.[0] ?? ''
-    expect(panel).toContain('class="create-plan-panel"')
+    expect(panel).toContain('class="collapse"')
     expect(panel).toMatch(/\binert=""/)
     expect(html.slice(html.indexOf(panel))).toContain('Inkluderede ingredienser')
   })

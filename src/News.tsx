@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import changelog from '../CHANGELOG.md?raw'
 import { boldParts, newsNotice, parseChangelog, type Release } from './changelog'
 import { Sheet } from './Sheet'
+import { Collapse } from './Collapse'
 import './news.css'
 
 export const releases = parseChangelog(changelog)
@@ -47,6 +48,22 @@ function ReleaseBody({ r }: { r: Release }) {
   )
 }
 
+function OlderRelease({ r }: { r: Release }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return (
+    <div className={`news-release${open ? ' open' : ''}`}>
+      <button type="button" className="news-release-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        <span className="news-version">{r.version}</span>
+        <span className="news-gist"><Rich text={r.summary} /></span>
+      </button>
+      <Collapse id={id} open={open}>
+        <div className="news-release-body"><ReleaseBody r={r} /></div>
+      </Collapse>
+    </div>
+  )
+}
+
 export function NewsSheet({ onClose }: { onClose: () => void }) {
   const [latest, ...older] = releases
   return (
@@ -62,15 +79,7 @@ export function NewsSheet({ onClose }: { onClose: () => void }) {
       {older.length > 0 && (
         <div className="news-older">
           <h3>Tidligere versioner</h3>
-          {older.map((r) => (
-            <details key={r.version} className="news-release">
-              <summary>
-                <span className="news-version">{r.version}</span>
-                <span className="news-gist"><Rich text={r.summary} /></span>
-              </summary>
-              <ReleaseBody r={r} />
-            </details>
-          ))}
+          {older.map((r) => <OlderRelease key={r.version} r={r} />)}
         </div>
       )}
       <p className="hint news-foot">Appen er i test og kan ændre sig.</p>
