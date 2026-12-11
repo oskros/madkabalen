@@ -1,4 +1,4 @@
-.have-review { margin: 4px auto 0; max-width: 40rem; overflow-x: clip; }
+.have-review { margin: 4px 0 0; max-width: 40rem; overflow-x: clip; }
 
 .have-stepper { list-style: none; margin: 0 0 18px; padding: 0; display: flex; gap: 8px; }
 .have-stepper li { flex: 1; min-width: 0; display: grid; gap: 6px; }
