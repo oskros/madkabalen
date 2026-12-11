@@ -26,11 +26,27 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
       let userMoved = false
       let lastHeight = vv.height
       let timer = 0
-      const padding = box?.style.paddingBottom ?? ''
+      const last = box?.lastElementChild
+      const foot = last instanceof HTMLElement && !last.contains(el) && getComputedStyle(last).position === 'sticky' ? last : null
+      const room = foot ? { el: foot, side: 'marginTop' as const } : box ? { el: box, side: 'paddingBottom' as const } : null
+      const roomBefore = room ? room.el.style[room.side] : ''
+      const addRoom = (px: number) => {
+        if (room) room.el.style[room.side] = `${parseFloat(getComputedStyle(room.el)[room.side]) + px}px`
+      }
+      const resetRoom = () => {
+        if (room) room.el.style[room.side] = roomBefore
+      }
       const zoomed = () => Math.abs(vv.scale - 1) > 0.01
+      const barBottom = () => (el.firstElementChild ?? el).getBoundingClientRect().bottom
+      const floor = () => {
+        let bottom = vv.offsetTop + vv.height
+        if (!box) return bottom
+        bottom = Math.min(bottom, box.getBoundingClientRect().bottom)
+        return foot ? Math.min(bottom, foot.getBoundingClientRect().top) : bottom
+      }
       const fit = () => {
         if (zoomed()) return el.style.removeProperty('--drop-max')
-        const space = vv.offsetTop + vv.height - el.getBoundingClientRect().bottom - GAP
+        const space = floor() - barBottom() - GAP
         el.style.setProperty('--drop-max', `${Math.max(MIN_DROP, Math.round(space))}px`)
       }
       const toTop = () => {
@@ -39,8 +55,8 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
         if (Math.abs(delta()) < 2) return
         if (box) {
           const spare = box.scrollHeight - box.clientHeight - box.scrollTop
-          const roomy = vv.offsetTop + vv.height - el.getBoundingClientRect().bottom >= ROOMY
-          if (delta() > spare && !roomy) box.style.paddingBottom = `${parseFloat(getComputedStyle(box).paddingBottom) + delta() - spare}px`
+          const roomy = floor() - barBottom() >= ROOMY
+          if (delta() > spare && !roomy) addRoom(delta() - spare)
           box.scrollBy({ top: delta() })
         } else window.scrollBy({ top: delta() })
         fit()
@@ -55,9 +71,9 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
       }
       const trim = () => {
         if (!box) return
-        box.style.paddingBottom = padding
+        resetRoom()
         const over = top - (box.scrollHeight - box.clientHeight)
-        if (over > 0) box.style.paddingBottom = `${parseFloat(getComputedStyle(box).paddingBottom) + over}px`
+        if (over > 0) addRoom(over)
         box.scrollTop = top
       }
       const onResize = () => {
@@ -66,7 +82,8 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
         else if (vv.height > lastHeight + 1) trim()
         lastHeight = vv.height
       }
-      const onUser = () => {
+      const onUser = (e: Event) => {
+        if (el.contains(e.target as Node)) return
         userMoved = true
         clearTimeout(timer)
       }
@@ -87,7 +104,7 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
         document.removeEventListener('touchmove', onUser)
         document.removeEventListener('wheel', onUser)
         el.style.removeProperty('--drop-max')
-        if (box) box.style.paddingBottom = padding
+        resetRoom()
       }
     }
     const onFocusIn = () => {

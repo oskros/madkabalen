@@ -31,3 +31,4 @@
 @media (prefers-reduced-motion: reduce) {
   .isearch-chip.fresh, .isearch-chip.leaving, .isearch .add-row.fresh .add-mark { animation: none; }
 }
+.sheet .isearch .add-field { z-index: auto; }
