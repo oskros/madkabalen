@@ -5,6 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+- Opskrifter har nye kategorier: Smørrebrød og pålæg, Bagværk, Drikke, Slik og snacks og Morgenmad.
 - Du kan se, mens madplanen bliver lavet, og mens en aften får en ny ret.
 - Varer, som andre tilføjer, viser deres forbogstav, og navnet står kort, når de kommer ind.
 - Gem viser, hvor mange varer der er klar til listen, og Gennemgå går direkte til dem.

@@ -345,6 +345,12 @@ export function toolStatus(name: string, input: unknown): string {
   return 'Tænker…'
 }
 
+export const MEAL_TYPE_WORD: Record<string, string> = {
+  main: 'hovedret', side: 'tilbehør', condiment: 'dip og sauce', appetizer: 'forret', dessert: 'dessert',
+  smorrebrod: 'smørrebrød og pålæg', baking: 'bagværk', drink: 'drikke', snack: 'slik og snacks', breakfast: 'morgenmad',
+  other: 'andet',
+}
+
 export type RatingLine = {
   recipe_id: string; recipe_name: string; meal_type: string | null; name: string; rating: number; comment: string | null
   avg_rating: number | string | null; rating_count: number
@@ -366,7 +372,7 @@ export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, 
     if (part) picked.push({ id: first.recipe_id, part })
     const people = rs.map((r) => `${String(r.name ?? '').replace(/\s+/g, ' ').slice(0, 40)} ${r.rating}★${r.comment ? ` "${r.comment.replace(/\s+/g, ' ').slice(0, 140)}"` : ''}`).join(', ')
     const avg = first.avg_rating == null ? '-' : `${Number(first.avg_rating).toFixed(1).replace('.', ',')} (${first.rating_count})`
-    return [first.recipe_id, first.recipe_name, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : 'andet', people, `alle: ${avg}`].join(' | ')
+    return [first.recipe_id, first.recipe_name, MEAL_TYPE_WORD[first.meal_type ?? ''] ?? 'andet', people, `alle: ${avg}`].join(' | ')
   }).join('\n')
   return { text, picked }
 }
