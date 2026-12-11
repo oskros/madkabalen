@@ -296,7 +296,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
             {membersFailed
               ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
               : members.length === 1
-                ? 'Du er den sidste. Familien og alle madplaner slettes for altid.'
+                ? 'Du er det sidste medlem af denne familie. Familien og dens data slettes permanent, hvis du forlader den.'
                 : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
           </span>
           <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
