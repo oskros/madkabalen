@@ -15,3 +15,11 @@ export function listText(items: string[], last = 'og'): string {
 
 /** "1 middag", "3 middage" */
 export const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+/** The section heading to show above each step: where the source starts a new section, but none when the whole method is one section. */
+export function stepHeadings(groups: readonly (string | null)[] | null | undefined, count: number): (string | null)[] {
+  if (!groups || groups.length !== count) return Array(count).fill(null)
+  const heads = groups.map((g, n) => (g && g !== groups[n - 1] ? g : null))
+  const starts = heads.filter(Boolean).length
+  return starts === 1 && heads[0] ? Array(count).fill(null) : heads
+}
