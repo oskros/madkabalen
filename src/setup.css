@@ -17,13 +17,12 @@
   padding: 14px 18px 22px; border-radius: var(--radius-l);
   background: var(--setup-hero); color: var(--setup-ink); box-shadow: var(--shadow-e1);
 }
-.setup-hero::before, .setup-hero::after {
-  content: ''; position: absolute; z-index: -1; aspect-ratio: 1;
-  border: 2px solid var(--accent); border-radius: 50%; opacity: 0.55;
-  transition: border-color var(--t-layer);
+.setup-hero::after {
+  content: ''; position: absolute; z-index: -1; right: 0; bottom: 0; width: 26%; height: 62%; opacity: 0.55;
+  background: radial-gradient(circle at 100% 100%,
+    transparent 69px, var(--accent) 70px 71px, transparent 72px 93px, var(--accent) 94px 95px, transparent 96px);
+  mask-image: linear-gradient(to right, transparent, #000 45%);
 }
-.setup-hero::after { right: -70px; bottom: -70px; width: 190px; }
-.setup-hero::before { right: -94px; bottom: -94px; width: 238px; }
 .setup-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .setup-back.btn {
   flex: none; padding: 0 14px 0 8px; gap: 4px;
@@ -44,9 +43,9 @@
   animation: setup-pop 420ms cubic-bezier(.2, .8, .2, 1.2) both;
 }
 .setup-icon svg { width: 30px; height: 30px; }
-.setup-title { margin: 14px 0 4px; font-size: var(--fs-display); font-weight: var(--fw-display); letter-spacing: -0.03em; line-height: 1.05; }
+.setup-title { max-width: 74%; margin: 14px 0 4px; font-size: var(--fs-display); font-weight: var(--fw-display); letter-spacing: -0.03em; line-height: 1.05; }
 .setup-title:focus, .setup-title:focus-visible { outline: none; }
-.setup-lead { margin: 0; max-width: 30rem; color: var(--setup-dim); }
+.setup-lead { margin: 0; max-width: min(74%, 30rem); color: var(--setup-dim); }
 
 .setup-body { display: grid; gap: 8px; align-content: start; margin-top: 18px; animation: setup-in 280ms cubic-bezier(.2, .8, .2, 1) both; }
 .setup-body.from-back { animation-name: setup-in-back; }
@@ -104,5 +103,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .setup-body, .setup-icon, .setup-perks li { animation: none; }
-  .setup-dots i, .setup-hero::before, .setup-hero::after { transition: none; }
+  .setup-dots i { transition: none; }
 }

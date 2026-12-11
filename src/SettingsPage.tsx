@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
-import { ALLERGIES, toggleAllergy, type Allergy } from './allergies'
+import { ALLERGIES, toggleAllergy } from './allergies'
 import { FOOD_GROUPS, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
@@ -430,14 +430,14 @@ export function DietSettings({ household, onChange, head = true }: FieldProps) {
   )
 }
 
-export function Allergies({ household, onChange, keep = [] }: FieldProps & { keep?: readonly Allergy[] }) {
+export function Allergies({ household, onChange }: FieldProps) {
   const [list, save, failed] = useHouseholdField(household, 'allergies', onChange)
   return (
     <>
       <div className="group group-pad diet">
         <div className="segmented chip-grid" role="group" aria-label="Allergier">
           {ALLERGIES.map((a) => (
-            <Chip key={a.value} className="exclude" on={list.includes(a.value)} disabled={keep.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
+            <Chip key={a.value} className="exclude" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
               {a.label}
             </Chip>
           ))}
@@ -464,7 +464,7 @@ export function AvoidIngredients({ household, onChange }: FieldProps) {
   )
 }
 
-export function DinnerTime({ household, onChange, head = true }: FieldProps) {
+export function DinnerTime({ household, onChange, head = true, maxTime = true }: FieldProps & { maxTime?: boolean }) {
   const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)
   const [cap, saveCap, capFailed] = useHouseholdField(household, 'max_minutes', onChange)
   const times = DINNER_TIMES.includes(time) ? DINNER_TIMES : [...DINNER_TIMES, time].sort()
@@ -480,14 +480,16 @@ export function DinnerTime({ household, onChange, head = true }: FieldProps) {
             {times.map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
           </select>
         </div>
-        <div className="row switch-line">
-          <span>
-            <InfoTitle id="max-time" title="Maks tid" info="Hver aften i en ny madplan starter her. Tid i alt, uden forberedelse dagen før." />
-          </span>
-          <select id="max-time" className="text-input dinner-time" aria-labelledby={infoTitleId('max-time')} value={cap ?? ''} onChange={(e) => saveCap(e.target.value ? Number(e.target.value) as DayLimit : null)}>
-            {DAY_LIMITS.map((l) => <option key={String(l)} value={l ?? ''}>{l ? `${l} min` : 'Ingen'}</option>)}
-          </select>
-        </div>
+        {maxTime && (
+          <div className="row switch-line">
+            <span>
+              <InfoTitle id="max-time" title="Maks tid" info="Hver aften i en ny madplan starter her. Tid i alt, uden forberedelse dagen før." />
+            </span>
+            <select id="max-time" className="text-input dinner-time" aria-labelledby={infoTitleId('max-time')} value={cap ?? ''} onChange={(e) => saveCap(e.target.value ? Number(e.target.value) as DayLimit : null)}>
+              {DAY_LIMITS.map((l) => <option key={String(l)} value={l ?? ''}>{l ? `${l} min` : 'Ingen'}</option>)}
+            </select>
+          </div>
+        )}
       </div>
       {(failed || capFailed) && <SaveError />}
     </>

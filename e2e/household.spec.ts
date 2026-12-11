@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
-import { readFileSync } from 'node:fs'
 import { expect, test } from './fixtures'
-import { wipe } from './accounts'
+import { accounts, signIn, wipe } from './accounts'
+import type { TestUser } from './env'
 import { trackWrites } from './network'
 import { observe } from './observe'
 import { shooter } from './shots'
@@ -11,6 +11,16 @@ test.beforeAll(wipe)
 test.afterAll(wipe)
 
 const FAMILY = 'E2E'
+
+/** Wipe marks both test users as done with setup; this makes one of them new to it again. */
+async function clearOnboarded(user: TestUser) {
+  const { client } = await signIn(user)
+  const id = accounts().users.find((u) => u.key === user)!.id
+  const { error } = await client.from('person_prefs').update({ onboarded_at: null }).eq('user_id', id)
+  if (error) throw new Error(error.message)
+}
+
+const reminderDone = (page: Page) => page.getByRole('button', { name: /^(Ikke nu|Færdig)$/ })
 
 const openSettings = (page: Page, section: SettingsSection = 'Familie') => settingsSection(page, section)
 
@@ -58,40 +68,6 @@ test('Log ud returns to the login screen and clears the local list data', async 
   observe('local keys after Log ud', left)
   expect(left).toEqual([])
   expect(revoked).toBe(1)
-  await context.close()
-})
-
-test('a member of a family with nothing set gets setup once, and every step can be skipped', async ({ browser }, info) => {
-  const p = info.project.use
-  const state = JSON.parse(readFileSync(p.storageState as string, 'utf8')) as { cookies: []; origins: { origin: string; localStorage: { name: string; value: string }[] }[] }
-  for (const o of state.origins) o.localStorage = o.localStorage.filter((e) => !e.name.startsWith('madplan-onboarded:'))
-  const context = await browser.newContext({ baseURL: p.baseURL, viewport: p.viewport, isMobile: p.isMobile, hasTouch: p.hasTouch, deviceScaleFactor: p.deviceScaleFactor, colorScheme: p.colorScheme, locale: p.locale, timezoneId: p.timezoneId, storageState: state })
-  const page = await context.newPage()
-  const shot = shooter(page, info)
-  const title = (name: string) => page.getByRole('heading', { level: 1, name })
-  const back = page.getByRole('button', { name: 'Tilbage til forrige trin' })
-  await page.goto('./')
-  await expect(title('Kost')).toBeFocused()
-  await expect(page.getByText('1 af 4')).toBeVisible()
-  await expect(back).toHaveCount(0)
-  await shot('setup diet')
-  await page.getByRole('button', { name: 'Spring over' }).click()
-  await expect(title('Allergier')).toBeFocused()
-  await expect(back).toBeVisible()
-  await back.click()
-  await expect(title('Kost')).toBeFocused()
-  await page.getByRole('button', { name: 'Spring over' }).click()
-  await page.getByRole('button', { name: 'Spring over' }).click()
-  await expect(title('Middagstid')).toBeFocused()
-  await expect(page.getByRole('combobox', { name: 'Vi spiser kl.' })).toHaveValue('18:00')
-  await page.getByRole('button', { name: 'Spring over' }).click()
-  await expect(title('Påmindelser')).toBeFocused()
-  await shot('setup reminders')
-  await page.getByRole('button', { name: 'Ikke nu' }).click()
-  await expect(page.locator('nav.tabs')).toBeVisible()
-  await page.reload()
-  await expect(page.locator('nav.tabs')).toBeVisible()
-  await expect(title('Kost')).toHaveCount(0)
   await context.close()
 })
 
@@ -225,17 +201,21 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   await expect(second.getByText('Koden virker ikke. Bed om en ny.')).toBeVisible()
   await shotSecond('old code refused')
 
+  await clearOnboarded('e2e-2')
   await codeField.fill(`  ${newCode.toLowerCase()} `)
   await join.click()
   const summary = second.getByRole('heading', { level: 1, name: 'Familiens indstillinger' })
-  await expect(summary).toBeVisible()
   await expect(summary).toBeFocused()
-  await expect(second.getByRole('group', { name: 'Allergier' })).toBeVisible()
+  await expect(second.getByRole('button', { name: 'Tilbage til forrige trin' })).toHaveCount(0)
+  await expect(second.getByRole('button', { name: 'Spring over' })).toHaveCount(0)
   await shotSecond('joiner summary')
-  await second.getByRole('button', { name: 'Spring over' }).click()
-  await expect(second.getByRole('heading', { level: 1, name: 'Påmindelser' })).toBeVisible()
-  await second.getByRole('button', { name: 'Ikke nu' }).click()
+  await second.getByRole('button', { name: 'Næste' }).click()
+  await expect(second.getByRole('heading', { level: 1, name: 'Påmindelser' })).toBeFocused()
+  await reminderDone(second).click()
   await expect(second.locator('nav.tabs')).toBeVisible()
+  await second.reload()
+  await expect(second.locator('nav.tabs')).toBeVisible()
+  await expect(summary).toHaveCount(0)
   await shotSecond('joined')
   await openSettings(second)
   await expect(nameField(second)).toHaveValue(FAMILY)
@@ -246,4 +226,43 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   await expect(memberRows(page)).toHaveCount(2)
   observe('members after rejoin', await members(page))
   await shot('both members again')
+})
+
+test('a new family gets setup once, right after it is made, and every step can be skipped', async ({ second, openApp, shotSecond }, info) => {
+  test.skip(info.project.name.endsWith('-dark'), 'two-user flow runs in light only')
+  await openApp(second)
+  await openSettings(second, 'Appen')
+  await second.getByRole('button', { name: 'Forlad familien' }).click()
+  await second.getByRole('textbox', { name: `Skriv ${FAMILY} for at bekræfte` }).fill(FAMILY)
+  await second.locator('form.row-confirm').getByRole('button', { name: 'Forlad familien' }).click()
+  await clearOnboarded('e2e-2')
+
+  await second.getByRole('textbox', { name: 'Familiens navn' }).fill('E2E Ny')
+  await second.getByRole('button', { name: 'Opret' }).click()
+  const title = (name: string) => second.getByRole('heading', { level: 1, name })
+  const back = second.getByRole('button', { name: 'Tilbage til forrige trin' })
+  await expect(title('Kost')).toBeFocused()
+  await expect(second.getByText(/^2 af [45]$/)).toBeVisible()
+  await shotSecond('setup diet')
+  await back.click()
+  await expect(title('Familie')).toBeFocused()
+  await expect(second.getByRole('textbox', { name: 'Familiens navn' })).toHaveValue('E2E Ny')
+  await second.getByRole('button', { name: 'Næste' }).click()
+  await expect(title('Kost')).toBeFocused()
+
+  await second.reload()
+  await expect(title('Kost')).toBeVisible()
+  await second.getByRole('button', { name: 'Spring over' }).click()
+  await expect(title('Allergier')).toBeFocused()
+  await second.getByRole('button', { name: 'Spring over' }).click()
+  await expect(title('Middagstid')).toBeFocused()
+  await expect(second.getByRole('combobox', { name: 'Vi spiser kl.' })).toHaveValue('18:00')
+  await expect(second.getByRole('combobox', { name: 'Maks tid' })).toHaveCount(0)
+  await second.getByRole('button', { name: /^(Spring over|Færdig)$/ }).click()
+  if (await title('Påmindelser').count()) await reminderDone(second).click()
+  await expect(second.locator('nav.tabs')).toBeVisible()
+
+  await second.reload()
+  await expect(second.locator('nav.tabs')).toBeVisible()
+  await expect(title('Kost')).toHaveCount(0)
 })
