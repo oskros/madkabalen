@@ -6,7 +6,7 @@ import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
 import { SettingsFields, settingsSummary } from './PlanSettings'
 import { forDiet } from './diet'
-import { planRules } from './settingsSummary'
+import { limitsText } from './settingsSummary'
 import { DEFAULT_PLAN_SETTINGS, type DayLimit, type PlanSettings } from './types'
 import { DayLimits } from './DayLimits'
 import { dateLabel, dayHeading, rangeLabel } from './dates'
@@ -94,7 +94,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 
       <button className="settings-summary create-plan-settings" aria-expanded={settingsOpen} aria-controls={panelId} onClick={() => setSettingsOpen((o) => !o)}>
         <Sliders />
-        <span className="summary-text">Konfigurér madplan <span className="hint">{[settingsSummary(sized), planRules(sized, dates, household.allergies)].filter(Boolean).join(' · ')}</span></span>
+        <span className="summary-text">Konfigurér madplan <span className="hint">{[settingsSummary(sized), limitsText(sized.limits ?? {}, dates)].filter(Boolean).join(' · ')}</span></span>
         <Down />
       </button>
       <div id={panelId} className={`create-plan-panel${settingsOpen ? ' open' : ''}`} inert={!settingsOpen}>

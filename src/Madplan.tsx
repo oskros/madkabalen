@@ -677,7 +677,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
       )}
       {draft && plan.id && (
         <section className="plan-tools" aria-label="Madplanen">
-          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} allergies={household.allergies} onOpen={() => onSheet({ settings: plan.id! })} />
+          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} onOpen={() => onSheet({ settings: plan.id! })} />
         </section>
       )}
       {missing.length > 0 && (

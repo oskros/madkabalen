@@ -10,7 +10,7 @@ import { Sheet } from './Sheet'
 import { Segmented, Stepper } from './Controls'
 import './planSettings.css'
 import type { PlanSettings } from './types'
-import { planRules } from './settingsSummary'
+import { limitsText } from './settingsSummary'
 
 const DIET_FIELDS = Object.values(DIET_DAY_WORDS)
 
@@ -24,9 +24,9 @@ export function settingsSummary(settings: PlanSettings): string {
   ].join(', ')
 }
 
-export function SettingsLine({ settings, dates, allergies, onOpen }: { settings: PlanSettings; dates: string[]; allergies: readonly string[]; onOpen: () => void }) {
+export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettings; dates: string[]; onOpen: () => void }) {
   const label = settingsSummary(settings)
-  const rules = planRules(settings, dates, allergies)
+  const rules = limitsText(settings.limits ?? {}, dates)
   return (
     <div className="plan-settings">
       <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan: ${label}${rules ? `. ${capitalise(rules)}` : ''}`}>
