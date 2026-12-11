@@ -8,7 +8,7 @@ export const VAPID_PUBLIC_KEY = 'BG38mS6wwn-qngjizKYVtQxmfd-6fWYDBTF82YzLU7Qz9OH
 
 export const PORT = 4173
 export const ORIGIN = `http://localhost:${PORT}`
-export const BASE_URL = `${ORIGIN}/madplan/`
+export const BASE_URL = `${ORIGIN}/madkabalen/`
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url))
 export const AUTH_DIR = join(ROOT, 'e2e', '.auth')

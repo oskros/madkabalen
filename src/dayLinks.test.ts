@@ -88,15 +88,15 @@ describe('push tap target', () => {
 
 describe('window for a notification tap', () => {
   const w = (url: string, focused = false, visibilityState: DocumentVisibilityState = 'hidden') => ({ url, focused, visibilityState })
-  const tab = w('https://oskros.github.io/madplan/#lister')
-  const app = w('https://oskros.github.io/madplan/#madplan', false, 'visible')
-  const front = w('https://oskros.github.io/madplan/#madplan/p1', true, 'visible')
+  const tab = w('https://oskros.github.io/madkabalen/#lister')
+  const app = w('https://oskros.github.io/madkabalen/#madplan', false, 'visible')
+  const front = w('https://oskros.github.io/madkabalen/#madplan/p1', true, 'visible')
   it('prefers the window in front, then one on screen, then any', () => {
-    expect(pickWindow([tab, app, front], '/madplan/')).toBe(front)
-    expect(pickWindow([tab, app], '/madplan/')).toBe(app)
-    expect(pickWindow([tab], '/madplan/')).toBe(tab)
+    expect(pickWindow([tab, app, front], '/madkabalen/')).toBe(front)
+    expect(pickWindow([tab, app], '/madkabalen/')).toBe(app)
+    expect(pickWindow([tab], '/madkabalen/')).toBe(tab)
   })
   it('ignores windows outside the app', () => {
-    expect(pickWindow([w('https://oskros.github.io/other/', true, 'visible')], '/madplan/')).toBeUndefined()
+    expect(pickWindow([w('https://oskros.github.io/other/', true, 'visible')], '/madkabalen/')).toBeUndefined()
   })
 })

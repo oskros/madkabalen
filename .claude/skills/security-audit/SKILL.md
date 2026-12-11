@@ -10,7 +10,7 @@ An **audit** attacks Madplan the way a stranger holding the public anon key, a h
 
 ## Confidentiality
 
-`oskros/madplan` is **public**. Held findings, exploit steps and proof scripts never go into its files, commit messages or branch names. Commit messages for fixes name the hardening, not the attack. The audit report lives in the private repo: `oar_configs/meal-plans/madplan-audit/<date>.md`.
+`oskros/madkabalen` is **public**. Held findings, exploit steps and proof scripts never go into its files, commit messages or branch names. Commit messages for fixes name the hardening, not the attack. The audit report lives in the private repo: `oar_configs/meal-plans/madplan-audit/<date>.md`.
 
 ## Scope
 
@@ -60,7 +60,7 @@ The listed attacks are a minimum. Each object is read through the area's own que
    - `npm audit` (prod and dev), versions behind their latest patch, lockfile integrity, `npm:` and URL imports pinned in Deno functions.
    - GitHub Actions: third-party actions pinned to a SHA, `permissions:`, secrets exposed to forks, `pull_request_target`.
    - Service worker: what it caches, cache poisoning, stale auth, `skipWaiting` with a precached shell, `openWindow` on a URL taken from the push payload, push payload parsing.
-   - The shared origin: `oskros.github.io/madplan/` shares `localStorage`, and so the Supabase session, with every other Pages site of the account (`/madklubben/`).
+   - The shared origin: `oskros.github.io/madkabalen/` shares `localStorage`, and so the Supabase session, with every other Pages site of the account (`/madklubben/`).
    - CSP and other headers achievable on GitHub Pages; clickjacking (a meta CSP cannot set `frame-ancestors`); PWA manifest scope.
 7. **Sous**
    - For each tool in `apptools.ts` and `agent.ts`: which client runs it (user JWT or service role), whether household and row ids come from the session or from model-supplied arguments, argument validation and size caps.
