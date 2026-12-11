@@ -42,7 +42,7 @@ describe('SeasonView', () => {
     expect(html).toContain('<h2 tabindex="-1">I sæson i december</h2>')
     expect(html).toContain('aria-label="Luk"')
     expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>Høstet nu<\/button><button[^>]*aria-pressed="false"[^>]*>Fra lager<\/button>/)
-    expect(html).toContain('<h3>Grønt</h3><ul class="season-grid"><li class="season-sorts">beder<span class="season-varieties"> · bolsje, gul, rød</span></li><li>grønkål</li></ul>')
+    expect(html).toContain('<h3>Grønt</h3><ul class="season-grid"><li>beder<span class="season-varieties"> · bolsje, gul, rød</span></li><li>grønkål</li></ul>')
     expect(html).toContain('<h3>Fisk og skaldyr</h3>')
     expect(html).not.toContain('æble')
     expect(html).not.toMatch(/· \d/)

@@ -43,7 +43,7 @@ function EntryGrid({ entries }: { entries: SeasonEntry[] }) {
   return (
     <ul className="season-grid">
       {entries.map((e) => (
-        <li key={e.name} className={e.varieties.length > 0 ? 'season-sorts' : undefined}>
+        <li key={e.name}>
           {e.name}
           {e.varieties.length > 0 && <span className="season-varieties"> · {e.varieties.join(', ')}</span>}
         </li>
