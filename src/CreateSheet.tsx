@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
 import { clampDiet } from '../supabase/functions/_shared/diet'
@@ -28,6 +28,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const [asking, setAsking] = useState<DateChoice | null>(null)
   const [settings, setSettings] = useState<PlanSettings>(DEFAULT_PLAN_SETTINGS)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const panelId = useId()
   const [tapped, setTapped] = useState<Record<string, DayLimit>>({})
   const limitOf = (date: string): DayLimit => (date in tapped ? tapped[date] : household.max_minutes ?? null)
   const evenings = useRef(picked.size)
@@ -91,12 +92,16 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 
       {dates.length > 0 && <DayLimits dates={dates} limitOf={limitOf} onChange={(d, l) => setTapped((t) => ({ ...t, [d]: l }))} />}
 
-      <button className="settings-summary create-plan-settings" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((o) => !o)}>
+      <button className="settings-summary create-plan-settings" aria-expanded={settingsOpen} aria-controls={panelId} onClick={() => setSettingsOpen((o) => !o)}>
         <Sliders />
         <span className="summary-text">Konfigurér madplan <span className="hint">{[settingsSummary(sized), planRules(sized, dates, household.allergies)].filter(Boolean).join(' · ')}</span></span>
         <Down />
       </button>
-      {settingsOpen && <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />}
+      <div id={panelId} className={`create-plan-panel${settingsOpen ? ' open' : ''}`} inert={!settingsOpen}>
+        <div>
+          <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />
+        </div>
+      </div>
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>

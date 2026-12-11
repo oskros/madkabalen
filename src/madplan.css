@@ -188,6 +188,11 @@
 .replace-ask { margin-top: 10px; flex-wrap: wrap; }
 .create-plan-settings { display: flex; margin-top: 14px; }
 .create-plan-settings .hint { display: block; font-weight: 400; font-size: var(--fs-meta); }
+.create-plan-panel { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--t-move), opacity var(--t-move); }
+.create-plan-panel.open { grid-template-rows: 1fr; opacity: 1; }
+.create-plan-panel > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility 0s 220ms; }
+.create-plan-panel.open > div { overflow: visible; visibility: visible; transition: visibility 0s, overflow 0s 220ms allow-discrete; }
+@media (prefers-reduced-motion: reduce) { .create-plan-panel, .create-plan-panel > div, .create-plan-panel.open > div { transition: none; } }
 @media (hover: hover) { .strip-day:not(:disabled):not(.on):hover { border-color: var(--muted); } }
 
 /* past plans */
