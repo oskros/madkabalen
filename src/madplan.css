@@ -351,3 +351,22 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
   0%, 32%, 100% { opacity: 0.55; transform: none; }
   10%, 20% { opacity: 1; transform: translateY(-1.5px) scale(1.12); }
 }
+
+/* reading order: the date leads each card, so the grid reads as a run of days */
+.day-lead, .tonight-start { display: none; }
+@media (min-width: 760px) {
+  .day-lead { display: inline-flex; align-items: center; gap: 8px; margin-right: 2px; color: var(--ink); }
+  .day-lead-num { font-size: var(--fs-day); font-weight: var(--fw-display); line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .day-lead-text { display: grid; line-height: 1.15; }
+  .day-lead-wd { font-size: var(--fs-body); font-weight: var(--fw-head); }
+  .day-lead-when { font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--muted); }
+  .day.tonight .day-lead-when { color: var(--now); }
+  .days.dated .day-num { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .days.dated .day-top { min-height: 54px; }
+  .day.tonight .day-top > .start-at { display: none; }
+  .tonight-start { display: block; margin: 8px 0 0; }
+  .day.gap { justify-content: flex-start; align-items: flex-start; padding: 0; }
+  .day.gap .day-lead { padding: 10px 14px 0; color: var(--muted); min-height: 46px; }
+  .day.gap .gap-text { padding: 0 14px; text-align: left; }
+  .day.gap .gap-tools { flex-direction: row; margin: 4px 0 0 6px; }
+}
