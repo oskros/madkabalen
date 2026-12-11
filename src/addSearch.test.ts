@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatAmount } from './text'
-import { addedCount, amountVariants, boughtWith, exactHit, fold, historyFor, matches, rank, related, shownOf, summarise, tapped, tier, typedHit, typeText, type Hit, type Past, type Shown } from './addSearch'
+import { addedCount, amountVariants, boughtWith, exactHit, fold, historyFor, matches, rank, related, savedSpelling, shownOf, summarise, tapped, tier, typedHit, typeText, type Hit, type Past, type Shown } from './addSearch'
 
 let n = 0
 function past(over: Partial<Past>): Past {
@@ -201,5 +201,13 @@ describe('exactHit', () => {
     const hits = matches('bleer', known, [], false).hits.filter((h) => h.qty !== null)
     expect(hits.length).toBeGreaterThan(0)
     expect(exactHit(typed('bleer'), hits)).toBeNull()
+  })
+})
+
+describe('savedSpelling', () => {
+  it('shows the typed text with the name as it will be saved', () => {
+    expect(savedSpelling({ text: 'Nudle', name: 'nudle', qty: null, unit: null })).toBe('nudle')
+    expect(savedSpelling({ text: '2 Køkkenruller', name: 'køkkenruller', qty: 2, unit: null })).toBe('2 køkkenruller')
+    expect(savedSpelling({ text: 'Earl Grey', name: 'Earl Grey', qty: null, unit: null })).toBe('Earl Grey')
   })
 })

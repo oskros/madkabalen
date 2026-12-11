@@ -225,6 +225,12 @@ export const tapped = (f: Field, live: Shown): Field => ({ text: '', held: f.hel
 export const shownOf = (f: Field, live: Shown): Shown => f.held ?? live
 
 export const TYPED_ID = 'typed'
+/** The typed text with the item name spelled as it will be saved, amounts left as typed. */
+export function savedSpelling(t: Typed): string {
+  const at = t.text.toLocaleLowerCase('da-DK').indexOf(t.name.toLocaleLowerCase('da-DK'))
+  return at < 0 ? t.text : t.text.slice(0, at) + t.name + t.text.slice(at + t.name.length)
+}
+
 export const typedHit = (t: Typed): Hit => ({ id: TYPED_ID, key: fold(t.name), name: t.name, category: 'other', qty: t.qty, unit: t.unit })
 
 /** The suggestion that is the typed text itself. */

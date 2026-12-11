@@ -65,6 +65,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fanenavnet står midt under ikonet på smalle skærme.
 - Forlad familien ruller ned til feltet og står pænere.
 - En vegansk familie, der spiser honning, ser ikke Veganske dage.
+- Tilføj viser varen, som den bliver gemt, fx nudler med lille n.
 
 ## 0.17.0 - 2026-12-10
 
