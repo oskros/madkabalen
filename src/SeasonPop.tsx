@@ -1,17 +1,13 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type Ref } from 'react'
 import { createPortal } from 'react-dom'
 import * as api from './api'
-import { Down, Loader } from './icons'
-import { placeNear, useDismiss } from './popover'
+import { Close, Down, Loader } from './icons'
 import { useLoaded } from './useLoaded'
 import { FAILED_MESSAGE } from './errors'
-import { seasonEntry, seasonGroups, type SeasonEntry } from './seasonGroups'
+import { Segmented } from './Controls'
+import { Sheet } from './Sheet'
+import { seasonEntry, seasonGroups, type SeasonEntry, type SeasonKind } from './seasonGroups'
 
-const WIDTH = 320
-const MAX_SHARE = 0.55
-const EDGE = 12
-const GAP = 6
-const MIN_HEIGHT = 120
 const MONTH = new Intl.DateTimeFormat('da-DK', { month: 'long' })
 
 export const seasonHeading = (month: number) => `I sæson i ${MONTH.format(new Date(2000, month - 1, 1))}`
@@ -34,77 +30,82 @@ export function loadInSeason(day = new Date().toDateString()) {
   return inSeason.data
 }
 
-function SeasonList({ headId }: { headId: string }) {
-  const data = useLoaded<InSeason | null | 'failed'>(() => loadInSeason(), [], null, () => 'failed')
-  if (data === null) return <p className="season-pop-wait"><Loader /></p>
-  if (data === 'failed') return <p id={headId}>{FAILED_MESSAGE}</p>
-  const groups = seasonGroups(data.items)
-  return (
-    <>
-      <h3 id={headId} className="season-pop-title">{seasonHeading(data.month || new Date().getMonth() + 1)}</h3>
-      {groups
-        ? groups.map((g) => (
-            <section key={g.title} className="season-pop-group">
-              <h4 className="season-pop-group-head">{g.title} <span className="season-pop-count">· {g.count}</span></h4>
-              {g.kinds.map((k) => (
-                <div key={k.kind} className="season-pop-kind">
-                  <h5 className="season-pop-kind-head">{k.kind}</h5>
-                  <EntryList entries={k.entries} />
-                </div>
-              ))}
-            </section>
-          ))
-        : <EntryList entries={data.items.map(seasonEntry)} />}
-    </>
-  )
+function Kinds({ kinds }: { kinds: SeasonKind[] }) {
+  return kinds.map((k) => (
+    <section key={k.kind} className="season-kind">
+      <h3>{k.kind}</h3>
+      <EntryGrid entries={k.entries} />
+    </section>
+  ))
 }
 
-function EntryList({ entries }: { entries: SeasonEntry[] }) {
+function EntryGrid({ entries }: { entries: SeasonEntry[] }) {
   return (
-    <ul className="season-pop-list">
+    <ul className="season-grid">
       {entries.map((e) => (
-        <li key={e.name}>
-          <span className="season-pop-name">{e.name}</span>
-          {e.varieties.length > 0 && <span className="season-pop-varieties">{e.varieties.join(', ')}</span>}
+        <li key={e.name} className={e.varieties.length > 0 ? 'season-sorts' : undefined}>
+          {e.name}
+          {e.varieties.length > 0 && <span className="season-varieties"> · {e.varieties.join(', ')}</span>}
         </li>
       ))}
     </ul>
   )
 }
 
-function safeTop(): number {
-  const probe = document.createElement('div')
-  probe.style.paddingTop = 'env(safe-area-inset-top)'
-  document.body.append(probe)
-  const top = parseFloat(getComputedStyle(probe).paddingTop) || 0
-  probe.remove()
-  return top
+type Loaded = InSeason | null | 'failed'
+
+export function SeasonView({ data, pick, onPick, onClose, headRef }: {
+  data: Loaded
+  pick: number
+  onPick: (pick: number) => void
+  onClose: () => void
+  headRef?: Ref<HTMLHeadingElement>
+}) {
+  const loaded = data !== null && data !== 'failed' ? data : null
+  const groups = loaded && seasonGroups(loaded.items)
+  return (
+    <>
+      <div className="season-head">
+        <div className="season-title">
+          <h2 ref={headRef} tabIndex={-1}>{seasonHeading(loaded?.month || new Date().getMonth() + 1)}</h2>
+          <button type="button" className="icon-btn quiet" aria-label="Luk" onClick={onClose}><Close /></button>
+        </div>
+        {groups && groups.length > 1 && (
+          <Segmented label="Sæson" value={pick} onChange={onPick} options={groups.map((g, i) => ({ value: i, label: g.title }))} />
+        )}
+      </div>
+      {data === null && <p className="season-wait"><Loader /></p>}
+      {data === 'failed' && <p className="hint">{FAILED_MESSAGE}</p>}
+      {groups ? <Kinds kinds={(groups[pick] ?? groups[0]).kinds} /> : loaded && <EntryGrid entries={loaded.items.map(seasonEntry)} />}
+    </>
+  )
 }
 
-function placeSeason(button: HTMLElement): CSSProperties {
-  const p = placeNear(button, WIDTH)
-  const r = button.getBoundingClientRect()
-  const bar = document.querySelector('.bar')?.getBoundingClientRect()
-  const floor = bar && bar.top > window.innerHeight / 2 ? bar.top : window.innerHeight
-  const room = p.top !== undefined ? floor - r.bottom - GAP - EDGE : r.top - GAP - EDGE - safeTop()
-  return { ...p, maxHeight: Math.max(MIN_HEIGHT, Math.min(room, window.innerHeight * MAX_SHARE)) }
+function SeasonSheet({ onClose }: { onClose: () => void }) {
+  const data = useLoaded<Loaded>(() => loadInSeason(), [], null, () => 'failed')
+  const [pick, setPick] = useState(0)
+  const head = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    head.current?.focus({ preventScroll: true })
+  }, [])
+  const month = data !== null && data !== 'failed' ? data.month : 0
+  return (
+    <Sheet onClose={onClose} label={seasonHeading(month || new Date().getMonth() + 1)} className="season-sheet">
+      <SeasonView data={data} pick={pick} onPick={setPick} onClose={onClose} headRef={head} />
+    </Sheet>
+  )
 }
 
 /** A tappable bit of text that opens the list of everything in season this month. */
 export function SeasonPop({ text, className = '' }: { text: string; className?: string }) {
   const cut = text.lastIndexOf(' ') + 1
   const [lead, end] = [text.slice(0, cut), text.slice(cut)]
-  const [place, setPlace] = useState<CSSProperties | null>(null)
+  const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
-  const pop = useRef<HTMLDivElement>(null)
-  const id = useId()
-  const open = place !== null
-  const close = () => setPlace(null)
-
-  useDismiss(open, button, pop, close)
-  useEffect(() => {
-    if (open) pop.current?.focus({ preventScroll: true })
-  }, [open])
+  const close = useCallback(() => {
+    setOpen(false)
+    button.current?.focus({ preventScroll: true })
+  }, [])
 
   return (
     <>
@@ -114,30 +115,12 @@ export function SeasonPop({ text, className = '' }: { text: string; className?: 
         className={`season-btn ${className}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-controls={open ? `${id}-pop` : undefined}
-        onClick={() => (open ? close() : setPlace(button.current && placeSeason(button.current)))}
+        onClick={() => setOpen(true)}
       >
         <span className="season-btn-text"><span className="season-btn-lead">{lead}</span>{end}</span>
         <Down />
       </button>
-      {open && createPortal(
-        <div
-          ref={pop}
-          id={`${id}-pop`}
-          role="dialog"
-          aria-labelledby={`${id}-head`}
-          tabIndex={-1}
-          className="info-pop season-pop"
-          style={place}
-          onBlur={(e) => {
-            const next = e.relatedTarget
-            if (next instanceof Node && !pop.current?.contains(next) && !button.current?.contains(next)) close()
-          }}
-        >
-          <SeasonList headId={`${id}-head`} />
-        </div>,
-        document.body,
-      )}
+      {open && createPortal(<SeasonSheet onClose={close} />, document.body)}
     </>
   )
 }
