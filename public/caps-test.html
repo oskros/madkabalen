@@ -25,4 +25,26 @@ document.querySelectorAll('input.pre').forEach(function(el){
   el.addEventListener('input', keep);
 });
 </script>
+<label>O. usynligt tegn (U+2060) + mellemrum, beskyttet</label><input class="pre2" data-pre="&#x2060; " autocapitalize="none" autocomplete="off">
+<label>P. usynligt tegn (U+200C) + mellemrum, beskyttet</label><input class="pre2" data-pre="&#x200C; " autocapitalize="none" autocomplete="off">
+<style>input.pre2{text-indent:-0.3em}</style>
+<script>
+document.querySelectorAll('input.pre2').forEach(function(el){
+  var pre = el.dataset.pre;
+  function end(){ var n=el.value.length; el.setSelectionRange(n,n); }
+  function fix(){
+    if(el.value.indexOf(pre)!==0){
+      var rest = el.value.replace(/^[\u2060\u200C ]+/, '');
+      el.value = pre + rest; end();
+    } else if(el.selectionStart < pre.length){ var p=pre.length; el.setSelectionRange(Math.max(p,el.selectionStart), Math.max(p,el.selectionEnd)); }
+  }
+  el.addEventListener('focus', function(){ fix(); setTimeout(fix, 0); });
+  el.addEventListener('beforeinput', function(e){
+    if(e.inputType && e.inputType.indexOf('delete')===0 && el.selectionStart<=pre.length && el.selectionEnd<=pre.length){ e.preventDefault(); }
+  });
+  el.addEventListener('input', fix);
+  el.addEventListener('select', fix);
+  el.addEventListener('click', fix);
+});
+</script>
 </body></html>
