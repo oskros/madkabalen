@@ -124,6 +124,14 @@ describe('recipeText', () => {
     })
     expect(text).toBe('Lasagne (id r), 4 personer, 60 min arbejde\nIngredienser:\nKødsovs:\n- 500 g oksekød\n- 1 dåse tomater\nBechamel:\n- 5 dl mælk\nFremgangsmåde:\n1. Brun kødet.\n2. Bag.')
   })
+
+  it('puts the source\'s step sections above their steps and keeps counting', () => {
+    const base = { id: 'b', name: 'Burger', servings: null, prep_minutes: null, cook_minutes: null, passive_minutes: null, ingredients: [] }
+    const text = recipeText({ ...base, instructions: ['Skyl agurken.', 'Blend ærter.', 'Form kødet.'], step_groups: ['Råsyltet agurk', 'Ærtepesto', 'Ærtepesto'] })
+    expect(text.split('Fremgangsmåde:\n')[1]).toBe('Råsyltet agurk:\n1. Skyl agurken.\nÆrtepesto:\n2. Blend ærter.\n3. Form kødet.')
+    const single = recipeText({ ...base, instructions: ['A.', 'B.'], step_groups: ['Burger', 'Burger'] })
+    expect(single.split('Fremgangsmåde:\n')[1]).toBe('1. A.\n2. B.')
+  })
 })
 
 describe('history across tabs', () => {

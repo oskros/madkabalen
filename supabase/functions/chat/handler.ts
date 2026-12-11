@@ -115,7 +115,7 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
   }
   let recipe: RecipeDetailRow | null = null
   if (ctx.recipeId) {
-    const { data } = await userDb.from('recipes').select('id, name, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, source_url')
+    const { data } = await userDb.from('recipes').select('id, name, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, step_groups, source_url')
       .eq('id', ctx.recipeId).maybeSingle()
     recipe = (data as RecipeDetailRow | null) ?? null
     if (!recipe) ctx.recipeId = null
