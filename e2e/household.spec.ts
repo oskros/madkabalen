@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import { readFileSync } from 'node:fs'
 import { expect, test } from './fixtures'
 import { wipe } from './accounts'
 import { trackWrites } from './network'
@@ -57,6 +58,40 @@ test('Log ud returns to the login screen and clears the local list data', async 
   observe('local keys after Log ud', left)
   expect(left).toEqual([])
   expect(revoked).toBe(1)
+  await context.close()
+})
+
+test('a member of a family with nothing set gets setup once, and every step can be skipped', async ({ browser }, info) => {
+  const p = info.project.use
+  const state = JSON.parse(readFileSync(p.storageState as string, 'utf8')) as { cookies: []; origins: { origin: string; localStorage: { name: string; value: string }[] }[] }
+  for (const o of state.origins) o.localStorage = o.localStorage.filter((e) => !e.name.startsWith('madplan-onboarded:'))
+  const context = await browser.newContext({ baseURL: p.baseURL, viewport: p.viewport, isMobile: p.isMobile, hasTouch: p.hasTouch, deviceScaleFactor: p.deviceScaleFactor, colorScheme: p.colorScheme, locale: p.locale, timezoneId: p.timezoneId, storageState: state })
+  const page = await context.newPage()
+  const shot = shooter(page, info)
+  const title = (name: string) => page.getByRole('heading', { level: 1, name })
+  const back = page.getByRole('button', { name: 'Tilbage til forrige trin' })
+  await page.goto('./')
+  await expect(title('Kost')).toBeFocused()
+  await expect(page.getByText('1 af 4')).toBeVisible()
+  await expect(back).toHaveCount(0)
+  await shot('setup diet')
+  await page.getByRole('button', { name: 'Spring over' }).click()
+  await expect(title('Allergier')).toBeFocused()
+  await expect(back).toBeVisible()
+  await back.click()
+  await expect(title('Kost')).toBeFocused()
+  await page.getByRole('button', { name: 'Spring over' }).click()
+  await page.getByRole('button', { name: 'Spring over' }).click()
+  await expect(title('Middagstid')).toBeFocused()
+  await expect(page.getByRole('combobox', { name: 'Vi spiser kl.' })).toHaveValue('18:00')
+  await page.getByRole('button', { name: 'Spring over' }).click()
+  await expect(title('Påmindelser')).toBeFocused()
+  await shot('setup reminders')
+  await page.getByRole('button', { name: 'Ikke nu' }).click()
+  await expect(page.locator('nav.tabs')).toBeVisible()
+  await page.reload()
+  await expect(page.locator('nav.tabs')).toBeVisible()
+  await expect(title('Kost')).toHaveCount(0)
   await context.close()
 })
 
@@ -192,6 +227,14 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
 
   await codeField.fill(`  ${newCode.toLowerCase()} `)
   await join.click()
+  const summary = second.getByRole('heading', { level: 1, name: 'Familiens indstillinger' })
+  await expect(summary).toBeVisible()
+  await expect(summary).toBeFocused()
+  await expect(second.getByRole('group', { name: 'Allergier' })).toBeVisible()
+  await shotSecond('joiner summary')
+  await second.getByRole('button', { name: 'Spring over' }).click()
+  await expect(second.getByRole('heading', { level: 1, name: 'Påmindelser' })).toBeVisible()
+  await second.getByRole('button', { name: 'Ikke nu' }).click()
   await expect(second.locator('nav.tabs')).toBeVisible()
   await shotSecond('joined')
   await openSettings(second)

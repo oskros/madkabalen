@@ -17,6 +17,8 @@ export const OUTPUT_DIR = join(ROOT, 'e2e-output')
 export const USERS = ['e2e-1', 'e2e-2'] as const
 export type TestUser = (typeof USERS)[number]
 export const authFile = (user: TestUser) => join(AUTH_DIR, `${user}.json`)
+/** The app's setup-seen key, set up front so specs open on the tabs, not on setup. */
+export const onboardedKey = (userId: string) => `madplan-onboarded:${userId}`
 
 const privateRepo = process.env.MADPLAN_PRIVATE_REPO ?? join(homedir(), 'code', 'oar_configs')
 export const USERS_FILE = process.env.E2E_USERS_FILE ?? join(privateRepo, '.private', 'madplan-e2e-users.json')

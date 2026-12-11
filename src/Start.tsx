@@ -7,6 +7,7 @@ import { clearJoinCode, pendingJoinCode } from './invite'
 import { Segmented } from './Controls'
 import { CategoryTile } from './CategoryBadge'
 import type { Category } from './category'
+import type { SetupRole } from './onboarding'
 
 const SAMPLE_DAYS: { day: string; dish: string; cat: Category }[] = [
   { day: 'I aften', dish: 'Citronlaks med jordskokker', cat: 'fish' },
@@ -83,7 +84,7 @@ const INVITE_ERROR = 'Koden virker ikke. Bed om en ny.'
 
 type Path = 'join' | 'create'
 
-export function Onboarding({ onDone }: { onDone: () => void }) {
+export function Onboarding({ onDone }: { onDone: (role: SetupRole) => void }) {
   const [path, setPath] = useState<Path>(() => (pendingJoinCode() ? 'join' : 'create'))
   const [name, setName] = useState('')
   const [code, setCode] = useState(pendingJoinCode() ?? '')
@@ -96,7 +97,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       await fn()
       clearJoinCode()
       history.replaceState(null, '', location.pathname)
-      onDone()
+      onDone(path === 'join' ? 'joiner' : 'creator')
     } catch (err) {
       const known: Record<string, string> = {
         'unknown invite code': INVITE_ERROR,
