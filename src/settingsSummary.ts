@@ -2,8 +2,6 @@ import type { PushState } from './push'
 import { presetOf, presets, type FoodGroup } from './diet'
 import { count, listText } from './text'
 import { daysBetween, weekdayName } from './dates'
-import { ALLERGY_LABELS, orderedAllergies } from '../supabase/functions/chat/allergies'
-import type { PlanSettings } from './types'
 import type { SettingsSection } from './route'
 import type { Setting } from '../supabase/functions/chat/context'
 
@@ -19,8 +17,6 @@ export function madplanSummary(groups: readonly FoodGroup[], allergies: readonly
     .filter(Boolean)
     .join(' · ')
 }
-
-const ALLERGIES_NAMED = 3
 
 const dayShort = (date: string) => `${weekdayName(date)}.`
 
@@ -43,17 +39,6 @@ export function limitsText(limits: Record<string, number>, dates: readonly strin
   const minutes = [...new Set(limited.map((d) => limits[d]))].sort((a, b) => a - b)
   if (minutes.length === 1 && limited.length === all.length) return `højst ${minutes[0]} min`
   return `højst ${minutes.map((m) => `${m} min ${dayRuns(limited.filter((d) => limits[d] === m))}`).join(', ')}`
-}
-
-export function allergiesText(allergies: readonly unknown[]): string | null {
-  const named = orderedAllergies(allergies)
-  if (!named.length) return null
-  return named.length > ALLERGIES_NAMED ? `uden ${named.length} allergener` : `uden ${listText(named.map((a) => ALLERGY_LABELS[a].toLowerCase()))}`
-}
-
-/** The household rules a plan follows besides its own settings: time limits and allergies. */
-export function planRules(settings: Pick<PlanSettings, 'limits'>, dates: readonly string[], allergies: readonly unknown[]): string {
-  return [limitsText(settings.limits ?? {}, dates), allergiesText(allergies)].filter(Boolean).join(' · ')
 }
 
 const PUSH_SUMMARY: Record<PushState, string> = {

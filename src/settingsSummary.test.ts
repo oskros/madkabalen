@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allergiesText, familySummary, limitsText, madplanSummary, planRules, remindersSummary, settingSection } from './settingsSummary'
+import { familySummary, limitsText, madplanSummary, remindersSummary, settingSection } from './settingsSummary'
 
 describe('settings summaries', () => {
   it('counts the people and the members', () => {
@@ -44,18 +44,5 @@ describe('plan rules', () => {
   it('says nothing without limits, and ignores limits on dates outside the plan', () => {
     expect(limitsText({}, week)).toBeNull()
     expect(limitsText({ '2026-12-01': 30 }, week)).toBeNull()
-  })
-
-  it('names up to three allergies and counts more', () => {
-    expect(allergiesText(['nuts'])).toBe('uden nødder')
-    expect(allergiesText(['milk', 'gluten'])).toBe('uden gluten og mælk')
-    expect(allergiesText(['gluten', 'egg', 'milk', 'nuts'])).toBe('uden 4 allergener')
-    expect(allergiesText([])).toBeNull()
-  })
-
-  it('joins limits and allergies', () => {
-    expect(planRules({ limits: { '2026-12-15': 30, '2026-12-16': 30 } }, week, ['nuts'])).toBe('højst 30 min tir.-ons. · uden nødder')
-    expect(planRules({ limits: {} }, week, ['nuts'])).toBe('uden nødder')
-    expect(planRules({ limits: {} }, week, [])).toBe('')
   })
 })
