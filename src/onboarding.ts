@@ -23,12 +23,28 @@ export async function enableSetupReminders(
 
 /** Who is being set up: the person who just made the family, or someone who just joined one. */
 export type SetupRole = 'creator' | 'joiner'
-export type SetupStep = 'kost' | 'allergier' | 'middagstid' | 'oversigt' | 'paamindelser'
+export type SetupStep = 'navn' | 'kost' | 'allergier' | 'middagstid' | 'oversigt' | 'paamindelser'
 
-/** Creators set the family's food rules. Joiners only look at what the family set. */
+/** Creators name the family and set its food rules. Joiners only look at what the family set. */
 export function setupSteps(role: SetupRole, push: boolean): SetupStep[] {
-  const own: SetupStep[] = role === 'joiner' ? ['oversigt'] : ['kost', 'allergier', 'middagstid']
+  const own: SetupStep[] = role === 'joiner' ? ['oversigt'] : ['navn', 'kost', 'allergier', 'middagstid']
   return [...own, ...(push ? ['paamindelser' as const] : [])]
+}
+
+/** A family that exists already starts past its name: the name step is for making one, or for going back to rename it. */
+export function firstStep(steps: readonly SetupStep[], created: boolean): number {
+  return created ? Math.max(0, steps.findIndex((s) => s !== 'navn')) : 0
+}
+
+/** Næste on the name step makes a family only while there is none; once there is one, it is renamed instead. */
+export async function saveFamilyName(
+  name: string,
+  household: { id: string; name: string } | null,
+  create: (name: string) => Promise<void>,
+  rename: (id: string, name: string) => Promise<void>,
+): Promise<void> {
+  if (!household) return create(name)
+  if (name !== household.name) await rename(household.id, name)
 }
 
 /**
