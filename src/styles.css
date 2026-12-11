@@ -190,10 +190,8 @@ textarea { min-height: 96px; resize: vertical; }
 .brand-logo { width: 88px; height: 88px; justify-self: center; margin-bottom: -4px; }
 .app:not(.center) > .brand-logo { justify-self: start; width: 72px; height: 72px; margin: 24px 0 -16px -3px; }
 .login { min-height: 88dvh; }
-.onboarding .field-label { margin: 0 0 -4px; }
-.start-error { margin: -2px 2px 2px; font-size: var(--fs-meta); }
+.start-error { margin: 0; font-size: var(--fs-meta); }
 .text-input[aria-invalid='true'] { border-color: var(--danger); }
-@media (min-width: 760px) { .app.onboarding { --col: 28rem; } }
 .login-days { list-style: none; justify-self: center; display: grid; gap: 10px; width: min(19.5rem, calc(100vw - 64px)); margin: 10px 0 6px; padding: 0; text-align: left; }
 .login-day {
   display: flex; align-items: center; gap: 12px; min-width: 0; padding: 11px 14px;
