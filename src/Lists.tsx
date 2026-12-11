@@ -24,7 +24,7 @@ import { count } from './text'
 import { useOverviewBack } from './useOverviewBack'
 import { HaveReview, type FreezerChoice } from './HaveReview'
 import { useFabCollapsed } from './fabScroll'
-import { canRename } from './rename'
+import { canEdit } from './rename'
 
 const KIND_TONES: Record<ListKind, string> = {
   dagligvarer: 'produce',
@@ -367,13 +367,13 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
             setSheet(null)
             showToast({ text: `Husket under ${groupOf(c, rules.grocery).label}.`, undo: () => actions.setCategory(row, before), names: [], parts: [] })
           }}
-          onRename={canRename(sheet.row) ? (text) => {
+          onEdit={canEdit(sheet.row) ? (draft, before) => {
             const row = sheet.row
-            const patch = actions.rename(row, text)
-            if (!patch) return
-            const parts = row.parts.map((p) => ({ ...p, ...patch }))
-            setSheet({ row: { ...row, name: parts[0].name, category: parts[0].category, family: null, parts } })
-            showToast({ text: `Omdøbt til ${parts[0].name}.`, undo: () => actions.unrename(row.parts), names: [], parts: [] })
+            const patches = actions.edit(row, draft, before)
+            setSheet(null)
+            if (!patches.length) return
+            const renamed = patches[0].patch.name
+            showToast({ text: renamed ? `Omdøbt til ${renamed}.` : `${row.name} rettet.`, undo: () => actions.unedit(row.parts), names: [], parts: [] })
           } : undefined}
           onRemove={() => {
             actions.remove(sheet.row)
