@@ -89,6 +89,7 @@
   .setup-actions { flex-direction: row-reverse; align-items: center; justify-content: flex-start; gap: 8px; margin-top: 8px; }
   .setup-actions .btn { min-height: 48px; min-width: 11rem; }
   .setup-actions .setup-later { min-width: 0; }
+  .setup-actions.setup-create { flex-direction: column; align-items: stretch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
