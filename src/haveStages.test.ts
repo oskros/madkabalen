@@ -177,7 +177,28 @@ describe('reviewSummary', () => {
       item({ key: 'laks', name: 'Laks', have_at: had }), item({ key: 'ærter', name: 'Ærter', category: 'frozen', have_at: had }),
       item({ key: 'løg', name: 'Løg' }), item({ key: 'salt', name: 'Salt', have_at: had }),
     ], true)
-    expect(reviewSummary(rows, { P: [laks] })).toEqual({ toList: 1, had: 3, thaw: ['laks'] })
+    expect(reviewSummary(rows, { P: [laks] })).toEqual({ toList: 1, had: 2, staples: 1, thaw: ['laks'] })
+  })
+  it('counts as had only what the household ticked, keeping pre-ticked staples apart and leaving kitchen tools out', () => {
+    const had = '2026-12-06T11:00:00Z'
+    const lines = [
+      item({ key: 'løg', name: 'Løg', category: 'vegetable' }), item({ key: 'mælk', name: 'Mælk', category: 'dairy' }),
+      item({ key: 'ris', name: 'Ris', category: 'grain' }),
+      item({ key: 'salt', name: 'Salt', category: 'spice', have_at: had }), item({ key: 'olie', name: 'Olie', category: 'oil', have_at: had }),
+      item({ key: 'stavblender', name: 'Stavblender', category: 'equipment', have_at: had }),
+    ]
+    const rows = buildRows(lines, true)
+    expect(toListCount(rows), 'the banner and the footer start without the pre-ticked lines').toBe(3)
+    lines[1].have_at = had
+    expect(reviewSummary(buildRows(lines, true), {})).toEqual({ toList: 2, had: 1, staples: 2, thaw: [] })
+    lines[3].have_at = null
+    expect(reviewSummary(buildRows(lines, true), {}), 'an unticked staple goes on the list').toEqual({ toList: 3, had: 1, staples: 1, thaw: [] })
+  })
+  it('tells nothing was had when every line arrived pre-ticked', () => {
+    const had = '2026-12-06T11:00:00Z'
+    const rows = buildRows([item({ key: 'salt', name: 'Salt', have_at: had }), item({ key: 'gryde', name: 'Gryde', category: 'equipment', have_at: had })], true)
+    expect(toListCount(rows)).toBe(0)
+    expect(reviewSummary(rows, {})).toEqual({ toList: 0, had: 0, staples: 1, thaw: [] })
   })
 })
 

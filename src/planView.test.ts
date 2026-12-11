@@ -125,6 +125,7 @@ describe('shopping notes', () => {
   })
   it('counts new lines waiting to be checked against the pantry', () => {
     expect(shoppingNotes('P', [line('mel', 'P', { pending: true }), line('æg', 'P', { checked_at: 'x' })])).toEqual(['1 ny vare'])
+    expect(shoppingNotes('P', [line('mel', 'P', { pending: true }), line('salt', 'P', { pending: true, have_at: 'x' })]), 'a pre-ticked staple is not new to buy').toEqual(['1 ny vare'])
     expect(shoppingNotes('P', [line('mel', 'P', { pending: true }), line('æg', 'P')])).toEqual(['1 vare mangler', '1 ny vare'])
   })
   it('says all is bought when lines are checked or at home', () => {

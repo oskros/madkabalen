@@ -8,7 +8,7 @@ import {
 import { Check, Jar, Leaf, Snowflake } from './icons'
 import { buildRows, isOptionalRow, rowTotal, type ListItem, type Row } from './shoppingLists'
 import type { ListsState } from './useLists'
-import { listText } from './text'
+import { count, listText } from './text'
 
 export type FreezerChoice = { plans: Plan[]; freezable: FreezableByPlan; setFreezer: (planId: string, keys: string[]) => void }
 
@@ -125,7 +125,10 @@ function Finish({ summary, onDone }: { summary: ReviewSummary; onDone: () => voi
       <h2>Listen er klar</h2>
       <ul className="have-stats">
         <li className="have-stat lead"><strong>{summary.toList}</strong> <span>på listen</span></li>
-        <li className="have-stat"><strong>{summary.had}</strong> <span>I havde</span></li>
+        <li className="have-stat">
+          <strong>{summary.had}</strong> <span>I havde</span>
+          {summary.staples > 0 && <small className="have-extra">+ {count(summary.staples, 'basisvare', 'basisvarer')}</small>}
+        </li>
       </ul>
       {summary.thaw.length > 0 && <p className="have-thaw tone-frost"><Snowflake />Tø {listText(summary.thaw)} op aftenen før</p>}
       <button type="button" className="btn primary" onClick={onDone}>Færdig</button>

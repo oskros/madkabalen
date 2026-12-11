@@ -2,12 +2,14 @@ import type { Plan } from './api'
 import { daysBetween, shortDate, weekdayNo } from './dates'
 import { firstDate, lastDate } from './plans'
 import { isFreezable } from './frozen'
-import { groupOf, type ListItem, type Row } from './shoppingLists'
+import { groupOf, isHad, type ListItem, type Row } from './shoppingLists'
 import { factsOf } from './shopFacts'
 
 export type Freezable = { key: string; name: string }
 /** Each plan's freezable meat and fish, present once the plan's ingredients have loaded. */
 export type FreezableByPlan = Record<string, Freezable[]>
+
+export { isHad, toListCount } from './shoppingLists'
 
 export type Stage = 'freezer' | 'fresh' | 'pantry'
 export const STAGE_LABELS: Record<Stage, string> = { freezer: 'Fra fryseren', fresh: 'Friske varer', pantry: 'Holdbare varer' }
@@ -97,11 +99,6 @@ export function dinnerDay(row: Row, dated: boolean): string | null {
   return dated ? shortDate(date) : WEEKDAY_NAMES[weekdayNo(date) - 1]
 }
 
-export const isHad = (r: Row) => r.parts.every((p) => p.have_at !== null)
-
-/** What goes on the list if the review ended now: every row the household has not ticked as had. */
-export const toListCount = (rows: Row[]): number => rows.filter((r) => !isHad(r)).length
-
 /** Freezer choices for all plans at once after ticking or unticking several rows, so one plan's choice does not overwrite another. */
 export function freezerChanges(rows: Row[], on: boolean, plans: Plan[], freezable: FreezableByPlan): Map<string, string[]> {
   const out = new Map<string, string[]>()
@@ -114,11 +111,17 @@ export function freezerChanges(rows: Row[], on: boolean, plans: Plan[], freezabl
   return out
 }
 
-export type ReviewSummary = { toList: number; had: number; thaw: string[] }
+const isEquipment = (r: Row) => r.parts[0].category === 'equipment'
+const isStaple = (r: Row) => !isEquipment(r) && !!factsOf(r.parts[0].key)?.staple
 
-/** What the finish screen tells the household: what goes on the list, what they had, and what to thaw the evening before. */
+/** Kitchen tools and pantry staples arrive ticked as had, so leaving them ticked is not something the household told us. */
+const startsHad = (r: Row) => isEquipment(r) || isStaple(r)
+
+export type ReviewSummary = { toList: number; had: number; staples: number; thaw: string[] }
+
+/** What the finish screen tells the household: what goes on the list, what they ticked as had, the staples left ticked, and what to thaw the evening before. */
 export function reviewSummary(rows: Row[], freezable: FreezableByPlan): ReviewSummary {
   const had = rows.filter(isHad)
   const thaw = had.filter((r) => freezerPlans(r, freezable).length > 0).map((r) => r.name.toLocaleLowerCase('da-DK'))
-  return { toList: rows.length - had.length, had: had.length, thaw }
+  return { toList: rows.length - had.length, had: had.filter((r) => !startsHad(r)).length, staples: had.filter(isStaple).length, thaw }
 }
