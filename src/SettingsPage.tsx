@@ -62,6 +62,13 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   const [msg, setMsg] = useState<string | null>(null)
   const [codeMsg, setCodeMsg] = useTimedValue<string>()
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const leaveForm = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    const form = leaveForm.current
+    if (!confirmLeave || !form) return
+    form.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+    form.querySelector<HTMLInputElement>('#leave-confirm')?.focus({ preventScroll: true })
+  }, [confirmLeave])
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [explainer, setExplainer] = useState(false)
   const [typed, setTyped] = useState('')
@@ -277,6 +284,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
       ) : (
         <form
           className="row row-confirm"
+          ref={leaveForm}
           onSubmit={async (e) => {
             e.preventDefault()
             if (typed.trim() !== household.name) return
