@@ -4,7 +4,7 @@ import {
   type SettingChange, type SlotRow,
 } from './context.ts'
 import {
-  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, recipeLine, suits, toDish,
+  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, MEAL_TYPE_WORD, recipeLine, suits, toDish,
   type Dish, type Found, type Pairs, type Part, type RecipeRow,
 } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
@@ -26,7 +26,7 @@ const LIST_NAMES = 40
 const PLANS_MAX = 4
 const SLOTS_AHEAD = 60
 const NAMED_MAX = 60
-export const MEAL_TYPES = ['main', 'side', 'condiment', 'dessert', 'appetizer', 'other']
+export const MEAL_TYPES = Object.keys(MEAL_TYPE_WORD)
 const LIST_PARAM = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
 
 export const APP_TOOLS = [
@@ -38,7 +38,7 @@ export const APP_TOOLS = [
       properties: {
         query: { type: 'string', description: 'Ét ord eller en kort frase i navn eller tags, fx "laks", "wok", "lasagne". Udelad hvis kun ingredienser, tid eller kost betyder noget.' },
         ingredients: { type: 'array', items: { type: 'string' }, description: 'Højst 4 ingrediensnavne, som alle skal indgå, fx ["kylling", "kokosmælk"].' },
-        meal_type: { type: 'string', enum: MEAL_TYPES, description: 'main = hovedret (standard), side = tilbehør, condiment = dip og sauce, dessert, appetizer = forret, other = andet' },
+        meal_type: { type: 'string', enum: MEAL_TYPES, description: `${Object.entries(MEAL_TYPE_WORD).map(([k, v]) => `${k} = ${v}`).join(', ')}. Standard: main` },
         max_minutes: { type: 'integer', description: 'Højeste samlede tid i minutter, uden forberedelse dagen før' },
         vegetarian: { type: 'boolean' },
         vegan: { type: 'boolean' },
@@ -281,7 +281,7 @@ export function appTools(env: AppEnv) {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
       const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && Boolean(r.is_pescetarian) }
       remember({ id: r.id, name: r.name, minutes: dish.total ?? null, host: dish.host, part }, dish)
-      return recipeLine(dish, part === 'side' ? 'tilbehør' : part === 'main' ? 'hovedret' : r.meal_type === 'condiment' ? 'dip og sauce' : r.meal_type ?? '-')
+      return recipeLine(dish, MEAL_TYPE_WORD[r.meal_type ?? ''] ?? '-')
     }).join('\n')
   }
 
