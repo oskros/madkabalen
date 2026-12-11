@@ -6,6 +6,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App'
+import { ErrorBoundary } from './ErrorBoundary'
+import { reloadWhenHidden } from './swReload'
 import { safeHash } from './pushMessage'
 import { HOUR_MS } from './dates'
 import { joinCodeIn, takeJoinCode } from './invite'
@@ -16,6 +18,7 @@ watchTheme()
 
 registerSW({
   immediate: true,
+  onNeedReload: () => reloadWhenHidden(document, () => location.reload()),
   onRegisteredSW(_url, registration) {
     if (!registration) return
     void clearDelivered(registration)
@@ -48,6 +51,8 @@ window.addEventListener('hashchange', () => {
 
 if (window.top === window.self) createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>,
 )
