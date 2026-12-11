@@ -21,4 +21,14 @@ describe('ItemRow', () => {
     expect(html).not.toContain('row-optional')
     expect(html).toContain('<span class="row-qty">1 bundt</span>')
   })
+  it('ticks only from the checkmark, named by the item; the rest of the row opens the editor', () => {
+    const html = render([item({})])
+    expect(html).toMatch(/<button type="button" role="checkbox" aria-checked="false" aria-label="Persille" class="tick-btn">/)
+    expect(html).toContain('<button type="button" class="item-text" aria-haspopup="dialog">')
+    expect(html).not.toMatch(/role="checkbox"[^>]*class="item-tap/)
+  })
+  it('shows the note under a typed item', () => {
+    expect(render([item({ plan_id: null, plan_date: null, note: 'den røde' })])).toContain('<small class="row-hint">den røde</small>')
+    expect(render([item({ plan_id: null, plan_date: null, note: null })])).not.toContain('row-hint')
+  })
 })

@@ -87,11 +87,14 @@ export async function listLines(page: Page) {
   )
 }
 
-/** A list row by its item name. */
-export function row(scope: Page | Locator, name: string) {
+/** A list row's line by its item name. */
+export function rowLine(scope: Page | Locator, name: string) {
   const page = 'context' in scope ? scope : scope.page()
-  return scope.getByRole('checkbox').filter({ has: page.locator('.strike').getByText(name, { exact: true }) })
+  return scope.locator('li.item-row').filter({ has: page.locator('.strike').getByText(name, { exact: true }) })
 }
+
+/** A list row's checkmark by its item name: the only part of the row that ticks it. */
+export const row = (scope: Page | Locator, name: string) => rowLine(scope, name).getByRole('checkbox')
 
 /** The have-review items of the current stage: name, meta (amount, evt., day), pressed. */
 export async function reviewItems(page: Page) {
