@@ -456,8 +456,8 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       {spent && !error && <p className="chat-spent">Sous har fri resten af dagen. Prøv igen i morgen.</p>}
       {shown?.length === 0 && !spent && !text && (
         <div className="chat-chips chat-starters" role="group" aria-label="Forslag">
-          {suggestionsFor(place).map((s) => (
-            <button key={s} type="button" className="chip tinted" onClick={() => {
+          {suggestionsFor(place).slice(0, 2).map((s) => (
+            <button key={s} type="button" className="chip small tinted" onClick={() => {
               setText(s)
               field.current?.focus()
             }}>{s}</button>

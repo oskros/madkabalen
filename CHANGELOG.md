@@ -12,6 +12,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Købt, Tidligere dage, Tidligere madplaner, Slettede madplaner og ældre Nyheder folder sig også blødt ud og ind.
 - En tom liste på Lister viser Ingen varer i stedet for Tom.
 - Kost viser, at antallet af dage er et minimum.
+- Knapper og ikoner ser ens ud overalt.
+- Sous viser to forslag.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
 - Linjerne mellem varer på listen er blødere og går helt ud til kanten.

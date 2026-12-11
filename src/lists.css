@@ -215,8 +215,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
 
 @media (max-width: 759px) {
 
-  .list-cards .icon-btn.list-card-more { border-color: transparent; background: none; box-shadow: none; }
-  .list-cards .icon-btn.list-card-more:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
   .bought-toggle { gap: 8px; font-size: var(--fs-meta); font-weight: 650; }
   .bought-toggle > svg { order: 3; width: 16px; height: 16px; }

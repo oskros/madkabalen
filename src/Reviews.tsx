@@ -130,8 +130,8 @@ export function Composer({ review, label, sendButton = true, starSize }: { revie
       {note && <p className="hint composer-note">{note}</p>}
       {(editing || sendButton) && (
         <div className="composer-actions">
-          {editing && <button type="button" className="btn small" disabled={busy} onClick={review.cancel}>Annuller</button>}
-          <button className="btn small primary" disabled={!ready || busy}>{editing ? 'Gem' : 'Send'}</button>
+          {editing && <button type="button" className="btn tiny" disabled={busy} onClick={review.cancel}>Annuller</button>}
+          <button className="btn tiny primary" disabled={!ready || busy}>{editing ? 'Gem' : 'Send'}</button>
         </div>
       )}
     </form>
@@ -188,8 +188,8 @@ export function BoardItem({ row, now, recipeId, admin, reload }: { row: ReviewRo
       {confirm ? (
         <div className="post-confirm">
           <span>Fjern anmeldelse?</span>
-          <button className="btn small danger" disabled={busy} onClick={() => set(true)}>Fjern</button>
-          <button className="btn small" disabled={busy} onClick={() => setConfirm(false)}>Annuller</button>
+          <button className="btn tiny danger" disabled={busy} onClick={() => set(true)}>Fjern</button>
+          <button className="btn tiny" disabled={busy} onClick={() => setConfirm(false)}>Annuller</button>
           {failed && <p className="error">Kunne ikke fjerne.</p>}
         </div>
       ) : (
@@ -219,8 +219,8 @@ export function MyReview({ review, label, canCompose = true, sendButton, starSiz
         {mode === 'confirm' ? (
           <div className="post-confirm">
             <span>Slet anmeldelse?</span>
-            <button className="btn small danger" disabled={busy} onClick={review.remove}>Slet</button>
-            <button className="btn small" disabled={busy} onClick={review.cancel}>Annuller</button>
+            <button className="btn tiny danger" disabled={busy} onClick={review.remove}>Slet</button>
+            <button className="btn tiny" disabled={busy} onClick={review.cancel}>Annuller</button>
             {note && <p className="hint">{note}</p>}
             {failed && <p className="error">Kunne ikke slette.</p>}
           </div>
