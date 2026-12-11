@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
-import { ALLERGIES, toggleAllergy } from './allergies'
+import { ALLERGIES, toggleAllergy, type Allergy } from './allergies'
 import { FOOD_GROUPS, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
@@ -74,7 +74,6 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
     onChange()
   }
   const total = portions(adults, ages)
-  const [avoid, saveAvoid, avoidFailed] = useHouseholdField(household, 'avoid', onChange)
 
   useEffect(() => {
     loadMembers()
@@ -216,13 +215,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
       </div>
       <Allergies household={household} onChange={onChange} />
 
-      <div className="group-head">
-        <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
-      </div>
-      <div className="group group-pad group-search">
-        <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => saveAvoid(toggled(avoid, v, AVOID_MAX))} max={AVOID_MAX} umbrellas fitKeyboard exclude />
-      </div>
-      {avoidFailed && <SaveError />}
+      <AvoidIngredients household={household} onChange={onChange} />
 
       <DinnerTime household={household} onChange={onChange} />
 
@@ -405,14 +398,18 @@ function useHouseholdField<K extends Saved>(household: Household, key: K, onChan
   return [value, save, failed] as const
 }
 
-function DietSettings({ household, onChange }: { household: Household; onChange: () => void }) {
+type FieldProps = { household: Household; onChange: () => void; head?: boolean }
+
+export function DietSettings({ household, onChange, head = true }: FieldProps) {
   const [groups, saveGroups, failed] = useHouseholdField(household, 'avoid_groups', onChange)
   const preset = presetOf(groups)
   return (
     <>
-      <div className="group-head">
-        <InfoTitle id="diet" heading title="Kost" info="Retter med det, I ikke spiser, foreslås aldrig i madplaner eller chat og skjules under Opskrifter. Knapperne udfylder Spiser ikke. Rødt kød: okse, kalv, lam og vildt." />
-      </div>
+      {head && (
+        <div className="group-head">
+          <InfoTitle id="diet" heading title="Kost" info="Retter med det, I ikke spiser, foreslås aldrig i madplaner eller chat og skjules under Opskrifter. Knapperne udfylder Spiser ikke. Rødt kød: okse, kalv, lam og vildt." />
+        </div>
+      )}
       <div className="group group-pad diet">
         <div className="segmented" role="group" aria-label="Kost">
           {presets.map((p) => (
@@ -433,14 +430,14 @@ function DietSettings({ household, onChange }: { household: Household; onChange:
   )
 }
 
-function Allergies({ household, onChange }: { household: Household; onChange: () => void }) {
+export function Allergies({ household, onChange, keep = [] }: FieldProps & { keep?: readonly Allergy[] }) {
   const [list, save, failed] = useHouseholdField(household, 'allergies', onChange)
   return (
     <>
       <div className="group group-pad diet">
         <div className="segmented chip-grid" role="group" aria-label="Allergier">
           {ALLERGIES.map((a) => (
-            <Chip key={a.value} className="exclude" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
+            <Chip key={a.value} className="exclude" on={list.includes(a.value)} disabled={keep.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
               {a.label}
             </Chip>
           ))}
@@ -452,13 +449,28 @@ function Allergies({ household, onChange }: { household: Household; onChange: ()
   )
 }
 
-export function DinnerTime({ household, onChange }: { household: Household; onChange: () => void }) {
+export function AvoidIngredients({ household, onChange }: FieldProps) {
+  const [avoid, save, failed] = useHouseholdField(household, 'avoid', onChange)
+  return (
+    <>
+      <div className="group-head">
+        <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
+      </div>
+      <div className="group group-pad group-search">
+        <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => save(toggled(avoid, v, AVOID_MAX))} max={AVOID_MAX} umbrellas fitKeyboard exclude />
+      </div>
+      {failed && <SaveError />}
+    </>
+  )
+}
+
+export function DinnerTime({ household, onChange, head = true }: FieldProps) {
   const [time, save, failed] = useHouseholdField(household, 'dinner_time', onChange)
   const [cap, saveCap, capFailed] = useHouseholdField(household, 'max_minutes', onChange)
   const times = DINNER_TIMES.includes(time) ? DINNER_TIMES : [...DINNER_TIMES, time].sort()
   return (
     <>
-      <div className="group-head"><h3>Aftensmad</h3></div>
+      {head && <div className="group-head"><h3>Aftensmad</h3></div>}
       <div className="group">
         <div className="row switch-line">
           <span>

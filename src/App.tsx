@@ -35,6 +35,8 @@ import { TabBar } from './TabBar'
 import { useLists } from './useLists'
 import { useChatOff } from './chatPref'
 import { cachedOrFetch, householdKey } from './offlineStart'
+import { Setup } from './Setup'
+import { existingSetup, markSetupSeen, setupSeen, type SetupRole } from './onboarding'
 
 function applyHash(): Route {
   const r = parseHash(location.hash)
@@ -77,10 +79,12 @@ export default function App() {
 
 function SignedIn({ userId }: { userId: string }) {
   const [household, setHousehold] = useState<Household | null | undefined>(undefined)
+  const [setup, setSetup] = useState<SetupRole | null>(null)
   const [error, setError] = useState<string | null>(null)
   const load = useCallback(() => {
     cachedOrFetch(householdKey(userId), api.myHousehold).then((h) => {
       setHousehold(h)
+      setSetup((s) => s ?? (h && !pendingJoinCode() ? existingSetup(h, setupSeen(localStorage, userId)) : null))
       setError(null)
     }).catch((e) => {
       console.error(e)
@@ -95,7 +99,29 @@ function SignedIn({ userId }: { userId: string }) {
 
   if (error) return <main className="app center"><p className="error">Kunne ikke hente familien. Prøv igen.</p></main>
   if (household === undefined) return null
-  if (!household) return <Onboarding onDone={load} />
+  if (!household) {
+    return (
+      <Onboarding
+        onDone={(role) => {
+          setSetup(role)
+          load()
+        }}
+      />
+    )
+  }
+  if (setup) {
+    return (
+      <Setup
+        household={household}
+        role={setup}
+        onChange={load}
+        onDone={() => {
+          markSetupSeen(localStorage, userId)
+          setSetup(null)
+        }}
+      />
+    )
+  }
   if (pendingJoinCode()) return <AlreadyMember household={household} onDone={load} />
   return <HouseholdApp household={household} userId={userId} reload={load} />
 }

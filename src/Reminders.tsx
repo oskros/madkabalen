@@ -14,13 +14,13 @@ const ROWS: { kind: ReminderKind; title: string; info: string }[] = [
   { kind: 'list', title: 'Nye varer', info: 'Når andre tilføjer til fælles lister.' },
 ]
 
-const NOTES: Partial<Record<PushState, string>> = {
+export const PUSH_NOTES: Partial<Record<PushState, string>> = {
   install: 'Føj til hjemmeskærm for at få påmindelser.',
   unsupported: 'Browseren kan ikke vise påmindelser.',
   blocked: 'Påmindelser er slået fra i browseren.',
 }
 
-const unblockHint = () => (isIphone() ? 'Åbn Indstillinger › Notifikationer › Madkabalen, og slå dem til.' : 'Tryk på ikonet ved adressen, og tillad notifikationer.')
+export const unblockHint = () => (isIphone() ? 'Åbn Indstillinger › Notifikationer › Madkabalen, og slå dem til.' : 'Tryk på ikonet ved adressen, og tillad notifikationer.')
 
 export function Reminders() {
   const [state, setState] = useState<PushState | null>(null)
@@ -61,7 +61,7 @@ export function Reminders() {
 
   if (state === null) return null
   const on = state === 'on'
-  const note = NOTES[state]
+  const note = PUSH_NOTES[state]
   return (
     <>
       <div className="group">
