@@ -1,0 +1,214 @@
+export const MOCK_URL = 'https://visual-mock.supabase.co'
+export const MOCK_KEY = 'sb_publishable_visual_mock'
+export const STORAGE_KEY = 'sb-visual-mock-auth-token'
+
+/** Wednesday of ISO week 50, before dinner, so Monday and Tuesday are waiting for a rating. */
+export const NOW = new Date('2026-12-09T15:00:00Z')
+const LATER = '2027-12-09T15:00:00Z'
+
+export const USER = {
+  id: '00000000-0000-4000-8000-000000000001',
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'visual@example.test',
+  app_metadata: { provider: 'google' },
+  user_metadata: { full_name: 'Anna Visuel' },
+  created_at: '2026-10-01T10:00:00Z',
+}
+
+const b64 = (v: unknown) => btoa(JSON.stringify(v)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_')
+const exp = Math.floor(Date.parse(LATER) / 1000)
+const ACCESS_TOKEN = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: USER.id, role: 'authenticated', aud: 'authenticated', exp })}.visual`
+
+export const SESSION = { access_token: ACCESS_TOKEN, token_type: 'bearer', expires_in: 31536000, expires_at: exp, refresh_token: 'visual-refresh', user: USER }
+
+type Row = Record<string, unknown>
+export type Rpc = Row | Row[] | string | number | boolean | null | ((args: Row, tables: Record<string, Row[]>) => unknown)
+export type World = { signedIn: boolean; session: typeof SESSION; tables: Record<string, Row[]>; rpc: Record<string, Rpc>; image: (path: string) => string }
+
+const HOUSEHOLD = {
+  id: 'h-visual', name: 'Familien Visuel', servings: 4, adults: 2, child_ages: [6, 9], avoid_groups: [], avoid: ['koriander'], allergies: [],
+  source_weights: {}, invite_code: 'KAB123', invite_expires_at: LATER, llm_enabled: true, frozen_fish: false, dinner_time: '17:30:00',
+  max_minutes: 45, store_order: null,
+}
+
+const recipe = (id: string, name: string, over: Row = {}): Row => ({
+  id, name, source_url: `https://www.valdemarsro.dk/${id}/`, active_minutes: 25, passive_minutes: null, tags: [], dish_type: [],
+  needs_side: false, is_vegetarian: false, is_vegan: false, is_pescetarian: false, main_protein: null, proteins: [], heroes: [],
+  season_hits: [], rating: null, meal_type: 'main', pre_prep_minutes: null, hidden: false, hidden_reason: null, pairing: null, off_season: null,
+  image_url: `https://img.visual.test/${id}.svg`, ...over,
+})
+
+const RECIPES: Row[] = [
+  recipe('laks-citron', 'Ovnbagt laks med citron og dild', { active_minutes: 20, passive_minutes: 15, proteins: ['laks'], heroes: ['laks', 'dild'], main_protein: 'fish', is_pescetarian: true, needs_side: true, rating: 4 }),
+  recipe('boller-karry', 'Boller i karry', { active_minutes: 40, proteins: ['hakket svinekød'], heroes: ['karry'], main_protein: 'pork', needs_side: true, source_url: 'https://www.arla.dk/opskrifter/boller-i-karry/' }),
+  recipe('kylling-rodfrugter', 'Kyllingelår med rodfrugter', { active_minutes: 15, passive_minutes: 45, proteins: ['kyllingelår'], heroes: ['kylling', 'pastinak'], main_protein: 'poultry', season_hits: ['pastinak'] }),
+  recipe('linsedal', 'Rød linsedal med kokosmælk', { active_minutes: 30, is_vegetarian: true, is_vegan: true, main_protein: 'plant', heroes: ['linser'], rating: 5 }),
+  recipe('lasagne', 'Lasagne med oksekød og spinat', { active_minutes: 45, passive_minutes: 40, proteins: ['hakket oksekød'], heroes: ['oksekød'], main_protein: 'red_meat', needs_side: true, pre_prep_minutes: 30 }),
+  recipe('porretaerte', 'Porretærte med gedeost', { active_minutes: 25, passive_minutes: 35, is_vegetarian: true, main_protein: 'plant', heroes: ['porre'], needs_side: true }),
+  recipe('torsk-fad', 'Torsk i fad med spinat', { active_minutes: 20, passive_minutes: 20, proteins: ['torsk'], heroes: ['torsk'], main_protein: 'fish', is_pescetarian: true, needs_side: true }),
+  recipe('chili-sin-carne', 'Chili sin carne', { active_minutes: 35, is_vegetarian: true, is_vegan: true, main_protein: 'plant', heroes: ['bønner'], source_dead: true }),
+  recipe('frikadeller', 'Frikadeller med kartofler og brun sovs', { active_minutes: 50, proteins: ['hakket svinekød'], heroes: ['svinekød'], main_protein: 'pork', rating: 3 }),
+  recipe('groen-salat', 'Grøn salat med æble', { meal_type: 'side', active_minutes: 10, is_vegetarian: true, is_vegan: true }),
+  recipe('ris', 'Kogte ris', { meal_type: 'side', active_minutes: 5, passive_minutes: 15, is_vegetarian: true, is_vegan: true, image_url: null }),
+  recipe('bagte-kartofler', 'Bagte kartofler med rosmarin', { meal_type: 'side', active_minutes: 10, passive_minutes: 40, is_vegetarian: true, is_vegan: true }),
+  recipe('pastasalat', 'Pastasalat med pesto', { meal_type: 'side', active_minutes: 15, is_vegetarian: true }),
+]
+
+const DETAIL = {
+  servings: '4', prep_minutes: 15, cook_minutes: 10,
+  ingredients: [
+    { item: '600 g laksefilet', group: 'Laks' }, { item: '1 økologisk citron', group: 'Laks' }, { item: '1 bundt dild', group: 'Laks' },
+    { item: '2 spsk olivenolie', group: 'Laks' }, { item: 'salt og peber', group: 'Laks' },
+    { item: '2 dl creme fraiche', group: 'Dressing' }, { item: '1 fed hvidløg', group: 'Dressing' },
+  ],
+  instructions: [
+    'Tænd ovnen på 200 grader.',
+    'Læg laksen i et ovnfast fad, dryp med olie og krydr med salt og peber.',
+    'Skær citronen i skiver og læg dem over laksen sammen med det meste af dillen.',
+    'Bag laksen i 15 minutter, til den netop er gennemstegt.',
+    'Rør creme fraiche med revet hvidløg og resten af dillen.',
+  ],
+  step_groups: ['Laks', 'Laks', 'Laks', 'Laks', 'Dressing'],
+}
+
+const slot = (plan_id: string, date: string, main_id: string | null, side_id: string | null = null, locked = false): Row => ({ plan_id, date, main_id, side_id, locked })
+
+const SLOTS: Row[] = [
+  slot('p-uge49', '2026-11-30', 'frikadeller'),
+  slot('p-uge49', '2026-12-01', 'linsedal', 'ris'),
+  slot('p-uge49', '2026-12-02', 'torsk-fad', 'bagte-kartofler'),
+  slot('p-uge49', '2026-12-03', 'chili-sin-carne'),
+  slot('p-uge50', '2026-12-07', 'laks-citron', 'groen-salat', true),
+  slot('p-uge50', '2026-12-08', 'boller-karry', 'ris'),
+  slot('p-uge50', '2026-12-09', 'kylling-rodfrugter'),
+  slot('p-uge50', '2026-12-10', 'linsedal'),
+  slot('p-uge50', '2026-12-11', 'lasagne', 'groen-salat'),
+  slot('p-uge51', '2026-12-14', 'porretaerte', 'pastasalat'),
+  slot('p-uge51', '2026-12-15', 'torsk-fad', 'bagte-kartofler', true),
+  slot('p-uge51', '2026-12-16', 'chili-sin-carne'),
+  slot('p-uge51', '2026-12-17', 'frikadeller'),
+]
+
+const PLANS: Row[] = [
+  { id: 'p-uge49', status: 'locked', settings: { vegDays: 1, veganDays: 0, pescDays: 0, avoid: [], include: [] }, freezer: [], created_at: '2026-11-25T18:00:00Z' },
+  { id: 'p-uge50', status: 'locked', settings: { vegDays: 1, veganDays: 0, pescDays: 1, avoid: [], include: [], limits: { '2026-12-08': 45 } }, freezer: [], created_at: '2026-12-03T18:00:00Z' },
+  { id: 'p-uge51', status: 'draft', settings: { vegDays: 1, veganDays: 1, pescDays: 0, avoid: [], include: ['porre'], limits: { '2026-12-14': 30 } }, freezer: [], created_at: '2026-12-08T18:00:00Z' },
+]
+
+const LISTS: Row[] = [
+  { id: 'l-indkob', name: 'Indkøb', kind: 'dagligvarer', group_by: 'varegruppe', position: 0, is_default: true, private: false, created_by: USER.id, deleted_at: null },
+  { id: 'l-byg', name: 'Byggemarked', kind: 'byggemarked', group_by: 'ingen', position: 1, is_default: false, private: false, created_by: USER.id, deleted_at: null },
+  { id: 'l-jul', name: 'Juleaften', kind: 'fest', group_by: 'ingen', position: 2, is_default: false, private: true, created_by: USER.id, deleted_at: null },
+]
+
+let itemNo = 0
+const item = (list_id: string, name: string, category: string, over: Row = {}): Row => ({
+  id: `i-${++itemNo}`, list_id, name, qty: null, unit: null, amount_text: null, note: null, key: name.toLowerCase(), category, position: itemNo,
+  checked_at: null, checked_by: null, added_by: USER.id, created_at: '2026-12-08T09:00:00Z', plan_id: null, plan_date: null, recipe_id: null,
+  cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null, ...over,
+})
+
+const ITEMS: Row[] = [
+  item('l-indkob', 'Mælk', 'dairy', { qty: 2, unit: 'l' }),
+  item('l-indkob', 'Rugbrød', 'bread'),
+  item('l-indkob', 'Æbler', 'fruit', { qty: 6, unit: 'stk' }),
+  item('l-indkob', 'Gulerødder', 'vegetable', { qty: 1, unit: 'kg' }),
+  item('l-indkob', 'Havregryn', 'grain'),
+  item('l-indkob', 'Opvasketabs', 'household'),
+  item('l-indkob', 'Smør', 'dairy', { checked_at: '2026-12-09T08:00:00Z', checked_by: USER.id }),
+  item('l-indkob', 'Bananer', 'fruit', { checked_at: '2026-12-09T08:01:00Z', checked_by: USER.id }),
+  item('l-byg', 'Skruer 4x40', 'tools', { qty: 1, unit: 'pakke' }),
+  item('l-byg', 'Malertape', 'tools'),
+  item('l-byg', 'Pensel', 'tools', { note: 'Bred, til vægge' }),
+]
+
+const GROCERY: Record<string, [string, string, string][]> = {
+  'laks-citron': [['600 g laksefilet', 'laks', 'fish'], ['1 citron', 'citron', 'fruit'], ['1 bundt dild', 'dild', 'vegetable']],
+  'boller-karry': [['500 g hakket svinekød', 'hakket svinekød', 'meat'], ['1 løg', 'løg', 'vegetable'], ['2 spsk karry', 'karry', 'spice']],
+  'kylling-rodfrugter': [['8 kyllingelår', 'kyllingelår', 'meat'], ['500 g pastinak', 'pastinak', 'vegetable']],
+  linsedal: [['250 g røde linser', 'røde linser', 'legume'], ['1 dåse kokosmælk', 'kokosmælk', 'preserved']],
+  lasagne: [['500 g hakket oksekød', 'hakket oksekød', 'meat'], ['250 g lasagneplader', 'lasagneplader', 'grain'], ['200 g spinat', 'spinat', 'vegetable']],
+  'groen-salat': [['1 hjertesalat', 'hjertesalat', 'vegetable'], ['2 æbler', 'æble', 'fruit']],
+  ris: [['300 g ris', 'ris', 'grain']],
+}
+
+function groceryItems(args: Row, tables: Record<string, Row[]>): Row[] {
+  const ids = new Set(tables.plan_slots.filter((s) => s.plan_id === args.p_plan_id).flatMap((s) => [s.main_id, s.side_id]))
+  return Object.entries(GROCERY).filter(([id]) => ids.has(id)).flatMap(([recipe_id, lines]) => lines.map(([raw, name, category], i) => ({
+    recipe_id, ingredient_index: i, raw, name, category, parsed_item: name, parsed_quantity: null, parsed_unit: null, quantity_basis: null,
+    recipe_servings: '4', shop: null, buy: null,
+  })))
+}
+
+const cards = (args: Row) => {
+  const ids = new Set(args.p_ids as string[])
+  return RECIPES.filter((r) => ids.has(r.id as string))
+}
+
+const browse = (args: Row) => {
+  const q = String(args.p_query ?? '').toLowerCase()
+  const hits = RECIPES.filter((r) => (args.p_meal_type ? r.meal_type === args.p_meal_type : true) && String(r.name).toLowerCase().includes(q))
+  return hits.map((r) => ({ ...r, total: hits.length }))
+}
+
+const PALETTE = ['#c9773b', '#5d8a4a', '#b9a04a', '#7a4f8f', '#3e7d8f', '#a8473f']
+
+/** A recipe photo stand-in: a fixed two-tone picture per recipe, so the photo layout is shot without fetching anything. */
+function image(path: string): string {
+  const n = [...path].reduce((a, c) => a + c.charCodeAt(0), 0)
+  const [a, b] = [PALETTE[n % PALETTE.length], PALETTE[(n + 2) % PALETTE.length]]
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 12 8"><rect width="12" height="8" fill="${a}"/><circle cx="7" cy="4" r="3" fill="${b}"/></svg>`
+}
+
+export type WorldKind = 'full' | 'empty' | 'setup' | 'signedOut'
+
+export function makeWorld(kind: WorldKind = 'full'): World {
+  const empty = kind === 'empty'
+  const tables: Record<string, Row[]> = {
+    households: [HOUSEHOLD],
+    person_prefs: [{ user_id: USER.id, onboarded_at: kind === 'setup' ? null : '2026-10-01T10:00:00Z', chat_off: false, chat_fresh_from: null }],
+    plans: empty ? [] : PLANS,
+    plan_slots: empty ? [] : SLOTS,
+    recipes: RECIPES.map((r) => ({ ...r, ...DETAIL, name: r.name, id: r.id })),
+    shopping_lists: empty ? [LISTS[0]] : LISTS,
+    list_items: empty ? [] : ITEMS,
+    household_item_categories: [],
+    user_item_categories: [],
+    rating_prompt_skips: [],
+    rating_prompt_seen: [],
+    recipe_ratings: [],
+    household_hidden_recipes: [],
+    chat_messages: [],
+    push_prefs: [],
+    push_subscriptions: [],
+    shop_facts: [],
+  }
+  const rpc: Record<string, Rpc> = {
+    household_people: [
+      { user_id: USER.id, name: 'Anna Visuel', joined_at: '2026-10-01T10:00:00Z', is_me: true, is_creator: true },
+      { user_id: '00000000-0000-4000-8000-000000000002', name: 'Bo Visuel', joined_at: '2026-10-02T10:00:00Z', is_me: false, is_creator: false },
+    ],
+    ensure_default_list: 'l-indkob',
+    recipe_cards: cards,
+    trashed_plans: empty ? [] : [{ id: 'p-trash', deleted_at: '2026-12-06T12:00:00Z', status: 'draft', first: '2026-11-23', last: '2026-11-27', dinners: 5 }],
+    grocery_items: groceryItems,
+    plan_candidates: RECIPES,
+    browse_recipes: browse,
+    recipe_sources: [{ host: 'valdemarsro.dk', recipes: 812 }, { host: 'arla.dk', recipes: 640 }, { host: 'dr.dk', recipes: 233 }],
+    household_recipe_ratings: [{ recipe_id: 'laks-citron', meal_type: 'main', rating: 4, updated_at: '2026-11-20T19:00:00Z' }],
+    in_season_now: [{ month: 12, name: 'grønkål', fresh: true, category: 'vegetable' }, { month: 12, name: 'pastinak', fresh: true, category: 'vegetable' }, { month: 12, name: 'rødkål', fresh: true, category: 'vegetable' }],
+    include_suggestions: [{ name: 'porre', in_season: true }, { name: 'grønkål', in_season: true }, { name: 'laks', in_season: false }],
+    pairing_condiments: [],
+    is_admin: false,
+    recipe_ratings_for: [],
+    my_llm_budget: [{ spent_micro_usd: 20000, budget_micro_usd: 200000 }],
+    ingredient_catalog: [],
+    ingredient_catalog_version: 'visual-1',
+    shop_catalog: [],
+    ingredient_search: [],
+    avoid_hits: [],
+    mark_list_seen: null,
+  }
+  return { signedIn: kind !== 'signedOut', session: SESSION, tables, rpc, image }
+}
