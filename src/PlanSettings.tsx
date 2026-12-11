@@ -20,7 +20,7 @@ export function settingsSummary(settings: PlanSettings): string {
   return [
     ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
     ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
-    ...(settings.sides === 'always' ? ['tilbehør hver dag'] : []),
+    ...(settings.sides === 'always' ? ['altid tilbehør'] : []),
   ].join(', ')
 }
 

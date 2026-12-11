@@ -10,6 +10,6 @@ describe('settingsSummary', () => {
     expect(settingsSummary({ ...base, sides: 'needed', vegDays: 1 })).not.toContain('tilbehør')
   })
   it('names sides only when chosen for every day', () => {
-    expect(settingsSummary({ ...base, sides: 'always' })).toBe('tilbehør hver dag')
+    expect(settingsSummary({ ...base, sides: 'always' })).toBe('altid tilbehør')
   })
 })
