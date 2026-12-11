@@ -1,11 +1,8 @@
 /* Madplan tab: plans grouped by date */
-.madplan-head .page-head-row { gap: 12px; }
-.madplan-head .page-title { flex: 0 1 auto; }
 
 .plan-group { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
 .plan-group:first-of-type { border-top: 0; }
 .madplan-head + .plan-group { margin-top: 0; padding-top: 4px; }
-@media (max-width: 759px) { :root .app:has(.madplan-head.list-head) .bell { top: calc(env(safe-area-inset-top) + 20px); } }
 .plan-status {
   display: inline-flex; align-items: center; gap: 4px; padding: 0 9px; border-radius: var(--radius-pill); font-size: var(--fs-tag); font-weight: var(--fw-tag);
   border: 1px dashed color-mix(in srgb, var(--now) 60%, transparent); background: var(--now-soft); color: var(--now);

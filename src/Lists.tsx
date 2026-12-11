@@ -190,14 +190,16 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
     <>
       {list ? (
         <PageHeader
-          className={`lists-head list-head ${tone}`}
+          className={`lists-head ${tone}`}
+          compact
+          truncate
           back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }}
           lead={<span className="list-tile" aria-hidden><KindIcon kind={kind} /></span>}
           title={list.name}
           sub={statusSub}
         />
       ) : view.kind === 'missing' ? (
-        <PageHeader className="lists-head list-head" back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }} title="Lister" />
+        <PageHeader className="lists-head" compact truncate back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }} title="Lister" />
       ) : (
         <PageHeader
           className="lists-head"

@@ -13,10 +13,11 @@ import { COMMENT_MAX } from './reviewRules'
 import { failed, openNote, pickStars, QUICK_START, retry, saveNote, stored, syncReview, undo, type QuickRate, type Review, type ReviewWriter } from './quickRate'
 import { count } from './text'
 import type { Recipe } from './types'
+import './bell.css'
 
 export function BellButton({ count, onClick }: { count: number; onClick: () => void }) {
   return (
-    <button className="icon-btn bell" onClick={onClick} aria-label={count ? `Notifikationer, ${count} nye` : 'Notifikationer'}>
+    <button className="bell" onClick={onClick} aria-label={count ? `Notifikationer, ${count} nye` : 'Notifikationer'}>
       <Bell />
       {count > 0 && <span className="dot" aria-hidden>{count > 9 ? '9+' : count}</span>}
     </button>
