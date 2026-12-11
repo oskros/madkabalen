@@ -103,6 +103,8 @@
   --t-fast: 120ms ease-out;
   --t-move: 220ms cubic-bezier(.2, .8, .2, 1);
   --t-layer: 280ms cubic-bezier(.2, .8, .2, 1);
+  --t-unfold-time: 320ms;
+  --t-unfold: var(--t-unfold-time) cubic-bezier(.37, 0, .63, 1);
   --press: scale(0.97);
 
   color-scheme: light;
