@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
 import { clampDiet } from '../supabase/functions/_shared/diet'
@@ -13,6 +13,49 @@ import { dateLabel, dayHeading, rangeLabel } from './dates'
 import { DateStrip } from './DateStrip'
 import { isPickable, dateStrip, dinnersText, stripRange, type DateChoice } from './plans'
 import { displayName } from './recipeText'
+
+const TOGGLE_GAP = 12
+const UNFOLD_GIVE_UP_MS = 1000
+
+function useUnfold(panelRef: RefObject<HTMLDivElement | null>, open: boolean) {
+  const first = useRef(true)
+  useLayoutEffect(() => {
+    if (first.current) { first.current = false; return }
+    const panel = panelRef.current
+    const sheet = panel?.closest<HTMLElement>('.sheet')
+    const scroll = panel?.closest<HTMLElement>('.sheet-scroll')
+    const toggle = panel?.previousElementSibling
+    if (!panel || !sheet || !scroll || !toggle) return
+    const full = panel.firstElementChild?.scrollHeight ?? 0
+    const from = panel.getBoundingClientRect().height
+    const to = open ? full : 0
+    const toggleTop = toggle.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - TOGGLE_GAP
+    if (Math.abs(to - from) < 0.5) {
+      sheet.style.height = ''
+      if (open) scroll.scrollTop = Math.max(scroll.scrollTop, Math.min(toggleTop, scroll.scrollHeight - scroll.clientHeight))
+      return
+    }
+    const sheetFrom = sheet.getBoundingClientRect().height
+    const chrome = sheetFrom - scroll.clientHeight
+    const contentTo = scroll.scrollHeight + to - from
+    const sheetTo = Math.min(parseFloat(getComputedStyle(sheet).maxHeight) || Infinity, contentTo + chrome)
+    const scrollFrom = scroll.scrollTop
+    const scrollMaxTo = Math.max(0, contentTo + chrome - sheetTo)
+    const scrollTo = open ? Math.max(scrollFrom, Math.min(toggleTop, scrollMaxTo)) : Math.min(scrollFrom, scrollMaxTo)
+    sheet.style.height = `${sheetFrom}px`
+    const started = performance.now()
+    let frame = 0
+    const step = (now: number) => {
+      const q = Math.min(1, Math.max(0, (panel.getBoundingClientRect().height - from) / (to - from)))
+      const done = q > 0.999 || now - started > UNFOLD_GIVE_UP_MS
+      sheet.style.height = done ? '' : `${sheetFrom + q * (sheetTo - sheetFrom)}px`
+      scroll.scrollTop = done ? scrollTo : scrollFrom + q * (scrollTo - scrollFrom)
+      if (!done) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [open])
+}
 
 export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   plans: Plan[]
@@ -29,6 +72,8 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   const [settings, setSettings] = useState<PlanSettings>(DEFAULT_PLAN_SETTINGS)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const panelId = useId()
+  const panelRef = useRef<HTMLDivElement>(null)
+  useUnfold(panelRef, settingsOpen)
   const [tapped, setTapped] = useState<Record<string, DayLimit>>({})
   const limitOf = (date: string): DayLimit => (date in tapped ? tapped[date] : household.max_minutes ?? null)
   const evenings = useRef(picked.size)
@@ -97,7 +142,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
         <span className="summary-text">Konfigurér madplan <span className="hint">{[settingsSummary(sized), limitsText(sized.limits ?? {}, dates)].filter(Boolean).join(' · ')}</span></span>
         <Down />
       </button>
-      <div id={panelId} className={`create-plan-panel${settingsOpen ? ' open' : ''}`} inert={!settingsOpen}>
+      <div ref={panelRef} id={panelId} className={`create-plan-panel${settingsOpen ? ' open' : ''}`} inert={!settingsOpen}>
         <div>
           <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />
         </div>
