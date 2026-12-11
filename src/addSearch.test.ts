@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { formatAmount } from './text'
-import { addedCount, amountVariants, boughtWith, fold, historyFor, matches, rank, related, shownOf, summarise, tapped, tier, typedHit, typeText, type Hit, type Past, type Shown } from './addSearch'
+import { addedCount, amountVariants, boughtWith, exactHit, fold, historyFor, matches, rank, related, shownOf, summarise, tapped, tier, typedHit, typeText, type Hit, type Past, type Shown } from './addSearch'
 
 let n = 0
 function past(over: Partial<Past>): Past {
@@ -179,5 +179,27 @@ describe('frozen results', () => {
   })
   it('counts what this visit added and is still on the list', () => {
     expect(addedCount(new Set(['a', 'b', 'c']), new Set(['a', 'c', 'x']))).toBe(2)
+  })
+})
+
+describe('exactHit', () => {
+  const typed = (name: string, qty: number | null = null) => ({ text: name, name, qty, unit: null })
+  const shop = [{ name: 'bleer', category: 'personal', uses: 50, aliases: ['bleer str 4'] }]
+  it('finds the catalogue row that is the typed text, so bleer shows once', () => {
+    const { hits } = matches('bleer', [], [], false, 8, shop)
+    expect(exactHit(typed('bleer'), hits)?.key).toBe('bleer')
+  })
+  it('ignores case and spacing', () => {
+    expect(exactHit(typed(' Bleer '), [typedHit(typed('bleer'))])).not.toBeNull()
+  })
+  it('keeps the typed row for anything else', () => {
+    expect(exactHit(typed('bleer str 4'), matches('bleer str 4', [], [], false, 8, shop).hits)).toBeNull()
+    expect(exactHit(typed('blee'), matches('blee', [], [], false, 8, shop).hits)).toBeNull()
+  })
+  it('skips amount rows, which add a different line', () => {
+    const known = summarise([past({ name: 'Bleer', key: 'bleer', qty: 2, unit: 'pk' })])
+    const hits = matches('bleer', known, [], false).hits.filter((h) => h.qty !== null)
+    expect(hits.length).toBeGreaterThan(0)
+    expect(exactHit(typed('bleer'), hits)).toBeNull()
   })
 })

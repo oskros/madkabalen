@@ -227,6 +227,9 @@ export const shownOf = (f: Field, live: Shown): Shown => f.held ?? live
 export const TYPED_ID = 'typed'
 export const typedHit = (t: Typed): Hit => ({ id: TYPED_ID, key: fold(t.name), name: t.name, category: 'other', qty: t.qty, unit: t.unit })
 
+/** The suggestion that is the typed text itself. */
+export const exactHit = (t: Typed, hits: Hit[]): Hit | null => hits.find((h) => h.qty === null && fold(h.name) === fold(t.name)) ?? null
+
 export const addedCount = (mine: ReadonlySet<string>, open: ReadonlySet<string>) => [...mine].filter((id) => open.has(id)).length
 
 export function related(best: Known, known: Known[], catalog: Entry[], past: Past[], exclude: Set<string>, max = 5): Hit[] {
