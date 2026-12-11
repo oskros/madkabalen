@@ -313,7 +313,7 @@ export async function recipeDetail(id: string): Promise<RecipeDetail> {
   const detail = check(
     await supabase
       .from('recipes')
-      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, image_url, pre_prep_minutes, pre_prep_note')
+      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, step_groups, image_url, pre_prep_minutes, pre_prep_note')
       .eq('id', id)
       .single(),
   )

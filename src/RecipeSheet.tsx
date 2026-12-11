@@ -3,7 +3,7 @@ import * as api from './api'
 import type { Household, RecipeDetail } from './api'
 import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
-import { splitSteps } from './steps'
+import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
 import { ChefHat, Clock, External, Phone, Plate, Search, Shuffle, Sprout } from './icons'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
@@ -233,9 +233,14 @@ export function RecipeSheet(props: {
                       </label>
                     )}
                   </div>
-                  <ol className="steps">
-                    {splitSteps((detail.instructions ?? []).map(fixSpelling)).map((step, n) => <li key={n}><span className="step-num">{n + 1}</span><p>{step}</p></li>)}
-                  </ol>
+                  {stepSections((detail.instructions ?? []).map(fixSpelling), detail.step_groups).map((section) => (
+                    <Fragment key={section.start}>
+                      {section.heading && <h4 className="step-group">{sentenceCase(section.heading)}</h4>}
+                      <ol className="steps" start={section.start + 1}>
+                        {section.steps.map((step, i) => <li key={i}><span className="step-num">{section.start + i + 1}</span><p>{step}</p></li>)}
+                      </ol>
+                    </Fragment>
+                  ))}
                   {props.footer}
                 </section>
               )}

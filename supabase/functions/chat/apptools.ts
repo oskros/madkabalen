@@ -327,7 +327,7 @@ export function appTools(env: AppEnv) {
     const id = recipeId(input.id)
     if (!id) return { text: 'Angiv et opskrifts-id.', error: true }
     const r = await must<(RecipeDetailRow & { meal_type: string | null }) | null>(
-      db.from('recipes').select('id, name, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, source_url, meal_type').eq('id', id).maybeSingle(),
+      db.from('recipes').select('id, name, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, step_groups, source_url, meal_type').eq('id', id).maybeSingle(),
     )
     if (!r) return { text: 'Opskriften findes ikke.', error: true }
     if (!lookup(id) && await showable(id)) {
