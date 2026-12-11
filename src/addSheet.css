@@ -14,7 +14,7 @@
 @media (min-width: 1024px) { .add-fab { bottom: 32px; } }
 @media (max-width: 759px) {
   .add-fab { bottom: calc(var(--bar-h) + var(--card-gap)); }
-  .add-fab.raised { transform: translateY(-72px); }
+  .add-fab.raised { transform: translateY(calc(-1 * var(--fab-raise))); }
 }
 
 .add-sheet {
@@ -114,4 +114,4 @@
   .add-row.pop-in .add-x { animation-duration: 1ms; animation-delay: 900ms; }
 }
 .app:has(.add-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 92px + 52px + 24px); }
-@media (max-width: 759px) { .app:has(.add-fab) { padding-bottom: calc(var(--bar-h) + var(--card-gap) + 52px + 24px); } }
+@media (max-width: 759px) { .app:has(.add-fab) { --fab-raise: 72px; padding-bottom: calc(var(--bar-h) + var(--card-gap) + 52px + 24px + var(--fab-raise)); } }
