@@ -274,7 +274,10 @@ textarea { min-height: 96px; resize: vertical; }
 }
 @media (max-width: 420px) { .bar { padding-inline: 12px; } }
 @media (max-width: 360px) { .bar { padding-inline: 6px; } .tab { padding-inline: 0; } .tab-label { letter-spacing: -0.02em; } }
-@media (max-width: 379px) { .tabs > a.tab:first-of-type .tab-label { align-self: flex-start; } .tabs > a.tab:last-of-type .tab-label { align-self: flex-end; } }
+@media (max-width: 759px) {
+  .tabs > a.tab:last-of-type .tab-label { font-size: var(--fs-tab-end); }
+  .tabs:has(.sous-tab) > a.tab:last-of-type .tab-label { font-size: var(--fs-tab-end-sous); }
+}
 @media (hover: hover) { .sous-tab:hover .sous-disc { background: color-mix(in srgb, var(--fab-now) 88%, var(--bar-hover)); } }
 
 @media (min-width: 1024px) {
