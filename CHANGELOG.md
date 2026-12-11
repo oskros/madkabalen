@@ -20,6 +20,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - I Filtre ruller Skal indeholde op, og forslagene når ned til knapperne over tastaturet.
 - Søgefelterne til ingredienser og Tilføj viser ikke længere Chromes bjælke med kode, kort og adresse.
 - Søgning efter ingredienser starter med lille bogstav.
+- Klokken ser ens ud på alle faner.
 
 ## 0.18.0 - 2026-12-11
 
