@@ -43,6 +43,3 @@
 }
 .news-pill:hover { background: color-mix(in srgb, var(--beet) 18%, var(--beet-soft)); }
 
-@media (min-width: 760px) {
-  .sheet.news-sheet { width: min(40rem, calc(100vw - 48px)); max-width: none; }
-}

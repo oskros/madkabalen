@@ -153,7 +153,7 @@ export function RecipeSheet(props: {
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   return (
-    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet">
+    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl">
       {props.header}
       <div className="recipe-main">
         {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={link && { host, href: recipe.source_dead ? null : link.href }} />}

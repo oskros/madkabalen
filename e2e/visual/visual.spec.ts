@@ -232,6 +232,20 @@ const SCREENS: Screen[] = [
       await expect(page.locator('.add-drop .add-row').first()).toBeVisible()
     },
   },
+  {
+    name: 'settings-leave-confirm', hash: '#indstillinger/appen',
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: 'Forlad familien' }).click()
+      await expect(page.locator('form.row-confirm')).toBeVisible()
+    },
+  },
+  {
+    name: 'settings-remove-confirm', hash: '#indstillinger/familie',
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: 'Fjern', exact: true }).click()
+      await expect(page.locator('.row-confirm')).toBeVisible()
+    },
+  },
   { name: 'hover-btn', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.draft-actions .btn:not(.primary)') },
   { name: 'hover-btn-primary', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.draft-actions .btn.primary') },
   { name: 'press-btn', hash: '#madplan/p-uge51', pose: ({ page }) => press(page, '.draft-actions .btn:not(.primary)') },

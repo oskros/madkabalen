@@ -7,9 +7,9 @@ export const Star = ({ on }: { on: boolean }) => (
   </svg>
 )
 
-export function StarRating({ value, onChange, label }: { value: number | null | undefined; onChange: (n: number | null) => void; label: string }) {
+export function StarRating({ value, onChange, label, size, showEffect = true }: { value: number | null | undefined; onChange: (n: number | null) => void; label: string; size?: 'l'; showEffect?: boolean }) {
   return (
-    <div className="star-rating">
+    <div className={size === 'l' ? 'star-rating large' : 'star-rating'}>
       <div className="stars" role="radiogroup" aria-label={label}>
         {[1, 2, 3, 4, 5].map((n) => (
           <button
@@ -25,7 +25,7 @@ export function StarRating({ value, onChange, label }: { value: number | null | 
           </button>
         ))}
       </div>
-      <span className="star-effect">{value ? 'Tryk igen for at fjerne' : 'Tryk på en stjerne'}</span>
+      {showEffect && <span className="star-effect">{value ? 'Tryk igen for at fjerne' : 'Tryk på en stjerne'}</span>}
     </div>
   )
 }

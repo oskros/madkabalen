@@ -1016,7 +1016,7 @@ function DayMenu({ day, date, recipe, anchor, onClose, children }: { day: number
     }
   }, [day])
   return (
-    <Sheet onClose={onClose} label={`Mere for ${shortDate(date)}`} className="pop day-menu" style={anchor}>
+    <Sheet onClose={onClose} label={`Mere for ${shortDate(date)}`} className="day-menu" pop popWidth="23rem" popBare style={anchor}>
       <div ref={list} tabIndex={-1} className="day-menu-list">
         <div className="menu-head">
           <div className="menu-kicker"><span>{dayHeading(date)}</span>{recipe && <CategoryBadge recipe={recipe} />}</div>

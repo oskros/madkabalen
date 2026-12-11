@@ -13,7 +13,7 @@ import { useKeyboardFit } from './useKeyboardFit'
 
 const LEAVE_MS = 160
 
-export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false }: {
+export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, inline = false }: {
   label: string
   searchLabel?: string
   selected: string[]
@@ -23,6 +23,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   umbrellas?: boolean
   fitKeyboard?: boolean
   exclude?: boolean
+  inline?: boolean
 }) {
   const nameOf = umbrellas ? umbrellaLabel : capitalise
   const [text, setTyped] = useState('')
@@ -133,7 +134,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   }
 
   return (
-    <div className="isearch" ref={root}>
+    <div className={inline ? 'isearch inline' : 'isearch'} ref={root}>
       {selected.length > 0 && (
         <div className={`isearch-chips${exclude ? ' exclude' : ''}`} role="list" aria-label={label} style={{ '--leave': `${LEAVE_MS}ms` } as CSSProperties}>
           {selected.map((v) => (

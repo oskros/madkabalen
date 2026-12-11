@@ -107,7 +107,7 @@ export function useMyReview(recipeId: string, rows: ReviewRow[] | null, reload: 
 }
 
 /** Stars and text for a new review, or for editing your own. Without its own Send button the sheet around it sends. */
-export function Composer({ review, label, sendButton = true }: { review: MyReviewState; label: string; sendButton?: boolean }) {
+export function Composer({ review, label, sendButton = true, starSize }: { review: MyReviewState; label: string; sendButton?: boolean; starSize?: 'l' }) {
   const { picked, mode, mine, busy, failed, ready } = review
   const editing = mode === 'edit'
   const note = editing && mine ? editNote(mine, new Date()) : null
@@ -116,7 +116,7 @@ export function Composer({ review, label, sendButton = true }: { review: MyRevie
       e.preventDefault()
       if (ready && !busy) review.send()
     }}>
-      <StarRating value={picked.rating} onChange={(rating) => review.pick({ rating })} label={label} />
+      <StarRating value={picked.rating} onChange={(rating) => review.pick({ rating })} label={label} size={starSize} showEffect={false} />
       <textarea
         className="text-input composer-text"
         value={picked.comment}
@@ -205,10 +205,10 @@ export function BoardItem({ row, now, recipeId, admin, reload }: { row: ReviewRo
 }
 
 /** Your own review: the composer until posted, then a locked card with Rediger and Slet. */
-export function MyReview({ review, label, canCompose = true, sendButton }: { review: MyReviewState; label: string; canCompose?: boolean; sendButton?: boolean }) {
+export function MyReview({ review, label, canCompose = true, sendButton, starSize }: { review: MyReviewState; label: string; canCompose?: boolean; sendButton?: boolean; starSize?: 'l' }) {
   const { mine, mode, busy, failed } = review
   if (mode === 'compose' || mode === 'edit') {
-    return canCompose || mode === 'edit' ? <Composer review={review} label={label} sendButton={sendButton} /> : null
+    return canCompose || mode === 'edit' ? <Composer review={review} label={label} sendButton={sendButton} starSize={starSize} /> : null
   }
   if (!mine) return null
   const now = new Date()

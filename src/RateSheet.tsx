@@ -57,7 +57,7 @@ function RateDish({ recipe, side, rows, reload, review, onAll }: DishReview & {
       <div className="rate-body">
         {side && <span className="rate-kind">Tilbehør</span>}
         <span className="rate-name">{name}</span>
-        {rows && <MyReview review={review} label={`Bedøm ${name}`} sendButton={false} />}
+        {rows && <MyReview review={review} label={`Bedøm ${name}`} sendButton={false} starSize="l" />}
         {review.mine && others.length > 0 && (
           <>
             <ul className="reviews rate-others">
@@ -87,7 +87,7 @@ export function RateSheet({ dinner, onClose, onSkip, onRecipe }: {
   const allPosted = reviews.length === dishes.length && reviews.every((r) => r.mine)
 
   return (
-    <Sheet onClose={onClose} title="Bedøm aftensmaden" className="rate-sheet">
+    <Sheet onClose={onClose} title="Bedøm aftensmaden" className="rate-sheet" size="s">
       <p className="rate-date">{dateLabel(dinner.date)}</p>
       <ul className="rate-dishes">
         {dishes.map((d) => (
