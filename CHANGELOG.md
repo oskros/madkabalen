@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
+
 ## 0.18.0 - 2026-12-11
 
 Appen er flyttet til oskros.github.io/madkabalen, nye familier sættes op trin for trin, og du kan rette mængde og note på en vare.
