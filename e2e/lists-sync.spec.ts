@@ -17,7 +17,7 @@ const title = (page: Page) => page.getByRole('heading', { level: 1 })
 async function addOne(page: Page, line: string, listName = 'Indkøb') {
   const wide = (page.viewportSize()?.width ?? 0) >= 900
   if (wide) {
-    const field = page.getByRole('textbox', { name: `Tilføj til ${listName}` })
+    const field = page.getByRole('combobox', { name: `Tilføj til ${listName}` })
     await field.fill(line)
     await field.press('Enter')
     await field.press('Escape')
@@ -25,8 +25,8 @@ async function addOne(page: Page, line: string, listName = 'Indkøb') {
   }
   await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: `Tilføj til ${listName}` })
-  await sheet.getByRole('textbox', { name: 'Tilføj' }).fill(line)
-  await sheet.getByRole('textbox', { name: 'Tilføj' }).press('Enter')
+  await sheet.getByRole('searchbox', { name: 'Tilføj' }).fill(line)
+  await sheet.getByRole('searchbox', { name: 'Tilføj' }).press('Enter')
   await sheet.getByRole('button', { name: 'Færdig' }).click()
   await expect(sheet).toBeHidden()
 }

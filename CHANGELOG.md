@@ -18,6 +18,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En ny version af appen indlæses først, når du har forladt appen, så skærmen ikke bliver tom midt i en søgning.
 - Går noget galt, viser appen Noget gik galt og Genindlæs i stedet for en tom skærm.
 - I Filtre ruller Skal indeholde op, og forslagene når ned til knapperne over tastaturet.
+- Søgefelterne til ingredienser og Tilføj viser ikke længere Chromes bjælke med kode, kort og adresse.
+- Søgning efter ingredienser starter med lille bogstav.
 
 ## 0.18.0 - 2026-12-11
 

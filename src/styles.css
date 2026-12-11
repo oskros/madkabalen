@@ -242,6 +242,8 @@ textarea { min-height: 96px; resize: vertical; }
 }
 .search svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
 .search input { flex: 1; border: 0; background: none; padding: 12px 0; outline: none; min-width: 0; }
+:is(.add-input, .text-input)[type='search'] { appearance: none; }
+:is(.add-input, .text-input)[type='search']::-webkit-search-cancel-button { appearance: none; }
 .search:focus-within { border-color: var(--ink); }
 .dish-filter { display: flex; gap: 6px; overflow-x: auto; margin: 12px -20px 0; padding: 0 20px 4px; scrollbar-width: none; }
 .dish-filter .chip { --chip-x: 12px; padding-block: 6px; font-size: var(--fs-meta); }

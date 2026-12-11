@@ -235,7 +235,7 @@ test('filters constrain results: kategori, tid, kilde, kost, ingredienser, slags
   await page.getByRole('button', { name: 'Fjern Vegansk' }).click()
 
   await openFilters(page)
-  await filterSheet(page).getByRole('textbox', { name: 'Søg ingrediens, der skal være med' }).fill('lak')
+  await filterSheet(page).getByRole('combobox', { name: 'Søg ingrediens, der skal være med' }).fill('lak')
   const options = filterSheet(page).locator('.add-list .add-hit')
   await expect(options.first()).toBeVisible({ timeout: 10_000 })
   const names = await options.locator('.add-name').allTextContents()

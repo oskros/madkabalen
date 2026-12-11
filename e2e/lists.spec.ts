@@ -17,7 +17,7 @@ const toast = (page: Page) => page.locator('.toast')
 /** Adds typed lines the way the person's device offers: the full-screen sheet on a phone, the field at the top on a desktop. */
 async function addTyped(page: Page, lines: string[], listName = 'Indkøb') {
   if (wide(page)) {
-    const field = page.getByRole('textbox', { name: `Tilføj til ${listName}` })
+    const field = page.getByRole('combobox', { name: `Tilføj til ${listName}` })
     await field.click()
     for (const line of lines) {
       await field.fill(line)
@@ -29,7 +29,7 @@ async function addTyped(page: Page, lines: string[], listName = 'Indkøb') {
   }
   await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: `Tilføj til ${listName}` })
-  const input = sheet.getByRole('textbox', { name: 'Tilføj' })
+  const input = sheet.getByRole('searchbox', { name: 'Tilføj' })
   for (const line of lines) {
     await input.fill(line)
     await input.press('Enter')
@@ -60,7 +60,7 @@ test('E5/E6: add items by typing, amounts parsed', async ({ page, openApp, shot 
   await goTab(page, 'Lister')
   await expect(title(page)).toHaveText('Indkøb')
   if (wide(page)) {
-    const field = page.getByRole('textbox', { name: 'Tilføj til Indkøb' })
+    const field = page.getByRole('combobox', { name: 'Tilføj til Indkøb' })
     await page.locator('body').press('/')
     await expect(field).toBeFocused()
     await field.fill('2 l mælk')
@@ -73,7 +73,7 @@ test('E5/E6: add items by typing, amounts parsed', async ({ page, openApp, shot 
     await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
     await expect(sheet).toBeVisible()
-    const input = sheet.getByRole('textbox', { name: 'Tilføj' })
+    const input = sheet.getByRole('searchbox', { name: 'Tilføj' })
     await expect(input).toBeFocused()
     await shot('tilføj tom')
     await input.fill('2 l mælk')
@@ -115,7 +115,7 @@ test('E5b: a tapped suggestion stays where it was tapped, and × takes it off in
   await goTab(page, 'Lister')
   await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
-  const input = sheet.getByRole('textbox', { name: 'Tilføj' })
+  const input = sheet.getByRole('searchbox', { name: 'Tilføj' })
   await input.fill('Toma')
   const rows = sheet.locator('.add-row')
   await expect(rows.first().locator('.add-name')).toHaveText('toma')
