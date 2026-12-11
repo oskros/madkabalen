@@ -138,6 +138,15 @@ describe('isFreezable', () => {
       expect(isFreezable(factsFor(name), 'fish')).toBe(false)
     }
   })
+  it('goes by the food kind, not the store section the list puts it in', () => {
+    const shelved = (name: string, kind: string, shop_category: string) => ({ ...factsFor(name)!, kind, shop_category })
+    const sausage = { ...shelved('leverpostej', 'meat', 'chilled'), keeps_chilled: false }
+    expect(isFreezable(sausage, 'chilled'), 'bacon and sausages shelved in Køl').toBe(true)
+    expect(isFreezable(sausage, 'frozen'), 'moved by hand').toBe(true)
+    expect(isFreezable(shelved('leverpostej', 'meat', 'chilled'), 'chilled')).toBe(false)
+    expect(isFreezable(shelved('tun', 'fish', 'preserved'), 'preserved')).toBe(false)
+    expect(isFreezable(shelved('brød', 'grain', 'bread'), 'bread')).toBe(false)
+  })
   it('only counts meat and fish', () => {
     expect(isFreezable(factsFor('kyllingebouillon'), 'spice')).toBe(false)
     expect(isFreezable(factsFor('ærter'), 'frozen')).toBe(false)
