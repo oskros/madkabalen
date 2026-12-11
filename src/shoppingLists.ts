@@ -405,8 +405,13 @@ export function checkedRows(rows: Row[]): Row[] {
 export const onList = (i: ListItem) => i.cleared_at === null && !i.pending && i.have_at === null
 export const isPending = (i: ListItem) => i.cleared_at === null && i.pending
 
-/** The new lines a plan has put on the list that wait for the review, counted as the list shows them. */
-export const planPendingCount = (items: ListItem[], planId: string): number => buildRows(items.filter((i) => i.plan_id === planId && isPending(i)), true).length
+export const isHad = (r: Row) => r.parts.every((p) => p.have_at !== null)
+
+/** What goes on the list if the review ended now: every row the household has not ticked as had. Staples and kitchen tools arrive ticked, so they count only once unticked. */
+export const toListCount = (rows: Row[]): number => rows.filter((r) => !isHad(r)).length
+
+/** The new lines a plan has put on the list that wait for the review and would go on the list, counted as the list shows them. */
+export const planPendingCount = (items: ListItem[], planId: string): number => toListCount(buildRows(items.filter((i) => i.plan_id === planId && isPending(i)), true))
 
 export function partLabel(p: ListItem, who: (userId: string | null) => string): string {
   if (p.plan_id === null) return who(p.added_by)
@@ -572,8 +577,9 @@ export function listSummary(items: ListItem[], list: ShoppingList, max = 5, orde
   const grouping = listGrouping(list)
   const rows = buildRows(mine.filter(onList), grouping !== 'ingen')
   const open = openSections(rows, grouping, kindRules(listKind(list)).grocery, mine, order).flatMap((s) => s.rows)
-  const pending = buildRows(mine.filter(isPending), true).length
-  const notes = pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : []
+  const waiting = buildRows(mine.filter(isPending), true)
+  const pending = toListCount(waiting)
+  const notes = pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : waiting.length ? ['Varer fra madplanen'] : []
   if (!open.length && !notes.length) notes.push(rows.length ? 'Alt købt' : 'Tom')
   const shown = open.length > max ? max - 1 : open.length
   const dates = mine.filter((i) => i.cleared_at === null && i.plan_date !== null).map((i) => i.plan_date!).sort()

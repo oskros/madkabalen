@@ -77,6 +77,7 @@
   background: var(--raised); border: 1px solid var(--card-edge); box-shadow: var(--shadow-e1); color: var(--muted);
 }
 .have-stat strong { color: var(--ink); font-size: var(--fs-display); font-weight: 750; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.have-extra { font-size: var(--fs-meta); }
 .have-stat.lead { background: var(--tone-soft); border-color: transparent; color: var(--tone-ink); }
 .have-stat.lead strong { color: var(--tone-ink); }
 .have-thaw {

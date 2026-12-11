@@ -23,7 +23,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Flytter du en ret til en aften med for kort tid, står det på kortet.
 - Tilbage-knappen står tydeligere.
 - Nye varer fra madplanen står tydeligere på Lister.
-- Listen er klar viser tydeligt, hvor mange varer der kom på, og hvor mange I havde.
+- Listen er klar viser tydeligt, hvor mange varer der kom på, hvor mange I havde, og basisvarerne for sig.
+- Nye varer fra madplanen tæller ikke basisvarer og redskaber med flueben på forhånd.
 - Madplanens indstillinger viser også tidsgrænser og allergier, fx "uden nødder".
 - Brød under Bagværk kan stadig blive tilbehør, fx til suppe.
 - Antal varer til listen står med store tal, mens I krydser af.

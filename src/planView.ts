@@ -1,6 +1,6 @@
 import type { Plan } from './api'
 import { categoryOf, type Category } from './category'
-import { isPending, buildRows, onList, type ListItem } from './shoppingLists'
+import { isPending, buildRows, toListCount, onList, type ListItem } from './shoppingLists'
 import { firstDate, isReady, lastDate, ratedCount } from './plans'
 import { displayName } from './recipeText'
 import { count } from './text'
@@ -93,7 +93,7 @@ export function shoppingNotes(planId: string, items: ListItem[]): string[] {
   if (!mine.length) return []
   const rows = (keep: (i: ListItem) => boolean) => buildRows(items.filter((i) => i.cleared_at === null && keep(i)), true).filter((r) => r.parts.some((p) => p.plan_id === planId))
   const left = rows(onList).filter((r) => !r.checked).length
-  const pending = rows(isPending).length
+  const pending = toListCount(rows(isPending))
   if (!left && !pending) return ['Alt købt']
   return [...(left ? [`${count(left, 'vare', 'varer')} mangler`] : []), ...(pending ? [count(pending, 'ny vare', 'nye varer')] : [])]
 }

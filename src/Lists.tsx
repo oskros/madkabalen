@@ -6,7 +6,7 @@ import { checkCatalog } from './catalog'
 import { useShopFacts } from './shopFacts'
 import { Calendar, Check, Down, Lock, More, Plus } from './icons'
 import {
-  isPending, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
+  isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
@@ -99,7 +99,9 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
 
   const planTarget = lists.find((l) => l.is_default)
   const pendingItems = useMemo(() => items.filter((i) => i.list_id === planTarget?.id && isPending(i)), [items, planTarget?.id])
-  const pendingCount = buildRows(pendingItems, true).length
+  const pendingRows = buildRows(pendingItems, true)
+  const pendingCount = pendingRows.length
+  const newCount = toListCount(pendingRows)
   useEffect(() => {
     if (!reviewAsked || pendingCount === 0 || !list?.is_default) return
     setReviewingPending(true)
@@ -174,7 +176,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
     <div className="plan-news" role="status">
       <span className="plan-news-icon" aria-hidden><Calendar /></span>
       <span className="plan-news-text">
-        <strong>{count(pendingCount, 'ny vare', 'nye varer')} fra madplanen</strong>
+        <strong>{newCount ? `${count(newCount, 'ny vare', 'nye varer')} fra madplanen` : 'Varer fra madplanen'}</strong>
         <small>Tjek, hvad I har.</small>
       </span>
       <button className="btn primary" onClick={() => {

@@ -304,6 +304,13 @@ describe('listSummary', () => {
     expect(listSummary(items, shop)).toEqual({ left: 1, notes: ['1 ny fra madplanen'], preview: ['Æg'], more: 0, span: null })
   })
 
+  it('leaves pre-ticked staples out of the new count, and still points to the review when only those wait', () => {
+    const had = '2026-12-06T11:00:00Z'
+    const salt = item({ name: 'Salt', key: 'salt', pending: true, plan_id: 'P', have_at: had })
+    expect(listSummary([salt, item({ name: 'Løg', key: 'løg', pending: true, plan_id: 'P' })], shop).notes).toEqual(['1 ny fra madplanen'])
+    expect(listSummary([salt], shop).notes).toEqual(['Varer fra madplanen'])
+  })
+
   it('previews in the order the list shows, by aisle on a grocery list', () => {
     const items = [
       item({ name: 'Mælk', key: 'mælk', category: 'dairy' }),
@@ -559,7 +566,7 @@ describe('zones', () => {
 })
 
 describe('planPendingCount', () => {
-  it('counts the lines a plan put on the list that still wait for the review, one per row', () => {
+  it('counts the lines waiting for the review that would go on the list, one per row, leaving out pre-ticked staples', () => {
     const items = [
       item({ plan_id: 'P', pending: true, key: 'løg', name: 'Løg' }),
       item({ plan_id: 'P', pending: true, key: 'mælk', name: 'Mælk', plan_date: '2026-12-14' }),
@@ -569,7 +576,7 @@ describe('planPendingCount', () => {
       item({ plan_id: 'P', pending: true, key: 'smør', name: 'Smør', cleared_at: '2026-12-10T10:00:00Z' }),
       item({ plan_id: 'Q', pending: true, key: 'æg', name: 'Æg' }),
     ]
-    expect(planPendingCount(items, 'P')).toBe(3)
+    expect(planPendingCount(items, 'P')).toBe(2)
     expect(planPendingCount(items, 'R')).toBe(0)
   })
 })
