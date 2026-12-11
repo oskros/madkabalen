@@ -137,7 +137,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     api
       .browse(q, results.length, PAGE)
       .then((r) => id === latest.current && setResults((prev) => [...(prev ?? []), ...r.recipes]))
-      .catch((e) => setError(userMessage(e)))
+      .catch((e) => id === latest.current && setError(userMessage(e)))
       .finally(() => setLoadingMore(false))
   }
 
