@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { Plan } from './api'
-import { dinnerDay, freezerChanges, freezerChosen, freezerHave, freezerPlans, haveStages, reviewSummary, stageGroups, stageOf, toggleFreezer, toListCount } from './haveStages'
-import { buildRows, reconcile, type ListItem, type PlanLine } from './shoppingLists'
+import { dinnerDay, freezerChanges, needsDate, freezerChosen, freezerHave, freezerPlans, haveStages, reviewSummary, stageGroups, stageOf, toggleFreezer, toListCount } from './haveStages'
+import { buildRows, reconcile, rowTotal, type ListItem, type PlanLine } from './shoppingLists'
 import { setShopFacts } from './shopFacts'
 import { SHOP_FACTS } from './testFixtures'
 
@@ -134,6 +134,30 @@ describe('dinnerDay', () => {
   })
   it('says nothing for an undated item', () => {
     expect(dinnerDay(buildRows([item({})], true)[0], false)).toBeNull()
+  })
+})
+
+describe('row amount', () => {
+  it('reads fuldkornsrugbrød 4 skiver', () => {
+    expect(rowTotal(buildRows([item({ key: 'fuldkornsrugbrød', qty: 4, unit: 'skive' })], true)[0])).toBe('4 skiver')
+  })
+})
+
+describe('needsDate', () => {
+  const spanning = (first: string, last: string): Plan => ({ ...plan('P'), dinners: [{ date: first }, { date: last }] as Plan['dinners'] })
+  it('names the weekday alone within one week of one plan', () => {
+    expect(needsDate([item({ plan_date: '2026-12-10' })], [spanning('2026-12-07', '2026-12-13')])).toBe(false)
+  })
+  it('dates the dinner when the plan has the same weekday twice (torsdag 10. and 17.)', () => {
+    const items = [item({ key: 'laks', plan_date: '2026-12-17' })]
+    expect(needsDate(items, [spanning('2026-12-10', '2026-12-17')])).toBe(true)
+    expect(dinnerDay(buildRows(items, true)[0], needsDate(items, [spanning('2026-12-10', '2026-12-17')]))).toBe('tor 17.')
+  })
+  it('dates the dinner when the items alone span more than a week', () => {
+    expect(needsDate([item({ plan_date: '2026-12-10' }), item({ plan_date: '2026-12-17' })], [])).toBe(true)
+  })
+  it('dates the dinner across plans', () => {
+    expect(needsDate([item({ plan_date: '2026-12-10' }), item({ plan_id: 'Q', plan_date: '2026-12-11' })], [])).toBe(true)
   })
 })
 
