@@ -32,6 +32,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous forstår navnene Madkabalen og Sous, når du taler.
 - Købt står nederst uden farvet baggrund.
 - Smørrebrød står under Smørrebrød og pålæg, ikke Hovedret.
+- Flere retter er vegetar, fx spanakopita og focaccia.
+- Snackpølser og fiskekiks står under Kolonial.
 
 ### Rettet
 - Tastaturet dækker ikke længere ingredienslisten i indstillingerne.
