@@ -4,7 +4,7 @@ import { SaveError } from './Controls'
 import { START_AT, THAW_AT } from '../supabase/functions/send-reminders/reminders'
 import { DEFAULT_OFF, disablePush, enablePush, isIphone, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
 
-const ROWS: { kind: ReminderKind; title: string; info: string }[] = [
+export const REMINDER_ROWS: { kind: ReminderKind; title: string; info: string }[] = [
   { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og det, I tager fra fryseren, aftenen før kl. ${THAW_AT / 60}.` },
   { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
   { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
@@ -89,7 +89,7 @@ export function Reminders() {
         )}
         <div className={`reminder-kinds${on ? ' open' : ''}`} inert={!on}>
           <div>
-            {ROWS.map((r) => (
+            {REMINDER_ROWS.map((r) => (
               <div key={r.kind} className="row switch-line">
                 <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
                 <input

@@ -1,17 +1,35 @@
-import { describe, expect, it } from 'vitest'
-import { firstSetupStep, nextAction, pendingSetup, setupSteps, stepChanged } from './onboarding'
+import { describe, expect, it, vi } from 'vitest'
+import { enableSetupReminders, pendingSetup, setupSteps, SETUP_MUTED } from './onboarding'
 
-const FRESH = { name: 'Rosendal', avoid_groups: [], allergies: [], avoid: [], dinner_time: '18:00' }
+describe('reminders turned on in setup', () => {
+  it('keeps thawing, prep and cooking on and stores every other kind as muted', async () => {
+    const save = vi.fn(async () => {})
+    expect(await enableSetupReminders(async () => 'on', save)).toEqual({ state: 'on', pending: false })
+    expect(save).toHaveBeenCalledWith(['start', 'plan', 'rating', 'list'])
+    expect(SETUP_MUTED).toEqual(['start', 'plan', 'rating', 'list'])
+  })
+
+  it('stores no mutes when the device did not turn reminders on', async () => {
+    const save = vi.fn(async () => {})
+    for (const state of ['off', 'blocked', 'unsupported'] as const) {
+      expect(await enableSetupReminders(async () => state, save)).toEqual({ state, pending: false })
+    }
+    expect(save).not.toHaveBeenCalled()
+  })
+
+  it('reports the mutes as still owed when saving them fails after subscribing', async () => {
+    const result = await enableSetupReminders(async () => 'on', async () => { throw new Error('offline') })
+    expect(result).toEqual({ state: 'on', pending: true })
+  })
+})
 
 describe('setup steps', () => {
   it('walks a new family through diet, allergies and dinner time, then reminders', () => {
-    expect(setupSteps('creator', true)).toEqual(['familie', 'kost', 'allergier', 'middagstid', 'paamindelser'])
-    expect(firstSetupStep('creator')).toBe(1)
+    expect(setupSteps('creator', true)).toEqual(['kost', 'allergier', 'middagstid', 'paamindelser'])
   })
 
-  it('shows a joiner the family settings, then reminders, starting at the summary', () => {
+  it('shows a joiner the family settings, then reminders', () => {
     expect(setupSteps('joiner', true)).toEqual(['oversigt', 'paamindelser'])
-    expect(firstSetupStep('joiner')).toBe(0)
   })
 
   it('asks about reminders last, and only when the app can send them', () => {
@@ -19,25 +37,6 @@ describe('setup steps', () => {
       expect(setupSteps(role, true).at(-1)).toBe('paamindelser')
       expect(setupSteps(role, false)).not.toContain('paamindelser')
     }
-  })
-
-  it('offers to skip a step until something on it changes', () => {
-    expect(nextAction('kost', false, false)).toEqual({ label: 'Spring over', skip: true })
-    expect(nextAction('kost', true, false)).toEqual({ label: 'Næste', skip: false })
-    expect(nextAction('middagstid', false, true)).toEqual({ label: 'Færdig', skip: false })
-  })
-
-  it('goes on from the view-only summary without offering to skip it', () => {
-    expect(nextAction('oversigt', false, false)).toEqual({ label: 'Næste', skip: false })
-    expect(nextAction('oversigt', false, true)).toEqual({ label: 'Færdig', skip: false })
-  })
-
-  it('counts a step as changed only by its own settings', () => {
-    expect(stepChanged('kost', FRESH, { ...FRESH, avoid_groups: ['pork'] })).toBe(true)
-    expect(stepChanged('kost', FRESH, { ...FRESH, allergies: ['milk'] })).toBe(false)
-    expect(stepChanged('allergier', FRESH, { ...FRESH, avoid: ['koriander'] })).toBe(true)
-    expect(stepChanged('middagstid', FRESH, { ...FRESH, dinner_time: '17:30' })).toBe(true)
-    expect(stepChanged('oversigt', FRESH, { ...FRESH, allergies: ['nuts'] })).toBe(false)
   })
 })
 

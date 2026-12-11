@@ -8,6 +8,7 @@ import { Segmented } from './Controls'
 import { CategoryTile } from './CategoryBadge'
 import type { Category } from './category'
 import type { SetupRole } from './onboarding'
+import './setup.css'
 
 const SAMPLE_DAYS: { day: string; dish: string; cat: Category }[] = [
   { day: 'I aften', dish: 'Citronlaks med jordskokker', cat: 'fish' },
@@ -113,28 +114,36 @@ export function Onboarding({ onDone }: { onDone: (role: SetupRole) => void }) {
     setError(null)
   }
   return (
-    <main className="app onboarding">
-      <Logo className="brand-logo" />
-      <h1 className="brand" style={{ marginTop: 24 }}>Madkabalen</h1>
-      <p className="brand-sub" style={{ marginTop: 8 }}>En familie deler madplan og indkøbsliste.</p>
-      <div className="stack" style={{ marginTop: 28 }}>
-        <Segmented label="Kom i gang" value={path} onChange={pick} options={[{ value: 'join', label: 'Har en kode' }, { value: 'create', label: 'Ny familie' }]} />
+    <main className="app setup">
+      <section className="setup-card setup-start accent-kale" aria-labelledby="start-title">
+        <header className="setup-heading">
+          <Logo className="setup-logo" />
+          <span>
+            <h1 id="start-title" className="setup-title">Madkabalen</h1>
+            <p className="setup-tagline">En familie deler madplan og indkøbsliste.</p>
+          </span>
+        </header>
+        <Segmented label="Kom i gang" value={path} onChange={pick} options={[{ value: 'create', label: 'Ny familie' }, { value: 'join', label: 'Har en kode' }]} />
         {path === 'join' ? (
-          <form className="card stack" onSubmit={act(code.trim() ? null : 'Skriv koden.', () => api.joinHousehold(code))} noValidate>
+          <form className="setup-form" onSubmit={act(code.trim() ? null : 'Skriv koden.', () => api.joinHousehold(code))} noValidate>
             <label className="field-label" htmlFor="join-code">Invitationskode</label>
             <input id="join-code" className="text-input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
             {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
-            <button className="btn primary" type="submit">Kom med</button>
+            <div className="setup-actions">
+              <button className="btn primary setup-next" type="submit">Kom med</button>
+            </div>
           </form>
         ) : (
-          <form className="card stack" onSubmit={act(name.trim() ? null : 'Skriv et navn.', () => api.createHousehold(name.trim()))} noValidate>
+          <form className="setup-form" onSubmit={act(name.trim() ? null : 'Skriv et navn.', () => api.createHousehold(name.trim()))} noValidate>
             <label className="field-label" htmlFor="family-name">Familiens navn</label>
             <input id="family-name" className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
             {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
-            <button className="btn primary" type="submit">Opret</button>
+            <div className="setup-actions">
+              <button className="btn primary setup-next" type="submit">Opret familie</button>
+            </div>
           </form>
         )}
-      </div>
+      </section>
     </main>
   )
 }
