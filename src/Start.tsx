@@ -2,12 +2,12 @@ import { Logo } from './Logo'
 import { useState } from 'react'
 import * as api from './api'
 import { isLocal, supabase } from './supabase'
-import { NAME_MAX } from './limits'
 import { clearJoinCode, pendingJoinCode } from './invite'
 import { Segmented } from './Controls'
 import { CategoryTile } from './CategoryBadge'
 import type { Category } from './category'
 import type { SetupRole } from './onboarding'
+import { Setup } from './Setup'
 import './setup.css'
 
 const SAMPLE_DAYS: { day: string; dish: string; cat: Category }[] = [
@@ -82,27 +82,42 @@ function LocalLogin() {
 }
 
 const INVITE_ERROR = 'Koden virker ikke. Bed om en ny.'
+const ALREADY_MEMBER = 'already in a household'
 
 type Path = 'join' | 'create'
 
-export function Onboarding({ onDone }: { onDone: (role: SetupRole) => void }) {
+/** `onDone` without a role leaves it to the members list, for a family that was there before this screen made one. */
+export function Onboarding({ onDone }: { onDone: (role?: SetupRole) => void }) {
   const [path, setPath] = useState<Path>(() => (pendingJoinCode() ? 'join' : 'create'))
-  const [name, setName] = useState('')
+  const [naming, setNaming] = useState(false)
   const [code, setCode] = useState(pendingJoinCode() ?? '')
   const [error, setError] = useState<string | null>(null)
-  const act = (missing: string | null, fn: () => Promise<void>) => async (e: React.FormEvent) => {
+  const leave = (role?: SetupRole) => {
+    clearJoinCode()
+    history.replaceState(null, '', location.pathname)
+    onDone(role)
+  }
+  const create = async (name: string) => {
+    try {
+      await api.createHousehold(name)
+    } catch (err) {
+      if (!(err instanceof Error && err.message === ALREADY_MEMBER)) throw err
+      return leave()
+    }
+    leave('creator')
+  }
+  const join = async (e: React.FormEvent) => {
     e.preventDefault()
+    const missing = code.trim() ? null : 'Skriv koden.'
     setError(missing)
     if (missing) return
     try {
-      await fn()
-      clearJoinCode()
-      history.replaceState(null, '', location.pathname)
-      onDone(path === 'join' ? 'joiner' : 'creator')
+      await api.joinHousehold(code)
+      leave('joiner')
     } catch (err) {
       const known: Record<string, string> = {
         'unknown invite code': INVITE_ERROR,
-        'already in a household': 'Du er allerede med i en familie.',
+        [ALREADY_MEMBER]: 'Du er allerede med i en familie.',
         'invite code expired': INVITE_ERROR,
       }
       console.error(err)
@@ -113,6 +128,7 @@ export function Onboarding({ onDone }: { onDone: (role: SetupRole) => void }) {
     setPath(p)
     setError(null)
   }
+  if (naming) return <Setup household={null} role="creator" onCreate={create} onExit={() => setNaming(false)} onChange={() => {}} onDone={() => {}} />
   return (
     <main className="app setup">
       <section className="setup-card setup-start accent-kale" aria-labelledby="start-title">
@@ -125,7 +141,7 @@ export function Onboarding({ onDone }: { onDone: (role: SetupRole) => void }) {
         </header>
         <Segmented label="Kom i gang" value={path} onChange={pick} options={[{ value: 'create', label: 'Ny familie' }, { value: 'join', label: 'Har en kode' }]} />
         {path === 'join' ? (
-          <form className="setup-form" onSubmit={act(code.trim() ? null : 'Skriv koden.', () => api.joinHousehold(code))} noValidate>
+          <form className="setup-form" onSubmit={join} noValidate>
             <label className="field-label" htmlFor="join-code">Invitationskode</label>
             <input id="join-code" className="text-input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
             {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
@@ -134,14 +150,9 @@ export function Onboarding({ onDone }: { onDone: (role: SetupRole) => void }) {
             </div>
           </form>
         ) : (
-          <form className="setup-form" onSubmit={act(name.trim() ? null : 'Skriv et navn.', () => api.createHousehold(name.trim()))} noValidate>
-            <label className="field-label" htmlFor="family-name">Familiens navn</label>
-            <input id="family-name" className="text-input" placeholder="Fx Rosendal" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_MAX} aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
-            {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
-            <div className="setup-actions">
-              <button className="btn primary setup-next" type="submit">Opret familie</button>
-            </div>
-          </form>
+          <div className="setup-actions">
+            <button className="btn primary setup-next" type="button" onClick={() => setNaming(true)}>Opret familie</button>
+          </div>
         )}
       </section>
     </main>

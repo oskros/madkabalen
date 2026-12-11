@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { enableSetupReminders, pendingSetup, setupSteps, SETUP_MUTED } from './onboarding'
+import { enableSetupReminders, firstStep, pendingSetup, saveFamilyName, setupSteps, SETUP_MUTED } from './onboarding'
 
 describe('reminders turned on in setup', () => {
   it('keeps thawing, prep and cooking on and stores every other kind as muted', async () => {
@@ -24,8 +24,8 @@ describe('reminders turned on in setup', () => {
 })
 
 describe('setup steps', () => {
-  it('walks a new family through diet, allergies and dinner time, then reminders', () => {
-    expect(setupSteps('creator', true)).toEqual(['kost', 'allergier', 'middagstid', 'paamindelser'])
+  it('walks a new family through its name, diet, allergies and dinner time, then reminders', () => {
+    expect(setupSteps('creator', true)).toEqual(['navn', 'kost', 'allergier', 'middagstid', 'paamindelser'])
   })
 
   it('shows a joiner the family settings, then reminders', () => {
@@ -37,6 +37,46 @@ describe('setup steps', () => {
       expect(setupSteps(role, true).at(-1)).toBe('paamindelser')
       expect(setupSteps(role, false)).not.toContain('paamindelser')
     }
+  })
+})
+
+describe('where setup starts', () => {
+  it('starts a family being made at its name', () => {
+    expect(firstStep(setupSteps('creator', true), false)).toBe(0)
+  })
+
+  it('resumes a family that exists at Kost', () => {
+    const steps = setupSteps('creator', true)
+    expect(steps[firstStep(steps, true)]).toBe('kost')
+  })
+
+  it('starts a joiner at the summary', () => {
+    expect(firstStep(setupSteps('joiner', false), true)).toBe(0)
+  })
+})
+
+describe('saving the family name', () => {
+  const calls = () => ({ create: vi.fn(async (_name: string) => {}), rename: vi.fn(async (_id: string, _name: string) => {}) })
+
+  it('makes the family when there is none yet', async () => {
+    const c = calls()
+    await saveFamilyName('Rosendal', null, c.create, c.rename)
+    expect(c.create).toHaveBeenCalledWith('Rosendal')
+    expect(c.rename).not.toHaveBeenCalled()
+  })
+
+  it('renames the family after going back, and never makes another', async () => {
+    const c = calls()
+    await saveFamilyName('Hansen', { id: 'h1', name: 'Rosendal' }, c.create, c.rename)
+    expect(c.rename).toHaveBeenCalledWith('h1', 'Hansen')
+    expect(c.create).not.toHaveBeenCalled()
+  })
+
+  it('writes nothing when the name is unchanged', async () => {
+    const c = calls()
+    await saveFamilyName('Rosendal', { id: 'h1', name: 'Rosendal' }, c.create, c.rename)
+    expect(c.create).not.toHaveBeenCalled()
+    expect(c.rename).not.toHaveBeenCalled()
   })
 })
 

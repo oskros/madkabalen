@@ -5,7 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- En ny familie vælger kost, allergier og middagstid, før appen åbner. Alt kan springes over.
+- En ny familie vælger navn, kost, allergier og middagstid, før appen åbner. Kun navnet skal udfyldes.
 - Nye medlemmer ser familiens indstillinger.
 - Opskrifter har nye kategorier: Smørrebrød og pålæg, Bagværk, Drikke, Slik og snacks og Morgenmad.
 - Du kan se, mens madplanen bliver lavet, og mens en aften får en ny ret.

@@ -1,17 +1,21 @@
-import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
+import * as api from './api'
 import type { Household } from './api'
+import { userMessage } from './errors'
+import { NAME_MAX } from './limits'
 import { Allergies, AvoidIngredients, DietSettings, DinnerTime } from './SettingsPage'
-import { enableSetupReminders, setupSteps, SETUP_MUTED, SETUP_REMINDERS, type SetupRole, type SetupStep } from './onboarding'
+import { enableSetupReminders, firstStep, saveFamilyName, setupSteps, SETUP_MUTED, SETUP_REMINDERS, type SetupRole, type SetupStep } from './onboarding'
 import { enablePush, pushConfigured, pushState, saveMutedReminders, type PushState } from './push'
 import { PUSH_NOTES, REMINDER_ROWS, unblockHint } from './Reminders'
 import { presetOf, presets, FOOD_GROUPS } from './diet'
 import { ALLERGIES, umbrellaLabel } from './allergies'
-import { Bell, Check, Clock, Left, Leaf, Info, Right, Plate } from './icons'
+import { Bell, Check, Clock, House, Left, Leaf, Info, Right, Plate } from './icons'
 import './setup.css'
 
 type Look = { title: string; icon: ComponentType; accent: string }
 
 const LOOKS: Record<SetupStep, Look> = {
+  navn: { title: 'Familiens navn', icon: House, accent: 'saffron' },
   kost: { title: 'Kost', icon: Leaf, accent: 'kale' },
   allergier: { title: 'Allergier', icon: Info, accent: 'beet' },
   middagstid: { title: 'Middagstid', icon: Clock, accent: 'saffron' },
@@ -21,9 +25,18 @@ const LOOKS: Record<SetupStep, Look> = {
 
 const clock = (t: string) => t.replace(':', '.')
 
-export function Setup({ household, role, onChange, onDone }: { household: Household; role: SetupRole; onChange: () => void; onDone: () => void }) {
+type SetupProps = {
+  household: Household | null
+  role: SetupRole
+  onChange: () => void
+  onDone: () => void
+  onCreate?: (name: string) => Promise<void>
+  onExit?: () => void
+}
+
+export function Setup({ household, role, onChange, onDone, onCreate, onExit }: SetupProps) {
   const steps = setupSteps(role, pushConfigured())
-  const [at, setAt] = useState(0)
+  const [at, setAt] = useState(() => firstStep(steps, household !== null))
   const [back, setBack] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const step = steps[at]
@@ -32,9 +45,9 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
   const Icon = look.icon
 
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true })
+    if (step !== 'navn') heading.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
-  }, [at])
+  }, [step])
 
   const go = (to: number) => {
     setBack(to < at)
@@ -47,8 +60,8 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
       <section className={`setup-card accent-${look.accent}`} aria-labelledby="setup-title">
         <header className="setup-head">
           <div className="setup-top">
-            {at > 0 && (
-              <button type="button" className="setup-back" aria-label="Tilbage til forrige trin" onClick={() => go(at - 1)}>
+            {(at > 0 || (!household && onExit)) && (
+              <button type="button" className="setup-back" aria-label="Tilbage til forrige trin" onClick={() => (at > 0 ? go(at - 1) : onExit?.())}>
                 <Left />
                 <span>Tilbage</span>
               </button>
@@ -62,19 +75,20 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
         </header>
 
         <div className={`setup-body${back ? ' from-back' : ''}`} key={step}>
-          {step === 'kost' && <DietSettings household={household} onChange={onChange} head={false} />}
-          {step === 'allergier' && (
+          {step === 'navn' && <NameStep household={household} onCreate={onCreate} onChange={onChange} onNext={next} />}
+          {household && step === 'kost' && <DietSettings household={household} onChange={onChange} head={false} />}
+          {household && step === 'allergier' && (
             <>
               <Allergies household={household} onChange={onChange} />
               <AvoidIngredients household={household} onChange={onChange} />
             </>
           )}
-          {step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} maxTime={false} />}
-          {step === 'oversigt' && <Summary household={household} />}
+          {household && step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} maxTime={false} />}
+          {household && step === 'oversigt' && <Summary household={household} />}
           {step === 'paamindelser' && <PushAsk onDone={onDone} />}
         </div>
 
-        {step !== 'paamindelser' && (
+        {step !== 'paamindelser' && step !== 'navn' && (
           <div className="setup-actions">
             <button type="button" className="btn primary setup-next" onClick={next}>
               <span>{last ? 'Færdig' : 'Næste'}</span>
@@ -84,6 +98,63 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
         )}
       </section>
     </main>
+  )
+}
+
+function NameStep({ household, onCreate, onChange, onNext }: { household: Household | null; onCreate?: (name: string) => Promise<void>; onChange: () => void; onNext: () => void }) {
+  const [name, setName] = useState(household?.name ?? '')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const sending = useRef(false)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (sending.current) return
+    const value = name.trim()
+    if (!value) return setError('Skriv et navn.')
+    sending.current = true
+    setBusy(true)
+    setError(null)
+    try {
+      await saveFamilyName(value, household, (n) => onCreate?.(n) ?? Promise.resolve(), async (id, n) => {
+        await api.updateHousehold(id, { name: n })
+        onChange()
+      })
+      if (household) onNext()
+    } catch (err) {
+      console.error(err)
+      sending.current = false
+      setBusy(false)
+      setError(userMessage(err))
+    }
+  }
+  return (
+    <form className="setup-form setup-name" onSubmit={submit} noValidate>
+      <input
+        id="family-name"
+        aria-labelledby="setup-title"
+        className="text-input"
+        placeholder="Fx Rosendal"
+        value={name}
+        onChange={(e) => {
+          setName(e.target.value)
+          setError(null)
+        }}
+        maxLength={NAME_MAX}
+        required
+        autoFocus
+        autoComplete="off"
+        enterKeyHint="next"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? 'name-error' : undefined}
+      />
+      {error && <p className="error start-error" id="name-error" role="alert">{error}</p>}
+      <div className="setup-actions">
+        <button className="btn primary setup-next" type="submit" disabled={busy}>
+          <span>Næste</span>
+          <Right />
+        </button>
+      </div>
+    </form>
   )
 }
 
