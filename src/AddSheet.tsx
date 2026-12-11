@@ -1,7 +1,7 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { addedCount, asHit, exactHit, fold, historyFor, hold, keyOf, knownName, matches, readTyped, related, shownOf, summarise, tapped, tier, typedHit, typeText, TYPED_ID, type Entry, type Hit, type Pop, type ShopItem, type Shown, type Typed } from './addSearch'
+import { addedCount, asHit, exactHit, fold, historyFor, hold, keyOf, knownName, matches, readTyped, related, savedSpelling, shownOf, summarise, tapped, tier, typedHit, typeText, TYPED_ID, type Entry, type Hit, type Pop, type ShopItem, type Shown, type Typed } from './addSearch'
 import { AddRow } from './AddRow'
 import { useCatalog, useShopCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
@@ -146,7 +146,7 @@ function Results({ add }: { add: AddState }) {
     const on = isOn(h)
     const amount = typed ? '' : formatAmount(h.qty, h.unit)
     const tag = typed || UNSHOWN.has(h.category) ? undefined : groupOf(h.category, grocery).label
-    const name = typed ? results.typed?.text ?? h.name : h.name
+    const name = typed && results.typed ? savedSpelling(results.typed) : h.name
     return (
       <AddRow key={h.id} on={on} fresh={isFresh(h)} pop={pops.get(h.id)} className={typed ? 'typed' : ''} tag={tag} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${name}${amount ? `, ${amount}` : ''}`}
         after={on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${name}`} onClick={() => tapHit(h)}><Close /></button>}>
