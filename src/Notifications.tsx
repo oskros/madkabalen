@@ -192,7 +192,7 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
     onDismiss(dinners.map((d) => d.date))
   }
   return (
-    <Sheet onClose={onClose} title="Notifikationer" className="pop notif-sheet" style={bellAnchor()}>
+    <Sheet onClose={onClose} title="Notifikationer" className="notif-sheet" pop style={bellAnchor()}>
       {!news && dinners.length === 0 && <p className="hint">Intet nyt.</p>}
       {news && (
         <section className="notif-group" aria-label="Nyt">

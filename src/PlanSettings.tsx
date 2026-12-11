@@ -108,6 +108,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
           taken={householdAvoid}
           max={INCLUDE_MAX}
           fitKeyboard
+          inline
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>

@@ -16,20 +16,5 @@
 .rate-kind { font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--muted); }
 .rate-name { font-weight: var(--fw-head); font-size: var(--fs-head); line-height: 1.25; overflow-wrap: anywhere; }
 .rate-sheet .star-rating { margin: 4px 0 0 -6px; }
-.rate-sheet .star-effect { display: none; }
-.rate-sheet .star { width: 46px; height: 46px; border-radius: var(--radius-m); }
-.rate-sheet .star svg { width: 34px; height: 34px; }
-.rate-sheet .star.on svg { animation: star-pop 280ms cubic-bezier(.3, 1.6, .5, 1) both; }
-.rate-sheet .star:nth-child(2).on svg { animation-delay: 30ms; }
-.rate-sheet .star:nth-child(3).on svg { animation-delay: 60ms; }
-.rate-sheet .star:nth-child(4).on svg { animation-delay: 90ms; }
-.rate-sheet .star:nth-child(5).on svg { animation-delay: 120ms; }
-@keyframes star-pop { 40% { transform: scale(1.25); } }
-@media (prefers-reduced-motion: reduce) {
-  .rate-sheet .star.on svg { animation: none; }
-}
 .rate-actions { margin: 16px 0 0; }
 .rate-recipe { display: block; margin: 4px auto 0; }
-@media (min-width: 760px) {
-  .sheet.rate-sheet { width: min(28rem, calc(100vw - 48px)); }
-}

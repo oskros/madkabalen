@@ -9,6 +9,17 @@
 .star:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .star:focus-visible { outline: 2px solid var(--beet); outline-offset: 1px; }
 .star-effect { font-size: var(--fs-meta); color: var(--muted); }
+.star-rating.large .star { width: 46px; height: 46px; border-radius: var(--radius-m); }
+.star-rating.large .star svg { width: 34px; height: 34px; }
+.star-rating.large .star.on svg { animation: star-pop 280ms cubic-bezier(.3, 1.6, .5, 1) both; }
+.star-rating.large .star:nth-child(2).on svg { animation-delay: 30ms; }
+.star-rating.large .star:nth-child(3).on svg { animation-delay: 60ms; }
+.star-rating.large .star:nth-child(4).on svg { animation-delay: 90ms; }
+.star-rating.large .star:nth-child(5).on svg { animation-delay: 120ms; }
+@keyframes star-pop { 40% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .star-rating.large .star.on svg { animation: none; }
+}
 .stars-shown { display: inline-flex; gap: 1px; color: var(--star); vertical-align: -2px; }
 .stars-shown svg { width: 13px; height: 13px; }
 .dish-rating { display: block; margin-top: 4px; }

@@ -190,7 +190,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         </div>
         <div className="field">
           <span className="field-label">Skal indeholde</span>
-          <IngredientSearch fitKeyboard={!inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
+          <IngredientSearch fitKeyboard={!inColumn} inline={!inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
         </div>
         {showDishes && (
           <div className="field">
@@ -230,15 +230,14 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   }
 
   const sheet = draft && (
-    <Sheet onClose={discard} title="Filtre" className="filter-sheet">
-      {fields(draft, (fn) => setDraft((d) => d && fn(d)), false)}
-      <div className="filter-actions">
-        <button className="btn" onClick={() => setDraft((d) => d && resetFilters(d, defaultType))}
+    <Sheet onClose={discard} title="Filtre" className="filter-sheet" footer={<>
+      <button className="btn compact" onClick={() => setDraft((d) => d && resetFilters(d, defaultType))}
           disabled={activeFilters(draft, defaultType).length === 0}>Nulstil</button>
         <button className="btn primary" onClick={apply}>
           {!draftReady ? <><Loader />Søger…</> : draftTotal === null ? 'Vis opskrifter' : `Vis ${countText(draftTotal)}`}
         </button>
-      </div>
+    </>}>
+      {fields(draft, (fn) => setDraft((d) => d && fn(d)), false)}
     </Sheet>
   )
 

@@ -51,7 +51,12 @@ export function BackCloses({ onClose }: { onClose: () => void }) {
   return null
 }
 
-export function Sheet({ onClose, title, label, children, className, style }: { onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string; style?: CSSProperties }) {
+const SIZES = { s: 'sheet-s', l: 'sheet-l', xl: 'sheet-xl' }
+
+export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer }: {
+  onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string; style?: CSSProperties
+  size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode
+}) {
   useBackCloses(onClose)
   const titleId = useId()
   const box = useRef<HTMLDivElement>(null)
@@ -75,13 +80,14 @@ export function Sheet({ onClose, title, label, children, className, style }: { o
     <>
       <div className="scrim" onClick={(e) => {
         onClose()
-        if (className?.split(' ').includes('pop')) clickThrough(e.clientX, e.clientY)
+        if (pop) clickThrough(e.clientX, e.clientY)
       }} />
-      <div ref={box} className={`sheet${className ? ` ${className}` : ''}`} style={style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
-        <div className="sheet-scroll">
+      <div ref={box} className={['sheet', size && SIZES[size], pop && 'pop', pop && popBare && 'pop-bare', className].filter(Boolean).join(' ')} style={popWidth ? { ...style, '--pop-w': popWidth } as CSSProperties : style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
+        <div className={footer ? 'sheet-scroll with-footer' : 'sheet-scroll'}>
           <div className="sheet-grip" />
           {title && <h2 id={titleId}>{title}</h2>}
           {children}
+          {footer && <div className="sheet-footer">{footer}</div>}
         </div>
       </div>
     </>

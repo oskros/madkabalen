@@ -27,8 +27,8 @@
 .row-link svg { width: 18px; height: 18px; color: var(--muted); }
 .row-link > span[aria-hidden] { color: var(--muted); font-size: var(--fs-title); line-height: 1; }
 .row-link.danger { color: var(--danger); }
-.row-confirm { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px 14px !important; background: var(--beet-soft) !important; scroll-margin-block: 16px; }
-.row-buttons { justify-content: flex-start !important; }
+.group .row.row-confirm { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 14px; background: var(--beet-soft); scroll-margin-block: 16px; }
+.group .row.row-buttons { justify-content: flex-start; }
 .group .code { font-size: var(--fs-title); letter-spacing: 0.06em; }
 .group-head label { font-size: var(--fs-meta); font-weight: 650; color: var(--ink); }
 .name-field { display: flex; gap: 8px; margin-top: 8px; }
