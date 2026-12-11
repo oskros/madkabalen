@@ -259,7 +259,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
         <span aria-hidden="true">›</span>
       </button>
       <button className="row row-link" onClick={() => setExplainer(true)}>
-        <span>{EXPLAINER_TITLE}<small className="row-sub">Forklaring af madplanen, på engelsk</small></span>
+        <span>{EXPLAINER_TITLE}<small className="row-sub">Forklaring af madplanen</small></span>
         <span aria-hidden="true">›</span>
       </button>
       {explainer && createPortal(<Explainer onClose={() => setExplainer(false)} />, document.body)}
