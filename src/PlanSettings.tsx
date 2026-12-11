@@ -20,16 +20,17 @@ export function settingsSummary(settings: PlanSettings): string {
   return [
     ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
     ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
-    `tilbehør ${settings.sides === 'always' ? 'hver dag' : 'efter behov'}`,
+    ...(settings.sides === 'always' ? ['tilbehør hver dag'] : []),
   ].join(', ')
 }
 
 export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettings; dates: string[]; onOpen: () => void }) {
-  const label = settingsSummary(settings)
+  const chosen = settingsSummary(settings)
+  const label = chosen || 'Konfigurér madplan'
   const rules = limitsText(settings.limits ?? {}, dates)
   return (
     <div className="plan-settings">
-      <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan: ${label}${rules ? `. ${capitalise(rules)}` : ''}`}>
+      <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan${chosen ? `: ${chosen}` : ''}${rules ? `. ${capitalise(rules)}` : ''}`}>
         <Sliders />
         <span className="summary-text">{capitalise(label)}{rules && <span className="summary-rules">{capitalise(rules)}</span>}</span>
         <Right />

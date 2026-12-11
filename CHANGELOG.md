@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
+- Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag.
 
 ## 0.18.0 - 2026-12-11
 
