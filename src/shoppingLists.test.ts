@@ -335,7 +335,7 @@ describe('listSummary', () => {
 
   it('says everything is bought, or that the list is empty', () => {
     expect(listSummary([item({ list_id: 'G', checked_at: '2026-12-06T11:00:00Z' })], gifts)).toEqual({ left: 0, notes: ['Alt købt'], preview: [], more: 0, span: null })
-    expect(listSummary([], gifts)).toEqual({ left: 0, notes: ['Tom'], preview: [], more: 0, span: null })
+    expect(listSummary([], gifts)).toEqual({ left: 0, notes: ['Ingen varer'], preview: [], more: 0, span: null })
     expect(listSummary([item({ pending: true, plan_id: 'P' }), item({ pending: true, plan_id: 'P', name: 'Løg', key: 'løg' })], shop).notes).toEqual(['2 nye fra madplanen'])
   })
 

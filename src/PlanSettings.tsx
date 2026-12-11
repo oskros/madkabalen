@@ -92,6 +92,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
                   less={`Færre ${f.days.toLowerCase()}`}
                   more={`Flere ${f.days.toLowerCase()}`}
                   label={f.days}
+                  zero="intet krav"
                 />
               </div>
             ))}

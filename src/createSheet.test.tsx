@@ -22,4 +22,10 @@ describe('Konfigurér madplan', () => {
     expect(panel).toMatch(/\binert=""/)
     expect(html.slice(html.indexOf(panel))).toContain('Inkluderede ingredienser')
   })
+
+  it('shows a diet count of 0 as a dash, since the counts are minimums', () => {
+    const html = markup()
+    expect(html).toMatch(/<output aria-label="Fiskedage: intet krav">–<\/output>/)
+    expect(html).not.toMatch(/<output aria-label="Fiskedage[^"]*">0<\/output>/)
+  })
 })
