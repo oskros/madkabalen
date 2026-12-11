@@ -7,6 +7,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
+- Linjerne mellem varer på listen er blødere og går helt ud til kanten.
+
+### Rettet
+- Tilføj dækker ikke længere den nederste vare.
 
 ## 0.18.0 - 2026-12-11
 
