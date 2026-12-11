@@ -42,6 +42,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Mikrofonen viser, når den starter, og et tryk mere annullerer.
 - Madplanen henter de nyeste ændringer, når du åbner appen igen.
 - Forklaringen af Tilbehør passer nu: Efter behov gælder alle retter, der mangler noget.
+- Indkøbslisten tæller citroner og limefrugter fra linjer som "saft af 1 citron".
+- Æggeblommer og -hvider står under æg.
 
 ## 0.17.0 - 2026-12-10
 
