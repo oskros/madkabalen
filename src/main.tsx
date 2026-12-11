@@ -1,5 +1,7 @@
 import '@fontsource-variable/schibsted-grotesk'
 import './tokens.css'
+import './base.css'
+import './primitives.css'
 import './styles.css'
 import './select.css'
 import { StrictMode } from 'react'

@@ -177,17 +177,17 @@ export function RecipeSheet(props: {
 
             {(props.onUse || props.editable || ask) && (
               <div className="recipe-actions">
-                {props.onUse && <button className="btn small primary" onClick={props.onUse}>{props.useLabel}</button>}
+                {props.onUse && <button className="btn tiny primary" onClick={props.onUse}>{props.useLabel}</button>}
                 {props.editable ? (
                   <>
-                    <button className="btn small" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
+                    <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
                     <MoreMenu>
                       <MenuItem icon={<Search />} onClick={props.onSearch!}>Søg</MenuItem>
                       {ask && <MenuItem icon={<ChefHat />} onClick={askClaude}>Spørg Sous</MenuItem>}
                       {props.dayActions}
                     </MoreMenu>
                   </>
-                ) : ask && <button className="btn small ask-claude" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+                ) : ask && <button className="btn tiny sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
               </div>
             )}
           </div>

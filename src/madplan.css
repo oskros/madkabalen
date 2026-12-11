@@ -157,8 +157,7 @@
 .empty-body p { margin: 0; color: var(--ink); font-size: var(--fs-head); font-weight: var(--fw-head); }
 .empty-logo { width: 72px; height: 72px; margin-bottom: 8px; }
 .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
-.empty-actions .btn { flex: 0 0 auto; text-decoration: none; }
-.empty-actions .btn:not(.primary) { color: var(--ink); }
+.empty-actions .btn { flex: 0 0 auto; }
 @media (min-width: 760px) {
   .ghost-week { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ghost-week li { min-height: 9rem; align-content: start; }

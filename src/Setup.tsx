@@ -90,7 +90,7 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
 
         {step !== 'paamindelser' && step !== 'navn' && (
           <div className="setup-actions">
-            <button type="button" className="btn primary setup-next" onClick={next}>
+            <button type="button" className="btn large primary setup-next" onClick={next}>
               <span>{last ? 'Færdig' : 'Næste'}</span>
               {last ? <Check /> : <Right />}
             </button>
@@ -151,7 +151,7 @@ function NameStep({ household, onCreate, onChange, onNext }: { household: Househ
       />
       {error && <p className="error start-error" id="name-error" role="alert">{error}</p>}
       <div className="setup-actions">
-        <button className="btn primary setup-next" type="submit" disabled={busy}>
+        <button className="btn large primary setup-next" type="submit" disabled={busy}>
           <span>Næste</span>
           <Right />
         </button>
@@ -248,19 +248,19 @@ function PushAsk({ onDone }: { onDone: () => void }) {
       <div className="setup-actions">
         {pending ? (
           <>
-            <button type="button" className="btn primary setup-next" onClick={retry} disabled={busy}>Prøv igen</button>
-            <button type="button" className="btn setup-later" onClick={onDone}>Færdig</button>
+            <button type="button" className="btn large primary setup-next" onClick={retry} disabled={busy}>Prøv igen</button>
+            <button type="button" className="btn large ghost setup-later" onClick={onDone}>Færdig</button>
           </>
         ) : state === 'off' && !asked ? (
           <>
-            <button type="button" className="btn primary setup-next" onClick={turnOn} disabled={busy}>
+            <button type="button" className="btn large primary setup-next" onClick={turnOn} disabled={busy}>
               <Bell />
               <span>Slå til</span>
             </button>
-            <button type="button" className="btn setup-later" onClick={onDone}>Ikke nu</button>
+            <button type="button" className="btn large ghost setup-later" onClick={onDone}>Ikke nu</button>
           </>
         ) : (
-          <button type="button" className="btn primary setup-next" onClick={onDone}>
+          <button type="button" className="btn large primary setup-next" onClick={onDone}>
             <span>Færdig</span>
             <Check />
           </button>

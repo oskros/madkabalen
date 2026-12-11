@@ -37,8 +37,8 @@ function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) 
         <span className="shelf-tools">
           {onAll && <button className="link-btn shelf-all" onClick={onAll}>Se alle</button>}
           <span className="shelf-nav" aria-hidden>
-            <button className="icon-btn" tabIndex={-1} onClick={() => page(-1)} disabled={edge.start}><Left /></button>
-            <button className="icon-btn" tabIndex={-1} onClick={() => page(1)} disabled={edge.end}><Right /></button>
+            <button className="icon-btn tiny" tabIndex={-1} onClick={() => page(-1)} disabled={edge.start}><Left /></button>
+            <button className="icon-btn tiny" tabIndex={-1} onClick={() => page(1)} disabled={edge.end}><Right /></button>
           </span>
         </span>
       </div>

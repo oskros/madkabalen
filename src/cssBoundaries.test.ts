@@ -7,16 +7,16 @@ const CODE = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}
 const OWNED: [RegExp, string[]][] = [
   [/^bell$/, ['bell.css']],
   [/^page-(head|head-row|title|sub|back|lead)$/, ['pageHeader.css']],
-  [/^(btn|icon-btn|chip|link-btn|seg)$/, ['styles.css']],
+  [/^(btn|icon-btn|chip|link-btn|seg)$/, ['primitives.css']],
   [/^sheet(-scroll|-grip|-head)?$/, ['sheet.css', 'styles.css']],
   [/^add-(row|hit|mark|name|tag|flag|turn)$/, ['addSheet.css']],
   [/^star(-rating|-effect)?$/, ['stars.css']],
 ]
 
 /** The module that imports each owned sheet, and is the only one that does. */
-const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx' }
+const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx' }
 
-const LAYOUT = /^(margin(-[a-z-]+)?|flex(-[a-z]+)?|order|grid-(area|column|row)(-[a-z]+)?|align-self|justify-self|max-width|min-width)$/
+const LAYOUT = /^(position|z-index|margin(-[a-z-]+)?|flex(-[a-z]+)?|order|grid-(area|column|row)(-[a-z]+)?|align-self|justify-self|max-width|min-width)$/
 
 /** Sheets that lay out the whole app and may key on what it shows. */
 const APP_LAYOUT = new Set(['styles.css', 'bell.css'])
@@ -31,10 +31,7 @@ const BASELINE: string[] = [
   'explore.css  .active-filters .link-btn  styles .link-btn (min-height, padding, font-size, font-weight, color, text-decoration)',
   'explore.css  .active-filters .link-btn:hover  styles .link-btn (color, text-decoration)',
   'explore.css  .filter-sheet .sheet-scroll  styles .sheet-scroll (padding-bottom)',
-  'explore.css  .retry .chip  styles .chip (--chip-x, padding-block, font-size, color)',
-  'explore.css  .shelf-nav .icon-btn  styles .icon-btn (width, height)',
-  'explore.css  .shelf-nav .icon-btn svg  reaches inside .icon-btn',
-  'explore.css  .shelf-nav .icon-btn:disabled  styles .icon-btn (opacity, cursor)',
+  'explore.css  .retry .chip  styles .chip (color)',
   'explore.css  .shelf-nav .icon-btn:not(:disabled):hover  styles .icon-btn (border-color)',
   'household.css  .chip-grid .chip  styles .chip (padding-inline, white-space, line-height, text-align, hyphens)',
   'household.css  .chip-grid .chip.on  styles .chip (padding-inline, white-space, line-height, text-align, hyphens)',
@@ -60,8 +57,6 @@ const BASELINE: string[] = [
   'lists.css  .qty-step .icon-btn  styles .icon-btn (font-size)',
   'madplan.css  .day-menu .sheet-grip  styles .sheet-grip (display)',
   'madplan.css  .day-menu .sheet-scroll  styles .sheet-scroll (padding)',
-  'madplan.css  .empty-actions .btn  styles .btn (text-decoration)',
-  'madplan.css  .empty-actions .btn:not(.primary)  styles .btn (color)',
   'madplan.css  .sheet.pop.day-menu  styles .sheet (--pop-w, max-height)',
   'news.css  .sheet.news-sheet  styles .sheet (width)',
   'rateSheet.css  .rate-sheet .star  styles .star (width, height, border-radius)',
@@ -77,10 +72,19 @@ const BASELINE: string[] = [
   'reviews.css  .composer-actions .btn.small  styles .btn (min-height, padding, font-size)',
   'reviews.css  .post-actions .link-btn  styles .link-btn (padding, font-size)',
   'reviews.css  .post-confirm .btn.small  styles .btn (min-height, padding, font-size)',
-  'setup.css  .setup-actions .btn  styles .btn (min-height)',
-  'setup.css  .setup-actions .btn  styles .btn (min-height, gap, font-weight)',
   'sheet.css  .sheet.sheet  doubled class',
   'stars.css  .rating-hidden .link-btn  styles .link-btn (padding, font-size, color, font-weight, text-decoration)',
+  'styles.css  .chat-starters .chip  styles .chip (--chip-x, padding-block)',
+  'styles.css  .day-actions .icon-btn  styles .icon-btn (width, height)',
+  'styles.css  .day-actions .icon-btn svg  reaches inside .icon-btn',
+  'styles.css  .pairs-with .link-btn  styles .link-btn (padding, color, font-size, font-weight, text-align, overflow-wrap)',
+  'styles.css  .pairs-with .link-btn:hover  styles .link-btn (color)',
+  'styles.css  .plan-settings > .btn  styles .btn (display)',
+  'styles.css  .rate-status .link-btn  styles .link-btn (padding, font-size)',
+  'styles.css  .retired-note .link-btn  styles .link-btn (padding, color, font-size, font-weight)',
+  'styles.css  .season-title .icon-btn  styles .icon-btn (border-color)',
+  'styles.css  .sheet .notif-remove.icon-btn  styles .icon-btn (border-color, background, box-shadow, color)',
+  'styles.css  .sheet .rate-day-head .notif-remove.icon-btn  styles .icon-btn (width, height)',
 ]
 
 /** Classes no code uses. The list only shrinks. */
