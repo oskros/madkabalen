@@ -14,7 +14,7 @@ a { color: inherit; }
   min-height: 100dvh;
   padding: calc(env(safe-area-inset-top) + 20px) var(--edge) calc(env(safe-area-inset-bottom) + 96px);
 }
-.app.wide { --col: 72rem; }
+.app:has(> .bar) { --col: var(--page-col); }
 
 /* page header */
 .page-head-row { display: flex; align-items: center; gap: 8px; min-height: 44px; margin-top: -2px; padding-right: 56px; }
