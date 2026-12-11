@@ -87,7 +87,7 @@ export function toDish(r: RecipeRow): Dish {
 export type Pairs = 'side' | 'condiment'
 
 /** Whether a dish goes with the main by the madplan's own rules: a side as the planner picks one, a sauce as Passer med does. */
-export function suits(main: Dish, dish: Pick<Dish, 'pairing'>, kind: Pairs): boolean {
+export function suits(main: Dish, dish: Pick<Dish, 'pairing'> & { meal_type?: string | null }, kind: Pairs): boolean {
   if (kind === 'side') return sideSuits(main, dish)
   return !dish.pairing || condimentSuits({ pairing: main.pairing, main_protein: main.mainProtein, is_vegetarian: main.vegetarian }, dish.pairing)
 }

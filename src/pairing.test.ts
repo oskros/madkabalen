@@ -84,7 +84,7 @@ describe('picking the side', () => {
 
   it('still adds one every day when the household wants a side every day', () => {
     const m = main('m', ['full', 'full', 'full', 'none'], 'light')
-    expect(pick(m, [side('s', ['none', 'full', 'none', 'full'], 'light')], { ...settings, sides: 'always' })?.id).toBe('s')
+    expect(pick(m, [side('s', ['none', 'full', 'none', 'full'], 'light')], { ...settings, sides: 'always' as const })?.id).toBe('s')
   })
 
   it('picks the side covering the most gaps', () => {
@@ -302,6 +302,23 @@ describe('soups', () => {
     const always = { ...settings, sides: 'always' as const }
     expect(pick(s, [salad, beets, bread], always)?.id).toBe('rugbroed')
     expect(pick(s, [salad, beets], always)).toBeNull()
+  })
+
+  it('take a bread typed Bagværk when its pairing makes it a bread side', () => {
+    const s = soup('tomatsuppe', ['none', 'full', 'none', 'none'])
+    const focaccia = { ...starch('focaccia', 'bread'), meal_type: 'baking' }
+    expect(pick(s, [salad, beets, potatoes, focaccia])?.id).toBe('focaccia')
+    expect(pick(s, [salad, focaccia], { ...settings, sides: 'always' as const })?.id).toBe('focaccia')
+  })
+
+  it('never take sweet baking', () => {
+    const s = soup('tomatsuppe', ['none', 'full', 'none', 'none'])
+    const kanelsnegle = dish('kanelsnegle', { meal_type: 'baking', pairing: tags('other', ['full', 'none', 'none', 'none'], 'heavy', 'nordisk', { starch_kind: 'bread', starch_cuisines: SERVES.bread }) })
+    const kage = dish('kage', { meal_type: 'baking' })
+    const knaekbroed = { ...starch('knaekbroed', 'grain'), meal_type: 'baking' }
+    for (const sweet of [kanelsnegle, kage, knaekbroed]) expect(inSidePool(sweet)).toBe(false)
+    expect(pick(s, [kanelsnegle, kage, knaekbroed])).toBeNull()
+    expect(pick(main('stew', ['none', 'full', 'full', 'none'], 'light'), [kanelsnegle, kage, knaekbroed], { ...settings, sides: 'always' as const })).toBeNull()
   })
 
   it('get no bread when they are a full starch themselves or their cuisine eats none', () => {

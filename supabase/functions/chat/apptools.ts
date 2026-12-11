@@ -189,7 +189,7 @@ export function unaskedLoosening(asked: string, changes: SettingChange[]): strin
 
 type BrowseRow = RecipeRow & { meal_type: string | null }
 
-type DietRow = Pick<RecipeRow, 'id' | 'is_vegetarian' | 'is_vegan' | 'is_pescetarian'>
+type DietRow = Pick<RecipeRow, 'id' | 'is_vegetarian' | 'is_vegan' | 'is_pescetarian'> & { meal_type?: string | null }
 
 const rowDiet = (r: DietRow) => dishDiet({ vegan: Boolean(r.is_vegan), vegetarian: Boolean(r.is_vegetarian), pescetarian: Boolean(r.is_pescetarian) })
 
@@ -201,7 +201,7 @@ export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, r
   const { data, error } = await db.rpc('recipe_cards', { p_ids: fit.map((r) => r.id) })
   if (error) throw new Error(error.message)
   const pairing = new Map(((data ?? []) as RecipeRow[]).map((c) => [c.id, c.pairing ?? null]))
-  return fit.filter((r) => suits(main, { pairing: pairing.get(r.id) ?? null }, kind))
+  return fit.filter((r) => suits(main, { pairing: pairing.get(r.id) ?? null, meal_type: r.meal_type }, kind))
 }
 
 /** The family's hidden recipes, read once per chat turn. */
@@ -277,8 +277,8 @@ export function appTools(env: AppEnv) {
     const diet = main ? env.dietOn?.(input.date as string) : undefined
     const hits = (await pairedWith(db, main, kept, pairs ?? 'side', diet)).slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
+    const part: Part | null = mealType === 'main' || mealType === 'side' ? mealType : null
     return hits.map((r) => {
-      const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
       const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && Boolean(r.is_pescetarian) }
       remember({ id: r.id, name: r.name, minutes: dish.total ?? null, host: dish.host, part }, dish)
       return recipeLine(dish, MEAL_TYPE_WORD[r.meal_type ?? ''] ?? '-')

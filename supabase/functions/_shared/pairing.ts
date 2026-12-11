@@ -23,7 +23,7 @@ export type Pairing = Record<PairingDim, PairingLevel> & {
   goes_with?: GoesWith[] | null
 }
 
-type Paired = { pairing?: Pairing | null }
+type Paired = { pairing?: Pairing | null; meal_type?: string | null }
 export type MainFacts = Paired & { main_protein?: string | null; is_vegetarian: boolean }
 
 const GAP_DIMS: PairingDim[] = ['stivelse', 'groent', 'protein']
@@ -78,8 +78,11 @@ export function covered(main: Pairing, side: Pairing): PairingDim[] {
   return gaps(main).filter((d) => has.includes(d))
 }
 
-/** Dishes tagged as something other than a side (a condiment, a main, a cake) stay out of the side pool. */
-export const inSidePool = (r: Paired) => !r.pairing || r.pairing.role === 'side'
+/** A bread typed Bagværk is a side only when its pairing says it is a side and its starch is bread; cakes and sweet buns are not. */
+export const breadSide = (r: Paired) => r.pairing?.role === 'side' && r.pairing.starch_kind === 'bread'
+
+/** Dishes tagged as something other than a side (a condiment, a main, a cake) stay out of the side pool, and so does baking that is no bread side. */
+export const inSidePool = (r: Paired) => (r.meal_type === 'baking' ? breadSide(r) : !r.pairing || r.pairing.role === 'side')
 
 /** An untagged main or side pairs with anything. */
 export const pairs = (main: Paired, side: Paired) => !main.pairing || !side.pairing || goesWith(main.pairing, side.pairing)
