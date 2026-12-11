@@ -36,7 +36,7 @@ import { useLists } from './useLists'
 import { useChatOff } from './chatPref'
 import { cachedOrFetch, householdKey } from './offlineStart'
 import { Setup } from './Setup'
-import { existingSetup, markSetupSeen, setupSeen, type SetupRole } from './onboarding'
+import { pendingSetup, type SetupRole } from './onboarding'
 
 function applyHash(): Route {
   const r = parseHash(location.hash)
@@ -79,12 +79,12 @@ export default function App() {
 
 function SignedIn({ userId }: { userId: string }) {
   const [household, setHousehold] = useState<Household | null | undefined>(undefined)
-  const [setup, setSetup] = useState<SetupRole | null>(null)
+  const [setup, setSetup] = useState<SetupRole | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
+  const onboarded = useMemo(() => api.onboardedAt().then((at) => at !== null, () => true), [userId])
   const load = useCallback(() => {
     cachedOrFetch(householdKey(userId), api.myHousehold).then((h) => {
       setHousehold(h)
-      setSetup((s) => s ?? (h && !pendingJoinCode() ? existingSetup(h, setupSeen(localStorage, userId)) : null))
       setError(null)
     }).catch((e) => {
       console.error(e)
@@ -96,6 +96,18 @@ function SignedIn({ userId }: { userId: string }) {
     window.addEventListener('online', load)
     return () => window.removeEventListener('online', load)
   }, [load])
+
+  useEffect(() => {
+    if (!household || setup !== undefined) return
+    let live = true
+    onboarded
+      .then(async (done) => pendingSetup(done, done ? [] : await api.householdMembers()))
+      .catch(() => null)
+      .then((role) => live && setSetup((s) => (s === undefined ? role : s)))
+    return () => {
+      live = false
+    }
+  }, [household, setup, onboarded])
 
   if (error) return <main className="app center"><p className="error">Kunne ikke hente familien. Prøv igen.</p></main>
   if (household === undefined) return null
@@ -109,6 +121,7 @@ function SignedIn({ userId }: { userId: string }) {
       />
     )
   }
+  if (setup === undefined) return null
   if (setup) {
     return (
       <Setup
@@ -116,7 +129,7 @@ function SignedIn({ userId }: { userId: string }) {
         role={setup}
         onChange={load}
         onDone={() => {
-          markSetupSeen(localStorage, userId)
+          api.markOnboarded().catch(() => {})
           setSetup(null)
         }}
       />

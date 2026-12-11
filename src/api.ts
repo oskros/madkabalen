@@ -62,6 +62,17 @@ export async function joinHousehold(code: string) {
   check(await supabase.rpc('join_household', { p_code: code }))
 }
 
+/** When the signed-in person finished or skipped setup; null while it is still ahead. */
+export async function onboardedAt(): Promise<string | null> {
+  const rows = check(await supabase.from('person_prefs').select('onboarded_at').limit(1)) as { onboarded_at: string | null }[]
+  return rows[0]?.onboarded_at ?? null
+}
+
+export async function markOnboarded() {
+  const now = new Date().toISOString()
+  check(await supabase.from('person_prefs').upsert({ onboarded_at: now, updated_at: now }, { onConflict: 'user_id' }))
+}
+
 export async function removeMember(userId: string) {
   check(await supabase.rpc('remove_member', { p_user: userId }))
 }

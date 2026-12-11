@@ -63,8 +63,8 @@ const memory = (entries: [string, string][]) => {
 }
 
 describe('forgetLists', () => {
-  it('removes cached household, plans, lists, member names, open Købt groups, setup seen, unsent changes and review drafts, keeps everything else', () => {
-    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-bought-open:h1', '["l1"]'], ['madplan-onboarded:u1', '2026-12-11'], ['madplan-last-page:lister', '#lister']])
+  it('removes cached household, plans, lists, member names, open Købt groups, unsent changes and review drafts, keeps everything else', () => {
+    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-bought-open:h1', '["l1"]'], ['madplan-last-page:lister', '#lister']])
     forgetLists(storage)
     expect([...storage.data.keys()]).toEqual(['madplan-last-page:lister'])
   })

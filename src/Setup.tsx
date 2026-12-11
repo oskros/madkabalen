@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 
 import * as api from './api'
 import type { Household } from './api'
 import { Allergies, AvoidIngredients, DietSettings, DinnerTime } from './SettingsPage'
-import { firstSetupStep, nextLabel, setupSteps, stepChanged, type SetupRole, type SetupStep } from './onboarding'
+import { firstSetupStep, nextAction, setupSteps, stepChanged, type SetupRole, type SetupStep } from './onboarding'
 import { enablePush, pushConfigured, pushState, type PushState } from './push'
 import { PUSH_NOTES, unblockHint } from './Reminders'
 import { presetOf, presets, FOOD_GROUPS } from './diet'
@@ -29,7 +29,6 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
   const [at, setAt] = useState(() => firstSetupStep(role))
   const [back, setBack] = useState(false)
   const [entered, setEntered] = useState(household)
-  const [familyAllergies] = useState(household.allergies)
   const heading = useRef<HTMLHeadingElement>(null)
   const step = steps[at]
   const last = at === steps.length - 1
@@ -48,6 +47,7 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
   }
   const next = () => (last ? onDone() : go(at + 1))
   const canGoBack = at > 0
+  const action = nextAction(step, stepChanged(step, entered, household), last)
 
   return (
     <main className={`app setup accent-${look.accent}`}>
@@ -63,11 +63,11 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
         </div>
         <span className="setup-icon" key={step} aria-hidden="true"><Icon /></span>
         <h1 ref={heading} tabIndex={-1} className="setup-title">{look.title}</h1>
-        <p className="setup-lead">{step === 'familie' && role === 'joiner' ? `Du er med i ${household.name}.` : look.lead}</p>
+        <p className="setup-lead">{look.lead}</p>
       </header>
 
       <div className={`setup-body${back ? ' from-back' : ''}`} key={step}>
-        {step === 'familie' && role !== 'joiner' && <FamilyName household={household} onChange={onChange} onNext={next} />}
+        {step === 'familie' && <FamilyName household={household} onChange={onChange} onNext={next} />}
         {step === 'kost' && <DietSettings household={household} onChange={onChange} head={false} />}
         {step === 'allergier' && (
           <>
@@ -75,13 +75,13 @@ export function Setup({ household, role, onChange, onDone }: { household: Househ
             <AvoidIngredients household={household} onChange={onChange} />
           </>
         )}
-        {step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} />}
-        {step === 'oversigt' && <Summary household={household} onChange={onChange} keep={familyAllergies} />}
+        {step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} maxTime={false} />}
+        {step === 'oversigt' && <Summary household={household} />}
         {step === 'paamindelser' && <PushAsk onDone={onDone} />}
       </div>
 
-      {step !== 'paamindelser' && !(step === 'familie' && role !== 'joiner') && (
-        <NextBar label={step === 'familie' ? 'Næste' : nextLabel(stepChanged(step, entered, household), last)} skip={!last && step !== 'familie' && !stepChanged(step, entered, household)} last={last} onNext={next} />
+      {step !== 'paamindelser' && step !== 'familie' && (
+        <NextBar label={action.label} skip={action.skip} last={last} onNext={next} />
       )}
     </main>
   )
@@ -152,22 +152,18 @@ function SummaryRow({ label, children }: { label: string; children: ReactNode })
   )
 }
 
-function Summary({ household, onChange, keep }: { household: Household; onChange: () => void; keep: Household['allergies'] }) {
+function Summary({ household }: { household: Household }) {
   const preset = presetOf(household.avoid_groups)
   const skipped = FOOD_GROUPS.filter((g) => household.avoid_groups.includes(g.value)).map((g) => g.label)
   const diet = preset ? presets.find((p) => p.value === preset)?.label : `Spiser ikke ${skipped.join(', ').toLowerCase()}`
   const allergies = ALLERGIES.filter((a) => household.allergies.includes(a.value)).map((a) => a.label)
   return (
-    <>
-      <div className="group setup-facts">
-        <SummaryRow label="Kost">{diet}</SummaryRow>
-        <SummaryRow label="Allergier">{allergies.length ? allergies.join(', ') : 'Ingen'}</SummaryRow>
-        <SummaryRow label="Ekskluderet">{household.avoid.length ? household.avoid.map(umbrellaLabel).join(', ') : 'Intet'}</SummaryRow>
-        <SummaryRow label="Vi spiser kl.">{clock(household.dinner_time)}</SummaryRow>
-      </div>
-      <div className="group-head"><h2 className="setup-sub">Tilføj allergi</h2></div>
-      <Allergies household={household} onChange={onChange} keep={keep} />
-    </>
+    <div className="group setup-facts">
+      <SummaryRow label="Kost">{diet}</SummaryRow>
+      <SummaryRow label="Allergier">{allergies.length ? allergies.join(', ') : 'Ingen'}</SummaryRow>
+      <SummaryRow label="Ekskluderet">{household.avoid.length ? household.avoid.map(umbrellaLabel).join(', ') : 'Intet'}</SummaryRow>
+      <SummaryRow label="Vi spiser kl.">{clock(household.dinner_time)}</SummaryRow>
+    </div>
   )
 }
 
