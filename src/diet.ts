@@ -11,11 +11,14 @@ export const presetChoice = (preset: Preset): FoodGroup[] => [...PRESET_GROUPS[p
 
 export type DietDays = 'vegDays' | 'veganDays' | 'pescDays'
 
+/** Honey alone does not make a vegan evening worth planning for. */
+const VEGAN_DAY_GROUPS = PRESET_GROUPS.vegan.filter((g) => g !== 'honey')
+
 /** The per-plan diet counters that still mean something for a household that never eats these groups. */
 export function dietDayKeys(groups: readonly FoodGroup[]): DietDays[] {
   return [
     ...(avoidsAll(groups, PRESET_GROUPS.vegetarian) ? [] : ['vegDays' as const]),
-    ...(avoidsAll(groups, PRESET_GROUPS.vegan) ? [] : ['veganDays' as const]),
+    ...(avoidsAll(groups, VEGAN_DAY_GROUPS) ? [] : ['veganDays' as const]),
     ...(avoidsAll(groups, PRESET_GROUPS.pescetarian) || avoidsAll(groups, ['fish', 'shellfish']) ? [] : ['pescDays' as const]),
   ]
 }
