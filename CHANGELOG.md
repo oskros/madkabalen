@@ -16,6 +16,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slettede madplaner kan gendannes i 30 dage under Madplaner.
 
 ### Ændret
+- Madplanen viser dato og ugedag øverst på hvert kort på computer.
 - Opsætningen af en ny familie vises i ét kort midt på skærmen.
 - Påmindelser slået til under opsætningen gælder kun Tø op, Forberedelse og Start madlavningen.
 - Sæsonlisten åbner som et ark med Høstet nu og Fra lager.
