@@ -64,6 +64,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplaner over mere end en uge viser datoen ved varer, fx tor 17.
 - Fanenavnet står midt under ikonet på smalle skærme.
 - Forlad familien ruller ned til feltet og står pænere.
+- En vegansk familie, der spiser honning, ser ikke Veganske dage.
 
 ## 0.17.0 - 2026-12-10
 
