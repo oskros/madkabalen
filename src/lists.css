@@ -248,11 +248,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .list-head .page-head-row { grid-column: 2; min-height: 48px; margin: 0; }
   .list-head .page-title { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
   .list-head .page-sub { grid-column: 2; margin: -8px 0 0; }
-  :root .app:has(.lists-head) .bell, :root .app:has(.lists-head) .bell:active {
-    top: calc(env(safe-area-inset-top) + 20px); right: calc(var(--edge) - 12px);
-    border-color: transparent; background: none; box-shadow: none; transform: none;
-  }
-  :root .app:has(.lists-head) .bell:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+  :root .app:has(.lists-head.list-head) .bell { top: calc(env(safe-area-inset-top) + 20px); }
 
   .list-cards .icon-btn.list-card-more { border-color: transparent; background: none; box-shadow: none; }
   .list-cards .icon-btn.list-card-more:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
