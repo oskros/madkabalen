@@ -557,6 +557,26 @@ describe('Sous pairs sides and sauces by the madplan rules', () => {
     expect(out).not.toContain('salat')
   })
 
+  it('finds a soup a bread typed Bagværk and places it as the side, but no cake', async () => {
+    const soup = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'none'], 'nordisk', { soup: true }) })
+    const focaccia = card('focaccia', { meal_type: 'baking', pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'bread' }) })
+    const kanelsnegle = card('kanelsnegle', { meal_type: 'baking', pairing: tags('other', ['full', 'none', 'none', 'none'], 'nordisk', { starch_kind: 'bread' }) })
+    const kage = card('kage', { meal_type: 'baking' })
+    const { db } = setup(soup, [focaccia, kanelsnegle, kage], 'browse_recipes')
+    const { client, params } = fakeClient([
+      [tool('find_recipes', { meal_type: 'side', date: '2026-12-09' }, 'f')],
+      [tool('replace_dish', { date: '2026-12-09', part: 'side', recipe_id: 'focaccia' }, 'r')],
+      [text('Byttet.')],
+    ])
+    const b = base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Brød til suppen')
+    const out = await converse({ ...b, planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'm', side_id: null, locked: false }] })
+    const found = JSON.stringify((params[1].messages as unknown[]).at(-1))
+    expect(found).toContain('focaccia |')
+    expect(found).not.toContain('kanelsnegle')
+    expect(found).not.toContain('kage')
+    expect(out.changes.map((c) => `${c.part} ${c.recipe_id}`)).toEqual(['side focaccia'])
+  })
+
   it('finds no second salad for a dinner that has one', async () => {
     const fresh = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'full'], 'nordisk') })
     const salad = card('salat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })

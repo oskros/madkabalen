@@ -15,7 +15,7 @@ const FILES = Object.entries(RAW).map(([path, text]) => ({ path, text }))
 const SHARED_RULES = [
   'seasonMonth', 'fitsTime', 'dinnerRecipeIds', 'candidateArgs', 'NEIGHBOUR_DAYS', 'CONTEXT_DAYS', 'EXCLUDE_MAX', 'SIDE_MAX_MINUTES',
   'POOL_LIMITS', 'CANDIDATE_LIMITS', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'DIET_DAY_WORDS', 'spreadDays', 'clampDiet',
-  'sideSuits', 'needsSide', 'covered', 'pairs', 'condimentSuits', 'inSidePool',
+  'sideSuits', 'needsSide', 'covered', 'pairs', 'condimentSuits', 'inSidePool', 'breadSide',
   'keyIngredients', 'dinnerKeys', 'keyOverlap', 'SHARED_PROTEIN_WEIGHT', 'PROTEIN_PER_WEEK', 'WEEK_DAYS', 'TIERS', 'proteinFits', 'firstByTier', 'tierOf',
 ]
 
