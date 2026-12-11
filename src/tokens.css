@@ -92,6 +92,8 @@
   --fs-wordmark: 0.9375rem;
   --fs-meta: 0.84rem;
   --fs-tag: 0.76rem;
+  --fs-tab-end: min(var(--fs-tag), 4.2vw);
+  --fs-tab-end-sous: min(var(--fs-tag), 3.4vw);
   --fw-display: 800;
   --fw-title: 750;
   --fw-head: 680;

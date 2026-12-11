@@ -59,6 +59,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tilføj viser ikke længere samme vare to gange, fx bleer.
 - Antal står i flertal på listen, fx 4 skiver og 2 bundter.
 - Madplaner over mere end en uge viser datoen ved varer, fx tor 17.
+- Fanenavnet står midt under ikonet på smalle skærme.
 
 ## 0.17.0 - 2026-12-10
 
