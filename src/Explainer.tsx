@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { BackCloses } from './Sheet'
-import { Left } from './icons'
+import { BackButton } from './PageHeader'
 import './explainer.css'
 
 export const EXPLAINER_TITLE = 'Sådan virker Madkabalen'
@@ -34,10 +34,7 @@ export function Explainer({ onClose }: { onClose: () => void }) {
     <div className="explainer" role="dialog" aria-modal="true" aria-label={EXPLAINER_TITLE}>
       <BackCloses onClose={onClose} />
       <div className="explainer-bar">
-        <button type="button" className="btn small page-back" aria-label="Tilbage til Indstillinger" onClick={onClose} autoFocus>
-          <Left />
-          <span>Indstillinger</span>
-        </button>
+        <BackButton label="Indstillinger" name="Tilbage til Indstillinger" onClick={onClose} autoFocus />
       </div>
       <iframe
         ref={frame}

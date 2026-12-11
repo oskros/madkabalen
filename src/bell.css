@@ -1,0 +1,36 @@
+.bell {
+  --bell-bg: var(--raised);
+  --bell-edge: color-mix(in srgb, var(--ink) 14%, var(--raised));
+  position: absolute; top: calc(env(safe-area-inset-top) + 18px); right: var(--edge); z-index: 5; width: 48px; height: 48px;
+  display: grid; place-items: center; border-radius: 50%; color: var(--ink);
+  border: 1px solid var(--bell-edge); background: var(--bell-bg);
+  box-shadow: var(--shadow-e2);
+  transition: background-color var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
+}
+.bell:focus-visible { outline: 2px solid var(--beet); outline-offset: 3px; }
+.bell:active { transform: var(--press); background: color-mix(in srgb, var(--bell-bg) 92%, var(--ink)); box-shadow: var(--shadow-e2-press); }
+:where([data-theme='dark']) .bell:active { background: color-mix(in srgb, var(--ink) 16%, var(--raised)); }
+@media (hover: hover) {
+  .bell:not(:disabled):hover { transform: translateY(-1px); background: var(--bell-bg); border-color: color-mix(in srgb, var(--ink) 26%, var(--raised)); box-shadow: var(--shadow-e2-hover); }
+  .bell:not(:disabled):active { transform: var(--press); background: color-mix(in srgb, var(--bell-bg) 92%, var(--ink)); box-shadow: var(--shadow-e2-press); }
+}
+.bell svg { width: 24px; height: 24px; }
+.bell .dot {
+  position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius-pill);
+  background: var(--badge); color: var(--on-badge); font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 20px; text-align: center;
+  box-shadow: var(--ring-2) var(--paper);
+}
+:where([data-theme='dark']) .bell {
+  --bell-bg: color-mix(in srgb, var(--ink) 13%, var(--raised));
+  --bell-edge: color-mix(in srgb, var(--ink) 24%, var(--raised));
+}
+@media (hover: hover) { :where([data-theme='dark']) .bell:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 17%, var(--raised)); border-color: color-mix(in srgb, var(--ink) 34%, var(--raised)); } }
+
+.app:has(.page-head.with-back) .bell { top: calc(env(safe-area-inset-top) + 66px); }
+@media (min-width: 760px) {
+  .bell { width: 52px; height: 52px; }
+  .app:has(.page-head.with-back) .bell { top: calc(env(safe-area-inset-top) + 64px); }
+}
+@media (max-width: 759px) {
+  .app:has(.page-head.compact) .bell { top: calc(env(safe-area-inset-top) + 20px); }
+}
