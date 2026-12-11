@@ -202,6 +202,7 @@ const SCREENS: Screen[] = [
     name: 'rate-sheet', hash: '#madplan',
     act: async ({ page }) => {
       await page.locator('.past-days-head').click()
+      await page.locator('.past-days .collapse').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
       await shown(page, '.rate-btn').click()
       await expect(dialog(page).locator('.star').first()).toBeVisible()
     },

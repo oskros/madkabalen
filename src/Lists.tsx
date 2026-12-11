@@ -25,6 +25,7 @@ import { useOverviewBack } from './useOverviewBack'
 import { HaveReview, type FreezerChoice } from './HaveReview'
 import { useFabCollapsed } from './fabScroll'
 import { canEdit } from './rename'
+import { Collapse } from './Collapse'
 
 const KIND_TONES: Record<ListKind, string> = {
   dagligvarer: 'produce',
@@ -146,18 +147,18 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
     onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide,
   })
   const boughtPart = (where: string) => bought.length > 0 && (
-    <section className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
+    <section key={list?.id} className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
       <div className="bought-head">
         <button type="button" className="bought-toggle" aria-label={`Købt (${bought.length})`} data-count={bought.length} aria-expanded={boughtOpen} onClick={toggleBought}>
           <Down /><span className="bought-label">Købt ({bought.length})</span>
         </button>
         <button type="button" className="link-btn" onClick={clearBought}>Ryd</button>
       </div>
-      {boughtOpen && (
+      <Collapse open={boughtOpen}>
         <ul className="rows">
           {bought.map((r) => <ItemRow key={r.key} {...rowProps(r)} />)}
         </ul>
-      )}
+      </Collapse>
     </section>
   )
   const [pullNote, showPullNote] = useTimedValue<{ text: string; ok: boolean }>(2500)

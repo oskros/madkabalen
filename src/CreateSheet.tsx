@@ -4,6 +4,7 @@ import type { Household, Plan } from './api'
 import { clampDiet } from '../supabase/functions/_shared/diet'
 import { Down, Sliders } from './icons'
 import { Sheet } from './Sheet'
+import { Collapse } from './Collapse'
 import { SettingsFields, settingsSummary } from './PlanSettings'
 import { forDiet } from './diet'
 import { limitsText } from './settingsSummary'
@@ -142,11 +143,9 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
         <span className="summary-text">Konfigurér madplan <span className="hint">{[settingsSummary(sized), limitsText(sized.limits ?? {}, dates)].filter(Boolean).join(' · ')}</span></span>
         <Down />
       </button>
-      <div ref={panelRef} id={panelId} className={`create-plan-panel${settingsOpen ? ' open' : ''}`} inert={!settingsOpen}>
-        <div>
-          <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />
-        </div>
-      </div>
+      <Collapse ref={panelRef} id={panelId} open={settingsOpen}>
+        <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />
+      </Collapse>
 
       <div className="actions sheet-actions">
         <button className="btn" onClick={onClose}>Annuller</button>

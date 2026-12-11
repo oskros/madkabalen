@@ -11,10 +11,11 @@ const OWNED: [RegExp, string[]][] = [
   [/^sheet(-scroll|-grip|-head|-footer)?$/, ['sheet.css']],
   [/^add-(row|hit|mark|name|tag|flag|turn)$/, ['addSheet.css']],
   [/^star(-rating|-effect)?$/, ['stars.css']],
+  [/^collapse$/, ['collapse.css']],
 ]
 
 /** The module that imports each owned sheet, and is the only one that does. */
-const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx' }
+const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx', 'collapse.css': 'Collapse.tsx' }
 
 const LAYOUT = /^(position|z-index|margin(-[a-z-]+)?|flex(-[a-z]+)?|order|grid-(area|column|row)(-[a-z]+)?|align-self|justify-self|max-width|min-width)$/
 

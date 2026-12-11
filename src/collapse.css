@@ -1,0 +1,5 @@
+.collapse { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--t-unfold), opacity var(--t-unfold); }
+.collapse.open { grid-template-rows: 1fr; opacity: 1; }
+.collapse > div { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility var(--t-unfold); }
+.collapse.open > div { overflow: visible; visibility: visible; transition: visibility var(--t-unfold), overflow 0s var(--t-unfold-time) allow-discrete; }
+@media (prefers-reduced-motion: reduce) { .collapse, .collapse > div, .collapse.open > div { transition: none; } }

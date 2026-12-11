@@ -48,6 +48,7 @@ import { PlanTrash, TRASH_DAYS } from './PlanTrash'
 import { MenuItem } from './MoreMenu'
 import { SuitRow, SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
+import { Collapse } from './Collapse'
 import './madplan.css'
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
@@ -341,14 +342,12 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               Tidligere madplaner<Right />
             </button>
           </h2>
-          {pastOpen && (
-            <div id="past-plans-list">
-              <PlanCards rows={overviewRows(pastShown, pendingDates, today)} past onOpen={openFromOverview} />
-              {pastHidden ? (
-                <button className="link-btn past-more" onClick={() => setPastAll(true)}>Vis flere</button>
-              ) : past.list.more && <button className="link-btn past-more" onClick={past.more}>Vis ældre</button>}
-            </div>
-          )}
+          <Collapse id="past-plans-list" open={pastOpen}>
+            <PlanCards rows={overviewRows(pastShown, pendingDates, today)} past onOpen={openFromOverview} />
+            {pastHidden ? (
+              <button className="link-btn past-more" onClick={() => setPastAll(true)}>Vis flere</button>
+            ) : past.list.more && <button className="link-btn past-more" onClick={past.more}>Vis ældre</button>}
+          </Collapse>
         </section>
       )}
       {listsTrash && <PlanTrash plans={trash} busy={busy} onRestore={restore} />}
@@ -717,7 +716,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
             </span>
             <Right />
           </button>
-          {pastOpen && (
+          <Collapse open={pastOpen}>
             <ol id="past-days-list" className="past-list">
               {past.rows.map(({ date, dinner: d }) => { const stars = d.main?.rating ?? null; return (
                 <li key={date} data-day={d.day} data-date={date} className={`past-day${flash === d.day ? ' flash' : ''}`}>
@@ -735,7 +734,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 </li>
               )})}
             </ol>
-          )}
+          </Collapse>
         </section>
       )}
       {ahead.length > 0 && (
