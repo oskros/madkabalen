@@ -37,7 +37,7 @@ export function Login() {
     <main className="app center login">
       <Logo className="brand-logo" />
       <h1 className="brand">Madkabalen</h1>
-      <p className="brand-sub">Madplaner bygget på opskrifter fra danske madsider.</p>
+      <p className="brand-sub">Får ugen til at gå op.</p>
       <ul className="login-days" aria-hidden="true">
         {SAMPLE_DAYS.map((d) => (
           <li key={d.day} className="login-day">
@@ -51,6 +51,7 @@ export function Login() {
       </ul>
       {invited && <p className="login-invite">Kom med i familien.</p>}
       <button className="btn primary login-go" onClick={google}>Fortsæt med Google</button>
+      <p className="login-source">Opskrifter fra danske madsider.</p>
       {error && <p className="error">{error}</p>}
       {isLocal && <LocalLogin />}
     </main>

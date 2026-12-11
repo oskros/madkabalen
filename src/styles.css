@@ -214,6 +214,7 @@ textarea { min-height: 96px; resize: vertical; }
 @media (max-height: 700px) and (max-width: 1023px) { .login-day:nth-child(3) { display: none; } }
 .login-invite { margin: 2px 0 -6px; color: var(--kale); font-weight: 650; }
 .login-go { justify-self: center; min-width: min(17rem, 100%); }
+.login-source { margin: -4px 0 0; color: var(--muted); font-size: var(--fs-meta); }
 @media (min-width: 1024px) {
   .login .brand-logo { width: 104px; height: 104px; }
   .login-days { grid-template-columns: repeat(3, 16rem); width: auto; gap: 18px; margin: 22px 0 14px; }

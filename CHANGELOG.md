@@ -14,6 +14,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slettede madplaner kan gendannes i 30 dage under Madplaner.
 
 ### Ændret
+- Log ind-siden siger: Får ugen til at gå op.
 - Behold er fjernet. Byt de retter, I ikke vil have.
 - Byttes en hovedret, vælges tilbehøret forfra.
 - Tilbehør kan fjernes eller vælges med Søg i opskriften.

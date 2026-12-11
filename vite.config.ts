@@ -53,7 +53,7 @@ export default defineConfig(({ mode }) => ({
       manifest: {
         name: 'Madkabalen',
         short_name: 'Madkabalen',
-        description: 'Ugens aftensmad, klar på et øjeblik.',
+        description: 'Får ugen til at gå op.',
         lang: 'da',
         theme_color: '#0B1210',
         background_color: '#0B1210',
