@@ -274,6 +274,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   const order = [...dayOf.keys()]
   const items = new Map<string, Item>()
   const fruitNeeds = new Map<string, { whole: number; juice: number; zest: number; slice: number; vague: boolean; category: string; facts: ShopFacts; days: number[]; uses: Use[]; lines: string[] }>()
+  const partNeeds = new Map<string, { parts: Map<string, number>; category: string; facts: ShopFacts | null; days: number[]; uses: Use[]; lines: string[] }>()
   const groupBuys = new Map<string, { rank: number; buys: string }>()
   const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
@@ -335,6 +336,16 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         continue
       }
       const substitute = shop?.substitute_rank != null
+      // Yolks and whites are bought as whole eggs, and one egg gives one of each, so the parts share the eggs.
+      const whole = !substitute && !part && shop?.buy_as ? shop.buy_as : null
+      if (whole && (isPieces(amount) || amount.qty === null)) {
+        const acc = partNeeds.get(whole) ?? { parts: new Map<string, number>(), category: l.category, facts: l.buy ?? null, days: [], uses: [], lines: [] }
+        if (amount.qty !== null) acc.parts.set(named, (acc.parts.get(named) ?? 0) + amount.qty)
+        addUse(acc, day, recipeId)
+        acc.lines.push(l.raw)
+        partNeeds.set(whole, acc)
+        continue
+      }
       const name = substitute ? listKeyOf(named, shop) : named
       const facts = substitute && shop!.buy_as ? l.buy ?? null : shop
       if (substitute) {
@@ -360,6 +371,16 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
     for (const u of need.uses) addUse(item, u.day, u.recipe)
     item.lines.push(...need.lines)
     items.set(fruit, item)
+  }
+
+  for (const [key, need] of partNeeds) {
+    const item = items.get(key) ?? { key, name: key, category: need.category, amounts: [], days: [], uses: [], lines: [], facts: need.facts }
+    const count = Math.max(0, ...need.parts.values())
+    if (count > 0) addAmount(item.amounts, { qty: count, unit: null })
+    else if (item.amounts.length === 0) item.amounts.push({ qty: null, unit: null })
+    for (const u of need.uses) addUse(item, u.day, u.recipe)
+    item.lines.push(...need.lines)
+    items.set(key, item)
   }
 
   // Products close enough to buy as one: the list shows the one that covers every recipe in the group.
