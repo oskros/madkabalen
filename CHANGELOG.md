@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.18.0 - 2026-12-11
+
+Appen er flyttet til oskros.github.io/madkabalen, nye familier sættes op trin for trin, og du kan rette mængde og note på en vare.
+
 ### Nyt
 - En ny familie vælger navn, kost, allergier og middagstid, før appen åbner. Kun navnet skal udfyldes.
 - Nye medlemmer ser familiens indstillinger.
