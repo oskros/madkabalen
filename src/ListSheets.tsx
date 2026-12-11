@@ -1,12 +1,13 @@
-import { useRef, useState, type ComponentType } from 'react'
-import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
+import { useState, type ComponentType } from 'react'
+import { Bag, Close, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
   canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOptions, listGrouping, listKind, LIST_KINDS, movedCategory, partsText, rowTotal, zoneOf,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { Sheet } from './Sheet'
 import { Chip, LockedValue, Segmented } from './Controls'
-import { ITEM_NAME_MAX, NAME_MAX } from './limits'
+import { ITEM_NAME_MAX, NAME_MAX, NOTE_MAX } from './limits'
+import { draftOf, readQty, stepQty, unitChoices, type ItemDraft } from './rename'
 import { itemName } from './text'
 
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
@@ -113,7 +114,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   )
 }
 
-export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit, onRename }: {
+export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit, onEdit }: {
   row: Row
   aisles: boolean
   grocery: boolean
@@ -124,43 +125,70 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
   onCategory: (c: string) => void
   onRemove: () => void
   onSplit?: () => void
-  onRename?: (name: string) => void
+  onEdit?: (draft: ItemDraft, before: ItemDraft) => void
 }) {
-  const [name, setName] = useState(row.name)
-  const saved = useRef(row.name)
-  const commit = () => {
-    if (!onRename) return
-    const text = itemName(name.trim().replace(/\s+/g, ' '))
-    if (!text) return setName(saved.current)
-    if (text === saved.current) return
-    saved.current = text
-    setName(text)
-    onRename(text)
-  }
-  const close = () => {
-    commit()
-    onClose()
+  const [before] = useState(() => draftOf(row))
+  const [draft, setDraft] = useState<ItemDraft>(before)
+  const set = (patch: Partial<ItemDraft>) => setDraft((d) => ({ ...d, ...patch }))
+  const qty = readQty(draft.qty)
+  const named = itemName(draft.name.trim()) !== ''
+  const dirty = draft.name !== before.name || draft.qty !== before.qty || draft.unit !== before.unit || draft.note !== before.note
+  const save = () => {
+    if (onEdit && dirty && named && qty !== undefined) onEdit(draft, before)
+    else onClose()
   }
   const current = zoneOf(row.category, grocery)
-  const title = onRename ? (
-    <input className="row-name-input" aria-label="Navn" value={name} maxLength={ITEM_NAME_MAX} autoCapitalize="none" autoComplete="off" enterKeyHint="done"
-      onChange={(e) => setName(e.target.value)} onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key !== 'Enter') return
-        e.preventDefault()
-        close()
-      }} />
-  ) : row.name
+  const pickGroup = (c: string) => {
+    if (onEdit && dirty && named && qty !== undefined) onEdit(draft, before)
+    onCategory(c)
+  }
+  const hint = [amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')
   return (
-    <Sheet onClose={close} title={title} label={row.name}>
-      <p className="hint">{[amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')}</p>
+    <Sheet onClose={onClose} title={onEdit ? undefined : row.name} label={row.name} className={onEdit ? 'row-edit' : undefined}>
+      {onEdit ? (
+        <form onSubmit={(e) => {
+          e.preventDefault()
+          save()
+        }}>
+          <div className="row-edit-head">
+            <button type="button" className="icon-btn quiet" aria-label="Luk" onClick={onClose}><Close /></button>
+            <button className="btn primary small" disabled={!named || qty === undefined}>Gem</button>
+          </div>
+          <input className="row-name-input" aria-label="Navn" placeholder="Navn" value={draft.name} maxLength={ITEM_NAME_MAX} autoCapitalize="none" autoComplete="off" enterKeyHint="done"
+            onChange={(e) => set({ name: e.target.value })} />
+          {amounts && (
+            <div className="row-amount">
+              <div className="field">
+                <span className="field-label" id="row-qty-label">Mængde</span>
+                <div className="qty-step">
+                  <button type="button" className="icon-btn" aria-label="Mindre" disabled={qty === null} onClick={() => set({ qty: stepQty(draft.qty, -1) })}>−</button>
+                  <input className="text-input" aria-labelledby="row-qty-label" inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={8}
+                    placeholder={before.fixedAmount ?? undefined} aria-invalid={qty === undefined} value={draft.qty} onChange={(e) => set({ qty: e.target.value })} />
+                  <button type="button" className="icon-btn" aria-label="Mere" onClick={() => set({ qty: stepQty(draft.qty, 1) })}>+</button>
+                </div>
+              </div>
+              <label className="field">
+                <span className="field-label">Enhed</span>
+                <select className="text-input" value={draft.unit} onChange={(e) => set({ unit: e.target.value })}>
+                  <option value="">Ingen</option>
+                  {unitChoices(before.unit).map((u) => <option key={u} value={u}>{u}</option>)}
+                </select>
+              </label>
+            </div>
+          )}
+          <input className="text-input row-note" aria-label="Note" placeholder="Note" value={draft.note} maxLength={NOTE_MAX} autoComplete="off" enterKeyHint="done"
+            onChange={(e) => set({ note: e.target.value })} />
+        </form>
+      ) : (
+        hint && <p className="hint">{hint}</p>
+      )}
       {aisles && (
         <div className="field">
           <span className="field-label" id="row-group-label">Varegruppe</span>
           <div className="group-pick" role="group" aria-labelledby="row-group-label">
             {groupChoices(grocery, order).map((g) => (
               <button key={g.id} type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id}
-                onClick={() => (g.id === current.id ? close() : onCategory(movedCategory(row.category, g, grocery)))}>
+                onClick={() => (g.id === current.id ? save() : pickGroup(movedCategory(row.category, g, grocery)))}>
                 <span className="group-dot" aria-hidden />{g.label}
               </button>
             ))}
