@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store bogstaver test</title>
+<style>body{font:17px system-ui;margin:16px;background:#dce6de;color:#123}label{display:block;margin:18px 0 4px;font-weight:700}input,textarea{font:inherit;width:100%;box-sizing:border-box;padding:10px;border:1px solid #9a9;border-radius:8px}</style></head>
+<body><p>Skriv et ord i hvert felt. Notér hvilke der starter med lille bogstav.</p>
+<label>A. autocapitalize=none (som nu)</label><input autocapitalize="none" autocomplete="off">
+<label>B. autocapitalize=off</label><input autocapitalize="off" autocomplete="off">
+<label>C. none + autocorrect=off</label><input autocapitalize="none" autocorrect="off" autocomplete="off">
+<label>D. none + spellcheck=false</label><input autocapitalize="none" spellcheck="false" autocomplete="off">
+<label>E. none + autocorrect=off + spellcheck=false</label><input autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off">
+<label>F. type=search + none</label><input type="search" autocapitalize="none" autocomplete="off">
+<label>G. type=url</label><input type="url" autocomplete="off">
+<label>H. type=email</label><input type="email" autocomplete="off">
+<label>I. textarea, none</label><textarea rows="1" autocapitalize="none"></textarea>
+<label>J. inputmode=search + none</label><input inputmode="search" autocapitalize="none" autocomplete="off">
+<label>K. none, uden autocomplete=off</label><input autocapitalize="none">
+</body></html>
