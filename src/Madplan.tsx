@@ -31,7 +31,7 @@ import { SettingsLine, SettingsSheet } from './PlanSettings'
 import { DAY_LIMITS, type DayLimit, type Recipe, type Dinner } from './types'
 import { planPendingCount, type ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
-import { addDays, dayHeading, dayNo, rangeLabel, shortDate, today as todayIn } from './dates'
+import { addDays, dayHeading, dayNo, dayOfMonth, rangeLabel, shortDate, today as todayIn, weekdayNo } from './dates'
 import { useMinute } from './useRatingPrompts'
 import { defaultStart, dinnersText, firstDate, isOpenPlan, isReady, lastDate, planRows } from './plans'
 import { CreateSheet } from './CreateSheet'
@@ -743,6 +743,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
             if (!row.dinner) {
               return (
                 <li key={row.date} className={`day gap${dragClass(row.date)}`} data-date={row.date}>
+                  <DayLead date={row.date} />
                   <span className="day-num">{dayHeading(row.date)}</span>
                   <span className="gap-text">Intet planlagt</span>
                   {draft && row.date >= today && (
@@ -876,7 +877,9 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
       className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${redoing ? ' redoing' : ''}${tonight ? ' tonight' : ''}${when === 'I morgen' ? ' tomorrow' : ''}${drags ? ' movable' : ''}${dragClass}`}
     >
       <div className="day-top">
+        <DayLead date={s.date} when={when} />
         <span className="day-num" aria-current={tonight ? 'date' : undefined}>{when ?? dayHeading(s.date)}</span>
+        {when && <span className="sr-only">{dayHeading(s.date)}</span>}
         {tonight?.start && <span className="start-at">Start kl. {tonight.start}</span>}
         {diet && !past && <span className="diet-day">{DIET_DAY_WORDS[diet].day}</span>}
         {s.main && <CategoryBadge recipe={s.main} />}
@@ -889,6 +892,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
             <button className="dish" onClick={() => onSheet({ day: s.day, tab: 'main' })}>{displayName(s.main.name)}</button>
             {s.main.rating != null && <span className="dish-rating"><StarsShown value={s.main.rating} /></span>}
             <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
+            {tonight?.start && <p className="tonight-start start-at">Start kl. {tonight.start}</p>}
             {s.side ? (
               <div className="side-row">
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
@@ -958,6 +962,20 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
         </div>
       )}
     </li>
+  )
+}
+
+const WEEKDAYS_FULL = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag']
+
+function DayLead({ date, when = null }: { date: string; when?: string | null }) {
+  return (
+    <span className="day-lead" aria-hidden="true">
+      <span className="day-lead-num">{dayOfMonth(date)}</span>
+      <span className="day-lead-text">
+        <span className="day-lead-wd">{WEEKDAYS_FULL[weekdayNo(date) - 1]}</span>
+        {when && <span className="day-lead-when">{when}</span>}
+      </span>
+    </span>
   )
 }
 
