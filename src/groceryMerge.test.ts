@@ -123,7 +123,7 @@ describe('spoons next to a pack', () => {
 describe('fresh herbs', () => {
   it('counts a handful of parsley as half a bundle', () => {
     const lines = [line('a', 0, '1 håndfuld persille', 'persille'), line('b', 0, '1½ bundt persille', 'persille')]
-    expect(amountOf(lines, 'persille')).toBe('2 bundt')
+    expect(amountOf(lines, 'persille')).toBe('2 bundter')
   })
   it('rounds handfuls up to half bundles for every fresh herb', () => {
     for (const herb of ['dild', 'mynte', 'basilikum', 'koriander', 'purløg', 'bredbladet persille']) {
@@ -141,7 +141,7 @@ describe('fresh herbs', () => {
     expect(amountOf([line('a', 0, '1 tsk basilikum', 'basilikum'), line('b', 0, '5 blade basilikum', 'basilikum')], 'basilikum')).toBe('½ bundt')
   })
   it('leaves counted stems alone when nothing else needs the herb', () => {
-    expect(amountOf([line('a', 0, '4 stilke dild', 'dild')], 'dild')).toBe('4 stilk')
+    expect(amountOf([line('a', 0, '4 stilke dild', 'dild')], 'dild')).toBe('4 stilke')
   })
   it('leaves handfuls of other things alone', () => {
     expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], factsFor('spinat'))).toEqual([{ qty: 1, unit: 'håndfuld' }])

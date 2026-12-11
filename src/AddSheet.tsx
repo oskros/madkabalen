@@ -1,7 +1,7 @@
 import { useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent, type Ref } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { addedCount, asHit, fold, historyFor, hold, keyOf, knownName, matches, readTyped, related, shownOf, summarise, tapped, tier, typedHit, typeText, TYPED_ID, type Entry, type Hit, type Pop, type ShopItem, type Shown, type Typed } from './addSearch'
+import { addedCount, asHit, exactHit, fold, historyFor, hold, keyOf, knownName, matches, readTyped, related, shownOf, summarise, tapped, tier, typedHit, typeText, TYPED_ID, type Entry, type Hit, type Pop, type ShopItem, type Shown, type Typed } from './addSearch'
 import { AddRow } from './AddRow'
 import { useCatalog, useShopCatalog } from './catalog'
 import { Check, Close, Left, Plus } from './icons'
@@ -106,8 +106,18 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
     pop(TYPED_ID, 'in')
     settle()
   }
+  const addHit = (h: Hit) => {
+    const qty = !rules.amounts ? null : h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
+    const amount = qty ? `${formatAmount(qty.qty, qty.unit)} ` : ''
+    own(state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category }, rules.amounts))
+    pop(h.id, 'in')
+    settle()
+  }
   const addTyped = () => {
-    if (typed) addLine(typed)
+    if (!typed) return
+    const hit = exactHit(typed, live.hits)
+    if (hit) addHit(hit)
+    else addLine(typed)
   }
   const tapHit = (h: Hit) => {
     tick()
@@ -122,11 +132,7 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
       if (results.typed) addLine(results.typed)
       return
     }
-    const qty = !rules.amounts ? null : h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
-    const amount = qty ? `${formatAmount(qty.qty, qty.unit)} ` : ''
-    own(state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category }, rules.amounts))
-    pop(h.id, 'in')
-    settle()
+    addHit(h)
   }
 
   return { text, setText, results, isOn, isFresh, pops, addTyped, tapHit, undo, clearUndo, count: addedCount(mine, openIds), grocery: rules.grocery }
@@ -150,7 +156,7 @@ function Results({ add }: { add: AddState }) {
   }
   return (
     <div className="add-results">
-      {results.typed && <ul className="add-list">{row(typedHit(results.typed), true)}</ul>}
+      {results.typed && !exactHit(results.typed, results.hits) && <ul className="add-list">{row(typedHit(results.typed), true)}</ul>}
       {results.often && results.hits.length > 0 && <h3 className="add-head">Ofte købt</h3>}
       <ul className="add-list">{results.hits.map((h) => row(h))}</ul>
       {results.related.length > 0 && (

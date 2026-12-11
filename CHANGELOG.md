@@ -50,6 +50,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Pålæg, bacon og pølser står i Køl, brød i Brød og drikkevarer i Drikkevarer.
 - Røget laks, frisk timian og frisk rosmarin står som egne varer.
 - Opskriftslinjer, der ikke er en vare, fx et ovnfast fad, kommer ikke på listen.
+- Tilføj viser ikke længere samme vare to gange, fx bleer.
+- Antal står i flertal på listen, fx 4 skiver og 2 bundter.
+- Madplaner over mere end en uge viser datoen ved varer, fx tor 17.
 
 ## 0.17.0 - 2026-12-10
 
