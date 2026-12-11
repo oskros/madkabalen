@@ -14,4 +14,15 @@
 <label>I. textarea, none</label><textarea rows="1" autocapitalize="none"></textarea>
 <label>J. inputmode=search + none</label><input inputmode="search" autocapitalize="none" autocomplete="off">
 <label>K. none, uden autocomplete=off</label><input autocapitalize="none">
+<label>L. usynligt tegn (U+200B) foran</label><input class="pre" data-ch="&#x200B;" autocapitalize="none" autocomplete="off">
+<label>M. usynligt tegn (U+2060) foran</label><input class="pre" data-ch="&#x2060;" autocapitalize="none" autocomplete="off">
+<label>N. usynligt tegn (U+200C) foran</label><input class="pre" data-ch="&#x200C;" autocapitalize="none" autocomplete="off">
+<script>
+document.querySelectorAll('input.pre').forEach(function(el){
+  var ch = el.dataset.ch;
+  function keep(){ if(el.value.charAt(0)!==ch){ var v=el.value; el.value=ch+v; el.setSelectionRange(el.value.length, el.value.length); } }
+  el.addEventListener('focus', function(){ keep(); setTimeout(function(){ el.setSelectionRange(el.value.length, el.value.length); }, 0); });
+  el.addEventListener('input', keep);
+});
+</script>
 </body></html>
