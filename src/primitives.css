@@ -10,7 +10,7 @@
 .icon-btn.quiet { background: none; border-color: transparent; }
 .icon-btn.small { width: 36px; height: 36px; }
 .icon-btn.tiny { width: 34px; height: 34px; }
-.icon-btn.tiny svg { width: 18px; height: 18px; }
+.icon-btn.tiny svg { width: 17px; height: 17px; }
 .icon-btn.on-color { color: inherit; }
 .icon-btn.on-color:focus-visible { outline-color: var(--on-color-focus, currentColor); }
 .icon-btn:disabled { opacity: 0.35; cursor: default; }
@@ -85,8 +85,9 @@ a.btn:not(.primary) { color: var(--ink); }
 }
 .link-btn.danger, .link-btn.with-icon.danger { color: var(--danger); font-weight: 500; font-size: var(--fs-meta); }
 :where([data-theme='dark']) .icon-btn:active { background: color-mix(in srgb, var(--ink) 16%, var(--raised)); }
+.icon-btn.quiet:not(:disabled):active { background: color-mix(in srgb, currentColor 10%, transparent); }
 
-.btn, .chip, .icon-btn:not(.quiet), .icon-btn.quiet { border-color: var(--fill-edge); }
+.btn, .chip, .icon-btn:not(.quiet) { border-color: var(--fill-edge); }
 .btn:not(:disabled), .chip:not(.on), .icon-btn:not(.quiet):not(:disabled):not([aria-pressed='true']) { box-shadow: var(--shadow-e2); }
 .btn:not(:disabled):active, .chip:active, .icon-btn:not(:disabled):active { transform: var(--press); }
 .btn:not(:disabled):active, .icon-btn:not(.quiet):not(:disabled):active { box-shadow: var(--shadow-e2-press); }

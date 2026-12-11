@@ -946,10 +946,10 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
         )}
         {editable && (
           <span className="day-actions">
-            <button className="btn small swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={() => state.shuffle(s.day)}>
+            <button className="btn tiny swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={() => state.shuffle(s.day)}>
               <Shuffle />Byt
             </button>
-            <button className="icon-btn day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
+            <button className="icon-btn tiny day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
               <Dots />
             </button>
           </span>

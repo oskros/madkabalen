@@ -31,9 +31,9 @@ function bellAnchor(): CSSProperties | undefined {
 
 export const NEWS_KEY = 'news'
 
-function Remove({ label, onClick }: { label: string; onClick: () => void }) {
+function Remove({ label, onClick, tiny = false }: { label: string; onClick: () => void; tiny?: boolean }) {
   return (
-    <button className="icon-btn quiet small notif-remove" onClick={onClick} aria-label={label}>
+    <button className={`icon-btn quiet ${tiny ? 'tiny' : 'small'} notif-remove`} onClick={onClick} aria-label={label}>
       <Close />
     </button>
   )
@@ -78,8 +78,8 @@ function NoteField({ initial, busy, onSave, onCancel }: { initial: string; busy:
         onChange={(e) => setText(e.target.value)}
       />
       <div className="rate-note-actions">
-        <button type="button" className="btn small" disabled={busy} onClick={onCancel}>Annuller</button>
-        <button className="btn small primary" disabled={busy}>Gem</button>
+        <button type="button" className="btn tiny" disabled={busy} onClick={onCancel}>Annuller</button>
+        <button className="btn tiny primary" disabled={busy}>Gem</button>
       </div>
     </form>
   )
@@ -219,7 +219,7 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
                   <li key={d.date} className={`rate-day ${state(d.date)}`}>
                     <div className="rate-day-head">
                       <span>{day}</span>
-                      <Remove label={`Fjern ${day}`} onClick={() => onDismiss([d.date])} />
+                      <Remove label={`Fjern ${day}`} onClick={() => onDismiss([d.date])} tiny />
                     </div>
                     {d.dishes.map(({ recipe, side }) => (
                       <QuickRateRow

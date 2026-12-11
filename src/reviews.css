@@ -8,7 +8,6 @@
 .composer-text { min-height: 0; padding: 9px 12px; font-size: var(--fs-body); line-height: 1.4; resize: none; field-sizing: content; max-height: 10lh; }
 .composer-note { margin: 0; font-size: var(--fs-meta); }
 .composer-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.composer-actions .btn.small { min-height: 38px; padding: 0 18px; font-size: var(--fs-body); }
 
 .reviews { list-style: none; margin: 0; padding: 0; min-width: 0; width: 100%; }
 .post { padding: 10px 0; border-top: 1px solid var(--line); min-width: 0; }
@@ -27,6 +26,5 @@
 .post-actions .link-btn { padding: 6px 0; font-size: var(--fs-meta); }
 .post-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--fs-body); font-weight: 600; }
 .post-confirm > span { flex: 1 1 auto; min-width: 0; }
-.post-confirm .btn.small { min-height: 36px; padding: 0 14px; font-size: var(--fs-meta); }
 .post-confirm .hint, .post-confirm .error { flex-basis: 100%; margin: 0; font-weight: 400; font-size: var(--fs-meta); }
 .more-reviews, .hide-dish { justify-self: start; padding: 4px 0; font-size: var(--fs-meta); }

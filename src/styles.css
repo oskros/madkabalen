@@ -315,8 +315,6 @@ textarea { min-height: 96px; resize: vertical; }
 .prep-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
 @media (max-width: 759.98px) { .dish-meta .prep-chips:has(> :nth-child(2)) { flex-basis: 100%; } }
 .day-actions { display: flex; gap: 4px; }
-.day-actions .icon-btn { width: 34px; height: 34px; }
-.day-actions .icon-btn svg { width: 17px; height: 17px; }
 .empty-day { color: var(--muted); font-style: italic; }
 .retired-note, .limit-note {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 8px 0 0; padding: 6px 10px;
@@ -398,8 +396,7 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 .notif-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .notif-open:focus-visible { outline: 2px solid var(--beet); outline-offset: 4px; border-radius: var(--radius-xs); }
 .notif .hint { margin: 0; }
-.sheet .notif-remove.icon-btn { flex: none; border-color: transparent; background: none; box-shadow: none; color: var(--muted); }
-.sheet .rate-day-head .notif-remove.icon-btn { width: 32px; height: 32px; }
+.sheet .notif-remove.icon-btn { flex: none; color: var(--muted); }
 .notif-remove svg { width: 16px; height: 16px; }
 .rate-card { padding: 12px 6px 4px 14px; }
 .rate-count { margin: 0 0 2px; font-weight: 650; }
@@ -511,8 +508,7 @@ html { scrollbar-gutter: stable; }
 .chat-hint, .chat-intro p { margin: 0; color: var(--muted); font-size: var(--fs-body); line-height: 1.5; }
 .chat-intro { display: grid; gap: 12px; }
 .chat-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chat-starters { flex: none; padding: 10px 0; }
-.chat-starters .chip { --chip-x: 10px; padding-block: 7px; }
+.chat-starters { flex: none; flex-direction: column; align-items: flex-start; padding: 10px 0; }
 .chat-msg { font-size: var(--fs-body); line-height: 1.5; }
 .chat-msg p { margin: 0; white-space: pre-wrap; }
 .chat-msg.user {
@@ -729,7 +725,6 @@ body:has(.picker-layer) .chat-panel { display: none; }
   .day { gap: 2px 10px; padding: 8px 8px 6px 14px; }
   .day-foot { min-height: 32px; }
   .day-actions { gap: 2px; }
-  .day-actions .icon-btn { width: 32px; height: 32px; }
   .season-line { margin-top: 14px; }
 }
 
@@ -797,7 +792,6 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .season-head { position: sticky; top: -8px; z-index: 1; margin: -8px -20px 0; padding: 8px 20px 4px; background: var(--e3); }
 .season-title { display: flex; align-items: center; gap: 8px; margin-right: -10px; }
 .season-title h2 { flex: 1; margin: 0; outline: none; }
-.season-title .icon-btn { border-color: transparent; }
 .season-head .seg { margin-top: 8px; }
 .season-kind h3 { margin: 20px 0 8px; }
 .season-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; line-height: 1.35; }
