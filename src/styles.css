@@ -76,7 +76,7 @@
 
 .text-input, textarea {
   width: 100%; padding: 12px 14px; border-radius: var(--radius-s);
-  border: 1px solid var(--line); background: var(--raised);
+  border: 1px solid var(--field-edge); background: var(--raised);
 }
 textarea { min-height: 96px; resize: vertical; }
 
@@ -160,17 +160,18 @@ textarea { min-height: 96px; resize: vertical; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .portions { font-weight: 700; color: var(--kale); font-variant-numeric: tabular-nums; }
-.age { min-height: 44px; padding: 0 10px; border-radius: var(--radius-s); border: 1px solid var(--line); background: var(--raised); }
+.age { min-height: 44px; padding: 0 10px; border-radius: var(--radius-s); border: 1px solid var(--field-edge); background: var(--raised); }
 
 /* explorer */
 .search {
   display: flex; align-items: center; gap: 10px; margin: 18px 0 12px; max-width: 40rem;
-  padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--raised);
+  padding: 0 4px 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--field-edge); background: var(--raised);
 }
 .search svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
 .search input { flex: 1; border: 0; background: none; padding: 12px 0; outline: none; min-width: 0; }
-:is(.add-input, .text-input)[type='search'] { appearance: none; }
-:is(.add-input, .text-input)[type='search']::-webkit-search-cancel-button { appearance: none; }
+.search-clear { flex: none; color: var(--muted); }
+input[type='search'] { appearance: none; }
+input[type='search']::-webkit-search-cancel-button { appearance: none; }
 .search:focus-within { border-color: var(--ink); }
 .dish-filter { display: flex; gap: 6px; overflow-x: auto; margin: 8px -20px 0; padding: 4px 20px; scrollbar-width: none; }
 .recipe-grid { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(15rem, calc((100% - 50px) / 6)), 1fr)); gap: 10px; }
@@ -221,7 +222,7 @@ textarea { min-height: 96px; resize: vertical; }
   /* on the rail Sous is an action tile apart from the places; it fills while its panel is open */
   .sous-btn {
     order: 1; flex-direction: row; gap: 12px; margin-top: 14px; padding: 8px 14px 8px 8px; border-radius: var(--radius-m);
-    border: 1px solid color-mix(in srgb, var(--sous) 70%, var(--bar)); background: color-mix(in srgb, var(--sous) 26%, var(--bar)); color: var(--on-sous);
+    border: 1px solid transparent; background: none; color: var(--on-sous);
   }
   .sous-btn-icon { width: 36px; height: 36px; margin: 0; box-shadow: none; border-radius: var(--radius-s); background: var(--sous); }
   .sous-btn svg { width: 20px; height: 20px; }
@@ -232,7 +233,7 @@ textarea { min-height: 96px; resize: vertical; }
   .sous-btn:focus-visible .sous-btn-icon { outline: none; }
   @media (hover: hover) {
     .tab:not([aria-current='page']):hover { background: color-mix(in srgb, var(--bar-ink) 10%, var(--bar)); }
-    .sous-btn:not([aria-expanded='true']):hover { background: color-mix(in srgb, var(--sous) 40%, var(--bar)); }
+    .sous-btn:not([aria-expanded='true']):hover { background: color-mix(in srgb, var(--bar-ink) 10%, var(--bar)); }
     .sous-btn:hover .sous-btn-icon { background: var(--sous-hover); }
   }
 }
@@ -567,7 +568,7 @@ html { scrollbar-gutter: stable; }
   flex: none; min-height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--action); background: var(--action);
   color: var(--on-action); font-size: var(--fs-meta); font-weight: 650; cursor: pointer;
 }
-.change-take:disabled { border-color: var(--disabled-bg); background: var(--disabled-bg); color: var(--disabled-ink); cursor: default; }
+.change-take:disabled { border-color: var(--sous-disabled-bg); background: var(--sous-disabled-bg); color: var(--sous-disabled-ink); cursor: default; }
 .change-take:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) {
   button.change-body:hover .change-to { text-decoration: underline; text-underline-offset: 2px; }
@@ -594,7 +595,7 @@ html { scrollbar-gutter: stable; }
   background: var(--sous); color: var(--on-sous);
 }
 .chat-send svg { width: 17px; height: 17px; }
-.chat-send:disabled { background: var(--disabled-bg); color: var(--disabled-ink); }
+.chat-send:disabled { background: var(--sous-disabled-bg); color: var(--sous-disabled-ink); }
 .chat-send:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .chat-voice {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 0;
@@ -736,11 +737,11 @@ body:has(.picker-layer) .chat-panel { display: none; }
 
 /* dark mode layers */
 :where([data-theme='dark']) .chat-panel {
-  outline: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); outline-offset: -1px;
+  outline: 1px solid var(--sous-card-edge); outline-offset: -1px;
 }
 :where([data-theme='dark']) .chat-head { border-bottom: 1px solid color-mix(in srgb, var(--chat-head-ink) 16%, transparent); box-shadow: var(--shadow-head); z-index: 1; }
 :where([data-theme='dark']) :is(.sheet, .card, .group, .chat-panel) :is(.text-input, .search, .age, .add-field-bar, .chat-field), :where([data-theme='dark']) :is(.sheet, .card, .group) textarea { background: var(--field); }
-:where([data-theme='dark']) :is(.pill:not(.on), .active-chip:not(.on), .strip-day:not(.on):not(.taken):not(.from)) { border-color: transparent; }
+:where([data-theme='dark']) .strip-day:not(.on):not(.taken):not(.from) { border-color: transparent; }
 :where([data-theme='dark']) .sheet .dish-tab { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
 :where([data-theme='dark']) .sheet .dish-tab[aria-selected='true'] { background: var(--e4); }
 
@@ -748,19 +749,19 @@ body:has(.picker-layer) .chat-panel { display: none; }
 
 
 /* switch */
+/* off: an outlined track with a small knob in the checkbox edge colour; on: a kale track with a large knob */
 .switch {
   appearance: none; flex: none; box-sizing: content-box; width: 48px; height: 28px; margin: -8px; border-radius: var(--radius-pill); position: relative;
-  border: 8px solid transparent; background: var(--line) padding-box; box-shadow: var(--ring-inset) var(--control-edge);
-  transition: background-color 150ms; cursor: pointer;
+  border: 8px solid transparent; background: var(--switch-track) padding-box; box-shadow: var(--ring-inset-thick) var(--check-edge);
+  transition: background-color 150ms, box-shadow 150ms; cursor: pointer;
 }
 .switch::after {
-  content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%;
-  background: var(--raised); box-shadow: var(--shadow-e2); transition: transform var(--t-fast);
+  content: ''; position: absolute; top: 7px; left: 7px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--check-edge); transition: transform var(--t-fast), inset var(--t-fast), width var(--t-fast), height var(--t-fast);
 }
-.switch:checked { background-color: var(--kale); box-shadow: var(--ring-inset) var(--kale); }
-.switch:checked::after { transform: translateX(20px); }
-:where([data-theme='dark']) .switch:not(:checked)::after { background: var(--muted); }
-.switch:disabled { opacity: 0.45; cursor: default; }
+.switch:checked { background-color: var(--kale); box-shadow: var(--ring-inset-thick) var(--kale); }
+.switch:checked::after { top: 3px; left: 3px; width: 22px; height: 22px; transform: translateX(20px); background: var(--on-kale); box-shadow: var(--shadow-e2); }
+.switch:disabled { opacity: 0.38; cursor: default; }
 
 /* toast */
 .toast {

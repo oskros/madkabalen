@@ -25,7 +25,6 @@ export function Segmented<T>({ options, value, onChange, label, labelledBy, disa
     <div className={`seg${className ? ` ${className}` : ''}`} role="group" aria-label={label} aria-labelledby={labelledBy}>
       {options.map((o) => (
         <button key={String(o.value)} type="button" aria-pressed={o.value === value} aria-label={o.name} disabled={disabled} onClick={() => onChange(o.value)}>
-          {o.value === value && <span className="seg-check" aria-hidden="true"><Check /></span>}
           <span className="seg-label">{o.label}</span>
         </button>
       ))}

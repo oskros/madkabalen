@@ -35,7 +35,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Søgning i opskrifter er hurtigere.
 - Mørk tilstand har roligere, grålige kort og et lysere grønt aftenkort.
 - Den valgte fane har hvid tekst og et rødbedefarvet ikon.
-- Valgte knapper i grupper har flueben og fyldt grøn baggrund.
+- Valgte knapper i grupper har fyldt grøn baggrund.
 - Fisk er blågrøn og kød er gråbrun i opskrifternes mærker.
 - Vinduer har krydset i en fast topbjælke, der bliver stående, når du ruller.
 - Byt viser en besked nederst, når ingen anden ret passer.
@@ -53,7 +53,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous' forslag står som brede knapper, og Sous' kort er blå.
 - Måleren for madsider er tydeligere, og butikkens afdelinger står i sort.
 - Login har logoet på en mørkegrøn flade.
-- Sous i venstre side er blå og fyldes, mens Sous er åben.
+- Sous i venstre side fyldes kun, mens Sous er åben.
 - På telefonen dækker Sous kun den nederste del af skærmen.
 - Knapperne Spørg Sous er blå som Sous.
 - Faste valg viser ikke længere en hængelås; den betyder kun Privat.
@@ -62,6 +62,20 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Aftensmad står først under Madplan i Indstillinger.
 - Ret en vare har Annuller og Gem nederst.
 - Indkøb med Gennemgå står nederst i en gemt madplan.
+- Siden er lidt mørkere, så kortene står tydeligere.
+- Bundmenuen står tydeligere i mørk tilstand.
+- Valgte knapper er mørkegrønne med lys kant i mørk tilstand.
+- Knapper, der ikke kan bruges endnu, har en tynd kant.
+- Tekstfelter og kontakter, der er slået fra, har en tydelig kant.
+- Knapperne i beskeder nederst er grønne.
+- Slet og Fjern er mørkere rød.
+- Spiser ikke og Allergier står som små knapper i rækker.
+- Valgknapper har mindre runde hjørner.
+- Fest-lister er lilla, og Køl er gråblå.
+- Tallet på Filtre er rødbedefarvet.
+- Se alle i enden af en hylde er stiplet.
+- Søgning i opskrifter ryddes med krydset i feltet.
+- Sous har en tydelig kant i mørk tilstand.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
@@ -79,6 +93,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Søgefelterne til ingredienser og Tilføj viser ikke længere Chromes bjælke med kode, kort og adresse.
 - Søgning efter ingredienser starter med lille bogstav.
 - Klokken ser ens ud på alle faner.
+- Valgte knapper i grupper klippes ikke længere af.
+- Ingrediensfeltet i Ny madplan skjules ikke længere under topbjælken.
+- Et vindue, der spørger før sletning, dækker nu vinduet bagved.
 
 ## 0.18.0 - 2026-12-11
 

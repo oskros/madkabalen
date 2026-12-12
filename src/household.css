@@ -66,7 +66,7 @@
   .settings-nav button:hover { background: var(--raised); color: var(--ink); }
 }
 .group .row.switch-line { flex-wrap: nowrap; }
-.group .row > .seg { flex: 0 1 20rem; grid-auto-columns: auto; }
+.group .row > .seg { flex: 0 1 20rem; }
 .row-title { display: inline-flex; align-items: center; gap: 2px; }
 .info-btn { position: relative; display: inline-grid; place-items: center; width: 32px; height: 32px; margin: -6px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; }
 .info-btn::before { content: ''; position: absolute; inset: -8px; }
@@ -77,8 +77,6 @@
 .group-search { overflow: visible; }
 .diet { display: grid; gap: 10px; justify-items: start; }
 .diet-label { margin-top: 4px; font-size: var(--fs-meta); font-weight: 650; color: var(--ink); }
-.chip-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
-@media (min-width: 760px) { .chip-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .settings-index { margin-top: 20px; }
 a.row-link { text-decoration: none; }

@@ -33,7 +33,7 @@ const KIND_TONES: Record<ListKind, string> = {
   apotek: 'frost',
   byggemarked: 'pantry',
   toj: 'meat',
-  fest: 'dairy',
+  fest: 'drinks',
   rejse: 'frost',
   husprojekter: 'pantry',
   haveprojekter: 'produce',

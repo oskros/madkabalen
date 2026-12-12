@@ -4,7 +4,7 @@ export type ThemeChoice = 'auto' | 'light' | 'dark'
 export type Theme = 'light' | 'dark'
 
 export const THEME_KEY = 'madplan-theme'
-export const THEME_COLORS: Record<Theme, string> = { light: '#EDF2EE', dark: '#0D1714' }
+export const THEME_COLORS: Record<Theme, string> = { light: '#E4EBE6', dark: '#0D1714' }
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 
 export function readTheme(storage: Pick<Storage, 'getItem'>): ThemeChoice {

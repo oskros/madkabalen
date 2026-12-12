@@ -1,4 +1,6 @@
 .scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 20; animation: fade 160ms; }
+.scrim:has(+ .confirm-sheet) { z-index: 22; }
+.sheet.confirm-sheet { z-index: 23; }
 .sheet {
   position: fixed; left: 0; right: 0; bottom: var(--sheet-kb, 0px); z-index: 21;
   max-height: calc(var(--sheet-vvh, 100dvh) - 12dvh); overflow: hidden;

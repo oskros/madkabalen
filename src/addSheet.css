@@ -45,7 +45,7 @@
 .add-field.list-add { max-width: none; }
 .add-field-bar {
   display: flex; align-items: center; gap: 4px; min-height: 50px; padding: 0 10px 0 14px;
-  background: var(--raised); border: 1px solid var(--control-edge); border-radius: var(--radius-s); box-shadow: var(--shadow-e1);
+  background: var(--raised); border: 1px solid var(--field-edge); border-radius: var(--radius-s); box-shadow: var(--shadow-e1);
   transition: border-color var(--t-fast);
 }
 .add-field-bar .add-input { font-size: var(--fs-body); }

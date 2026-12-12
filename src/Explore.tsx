@@ -270,6 +270,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             <label className="search">
               <Search />
               <input type="search" placeholder="Søg opskrifter" value={text} onChange={(e) => setText(e.target.value)} maxLength={QUERY_MAX} autoFocus={Boolean(pick)} />
+              {text && <button type="button" className="icon-btn quiet small search-clear" aria-label="Ryd søgning" onClick={(e) => { setText(''); (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus() }}><Close /></button>}
             </label>
             {!column && (
               <button className="btn filter-btn" onClick={() => setDraft(applied)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
