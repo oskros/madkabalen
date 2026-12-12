@@ -27,8 +27,8 @@
 .pill input::placeholder { color: var(--ink); font-weight: 650; opacity: 1; }
 .pill input:focus::placeholder { color: var(--muted); font-weight: 400; }
 .pill:focus-within { border-color: var(--ink); }
-.pill.on { border-color: var(--beet); background: var(--beet-soft); }
-@media (hover: hover) { .pill:hover { border-color: var(--muted); } .pill.on:hover { border-color: var(--beet); } }
+.pill.on { border-color: var(--selected); background: var(--selected); color: var(--on-selected); }
+@media (hover: hover) { .pill:hover { border-color: var(--check-edge); } .pill.on:hover { border-color: var(--selected); } }
 @media (max-width: 759px) {
   .pill { height: 32px; padding: 0 10px; font-size: var(--fs-meta); }
   .pill:has(select)::after { right: 10px; }
@@ -36,8 +36,8 @@
 
 .recipe-card {
   width: 100%; height: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px;
-  padding: 12px 14px 14px; border-radius: var(--radius-m); border: 1px solid var(--card-edge); border-top: 3px solid var(--cat-edge);
-  box-shadow: var(--shadow-e1); background: color-mix(in srgb, var(--cat) 5%, var(--e1)); color: var(--ink);
+  padding: 12px 14px 14px; border-radius: var(--radius-m); border: 1px solid var(--card-edge);
+  box-shadow: var(--shadow-e1); background: var(--e1); color: var(--ink);
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 .recipe-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -62,9 +62,9 @@
 .recipe-card-source { flex: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .recipe-card-rating { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-meta); color: var(--ink); font-weight: 600; }
 .recipe-card-rating svg { width: 12px; height: 12px; color: var(--star); }
-.recipe-card:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; border-radius: var(--radius-m); }
+.recipe-card:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-m); }
 @media (hover: hover) {
-  .recipe-card:hover { border-color: var(--muted); box-shadow: var(--shadow-e1-hover); }
+  .recipe-card:hover { border-color: var(--check-edge); box-shadow: var(--shadow-e1-hover); }
 }
 
 .filter-btn { flex: none; min-height: 46px; padding: 0 14px; gap: 6px; }
@@ -81,14 +81,14 @@
 }
 .active-chip svg { width: 14px; height: 14px; color: var(--muted); }
 .active-filters .link-btn {
-  min-height: 32px; padding: 0 8px; font-size: var(--fs-meta); font-weight: 600; color: var(--beet); text-decoration: none;
+  min-height: 32px; padding: 0 8px; font-size: var(--fs-meta); font-weight: 600; color: var(--link); text-decoration: none;
 }
 @media (hover: hover) { .active-filters .link-btn:hover { color: var(--ink); text-decoration: underline; } }
 @media (hover: hover) { .active-chip:hover { border-color: var(--muted); } .active-chip:hover svg { color: var(--ink); } }
 .diet-chip { padding: 0 12px 0 9px; }
-.diet-chip.on { border-color: var(--selected); background: var(--selected); color: var(--on-selected); }
-.diet-chip.on svg { color: inherit; }
-@media (hover: hover) { .diet-chip.on:hover { border-color: var(--selected); background: color-mix(in srgb, var(--selected) 85%, var(--raised)); } .diet-chip.on:hover svg { color: inherit; } }
+.diet-chip { border-style: dashed; color: var(--muted); font-weight: 600; }
+.diet-chip.on { border-style: solid; border-color: var(--line); background: none; color: var(--ink); }
+.diet-chip.on svg { color: var(--kale); }
 .diet-notice + .result-count, .shelves + .diet-notice { margin-top: 4px; }
 .filter-sheet .field:first-of-type { margin-top: 14px; }
 .filter-sheet .dish-filter { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
@@ -114,8 +114,8 @@
 .shelf-note .season-btn-lead { white-space: nowrap; }
 .shelf-note.season-btn svg { flex: none; vertical-align: 0; }
 .shelf-tools { display: flex; align-items: center; gap: 14px; margin-left: auto; align-self: center; flex: none; }
-.shelf-all { padding: 6px 0; color: var(--action); font-size: var(--fs-meta); font-weight: 650; text-decoration: none; white-space: nowrap; }
-@media (hover: hover) { .shelf-all:hover { color: var(--action); text-decoration: underline; } }
+.shelf-all { padding: 6px 0; color: var(--link); font-size: var(--fs-meta); font-weight: 650; text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .shelf-all:hover { color: var(--ink); text-decoration: underline; } }
 .shelf-nav { display: none; flex: none; gap: 6px; }
 @media (hover: hover) and (pointer: fine) {
   .shelf-nav { display: flex; }
@@ -158,11 +158,11 @@
 @media (min-width: 760px) { .skel-card { flex-basis: 16rem; } }
 .shelf-skel .shelf-row { overflow: hidden; }
 
-.no-results { margin-top: 8px; }
+.result-count.none { color: var(--ink); font-size: var(--fs-head); font-weight: var(--fw-head); }
+.no-results { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
 .retry { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--muted); font-size: var(--fs-meta); }
 .retry > span { margin-right: 2px; }
 .retry .chip { color: var(--ink); }
-.no-results + .shelves { margin-top: 26px; }
 
 .explore-results { min-width: 0; }
 .filter-col .dish-filter { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
@@ -178,8 +178,8 @@
   }
   .filter-col .field { margin-top: 16px; }
   .filter-col .dish-filter.two-rows { max-height: calc(2 * (var(--fs-meta) * 1.45 + 14px) + 6px); overflow: clip; overflow-clip-margin: 4px; }
-  .show-all { margin-top: 6px; padding: 4px 0; color: var(--action); font-size: var(--fs-meta); font-weight: 650; text-decoration: none; }
-  @media (hover: hover) { .show-all:hover { color: var(--action); text-decoration: underline; } }
+  .show-all { margin-top: 6px; padding: 4px 0; color: var(--link); font-size: var(--fs-meta); font-weight: 650; text-decoration: none; }
+  @media (hover: hover) { .show-all:hover { color: var(--ink); text-decoration: underline; } }
   .pill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .pill-grid .pill { min-width: 0; }
   .pill-grid .pill b { max-width: none; flex: 1; }

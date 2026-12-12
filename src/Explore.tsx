@@ -4,7 +4,9 @@ import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
 import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
-import { Check, Close, Loader, Plus, Search, Sliders } from './icons'
+import { Check, ChefHat, Close, Loader, Plus, Search, Sliders } from './icons'
+import { askClaude } from './chatBus'
+import { useChatOff } from './chatPref'
 import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
 import { RecipeCard } from './RecipeCard'
@@ -80,6 +82,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const [allDishes, setAllDishes] = useState(false)
   const [tries, setTries] = useState<{ query: string; words: string[] } | null>(null)
   const column = useRail() && !pick
+  const chatOff = useChatOff()
   const [byDiet, setByDiet] = useState(() => Boolean(pick) || readByDiet(sessionStorage))
   const diet = hasDiet(household)
   const toggleDiet = () => {
@@ -179,6 +182,19 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     return (
       <>
         <div className="field">
+          <span className="field-label">Kost og tid</span>
+          <div className={inColumn ? 'pill-grid' : 'pill-row'}>
+            <Pill label="Kost" value={f.diet} onChange={(v) => set({ diet: v as Diet })}
+              options={DIET_OPTIONS} />
+            <Pill label="Tid" value={String(f.maxMinutes ?? '')} onChange={(v) => set({ maxMinutes: v ? Number(v) : null })}
+              options={[{ value: '', label: 'Alle' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
+          </div>
+        </div>
+        <div className="field">
+          <span className="field-label">Skal indeholde</span>
+          <IngredientSearch fitKeyboard={!inColumn} inline={!inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
+        </div>
+        <div className="field">
           <span className="field-label">Kategori</span>
           <div className="dish-filter" role="group" aria-label="Kategori">
             {MEAL_TYPES.map((m) => (
@@ -187,10 +203,6 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
               </Chip>
             ))}
           </div>
-        </div>
-        <div className="field">
-          <span className="field-label">Skal indeholde</span>
-          <IngredientSearch fitKeyboard={!inColumn} inline={!inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
         </div>
         {showDishes && (
           <div className="field">
@@ -212,16 +224,12 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         <div className="field">
           <span className="field-label">Mere</span>
           <div className={inColumn ? 'pill-grid' : 'pill-row'}>
-            <Pill label="Kilde" value={f.source} onChange={(v) => set({ source: v })}
-              options={[{ value: '', label: 'Alle' }, ...sources.map((x) => ({ value: x.host, label: x.host }))]} />
-            <Pill label="Tid" value={String(f.maxMinutes ?? '')} onChange={(v) => set({ maxMinutes: v ? Number(v) : null })}
-              options={[{ value: '', label: 'Alle' }, ...[15, 30, 45, 60].map((m) => ({ value: String(m), label: `Højst ${m} min` }))]} />
-            <Pill label="Kost" value={f.diet} onChange={(v) => set({ diet: v as Diet })}
-              options={DIET_OPTIONS} />
             <Pill label="Protein" value={f.protein ?? ''} onChange={(v) => set({ protein: (v || undefined) as Protein | undefined })}
               options={PROTEIN_OPTIONS} />
             <Pill label="Sæson" value={f.season ? 'on' : ''} onChange={(v) => set({ season: v ? true : undefined })}
               options={SEASON_OPTIONS} />
+            <Pill label="Kilde" value={f.source} onChange={(v) => set({ source: v })}
+              options={[{ value: '', label: 'Alle' }, ...sources.map((x) => ({ value: x.host, label: x.host }))]} />
             <Pill label="Sortér" value={f.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={SORTS} />
           </div>
         </div>
@@ -247,7 +255,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     <div className={pick ? 'picker' : undefined}>
       <PageHeader
         title={pick ? `${pick.part === 'side' ? 'Tilbehør' : 'Ret'} til ${pick.label}` : 'Opskrifter'}
-        trail={pick && <button className="link-btn" onClick={pick.onClose}>Luk</button>}
+        trail={pick && <button className="icon-btn quiet pick-close" aria-label="Luk" onClick={pick.onClose}><Close /></button>}
       />
 
       <div className={`explore-body${column ? ' with-col' : ''}`}>
@@ -295,21 +303,21 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           {error && <p className="error">{error}</p>}
           {notice && <p className="hint diet-notice">{notice}</p>}
           {!results && !error && <p className="hint"><Loader /> Søger…</p>}
-          {results && <p className="hint result-count">{searching && <Loader />}{total === 0 ? 'Ingen opskrifter passer.' : countText(total)}</p>}
+          {results && <p className={`hint result-count${total === 0 ? ' none' : ''}`}>{searching && <Loader />}{total === 0 ? 'Ingen opskrifter passer.' : countText(total)}</p>}
 
-          {none && (active.length > 0 || retryShown.length > 0) && (
+          {none && (
             <div className="no-results">
               {active.length > 0 ? (
-                <button className="btn compact" onClick={reset}>Nulstil filtre</button>
-              ) : (
+                <button className="btn small" onClick={reset}>Nulstil filtre</button>
+              ) : retryShown.length > 0 && (
                 <div className="retry" role="group" aria-label="Prøv">
                   <span aria-hidden>Prøv:</span>
                   {retryShown.map((w) => <button key={w} className="chip small" onClick={() => setText(w)}>{w}</button>)}
                 </div>
               )}
+              {!pick && !chatOff && <button className="btn small" onClick={askClaude}><ChefHat />Spørg Sous</button>}
             </div>
           )}
-          {none && !browsing && <Shelves household={household} onOpen={setOpen} onAll={seeAll} allTitle={false} />}
 
           {results && results.length > 0 && (
             <>

@@ -15,6 +15,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Byt alle erstatter Nye forslag, og Søg hedder Vælg selv.
 - En gemt madplan viser Gemt og fører videre til næste madplan.
 - Vinduer, der glider op, lukkes med krydset i hjørnet.
+- I Filtre står Kost og tid øverst.
+- Ingen opskrifter passer viser ikke længere hylder, men Spørg Sous.
+- Butikkens afdelinger på listen har en farvet prik i stedet for farvet kant.
 - Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
 - Købt, Tidligere dage, Tidligere madplaner, Slettede madplaner og ældre Nyheder folder sig også blødt ud og ind.
 - En tom liste på Lister viser Ingen varer i stedet for Tom.

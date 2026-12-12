@@ -52,11 +52,10 @@ function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) 
   )
 }
 
-export function Shelves({ household, onOpen, onAll, allTitle = true }: {
+export function Shelves({ household, onOpen, onAll }: {
   household: Household
   onOpen: (r: Recipe) => void
   onAll?: (key: Shelf['key']) => void
-  allTitle?: boolean
 }) {
   const shelves = useLoaded<Shelf[] | null>(() => loadShelves(household), [household], null, () => [])
 
@@ -76,7 +75,7 @@ export function Shelves({ household, onOpen, onAll, allTitle = true }: {
   return (
     <div className="shelves">
       {shelves.map((s) => <ShelfRow key={s.key} shelf={s} onOpen={onOpen} onAll={onAll && (() => onAll(s.key))} />)}
-      {allTitle && <h2 className="shelf-title all-title">Alle opskrifter</h2>}
+      <h2 className="shelf-title all-title">Alle opskrifter</h2>
     </div>
   )
 }
