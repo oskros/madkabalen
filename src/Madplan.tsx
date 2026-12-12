@@ -294,7 +294,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'}
           className="madplan-head"
           trail={shown && !closed && <PlanStatus ready={isReady(shown)} />}
-          sub={view.kind === 'plan' && <a className="link-btn small all-plans" href={OVERVIEW_HASH}>Alle madplaner</a>}
         />
       )}
 
