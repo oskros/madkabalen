@@ -189,7 +189,7 @@ export function RecipeSheet(props: {
                       {props.dayActions}
                     </MoreMenu>
                   </>
-                ) : ask && <button className="btn tiny" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+                ) : ask && <button className="btn tiny sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
               </div>
             )}
           </div>

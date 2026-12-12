@@ -178,12 +178,12 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
       <span className="plan-news-icon" aria-hidden><Calendar /></span>
       <span className="plan-news-text">
         <strong>{newCount ? `${count(newCount, 'ny vare', 'nye varer')} fra madplanen` : 'Varer fra madplanen'}</strong>
-        <small>Tjek, hvad I har.</small>
+        <small>Tjek, hvad I har, før de kommer på listen.</small>
       </span>
-      <button className="btn primary" onClick={() => {
+      <button className="btn small" onClick={() => {
         setReviewingPending(true)
         if (list?.id !== planTarget.id) show(planTarget.id)
-      }}>Se dem</button>
+      }}>Gennemgå</button>
     </div>
   )
 
@@ -197,6 +197,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }}
           lead={<span className="list-tile" aria-hidden><KindIcon kind={kind} /></span>}
           title={list.name}
+          trail={<button type="button" className="icon-btn quiet" aria-label="Ret listen" title="Ret listen" onClick={() => setSheet({ edit: list })}><More /></button>}
           sub={statusSub}
         />
       ) : view.kind === 'missing' ? (
@@ -223,7 +224,12 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
 
       {error && <p className="error">{error}</p>}
       {view.kind === 'loading' && <p className="hint">Henter lister…</p>}
-      {view.kind === 'missing' && <p className="hint gone-page">Listen findes ikke længere.</p>}
+      {view.kind === 'missing' && (
+        <div className="gone-page">
+          <p>Listen findes ikke længere.</p>
+          <a className="btn compact" href="#lister">Til lister</a>
+        </div>
+      )}
 
       {view.kind === 'overview' && (
         <>
@@ -231,7 +237,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           <ul className="ov-cards list-cards">
             {[...lists].sort((a, b) => Number(b.is_default) - Number(a.is_default)).map((l) => {
               const s = listSummary(items, l, undefined, storeOrder)
-              const notes = [...(l.is_default && s.span ? [`Til ${rangeLabel(s.span[0], s.span[1])}`] : []), ...s.notes]
+              const notes = [...(l.is_default ? [s.span ? `Madplanens liste til ${rangeLabel(s.span[0], s.span[1])}` : 'Madplanens liste'] : []), ...s.notes]
               return (
                 <li key={l.id} className={`ov-card list-card tone-${KIND_TONES[listKind(l)]}${l.is_default ? ' lead' : ''}`}>
                   <a className="list-card-open" href={listHash(l.id)} onClick={overview.markFromOverview}>

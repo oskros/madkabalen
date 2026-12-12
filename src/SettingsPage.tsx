@@ -14,6 +14,7 @@ import { createPortal } from 'react-dom'
 import { Explainer, EXPLAINER_TITLE } from './Explainer'
 import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
+import { ConfirmSheet } from './Sheet'
 import { disablePush, pushConfigured, pushState, type PushState } from './push'
 import { Reminders } from './Reminders'
 import { useTimedValue } from './Toast'
@@ -62,13 +63,6 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   const [msg, setMsg] = useState<string | null>(null)
   const [codeMsg, setCodeMsg] = useTimedValue<string>()
   const [confirmLeave, setConfirmLeave] = useState(false)
-  const leaveForm = useRef<HTMLFormElement>(null)
-  useEffect(() => {
-    const form = leaveForm.current
-    if (!confirmLeave || !form) return
-    form.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-    form.querySelector<HTMLInputElement>('#leave-confirm')?.focus({ preventScroll: true })
-  }, [confirmLeave])
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [explainer, setExplainer] = useState(false)
   const [typed, setTyped] = useState('')
@@ -165,24 +159,15 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
               </div>
             ))}
             {removing && (
-              <div className="row row-confirm">
-                <span>Fjern {removing.name}? Invitationskoden skiftes også.</span>
-                <div className="row-end">
-                  <button className="btn small" onClick={() => setRemoving(null)}>Annuller</button>
-                  <button
-                    className="btn small danger"
-                    onClick={async () => {
-                      await api.removeMember(removing.user_id)
-                      setRemoving(null)
-                      setMsg(`${removing.name} fjernet. Ny invitationskode.`)
-                      loadMembers()
-                      onChange()
-                    }}
-                  >
-                    Fjern
-                  </button>
-                </div>
-              </div>
+              <ConfirmSheet title={`Fjern ${removing.name}?`} action="Fjern" onClose={() => setRemoving(null)} onConfirm={async () => {
+                await api.removeMember(removing.user_id)
+                setRemoving(null)
+                setMsg(`${removing.name} fjernet. Ny invitationskode.`)
+                loadMembers()
+                onChange()
+              }}>
+                <p className="confirm-text">Invitationskoden skiftes også.</p>
+              </ConfirmSheet>
             )}
             <div className="row invite">
               <span>
@@ -263,49 +248,40 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
         <span aria-hidden="true">›</span>
       </button>
       {explainer && createPortal(<Explainer onClose={() => setExplainer(false)} />, document.body)}
-      {!confirmSignOut ? (
-        <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
-          <span>Log ud</span>
-          <LogOut />
-        </button>
-      ) : (
-        <div className="row row-confirm">
-          <span>Ikke synkroniserede ændringer går tabt. Log ud?</span>
-          <div className="row-end">
-            <button type="button" className="btn small" onClick={() => setConfirmSignOut(false)}>Annuller</button>
-            <button type="button" className="btn small danger" onClick={signOut}>Log ud</button>
-          </div>
-        </div>
+      <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
+        <span>Log ud</span>
+        <LogOut />
+      </button>
+      {confirmSignOut && (
+        <ConfirmSheet title="Log ud?" action="Log ud" onConfirm={signOut} onClose={() => setConfirmSignOut(false)}>
+          <p className="confirm-text">Ændringer, der ikke er synkroniseret, går tabt.</p>
+        </ConfirmSheet>
       )}
-      {!confirmLeave ? (
-        <button className="row row-link danger" onClick={() => setConfirmLeave(true)}>
-          <span>Forlad familien</span>
-        </button>
-      ) : (
-        <form
-          className="row row-confirm"
-          ref={leaveForm}
-          onSubmit={async (e) => {
+      <button className="row row-link danger" onClick={() => setConfirmLeave(true)}>
+        <span>Forlad familien</span>
+      </button>
+      {confirmLeave && (
+        <ConfirmSheet title="Forlad familien?" action="Forlad familien" form="leave-form" disabled={typed.trim() !== household.name}
+          onClose={() => { setConfirmLeave(false); setTyped('') }}>
+          <form id="leave-form" onSubmit={async (e) => {
             e.preventDefault()
             if (typed.trim() !== household.name) return
             await api.leaveHousehold()
             onChange()
-          }}
-        >
-          <span>
-            {membersFailed
-              ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
-              : members.length === 1
-                ? 'Du er det sidste medlem af denne familie. Familien og dens data slettes permanent, hvis du forlader den.'
-                : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
-          </span>
-          <label className="field-label" htmlFor="leave-confirm" style={{ margin: 0 }}>Skriv {household.name} for at bekræfte</label>
-          <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" />
-          <div className="row-end">
-            <button type="button" className="btn small" onClick={() => { setConfirmLeave(false); setTyped('') }}>Annuller</button>
-            <button type="submit" className="btn small danger" disabled={typed.trim() !== household.name}>Forlad familien</button>
-          </div>
-        </form>
+          }}>
+            <p className="confirm-text">
+              {membersFailed
+                ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
+                : members.length === 1
+                  ? 'Du er det sidste medlem af denne familie. Familien og dens data slettes permanent, hvis du forlader den.'
+                  : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
+            </p>
+            <label className="field">
+              <span className="field-label">Skriv {household.name} for at bekræfte</span>
+              <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
+            </label>
+          </form>
+        </ConfirmSheet>
       )}
     </div>
   )

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import './sheet.css'
 import { Close } from './icons'
 import { WIDE_QUERY, useVisualViewport } from './media'
@@ -96,5 +97,21 @@ export function Sheet({ onClose, title, label, children, className, style, size,
         </div>
       </div>
     </>
+  )
+}
+
+/** Asks before something is deleted or left for good: the question as title, what it costs, Annuller and the red action. */
+export function ConfirmSheet({ title, label, action, disabled, form, onConfirm, onClose, children }: {
+  title: string; label?: string; action: ReactNode; disabled?: boolean; form?: string; onConfirm?: () => void; onClose: () => void; children?: ReactNode
+}) {
+  return createPortal(
+    <Sheet onClose={onClose} title={title} label={label} size="s" closeX={false} className="confirm-sheet"
+      footer={<>
+        <button type="button" className="btn" onClick={onClose}>Annuller</button>
+        <button type={form ? 'submit' : 'button'} form={form} className="btn danger-fill" disabled={disabled} onClick={onConfirm}>{action}</button>
+      </>}>
+      {children}
+    </Sheet>,
+    document.body,
   )
 }

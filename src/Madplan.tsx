@@ -25,7 +25,7 @@ import { DIET_DAY_WORDS, sideFits, type Diet } from '../supabase/functions/_shar
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
 import { count, listText } from './text'
-import { Sheet, sheetOnTop } from './Sheet'
+import { ConfirmSheet, Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
@@ -160,7 +160,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       setPastTick((n) => n + 1)
     })
   }
-  const savedCount = saved ? planPendingCount(shopping, saved) : 0
   const [flash, setFlash] = useState<number | null>(null)
   const dishIds = open.flatMap((p) => dinnerRecipeIds(p.dinners))
   const prePrep = usePrePrep(dishIds)
@@ -295,6 +294,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'}
           className="madplan-head"
           trail={shown && !closed && <PlanStatus ready={isReady(shown)} />}
+          sub={view.kind === 'plan' && <a className="link-btn small all-plans" href={OVERVIEW_HASH}>Alle madplaner</a>}
         />
       )}
 
@@ -308,7 +308,12 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           </ol>
         </div>
       )}
-      {view.kind === 'missing' && <p className="hint gone-page">Madplanen findes ikke længere.</p>}
+      {view.kind === 'missing' && (
+        <div className="gone-page">
+          <p>Madplanen findes ikke længere.</p>
+          <button className="btn compact" onClick={goBack}>Til Madplaner</button>
+        </div>
+      )}
       {loaded && open.length === 0 && !busy && view.kind !== 'missing' && (
         <div className="empty-plan">
           <div className="empty-body">
@@ -411,22 +416,18 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const plan = plans.find((p) => p.id === sheet.delete)
         if (!plan) return null
         return (
-          <Sheet onClose={() => setSheet(null)} label="Slet madplanen" title={`Slet madplanen (${dinnersText(plan.dinners.length)})?`} closeX={false}>
-            <p className="hint">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Kan gendannes i {TRASH_DAYS} dage.</p>
-            <div className="actions sheet-actions">
-              <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
-              <button className="btn danger-fill" onClick={() => {
-                setSheet(null)
-                if (param === plan.id) location.replace(OVERVIEW_HASH)
-                state.remove(plan.id!).then((ok) => {
-                  if (!ok) return
-                  hideSaved()
-                  showDeleted(plan.id!)
-                  setTrashTick((n) => n + 1)
-                })
-              }}>Slet madplanen</button>
-            </div>
-          </Sheet>
+          <ConfirmSheet onClose={() => setSheet(null)} label="Slet madplanen" title={`Slet madplanen (${dinnersText(plan.dinners.length)})?`} action="Slet madplanen" onConfirm={() => {
+            setSheet(null)
+            if (param === plan.id) location.replace(OVERVIEW_HASH)
+            state.remove(plan.id!).then((ok) => {
+              if (!ok) return
+              hideSaved()
+              showDeleted(plan.id!)
+              setTrashTick((n) => n + 1)
+            })
+          }}>
+            <p className="confirm-text">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Kan gendannes i {TRASH_DAYS} dage.</p>
+          </ConfirmSheet>
         )
       })()}
       {sheet && 'rate' in sheet && (() => {
@@ -531,12 +532,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       })()}
       {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
       {deleted && !refusal && <Toast className="plan-deleted" text="Madplanen er slettet." onAction={() => restore(deleted)} />}
-      {saved && !refusal && !deleted && (
-        <Toast className="plan-saved" text={<><strong>Madplanen er gemt.</strong>{savedCount > 0 && <small> {count(savedCount, 'vare', 'varer')} klar til listen.</small>}</>} action="Gennemgå" onAction={() => {
-          hideSaved()
-          onReview()
-        }} />
-      )}
+      {saved && !refusal && !deleted && <div className="toast plan-saved" role="status"><span>Madplanen er gemt.</span></div>}
       {picking !== null && (() => {
         const { day, part } = picking
         const hit = find(day)
@@ -588,10 +584,10 @@ function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?:
           <a className="plan-row-head" href={planHash(row.id)} onClick={() => onOpen()}>
             <span className="ov-title plan-row-title">
               <strong>{rangeLabel(row.first, row.last)}</strong>
-              {row.rate && <span className="plan-dot" role="img" aria-label="Venter på bedømmelse" />}
             </span>
             {!past && <PlanStatus ready={row.ready} />}
             <span className="ov-notes plan-row-notes">
+              {row.rate && <span className="plan-rate">Mangler bedømmelse</span>}
               {row.notes.map((n) => <span key={n}>{n}</span>)}
             </span>
             <span className="plan-row-go" aria-hidden="true"><Right /></span>

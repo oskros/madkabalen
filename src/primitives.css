@@ -1,5 +1,5 @@
 /* every control: a state layer of its own text colour, 8% on hover and 12% on press */
-.btn, .icon-btn, .chip { position: relative; isolation: isolate; }
+.btn, .icon-btn, .chip, .seg button { position: relative; isolation: isolate; }
 .btn::after, .icon-btn::after, .chip::after {
   content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
   background: currentColor; opacity: 0; transition: opacity var(--t-fast); pointer-events: none;
@@ -68,6 +68,7 @@ a.btn:not(.primary) { color: var(--ink); }
 .btn.ghost { min-height: 48px; border-color: transparent; background: none; color: var(--ink); }
 .btn.quiet { border-color: transparent; background: none; color: var(--ink); }
 .btn.danger { color: var(--danger); }
+.btn.sous { border-color: var(--sous-soft); background: var(--sous-soft); color: var(--sous-ink); }
 .btn.danger-fill { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-danger-fill); }
 .btn:disabled { background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--disabled-ink); cursor: default; }
 .btn.ghost:disabled, .btn.quiet:disabled { background: none; border-color: transparent; }
@@ -78,12 +79,13 @@ a.btn:not(.primary) { color: var(--ink); }
   border-radius: var(--radius-pill); background: var(--track);
 }
 .seg button {
-  min-width: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: none;
+  min-width: 0; min-height: 40px; padding: 0 6px; border: 0; border-radius: var(--radius-pill); background: none;
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  color: var(--seg-ink); font-size: var(--fs-body); font-weight: 600; font-variant-numeric: tabular-nums;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--seg-ink); font-size: var(--fs-body); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
   transition: background-color var(--t-fast), color var(--t-fast);
 }
+.seg button::before { content: ''; position: absolute; inset: -3px 0; }
+.seg .seg-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .seg button[aria-pressed='true'] { background: var(--selected); color: var(--on-selected); }
 .seg .seg-check { flex: none; display: inline-flex; }
 .seg .seg-check svg { width: 15px; height: 15px; stroke-width: 2.6; }

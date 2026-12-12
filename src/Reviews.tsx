@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import * as api from './api'
 import { changed, draftKey, dropDraft, EMPTY_PICK, keepDraft, readDraft, type Picked } from './reviewDraft'
 import { cleanComment, COMMENT_MAX, deleteNote, editNote, myReview, reviewDate, type ReviewRow } from './reviewRules'
+import { ConfirmSheet } from './Sheet'
 import { StarRating, StarsShown } from './Stars'
 import './reviews.css'
 import { useLoaded } from './useLoaded'
@@ -185,21 +186,18 @@ export function BoardItem({ row, now, recipeId, admin, reload }: { row: ReviewRo
   }
   return (
     <ReviewItem row={row} now={now}>
-      {confirm ? (
-        <div className="post-confirm">
-          <span>Fjern anmeldelse?</span>
-          <button className="btn tiny danger" disabled={busy} onClick={() => set(true)}>Fjern</button>
-          <button className="btn tiny" disabled={busy} onClick={() => setConfirm(false)}>Annuller</button>
+      {confirm && (
+        <ConfirmSheet title="Fjern anmeldelse?" action="Fjern" disabled={busy} onConfirm={() => set(true)} onClose={() => setConfirm(false)}>
+          <p className="confirm-text">Anmeldelsen skjules for alle.</p>
           {failed && <p className="error">Kunne ikke fjerne.</p>}
-        </div>
-      ) : (
-        <div className="post-actions">
-          {row.hidden
-            ? <button className="link-btn" disabled={busy} onClick={() => set(false)}>Vis igen</button>
-            : <button className="link-btn danger" onClick={() => setConfirm(true)}>Fjern</button>}
-          {failed && <span className="error">Kunne ikke gemme.</span>}
-        </div>
+        </ConfirmSheet>
       )}
+      <div className="post-actions">
+        {row.hidden
+          ? <button className="link-btn" disabled={busy} onClick={() => set(false)}>Vis igen</button>
+          : <button className="link-btn danger" onClick={() => setConfirm(true)}>Fjern</button>}
+        {failed && !confirm && <span className="error">Kunne ikke gemme.</span>}
+      </div>
     </ReviewItem>
   )
 }
@@ -216,20 +214,16 @@ export function MyReview({ review, label, canCompose = true, sendButton, starSiz
   return (
     <ul className="reviews my-review">
       <ReviewItem row={mine} now={now}>
-        {mode === 'confirm' ? (
-          <div className="post-confirm">
-            <span>Slet anmeldelse?</span>
-            <button className="btn tiny danger" disabled={busy} onClick={review.remove}>Slet</button>
-            <button className="btn tiny" disabled={busy} onClick={review.cancel}>Annuller</button>
-            {note && <p className="hint">{note}</p>}
+        {mode === 'confirm' && (
+          <ConfirmSheet title="Slet anmeldelse?" action="Slet" disabled={busy} onConfirm={review.remove} onClose={review.cancel}>
+            {note && <p className="confirm-text">{note}</p>}
             {failed && <p className="error">Kunne ikke slette.</p>}
-          </div>
-        ) : (
-          <div className="post-actions">
-            <button className="link-btn" onClick={review.startEdit}>Rediger</button>
-            <button className="link-btn danger" onClick={review.askDelete}>Slet</button>
-          </div>
+          </ConfirmSheet>
         )}
+        <div className="post-actions">
+          <button className="link-btn" onClick={review.startEdit}>Rediger</button>
+          <button className="link-btn danger" onClick={review.askDelete}>Slet</button>
+        </div>
       </ReviewItem>
     </ul>
   )

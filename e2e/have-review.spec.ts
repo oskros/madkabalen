@@ -33,7 +33,7 @@ let firstCount = 0
 async function openReview(page: Page) {
   await goTab(page, 'Lister')
   await expect(title(page)).toHaveText('Indkøb')
-  await page.getByRole('button', { name: 'Se dem' }).click()
+  await page.getByRole('button', { name: 'Gennemgå' }).click()
   await expect(stage(page)).toHaveText('Fra fryseren')
 }
 
@@ -52,7 +52,7 @@ test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openA
   await expect(title(page)).toHaveText('Indkøb')
   const notice = page.getByRole('status').filter({ hasText: /nye varer fra madplanen/ })
   await expect(notice).toBeVisible({ timeout: 20_000 })
-  await expect(notice.getByRole('button', { name: 'Se dem' })).toBeVisible()
+  await expect(notice.getByRole('button', { name: 'Gennemgå' })).toBeVisible()
   const shown = async () => Number((await notice.textContent())!.match(/(\d+) nye varer/)![1])
   await settle(page)
   await page.waitForTimeout(3_000)
@@ -371,8 +371,8 @@ test('Quick swap: a dish swapped right before "Gem" gets its groceries, and no s
   await goTab(page, 'Lister')
   await page.waitForTimeout(5_000)
   await shot('indkøb efter hurtigt byt', { fullPage: true })
-  await expect(page.getByRole('button', { name: 'Se dem' })).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('button', { name: 'Se dem' }).click()
+  await expect(page.getByRole('button', { name: 'Gennemgå' })).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Gennemgå' }).click()
   while (await next(page).count()) await next(page).click()
   await finish(page).click()
   await page.locator('.have-finish').getByRole('button', { name: 'Færdig' }).click()

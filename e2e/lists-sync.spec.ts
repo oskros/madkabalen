@@ -153,7 +153,7 @@ test('B12 risk: both members open while the plan goes ready gives one line per i
   await expect(second.getByText(/nye varer fra madplanen/)).toBeVisible({ timeout: 20_000 })
   await second.waitForTimeout(4_000)
   await shotSecond('nye varer hos den anden')
-  await second.getByRole('button', { name: 'Se dem' }).click()
+  await second.getByRole('button', { name: 'Gennemgå' }).click()
   const names: string[] = []
   for (;;) {
     const items = await stageItems(second)

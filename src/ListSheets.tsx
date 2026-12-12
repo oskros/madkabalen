@@ -1,10 +1,10 @@
-import { useState, type ComponentType } from 'react'
+import { useId, useState, type ComponentType } from 'react'
 import { Bag, Close, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
   canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOptions, listGrouping, listKind, LIST_KINDS, movedCategory, partsText, rowTotal, zoneOf,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
-import { Sheet } from './Sheet'
+import { ConfirmSheet, Sheet } from './Sheet'
 import { Chip, LockedValue, Segmented } from './Controls'
 import { ITEM_NAME_MAX, NAME_MAX, NOTE_MAX } from './limits'
 import { draftOf, readQty, stepQty, unitChoices, type ItemDraft } from './rename'
@@ -59,9 +59,20 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
     setKind(k)
     if (!groupTouched) setGroupBy(defaultGroupBy(k))
   }
+  const formId = useId()
+  if (confirmDelete && list && onDelete) {
+    return (
+      <ConfirmSheet title={`Slet ${list.name}?`} action={`Slet ${list.name}`} onConfirm={onDelete} onClose={() => setConfirmDelete(false)}>
+        <p className="confirm-text">Listen og alle dens varer slettes.</p>
+      </ConfirmSheet>
+    )
+  }
   return (
-    <Sheet onClose={onClose} title={list ? 'Ret listen' : 'Ny liste'} closeX={false}>
-      <form onSubmit={(e) => {
+    <Sheet onClose={onClose} title={list ? 'Ret listen' : 'Ny liste'} closeX={false} footer={<>
+      <button type="button" className="btn" onClick={onClose}>Annuller</button>
+      <button className="btn primary" form={formId} disabled={!name.trim()}>{list ? 'Gem' : 'Opret'}</button>
+    </>}>
+      <form id={formId} onSubmit={(e) => {
         e.preventDefault()
         if (name.trim()) onSave({ name: name.trim(), kind, groupBy: shownGroupBy, isPrivate })
       }}>
@@ -98,15 +109,9 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
             }} options={groupOptions(list).map((g) => ({ value: g, label: GROUP_BY_LABELS[g] }))} />
           </div>
         )}
-        <div className="actions sheet-actions">
-          <button type="button" className="btn" onClick={onClose}>Annuller</button>
-          <button className="btn primary" disabled={!name.trim()}>{list ? 'Gem' : 'Opret'}</button>
-        </div>
         {list && !list.is_default && onDelete && (
           <div className="list-delete">
-            {confirmDelete
-              ? <button type="button" className="btn danger-fill" onClick={onDelete}><Trash />Slet {list.name}</button>
-              : <button type="button" className="link-btn with-icon danger" onClick={() => setConfirmDelete(true)}><Trash />Slet listen</button>}
+            <button type="button" className="link-btn with-icon danger" onClick={() => setConfirmDelete(true)}><Trash />Slet listen</button>
           </div>
         )}
       </form>

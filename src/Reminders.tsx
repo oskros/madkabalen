@@ -88,21 +88,20 @@ export function Reminders() {
             />
           </div>
         )}
-        <Collapse open={on}>
-          {REMINDER_ROWS.map((r) => (
-            <div key={r.kind} className="row switch-line">
-              <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
-              <input
-                type="checkbox"
-                role="switch"
-                className="switch"
-                aria-labelledby={infoTitleId(`push-${r.kind}`)}
-                checked={!muted.includes(r.kind)}
-                onChange={(e) => toggle(r.kind, e.target.checked)}
-              />
-            </div>
-          ))}
-        </Collapse>
+        {REMINDER_ROWS.map((r) => (
+          <div key={r.kind} className="row switch-line">
+            <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
+            <input
+              type="checkbox"
+              role="switch"
+              className="switch"
+              aria-labelledby={infoTitleId(`push-${r.kind}`)}
+              checked={on && !muted.includes(r.kind)}
+              disabled={!on}
+              onChange={(e) => toggle(r.kind, e.target.checked)}
+            />
+          </div>
+        ))}
       </div>
       {failed && <SaveError />}
     </>
