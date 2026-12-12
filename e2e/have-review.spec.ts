@@ -22,6 +22,12 @@ const title = (page: Page) => page.getByRole('heading', { level: 1 })
 const stage = (page: Page) => page.locator('.have-head h2')
 const progress = (page: Page) => page.locator('.have-progress')
 const toListCount = (page: Page) => page.locator('.have-count')
+async function openSavedPlan(page: Page) {
+  await goTab(page, 'Madplan')
+  const saved = page.getByRole('link', { name: /^\d.* Gemt/ }).first()
+  await expect(saved.or(page.locator('.plan-actions')).first()).toBeVisible({ timeout: 15_000 })
+  if (await saved.isVisible()) await saved.click()
+}
 const freezerButton = (page: Page) => page.locator('.plan-actions').getByRole('button', { name: 'Fra fryseren', exact: true })
 const item = (page: Page, name: string) => page.getByRole('button').filter({ has: page.getByText(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')) }).and(page.locator('.have-item'))
 const next = (page: Page) => page.getByRole('button', { name: /^Næste: / })
@@ -230,7 +236,7 @@ test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums
 
 test('D5: the freezer choice made in the review shows on the plan', async ({ page, openApp, shot }) => {
   await openApp()
-  await goTab(page, 'Madplan')
+  await openSavedPlan(page)
   await expect(page.getByRole('region', { name: 'Fra fryseren' })).toHaveCount(0)
   await freezerButton(page).click()
   const sheet = page.getByRole('dialog', { name: 'Fra fryseren' })
@@ -245,7 +251,7 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
   await expect(row(page, 'laks')).toBeVisible()
   const lines = await listLines(page)
   const plan = lines.filter((l) => !l.checked)
-  const orphans = plan.filter((l) => !/^\w{3} \d+\./.test(l.sub))
+  const orphans = plan.filter((l) => !/^\p{L}{3} \d+\./u.test(l.sub))
   expect(orphans, 'every plan line names the dinner it is for').toEqual([])
 
   const carrots = lines.find((l) => l.name === 'gulerødder')!
@@ -319,7 +325,7 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
   const errors: string[] = []
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await openApp()
-  await goTab(page, 'Madplan')
+  await openSavedPlan(page)
   const line = freezerButton(page)
   await expect(line).toBeVisible()
   await shot('fra fryseren knap')
@@ -358,7 +364,7 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
 
 test('D5: the freezer choice made in the sheet is still there after reopening the app', async ({ page, openApp }) => {
   await openApp()
-  await goTab(page, 'Madplan')
+  await openSavedPlan(page)
   await freezerButton(page).click()
   const sheet = page.getByRole('dialog', { name: 'Fra fryseren' })
   await expect(sheet.getByRole('checkbox', { name: 'Hakket oksekød' })).toBeChecked()
