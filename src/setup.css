@@ -14,7 +14,7 @@
   background: linear-gradient(var(--accent) 0 0) top / 100% 4px no-repeat, var(--e1); box-shadow: var(--shadow-e1);
 }
 .setup-card.accent-beet { --accent: var(--kale); }
-.setup-card.accent-saffron { --accent: var(--saffron); }
+.setup-card.accent-saffron { --accent: var(--kale); }
 
 .setup-head { display: grid; gap: 14px; }
 .setup-top { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-top: 2px; }

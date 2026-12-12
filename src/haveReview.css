@@ -35,12 +35,12 @@
 .have-meta { flex: 0 1 auto; min-width: 0; color: var(--muted); font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .have-meta:empty { display: none; }
 .have-check {
-  flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
-  border: 2px solid var(--control-edge); color: transparent;
+  flex: none; width: 24px; height: 24px; border-radius: var(--radius-xs); display: grid; place-items: center;
+  border: 2px solid var(--check-edge); color: transparent;
 }
 .have-check svg { width: 16px; height: 16px; stroke-width: 3; }
-.have-item.on { background: color-mix(in srgb, var(--tone, var(--kale)) 13%, var(--raised)); }
-.have-item.on .have-check { background: var(--tone, var(--kale)); border-color: var(--tone, var(--kale)); color: var(--raised); animation: have-pop 150ms ease-out; }
+.have-item.on { background: color-mix(in srgb, var(--kale) 10%, var(--raised)); }
+.have-item.on .have-check { background: var(--kale); border-color: var(--kale); color: var(--on-kale); animation: have-pop 150ms ease-out; }
 .have-item.on .have-name { color: var(--muted); }
 @keyframes have-pop { 50% { transform: scale(1.2); } }
 
