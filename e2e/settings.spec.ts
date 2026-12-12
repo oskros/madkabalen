@@ -293,7 +293,7 @@ test('Udseende overrides the OS theme on this device at once and survives a relo
   await expect(theme.getByRole('button', { name: pick })).toHaveAttribute('aria-pressed', 'true')
   await expect(root).toHaveAttribute('data-theme', other)
   await expect(root).toHaveCSS('color-scheme', other)
-  expect(await metaColors()).toEqual(Array(2).fill(other === 'dark' ? '#0D1714' : '#EDF2EE'))
+  expect(await metaColors()).toEqual(Array(2).fill(other === 'dark' ? '#0D1714' : '#E4EBE6'))
   await shot(`udseende ${pick}`)
 
   await page.reload()
@@ -302,7 +302,7 @@ test('Udseende overrides the OS theme on this device at once and survives a relo
 
   await theme.getByRole('button', { name: 'Automatisk' }).click()
   await expect(root).toHaveAttribute('data-theme', os)
-  expect(await metaColors()).toEqual(['#EDF2EE', '#0D1714'])
+  expect(await metaColors()).toEqual(['#E4EBE6', '#0D1714'])
   expect(await page.evaluate(() => localStorage.getItem('madplan-theme'))).toBeNull()
   await page.emulateMedia({ colorScheme: other })
   await expect(root).toHaveAttribute('data-theme', other)
