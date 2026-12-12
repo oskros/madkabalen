@@ -77,4 +77,3 @@ function Suits({ className }: { className: string }) {
 }
 
 export const SuitTile = () => <Suits className="suit-tile" />
-export const SuitRow = () => <Suits className="suit-row" />

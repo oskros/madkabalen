@@ -240,9 +240,9 @@ export const SCREENS: Screen[] = [
       await expect(page.getByRole('dialog', { name: /^Fjern .+\?$/ })).toBeVisible()
     },
   },
-  { name: 'hover-btn', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.draft-actions .btn:not(.primary)') },
+  { name: 'hover-btn', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.day-actions .swap-btn') },
   { name: 'hover-btn-primary', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.draft-actions .btn.primary') },
-  { name: 'press-btn', hash: '#madplan/p-uge51', pose: ({ page }) => press(page, '.draft-actions .btn:not(.primary)') },
+  { name: 'press-btn', hash: '#madplan/p-uge51', pose: ({ page }) => press(page, '.day-actions .swap-btn') },
   { name: 'hover-icon-btn', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.day-more') },
   { name: 'press-icon-btn', hash: '#madplan/p-uge51', pose: ({ page }) => press(page, '.day-more') },
   { name: 'hover-bell', hash: '#madplan', pose: ({ page }) => hover(page, '.bell') },

@@ -221,8 +221,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   for (const d of dates) expect(after[d], `new dish on ${d}`).not.toBe(before[d])
 
   await page.getByRole('button', { name: 'Gem madplanen' }).click()
-  const saved = page.getByRole('status').filter({ hasText: 'Madplanen er gemt.' })
-  await expect(saved).toBeVisible()
+  await expect(page.locator('.plan-status.ready')).toHaveText('Gemt')
   await expect(page.locator('.plan-list-row').getByRole('button', { name: 'Gennemgå' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await expect(page.getByRole('button', { name: 'Byt alle' })).toHaveCount(0)
