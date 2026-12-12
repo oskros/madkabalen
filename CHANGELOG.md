@@ -103,6 +103,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Valgt varegruppe viser et flueben.
 - Menuen ⋮ på en dag er den samme som i opskriften og åbner ved knappen.
 - Skub en dag viser i menuen, hvilke dage der rykkes.
+- I kalenderen i Ny madplan og Flyt har optagne aftener en grå flade med en prik i stedet for et afkortet navn, og valgte aftener har et flueben.
+- Kalenderen viser ugenummeret i sin egen kolonne og dagene før i dag.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
@@ -125,6 +127,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Et vindue, der spørger før sletning, dækker nu vinduet bagved.
 - Beskeden fra Byt dækker ikke længere Gem og forsvinder, når du vælger noget andet.
 - En madplan, der ikke findes, viser kun knappen Til Madplaner.
+- Tilbage-knappen i Sådan virker Madkabalen står i venstre side igen, med titlen ved siden af.
 
 ## 0.18.0 - 2026-12-11
 

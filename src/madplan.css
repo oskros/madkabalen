@@ -167,20 +167,23 @@
 
 /* new plan: date strip */
 .date-strip { margin-top: 10px; display: grid; gap: 4px; }
-.strip-head, .strip-week { display: grid; grid-template-columns: 2rem repeat(7, minmax(0, 1fr)); gap: 3px; align-items: stretch; }
+.strip-head, .strip-week { display: grid; grid-template-columns: 2.25rem repeat(7, minmax(0, 1fr)); gap: 3px; align-items: stretch; }
 @media (max-width: 400px) { .strip-head, .strip-week { margin-inline: -8px; } }
 .strip-head span { text-align: center; font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--muted); }
-.strip-wk { align-self: center; font-size: var(--fs-tag); color: var(--muted); white-space: nowrap; }
-.strip-blank { min-height: 3.1rem; }
+.strip-wk { align-self: center; padding-right: 6px; text-align: left; font-size: var(--fs-tag); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+.strip-head .strip-wk { text-align: left; }
+.strip-blank { min-height: 3.1rem; display: grid; place-items: center; font-size: var(--fs-body); font-variant-numeric: tabular-nums; color: var(--disabled-ink); }
 .strip-day {
   min-height: 3.1rem; min-width: 0; padding: 4px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
   border: 1px solid var(--line); border-radius: var(--radius-s); background: var(--control-bg); color: var(--ink); font: inherit; cursor: pointer;
 }
 .strip-day strong { font-size: var(--fs-body); font-variant-numeric: tabular-nums; }
-.strip-day small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--fs-tag); color: var(--muted); }
-.strip-day.on { background: var(--selected); border-color: var(--selected); color: var(--on-selected); }
-.strip-day.on small { color: color-mix(in srgb, var(--on-selected) 80%, transparent); }
-.strip-day.taken:not(.on) { border-style: dashed; }
+.strip-day small { font-size: var(--fs-tag); color: var(--muted); }
+.strip-dot { width: 6px; height: 6px; margin-top: 3px; border-radius: 50%; background: var(--muted); }
+.strip-mark { display: grid; height: 9px; place-items: center; }
+.strip-mark svg { width: 14px; height: 14px; stroke-width: 3; }
+.strip-day.on { background: var(--selected); border-color: var(--selected-edge); color: var(--on-selected); }
+.strip-day.taken:not(.on) { border-color: transparent; background: var(--track); }
 .strip-day:disabled { opacity: 0.55; cursor: not-allowed; }
 .strip-more { justify-self: start; margin-top: 4px; }
 .strip-summary { margin: 10px 0 0; font-size: var(--fs-body); font-weight: 600; }
