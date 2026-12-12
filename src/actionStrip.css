@@ -1,0 +1,36 @@
+.action-strip {
+  position: fixed; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + 66px); z-index: 9;
+  display: flex; align-items: center; gap: 8px 14px;
+  padding: 12px var(--edge-fixed, 20px) 30px;
+  background: var(--strip-bg); border-top: 1px solid var(--strip-edge); box-shadow: var(--shadow-strip);
+  animation: strip-in var(--t-move);
+}
+.action-strip.stacked { flex-direction: column; align-items: stretch; }
+.action-strip-status { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.action-strip.stacked .action-strip-status { justify-content: center; }
+.action-strip-tile {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--tonal); color: var(--on-tonal);
+}
+.action-strip-tile svg { width: 20px; height: 20px; stroke-width: 2.4; }
+.action-strip-text { min-width: 0; display: grid; gap: 1px; line-height: 1.25; }
+.action-strip-text strong { font-size: var(--fs-head); font-weight: var(--fw-head); }
+.action-strip-text small { color: var(--muted); font-size: var(--fs-meta); }
+.action-strip-actions { flex: 1 1 auto; display: flex; gap: 10px; }
+.action-strip-status + .action-strip-actions { flex: none; }
+.action-strip.stacked .action-strip-actions { flex: none; }
+.action-strip.stacked .action-strip-actions .btn:not(.primary) { flex: 1; }
+.action-strip.stacked .action-strip-actions .btn.primary { flex: 2; }
+@keyframes strip-in { from { transform: translateY(12px); opacity: 0; } }
+
+@media (min-width: 760px) {
+  .action-strip {
+    position: sticky; left: auto; right: auto; bottom: 0; z-index: 4;
+    margin: 24px calc(-1 * var(--edge)) 0; padding: 14px var(--edge) 18px;
+  }
+  .action-strip-actions { flex: none; margin-left: auto; }
+  .action-strip-actions .btn { flex: 0 0 13rem; }
+  .action-strip.stacked { flex-direction: row; align-items: center; }
+  .action-strip.stacked .action-strip-status { justify-content: flex-start; }
+  .action-strip.stacked .action-strip-actions .btn:not(.primary), .action-strip.stacked .action-strip-actions .btn.primary { flex: 0 0 auto; min-width: 10rem; }
+}
