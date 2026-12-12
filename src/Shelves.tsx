@@ -52,10 +52,12 @@ function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) 
   )
 }
 
-export function Shelves({ household, onOpen, onAll }: {
+/** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. */
+export function Shelves({ household, onOpen, onAll, later = false }: {
   household: Household
   onOpen: (r: Recipe) => void
   onAll?: (key: Shelf['key']) => void
+  later?: boolean
 }) {
   const shelves = useLoaded<Shelf[] | null>(() => loadShelves(household), [household], null, () => [])
 
@@ -74,7 +76,7 @@ export function Shelves({ household, onOpen, onAll }: {
   if (shelves.length === 0) return null
   return (
     <div className="shelves">
-      {shelves.map((s) => <ShelfRow key={s.key} shelf={s} onOpen={onOpen} onAll={onAll && (() => onAll(s.key))} />)}
+      {shelves.map((s) => <ShelfRow key={s.key} shelf={later && s.key === 'quick' ? { ...s, title: 'Hurtigt' } : s} onOpen={onOpen} onAll={onAll && (() => onAll(s.key))} />)}
       <h2 className="shelf-title all-title">Alle opskrifter</h2>
     </div>
   )

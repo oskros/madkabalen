@@ -55,8 +55,6 @@ const BASELINE: string[] = [
   'styles.css  .sheet .notif-head  reaches inside .sheet',
   'styles.css  .sheet .notif-remove.icon-btn  reaches inside .sheet',
   'styles.css  .sheet .notif-remove.icon-btn  styles .icon-btn (color)',
-  "styles.css  :where([data-theme='dark']) .sheet .dish-tab  reaches inside .sheet",
-  "styles.css  :where([data-theme='dark']) .sheet .dish-tab[aria-selected='true']  reaches inside .sheet",
 ]
 
 /** Classes no code uses. The list only shrinks. */

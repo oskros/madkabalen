@@ -232,7 +232,7 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await expect(sheet).toBeVisible()
   const tabs = sheet.getByRole('tablist', { name: 'Retter' })
   await expect(tabs.getByRole('tab', { name: /^Ret/ })).toHaveAttribute('aria-selected', 'true')
-  await expect(tabs.getByRole('tab', { name: /^Tilbehør/ })).toContainText(side)
+  await expect(tabs.getByRole('tab', { name: /^Tilbehør/ })).toHaveAccessibleName(`Tilbehør: ${side}`)
   await expect(sheet.getByRole('button', { name: 'Byt ret', exact: true })).toBeVisible()
   await expect(sheet.getByRole('button', { name: /^Behold/ })).toHaveCount(0)
   const more = sheet.getByRole('button', { name: 'Mere', exact: true })

@@ -4,7 +4,7 @@ import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
 import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
-import { Check, ChefHat, Close, Loader, Plus, Search, Sliders } from './icons'
+import { ChefHat, Close, Loader, Search, Sliders } from './icons'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
 import { IngredientSearch } from './IngredientSearch'
@@ -66,11 +66,12 @@ async function retries(query: string, household: boolean): Promise<string[]> {
   return tries.filter((_, i) => hits[i]).slice(0, RETRY_SHOWN)
 }
 
-export function Explore({ household, pick }: { household: Household; pick?: { label: string; part?: 'main' | 'side'; onPick: (r: Recipe) => void; onClose: () => void } }) {
+export function Explore({ household, pick }: { household: Household; pick?: { label: string; note?: string; part?: 'main' | 'side'; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
   const defaultType = pick ? pick.part ?? 'main' : ''
   const [applied, setApplied] = useState<Filters>(() => initialFilters(defaultType))
   const [draft, setDraft] = useState<Filters | null>(null)
+  const [draftDiet, setDraftDiet] = useState(true)
   const [draftCount, setDraftCount] = useState<{ key: string; total: number | null } | null>(null)
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
   const [results, setResults] = useState<Recipe[] | null>(null)
@@ -85,9 +86,9 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const chatOff = useChatOff()
   const [byDiet, setByDiet] = useState(() => Boolean(pick) || readByDiet(sessionStorage))
   const diet = hasDiet(household)
-  const toggleDiet = () => {
-    if (!pick) keepByDiet(sessionStorage, !byDiet)
-    setByDiet(!byDiet)
+  const setDiet = (on: boolean) => {
+    if (!pick) keepByDiet(sessionStorage, on)
+    setByDiet(on)
   }
   const latest = useRef(0)
   const query = useDebounced(text.trim())
@@ -115,7 +116,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       .finally(() => id === latest.current && setSearching(false))
   }, [key])
 
-  const draftKey = draft && JSON.stringify(toQuery(draft, query, diet && byDiet))
+  const draftKey = draft && JSON.stringify(toQuery(draft, query, diet && draftDiet))
   useEffect(() => {
     if (!draftKey || draftKey === key) return
     let live = true
@@ -145,13 +146,23 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   }
 
   const active = activeFilters(applied, defaultType)
+  const showsAvoided = diet && !byDiet
+  const chosen = active.length + (showsAvoided ? 1 : 0)
   const notice = allergyNotice(household, byDiet)
   const discard = useCallback(() => setDraft(null), [])
   const apply = () => {
     if (draft) setApplied(draft)
+    if (draftDiet !== byDiet) setDiet(draftDiet)
     setDraft(null)
   }
-  const reset = () => setApplied((f) => resetFilters(f, defaultType))
+  const openSheet = () => {
+    setDraft(applied)
+    setDraftDiet(byDiet)
+  }
+  const reset = () => {
+    setApplied((f) => resetFilters(f, defaultType))
+    if (showsAvoided) setDiet(true)
+  }
 
   const none = Boolean(results) && !searching && !error && total === 0
   const retryQuery = none && active.length === 0 && query.length >= 2 ? query : ''
@@ -172,7 +183,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     document.body.scrollTo({ top: 0 })
   }
 
-  const fields = (f: Filters, update: (fn: (f: Filters) => Filters) => void, inColumn: boolean) => {
+  const fields = (f: Filters, update: (fn: (f: Filters) => Filters) => void, inColumn: boolean, dietOn: boolean, onDiet: (on: boolean) => void) => {
     const set = (patch: Partial<Filters>) => update((d) => ({ ...d, ...patch }))
     const showDishes = !f.mealType || f.mealType === 'main'
     const twoRows = inColumn && !allDishes
@@ -183,6 +194,12 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
       <>
         <div className="field">
           <span className="field-label">Kost og tid</span>
+          {diet && (
+            <label className="diet-switch">
+              <span>Skjul fravalgt kost</span>
+              <input type="checkbox" role="switch" className="switch" checked={dietOn} onChange={(e) => onDiet(e.target.checked)} />
+            </label>
+          )}
           <div className={inColumn ? 'pill-grid' : 'pill-row'}>
             <Pill label="Kost" value={f.diet} onChange={(v) => set({ diet: v as Diet })}
               options={DIET_OPTIONS} />
@@ -239,13 +256,15 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
 
   const sheet = draft && (
     <Sheet onClose={discard} title="Filtre" className="filter-sheet" footer={<>
-      <button className="btn compact" onClick={() => setDraft((d) => d && resetFilters(d, defaultType))}
-          disabled={activeFilters(draft, defaultType).length === 0}>Nulstil</button>
+      <button className="btn compact" onClick={() => {
+        setDraft((d) => d && resetFilters(d, defaultType))
+        setDraftDiet(true)
+      }} disabled={activeFilters(draft, defaultType).length === 0 && draftDiet}>Nulstil</button>
         <button className="btn primary" onClick={apply}>
           {!draftReady ? <><Loader />Søger…</> : draftTotal === null ? 'Vis opskrifter' : `Vis ${countText(draftTotal)}`}
         </button>
     </>}>
-      {fields(draft, (fn) => setDraft((d) => d && fn(d)), false)}
+      {fields(draft, (fn) => setDraft((d) => d && fn(d)), false, draftDiet, setDraftDiet)}
     </Sheet>
   )
 
@@ -255,13 +274,16 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     <div className={pick ? 'picker' : undefined}>
       <PageHeader
         title={pick ? `${pick.part === 'side' ? 'Tilbehør' : 'Ret'} til ${pick.label}` : 'Opskrifter'}
-        trail={pick && <button className="icon-btn quiet pick-close" aria-label="Luk" onClick={pick.onClose}><Close /></button>}
+        bell={!pick}
+        truncate={Boolean(pick)}
+        sub={pick?.note || undefined}
+        trail={pick && <button className="icon-btn pick-close" aria-label="Luk" onClick={pick.onClose}><Close /></button>}
       />
 
       <div className={`explore-body${column ? ' with-col' : ''}`}>
         {column && (
           <aside className="filter-col" aria-label="Filtre">
-            {fields(applied, setApplied, true)}
+            {fields(applied, setApplied, true, byDiet, setDiet)}
           </aside>
         )}
 
@@ -273,18 +295,16 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
               {text && <button type="button" className="icon-btn quiet small search-clear" aria-label="Ryd søgning" onClick={(e) => { setText(''); (e.currentTarget.previousElementSibling as HTMLElement | null)?.focus() }}><Close /></button>}
             </label>
             {!column && (
-              <button className="btn filter-btn" onClick={() => setDraft(applied)} aria-label={active.length ? `Filtre, ${active.length} valgt` : 'Filtre'}>
+              <button className="btn filter-btn" onClick={openSheet} aria-label={chosen ? `Filtre, ${chosen} valgt` : 'Filtre'}>
                 <Sliders />Filtre
-                {active.length > 0 && <span className="filter-badge" aria-hidden>{active.length}</span>}
+                {chosen > 0 && <span className="filter-badge" aria-hidden>{chosen}</span>}
               </button>
             )}
-            {(active.length > 0 || diet) && (
+            {chosen > 0 && (
               <ul className="active-filters" aria-label="Valgte filtre">
-                {diet && (
+                {showsAvoided && (
                   <li>
-                    <button className={`active-chip diet-chip${byDiet ? ' on' : ''}`} aria-pressed={byDiet} onClick={toggleDiet}>
-                      {byDiet ? <Check /> : <Plus />}Skjul fravalgt kost
-                    </button>
+                    <button className="active-chip" onClick={() => setDiet(true)} aria-label="Skjul fravalgt kost">Med fravalgt kost<Close /></button>
                   </li>
                 )}
                 {active.map((a) => (
@@ -292,14 +312,14 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
                     <button className="active-chip" onClick={() => setApplied((f) => withoutFilter(f, a.key, defaultType))} aria-label={`Fjern ${a.label}`}>{a.label}<Close /></button>
                   </li>
                 ))}
-                {active.length > 0 && <li><button className="link-btn" onClick={reset}>Nulstil</button></li>}
+                {chosen > 0 && <li><button className="link-btn" onClick={reset}>Nulstil</button></li>}
               </ul>
             )}
           </div>
 
           {sheet}
 
-          {browsing && <Shelves household={household} onOpen={setOpen} onAll={seeAll} />}
+          {browsing && <Shelves household={household} onOpen={setOpen} onAll={seeAll} later={Boolean(pick)} />}
 
           {error && <p className="error">{error}</p>}
           {notice && <p className="hint diet-notice">{notice}</p>}
@@ -308,7 +328,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
 
           {none && (
             <div className="no-results">
-              {active.length > 0 ? (
+              {chosen > 0 ? (
                 <button className="btn small" onClick={reset}>Nulstil filtre</button>
               ) : retryShown.length > 0 && (
                 <div className="retry" role="group" aria-label="Prøv">

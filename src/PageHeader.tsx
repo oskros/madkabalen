@@ -13,8 +13,8 @@ export function BackButton({ label, name, onClick, autoFocus }: Back & { autoFoc
   )
 }
 
-/** `compact`: on a phone `lead` is hidden. `truncate`: the title stays on one line. */
-export function PageHeader({ title, lead, back, trail, sub, className, compact, truncate }: {
+/** `compact`: on a phone `lead` is hidden. `truncate`: the title stays on one line. `bell={false}`: the page covers the bell, so the row needs no room for it. */
+export function PageHeader({ title, lead, back, trail, sub, className, compact, truncate, bell = true }: {
   title: ReactNode
   lead?: ReactNode
   back?: Back
@@ -23,9 +23,10 @@ export function PageHeader({ title, lead, back, trail, sub, className, compact, 
   className?: string
   compact?: boolean
   truncate?: boolean
+  bell?: boolean
 }) {
   return (
-    <header className={['page-head', back && 'with-back', compact && 'compact', truncate && 'truncate', className].filter(Boolean).join(' ')}>
+    <header className={['page-head', back && 'with-back', compact && 'compact', truncate && 'truncate', !bell && 'no-bell', className].filter(Boolean).join(' ')}>
       {back && <BackButton {...back} />}
       <div className="page-head-row">
         {lead && <span className="page-lead">{lead}</span>}
