@@ -149,6 +149,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Overskrifter i opskriften er grå, og kilden er et understreget link.
 - Forslag til ingredienser skubber indholdet ned i stedet for at dække det.
 - Søgeresultater på telefonen står som tætte rækker med flisen til venstre.
+- Familiens navn har også Næste nederst, og feltet hedder Navn.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

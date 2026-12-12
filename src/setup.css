@@ -62,7 +62,6 @@
 
 .setup-form { display: grid; gap: 8px; }
 .setup-form .field-label { margin: 0; font-size: var(--fs-meta); }
-.setup-name .setup-actions { margin-top: 12px; }
 
 .setup-facts .row { flex-wrap: nowrap; }
 .setup-fact-label { color: var(--muted); }
