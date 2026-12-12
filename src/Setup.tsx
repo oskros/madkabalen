@@ -38,6 +38,7 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
   const steps = setupSteps(role, pushConfigured())
   const [at, setAt] = useState(() => firstStep(steps, household !== null))
   const [back, setBack] = useState(false)
+  const [naming, setNaming] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
   const step = steps[at]
   const last = at === steps.length - 1
@@ -74,7 +75,7 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
         </header>
 
         {step === 'paamindelser' ? <PushAsk onDone={onDone} back={back} /> : <div className={`setup-body${back ? ' from-back' : ''}`} key={step}>
-          {step === 'navn' && <NameStep household={household} onCreate={onCreate} onChange={onChange} onNext={next} />}
+          {step === 'navn' && <NameStep household={household} onCreate={onCreate} onChange={onChange} onNext={next} onBusy={setNaming} />}
           {household && step === 'kost' && <DietSettings household={household} onChange={onChange} head={false} />}
           {household && step === 'allergier' && (
             <>
@@ -86,12 +87,19 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
           {household && step === 'oversigt' && <Summary household={household} />}
         </div>}
 
-        {step !== 'paamindelser' && step !== 'navn' && (
+        {step !== 'paamindelser' && (
           <div className="setup-actions">
-            <button type="button" className="btn large primary setup-next" onClick={next}>
-              <span>{last ? 'Færdig' : 'Næste'}</span>
-              {last ? <Check /> : <Right />}
-            </button>
+            {step === 'navn' ? (
+              <button className="btn large primary setup-next" type="submit" form={NAME_FORM} disabled={naming}>
+                <span>Næste</span>
+                <Right />
+              </button>
+            ) : (
+              <button type="button" className="btn large primary setup-next" onClick={next}>
+                <span>{last ? 'Færdig' : 'Næste'}</span>
+                {last ? <Check /> : <Right />}
+              </button>
+            )}
           </div>
         )}
       </section>
@@ -99,10 +107,13 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
   )
 }
 
-function NameStep({ household, onCreate, onChange, onNext }: { household: Household | null; onCreate?: (name: string) => Promise<void>; onChange: () => void; onNext: () => void }) {
+const NAME_FORM = 'setup-name-form'
+
+function NameStep({ household, onCreate, onChange, onNext, onBusy: setBusy }: {
+  household: Household | null; onCreate?: (name: string) => Promise<void>; onChange: () => void; onNext: () => void; onBusy: (busy: boolean) => void
+}) {
   const [name, setName] = useState(household?.name ?? '')
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const sending = useRef(false)
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -126,7 +137,8 @@ function NameStep({ household, onCreate, onChange, onNext }: { household: Househ
     }
   }
   return (
-    <form className="setup-form setup-name" onSubmit={submit} noValidate>
+    <form id={NAME_FORM} className="setup-form setup-name" onSubmit={submit} noValidate>
+      <label className="field-label" htmlFor="family-name">Navn</label>
       <input
         id="family-name"
         type="search"
@@ -148,12 +160,6 @@ function NameStep({ household, onCreate, onChange, onNext }: { household: Househ
         aria-describedby={error ? 'name-error' : undefined}
       />
       {error && <p className="error start-error" id="name-error" role="alert">{error}</p>}
-      <div className="setup-actions">
-        <button className="btn large primary setup-next" type="submit" disabled={busy}>
-          <span>Næste</span>
-          <Right />
-        </button>
-      </div>
     </form>
   )
 }
