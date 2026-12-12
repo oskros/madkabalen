@@ -274,8 +274,6 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
 .limit-day:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (hover: hover) { .limit-day:hover { border-color: var(--muted); } }
 @media (prefers-reduced-motion: reduce) { .limit-dial { transition: none; } }
-.limit-pick { display: grid; gap: 6px; margin-top: 14px; max-width: 26rem; }
-.limit-pick-label { font-size: var(--fs-meta); font-weight: 650; }
 .day-limit [role='img'] { display: inline-flex; }
 .day-limit .limit-dial { width: 13px; height: 13px; }
 .day-limit.over { color: var(--now); font-weight: 650; }

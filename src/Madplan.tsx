@@ -17,7 +17,6 @@ import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
 import { dishDiet, limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
-import { Segmented } from './Controls'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
 import { SeasonLine } from './SeasonLine'
@@ -31,7 +30,7 @@ import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
 import { ActionStrip, StripStatus } from './ActionStrip'
-import { DAY_LIMITS, type DayLimit, type Recipe, type Dinner } from './types'
+import { type DayLimit, type Recipe, type Dinner } from './types'
 import { planPendingCount, type ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, dayOfMonth, rangeLabel, shortDate, today as todayIn, weekdayNo } from './dates'
@@ -246,20 +245,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       state.removeSide(day)
     }}>Fjern tilbehør</MenuItem>
   )
-  const limitPick = (day: number) => {
-    const hit = find(day)
-    if (!hit) return null
-    const current = limitOn(hit.plan.settings, hit.dinner.date)
-    return (
-      <div className="limit-pick">
-        <span id={`limit-pick-${day}`} className="limit-pick-label">Maks tid {dayHeading(hit.dinner.date).toLowerCase()}</span>
-        <Segmented labelledBy={`limit-pick-${day}`} value={current} disabled={busy} onChange={(l) => {
-          setSheet(null)
-          state.setDayLimit(day, l)
-        }} options={DAY_LIMITS.map((l) => ({ value: l, label: l ?? 'Ingen', name: l ? `${l} min` : 'Ingen grænse' }))} />
-      </div>
-    )
-  }
   const find = (day: number) => {
     for (const plan of shown ? [shown, ...plans] : plans) {
       const dinner = plan.dinners.find((s) => s.day === day)
@@ -397,6 +382,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         return (
           <SettingsSheet
             settings={plan.settings}
+            dates={plan.dinners.filter((d) => d.date >= today).map((d) => d.date)}
             householdAvoid={household.avoid}
             householdGroups={household.avoid_groups}
             onClose={() => setSheet(null)}
@@ -474,7 +460,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               </p>
             )}
             shuffleLabel={isSide ? 'Byt tilbehør' : 'Byt ret'}
-            limit={editable && !isSide ? limitPick(dinner.day) : undefined}
             onShuffle={() => state.shufflePart(sheet.day, isSide ? 'side' : 'main')}
             onSearch={() => {
               setSheet(null)

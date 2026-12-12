@@ -75,6 +75,8 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ...on('Fjern and Slet', 'danger', ['paper', 'raised', 'e3', 'e4'], TEXT),
     ...on('Gemt', 'on-tonal', ['tonal'], TEXT),
     ...on('strip text', 'ink', ['strip-bg'], TEXT),
+    ...on('list section head', 'ink', ['list-head'], TEXT),
+    ...on('list section count', 'muted', ['list-head'], TEXT),
     ...on('strip meta', 'muted', ['strip-bg'], TEXT),
     ...on('disabled date', 'disabled-date-ink', ['e3'], TEXT),
     ...on('I aften', 'now', ['now-soft', 'raised'], TEXT),
@@ -148,6 +150,10 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
   it('tonal fills keep their shape on the page and on a card', () => {
     expect(ratio(t.tonal, t.paper)).toBeGreaterThanOrEqual(1.15)
     expect(ratio(t.tonal, t.raised)).toBeGreaterThanOrEqual(1.15)
+  })
+
+  it('list section heads step off the page behind the list header', () => {
+    expect(ratio(t['list-head'], t.paper)).toBeGreaterThanOrEqual(1.1)
   })
 
   it('the action strip lifts off the page', () => {

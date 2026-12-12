@@ -2,12 +2,12 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { settingsSection } from './recipeFlow'
-import { addDays, cardOn, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
+import { addDays, cardOn, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
 
-test('C2 B7 Byt changes one evening, and Maks tid re-picks only its evening', async ({ page, openApp, shot }) => {
+test('C2 B7 Byt changes one evening, and Tid pr. aften in Konfigurér re-picks only its evening', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   const seen = recordRecipes(page)
   await openApp()
@@ -31,12 +31,13 @@ test('C2 B7 Byt changes one evening, and Maks tid re-picks only its evening', as
   expect(second[today]).toBe(first[today])
 
   const quick = addDays(today, 2)
-  await cardOn(page, quick).locator('button.dish').click()
-  const menu = page.getByRole('dialog')
-  await expect(menu.getByRole('group', { name: 'Maks tid' })).toBeVisible()
+  await page.getByRole('button', { name: /^Konfigurér madplan/ }).click()
+  const configure = page.getByRole('dialog', { name: 'Konfigurér madplan' })
+  await expect(configure.getByRole('group', { name: 'Tid pr. aften' })).toBeVisible()
+  await setLimit(configure, quick, 30)
   await shot('maks tid for en dag')
-  await menu.getByRole('button', { name: '30 min', exact: true }).click()
-  await expect(menu).toBeHidden()
+  await configure.getByRole('button', { name: 'Opdatér forslag' }).click()
+  await expect(configure).toBeHidden()
   await settled(page)
   const cards = await readCards(page)
   await shot('efter maks tid')

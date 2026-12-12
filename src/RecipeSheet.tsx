@@ -121,7 +121,6 @@ export function RecipeSheet(props: {
   footer?: ReactNode
   notice?: ReactNode
   dayActions?: ReactNode
-  limit?: ReactNode
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
@@ -153,7 +152,7 @@ export function RecipeSheet(props: {
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   return (
-    <Sheet onClose={props.onClose} label={recipe.name} title={displayName(recipe.name)} className="recipe-sheet" size="xl" footer={props.onUse && (
+    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" footer={props.onUse && (
       <>
         {ask && <button className="btn compact sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
         <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
@@ -169,6 +168,7 @@ export function RecipeSheet(props: {
             ) : (
               <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
             )}
+            <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {servings && <span><Plate />Til {servings} personer</span>}
@@ -178,7 +178,6 @@ export function RecipeSheet(props: {
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.join(', ')} i sæson</span>}
             </div>
             {props.notice}
-            {props.limit}
 
             {!props.onUse && (props.editable || ask) && (
               <div className="recipe-actions">
