@@ -54,7 +54,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Måleren for madsider er tydeligere, og butikkens afdelinger står i sort.
 - Login har logoet på en mørkegrøn flade.
 - Sous i venstre side er blå og fyldes, mens Sous er åben.
-- Madplanen har et link til Alle madplaner under titlen.
 - På telefonen dækker Sous kun den nederste del af skærmen.
 - Knapperne Spørg Sous er blå som Sous.
 - Faste valg viser ikke længere en hængelås; den betyder kun Privat.
