@@ -22,6 +22,9 @@ export function dayWhen(date: string, now: Date): 'I aften' | 'I morgen' | null 
   return d === 0 ? 'I aften' : d === 1 ? 'I morgen' : null
 }
 
+/** How an evening is named wherever the plan shows it: I aften, I morgen, then "Fre 11.". */
+export const dayTitle = (date: string, now: Date) => dayWhen(date, now) ?? dayHeading(date)
+
 /** Before dinner, tonight says when to start; once the evening is over, it asks for a rating. */
 export function tonightState(dinner: Dinner, now: Date, dinnerTime: string): { start: string | null; rate: boolean } {
   const { minutes } = copenhagenNow(now)

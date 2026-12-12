@@ -1,6 +1,5 @@
 import type { Plan } from './api'
-import { daysBetween, shortDate, weekdayNo } from './dates'
-import { firstDate, lastDate } from './plans'
+import { shortDate } from './dates'
 import { isFreezable } from './frozen'
 import { groupOf, isHad, type ListItem, type Row } from './shoppingLists'
 import { factsOf } from './shopFacts'
@@ -81,22 +80,10 @@ export function stageGroups(stage: Stage, rows: Row[]): { label: string | null; 
     .filter((g) => g.rows.length > 0)
 }
 
-const WEEKDAY_NAMES = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag']
-
-/** A weekday alone names one dinner only when one plan is reviewed and no weekday comes round twice in it. */
-export function needsDate(items: Pick<ListItem, 'plan_id' | 'plan_date'>[], plans: Plan[]): boolean {
-  const ids = new Set(items.map((i) => i.plan_id))
-  if (ids.size > 1) return true
-  const plan = plans.find((p) => ids.has(p.id))
-  const dates = [...items.map((i) => i.plan_date), ...(plan ? [firstDate(plan), lastDate(plan)] : [])].filter((d): d is string => !!d).sort()
-  return dates.length > 0 && daysBetween(dates[0], dates[dates.length - 1]) >= 7
-}
-
-/** The dinner a freezer item is for: its weekday, or its date when a weekday alone is ambiguous. */
-export function dinnerDay(row: Row, dated: boolean): string | null {
+/** The dinner a freezer item is for, named as the plan names its days. */
+export function dinnerDay(row: Row): string | null {
   const date = row.parts.map((p) => p.plan_date).filter((d): d is string => d !== null).sort()[0]
-  if (!date) return null
-  return dated ? shortDate(date) : WEEKDAY_NAMES[weekdayNo(date) - 1]
+  return date ? shortDate(date) : null
 }
 
 /** Freezer choices for all plans at once after ticking or unticking several rows, so one plan's choice does not overwrite another. */

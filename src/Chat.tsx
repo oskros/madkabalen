@@ -16,7 +16,8 @@ import { RAIL_QUERY, reducedMotion, useRail, useVisualViewport } from './media'
 import { useVoice } from './useVoice'
 import { appendTranscript, elapsedText, VOICE_MAX_MS } from './voice'
 import { displayName, minutesText } from './recipeText'
-import { dayHeading, dayNo, fromDayNo, today as todayIn } from './dates'
+import { dayNo, fromDayNo, today as todayIn } from './dates'
+import { dayTitle } from './tonight'
 import type { ListItem } from './shoppingLists'
 import type { Dinner } from './types'
 const LEAVE_MS = 180
@@ -29,7 +30,7 @@ function UndoTail({ state, busy, onUndo }: { state: SimpleUndoState | { kind: 'k
   return null
 }
 
-const changeLabel = (day: number | null, side: boolean) => (day !== null ? `${dayHeading(fromDayNo(day))}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : '')
+const changeLabel = (day: number | null, side: boolean) => (day !== null ? `${dayTitle(fromDayNo(day), new Date())}${side ? ', tilbehør' : ''}` : side ? 'Tilbehør' : '')
 
 function ChangeNames({ change, label }: { change: PlanChange; label: string }) {
   return (

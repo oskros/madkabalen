@@ -105,6 +105,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Skub en dag viser i menuen, hvilke dage der rykkes.
 - I kalenderen i Ny madplan og Flyt har optagne aftener en grå flade med en prik i stedet for et afkortet navn, og valgte aftener har et flueben.
 - Kalenderen viser ugenummeret i sin egen kolonne og dagene før i dag.
+- Tidspunkter på madplanen siger, hvad der skal ske: Forbered kl. 15.30 og Tø op i aften kl. 20.
+- Sous kalder dagene I aften og I morgen, ligesom madplanen.
+- Fra fryseren i Har allerede viser altid dagen som tor 10.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
