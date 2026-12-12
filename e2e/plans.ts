@@ -110,7 +110,7 @@ export type Card = {
 export const dayCards = (page: Page) => page.locator('section.plan-group .days > li[data-date]')
 export const cardOn = (page: Page, date: string) => page.locator(`section.plan-group .days > li[data-date="${date}"]`)
 
-/** A draft card's "⋯" menu, which holds Søg, Maks tid, Flyt, Skub en dag and Fjern middagen. */
+/** A draft card's "⋮" menu, which holds Vælg selv, Spørg Sous, Flyt, Skub en dag and Fjern middagen. */
 export async function dayMenu(page: Page, card: Locator): Promise<Locator> {
   await card.getByRole('button', { name: /^Mere for / }).click()
   const menu = page.getByRole('dialog', { name: /^Mere for / })
@@ -119,7 +119,7 @@ export async function dayMenu(page: Page, card: Locator): Promise<Locator> {
 }
 
 export async function findSelf(page: Page, card: Locator) {
-  await (await dayMenu(page, card)).getByRole('button', { name: /^Søg/ }).click()
+  await (await dayMenu(page, card)).getByRole('button', { name: /^Vælg selv/ }).click()
 }
 
 /** Draft cards that can still change, in date order. */
@@ -165,7 +165,7 @@ export function observedRows(cards: Card[], seen: Map<string, RecipeSeen>) {
 export async function settled(page: Page) {
   const plan = page.locator('section.plan-group')
   await expect(plan).toBeVisible({ timeout: 30_000 })
-  await expect(plan.getByRole('button', { name: /^(Nye forslag|Redigér madplanen)$/ }).first()).toBeEnabled({ timeout: 30_000 })
+  await expect(plan.getByRole('button', { name: /^(Byt alle|Redigér madplanen)$/ }).first()).toBeEnabled({ timeout: 30_000 })
   await expect(page.locator('.days .spin, .plan-actions .spin')).toHaveCount(0)
 }
 

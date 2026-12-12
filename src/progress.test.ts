@@ -61,7 +61,7 @@ describe('drawDinners', () => {
   })
 
   it('has Danish text for every stage', () => {
-    expect(Object.values(STAGE_TEXT)).toEqual(['Henter opskrifter…', 'Vælger retter…', 'Finder tilbehør…', 'Gemmer…'])
+    expect(Object.values(STAGE_TEXT)).toEqual(['Henter opskrifter…', 'Vælger retter…', 'Finder tilbehør…', 'Gør forslaget klar…'])
   })
 })
 
@@ -140,7 +140,7 @@ describe('runStaged', () => {
     await report('save')
   }
 
-  it('shows every stage in order after a slow fetch, and closes only once Gemmer has had its step', async () => {
+  it('shows every stage in order after a slow fetch, and closes only once the last stage has had its step', async () => {
     const { seen, show } = record()
     let closed = false
     runStaged(afterSlowPools, show).then(() => {

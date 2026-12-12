@@ -205,15 +205,22 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     })
   }
 
-  const shuffle = (day: number) => {
+  /** Byt never empties an evening: when no other dish fits, the one there stays and the result is 'stuck'. */
+  const shuffle = (day: number): Promise<boolean | 'stuck'> | null => {
     const plan = planOf(day)
-    return plan && !isPastDay(day) && redo(async (redoing) => {
+    if (!plan || isPastDay(day)) return null
+    let stuck = false
+    return redo(async (redoing) => {
       redoing([day])
       const context = around(plan)
       const { out: dinners } = await retryFresh(plan.settings, [fromDayNo(day)], (p) => reshuffleDay(plan.dinners, day, p, plan.settings, seen.current, context), (dinners) => Number(!dinners.find((s) => s.day === day)?.main), true)
+      if (plan.dinners.find((s) => s.day === day)?.main && !dinners.find((s) => s.day === day)?.main) {
+        stuck = true
+        return
+      }
       remember(dinners)
       await persist({ ...latest(plan), dinners })
-    })
+    }).then((ok) => (ok && stuck ? 'stuck' : ok))
   }
 
   /** Only this evening gets a new dish. */

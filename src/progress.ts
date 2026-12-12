@@ -9,7 +9,7 @@ export const STAGE_TEXT: Record<Stage, string> = {
   pools: 'Henter opskrifter…',
   dishes: 'Vælger retter…',
   sides: 'Finder tilbehør…',
-  save: 'Gemmer…',
+  save: 'Gør forslaget klar…',
 }
 export const REDO_TEXT = 'Finder en ny ret…'
 export const MIN_SHOWN_MS = 800

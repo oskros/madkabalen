@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Book, Calendar, Check, ChevronsRight, Clock, Close, Dots, Grip, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
+import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, More, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
@@ -18,6 +18,8 @@ import { isDue, needsRating } from './ratingPrompt'
 import { dishDiet, limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
 import { Segmented } from './Controls'
+import { askClaude } from './chatBus'
+import { useChatOff } from './chatPref'
 import { SeasonLine } from './SeasonLine'
 import { DIET_DAY_WORDS, sideFits, type Diet } from '../supabase/functions/_shared/diet'
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
@@ -172,6 +174,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     }, 60)
   }
   const start = defaultStart(plans, today)
+  const nextPlan = shown ? open.find((p) => p.id && p.id !== shown.id && firstDate(p) > lastDate(shown)) ?? null : null
   const chatPlan = shown?.id && !closed ? shown : undefined
   const showDayRef = useRef(showDay)
   showDayRef.current = showDay
@@ -196,6 +199,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       </button>
     </div>
   )
+  const chatOff = useChatOff()
+  const ask = household.llm_enabled && !chatOff
   const dayActions = (day: number) => (
     <>
       <MenuItem icon={<Calendar />} disabled={busy} onClick={() => setSheet({ move: day })}>Flyt</MenuItem>
@@ -222,8 +227,17 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         setPicking({ day, part: 'main' })
       }}>
         <span className="menu-tile" aria-hidden><Search /></span>
-        <span className="menu-text"><strong>Søg</strong><small>Vælg en opskrift</small></span>
+        <span className="menu-text"><strong>Vælg selv</strong><small>Find en opskrift</small></span>
       </button>
+      {ask && (
+        <button className="menu-card ask" disabled={busy} onClick={() => {
+          setSheet(null)
+          askClaude()
+        }}>
+          <span className="menu-tile" aria-hidden><ChefHat /></span>
+          <span className="menu-text"><strong>Spørg Sous</strong><small>Fx noget hurtigere</small></span>
+        </button>
+      )}
       <button className="menu-card move" disabled={busy} onClick={() => setSheet({ move: day })}>
         <span className="menu-tile" aria-hidden><Calendar /></span>
         <span className="menu-text"><strong>Flyt</strong><small>Vælg en anden dag</small></span>
@@ -250,7 +264,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     const current = limitOn(hit.plan.settings, hit.dinner.date)
     return (
       <div className="limit-pick">
-        <span id={`limit-pick-${day}`} className="limit-pick-label"><LimitDial limit={current} />Maks tid</span>
+        <span id={`limit-pick-${day}`} className="limit-pick-label">Maks tid {dayHeading(hit.dinner.date).toLowerCase()}</span>
         <Segmented labelledBy={`limit-pick-${day}`} value={current} disabled={busy} onChange={(l) => {
           setSheet(null)
           state.setDayLimit(day, l)
@@ -275,9 +289,14 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           truncate
           back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
           title={shown ? rangeLabel(firstDate(shown), lastDate(shown)) : 'Madplan'}
+          trail={shown && !closed && <PlanStatus ready={isReady(shown)} />}
         />
       ) : (
-        <PageHeader title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'} className="madplan-head" />
+        <PageHeader
+          title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'}
+          className="madplan-head"
+          trail={shown && !closed && <PlanStatus ready={isReady(shown)} />}
+        />
       )}
 
       {error && <p className="error">{error}</p>}
@@ -295,10 +314,14 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         <div className="empty-plan">
           <div className="empty-body">
             <Logo className="empty-logo" />
-            <p>Ingen middage planlagt.</p>
+            <p className="empty-title">Ingen middage planlagt.</p>
+            <ol className="empty-steps">
+              <li><Calendar /><span>Vælg aftener</span></li>
+              <li><Shuffle /><span>Få retter, der passer jer</span></li>
+              <li><Check /><span>Indkøbslisten laver sig selv</span></li>
+            </ol>
             <div className="empty-actions">
-              <button className="btn primary" onClick={() => setSheet({ create: true })}><Plus />Ny madplan</button>
-              <a className="btn" href="#opskrifter"><Book />Find en ret</a>
+              <button className="btn primary large" onClick={() => setSheet({ create: true })}><Plus />Ny madplan</button>
             </div>
           </div>
         </div>
@@ -329,6 +352,11 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           onSheet={setSheet}
           onTell={tell}
           onSaved={showSaved}
+          onPick={(day) => setPicking({ day, part: 'main' })}
+          onReview={onReview}
+          next={nextPlan}
+          onCreate={() => setSheet({ create: true })}
+          createFrom={start}
         />
       )}
 
@@ -387,7 +415,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const plan = plans.find((p) => p.id === sheet.delete)
         if (!plan) return null
         return (
-          <Sheet onClose={() => setSheet(null)} label="Slet madplanen" title={`Slet madplanen (${dinnersText(plan.dinners.length)})?`}>
+          <Sheet onClose={() => setSheet(null)} label="Slet madplanen" title={`Slet madplanen (${dinnersText(plan.dinners.length)})?`} closeX={false}>
             <p className="hint">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Kan gendannes i {TRASH_DAYS} dage.</p>
             <div className="actions sheet-actions">
               <button className="btn" onClick={() => setSheet(null)}>Annuller</button>
@@ -453,7 +481,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
                 <span>{retiredText(recipe)}</span>
               </p>
             )}
-            shuffleLabel={isSide ? 'Nyt tilbehør' : 'Ny ret'}
+            shuffleLabel={isSide ? 'Byt tilbehør' : 'Byt ret'}
+            limit={editable && !isSide ? limitPick(dinner.day) : undefined}
             onShuffle={() => state.shufflePart(sheet.day, isSide ? 'side' : 'main')}
             onSearch={() => {
               setSheet(null)
@@ -483,7 +512,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {sheet && 'more' in sheet && (() => {
         const hit = find(sheet.more)
         if (!hit) return null
-        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} recipe={hit.dinner.main} anchor={sheet.anchor} onClose={() => setSheet(null)}>{limitPick(hit.dinner.day)}{menuActions(hit.dinner.day, hit.plan, hit.dinner.date)}</DayMenu>
+        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} recipe={hit.dinner.main} anchor={sheet.anchor} onClose={() => setSheet(null)}>{menuActions(hit.dinner.day, hit.plan, hit.dinner.date)}</DayMenu>
       })()}
       {sheet && 'move' in sheet && (() => {
         const hit = find(sheet.move)
@@ -592,12 +621,12 @@ function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?:
 
 function PlanStatus({ ready }: { ready: boolean }) {
   return ready
-    ? <span className="plan-status ready"><Check />Klar</span>
+    ? <span className="plan-status ready"><Check />Gemt</span>
     : <span className="plan-status">Forslag</span>
 }
 
 
-function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved }: {
+function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, onPick, onReview, next, onCreate, createFrom }: {
   plan: Plan
   household: Household
   state: PlansState
@@ -613,8 +642,14 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   onSheet: (s: SheetState) => void
   onTell: (refused: string | null) => void
   onSaved: (planId: string) => void
+  onPick: (day: number) => void
+  onReview: () => void
+  next: Plan | null
+  onCreate: () => void
+  createFrom: string
 }) {
   const { busy, swapped, redoing } = state
+  const [stuck, showStuck] = useTimedValue<number>(10000)
   const ready = isReady(plan)
   const draft = !ready && !closed
   const rows = planRows(plan)
@@ -665,8 +700,52 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   const [freezerOpen, setFreezerOpen] = useState(false)
   const dragClass = (date: string) => !drag ? '' : date === drag.from ? ' dragging' : date === drag.to ? ' drop-target' : drag.ok.has(date) ? ' drop-ok' : ' drop-no'
 
+  const emptyDay = plan.dinners.find((d) => !d.main)
+  const pending = ready && plan.id ? planPendingCount(shopping, plan.id) : 0
+  const scrollTo = (date: string) => document.querySelector(`.plan-group [data-date="${date}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+  const pastFold = past && (
+    <section className={`past-days${pastOpen ? ' open' : ''}`} aria-label="Tidligere dage">
+      <button className="past-days-head" aria-expanded={pastOpen} aria-controls="past-days-list" onClick={() => setPastOpen(!pastOpen)}>
+        <span className="past-tiles">
+          {past.rows.map((r) => <CategoryTile key={r.date} cat={r.dinner.main ? categoryOf(r.dinner.main) : 'other'} />)}
+        </span>
+        <span className="past-label">
+          <strong>{past.label}</strong> · spist
+          {past.toRate > 0 && <span className="past-rate">{past.toRate} at bedømme</span>}
+        </span>
+        <Right />
+      </button>
+      <Collapse open={pastOpen}>
+        <ol id="past-days-list" className="past-list">
+          {past.rows.map(({ date, dinner: d }) => { const stars = d.main?.rating ?? null; return (
+            <li key={date} data-day={d.day} data-date={date} className={`past-day${flash === d.day ? ' flash' : ''}`}>
+              <CategoryTile cat={d.main ? categoryOf(d.main) : 'other'} />
+              <span className="past-day-text">
+                <span className="past-day-when">{dayHeading(date)}</span>
+                {d.main ? (
+                  <button className="past-dish" onClick={() => onSheet({ day: d.day, tab: 'main' })}>{displayName(d.main.name)}</button>
+                ) : <span className="empty-day">Ingen ret</span>}
+                {d.side && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'side' })}>+ {displayName(d.side.name)}</button>}
+              </span>
+              {needsRating(d)
+                ? <button className="btn tiny rate-btn" onClick={() => onSheet({ rate: d.day })}>Bedøm</button>
+                : stars != null && <StarsShown value={stars} />}
+            </li>
+          )})}
+        </ol>
+      </Collapse>
+    </section>
+  )
+
   return (
     <section ref={rootRef} className={`plan-group${ready ? ' ready' : ''}${drag ? ' drag-on' : ''}`} aria-label={`Madplan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
+      {pending > 0 && (
+        <div className="plan-list-row" role="status">
+          <span className="plan-list-tile" aria-hidden="true"><Check /></span>
+          <span className="plan-list-text"><strong>Indkøb</strong><small>{count(pending, 'vare', 'varer')} fra madplanen at tjekke</small></span>
+          <button className="btn small" onClick={onReview}>Gennemgå</button>
+        </div>
+      )}
       {ready && !closed && freezerChosen(plan, freezer.freezable, shopping) && (
         <section className="plan-tools" aria-label="Fra fryseren">
           <FreezerLine chosen={freezer.chosen} onOpen={() => setFreezerOpen(true)} />
@@ -681,62 +760,24 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
         </section>
       )}
       {missing.length > 0 && (
-        <p className="hint include-miss" role="status">Ingen ret med {listText(missing, 'eller')} passer til kravene.</p>
+        <div className="notice include-miss" role="status">
+          <Info />
+          <span>Ingen ret med {listText(missing, 'eller')} passer til kravene.</span>
+          {plan.id && <button className="btn tiny" onClick={() => onSheet({ settings: plan.id! })}>Ret krav</button>}
+        </div>
       )}
       {showRetiredBanner && plan.id && (
         <div className="notice retired-banner" role="status">
+          <Info />
           <span>{retiredCountText(retired.length)}.</span>
-          <button className="btn small primary" disabled={busy} onClick={() => {
+          <button className="btn tiny" disabled={busy} onClick={() => {
             closeRetiredBanner()
             state.swapRetired(plan.id!)
-          }}><Shuffle />{retired.length === 1 ? 'Nyt forslag' : 'Nye forslag'}</button>
-          <button className="icon-btn quiet" aria-label="Luk" onClick={closeRetiredBanner}><Close /></button>
+          }}><Shuffle />{retired.length === 1 ? 'Byt den' : 'Byt dem'}</button>
+          <button className="icon-btn quiet small" aria-label="Luk" onClick={closeRetiredBanner}><Close /></button>
         </div>
       )}
 
-      {draft && plan.id && (() => {
-        const before = addDays(firstDate(plan), -1)
-        const open = freeDayBefore(state.plans, plan, today)
-        const why = open ? undefined : before < today ? 'Dagen før er gået.' : 'Dagen før er i en anden madplan.'
-        return (
-          <div className="add-day top">
-            <button className="link-btn with-icon" disabled={busy || !open} title={why} aria-label={`Tilføj ${shortDate(before)}`} onClick={() => onTell(state.addDayBefore(plan.id!))}><Plus />Tilføj dag</button>
-          </div>
-        )
-      })()}
-      {past && (
-        <section className={`past-days${pastOpen ? ' open' : ''}`} aria-label="Tidligere dage">
-          <button className="past-days-head" aria-expanded={pastOpen} aria-controls="past-days-list" onClick={() => setPastOpen(!pastOpen)}>
-            <span className="past-tiles">
-              {past.rows.map((r) => <CategoryTile key={r.date} cat={r.dinner.main ? categoryOf(r.dinner.main) : 'other'} />)}
-            </span>
-            <span className="past-label">
-              <strong>{past.label}</strong>
-              {past.toRate > 0 && <span> · {past.toRate} at bedømme</span>}
-            </span>
-            <Right />
-          </button>
-          <Collapse open={pastOpen}>
-            <ol id="past-days-list" className="past-list">
-              {past.rows.map(({ date, dinner: d }) => { const stars = d.main?.rating ?? null; return (
-                <li key={date} data-day={d.day} data-date={date} className={`past-day${flash === d.day ? ' flash' : ''}`}>
-                  <CategoryTile cat={d.main ? categoryOf(d.main) : 'other'} />
-                  <span className="past-day-text">
-                    <span className="past-day-when">{dayHeading(date)}</span>
-                    {d.main ? (
-                      <button className="past-dish" onClick={() => onSheet({ day: d.day, tab: 'main' })}>{displayName(d.main.name)}</button>
-                    ) : <span className="empty-day">Ingen ret</span>}
-                    {d.side && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'side' })}>+ {displayName(d.side.name)}</button>}
-                  </span>
-                  {needsRating(d)
-                    ? <button className="btn small rate-btn" onClick={() => onSheet({ rate: d.day })}>Bedøm</button>
-                    : stars != null && <StarsShown value={stars} />}
-                </li>
-              )})}
-            </ol>
-          </Collapse>
-        </section>
-      )}
       {ahead.length > 0 && (
         <ol className={`days dated${draft ? '' : ' readonly'}`}>
           {ahead.map((row) => {
@@ -761,6 +802,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 </li>
               )
             }
+            const day = row.dinner.day
             return (
               <DinnerCard
                 key={row.date}
@@ -771,18 +813,22 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 eaten={eaten}
                 draft={draft}
                 busy={busy}
-                diet={diets.get(row.dinner.day)}
+                diet={diets.get(day)}
                 limit={limitOn(plan.settings, row.dinner.date)}
                 over={overLimit(row.dinner, plan.settings)}
                 prePrep={prePrep}
                 thaw={thaw}
-                swapped={swapped.has(row.dinner.day)}
-                redoing={redoing.has(row.dinner.day)}
-                flash={flash === row.dinner.day}
+                swapped={swapped.has(day)}
+                redoing={redoing.has(day)}
+                flash={flash === day}
                 movable={draft && Boolean(plan.id)}
                 dragClass={dragClass(row.date)}
                 condiment={condimentFor(row.dinner)}
-                onCondiment={(c) => openCondiment(row.dinner!.day, c)}
+                onCondiment={(c) => openCondiment(day, c)}
+                stuck={stuck === day}
+                onSwap={() => state.shuffle(day)?.then((r) => r === 'stuck' && showStuck(day))}
+                onLoosen={plan.id ? () => onSheet({ settings: plan.id! }) : undefined}
+                onPick={() => onPick(day)}
                 state={state}
                 onSheet={onSheet}
               />
@@ -791,20 +837,41 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
         </ol>
       )}
 
-      {draft && plan.id && (
-        <div className="add-day">
-          <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(lastDate(plan) >= today ? addDays(lastDate(plan), 1) : today)}`} onClick={() => onTell(state.addDayAfter(plan.id!))}><Plus />Tilføj dag</button>
-        </div>
-      )}
+      {draft && plan.id && (() => {
+        const before = addDays(firstDate(plan), -1)
+        const after = lastDate(plan) >= today ? addDays(lastDate(plan), 1) : today
+        const open = freeDayBefore(state.plans, plan, today)
+        return (
+          <div className="add-day">
+            <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(after)}`} onClick={() => onTell(state.addDayAfter(plan.id!))}><Plus />Tilføj {shortDate(after)}</button>
+            {open && <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(before)}`} onClick={() => onTell(state.addDayBefore(plan.id!))}><Plus />Tilføj {shortDate(before)}</button>}
+          </div>
+        )
+      })()}
+
+      {pastFold}
 
       <p className="sr-only" role="status">{redoing.size ? REDO_TEXT : said}</p>
 
       {draft && <SeasonLine dinners={plan.dinners.filter((s) => s.date >= today)} />}
 
-      {draft && plan.id && (
-        <div className="actions plan-actions draft-actions">
-          <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Nye forslag</button>
-          <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
+      {ready && !closed && (
+        next?.id ? (
+          <a className="next-step" href={planHash(next.id)}>
+            <span className="next-step-text"><small>Næste madplan</small><strong>{rangeLabel(firstDate(next), lastDate(next))}</strong></span>
+            <PlanStatus ready={isReady(next)} />
+            <Right />
+          </a>
+        ) : (
+          <button className="next-step" onClick={onCreate} disabled={busy}>
+            <span className="next-step-text"><small>Næste madplan</small><strong>Ny madplan fra {shortDate(createFrom)}</strong></span>
+            <Plus />
+          </button>
+        )
+      )}
+      {ready && !closed && (
+        <div className="actions plan-actions">
+          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
         </div>
       )}
       {draft && plan.id && (
@@ -812,9 +879,15 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
           <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet madplanen</button>
         </div>
       )}
-      {ready && !closed && (
-        <div className="actions plan-actions">
-          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
+      {draft && plan.id && (
+        <div className="draft-actions">
+          {emptyDay && (
+            <button className="link-btn draft-why" onClick={() => scrollTo(emptyDay.date)}>{shortDate(emptyDay.date)} mangler en ret</button>
+          )}
+          <div className="actions">
+            <button className="btn" onClick={() => state.shuffleRest(plan.id!)} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Byt alle</button>
+            <button className="btn primary" onClick={() => state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
+          </div>
         </div>
       )}
     </section>
@@ -837,7 +910,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, state, onSheet }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, stuck, onSwap, onLoosen, onPick, state, onSheet }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -857,6 +930,10 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   dragClass: string
   condiment: Condiment | null
   onCondiment: (c: Condiment) => void
+  stuck: boolean
+  onSwap: () => void
+  onLoosen?: () => void
+  onPick: () => void
   state: PlansState
   onSheet: (s: SheetState) => void
 }) {
@@ -884,7 +961,16 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
         {diet && !past && <span className="diet-day">{DIET_DAY_WORDS[diet].day}</span>}
         {s.main && <CategoryBadge recipe={s.main} />}
         {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({DIET_DAY_WORDS[diet].day.toLowerCase()})</span>}
-        {drags && <span className="drag-grip" title="Træk til en anden dag" aria-hidden="true"><Grip /></span>}
+        {editable && (
+          <span className="day-actions">
+            <button className="btn tiny swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={onSwap}>
+              <Shuffle />Byt
+            </button>
+            <button className="icon-btn quiet day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
+              <More />
+            </button>
+          </span>
+        )}
       </div>
       <div className="day-body">
         {s.main ? (
@@ -900,11 +986,6 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
                 </button>
                 {s.side.rating != null && <StarsShown value={s.side.rating} />}
                 <DishMeta recipe={s.side} prep={prepOf(s.side)} />
-                {editable && (
-                  <button className="side-remove" title="Fjern tilbehør" aria-label={`Fjern tilbehør ${label}`} disabled={busy} onClick={() => state.removeSide(s.day)}>
-                    <Close />
-                  </button>
-                )}
               </div>
             ) : editable && (
               <button className="add-side" disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
@@ -912,7 +993,14 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
               </button>
             )}
             {editable && over && (
-              <p className="limit-note">Længere end aftenens {over} min.</p>
+              <p className="limit-note"><Clock />Over aftenens {over} min</p>
+            )}
+            {editable && stuck && (
+              <p className="stuck-note" role="status">
+                <span>Ingen anden ret passer.</span>
+                {onLoosen && <button className="link-btn small" onClick={onLoosen}>Ret krav</button>}
+                <button className="link-btn small" onClick={onPick}>Vælg selv</button>
+              </p>
             )}
             {condiment && !past && (
               <p className="pairs-with">
@@ -925,7 +1013,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
                 <span>{h.part === 'side' ? `Tilbehøret: ${retiredText(h.recipe)}` : retiredText(h.recipe)}</span>
                 {editable && (
                   <button className="link-btn" disabled={busy} onClick={() => state.shufflePart(s.day, h.part)}>
-                    {h.part === 'side' ? 'Nyt tilbehør' : 'Ny ret'}
+                    {h.part === 'side' ? 'Byt tilbehør' : 'Byt ret'}
                   </button>
                 )}
               </p>
@@ -933,28 +1021,22 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
           </>
         ) : (
           <>
-            <span className="empty-day">Ingen ret passer. Løsn kravene.</span>
+            <span className="empty-day">Ingen ret passer.</span>
             {draft && (
-              <button className="link-btn with-icon danger empty-remove" disabled={busy} onClick={() => state.removeDinner(s.day)}><Trash />Fjern middagen</button>
+              <span className="empty-tools">
+                {onLoosen && <button className="link-btn small" disabled={busy} onClick={onLoosen}>Ret krav</button>}
+                <button className="link-btn small" disabled={busy} onClick={onPick}>Vælg selv</button>
+                <button className="link-btn with-icon danger" disabled={busy} onClick={() => state.removeDinner(s.day)}><Trash />Fjern middagen</button>
+              </span>
             )}
           </>
         )}
       </div>
-      {(tonight?.rate || editable) && <div className="day-foot">
-        {tonight?.rate && (
-          <button className="btn small rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
-        )}
-        {editable && (
-          <span className="day-actions">
-            <button className="btn tiny swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={() => state.shuffle(s.day)}>
-              <Shuffle />Byt
-            </button>
-            <button className="icon-btn tiny day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
-              <Dots />
-            </button>
-          </span>
-        )}
-      </div>}
+      {tonight?.rate && (
+        <div className="day-foot">
+          <button className="btn tiny rate-btn" onClick={() => onSheet({ rate: s.day })}>Bedøm</button>
+        </div>
+      )}
       {redoing && (
         <div className="day-wait">
           <SuitRow />

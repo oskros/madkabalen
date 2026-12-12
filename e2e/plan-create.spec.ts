@@ -214,7 +214,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   const dates = [today, addDays(today, 1), addDays(today, 2)]
   await createPlan(page, { dates })
   const before = await dishesByDate(page)
-  await page.getByRole('button', { name: 'Nye forslag' }).click()
+  await page.getByRole('button', { name: 'Byt alle' }).click()
   await settled(page)
   const after = await dishesByDate(page)
   await shot('nye forslag')
@@ -225,7 +225,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   await expect(saved).toBeVisible()
   await expect(saved.getByRole('button', { name: 'Gennemgå' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
-  await expect(page.getByRole('button', { name: 'Nye forslag' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Byt alle' })).toHaveCount(0)
   await expect(cardOn(page, today).getByRole('button', { name: /^Byt / })).toHaveCount(0)
   await shot('madplanen er klar')
 
@@ -316,7 +316,7 @@ test('B15 the overview lists open plans and opens one', async ({ page, openApp, 
   await expect(page.getByRole('heading', { level: 1, name: 'Madplaner' })).toBeVisible()
   const cards = page.locator('.ov-card')
   await expect(cards).toHaveCount(2)
-  await expect(cards.nth(0).locator('.plan-status')).toHaveText('Klar')
+  await expect(cards.nth(0).locator('.plan-status')).toHaveText('Gemt')
   await expect(cards.nth(1).locator('.plan-status')).toHaveText('Forslag')
   await expect(cards.nth(1)).toContainText('Ikke klar endnu')
   await expect(cards.nth(0).locator('.strip-when').first()).toHaveText('I aften')
