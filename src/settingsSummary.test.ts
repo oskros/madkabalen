@@ -9,14 +9,14 @@ describe('settings summaries', () => {
   })
 
   it('names the diet, the allergies and the dinner time', () => {
-    expect(madplanSummary([], ['milk', 'nuts'], '18:00:00')).toBe('Alt · 2 allergier · kl. 18.00')
+    expect(madplanSummary([], ['milk', 'nuts'], '18:00:00')).toBe('Spiser alt · 2 allergier · kl. 18.00')
     expect(madplanSummary(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'], [], '17:30:00')).toBe('Vegetar · kl. 17.30')
     expect(madplanSummary(['pork'], ['gluten'], '18:30')).toBe('Egen kost · 1 allergi · kl. 18.30')
   })
 
   it('says whether reminders reach this device', () => {
-    expect(remindersSummary('on')).toBe('Til')
-    expect(remindersSummary('blocked')).toBe('Blokeret i browseren')
+    expect(remindersSummary('on')).toBe('Slået til')
+    expect(remindersSummary('blocked')).toBe('Slået fra i browseren')
     expect(remindersSummary(null)).toBe('')
   })
 

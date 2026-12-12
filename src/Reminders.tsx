@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { InfoTitle, infoTitleId } from './InfoTitle'
 import { SaveError } from './Controls'
 import { Collapse } from './Collapse'
 import { START_AT, THAW_AT } from '../supabase/functions/send-reminders/reminders'
@@ -90,12 +89,16 @@ export function Reminders() {
         )}
         {REMINDER_ROWS.map((r) => (
           <div key={r.kind} className="row switch-line">
-            <span><InfoTitle id={`push-${r.kind}`} title={r.title} info={r.info} /></span>
+            <span className="reminder-text">
+              <span className="row-title" id={`push-${r.kind}-title`}>{r.title}</span>
+              <span className="row-hint" id={`push-${r.kind}-when`}>{r.info}</span>
+            </span>
             <input
               type="checkbox"
               role="switch"
               className="switch"
-              aria-labelledby={infoTitleId(`push-${r.kind}`)}
+              aria-labelledby={`push-${r.kind}-title`}
+              aria-describedby={`push-${r.kind}-when`}
               checked={on && !muted.includes(r.kind)}
               disabled={!on}
               onChange={(e) => toggle(r.kind, e.target.checked)}

@@ -80,6 +80,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retten bliver stående, mens Byt leder efter en ny.
 - Forslag viser ikke stjerner.
 - Tilføj under et forslag står i datoorden.
+- Kom i gang og opsætningen har en mørkegrøn top som login.
+- Kom i gang viser trinene for en ny familie med Opret familie og Har en kode nederst.
+- Tilbage i opsætningen er en rund pil.
+- Påmindelser i opsætningen har Slå påmindelser til og Spring over nederst.
+- Påmindelser viser, hvornår hver påmindelse kommer.
+- Indstillinger skriver Spiser alt og Slået fra i stedet for Alt og Blokeret i browseren.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

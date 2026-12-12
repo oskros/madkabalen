@@ -3,11 +3,10 @@ import { useState } from 'react'
 import * as api from './api'
 import { isLocal, supabase } from './supabase'
 import { clearJoinCode, pendingJoinCode } from './invite'
-import { Segmented } from './Controls'
 import { CategoryTile } from './CategoryBadge'
 import type { Category } from './category'
 import type { SetupRole } from './onboarding'
-import { Setup } from './Setup'
+import { Setup, SetupPreview } from './Setup'
 import './setup.css'
 
 const SAMPLE_DAYS: { day: string; dish: string; cat: Category }[] = [
@@ -133,29 +132,41 @@ export function Onboarding({ onDone }: { onDone: (role?: SetupRole) => void }) {
   if (naming) return <Setup household={null} role="creator" onCreate={create} onExit={() => setNaming(false)} onChange={() => {}} onDone={() => {}} />
   return (
     <main className="app setup">
-      <section className="setup-card setup-start accent-kale" aria-labelledby="start-title">
-        <header className="setup-heading">
-          <Logo className="setup-logo" />
-          <span>
-            <h1 id="start-title" className="setup-title">Madkabalen</h1>
-            <p className="setup-tagline">En familie deler madplan og indkøbsliste.</p>
-          </span>
+      <section className="setup-card setup-start" aria-labelledby="start-title">
+        <header className="setup-head setup-band">
+          <div className="setup-heading">
+            <Logo className="setup-logo" />
+            <span>
+              <h1 id="start-title" className="setup-title">Madkabalen</h1>
+              <p className="setup-tagline">En familie deler madplan og indkøbsliste.</p>
+            </span>
+          </div>
         </header>
-        <Segmented label="Kom i gang" value={path} onChange={pick} options={[{ value: 'create', label: 'Ny familie' }, { value: 'join', label: 'Har en kode' }]} />
         {path === 'join' ? (
-          <form className="setup-form" onSubmit={join} noValidate>
+          <form id="join-form" className="setup-body setup-form" onSubmit={join} noValidate>
             <label className="field-label" htmlFor="join-code">Invitationskode</label>
-            <input id="join-code" className="text-input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
+            <input id="join-code" className="text-input" value={code} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoFocus={!pendingJoinCode()} aria-invalid={error ? true : undefined} aria-describedby={error ? 'start-error' : undefined} />
             {error && <p className="error start-error" id="start-error" role="alert">{error}</p>}
-            <div className="setup-actions">
-              <button className="btn large primary setup-next" type="submit">Kom med</button>
-            </div>
           </form>
         ) : (
-          <div className="setup-actions setup-create">
-            <button className="btn large primary setup-next" type="button" onClick={() => setNaming(true)}>Opret familie</button>
+          <div className="setup-body">
+            <SetupPreview />
+            <p className="group-note">Bagefter laver I jeres første madplan.</p>
           </div>
         )}
+        <div className="setup-actions" role="group" aria-label="Kom i gang">
+          {path === 'join' ? (
+            <>
+              <button className="btn large primary setup-next" type="submit" form="join-form">Kom med</button>
+              <button className="btn large setup-later" type="button" onClick={() => pick('create')}>Ny familie</button>
+            </>
+          ) : (
+            <>
+              <button className="btn large primary setup-next" type="button" onClick={() => setNaming(true)}>Opret familie</button>
+              <button className="btn large setup-later" type="button" onClick={() => pick('join')}>Har en kode</button>
+            </>
+          )}
+        </div>
       </section>
     </main>
   )
