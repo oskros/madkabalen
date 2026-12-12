@@ -19,6 +19,7 @@
 .action-strip-actions { flex: 1 1 auto; display: flex; gap: 10px; }
 .action-strip-status + .action-strip-actions { flex: none; }
 .action-strip.stacked .action-strip-actions { flex: none; }
+@media (max-width: 759px) { .draft-actions:not(.stacked) .action-strip-actions .btn { flex: 1; } }
 .action-strip.stacked .action-strip-actions .btn:not(.primary) { flex: 1; }
 .action-strip.stacked .action-strip-actions .btn.primary { flex: 2; }
 @keyframes strip-in { from { transform: translateY(12px); opacity: 0; } }
@@ -34,3 +35,4 @@
   .action-strip.stacked .action-strip-status { justify-content: flex-start; }
   .action-strip.stacked .action-strip-actions .btn:not(.primary), .action-strip.stacked .action-strip-actions .btn.primary { flex: 0 0 auto; min-width: 10rem; }
 }
+@media (min-width: 1024px) { .action-strip { padding-right: calc(var(--edge) + var(--fab-clear, 0px)); } }

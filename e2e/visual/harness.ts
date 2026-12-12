@@ -96,7 +96,7 @@ export const SCREENS: Screen[] = [
     act: async ({ page, wide }) => {
       if (wide) await page.locator('.add-input').first().click()
       else {
-        await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
+        await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
         await expect(dialog(page)).toBeVisible()
       }
     },
@@ -179,7 +179,7 @@ export const SCREENS: Screen[] = [
   {
     name: 'sous-starters', hash: '#madplan',
     act: async ({ page }) => {
-      await page.locator('.sous-btn').click()
+      await page.locator('.sous-tab, .sous-fab').filter({ visible: true }).click()
       await expect(page.locator('.chat-starters .sous-starter').first()).toBeVisible()
     },
   },

@@ -205,7 +205,7 @@ const FLOWS: Flow[] = [
     about: 'Indkøb: Tilføj, type an item, tap the suggestion, type a second, Enter, Færdig',
     run: async (r, page) => {
       await r.start('Indkøb list')
-      await r.tap('Tap Tilføj', page.getByRole('button', { name: 'Tilføj vare', exact: true }))
+      await r.tap('Tap Tilføj', page.getByRole('button', { name: 'Tilføj', exact: true }))
       const field = page.locator('.add-input').filter({ visible: true }).first()
       await r.fill('Type "toma"', field, 'toma')
       await r.tap('Tap the suggestion', page.locator('.add-row').filter({ visible: true }).first())
@@ -220,7 +220,7 @@ const FLOWS: Flow[] = [
     run: async (r, page) => {
       await routeSous(page, 1500)
       await r.start('Current plan for week 50')
-      await r.tap('Tap Sous', page.locator('.sous-btn'))
+      await r.tap('Tap Sous', page.locator('.sous-tab, .sous-fab').filter({ visible: true }))
       const field = page.locator('.chat-field textarea, .chat-field input, textarea').filter({ visible: true }).first()
       await r.fill('Type a request', field, 'Kan vi få fisk på torsdag?')
       await r.tap('Tap send', page.getByRole('button', { name: 'Send til Sous' }))

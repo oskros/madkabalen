@@ -26,7 +26,7 @@ async function add(page: Page, lines: string[]) {
     await field.press('Escape')
     return
   }
-  await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
+  await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
   for (const line of lines) {
     await sheet.getByRole('searchbox', { name: 'Tilføj' }).fill(line)

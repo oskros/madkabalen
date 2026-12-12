@@ -9,16 +9,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
 
 ### Ændret
+- Byt alle står igen ved siden af Gem.
+- Aftenens middag står i et hvidt kort med grøn kant og gul I aften.
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.
 - Mørk tilstand har tydelige kort og en dæmpet rødbede.
-- Alle faner i bundmenuen har navn.
-- Sous åbnes med den runde knap midt i bundmenuen og lægger sig over siden, du er på.
-- Sous har sin egen blå farve.
 - Hver middag har Byt og en menu med resten af valgene.
 - Byt alle erstatter Nye forslag, og Søg hedder Vælg selv.
 - En gemt madplan viser Gemt.
 - Madplanen viser ikke længere næste madplan. Den står under Madplaner.
-- Aftenens middag står i et grønt kort.
 - Vinduer, der glider op, lukkes med krydset i hjørnet.
 - I Filtre står Kost og tid øverst.
 - Ingen opskrifter passer viser ikke længere hylder, men Spørg Sous.
@@ -28,13 +26,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En tom liste på Lister viser Ingen varer i stedet for Tom.
 - Kost viser, at antallet af dage er et minimum.
 - Knapper og ikoner ser ens ud overalt.
-- Sous fortæller, hvad Sous kan, og viser tre forslag.
 - Sous viser ikke længere, hvor du er.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
 - Linjerne mellem varer på listen er blødere og går helt ud til kanten.
 - Søgning i opskrifter er hurtigere.
-- Mørk tilstand har roligere, grålige kort og et lysere grønt aftenkort.
 - Den valgte fane har hvid tekst og et rødbedefarvet ikon.
 - Valgte knapper i grupper har fyldt grøn baggrund.
 - Fisk er blågrøn og kød er gråbrun i opskrifternes mærker.
@@ -46,17 +42,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Varer fra madplanen på listen åbnes med Gennemgå.
 - Gem viser Gemt med et flueben i stedet for en besked.
 - Madplaner skriver Mangler bedømmelse i stedet for en prik.
-- Aftenens middag er også grøn på Madplaner.
 - Listerne på Lister står som kort, også på telefonen.
 - Indkøb hedder Madplanens liste på Lister.
 - En åben liste har en menu med Ret listen.
 - Påmindelser viser altid de tre slags påmindelser.
-- Sous' forslag står som brede knapper, og Sous' kort er blå.
 - Måleren for madsider er tydeligere, og butikkens afdelinger står i sort.
 - Login har logoet på en mørkegrøn flade.
-- Sous i venstre side fyldes kun, mens Sous er åben.
-- På telefonen dækker Sous kun den nederste del af skærmen.
-- Knapperne Spørg Sous er blå som Sous.
 - Faste valg viser ikke længere en hængelås; den betyder kun Privat.
 - Sådan virker Madkabalen har sin titel i topbjælken.
 - I opsætningen står Næste samme sted på hvert trin.
@@ -77,7 +68,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle i enden af en hylde er stiplet.
 - Søgning i opskrifter ryddes med krydset i feltet.
 - Sous har en tydelig kant i mørk tilstand.
-- Byt alle står i kortet med madplanens krav.
 - Retten bliver stående, mens Byt leder efter en ny.
 - Forslag viser ikke stjerner.
 - Tilføj under et forslag står i datoorden.
@@ -87,9 +77,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Påmindelser i opsætningen har Slå påmindelser til og Spring over nederst.
 - Påmindelser viser, hvornår hver påmindelse kommer.
 - Indstillinger skriver Spiser alt og Slået fra i stedet for Alt og Blokeret i browseren.
-- Madplan viser den aktuelle madplan uden tilbagepil og med Alle madplaner under titlen.
 - En tom Madplan hedder Madplaner.
-- På telefonen har en liste feltet Tilføj vare øverst i stedet for knappen Tilføj.
 - Det, du skriver i Tilføj, står efter forslagene som Tilføj “toma”.
 - Har allerede markerer varer med Har i stedet for et flueben, og varerne står med stort.
 - Knapperne i Har allerede står nederst, og første trin har ingen Tilbage.
@@ -112,7 +100,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Når Sous skifter en ret, ruller madplanen dagen frem over Sous og blinker den.
 - Mikrofonen i Sous har teksten Tal.
 - Sous viser dagens kvote som Kvote i dag: 90 % tilbage.
-- På brede skærme rykker siden til side, når Sous er åben, så Sous ikke dækker madplanen.
 - Tidligere og Slettede madplaner er foldbare rækker ligesom de spiste dage.
 - Opskriftskort har en større farvet flise for kategorien.
 - I aften-kortet i en kladde har Byt på første linje; starttiden står under.
@@ -120,8 +107,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nyt i version har en prik og grøn tekst.
 - Notifikationer har ens overskrifter for Nyt og Bedøm.
 - Slet anmeldelse siger, at andre ser Anmeldelse slettet.
-- Login viser I aften med den samme gule mærkat som madplanen.
-- Mens en ny madplan laves, står Ny madplan øverst uden tilbagepil, ligesom den færdige madplan.
 - Ret og Tilbehør i opskriften er lettere at ramme.
 - Gem står i en fast bjælke lige over bundmenuen.
 - Efter Gem viser bjælken Gemt og Gennemgå samme sted.
@@ -130,19 +115,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vælg selv filtrerer efter aftenens kost og tid; fjern filtrene for flere.
 - Ingen anden ret passer nævner dagen og forsvinder, når du ruller.
 - Når Sous lukkes, blinker den dag, Sous har ændret.
-- Sous glider ned, når Sous lukker.
-- Sous' topbjælke skiller sig tydeligere fra beskederne.
-- Sous i mørk tilstand er roligere blå.
 - Tilføj “toma” forsvinder, når du vælger et forslag.
 - Tilføj viser mængden på varen, du har tilføjet, fx 2 pakker.
 - Ryd står inde i feltet i Tilføj.
-- Varer på listen har en pil, der viser, at de kan rettes.
 - Udseende skriver Auto i stedet for Automatisk.
 - Gemt og Forslag er større og ens overalt.
 - Grønne flader står tydeligere på den lyse side.
 - Madplaner skriver ikke længere Ikke klar endnu ved et forslag.
 - Valgte knapper er lysere grønne, så hovedknappen står stærkest.
-- Aftenens kort er lysere grønt end bundmenuen.
 - Aftener i andre madplaner står uden flade, men lettere at læse.
 - Sådan virker Madkabalen har en grøn top i mørk tilstand.
 - Sådan virker Madkabalen bruger grøn i stedet for rødbede til links.

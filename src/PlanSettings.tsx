@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { capitalise, listText } from './text'
 import { Right, Sliders } from './icons'
 import { dietDayKeys, forDiet, type FoodGroup } from './diet'
@@ -24,18 +24,17 @@ export function settingsSummary(settings: PlanSettings): string {
   ].join(', ')
 }
 
-export function SettingsLine({ settings, dates, onOpen, action }: { settings: PlanSettings; dates: string[]; onOpen: () => void; action?: ReactNode }) {
+export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettings; dates: string[]; onOpen: () => void }) {
   const chosen = settingsSummary(settings)
   const label = chosen || 'Konfigurér madplan'
   const rules = limitsText(settings.limits ?? {}, dates)
   return (
-    <div className={`plan-settings${action ? ' with-action' : ''}`}>
+    <div className="plan-settings">
       <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan${chosen ? `: ${chosen}` : ''}${rules ? `. ${capitalise(rules)}` : ''}`}>
         <Sliders />
         <span className="summary-text">{capitalise(label)}{rules && <span className="summary-rules">{capitalise(rules)}</span>}</span>
         <Right />
       </button>
-      {action && <span className="plan-settings-action">{action}</span>}
     </div>
   )
 }
