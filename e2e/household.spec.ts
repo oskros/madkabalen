@@ -288,11 +288,9 @@ test('a new family gets setup once, right after it is made, and every step can b
   await expect(title('Middagstid')).toBeFocused()
   await expect(second.getByRole('combobox', { name: 'Vi spiser kl.' })).toHaveValue('18:00')
   await expect(second.getByRole('combobox', { name: 'Maks tid' })).toHaveCount(0)
-  const onboardedSaved = second.waitForResponse((r) => r.url().includes('/rest/v1/person_prefs') && r.request().method() === 'POST')
   await second.getByRole('button', { name: /^(Næste|Færdig)$/ }).click()
   if (await title('Påmindelser').count()) await reminderDone(second).click()
   await expect(second.locator('nav.tabs')).toBeVisible()
-  expect((await onboardedSaved).ok()).toBe(true)
 
   await second.reload()
   await expect(second.locator('nav.tabs')).toBeVisible()

@@ -21,6 +21,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Søgning i opskrifter er hurtigere.
 
 ### Rettet
+- En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
+- Opsætningen kommer ikke igen, hvis appen genindlæses lige efter.
 - Tilføj dækker ikke længere den nederste vare.
 - En ny version af appen indlæses først, når du har forladt appen, så skærmen ikke bliver tom midt i en søgning.
 - Går noget galt, viser appen Noget gik galt og Genindlæs i stedet for en tom skærm.
