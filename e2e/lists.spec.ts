@@ -27,7 +27,7 @@ async function addTyped(page: Page, lines: string[], listName = 'Indkøb') {
     await field.press('Escape')
     return
   }
-  await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
+  await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: `Tilføj til ${listName}` })
   const input = sheet.getByRole('searchbox', { name: 'Tilføj' })
   for (const line of lines) {
@@ -70,7 +70,7 @@ test('E5/E6: add items by typing, amounts parsed', async ({ page, openApp, shot 
     await expect(field).toHaveValue('')
     await field.press('Escape')
   } else {
-    await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
+    await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
     await expect(sheet).toBeVisible()
     const input = sheet.getByRole('searchbox', { name: 'Tilføj' })
@@ -113,7 +113,7 @@ test('E5b: a tapped suggestion stays where it was tapped, and × takes it off in
   test.skip(wide(page), 'the full-screen add sheet is the phone layout')
   await openApp()
   await goTab(page, 'Lister')
-  await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
+  await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
   const input = sheet.getByRole('searchbox', { name: 'Tilføj' })
   const searched = page.waitForResponse((r) => r.url().includes('/rest/v1/rpc/ingredient_search'))

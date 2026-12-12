@@ -205,7 +205,7 @@ const FLOWS: Flow[] = [
     about: 'Indkøb: Tilføj, type an item, tap the suggestion, type a second, Enter, Færdig',
     run: async (r, page) => {
       await r.start('Indkøb list')
-      await r.tap('Tap Tilføj', page.getByRole('button', { name: 'Tilføj', exact: true }))
+      await r.tap('Tap Tilføj', page.getByRole('button', { name: 'Tilføj vare', exact: true }))
       const field = page.locator('.add-input').filter({ visible: true }).first()
       await r.fill('Type "toma"', field, 'toma')
       await r.tap('Tap the suggestion', page.locator('.add-row').filter({ visible: true }).first())

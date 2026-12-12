@@ -21,7 +21,7 @@
   --action: var(--beet); --on-action: var(--on-beet); --action-hover: var(--beet-hover); --action-press: var(--beet-press);
   --badge: var(--beet); --on-badge: var(--on-beet);
   --done: var(--kale); --star: var(--ink);
-  --fab-action: var(--beet);
+ 
   --saffron: var(--now); --saffron-soft: var(--now-soft); --on-saffron: var(--on-now);
   --control-bg: var(--raised); --card-edge: #c3d1c9; --fill-edge: var(--control-edge);
   --disabled-fill: var(--disabled-bg);

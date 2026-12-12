@@ -88,6 +88,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Indstillinger skriver Spiser alt og Slået fra i stedet for Alt og Blokeret i browseren.
 - Madplan viser den aktuelle madplan uden tilbagepil og med Alle madplaner under titlen.
 - En tom Madplan hedder Madplaner.
+- På telefonen har en liste feltet Tilføj vare øverst i stedet for knappen Tilføj.
+- Det, du skriver i Tilføj, står efter forslagene som Tilføj “toma”.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

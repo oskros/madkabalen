@@ -23,7 +23,6 @@ import { usePullToRefresh } from './usePull'
 import { count } from './text'
 import { useOverviewBack } from './useOverviewBack'
 import { HaveReview, type FreezerChoice } from './HaveReview'
-import { useFabCollapsed } from './fabScroll'
 import { canEdit } from './rename'
 import { Collapse } from './Collapse'
 
@@ -119,8 +118,6 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
   const inPendingStep = reviewingPending && !!list?.is_default
   const tone = `tone-${KIND_TONES[kind]}`
   const plain = grouping === 'ingen'
-  const fab = !!list && !wide && !inPendingStep
-  const fabCollapsed = useFabCollapsed(fab)
 
   const actionsRef = useRef(actions)
   actionsRef.current = actions
@@ -278,14 +275,16 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
         factsReady && <HaveReview items={pendingItems} state={state} freezer={freezer} onDone={() => setReviewingPending(false)} />
       ) : (
         <>
-          {wide && <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} />}
+          {wide ? <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} /> : (
+            <button type="button" className="add-open" onClick={() => setAdding('')}><Plus /><span>Tilføj vare</span></button>
+          )}
           {list.is_default && pendingNotice}
 
           {loaded && groups.length === 0 && (
             <div className={`list-empty ${bought.length > 0 ? 'tone-kale' : tone}`}>
               <span className="list-tile" aria-hidden>{bought.length > 0 ? <Check /> : <KindIcon kind={kind} />}</span>
               <p className="list-empty-title">{bought.length > 0 ? 'Alt er købt.' : 'Listen er tom.'}</p>
-              {bought.length === 0 && <p className="hint">{wide ? 'Skriv en vare i feltet.' : 'Tryk på Tilføj.'}</p>}
+              {bought.length === 0 && <p className="hint">{wide ? 'Skriv en vare i feltet.' : 'Tryk på Tilføj vare.'}</p>}
             </div>
           )}
 
@@ -316,11 +315,6 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
         hideToast()
       }} />}
 
-      {fab && (
-        <button type="button" className={`add-fab${toast ? ' raised' : ''}${fabCollapsed ? ' collapsed' : ''}`} aria-label="Tilføj" onClick={() => setAdding('')}>
-          <Plus /><span className="add-fab-label" aria-hidden>Tilføj</span>
-        </button>
-      )}
       {adding !== null && list && !wide && <AddSheet state={state} listId={list.id} listName={list.name} kind={kind} initial={adding} onClose={() => setAdding(null)} />}
 
 

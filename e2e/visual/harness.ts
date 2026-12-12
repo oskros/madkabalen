@@ -96,7 +96,7 @@ export const SCREENS: Screen[] = [
     act: async ({ page, wide }) => {
       if (wide) await page.locator('.add-input').first().click()
       else {
-        await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
+        await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
         await expect(dialog(page)).toBeVisible()
       }
     },

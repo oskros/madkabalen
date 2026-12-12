@@ -150,15 +150,15 @@ function Results({ add }: { add: AddState }) {
     return (
       <AddRow key={h.id} on={on} fresh={isFresh(h)} pop={pops.get(h.id)} className={typed ? 'typed' : ''} tag={tag} onTap={() => tapHit(h)} label={`${on ? 'Fjern' : 'Tilføj'} ${name}${amount ? `, ${amount}` : ''}`}
         after={on && <button type="button" className="icon-btn quiet small add-x" {...hold} aria-label={`Fjern ${name}`} onClick={() => tapHit(h)}><Close /></button>}>
-        {name}{amount && <span className="add-amount">, {amount}</span>}
+        {typed && !on ? `Tilføj “${name}”` : name}{amount && <span className="add-amount">, {amount}</span>}
       </AddRow>
     )
   }
   return (
     <div className="add-results">
-      {results.typed && !exactHit(results.typed, results.hits) && <ul className="add-list">{row(typedHit(results.typed), true)}</ul>}
       {results.often && results.hits.length > 0 && <h3 className="add-head">Ofte købt</h3>}
       <ul className="add-list">{results.hits.map((h) => row(h))}</ul>
+      {results.typed && !exactHit(results.typed, results.hits) && <ul className="add-list">{row(typedHit(results.typed), true)}</ul>}
       {results.related.length > 0 && (
         <>
           <h3 className="add-head">Relaterede</h3>
