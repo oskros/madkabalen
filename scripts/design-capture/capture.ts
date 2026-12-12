@@ -114,6 +114,18 @@ export async function routeSous(page: Page, delayMs = 0) {
 
 const SCROLLS_MAX = 4
 
+/** DESIGN_PALETTE=<name> shoots with that colour setup from tokens.css instead of the default. */
+export async function usePalette(page: Page) {
+  const palette = process.env.DESIGN_PALETTE
+  if (!palette) return
+  await page.addInitScript((name) => {
+    const set = () => document.documentElement?.setAttribute('data-palette', name)
+    set()
+    document.addEventListener('readystatechange', set)
+  }, palette)
+}
+
+
 /** One shot per viewport of page height, scrolled in place, so fixed bars sit where people see them; a sheet or dialog gets one shot. */
 export async function shoot(page: Page, project: string, name: string): Promise<string[]> {
   const height = page.viewportSize()!.height
@@ -137,8 +149,8 @@ export function writeJson(file: string, data: unknown) {
   writeFileSync(file, JSON.stringify(data, null, 2))
 }
 
-const sous = async (page: Page, wide: boolean) => {
-  await page.locator(wide ? '.sous-fab' : '.sous-tab').click()
+const sous = async (page: Page) => {
+  await page.locator('.sous-tab').click()
   await expect(page.locator('.chat-input, textarea').first()).toBeVisible()
 }
 
@@ -223,23 +235,23 @@ export const EXTRA: Screen[] = [
   },
   {
     name: 'sous-conversation', hash: '#madplan', tweak: withConversation,
-    act: async ({ page, wide }) => {
-      await sous(page, wide)
+    act: async ({ page }) => {
+      await sous(page)
       await expect(page.getByText('Torsk i fad passer til torsdag')).toBeVisible()
     },
   },
   {
     name: 'sous-conversation-top', hash: '#madplan', tweak: withConversation,
-    act: async ({ page, wide }) => {
-      await sous(page, wide)
+    act: async ({ page }) => {
+      await sous(page)
       await expect(page.getByText('Torsk i fad passer til torsdag')).toBeVisible()
     },
     pose: ({ page }) => page.locator('.chat-list').evaluate((e) => e.scrollTo({ top: 0, behavior: 'instant' })),
   },
   {
     name: 'sous-in-list', hash: '#lister/l-indkob',
-    act: async ({ page, wide }) => {
-      await sous(page, wide)
+    act: async ({ page }) => {
+      await sous(page)
       await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
     },
   },
@@ -266,14 +278,14 @@ export const EXTRA: Screen[] = [
 export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'madplan-current': { tab: 'madplan', about: 'Current plan (week 50) opened from the Madplan tab, Wednesday is tonight, Monday and Tuesday wait for a rating' },
   'madplan-overview': { tab: 'madplan', about: 'Madplaner overview: all plans as cards, past plans folded, trash link' },
-  'madplan-draft': { tab: 'madplan', about: 'Draft plan (Forslag) for week 51 with Gem, Nye forslag, swap and search buttons per day' },
+  'madplan-draft': { tab: 'madplan', about: 'Draft plan (Forslag) for week 51 with Gem, Byt alle, and Byt plus a more menu on each day' },
   'madplan-past': { tab: 'madplan', about: 'A past plan (week 49), dimmed and read-only' },
   'madplan-missing': { tab: 'madplan', about: 'Link to a plan that does not exist' },
   'madplan-empty': { tab: 'madplan', about: 'New household with no plans: empty state with Ny madplan' },
   'madplan-day-menu': { tab: 'madplan', about: 'Day menu (Mere for a day): Flyt, Skub en dag, Fjern middagen' },
   'madplan-move': { tab: 'madplan', about: 'Day menu, Flyt: pick another day for the dinner' },
   'madplan-picker': { tab: 'madplan', about: 'Søg from a day: Opskrifter opened as a picker for that evening' },
-  'madplan-recipe-sheet': { tab: 'madplan', about: 'Recipe sheet opened from a plan card (Ret tab), with Ny ret and Mere' },
+  'madplan-recipe-sheet': { tab: 'madplan', about: 'Recipe sheet opened from a plan card (Ret tab), with Byt ret and Mere' },
   'madplan-recipe-side': { tab: 'madplan', about: 'Recipe sheet from a plan, Tilbehør tab' },
   'madplan-recipe-more': { tab: 'madplan', about: 'Recipe sheet from a plan with its Mere menu open' },
   'madplan-create': { tab: 'madplan', about: 'Ny madplan sheet: calendar strip of evenings and Lav madplan' },
