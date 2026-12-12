@@ -49,6 +49,11 @@ export function withConversation(w: World) {
   w.tables.list_items.push(listItem('i-sous-1', 'Tortillas', 'grain'), listItem('i-sous-2', 'Creme fraiche', 'dairy'))
 }
 
+/** The current plan with laks taken from the freezer, so it offers Fra fryseren. */
+export function withFreezer(w: World) {
+  for (const p of w.tables.plans) if (p.id === 'p-uge50') p.freezer = ['laks']
+}
+
 /** Two kinds of tomatoes on Indkøb, so the list shows a family block with Køb én slags. */
 export function withFamily(w: World) {
   w.tables.list_items.push(
@@ -311,6 +316,7 @@ export const EXTRA: Screen[] = [
       await expect(page.getByRole('button', { name: /^Gendan/ }).first()).toBeVisible()
     },
   },
+  { name: 'madplan-freezer', hash: '#madplan/p-uge50', tweak: withFreezer, ready: ({ page }) => expect(page.locator('.freezer-open')).toBeVisible() },
   {
     name: 'madplan-delete-confirm', hash: '#madplan/p-uge51',
     act: async ({ page }) => {
@@ -370,6 +376,7 @@ export const EXTRA: Screen[] = [
 
 /** What each screen shows and which tab's contact sheet it belongs on. Every screen must be listed. */
 export const ABOUT: Record<string, { tab: Tab; about: string }> = {
+  'madplan-freezer': { tab: 'madplan', about: 'Current plan with laks from the freezer: Fra fryseren sits next to Redigér madplanen' },
   'madplan-current': { tab: 'madplan', about: 'Current plan (week 50) opened from the Madplan tab, Wednesday is tonight, Monday and Tuesday wait for a rating; no next-plan card' },
   'madplan-overview': { tab: 'madplan', about: 'Madplaner overview: all plans as cards, past plans folded, trash link' },
   'madplan-draft': { tab: 'madplan', about: 'Draft plan (Forslag) for week 51: Byt alle beside the rules card, Gem alone in the bottom strip, Byt plus a more menu on each day' },

@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash, Warning } from './icons'
+import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Drumstick, Info, Loader, Plus, Right, Search, Shuffle, Trash, Warning } from './icons'
 import { Logo } from './Logo'
 import { dayTitle, dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
@@ -41,7 +41,7 @@ import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type D
 import { freeDayBefore, pushHint, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
-import { FreezerLine, FreezerSheet, useFreezable } from './Freezer'
+import { FreezerSheet, useFreezable } from './Freezer'
 import { freezerChosen } from './haveStages'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
@@ -729,11 +729,6 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
 
   return (
     <section ref={rootRef} className={`plan-group${ready ? ' ready' : ''}${drag ? ' drag-on' : ''}`} aria-label={`Madplan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
-      {ready && !closed && freezerChosen(plan, freezer.freezable, shopping) && (
-        <section className="plan-tools" aria-label="Fra fryseren">
-          <FreezerLine chosen={freezer.chosen} onOpen={() => setFreezerOpen(true)} />
-        </section>
-      )}
       {freezerOpen && plan.id && (
         <FreezerSheet items={freezer.freezable} chosen={plan.freezer ?? []} onChange={(keys) => onFreezer(plan.id!, keys)} onClose={() => setFreezerOpen(false)} />
       )}
@@ -849,6 +844,9 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
       {ready && !closed && (
         <div className="actions plan-actions">
           <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
+          {freezerChosen(plan, freezer.freezable, shopping) && (
+            <button className="link-btn with-icon freezer-open" onClick={() => setFreezerOpen(true)}><Drumstick />Fra fryseren</button>
+          )}
         </div>
       )}
       {draft && plan.id && (
