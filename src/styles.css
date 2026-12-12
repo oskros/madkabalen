@@ -601,6 +601,8 @@ html { scrollbar-gutter: stable; }
 }
 .chat-field textarea::-webkit-scrollbar { display: none; }
 .chat-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.chat-field.compact { flex-direction: row; align-items: center; padding: 5px 6px 5px 4px; border-radius: var(--radius-pill); }
+.chat-field.compact textarea { flex: 1; min-width: 0; padding: 8px 10px; }
 .chat-send {
   flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center;
   background: var(--sous); color: var(--on-sous);
@@ -622,13 +624,10 @@ html { scrollbar-gutter: stable; }
   flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center;
   background: transparent; color: var(--ink);
 }
+.chat-mic { background: var(--sous-soft); color: var(--sous-ink); }
 .chat-voice-cancel { color: var(--muted); }
 .chat-mic svg, .chat-voice-cancel svg { width: 19px; height: 19px; }
 .chat-mic:disabled { opacity: 0.4; }
-.chat-mic:has(.chat-mic-label) {
-  width: auto; display: inline-flex; gap: 5px; padding: 0 14px 0 11px; border-radius: var(--radius-pill);
-  background: var(--sous-soft); color: var(--sous-ink); font-weight: 650;
-}
 .chat-mic.on { background: var(--danger); color: var(--on-danger); animation: mic-pulse 1.4s infinite ease-out; }
 .chat-mic.on svg { width: 15px; height: 15px; }
 .chat-mic.starting { position: relative; color: var(--danger); }
