@@ -124,7 +124,7 @@ test('Spørg Sous on a recipe answers about it and blocks a second send while an
   await expect(sous(page).getByRole('heading', { name: 'Sous' })).toBeVisible()
   await expect(sous(page)).toHaveAttribute('data-scope', recipe)
   await expect(sous(page).getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()
-  const chips = await sous(page).locator('.chat-chips .chip').allInnerTexts()
+  const chips = await sous(page).locator('.chat-starters .sous-starter').allInnerTexts()
   observe('recipe chips', chips)
   expect(chips.length).toBeGreaterThan(0)
   await expect(field(page)).toBeFocused()

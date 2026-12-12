@@ -232,7 +232,7 @@ export const EXTRA: Screen[] = [
   {
     name: 'have-review', hash: '#lister/l-indkob', tweak: withListDefaults,
     act: async ({ page }) => {
-      await page.locator('.plan-news').getByRole('button', { name: 'Se dem' }).click()
+      await page.locator('.plan-news').getByRole('button', { name: 'Gennemgå' }).click()
       await expect(page.getByRole('button', { name: 'Har alt' })).toBeVisible()
     },
   },
@@ -255,7 +255,7 @@ export const EXTRA: Screen[] = [
     name: 'sous-in-list', hash: '#lister/l-indkob',
     act: async ({ page }) => {
       await sous(page)
-      await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
+      await expect(page.locator('.chat-starters .sous-starter').first()).toBeVisible()
     },
   },
   {
@@ -334,14 +334,14 @@ export const EXTRA: Screen[] = [
     name: 'sous-in-recipes', hash: '#opskrifter',
     act: async ({ page }) => {
       await sous(page)
-      await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
+      await expect(page.locator('.chat-starters .sous-starter').first()).toBeVisible()
     },
   },
   {
     name: 'sous-in-settings', hash: '#indstillinger/madplan',
     act: async ({ page }) => {
       await sous(page)
-      await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
+      await expect(page.locator('.chat-starters .sous-starter').first()).toBeVisible()
     },
   },
 ]
@@ -374,7 +374,7 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'lister-plain': { tab: 'lister', about: 'Byggemarked list without grouping, with a note under one row' },
   'lister-empty': { tab: 'lister', about: 'Empty private list (Juleaften)' },
   'lister-missing': { tab: 'lister', about: 'Link to a list that does not exist' },
-  'lister-pending': { tab: 'lister', about: 'Indkøb right after a plan was saved: notice "N nye varer fra madplanen" with Se dem' },
+  'lister-pending': { tab: 'lister', about: 'Indkøb right after a plan was saved: notice "N nye varer fra madplanen" with Gennemgå' },
   'have-review': { tab: 'lister', about: 'Har allerede review, first stage (Fra fryseren): tap what the family already has' },
   'lister-add': { tab: 'lister', about: 'Add items: full-screen add sheet on phone, inline field on desktop' },
   'lister-row-menu': { tab: 'lister', about: 'Row menu for an item: name, amount, unit, note, Varegruppe, Fjern' },

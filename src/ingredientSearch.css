@@ -11,15 +11,16 @@
 
 .isearch-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .isearch-chip {
-  display: inline-flex; align-items: center; gap: 4px; min-height: 36px; max-width: 100%;
-  padding: 0 4px 0 12px; border-radius: var(--radius-pill); font-size: var(--fs-body);
+  display: inline-flex; align-items: center; gap: 2px; min-height: 40px; max-width: 100%;
+  padding: 0 2px 0 14px; border-radius: var(--radius-pill); font-size: var(--fs-body);
   border: 1px solid var(--selected); background: var(--selected); color: var(--on-selected);
 }
 .isearch-chips.exclude .isearch-chip { border-color: var(--exclude-bg); background: var(--exclude-bg); color: var(--exclude-ink); }
 .isearch-chip button {
-  display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
   border: 0; border-radius: 50%; background: none; color: inherit;
 }
+.isearch-chip button::before { content: ''; position: absolute; inset: -4px; }
 .isearch-chip button svg { width: 15px; height: 15px; }
 .isearch-chip.fresh { animation: chip-in 260ms ease-out; }
 .isearch-chip.leaving { animation: chip-out var(--leave) ease-in forwards; pointer-events: none; }

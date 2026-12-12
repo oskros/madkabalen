@@ -172,7 +172,7 @@ export const SCREENS: Screen[] = [
     act: async ({ page }) => {
       await openRecipe(page)
       await dialog(page).locator('.my-review .link-btn.danger').click()
-      await expect(dialog(page).locator('.post-confirm')).toBeAttached()
+      await expect(page.getByRole('dialog', { name: 'Slet anmeldelse?' })).toBeVisible()
     },
     pose: ({ page }) => sheetToEnd(page),
   },
@@ -180,7 +180,7 @@ export const SCREENS: Screen[] = [
     name: 'sous-starters', hash: '#madplan',
     act: async ({ page }) => {
       await page.locator('.sous-btn').click()
-      await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
+      await expect(page.locator('.chat-starters .sous-starter').first()).toBeVisible()
     },
   },
   { name: 'start', world: 'setup', tweak: (w) => { w.tables.households = [] }, hash: '', ready: ({ page }) => expect(page.locator('.setup-next')).toBeVisible() },
@@ -230,14 +230,14 @@ export const SCREENS: Screen[] = [
     name: 'settings-leave-confirm', hash: '#indstillinger/appen',
     act: async ({ page }) => {
       await page.getByRole('button', { name: 'Forlad familien' }).click()
-      await expect(page.locator('form.row-confirm')).toBeVisible()
+      await expect(page.getByRole('dialog', { name: 'Forlad familien?' })).toBeVisible()
     },
   },
   {
     name: 'settings-remove-confirm', hash: '#indstillinger/familie',
     act: async ({ page }) => {
       await page.getByRole('button', { name: 'Fjern', exact: true }).click()
-      await expect(page.locator('.row-confirm')).toBeVisible()
+      await expect(page.getByRole('dialog', { name: /^Fjern .+\?$/ })).toBeVisible()
     },
   },
   { name: 'hover-btn', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.draft-actions .btn:not(.primary)') },

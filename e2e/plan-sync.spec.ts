@@ -62,7 +62,7 @@ test('B12 a plan made ready with both members open fills the list once', async (
   await shot('nye varer e2e-1')
   await shotSecond('nye varer e2e-2')
 
-  await page.getByRole('button', { name: 'Se dem' }).click()
+  await page.getByRole('button', { name: 'Gennemgå' }).click()
   const names: string[] = []
   for (let guard = 0; guard < 5; guard++) {
     await expect(page.locator('.have-item').first()).toBeVisible()

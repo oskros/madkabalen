@@ -315,7 +315,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
                   {retryShown.map((w) => <button key={w} className="chip small" onClick={() => setText(w)}>{w}</button>)}
                 </div>
               )}
-              {!pick && !chatOff && <button className="btn small" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+              {!pick && !chatOff && <button className="btn small sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
             </div>
           )}
 

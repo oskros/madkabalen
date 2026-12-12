@@ -355,7 +355,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       <header className="chat-head">
         <span className="chat-avatar"><ChefHat /></span>
         <h2>Sous</h2>
-        <button className="icon-btn quiet on-color" aria-label="Ny samtale" disabled={!shown?.length || sending} onClick={startFresh}><NewChat /></button>
+        <button className="icon-btn quiet on-color" aria-label="Ny samtale" title="Ny samtale" disabled={!shown?.length || sending} onClick={startFresh}><NewChat /></button>
         <button className="icon-btn quiet on-color" aria-label="Luk" onClick={close}><Close /></button>
       </header>
 
@@ -456,7 +456,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       {shown?.length === 0 && !spent && !text && (
         <div className="chat-chips chat-starters" role="group" aria-label="Forslag">
           {suggestionsFor(place).slice(0, 2).map((s) => (
-            <button key={s} type="button" className="chip small tinted" onClick={() => {
+            <button key={s} type="button" className="sous-starter" onClick={() => {
               setText(s)
               field.current?.focus()
             }}>{s}</button>

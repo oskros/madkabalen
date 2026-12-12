@@ -24,7 +24,4 @@
 .post-removed { color: var(--muted); text-decoration: line-through; }
 .post-actions { display: flex; gap: 16px; margin-top: 4px; }
 .post-actions .link-btn { padding: 6px 0; font-size: var(--fs-meta); }
-.post-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--fs-body); font-weight: 600; }
-.post-confirm > span { flex: 1 1 auto; min-width: 0; }
-.post-confirm .hint, .post-confirm .error { flex-basis: 100%; margin: 0; font-weight: 400; font-size: var(--fs-meta); }
 .more-reviews, .hide-dish { justify-self: start; padding: 4px 0; font-size: var(--fs-meta); }

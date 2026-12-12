@@ -37,9 +37,11 @@ export function Login() {
   const invited = pendingJoinCode() !== null
   return (
     <main className="app center login">
-      <Logo className="brand-logo" />
-      <h1 className="brand">Madkabalen</h1>
-      <p className="brand-sub">Får ugen til at gå op.</p>
+      <header className="login-band">
+        <Logo className="brand-logo" />
+        <h1 className="brand">Madkabalen</h1>
+        <p className="brand-sub">Får ugen til at gå op.</p>
+      </header>
       <ul className="login-days" aria-hidden="true">
         {SAMPLE_DAYS.map((d) => (
           <li key={d.day} className="login-day">

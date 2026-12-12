@@ -40,10 +40,30 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vinduer har krydset i en fast topbjælke, der bliver stående, når du ruller.
 - Byt viser en besked nederst, når ingen anden ret passer.
 - Tilbehør står under retten med overskriften Tilbehør, også på telefonen.
+- At slette eller forlade familien bekræftes i et vindue med Annuller.
+- Ret listen har Annuller og Gem nederst, og Slet listen spørger først.
+- Varer fra madplanen på listen åbnes med Gennemgå.
+- Beskeden Madplanen er gemt har ingen knap; Gennemgå står øverst i madplanen.
+- Madplaner skriver Mangler bedømmelse i stedet for en prik.
+- Aftenens middag er også grøn på Madplaner.
+- Listerne på Lister står som kort, også på telefonen.
+- Indkøb hedder Madplanens liste på Lister.
+- En åben liste har en menu med Ret listen.
+- Påmindelser viser altid de tre slags påmindelser.
+- Sous' forslag står som brede knapper, og Sous' kort er blå.
+- Måleren for madsider er tydeligere, og butikkens afdelinger står i sort.
+- Login har logoet på en mørkegrøn flade.
+- Sous i venstre side er en blå flade, som fyldes, når Sous er åben.
+- Madplanen har et link til Alle madplaner under titlen.
+- På telefonen dækker Sous kun den nederste del af skærmen.
+- Knapperne Spørg Sous er blå som Sous.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
 - Opsætningen kommer ikke igen, hvis appen genindlæses lige efter.
+- Tilføj dækker ikke længere Ryd under Købt.
+- En slettet madplan eller liste har en knap tilbage.
+- Byt alle og Gem skjules ikke længere bag Sous-knappen.
 - Den valgte Kost i Filtre kan læses igen.
 - Små knapper er lettere at ramme.
 - Byt tømmer ikke længere en aften, når ingen anden ret passer.

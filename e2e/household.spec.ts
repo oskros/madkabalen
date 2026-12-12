@@ -157,17 +157,18 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   const remove = familySection(page).getByRole('button', { name: 'Fjern' })
   if (await remove.count()) {
     await remove.first().click()
-    await expect(familySection(page).getByText(/^Fjern .+\? Invitationskoden skiftes også\.$/)).toBeVisible()
+    const asks = page.getByRole('dialog', { name: /^Fjern .+\?$/ })
+    await expect(asks.getByText('Invitationskoden skiftes også.')).toBeVisible()
     await shot('remove member asks')
-    await familySection(page).getByRole('button', { name: 'Annuller' }).click()
-    await expect(familySection(page).getByText(/Invitationskoden skiftes også/)).toHaveCount(0)
+    await asks.getByRole('button', { name: 'Annuller' }).click()
+    await expect(asks).toHaveCount(0)
   }
 
   await openApp(second)
   await openSettings(second, 'Appen')
   await second.getByRole('button', { name: 'Forlad familien' }).click()
   await expect(second.getByText('Du kan ikke se familiens madplaner, før nogen inviterer dig igen.')).toBeVisible()
-  const confirm = second.locator('form.row-confirm').getByRole('button', { name: 'Forlad familien' })
+  const confirm = second.getByRole('dialog', { name: 'Forlad familien?' }).getByRole('button', { name: 'Forlad familien' })
   await expect(confirm).toBeDisabled()
   await second.getByRole('textbox', { name: `Skriv ${FAMILY} for at bekræfte` }).fill(FAMILY)
   await expect(confirm).toBeEnabled()
@@ -236,7 +237,7 @@ test('a new family gets setup once, right after it is made, and every step can b
   await openSettings(second, 'Appen')
   await second.getByRole('button', { name: 'Forlad familien' }).click()
   await second.getByRole('textbox', { name: `Skriv ${FAMILY} for at bekræfte` }).fill(FAMILY)
-  await second.locator('form.row-confirm').getByRole('button', { name: 'Forlad familien' }).click()
+  await second.getByRole('dialog', { name: 'Forlad familien?' }).getByRole('button', { name: 'Forlad familien' }).click()
   await clearOnboarded('e2e-2')
 
   const creates: string[] = []
