@@ -145,6 +145,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Beskeden fra Byt dækker ikke længere Gem og forsvinder, når du vælger noget andet.
 - En madplan, der ikke findes, viser kun knappen Til Madplaner.
 - Tilbage-knappen i Sådan virker Madkabalen står i venstre side igen, med titlen ved siden af.
+- Hylderne i Opskrifter viser deres tekst, også i en smal kolonne, fx når Sous er åben.
 
 ## 0.18.0 - 2026-12-11
 

@@ -106,7 +106,7 @@
 
 .shelves { margin-top: 22px; }
 .shelf + .shelf { margin-top: 24px; }
-.shelf-head { display: flex; align-items: baseline; gap: 10px; min-height: 34px; }
+.shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-height: 34px; }
 .shelf-title { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }
 .shelf-note { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: var(--fs-meta); }
 .shelf-note.season { color: var(--kale); font-weight: 600; }
@@ -173,7 +173,7 @@
     display: grid; grid-template-columns: clamp(20rem, 32%, 22rem) minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 18px;
   }
   .with-col .explore-top { margin-top: 0; }
-  .with-col .explore-top .search { max-width: none; }
+  .with-col .explore-top .search { min-width: 0; max-width: none; }
   .filter-col {
     position: sticky; top: 18px; padding: 2px 18px 18px;
     border-radius: var(--radius-l); border: 1px solid var(--card-edge); background: var(--e1); box-shadow: var(--shadow-e1);
