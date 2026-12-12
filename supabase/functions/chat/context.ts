@@ -314,7 +314,7 @@ export function matchItems<T extends { name: string; key?: string | null }>(item
 
 export type ListOp = 'add' | 'remove' | 'check' | 'uncheck'
 export type ListChange = { kind: 'list'; op: ListOp; list_id: string; list: string; ids: string[]; names: string[] }
-export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: number | null; host: string | null; part?: 'main' | 'side' }
+export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: number | null; active?: number; host: string | null; part?: 'main' | 'side' }
 
 export type RecipeDetailRow = {
   id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null

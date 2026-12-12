@@ -170,7 +170,7 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
     const usage = { total: NO_USAGE }
     const out = await converse({
       db, client, planId: ctx.planId, slots, today, neighbours, text, settings, history, before, usage, onUsage: recordUsage, where, onStatus, saved: planSaved,
-      onError: (e) => logError('tool failed', e),
+      onError: (e, what) => logError(what ? `tool failed ${what}` : 'tool failed', e),
     })
     const proposing = planSaved
     const saved = !ctx.planId ? { changes: [], error: null } : proposing ? { changes: out.changes, error: null } : await persist(db, ctx.planId, out.dinners, out.changes)

@@ -15,7 +15,7 @@ import { closeSous, useSousOpen } from './chatBus'
 import { RAIL_QUERY, reducedMotion, useRail, useVisualViewport } from './media'
 import { useVoice } from './useVoice'
 import { appendTranscript, elapsedText, VOICE_MAX_MS } from './voice'
-import { displayName, minutesText } from './recipeText'
+import { cardTime, displayName } from './recipeText'
 import { dayNo, fromDayNo, today as todayIn } from './dates'
 import { dayTitle } from './tonight'
 import type { ListItem } from './shoppingLists'
@@ -154,7 +154,7 @@ function RecipeCards({ cards, onOpen }: { cards: RecipeCard[]; onOpen: (card: Re
           <button type="button" className="chat-recipe" onClick={() => onOpen(c)}>
             <span className="chat-recipe-name">{displayName(c.name)}</span>
             <span className="chat-recipe-meta">
-              {c.minutes ? <span className="time"><Clock />{minutesText(c.minutes)}</span> : null}
+              {c.minutes ? <span className="time"><Clock />{cardTime(c.active, c.minutes)}</span> : null}
               {c.host && <span className="source">{c.host}</span>}
             </span>
           </button>

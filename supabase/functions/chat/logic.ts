@@ -107,6 +107,17 @@ export const cleanMaxMinutes = (x: unknown): number | null =>
 /** browse_recipes returns at most this many rows per call. */
 export const BROWSE_MAX = 60
 
+const TRANSIENT_CODES = new Set(['57014', '40001', '40P01'])
+const TRANSIENT_TEXT = /statement timeout|timed? ?out|fetch failed|connection|ECONNRESET|bad gateway|service unavailable|gateway time-?out|\b50[234]\b/i
+
+export function transient(e: unknown): boolean {
+  const err = (e && typeof e === 'object' ? e : {}) as { code?: unknown; status?: unknown; message?: unknown }
+  const code = String(err.code ?? '')
+  if (TRANSIENT_CODES.has(code) || code.startsWith('08') || code.startsWith('53')) return true
+  if (typeof err.status === 'number' && err.status >= 500) return true
+  return TRANSIENT_TEXT.test(typeof err.message === 'string' ? err.message : String(e))
+}
+
 export function cleanWords(xs: unknown, max: number): string[] {
   if (!Array.isArray(xs)) return []
   const out = xs

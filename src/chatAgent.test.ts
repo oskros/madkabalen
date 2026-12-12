@@ -146,12 +146,12 @@ describe('converse on Opskrifter', () => {
       [text('Her er et bud.')],
     ])
     const out = await converse(base(db, client, where({ tab: 'opskrifter' }), 'Noget med laks'))
-    expect(calls.find((c) => c.table === 'rpc:browse_recipes')!.payload).toMatchObject({ p_query: 'laks', p_max_minutes: 30, p_meal_type: 'main' })
+    expect(calls.find((c) => c.table === 'rpc:browse_recipes')!.payload).toMatchObject({ p_query: 'laks', p_max_minutes: 30, p_meal_type: null })
     const found = JSON.stringify(params[1].messages)
     expect(found).toContain('laks-i-ovn | Laks i ovn | valdemarsro.dk | 20 min arbejde, 45 min i alt | fisk')
     expect(found).not.toContain('svampe-risotto')
     expect(found).not.toContain('Skjult laks')
-    expect(out.extras).toEqual([{ kind: 'recipe', id: 'laks-i-ovn', name: 'Laks i ovn', minutes: 45, host: 'valdemarsro.dk', part: 'main' }])
+    expect(out.extras).toEqual([{ kind: 'recipe', id: 'laks-i-ovn', name: 'Laks i ovn', minutes: 45, active: 20, host: 'valdemarsro.dk', part: 'main' }])
   })
   it('refuses plan tools without a plan', async () => {
     const { db } = fakeDb({})
@@ -839,5 +839,77 @@ describe('persist', () => {
     const out = await persist(db, 'p1', dinners, changes)
     expect(out.error).toEqual({ message: 'nope' })
     expect(out.changes.map((c) => `${c.date} ${c.part}`)).toEqual(['2026-12-08 main', '2026-12-08 side'])
+  })
+})
+
+describe('tool failures', () => {
+  const timeout = { message: 'canceling statement due to statement timeout', code: '57014' }
+  const sild = (id: string, meal_type: string, passive = 10) =>
+    ({ id, name: id, source_url: 'https://spisbedre.dk/x', active_minutes: 20, passive_minutes: passive, proteins: ['sild'], heroes: [], is_vegetarian: false, is_vegan: false, is_pescetarian: true, meal_type })
+  function failing(db: Db, fn: string, fails: (args: Row) => boolean) {
+    const rpc = db.rpc.bind(db)
+    return { ...db, from: db.from.bind(db), rpc: async (name: string, args: Row = {}) => (name === fn && fails(args) ? { data: null, error: timeout } : rpc(name, args)) } as unknown as Db
+  }
+  const results = (params: Record<string, unknown>[], turn: number) =>
+    (params[turn].messages as { content: { type: string; content?: string; is_error?: boolean }[] }[]).at(-1)!.content.filter((b) => b.type === 'tool_result')
+
+  it('retries a read once after a statement timeout and logs the tool with its input', async () => {
+    const base0 = fakeDb({}, { browse_recipes: () => [sild('karrysild', 'smorrebrod')] })
+    let n = 0
+    const db = failing(base0.db, 'browse_recipes', () => ++n === 1)
+    const { client, params } = fakeClient([[tool('find_recipes', { query: 'sild' })], [text('Her.')]])
+    const logged: string[] = []
+    const out = await converse({ ...base(db, client, where({ tab: 'opskrifter' }), 'Sild'), onError: (_e, what) => void logged.push(what ?? '') })
+    expect(out.reply).toBe('Her.')
+    expect(results(params, 1)[0].content).toContain('karrysild | karrysild | spisbedre.dk')
+    expect(logged).toEqual(['find_recipes {"query":"sild"} (retrying)'])
+  })
+
+  it('answers a failed read with a neutral result, and the herring turn still finds the smørrebrød classics', async () => {
+    const pool: Record<string, Row[]> = { appetizer: [sild('rugbrodschips-med-sild', 'appetizer', 40)], smorrebrod: [sild('karrysild', 'smorrebrod'), sild('marinerede-sild', 'smorrebrod', 2160)] }
+    const base0 = fakeDb({}, { browse_recipes: (a) => (a.p_meal_type ? pool[a.p_meal_type as string] ?? [] : Object.values(pool).flat()) })
+    const db = failing(base0.db, 'browse_recipes', (a) => a.p_meal_type === 'smorrebrod')
+    const { client, params } = fakeClient([
+      [tool('find_recipes', { query: 'sild', meal_type: 'appetizer' }, 'a'), tool('find_recipes', { query: 'sild', meal_type: 'smorrebrod' }, 'b')],
+      [tool('find_recipes', { query: 'sild' }, 'c')],
+      [tool('show_recipes', { ids: ['karrysild', 'marinerede-sild', 'rugbrodschips-med-sild'] })],
+      [text('Tre bud på sild.')],
+    ])
+    const out = await converse(base(db, client, where({ tab: 'madplan' }), 'Kan du finde en god opskrift med sild til en påskefrokost?'))
+    const [appetizer, smorrebrod] = results(params, 1)
+    expect(appetizer.content).toContain('rugbrodschips-med-sild')
+    expect(smorrebrod.is_error).toBeUndefined()
+    expect(smorrebrod.content).toContain('Brug de andre resultater, eller søg bredere')
+    expect(smorrebrod.content).not.toContain('Sig det til familien')
+    expect(out.extras).toEqual([
+      { kind: 'recipe', id: 'karrysild', name: 'karrysild', minutes: 30, active: 20, host: 'spisbedre.dk' },
+      { kind: 'recipe', id: 'marinerede-sild', name: 'marinerede-sild', minutes: 2180, active: 20, host: 'spisbedre.dk' },
+      { kind: 'recipe', id: 'rugbrodschips-med-sild', name: 'rugbrodschips-med-sild', minutes: 60, active: 20, host: 'spisbedre.dk' },
+    ])
+    expect(params[0].system).toEqual([expect.objectContaining({ text: expect.stringContaining('påskefrokost og brunch: søg i smorrebrod, appetizer og main') })])
+  })
+
+  it('keeps the honest error for a write, without retrying it', async () => {
+    const { db: inner } = fakeDb({ shopping_lists: listsTable(), list_items: [] })
+    let inserts = 0
+    const db = {
+      rpc: inner.rpc.bind(inner),
+      from: (t: string) => {
+        const q = inner.from(t) as unknown as Record<string, (...a: unknown[]) => unknown>
+        if (t !== 'list_items') return q
+        const insert = () => {
+          inserts++
+          const failed = { select: () => failed, then: (res: (v: unknown) => unknown) => Promise.resolve({ data: null, error: timeout }).then(res) }
+          return failed
+        }
+        return { ...q, insert }
+      },
+    } as unknown as Db
+    const { client, params } = fakeClient([[tool('add_list_items', { items: [{ name: 'Sild' }] })], [text('Det lykkedes ikke.')]])
+    await converse(base(db, client, where(), 'Sæt sild på'))
+    const [r] = results(params, 1)
+    expect(r.is_error).toBe(true)
+    expect(r.content).toContain('Sig det til familien')
+    expect(inserts).toBe(1)
   })
 })
