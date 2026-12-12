@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
-import { findSelf, openCards, openCreate } from './plans'
+import { findSelf, openCards, openCreate, removeSides } from './plans'
 
 /**
  * Three dinners with known ingredients (4 servings each) so the grocery lines are predictable for the 2-person test household:
@@ -37,12 +37,7 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[] = DISH
     await page.getByRole('button', { name: /^Brug til / }).click()
     await expect(dish(page, dishes[i])).toBeVisible({ timeout: 15_000 })
   }
-  const sides = page.getByRole('button', { name: /^Fjern tilbehør/ })
-  while (await sides.count()) {
-    const before = await sides.count()
-    await sides.first().click()
-    await expect(sides).toHaveCount(before - 1)
-  }
+  await removeSides(page)
   await settle(page)
   await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
@@ -90,7 +85,7 @@ export async function listLines(page: Page) {
 /** A list row's line by its item name. */
 export function rowLine(scope: Page | Locator, name: string) {
   const page = 'context' in scope ? scope : scope.page()
-  return scope.locator('li.item-row').filter({ has: page.locator('.strike').getByText(name, { exact: true }) })
+  return scope.locator('li.item-row').filter({ has: page.locator('.strike').getByText(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')) })
 }
 
 /** A list row's checkmark by its item name: the only part of the row that ticks it. */
@@ -101,7 +96,7 @@ export async function reviewItems(page: Page) {
   return page.locator('.have-item').evaluateAll((els) =>
     els.map((e) => ({
       group: e.closest('section')?.getAttribute('aria-label') ?? '',
-      name: e.querySelector('.have-name')?.textContent ?? '',
+      name: (e.querySelector('.have-name')?.textContent ?? '').toLocaleLowerCase('da-DK'),
       meta: e.querySelector('.have-meta')?.textContent ?? '',
       had: e.getAttribute('aria-pressed') === 'true',
     })),

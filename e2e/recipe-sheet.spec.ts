@@ -36,7 +36,7 @@ test('sheet shows photo, meta line, ingredients and method', async ({ page, open
       await expect(credit).toHaveAttribute('href', (await link.getAttribute('href'))!)
     }
   }
-  await s.locator('.steps').scrollIntoViewIfNeeded()
+  await s.locator('.steps').first().scrollIntoViewIfNeeded()
   await shot('fremgangsmåde')
 })
 

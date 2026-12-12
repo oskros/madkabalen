@@ -303,3 +303,17 @@ export async function reloadPlans(page: Page) {
 }
 
 export const refusal = (page: Page) => page.locator('.toast.plan-refused')
+
+/** Takes every side off a draft through the side's own sheet. */
+export async function removeSides(page: Page) {
+  const sides = page.locator('section.plan-group .days > li.day button.side')
+  while (await sides.count()) {
+    const before = await sides.count()
+    await sides.first().click()
+    const sheet = page.getByRole('dialog')
+    await sheet.getByRole('button', { name: 'Mere', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Fjern tilbehør', exact: true }).click()
+    await expect(sheet).toBeHidden()
+    await expect(sides).toHaveCount(before - 1, { timeout: 15_000 })
+  }
+}
