@@ -91,8 +91,8 @@ describe('a dish that needs thawing and pre-prep', () => {
     const html = renderToStaticMarkup(<PrepChips preps={both} />)
     const chips = [...html.matchAll(/<span class="prep-chip ([a-z ]+)" role="img" title="([^"]+)" aria-label="([^"]+)"><svg[^>]*>(.*?)<\/svg>([^<]+)<\/span>/g)]
     expect(chips.map((m) => [m[1], m[2], m[5]])).toEqual([
-      ['thaw', 'Tø laks op fra i aften kl. 20', 'I aften kl. 20'],
-      ['prep', 'Forbered fra kl. 14', 'Kl. 14'],
+      ['thaw', 'Tø laks op fra i aften kl. 20', 'Tø op i aften kl. 20'],
+      ['prep', 'Forbered fra kl. 14', 'Forbered kl. 14'],
     ])
     expect(chips[0][4]).not.toBe(chips[1][4])
     expect(html.startsWith('<span class="prep-chips">')).toBe(true)

@@ -6,7 +6,7 @@ import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
 import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
-import { dayWhen, pastDays, tonightState } from './tonight'
+import { dayTitle, dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
 import { PrepChips, type Prep } from './PrepChip'
 import { cookMinutes, prepChips } from './prepTime'
@@ -926,7 +926,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
     >
       <div className="day-top">
         <DayLead date={s.date} when={when} />
-        <span className="day-num" aria-current={tonight ? 'date' : undefined}>{when ?? dayHeading(s.date)}</span>
+        <span className="day-num" aria-current={tonight ? 'date' : undefined}>{dayTitle(s.date, now)}</span>
         {when && <span className="sr-only">{dayHeading(s.date)}</span>}
         {tonight?.start && <span className="start-at">Start kl. {tonight.start}</span>}
         {diet && !past && <span className="diet-day">{DIET_DAY_WORDS[diet].day}</span>}
