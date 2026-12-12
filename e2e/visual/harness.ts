@@ -53,14 +53,14 @@ export const SCREENS: Screen[] = [
     name: 'madplan-day-menu', hash: '#madplan/p-uge51',
     act: async ({ page }) => {
       await page.locator('.day-more').nth(1).click()
-      await expect(dialog(page)).toBeVisible()
+      await expect(page.getByRole('menu')).toBeVisible()
     },
   },
   {
     name: 'madplan-picker', hash: '#madplan/p-uge51',
     act: async ({ page }) => {
       await page.locator('.day-more').nth(1).click()
-      await dialog(page).getByRole('button', { name: /^Vælg selv/ }).click()
+      await page.getByRole('menu').getByRole('menuitem', { name: 'Vælg selv', exact: true }).click()
       await expect(page.locator('.picker-layer .recipe-card').first()).toBeVisible()
     },
   },

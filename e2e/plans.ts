@@ -113,13 +113,13 @@ export const cardOn = (page: Page, date: string) => page.locator(`section.plan-g
 /** A draft card's "⋮" menu, which holds Vælg selv, Spørg Sous, Flyt, Skub en dag and Fjern middagen. */
 export async function dayMenu(page: Page, card: Locator): Promise<Locator> {
   await card.getByRole('button', { name: /^Mere for / }).click()
-  const menu = page.getByRole('dialog', { name: /^Mere for / })
+  const menu = page.getByRole('menu', { name: /^Mere for / })
   await expect(menu).toBeVisible()
   return menu
 }
 
 export async function findSelf(page: Page, card: Locator) {
-  await (await dayMenu(page, card)).getByRole('button', { name: /^Vælg selv/ }).click()
+  await (await dayMenu(page, card)).getByRole('menuitem', { name: 'Vælg selv', exact: true }).click()
 }
 
 /** Draft cards that can still change, in date order. */

@@ -177,7 +177,7 @@ const FLOWS: Flow[] = [
       await r.start('Draft plan for week 51')
       await r.tap('Tap Byt on Monday', page.locator('.swap-btn').first())
       await r.tap('Tap Mere on Wednesday', page.locator('.day-more').nth(2))
-      await r.tap('Tap Vælg selv', dialog(page).getByRole('button', { name: /^Vælg selv/ }))
+      await r.tap('Tap Vælg selv', page.getByRole('menu').getByRole('menuitem', { name: 'Vælg selv', exact: true }))
       await r.tap('Tap a recipe in the picker', page.locator('.picker-layer .recipe-card').first())
       await r.tap('Tap Brug til the evening', dialog(page).getByRole('button', { name: /^Brug til/ }))
     },

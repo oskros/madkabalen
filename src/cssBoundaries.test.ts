@@ -45,7 +45,6 @@ const BASELINE: string[] = [
   'lists.css  .bought-head .link-btn:active  styles .link-btn (background)',
   'lists.css  .family-head .link-btn  styles .link-btn (padding, font-size, font-weight, letter-spacing, text-transform, color)',
   'lists.css  .qty-step .icon-btn  styles .icon-btn (font-size)',
-  'madplan.css  .sheet.pop.day-menu  styles .sheet (max-height)',
   'reviews.css  .post-actions .link-btn  styles .link-btn (padding, font-size)',
   'stars.css  .rating-hidden .link-btn  styles .link-btn (padding, font-size, color, font-weight, text-decoration)',
   'styles.css  .pairs-with .link-btn  styles .link-btn (padding, color, font-size, font-weight, text-align, overflow-wrap)',

@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, More, Plus, Right, Search, Shuffle, Trash } from './icons'
+import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
@@ -25,7 +25,7 @@ import { DIET_DAY_WORDS, sideFits, type Diet } from '../supabase/functions/_shar
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
 import { count, listText } from './text'
-import { ConfirmSheet, Sheet, sheetOnTop } from './Sheet'
+import { ConfirmSheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
@@ -43,17 +43,16 @@ import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
 import { FreezerLine, FreezerSheet, useFreezable } from './Freezer'
 import { freezerChosen } from './haveStages'
-import { popAnchor } from './media'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
 import { PlanTrash, TRASH_DAYS } from './PlanTrash'
-import { MenuItem } from './MoreMenu'
+import { MenuItem, MoreMenu } from './MoreMenu'
 import { SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
 import './madplan.css'
 
-type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number } | { more: number; anchor: CSSProperties }
+type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number }
 
 export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
 
@@ -197,17 +196,27 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   )
   const chatOff = useChatOff()
   const ask = household.llm_enabled && !chatOff
-  const dayActions = (day: number) => (
+  const dayActions = (day: number) => {
+    const hit = find(day)
+    return (
+      <>
+        <MenuItem icon={<Calendar />} disabled={busy} onClick={() => setSheet({ move: day })}>Flyt</MenuItem>
+        <MenuItem icon={<ChevronsRight />} disabled={busy} hint={hit ? pushHint(hit.plan, hit.dinner.date) : undefined} onClick={() => {
+          setSheet(null)
+          tell(state.pushDinners(day))
+        }}>Skub en dag</MenuItem>
+        <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
+          setSheet(null)
+          state.removeDinner(day)
+        }}>Fjern middagen</MenuItem>
+      </>
+    )
+  }
+  const cardMenu = (day: number) => (
     <>
-      <MenuItem icon={<Calendar />} disabled={busy} onClick={() => setSheet({ move: day })}>Flyt</MenuItem>
-      <MenuItem icon={<ChevronsRight />} disabled={busy} onClick={() => {
-        setSheet(null)
-        tell(state.pushDinners(day))
-      }}>Skub en dag</MenuItem>
-      <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
-        setSheet(null)
-        state.removeDinner(day)
-      }}>Fjern middagen</MenuItem>
+      <MenuItem icon={<Search />} disabled={busy} onClick={() => setPicking({ day, part: 'main' })}>Vælg selv</MenuItem>
+      {ask && <MenuItem icon={<ChefHat />} disabled={busy} onClick={askClaude}>Spørg Sous</MenuItem>}
+      {dayActions(day)}
     </>
   )
   const sideActions = (day: number) => (
@@ -215,44 +224,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       setSheet(null)
       state.removeSide(day)
     }}>Fjern tilbehør</MenuItem>
-  )
-  const menuActions = (day: number, plan: Plan, date: string) => (
-    <>
-      <button className="menu-card find" disabled={busy} onClick={() => {
-        setSheet(null)
-        setPicking({ day, part: 'main' })
-      }}>
-        <span className="menu-tile" aria-hidden><Search /></span>
-        <span className="menu-text"><strong>Vælg selv</strong><small>Find en opskrift</small></span>
-      </button>
-      {ask && (
-        <button className="menu-card ask" disabled={busy} onClick={() => {
-          setSheet(null)
-          askClaude()
-        }}>
-          <span className="menu-tile" aria-hidden><ChefHat /></span>
-          <span className="menu-text"><strong>Spørg Sous</strong><small>Fx noget hurtigere</small></span>
-        </button>
-      )}
-      <button className="menu-card move" disabled={busy} onClick={() => setSheet({ move: day })}>
-        <span className="menu-tile" aria-hidden><Calendar /></span>
-        <span className="menu-text"><strong>Flyt</strong><small>Vælg en anden dag</small></span>
-      </button>
-      <button className="menu-card push" disabled={busy} onClick={() => {
-        setSheet(null)
-        tell(state.pushDinners(day))
-      }}>
-        <span className="menu-tile" aria-hidden><ChevronsRight /></span>
-        <span className="menu-text"><strong>Skub en dag</strong><small>{pushHint(plan, date)}</small></span>
-      </button>
-      <button className="menu-card danger" disabled={busy} onClick={() => {
-        setSheet(null)
-        state.removeDinner(day)
-      }}>
-        <span className="menu-tile" aria-hidden><Trash /></span>
-        <span className="menu-text"><strong>Fjern middagen</strong></span>
-      </button>
-    </>
   )
   const limitPick = (day: number) => {
     const hit = find(day)
@@ -357,6 +328,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           onTell={tell}
           onSaved={showSaved}
           onPick={(day) => setPicking({ day, part: 'main' })}
+          menu={cardMenu}
           onReview={onReview}
         />
       )}
@@ -506,11 +478,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           />
         )
       })()}
-      {sheet && 'more' in sheet && (() => {
-        const hit = find(sheet.more)
-        if (!hit) return null
-        return <DayMenu day={hit.dinner.day} date={hit.dinner.date} recipe={hit.dinner.main} anchor={sheet.anchor} onClose={() => setSheet(null)}>{menuActions(hit.dinner.day, hit.plan, hit.dinner.date)}</DayMenu>
-      })()}
       {sheet && 'move' in sheet && (() => {
         const hit = find(sheet.move)
         if (!hit) return null
@@ -622,7 +589,7 @@ function PlanStatus({ ready, just = false }: { ready: boolean; just?: boolean })
 }
 
 
-function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, onPick, onReview }: {
+function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, onPick, menu, onReview }: {
   plan: Plan
   household: Household
   state: PlansState
@@ -639,6 +606,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   onTell: (refused: string | null) => void
   onSaved: (planId: string) => void
   onPick: (day: number) => void
+  menu: (day: number) => React.ReactNode
   onReview: () => void
 }) {
   const { busy, swapped, redoing } = state
@@ -829,6 +797,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 }}
                 onLoosen={plan.id ? () => sheet({ settings: plan.id! }) : undefined}
                 onPick={() => pick(day)}
+                menu={menu(day)}
                 state={state}
                 onSheet={sheet}
               />
@@ -912,7 +881,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, onSwap, onLoosen, onPick, state, onSheet }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, onSwap, onLoosen, onPick, menu, state, onSheet }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -935,6 +904,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   onSwap: () => void
   onLoosen?: () => void
   onPick: () => void
+  menu: React.ReactNode
   state: PlansState
   onSheet: (s: SheetState) => void
 }) {
@@ -967,9 +937,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
             <button className="btn tiny swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={onSwap}>
               {redoing ? <Loader /> : <Shuffle />}Byt
             </button>
-            <button className="icon-btn quiet small day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
-              <More />
-            </button>
+            <MoreMenu label={`Mere for ${label}`} className="day-more" disabled={busy}>{menu}</MoreMenu>
           </span>
         )}
       </div>
@@ -1069,33 +1037,10 @@ function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: Prep[]
   )
 }
 
-const MENU_ROOM = 600
-
 function dishPreps(d: Dinner, r: Recipe, past: boolean, now: Date, dinnerTime: string, prePrep: Record<string, number>, thaw: Map<string, string[]>): Prep[] {
   return prepChips({ date: d.date, dinnerTime, now, cook: cookMinutes(d), prePrep: prePrep[r.id], thaw: past || r.hidden ? null : thaw.get(r.id) })
 }
 
-
-function DayMenu({ day, date, recipe, anchor, onClose, children }: { day: number; date: string; recipe: Recipe | null; anchor: CSSProperties; onClose: () => void; children: React.ReactNode }) {
-  const list = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    list.current?.focus()
-    return () => {
-      document.querySelector<HTMLElement>(`.days > li[data-day="${day}"] .day-more`)?.focus()
-    }
-  }, [day])
-  return (
-    <Sheet onClose={onClose} label={`Mere for ${shortDate(date)}`} className="day-menu" pop popWidth="23rem" popBare style={anchor}>
-      <div ref={list} tabIndex={-1} className="day-menu-list">
-        <div className="menu-head">
-          <div className="menu-kicker"><span>{dayHeading(date)}</span>{recipe && <CategoryBadge recipe={recipe} />}</div>
-          {recipe && <h2 lang="da">{displayName(recipe.name)}</h2>}
-        </div>
-        {children}
-      </div>
-    </Sheet>
-  )
-}
 
 function useCondiments(avoid: string[]): Condiment[] {
   const key = [...avoid].sort().join('|')
