@@ -218,7 +218,7 @@ export async function openSettings(sheet: Locator) {
 }
 
 export async function setDiet(scope: Locator, label: 'Vegetardage' | 'Veganske dage' | 'Fiskedage', n: number) {
-  const value = scope.locator(`output[aria-label="${label}"]`)
+  const value = scope.locator(`output[aria-label^="${label}"]`)
   for (let guard = 0; guard < 30; guard++) {
     const now = Number(await value.textContent())
     if (now === n) return
