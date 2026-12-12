@@ -116,7 +116,7 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
           label: `${dateLabel(c.date)}${c.taken ? `, har ${displayName(c.taken.dish ?? 'en middag')}` : c.skipped ? ', ingen middag i en madplan' : ''}`,
           disabled: !isPickable(c),
           note: <>
-            {c.taken && <small>{displayName(c.taken.dish ?? 'Middag')}</small>}
+            {c.taken && <span className="strip-dot" aria-hidden />}
             {c.skipped && <small aria-hidden>–</small>}
           </>,
         })}

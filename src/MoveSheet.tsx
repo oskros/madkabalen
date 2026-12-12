@@ -38,7 +38,7 @@ export function MoveSheet({ plans, plan, dinner, today, onClose, onMove }: {
           className: `${c.dish || c.date === dinner.date ? ' taken' : ''}${c.date === dinner.date ? ' from' : ''}`,
           label: `${dateLabel(c.date)}${c.dish ? `, har ${displayName(c.dish)}` : ''}`,
           disabled: !c.ok,
-          note: c.dish && <small>{displayName(c.dish)}</small>,
+          note: c.dish && <span className="strip-dot" aria-hidden />,
         })}
         onPick={(c) => setTo(c.date)}
         onMore={shown < base + 21 ? () => setExtra((e) => e + 7) : undefined}

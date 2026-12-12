@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { addDays, dayOfMonth, datesFrom, isoWeekOf, weekdayLetter, weekdayNo } from './dates'
-import { Down } from './icons'
+import { Check, Down } from './icons'
 
 export type StripDay = { className: string; on: boolean; label: string; disabled: boolean; note: ReactNode }
 
@@ -16,14 +16,14 @@ export function DateStrip<T extends { date: string }>({ label, today, choices, d
   return (
     <div className="date-strip" role="group" aria-label={label}>
       <div className="strip-head" aria-hidden="true">
-        <span />
+        <span className="strip-wk">uge</span>
         {datesFrom(addDays(today, -lead), 7).map((d) => <span key={d}>{weekdayLetter(d)}</span>)}
       </div>
-      {weeksOf(choices, lead).map((week) => (
+      {weeksOf(choices, lead).map((week, w) => (
         <div className="strip-week" key={week.label}>
-          <span className="strip-wk">uge {week.label}</span>
+          <span className="strip-wk" aria-hidden="true">{week.label}</span>
           {week.days.map((c, i) => {
-            if (!c) return <span key={`blank-${i}`} className="strip-blank" />
+            if (!c) return <span key={`blank-${i}`} className="strip-blank" aria-hidden="true">{w === 0 && i < lead ? dayOfMonth(addDays(today, i - lead)) : null}</span>
             const d = day(c)
             return (
               <button
@@ -35,7 +35,7 @@ export function DateStrip<T extends { date: string }>({ label, today, choices, d
                 onClick={() => onPick(c)}
               >
                 <strong>{dayOfMonth(c.date)}</strong>
-                {d.note}
+                {d.on ? <span className="strip-mark"><Check /></span> : d.note}
               </button>
             )
           })}
