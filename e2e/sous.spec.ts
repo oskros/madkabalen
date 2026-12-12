@@ -145,7 +145,7 @@ test('Spørg Sous on a recipe answers about it and blocks a second send while an
   const reply = (await lastAnswer(page).innerText()).trim()
   observe('recipe answer', [{ recipe, reply }])
   expect(reply.length).toBeGreaterThan(0)
-  await expect(sous(page).locator('.chat-budget')).toHaveText(/^\d+ % tilbage i dag$/)
+  await expect(sous(page).locator('.chat-budget')).toHaveText(/^Kvote i dag: \d+ % tilbage$/)
   await shot('recipe answer')
 })
 

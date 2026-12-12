@@ -526,6 +526,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
             }}
           >
             {voice.state.kind === 'recording' ? <Stop /> : <Mic />}
+            {voice.state.kind === 'idle' && <span className="chat-mic-label">Tal</span>}
           </button>
         )}
         {!listening && (
@@ -534,7 +535,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           </button>
         )}
       </form>
-      {left !== null && !spent && <p className="chat-budget">{left} % tilbage i dag</p>}
+      {left !== null && !spent && <p className="chat-budget">Kvote i dag: {left} % tilbage</p>}
     </section>
     </>
   )
