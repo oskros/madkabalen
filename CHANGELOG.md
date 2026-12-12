@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.19.0 - 2026-12-12
+
+Madkabalen har fået et roligere udseende, Redigér madplanen kan fortrydes, Ret vare er kortere, og Sous finder flere retter.
+
 ### Nyt
 - Fremgangsmåden har overskrifter, fx Ærtepesto, når opskriften har dem.
 - En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
@@ -55,7 +59,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sådan virker Madkabalen har sin titel i topbjælken.
 - I opsætningen står Næste samme sted på hvert trin.
 - Aftensmad står først under Madplan i Indstillinger.
-- Ret en vare har Annuller og Gem nederst.
 - Siden er lidt mørkere, så kortene står tydeligere.
 - Valgte knapper er mørkegrønne med lys kant i mørk tilstand.
 - Knapper, der ikke kan bruges endnu, har en tynd kant.
@@ -99,7 +102,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous kalder dagene I aften og I morgen, ligesom madplanen.
 - Fra fryseren i Har allerede viser altid dagen som tor 10.
 - Når Sous skifter en ret, ruller madplanen dagen frem over Sous og blinker den.
-- Mikrofonen i Sous har teksten Tal.
 - Sous viser dagens kvote som Kvote i dag: 90 % tilbage.
 - Tidligere og Slettede madplaner er foldbare rækker ligesom de spiste dage.
 - Opskriftskort har en større farvet flise for kategorien.
