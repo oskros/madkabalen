@@ -54,7 +54,8 @@ export function controls(page: Page): Promise<Control[]> {
 /**
  * Tap targets that are wholly on screen and not covered: the hit area is measured by probing elementFromPoint outwards from the
  * centre, so a pseudo-element or a wrapping label that widens the target counts. A control under a scrim is skipped, and so is one
- * partly under a fixed, sticky or floating layer (tab bar, sheet footer, dropdown) or partly scrolled out of its container: where it
+ * partly under a fixed, sticky or floating layer (tab bar, sheet footer, dropdown), partly scrolled out of its container, or whose hit
+ * area runs past the edge of the screen: where it
  * sits then depends on the scroll position, and the same control is measured on the screens that show it whole.
  */
 export function targets(page: Page): Promise<Target[]> {
@@ -111,6 +112,7 @@ export function targets(page: Page): Promise<Target[]> {
         let n = 0
         while (n < PROBE && owns(e, document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1)))) n++
         const [x, y] = [cx + dx * (n + 1), cy + dy * (n + 1)]
+        if (n < PROBE && (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight)) covered = true
         if (x > r.left && x < r.right && y > r.top && y < r.bottom && hiddenAt(e, x, y)) covered = true
         return n
       }

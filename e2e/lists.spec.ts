@@ -241,7 +241,9 @@ test('E9: row menu moves an item to another aisle and removes it', async ({ page
   const sheet = await openRowMenu(page, 'Bananer')
   await expect(sheet.getByText('Varegruppe')).toBeVisible()
   await shot('rækkemenu')
-  await sheet.getByRole('button', { name: 'Frost' }).click()
+  const picker = sheet.getByRole('button', { name: /^Varegruppe/ })
+  if (await picker.count()) await picker.click()
+  await sheet.getByRole('list', { name: 'Varegruppe' }).getByRole('button', { name: 'Frost' }).click()
   await expect(sheet).toBeHidden()
   const frost = page.locator('.section-card').filter({ has: page.getByRole('heading', { name: /^Frost/ }) })
   await expect(row(frost, 'bananer')).toBeVisible()
@@ -290,7 +292,9 @@ test('E9: tapping a typed item opens its editor: name, amount and note, with und
 
   const again = await openRowMenu(page, 'pålæg')
   await again.getByRole('textbox', { name: 'Navn' }).fill('ost')
-  await again.getByRole('button', { name: 'Annuller' }).click()
+  await expect(again.getByRole('button', { name: 'Annuller' })).toHaveCount(0)
+  await page.locator('.scrim').click({ position: { x: 20, y: 20 } })
+  await expect(again).toBeHidden()
   await expect(row(page, 'pålæg')).toBeVisible()
   await expect(row(page, 'pålæg')).not.toBeChecked()
 

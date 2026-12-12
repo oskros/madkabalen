@@ -1,5 +1,5 @@
 import { useId, useState, type ComponentType } from 'react'
-import { Bag, Check, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
+import { Bag, Check, Down, Garden, Gift, House, ListLines, Minus, Party, Pill, Plus, Right, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
   canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOptions, listGrouping, listKind, LIST_KINDS, movedCategory, partsText, rowTotal, zoneOf,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreOrder,
@@ -149,61 +149,65 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
   }
   const hint = [amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')
   const formId = useId()
+  const [picking, setPicking] = useState(false)
+  const groups = (
+    <ul className="group-list" aria-label="Varegruppe">
+      {groupChoices(grocery, order).map((g) => (
+        <li key={g.id}>
+          <button type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id}
+            onClick={() => (g.id === current.id ? (onEdit ? setPicking(false) : save()) : pickGroup(movedCategory(row.category, g, grocery)))}>
+            <span className="group-dot" aria-hidden />{g.label}{g.id === current.id && <Check />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
   return (
-    <Sheet onClose={onClose} title={onEdit ? undefined : row.name} label={row.name} className={onEdit ? 'row-edit' : undefined} closeX={!onEdit}
-      footer={onEdit && <>
-        <button type="button" className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" form={formId} disabled={!named || qty === undefined}>Gem</button>
-      </>}>
+    <Sheet onClose={onClose} title={onEdit ? 'Ret vare' : row.name} label={row.name} closeX={!onEdit}
+      action={onEdit && <button className="btn primary small" form={formId} disabled={!named || qty === undefined}>Gem</button>}>
       {onEdit ? (
-        <form id={formId} onSubmit={(e) => {
+        <form id={formId} className="row-form" onSubmit={(e) => {
           e.preventDefault()
           save()
         }}>
-          <input className="row-name-input" aria-label="Navn" placeholder="Navn" value={draft.name} maxLength={ITEM_NAME_MAX} autoCapitalize="none" autoComplete="off" enterKeyHint="done"
+          <input className="text-input row-name-input" aria-label="Navn" placeholder="Navn" value={draft.name} maxLength={ITEM_NAME_MAX} autoCapitalize="none" autoComplete="off" enterKeyHint="done"
             onChange={(e) => set({ name: e.target.value })} />
           {amounts && (
             <div className="row-amount">
-              <div className="field">
-                <span className="field-label" id="row-qty-label">Mængde</span>
-                <div className="qty-step">
-                  <button type="button" className="icon-btn" aria-label="Mindre" disabled={qty === null} onClick={() => set({ qty: stepQty(draft.qty, -1) })}>−</button>
-                  <input className="text-input" aria-labelledby="row-qty-label" inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={8}
-                    placeholder={before.fixedAmount ?? undefined} aria-invalid={qty === undefined} value={draft.qty} onChange={(e) => set({ qty: e.target.value })} />
-                  <button type="button" className="icon-btn" aria-label="Mere" onClick={() => set({ qty: stepQty(draft.qty, 1) })}>+</button>
-                </div>
-              </div>
-              <label className="field">
-                <span className="field-label">Enhed</span>
-                <select className="text-input" value={draft.unit} onChange={(e) => set({ unit: e.target.value })}>
-                  <option value="">Ingen</option>
-                  {unitChoices(before.unit).map((u) => <option key={u} value={u}>{u}</option>)}
-                </select>
-              </label>
+              <input className="text-input row-qty-input" aria-label="Mængde" placeholder={before.fixedAmount ?? 'Mængde'} inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={8}
+                aria-invalid={qty === undefined} value={draft.qty} onChange={(e) => set({ qty: e.target.value })} />
+              <select className={draft.unit ? 'text-input' : 'text-input unset'} aria-label="Enhed" value={draft.unit} onChange={(e) => set({ unit: e.target.value })}>
+                <option value="">Enhed</option>
+                {unitChoices(before.unit).map((u) => <option key={u} value={u}>{u}</option>)}
+              </select>
+              <button type="button" className="field-btn" aria-label="Mindre" disabled={qty === null} onClick={() => set({ qty: stepQty(draft.qty, -1) })}><Minus /></button>
+              <button type="button" className="field-btn" aria-label="Mere" onClick={() => set({ qty: stepQty(draft.qty, 1) })}><Plus /></button>
             </div>
           )}
-          <input className="text-input row-note" aria-label="Note" placeholder="Note" value={draft.note} maxLength={NOTE_MAX} autoComplete="off" enterKeyHint="done"
+          <input className="text-input" aria-label="Note" placeholder="Note" value={draft.note} maxLength={NOTE_MAX} autoComplete="off" enterKeyHint="done"
             onChange={(e) => set({ note: e.target.value })} />
         </form>
       ) : (
         hint && <p className="hint">{hint}</p>
       )}
-      {aisles && (
-        <div className="field">
-          <span className="field-label" id="row-group-label">Varegruppe</span>
-          <div className="group-pick" role="group" aria-labelledby="row-group-label">
-            {groupChoices(grocery, order).map((g) => (
-              <button key={g.id} type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id}
-                onClick={() => (g.id === current.id ? save() : pickGroup(movedCategory(row.category, g, grocery)))}>
-                {g.id === current.id ? <Check /> : <span className="group-dot" aria-hidden />}{g.label}
-              </button>
-            ))}
-          </div>
+      {aisles && (onEdit ? (
+        <div className="row-group">
+          <button type="button" className={`text-input group-current${current.tone ? ` tone-${current.tone}` : ''}`} aria-expanded={picking} onClick={() => setPicking((p) => !p)}>
+            <span className="group-current-label">Varegruppe</span>
+            <span className="group-dot" aria-hidden />{current.label}
+            {picking ? <Down /> : <Right />}
+          </button>
+          {picking && groups}
         </div>
-      )}
-      <div className="actions sheet-actions">
-        {onSplit && <button className="btn" onClick={onSplit}>Del op</button>}
-        <button className="btn danger" onClick={onRemove}>Fjern fra listen</button>
+      ) : (
+        <div className="field">
+          <span className="field-label">Varegruppe</span>
+          {groups}
+        </div>
+      ))}
+      <div className="row-more">
+        {onSplit && <button type="button" className="link-btn with-icon" onClick={onSplit}>Del op</button>}
+        <button type="button" className="link-btn with-icon danger" onClick={onRemove}><Trash />Fjern fra listen</button>
       </div>
     </Sheet>
   )

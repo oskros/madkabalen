@@ -11,6 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Fra fryseren står som knap ved Redigér madplanen i stedet for øverst på madplanen.
+- Ret vare er kortere: navn, mængde, enhed og note i lige felter, Varegruppe som én linje og Gem øverst.
 - Aftenens middag står i et hvidt kort med grøn kant og gul I aften.
 - Maks tid for en aften ændres under Tid pr. aften i Konfigurér madplan, ikke i opskriften.
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.

@@ -55,10 +55,10 @@ export function BackCloses({ onClose }: { onClose: () => void }) {
 
 const SIZES = { s: 'sheet-s', l: 'sheet-l', xl: 'sheet-xl' }
 
-/** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). */
-export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer, closeX = true }: {
+/** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). An edit sheet may instead put its one action, such as Gem, in the top bar (`action`), where it stays in reach above the keyboard. */
+export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer, closeX = true, action }: {
   onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string; style?: CSSProperties
-  size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode; closeX?: boolean
+  size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode; closeX?: boolean; action?: ReactNode
 }) {
   useBackCloses(onClose)
   const titleId = useId()
@@ -90,6 +90,7 @@ export function Sheet({ onClose, title, label, children, className, style, size,
           <div className={title ? 'sheet-top' : 'sheet-top bare'}>
             <div className="sheet-grip" />
             {title && <h2 id={titleId} className="sheet-title">{title}</h2>}
+            {action && <div className="sheet-action">{action}</div>}
             {closeX && <button type="button" className="icon-btn sheet-x" aria-label="Luk" onClick={onClose}><Close /></button>}
           </div>
           {children}

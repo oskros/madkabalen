@@ -220,6 +220,41 @@ export const EXTRA: Screen[] = [
     },
   },
   {
+    name: 'lister-row-keyboard', hash: '#lister/l-indkob',
+    act: async ({ page }) => {
+      await page.evaluate(() => {
+        const real = window.visualViewport!
+        const target = new EventTarget()
+        let kb = 0
+        const fake = {
+          get height() { return window.innerHeight - kb }, get width() { return real.width }, offsetTop: 0, offsetLeft: 0,
+          get pageTop() { return window.scrollY }, pageLeft: 0, scale: 1,
+          addEventListener: target.addEventListener.bind(target), removeEventListener: target.removeEventListener.bind(target), dispatchEvent: target.dispatchEvent.bind(target),
+        }
+        Object.defineProperty(window, 'visualViewport', { get: () => fake })
+        Object.assign(window, { captureKeyboard: (h: number) => { kb = h; target.dispatchEvent(new Event('resize')) } })
+      })
+      await page.getByText('Havregryn', { exact: true }).first().click()
+      await expect(dialog(page)).toBeVisible()
+      await dialog(page).getByRole('textbox', { name: 'Navn' }).focus()
+      await page.evaluate(() => {
+        (window as unknown as { captureKeyboard: (h: number) => void }).captureKeyboard(364)
+        const pad = document.createElement('div')
+        pad.textContent = 'tastatur'
+        Object.assign(pad.style, { position: 'fixed', left: '0', right: '0', bottom: '0', height: '364px', zIndex: '99', display: 'grid', placeItems: 'center', background: '#3a3f3c', color: '#c8cdca', font: '600 18px system-ui' })
+        document.body.append(pad)
+      })
+    },
+  },
+  {
+    name: 'lister-row-group', hash: '#lister/l-indkob',
+    act: async ({ page }) => {
+      await page.getByText('Havregryn', { exact: true }).first().click()
+      await dialog(page).getByRole('button', { name: /Varegruppe/ }).click()
+      await expect(dialog(page).getByRole('list', { name: 'Varegruppe' })).toBeVisible()
+    },
+  },
+  {
     name: 'lister-new', hash: '#lister/alle',
     act: async ({ page }) => {
       await page.getByRole('button', { name: 'Ny liste' }).click()
@@ -407,6 +442,8 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'have-review': { tab: 'lister', about: 'Har allerede review, first stage (Fra fryseren): tap what the family already has' },
   'lister-add': { tab: 'lister', about: 'Add items: full-screen add sheet on phone, inline field on desktop' },
   'lister-row-menu': { tab: 'lister', about: 'Row menu for an item: name, amount, unit, note, Varegruppe, Fjern' },
+  'lister-row-keyboard': { tab: 'lister', about: 'Row menu with the name field focused and the keyboard open (simulated, 364 px)' },
+  'lister-row-group': { tab: 'lister', about: 'Row menu with the Varegruppe picker open' },
   'lister-new': { tab: 'lister', about: 'Ny liste sheet: name, who can see it, type (grouping is set later in Ret listen, see lister-edit)' },
   'lister-edit': { tab: 'lister', about: 'Ret listen sheet for Indkøb' },
   'lister-notifications': { tab: 'lister', about: 'Bell opened on the Lister tab' },

@@ -147,16 +147,16 @@ describe('RowSheet editor', () => {
   const render = (row: ReturnType<typeof rowOf>, onEdit?: () => void, amounts = true) => renderToStaticMarkup(
     <RowSheet row={row} aisles={false} grocery order={{}} amounts={amounts} label={() => ''} onClose={() => {}} onCategory={() => {}} onRemove={() => {}} onEdit={onEdit} />,
   )
-  it('shows name, Mængde, Enhed and note for a typed line, with Annuller and Gem, without focus on open', () => {
+  it('shows name, Mængde, Enhed and note for a typed line, with one Gem in the top bar, without focus on open', () => {
     const html = render(rowOf(typed({ qty: 2, unit: 'pose', note: 'store' })), () => {})
-    expect(html).toMatch(/<input class="row-name-input" aria-label="Navn"[^>]*value="pålæg"/)
-    expect(html).toContain('>Mængde<')
-    expect(html).toMatch(/aria-labelledby="row-qty-label"[^>]*value="2"/)
-    expect(html).toContain('>Enhed<')
+    expect(html).toMatch(/<input class="text-input row-name-input" aria-label="Navn"[^>]*value="pålæg"/)
+    expect(html).toMatch(/aria-label="Mængde"[^>]*value="2"/)
+    expect(html).toMatch(/<select class="text-input" aria-label="Enhed"/)
+    expect(render(rowOf(typed()), () => {})).toMatch(/<select class="text-input unset" aria-label="Enhed"/)
     expect(html).toMatch(/<option value="pose" selected="">pose<\/option>/)
     expect(html).toMatch(/aria-label="Note" placeholder="Note"[^>]*value="store"/)
-    expect(html).toContain('>Gem</button>')
-    expect(html).toContain('>Annuller</button>')
+    expect(html).toMatch(/class="sheet-action"><button class="btn primary small"[^>]*>Gem<\/button>/)
+    expect(html).not.toContain('Annuller')
     expect(html).not.toContain('autofocus')
   })
   it('leaves out the amount when the list hides amounts', () => {
