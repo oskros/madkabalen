@@ -9,7 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
 
 ### Ændret
-- Aftenens middag har en lysegul top og gylden kant, i mørk tilstand en grøn kant.
+- Aftenens middag står i et hvidt kort med grøn kant og gul I aften.
 - Maks tid for en aften ændres under Tid pr. aften i Konfigurér madplan, ikke i opskriften.
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.
 - Mørk tilstand har tydelige kort og en dæmpet rødbede.
