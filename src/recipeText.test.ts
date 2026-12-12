@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ahead, displayName, host, minutes, minutesText, prePrepText, startWhen, timeText } from './recipeText'
+import { ahead, cardTime, displayName, host, minutes, minutesText, prePrepText, startWhen, timeText } from './recipeText'
 import type { Recipe } from './types'
 
 describe('recipe text', () => {
@@ -44,6 +44,10 @@ describe('recipe text', () => {
     expect(minutes({ active_minutes: 20, passive_minutes: 42 })).toBe('65 min')
     expect(minutes({ active_minutes: 20, passive_minutes: null })).toBe('20 min')
     expect(minutes({ active_minutes: 0, passive_minutes: 40 })).toBeNull()
+    expect(minutes({ active_minutes: 20, passive_minutes: 2160 })).toBe('20 min, skal trække')
+    expect(minutes({ active_minutes: 20, passive_minutes: 715 })).toBe('735 min')
+    expect(cardTime(undefined, 2180)).toBe('2180 min')
+    expect(cardTime(20, 2180)).toBe('20 min, skal trække')
   })
 })
 

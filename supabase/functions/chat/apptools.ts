@@ -14,7 +14,9 @@ import { today as todayOf } from '../_shared/dates.ts'
 import { listKeyOf } from '../_shared/listKey.ts'
 import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, sideFits, type Diet } from '../_shared/diet.ts'
 
-type Res = { data: unknown; error: { message: string } | null }
+type Res = { data: unknown; error: { message: string; code?: string } | null }
+
+const dbError = (error: { message: string; code?: string }) => Object.assign(new Error(error.message), { code: error.code })
 type Query = PromiseLike<Res> & Record<string, (...args: unknown[]) => Query>
 export type Db = { from(table: string): Query; rpc(fn: string, args?: Record<string, unknown>): PromiseLike<Res> }
 
@@ -38,7 +40,7 @@ export const APP_TOOLS = [
       properties: {
         query: { type: 'string', description: 'Ét ord eller en kort frase i navn eller tags, fx "laks", "wok", "lasagne". Udelad hvis kun ingredienser, tid eller kost betyder noget.' },
         ingredients: { type: 'array', items: { type: 'string' }, description: 'Højst 4 ingrediensnavne, som alle skal indgå, fx ["kylling", "kokosmælk"].' },
-        meal_type: { type: 'string', enum: MEAL_TYPES, description: `${Object.entries(MEAL_TYPE_WORD).map(([k, v]) => `${k} = ${v}`).join(', ')}. Standard: main` },
+        meal_type: { type: 'string', enum: MEAL_TYPES, description: `${Object.entries(MEAL_TYPE_WORD).map(([k, v]) => `${k} = ${v}`).join(', ')}. Udelad for alle typer.` },
         max_minutes: { type: 'integer', description: 'Højeste samlede tid i minutter, uden forberedelse dagen før' },
         vegetarian: { type: 'boolean' },
         vegan: { type: 'boolean' },
@@ -199,7 +201,7 @@ export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, r
   const fit = rows.filter((r) => sideFits(dishDiet(main), rowDiet(r), diet))
   if (!fit.length) return fit
   const { data, error } = await db.rpc('recipe_cards', { p_ids: fit.map((r) => r.id) })
-  if (error) throw new Error(error.message)
+  if (error) throw dbError(error)
   const pairing = new Map(((data ?? []) as RecipeRow[]).map((c) => [c.id, c.pairing ?? null]))
   return fit.filter((r) => suits(main, { pairing: pairing.get(r.id) ?? null, meal_type: r.meal_type }, kind))
 }
@@ -208,10 +210,15 @@ export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, r
 export function hiddenLoader(db: Db): () => Promise<Set<string>> {
   let hidden: Promise<Set<string>> | null = null
   return () => {
-    hidden ??= Promise.resolve(db.from('household_hidden_recipes').select('recipe_id')).then(({ data, error }) => {
-      if (error) throw new Error(error.message)
-      return new Set(((data ?? []) as { recipe_id: string }[]).map((r) => r.recipe_id))
-    })
+    if (!hidden) {
+      hidden = Promise.resolve(db.from('household_hidden_recipes').select('recipe_id')).then(({ data, error }) => {
+        if (error) throw dbError(error)
+        return new Set(((data ?? []) as { recipe_id: string }[]).map((r) => r.recipe_id))
+      })
+      hidden.catch(() => {
+        hidden = null
+      })
+    }
     return hidden
   }
 }
@@ -237,11 +244,11 @@ export function appTools(env: AppEnv) {
   const { db } = env
   const extras: Extra[] = []
   let readPrivate = false
-  type Known = { name: string; minutes: number | null; host: string | null; part: Part | null }
+  type Known = { name: string; minutes: number | null; active: number | null; host: string | null; part: Part | null }
   const known = new Map<string, Known>()
   const lookup = (id: string): Known | undefined => {
     const f = env.found.get(id)
-    return known.get(id) ?? (f ? { name: f.dish.name, minutes: f.dish.total ?? f.dish.minutes, host: f.dish.host, part: f.part } : undefined)
+    return known.get(id) ?? (f ? { name: f.dish.name, minutes: f.dish.total ?? f.dish.minutes, active: f.dish.minutes, host: f.dish.host, part: f.part } : undefined)
   }
   const now = env.now ?? (() => new Date().toISOString())
   const remember = (r: Known & { id: string }, dish?: Dish) => {
@@ -251,14 +258,14 @@ export function appTools(env: AppEnv) {
 
   const must = async <T>(q: PromiseLike<Res>): Promise<T> => {
     const { data, error } = await q
-    if (error) throw new Error(error.message)
+    if (error) throw dbError(error)
     return data as T
   }
 
   const findRecipes = async (input: Record<string, unknown>): Promise<string> => {
     const query = typeof input.query === 'string' && input.query.trim().length >= WORD_MIN ? input.query.trim().toLowerCase().slice(0, WORD_MAX) : null
     const ingredients = cleanWords(input.ingredients, 4)
-    const mealType = MEAL_TYPES.includes(input.meal_type as string) ? (input.meal_type as string) : 'main'
+    const mealType = MEAL_TYPES.includes(input.meal_type as string) ? (input.meal_type as string) : null
     const pairs: Pairs | null = mealType === 'side' || mealType === 'condiment' ? mealType : null
     const main = pairs && typeof input.date === 'string' ? env.mainOn?.(input.date) ?? null : null
     const maxMinutes = cleanMaxMinutes(input.max_minutes) ?? (main && pairs === 'side' ? SIDE_MAX_MINUTES : null)
@@ -277,10 +284,11 @@ export function appTools(env: AppEnv) {
     const diet = main ? env.dietOn?.(input.date as string) : undefined
     const hits = (await pairedWith(db, main, kept, pairs ?? 'side', diet)).slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
-    const part: Part | null = mealType === 'main' || mealType === 'side' ? mealType : null
     return hits.map((r) => {
       const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && Boolean(r.is_pescetarian) }
-      remember({ id: r.id, name: r.name, minutes: dish.total ?? null, host: dish.host, part }, dish)
+      const type = mealType ?? r.meal_type
+      const part: Part | null = type === 'main' || type === 'side' ? type : null
+      remember({ id: r.id, name: r.name, minutes: dish.total ?? null, active: dish.minutes, host: dish.host, part }, dish)
       return recipeLine(dish, MEAL_TYPE_WORD[r.meal_type ?? ''] ?? '-')
     }).join('\n')
   }
@@ -304,7 +312,7 @@ export function appTools(env: AppEnv) {
       }
       if (shown.has(id) || shown.size >= MAX_CARDS) continue
       shown.add(id)
-      extras.push({ kind: 'recipe', id, name: r.name, minutes: r.minutes, host: r.host, ...(r.part ? { part: r.part } : {}) })
+      extras.push({ kind: 'recipe', id, name: r.name, minutes: r.minutes, ...(r.active && r.minutes && r.minutes > r.active ? { active: r.active } : {}), host: r.host, ...(r.part ? { part: r.part } : {}) })
     }
     const notes = [
       ...(skipped.length ? [`Familien har skjult disse eller slået kilden fra, så de er ikke vist: ${skipped.join(', ')}.`] : []),
@@ -333,7 +341,7 @@ export function appTools(env: AppEnv) {
     if (!lookup(id) && await showable(id)) {
       const part: Part | null = r.meal_type === 'main' || r.meal_type === 'side' ? r.meal_type : null
       const active = (r.prep_minutes ?? 0) + (r.cook_minutes ?? 0)
-      known.set(id, { name: r.name, minutes: active ? active + (r.passive_minutes ?? 0) : null, host: hostOf(r.source_url), part })
+      known.set(id, { name: r.name, minutes: active ? active + (r.passive_minutes ?? 0) : null, active: active || null, host: hostOf(r.source_url), part })
     }
     return { text: recipeText(r), error: false }
   }

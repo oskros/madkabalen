@@ -25,8 +25,16 @@ export const minutesText = (m: number | null | undefined) => (m ? `${roundMinute
 /** Time from starting to cook until dinner is on the table; pre-prep the day before is not part of it. */
 export const totalMinutes = (r: Pick<Recipe, 'active_minutes' | 'passive_minutes'>) => r.active_minutes + (r.passive_minutes ?? 0)
 
+/** Marinating or curing for half a day or more is not time spent on the evening, so cards show the work plus that it must rest. */
+export const STEEP_MINUTES = 720
+
+export function cardTime(active: number | null | undefined, total: number | null | undefined) {
+  if (!active) return minutesText(total)
+  return total && total - active >= STEEP_MINUTES ? `${minutesText(active)}, skal trække` : minutesText(total ?? active)
+}
+
 export function minutes(r: Pick<Recipe, 'active_minutes' | 'passive_minutes'>) {
-  return r.active_minutes ? minutesText(totalMinutes(r)) : null
+  return r.active_minutes ? cardTime(r.active_minutes, totalMinutes(r)) : null
 }
 
 export function timeText(r: Recipe) {

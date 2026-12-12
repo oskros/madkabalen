@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Nyt
 - Fremgangsmåden har overskrifter, fx Ærtepesto, når opskriften har dem.
 - En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
+- Sous finder også smørrebrød og forretter, fx sild til påskefrokost.
 
 ### Ændret
 - Fra fryseren står som knap ved Redigér madplanen i stedet for øverst på madplanen.
@@ -131,6 +132,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Familiens navn har også Næste nederst, og feltet hedder Navn.
 
 ### Rettet
+- Sous prøver en langsom søgning igen og nævner ikke fejlen.
+- Opskrifter, der skal trække længe, viser arbejdstid og skal trække.
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
 - Opsætningen kommer ikke igen, hvis appen genindlæses lige efter.
 - Slet madplanen nævner kun indkøb, når madplanen er gemt.
