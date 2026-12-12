@@ -353,3 +353,6 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
   .day.gap .gap-text { padding: 0 14px; text-align: left; }
   .day.gap .gap-tools { flex-direction: row; margin: 4px 0 0 6px; }
 }
+
+.all-plans { gap: 2px; }
+.all-plans svg { width: 16px; height: 16px; }

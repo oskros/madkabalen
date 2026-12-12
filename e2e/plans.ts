@@ -184,9 +184,11 @@ export type NewPlan = {
 
 export const createSheet = (page: Page) => page.getByRole('dialog', { name: 'Ny madplan' })
 
+export const toOverview = (page: Page) => page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true }).or(page.getByRole('link', { name: 'Alle madplaner', exact: true }))
+
 export async function openCreate(page: Page): Promise<Locator> {
   const button = page.getByRole('button', { name: /^Ny madplan( fra .+)?$/ })
-  const overview = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
+  const overview = toOverview(page)
   await expect(button.or(overview).first()).toBeVisible({ timeout: 15_000 })
   if (!(await button.first().isVisible())) await overview.click()
   await button.first().click()

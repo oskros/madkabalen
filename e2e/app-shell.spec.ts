@@ -2,7 +2,7 @@ import type { BrowserContext, Locator, Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { wipe } from './accounts'
 import { observe } from './observe'
-import { createSheet, PLAN_HEADING } from './plans'
+import { createSheet, PLAN_HEADING, toOverview } from './plans'
 import { settingsSection } from './recipeFlow'
 
 test.beforeAll(wipe)
@@ -119,7 +119,7 @@ test('each tab reopens its last page and tapping the open tab goes to its overvi
 test('tapping the open tab on a plan or a settings page goes to the overview', async ({ page, openApp, shot }, info) => {
   await openApp()
   await tab(page, 'Madplan').click()
-  const back = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
+  const back = toOverview(page)
   const create = page.getByRole('button', { name: /^Ny madplan/ }).first()
   await expect(back.or(create).first()).toBeVisible({ timeout: 15_000 })
   if (!(await back.isVisible())) {
@@ -259,7 +259,7 @@ test('keyboard alone moves between tabs and closes sheets with Escape', async ({
   await tabUntilFocused(page, tab(page, 'Madplan'))
   await page.keyboard.press('Enter')
   await expect(heading(page, PLAN_HEADING)).toBeVisible()
-  const overview = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
+  const overview = toOverview(page)
   if (await overview.isVisible()) {
     await tabUntilFocused(page, overview)
     await page.keyboard.press('Enter')
@@ -385,7 +385,7 @@ test('a walk through every tab, sheet and Sous logs no console errors', async ({
 
 test('Sous stays open when Madplan opens its plan after Sous was asked', async ({ page, openApp, shot }) => {
   await openApp()
-  const back = page.getByRole('button', { name: 'Tilbage til Madplaner', exact: true })
+  const back = toOverview(page)
   const create = page.getByRole('button', { name: /^Ny madplan/ }).first()
   await expect(back.or(create).first()).toBeVisible({ timeout: 15_000 })
   if (!(await back.isVisible())) {
