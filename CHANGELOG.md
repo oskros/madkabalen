@@ -86,6 +86,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Påmindelser i opsætningen har Slå påmindelser til og Spring over nederst.
 - Påmindelser viser, hvornår hver påmindelse kommer.
 - Indstillinger skriver Spiser alt og Slået fra i stedet for Alt og Blokeret i browseren.
+- Madplan viser den aktuelle madplan uden tilbagepil og med Alle madplaner under titlen.
+- En tom Madplan hedder Madplaner.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
@@ -107,6 +109,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediensfeltet i Ny madplan skjules ikke længere under topbjælken.
 - Et vindue, der spørger før sletning, dækker nu vinduet bagved.
 - Beskeden fra Byt dækker ikke længere Gem og forsvinder, når du vælger noget andet.
+- En madplan, der ikke findes, viser kun knappen Til Madplaner.
 
 ## 0.18.0 - 2026-12-11
 

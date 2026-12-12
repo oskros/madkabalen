@@ -19,6 +19,7 @@
   background: var(--bar); color: var(--hero-ink);
 }
 .setup-start .setup-band { padding-top: 26px; }
+@media (max-width: 599px) { .setup-start .setup-band { display: grid; align-content: end; min-height: 30dvh; } }
 
 .setup-head { display: grid; gap: 14px; }
 .setup-top { display: flex; align-items: center; gap: 12px; min-height: 40px; margin-top: 2px; }

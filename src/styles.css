@@ -391,9 +391,9 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 /* plan tools */
 .plan-tools { margin-top: 14px; }
 .plan-settings { display: block; }
-.draft-tools { display: flex; align-items: center; gap: 8px; max-width: 46rem; }
-.draft-tools .plan-settings { flex: 1; min-width: 0; }
-.shuffle-all { flex: none; }
+.draft-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 46rem; }
+.draft-tools .plan-settings { flex: 1 1 20rem; min-width: 0; }
+.shuffle-all { flex: none; margin-left: auto; }
 .source { color: var(--muted); }
 
 /* notifications */

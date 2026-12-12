@@ -84,7 +84,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const view = planView(open, param, loaded, today, askedPast)
   const shown = view.kind === 'plan' ? view.plan : null
   const closed = shown ? isClosed(shown, today) : false
-  const { markFromOverview, goBack } = useOverviewBack(OVERVIEW_HASH, view.kind === 'overview')
+  const { markFromOverview, cameFromOverview, goBack } = useOverviewBack(OVERVIEW_HASH, view.kind === 'overview')
   const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
   useEffect(() => {
     if (!redirect) return
@@ -94,7 +94,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       return
     }
     history.replaceState(null, '', OVERVIEW_HASH)
-    markFromOverview()
     location.hash = planHash(redirect)
   }, [redirect])
   const [opening, setOpening] = useState<{ date: string; existing: Set<string | null> } | null>(null)
@@ -108,7 +107,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       location.hash = planHash(created.id)
     } else if (param === undefined) {
       history.replaceState(null, '', OVERVIEW_HASH)
-      markFromOverview()
       location.hash = planHash(created.id)
     } else {
       location.replace(planHash(created.id))
@@ -280,23 +278,26 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
 
   return (
     <>
-      {(view.kind === 'plan' && view.back) || view.kind === 'missing' || stage ? (
+      {(view.kind === 'plan' && view.back && cameFromOverview()) || stage ? (
         <PageHeader
           className="madplan-head"
           compact
           truncate
           back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
-          title={shown && !stage ? rangeLabel(firstDate(shown), lastDate(shown)) : stage ? 'Ny madplan' : 'Madplan'}
+          title={shown && !stage ? rangeLabel(firstDate(shown), lastDate(shown)) : 'Ny madplan'}
           trail={shown && !stage && !closed && <PlanStatus ready={isReady(shown)} just={saved === shown.id} />}
         />
       ) : (
         <PageHeader
-          title={view.kind === 'overview' ? 'Madplaner' : 'Madplan'}
+          title={shown ? rangeLabel(firstDate(shown), lastDate(shown)) : view.kind === 'missing' ? 'Madplan' : 'Madplaner'}
           className="madplan-head"
+          truncate={Boolean(shown)}
           trail={shown && !closed && <PlanStatus ready={isReady(shown)} just={saved === shown.id} />}
+          sub={shown && <a className="link-btn all-plans" href={OVERVIEW_HASH}>Alle madplaner<Right /></a>}
         />
       )}
 
+      <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
       {error && <p className="error">{error}</p>}
       {stage ? <Making stage={stage} /> : <>
       {view.kind === 'loading' && (
@@ -531,7 +532,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       })()}
       {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
       {deleted && !refusal && <Toast className="plan-deleted" text="Madplanen er slettet." onAction={() => restore(deleted)} />}
-      <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
       {picking !== null && (() => {
         const { day, part } = picking
         const hit = find(day)

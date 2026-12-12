@@ -9,6 +9,7 @@ export function useOverviewBack(overviewHash: string, onOverview: boolean) {
     markFromOverview: () => {
       fromOverview.current = true
     },
+    cameFromOverview: () => fromOverview.current,
     goBack: () => {
       if (fromOverview.current) history.back()
       else location.replace(overviewHash)
