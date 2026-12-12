@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
-import { DISHES, dish, goTab, listLines, makeReadyPlan, planDates, reviewItems, row, stageItems, settle, shortDay, weekday, synced, rowLine } from './listFlow'
+import { DISHES, dish, goTab, listLines, makeReadyPlan, planDates, reviewItems, row, stageItems, settle, shortDay, synced, rowLine } from './listFlow'
 import { observe } from './observe'
 import { noonToday } from './plans'
 
@@ -92,8 +92,8 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   all.push(...freezer)
   expect(freezer.map((i) => i.name)).toEqual(['hakket oksekød', 'laks'])
   expect(freezer.every((i) => !i.had)).toBe(true)
-  await expect(item(page, 'hakket oksekød')).toContainText(`450 g · ${weekday(dates[0])}`)
-  await expect(item(page, 'laks')).toContainText(`300 g · ${weekday(dates[2])}`)
+  await expect(item(page, 'hakket oksekød')).toContainText(`450 g · ${shortDay(dates[0])}`)
+  await expect(item(page, 'laks')).toContainText(`300 g · ${shortDay(dates[2])}`)
   await expect(progress(page)).toHaveText('0 af 2 har I')
   await expect(toListCount(page), 'the footer starts at the banner count').toHaveText(`${pending} på listen`)
   await expect(page.getByText('Tryk på det, I har. Kød og fisk huskes at tø op.')).toBeVisible()

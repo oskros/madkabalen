@@ -3,7 +3,7 @@ import { signIn } from './accounts'
 import { ORIGIN, type TestUser } from './env'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { findSelf, openCards, openCreate } from './plans'
+import { findSelf, openCards, openCreate, removeSides } from './plans'
 
 export async function farExpirySession(user: TestUser) {
   const { storage } = await signIn(user)
@@ -169,12 +169,7 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[]) {
     await page.getByRole('button', { name: /^Brug til / }).click()
     await expect(page.getByRole('button', { name: dishes[i], exact: true })).toBeVisible({ timeout: 15_000 })
   }
-  const sides = page.getByRole('button', { name: /^Fjern tilbehør/ })
-  while (await sides.count()) {
-    const before = await sides.count()
-    await sides.first().click()
-    await expect(sides).toHaveCount(before - 1)
-  }
+  await removeSides(page)
   const dates = await page.locator('li.day[data-date]').evaluateAll((els) => els.map((e) => e.getAttribute('data-date')!))
   await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeVisible()

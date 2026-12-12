@@ -364,6 +364,6 @@ test('E4: Ret listen renames, regroups and deletes; Indkøb keeps its type and s
   await page.getByRole('button', { name: 'Ret Sommerhus' }).click()
   await sheet.getByRole('button', { name: 'Slet listen' }).click()
   await shot('slet bekræft')
-  await sheet.getByRole('button', { name: 'Slet Sommerhus' }).click()
+  await page.getByRole('dialog', { name: 'Slet Sommerhus?' }).getByRole('button', { name: 'Slet Sommerhus' }).click()
   await expect(page.getByRole('button', { name: 'Ret Sommerhus' })).toHaveCount(0)
 })

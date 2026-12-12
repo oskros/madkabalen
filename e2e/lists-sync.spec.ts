@@ -48,15 +48,15 @@ test('E14/E13: adds, checks and removals reach the other member within seconds, 
   await addOne(page, 'kaffe')
   await expect(row(page, 'kaffe')).toBeVisible()
   await expect(row(second, 'kaffe')).toBeVisible(LIVE)
-  const avatar = second.locator('li.item-row', { has: row(second, 'kaffe') }).locator('.row-avatar')
+  const avatar = rowLine(second, 'kaffe').locator('.row-avatar')
   const addedBy = (await avatar.getAttribute('aria-label'))?.trim() ?? ''
   expect(addedBy, 'e2e-2 sees who added it').toMatch(/^Tilføjet af /)
   expect(addedBy).not.toMatch(/af (dig|en anden)$/)
   const name = addedBy.replace(/^Tilføjet af /, '')
   await expect(avatar, 'the badge arrives with the full name').toHaveText(name, { ignoreCase: true })
   await expect(avatar, 'then folds to the initial').toHaveText(name.charAt(0).toLocaleUpperCase('da-DK'))
-  await expect(page.locator('li.item-row', { has: row(page, 'kaffe') }).locator('.row-avatar')).toHaveCount(0)
-  await expect(page.locator('li.item-row', { has: row(page, 'kaffe') }).locator('.row-hint')).toHaveCount(0)
+  await expect(rowLine(page, 'kaffe').locator('.row-avatar')).toHaveCount(0)
+  await expect(rowLine(page, 'kaffe').locator('.row-hint')).toHaveCount(0)
   await shot('kaffe tilføjet')
   await shotSecond('kaffe ses live')
 
@@ -136,7 +136,7 @@ test('E16: the other member deleting an open list shows "Listen findes ikke læn
   await expect(edit.getByText('kun ejeren kan ændre det')).toBeVisible()
   await expect(edit.getByRole('group', { name: 'Hvem kan se listen' })).toHaveCount(0)
   await edit.getByRole('button', { name: 'Slet listen' }).click()
-  await edit.getByRole('button', { name: 'Slet Nytårsfest' }).click()
+  await second.getByRole('dialog', { name: 'Slet Nytårsfest?' }).getByRole('button', { name: 'Slet Nytårsfest' }).click()
   await expect(second.getByRole('button', { name: 'Ret Nytårsfest' })).toHaveCount(0)
   await synced(second)
 
