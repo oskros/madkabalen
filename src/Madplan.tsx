@@ -256,18 +256,18 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   return (
     <>
       <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
-      {(view.kind === 'plan' && view.back) || stage ? (
+      {(view.kind === 'plan' && view.back) || view.kind === 'missing' || stage ? (
         <PageHeader
           className="madplan-head"
           compact
           truncate
           back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
-          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : 'Ny madplan'}
+          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : stage ? 'Ny madplan' : 'Madplan'}
           trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}
         />
       ) : (
         <PageHeader
-          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : stage ? 'Ny madplan' : view.kind === 'missing' ? 'Madplan' : 'Madplaner'}
+          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : 'Madplaner'}
           className="madplan-head"
           truncate={Boolean(titled)}
           trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}

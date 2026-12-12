@@ -107,7 +107,7 @@ export async function readSheet(s: Locator): Promise<SheetInfo> {
     const active = /(\d+) min arbejdstid/.exec(meta)
     const total = /(\d+) min i alt/.exec(meta)
     return {
-      name: root.querySelector('.sheet-title')?.textContent ?? '',
+      name: root.querySelector('.sheet-head h2')?.textContent ?? '',
       meta,
       active: active ? Number(active[1]) : null,
       total: total ? Number(total[1]) : active ? Number(active[1]) : null,

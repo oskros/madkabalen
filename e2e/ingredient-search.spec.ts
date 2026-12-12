@@ -63,7 +63,12 @@ test('the ingredient dropdown fills the sheet down to the footer above the keybo
   const field = sheet.locator('.add-field')
   const drop = sheet.locator('.add-drop')
   const foot = sheet.locator('.sheet-footer')
-  await expect.poll(async () => Math.round((await field.boundingBox())!.y - (await box.boundingBox())!.y), { message: 'the field scrolls to the top of the sheet' }).toBeLessThan(16)
+  const belowHead = () => box.evaluate((el) => {
+    const head = el.firstElementChild
+    const pinned = head instanceof HTMLElement && getComputedStyle(head).position === 'sticky'
+    return Math.max(el.getBoundingClientRect().top, pinned ? head.getBoundingClientRect().bottom : 0)
+  })
+  await expect.poll(async () => Math.round((await field.boundingBox())!.y - (await belowHead())), { message: 'the field scrolls up to just under the sheet head' }).toBeLessThan(16)
   await page.waitForTimeout(300)
   await shot('dropdown med tastatur')
 

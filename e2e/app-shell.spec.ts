@@ -129,6 +129,7 @@ test('tapping the open tab on a plan or a settings page goes to the overview', a
     await expect(sheet).toBeHidden()
   }
   await expect(back).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.making')).toHaveCount(0, { timeout: 60_000 })
   await expect(heading(page, PLAN_HEADING)).not.toHaveText(/^Madplan/)
   await shot('plan')
   await tab(page, 'Madplan').click()
@@ -398,6 +399,7 @@ test('Sous stays open when Madplan opens its plan after Sous was asked', async (
     await sheet.getByRole('button', { name: 'Lav madplan' }).click()
     await expect(sheet).toBeHidden()
     await expect(back).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('.making')).toHaveCount(0, { timeout: 60_000 })
   }
   await page.route('**/rest/v1/plan_slots*', async (route) => {
     await new Promise((r) => setTimeout(r, 1500))

@@ -55,7 +55,7 @@ test('pre-prep: "Natten over" heads the banner, first in the method', async ({ p
   expect(first, 'pre-prep box comes first').toContain('pre-prep')
 })
 
-test('Hold skærmen tændt sits by Fremgangsmåde and stays on for the session', async ({ page, openApp, shot }) => {
+test('Hold skærmen tændt sits under Fremgangsmåde and stays on for the session', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await search(page, 'Chili con carne')
@@ -72,8 +72,7 @@ test('Hold skærmen tændt sits by Fremgangsmåde and stays on for the session',
   observe('wake toggle and Fremgangsmåde boxes', [{ wake: w, heading: h }])
   expect(await wake.evaluate((el) => Boolean(el.closest('.method')))).toBe(true)
   expect(await wake.evaluate((el) => Boolean(el.closest('.recipe-actions')))).toBe(false)
-  expect(Math.abs(w.y + w.height / 2 - (h.y + h.height / 2)), 'same row as the heading').toBeLessThan(16)
-  expect(w.x, 'right of the heading').toBeGreaterThanOrEqual(h.x + h.width - 2)
+  expect(w.y, 'on its own row under the heading').toBeGreaterThanOrEqual(h.y + h.height - 2)
 
   await wake.click()
   await expect(wake).toBeChecked()
