@@ -43,7 +43,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - At slette eller forlade familien bekræftes i et vindue med Annuller.
 - Ret listen har Annuller og Gem nederst, og Slet listen spørger først.
 - Varer fra madplanen på listen åbnes med Gennemgå.
-- Beskeden Madplanen er gemt har ingen knap; Gennemgå står øverst i madplanen.
+- Beskeden Madplanen er gemt har ingen knap længere.
 - Madplaner skriver Mangler bedømmelse i stedet for en prik.
 - Aftenens middag er også grøn på Madplaner.
 - Listerne på Lister står som kort, også på telefonen.
@@ -53,7 +53,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sous' forslag står som brede knapper, og Sous' kort er blå.
 - Måleren for madsider er tydeligere, og butikkens afdelinger står i sort.
 - Login har logoet på en mørkegrøn flade.
-- Sous i venstre side er en blå flade, som fyldes, når Sous er åben.
+- Sous i venstre side er blå og fyldes, mens Sous er åben.
 - Madplanen har et link til Alle madplaner under titlen.
 - På telefonen dækker Sous kun den nederste del af skærmen.
 - Knapperne Spørg Sous er blå som Sous.
