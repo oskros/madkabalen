@@ -191,6 +191,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const [status, setStatus] = useState('Tænker…')
   const [error, setError] = useState<string | null>(null)
   const [unheard, setUnheard] = useState(false)
+  const [typing, setTyping] = useState(false)
   const [declined, setDeclined] = useState<Set<string>>(() => new Set())
   const field = useRef<HTMLTextAreaElement>(null)
   const list = useRef<HTMLDivElement>(null)
@@ -266,16 +267,6 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     if (atBottom.current) list.current?.scrollTo({ top: list.current.scrollHeight })
   }, [messages, sending, status, open, error, unheard])
 
-  useLayoutEffect(() => {
-    const el = field.current
-    const log = list.current
-    if (!el) return
-    const top = log?.scrollTop ?? 0
-    el.style.height = 'auto'
-    el.style.height = `${el.scrollHeight}px`
-    log?.scrollTo({ top: atBottom.current ? log.scrollHeight : top })
-  }, [text, open])
-
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -302,6 +293,17 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     onBudget: setBudget,
   })
   const listening = voice.state.kind !== 'idle'
+  const compact = !typing && !text && !listening
+
+  useLayoutEffect(() => {
+    const el = field.current
+    const log = list.current
+    if (!el) return
+    const top = log?.scrollTop ?? 0
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight}px`
+    log?.scrollTo({ top: atBottom.current ? log.scrollHeight : top })
+  }, [text, open, compact])
 
   const send = async () => {
     const message = text.trim()
@@ -471,7 +473,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       )}
 
       <form
-        className="chat-field"
+        className={`chat-field${compact ? ' compact' : ''}`}
         onSubmit={(e) => {
           e.preventDefault()
           send()
@@ -486,6 +488,8 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           disabled={sending || spent}
           aria-label="Besked til Sous"
           placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}
+          onFocus={() => setTyping(true)}
+          onBlur={() => setTyping(false)}
           onChange={(e) => {
             setUnheard(false)
             setText(e.target.value)
@@ -504,7 +508,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
               : <><span className="chat-pulse" aria-hidden="true" />{voice.state.kind === 'opening' ? 'Starter…' : 'Skriver…'}</>}
           </p>
         )}
-        <div className="chat-actions">
+        <div className="chat-actions" onMouseDown={(e) => e.preventDefault()}>
           {listening && (
             <button type="button" className="chat-voice-cancel" aria-label="Annullér" onClick={() => voice.input.cancel()}>
               <Close />
@@ -532,7 +536,6 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
               }}
             >
               {voice.state.kind === 'recording' ? <Stop /> : <Mic />}
-              {voice.state.kind === 'idle' && <span className="chat-mic-label">Tal</span>}
             </button>
           )}
           {!listening && (
