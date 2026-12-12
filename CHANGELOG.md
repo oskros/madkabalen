@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Fremgangsmåden har overskrifter, fx Ærtepesto, når opskriften har dem.
+- En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
 
 ### Ændret
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.
@@ -27,7 +28,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En tom liste på Lister viser Ingen varer i stedet for Tom.
 - Kost viser, at antallet af dage er et minimum.
 - Knapper og ikoner ser ens ud overalt.
-- Sous viser to forslag.
+- Sous fortæller, hvad Sous kan, og viser tre forslag.
 - Sous viser ikke længere, hvor du er.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
@@ -61,7 +62,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - I opsætningen står Næste samme sted på hvert trin.
 - Aftensmad står først under Madplan i Indstillinger.
 - Ret en vare har Annuller og Gem nederst.
-- Indkøb med Gennemgå står nederst i en gemt madplan.
+- En gemt madplan har Gennemgå i bjælken nederst, til varerne er tjekket.
 - Siden er lidt mørkere, så kortene står tydeligere.
 - Bundmenuen står tydeligere i mørk tilstand.
 - Valgte knapper er mørkegrønne med lys kant i mørk tilstand.
@@ -76,7 +77,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle i enden af en hylde er stiplet.
 - Søgning i opskrifter ryddes med krydset i feltet.
 - Sous har en tydelig kant i mørk tilstand.
-- Byt alle står ved madplanens krav, og Gem står alene nederst.
+- Byt alle står i kortet med madplanens krav.
 - Retten bliver stående, mens Byt leder efter en ny.
 - Forslag viser ikke stjerner.
 - Tilføj under et forslag står i datoorden.
@@ -122,10 +123,37 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Login viser I aften med den samme gule mærkat som madplanen.
 - Mens en ny madplan laves, står Ny madplan øverst uden tilbagepil, ligesom den færdige madplan.
 - Ret og Tilbehør i opskriften er lettere at ramme.
+- Gem står i en fast bjælke lige over bundmenuen.
+- Efter Gem viser bjælken Gemt og Gennemgå samme sted.
+- Har allerede har Tilbage og Næste i en fast bjælke nederst.
+- Konfigurér madplan har Opdatér forslag i stedet for Gem.
+- Vælg selv filtrerer efter aftenens kost og tid; fjern filtrene for flere.
+- Ingen anden ret passer nævner dagen og forsvinder, når du ruller.
+- Når Sous lukkes, blinker den dag, Sous har ændret.
+- Sous glider ned, når Sous lukker.
+- Sous' topbjælke skiller sig tydeligere fra beskederne.
+- Sous i mørk tilstand er roligere blå.
+- Tilføj “toma” forsvinder, når du vælger et forslag.
+- Tilføj viser mængden på varen, du har tilføjet, fx 2 pakker.
+- Ryd står inde i feltet i Tilføj.
+- Varer på listen har en pil, der viser, at de kan rettes.
+- Udseende skriver Auto i stedet for Automatisk.
+- Gemt og Forslag er større og ens overalt.
+- Grønne flader står tydeligere på den lyse side.
+- Madplaner skriver ikke længere Ikke klar endnu ved et forslag.
+- Valgte knapper er lysere grønne, så hovedknappen står stærkest.
+- Aftenens kort er lysere grønt end bundmenuen.
+- Aftener i andre madplaner står uden flade, men lettere at læse.
+- Sådan virker Madkabalen har en grøn top i mørk tilstand.
+- Sådan virker Madkabalen bruger grøn i stedet for rødbede til links.
+- Overskrifter i opskriften er grå, og kilden er et understreget link.
+- Forslag til ingredienser skubber indholdet ned i stedet for at dække det.
+- Søgeresultater på telefonen står som tætte rækker med flisen til venstre.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
 - Opsætningen kommer ikke igen, hvis appen genindlæses lige efter.
+- Slet madplanen nævner kun indkøb, når madplanen er gemt.
 - Tilføj dækker ikke længere Ryd under Købt.
 - En slettet madplan eller liste har en knap tilbage.
 - Byt alle og Gem skjules ikke længere bag Sous-knappen.
