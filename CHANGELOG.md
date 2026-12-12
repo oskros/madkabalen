@@ -101,6 +101,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Brug til står som stor knap nederst i opskriften, når du vælger selv.
 - Hold skærmen tændt står på sin egen linje under Fremgangsmåde.
 - Valgt varegruppe viser et flueben.
+- Menuen ⋮ på en dag er den samme som i opskriften og åbner ved knappen.
+- Skub en dag viser i menuen, hvilke dage der rykkes.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

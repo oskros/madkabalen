@@ -699,6 +699,7 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .day.clickable .dish:focus-visible { outline: none; }
 .day.clickable:has(.dish:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .day .side, .day .add-side, .day .day-actions, .day .retired-note .link-btn, .day .pairs-with .link-btn { position: relative; z-index: 1; }
+.day .day-actions:has(.more-menu) { z-index: 12; }
 .day.clickable { cursor: pointer; }
 @media (hover: hover) {
   .day.clickable { transition: border-color var(--t-fast), box-shadow var(--t-fast); }

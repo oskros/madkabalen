@@ -16,7 +16,7 @@ test('C2 B7 Byt changes one evening, and Maks tid re-picks only its evening', as
   const first = await dishesByDate(page)
 
   const menu0 = await dayMenu(page, cardOn(page, today))
-  await expect(menu0.getByRole('button', { name: /^Behold/ })).toHaveCount(0)
+  await expect(menu0.getByRole('menuitem', { name: /^Behold/ })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(menu0).toBeHidden()
   await expect(cardOn(page, today).getByRole('button', { name: `Byt ${shortDate(today)}`, exact: true })).toBeEnabled()
@@ -85,8 +85,8 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   const start = await dishesByDate(page)
 
   await cardOn(page, d0).getByRole('button', { name: `Mere for ${shortDate(d0)}`, exact: true }).click()
-  const menu = page.getByRole('dialog', { name: `Mere for ${shortDate(d0)}` })
-  for (const name of ['Flyt', 'Skub en dag', 'Fjern middagen']) await expect(menu.getByRole('button', { name })).toBeVisible()
+  const menu = page.getByRole('menu', { name: `Mere for ${shortDate(d0)}` })
+  for (const name of ['Flyt', 'Skub en dag', 'Fjern middagen']) await expect(menu.getByRole('menuitem', { name, exact: true })).toBeVisible()
   await expect.poll(async () => {
     const box = (await menu.boundingBox())!
     const view = page.viewportSize()!
@@ -94,7 +94,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   }, { message: 'day menu inside the window' }).toBe(true)
   await shot('dagens menu')
 
-  await menu.getByRole('button', { name: 'Flyt' }).click()
+  await menu.getByRole('menuitem', { name: 'Flyt' }).click()
   const move = page.getByRole('dialog', { name: 'Flyt middagen' })
   await expect(move.getByRole('heading')).toHaveText(`Flyt ${start[d0]}`)
   await stripDay(move, d2).click()
@@ -108,7 +108,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
 
   const d4 = addDays(today, 4)
   await cardOn(page, d2).getByRole('button', { name: `Mere for ${shortDate(d2)}`, exact: true }).click()
-  await page.getByRole('dialog', { name: `Mere for ${shortDate(d2)}` }).getByRole('button', { name: 'Flyt' }).click()
+  await page.getByRole('menu', { name: `Mere for ${shortDate(d2)}` }).getByRole('menuitem', { name: 'Flyt' }).click()
   await stripDay(move, d4).click()
   await expect(move.getByRole('status')).toHaveText(`Til ${shortDate(d4)}`)
   await move.getByRole('button', { name: 'Flyt', exact: true }).click()
@@ -120,7 +120,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   await shot('flyttet til fri dag')
 
   await cardOn(page, d1).getByRole('button', { name: `Mere for ${shortDate(d1)}`, exact: true }).click()
-  await page.getByRole('dialog', { name: `Mere for ${shortDate(d1)}` }).getByRole('button', { name: 'Skub en dag' }).click()
+  await page.getByRole('menu', { name: `Mere for ${shortDate(d1)}` }).getByRole('menuitem', { name: 'Skub en dag' }).click()
   await settled(page)
   const [d3, d5] = [addDays(today, 3), addDays(today, 5)]
   await expect(cardOn(page, d1)).toContainText('Intet planlagt')
@@ -132,7 +132,7 @@ test('C4 C5 C6 C7 C11 day menu moves, swaps, pushes and removes dinners', async 
   observe('after move, swap and push', await readCards(page))
 
   await cardOn(page, d4).getByRole('button', { name: `Mere for ${shortDate(d4)}`, exact: true }).click()
-  await page.getByRole('dialog', { name: `Mere for ${shortDate(d4)}` }).getByRole('button', { name: 'Fjern middagen' }).click()
+  await page.getByRole('menu', { name: `Mere for ${shortDate(d4)}` }).getByRole('menuitem', { name: 'Fjern middagen' }).click()
   await settled(page)
   await expect(cardOn(page, d4)).toContainText('Intet planlagt')
   await shot('middag fjernet')
@@ -160,10 +160,10 @@ test('C6 C8 a dish moved onto an evening with a shorter limit is flagged, and By
   await openApp()
   const [d0, d1] = [today, addDays(today, 1)]
   await createPlan(page, { dates: [d0, d1], maxMinutes: null })
-  await cardOn(page, d1).getByRole('button', { name: `Mere for ${shortDate(d1)}`, exact: true }).click()
-  const menu = page.getByRole('dialog', { name: `Mere for ${shortDate(d1)}` })
-  await menu.getByRole('button', { name: '30 min', exact: true }).click()
-  await expect(menu).toBeHidden()
+  await cardOn(page, d1).locator('button.dish').click()
+  const recipe = page.getByRole('dialog')
+  await recipe.getByRole('button', { name: '30 min', exact: true }).click()
+  await expect(recipe).toBeHidden()
   await settled(page)
 
   const slow = await dishName(page, d0)
@@ -183,7 +183,7 @@ test('C6 C8 a dish moved onto an evening with a shorter limit is flagged, and By
   await expect(page.locator('.limit-note')).toHaveCount(0)
 
   await cardOn(page, d0).getByRole('button', { name: `Mere for ${shortDate(d0)}`, exact: true }).click()
-  await page.getByRole('dialog', { name: `Mere for ${shortDate(d0)}` }).getByRole('button', { name: 'Skub en dag' }).click()
+  await page.getByRole('menu', { name: `Mere for ${shortDate(d0)}` }).getByRole('menuitem', { name: 'Skub en dag' }).click()
   await settled(page)
   await expect.poll(() => dishName(page, d1)).toBe(slow)
   const note = cardOn(page, d1).locator('.limit-note')
@@ -343,7 +343,7 @@ test('C14 refusals name the reason', async ({ page, openApp, shot }) => {
   await settled(page)
   const last = addDays(today, 1)
   await cardOn(page, last).getByRole('button', { name: `Mere for ${shortDate(last)}`, exact: true }).click()
-  await page.getByRole('dialog', { name: `Mere for ${shortDate(last)}` }).getByRole('button', { name: 'Skub en dag' }).click()
+  await page.getByRole('menu', { name: `Mere for ${shortDate(last)}` }).getByRole('menuitem', { name: 'Skub en dag' }).click()
   await expect(refusal(page)).toHaveText(`${dayHeading(addDays(today, 2))} er i næste madplan.`)
   await shot('skub afvist')
 
@@ -352,7 +352,7 @@ test('C14 refusals name the reason', async ({ page, openApp, shot }) => {
   await shot('tilfoej afvist')
 
   await cardOn(page, today).getByRole('button', { name: `Mere for ${shortDate(today)}`, exact: true }).click()
-  await page.getByRole('dialog', { name: `Mere for ${shortDate(today)}` }).getByRole('button', { name: 'Flyt' }).click()
+  await page.getByRole('menu', { name: `Mere for ${shortDate(today)}` }).getByRole('menuitem', { name: 'Flyt' }).click()
   const move = page.getByRole('dialog', { name: 'Flyt middagen' })
   const taken = move.getByRole('group').getByRole('button', { name: new RegExp(`^${dateLabel(addDays(today, 2)).replace('.', '\\.')}, har `) })
   await expect(taken).toBeDisabled()

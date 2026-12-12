@@ -143,6 +143,9 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
 .more-item.danger { position: relative; margin-top: 7px; color: var(--danger); }
 .more-item.danger::before { content: ''; position: absolute; inset: -4px 6px auto; border-top: 1px solid var(--line); }
 .more-item.danger svg { color: var(--danger); }
+.more-item:has(.more-text) { padding-block: 6px; }
+.more-text { display: grid; gap: 1px; min-width: 0; }
+.more-text small { color: var(--muted); font-size: var(--fs-meta); }
 @media (hover: hover) { .more-item:not(:disabled):hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
 .wake-toggle {
   display: flex; align-items: center; gap: 10px; min-height: 52px; margin: 0 0 12px; padding: 4px 16px 4px 12px;

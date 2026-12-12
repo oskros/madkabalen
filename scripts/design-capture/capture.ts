@@ -354,7 +354,7 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'madplan-past': { tab: 'madplan', about: 'A past plan (week 49), dimmed and read-only' },
   'madplan-missing': { tab: 'madplan', about: 'Link to a plan that does not exist' },
   'madplan-empty': { tab: 'madplan', about: 'New household with no plans: empty state with Ny madplan' },
-  'madplan-day-menu': { tab: 'madplan', about: 'Day menu (Mere for a day): Flyt, Skub en dag, Fjern middagen' },
+  'madplan-day-menu': { tab: 'madplan', about: 'Day menu: the ⋮ on a draft card opens the same anchored menu as the recipe sheet ⋮: Vælg selv, Spørg Sous, Flyt, Skub en dag (with what moves), Fjern middagen' },
   'madplan-move': { tab: 'madplan', about: 'Day menu, Flyt: pick another day for the dinner' },
   'madplan-picker': { tab: 'madplan', about: 'Søg from a day: Opskrifter opened as a picker for that evening' },
   'madplan-recipe-sheet': { tab: 'madplan', about: 'Recipe sheet opened from a plan card (Ret tab), with Byt ret and Mere' },

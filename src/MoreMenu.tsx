@@ -2,15 +2,19 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type Keyb
 import { More } from './icons'
 import { placeNear, useDismiss } from './popover'
 
-export function MenuItem({ icon, danger, disabled, onClick, children }: { icon: ReactNode; danger?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
+export function MenuItem({ icon, danger, disabled, hint, onClick, children }: { icon: ReactNode; danger?: boolean; disabled?: boolean; hint?: string; onClick: () => void; children: string }) {
+  const hintId = useId()
   return (
-    <button type="button" role="menuitem" className={`more-item${danger ? ' danger' : ''}`} disabled={disabled} onClick={onClick}>
-      {icon}{children}
+    <button type="button" role="menuitem" className={`more-item${danger ? ' danger' : ''}`} disabled={disabled} onClick={onClick}
+      aria-label={hint ? children : undefined} aria-describedby={hint ? hintId : undefined}>
+      {icon}
+      {hint ? <span className="more-text"><span>{children}</span><small id={hintId}>{hint}</small></span> : children}
     </button>
   )
 }
 
-export function MoreMenu({ children }: { children: ReactNode }) {
+/** `label` names both the ⋮ and its menu, so a list of cards can say which card each belongs to. */
+export function MoreMenu({ children, label = 'Mere', className, disabled }: { children: ReactNode; label?: string; className?: string; disabled?: boolean }) {
   const [place, setPlace] = useState<CSSProperties | null>(null)
   const button = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
@@ -40,12 +44,12 @@ export function MoreMenu({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <button ref={button} type="button" className="icon-btn small more-btn" aria-label="Mere" title="Mere" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
-        onClick={() => setPlace(open || !button.current ? null : placeNear(button.current, 260))}>
+      <button ref={button} type="button" className={['icon-btn quiet small more-btn', className].filter(Boolean).join(' ')} aria-label={label} title="Mere" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+        disabled={disabled} onClick={() => setPlace(open || !button.current ? null : placeNear(button.current, 260))}>
         <More />
       </button>
       {open && (
-        <div ref={pop} id={id} role="menu" aria-label="Mere" className="more-menu" style={place} onKeyDown={onKey} onClick={(e) => (e.target as HTMLElement).closest('[role="menuitem"]') && close()}>
+        <div ref={pop} id={id} role="menu" aria-label={label} className="more-menu" style={place} onKeyDown={onKey} onClick={(e) => (e.target as HTMLElement).closest('[role="menuitem"]') && close()}>
           {children}
         </div>
       )}
