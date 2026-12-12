@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test'
 import { mkdirSync, writeFileSync } from 'node:fs'
+import { gzipSync } from 'node:zlib'
 import { dirname, join } from 'node:path'
 import { dialog, type Screen } from '../../e2e/visual/harness'
 import { NOW, USER, type World } from '../../e2e/visual/world'
@@ -46,6 +47,14 @@ const listItem = (id: string, name: string, category: string): Row => ({
 export function withConversation(w: World) {
   w.tables.chat_messages = CONVERSATION.map((m, i) => ({ id: `c-${i}`, plan_id: 'p-uge50', context: null, ...m, created_at: ago(40 - i * 4) }))
   w.tables.list_items.push(listItem('i-sous-1', 'Tortillas', 'grain'), listItem('i-sous-2', 'Creme fraiche', 'dairy'))
+}
+
+/** Two kinds of tomatoes on Indkøb, so the list shows a family block with Køb én slags. */
+export function withFamily(w: World) {
+  w.tables.list_items.push(
+    { ...listItem('i-tom-1', 'Flåede tomater', 'vegetable'), family: 'tomat' },
+    { ...listItem('i-tom-2', 'Cherrytomater', 'vegetable'), family: 'tomat' },
+  )
 }
 
 const ITEM_DEFAULTS: Row = {
@@ -114,20 +123,8 @@ export async function routeSous(page: Page, delayMs = 0) {
 
 const SCROLLS_MAX = 4
 
-/** DESIGN_PALETTE=<name> shoots with that colour setup from tokens.css instead of the default. */
-export async function usePalette(page: Page) {
-  const palette = process.env.DESIGN_PALETTE
-  if (!palette) return
-  await page.addInitScript((name) => {
-    const set = () => document.documentElement?.setAttribute('data-palette', name)
-    set()
-    document.addEventListener('readystatechange', set)
-  }, palette)
-}
-
-
 /** One shot per viewport of page height, scrolled in place, so fixed bars sit where people see them; a sheet or dialog gets one shot. */
-export async function shoot(page: Page, project: string, name: string): Promise<string[]> {
+export async function shoot(page: Page, project: string, name: string, each?: () => Promise<void>): Promise<string[]> {
   const height = page.viewportSize()!.height
   const total = await page.evaluate(() => document.scrollingElement!.scrollHeight)
   const layered = await page.locator('[role="dialog"], [aria-modal="true"]').count() > 0
@@ -140,6 +137,7 @@ export async function shoot(page: Page, project: string, name: string): Promise<
     mkdirSync(dirname(file), { recursive: true })
     await page.screenshot({ path: file, animations: 'disabled', caret: 'hide', scale: 'device' })
     files.push(file)
+    await each?.()
   }
   return files
 }
@@ -149,8 +147,13 @@ export function writeJson(file: string, data: unknown) {
   writeFileSync(file, JSON.stringify(data, null, 2))
 }
 
+export function writeGz(file: string, data: unknown) {
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, gzipSync(JSON.stringify(data)))
+}
+
 const sous = async (page: Page) => {
-  await page.locator('.sous-tab').click()
+  await page.locator('.sous-btn').click()
   await expect(page.locator('.chat-input, textarea').first()).toBeVisible()
 }
 
@@ -272,11 +275,80 @@ export const EXTRA: Screen[] = [
       await expect(page.locator('.recipe-card', { hasText: 'Boller i karry' })).toHaveCount(0)
     },
   },
+  {
+    name: 'madplan-overview-past', hash: '#madplan/planer',
+    act: async ({ page }) => {
+      await page.locator('#past-plans-title').click()
+      await expect(page.locator('#past-plans-title')).toHaveAttribute('aria-expanded', 'true')
+    },
+  },
+  {
+    name: 'madplan-trash', hash: '#madplan/planer',
+    act: async ({ page }) => {
+      await page.locator('#trash-plans-title').click()
+      await expect(page.getByRole('button', { name: /^Gendan/ }).first()).toBeVisible()
+    },
+  },
+  {
+    name: 'madplan-delete-confirm', hash: '#madplan/p-uge51',
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: 'Slet madplanen' }).click()
+      await expect(dialog(page)).toBeVisible()
+    },
+  },
+  {
+    name: 'lister-delete-confirm', hash: '#lister/alle',
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: 'Ret Indkøb' }).click()
+      await dialog(page).getByRole('button', { name: 'Slet listen' }).click()
+      await expect(dialog(page).getByRole('button', { name: 'Slet listen' })).toHaveCount(0)
+    },
+  },
+  { name: 'lister-family', hash: '#lister/l-indkob', tweak: withFamily, ready: ({ page }) => expect(page.locator('.family').first()).toBeVisible() },
+  {
+    name: 'lister-merge', hash: '#lister/l-indkob', tweak: withFamily,
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: 'Køb én slags' }).first().click()
+      await expect(dialog(page)).toBeVisible()
+    },
+  },
+  ...([['setup-allergier', 2], ['setup-middagstid', 3]] as const).map(([name, steps]): Screen => ({
+    name, world: 'setup', hash: '',
+    act: async ({ page }) => {
+      const count = page.locator('.setup-count')
+      for (let i = 0; i < steps; i++) {
+        const before = await count.textContent()
+        await page.locator('.setup-next').click()
+        await expect(count).not.toHaveText(before ?? '')
+      }
+    },
+  })),
+  ...(['opskrifter', 'indstillinger'] as const).map((tab): Screen => ({
+    name: `${tab}-notifications`, hash: `#${tab}`,
+    act: async ({ page }) => {
+      await page.locator('.bell').click()
+      await expect(dialog(page)).toBeVisible()
+    },
+  })),
+  {
+    name: 'sous-in-recipes', hash: '#opskrifter',
+    act: async ({ page }) => {
+      await sous(page)
+      await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
+    },
+  },
+  {
+    name: 'sous-in-settings', hash: '#indstillinger/madplan',
+    act: async ({ page }) => {
+      await sous(page)
+      await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
+    },
+  },
 ]
 
 /** What each screen shows and which tab's contact sheet it belongs on. Every screen must be listed. */
 export const ABOUT: Record<string, { tab: Tab; about: string }> = {
-  'madplan-current': { tab: 'madplan', about: 'Current plan (week 50) opened from the Madplan tab, Wednesday is tonight, Monday and Tuesday wait for a rating' },
+  'madplan-current': { tab: 'madplan', about: 'Current plan (week 50) opened from the Madplan tab, Wednesday is tonight, Monday and Tuesday wait for a rating; no next-plan card' },
   'madplan-overview': { tab: 'madplan', about: 'Madplaner overview: all plans as cards, past plans folded, trash link' },
   'madplan-draft': { tab: 'madplan', about: 'Draft plan (Forslag) for week 51 with Gem, Byt alle, and Byt plus a more menu on each day' },
   'madplan-past': { tab: 'madplan', about: 'A past plan (week 49), dimmed and read-only' },
@@ -309,7 +381,7 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'lister-new': { tab: 'lister', about: 'Ny liste sheet: name, who can see it, type, grouping' },
   'lister-edit': { tab: 'lister', about: 'Ret listen sheet for Indkøb' },
   'lister-notifications': { tab: 'lister', about: 'Bell opened on the Lister tab' },
-  'sous-starters': { tab: 'sous', about: 'Sous opened on Madplan with no conversation: intro and starter chips' },
+  'sous-starters': { tab: 'sous', about: 'Sous opened over the current plan with no conversation: intro and starter chips' },
   'sous-conversation-top': { tab: 'sous', about: 'The same conversation scrolled to its start: context labels and the first answers' },
   'sous-in-list': { tab: 'sous', about: 'Sous opened from a list: list-specific starters' },
   'sous-conversation': { tab: 'sous', about: 'Sous mid-conversation: answer, plan proposal with Byt, list change with undo, recipe card' },
@@ -336,6 +408,18 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'start-join': { tab: 'start', about: 'Join a household with a code' },
   setup: { tab: 'start', about: 'First-run setup wizard, first step' },
   'setup-next-step': { tab: 'start', about: 'First-run setup wizard, second step' },
+  'madplan-overview-past': { tab: 'madplan', about: 'Madplaner overview with Tidligere madplaner unfolded' },
+  'madplan-trash': { tab: 'madplan', about: 'Madplaner overview with Slettede madplaner unfolded: a deleted plan with Gendan' },
+  'madplan-delete-confirm': { tab: 'madplan', about: 'Slet madplanen confirmation for the draft' },
+  'lister-delete-confirm': { tab: 'lister', about: 'Ret listen with Slet listen asked to confirm' },
+  'lister-family': { tab: 'lister', about: 'Indkøb with two kinds of tomatoes grouped as one family, with Køb én slags' },
+  'lister-merge': { tab: 'lister', about: 'Køb én slags sheet: pick one kind, the rest merge into it' },
+  'setup-allergier': { tab: 'start', about: 'First-run setup wizard, allergies step' },
+  'setup-middagstid': { tab: 'start', about: 'First-run setup wizard, dinner time step' },
+  'opskrifter-notifications': { tab: 'opskrifter', about: 'Bell opened on the Opskrifter tab' },
+  'indstillinger-notifications': { tab: 'indstillinger', about: 'Bell opened on the Indstillinger tab' },
+  'sous-in-recipes': { tab: 'sous', about: 'Sous opened over Opskrifter: recipe starters' },
+  'sous-in-settings': { tab: 'sous', about: 'Sous opened over the Madplan settings page' },
   'hover-btn': { tab: 'states', about: 'Hover on a secondary button (draft actions)' },
   'hover-btn-primary': { tab: 'states', about: 'Hover on the primary Gem button' },
   'press-btn': { tab: 'states', about: 'Pressed secondary button' },

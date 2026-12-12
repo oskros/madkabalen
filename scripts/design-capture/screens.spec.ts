@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
 import { boot, SCREENS } from '../../e2e/visual/harness'
-import { ABOUT, EXTRA, OUT, shoot, TABS, usePalette, writeJson } from './capture'
+import { ABOUT, EXTRA, OUT, shoot, TABS, writeGz, writeJson } from './capture'
+import { controls, styleDump, targets, type Target } from './measure'
 
 const ALL = [...SCREENS, ...EXTRA]
 
@@ -12,7 +13,6 @@ test('every screen is described', () => {
 
 for (const screen of ALL) {
   test(screen.name, async ({ page }, info) => {
-    await usePalette(page)
     const { ctx, unknown, errors, settled } = await boot(page, screen, (info.project.use.viewport?.width ?? 0) >= 900)
     await screen.ready?.(ctx)
     if (screen.act) {
@@ -23,7 +23,14 @@ for (const screen of ALL) {
       await screen.pose(ctx)
       await page.waitForTimeout(300)
     }
-    const files = await shoot(page, info.project.name, screen.name)
+    const phone = info.project.name.startsWith('phone')
+    const seen = new Map<string, Target>()
+    const files = await shoot(page, info.project.name, screen.name, async () => {
+      if (phone) for (const t of await targets(page)) if (!seen.has(t.path)) seen.set(t.path, t)
+    })
+    writeGz(join(OUT, 'measure', info.project.name, `${screen.name}.json.gz`), {
+      controls: await controls(page), targets: phone ? [...seen.values()] : null, ...(await styleDump(page)),
+    })
     writeJson(join(OUT, 'screens', info.project.name, `${screen.name}.json`), {
       name: screen.name, ...ABOUT[screen.name], project: info.project.name, files: files.map((f) => f.slice(OUT.length + 1)),
       unanswered: [...unknown], errors,
