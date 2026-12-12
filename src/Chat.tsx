@@ -268,9 +268,12 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
 
   useLayoutEffect(() => {
     const el = field.current
+    const log = list.current
     if (!el) return
+    const top = log?.scrollTop ?? 0
     el.style.height = 'auto'
     el.style.height = `${el.scrollHeight}px`
+    log?.scrollTo({ top: atBottom.current ? log.scrollHeight : top })
   }, [text, open])
 
   useEffect(() => {
@@ -501,41 +504,43 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
               : <><span className="chat-pulse" aria-hidden="true" />{voice.state.kind === 'opening' ? 'Starter…' : 'Skriver…'}</>}
           </p>
         )}
-        {listening && (
-          <button type="button" className="chat-voice-cancel" aria-label="Annullér" onClick={() => voice.input.cancel()}>
-            <Close />
-          </button>
-        )}
-        {voice.available && (
-          <button
-            type="button"
-            className={`chat-mic${voice.state.kind === 'recording' ? ' on' : voice.state.kind === 'opening' ? ' starting' : ''}`}
-            aria-label={voice.state.kind === 'recording' ? 'Stop' : voice.state.kind === 'opening' ? 'Annullér' : 'Tal'}
-            aria-busy={voice.state.kind === 'opening' || undefined}
-            disabled={voice.state.kind === 'transcribing' || sending || spent}
-            onClick={() => {
-              if (voice.state.kind === 'recording') {
-                voice.input.stop()
-                return
-              }
-              if (voice.state.kind === 'opening') {
-                voice.input.cancel()
-                return
-              }
-              setError(null)
-              setUnheard(false)
-              voice.input.start()
-            }}
-          >
-            {voice.state.kind === 'recording' ? <Stop /> : <Mic />}
-            {voice.state.kind === 'idle' && <span className="chat-mic-label">Tal</span>}
-          </button>
-        )}
-        {!listening && (
-          <button type="submit" className="chat-send" aria-label="Send til Sous" disabled={!text.trim() || sending || spent}>
-            <Send />
-          </button>
-        )}
+        <div className="chat-actions">
+          {listening && (
+            <button type="button" className="chat-voice-cancel" aria-label="Annullér" onClick={() => voice.input.cancel()}>
+              <Close />
+            </button>
+          )}
+          {voice.available && (
+            <button
+              type="button"
+              className={`chat-mic${voice.state.kind === 'recording' ? ' on' : voice.state.kind === 'opening' ? ' starting' : ''}`}
+              aria-label={voice.state.kind === 'recording' ? 'Stop' : voice.state.kind === 'opening' ? 'Annullér' : 'Tal'}
+              aria-busy={voice.state.kind === 'opening' || undefined}
+              disabled={voice.state.kind === 'transcribing' || sending || spent}
+              onClick={() => {
+                if (voice.state.kind === 'recording') {
+                  voice.input.stop()
+                  return
+                }
+                if (voice.state.kind === 'opening') {
+                  voice.input.cancel()
+                  return
+                }
+                setError(null)
+                setUnheard(false)
+                voice.input.start()
+              }}
+            >
+              {voice.state.kind === 'recording' ? <Stop /> : <Mic />}
+              {voice.state.kind === 'idle' && <span className="chat-mic-label">Tal</span>}
+            </button>
+          )}
+          {!listening && (
+            <button type="submit" className="chat-send" aria-label="Send til Sous" disabled={!text.trim() || sending || spent}>
+              <Send />
+            </button>
+          )}
+        </div>
       </form>
       {left !== null && !spent && <p className="chat-budget">Kvote i dag: {left} % tilbage</p>}
     </section>
