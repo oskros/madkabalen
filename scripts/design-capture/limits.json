@@ -1,0 +1,9 @@
+{
+  "variants": {
+    "button": { "height": 3 },
+    "icon button": { "size": 2 },
+    "chip": { "height": 1 }
+  },
+  "touchMin": 44,
+  "shiftMax": 24
+}

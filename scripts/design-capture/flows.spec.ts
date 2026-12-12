@@ -4,12 +4,22 @@ import { join } from 'node:path'
 import { boot, dialog, type Screen } from '../../e2e/visual/harness'
 import type { World } from '../../e2e/visual/world'
 import { OUT, routeSous, withWorkingPlans, writeJson } from './capture'
+import { shifts, snap, touched, type Shift, type Snap } from './measure'
+
+const IDLE_MS = 800
+const TOP = 8
+
+/** Layout movement per step: after the tap (60 ms to settled, touched elements left out) and while nothing was tapped. */
+type Motion = { step: string; kind: 'after-tap' | 'idle'; disclosure: boolean; max: number; top: Shift[] }
 
 type Frame = { file: string; caption: string; kind: 'start' | 'target' | 'just-after' | 'settled' }
 
 /** Numbered frames of one flow: the tap target ringed, the screen right after the tap, and the screen once it has settled. */
 class Recorder {
   frames: Frame[] = []
+  motion: Motion[] = []
+  private last: Snap | null = null
+  private lastCaption = 'start'
   readonly dir: string
 
   constructor(readonly page: Page, project: string, readonly flow: string, readonly settled: () => Promise<void>) {
@@ -25,14 +35,31 @@ class Recorder {
     this.frames.push({ file: file.slice(OUT.length + 1), caption, kind })
   }
 
+  private note(step: string, kind: Motion['kind'], found: Shift[], disclosure = false) {
+    this.motion.push({ step, kind, disclosure, max: found[0]?.px ?? 0, top: found.slice(0, TOP) })
+  }
+
+  /** Compares the last settled layout with the layout now, when nothing was tapped in between. */
+  private async idle(caption: string) {
+    const now = await snap(this.page)
+    if (this.last) this.note(`${this.lastCaption} → before ${caption}`, 'idle', shifts(this.last, now))
+    return now
+  }
+
   async start(caption: string) {
     await this.shot(caption, 'start', 'disabled')
+    this.last = await snap(this.page)
+    await this.page.waitForTimeout(IDLE_MS)
+    this.last = await this.idle(caption)
+    this.lastCaption = caption
   }
 
   /** A settled frame once something slower than network idle has finished. */
   async end(caption: string) {
     await this.settled()
     await this.shot(caption, 'settled', 'disabled')
+    await this.page.waitForTimeout(IDLE_MS)
+    await this.idle(`${caption} (idle)`)
   }
 
   private async ring(target: Locator) {
@@ -56,15 +83,24 @@ class Recorder {
 
   /** Rings the target, runs the action, shoots right away and again once the app is idle. */
   async step(caption: string, target: Locator, action: (t: Locator) => Promise<void>) {
+    await this.idle(caption)
     await this.ring(target)
     await this.shot(`${caption} (target)`, 'target', 'disabled')
     await this.unring()
+    const ignore = new Set(await touched(target))
+    const expanded = await target.getAttribute('aria-expanded').catch(() => null)
     await action(target)
     await this.page.waitForTimeout(60)
+    const early = await snap(this.page)
     await this.shot(`${caption} (right after)`, 'just-after', 'allow')
     await this.settled()
     await this.page.waitForTimeout(250)
+    const late = await snap(this.page)
     await this.shot(`${caption} (settled)`, 'settled', 'disabled')
+    const toggled = expanded !== null && (await target.getAttribute('aria-expanded', { timeout: 1000 }).catch(() => expanded)) !== expanded
+    this.note(caption, 'after-tap', shifts(early, late, ignore), toggled)
+    this.last = late
+    this.lastCaption = caption
   }
 
   tap(caption: string, target: Locator) {
@@ -184,12 +220,12 @@ const FLOWS: Flow[] = [
     run: async (r, page) => {
       await routeSous(page, 1500)
       await r.start('Current plan for week 50')
-      await r.tap('Tap Sous', page.locator('.sous-tab'))
+      await r.tap('Tap Sous', page.locator('.sous-btn'))
       const field = page.locator('.chat-field textarea, .chat-field input, textarea').filter({ visible: true }).first()
       await r.fill('Type a request', field, 'Kan vi få fisk på torsdag?')
       await r.tap('Tap send', page.getByRole('button', { name: 'Send til Sous' }))
       await r.tap('Tap Byt on the proposal', page.locator('.change-take').last())
-      await r.tap('Tap Luk to close Sous', page.locator('.sous-tab'))
+      await r.tap('Tap Luk to close Sous', dialog(page).getByRole('button', { name: 'Luk' }))
     },
   },
   {
@@ -220,6 +256,7 @@ for (const flow of FLOWS) {
     } finally {
       r.save(flow.title, flow.about, complete)
       writeJson(join(r.dir, 'log.json'), { unanswered: [...unknown], errors })
+      writeJson(join(r.dir, 'motion.json'), r.motion)
     }
   })
 }
