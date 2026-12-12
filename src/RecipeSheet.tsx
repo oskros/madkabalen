@@ -122,6 +122,7 @@ export function RecipeSheet(props: {
   footer?: ReactNode
   notice?: ReactNode
   dayActions?: ReactNode
+  limit?: ReactNode
 }) {
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
@@ -174,6 +175,7 @@ export function RecipeSheet(props: {
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.join(', ')} i sæson</span>}
             </div>
             {props.notice}
+            {props.limit}
 
             {(props.onUse || props.editable || ask) && (
               <div className="recipe-actions">
@@ -182,12 +184,12 @@ export function RecipeSheet(props: {
                   <>
                     <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
                     <MoreMenu>
-                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Søg</MenuItem>
+                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Vælg selv</MenuItem>
                       {ask && <MenuItem icon={<ChefHat />} onClick={askClaude}>Spørg Sous</MenuItem>}
                       {props.dayActions}
                     </MoreMenu>
                   </>
-                ) : ask && <button className="btn tiny sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+                ) : ask && <button className="btn tiny" onClick={askClaude}><ChefHat />Spørg Sous</button>}
               </div>
             )}
           </div>
@@ -227,9 +229,10 @@ export function RecipeSheet(props: {
                   <div className="method-head">
                     <h3>Fremgangsmåde</h3>
                     {wake && (
-                      <label className="wake-toggle" title="Hold skærmen tændt">
+                      <label className="wake-toggle">
                         <Phone />
-                        <input type="checkbox" role="switch" className="switch" aria-label="Hold skærmen tændt" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
+                        <span>Hold skærmen tændt</span>
+                        <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
                       </label>
                     )}
                   </div>

@@ -11,6 +11,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.
 - Mørk tilstand har tydelige kort og en dæmpet rødbede.
 - Alle faner i bundmenuen har navn, og Sous er en af dem.
+- Hver middag har Byt og en menu med resten af valgene.
+- Byt alle erstatter Nye forslag, og Søg hedder Vælg selv.
+- En gemt madplan viser Gemt og fører videre til næste madplan.
 - Vinduer, der glider op, lukkes med krydset i hjørnet.
 - Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
 - Købt, Tidligere dage, Tidligere madplaner, Slettede madplaner og ældre Nyheder folder sig også blødt ud og ind.
@@ -27,6 +30,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
 - Opsætningen kommer ikke igen, hvis appen genindlæses lige efter.
+- Byt tømmer ikke længere en aften, når ingen anden ret passer.
 - Tilføj dækker ikke længere den nederste vare.
 - En ny version af appen indlæses først, når du har forladt appen, så skærmen ikke bliver tom midt i en søgning.
 - Går noget galt, viser appen Noget gik galt og Genindlæs i stedet for en tom skærm.

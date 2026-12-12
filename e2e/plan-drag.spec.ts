@@ -47,7 +47,7 @@ test('C8 dragging a dinner onto a later day shifts the others and persists', asy
   const dates = [today, addDays(today, 1), addDays(today, 2), addDays(today, 3)]
   await createPlan(page, { dates })
   const start = await dishesByDate(page)
-  await expect(cardOn(page, today).locator('.drag-grip')).toHaveAttribute('title', 'Træk til en anden dag')
+  await expect(cardOn(page, today)).toHaveClass(/movable/)
 
   const from = cardOn(page, today)
   const onto = cardOn(page, addDays(today, 2))

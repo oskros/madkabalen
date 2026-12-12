@@ -18,8 +18,8 @@ const INCLUDE_MAX = 6
 
 export function settingsSummary(settings: PlanSettings): string {
   return [
-    ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${f.tiny}`),
-    ...(settings.include.length ? [`bruger ${listText(settings.include)}`] : []),
+    ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${(settings[f.key] === 1 ? f.day : f.days).toLowerCase()}`),
+    ...(settings.include.length ? [`med ${listText(settings.include)}`] : []),
     ...(settings.sides === 'always' ? ['altid tilbehør'] : []),
   ].join(', ')
 }
@@ -35,7 +35,6 @@ export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettin
         <span className="summary-text">{capitalise(label)}{rules && <span className="summary-rules">{capitalise(rules)}</span>}</span>
         <Right />
       </button>
-      <button className="btn small" onClick={onOpen}><Sliders />Konfigurér madplan</button>
     </div>
   )
 }
@@ -49,13 +48,12 @@ export function SettingsSheet({ settings, householdAvoid, householdGroups, onClo
 }) {
   const [s, set] = useState<PlanSettings>(() => ({ ...forDiet(settings, householdGroups), avoid: [] }))
   return (
-    <Sheet onClose={onClose} title="Konfigurér madplan">
+    <Sheet onClose={onClose} title="Konfigurér madplan" closeX={false} footer={<>
+      <button className="btn" onClick={onClose}>Annuller</button>
+      <button className="btn primary" onClick={() => onApply(s)}>Gem</button>
+    </>}>
       <p className="hint">Kun retter der ikke passer, byttes.</p>
       <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} />
-      <div className="actions sheet-actions">
-        <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" onClick={() => onApply(s)}>Gem</button>
-      </div>
     </Sheet>
   )
 }

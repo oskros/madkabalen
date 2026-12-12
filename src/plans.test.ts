@@ -26,7 +26,7 @@ describe('kept dinners in a draft', () => {
     const p = plan('p', ['2026-12-09', '2026-12-10'], status)
     return { ...p, dinners: p.dinners.map((s) => ({ ...s, kept: true })) }
   }
-  it('a draft keeps none, so Nye forslag redoes every evening', () => {
+  it('a draft keeps none, so Byt alle redoes every evening', () => {
     expect(draftDinners(pinned('draft')).map((s) => s.kept)).toEqual([false, false])
   })
   it('a saved plan keeps its flags', () => {
