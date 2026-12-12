@@ -135,7 +135,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
   display: grid; place-items: center; width: 44px; height: 44px; margin: -11px; padding: 0; border: 0; background: none; border-radius: 50%;
   cursor: pointer; touch-action: manipulation;
 }
-.item-text { min-width: 0; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+.item-text { min-width: 0; min-height: 44px; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
 .item-tap { cursor: pointer; }
 .item-text .row-name { display: block; }
 .row-optional { margin-left: 6px; color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
@@ -163,7 +163,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
 /* Købt: folded into a plain list's card, or a full-width strip below the sections */
 .bought-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
 .bought-toggle {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0; border: 0; background: none;
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none;
   color: var(--e0-ink); font-size: var(--fs-body); font-weight: 650; cursor: pointer;
 }
 .bought-toggle > svg { width: 18px; height: 18px; transition: transform 160ms; }
@@ -269,7 +269,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .family { list-style: none; }
 .item-row.merged .row-hint { white-space: normal; -webkit-line-clamp: 3; }
 .family-head {
-  display: flex; align-items: center; gap: 14px; padding: 10px 0 2px;
+  display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 6px 0 2px;
   font-size: var(--fs-body); font-weight: 700; color: var(--muted);
 }
 .family-head span { flex: 1; }
@@ -296,7 +296,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
 
 /* row menu: Varegruppe */
 .row-name-input {
-  display: block; width: calc(100% + 12px); margin: -3px -6px 0; padding: 2px 6px;
+  display: block; width: calc(100% + 12px); min-height: 44px; margin: -3px -6px 0; padding: 2px 6px;
   font: inherit; letter-spacing: inherit; color: inherit; background: transparent;
   border: 1px solid transparent; border-bottom: 1.5px dashed color-mix(in srgb, var(--muted) 55%, transparent); border-radius: var(--radius-xs) var(--radius-xs) 0 0;
 }

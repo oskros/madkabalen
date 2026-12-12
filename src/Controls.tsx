@@ -1,8 +1,13 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { Lock } from './icons'
+import { Check, Lock, Minus } from './icons'
 
-export function Chip({ on, className, ...rest }: { on: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button {...rest} className={`chip${className ? ` ${className}` : ''}${on ? ' on' : ''}`} aria-pressed={on} />
+export function Chip({ on, className, children, ...rest }: { on: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button {...rest} className={`chip${className ? ` ${className}` : ''}${on ? ' on' : ''}`} aria-pressed={on}>
+      {on && <span className="chip-check" aria-hidden="true">{className?.split(' ').includes('exclude') ? <Minus /> : <Check />}</span>}
+      {children}
+    </button>
+  )
 }
 
 export type SegmentOption<T> = { value: T; label: ReactNode; name?: string }
@@ -20,6 +25,7 @@ export function Segmented<T>({ options, value, onChange, label, labelledBy, disa
     <div className={`seg${className ? ` ${className}` : ''}`} role="group" aria-label={label} aria-labelledby={labelledBy}>
       {options.map((o) => (
         <button key={String(o.value)} type="button" aria-pressed={o.value === value} aria-label={o.name} disabled={disabled} onClick={() => onChange(o.value)}>
+          {o.value === value && <span className="seg-check" aria-hidden="true"><Check /></span>}
           {o.label}
         </button>
       ))}

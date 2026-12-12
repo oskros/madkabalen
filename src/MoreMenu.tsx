@@ -40,7 +40,7 @@ export function MoreMenu({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <button ref={button} type="button" className="icon-btn more-btn" aria-label="Mere" title="Mere" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+      <button ref={button} type="button" className="icon-btn small more-btn" aria-label="Mere" title="Mere" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
         onClick={() => setPlace(open || !button.current ? null : placeNear(button.current, 260))}>
         <More />
       </button>

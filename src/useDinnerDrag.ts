@@ -10,7 +10,7 @@ const HOLD_SLOP = 8
 const MOUSE_SLOP = 5
 const CLICK_GUARD_MS = 400
 const SLIDE_MS = 180
-const NOT_FROM_HERE = '.day-actions, .add-side, .retired-note button, .stuck-note button, .empty-tools, .rate-btn'
+const NOT_FROM_HERE = '.day-actions, .add-side, .retired-note button, .empty-tools, .rate-btn'
 
 export function useDinnerDrag(enabled: boolean, targets: (from: string) => Set<string>, preview: Moves, onDrop: (from: string, to: string) => boolean) {
   const [root, rootRef] = useState<HTMLElement | null>(null)

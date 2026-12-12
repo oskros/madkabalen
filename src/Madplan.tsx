@@ -281,14 +281,14 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
 
   return (
     <>
-      {(view.kind === 'plan' && view.back) || view.kind === 'missing' ? (
+      {(view.kind === 'plan' && view.back) || view.kind === 'missing' || stage ? (
         <PageHeader
           className="madplan-head"
           compact
           truncate
           back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
-          title={shown ? rangeLabel(firstDate(shown), lastDate(shown)) : 'Madplan'}
-          trail={shown && !closed && <PlanStatus ready={isReady(shown)} />}
+          title={shown && !stage ? rangeLabel(firstDate(shown), lastDate(shown)) : stage ? 'Ny madplan' : 'Madplan'}
+          trail={shown && !stage && !closed && <PlanStatus ready={isReady(shown)} />}
         />
       ) : (
         <PageHeader
@@ -642,7 +642,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   onReview: () => void
 }) {
   const { busy, swapped, redoing } = state
-  const [stuck, showStuck] = useTimedValue<number>(10000)
+  const [stuck, showStuck, clearStuck] = useTimedValue<number>(10000)
   const ready = isReady(plan)
   const draft = !ready && !closed
   const rows = planRows(plan)
@@ -818,7 +818,6 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 dragClass={dragClass(row.date)}
                 condiment={condimentFor(row.dinner)}
                 onCondiment={(c) => openCondiment(day, c)}
-                stuck={stuck === day}
                 onSwap={() => state.shuffle(day)?.then((r) => r === 'stuck' && showStuck(day))}
                 onLoosen={plan.id ? () => onSheet({ settings: plan.id! }) : undefined}
                 onPick={() => onPick(day)}
@@ -869,6 +868,13 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
           </div>
         </div>
       )}
+      {stuck !== null && draft && (
+        <div className="toast plan-stuck" role="status">
+          <span>Ingen anden ret passer.</span>
+          {plan.id && <button type="button" onClick={() => { clearStuck(); onSheet({ settings: plan.id! }) }}>Ret krav</button>}
+          <button type="button" onClick={() => { clearStuck(); onPick(stuck) }}>Vælg selv</button>
+        </div>
+      )}
     </section>
   )
 }
@@ -889,7 +895,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, stuck, onSwap, onLoosen, onPick, state, onSheet }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, onSwap, onLoosen, onPick, state, onSheet }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -909,7 +915,6 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   dragClass: string
   condiment: Condiment | null
   onCondiment: (c: Condiment) => void
-  stuck: boolean
   onSwap: () => void
   onLoosen?: () => void
   onPick: () => void
@@ -945,7 +950,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
             <button className="btn tiny swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={onSwap}>
               <Shuffle />Byt
             </button>
-            <button className="icon-btn quiet day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
+            <button className="icon-btn quiet small day-more" title="Mere" aria-label={`Mere for ${label}`} aria-haspopup="dialog" disabled={busy} onClick={(e) => onSheet({ more: s.day, anchor: popAnchor(e.currentTarget, 6, MENU_ROOM) })}>
               <More />
             </button>
           </span>
@@ -961,7 +966,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
             {s.side ? (
               <div className="side-row">
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
-                  <span className="side-plus" aria-hidden="true"><Plus /></span><span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                  <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
                 </button>
                 {s.side.rating != null && <StarsShown value={s.side.rating} />}
                 <DishMeta recipe={s.side} prep={prepOf(s.side)} />
@@ -973,13 +978,6 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
             )}
             {editable && over && (
               <p className="limit-note"><Clock />Over aftenens {over} min</p>
-            )}
-            {editable && stuck && (
-              <p className="stuck-note" role="status">
-                <span>Ingen anden ret passer.</span>
-                {onLoosen && <button className="link-btn small" onClick={onLoosen}>Ret krav</button>}
-                <button className="link-btn small" onClick={onPick}>Vælg selv</button>
-              </p>
             )}
             {condiment && !past && (
               <p className="pairs-with">

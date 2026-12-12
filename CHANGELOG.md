@@ -33,10 +33,19 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
 - Linjerne mellem varer på listen er blødere og går helt ud til kanten.
 - Søgning i opskrifter er hurtigere.
+- Mørk tilstand har roligere, grålige kort og et lysere grønt aftenkort.
+- Den valgte fane har hvid tekst og et rødbedefarvet ikon.
+- Valgte knapper i grupper har flueben og fyldt grøn baggrund.
+- Fisk er blågrøn og kød er gråbrun i opskrifternes mærker.
+- Vinduer har krydset i en fast topbjælke, der bliver stående, når du ruller.
+- Byt viser en besked nederst, når ingen anden ret passer.
+- Tilbehør står under retten med overskriften Tilbehør, også på telefonen.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
 - Opsætningen kommer ikke igen, hvis appen genindlæses lige efter.
+- Den valgte Kost i Filtre kan læses igen.
+- Små knapper er lettere at ramme.
 - Byt tømmer ikke længere en aften, når ingen anden ret passer.
 - Tilføj dækker ikke længere den nederste vare.
 - En ny version af appen indlæses først, når du har forladt appen, så skærmen ikke bliver tom midt i en søgning.
