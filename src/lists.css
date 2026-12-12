@@ -308,7 +308,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
   border: 1px solid var(--card-edge); border-radius: var(--radius-m); background: var(--control-bg); box-shadow: var(--shadow-e1);
   color: var(--ink); font-size: var(--fs-body); overflow-wrap: anywhere; line-height: 1.2;
 }
-.group-pick button[aria-pressed='true'] { border-color: var(--selected); box-shadow: inset var(--ring) var(--selected); font-weight: 650; }
+.group-pick button[aria-pressed='true'] { border-color: var(--selected); background: var(--selected); color: var(--on-selected); font-weight: 650; }
 .group-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--tone, var(--control-edge)); }
 @media (hover: hover) { .group-pick button:not([aria-pressed='true']):hover { border-color: var(--muted); } }
 

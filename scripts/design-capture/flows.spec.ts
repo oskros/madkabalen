@@ -136,23 +136,23 @@ const FLOWS: Flow[] = [
   },
   {
     name: 'swap-dish', title: 'Swap a dish', hash: '#madplan/p-uge51',
-    about: 'Draft plan: swap Monday with the card button, then pick Wednesday\'s dish yourself through Mere, Søg',
+    about: 'Draft plan: swap Monday with the card button, then pick Wednesday\'s dish yourself through Mere, Vælg selv',
     run: async (r, page) => {
       await r.start('Draft plan for week 51')
       await r.tap('Tap Byt on Monday', page.locator('.swap-btn').first())
       await r.tap('Tap Mere on Wednesday', page.locator('.day-more').nth(2))
-      await r.tap('Tap Søg', dialog(page).getByRole('button', { name: /Søg/ }))
+      await r.tap('Tap Vælg selv', dialog(page).getByRole('button', { name: /^Vælg selv/ }))
       await r.tap('Tap a recipe in the picker', page.locator('.picker-layer .recipe-card').first())
       await r.tap('Tap Brug til the evening', dialog(page).getByRole('button', { name: /^Brug til/ }))
     },
   },
   {
     name: 'shopping-list', title: 'Build the shopping list from a plan', hash: '#madplan/p-uge51',
-    about: 'Draft plan: Gem, Gennemgå in the toast, mark an item as had, step through the Har allerede review, Tilføj til listen, Færdig',
+    about: 'Draft plan: Gem, Gennemgå on the saved plan, mark an item as had, step through the Har allerede review, Tilføj til listen, Færdig',
     run: async (r, page) => {
       await r.start('Draft plan for week 51')
       await r.tap('Tap Gem', page.getByRole('button', { name: 'Gem madplanen' }))
-      await r.tap('Tap Gennemgå in the toast', page.getByRole('button', { name: 'Gennemgå' }))
+      await r.tap('Tap Gennemgå on the saved plan', page.getByRole('button', { name: 'Gennemgå' }).first())
       for (let i = 0; i < 8; i++) {
         const next = page.getByRole('button', { name: /^(Næste|Videre|Tilføj \d+ til listen|Færdig)/ }).last()
         if (!(await next.isVisible().catch(() => false))) break
