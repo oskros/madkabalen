@@ -620,6 +620,10 @@ html { scrollbar-gutter: stable; }
 .chat-voice-cancel { color: var(--muted); }
 .chat-mic svg, .chat-voice-cancel svg { width: 19px; height: 19px; }
 .chat-mic:disabled { opacity: 0.4; }
+.chat-mic:has(.chat-mic-label) {
+  width: auto; display: inline-flex; gap: 5px; padding: 0 14px 0 11px; border-radius: var(--radius-pill);
+  background: var(--sous-soft); color: var(--sous-ink); font-weight: 650;
+}
 .chat-mic.on { background: var(--danger); color: var(--on-danger); animation: mic-pulse 1.4s infinite ease-out; }
 .chat-mic.on svg { width: 15px; height: 15px; }
 .chat-mic.starting { position: relative; color: var(--danger); }
@@ -648,6 +652,14 @@ body:has(.picker-layer) .chat-panel { display: none; }
   }
 }
 @keyframes sous-pop { from { opacity: 0; transform: translateX(24px); } }
+/* wide screens make room for Sous beside the page instead of under it */
+@media (min-width: 1360px) {
+  .app:has(> .bar):has(.chat-panel:not(.leaving)) {
+    --sous-room: calc(min(420px, 100vw - var(--rail) - 48px) + 32px + var(--sb, 0px));
+    --edge: max(32px, calc((100% - var(--rail) - var(--sous-room) - var(--col)) / 2));
+    padding-right: calc(var(--sous-room) + var(--edge));
+  }
+}
 .chat-note { display: block; margin-bottom: 4px; font-size: var(--fs-tag); font-weight: var(--fw-tag); opacity: 0.8; }
 .chat-recipes { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
 .chat-recipe {
