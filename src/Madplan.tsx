@@ -84,6 +84,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const askedPast = useAskedPlan(askedId, pastKey)
   const view = planView(open, param, loaded, today, askedPast)
   const shown = view.kind === 'plan' ? view.plan : null
+  const titled = stage ? null : shown
   const closed = shown ? isClosed(shown, today) : false
   const { markFromOverview, cameFromOverview, goBack } = useOverviewBack(OVERVIEW_HASH, view.kind === 'overview')
   const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
@@ -251,26 +252,26 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
 
   return (
     <>
-      {(view.kind === 'plan' && view.back && cameFromOverview()) || stage ? (
+      <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
+      {view.kind === 'plan' && view.back && cameFromOverview() ? (
         <PageHeader
           className="madplan-head"
           compact
           truncate
           back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
-          title={shown && !stage ? rangeLabel(firstDate(shown), lastDate(shown)) : 'Ny madplan'}
-          trail={shown && !stage && !closed && <PlanStatus ready={isReady(shown)} just={saved === shown.id} />}
+          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : 'Ny madplan'}
+          trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}
         />
       ) : (
         <PageHeader
-          title={shown ? rangeLabel(firstDate(shown), lastDate(shown)) : view.kind === 'missing' ? 'Madplan' : 'Madplaner'}
+          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : stage ? 'Ny madplan' : view.kind === 'missing' ? 'Madplan' : 'Madplaner'}
           className="madplan-head"
-          truncate={Boolean(shown)}
-          trail={shown && !closed && <PlanStatus ready={isReady(shown)} just={saved === shown.id} />}
-          sub={shown && <a className="link-btn all-plans" href={OVERVIEW_HASH}>Alle madplaner<Right /></a>}
+          truncate={Boolean(titled)}
+          trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}
+          sub={titled && <a className="link-btn all-plans" href={OVERVIEW_HASH}>Alle madplaner<Right /></a>}
         />
       )}
 
-      <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
       {error && <p className="error">{error}</p>}
       {stage ? <Making stage={stage} /> : <>
       {view.kind === 'loading' && (
