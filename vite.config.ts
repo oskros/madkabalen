@@ -55,8 +55,8 @@ export default defineConfig(({ mode }) => ({
         short_name: 'Madkabalen',
         description: 'Får ugen til at gå op.',
         lang: 'da',
-        theme_color: '#0B1210',
-        background_color: '#0B1210',
+        theme_color: '#0D1714',
+        background_color: '#0D1714',
         display: 'standalone',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
