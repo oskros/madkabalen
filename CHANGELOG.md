@@ -10,10 +10,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.
 - Mørk tilstand har tydelige kort og en dæmpet rødbede.
-- Alle faner i bundmenuen har navn, og Sous er en af dem.
+- Alle faner i bundmenuen har navn.
+- Sous åbnes med den runde knap midt i bundmenuen og lægger sig over siden, du er på.
+- Sous har sin egen blå farve.
 - Hver middag har Byt og en menu med resten af valgene.
 - Byt alle erstatter Nye forslag, og Søg hedder Vælg selv.
-- En gemt madplan viser Gemt og fører videre til næste madplan.
+- En gemt madplan viser Gemt.
+- Madplanen viser ikke længere næste madplan. Den står under Madplaner.
+- Aftenens middag står i et grønt kort.
 - Vinduer, der glider op, lukkes med krydset i hjørnet.
 - I Filtre står Kost og tid øverst.
 - Ingen opskrifter passer viser ikke længere hylder, men Spørg Sous.

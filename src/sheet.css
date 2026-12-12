@@ -68,11 +68,11 @@
 }
 .photo-credit {
   position: absolute; right: 8px; bottom: 8px; padding: 2px 9px; border-radius: var(--radius-pill);
-  background: rgb(0 0 0 / 0.6); color: #fff; font-size: var(--fs-tag); font-weight: 600; line-height: 1.5; text-decoration: none;
+  background: var(--photo-scrim); color: var(--on-photo); font-size: var(--fs-tag); font-weight: 600; line-height: 1.5; text-decoration: none;
   max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-a.photo-credit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-@media (hover: hover) { a.photo-credit:hover { background: rgb(0 0 0 / 0.78); text-decoration: underline; } }
+a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offset: 2px; }
+@media (hover: hover) { a.photo-credit:hover { background: var(--photo-scrim-hover); text-decoration: underline; } }
 @media (min-width: 760px) {
   .dish-photo { aspect-ratio: auto; max-height: none; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
   .recipe-sheet .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; }

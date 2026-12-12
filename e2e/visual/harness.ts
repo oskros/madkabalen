@@ -179,7 +179,7 @@ export const SCREENS: Screen[] = [
   {
     name: 'sous-starters', hash: '#madplan',
     act: async ({ page }) => {
-      await page.locator('.sous-tab').click()
+      await page.locator('.sous-btn').click()
       await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
     },
   },
