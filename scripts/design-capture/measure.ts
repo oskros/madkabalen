@@ -104,13 +104,17 @@ export function targets(page: Page): Promise<Target[]> {
       if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue
       if (!owns(e, document.elementFromPoint(cx, cy))) continue
       if ([[cx, r.top + 2], [cx, r.bottom - 2], [r.left + 2, cy], [r.right - 2, cy]].some(([x, y]) => hiddenAt(e, x, y))) continue
+      let covered = false
       const reach = (dx: number, dy: number) => {
         let n = 0
         while (n < PROBE && owns(e, document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1)))) n++
+        const [x, y] = [cx + dx * (n + 1), cy + dy * (n + 1)]
+        if (x > r.left && x < r.right && y > r.top && y < r.bottom && hiddenAt(e, x, y)) covered = true
         return n
       }
       const w = reach(-1, 0) + reach(1, 0) + 1
       const h = reach(0, -1) + reach(0, 1) + 1
+      if (covered) continue
       const name = (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40)
       const cls = e.getAttribute('class')
       out.push({

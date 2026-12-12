@@ -120,6 +120,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Notifikationer har ens overskrifter for Nyt og Bedøm.
 - Slet anmeldelse siger, at andre ser Anmeldelse slettet.
 - Login viser I aften med den samme gule mærkat som madplanen.
+- Mens en ny madplan laves, står Ny madplan øverst uden tilbagepil, ligesom den færdige madplan.
+- Ret og Tilbehør i opskriften er lettere at ramme.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

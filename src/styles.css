@@ -722,9 +722,10 @@ body:has(.picker-layer) .chat-panel { display: none; }
 /* dish tabs in the recipe sheet */
 .dish-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-width: 22rem; margin: 0 0 16px; padding: 3px; border-radius: var(--radius-pill); background: var(--track); }
 .dish-tab {
-  min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
+  position: relative; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
   border: 0; border-radius: var(--radius-pill); background: none; color: var(--seg-ink); font-weight: 600; white-space: nowrap;
 }
+.dish-tab::before { content: ''; position: absolute; inset: -3px 0; }
 .dish-tab svg { flex: none; width: 16px; height: 16px; color: var(--cat-ink); }
 .dish-tab[aria-selected='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
 .dish-tab[aria-selected='true'] svg { color: inherit; }
