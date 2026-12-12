@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
+import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash, Warning } from './icons'
 import { Logo } from './Logo'
 import { dayTitle, dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
@@ -743,11 +743,11 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
         </section>
       )}
       {missing.length > 0 && (
-        <div className="notice include-miss" role="status">
-          <Info />
+        <p className="hint include-miss" role="status">
+          <Warning />
           <span>Ingen ret med {listText(missing, 'eller')} passer til kravene.</span>
-          {plan.id && <button className="btn tiny" onClick={() => sheet({ settings: plan.id! })}>Ret krav</button>}
-        </div>
+          {plan.id && <> <button className="link-btn small" onClick={() => sheet({ settings: plan.id! })}>Ret krav</button></>}
+        </p>
       )}
       {showRetiredBanner && plan.id && (
         <div className="notice retired-banner" role="status">

@@ -85,20 +85,13 @@ test('Hold skærmen tændt sits under Fremgangsmåde and stays on for the sessio
   await expect(sheet(page).getByRole('switch', { name: 'Hold skærmen tændt' })).not.toBeChecked()
 })
 
-test('Spørg Sous opens the chat about the recipe', async ({ page, openApp, shot }) => {
+test('the recipe sheet has no X and no Spørg Sous', async ({ page, openApp }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await search(page, 'Chili con carne')
   await openRecipe(page, recipeCard(grid(page), 'Chili con carne'))
-  await sheet(page).getByRole('button', { name: 'Spørg Sous' }).click()
-  const chat = page.getByRole('dialog', { name: 'Sous' })
-  await expect(chat).toBeVisible()
-  await expect(chat).toHaveAttribute('data-scope', /Chili con carne/)
-  await expect(chat.getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()
-  await shot('sous om opskriften')
-  await chat.getByRole('button', { name: 'Luk' }).click()
-  await expect(chat).toBeHidden()
-  await expect(sheet(page)).toBeVisible()
+  await expect(sheet(page).getByRole('button', { name: 'Luk' })).toHaveCount(0)
+  await expect(sheet(page).getByRole('button', { name: 'Spørg Sous' })).toHaveCount(0)
 })
 
 test('the sheet closes with Esc, the scrim and the back button, and the page stays', async ({ page, openApp }) => {

@@ -105,11 +105,13 @@ export function RateRow({ recipe, side, state, onOpen, onPick, onNote, onSaveNot
   return (
     <div className={`rate-row${status === 'idle' ? '' : ` ${status}`}`}>
       <span className={`rate-tile cat-${categoryOf(recipe)}`} aria-hidden="true"><Icon /></span>
-      <button type="button" className="rate-name" onClick={onOpen}>
-        {side && <span className="rate-side">Tilbehør</span>}
-        {name}
-      </button>
-      <QuickStars name={name} value={want.stars} busy={busy} onPick={onPick} />
+      <div className="rate-main">
+        <button type="button" className="rate-name" onClick={onOpen}>
+          {side && <span className="rate-side">Tilbehør</span>}
+          {name}
+        </button>
+        <QuickStars name={name} value={want.stars} busy={busy} onPick={onPick} />
+      </div>
       <div className="rate-status" aria-live="polite">
         {status === 'saving' && <span className="rate-saving">Gemmer…</span>}
         {status === 'saved' && saved && (

@@ -148,7 +148,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
 
   const active = activeFilters(applied, defaultType)
   const showsAvoided = diet && !byDiet
-  const chosen = active.length + (showsAvoided ? 1 : 0)
+  const chosen = active.length + (diet && byDiet ? 1 : 0)
   const notice = allergyNotice(household, byDiet)
   const discard = useCallback(() => setDraft(null), [])
   const apply = () => {
@@ -301,19 +301,14 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
                 {chosen > 0 && <span className="filter-badge" aria-hidden>{chosen}</span>}
               </button>
             )}
-            {chosen > 0 && (
+            {active.length > 0 && (
               <ul className="active-filters" aria-label="Valgte filtre">
-                {showsAvoided && (
-                  <li>
-                    <button className="active-chip" onClick={() => setDiet(true)} aria-label="Skjul fravalgt kost">Med fravalgt kost<Close /></button>
-                  </li>
-                )}
                 {active.map((a) => (
                   <li key={a.key}>
                     <button className="active-chip" onClick={() => setApplied((f) => withoutFilter(f, a.key, defaultType))} aria-label={`Fjern ${a.label}`}>{a.label}<Close /></button>
                   </li>
                 ))}
-                {chosen > 0 && <li><button className="link-btn" onClick={reset}>Nulstil</button></li>}
+                <li><button className="link-btn" onClick={reset}>Nulstil</button></li>
               </ul>
             )}
           </div>
