@@ -90,7 +90,7 @@ function SeasonSheet({ onClose }: { onClose: () => void }) {
   }, [])
   const month = data !== null && data !== 'failed' ? data.month : 0
   return (
-    <Sheet onClose={onClose} label={seasonHeading(month || new Date().getMonth() + 1)} className="season-sheet">
+    <Sheet onClose={onClose} label={seasonHeading(month || new Date().getMonth() + 1)} className="season-sheet" closeX={false}>
       <SeasonView data={data} pick={pick} onPick={setPick} onClose={onClose} headRef={head} />
     </Sheet>
   )

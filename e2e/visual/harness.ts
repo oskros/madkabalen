@@ -75,7 +75,7 @@ export const SCREENS: Screen[] = [
     name: 'madplan-create-configure', hash: '#madplan/planer',
     act: async ({ page }) => {
       await page.getByRole('button', { name: /Ny madplan/ }).click()
-      await page.getByText('Konfigurér madplan').first().click()
+      await page.getByRole('button', { name: /^Konfigurér madplan/ }).first().click()
       await expect(dialog(page)).toBeVisible()
     },
   },
@@ -178,8 +178,8 @@ export const SCREENS: Screen[] = [
   },
   {
     name: 'sous-starters', hash: '#madplan',
-    act: async ({ page, wide }) => {
-      await page.locator(wide ? '.sous-fab' : '.sous-tab').click()
+    act: async ({ page }) => {
+      await page.locator('.sous-tab').click()
       await expect(page.locator('.chat-starters .chip').first()).toBeVisible()
     },
   },
@@ -211,7 +211,7 @@ export const SCREENS: Screen[] = [
     name: 'ingredient-drop-sheet', hash: '#madplan/planer', tweak: withIngredients,
     act: async ({ page }) => {
       await page.getByRole('button', { name: /Ny madplan/ }).click()
-      await page.getByText('Konfigurér madplan').first().click()
+      await page.getByRole('button', { name: /^Konfigurér madplan/ }).first().click()
       const input = dialog(page).locator('.isearch .add-input').first()
       await input.scrollIntoViewIfNeeded()
       await input.fill('po')

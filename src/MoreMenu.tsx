@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { Dots } from './icons'
+import { More } from './icons'
 import { placeNear, useDismiss } from './popover'
 
 export function MenuItem({ icon, danger, disabled, onClick, children }: { icon: ReactNode; danger?: boolean; disabled?: boolean; onClick: () => void; children: ReactNode }) {
@@ -40,9 +40,9 @@ export function MoreMenu({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <button ref={button} type="button" className="btn tiny more-btn" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+      <button ref={button} type="button" className="icon-btn more-btn" aria-label="Mere" title="Mere" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
         onClick={() => setPlace(open || !button.current ? null : placeNear(button.current, 260))}>
-        <Dots />Mere
+        <More />
       </button>
       {open && (
         <div ref={pop} id={id} role="menu" aria-label="Mere" className="more-menu" style={place} onKeyDown={onKey} onClick={(e) => (e.target as HTMLElement).closest('[role="menuitem"]') && close()}>

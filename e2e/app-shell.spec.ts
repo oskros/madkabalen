@@ -221,7 +221,7 @@ test('on phone and tablet the Sous tab opens and closes the chat, and another ta
   await sousTab.click()
   await expect(sous).toBeVisible()
   await expect(sousTab).toHaveAttribute('aria-expanded', 'true')
-  await expect(sousTab).toContainText('Luk')
+  await expect(sousTab).toContainText('Sous')
   await expect(tabs(page)).toBeVisible()
   await shot('Sous window open over the tab bar')
   await sousTab.click()

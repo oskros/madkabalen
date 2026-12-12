@@ -101,7 +101,10 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
   }
 
   return (
-    <Sheet onClose={onClose} title="Ny madplan" label="Ny madplan">
+    <Sheet onClose={onClose} title="Ny madplan" label="Ny madplan" closeX={false} footer={<>
+      <button className="btn" onClick={onClose}>Annuller</button>
+      <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Lav madplan</button>
+    </>}>
       <p className="hint">Vælg aftener.</p>
       <DateStrip
         label="Dage i madplanen"
@@ -146,11 +149,6 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
       <Collapse ref={panelRef} id={panelId} open={settingsOpen}>
         <SettingsFields settings={sized} onChange={setSettings} householdAvoid={household.avoid} householdGroups={household.avoid_groups} />
       </Collapse>
-
-      <div className="actions sheet-actions">
-        <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Lav madplan</button>
-      </div>
 
     </Sheet>
   )

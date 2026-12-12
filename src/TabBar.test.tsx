@@ -10,7 +10,7 @@ vi.mock('./chatBus', () => ({ closeSous: vi.fn() }))
 const sousTab = (html: string) => html.match(/<button[^>]*class="tab sous-tab"[\s\S]*?<\/button>/)?.[0] ?? ''
 
 describe('Sous tab', () => {
-  it('reads Sous while closed and Luk with an X while open', () => {
+  it('keeps its Sous label while open and says it closes', () => {
     const closed = sousTab(renderToStaticMarkup(<TabBar current="madplan" onSous={() => {}} sousOpen={false} />))
     expect(closed).toContain('aria-expanded="false"')
     expect(closed).toContain('title="Spørg Sous"')
@@ -19,7 +19,7 @@ describe('Sous tab', () => {
     expect(open).toContain('aria-label="Spørg Sous"')
     expect(open).toContain('aria-expanded="true"')
     expect(open).toContain('title="Luk Sous"')
-    expect(open).toMatch(/>Luk<\/span>/)
+    expect(open).toMatch(/>Sous<\/span>/)
   })
 })
 

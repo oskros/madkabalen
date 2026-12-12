@@ -6,14 +6,14 @@ type Back = { label: string; name: string; onClick: () => void }
 
 export function BackButton({ label, name, onClick, autoFocus }: Back & { autoFocus?: boolean }) {
   return (
-    <button type="button" className="btn small page-back" aria-label={name} onClick={onClick} autoFocus={autoFocus}>
+    <button type="button" className="btn ghost page-back" aria-label={name} onClick={onClick} autoFocus={autoFocus}>
       <Left />
       <span>{label}</span>
     </button>
   )
 }
 
-/** `compact`: on a phone the back button turns round and sits beside a smaller title, and `lead` is hidden. `truncate`: the title stays on one line. */
+/** `compact`: on a phone `lead` is hidden. `truncate`: the title stays on one line. */
 export function PageHeader({ title, lead, back, trail, sub, className, compact, truncate }: {
   title: ReactNode
   lead?: ReactNode
