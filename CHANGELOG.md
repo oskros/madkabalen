@@ -112,6 +112,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Mikrofonen i Sous har teksten Tal.
 - Sous viser dagens kvote som Kvote i dag: 90 % tilbage.
 - På brede skærme rykker siden til side, når Sous er åben, så Sous ikke dækker madplanen.
+- Tidligere og Slettede madplaner er foldbare rækker ligesom de spiste dage.
+- Opskriftskort har en større farvet flise for kategorien.
+- I aften-kortet i en kladde har Byt på første linje; starttiden står under.
+- Varer, der kan købes som én slags, står med stort, fx Tomat.
+- Nyt i version har en prik og grøn tekst.
+- Notifikationer har ens overskrifter for Nyt og Bedøm.
+- Slet anmeldelse siger, at andre ser Anmeldelse slettet.
+- Login viser I aften med den samme gule mærkat som madplanen.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

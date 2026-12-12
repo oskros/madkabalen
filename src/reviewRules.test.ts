@@ -42,7 +42,7 @@ describe('grace period', () => {
     expect(editNote(mine, new Date('2026-12-07T10:30:00Z'))).toBeNull()
     expect(deleteNote(mine, new Date('2026-12-07T10:30:00Z'))).toBeNull()
     expect(editNote(mine, new Date('2026-12-07T12:00:00Z'))).toBe('Vises som redigeret.')
-    expect(deleteNote(mine, new Date('2026-12-07T12:00:00Z'))).toBe('Vises som slettet.')
+    expect(deleteNote(mine, new Date('2026-12-07T12:00:00Z'))).toBe('Andre ser “Anmeldelse slettet”.')
   })
 })
 

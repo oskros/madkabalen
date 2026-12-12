@@ -196,7 +196,7 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
       {!news && dinners.length === 0 && <p className="hint">Intet nyt.</p>}
       {news && (
         <section className="notif-group" aria-label="Nyt">
-          <h3 className="notif-head"><span className="notif-tag">Nyt</span></h3>
+          <h3 className="notif-head">Nyt</h3>
           <div className={`notif ${state(NEWS_KEY)} news`}>
             <button className="notif-open" onClick={onNews}>
               <strong>Nyt i version {news.version}</strong>

@@ -43,8 +43,9 @@
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 .recipe-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.recipe-card .cat-tile { width: 30px; height: 30px; border-radius: var(--radius-s); }
-.recipe-card .cat-tile svg { width: 17px; height: 17px; }
+.recipe-card .cat-tile { width: 40px; height: 40px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--cat) 20%, var(--raised)); }
+.recipe-card .cat-tile svg { width: 21px; height: 21px; }
+:where([data-theme='dark']) .recipe-card .cat-tile { background: color-mix(in srgb, var(--cat) 22%, var(--raised)); }
 .recipe-card-name {
   font-size: var(--fs-head); font-weight: var(--fw-head); letter-spacing: -0.012em; line-height: 1.28; text-wrap: pretty;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
