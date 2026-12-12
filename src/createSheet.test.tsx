@@ -23,9 +23,9 @@ describe('Konfigurér madplan', () => {
     expect(html.slice(html.indexOf(panel))).toContain('Inkluderede ingredienser')
   })
 
-  it('shows a diet count of 0 as a dash, since the counts are minimums', () => {
+  it('marks the diet counts as minimums, and names a count of 0 as no requirement', () => {
     const html = markup()
-    expect(html).toMatch(/<output aria-label="Fiskedage: intet krav">–<\/output>/)
-    expect(html).not.toMatch(/<output aria-label="Fiskedage[^"]*">0<\/output>/)
+    expect(html).toContain('Kost · minimum')
+    expect(html).toMatch(/<output aria-label="Fiskedage: intet krav">0<\/output>/)
   })
 })

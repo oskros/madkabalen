@@ -78,7 +78,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
 
       {counters.length > 0 && (
         <div className="field">
-          <span className="field-label">Kost</span>
+          <span className="field-label">Kost · minimum</span>
           <div className="diet-rows">
             {counters.map((f) => (
               <div className="diet-row" key={f.key}>
