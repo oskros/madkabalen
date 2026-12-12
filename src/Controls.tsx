@@ -47,7 +47,7 @@ export function Stepper({ value, min, max, onChange, less, more, label, zero, sm
   return (
     <div className="stepper">
       <button className={btn} aria-label={less} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
-      <output aria-label={unset && label ? `${label}: ${zero}` : label}>{unset ? '–' : value}</output>
+      <output aria-label={unset && label ? `${label}: ${zero}` : label}>{value}</output>
       <button className={btn} aria-label={more} disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
     </div>
   )
