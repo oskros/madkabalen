@@ -62,6 +62,7 @@ export const Clock = () => (
   <svg {...BASE}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
 )
 export const Phone = () => <svg {...BASE}><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M11 18h2" /></svg>
+export const Warning = () => <svg {...BASE}><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z" /><path d="M12 10v4M12 17.5v.5" /></svg>
 export const Info = () => <svg {...BASE}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg>
 export const Check = () => <svg {...BASE}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 export const Close = () => <svg {...BASE}><path d="M18 6 6 18M6 6l12 12" /></svg>

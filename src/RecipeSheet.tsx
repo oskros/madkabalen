@@ -5,9 +5,9 @@ import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { ChefHat, Clock, External, Phone, Plate, Search, Shuffle, Sprout } from './icons'
+import { Clock, External, Phone, Plate, Search, Shuffle, Sprout } from './icons'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
-import { askClaude, clearOpenRecipe, setOpenRecipe } from './chatBus'
+import { clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { displayName, safeUrl, timeText } from './recipeText'
 import { PrepIcon, type Prep } from './PrepChip'
 import { prepRows, type PrepRow } from './prepTime'
@@ -17,7 +17,6 @@ import { Sheet } from './Sheet'
 import { fillsSharply, isPortrait, photoFrame, sizedImage } from './image'
 import { WIDE_QUERY } from './media'
 import type { Recipe } from './types'
-import { useChatOff } from './chatPref'
 import { MenuItem, MoreMenu } from './MoreMenu'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
@@ -137,8 +136,6 @@ export function RecipeSheet(props: {
     setOpenRecipe({ id: recipe.id, name: recipe.name })
     return () => clearOpenRecipe(recipe.id)
   }, [recipe.id, recipe.name])
-  const chatOff = useChatOff()
-  const ask = props.household.llm_enabled && !chatOff
   const [awake, setAwake] = useKeepScreenOn()
   const wake = wakeLockSupported()
   const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
@@ -152,11 +149,8 @@ export function RecipeSheet(props: {
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   return (
-    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" footer={props.onUse && (
-      <>
-        {ask && <button className="btn compact sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
-        <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
-      </>
+    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" closeX={false} footer={props.onUse && (
+      <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
     )}>
       {props.header}
       <div className="recipe-main">
@@ -179,18 +173,13 @@ export function RecipeSheet(props: {
             </div>
             {props.notice}
 
-            {!props.onUse && (props.editable || ask) && (
+            {!props.onUse && props.editable && (
               <div className="recipe-actions">
-                {props.editable ? (
-                  <>
-                    <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
-                    <MoreMenu>
-                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Vælg selv</MenuItem>
-                      {ask && <MenuItem icon={<ChefHat />} onClick={askClaude}>Spørg Sous</MenuItem>}
-                      {props.dayActions}
-                    </MoreMenu>
-                  </>
-                ) : ask && <button className="btn tiny sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+                <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
+                <MoreMenu>
+                  <MenuItem icon={<Search />} onClick={props.onSearch!}>Vælg selv</MenuItem>
+                  {props.dayActions}
+                </MoreMenu>
               </div>
             )}
           </div>

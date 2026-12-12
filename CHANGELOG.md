@@ -9,7 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
 
 ### Ændret
-- Aftenens middag står i et hvidt kort med grøn kant og gul I aften.
+- Aftenens middag har en lysegul top og gylden kant, i mørk tilstand en grøn kant.
 - Maks tid for en aften ændres under Tid pr. aften i Konfigurér madplan, ikke i opskriften.
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.
 - Mørk tilstand har tydelige kort og en dæmpet rødbede.
@@ -77,7 +77,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Har allerede markerer varer med Har i stedet for et flueben, og varerne står med stort.
 - Knapperne i Har allerede står nederst, og første trin har ingen Tilbage.
 - Under Har allerede fører pilen øverst tilbage til listen, og menuen er skjult.
-- Filtre har nu kontakten Skjul fravalgt kost. Vises fravalgt kost, står det som et valgt filter.
+- Skjul fravalgt kost står i Filtre og tæller med i tallet på Filtre, når den er slået til.
 - Valgte filtre står med fyldt grøn baggrund.
 - Under Vælg selv står den ret, du skifter, og aftenens regler under overskriften.
 - Under Vælg selv hedder hylden Hurtigt, da retten ikke altid er til i aften.
@@ -103,6 +103,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Notifikationer har ens overskrifter for Nyt og Bedøm.
 - Slet anmeldelse siger, at andre ser Anmeldelse slettet.
 - Ret og Tilbehør i opskriften er lettere at ramme.
+- Opskriften har intet kryds og ingen Spørg Sous. Tryk udenfor eller gå tilbage for at lukke.
+- Ingen ret med … passer til kravene står som en kort gul linje med Ret krav.
+- Bedøm i Notifikationer fylder mindre, og stjernerne står ved navnet, når der er plads.
 - Byt alle og Gem står i en fast bjælke lige over bundmenuen.
 - Efter Gem viser bjælken Gemt og Gennemgå, til varerne er tjekket.
 - Har allerede har Tilbage og Næste i en fast bjælke nederst.
@@ -146,7 +149,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediensfeltet i Ny madplan skjules ikke længere under topbjælken.
 - Et vindue, der spørger før sletning, dækker nu vinduet bagved.
 - Beskeden fra Byt dækker ikke længere Gem og forsvinder, når du vælger noget andet.
-- En madplan, der ikke findes, viser kun knappen Til Madplaner.
 - Tilbage-knappen i Sådan virker Madkabalen står i venstre side igen, med titlen ved siden af.
 - Hylderne i Opskrifter viser deres tekst, også i en smal kolonne.
 
