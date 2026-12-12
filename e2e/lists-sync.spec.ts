@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
-import { goTab, listLines, makeReadyPlan, row, stageItems, synced } from './listFlow'
+import { goTab, listLines, makeReadyPlan, row, stageItems, synced, rowLine } from './listFlow'
 import { observe } from './observe'
 
 test.describe.configure({ mode: 'serial' })
@@ -62,7 +62,7 @@ test('E14/E13: adds, checks and removals reach the other member within seconds, 
 
   await addOne(second, '2 l mælk')
   await expect(row(page, 'mælk')).toBeVisible(LIVE)
-  await expect(row(page, 'mælk')).toContainText('2 l')
+  await expect(rowLine(page, 'mælk')).toContainText('2 l')
 
   await row(second, 'kaffe').click()
   await expect(second.getByRole('button', { name: 'Købt (1)' })).toBeVisible()

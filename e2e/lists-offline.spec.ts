@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
-import { goTab, listLines, queued, row, synced } from './listFlow'
+import { goTab, listLines, queued, row, synced, rowLine } from './listFlow'
 import { observe } from './observe'
 
 test.describe.configure({ mode: 'serial' })
@@ -68,7 +68,7 @@ test('E17: offline edits wait with a count in the header and are sent when back 
   await openApp()
   await goTab(page, 'Lister')
   await expect(row(page, 'kaffe')).toBeVisible()
-  await expect(row(page, 'mælk')).toContainText('1 l')
+  await expect(rowLine(page, 'mælk')).toContainText('1 l')
   await expect(page.getByRole('button', { name: 'Købt (1)' })).toBeVisible()
   observe('Indkøb after offline edits', await listLines(page))
 })

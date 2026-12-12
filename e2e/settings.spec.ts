@@ -131,6 +131,7 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
   await fish.click()
   await expect(fish).toBeChecked()
 
+  await expect(page.locator('ul.sources .source-name').first()).toBeVisible()
   const hosts = await page.locator('ul.sources .source-name').evaluateAll((els) => els.map((e) => e.firstChild?.textContent ?? ''))
   observe('source hosts', hosts)
   expect(hosts.length).toBeGreaterThan(3)

@@ -15,6 +15,7 @@ const DIST = `${OUTPUT_DIR}/dist`
 
 export default defineConfig({
   testDir: './e2e',
+  testIgnore: '**/visual/**',
   outputDir: `${OUTPUT_DIR}/results`,
   fullyParallel: false,
   workers: 1,
