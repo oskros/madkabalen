@@ -92,26 +92,30 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
   const results = shownOf(field, live)
   const typedQty = results.typed ?? { qty: null, unit: null }
 
-  const settle = () => setField((f) => tapped(f, live))
+  const settle = (keepTyped: boolean) => setField((f) => tapped(f, live, keepTyped))
 
   const partsOf = (h: Hit) => h.id === TYPED_ID
     ? [...open.values()].flat().filter((i) => typedIds.includes(i.id))
     : (open.get(h.key) ?? []).filter((i) => h.qty === null || (Number(i.qty) === h.qty && i.unit === h.unit))
   const isOn = (h: Hit) => partsOf(h).length > 0
   const isFresh = (h: Hit) => partsOf(h).some((i) => mine.has(i.id))
+  const addedAmount = (h: Hit) => {
+    const part = partsOf(h).filter((i) => mine.has(i.id)).at(-1)
+    return part && part.qty !== null ? formatAmount(Number(part.qty), part.unit) : ''
+  }
 
   const addLine = (t: Typed) => {
     const id = own(state.actions.add(listId, t.text, undefined, rules.amounts))
     if (id) setTypedIds((prev) => [...prev, id])
     pop(TYPED_ID, 'in')
-    settle()
+    settle(true)
   }
   const addHit = (h: Hit) => {
     const qty = !rules.amounts ? null : h.qty !== null ? { qty: h.qty, unit: h.unit } : typedQty.qty !== null ? { qty: typedQty.qty, unit: typedQty.unit } : null
     const amount = qty ? `${formatAmount(qty.qty, qty.unit)} ` : ''
     own(state.actions.add(listId, `${amount}${h.name}`, { name: h.name, key: h.key, category: h.category }, rules.amounts))
     pop(h.id, 'in')
-    settle()
+    settle(typedIds.length > 0)
   }
   const addTyped = () => {
     if (!typed) return
@@ -135,16 +139,16 @@ function useAdd(state: ListsState, listId: string, initial: string, kind: ListKi
     addHit(h)
   }
 
-  return { text, setText, results, isOn, isFresh, pops, addTyped, tapHit, undo, clearUndo, count: addedCount(mine, openIds), grocery: rules.grocery }
+  return { text, setText, results, isOn, isFresh, addedAmount, pops, addTyped, tapHit, undo, clearUndo, count: addedCount(mine, openIds), grocery: rules.grocery }
 }
 
 type AddState = ReturnType<typeof useAdd>
 
 function Results({ add }: { add: AddState }) {
-  const { results, isOn, isFresh, pops, tapHit, grocery } = add
+  const { results, isOn, isFresh, addedAmount, pops, tapHit, grocery } = add
   const row = (h: Hit, typed = false) => {
     const on = isOn(h)
-    const amount = typed ? '' : formatAmount(h.qty, h.unit)
+    const amount = typed ? '' : (on && addedAmount(h)) || formatAmount(h.qty, h.unit)
     const tag = typed || UNSHOWN.has(h.category) ? undefined : groupOf(h.category, grocery).label
     const name = typed && results.typed ? savedSpelling(results.typed) : h.name
     return (
@@ -219,22 +223,24 @@ export function AddSheet({ state, listId, listName, kind, initial = '', onClose 
       <BackCloses onClose={onClose} />
       <form className="add-sheet-head" onSubmit={submit}>
         <button type="button" className="icon-btn quiet" aria-label="Tilbage" onClick={onClose}><Left /></button>
-        <input
-          ref={input}
-          type="search"
-          className="add-input"
-          value={add.text}
-          onChange={(e) => add.setText(e.target.value)}
-          placeholder={kindRules(kind).grocery ? `Tilføj til ${listName}, fx 2 l mælk` : `Tilføj til ${listName}`}
-          aria-label="Tilføj"
-          enterKeyHint="done"
-          autoComplete="off"
-          autoCapitalize="none"
-        />
-        {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => {
-          add.setText('')
-          input.current?.focus()
-        }}><Close /></button>}
+        <span className="add-sheet-field">
+          <input
+            ref={input}
+            type="search"
+            className="add-input"
+            value={add.text}
+            onChange={(e) => add.setText(e.target.value)}
+            placeholder={kindRules(kind).grocery ? `Tilføj til ${listName}, fx 2 l mælk` : `Tilføj til ${listName}`}
+            aria-label="Tilføj"
+            enterKeyHint="done"
+            autoComplete="off"
+            autoCapitalize="none"
+          />
+          {add.text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => {
+            add.setText('')
+            input.current?.focus()
+          }}><Close /></button>}
+        </span>
       </form>
       <div className="add-sheet-body"><Results add={add} /></div>
       <div className="add-foot">
