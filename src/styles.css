@@ -75,6 +75,7 @@
   border: 1px solid var(--field-edge); background: var(--raised);
 }
 textarea { min-height: 96px; resize: vertical; }
+:is(input, select, button).text-input { height: 48px; padding-block: 0; }
 
 
 .locked-value { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: var(--fs-meta); }

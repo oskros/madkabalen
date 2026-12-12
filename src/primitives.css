@@ -110,3 +110,12 @@ a.btn:not(.primary) { color: var(--ink); }
 @media (hover: hover) {
   .btn:not(:disabled):not(.primary):not(.quiet):hover, .chip:not(.on):hover { border-color: var(--check-edge); }
 }
+
+/* a square button that sits in a row of text fields and matches them */
+.field-btn {
+  display: inline-grid; place-items: center; flex: none; width: 48px; height: 48px; padding: 0;
+  border: 1px solid var(--field-edge); border-radius: var(--radius-s); background: var(--raised); color: var(--ink);
+}
+.field-btn svg { width: 20px; height: 20px; }
+.field-btn:disabled { color: var(--muted); opacity: 0.6; }
+@media (hover: hover) { .field-btn:not(:disabled):hover { border-color: var(--muted); } }

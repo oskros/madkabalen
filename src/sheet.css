@@ -19,7 +19,8 @@
 .sheet-grip { position: absolute; top: 6px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: var(--radius-pill); background: var(--control-edge); }
 :where(.sheet) h2 { font-size: var(--fs-title); line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
 .sheet-title { flex: 1; min-width: 0; margin: 0; }
-.sheet-x { margin-left: auto; }
+.sheet-x, .sheet-action { margin-left: auto; }
+.sheet-action { display: flex; flex: none; }
 @media (min-width: 760px) { .sheet.pop-bare .sheet-x { display: none; } }
 :where(.sheet) h3 { font-size: var(--fs-body); margin: 24px 0 8px; }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
