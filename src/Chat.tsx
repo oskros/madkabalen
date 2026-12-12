@@ -206,7 +206,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   }, [open])
   const close = () => {
     closeSous()
-    const back = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>(rail ? '.sous-fab' : '.sous-tab')
+    const back = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>('.sous-tab')
     back?.focus()
   }
   useVisualViewport(panel, open, (el, vv) => {

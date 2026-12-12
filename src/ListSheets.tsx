@@ -60,7 +60,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
     if (!groupTouched) setGroupBy(defaultGroupBy(k))
   }
   return (
-    <Sheet onClose={onClose} title={list ? 'Ret listen' : 'Ny liste'}>
+    <Sheet onClose={onClose} title={list ? 'Ret listen' : 'Ny liste'} closeX={false}>
       <form onSubmit={(e) => {
         e.preventDefault()
         if (name.trim()) onSave({ name: name.trim(), kind, groupBy: shownGroupBy, isPrivate })
@@ -144,7 +144,7 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
   }
   const hint = [amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')
   return (
-    <Sheet onClose={onClose} title={onEdit ? undefined : row.name} label={row.name} className={onEdit ? 'row-edit' : undefined}>
+    <Sheet onClose={onClose} title={onEdit ? undefined : row.name} label={row.name} className={onEdit ? 'row-edit' : undefined} closeX={!onEdit}>
       {onEdit ? (
         <form onSubmit={(e) => {
           e.preventDefault()

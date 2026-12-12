@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from 'react'
 import './sheet.css'
+import { Close } from './icons'
 import { WIDE_QUERY, useVisualViewport } from './media'
 
 type SheetState = { sheet: string; sheetDepth: number }
@@ -53,9 +54,10 @@ export function BackCloses({ onClose }: { onClose: () => void }) {
 
 const SIZES = { s: 'sheet-s', l: 'sheet-l', xl: 'sheet-xl' }
 
-export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer }: {
+/** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). */
+export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer, closeX = true }: {
   onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string; style?: CSSProperties
-  size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode
+  size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode; closeX?: boolean
 }) {
   useBackCloses(onClose)
   const titleId = useId()
@@ -85,10 +87,11 @@ export function Sheet({ onClose, title, label, children, className, style, size,
       <div ref={box} className={['sheet', size && SIZES[size], pop && 'pop', pop && popBare && 'pop-bare', className].filter(Boolean).join(' ')} style={popWidth ? { ...style, '--pop-w': popWidth } as CSSProperties : style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
         <div className={footer ? 'sheet-scroll with-footer' : 'sheet-scroll'}>
           <div className="sheet-grip" />
-          {title && <h2 id={titleId}>{title}</h2>}
+          {title && <h2 id={titleId} className={closeX ? 'sheet-title with-x' : 'sheet-title'}>{title}</h2>}
           {children}
           {footer && <div className="sheet-footer">{footer}</div>}
         </div>
+        {closeX && <button type="button" className="icon-btn sheet-x" aria-label="Luk" onClick={onClose}><Close /></button>}
       </div>
     </>
   )

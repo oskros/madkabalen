@@ -67,8 +67,7 @@ function OlderRelease({ r }: { r: Release }) {
 export function NewsSheet({ onClose }: { onClose: () => void }) {
   const [latest, ...older] = releases
   return (
-    <Sheet onClose={onClose} label="Nyheder" size="l">
-      <h2>Nyheder</h2>
+    <Sheet onClose={onClose} title="Nyheder" size="l">
       {!latest && <p className="hint">Intet nyt.</p>}
       {latest && (
         <article className="news-latest">

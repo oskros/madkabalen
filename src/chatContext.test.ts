@@ -14,7 +14,7 @@ describe('chat place', () => {
     expect(suggestionsFor(place({ tab: 'opskrifter', recipeId: 'r', recipeName: 'Lasagne' }))).toContain('Til 6 personer?')
   })
   it('adapts the placeholder and intro', () => {
-    expect(placeholderFor(place({ tab: 'madplan', planId: 'p1' }))).toBe('Skriv hvad der skal ændres…')
+    expect(placeholderFor(place({ tab: 'madplan', planId: 'p1' }))).toBe('Hvad skal ændres?')
     expect(placeholderFor(place({ tab: 'madplan' }))).toBe('Spørg Sous…')
     expect(placeholderFor(place({ tab: 'lister', recipeId: 'r' }))).toBe('Spørg om opskriften…')
     expect(introFor(place({ tab: 'madplan', planId: 'p1' }))).toBe('Skriv, hvad der skal ændres.')

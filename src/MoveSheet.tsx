@@ -24,7 +24,10 @@ export function MoveSheet({ plans, plan, dinner, today, onClose, onMove }: {
   const target = choices.find((c) => c.date === to)
   const name = displayName(dinner.main?.name ?? 'Middagen')
   return (
-    <Sheet onClose={onClose} title={`Flyt ${name}`} label="Flyt middagen">
+    <Sheet onClose={onClose} title={`Flyt ${name}`} label="Flyt middagen" closeX={false} footer={<>
+      <button className="btn" onClick={onClose}>Annuller</button>
+      <button className="btn primary" disabled={!target} onClick={() => to && onMove(to)}>{target?.dish ? 'Byt' : 'Flyt'}</button>
+    </>}>
       <p className="hint">Fra {shortDate(dinner.date)}</p>
       <DateStrip
         label="Ny dag"
@@ -43,10 +46,6 @@ export function MoveSheet({ plans, plan, dinner, today, onClose, onMove }: {
       <p className="strip-summary" role="status">
         {target ? (target.dish ? `Byt med ${displayName(target.dish)}.` : `Til ${shortDate(target.date)}`) : 'Vælg en dag.'}
       </p>
-      <div className="actions sheet-actions">
-        <button className="btn" onClick={onClose}>Annuller</button>
-        <button className="btn primary" disabled={!target} onClick={() => to && onMove(to)}>{target?.dish ? 'Byt' : 'Flyt'}</button>
-      </div>
     </Sheet>
   )
 }
