@@ -119,8 +119,13 @@ const show = (entries, max = 12) => entries.slice(0, max).map(([v, n]) => `${v} 
     const byClass = tally(mine.map((c) => `${c.cls} @ ${c.h}px`))
     lines.push('<details><summary>Class and height combinations</summary>', '', ...byClass.map(([v, n]) => `- \`${v}\` (${n})`), '', '</details>', '')
   }
+  const screensOf = (project) => [...measures(out, project).entries()].flatMap(([screen, m]) => (m.controls ?? []).map((c) => ({ ...c, screen })))
+  const clipped = [...screensOf('phone-light'), ...screensOf('phone-dark')].filter((c) => c.clipped && (c.type === 'chip' || c.type === 'segmented'))
+  const clippedNames = tally(clipped.map((c) => `${c.screen}: ${c.type} "${c.name}"`))
+  if (clipped.length) over.push(`${clippedNames.length} chip or segment labels cut with an ellipsis`)
+  lines.push('### Truncated chip and segment labels (phone, 390 px)', '', ...(clippedNames.length ? clippedNames.map(([v]) => `- ${v}`) : ['None.']), '')
   md.push(...lines)
-  gate('c', 'Control variants within limits', over.length === 0 && light.length > 0, over.length ? over.join('; ') : counts.join(', '))
+  gate('c', 'Control variants within limits', over.length === 0 && light.length > 0, over.length ? over.join('; ') : `${counts.join(', ')}, truncated labels 0`)
 }
 
 // d. colour literals outside the token files

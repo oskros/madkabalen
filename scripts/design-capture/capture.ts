@@ -127,7 +127,7 @@ const SCROLLS_MAX = 4
 export async function shoot(page: Page, project: string, name: string, each?: () => Promise<void>): Promise<string[]> {
   const height = page.viewportSize()!.height
   const total = await page.evaluate(() => document.scrollingElement!.scrollHeight)
-  const layered = await page.locator('[role="dialog"], [aria-modal="true"]').count() > 0
+  const layered = await page.locator('[role="dialog"], [aria-modal="true"], .picker-layer').count() > 0
   const steps = layered ? 1 : Math.min(SCROLLS_MAX, Math.ceil(total / height))
   const files: string[] = []
   for (let i = 0; i < steps; i++) {
@@ -222,6 +222,28 @@ export const EXTRA: Screen[] = [
     },
   },
   {
+    name: 'madplan-picker-results', hash: '#madplan/p-uge51',
+    act: async ({ page }) => {
+      await expect(async () => {
+        await page.locator('.day-more').nth(2).click()
+        await expect(page.getByRole('menu')).toBeVisible({ timeout: 1000 })
+      }).toPass()
+      await page.getByRole('menu').getByRole('menuitem', { name: 'Vælg selv', exact: true }).click()
+      await expect(page.locator('.picker-layer .recipe-card').first()).toBeVisible()
+      await page.getByRole('button', { name: 'Fjern Vegansk' }).click()
+      await expect(page.locator('.picker-layer .recipe-card')).not.toHaveCount(2)
+      await expect(page.locator('.picker-layer .recipe-grid')).not.toHaveAttribute('aria-busy', 'true')
+    },
+    pose: ({ page }) => page.locator('.picker-layer').evaluate((e) => e.scrollTo({ top: 360, behavior: 'instant' })),
+  },
+  {
+    name: 'setup-navn', world: 'setup', tweak: (w) => { w.tables.households = [] }, hash: '',
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: 'Opret familie' }).click()
+      await expect(page.locator('.setup-count')).toBeVisible()
+    },
+  },
+  {
     name: 'lister-edit', hash: '#lister/alle',
     act: async ({ page }) => {
       await page.getByRole('button', { name: 'Ret Indkøb' }).click()
@@ -312,7 +334,7 @@ export const EXTRA: Screen[] = [
       await expect(dialog(page)).toBeVisible()
     },
   },
-  ...([['setup-allergier', 2], ['setup-middagstid', 3]] as const).map(([name, steps]): Screen => ({
+  ...([['setup-middagstid', 2], ['setup-paamindelser', 3]] as const).map(([name, steps]): Screen => ({
     name, world: 'setup', hash: '',
     act: async ({ page }) => {
       const count = page.locator('.setup-count')
@@ -378,7 +400,7 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'have-review': { tab: 'lister', about: 'Har allerede review, first stage (Fra fryseren): tap what the family already has' },
   'lister-add': { tab: 'lister', about: 'Add items: full-screen add sheet on phone, inline field on desktop' },
   'lister-row-menu': { tab: 'lister', about: 'Row menu for an item: name, amount, unit, note, Varegruppe, Fjern' },
-  'lister-new': { tab: 'lister', about: 'Ny liste sheet: name, who can see it, type, grouping' },
+  'lister-new': { tab: 'lister', about: 'Ny liste sheet: name, who can see it, type (grouping is set later in Ret listen, see lister-edit)' },
   'lister-edit': { tab: 'lister', about: 'Ret listen sheet for Indkøb' },
   'lister-notifications': { tab: 'lister', about: 'Bell opened on the Lister tab' },
   'sous-starters': { tab: 'sous', about: 'Sous opened over the current plan with no conversation: intro and starter chips' },
@@ -406,16 +428,18 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   login: { tab: 'start', about: 'Login screen, signed out' },
   start: { tab: 'start', about: 'Signed in without a household: Ny familie or Har en kode' },
   'start-join': { tab: 'start', about: 'Join a household with a code' },
-  setup: { tab: 'start', about: 'First-run setup wizard, first step' },
-  'setup-next-step': { tab: 'start', about: 'First-run setup wizard, second step' },
+  setup: { tab: 'start', about: 'First-run setup wizard, Kost step (2 af 5; the family exists, so the name step is skipped)' },
+  'setup-next-step': { tab: 'start', about: 'First-run setup wizard, Allergier step (3 af 5)' },
+  'setup-navn': { tab: 'start', about: 'First-run setup wizard, Familiens navn step (1 af 5), after Opret familie' },
   'madplan-overview-past': { tab: 'madplan', about: 'Madplaner overview with Tidligere madplaner unfolded' },
   'madplan-trash': { tab: 'madplan', about: 'Madplaner overview with Slettede madplaner unfolded: a deleted plan with Gendan' },
   'madplan-delete-confirm': { tab: 'madplan', about: 'Slet madplanen confirmation for the draft' },
   'lister-delete-confirm': { tab: 'lister', about: 'Ret listen for Byggemarked with Slet listen asked to confirm' },
   'lister-family': { tab: 'lister', about: 'Indkøb with two kinds of tomatoes grouped as one family, with Køb én slags' },
   'lister-merge': { tab: 'lister', about: 'Køb én slags sheet: pick one kind, the rest merge into it' },
-  'setup-allergier': { tab: 'start', about: 'First-run setup wizard, allergies step' },
-  'setup-middagstid': { tab: 'start', about: 'First-run setup wizard, dinner time step' },
+  'setup-middagstid': { tab: 'start', about: 'First-run setup wizard, Middagstid step (4 af 5)' },
+  'setup-paamindelser': { tab: 'start', about: 'First-run setup wizard, Påmindelser step (5 af 5)' },
+  'madplan-picker-results': { tab: 'madplan', about: 'Vælg selv for the vegan Wednesday with the Vegansk chip lifted, scrolled into the results' },
   'opskrifter-notifications': { tab: 'opskrifter', about: 'Bell opened on the Opskrifter tab' },
   'indstillinger-notifications': { tab: 'indstillinger', about: 'Bell opened on the Indstillinger tab' },
   'sous-in-recipes': { tab: 'sous', about: 'Sous opened over Opskrifter: recipe starters' },

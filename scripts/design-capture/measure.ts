@@ -24,7 +24,7 @@ const STYLE_PROPS = [
   'line-height', 'letter-spacing', 'text-transform', 'text-decoration-line', 'box-shadow', 'opacity', 'outline-color', 'z-index',
 ]
 
-export type Control = { type: string; cls: string; name: string; h: number; w: number; radius: string; fs: string; bg: string }
+export type Control = { type: string; cls: string; name: string; h: number; w: number; radius: string; fs: string; bg: string; clipped: boolean }
 export type Target = { path: string; desc: string; w: number; h: number; box: [number, number]; disabled: boolean }
 export type StyleDump = { styles: Record<string, string[]>; classes: Record<string, string>; props: string[] }
 
@@ -38,10 +38,12 @@ export function controls(page: Page): Promise<Control[]> {
         const r = e.getBoundingClientRect()
         if (r.width < 1 || r.height < 1) continue
         const s = getComputedStyle(e)
+        const label = e.querySelector<HTMLElement>(':scope > .seg-label, :scope > span')
         out.push({
           type, cls: e.getAttribute('class') ?? e.tagName.toLowerCase(),
           name: (e.getAttribute('aria-label') ?? e.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 40),
           h: Math.round(r.height), w: Math.round(r.width), radius: s.borderTopLeftRadius, fs: s.fontSize, bg: s.backgroundColor,
+          clipped: !!label && getComputedStyle(label).textOverflow === 'ellipsis' && label.scrollWidth > label.clientWidth + 1,
         })
       }
     }
