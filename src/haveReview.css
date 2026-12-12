@@ -1,4 +1,5 @@
-.have-review { margin: 4px 0 0; max-width: 40rem; overflow-x: clip; }
+.have-review { display: flex; flex-direction: column; margin: 4px 0 0; max-width: 40rem; overflow-x: clip; }
+@media (max-width: 759px) { .have-review:not(.have-finish) { min-height: calc(100dvh - var(--bar-h) - 150px); } }
 
 .have-stepper { list-style: none; margin: 0 0 18px; padding: 0; display: flex; gap: 8px; }
 .have-stepper li { flex: 1; min-width: 0; display: grid; gap: 6px; }
@@ -34,13 +35,13 @@
 .have-name { flex: 1 1 auto; min-width: 4.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .have-meta { flex: 0 1 auto; min-width: 0; color: var(--muted); font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .have-meta:empty { display: none; }
-.have-check {
-  flex: none; width: 24px; height: 24px; border-radius: var(--radius-xs); display: grid; place-items: center;
-  border: 2px solid var(--check-edge); color: transparent;
+.have-tag {
+  flex: none; display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 12px; border-radius: var(--radius-s);
+  border: 1px solid var(--control-edge); color: var(--muted); font-size: var(--fs-meta); font-weight: 650;
 }
-.have-check svg { width: 16px; height: 16px; stroke-width: 3; }
+.have-tag svg { width: 15px; height: 15px; stroke-width: 3; }
 .have-item.on { background: color-mix(in srgb, var(--kale) 10%, var(--raised)); }
-.have-item.on .have-check { background: var(--kale); border-color: var(--kale); color: var(--on-kale); animation: have-pop 150ms ease-out; }
+.have-item.on .have-tag { padding-left: 9px; background: var(--kale); border-color: var(--kale); color: var(--on-kale); animation: have-pop 150ms ease-out; }
 .have-item.on .have-name { color: var(--muted); }
 @keyframes have-pop { 50% { transform: scale(1.2); } }
 
@@ -48,7 +49,7 @@
 .have-items li + li { border-top: 1px solid var(--line); }
 
 .have-footer {
-  position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 4; margin: 12px 0 0; padding: 10px 0 12px;
+  position: sticky; bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 4; margin: auto 0 0; padding: 10px 0 12px;
   background: var(--paper); border-top: 1px solid var(--line);
 }
 .have-count {
@@ -96,6 +97,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slide-next, .slide-back, .have-finish, .have-item.on .have-check, .have-count strong { animation: none; }
+  .slide-next, .slide-back, .have-finish, .have-item.on .have-tag, .have-count strong { animation: none; }
   .have-track span, .have-item { transition: none; }
 }

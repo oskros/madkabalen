@@ -8,7 +8,7 @@ import {
 import { Check, Jar, Leaf, Snowflake } from './icons'
 import { buildRows, isOptionalRow, rowTotal, type ListItem, type Row } from './shoppingLists'
 import type { ListsState } from './useLists'
-import { count, listText } from './text'
+import { capitalise, count, listText } from './text'
 
 export type FreezerChoice = { plans: Plan[]; freezable: FreezableByPlan; setFreezer: (planId: string, keys: string[]) => void }
 
@@ -94,9 +94,9 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
                 return (
                   <li key={r.key}>
                     <button type="button" className={`have-item${on ? ' on' : ''}`} aria-pressed={on} onClick={() => mark([r], !on)}>
-                      <span className="have-name">{r.name}</span>
+                      <span className="have-name">{capitalise(r.name)}</span>
                       <span className="have-meta">{meta(r)}</span>
-                      <span className="have-check" aria-hidden><Check /></span>
+                      <span className="have-tag" aria-hidden>{on && <Check />}Har</span>
                     </button>
                   </li>
                 )
@@ -108,7 +108,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
       <div className="have-footer">
         <p className="have-count" aria-live="polite"><strong key={toList}>{toList}</strong> på listen</p>
         <div className="have-buttons">
-          <button type="button" className="btn" onClick={() => (index ? go(index - 1) : onDone())}>Tilbage</button>
+          {index > 0 && <button type="button" className="btn" onClick={() => go(index - 1)}>Tilbage</button>}
           {last
             ? <button type="button" className="btn primary" onClick={finish}>{toList ? `Tilføj ${toList} til listen` : 'Færdig'}</button>
             : <button type="button" className="btn primary" onClick={() => go(index + 1)}>Næste: {STAGE_LABELS[stages[index + 1].stage]}</button>}

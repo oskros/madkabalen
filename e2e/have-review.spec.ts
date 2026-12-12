@@ -22,7 +22,7 @@ const title = (page: Page) => page.getByRole('heading', { level: 1 })
 const stage = (page: Page) => page.locator('.have-head h2')
 const progress = (page: Page) => page.locator('.have-progress')
 const toListCount = (page: Page) => page.locator('.have-count')
-const item = (page: Page, name: string) => page.getByRole('button').filter({ has: page.getByText(name, { exact: true }) }).and(page.locator('.have-item'))
+const item = (page: Page, name: string) => page.getByRole('button').filter({ has: page.getByText(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')) }).and(page.locator('.have-item'))
 const next = (page: Page) => page.getByRole('button', { name: /^Næste: / })
 const finish = (page: Page) => page.getByRole('button', { name: /^Tilføj \d+ til listen$|^Færdig$/ })
 
@@ -129,7 +129,7 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   observe('review stages', all)
 })
 
-test('D7: Tilbage goes a step back, and out of the review from the first step', async ({ page, openApp, shot }) => {
+test('D7: Tilbage goes a step back, and the header back leaves the review from the first step', async ({ page, openApp, shot }) => {
   await openApp()
   await openReview(page)
   await next(page).click()
@@ -139,7 +139,8 @@ test('D7: Tilbage goes a step back, and out of the review from the first step', 
   await expect(stage(page)).toHaveText('Friske varer')
   await page.getByRole('button', { name: 'Tilbage', exact: true }).click()
   await expect(stage(page)).toHaveText('Fra fryseren')
-  await page.getByRole('button', { name: 'Tilbage', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Tilbage', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Tilbage til listen', exact: true }).click()
   await expect(stage(page)).toHaveCount(0)
   await expect(page.getByRole('status').filter({ hasText: `${pending} nye varer fra madplanen` })).toBeVisible()
   await shot('ude af gennemgangen')
