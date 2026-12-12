@@ -35,6 +35,7 @@ export function Explainer({ onClose }: { onClose: () => void }) {
       <BackCloses onClose={onClose} />
       <div className="explainer-bar">
         <BackButton label="Indstillinger" name="Tilbage til Indstillinger" onClick={onClose} autoFocus />
+        <h1 className="explainer-title">{EXPLAINER_TITLE}</h1>
       </div>
       <iframe
         ref={frame}

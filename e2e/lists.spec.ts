@@ -289,7 +289,7 @@ test('E9: tapping a typed item opens its editor: name, amount and note, with und
 
   const again = await openRowMenu(page, 'pålæg')
   await again.getByRole('textbox', { name: 'Navn' }).fill('ost')
-  await again.getByRole('button', { name: 'Luk' }).click()
+  await again.getByRole('button', { name: 'Annuller' }).click()
   await expect(row(page, 'pålæg')).toBeVisible()
   await expect(row(page, 'pålæg')).not.toBeChecked()
 

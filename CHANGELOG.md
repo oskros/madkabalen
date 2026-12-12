@@ -57,6 +57,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanen har et link til Alle madplaner under titlen.
 - På telefonen dækker Sous kun den nederste del af skærmen.
 - Knapperne Spørg Sous er blå som Sous.
+- Faste valg viser ikke længere en hængelås; den betyder kun Privat.
+- Sådan virker Madkabalen har sin titel i topbjælken.
+- I opsætningen står Næste samme sted på hvert trin.
+- Aftensmad står først under Madplan i Indstillinger.
+- Ret en vare har Annuller og Gem nederst.
+- Indkøb med Gennemgå står under en gemt madplans dage.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

@@ -83,7 +83,6 @@ textarea { min-height: 96px; resize: vertical; }
 
 .locked-value { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: var(--fs-meta); }
 .locked-value strong { color: var(--ink); font-size: var(--fs-body); font-weight: 600; }
-.locked-value svg { flex: none; width: 16px; height: 16px; }
 
 /* grocery */
 
@@ -667,11 +666,11 @@ body:has(.picker-layer) .chat-panel { display: none; }
   .chat-scrim.leaving { opacity: 0; transition: opacity 180ms; pointer-events: none; }
   .chat-panel {
     top: auto; bottom: calc(env(safe-area-inset-bottom) + 10px); left: 10px; right: 10px;
-    min-height: min(440px, calc(100dvh - 160px)); max-height: calc(100dvh - env(safe-area-inset-top) - 112px);
+    height: min(580px, calc(100dvh - env(safe-area-inset-top) - 112px));
     transform-origin: 50% 100%; animation: sous-grow var(--t-layer);
   }
   .chat-panel.leaving { animation: sous-shrink 180ms ease-in forwards; pointer-events: none; }
-  .chat-panel.kb { top: calc(var(--vvtop) + env(safe-area-inset-top) + 8px); bottom: calc(var(--kb) + 8px); min-height: 0; max-height: none; border-radius: var(--radius-l); }
+  .chat-panel.kb { top: calc(var(--vvtop) + env(safe-area-inset-top) + 8px); bottom: calc(var(--kb) + 8px); height: auto; border-radius: var(--radius-l); }
 }
 @media (min-width: 760px) and (max-width: 1023px) {
   .chat-panel {

@@ -75,6 +75,11 @@
 .setup-note p { margin: 0 0 4px; }
 
 .setup-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 4px; }
+@media (max-width: 759px) {
+  .app.setup { align-content: stretch; }
+  .setup-card { display: flex; flex-direction: column; min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px); }
+  .setup-card > .setup-actions { margin-top: auto; }
+}
 .setup-next svg { width: 20px; height: 20px; }
 
 @keyframes setup-in { from { opacity: 0; transform: translateX(20px); } }

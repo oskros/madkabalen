@@ -1,5 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
-import { Check, Lock, Minus } from './icons'
+import { Check, Minus } from './icons'
 
 export function Chip({ on, className, children, ...rest }: { on: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
@@ -34,7 +34,7 @@ export function Segmented<T>({ options, value, onChange, label, labelledBy, disa
 }
 
 export function LockedValue({ value, why }: { value: string; why: string }) {
-  return <p className="locked-value"><Lock /><span><strong>{value}</strong> · {why}</span></p>
+  return <p className="locked-value"><span><strong>{value}</strong> · {why}</span></p>
 }
 
 export function Stepper({ value, min, max, onChange, less, more, label, zero, small = false }: {

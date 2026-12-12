@@ -728,13 +728,6 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
 
   return (
     <section ref={rootRef} className={`plan-group${ready ? ' ready' : ''}${drag ? ' drag-on' : ''}`} aria-label={`Madplan ${rangeLabel(firstDate(plan), lastDate(plan))}`}>
-      {pending > 0 && (
-        <div className="plan-list-row" role="status">
-          <span className="plan-list-tile" aria-hidden="true"><Check /></span>
-          <span className="plan-list-text"><strong>Indkøb</strong><small>{count(pending, 'vare', 'varer')} fra madplanen at tjekke</small></span>
-          <button className="btn small" onClick={onReview}>Gennemgå</button>
-        </div>
-      )}
       {ready && !closed && freezerChosen(plan, freezer.freezable, shopping) && (
         <section className="plan-tools" aria-label="Fra fryseren">
           <FreezerLine chosen={freezer.chosen} onOpen={() => setFreezerOpen(true)} />
@@ -843,6 +836,13 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
 
       {draft && <SeasonLine dinners={plan.dinners.filter((s) => s.date >= today)} />}
 
+      {pending > 0 && (
+        <div className="plan-list-row" role="status">
+          <span className="plan-list-tile" aria-hidden="true"><Check /></span>
+          <span className="plan-list-text"><strong>Indkøb</strong><small>{count(pending, 'vare', 'varer')} fra madplanen at tjekke</small></span>
+          <button className="btn small" onClick={onReview}>Gennemgå</button>
+        </div>
+      )}
       {ready && !closed && (
         <div className="actions plan-actions">
           <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>

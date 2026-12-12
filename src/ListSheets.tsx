@@ -1,5 +1,5 @@
 import { useId, useState, type ComponentType } from 'react'
-import { Bag, Close, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
+import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
   canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOptions, listGrouping, listKind, LIST_KINDS, movedCategory, partsText, rowTotal, zoneOf,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreOrder,
@@ -148,17 +148,18 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
     onCategory(c)
   }
   const hint = [amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')
+  const formId = useId()
   return (
-    <Sheet onClose={onClose} title={onEdit ? undefined : row.name} label={row.name} className={onEdit ? 'row-edit' : undefined} closeX={!onEdit}>
+    <Sheet onClose={onClose} title={onEdit ? undefined : row.name} label={row.name} className={onEdit ? 'row-edit' : undefined} closeX={!onEdit}
+      footer={onEdit && <>
+        <button type="button" className="btn" onClick={onClose}>Annuller</button>
+        <button className="btn primary" form={formId} disabled={!named || qty === undefined}>Gem</button>
+      </>}>
       {onEdit ? (
-        <form onSubmit={(e) => {
+        <form id={formId} onSubmit={(e) => {
           e.preventDefault()
           save()
         }}>
-          <div className="row-edit-head">
-            <button type="button" className="icon-btn quiet" aria-label="Luk" onClick={onClose}><Close /></button>
-            <button className="btn primary small" disabled={!named || qty === undefined}>Gem</button>
-          </div>
           <input className="row-name-input" aria-label="Navn" placeholder="Navn" value={draft.name} maxLength={ITEM_NAME_MAX} autoCapitalize="none" autoComplete="off" enterKeyHint="done"
             onChange={(e) => set({ name: e.target.value })} />
           {amounts && (

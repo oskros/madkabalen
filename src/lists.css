@@ -312,7 +312,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
 @media (hover: hover) { .group-pick button:not([aria-pressed='true']):hover { border-color: var(--muted); } }
 
 /* row menu: editor */
-.row-edit-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
 .row-edit .row-name-input { font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1.25; padding-block: 4px; }
 .row-amount { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9rem); gap: 12px; align-items: end; }
 .row-amount .field { margin-top: 16px; }
