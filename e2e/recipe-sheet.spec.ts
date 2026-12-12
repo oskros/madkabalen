@@ -94,7 +94,7 @@ test('Spørg Sous opens the chat about the recipe', async ({ page, openApp, shot
   await sheet(page).getByRole('button', { name: 'Spørg Sous' }).click()
   const chat = page.getByRole('dialog', { name: 'Sous' })
   await expect(chat).toBeVisible()
-  await expect(chat.locator('.chat-where')).toContainText('Chili con carne')
+  await expect(chat).toHaveAttribute('data-scope', /Chili con carne/)
   await expect(chat.getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()
   await shot('sous om opskriften')
   await chat.getByRole('button', { name: 'Luk' }).click()

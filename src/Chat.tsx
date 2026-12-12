@@ -350,12 +350,11 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   return (
     <>
     {!rail && <div className={`chat-scrim${open ? '' : ' leaving'}`} onClick={close} />}
-    <section ref={panel} className={`chat-panel${open ? '' : ' leaving'}`} role="dialog" aria-label="Sous" tabIndex={-1}>
+    <section ref={panel} className={`chat-panel${open ? '' : ' leaving'}`} role="dialog" aria-label="Sous" tabIndex={-1} data-scope={contextLabelOf(place)}>
       {!rail && open && <BackCloses onClose={close} />}
       <header className="chat-head">
         <span className="chat-avatar"><ChefHat /></span>
         <h2>Sous</h2>
-        <span className="chat-where">{contextLabelOf(place)}</span>
         <button className="icon-btn quiet on-color" aria-label="Ny samtale" disabled={!shown?.length || sending} onClick={startFresh}><NewChat /></button>
         <button className="icon-btn quiet on-color" aria-label="Luk" onClick={close}><Close /></button>
       </header>
