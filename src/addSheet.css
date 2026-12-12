@@ -1,21 +1,11 @@
-.add-fab {
-  position: fixed; right: var(--edge-fixed); bottom: calc(env(safe-area-inset-bottom) + 92px); z-index: 11;
-  display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 20px 0 16px; border: 0; border-radius: var(--radius-pill);
-  background: var(--fab-action); color: var(--on-action); font-size: var(--fs-body); font-weight: 700;
-  box-shadow: var(--shadow-fab);
-  transition: transform 180ms ease-out, padding var(--t-move), gap var(--t-move);
+.add-open {
+  position: sticky; top: calc(env(safe-area-inset-top) + 8px); z-index: 6;
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin-top: 14px; padding: 0 14px;
+  border: 1px solid var(--field-edge); border-radius: var(--radius-s); background: var(--raised); box-shadow: var(--shadow-e1);
+  color: var(--muted); font: inherit; font-size: var(--fs-body); text-align: left; cursor: text;
 }
-.add-fab svg { flex: none; width: 22px; height: 22px; }
-.add-fab-label { display: inline-block; max-width: 5em; overflow: hidden; white-space: nowrap; transition: max-width var(--t-move), opacity var(--t-fast); }
-.add-fab.collapsed { gap: 0; padding: 0 15px; }
-.add-fab.collapsed .add-fab-label { max-width: 0; opacity: 0; }
-.add-fab.raised { transform: translateY(-60px); }
-.add-fab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-@media (min-width: 1024px) { .add-fab { bottom: 32px; } }
-@media (max-width: 759px) {
-  .add-fab { bottom: calc(var(--bar-h) + var(--card-gap)); }
-  .add-fab.raised { transform: translateY(calc(-1 * var(--fab-raise))); }
-}
+.add-open svg { flex: none; width: 22px; height: 22px; color: var(--ink); }
+.add-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .add-sheet {
   position: fixed; left: 0; right: 0; top: 0; height: 100dvh; z-index: 22;
@@ -107,11 +97,9 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-  .add-fab, .add-fab-label, .add-mark, .bought-toggle svg { transition: none; }
+  .add-mark, .bought-toggle svg { transition: none; }
   .add-sheet > *, .add-row.pop-in .add-mark > svg, .add-row.pop-out .add-mark > svg, .add-count { animation: none; }
   .add-turn { display: none; }
   .add-flag { animation: add-flag-still 900ms forwards; }
   .add-row.pop-in .add-x { animation-duration: 1ms; animation-delay: 900ms; }
 }
-.app:has(.add-fab) { padding-bottom: calc(env(safe-area-inset-bottom) + 92px + 52px + 24px); }
-@media (max-width: 759px) { .app:has(.add-fab) { --fab-raise: 72px; padding-bottom: calc(var(--bar-h) + var(--card-gap) + 52px + 24px + var(--fab-raise)); } }

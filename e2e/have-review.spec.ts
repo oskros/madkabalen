@@ -263,7 +263,7 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
     await field.press('Enter')
     await field.press('Escape')
   } else {
-    await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
+    await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
     const sheet = page.getByRole('dialog', { name: 'Tilføj til Indkøb' })
     await sheet.getByRole('searchbox', { name: 'Tilføj' }).fill('2 gulerødder')
     await sheet.getByRole('searchbox', { name: 'Tilføj' }).press('Enter')
