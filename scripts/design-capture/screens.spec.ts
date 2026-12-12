@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
 import { boot, SCREENS } from '../../e2e/visual/harness'
-import { ABOUT, EXTRA, OUT, shoot, TABS, writeJson } from './capture'
+import { ABOUT, EXTRA, OUT, shoot, TABS, usePalette, writeJson } from './capture'
 
 const ALL = [...SCREENS, ...EXTRA]
 
@@ -12,6 +12,7 @@ test('every screen is described', () => {
 
 for (const screen of ALL) {
   test(screen.name, async ({ page }, info) => {
+    await usePalette(page)
     const { ctx, unknown, errors, settled } = await boot(page, screen, (info.project.use.viewport?.width ?? 0) >= 900)
     await screen.ready?.(ctx)
     if (screen.act) {

@@ -1,6 +1,6 @@
 import { defineConfig, type PlaywrightTestConfig } from '@playwright/test'
 import { join } from 'node:path'
-import { OUTPUT_DIR, ROOT } from '../../e2e/env'
+import { OUTPUT_DIR, ROOT, VAPID_PUBLIC_KEY } from '../../e2e/env'
 import { MOCK_KEY, MOCK_URL } from '../../e2e/visual/world'
 
 const PORT = 4184
@@ -45,7 +45,7 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: MOCK_URL,
       VITE_SUPABASE_PUBLISHABLE_KEY: MOCK_KEY,
-      VITE_VAPID_PUBLIC_KEY: '',
+      VITE_VAPID_PUBLIC_KEY: VAPID_PUBLIC_KEY,
       VITE_APP_ORIGIN: ORIGIN,
     },
   },
