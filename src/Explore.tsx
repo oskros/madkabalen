@@ -66,10 +66,11 @@ async function retries(query: string, household: boolean): Promise<string[]> {
   return tries.filter((_, i) => hits[i]).slice(0, RETRY_SHOWN)
 }
 
-export function Explore({ household, pick }: { household: Household; pick?: { label: string; note?: string; part?: 'main' | 'side'; onPick: (r: Recipe) => void; onClose: () => void } }) {
+/** `rules`: the evening's own rules, which the picker starts filtered by; the family can lift them one at a time. */
+export function Explore({ household, pick }: { household: Household; pick?: { label: string; note?: string; part?: 'main' | 'side'; rules?: Pick<Filters, 'diet' | 'maxMinutes'>; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
-  const defaultType = pick ? pick.part ?? 'main' : ''
-  const [applied, setApplied] = useState<Filters>(() => initialFilters(defaultType))
+  const defaultType = ''
+  const [applied, setApplied] = useState<Filters>(() => (pick ? { ...initialFilters(defaultType), mealType: pick.part ?? 'main', ...pick.rules } : initialFilters(defaultType)))
   const [draft, setDraft] = useState<Filters | null>(null)
   const [draftDiet, setDraftDiet] = useState(true)
   const [draftCount, setDraftCount] = useState<{ key: string; total: number | null } | null>(null)
@@ -209,7 +210,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         </div>
         <div className="field">
           <span className="field-label">Skal indeholde</span>
-          <IngredientSearch fitKeyboard={!inColumn} inline={!inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
+          <IngredientSearch fitKeyboard={!inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
         </div>
         <div className="field">
           <span className="field-label">Kategori</span>

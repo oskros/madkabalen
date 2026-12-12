@@ -53,7 +53,7 @@ test('C3 Vælg selv picks a dish from Opskrifter for a day', async ({ page, open
   const day = addDays(today, 1)
   await findSelf(page, cardOn(page, day))
   await expect(page.getByRole('heading', { name: `Ret til ${shortDate(day)}` })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Valgte filtre' })).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Valgte filtre' })).toContainText('Aftensmad')
   await expect(page.locator('.result-count')).toBeVisible({ timeout: 20_000 })
   await shot('find selv')
   await page.getByRole('searchbox').fill('lasagne')
@@ -282,7 +282,7 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await page.getByRole('dialog').getByRole('button', { name: 'Mere', exact: true }).click()
   await page.getByRole('dialog').getByRole('menuitem', { name: 'Vælg selv', exact: true }).click()
   await expect(page.getByRole('heading', { name: `Tilbehør til ${shortDate(today)}` })).toBeVisible()
-  await expect(page.getByRole('list', { name: 'Valgte filtre' })).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Valgte filtre' })).toContainText('Tilbehør')
   await page.getByRole('button', { name: 'Luk', exact: true }).click()
   await expect(page.getByRole('heading', { name: `Tilbehør til ${shortDate(today)}` })).toBeHidden()
 

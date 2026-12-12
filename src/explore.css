@@ -97,6 +97,18 @@
   .sheet.filter-sheet { margin-top: 7dvh; }
 }
 @media (max-width: 759px) {
+  .recipe-grid .recipe-card {
+    display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: 'tile name rating' 'tile meta meta';
+    align-items: center; gap: 2px 12px; padding: 12px 14px;
+  }
+  .recipe-grid .recipe-card-top { display: contents; }
+  .recipe-grid .recipe-card .cat-tile { grid-area: tile; align-self: start; }
+  .recipe-grid .recipe-card-name { grid-area: name; }
+  .recipe-grid .recipe-card-meta { grid-area: meta; }
+  .recipe-grid .recipe-card-rating { grid-area: rating; align-self: start; padding-top: 3px; }
+  .recipe-grid .recipe-card-top .prep-chip { grid-column: 2 / -1; grid-row: 3; justify-self: start; margin: 4px 0 0; }
+}
+@media (max-width: 759px) {
   .explore-top { margin-top: 10px; }
   .result-count { margin-top: 10px; }
   .recipe-grid { margin-top: 10px; gap: 8px; }
