@@ -350,7 +350,7 @@ export const EXTRA: Screen[] = [
 export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'madplan-current': { tab: 'madplan', about: 'Current plan (week 50) opened from the Madplan tab, Wednesday is tonight, Monday and Tuesday wait for a rating; no next-plan card' },
   'madplan-overview': { tab: 'madplan', about: 'Madplaner overview: all plans as cards, past plans folded, trash link' },
-  'madplan-draft': { tab: 'madplan', about: 'Draft plan (Forslag) for week 51 with Gem, Byt alle, and Byt plus a more menu on each day' },
+  'madplan-draft': { tab: 'madplan', about: 'Draft plan (Forslag) for week 51: Byt alle beside the rules card, Gem alone in the bottom strip, Byt plus a more menu on each day' },
   'madplan-past': { tab: 'madplan', about: 'A past plan (week 49), dimmed and read-only' },
   'madplan-missing': { tab: 'madplan', about: 'Link to a plan that does not exist' },
   'madplan-empty': { tab: 'madplan', about: 'New household with no plans: empty state with Ny madplan' },

@@ -43,7 +43,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - At slette eller forlade familien bekræftes i et vindue med Annuller.
 - Ret listen har Annuller og Gem nederst, og Slet listen spørger først.
 - Varer fra madplanen på listen åbnes med Gennemgå.
-- Beskeden Madplanen er gemt har ingen knap længere.
+- Gem viser Gemt med et flueben i stedet for en besked.
 - Madplaner skriver Mangler bedømmelse i stedet for en prik.
 - Aftenens middag er også grøn på Madplaner.
 - Listerne på Lister står som kort, også på telefonen.
@@ -76,6 +76,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Se alle i enden af en hylde er stiplet.
 - Søgning i opskrifter ryddes med krydset i feltet.
 - Sous har en tydelig kant i mørk tilstand.
+- Byt alle står ved madplanens krav, og Gem står alene nederst.
+- Retten bliver stående, mens Byt leder efter en ny.
+- Forslag viser ikke stjerner.
+- Tilføj under et forslag står i datoorden.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
@@ -96,6 +100,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Valgte knapper i grupper klippes ikke længere af.
 - Ingrediensfeltet i Ny madplan skjules ikke længere under topbjælken.
 - Et vindue, der spørger før sletning, dækker nu vinduet bagved.
+- Beskeden fra Byt dækker ikke længere Gem og forsvinder, når du vælger noget andet.
 
 ## 0.18.0 - 2026-12-11
 
