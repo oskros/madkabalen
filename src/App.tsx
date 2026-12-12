@@ -128,8 +128,8 @@ function SignedIn({ userId }: { userId: string }) {
         household={household}
         role={setup}
         onChange={load}
-        onDone={() => {
-          api.markOnboarded().catch(() => {})
+        onDone={async () => {
+          await api.markOnboarded().catch(() => {})
           setSetup(null)
         }}
       />

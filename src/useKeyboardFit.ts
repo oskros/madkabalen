@@ -5,6 +5,7 @@ const MIN_DROP = 120
 const ROOMY = 320
 const SETTLE_MS = 120
 const FALLBACK_MS = 400
+const TAP_MS = 400
 
 function scroller(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
@@ -107,17 +108,32 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
         resetRoom()
       }
     }
+    let ending = 0
+    const finish = () => {
+      document.removeEventListener('click', finish, true)
+      clearTimeout(ending)
+      ending = window.setTimeout(() => {
+        if (el.contains(document.activeElement)) return
+        stop?.()
+        stop = null
+      })
+    }
     const onFocusIn = () => {
+      document.removeEventListener('click', finish, true)
+      clearTimeout(ending)
       if (!stop) stop = start()
     }
     const onFocusOut = (e: FocusEvent) => {
       if (el.contains(e.relatedTarget as Node | null)) return
-      stop?.()
-      stop = null
+      document.addEventListener('click', finish, true)
+      clearTimeout(ending)
+      ending = window.setTimeout(finish, TAP_MS)
     }
     el.addEventListener('focusin', onFocusIn)
     el.addEventListener('focusout', onFocusOut)
     return () => {
+      document.removeEventListener('click', finish, true)
+      clearTimeout(ending)
       el.removeEventListener('focusin', onFocusIn)
       el.removeEventListener('focusout', onFocusOut)
       stop?.()
