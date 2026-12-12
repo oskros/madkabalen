@@ -18,19 +18,12 @@ function block(selector: string): string {
 }
 
 const DARK = ":root:where([data-theme='dark'])"
-const PALETTES = [...tokensCss.matchAll(/^:root:where\(\[data-palette='(\w+)'\]\) \{/gm)].map((m) => m[1])
-const lightOf = (p: string) => tokens(block(`:root:where([data-palette='${p}'])`))
-const darkOf = (p: string) => tokens(block(`${DARK}:where([data-palette='${p}'])`))
 
 const BASE = tokens(block(':root'))
 const BASE_DARK = tokens(block(DARK))
 const THEMES: [string, 'light' | 'dark', Theme][] = [
   ['filt', 'light', BASE],
   ['filt', 'dark', { ...BASE, ...BASE_DARK }],
-  ...PALETTES.flatMap((p): [string, 'light' | 'dark', Theme][] => [
-    [p, 'light', { ...BASE, ...lightOf(p) }],
-    [p, 'dark', { ...BASE, ...lightOf(p), ...BASE_DARK, ...darkOf(p) }],
-  ]),
 ]
 
 const rgb = (hex: string) => {
@@ -54,14 +47,9 @@ const ratio = (a: string, b: string) => {
 const TEXT = 4.5
 const UI = 3
 
-describe('palettes', () => {
-  it('there is more than the default palette', () => {
-    expect(PALETTES.length).toBeGreaterThanOrEqual(1)
-  })
-  it.each(PALETTES)('%s sets every colour the dark default sets, in light and in dark', (p) => {
-    const names = (t: Theme) => Object.keys(t).sort()
-    expect(names(lightOf(p))).toEqual(names(BASE_DARK))
-    expect(names(darkOf(p))).toEqual(names(BASE_DARK))
+describe('Filt is the only colour setup', () => {
+  it('has no alternative palettes', () => {
+    expect(tokensCss).not.toMatch(/data-palette/)
   })
   it('dark overrides only colours light defines', () => {
     expect(Object.keys(BASE)).toEqual(expect.arrayContaining(Object.keys(BASE_DARK)))
@@ -77,6 +65,7 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
 
   it.each([
     ...on('ink', 'ink', ['paper', 'raised', 'e0', 'e3', 'e4', 'chat-bg', 'chat-tint'], TEXT),
+    ...on('muted in Sous', 'muted', ['chat-tint'], TEXT),
     ...on('muted', 'muted', ['paper', 'raised', 'e0', 'e3', 'e4', 'chat-bg'], TEXT),
     ...on('placeholder', 'placeholder', ['field', 'raised', 'e3', 'chat-tint'], TEXT),
     ...on('link', 'link', ['paper', 'raised', 'e3'], TEXT),
@@ -108,6 +97,15 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ['disabled label', t['disabled-ink'], t['disabled-bg'], UI],
     ['tab bar focus ring on bar', t['bar-active'], t.bar, UI],
     ['Sous spark on header', t['chat-spark'], t['chat-head-bg'], UI],
+    ['Sous button label', t['on-sous'], t.sous, TEXT],
+    ['tonight card text', t['hero-ink'], t['hero-bg'], TEXT],
+    ['tonight card meta', t['hero-muted'], t['hero-bg'], TEXT],
+    ['tonight start time', t['hero-now'], t['hero-bg'], TEXT],
+    ['I aften on its pill', t['hero-now'], t['hero-now-soft'], TEXT],
+    ['tonight button label', t['hero-ink'], t['hero-control'], TEXT],
+    ['Sous button label on hover', t['on-sous'], t['sous-hover'], TEXT],
+    ['Sous button on the page', t.sous, t.paper, UI],
+    ['Sous name on the Sous panel', t['sous-ink'], t['chat-bg'], TEXT],
     ['logo tile', t['icon-ink'], t['icon-tile'], UI],
   ] as Pair[])('%s', (_, fg, bg, min) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
@@ -115,6 +113,7 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
 
   it('cards step off the page', () => {
     expect(ratio(t.raised, t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.4 : 1.05)
+    expect(ratio(t['hero-bg'], t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.6 : UI)
     if (theme === 'light') expect(ratio(t.line, t.raised)).toBeGreaterThanOrEqual(1.3)
   })
 })

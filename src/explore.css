@@ -143,7 +143,7 @@
 @media (min-width: 760px) {
   .shelf-row {
     --bleed: 4px; --fade-start: 28px; --fade-end: 28px;
-    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+    mask-image: linear-gradient(to right, transparent, var(--shade) var(--fade-start), var(--shade) calc(100% - var(--fade-end)), transparent);
   }
   .shelf-row.at-start { --fade-start: 0px; }
   .shelf-row.at-end { --fade-end: 0px; }

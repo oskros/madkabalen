@@ -174,7 +174,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     }, 60)
   }
   const start = defaultStart(plans, today)
-  const nextPlan = shown ? open.find((p) => p.id && p.id !== shown.id && firstDate(p) > lastDate(shown)) ?? null : null
   const chatPlan = shown?.id && !closed ? shown : undefined
   const showDayRef = useRef(showDay)
   showDayRef.current = showDay
@@ -354,9 +353,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           onSaved={showSaved}
           onPick={(day) => setPicking({ day, part: 'main' })}
           onReview={onReview}
-          next={nextPlan}
-          onCreate={() => setSheet({ create: true })}
-          createFrom={start}
         />
       )}
 
@@ -626,7 +622,7 @@ function PlanStatus({ ready }: { ready: boolean }) {
 }
 
 
-function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, onPick, onReview, next, onCreate, createFrom }: {
+function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, onPick, onReview }: {
   plan: Plan
   household: Household
   state: PlansState
@@ -644,9 +640,6 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   onSaved: (planId: string) => void
   onPick: (day: number) => void
   onReview: () => void
-  next: Plan | null
-  onCreate: () => void
-  createFrom: string
 }) {
   const { busy, swapped, redoing } = state
   const [stuck, showStuck] = useTimedValue<number>(10000)
@@ -855,20 +848,6 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
 
       {draft && <SeasonLine dinners={plan.dinners.filter((s) => s.date >= today)} />}
 
-      {ready && !closed && (
-        next?.id ? (
-          <a className="next-step" href={planHash(next.id)}>
-            <span className="next-step-text"><small>Næste madplan</small><strong>{rangeLabel(firstDate(next), lastDate(next))}</strong></span>
-            <PlanStatus ready={isReady(next)} />
-            <Right />
-          </a>
-        ) : (
-          <button className="next-step" onClick={onCreate} disabled={busy}>
-            <span className="next-step-text"><small>Næste madplan</small><strong>Ny madplan fra {shortDate(createFrom)}</strong></span>
-            <Plus />
-          </button>
-        )
-      )}
       {ready && !closed && (
         <div className="actions plan-actions">
           <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
