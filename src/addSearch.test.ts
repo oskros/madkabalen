@@ -161,13 +161,18 @@ describe('frozen results', () => {
   const toma: Shown = { typed: { text: 'Toma', name: 'Toma', qty: null, unit: null }, hits: ['Tomatpuré', 'Tomater', 'Tomatpassata'].map(hit), related: [], often: false }
   const often: Shown = { typed: null, hits: ['Mælk', 'Tomatpuré'].map(hit), related: [], often: true }
 
-  it('a tap clears the field but keeps the rows, the typed one included, in place', () => {
-    const f = tapped(typeText('Toma'), toma)
+  it('a tap on a match clears the field, keeps the matches in place and drops the typed row', () => {
+    const f = tapped(typeText('Toma'), toma, false)
     expect(f.text).toBe('')
+    expect(shownOf(f, often).hits).toBe(toma.hits)
+    expect(shownOf(f, often).typed).toBeNull()
+  })
+  it('adding the typed text keeps its row, now on the list', () => {
+    const f = tapped(typeText('Toma'), toma, true)
     expect(shownOf(f, often)).toBe(toma)
   })
   it('a second tap keeps the first list rather than the one for the empty field', () => {
-    const f = tapped(tapped(typeText('Toma'), toma), often)
+    const f = tapped(tapped(typeText('Toma'), toma, false), often, false)
     expect(shownOf(f, often).hits.map((h) => h.name)).toEqual(['Tomatpuré', 'Tomater', 'Tomatpassata'])
   })
   it('typing again shows fresh results', () => {

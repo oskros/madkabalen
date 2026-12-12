@@ -141,7 +141,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
   const slot = !!list && hasAvatarSlot(list, state.me, state.names)
   const rowProps = (r: Row) => ({
     row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null, arrived: r.parts.some((p) => p.id in state.arrived),
-    onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide,
+    onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }),
   })
   const boughtPart = (where: string) => bought.length > 0 && (
     <section key={list?.id} className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">

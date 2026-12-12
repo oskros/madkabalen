@@ -221,7 +221,11 @@ export type Shown = { typed: Typed | null; hits: Hit[]; related: Hit[]; often: b
 export type Field = { text: string; held: Shown | null }
 
 export const typeText = (text: string): Field => ({ text, held: null })
-export const tapped = (f: Field, live: Shown): Field => ({ text: '', held: f.held ?? live })
+/** A tap clears the field and holds the rows in place; the typed text stays as a row only once it is on the list itself. */
+export function tapped(f: Field, live: Shown, keepTyped: boolean): Field {
+  const held = f.held ?? live
+  return { text: '', held: keepTyped ? held : { ...held, typed: null } }
+}
 export const shownOf = (f: Field, live: Shown): Shown => f.held ?? live
 
 export const TYPED_ID = 'typed'
