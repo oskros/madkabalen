@@ -11,7 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
 - Købt, Tidligere dage, Tidligere madplaner, Slettede madplaner og ældre Nyheder folder sig også blødt ud og ind.
 - En tom liste på Lister viser Ingen varer i stedet for Tom.
-- Kost under Konfigurér madplan viser, at antallet af dage er et minimum.
+- Kost viser, at antallet af dage er et minimum.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
 - Linjerne mellem varer på listen er blødere og går helt ud til kanten.
