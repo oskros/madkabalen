@@ -200,6 +200,8 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
 
   const madplan = (
     <>
+      <DinnerTime household={household} onChange={onChange} />
+
       <DietSettings household={household} onChange={onChange} />
 
       <div className="group-head">
@@ -208,8 +210,6 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
       <Allergies household={household} onChange={onChange} />
 
       <AvoidIngredients household={household} onChange={onChange} />
-
-      <DinnerTime household={household} onChange={onChange} />
 
       <FrozenFish household={household} onChange={onChange} />
 

@@ -147,7 +147,7 @@ describe('RowSheet editor', () => {
   const render = (row: ReturnType<typeof rowOf>, onEdit?: () => void, amounts = true) => renderToStaticMarkup(
     <RowSheet row={row} aisles={false} grocery order={{}} amounts={amounts} label={() => ''} onClose={() => {}} onCategory={() => {}} onRemove={() => {}} onEdit={onEdit} />,
   )
-  it('shows name, Mængde, Enhed and note for a typed line, with Gem and Luk, without focus on open', () => {
+  it('shows name, Mængde, Enhed and note for a typed line, with Annuller and Gem, without focus on open', () => {
     const html = render(rowOf(typed({ qty: 2, unit: 'pose', note: 'store' })), () => {})
     expect(html).toMatch(/<input class="row-name-input" aria-label="Navn"[^>]*value="pålæg"/)
     expect(html).toContain('>Mængde<')
@@ -156,7 +156,7 @@ describe('RowSheet editor', () => {
     expect(html).toMatch(/<option value="pose" selected="">pose<\/option>/)
     expect(html).toMatch(/aria-label="Note" placeholder="Note"[^>]*value="store"/)
     expect(html).toContain('>Gem</button>')
-    expect(html).toContain('aria-label="Luk"')
+    expect(html).toContain('>Annuller</button>')
     expect(html).not.toContain('autofocus')
   })
   it('leaves out the amount when the list hides amounts', () => {
