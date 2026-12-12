@@ -50,8 +50,10 @@ export function controls(page: Page): Promise<Control[]> {
 }
 
 /**
- * Tap targets whose centre is on screen and not covered: the hit area is measured by probing elementFromPoint outwards from the
- * centre, so a pseudo-element or a wrapping label that widens the target counts, and a control under a scrim is skipped.
+ * Tap targets that are wholly on screen and not covered: the hit area is measured by probing elementFromPoint outwards from the
+ * centre, so a pseudo-element or a wrapping label that widens the target counts. A control under a scrim is skipped, and so is one
+ * partly under a fixed, sticky or floating layer (tab bar, sheet footer, dropdown) or partly scrolled out of its container: where it
+ * sits then depends on the scroll position, and the same control is measured on the screens that show it whole.
  */
 export function targets(page: Page): Promise<Target[]> {
   return page.evaluate((selector) => {
@@ -69,6 +71,27 @@ export function targets(page: Page): Promise<Target[]> {
       const labels = (e as HTMLInputElement).labels
       return !!labels && [...labels].some((l) => l === hit || l.contains(hit))
     }
+    const layerOf = (n: Element) => {
+      for (let x: Element | null = n; x && x !== document.body; x = x.parentElement) {
+        const cs = getComputedStyle(x)
+        if (cs.position === 'fixed' || cs.position === 'sticky' || (cs.position !== 'static' && cs.zIndex !== 'auto')) return x
+      }
+      return null
+    }
+    const hiddenAt = (e: Element, x: number, y: number) => {
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true
+      const hit = document.elementFromPoint(x, y)
+      if (!hit || owns(e, hit)) return false
+      const layer = layerOf(hit)
+      if (layer && !layer.contains(e)) return true
+      for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) {
+        const cs = getComputedStyle(a)
+        if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue
+        const box = a.getBoundingClientRect()
+        if (x < box.left || x > box.right || y < box.top || y > box.bottom) return true
+      }
+      return false
+    }
     const out: Target[] = []
     for (const e of document.querySelectorAll<HTMLElement>(selector)) {
       if (e.closest('[inert], [aria-hidden="true"]')) continue
@@ -80,6 +103,7 @@ export function targets(page: Page): Promise<Target[]> {
       const cy = r.top + r.height / 2
       if (cx < 0 || cy < 0 || cx > innerWidth || cy > innerHeight) continue
       if (!owns(e, document.elementFromPoint(cx, cy))) continue
+      if ([[cx, r.top + 2], [cx, r.bottom - 2], [r.left + 2, cy], [r.right - 2, cy]].some(([x, y]) => hiddenAt(e, x, y))) continue
       const reach = (dx: number, dy: number) => {
         let n = 0
         while (n < PROBE && owns(e, document.elementFromPoint(cx + dx * (n + 1), cy + dy * (n + 1)))) n++

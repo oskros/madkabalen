@@ -12,7 +12,7 @@
 `run.sh` ends with `gates.sh <outdir> [previous-round-dir]`, which writes `<outdir>/gates.md` and exits non-zero when a gate fails:
 
 - a. `tsc -b`, `tsc -p e2e` and vitest with empty `VITE_SUPABASE_*`, including `src/contrast.test.ts` (Filt, light and dark).
-- b. Every interactive element on every phone screen has a hit area of at least 44x44 CSS px.
+- b. Every interactive element on every phone screen has a hit area of at least 44x44 CSS px. A control partly under a fixed, sticky or stacked layer (tab bar, sheet footer, dropdown) or partly scrolled out of its container is skipped, like a covered one; it is measured where a screen shows it whole.
 - c. Distinct heights, sizes, radii, font sizes and backgrounds per control type; fails above the limits in `limits.json`, which follow the decision log.
 - d. No colour literal in `src/**/*.css` outside `src/tokens.css`.
 - e. No element the user did not touch moves more than 24 px between 60 ms after a tap and settled, nor while nothing is tapped.
