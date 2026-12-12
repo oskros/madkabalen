@@ -225,7 +225,7 @@ html.pull-scope { overscroll-behavior-y: contain; }
   .lists-grid .section-card > :is(h2, .card-head) {
     align-items: center; margin: 0 calc(-1 * var(--edge)); padding: 12px var(--edge) 8px;
     font-size: var(--fs-meta); font-weight: 700; line-height: 1.3;
-    border-top: 1px solid var(--line); background: var(--e0);
+    border-top: 1px solid var(--line); background: var(--list-head);
   }
   .lists-grid .section-card .section-count {
     display: inline; min-width: 0; height: auto; padding: 0; background: none;

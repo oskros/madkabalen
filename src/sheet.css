@@ -81,18 +81,20 @@
   .dish-photo-fit { transition: none; }
 }
 .photo-credit {
-  position: absolute; right: 8px; bottom: 8px; padding: 2px 9px; background-clip: padding-box; border-radius: var(--radius-pill);
+  position: absolute; right: 8px; bottom: 8px; padding: 2px 9px; border-radius: var(--radius-pill);
   background: var(--photo-scrim); color: var(--on-photo); font-size: var(--fs-tag); font-weight: 600; line-height: 1.5; text-decoration: none;
   max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-a.photo-credit { right: 10px; bottom: 10px; margin: -10px; border: 10px solid transparent; }
-a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offset: 2px; }
+a.photo-credit { margin: -12px; border: 12px solid transparent; background-clip: padding-box; max-width: calc(100% + 8px); }
+a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offset: -10px; }
 @media (hover: hover) { a.photo-credit:hover { background-color: var(--photo-scrim-hover); text-decoration: underline; } }
 @media (min-width: 760px) {
   .dish-photo { aspect-ratio: auto; max-height: none; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
+  .recipe-sheet .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; }
   .recipe-main:has(> .dish-photo.portrait) {
     display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: center;
   }
+  .recipe-main:has(> .dish-photo.portrait) .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; margin-top: 4px; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-meta { flex-direction: column; gap: 10px; margin-top: 20px; font-size: var(--fs-body); }
   .recipe-main:has(> .dish-photo.portrait) .recipe-meta svg { width: 17px; height: 17px; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-meta > * { gap: 10px; }
@@ -154,11 +156,6 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
 .wake-toggle span { flex: 1; }
 .wake-toggle svg { width: 18px; height: 18px; color: var(--muted); }
 .wake-toggle:has(:checked) svg { color: var(--done); }
-.recipe-sheet .sheet-title {
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1.2; letter-spacing: -0.01em;
-}
-@media (min-width: 760px) { .recipe-sheet .sheet-title { font-size: var(--fs-display); line-height: 1.15; } }
 @media (min-width: 760px) {
   .recipe-body > .pre-prep { grid-column: 1 / -1; margin: 0; }
 }

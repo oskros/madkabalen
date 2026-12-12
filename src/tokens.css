@@ -15,7 +15,7 @@
   --sous-disabled-bg: #f1e8d4; --sous-disabled-ink: #86704a;
   --info-pop-bg: #ffffff; --info-pop-ink: #173a30; --icon-tile: #24513f; --icon-ink: #9cc7a4; --icon-accent: #f49bbf;
   --hero-ink: #f3f7f4; --hero-muted: #b5cbbf; --tonight-edge: #5d8a72; --now-edge: #e3cf9a;
-  --tonal: #c9e0d0; --on-tonal: #2c5636; --strip-bg: #f7faf8; --strip-edge: #c3d1c9; --disabled-date-ink: #5e6f67;
+  --tonal: #c9e0d0; --on-tonal: #2c5636; --strip-bg: #f7faf8; --strip-edge: #c3d1c9; --list-head: #d3ddd7; --disabled-date-ink: #5e6f67;
   --sous-text: #173a30; --sous-meta: #4e6258; --sous-placeholder: #5e6f67;
 
   /* colour roles: beet is the one primary action, the current tab and the badge count */
@@ -118,7 +118,7 @@
   --sous-disabled-bg: #2e2a1e; --sous-disabled-ink: #a8977a;
   --info-pop-bg: #3a4843; --info-pop-ink: #e9f0eb; --icon-tile: #24513f; --icon-ink: #9cc7a4; --icon-accent: #f49bbf;
   --hero-ink: #f6faf7; --hero-muted: #d4e3da; --tonight-edge: #4f9a7c; --now-edge: #5a4a22;
-  --tonal: #2c4a37; --on-tonal: #a7d8b1; --strip-bg: #17221e; --strip-edge: #2f6b55; --disabled-date-ink: #a3b1ab;
+  --tonal: #2c4a37; --on-tonal: #a7d8b1; --strip-bg: #17221e; --strip-edge: #2f6b55; --list-head: #1c2622; --disabled-date-ink: #a3b1ab;
   --sous-text: #e9f0eb; --sous-meta: #a9b9b1; --sous-placeholder: #a3b1ab;
 
   --scrim: rgb(0 0 0 / 0.55);

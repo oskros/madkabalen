@@ -11,6 +11,8 @@ import { Segmented, Stepper } from './Controls'
 import './planSettings.css'
 import type { PlanSettings } from './types'
 import { limitsText } from './settingsSummary'
+import { DayLimits } from './DayLimits'
+import { limitOn, withLimit } from './planner'
 
 const DIET_FIELDS = Object.values(DIET_DAY_WORDS)
 
@@ -39,8 +41,9 @@ export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettin
   )
 }
 
-export function SettingsSheet({ settings, householdAvoid, householdGroups, onClose, onApply }: {
+export function SettingsSheet({ settings, dates, householdAvoid, householdGroups, onClose, onApply }: {
   settings: PlanSettings
+  dates: string[]
   householdAvoid: string[]
   householdGroups: FoodGroup[]
   onClose: () => void
@@ -53,6 +56,7 @@ export function SettingsSheet({ settings, householdAvoid, householdGroups, onClo
       <button className="btn primary" onClick={() => onApply(s)}>Opdatér forslag</button>
     </>}>
       <p className="hint">Kun retter der ikke passer, byttes.</p>
+      {dates.length > 0 && <DayLimits dates={dates} limitOf={(d) => limitOn(s, d)} onChange={(d, l) => set({ ...s, limits: withLimit(s.limits ?? {}, d, l) })} />}
       <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} />
     </Sheet>
   )

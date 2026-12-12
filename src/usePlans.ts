@@ -4,14 +4,14 @@ import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { addSides, fillPlan, limitOn, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, withLimit, type Repairs } from './planner'
+import { addSides, fillPlan, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, draftDinners, sortPlans, sortDinners } from './plans'
 import { CONTEXT_DAYS, dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
-import type { DayLimit, Pools, Recipe, PlanSettings, Dinner } from './types'
+import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 import { poolCache, type Draw } from './poolCache'
 import { planLoads } from './planLoads'
 import { drawDinners, heldFor, MIN_SHOWN_MS, nextPaint, runStaged, type Report, type Stage } from './progress'
@@ -223,21 +223,6 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     }).then((ok) => (ok && stuck ? 'stuck' : ok))
   }
 
-  /** Only this evening gets a new dish. */
-  const setDayLimit = (day: number, limit: DayLimit) => {
-    const plan = planOf(day)
-    const dinner = plan?.dinners.find((s) => s.day === day)
-    if (!plan || !dinner || isPastDay(day) || limitOn(plan.settings, dinner.date) === limit) return
-    const settings = { ...plan.settings, limits: withLimit(plan.settings.limits, dinner.date, limit) }
-    return redo(async (redoing) => {
-      redoing([day])
-      const context = around(plan)
-      const { out: dinners } = await retryFresh(settings, [dinner.date], (p) => reshuffleDay(plan.dinners, day, p, settings, seen.current, context), (dinners) => Number(!dinners.find((s) => s.day === day)?.main))
-      remember(dinners)
-      await persist({ ...latest(plan), settings, dinners })
-    })
-  }
-
   const shufflePart = (day: number, part: 'main' | 'side') => {
     const plan = planOf(day)
     return plan && !isPastDay(day) && run(async () => {
@@ -438,7 +423,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped, stage, redoing,
-    create, shuffle, shuffleRest, setDayLimit, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, restore, changeSettings, setStatus, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, restore, changeSettings, setStatus, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }
