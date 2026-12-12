@@ -8,9 +8,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fremgangsmåden har overskrifter, fx Ærtepesto, når opskriften har dem.
 - En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
 - Sous finder også smørrebrød og forretter, fx sild til påskefrokost.
+- Annuller under Redigér madplanen sætter madplanen tilbage, som den var gemt.
+- Tilbage fra en ændret madplan spørger Gem ændringer? med Gem, Kassér og Bliv.
 
 ### Ændret
-- Fra fryseren står som knap ved Redigér madplanen i stedet for øverst på madplanen.
+- Fra fryseren ændres under Redigér madplanen.
 - Ret vare er kortere: navn, mængde, enhed og note i lige felter, Varegruppe som én linje og Gem øverst.
 - Aftenens middag står i et hvidt kort med grøn kant og gul I aften.
 - Maks tid for en aften ændres under Tid pr. aften i Konfigurér madplan, ikke i opskriften.
@@ -136,6 +138,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Rettet
 - Sous prøver en langsom søgning igen og nævner ikke fejlen.
 - Opskrifter, der skal trække længe, viser arbejdstid og skal trække.
+- Tilbehør viser ventetiden på kortet, lader Gem være fri og siger til, hvis det tager for lang tid.
+- Sous-knappen har ikke længere en hvid ring over Gem.
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
 - Opsætningen kommer ikke igen, hvis appen genindlæses lige efter.
 - Slet madplanen nævner kun indkøb, når madplanen er gemt.

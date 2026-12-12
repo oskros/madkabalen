@@ -351,7 +351,13 @@ export const EXTRA: Screen[] = [
       await expect(page.getByRole('button', { name: /^Gendan/ }).first()).toBeVisible()
     },
   },
-  { name: 'madplan-freezer', hash: '#madplan/p-uge50', tweak: withFreezer, ready: ({ page }) => expect(page.locator('.freezer-open')).toBeVisible() },
+  {
+    name: 'madplan-freezer', hash: '#madplan/p-uge50', tweak: withFreezer,
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: 'Redigér madplanen' }).click()
+      await expect(page.locator('.freezer-line')).toBeVisible()
+    },
+  },
   {
     name: 'madplan-delete-confirm', hash: '#madplan/p-uge51',
     act: async ({ page }) => {
@@ -411,7 +417,7 @@ export const EXTRA: Screen[] = [
 
 /** What each screen shows and which tab's contact sheet it belongs on. Every screen must be listed. */
 export const ABOUT: Record<string, { tab: Tab; about: string }> = {
-  'madplan-freezer': { tab: 'madplan', about: 'Current plan with laks from the freezer: Fra fryseren sits next to Redigér madplanen' },
+  'madplan-freezer': { tab: 'madplan', about: 'Current plan in edit mode with laks from the freezer: Fra fryseren is a row under the settings line, with Annuller in the strip' },
   'madplan-current': { tab: 'madplan', about: 'Current plan (week 50) opened from the Madplan tab, Wednesday is tonight, Monday and Tuesday wait for a rating; no next-plan card' },
   'madplan-overview': { tab: 'madplan', about: 'Madplaner overview: all plans as cards, past plans folded, trash link' },
   'madplan-draft': { tab: 'madplan', about: 'Draft plan (Forslag) for week 51: Byt alle beside the rules card, Gem alone in the bottom strip, Byt plus a more menu on each day' },

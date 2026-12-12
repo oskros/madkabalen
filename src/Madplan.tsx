@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Drumstick, Info, Loader, Plus, Right, Search, Shuffle, Trash, Warning } from './icons'
+import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash, Warning } from './icons'
 import { Logo } from './Logo'
 import { dayTitle, dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
@@ -24,7 +24,7 @@ import { DIET_DAY_WORDS, sideFits, type Diet } from '../supabase/functions/_shar
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
 import { capitalise, count, listText } from './text'
-import { ConfirmSheet, sheetOnTop } from './Sheet'
+import { BackCloses, ConfirmSheet, Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
@@ -41,7 +41,7 @@ import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type D
 import { freeDayBefore, pushHint, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
-import { FreezerSheet, useFreezable } from './Freezer'
+import { FreezerLine, FreezerSheet, useFreezable } from './Freezer'
 import { freezerChosen } from './haveStages'
 import { useLoaded } from './useLoaded'
 import { useOverviewBack } from './useOverviewBack'
@@ -102,6 +102,27 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     markFromOverview()
     location.hash = planHash(redirect)
   }, [redirect])
+  const editId = shown?.id && !closed && shown.status === 'draft' && state.editOf(shown.id) ? shown.id : null
+  const editChanged = editId ? state.editChanged(editId) : false
+  const [leaveAsk, setLeaveAsk] = useState(false)
+  const guarded = editChanged && !leaveAsk
+  const back = () => (guarded ? history.back() : goBack())
+  const cancelEdit = (planId: string) => {
+    const saved = state.editOf(planId)
+    const now = plans.find((p) => p.id === planId)
+    if (!saved || !now) return
+    if ([...(saved.freezer ?? [])].sort().join() !== [...(now.freezer ?? [])].sort().join()) onFreezer(planId, saved.freezer ?? [])
+    state.revertEdit(planId)
+  }
+  const leaveAfter = (act: () => void) => {
+    window.addEventListener('popstate', () => goBack(), { once: true })
+    act()
+    setLeaveAsk(false)
+  }
+  const shownId = shown?.id ?? null
+  useEffect(() => () => {
+    if (shownId) state.leaveEdit(shownId)
+  }, [shownId])
   const [opening, setOpening] = useState<{ date: string; existing: Set<string | null> } | null>(null)
   const created = opening ? open.find((p) => p.id && !opening.existing.has(p.id) && p.dinners.some((s) => s.date === opening.date)) : undefined
   useEffect(() => {
@@ -261,7 +282,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           className="madplan-head"
           compact
           truncate
-          back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: goBack }}
+          back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: back }}
           title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : stage ? 'Ny madplan' : 'Madplan'}
           trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}
         />
@@ -275,6 +296,17 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       )}
 
       {error && <p className="error">{error}</p>}
+      {guarded && <BackCloses onClose={() => setLeaveAsk(true)} />}
+      {leaveAsk && editId && (
+        <Sheet onClose={() => setLeaveAsk(false)} title="Gem ændringer?" size="s" closeX={false} className="confirm-sheet leave-edit"
+          footer={<>
+            <button type="button" className="btn" onClick={() => setLeaveAsk(false)}>Bliv</button>
+            <button type="button" className="btn" disabled={busy || state.addingSides.size > 0} onClick={() => leaveAfter(() => cancelEdit(editId))}>Kassér</button>
+            <button type="button" className="btn primary" disabled={busy || Boolean(shown?.dinners.some((d) => !d.main))} onClick={() => leaveAfter(() => state.saveEdit(editId))}>Gem</button>
+          </>}>
+          <p className="hint">Kassér sætter madplanen tilbage, som den var gemt.</p>
+        </Sheet>
+      )}
       {stage ? <Making stage={stage} /> : <>
       {view.kind === 'loading' && (
         <div className="plan-loading quiet-load" role="status">
@@ -320,6 +352,9 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           plan={shown}
           household={household}
           state={state}
+          editing={editId === shown.id}
+          editChanged={editChanged}
+          onCancelEdit={() => cancelEdit(shown.id!)}
           shopping={shopping}
           onFreezer={onFreezer}
           now={now}
@@ -600,10 +635,13 @@ function PlanStatus({ ready, just = false }: { ready: boolean; just?: boolean })
 }
 
 
-function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, just, sousMarks, onSousUndo, onPick, menu, onReview }: {
+function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, just, sousMarks, onSousUndo, onPick, menu, onReview }: {
   plan: Plan
   household: Household
   state: PlansState
+  editing: boolean
+  editChanged: boolean
+  onCancelEdit: () => void
   shopping: ListItem[]
   onFreezer: (planId: string, keys: string[]) => void
   now: Date
@@ -623,7 +661,9 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   menu: (day: number) => React.ReactNode
   onReview: () => void
 }) {
-  const { busy, swapped, redoing } = state
+  const { busy, swapped, redoing, addingSides, sideErrors } = state
+  const sidePending = addingSides.size > 0
+  const [askCancel, setAskCancel] = useState(false)
   const [stuck, showStuck, clearStuck] = useTimedValue<number>(6000)
   const sheet = (s: SheetState) => {
     clearStuck()
@@ -666,7 +706,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   const missing = draft ? missingIncludes(plan.dinners, plan.settings.include) : []
   const [said, say] = useTimedValue<string>()
   const { rootRef, drag } = useDinnerDrag(
-    draft && !busy && Boolean(plan.id),
+    draft && !busy && !sidePending && Boolean(plan.id),
     (from) => dropDates(state.plans, plan, from, today),
     (from, to) => {
       const r = reorderMoves(state.plans, plan, from, to, today)
@@ -735,7 +775,18 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
       {draft && plan.id && (
         <section className="plan-tools draft-tools" aria-label="Madplanen">
           <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} onOpen={() => sheet({ settings: plan.id! })} />
+          {editing && freezerChosen(plan, freezer.freezable, shopping) && (
+            <FreezerLine chosen={freezer.freezable.filter((m) => plan.freezer?.includes(m.key))} onOpen={() => setFreezerOpen(true)} />
+          )}
         </section>
+      )}
+      {askCancel && (
+        <ConfirmSheet title="Kassér ændringer?" action="Kassér" onClose={() => setAskCancel(false)} onConfirm={() => {
+          setAskCancel(false)
+          onCancelEdit()
+        }}>
+          <p className="hint">Madplanen bliver som den var gemt.</p>
+        </ConfirmSheet>
       )}
       {missing.length > 0 && (
         <p className="hint include-miss" role="status">
@@ -792,7 +843,9 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 today={today}
                 eaten={eaten}
                 draft={draft}
-                busy={busy}
+                busy={busy || sidePending}
+                addingSide={addingSides.has(day)}
+                sideError={sideErrors.get(day)}
                 diet={diets.get(day)}
                 limit={limitOn(plan.settings, row.dinner.date)}
                 over={overLimit(row.dinner, plan.settings)}
@@ -843,10 +896,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
 
       {ready && !closed && (
         <div className="actions plan-actions">
-          <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
-          {freezerChosen(plan, freezer.freezable, shopping) && (
-            <button className="link-btn with-icon freezer-open" onClick={() => setFreezerOpen(true)}><Drumstick />Fra fryseren</button>
-          )}
+          <button className="btn" onClick={() => state.startEdit(plan.id!)} disabled={busy}>Redigér madplanen</button>
         </div>
       )}
       {draft && plan.id && (
@@ -861,10 +911,17 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
           <button className="btn shuffle-all" onClick={() => {
             clearStuck()
             state.shuffleRest(plan.id!)
-          }} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Byt alle</button>
+          }} disabled={busy || sidePending}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Byt alle</button>
+          {editing && (
+            <button className="btn ghost cancel-edit" onClick={() => {
+              clearStuck()
+              if (editChanged) setAskCancel(true)
+              else onCancelEdit()
+            }} disabled={busy || sidePending}>Annuller</button>
+          )}
           <button className="btn primary" onClick={() => {
             clearStuck()
-            state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))
+            state.saveEdit(plan.id!)?.then((ok) => ok && onSaved(plan.id!))
           }} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
         </ActionStrip>
       )}
@@ -902,7 +959,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, onSwap, onLoosen, onPick, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, onSwap, onLoosen, onPick, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -910,6 +967,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   eaten: boolean
   draft: boolean
   busy: boolean
+  addingSide: boolean
+  sideError: string | undefined
   diet: Diet | undefined
   limit: DayLimit
   over: DayLimit
@@ -973,18 +1032,19 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
             <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
             {tonight?.start && <p className="tonight-start start-at">Start kl. {tonight.start}</p>}
             {s.side ? (
-              <div className="side-row">
+              <div className="side-row" aria-busy={addingSide || undefined}>
                 <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
-                  <span className="side-label">Tilbehør</span>{displayName(s.side.name)}
+                  <span className="side-label">{addingSide && <Loader />}Tilbehør</span>{displayName(s.side.name)}
                 </button>
                 {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
                 <DishMeta recipe={s.side} prep={prepOf(s.side)} />
               </div>
             ) : editable && (
-              <button className="add-side" disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
-                <Plus />Tilbehør
+              <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+                {addingSide ? <Loader /> : <Plus />}Tilbehør
               </button>
             )}
+            {sideError && editable && <p className="side-error" role="alert">{sideError}</p>}
             {editable && over && (
               <p className="limit-note"><Clock />Over aftenens {over} min</p>
             )}

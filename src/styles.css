@@ -297,6 +297,8 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
   background: none; border: 0; color: var(--link); font-size: var(--fs-meta); font-weight: 650;
 }
 .add-side svg { width: 15px; height: 15px; }
+.add-side:disabled:not([aria-busy]) { color: var(--disabled-ink); }
+.side-label .spin { width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
 .day-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
 .day-foot .meta { margin: 0; min-width: 0; }
 .dish-meta { margin-top: 6px; }
@@ -387,7 +389,6 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
   html:has(.action-strip) { --strip-room: 92px; scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 66px + var(--strip-room) + 12px); }
   html:has(.action-strip.stacked) { --strip-room: 140px; }
   .app:has(.action-strip) { padding-bottom: calc(env(safe-area-inset-bottom) + 66px + var(--strip-room) + 28px); }
-  html:has(.action-strip) .sous-disc { box-shadow: var(--ring-3) var(--strip-bg), var(--shadow-fab); }
 }
 @media (min-width: 760px) {
   html:has(.action-strip) { --strip-room: 84px; }
