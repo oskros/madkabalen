@@ -28,7 +28,15 @@ async function openSavedPlan(page: Page) {
   await expect(saved.or(page.locator('.plan-actions')).first()).toBeVisible({ timeout: 15_000 })
   if (await saved.isVisible()) await saved.click()
 }
-const freezerButton = (page: Page) => page.locator('.plan-actions').getByRole('button', { name: 'Fra fryseren', exact: true })
+const freezerButton = (page: Page) => page.locator('.draft-tools .freezer-line')
+const editPlan = async (page: Page) => {
+  await page.getByRole('button', { name: 'Redigér madplanen' }).click()
+  await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeEnabled()
+}
+const cancelEdit = async (page: Page) => {
+  await page.locator('.draft-actions').getByRole('button', { name: 'Annuller', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
+}
 const item = (page: Page, name: string) => page.getByRole('button').filter({ has: page.getByText(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')) }).and(page.locator('.have-item'))
 const next = (page: Page) => page.getByRole('button', { name: /^Næste: / })
 const finish = (page: Page) => page.getByRole('button', { name: /^Tilføj \d+ til listen$|^Færdig$/ })
@@ -238,11 +246,14 @@ test('D5: the freezer choice made in the review shows on the plan', async ({ pag
   await openApp()
   await openSavedPlan(page)
   await expect(page.getByRole('region', { name: 'Fra fryseren' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /fryseren/ })).toHaveCount(0)
+  await editPlan(page)
   await freezerButton(page).click()
   const sheet = page.getByRole('dialog', { name: 'Fra fryseren' })
   await shot('fra fryseren efter gennemgang')
   await expect(sheet.getByRole('checkbox', { name: 'Hakket oksekød' })).toBeChecked()
   await page.keyboard.press('Escape')
+  await cancelEdit(page)
 })
 
 test('E12: plan lines name their days and dishes; amounts merge across dishes for two people', async ({ page, openApp, shot }) => {
@@ -326,6 +337,7 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
   await openApp()
   await openSavedPlan(page)
+  await editPlan(page)
   const line = freezerButton(page)
   await expect(line).toBeVisible()
   await shot('fra fryseren knap')
@@ -344,9 +356,11 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
   await expect(sheet.getByRole('checkbox', { name: 'Laks' })).toBeChecked()
   await sheet.getByRole('button', { name: 'Færdig' }).click()
   await expect(sheet).toBeHidden()
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
 
   await page.getByRole('button', { name: DISHES[0], exact: true }).click()
-  const recipe = page.getByRole('dialog').filter({ hasText: 'Natten over' })
+  const recipe = page.getByRole('dialog', { name: DISHES[0] })
   await expect(recipe).toContainText('Tø hakket oksekød op i køleskabet.')
   await shot('natten over i opskriften')
   await page.keyboard.press('Escape')
@@ -365,18 +379,20 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
 test('D5: the freezer choice made in the sheet is still there after reopening the app', async ({ page, openApp }) => {
   await openApp()
   await openSavedPlan(page)
+  await editPlan(page)
   await freezerButton(page).click()
   const sheet = page.getByRole('dialog', { name: 'Fra fryseren' })
   await expect(sheet.getByRole('checkbox', { name: 'Hakket oksekød' })).toBeChecked()
   await expect(sheet.getByRole('checkbox', { name: 'Laks' })).toBeChecked()
   await page.keyboard.press('Escape')
+  await cancelEdit(page)
   await expect(dish(page, DISHES[2])).toBeVisible()
 })
 
 test('Quick swap: a dish swapped right before "Gem" gets its groceries, and no stale lines stay', async ({ page, openApp, shot }) => {
   test.setTimeout(90_000)
   await openApp()
-  await goTab(page, 'Madplan')
+  await openSavedPlan(page)
   await page.getByRole('button', { name: 'Redigér madplanen' }).click()
   await expect(page.getByRole('button', { name: /^Byt / }).nth(1)).toBeEnabled()
   await page.getByRole('button', { name: /^Byt / }).nth(1).click()

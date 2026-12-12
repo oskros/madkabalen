@@ -6,15 +6,18 @@ import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
 import { addSides, fillPlan, pickSide, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, sideMode, wantsSide, type Repairs } from './planner'
 import { retiredParts } from './retired'
+import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { contextFor, draftDinners, sortPlans, sortDinners } from './plans'
-import { CONTEXT_DAYS, dinnerRecipeIds } from '../supabase/functions/_shared/planning'
+import { CONTEXT_DAYS, dinnerRecipeIds, seasonMonth } from '../supabase/functions/_shared/planning'
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 import { poolCache, type Draw } from './poolCache'
 import { planLoads } from './planLoads'
 import { drawDinners, heldFor, MIN_SHOWN_MS, nextPaint, runStaged, type Report, type Stage } from './progress'
+
+const SIDE_ERROR_MS = 6000
 
 type Track = { report?: Report; redoing?: (days: number[]) => void }
 
@@ -26,6 +29,8 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   const [swapped, setSwapped] = useState<Set<number>>(new Set())
   const [stage, setStage] = useState<Stage | null>(null)
   const [redoing, setRedoing] = useState<Set<number>>(new Set())
+  const [addingSides, setAddingSides] = useState<Set<number>>(new Set())
+  const [sideErrors, setSideErrors] = useState<Map<number, string>>(new Map())
   const pools = useRef(poolCache(api.loadPools))
   const avoidKey = poolKeyParts.join('|')
   const seen = useRef<Set<string>>(new Set())
@@ -224,16 +229,72 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   const shufflePart = (day: number, part: 'main' | 'side') => {
+    if (part === 'side') return shuffleSide(day)
     const plan = planOf(day)
     return plan && !isPastDay(day) && run(async () => {
       const context = around(plan)
       const { out: dinners } = await retryFresh(plan.settings, [fromDayNo(day)], (p) => reshufflePart(plan.dinners, day, part, p, plan.settings, seen.current, context), (dinners) => Number(dinners === plan.dinners), true)
-      const hadSide = Boolean(plan.dinners.find((s) => s.day === day)?.side)
-      if (dinners === plan.dinners) throw new Error(part === 'main' ? 'Fandt ikke en anden ret.' : hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
+      if (dinners === plan.dinners) throw new Error('Fandt ikke en anden ret.')
       remember(dinners)
       markSwapped([day])
       await persist({ ...latest(plan), dinners })
     })
+  }
+
+  const markSide = (day: number, busy: boolean, error: string | null = null) => {
+    setAddingSides((all) => {
+      const next = new Set(all)
+      if (busy) next.add(day)
+      else next.delete(day)
+      return next
+    })
+    setSideErrors((all) => {
+      const next = new Map(all)
+      if (error) next.set(day, error)
+      else next.delete(day)
+      return next
+    })
+  }
+
+  const sideRuns = useRef(new Set<number>())
+
+  /** Runs beside the plan's other work: only this card waits, and the side lands on the plan as it is by then. */
+  const shuffleSide = async (day: number) => {
+    const plan = planOf(day)
+    if (!plan || isPastDay(day) || sideRuns.current.has(day)) return false
+    sideRuns.current.add(day)
+    const mainId = plan.dinners.find((s) => s.day === day)?.main?.id
+    const hadSide = Boolean(plan.dinners.find((s) => s.day === day)?.side)
+    markSide(day, true)
+    try {
+      const context = around(plan)
+      const month = seasonMonth([fromDayNo(day)])
+      const { out: dinners } = await drawDinners(
+        (draw) => api.loadSidePools(plan.settings, draw === 'fresh' ? [...seen.current] : [], month),
+        (p) => reshufflePart(plan.dinners, day, 'side', p, plan.settings, seen.current, context),
+        (dinners) => Number(dinners === plan.dinners),
+        true,
+      )
+      if (dinners === plan.dinners) throw new Error(hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
+      const side = dinners.find((s) => s.day === day)!.side
+      const now = latest(plan)
+      if (now.dinners.find((s) => s.day === day)?.main?.id !== mainId) return false
+      remember(dinners)
+      markSwapped([day])
+      await persist({ ...now, dinners: now.dinners.map((s) => (s.day === day ? { ...s, side } : s)) })
+      markSide(day, false)
+      return true
+    } catch (e) {
+      markSide(day, false, userMessage(e))
+      setTimeout(() => setSideErrors((all) => {
+        const next = new Map(all)
+        next.delete(day)
+        return next
+      }), SIDE_ERROR_MS)
+      return false
+    } finally {
+      sideRuns.current.delete(day)
+    }
   }
 
   const swapRetired = (planId: string, only?: { day: number; part: 'main' | 'side' }) => {
@@ -365,6 +426,49 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return plan && run(() => persist({ ...plan, status }))
   }
 
+  const startEdit = (planId: string) => {
+    const plan = byId(planId)
+    if (plan?.status === 'locked') writeSnapshot(plan)
+    return setStatus(planId, 'draft')
+  }
+
+  const saveEdit = (planId: string) =>
+    setStatus(planId, 'locked')?.then((ok) => {
+      if (ok) dropSnapshot(planId)
+      return ok
+    })
+
+  /** The saved plan an edit started from, while that edit is open. */
+  const editOf = (planId: string | null): Plan | null => {
+    const plan = planId ? byId(planId) : null
+    return plan?.id && plan.status === 'draft' ? readSnapshot(plan.id) : null
+  }
+
+  const editChanged = (planId: string) => {
+    const plan = byId(planId)
+    const saved = editOf(planId)
+    return Boolean(plan && saved && planChanged(plan, saved))
+  }
+
+  const revertEdit = (planId: string) => {
+    const saved = editOf(planId)
+    if (!saved) return null
+    return run(async () => {
+      await persist({ ...saved, status: 'locked' })
+      dropSnapshot(planId)
+    })
+  }
+
+  /** Leaving an edit that changed nothing puts the plan back as saved, without asking. */
+  const leaveEdit = (planId: string) => {
+    if (running.current || sideRuns.current.size || !editOf(planId) || editChanged(planId)) return
+    revertEdit(planId)
+  }
+
+  useEffect(() => {
+    for (const p of plans) if (p.id && p.status === 'locked') dropSnapshot(p.id)
+  }, [plans])
+
   const setFreezer = async (planId: string, keys: string[]) => {
     const plan = byId(planId)
     if (!plan) return
@@ -422,8 +526,8 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   return {
-    plans, loaded, busy, error, swapped, stage, redoing,
-    create, shuffle, shuffleRest, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, restore, changeSettings, setStatus, setFreezer, afterChat, putBack,
+    plans, loaded, busy, error, swapped, stage, redoing, addingSides, sideErrors,
+    create, shuffle, shuffleRest, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, restore, changeSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

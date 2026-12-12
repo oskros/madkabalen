@@ -1,12 +1,25 @@
 import type { Household, Plan } from './api'
 import { useGrocery } from './useGrocery'
+import { Drumstick, Right } from './icons'
 import { Sheet } from './Sheet'
-import { capitalise } from './text'
+import { capitalise, listText } from './text'
 import { toggleFreezer, type Freezable } from './haveStages'
 
 export function useFreezable(plan: Plan, household: Household) {
   const g = useGrocery(plan, household.servings, household.adults + household.child_ages.length, household.frozen_fish)
   return { loaded: g.loaded, freezable: g.freezable }
+}
+
+export function FreezerLine({ chosen, onOpen }: { chosen: Freezable[]; onOpen: () => void }) {
+  return (
+    <button className="settings-summary freezer-line" onClick={onOpen}>
+      <Drumstick />
+      <span className="summary-text">
+        {chosen.length ? <>Fra fryseren: <span className="hint">{listText(chosen.map((m) => m.name))}</span></> : 'Intet fra fryseren'}
+      </span>
+      <Right />
+    </button>
+  )
 }
 
 const hint = <p className="hint">Mærkes på listen. Påmindelse om at tø op aftenen før.</p>

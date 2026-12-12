@@ -280,21 +280,29 @@ export async function loadPools(settings: PlanSettings, exclude: string[], month
     pescetarian: pescDays >= days,
   }
   const base = { avoid, exclude, month }
-  const sides = { ...base, mealType: 'side' as const, maxMinutes: SIDE_MAX_MINUTES }
   const none = Promise.resolve([] as Recipe[])
-  const [mains, veg, vegan, pesc, sidePool, ...required] = await Promise.all([
+  const [mains, veg, vegan, pesc, sidePools, ...required] = await Promise.all([
     candidates({ ...base, maxMinutes, include }),
     vegDays > 0 ? candidates({ ...base, maxMinutes, include, vegetarian: true, limit: POOL_LIMITS.veg }) : none,
     veganDays > 0 ? candidates({ ...base, maxMinutes, include, vegan: true, limit: POOL_LIMITS.vegan }) : none,
     pescDays > 0 ? candidates({ ...base, maxMinutes, include, pescetarian: true, limit: POOL_LIMITS.pesc }) : none,
-    candidates({ ...sides, include, limit: POOL_LIMITS.sides }),
-    ...include.flatMap((name) => [
-      candidates({ ...base, maxMinutes, ...allDiet, require: name, limit: POOL_LIMITS.includeMains }),
-      candidates({ ...sides, require: name, limit: POOL_LIMITS.includeSides }),
-    ]),
+    loadSidePools(settings, exclude, month),
+    ...include.map((name) => candidates({ ...base, maxMinutes, ...allDiet, require: name, limit: POOL_LIMITS.includeMains })),
   ])
-  const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[2 * i], sides: required[2 * i + 1] }]))
-  return { mains, veg, vegan, pesc, sides: sidePool, include: byIngredient }
+  const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[i], sides: sidePools.include?.[name]?.sides ?? [] }]))
+  return { mains, veg, vegan, pesc, sides: sidePools.sides, include: byIngredient }
+}
+
+/** Only the sides, for adding or swapping one side: the mains pools stay empty. */
+export async function loadSidePools(settings: PlanSettings, exclude: string[], month: number): Promise<Pools> {
+  const { avoid, include } = settings
+  const sides = { avoid, exclude, month, mealType: 'side' as const, maxMinutes: SIDE_MAX_MINUTES }
+  const [sidePool, ...required] = await Promise.all([
+    candidates({ ...sides, include, limit: POOL_LIMITS.sides }),
+    ...include.map((name) => candidates({ ...sides, require: name, limit: POOL_LIMITS.includeSides })),
+  ])
+  const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: [], sides: required[i] }]))
+  return { mains: [], veg: [], vegan: [], pesc: [], sides: sidePool, include: byIngredient }
 }
 
 export async function pairingCondiments(avoid: string[] = []): Promise<Condiment[]> {

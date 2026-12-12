@@ -2,7 +2,7 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { settingsSection } from './recipeFlow'
-import { addDays, cardOn, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
+import { addDays, cardOn, removeSides, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
@@ -478,4 +478,137 @@ test('C17 a retired dish is flagged and swapped', async ({ page, openApp, shot }
   await expect(card.locator('.retired-note')).toHaveCount(0)
   await expect(banner).toHaveCount(0)
   await shot('udgaaet ret byttet')
+})
+
+const sideCalls = (route: import('@playwright/test').Route) => (route.request().postDataJSON() as { p_meal_type?: string } | null)?.p_meal_type === 'side'
+
+test('C18 Tilbehør waits on its own card, leaves Gem free, and a timeout leaves the card as it was', async ({ page, openApp, shot }) => {
+  const today = await noonToday(page)
+  await openApp()
+  await createPlan(page, { dates: [today, addDays(today, 1)] })
+  await removeSides(page)
+  const card = cardOn(page, today)
+  const add = card.getByRole('button', { name: 'Tilbehør', exact: true })
+  const dish = await dishName(page, today)
+
+  let release = () => {}
+  const held = new Promise<void>((done) => { release = done })
+  await page.route('**/rest/v1/rpc/plan_candidates*', async (route) => {
+    if (!sideCalls(route)) return route.continue()
+    await held
+    await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout', details: null, hint: null }) })
+  })
+  await add.click()
+  await expect(add).toHaveAttribute('aria-busy', 'true')
+  await expect(add.locator('.spin')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeEnabled()
+  await expect(page.locator('.draft-actions .spin')).toHaveCount(0)
+  await expect(page.locator('.error')).toHaveCount(0)
+  await shot('tilbehoer venter paa kortet')
+  release()
+
+  await expect(card.getByRole('alert')).toHaveText('Det tog for lang tid. Prøv igen.')
+  await expect(add).toBeEnabled()
+  await expect(add).not.toHaveAttribute('aria-busy', 'true')
+  await expect(card.locator('button.side')).toHaveCount(0)
+  expect(await dishName(page, today)).toBe(dish)
+  await expect(page.getByRole('button', { name: 'Byt alle', exact: true })).toBeEnabled()
+  await shot('tilbehoer tog for lang tid')
+
+  await page.unroute('**/rest/v1/rpc/plan_candidates*')
+  await add.click()
+  await expect(card.locator('button.side')).toBeVisible({ timeout: 30_000 })
+  await expect(card.getByRole('alert')).toHaveCount(0)
+})
+
+async function savedPlan(page: import('@playwright/test').Page, dates: string[]) {
+  await createPlan(page, { dates })
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
+  return dishesByDate(page)
+}
+
+async function startEdit(page: import('@playwright/test').Page) {
+  await page.getByRole('button', { name: 'Redigér madplanen' }).click()
+  await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeEnabled()
+}
+
+async function swapDay(page: import('@playwright/test').Page, date: string, before: string | null) {
+  await cardOn(page, date).getByRole('button', { name: `Byt ${shortDate(date)}`, exact: true }).click()
+  await settled(page)
+  await expect.poll(() => dishName(page, date)).not.toBe(before)
+}
+
+test('C19 Annuller puts an edited saved plan back as it was saved', async ({ page, openApp, shot }) => {
+  const today = await noonToday(page)
+  await openApp()
+  const dates = [today, addDays(today, 1), addDays(today, 2)]
+  const saved = await savedPlan(page, dates)
+  await startEdit(page)
+  const cancel = page.locator('.draft-actions').getByRole('button', { name: 'Annuller', exact: true })
+  await expect(cancel).toBeVisible()
+  await swapDay(page, dates[1], saved[dates[1]])
+  await shot('redigeret madplan med annuller')
+  await cancel.click()
+  const ask = page.getByRole('dialog', { name: 'Kassér ændringer?' })
+  await expect(ask).toBeVisible()
+  await shot('kasser aendringer')
+  await ask.getByRole('button', { name: 'Kassér', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
+  expect(await dishesByDate(page)).toEqual(saved)
+
+  await reloadPlans(page)
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled({ timeout: 15_000 })
+  expect(await dishesByDate(page)).toEqual(saved)
+
+  await startEdit(page)
+  await cancel.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
+})
+
+test('C20 leaving an edit: unchanged goes back saved; changed asks Gem ændringer? and Kassér restores the plan', async ({ page, openApp, shot }) => {
+  const today = await noonToday(page)
+  await openApp()
+  const dates = [today, addDays(today, 1)]
+  const saved = await savedPlan(page, dates)
+  const back = toOverview(page)
+  const reopen = async () => {
+    const link = page.getByRole('link', { name: /^\d.* Gemt/ }).first()
+    await expect(link.or(page.getByRole('button', { name: 'Redigér madplanen' })).first()).toBeVisible({ timeout: 15_000 })
+    if (await link.isVisible()) await link.click()
+    await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled({ timeout: 15_000 })
+  }
+
+  await startEdit(page)
+  await back.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await reopen()
+  expect(await dishesByDate(page)).toEqual(saved)
+
+  await startEdit(page)
+  await page.goBack()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await reopen()
+
+  await startEdit(page)
+  await swapDay(page, dates[0], saved[dates[0]])
+  await back.click()
+  const ask = page.getByRole('dialog', { name: 'Gem ændringer?' })
+  await expect(ask).toBeVisible()
+  await shot('gem aendringer')
+  await ask.getByRole('button', { name: 'Bliv', exact: true }).click()
+  await expect(ask).toBeHidden()
+  await expect(page.locator('.draft-actions').getByRole('button', { name: 'Annuller', exact: true })).toBeVisible()
+
+  await tab(page, 'Lister').click()
+  await tab(page, 'Madplan').click()
+  await expect(page.locator('.draft-actions').getByRole('button', { name: 'Annuller', exact: true })).toBeVisible({ timeout: 15_000 })
+
+  await page.goBack()
+  await expect(ask).toBeVisible()
+  await ask.getByRole('button', { name: 'Kassér', exact: true }).click()
+  await expect(ask).toBeHidden()
+  await reopen()
+  expect(await dishesByDate(page)).toEqual(saved)
 })
