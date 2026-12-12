@@ -1,7 +1,7 @@
 .star-rating { display: grid; gap: 4px; margin-top: 8px; justify-items: start; }
 .stars { display: flex; gap: 2px; }
 .star {
-  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: var(--radius-s);
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--radius-s);
   background: none; color: var(--muted); cursor: pointer;
 }
 .star svg { width: 28px; height: 28px; }

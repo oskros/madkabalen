@@ -38,7 +38,7 @@
 .news-foot { margin: 22px 0 0; }
 
 .news-pill {
-  margin-top: 6px; padding: 6px 14px; border: 0; border-radius: var(--radius-pill);
+  margin-top: 6px; min-height: 44px; padding: 6px 14px; border: 0; border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--kale) 13%, var(--raised)); color: var(--kale); font: inherit; font-size: var(--fs-meta); font-weight: 600; white-space: nowrap;
 }
 .news-pill:hover { background: color-mix(in srgb, var(--kale) 20%, var(--raised)); }

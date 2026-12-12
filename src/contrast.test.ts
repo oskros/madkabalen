@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import tokensCss from './tokens.css?raw'
 import styles from './styles.css?raw'
 import madplan from './madplan.css?raw'
+import explore from './explore.css?raw'
 
 type Theme = Record<string, string>
 
@@ -75,17 +76,19 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ...on('focus ring', 'focus', ['paper', 'raised', 'e3', 'e4'], UI),
     ...on('checkbox ring', 'check-edge', ['raised', 'e3', 'e4'], UI),
     ['segment label on its track', t['seg-ink'], t.track, TEXT],
-    ['selected segment label', t.ink, t.thumb, TEXT],
+    ['selected segment label', t['on-selected'], t.selected, TEXT],
     ['primary label', t['on-beet'], t.beet, TEXT],
     ['primary label on hover', t['on-beet'], t['beet-hover'], TEXT],
     ['primary label pressed', t['on-beet'], t['beet-press'], TEXT],
     ['danger button label', t['on-danger'], t.danger, TEXT],
+    ['Slet button label', t['on-danger-fill'], t['danger-fill'], TEXT],
     ['label on a time fill', t['on-now'], t.now, TEXT],
     ['selected chip label', t['on-selected'], t.selected, TEXT],
     ['label on kale', t['on-kale'], t.kale, TEXT],
     ['tab bar label on bar', t['bar-ink'], t.bar, TEXT],
-    ['current tab label on bar', t['bar-active'], t.bar, TEXT],
-    ['current tab label on its pill', t['bar-active'], t['bar-pill'], TEXT],
+    ['current tab label on its pill', t['bar-current'], t['bar-pill'], TEXT],
+    ['current tab icon on its pill', t['bar-active'], t['bar-pill'], UI],
+    ['current tab pill on bar', t['bar-pill'], t.bar, 1.4],
     ['rail brand on bar', mix(t['bar-ink'], t.bar, 0.75), t.bar, TEXT],
     ['toast text', t['toast-ink'], t['toast-bg'], TEXT],
     ['toast Fortryd', t['toast-action'], t['toast-bg'], TEXT],
@@ -101,11 +104,22 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ['tonight card text', t['hero-ink'], t['hero-bg'], TEXT],
     ['tonight card meta', t['hero-muted'], t['hero-bg'], TEXT],
     ['tonight start time', t['hero-now'], t['hero-bg'], TEXT],
-    ['I aften on its pill', t['hero-now'], t['hero-now-soft'], TEXT],
+    ['I aften on its pill', t['on-hero-pill'], t['hero-pill'], TEXT],
+    ['I aften pill on the tonight card', t['hero-pill'], t['hero-bg'], UI],
     ['tonight button label', t['hero-ink'], t['hero-control'], TEXT],
     ['Sous button label on hover', t['on-sous'], t['sous-hover'], TEXT],
     ['Sous button on the page', t.sous, t.paper, UI],
     ['Sous name on the Sous panel', t['sous-ink'], t['chat-bg'], TEXT],
+    ['Sous text on its cards', t.ink, t['sous-card'], TEXT],
+    ['Sous meta on its cards', t.muted, t['sous-card'], TEXT],
+    ['Sous starter label', t['sous-chip-ink'], t['sous-chip'], TEXT],
+    ['Sous typing', t.ink, t['sous-field'], TEXT],
+    ['Sous placeholder', t.placeholder, t['sous-field'], TEXT],
+    ['Sous action label on its tint', t['sous-ink'], t['sous-soft'], TEXT],
+    ['source meter step on a card', t['meter-on'], t.raised, UI],
+    ['source meter step beside an empty step', t['meter-on'], t['meter-off'], UI],
+    ['ink on a sheet card', t.ink, t['sheet-card'], TEXT],
+    ['muted on a sheet card', t.muted, t['sheet-card'], TEXT],
     ['logo tile', t['icon-ink'], t['icon-tile'], UI],
   ] as Pair[])('%s', (_, fg, bg, min) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
@@ -114,6 +128,7 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
   it('cards step off the page', () => {
     expect(ratio(t.raised, t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.4 : 1.05)
     expect(ratio(t['hero-bg'], t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.6 : UI)
+    if (theme === 'dark') expect(ratio(t['hero-bg'], t.raised)).toBeGreaterThanOrEqual(1.9)
     if (theme === 'light') expect(ratio(t.line, t.raised)).toBeGreaterThanOrEqual(1.3)
   })
 })
@@ -130,6 +145,10 @@ describe('rules the ratios above rely on', () => {
     expect(styles).toMatch(/\.toast \{[^}]*background: var\(--toast-bg\); color: var\(--toast-ink\)/)
     expect(styles).toMatch(/\.toast button \{[^}]*color: var\(--toast-action\)/)
     expect(styles).toMatch(/\.toast button:focus-visible \{ outline-color: var\(--toast-action\); \}/)
+  })
+  it('a chosen filter pill writes its value in the selected label colour', () => {
+    expect(explore).toMatch(/\.pill\.on \{[^}]*background: var\(--selected\); color: var\(--on-selected\)/)
+    expect(explore).toContain('.pill.on b, .pill.on input, .pill.on input::placeholder { color: inherit; }')
   })
   it('the tab bar focus ring uses --bar-active', () => {
     expect(styles).toContain('.bar :focus-visible { outline-color: var(--bar-active); }')

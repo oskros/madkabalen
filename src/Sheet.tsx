@@ -86,12 +86,14 @@ export function Sheet({ onClose, title, label, children, className, style, size,
       }} />
       <div ref={box} className={['sheet', size && SIZES[size], pop && 'pop', pop && popBare && 'pop-bare', className].filter(Boolean).join(' ')} style={popWidth ? { ...style, '--pop-w': popWidth } as CSSProperties : style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
         <div className={footer ? 'sheet-scroll with-footer' : 'sheet-scroll'}>
-          <div className="sheet-grip" />
-          {title && <h2 id={titleId} className={closeX ? 'sheet-title with-x' : 'sheet-title'}>{title}</h2>}
+          <div className={title ? 'sheet-top' : 'sheet-top bare'}>
+            <div className="sheet-grip" />
+            {title && <h2 id={titleId} className="sheet-title">{title}</h2>}
+            {closeX && <button type="button" className="icon-btn sheet-x" aria-label="Luk" onClick={onClose}><Close /></button>}
+          </div>
           {children}
           {footer && <div className="sheet-footer">{footer}</div>}
         </div>
-        {closeX && <button type="button" className="icon-btn sheet-x" aria-label="Luk" onClick={onClose}><Close /></button>}
       </div>
     </>
   )

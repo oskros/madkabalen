@@ -15,12 +15,12 @@
 /* tonight: the hero in its place in the week; amber marks the time */
 .day.tonight {
   --ink: var(--hero-ink); --muted: var(--hero-muted); --star: var(--hero-ink); --link: var(--hero-ink); --focus: var(--hero-ink);
-  --now: var(--hero-now); --now-soft: var(--hero-now-soft); --line: var(--hero-line); --control-edge: var(--hero-line);
+  --now: var(--hero-now); --line: var(--hero-line); --control-edge: var(--hero-line);
   --control-bg: var(--hero-control); --check-edge: var(--hero-muted);
-  background: var(--hero-bg); border-color: var(--hero-bg); box-shadow: var(--shadow-e1-hover); color: var(--ink);
+  background: var(--hero-bg); border-color: var(--hero-edge); box-shadow: var(--shadow-e1-hover); color: var(--ink);
 }
 .day.tonight .day-num {
-  padding: 1px 10px; border-radius: var(--radius-pill); background: var(--now-soft); color: var(--now);
+  padding: 2px 10px; border-radius: var(--radius-pill); background: var(--hero-pill); color: var(--on-hero-pill);
   font-size: var(--fs-meta); font-weight: var(--fw-title);
 }
 .day.tonight .dish { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
@@ -52,7 +52,7 @@
 .past-day { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .past-day-text { flex: 1; min-width: 0; display: grid; }
 .past-day-when { font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--e0-ink); }
-.past-dish, .past-side { padding: 0; border: 0; background: none; color: var(--ink); text-align: left; hyphens: auto; overflow-wrap: break-word; }
+.past-dish, .past-side { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; hyphens: auto; overflow-wrap: break-word; }
 .past-dish { font-weight: var(--fw-head); }
 .past-side { font-size: var(--fs-meta); color: var(--e0-ink); }
 .past-day .rate-btn { flex: none; }
@@ -164,7 +164,8 @@
 
 /* new plan: date strip */
 .date-strip { margin-top: 10px; display: grid; gap: 4px; }
-.strip-head, .strip-week { display: grid; grid-template-columns: 2.6rem repeat(7, minmax(0, 1fr)); gap: 4px; align-items: stretch; }
+.strip-head, .strip-week { display: grid; grid-template-columns: 2rem repeat(7, minmax(0, 1fr)); gap: 3px; align-items: stretch; }
+@media (max-width: 400px) { .strip-head, .strip-week { margin-inline: -8px; } }
 .strip-head span { text-align: center; font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--muted); }
 .strip-wk { align-self: center; font-size: var(--fs-tag); color: var(--muted); white-space: nowrap; }
 .strip-blank { min-height: 3.1rem; }
@@ -188,7 +189,7 @@
 /* past plans */
 .past-plans { margin-top: 28px; padding-bottom: 88px; }
 .past-title { margin: 0; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
-.past-toggle { display: inline-flex; align-items: center; gap: 6px; padding: 6px 0; border: 0; background: none; font: inherit; color: inherit; }
+.past-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
 .past-toggle svg { width: 15px; height: 15px; transition: transform 150ms ease; }
 .past-toggle[aria-expanded='true'] svg { transform: rotate(90deg); }
 @media (hover: hover) { .past-toggle:hover { color: var(--ink); } }

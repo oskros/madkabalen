@@ -68,7 +68,7 @@ export function SeasonView({ data, pick, onPick, onClose, headRef }: {
       <div className="season-head">
         <div className="season-title">
           <h2 ref={headRef} tabIndex={-1}>{seasonHeading(loaded?.month || new Date().getMonth() + 1)}</h2>
-          <button type="button" className="icon-btn quiet" aria-label="Luk" onClick={onClose}><Close /></button>
+          <button type="button" className="icon-btn" aria-label="Luk" onClick={onClose}><Close /></button>
         </div>
         {groups && groups.length > 1 && (
           <Segmented label="Sæson" value={pick} onChange={onPick} options={groups.map((g, i) => ({ value: i, label: g.title }))} />
