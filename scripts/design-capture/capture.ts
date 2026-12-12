@@ -299,7 +299,7 @@ export const EXTRA: Screen[] = [
   {
     name: 'lister-delete-confirm', hash: '#lister/alle',
     act: async ({ page }) => {
-      await page.getByRole('button', { name: 'Ret Indkøb' }).click()
+      await page.getByRole('button', { name: 'Ret Byggemarked' }).click()
       await dialog(page).getByRole('button', { name: 'Slet listen' }).click()
       await expect(dialog(page).getByRole('button', { name: 'Slet listen' })).toHaveCount(0)
     },
@@ -411,7 +411,7 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'madplan-overview-past': { tab: 'madplan', about: 'Madplaner overview with Tidligere madplaner unfolded' },
   'madplan-trash': { tab: 'madplan', about: 'Madplaner overview with Slettede madplaner unfolded: a deleted plan with Gendan' },
   'madplan-delete-confirm': { tab: 'madplan', about: 'Slet madplanen confirmation for the draft' },
-  'lister-delete-confirm': { tab: 'lister', about: 'Ret listen with Slet listen asked to confirm' },
+  'lister-delete-confirm': { tab: 'lister', about: 'Ret listen for Byggemarked with Slet listen asked to confirm' },
   'lister-family': { tab: 'lister', about: 'Indkøb with two kinds of tomatoes grouped as one family, with Køb én slags' },
   'lister-merge': { tab: 'lister', about: 'Køb én slags sheet: pick one kind, the rest merge into it' },
   'setup-allergier': { tab: 'start', about: 'First-run setup wizard, allergies step' },
