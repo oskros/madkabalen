@@ -177,7 +177,7 @@ export const EXTRA: Screen[] = [
     name: 'madplan-move', hash: '#madplan/p-uge51',
     act: async ({ page }) => {
       await page.locator('.day-more').nth(1).click()
-      await dialog(page).getByText('Flyt', { exact: true }).click()
+      await page.getByRole('menu').getByRole('menuitem', { name: 'Flyt', exact: true }).click()
       await expect(dialog(page)).toBeVisible()
     },
   },
@@ -355,7 +355,7 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'madplan-missing': { tab: 'madplan', about: 'Link to a plan that does not exist' },
   'madplan-empty': { tab: 'madplan', about: 'New household with no plans: empty state with Ny madplan' },
   'madplan-day-menu': { tab: 'madplan', about: 'Day menu: the ⋮ on a draft card opens the same anchored menu as the recipe sheet ⋮: Vælg selv, Spørg Sous, Flyt, Skub en dag (with what moves), Fjern middagen' },
-  'madplan-move': { tab: 'madplan', about: 'Day menu, Flyt: pick another day for the dinner' },
+  'madplan-move': { tab: 'madplan', about: 'Day menu, Flyt: pick another day for the dinner; taken evenings are filled tiles with a dot, the picked day is filled with a check' },
   'madplan-picker': { tab: 'madplan', about: 'Søg from a day: Opskrifter opened as a picker for that evening' },
   'madplan-recipe-sheet': { tab: 'madplan', about: 'Recipe sheet opened from a plan card (Ret tab), with Byt ret and Mere' },
   'madplan-recipe-side': { tab: 'madplan', about: 'Recipe sheet from a plan, Tilbehør tab' },

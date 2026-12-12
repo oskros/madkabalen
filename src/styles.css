@@ -128,14 +128,14 @@ textarea { min-height: 96px; resize: vertical; }
   border: 1px solid var(--card-edge); border-radius: var(--radius-m); background: var(--e1); box-shadow: var(--shadow-e1);
   animation: login-in 700ms cubic-bezier(.2, .8, .2, 1) both;
 }
-.login-day:nth-child(1) { border: 2px solid var(--kale); rotate: -1.5deg; translate: -6px 0; animation-delay: 150ms; }
+.login-day:nth-child(1) { rotate: -1.5deg; translate: -6px 0; animation-delay: 150ms; }
 .login-day:nth-child(2) { rotate: 1deg; translate: 8px 0; animation-delay: 330ms; }
 .login-day:nth-child(3) { rotate: -0.5deg; translate: -2px 0; animation-delay: 510ms; }
 .login-day .cat-tile { width: 38px; height: 38px; border-radius: var(--radius-s); }
 .login-day .cat-tile svg { width: 21px; height: 21px; }
 .login-day > span { display: grid; min-width: 0; }
 .login-day small { color: var(--muted); font-size: var(--fs-tag); font-weight: var(--fw-tag); }
-.login-day:nth-child(1) small { color: var(--kale); }
+.login-day:nth-child(1) small { justify-self: start; margin-bottom: 2px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--hero-pill); color: var(--on-hero-pill); font-weight: 750; }
 .login-day strong { font-weight: 600; line-height: 1.3; }
 @keyframes login-in { from { opacity: 0; transform: translateY(16px); } }
 @media (prefers-reduced-motion: reduce) { .login-day { animation: none; } }
@@ -399,7 +399,6 @@ html:has(.draft-actions) { scroll-padding-bottom: calc(env(safe-area-inset-botto
 /* notifications */
 .notif-group { display: grid; gap: 8px; margin-top: 14px; }
 .sheet .notif-head { display: flex; align-items: center; gap: 8px; margin: 0 2px; font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--muted); }
-.notif-tag { padding: 3px 9px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--kale) 14%, var(--raised)); color: var(--kale); }
 .notif { border: 1px solid var(--card-edge); border-radius: var(--radius-m); background: var(--e1); box-shadow: var(--shadow-e1); }
 .notif.news { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 6px 10px 14px; border-left: 4px solid var(--kale); }
 .notif.news.read { border-left-color: var(--card-edge); }

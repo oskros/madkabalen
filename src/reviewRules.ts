@@ -55,4 +55,4 @@ export function reviewDate(iso: string, now: Date): string {
 }
 
 export const editNote = (mine: ReviewRow, now: Date) => (withinGrace(mine.created_at, now) ? null : 'Vises som redigeret.')
-export const deleteNote = (mine: ReviewRow, now: Date) => (withinGrace(mine.created_at, now) ? null : 'Vises som slettet.')
+export const deleteNote = (mine: ReviewRow, now: Date) => (withinGrace(mine.created_at, now) ? null : 'Andre ser “Anmeldelse slettet”.')

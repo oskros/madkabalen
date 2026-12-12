@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import { isOptionalRow, partsText, rowTotal, type Avatar, type Block, type ListItem, type Row } from './shoppingLists'
 import { reducedMotion } from './media'
 import { More } from './icons'
+import { capitalise } from './text'
 
 const SETTLE_MS = 1500
 const PRESS_SLOP_PX = 10
@@ -147,7 +148,7 @@ export function Family({ block, onMerge, onSplit, children }: { block: Block & {
   return (
     <li className="family">
       <div className="family-head">
-        <span>{block.label}</span>
+        <span>{capitalise(block.label)}</span>
         {onSplit && <button type="button" className="link-btn" onClick={onSplit}>Del op</button>}
         {onMerge && <button type="button" className="link-btn" onClick={onMerge}>Køb én slags</button>}
       </div>

@@ -29,6 +29,7 @@
 }
 .day.tonight .dish { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
 .start-at { font-size: var(--fs-meta); font-weight: var(--fw-tag); color: var(--now); white-space: nowrap; }
+@media (max-width: 759px) { .day.tonight .day-top:has(.day-actions) > .start-at { order: 9; flex-basis: 100%; } }
 .day .rate-btn { flex: none; position: relative; z-index: 1; }
 
 /* category tile: the dish's tint and icon, no photo */
@@ -194,11 +195,15 @@
 
 /* past plans */
 .past-plans { margin-top: 28px; padding-bottom: 88px; }
-.past-title { margin: 0; font-size: var(--fs-meta); font-weight: 700; color: var(--muted); }
-.past-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; }
-.past-toggle svg { width: 15px; height: 15px; transition: transform 150ms ease; }
+.past-title { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-head); color: var(--ink); }
+.past-toggle {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px;
+  border: 1px solid var(--card-edge); border-radius: var(--radius-m); background: var(--e0); font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.past-toggle svg { flex: none; width: 18px; height: 18px; margin-left: auto; transition: transform var(--t-fast); }
 .past-toggle[aria-expanded='true'] svg { transform: rotate(90deg); }
-@media (hover: hover) { .past-toggle:hover { color: var(--ink); } }
+@media (hover: hover) { .past-toggle:hover { border-color: var(--check-edge); } }
+.past-plans + .trash-plans { margin-top: 12px; }
 .past-plans .ov-cards { margin-top: 10px; }
 .past-more { margin-top: 12px; }
 .past-plans:has(+ .trash-plans) { padding-bottom: 0; }
