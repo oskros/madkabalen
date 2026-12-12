@@ -17,17 +17,9 @@
 .plan-delete { display: flex; justify-content: center; margin-top: 18px; }
 
 /* tonight: amber marks the time */
-.day.tonight { background: var(--tonight-fill); border-color: var(--tonight-ring); box-shadow: var(--ring) var(--tonight-ring), var(--shadow-e1-hover); }
-.day.tonight .day-top { background: var(--tonight-band); }
-@media (max-width: 759px) {
-  .day.tonight .day-top {
-    margin: calc(var(--tonight-bleed) * -8px) calc(var(--tonight-bleed) * -8px) 0 calc(var(--tonight-bleed) * -16px);
-    padding: calc(var(--tonight-bleed) * 8px) calc(var(--tonight-bleed) * 8px) calc(var(--tonight-bleed) * 8px) calc(var(--tonight-bleed) * 16px);
-    border-bottom: 1px solid var(--tonight-band-edge); border-radius: var(--radius-m) var(--radius-m) 0 0;
-  }
-}
+.day.tonight { border-color: var(--tonight-edge); box-shadow: var(--tonight-ring) var(--tonight-edge), var(--shadow-e1-hover); }
 .day.tonight .day-num {
-  padding: 2px 10px; border-radius: var(--radius-pill); background: var(--tonight-pill); color: var(--now);
+  padding: 2px 10px; border-radius: var(--radius-pill); background: var(--now-soft); color: var(--now);
   font-size: var(--fs-meta); font-weight: var(--fw-title);
 }
 .day.tonight .dish { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
