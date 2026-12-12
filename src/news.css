@@ -39,8 +39,8 @@
 
 .news-pill {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; min-height: 44px; padding: 6px 14px 6px 12px; border: 0; border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--kale) 13%, var(--raised)); color: var(--link); font: inherit; font-size: var(--fs-meta); font-weight: 650; white-space: nowrap;
+  background: var(--tonal); color: var(--on-tonal); font: inherit; font-size: var(--fs-meta); font-weight: 650; white-space: nowrap;
 }
 .news-pill::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--badge); }
-.news-pill:hover { background: color-mix(in srgb, var(--kale) 20%, var(--raised)); }
+.news-pill:hover { background: color-mix(in srgb, var(--on-tonal) 10%, var(--tonal)); }
 

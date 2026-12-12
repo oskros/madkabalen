@@ -65,13 +65,18 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     bgs.map((bg) => [`${label} on ${bg}`, t[fg], t[bg], min] as const)
 
   it.each([
-    ...on('ink', 'ink', ['paper', 'raised', 'e0', 'e3', 'e4', 'chat-bg', 'chat-tint'], TEXT),
-    ...on('muted in Sous', 'muted', ['chat-tint'], TEXT),
-    ...on('muted', 'muted', ['paper', 'raised', 'e0', 'e3', 'e4', 'chat-bg'], TEXT),
+    ...on('ink', 'ink', ['paper', 'raised', 'e0', 'e3', 'e4'], TEXT),
+    ...on('Sous text', 'sous-text', ['chat-bg', 'chat-tint', 'sous-card', 'sous-field', 'sous-chip'], TEXT),
+    ...on('Sous meta', 'sous-meta', ['chat-bg', 'chat-tint', 'sous-card'], TEXT),
+    ...on('Sous placeholder', 'sous-placeholder', ['sous-field', 'chat-tint'], TEXT),
+    ...on('muted', 'muted', ['paper', 'raised', 'e0', 'e3', 'e4'], TEXT),
     ...on('placeholder', 'placeholder', ['field', 'raised', 'e3', 'chat-tint'], TEXT),
     ...on('link', 'link', ['paper', 'raised', 'e3'], TEXT),
     ...on('Fjern and Slet', 'danger', ['paper', 'raised', 'e3', 'e4'], TEXT),
-    ...on('Gemt', 'kale', ['paper', 'raised'], TEXT),
+    ...on('Gemt', 'on-tonal', ['tonal'], TEXT),
+    ...on('strip text', 'ink', ['strip-bg'], TEXT),
+    ...on('strip meta', 'muted', ['strip-bg'], TEXT),
+    ...on('disabled date', 'disabled-date-ink', ['e3'], TEXT),
     ...on('I aften', 'now', ['now-soft', 'raised'], TEXT),
     ...on('focus ring', 'focus', ['paper', 'raised', 'e3', 'e4'], UI),
     ...on('checkbox ring', 'check-edge', ['raised', 'e3', 'e4'], UI),
@@ -110,11 +115,9 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ['Sous button label on hover', t['on-sous'], t['sous-hover'], TEXT],
     ['Sous button on the page', t.sous, t.paper, UI],
     ['Sous name on the Sous panel', t['sous-ink'], t['chat-bg'], TEXT],
-    ['Sous text on its cards', t.ink, t['sous-card'], TEXT],
-    ['Sous meta on its cards', t.muted, t['sous-card'], TEXT],
     ['Sous starter label', t['sous-chip-ink'], t['sous-chip'], TEXT],
-    ['Sous typing', t.ink, t['sous-field'], TEXT],
-    ['Sous placeholder', t.placeholder, t['sous-field'], TEXT],
+    ['Sous mark on a dinner card', t['sous-ink'], t['sous-soft'], TEXT],
+    ['Sous mark glyph', t['on-sous'], t.sous, UI],
     ['Sous action label on its tint', t['sous-ink'], t['sous-soft'], TEXT],
     ...on('disabled label', 'disabled-ink', ['raised', 'e3', 'e4'], UI),
     ...on('field edge', 'field-edge', theme === 'light' ? ['raised'] : ['raised', 'e3', 'e4', 'field'], UI),
@@ -138,8 +141,28 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     if (theme === 'light') expect(ratio(t['card-edge'], t.paper)).toBeGreaterThanOrEqual(1.3)
   })
 
-  it('in dark the beet primary outranks a selected control on a sheet', () => {
-    if (theme === 'dark') expect(ratio(t.beet, t.e3)).toBeGreaterThan(ratio(t.selected, t.e3))
+  it('the beet primary outranks a selected control on a sheet and on a card', () => {
+    expect(ratio(t.beet, t.e3)).toBeGreaterThan(ratio(t.selected, t.e3))
+    expect(ratio(t.beet, t.raised)).toBeGreaterThan(ratio(t.selected, t.raised))
+  })
+
+  it('the frame keeps its own green: selected and the tonight card step off the bar', () => {
+    if (theme === 'light') expect(t.selected).not.toBe(t.bar)
+    expect(t['hero-bg']).not.toBe(t.bar)
+  })
+
+  it('tonal fills keep their shape on the page and on a card', () => {
+    expect(ratio(t.tonal, t.paper)).toBeGreaterThanOrEqual(1.15)
+    expect(ratio(t.tonal, t.raised)).toBeGreaterThanOrEqual(1.15)
+  })
+
+  it('the action strip lifts off the page', () => {
+    expect(ratio(t['strip-bg'], t.paper)).toBeGreaterThanOrEqual(1.1)
+    expect(ratio(t['strip-edge'], t.paper)).toBeGreaterThanOrEqual(1.25)
+  })
+
+  it('your bubble stays apart from the Sous header', () => {
+    expect(ratio(t.bubble, t['chat-head-bg'])).toBeGreaterThanOrEqual(1.2)
   })
 
   it('destructive red stays apart from beet by more than hue', () => {

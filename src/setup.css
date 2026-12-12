@@ -46,7 +46,7 @@
 
 .setup-preview { list-style: none; display: grid; gap: 4px; margin: 0; padding: 0; }
 .setup-preview li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 600; }
-.setup-preview-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--kale) 12%, var(--e1)); color: var(--kale); }
+.setup-preview-icon { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--radius-s); background: var(--tonal); color: var(--on-tonal); }
 .setup-preview-icon svg { width: 20px; height: 20px; }
 
 .setup-body { display: grid; gap: 10px; align-content: start; min-width: 0; animation: setup-in 260ms cubic-bezier(.2, .8, .2, 1) both; }
