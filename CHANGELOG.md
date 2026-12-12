@@ -93,6 +93,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Har allerede markerer varer med Har i stedet for et flueben, og varerne står med stort.
 - Knapperne i Har allerede står nederst, og første trin har ingen Tilbage.
 - Under Har allerede fører pilen øverst tilbage til listen, og menuen er skjult.
+- Filtre har nu kontakten Skjul fravalgt kost. Vises fravalgt kost, står det som et valgt filter.
+- Valgte filtre står med fyldt grøn baggrund.
+- Under Vælg selv står den ret, du skifter, og aftenens regler under overskriften.
+- Under Vælg selv hedder hylden Hurtigt, da retten ikke altid er til i aften.
+- Opskriften viser navnet i bjælken øverst, og Ret og Tilbehør er en lille kontakt.
+- Brug til står som stor knap nederst i opskriften, når du vælger selv.
+- Hold skærmen tændt står på sin egen linje under Fremgangsmåde.
+- Valgt varegruppe viser et flueben.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

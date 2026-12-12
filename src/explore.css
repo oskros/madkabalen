@@ -78,20 +78,17 @@
 .explore-top .active-filters { flex: 1 1 100%; margin: 2px 0 0; }
 .active-filters { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .active-chip {
-  position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 8px 0 12px; border-radius: var(--radius-pill);
-  border: 1px solid var(--line); background: var(--control-bg); color: var(--ink); font-size: var(--fs-meta); font-weight: 600;
+  position: relative; display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 8px 0 12px; border-radius: var(--radius-s);
+  border: 1px solid var(--selected-edge); background: var(--selected); color: var(--on-selected); font-size: var(--fs-meta); font-weight: 600;
 }
 .active-chip::before { content: ''; position: absolute; inset: -4px 0; }
-.active-chip svg { width: 14px; height: 14px; color: var(--muted); }
+.active-chip svg { width: 14px; height: 14px; }
 .active-filters .link-btn {
   min-height: 32px; padding: 0 8px; font-size: var(--fs-meta); font-weight: 600; color: var(--link); text-decoration: none;
 }
 @media (hover: hover) { .active-filters .link-btn:hover { color: var(--ink); text-decoration: underline; } }
-@media (hover: hover) { .active-chip:hover { border-color: var(--muted); } .active-chip:hover svg { color: var(--ink); } }
-.diet-chip { padding: 0 12px 0 9px; }
-.diet-chip { border-style: dashed; color: var(--muted); font-weight: 600; }
-.diet-chip.on { border-style: solid; border-color: var(--line); background: none; color: var(--ink); }
-.diet-chip.on svg { color: var(--kale); }
+@media (hover: hover) { .active-chip:hover { background: color-mix(in srgb, var(--on-selected) 12%, var(--selected)); } }
+.diet-switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: -6px 0 6px; font-weight: 600; cursor: pointer; }
 .diet-notice + .result-count, .shelves + .diet-notice { margin-top: 4px; }
 .filter-sheet .field:first-of-type { margin-top: 14px; }
 .filter-sheet .dish-filter { flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; overflow: visible; }

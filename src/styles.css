@@ -708,16 +708,15 @@ body:has(.picker-layer) .chat-panel { display: none; }
 }
 
 /* dish tabs in the recipe sheet */
-.dish-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 4px 48px 16px 0; }
+.dish-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-width: 22rem; margin: 0 0 16px; padding: 3px; border-radius: var(--radius-pill); background: var(--track); }
 .dish-tab {
-  min-width: 0; display: grid; gap: 2px; text-align: left; padding: 9px 12px; border-radius: var(--radius-m);
-  border: 1px solid var(--line); background: var(--paper); color: var(--muted);
+  min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--seg-ink); font-weight: 600; white-space: nowrap;
 }
-.dish-tab[aria-selected='true'] { border: 2px solid var(--ink); padding: 8px 11px; background: var(--raised); color: var(--ink); }
-.dish-tab-label { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--cat-ink); }
-.dish-tab-label svg { width: 14px; height: 14px; }
-.dish-tab-name { font-weight: 650; font-size: var(--fs-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (hover: hover) { .dish-tab:not([aria-selected='true']):hover { border-color: var(--muted); color: var(--ink); } }
+.dish-tab svg { flex: none; width: 16px; height: 16px; color: var(--cat-ink); }
+.dish-tab[aria-selected='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
+.dish-tab[aria-selected='true'] svg { color: inherit; }
+@media (hover: hover) { .dish-tab:not([aria-selected='true']):hover { color: var(--ink); } }
 .next-dish { margin-top: 14px; display: inline-block; color: var(--ink); text-align: left; }
 .next-dish strong { font-weight: 650; }
 
@@ -748,8 +747,6 @@ body:has(.picker-layer) .chat-panel { display: none; }
 :where([data-theme='dark']) .chat-head { border-bottom: 1px solid color-mix(in srgb, var(--chat-head-ink) 16%, transparent); box-shadow: var(--shadow-head); z-index: 1; }
 :where([data-theme='dark']) :is(.sheet, .card, .group, .chat-panel) :is(.text-input, .search, .age, .add-field-bar, .chat-field), :where([data-theme='dark']) :is(.sheet, .card, .group) textarea { background: var(--field); }
 :where([data-theme='dark']) .strip-day:not(.on):not(.taken):not(.from) { border-color: transparent; }
-:where([data-theme='dark']) .sheet .dish-tab { background: color-mix(in srgb, var(--raised) 55%, var(--paper)); }
-:where([data-theme='dark']) .sheet .dish-tab[aria-selected='true'] { background: var(--e4); }
 
 .row-hint { display: block; color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
 

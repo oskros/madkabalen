@@ -8,6 +8,7 @@
 }
 
 .page-head.truncate .page-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page-head.no-bell :is(.page-head-row, .page-sub) { padding-right: 0; }
 .page-head.compact .page-head-row { gap: 12px; }
 
 /* one top bar on every page below a tab: back, title, bell */

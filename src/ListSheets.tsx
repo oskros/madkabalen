@@ -1,5 +1,5 @@
 import { useId, useState, type ComponentType } from 'react'
-import { Bag, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
+import { Bag, Check, Garden, Gift, House, ListLines, Party, Pill, Shirt, Suitcase, Trash, Wrench } from './icons'
 import {
   canChangePrivacy, defaultGroupBy, GROUP_BY_LABELS, groupChoices, groupOptions, listGrouping, listKind, LIST_KINDS, movedCategory, partsText, rowTotal, zoneOf,
   type Block, type GroupBy, type ListItem, type ListKind, type Row, type ShoppingList, type StoreOrder,
@@ -195,7 +195,7 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
             {groupChoices(grocery, order).map((g) => (
               <button key={g.id} type="button" className={g.tone ? `tone-${g.tone}` : undefined} aria-pressed={g.id === current.id}
                 onClick={() => (g.id === current.id ? save() : pickGroup(movedCategory(row.category, g, grocery)))}>
-                <span className="group-dot" aria-hidden />{g.label}
+                {g.id === current.id ? <Check /> : <span className="group-dot" aria-hidden />}{g.label}
               </button>
             ))}
           </div>

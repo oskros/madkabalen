@@ -535,6 +535,10 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {picking !== null && (() => {
         const { day, part } = picking
         const hit = find(day)
+        const replaced = hit && (part === 'side' ? hit.dinner.side : hit.dinner.main)
+        const diet = hit && planDiets(hit.plan.dinners, hit.plan.settings).get(day)
+        const limit = hit && part === 'main' ? limitOn(hit.plan.settings, hit.dinner.date) : null
+        const note = [replaced && `I stedet for ${displayName(replaced.name)}`, diet && DIET_DAY_WORDS[diet].day.toLowerCase(), limit && `højst ${limit} min`].filter(Boolean).join(' · ')
         return (
           <div className="picker-layer">
             <div className="app">
@@ -542,6 +546,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
                 household={household}
                 pick={{
                   label: hit ? shortDate(hit.dinner.date) : '',
+                  note,
                   part,
                   onClose: () => setPicking(null),
                   onPick: (r) => {

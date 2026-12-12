@@ -26,9 +26,8 @@ export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Reci
       {([['main', 'Ret', main], ['side', 'Tilbehør', side]] as const).map(([key, label, r]) => {
         const Icon = CATEGORY_ICON[categoryOf(r)]
         return (
-          <button key={key} role="tab" aria-selected={tab === key} className={`dish-tab cat-${categoryOf(r)}`} onClick={() => onTab(key)}>
-            <span className="dish-tab-label"><Icon />{label}</span>
-            <span className="dish-tab-name">{displayName(r.name)}</span>
+          <button key={key} role="tab" aria-selected={tab === key} aria-label={`${label}: ${displayName(r.name)}`} className={`dish-tab cat-${categoryOf(r)}`} onClick={() => onTab(key)}>
+            <Icon />{label}
           </button>
         )
       })}
@@ -154,7 +153,12 @@ export function RecipeSheet(props: {
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   return (
-    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl">
+    <Sheet onClose={props.onClose} label={recipe.name} title={displayName(recipe.name)} className="recipe-sheet" size="xl" footer={props.onUse && (
+      <>
+        {ask && <button className="btn compact sous" onClick={askClaude}><ChefHat />Spørg Sous</button>}
+        <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
+      </>
+    )}>
       {props.header}
       <div className="recipe-main">
         {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={link && { host, href: recipe.source_dead ? null : link.href }} />}
@@ -165,7 +169,6 @@ export function RecipeSheet(props: {
             ) : (
               <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
             )}
-            <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {servings && <span><Plate />Til {servings} personer</span>}
@@ -177,9 +180,8 @@ export function RecipeSheet(props: {
             {props.notice}
             {props.limit}
 
-            {(props.onUse || props.editable || ask) && (
+            {!props.onUse && (props.editable || ask) && (
               <div className="recipe-actions">
-                {props.onUse && <button className="btn tiny primary" onClick={props.onUse}>{props.useLabel}</button>}
                 {props.editable ? (
                   <>
                     <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
@@ -226,16 +228,14 @@ export function RecipeSheet(props: {
               )}
               {detail.instructions && detail.instructions.length > 0 && (
                 <section className="method">
-                  <div className="method-head">
-                    <h3>Fremgangsmåde</h3>
-                    {wake && (
-                      <label className="wake-toggle">
-                        <Phone />
-                        <span>Hold skærmen tændt</span>
-                        <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
-                      </label>
-                    )}
-                  </div>
+                  <h3>Fremgangsmåde</h3>
+                  {wake && (
+                    <label className="wake-toggle">
+                      <Phone />
+                      <span>Hold skærmen tændt</span>
+                      <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
+                    </label>
+                  )}
                   {stepSections((detail.instructions ?? []).map(fixSpelling), detail.step_groups).map((section) => (
                     <Fragment key={section.start}>
                       {section.heading && <h4 className="step-group">{sentenceCase(section.heading)}</h4>}
