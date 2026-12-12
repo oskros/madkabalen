@@ -90,6 +90,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En tom Madplan hedder Madplaner.
 - På telefonen har en liste feltet Tilføj vare øverst i stedet for knappen Tilføj.
 - Det, du skriver i Tilføj, står efter forslagene som Tilføj “toma”.
+- Har allerede markerer varer med Har i stedet for et flueben, og varerne står med stort.
+- Knapperne i Har allerede står nederst, og første trin har ingen Tilbage.
+- Under Har allerede fører pilen øverst tilbage til listen, og menuen er skjult.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

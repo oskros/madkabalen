@@ -191,10 +191,12 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           className={`lists-head ${tone}`}
           compact
           truncate
-          back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }}
+          back={inPendingStep
+            ? { label: 'Listen', name: 'Tilbage til listen', onClick: () => setReviewingPending(false) }
+            : { label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }}
           lead={<span className="list-tile" aria-hidden><KindIcon kind={kind} /></span>}
           title={list.name}
-          trail={<button type="button" className="icon-btn quiet" aria-label="Ret listen" title="Ret listen" onClick={() => setSheet({ edit: list })}><More /></button>}
+          trail={!inPendingStep && <button type="button" className="icon-btn quiet" aria-label="Ret listen" title="Ret listen" onClick={() => setSheet({ edit: list })}><More /></button>}
           sub={statusSub}
         />
       ) : view.kind === 'missing' ? (
