@@ -13,7 +13,7 @@
   padding: 22px 20px 22px; border: 1px solid var(--card-edge); border-radius: var(--radius-l);
   background: linear-gradient(var(--accent) 0 0) top / 100% 4px no-repeat, var(--e1); box-shadow: var(--shadow-e1);
 }
-.setup-card.accent-beet { --accent: var(--beet); }
+.setup-card.accent-beet { --accent: var(--kale); }
 .setup-card.accent-saffron { --accent: var(--saffron); }
 
 .setup-head { display: grid; gap: 14px; }

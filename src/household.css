@@ -27,7 +27,7 @@
 .row-link svg { width: 18px; height: 18px; color: var(--muted); }
 .row-link > span[aria-hidden] { color: var(--muted); font-size: var(--fs-title); line-height: 1; }
 .row-link.danger { color: var(--danger); }
-.group .row.row-confirm { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 14px; background: var(--beet-soft); scroll-margin-block: 16px; }
+.group .row.row-confirm { display: grid; grid-template-columns: minmax(0, 1fr); padding: 12px 14px; background: var(--danger-soft); scroll-margin-block: 16px; }
 .group .row.row-buttons { justify-content: flex-start; }
 .group .code { font-size: var(--fs-title); letter-spacing: 0.06em; }
 .group-head label { font-size: var(--fs-meta); font-weight: 650; color: var(--ink); }
@@ -46,7 +46,7 @@
 .level-meter:focus-visible { outline-offset: 0; }
 .level-meter.level-mere { --level: var(--kale); --level-ink: var(--kale); }
 .level-meter.level-mindre { --level: var(--saffron); --level-ink: var(--saffron); }
-.level-meter.level-aldrig { --level: var(--beet); --level-ink: var(--beet); }
+.level-meter.level-aldrig { --level: var(--danger); --level-ink: var(--danger); }
 .level-steps { display: grid; grid-template-columns: repeat(4, 18px); gap: 3px; }
 .level-steps i { height: 8px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 10%, var(--raised)); transition: background-color var(--t-fast); }
 .level-steps i.on { background: var(--level); }

@@ -14,7 +14,7 @@
 .reviews > .post:first-child { border-top: 0; padding-top: 0; }
 .reviews.my-review > .post {
   padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-s);
-  background: color-mix(in srgb, var(--beet-soft) 55%, transparent);
+  background: var(--e0);
 }
 .post-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-size: var(--fs-meta); color: var(--muted); min-width: 0; }
 .post-name { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; min-width: 0; }

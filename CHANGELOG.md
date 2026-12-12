@@ -8,6 +8,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Fremgangsmåden har overskrifter, fx Ærtepesto, når opskriften har dem.
 
 ### Ændret
+- Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.
+- Mørk tilstand har tydelige kort og en dæmpet rødbede.
 - Konfigurér madplan i Ny madplan folder sig blødt ud og ind.
 - Købt, Tidligere dage, Tidligere madplaner, Slettede madplaner og ældre Nyheder folder sig også blødt ud og ind.
 - En tom liste på Lister viser Ingen varer i stedet for Tom.
