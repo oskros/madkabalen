@@ -237,7 +237,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
       <div className="row">
         <span id="theme-title">Udseende</span>
         <Segmented<ThemeChoice> labelledBy="theme-title" value={theme} onChange={setTheme}
-          options={[{ value: 'auto', label: 'Automatisk' }, { value: 'light', label: 'Lys' }, { value: 'dark', label: 'Mørk' }]} />
+          options={[{ value: 'auto', label: 'Auto', name: 'Automatisk' }, { value: 'light', label: 'Lys' }, { value: 'dark', label: 'Mørk' }]} />
       </div>
       <button className="row row-link" onClick={onNews}>
         <span>Nyheder<small className="row-sub">Version {__APP_VERSION__}, testversion</small></span>
