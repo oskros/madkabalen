@@ -149,7 +149,10 @@ const cards = (args: Row) => {
 
 const browse = (args: Row) => {
   const q = String(args.p_query ?? '').toLowerCase()
-  const hits = RECIPES.filter((r) => (args.p_meal_type ? r.meal_type === args.p_meal_type : true) && String(r.name).toLowerCase().includes(q))
+  const minutes = (r: Row) => Number(r.active_minutes ?? 0) + Number(r.passive_minutes ?? 0)
+  const hits = RECIPES.filter((r) => (args.p_meal_type ? r.meal_type === args.p_meal_type : true) && String(r.name).toLowerCase().includes(q)
+    && (!args.p_vegan || r.is_vegan) && (!args.p_vegetarian || r.is_vegetarian) && (!args.p_pescetarian || r.is_pescetarian || r.is_vegetarian)
+    && (!args.p_max_minutes || minutes(r) <= Number(args.p_max_minutes)))
   return hits.map((r) => ({ ...r, total: hits.length }))
 }
 
