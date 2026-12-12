@@ -36,6 +36,7 @@ export function copenhagenAt(date: string, time: string): Date {
 export async function noonToday(page: Page): Promise<string> {
   const today = copenhagenToday()
   await page.clock.setFixedTime(copenhagenAt(today, '12:00'))
+  await holdSession(page)
   return today
 }
 

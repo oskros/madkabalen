@@ -122,7 +122,7 @@ test('Spørg Sous on a recipe answers about it and blocks a second send while an
 
   await expect(sous(page)).toBeVisible()
   await expect(sous(page).getByRole('heading', { name: 'Sous' })).toBeVisible()
-  await expect(sous(page).locator('.chat-where')).toHaveText(recipe)
+  await expect(sous(page)).toHaveAttribute('data-scope', recipe)
   await expect(sous(page).getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()
   const chips = await sous(page).locator('.chat-chips .chip').allInnerTexts()
   observe('recipe chips', chips)
@@ -156,7 +156,7 @@ test('Sous swaps a dinner in the draft plan and Fortryd puts it back, then the c
   await shot('draft plan')
 
   await openSous(page)
-  await expect(sous(page).locator('.chat-where')).toHaveText('Madplan')
+  await expect(sous(page)).toHaveAttribute('data-scope', 'Madplan')
   await expect(field(page)).toHaveAttribute('placeholder', 'Skriv hvad der skal ændres…')
   const reply = await ask(page, 'Byt aftensmaden ud med en anden ret.')
   observe('swap reply', [{ before, reply }])
@@ -208,7 +208,7 @@ test('on a saved plan Sous only proposes; Byt swaps the dinner, keeps the plan s
   await page.route('**/functions/v1/chat', done('Forslag klar.', [proposal]))
 
   await openSous(page)
-  await expect(sous(page).locator('.chat-where')).toHaveText('Madplan')
+  await expect(sous(page)).toHaveAttribute('data-scope', 'Madplan')
   await field(page).fill('Byt middagen til noget med kylling under en halv time')
   await field(page).press('Enter')
   const card = lastAnswer(page).locator('.change-card')
@@ -242,7 +242,7 @@ test('Sous refuses to rename the family; the conversation follows across tabs an
   await openApp()
   await tab(page, 'Indstillinger').click()
   await openSous(page)
-  await expect(sous(page).locator('.chat-where')).toHaveText('Indstillinger')
+  await expect(sous(page)).toHaveAttribute('data-scope', 'Indstillinger')
   const reply = await ask(page, 'Skift familienavnet til Pizzabanden.')
   observe('refused rename', [{ reply }])
   await expect(lastAnswer(page).locator('.change-card')).toHaveCount(0)
@@ -254,7 +254,7 @@ test('Sous refuses to rename the family; the conversation follows across tabs an
 
   await tab(page, 'Lister').click()
   await openSous(page)
-  await expect(sous(page).locator('.chat-where')).toHaveText(/^(Lister|Indkøb)$/)
+  await expect(sous(page)).toHaveAttribute('data-scope', /^(Lister|Indkøb)$/)
   await expect(sous(page).locator('.chat-msg.user').last()).toContainText('Skift familienavnet til Pizzabanden.')
   await expect(sous(page).getByText('Hej, jeg er Sous, din souschef.')).toHaveCount(0)
   observe('history', [{ userMessages: await sous(page).locator('.chat-msg.user').count() }])

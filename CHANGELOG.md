@@ -14,6 +14,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kost viser, at antallet af dage er et minimum.
 - Knapper og ikoner ser ens ud overalt.
 - Sous viser to forslag.
+- Sous viser ikke længere, hvor du er.
 - Madplanens indstillinger viser ikke længere familiens allergier, kun planens egne valg.
 - Madplanens indstillinger nævner kun tilbehør, når det er valgt hver dag: altid tilbehør.
 - Linjerne mellem varer på listen er blødere og går helt ud til kanten.
