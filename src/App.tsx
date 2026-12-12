@@ -12,7 +12,7 @@ import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NewsSheet, useNews } from './News'
-import { Madplan, type ChatPlanReport } from './Madplan'
+import { Madplan, type ChatPlanReport, type ShowDay } from './Madplan'
 import { Chat } from './Chat'
 import { askClaude, closeSous, useOpenRecipe, useSousOpen } from './chatBus'
 import { RecipeSheet } from './RecipeSheet'
@@ -26,7 +26,7 @@ import type { Dinner } from './types'
 import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { firstDate, isOpenPlan, isReady } from './plans'
-import { today as todayIn } from './dates'
+import { dayNo, today as todayIn } from './dates'
 import { listHash, parseHash, PLAN_LIST, rememberPage, settingsHash, type Route } from './route'
 import { settingSection } from './settingsSummary'
 import { Lists } from './Lists'
@@ -225,7 +225,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     setRating(null)
   }
   const [madplanChat, setMadplanChat] = useState<string | null>(null)
-  const showDayRef = useRef<((day: number) => void) | null>(null)
+  const showDayRef = useRef<ShowDay | null>(null)
   const onChatPlan = useCallback<ChatPlanReport>((id, show) => {
     setMadplanChat(id)
     showDayRef.current = show
@@ -300,6 +300,8 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
           busy={state.busy}
           onChanged={async (changes) => {
             if (chatPlan?.id) await state.afterChat(chatPlan.id, changes)
+            const changed = chatPlan?.id === madplanChat ? changes.filter(api.isPlanChange).find((c) => !c.proposed && c.date) : undefined
+            if (changed?.date) showDayRef.current?.(dayNo(changed.date), true)
             if (changes.some((c) => c.kind === 'list')) lists.reload()
             if (changes.some((c) => c.kind === 'setting')) reload()
           }}
@@ -308,6 +310,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
             const recipe = (await api.recipeCards([recipeId])).get(recipeId)
             if (!recipe) throw new Error('Fandt ikke retten.')
             await (part === 'main' ? state.setMain(day, recipe) : state.setSide(day, recipe))
+            if (chatPlan?.id === madplanChat) showDayRef.current?.(day, true)
           }}
           onUndoList={lists.actions.undoChat}
           onUndoSetting={async (c) => {

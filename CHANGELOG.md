@@ -108,6 +108,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidspunkter på madplanen siger, hvad der skal ske: Forbered kl. 15.30 og Tø op i aften kl. 20.
 - Sous kalder dagene I aften og I morgen, ligesom madplanen.
 - Fra fryseren i Har allerede viser altid dagen som tor 10.
+- Når Sous skifter en ret, ruller madplanen dagen frem over Sous og blinker den.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.

@@ -54,7 +54,9 @@ import './madplan.css'
 
 type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number }
 
-export type ChatPlanReport = (planId: string | null, showDay: ((day: number) => void) | null) => void
+/** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
+export type ShowDay = (day: number, peek?: boolean) => void
+export type ChatPlanReport = (planId: string | null, showDay: ShowDay | null) => void
 
 export function Madplan({ state, household, open: param, shopping, unratedDinners, thaw, onFreezer, openDinner, onOpened, onChatPlan, onReview }: {
   state: PlansState
@@ -161,10 +163,10 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const dishIds = open.flatMap((p) => dinnerRecipeIds(p.dinners))
   const prePrep = usePrePrep(dishIds)
   usePrefetchImages(dishIds)
-  const showDay = (day: number, thenOpen?: () => void) => {
+  const showDay = (day: number, thenOpen?: () => void, peek = false) => {
     setFlash(day)
     setTimeout(() => {
-      document.querySelector(`.plan-group [data-day="${day}"]`)?.scrollIntoView({ block: 'center', behavior: thenOpen ? 'instant' : 'smooth' })
+      document.querySelector(`.plan-group [data-day="${day}"]`)?.scrollIntoView({ block: peek ? 'start' : 'center', behavior: thenOpen ? 'instant' : 'smooth' })
       thenOpen?.()
       setTimeout(() => setFlash((f) => (f === day ? null : f)), 1600)
     }, 60)
@@ -175,7 +177,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   showDayRef.current = showDay
   const chatPlanId = view.kind === 'plan' ? chatPlan?.id ?? 'none' : null
   useEffect(() => {
-    onChatPlan?.(chatPlanId, (day) => showDayRef.current(day))
+    onChatPlan?.(chatPlanId, (day, peek) => showDayRef.current(day, undefined, peek))
   }, [chatPlanId])
   useEffect(() => () => onChatPlan?.(null, null), [])
   const pendingDates = new Set(unratedDinners.map((s) => s.date))
