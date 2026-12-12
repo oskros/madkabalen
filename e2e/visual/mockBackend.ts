@@ -70,7 +70,7 @@ function slice<T>(rows: T[], params: URLSearchParams): T[] {
 }
 
 /** Answers every Supabase call of the app from `world`, so the app runs with no network and no live database. */
-export async function mockBackend(page: Page, world: World): Promise<{ unknown: Set<string> }> {
+export async function mockBackend(page: Page, world: World): Promise<{ unknown: Set<string>; tables: Record<string, Row[]> }> {
   const unknown = new Set<string>()
   const tables = structuredClone(world.tables)
   let ids = 0
@@ -111,7 +111,7 @@ export async function mockBackend(page: Page, world: World): Promise<{ unknown: 
     }
     if (method === 'POST') {
       const body = req.postDataJSON() as Row | Row[]
-      const added = (Array.isArray(body) ? body : [body]).map((r): Row => ({ id: `gen-${++ids}`, created_at: NOW.toISOString(), user_id: USER.id, ...r }))
+      const added = (Array.isArray(body) ? body : [body]).map((r): Row => ({ id: `gen-${++ids}`, created_at: NOW.toISOString(), user_id: USER.id, ...world.defaults?.[path], ...r }))
       const conflict = params.get('on_conflict')?.split(',')
       for (const row of added) {
         const same = conflict ? table.findIndex((t) => conflict.every((c) => t[c] === row[c])) : table.findIndex((t) => t.id === row.id)
@@ -162,5 +162,5 @@ export async function mockBackend(page: Page, world: World): Promise<{ unknown: 
 
   await page.route(/^https:\/\/img\.visual\.test\//, (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: world.image(new URL(route.request().url()).pathname) }))
 
-  return { unknown }
+  return { unknown, tables }
 }
