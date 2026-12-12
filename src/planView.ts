@@ -101,7 +101,7 @@ export function shoppingNotes(planId: string, items: ListItem[]): string[] {
 function planNotes(plan: Plan, today: string, items: ListItem[]): string[] {
   const { rated, total } = ratedCount(plan)
   if (lastDate(plan) < today) return total === 0 ? [] : [rated === total ? 'Alle bedømt' : `${rated} af ${total} bedømt`]
-  if (!isReady(plan)) return ['Ikke klar endnu']
+  if (!isReady(plan)) return []
   return plan.id ? shoppingNotes(plan.id, items) : []
 }
 

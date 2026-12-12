@@ -1,5 +1,6 @@
 import { useEffect, useState, type ComponentType } from 'react'
 import './haveReview.css'
+import { ActionStrip } from './ActionStrip'
 import type { Plan } from './api'
 import {
   dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT, toListCount,
@@ -104,15 +105,12 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
           </section>
         ))}
       </div>
-      <div className="have-footer">
-        <p className="have-count" aria-live="polite"><strong key={toList}>{toList}</strong> på listen</p>
-        <div className="have-buttons">
-          {index > 0 && <button type="button" className="btn" onClick={() => go(index - 1)}>Tilbage</button>}
-          {last
-            ? <button type="button" className="btn primary" onClick={finish}>{toList ? `Tilføj ${toList} til listen` : 'Færdig'}</button>
-            : <button type="button" className="btn primary" onClick={() => go(index + 1)}>Næste: {STAGE_LABELS[stages[index + 1].stage]}</button>}
-        </div>
-      </div>
+      <ActionStrip stacked className="have-footer" status={<p className="have-count"><strong key={toList}>{toList}</strong> på listen</p>}>
+        {index > 0 && <button type="button" className="btn" onClick={() => go(index - 1)}>Tilbage</button>}
+        {last
+          ? <button type="button" className="btn primary" onClick={finish}>{toList ? `Tilføj ${toList} til listen` : 'Færdig'}</button>
+          : <button type="button" className="btn primary" onClick={() => go(index + 1)}>Næste: {STAGE_LABELS[stages[index + 1].stage]}</button>}
+      </ActionStrip>
     </div>
   )
 }
@@ -130,7 +128,9 @@ function Finish({ summary, onDone }: { summary: ReviewSummary; onDone: () => voi
         </li>
       </ul>
       {summary.thaw.length > 0 && <p className="have-thaw tone-frost"><Snowflake />Tø {listText(summary.thaw)} op aftenen før</p>}
-      <button type="button" className="btn primary" onClick={onDone}>Færdig</button>
+      <ActionStrip className="have-footer">
+        <button type="button" className="btn primary" onClick={onDone}>Færdig</button>
+      </ActionStrip>
     </div>
   )
 }

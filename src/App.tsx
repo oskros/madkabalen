@@ -12,7 +12,7 @@ import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
 import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NewsSheet, useNews } from './News'
-import { Madplan, type ChatPlanReport, type ShowDay } from './Madplan'
+import { Madplan, type ChatPlanReport, type MarkSous, type ShowDay } from './Madplan'
 import { Chat } from './Chat'
 import { askClaude, closeSous, useOpenRecipe, useSousOpen } from './chatBus'
 import { RecipeSheet } from './RecipeSheet'
@@ -226,9 +226,12 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   }
   const [madplanChat, setMadplanChat] = useState<string | null>(null)
   const showDayRef = useRef<ShowDay | null>(null)
-  const onChatPlan = useCallback<ChatPlanReport>((id, show) => {
+  const markSousRef = useRef<MarkSous | null>(null)
+  const sousDay = useRef<number | null>(null)
+  const onChatPlan = useCallback<ChatPlanReport>((id, show, mark) => {
     setMadplanChat(id)
     showDayRef.current = show
+    markSousRef.current = mark ?? null
   }, [])
   const firstDraft = state.plans.find((p) => p.status === 'draft' && p.id && isOpenPlan(p, today))
   const current = state.plans.find((p) => p.id && isOpenPlan(p, today) && firstDate(p) <= today)
@@ -245,6 +248,16 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   useEffect(() => {
     if (!sous) closeSous()
   }, [sous])
+  useEffect(() => {
+    if (sousOpen || sousDay.current === null) return
+    const day = sousDay.current
+    sousDay.current = null
+    showDayRef.current?.(day)
+  }, [sousOpen])
+  const showSousChange = (day: number) => {
+    showDayRef.current?.(day, true)
+    sousDay.current = day
+  }
   return (
     <DraftScope.Provider value={draftScope}>
     <main className="app">
@@ -299,18 +312,21 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
           household={household}
           busy={state.busy}
           onChanged={async (changes) => {
+            const made = chatPlan?.id === madplanChat ? changes.filter(api.isPlanChange).filter((c) => !c.proposed && c.date) : []
+            markSousRef.current?.(made.flatMap((c) => (c.date && c.from_id ? [{ day: dayNo(c.date), part: c.part, from: c.from_id, to: c.recipe_id }] : [])))
             if (chatPlan?.id) await state.afterChat(chatPlan.id, changes)
-            const changed = chatPlan?.id === madplanChat ? changes.filter(api.isPlanChange).find((c) => !c.proposed && c.date) : undefined
-            if (changed?.date) showDayRef.current?.(dayNo(changed.date), true)
+            if (made[0]?.date) showSousChange(dayNo(made[0].date))
             if (changes.some((c) => c.kind === 'list')) lists.reload()
             if (changes.some((c) => c.kind === 'setting')) reload()
           }}
           onUndoPlan={(day, part, recipeId) => state.putBack(day, part, recipeId)}
-          onAcceptPlan={async (day, part, recipeId) => {
+          onAcceptPlan={async (day, part, recipeId, fromId) => {
             const recipe = (await api.recipeCards([recipeId])).get(recipeId)
             if (!recipe) throw new Error('Fandt ikke retten.')
+            const here = chatPlan?.id === madplanChat
+            if (here && fromId) markSousRef.current?.([{ day, part, from: fromId, to: recipeId }])
             await (part === 'main' ? state.setMain(day, recipe) : state.setSide(day, recipe))
-            if (chatPlan?.id === madplanChat) showDayRef.current?.(day, true)
+            if (here) showSousChange(day)
           }}
           onUndoList={lists.actions.undoChat}
           onUndoSetting={async (c) => {

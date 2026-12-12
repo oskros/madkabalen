@@ -24,12 +24,13 @@ import { SeasonLine } from './SeasonLine'
 import { DIET_DAY_WORDS, sideFits, type Diet } from '../supabase/functions/_shared/diet'
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
-import { count, listText } from './text'
+import { capitalise, count, listText } from './text'
 import { ConfirmSheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
+import { ActionStrip, StripStatus } from './ActionStrip'
 import { DAY_LIMITS, type DayLimit, type Recipe, type Dinner } from './types'
 import { planPendingCount, type ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
@@ -56,7 +57,10 @@ type SheetState = null | { settings: string } | { delete: string } | { create: t
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
-export type ChatPlanReport = (planId: string | null, showDay: ShowDay | null) => void
+/** A dish Sous put on the plan, and the one it replaced, so the family can still see and undo it after the chat closes. */
+export type SousMark = { day: number; part: 'main' | 'side'; from: string; to: string }
+export type MarkSous = (marks: SousMark[]) => void
+export type ChatPlanReport = (planId: string | null, showDay: ShowDay | null, mark?: MarkSous) => void
 
 export function Madplan({ state, household, open: param, shopping, unratedDinners, thaw, onFreezer, openDinner, onOpened, onChatPlan, onReview }: {
   state: PlansState
@@ -176,10 +180,22 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const chatPlan = shown?.id && !closed ? shown : undefined
   const showDayRef = useRef(showDay)
   showDayRef.current = showDay
+  const [sousMarks, setSousMarks] = useState<Record<string, SousMark[]>>({})
   const chatPlanId = view.kind === 'plan' ? chatPlan?.id ?? 'none' : null
   useEffect(() => {
-    onChatPlan?.(chatPlanId, (day, peek) => showDayRef.current(day, undefined, peek))
+    const markSous: MarkSous = (marks) => {
+      if (!chatPlanId || chatPlanId === 'none') return
+      setSousMarks((all) => {
+        const kept = (all[chatPlanId] ?? []).filter((m) => !marks.some((n) => n.day === m.day && n.part === m.part))
+        return { ...all, [chatPlanId]: [...kept, ...marks] }
+      })
+    }
+    onChatPlan?.(chatPlanId, (day, peek) => showDayRef.current(day, undefined, peek), markSous)
   }, [chatPlanId])
+  const undoSous = (planId: string, m: SousMark) => {
+    setSousMarks((all) => ({ ...all, [planId]: (all[planId] ?? []).filter((x) => x !== m) }))
+    state.putBack(m.day, m.part, m.from)
+  }
   useEffect(() => () => onChatPlan?.(null, null), [])
   const pendingDates = new Set(unratedDinners.map((s) => s.date))
   const openFromOverview = (day?: number) => {
@@ -330,6 +346,9 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           onSheet={setSheet}
           onTell={tell}
           onSaved={showSaved}
+          just={saved === shown.id}
+          sousMarks={(shown.id && sousMarks[shown.id]) || NO_MARKS}
+          onSousUndo={(m) => shown.id && undoSous(shown.id, m)}
           onPick={(day) => setPicking({ day, part: 'main' })}
           menu={cardMenu}
           onReview={onReview}
@@ -401,7 +420,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               setTrashTick((n) => n + 1)
             })
           }}>
-            <p className="confirm-text">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter og indkøb. Kan gendannes i {TRASH_DAYS} dage.</p>
+            <p className="confirm-text">Sletter {rangeLabel(firstDate(plan), lastDate(plan))} med retter{isReady(plan) ? ' og indkøb' : ''}. Kan gendannes i {TRASH_DAYS} dage.</p>
           </ConfirmSheet>
         )
       })()}
@@ -518,6 +537,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
                   label: hit ? shortDate(hit.dinner.date) : '',
                   note,
                   part,
+                  rules: { diet: diet ? FILTER_DIET[diet] : '', maxMinutes: limit },
                   onClose: () => setPicking(null),
                   onPick: (r) => {
                     setPicking(null)
@@ -536,6 +556,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
 
 const PAST_PAGE = 10
 const PAST_FEW = 3
+const FILTER_DIET = { vegan: 'vegansk', veg: 'vegetar', pesc: 'pescetar' } as const
+const NO_MARKS: SousMark[] = []
 
 const isClosed = (plan: Plan, today: string) => plan.dinners.length > 0 && lastDate(plan) < today
 
@@ -592,7 +614,7 @@ function PlanStatus({ ready, just = false }: { ready: boolean; just?: boolean })
 }
 
 
-function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, onPick, menu, onReview }: {
+function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, just, sousMarks, onSousUndo, onPick, menu, onReview }: {
   plan: Plan
   household: Household
   state: PlansState
@@ -608,6 +630,9 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   onSheet: (s: SheetState) => void
   onTell: (refused: string | null) => void
   onSaved: (planId: string) => void
+  just: boolean
+  sousMarks: SousMark[]
+  onSousUndo: (m: SousMark) => void
   onPick: (day: number) => void
   menu: (day: number) => React.ReactNode
   onReview: () => void
@@ -673,6 +698,13 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
   const dragClass = (date: string) => !drag ? '' : date === drag.from ? ' dragging' : date === drag.to ? ' drop-target' : drag.ok.has(date) ? ' drop-ok' : ' drop-no'
 
   const emptyDay = plan.dinners.find((d) => !d.main)
+  const stuckDay = stuck !== null ? plan.dinners.find((d) => d.day === stuck) : undefined
+  useEffect(() => {
+    if (stuck === null) return
+    const drop = () => clearStuck()
+    window.addEventListener('scroll', drop, { passive: true, capture: true })
+    return () => window.removeEventListener('scroll', drop, { capture: true })
+  }, [stuck])
   const pending = ready && plan.id ? planPendingCount(shopping, plan.id) : 0
   const scrollTo = (date: string) => document.querySelector(`.plan-group [data-date="${date}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' })
   const pastFold = past && (
@@ -721,11 +753,12 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
       )}
       {draft && plan.id && (
         <section className="plan-tools draft-tools" aria-label="Madplanen">
-          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} onOpen={() => sheet({ settings: plan.id! })} />
-          <button className="btn ghost small shuffle-all" onClick={() => {
-            clearStuck()
-            state.shuffleRest(plan.id!)
-          }} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Byt alle</button>
+          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} onOpen={() => sheet({ settings: plan.id! })} action={
+            <button className="btn small shuffle-all" onClick={() => {
+              clearStuck()
+              state.shuffleRest(plan.id!)
+            }} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Byt alle</button>
+          } />
         </section>
       )}
       {missing.length > 0 && (
@@ -771,7 +804,9 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 </li>
               )
             }
-            const day = row.dinner.day
+            const dinner = row.dinner
+            const day = dinner.day
+            const sousMark = sousMarks.find((m) => m.day === day && dinner[m.part]?.id === m.to)
             return (
               <DinnerCard
                 key={row.date}
@@ -800,9 +835,12 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
                 }}
                 onLoosen={plan.id ? () => sheet({ settings: plan.id! }) : undefined}
                 onPick={() => pick(day)}
+                onMenu={clearStuck}
                 menu={menu(day)}
                 state={state}
                 onSheet={sheet}
+                sousMark={sousMark}
+                onSousUndo={sousMark && (() => onSousUndo(sousMark))}
               />
             )
           })}
@@ -832,34 +870,31 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
           <button className="btn" onClick={() => state.setStatus(plan.id!, 'draft')} disabled={busy}>Redigér madplanen</button>
         </div>
       )}
-      {pending > 0 && (
-        <div className="plan-list-row" role="status">
-          <span className="plan-list-tile" aria-hidden="true"><Check /></span>
-          <span className="plan-list-text"><strong>Indkøb</strong><small>{count(pending, 'vare', 'varer')} fra madplanen at tjekke</small></span>
-          <button className="btn small" onClick={onReview}>Gennemgå</button>
-        </div>
-      )}
       {draft && plan.id && (
         <div className="plan-delete">
           <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet madplanen</button>
         </div>
       )}
       {draft && plan.id && (
-        <div className="draft-actions">
-          <div className="actions">
-            {emptyDay && (
-              <button className="link-btn draft-why" onClick={() => scrollTo(emptyDay.date)}>{shortDate(emptyDay.date)} mangler en ret</button>
-            )}
-            <button className="btn primary" onClick={() => {
-              clearStuck()
-              state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))
-            }} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
-          </div>
-        </div>
+        <ActionStrip className="draft-actions" status={emptyDay && (
+          <button className="link-btn draft-why" onClick={() => scrollTo(emptyDay.date)}>{shortDate(emptyDay.date)} mangler en ret</button>
+        )}>
+          <button className="btn primary" onClick={() => {
+            clearStuck()
+            state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))
+          }} disabled={busy || plan.dinners.some((s) => !s.main)} aria-label="Gem madplanen">Gem</button>
+        </ActionStrip>
+      )}
+      {ready && !closed && (pending > 0 || just) && (
+        <ActionStrip className="plan-handoff" status={
+          <StripStatus icon={<Check />} title={just ? 'Gemt' : 'Indkøb'} sub={pending > 0 ? `${count(pending, 'vare', 'varer')} at tjekke` : undefined} />
+        }>
+          {pending > 0 && <button className="btn primary" onClick={onReview}>Gennemgå</button>}
+        </ActionStrip>
       )}
       {stuck !== null && draft && (
         <div className="toast plan-stuck" role="status">
-          <span>Ingen anden ret passer.</span>
+          <span>{stuckDay && `${capitalise(shortDate(stuckDay.date))}: `}ingen anden ret passer.</span>
           {plan.id && <button type="button" onClick={() => sheet({ settings: plan.id! })}>Ret krav</button>}
           <button type="button" onClick={() => pick(stuck)}>Vælg selv</button>
         </div>
@@ -884,7 +919,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, onSwap, onLoosen, onPick, menu, state, onSheet }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, condiment, onCondiment, onSwap, onLoosen, onPick, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -907,9 +942,12 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
   onSwap: () => void
   onLoosen?: () => void
   onPick: () => void
+  onMenu: () => void
   menu: React.ReactNode
   state: PlansState
   onSheet: (s: SheetState) => void
+  sousMark?: SousMark
+  onSousUndo?: () => void
 }) {
   const past = s.date < today || (s.date === today && eaten)
   const editable = draft && !past
@@ -940,7 +978,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
             <button className="btn tiny swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={onSwap}>
               {redoing ? <Loader /> : <Shuffle />}Byt
             </button>
-            <MoreMenu label={`Mere for ${label}`} className="day-more" disabled={busy}>{menu}</MoreMenu>
+            <MoreMenu label={`Mere for ${label}`} className="day-more" disabled={busy} onOpen={onMenu}>{menu}</MoreMenu>
           </span>
         )}
       </div>
@@ -983,6 +1021,13 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, die
                 )}
               </p>
             ))}
+            {sousMark && !past && (
+              <p className="sous-mark">
+                <span className="sous-mark-icon" aria-hidden="true"><ChefHat /></span>
+                <span>{sousMark.part === 'side' ? 'Tilbehør ændret af Sous' : 'Ændret af Sous'}</span>
+                <button className="sous-mark-undo" disabled={busy} onClick={onSousUndo}>Fortryd</button>
+              </p>
+            )}
           </>
         ) : (
           <>

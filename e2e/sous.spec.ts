@@ -157,7 +157,7 @@ test('Sous swaps a dinner in the draft plan and Fortryd puts it back, then the c
 
   await openSous(page)
   await expect(sous(page)).toHaveAttribute('data-scope', 'Madplan')
-  await expect(field(page)).toHaveAttribute('placeholder', 'Hvad skal ændres?')
+  await expect(field(page)).toHaveAttribute('placeholder', 'Spørg eller byt…')
   const reply = await ask(page, 'Byt aftensmaden ud med en anden ret.')
   observe('swap reply', [{ before, reply }])
   const card = lastAnswer(page).locator('.change-card')

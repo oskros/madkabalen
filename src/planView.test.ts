@@ -99,8 +99,8 @@ describe('overview details', () => {
     const empty = { ...next, dinners: next.dinners.map((s, i) => (i === 0 ? { ...s, main: null } : s)) }
     expect(overviewRows([empty], new Set(), today)[0].days[0]).toMatchObject({ dish: null, cat: 'other' })
   })
-  it('says a draft is not ready yet', () => {
-    expect(overviewRows([next], new Set(), today)[0].notes).toEqual(['Ikke klar endnu'])
+  it('leaves the draft status to the Forslag chip', () => {
+    expect(overviewRows([next], new Set(), today)[0].notes).toEqual([])
   })
   it('counts rated dinners on past plans', () => {
     const rated = { ...past, dinners: past.dinners.map((s, i) => (i === 0 ? { ...s, main: { ...s.main!, rating: 4 } } : s)) }
