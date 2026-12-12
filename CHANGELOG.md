@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En ret, Sous har skiftet, viser Ændret af Sous og Fortryd.
 
 ### Ændret
+- Fra fryseren står som knap ved Redigér madplanen i stedet for øverst på madplanen.
 - Aftenens middag står i et hvidt kort med grøn kant og gul I aften.
 - Maks tid for en aften ændres under Tid pr. aften i Konfigurér madplan, ikke i opskriften.
 - Nye farver: roligere grøn, rødbede kun til hovedknapper og lysere kort.

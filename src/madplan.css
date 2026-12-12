@@ -241,8 +241,6 @@
 body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user-select: none; user-select: none; }
 @media (prefers-reduced-motion: reduce) { .day.dragging { scale: none; } }
 
-.freezer-line { display: flex; }
-.freezer-line .hint { font-weight: 400; }
 .freezer-list {
   list-style: none; margin: 16px 0 0; padding: 0;
   background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden;
