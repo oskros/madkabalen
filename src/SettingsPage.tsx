@@ -401,9 +401,9 @@ export function DietSettings({ household, onChange, head = true }: FieldProps) {
           ))}
         </div>
         <span className="diet-label" id="diet-skip">Spiser ikke</span>
-        <div className="segmented chip-grid" role="group" aria-labelledby="diet-skip">
+        <div className="segmented" role="group" aria-labelledby="diet-skip">
           {FOOD_GROUPS.map((g) => (
-            <Chip key={g.value} className="exclude block" on={groups.includes(g.value)} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
+            <Chip key={g.value} className="exclude" on={groups.includes(g.value)} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
               {g.label}
             </Chip>
           ))}
@@ -419,9 +419,9 @@ export function Allergies({ household, onChange }: FieldProps) {
   return (
     <>
       <div className="group group-pad diet">
-        <div className="segmented chip-grid" role="group" aria-label="Allergier">
+        <div className="segmented" role="group" aria-label="Allergier">
           {ALLERGIES.map((a) => (
-            <Chip key={a.value} className="exclude block" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
+            <Chip key={a.value} className="exclude" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
               {a.label}
             </Chip>
           ))}

@@ -21,7 +21,7 @@
   display: grid; place-items: center;
   background: var(--control-bg); border: 1px solid var(--control-edge); color: var(--ink);
 }
-.icon-btn[aria-pressed='true'] { background: var(--selected); border-color: var(--selected); color: var(--on-selected); }
+.icon-btn[aria-pressed='true'] { background: var(--selected); border-color: var(--selected-edge); color: var(--on-selected); }
 .icon-btn svg { width: 20px; height: 20px; }
 .icon-btn.quiet { background: none; border-color: transparent; }
 .icon-btn.small, .icon-btn.tiny { width: 40px; height: 40px; }
@@ -30,21 +30,19 @@
 .icon-btn.on-color:focus-visible { outline-color: var(--on-color-focus, currentColor); }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }
 
-/* chips: one 40 px height; selected fills with deep green and leads with a check */
+/* chips: one 40 px height and a 10 px corner, so a toggle never reads as a pill button; selected fills with deep green and leads with a check */
 .chip {
   flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 40px; min-width: 0;
-  padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--control-edge); background: var(--control-bg); color: var(--ink);
+  padding: 0 16px; border-radius: var(--radius-s); border: 1px solid var(--control-edge); background: var(--control-bg); color: var(--ink);
   white-space: nowrap; font-size: var(--fs-body); line-height: 1.2;
 }
 .chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .chip svg { flex: none; width: 18px; height: 18px; }
 .chip .chip-check { flex: none; display: inline-flex; overflow: visible; margin-left: -4px; }
 .chip .chip-check svg { width: 16px; height: 16px; stroke-width: 2.6; }
-.chip.on { border-color: var(--selected); background: var(--selected); color: var(--on-selected); font-weight: 600; }
+.chip.on { border-color: var(--selected-edge); background: var(--selected); color: var(--on-selected); font-weight: 600; }
 .chip.exclude.on { border-color: var(--exclude-bg); background: var(--exclude-bg); color: var(--exclude-ink); }
 .chip.small { padding-inline: 14px; font-size: var(--fs-meta); }
-.chip.block { height: auto; min-height: 40px; padding: 4px 8px; white-space: normal; line-height: 1.25; text-align: center; hyphens: auto; }
-.chip.block > span { overflow: visible; }
 
 /* button: outlined secondary by default, one filled primary per screen; 48 px, compact 40 px, large 52 px */
 .btn {
@@ -70,10 +68,10 @@ a.btn:not(.primary) { color: var(--ink); }
 .btn.danger { color: var(--danger); }
 .btn.sous { border-color: var(--sous-soft); background: var(--sous-soft); color: var(--sous-ink); }
 .btn.danger-fill { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-danger-fill); }
-.btn:disabled { background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--disabled-ink); cursor: default; }
+.btn:disabled { background: var(--disabled-fill); border-color: var(--disabled-edge); color: var(--disabled-ink); cursor: default; }
 .btn.ghost:disabled, .btn.quiet:disabled { background: none; border-color: transparent; }
 
-/* segmented control: 2 to 4 short options on one line; the chosen one wears the selected fill and a check */
+/* segmented control: 2 to 4 short options of equal width on one line; the chosen one wears the selected fill */
 .seg {
   display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; padding: 3px;
   border-radius: var(--radius-pill); background: var(--track);
@@ -86,9 +84,7 @@ a.btn:not(.primary) { color: var(--ink); }
 }
 .seg button::before { content: ''; position: absolute; inset: -3px 0; }
 .seg .seg-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.seg button[aria-pressed='true'] { background: var(--selected); color: var(--on-selected); }
-.seg .seg-check { flex: none; display: inline-flex; }
-.seg .seg-check svg { width: 15px; height: 15px; stroke-width: 2.6; }
+.seg button[aria-pressed='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
 .seg button:disabled { cursor: default; }
 .seg button:focus-visible { outline-offset: -2px; }
 @media (hover: hover) { .seg button:not([aria-pressed='true']):not(:disabled):hover { color: var(--ink); } }

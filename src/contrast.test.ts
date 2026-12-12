@@ -116,6 +116,11 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ['Sous typing', t.ink, t['sous-field'], TEXT],
     ['Sous placeholder', t.placeholder, t['sous-field'], TEXT],
     ['Sous action label on its tint', t['sous-ink'], t['sous-soft'], TEXT],
+    ...on('disabled label', 'disabled-ink', ['raised', 'e3', 'e4'], UI),
+    ...on('field edge', 'field-edge', theme === 'light' ? ['raised'] : ['raised', 'e3', 'e4', 'field'], UI),
+    ['switch knob on its track', t['check-edge'], t['switch-track'], UI],
+    ['selected edge on a sheet', t['selected-edge'], t.e3, UI],
+    ['Sous send while disabled', t['sous-disabled-ink'], t['sous-disabled-bg'], UI],
     ['source meter step on a card', t['meter-on'], t.raised, UI],
     ['source meter step beside an empty step', t['meter-on'], t['meter-off'], UI],
     ['ink on a sheet card', t.ink, t['sheet-card'], TEXT],
@@ -130,6 +135,15 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     expect(ratio(t['hero-bg'], t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.6 : UI)
     if (theme === 'dark') expect(ratio(t['hero-bg'], t.raised)).toBeGreaterThanOrEqual(1.9)
     if (theme === 'light') expect(ratio(t.line, t.raised)).toBeGreaterThanOrEqual(1.3)
+    if (theme === 'light') expect(ratio(t['card-edge'], t.paper)).toBeGreaterThanOrEqual(1.3)
+  })
+
+  it('in dark the beet primary outranks a selected control on a sheet', () => {
+    if (theme === 'dark') expect(ratio(t.beet, t.e3)).toBeGreaterThan(ratio(t.selected, t.e3))
+  })
+
+  it('destructive red stays apart from beet by more than hue', () => {
+    if (theme === 'light') expect(ratio(t.danger, t.beet)).toBeGreaterThanOrEqual(1.3)
   })
 })
 

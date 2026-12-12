@@ -27,8 +27,9 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
       let userMoved = false
       let lastHeight = vv.height
       let timer = 0
-      const last = box?.lastElementChild
-      const foot = last instanceof HTMLElement && !last.contains(el) && getComputedStyle(last).position === 'sticky' ? last : null
+      const pinned = (child: Element | null | undefined) => (child instanceof HTMLElement && !child.contains(el) && getComputedStyle(child).position === 'sticky' ? child : null)
+      const head = pinned(box?.firstElementChild)
+      const foot = pinned(box?.lastElementChild)
       const room = foot ? { el: foot, side: 'marginTop' as const } : box ? { el: box, side: 'paddingBottom' as const } : null
       const roomBefore = room ? room.el.style[room.side] : ''
       const addRoom = (px: number) => {
@@ -52,7 +53,8 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
       }
       const toTop = () => {
         if (userMoved || zoomed()) return
-        const delta = () => Math.round(el.getBoundingClientRect().top - Math.max(vv.offsetTop, box ? box.getBoundingClientRect().top : 0) - GAP)
+        const ceiling = () => Math.max(vv.offsetTop, box ? box.getBoundingClientRect().top : 0, head ? head.getBoundingClientRect().bottom : 0)
+        const delta = () => Math.round(el.getBoundingClientRect().top - ceiling() - GAP)
         if (Math.abs(delta()) < 2) return
         if (box) {
           const spare = box.scrollHeight - box.clientHeight - box.scrollTop

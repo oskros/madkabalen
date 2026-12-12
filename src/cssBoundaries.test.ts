@@ -33,7 +33,6 @@ const BASELINE: string[] = [
   'explore.css  .active-filters .link-btn:hover  styles .link-btn (color, text-decoration)',
   'explore.css  .retry .chip  styles .chip (color)',
   'explore.css  .shelf-nav .icon-btn:not(:disabled):hover  styles .icon-btn (border-color)',
-  'household.css  .group .row > .seg  styles .seg (grid-auto-columns)',
   'household.css  .name-field .btn  styles .btn (width)',
   'household.css  .zone-head .link-btn[hidden]  styles .link-btn (display, visibility)',
   'ingredientSearch.css  .isearch .add-hit  styles .add-hit (padding)',

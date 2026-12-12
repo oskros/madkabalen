@@ -291,7 +291,6 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .list-card-lock svg { width: 15px; height: 15px; }
 .privacy-field { margin-top: 12px; }
 .privacy-field .hint { display: block; margin-top: 6px; }
-.privacy-field .seg { max-width: 20rem; }
 
 /* row menu: Varegruppe */
 .row-name-input {
