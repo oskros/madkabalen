@@ -58,12 +58,11 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
   return (
     <main className="app setup">
       <section className={`setup-card accent-${look.accent}`} aria-labelledby="setup-title">
-        <header className="setup-head">
+        <header className="setup-head setup-band">
           <div className="setup-top">
             {(at > 0 || (!household && onExit)) && (
-              <button type="button" className="setup-back" aria-label="Tilbage til forrige trin" onClick={() => (at > 0 ? go(at - 1) : onExit?.())}>
+              <button type="button" className="icon-btn quiet on-color setup-back" aria-label="Tilbage til forrige trin" onClick={() => (at > 0 ? go(at - 1) : onExit?.())}>
                 <Left />
-                <span>Tilbage</span>
               </button>
             )}
             <Progress at={at} total={steps.length} />
@@ -74,7 +73,7 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
           </div>
         </header>
 
-        <div className={`setup-body${back ? ' from-back' : ''}`} key={step}>
+        {step === 'paamindelser' ? <PushAsk onDone={onDone} back={back} /> : <div className={`setup-body${back ? ' from-back' : ''}`} key={step}>
           {step === 'navn' && <NameStep household={household} onCreate={onCreate} onChange={onChange} onNext={next} />}
           {household && step === 'kost' && <DietSettings household={household} onChange={onChange} head={false} />}
           {household && step === 'allergier' && (
@@ -85,8 +84,7 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
           )}
           {household && step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} maxTime={false} />}
           {household && step === 'oversigt' && <Summary household={household} />}
-          {step === 'paamindelser' && <PushAsk onDone={onDone} />}
-        </div>
+        </div>}
 
         {step !== 'paamindelser' && step !== 'navn' && (
           <div className="setup-actions">
@@ -160,6 +158,18 @@ function NameStep({ household, onCreate, onChange, onNext }: { household: Househ
   )
 }
 
+/** What a new family goes through before its first plan. */
+export function SetupPreview() {
+  return (
+    <ol className="setup-preview">
+      {setupSteps('creator', pushConfigured()).map((s) => {
+        const Icon = LOOKS[s].icon
+        return <li key={s}><span className="setup-preview-icon" aria-hidden="true"><Icon /></span>{LOOKS[s].title}</li>
+      })}
+    </ol>
+  )
+}
+
 function Progress({ at, total }: { at: number; total: number }) {
   return (
     <div className="setup-progress">
@@ -198,7 +208,7 @@ function Summary({ household }: { household: Household }) {
   )
 }
 
-function PushAsk({ onDone }: { onDone: () => void }) {
+function PushAsk({ onDone, back }: { onDone: () => void; back: boolean }) {
   const [state, setState] = useState<PushState | null>(null)
   const [asked, setAsked] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -233,8 +243,9 @@ function PushAsk({ onDone }: { onDone: () => void }) {
   const outcome = state === 'on' && !pending ? 'Påmindelser er slået til.' : asked && state === 'off' ? 'Ikke slået til. Det kan ændres under Indstillinger.' : null
   return (
     <>
+      <div className={`setup-body${back ? ' from-back' : ''}`}>
       <ul className="group setup-kinds">
-        {REMINDER_ROWS.filter((r) => SETUP_REMINDERS.includes(r.kind)).map((r) => <li key={r.kind} className="row">{r.title}</li>)}
+        {REMINDER_ROWS.filter((r) => SETUP_REMINDERS.includes(r.kind)).map((r) => <li key={r.kind} className="row"><strong>{r.title}</strong><span>{r.info}</span></li>)}
       </ul>
       <p className="group-note">Flere påmindelser under Indstillinger.</p>
       {outcome && <p className={`setup-outcome${state === 'on' ? ' on' : ''}`} role="status">{state === 'on' && <Check />}{outcome}</p>}
@@ -245,6 +256,7 @@ function PushAsk({ onDone }: { onDone: () => void }) {
         </div>
       )}
       {(failed || pending) && <p className="group-note setup-alert" role="alert">{pending ? 'Valget blev ikke gemt. Prøv igen.' : 'Det gik ikke. Prøv igen.'}</p>}
+      </div>
       <div className="setup-actions">
         {pending ? (
           <>
@@ -255,9 +267,9 @@ function PushAsk({ onDone }: { onDone: () => void }) {
           <>
             <button type="button" className="btn large primary setup-next" onClick={turnOn} disabled={busy}>
               <Bell />
-              <span>Slå til</span>
+              <span>Slå påmindelser til</span>
             </button>
-            <button type="button" className="btn large ghost setup-later" onClick={onDone}>Ikke nu</button>
+            <button type="button" className="btn large ghost setup-later" onClick={onDone}>Spring over</button>
           </>
         ) : (
           <button type="button" className="btn large primary setup-next" onClick={onDone}>

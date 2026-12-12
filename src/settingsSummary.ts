@@ -12,7 +12,7 @@ export function familySummary(adults: number, childAges: number[], members: numb
 
 export function madplanSummary(groups: readonly FoodGroup[], allergies: readonly string[], dinnerTime: string): string {
   const preset = presetOf(groups)
-  const diet = preset ? presets.find((p) => p.value === preset)?.label ?? '' : 'Egen kost'
+  const diet = preset === 'all' ? 'Spiser alt' : preset ? presets.find((p) => p.value === preset)?.label ?? '' : 'Egen kost'
   return [diet, allergies.length ? count(allergies.length, 'allergi', 'allergier') : null, `kl. ${dinnerTime.slice(0, 5).replace(':', '.')}`]
     .filter(Boolean)
     .join(' · ')
@@ -42,9 +42,9 @@ export function limitsText(limits: Record<string, number>, dates: readonly strin
 }
 
 const PUSH_SUMMARY: Record<PushState, string> = {
-  on: 'Til',
-  off: 'Fra',
-  blocked: 'Blokeret i browseren',
+  on: 'Slået til',
+  off: 'Slået fra',
+  blocked: 'Slået fra i browseren',
   install: 'Kræver hjemmeskærm',
   unsupported: 'Virker ikke i browseren',
 }

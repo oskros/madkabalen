@@ -20,7 +20,7 @@ async function clearOnboarded(user: TestUser) {
   if (error) throw new Error(error.message)
 }
 
-const reminderDone = (page: Page) => page.getByRole('button', { name: /^(Ikke nu|Færdig)$/ })
+const reminderDone = (page: Page) => page.getByRole('button', { name: /^(Spring over|Færdig)$/ })
 
 const openSettings = (page: Page, section: SettingsSection = 'Familie') => settingsSection(page, section)
 
@@ -176,8 +176,8 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   await confirm.click()
 
   const start = second.getByRole('group', { name: 'Kom i gang' })
-  await expect(start.getByRole('button', { name: 'Har en kode' })).toHaveAttribute('aria-pressed', 'false')
-  await expect(start.getByRole('button', { name: 'Ny familie' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(start.getByRole('button', { name: 'Opret familie' })).toBeVisible()
+  await expect(start.getByRole('button', { name: 'Har en kode' })).toBeVisible()
   await expect(second.locator('nav.tabs')).toHaveCount(0)
   await shotSecond('onboarding')
 
@@ -212,7 +212,7 @@ test('e2e-2 leaves, the old code is refused and the new code typed in joins agai
   await shotSecond('joiner summary')
   await second.getByRole('button', { name: 'Næste' }).click()
   await expect(second.getByRole('heading', { level: 1, name: 'Påmindelser' })).toBeFocused()
-  await expect(second.locator('.setup-kinds li')).toHaveText(['Tø op', 'Forberedelse', 'Start madlavningen'])
+  await expect(second.locator('.setup-kinds li strong')).toHaveText(['Tø op', 'Forberedelse', 'Start madlavningen'])
   await expect(second.getByText('Flere påmindelser under Indstillinger.')).toBeVisible()
   await reminderDone(second).click()
   await expect(second.locator('nav.tabs')).toBeVisible()
