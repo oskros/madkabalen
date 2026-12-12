@@ -21,7 +21,7 @@ export function MoreMenu({ children, label = 'Mere', className, disabled, onOpen
   const id = useId()
   const open = place !== null
   const close = () => setPlace(null)
-  useDismiss(open, button, pop, close)
+  useDismiss(open, button, pop, close, (b) => setPlace(placeNear(b, 260)))
 
   const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])]
   useLayoutEffect(() => {

@@ -348,7 +348,7 @@ test('the desktop filter column applies at once and Slags ret opens with Vis all
   await shot('filterkolonne dessert')
 })
 
-test('a search that finds nothing offers other words and keeps the shelves', async ({ page, openApp, shot }) => {
+test('a search that finds nothing offers other words and hides the shelves', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await results(page)
@@ -360,7 +360,7 @@ test('a search that finds nothing offers other words and keeps the shelves', asy
   observe('retry words for "kyling qxzqxzqx"', words)
   expect(words, 'the ingredient spelled like the typo').toContain('kylling')
   expect(words[0]).not.toBe('kyling')
-  await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
+  await expect(shelf(page, 'Hurtigt i aften')).toHaveCount(0)
   await shot('ingen opskrifter, prøv')
   await retry.getByRole('button').first().click()
   await expect(page.getByPlaceholder('Søg opskrifter')).toHaveValue(words[0])

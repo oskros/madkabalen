@@ -88,13 +88,17 @@ test('Nyheder lists the latest release, older ones folded, never the unreleased 
   await expect(news(page)).toBeVisible()
 })
 
-test('Påmindelser: blocked notifications show one row with how to turn them on', async ({ page, openApp, shot }) => {
+test('Påmindelser: blocked notifications list the reminders turned off, with how to turn them on', async ({ page, openApp, shot }) => {
   await openApp()
   await settingsSection(page, 'Påmindelser')
   await expect(page.getByText('Påmindelser er slået fra i browseren.')).toBeVisible()
   await expect(page.getByRole('switch', { name: 'Påmindelser på denne enhed' })).toHaveCount(0)
   const kinds = ['Tø op', 'Forberedelse', 'Start madlavningen', 'Madplanen starter', 'Ændret madplan', 'Bedøm aftensmad', 'Nye varer']
-  for (const k of kinds) await expect(page.getByRole('switch', { name: k, exact: true })).toBeHidden()
+  await expect(page.getByRole('switch', { name: 'Tø op', exact: true })).toBeDisabled()
+  for (const k of kinds) {
+    const sw = page.getByRole('switch', { name: k, exact: true })
+    if (await sw.count()) await expect(sw).toBeDisabled()
+  }
   await shot('påmindelser slået fra')
   const how = page.getByRole('button', { name: 'Sådan slår du dem til' })
   await how.click()

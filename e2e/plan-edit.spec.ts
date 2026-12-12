@@ -161,10 +161,11 @@ test('C6 C8 a dish moved onto an evening with a shorter limit is flagged, and By
   await openApp()
   const [d0, d1] = [today, addDays(today, 1)]
   await createPlan(page, { dates: [d0, d1], maxMinutes: null })
-  await cardOn(page, d1).locator('button.dish').click()
-  const recipe = page.getByRole('dialog')
-  await recipe.getByRole('button', { name: '30 min', exact: true }).click()
-  await expect(recipe).toBeHidden()
+  await page.getByRole('button', { name: /^Konfigurér madplan/ }).click()
+  const configure = page.getByRole('dialog', { name: 'Konfigurér madplan' })
+  await setLimit(configure, d1, 30)
+  await configure.getByRole('button', { name: 'Opdatér forslag' }).click()
+  await expect(configure).toBeHidden()
   await settled(page)
 
   const slow = await dishName(page, d0)
@@ -188,7 +189,7 @@ test('C6 C8 a dish moved onto an evening with a shorter limit is flagged, and By
   await settled(page)
   await expect.poll(() => dishName(page, d1)).toBe(slow)
   const note = cardOn(page, d1).locator('.limit-note')
-  await expect(note).toHaveText('Længere end aftenens 30 min.')
+  await expect(note).toHaveText('Over aftenens 30 min')
   await expect(cardOn(page, d1).getByRole('img', { name: 'Over 30 min' })).toBeVisible()
   await expect(cardOn(page, addDays(today, 2)).locator('.limit-note')).toHaveCount(0)
   await shot('skubbet over tidsgraensen')
@@ -217,7 +218,11 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   }
   await shot('tilbehoer hver dag')
 
-  await cardOn(page, today).getByRole('button', { name: `Fjern tilbehør ${shortDate(today)}`, exact: true }).click()
+  await cardOn(page, today).locator('button.side').click()
+  const sideSheet = page.getByRole('dialog')
+  await sideSheet.getByRole('button', { name: 'Mere', exact: true }).click()
+  await page.getByRole('menuitem', { name: 'Fjern tilbehør', exact: true }).click()
+  await expect(sideSheet).toBeHidden()
   await settled(page)
   await expect(cardOn(page, today).locator('button.side')).toHaveCount(0)
   await shot('tilbehoer fjernet')
