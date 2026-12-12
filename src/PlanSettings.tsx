@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { capitalise, listText } from './text'
 import { Right, Sliders } from './icons'
 import { dietDayKeys, forDiet, type FoodGroup } from './diet'
@@ -24,17 +24,18 @@ export function settingsSummary(settings: PlanSettings): string {
   ].join(', ')
 }
 
-export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettings; dates: string[]; onOpen: () => void }) {
+export function SettingsLine({ settings, dates, onOpen, action }: { settings: PlanSettings; dates: string[]; onOpen: () => void; action?: ReactNode }) {
   const chosen = settingsSummary(settings)
   const label = chosen || 'Konfigurér madplan'
   const rules = limitsText(settings.limits ?? {}, dates)
   return (
-    <div className="plan-settings">
+    <div className={`plan-settings${action ? ' with-action' : ''}`}>
       <button className="settings-summary" onClick={onOpen} aria-label={`Konfigurér madplan${chosen ? `: ${chosen}` : ''}${rules ? `. ${capitalise(rules)}` : ''}`}>
         <Sliders />
         <span className="summary-text">{capitalise(label)}{rules && <span className="summary-rules">{capitalise(rules)}</span>}</span>
         <Right />
       </button>
+      {action && <span className="plan-settings-action">{action}</span>}
     </div>
   )
 }
@@ -50,7 +51,7 @@ export function SettingsSheet({ settings, householdAvoid, householdGroups, onClo
   return (
     <Sheet onClose={onClose} title="Konfigurér madplan" closeX={false} footer={<>
       <button className="btn" onClick={onClose}>Annuller</button>
-      <button className="btn primary" onClick={() => onApply(s)}>Gem</button>
+      <button className="btn primary" onClick={() => onApply(s)}>Opdatér forslag</button>
     </>}>
       <p className="hint">Kun retter der ikke passer, byttes.</p>
       <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} />
@@ -107,7 +108,6 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
           taken={householdAvoid}
           max={INCLUDE_MAX}
           fitKeyboard
-          inline
         />
         <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>
