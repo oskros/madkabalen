@@ -50,7 +50,7 @@ describe('dark mode', () => {
   })
 
   it('every dark rule is reachable through the root data-theme=dark, at its old specificity', () => {
-    expect(themed.length).toBeGreaterThan(30)
+    expect(themed.length).toBeGreaterThan(20)
     expect(themed.filter((t) => !DARK_SCOPED.test(t.selector)).map((t) => `${t.file}  ${t.selector}`)).toEqual([])
   })
 

@@ -7,7 +7,7 @@
 }
 :where([data-theme='dark']) .news-section { background: color-mix(in srgb, var(--ink) 6%, var(--raised)); }
 .news-section[data-kind='nyt'] { --kind: var(--kale); }
-.news-section[data-kind='rettet'] { --kind: var(--beet); }
+.news-section[data-kind='rettet'] { --kind: var(--danger); }
 .news-section h4 { margin: 0 0 10px; font-size: var(--fs-body); color: var(--kind); font-weight: 700; }
 .news-section ul { margin: 0; padding-left: 1.1em; display: grid; gap: 11px; line-height: 1.55; max-width: 40em; }
 .news-section li, .news-gist { text-wrap: pretty; }
@@ -22,7 +22,7 @@
   align-items: baseline; padding: 12px 0; border: 0; border-radius: var(--radius-s);
   background: none; font: inherit; color: inherit; text-align: left;
 }
-.news-release-head:focus-visible { outline: 2px solid var(--beet); outline-offset: 2px; }
+.news-release-head:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .news-version { font-weight: 600; }
 .news-release-head::after {
   content: ''; width: 8px; height: 8px; margin-bottom: 3px; justify-self: end;
@@ -39,7 +39,7 @@
 
 .news-pill {
   margin-top: 6px; padding: 6px 14px; border: 0; border-radius: var(--radius-pill);
-  background: var(--beet-soft); color: var(--beet); font: inherit; font-size: var(--fs-meta); font-weight: 600; white-space: nowrap;
+  background: color-mix(in srgb, var(--kale) 13%, var(--raised)); color: var(--kale); font: inherit; font-size: var(--fs-meta); font-weight: 600; white-space: nowrap;
 }
-.news-pill:hover { background: color-mix(in srgb, var(--beet) 18%, var(--beet-soft)); }
+.news-pill:hover { background: color-mix(in srgb, var(--kale) 20%, var(--raised)); }
 

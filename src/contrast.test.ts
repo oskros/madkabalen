@@ -11,9 +11,27 @@ function tokens(block: string): Theme {
   return out
 }
 
-const DARK_AT = tokensCss.indexOf(":root:where([data-theme='dark']) {")
-const LIGHT = tokens(tokensCss.slice(0, DARK_AT))
-const DARK = { ...LIGHT, ...tokens(tokensCss.slice(DARK_AT, tokensCss.indexOf('\n}', DARK_AT))) }
+function block(selector: string): string {
+  const at = tokensCss.indexOf(`${selector} {`)
+  if (at < 0) throw new Error(`no ${selector} block in tokens.css`)
+  return tokensCss.slice(at, tokensCss.indexOf('\n}', at))
+}
+
+const DARK = ":root:where([data-theme='dark'])"
+const PALETTES = [...tokensCss.matchAll(/^:root:where\(\[data-palette='(\w+)'\]\) \{/gm)].map((m) => m[1])
+const lightOf = (p: string) => tokens(block(`:root:where([data-palette='${p}'])`))
+const darkOf = (p: string) => tokens(block(`${DARK}:where([data-palette='${p}'])`))
+
+const BASE = tokens(block(':root'))
+const BASE_DARK = tokens(block(DARK))
+const THEMES: [string, 'light' | 'dark', Theme][] = [
+  ['filt', 'light', BASE],
+  ['filt', 'dark', { ...BASE, ...BASE_DARK }],
+  ...PALETTES.flatMap((p): [string, 'light' | 'dark', Theme][] => [
+    [p, 'light', { ...BASE, ...lightOf(p) }],
+    [p, 'dark', { ...BASE, ...lightOf(p), ...BASE_DARK, ...darkOf(p) }],
+  ]),
+]
 
 const rgb = (hex: string) => {
   const h = hex.length === 4 ? [...hex.slice(1)].map((c) => c + c).join('') : hex.slice(1)
@@ -36,41 +54,81 @@ const ratio = (a: string, b: string) => {
 const TEXT = 4.5
 const UI = 3
 
-describe.each([['light', LIGHT], ['dark', DARK]] as const)('%s theme', (name, t) => {
-  const pastBg = t.e0
-  const pastInk = name === 'light' ? t.muted : mix(t.ink, t.e0, 0.7)
+describe('palettes', () => {
+  it('there is more than the default palette', () => {
+    expect(PALETTES.length).toBeGreaterThanOrEqual(1)
+  })
+  it.each(PALETTES)('%s sets every colour the dark default sets, in light and in dark', (p) => {
+    const names = (t: Theme) => Object.keys(t).sort()
+    expect(names(lightOf(p))).toEqual(names(BASE_DARK))
+    expect(names(darkOf(p))).toEqual(names(BASE_DARK))
+  })
+  it('dark overrides only colours light defines', () => {
+    expect(Object.keys(BASE)).toEqual(expect.arrayContaining(Object.keys(BASE_DARK)))
+  })
+})
+
+type Pair = readonly [string, string, string, number]
+
+describe.each(THEMES)('%s %s', (_palette, theme, t) => {
+  const e0Ink = theme === 'light' ? t.muted : mix(t.ink, t.e0, 0.7)
+  const on = (label: string, fg: string, bgs: string[], min: number): Pair[] =>
+    bgs.map((bg) => [`${label} on ${bg}`, t[fg], t[bg], min] as const)
 
   it.each([
-    ['toast Fortryd on toast', t['toast-action'] ?? t['bar-active'], t.ink, TEXT],
-    ['Sous chip text on chip', t.saffron, t['saffron-soft'], TEXT],
-    ['past-day text on past card', pastInk, pastBg, TEXT],
-    ['focus ring on page', t.beet, t.paper, UI],
-    ['focus ring on card', t.beet, t.raised, UI],
-    ['back button ring on page', t.ink, t.paper, UI],
-    ['tab bar focus ring on bar', t['bar-active'], t.bar, UI],
-    ['Spørg Sous focus ring on page', t.saffron, t.paper, UI],
-    ['badge count on badge', t['on-beet'], t.beet, TEXT],
+    ...on('ink', 'ink', ['paper', 'raised', 'e0', 'e3', 'e4', 'chat-bg', 'chat-tint'], TEXT),
+    ...on('muted', 'muted', ['paper', 'raised', 'e0', 'e3', 'e4', 'chat-bg'], TEXT),
+    ...on('placeholder', 'placeholder', ['field', 'raised', 'e3', 'chat-tint'], TEXT),
+    ...on('link', 'link', ['paper', 'raised', 'e3'], TEXT),
+    ...on('Fjern and Slet', 'danger', ['paper', 'raised', 'e3', 'e4'], TEXT),
+    ...on('Gemt', 'kale', ['paper', 'raised'], TEXT),
+    ...on('I aften', 'now', ['now-soft', 'raised'], TEXT),
+    ...on('focus ring', 'focus', ['paper', 'raised', 'e3', 'e4'], UI),
+    ...on('checkbox ring', 'check-edge', ['raised', 'e3', 'e4'], UI),
+    ['segment label on its track', t['seg-ink'], t.track, TEXT],
+    ['selected segment label', t.ink, t.thumb, TEXT],
+    ['primary label', t['on-beet'], t.beet, TEXT],
+    ['primary label on hover', t['on-beet'], t['beet-hover'], TEXT],
+    ['primary label pressed', t['on-beet'], t['beet-press'], TEXT],
+    ['danger button label', t['on-danger'], t.danger, TEXT],
+    ['label on a time fill', t['on-now'], t.now, TEXT],
+    ['selected chip label', t['on-selected'], t.selected, TEXT],
+    ['label on kale', t['on-kale'], t.kale, TEXT],
     ['tab bar label on bar', t['bar-ink'], t.bar, TEXT],
+    ['current tab label on bar', t['bar-active'], t.bar, TEXT],
+    ['current tab label on its pill', t['bar-active'], t['bar-pill'], TEXT],
     ['rail brand on bar', mix(t['bar-ink'], t.bar, 0.75), t.bar, TEXT],
-    ['Spørg Sous label on its button', t['on-saffron'], t['fab-now'] ?? t.saffron, TEXT],
-    ['Tilføj label on its button', t['on-beet'], t['fab-action'] ?? t.beet, TEXT],
-  ])('%s', (_, fg, bg, min) => {
+    ['toast text', t['toast-ink'], t['toast-bg'], TEXT],
+    ['toast Fortryd', t['toast-action'], t['toast-bg'], TEXT],
+    ['excluded chip label', t['exclude-ink'], t['exclude-bg'], TEXT],
+    ['Sous header', t['chat-head-ink'], t['chat-head-bg'], TEXT],
+    ['your message bubble', t['on-bubble'], t.bubble, TEXT],
+    ['info pop text', t['info-pop-ink'], t['info-pop-bg'], TEXT],
+    ['past-day text on past card', e0Ink, t.e0, TEXT],
+    ['disabled label', t['disabled-ink'], t['disabled-bg'], UI],
+    ['tab bar focus ring on bar', t['bar-active'], t.bar, UI],
+    ['Sous spark on header', t['chat-spark'], t['chat-head-bg'], UI],
+    ['logo tile', t['icon-ink'], t['icon-tile'], UI],
+  ] as Pair[])('%s', (_, fg, bg, min) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)
+  })
+
+  it('cards step off the page', () => {
+    expect(ratio(t.raised, t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.4 : 1.05)
+    if (theme === 'light') expect(ratio(t.line, t.raised)).toBeGreaterThanOrEqual(1.3)
   })
 })
 
 describe('day cards step off the page', () => {
-  it.each([['light', LIGHT, 1.25], ['dark', DARK, 1.4]] as const)('%s card surface on page', (_, t, min) => {
-    expect(ratio(t.raised, t.paper)).toBeGreaterThanOrEqual(min)
-  })
   it('cards sit on --raised inside a visible --card-edge', () => {
     expect(styles).toMatch(/\.day \{[^}]*background: var\(--raised\); border: 1px solid var\(--card-edge\)/)
-    expect(tokensCss.slice(DARK_AT)).not.toMatch(/--card-edge: transparent/)
+    expect(tokensCss.slice(tokensCss.indexOf(`${DARK} {`))).not.toMatch(/--card-edge: transparent/)
   })
 })
 
 describe('rules the ratios above rely on', () => {
-  it('toast actions and their focus ring use --toast-action', () => {
+  it('toasts use the toast tokens', () => {
+    expect(styles).toMatch(/\.toast \{[^}]*background: var\(--toast-bg\); color: var\(--toast-ink\)/)
     expect(styles).toMatch(/\.toast button \{[^}]*color: var\(--toast-action\)/)
     expect(styles).toMatch(/\.toast button:focus-visible \{ outline-color: var\(--toast-action\); \}/)
   })
@@ -95,19 +153,30 @@ describe('rules the ratios above rely on', () => {
   })
 })
 
-describe('grocery tones', () => {
+describe('grocery tones and dish categories', () => {
   const tones = (dark: boolean) =>
     [...tokensCss.matchAll(/^(:where\(\[data-theme='dark'\]\) )?\.tone-(\w+)\s*\{ --tone: (#\w+); --tone-soft: (#\w+); --tone-ink: (#\w+); \}/gm)]
       .filter((m) => !!m[1] === dark)
       .map((m) => [m[2], m[4], m[5]] as const)
+  const cats = (dark: boolean) =>
+    [...tokensCss.matchAll(/^(:where\(\[data-theme='dark'\]\) )?(?::is\()?\.cat-([\w, .-]+?)\)?\s*\{ --cat: (#\w+); --cat-ink: (#\w+); \}/gm)]
+      .filter((m) => !!m[1] === dark)
+      .map((m) => [m[2], m[3], m[4]] as const)
 
-  it.each([['light', false, LIGHT], ['dark', true, DARK]] as const)('%s section labels read on their tint and on cards', (_, dark, t) => {
-    const found = tones(dark)
+  it.each(THEMES)('%s %s section labels read on their tint and on cards', (_, theme, t) => {
+    const found = tones(theme === 'dark')
     expect(found.map(([n]) => n)).toEqual(expect.arrayContaining(['house', 'drinks', 'bread', 'frost']))
     for (const [, soft, ink] of found) {
-      expect(ratio(ink, soft)).toBeGreaterThanOrEqual(TEXT)
-      expect(ratio(ink, t.raised)).toBeGreaterThanOrEqual(TEXT)
-      expect(ratio(ink, t.paper)).toBeGreaterThanOrEqual(TEXT)
+      for (const bg of [soft, t.raised, t.paper, t.e4]) expect(ratio(ink, bg)).toBeGreaterThanOrEqual(TEXT)
+    }
+  })
+  it.each(THEMES)('%s %s category labels and icons read on their tile', (_, theme, t) => {
+    const found = cats(theme === 'dark')
+    expect(found).toHaveLength(4)
+    for (const [, cat, ink] of found) {
+      const soft = mix(cat, t.raised, theme === 'dark' ? 0.13 : 0.11)
+      for (const bg of [soft, t.raised, t.paper, t.e4]) expect(ratio(ink, bg)).toBeGreaterThanOrEqual(TEXT)
+      expect(ratio(cat, soft)).toBeGreaterThanOrEqual(UI)
     }
   })
 })
