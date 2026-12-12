@@ -170,13 +170,13 @@ export type WorldKind = 'full' | 'empty' | 'setup' | 'signedOut'
 export function makeWorld(kind: WorldKind = 'full'): World {
   const empty = kind === 'empty'
   const tables: Record<string, Row[]> = {
-    households: [HOUSEHOLD],
+    households: [structuredClone(HOUSEHOLD)],
     person_prefs: [{ user_id: USER.id, onboarded_at: kind === 'setup' ? null : '2026-10-01T10:00:00Z', chat_off: false, chat_fresh_from: null }],
-    plans: empty ? [] : PLANS,
-    plan_slots: empty ? [] : SLOTS,
+    plans: empty ? [] : structuredClone(PLANS),
+    plan_slots: empty ? [] : structuredClone(SLOTS),
     recipes: RECIPES.map((r) => ({ ...r, ...DETAIL, name: r.name, id: r.id })),
-    shopping_lists: empty ? [LISTS[0]] : LISTS,
-    list_items: empty ? [] : ITEMS,
+    shopping_lists: structuredClone(empty ? [LISTS[0]] : LISTS),
+    list_items: empty ? [] : structuredClone(ITEMS),
     household_item_categories: [],
     user_item_categories: [],
     rating_prompt_skips: [],
