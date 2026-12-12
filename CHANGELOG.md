@@ -61,7 +61,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - I opsætningen står Næste samme sted på hvert trin.
 - Aftensmad står først under Madplan i Indstillinger.
 - Ret en vare har Annuller og Gem nederst.
-- Indkøb med Gennemgå står under en gemt madplans dage.
+- Indkøb med Gennemgå står nederst i en gemt madplan.
 
 ### Rettet
 - En knap under ingredienssøgningen flytter sig ikke, når du trykker på den.
