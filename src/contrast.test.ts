@@ -91,9 +91,7 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ['selected chip label', t['on-selected'], t.selected, TEXT],
     ['label on kale', t['on-kale'], t.kale, TEXT],
     ['tab bar label on bar', t['bar-ink'], t.bar, TEXT],
-    ['current tab label on its pill', t['bar-current'], t['bar-pill'], TEXT],
-    ['current tab icon on its pill', t['bar-active'], t['bar-pill'], UI],
-    ['current tab pill on bar', t['bar-pill'], t.bar, 1.4],
+    ['current tab label on bar', t['bar-active'], t.bar, TEXT],
     ['rail brand on bar', mix(t['bar-ink'], t.bar, 0.75), t.bar, TEXT],
     ['toast text', t['toast-ink'], t['toast-bg'], TEXT],
     ['toast Fortryd', t['toast-action'], t['toast-bg'], TEXT],
@@ -106,12 +104,11 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ['tab bar focus ring on bar', t['bar-active'], t.bar, UI],
     ['Sous spark on header', t['chat-spark'], t['chat-head-bg'], UI],
     ['Sous button label', t['on-sous'], t.sous, TEXT],
-    ['tonight card text', t['hero-ink'], t['hero-bg'], TEXT],
-    ['tonight card meta', t['hero-muted'], t['hero-bg'], TEXT],
-    ['tonight start time', t['hero-now'], t['hero-bg'], TEXT],
-    ['I aften on its pill', t['on-hero-pill'], t['hero-pill'], TEXT],
-    ['I aften pill on the tonight card', t['hero-pill'], t['hero-bg'], UI],
-    ['tonight button label', t['hero-ink'], t['hero-control'], TEXT],
+    ['tonight card edge on the page', t['tonight-edge'], t.paper, UI],
+    ['tonight row text', t.ink, t['now-soft'], TEXT],
+    ['tonight row meta', t.muted, t['now-soft'], TEXT],
+    ['login band text', t['hero-ink'], t.bar, TEXT],
+    ['login band meta', t['hero-muted'], t.bar, TEXT],
     ['Sous button label on hover', t['on-sous'], t['sous-hover'], TEXT],
     ['Sous button on the page', t.sous, t.paper, UI],
     ['Sous name on the Sous panel', t['sous-ink'], t['chat-bg'], TEXT],
@@ -135,8 +132,6 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
 
   it('cards step off the page', () => {
     expect(ratio(t.raised, t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.4 : 1.05)
-    expect(ratio(t['hero-bg'], t.paper)).toBeGreaterThanOrEqual(theme === 'dark' ? 1.6 : UI)
-    if (theme === 'dark') expect(ratio(t['hero-bg'], t.raised)).toBeGreaterThanOrEqual(1.9)
     if (theme === 'light') expect(ratio(t.line, t.raised)).toBeGreaterThanOrEqual(1.3)
     if (theme === 'light') expect(ratio(t['card-edge'], t.paper)).toBeGreaterThanOrEqual(1.3)
   })
@@ -146,9 +141,8 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     expect(ratio(t.beet, t.raised)).toBeGreaterThan(ratio(t.selected, t.raised))
   })
 
-  it('the frame keeps its own green: selected and the tonight card step off the bar', () => {
+  it('the frame keeps its own green: selected steps off the bar', () => {
     if (theme === 'light') expect(t.selected).not.toBe(t.bar)
-    expect(t['hero-bg']).not.toBe(t.bar)
   })
 
   it('tonal fills keep their shape on the page and on a card', () => {

@@ -1,27 +1,54 @@
+import type { MouseEvent } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
-import { TabBar } from './TabBar'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { closeSous } from './chatBus'
+import { leaveSous, TabBar } from './TabBar'
 
-const sousButton = (html: string) => html.match(/<button[^>]*class="sous-btn"[\s\S]*?<\/button>/)?.[0] ?? ''
+vi.mock('./media', () => ({ useRail: () => false }))
+vi.mock('./chatBus', () => ({ closeSous: vi.fn() }))
 
-describe('Sous button', () => {
-  it('only opens Sous: the same label and title whether Sous is open or not', () => {
-    for (const sousOpen of [false, true]) {
-      const button = sousButton(renderToStaticMarkup(<TabBar current="madplan" onSous={() => {}} sousOpen={sousOpen} />))
-      expect(button).toContain('aria-label="Spørg Sous"')
-      expect(button).toContain('title="Spørg Sous"')
-      expect(button).toContain(`aria-expanded="${sousOpen}"`)
-      expect(button).toMatch(/>Sous<\/span>/)
-    }
+const sousTab = (html: string) => html.match(/<button[^>]*class="tab sous-tab"[\s\S]*?<\/button>/)?.[0] ?? ''
+
+describe('Sous tab', () => {
+  it('reads Sous while closed and Luk with an X while open', () => {
+    const closed = sousTab(renderToStaticMarkup(<TabBar current="madplan" onSous={() => {}} sousOpen={false} />))
+    expect(closed).toContain('aria-expanded="false"')
+    expect(closed).toContain('title="Spørg Sous"')
+    expect(closed).toMatch(/>Sous<\/span>/)
+    const open = sousTab(renderToStaticMarkup(<TabBar current="madplan" onSous={() => {}} sousOpen />))
+    expect(open).toContain('aria-label="Spørg Sous"')
+    expect(open).toContain('aria-expanded="true"')
+    expect(open).toContain('title="Luk Sous"')
+    expect(open).toMatch(/>Luk<\/span>/)
+  })
+})
+
+describe('another tab while Sous is open', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.mocked(closeSous).mockClear()
   })
 
-  it('sits between Lister and Opskrifter', () => {
-    const html = renderToStaticMarkup(<TabBar current="madplan" onSous={() => {}} />)
-    const order = ['aria-label="Lister"', 'class="sous-btn"', 'aria-label="Opskrifter"'].map((s) => html.indexOf(s))
-    expect(order).toEqual([...order].sort((a, b) => a - b))
+  const click = (extra: Partial<MouseEvent<HTMLAnchorElement>> = {}) => {
+    const replace = vi.fn()
+    vi.stubGlobal('location', { replace })
+    const preventDefault = vi.fn()
+    const e = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, preventDefault, currentTarget: { href: 'https://x.dk/madplan/#lister' }, ...extra }
+    leaveSous(e as unknown as MouseEvent<HTMLAnchorElement>)
+    return { replace, preventDefault }
+  }
+
+  it('closes the chat and replaces its history step with the tab', () => {
+    const { replace, preventDefault } = click()
+    expect(closeSous).toHaveBeenCalledOnce()
+    expect(preventDefault).toHaveBeenCalled()
+    expect(replace).toHaveBeenCalledWith('https://x.dk/madplan/#lister')
   })
 
-  it('is left out when Sous is off', () => {
-    expect(sousButton(renderToStaticMarkup(<TabBar current="madplan" />))).toBe('')
+  it('leaves a modified click to the browser', () => {
+    const { replace, preventDefault } = click({ metaKey: true })
+    expect(closeSous).not.toHaveBeenCalled()
+    expect(preventDefault).not.toHaveBeenCalled()
+    expect(replace).not.toHaveBeenCalled()
   })
 })

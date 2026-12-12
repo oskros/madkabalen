@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { isOptionalRow, partsText, rowTotal, type Avatar, type Block, type ListItem, type Row } from './shoppingLists'
 import { reducedMotion } from './media'
-import { Right } from './icons'
+import { More } from './icons'
 import { capitalise } from './text'
 
 const SETTLE_MS = 1500
@@ -42,11 +42,12 @@ function subText(row: Row, label: (p: ListItem) => string): string {
   return [row.parts.length > 1 ? partsText(row.parts, label) : '', ...notes].filter(Boolean).join(' · ')
 }
 
-export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false }: {
+export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false }: {
   row: Row
   /** A line another member just added: the badge shows their name before folding to the initial. */
   arrived?: boolean
   amounts?: boolean
+  more?: boolean
   sub?: string
   slot?: boolean
   avatar?: Avatar | null
@@ -100,7 +101,7 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   const on = row.checked || settling
   const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label)
   return (
-    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}`}>
+    <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}${more ? ' with-end' : ''}`}>
       <div
         className={`item-tap${slot ? ' with-slot' : ''}`}
         onPointerDown={down}
@@ -137,8 +138,8 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
             {avatar.initial}{arrived && avatar.initial !== '?' && <span className="avatar-rest" aria-hidden>{avatar.name.trim().slice(1)}</span>}
           </span>
         )}
-        {!row.checked && <span className="row-go" aria-hidden="true"><Right /></span>}
       </div>
+      {more && <button type="button" className="icon-btn quiet small row-more" aria-label={`Mere om ${row.name}`} onClick={onMenu}><More /></button>}
     </li>
   )
 }

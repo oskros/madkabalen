@@ -1,16 +1,16 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ComponentType } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { BackCloses } from './Sheet'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { Budget, ChatChange, ChatMessage, Household, PlanChange } from './api'
 import { isPlanChange, isProposal } from './api'
-import { Arrow, Book, Calendar, Check, Checklist, ChefHat, Clock, Close, Gear, Info, Mic, NewChat, Plus, Search, Send, Shuffle, Stop } from './icons'
+import { Arrow, ChefHat, Clock, Close, Mic, NewChat, Send, Stop } from './icons'
 import { budgetLeftPct, currentConversation, LIST_VERB } from '../supabase/functions/chat/logic'
 import { MAX_TEXT, TAB_NAMES, type ListChange, type RecipeCard, type SettingChange } from '../supabase/functions/chat/context'
 import { listUndo, proposalState, settingUndo, undoState, type ListUndoOp, type SimpleUndoState } from './chatUndo'
 import { FOOD_GROUPS, presets } from './diet'
 import { ALLERGIES } from './allergies'
-import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type Capability, type ChatPlace } from './chatContext'
+import { changePlanId, contextNotes, introFor, storedContextFor, placeholderFor, requestContext, suggestionsFor, type ChatPlace } from './chatContext'
 import { closeSous, useSousOpen } from './chatBus'
 import { RAIL_QUERY, reducedMotion, useRail, useVisualViewport } from './media'
 import { useVoice } from './useVoice'
@@ -21,11 +21,8 @@ import { dayTitle } from './tonight'
 import type { ListItem } from './shoppingLists'
 import type { Dinner } from './types'
 const LEAVE_MS = 180
-const STARTERS = 3
+const STARTERS = 2
 
-const CAPABILITY_ICONS: Record<Capability['icon'], ComponentType> = {
-  swap: Shuffle, week: Calendar, list: Checklist, recipe: Book, find: Search, add: Plus, check: Check, app: Info, settings: Gear,
-}
 const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : TAB_NAMES[p.tab])
 
 function UndoTail({ state, busy, onUndo }: { state: SimpleUndoState | { kind: 'kept' }; busy: boolean; onUndo: () => void }) {
@@ -207,12 +204,12 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       setPresent(true)
       return
     }
-    const t = setTimeout(() => setPresent(false), !reducedMotion() ? LEAVE_MS : 0)
+    const t = setTimeout(() => setPresent(false), !rail && !reducedMotion() ? LEAVE_MS : 0)
     return () => clearTimeout(t)
   }, [open])
   const close = () => {
     closeSous()
-    const back = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>('.sous-btn')
+    const back = opener.current?.isConnected && opener.current !== document.body ? opener.current : document.querySelector<HTMLElement>(rail ? '.sous-fab' : '.sous-tab')
     back?.focus()
   }
   useVisualViewport(panel, open, (el, vv) => {
@@ -375,21 +372,11 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         }}
       >
         {shown === null && !error && <p className="chat-hint">Henter samtalen…</p>}
-        {shown?.length === 0 && !spent && (() => {
-          const intro = introFor(place)
-          return (
-            <div className="chat-intro">
-              <p className="chat-hello"><strong>Hej, jeg er Sous, din souschef.</strong></p>
-              <ul className="chat-can">
-                {intro.can.map((c) => {
-                  const Icon = CAPABILITY_ICONS[c.icon]
-                  return <li key={c.text}><span className="chat-can-icon" aria-hidden="true"><Icon /></span>{c.text}</li>
-                })}
-              </ul>
-              {intro.note && <p className="chat-intro-note">{intro.note}</p>}
-            </div>
-          )
-        })()}
+        {shown?.length === 0 && !spent && (
+          <div className="chat-intro">
+            <p><strong>Hej, jeg er Sous, din souschef.</strong> {introFor(place)}</p>
+          </div>
+        )}
         {shown?.map((m, i) => {
           const plan = m.changes.filter(isPlanChange)
           const cards = m.changes.filter((c): c is RecipeCard => c.kind === 'recipe')

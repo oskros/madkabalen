@@ -23,7 +23,7 @@ async function addOne(page: Page, line: string, listName = 'Indkøb') {
     await field.press('Escape')
     return
   }
-  await page.getByRole('button', { name: 'Tilføj vare', exact: true }).click()
+  await page.getByRole('button', { name: 'Tilføj', exact: true }).click()
   const sheet = page.getByRole('dialog', { name: `Tilføj til ${listName}` })
   await sheet.getByRole('searchbox', { name: 'Tilføj' }).fill(line)
   await sheet.getByRole('searchbox', { name: 'Tilføj' }).press('Enter')

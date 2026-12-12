@@ -18,7 +18,7 @@ export function suggestionsFor(p: ChatPlace): string[] {
   if (p.tab === 'opskrifter') return ['Noget med grønkål', 'Hurtig aftensmad', 'Noget med laks', 'Vegetar under 30 min']
   if (p.tab === 'indstillinger') return ['Hvordan inviterer jeg?', 'Vi spiser kl. 18.30', 'Hvordan deler jeg en liste?']
   return p.planId
-    ? ['Byt i morgen til noget hurtigt', 'Hvad skal vi have i aften?', 'Mere fisk', 'Noget asiatisk']
+    ? ['Byt i morgen til noget hurtigt', 'Mere fisk', 'Hurtigere retter i hverdagen', 'Noget asiatisk']
     : ['Hvad skal vi have i aften?', 'Hurtig aftensmad', 'Hvordan laver jeg en madplan?']
 }
 
@@ -30,17 +30,13 @@ export function placeholderFor(p: ChatPlace): string {
   return p.planId ? 'Spørg eller byt…' : 'Spørg Sous…'
 }
 
-export type Capability = { icon: 'swap' | 'week' | 'list' | 'recipe' | 'find' | 'add' | 'check' | 'app' | 'settings'; text: string }
-
-/** What Sous can do on the screen it opens over; a saved plan only changes once the family approves each swap. */
-export function introFor(p: ChatPlace): { can: Capability[]; note?: string } {
-  if (p.recipeId) return { can: [{ icon: 'recipe', text: 'Spørg om opskriften' }, { icon: 'swap', text: 'Find erstatninger' }, { icon: 'list', text: 'Sæt varerne på listen' }] }
-  if (p.tab === 'lister') return { can: [{ icon: 'add', text: 'Tilføj og fjern varer' }, { icon: 'check', text: 'Kryds varer af' }, { icon: 'find', text: 'Spørg, hvad I mangler' }] }
-  if (p.tab === 'opskrifter') return { can: [{ icon: 'find', text: 'Find opskrifter' }, { icon: 'recipe', text: 'Spørg om en ret' }] }
-  if (p.tab === 'indstillinger') return { can: [{ icon: 'app', text: 'Spørg om appen' }, { icon: 'settings', text: 'Ret indstillinger' }] }
-  if (!p.planId) return { can: [{ icon: 'week', text: 'Spørg om madplanen' }, { icon: 'find', text: 'Find opskrifter' }, { icon: 'list', text: 'Sæt varer på listen' }] }
-  const can: Capability[] = [{ icon: 'swap', text: 'Byt retter' }, { icon: 'week', text: 'Spørg om ugen' }, { icon: 'list', text: 'Sæt varer på listen' }]
-  return p.planSaved ? { can, note: 'Hvert byt skal godkendes.' } : { can }
+export function introFor(p: ChatPlace): string {
+  if (p.recipeId) return 'Spørg om opskriften.'
+  if (p.tab === 'lister') return 'Tilføj, fjern eller kryds varer af.'
+  if (p.tab === 'opskrifter') return 'Find opskrifter.'
+  if (p.tab === 'indstillinger') return 'Spørg om appen eller ret indstillinger.'
+  if (p.planId && p.planSaved) return 'Skriv, hvad der skal ændres. Hvert byt skal godkendes.'
+  return p.planId ? 'Skriv, hvad der skal ændres.' : 'Spørg om madplaner, lister og opskrifter.'
 }
 
 /** A user message shows where it was asked whenever that differs from the message before. */

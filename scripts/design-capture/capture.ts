@@ -153,7 +153,7 @@ export function writeGz(file: string, data: unknown) {
 }
 
 const sous = async (page: Page) => {
-  await page.locator('.sous-btn').click()
+  await page.locator('.sous-tab, .sous-fab').filter({ visible: true }).click()
   await expect(page.locator('.chat-input, textarea').first()).toBeVisible()
 }
 

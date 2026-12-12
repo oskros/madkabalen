@@ -90,7 +90,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const shown = view.kind === 'plan' ? view.plan : null
   const titled = stage ? null : shown
   const closed = shown ? isClosed(shown, today) : false
-  const { markFromOverview, cameFromOverview, goBack } = useOverviewBack(OVERVIEW_HASH, view.kind === 'overview')
+  const { markFromOverview, goBack } = useOverviewBack(OVERVIEW_HASH, view.kind === 'overview')
   const redirect = view.kind === 'plan' && view.redirect ? view.plan.id : null
   useEffect(() => {
     if (!redirect) return
@@ -100,6 +100,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       return
     }
     history.replaceState(null, '', OVERVIEW_HASH)
+    markFromOverview()
     location.hash = planHash(redirect)
   }, [redirect])
   const [opening, setOpening] = useState<{ date: string; existing: Set<string | null> } | null>(null)
@@ -113,6 +114,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       location.hash = planHash(created.id)
     } else if (param === undefined) {
       history.replaceState(null, '', OVERVIEW_HASH)
+      markFromOverview()
       location.hash = planHash(created.id)
     } else {
       location.replace(planHash(created.id))
@@ -269,7 +271,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   return (
     <>
       <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
-      {view.kind === 'plan' && view.back && cameFromOverview() ? (
+      {(view.kind === 'plan' && view.back) || stage ? (
         <PageHeader
           className="madplan-head"
           compact
@@ -284,7 +286,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           className="madplan-head"
           truncate={Boolean(titled)}
           trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}
-          sub={titled && <a className="link-btn all-plans" href={OVERVIEW_HASH}>Alle madplaner<Right /></a>}
         />
       )}
 
@@ -753,12 +754,7 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
       )}
       {draft && plan.id && (
         <section className="plan-tools draft-tools" aria-label="Madplanen">
-          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} onOpen={() => sheet({ settings: plan.id! })} action={
-            <button className="btn small shuffle-all" onClick={() => {
-              clearStuck()
-              state.shuffleRest(plan.id!)
-            }} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Byt alle</button>
-          } />
+          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} onOpen={() => sheet({ settings: plan.id! })} />
         </section>
       )}
       {missing.length > 0 && (
@@ -876,9 +872,13 @@ function PlanDetail({ plan, household, state, shopping, onFreezer, now, today, e
         </div>
       )}
       {draft && plan.id && (
-        <ActionStrip className="draft-actions" status={emptyDay && (
+        <ActionStrip className="draft-actions" stacked={Boolean(emptyDay)} status={emptyDay && (
           <button className="link-btn draft-why" onClick={() => scrollTo(emptyDay.date)}>{shortDate(emptyDay.date)} mangler en ret</button>
         )}>
+          <button className="btn shuffle-all" onClick={() => {
+            clearStuck()
+            state.shuffleRest(plan.id!)
+          }} disabled={busy}>{busy && !redoing.size ? <Loader /> : <Shuffle />}Byt alle</button>
           <button className="btn primary" onClick={() => {
             clearStuck()
             state.setStatus(plan.id!, 'locked')?.then((ok) => ok && onSaved(plan.id!))

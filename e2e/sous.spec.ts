@@ -80,27 +80,27 @@ const done = (reply: string, changes: unknown[] = []) => (route: Route) =>
     body: `${JSON.stringify({ type: 'status', text: 'Tænker…' })}\n${JSON.stringify({ type: 'done', reply, changes, budget: { spent: 1000, budget: 200000 } })}\n`,
   })
 
-test('on desktop Sous opens from the rail button beside the page, keeps the page usable and closes with Luk or Escape', async ({ page, openApp, shot }) => {
+test('on desktop Sous pops up from the round button, leaves the page usable and closes with the button or Escape', async ({ page, openApp, shot }) => {
   await openApp()
   await tab(page, 'Indstillinger').click()
   const button = sousButton(page)
-  await expect(page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button', { name: 'Spørg Sous', exact: true })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button')).toHaveCount(0)
   await expect(button).toHaveAttribute('aria-expanded', 'false')
 
   await openSous(page)
   await expect(button).toHaveAttribute('aria-expanded', 'true')
   await expect(field(page)).toBeFocused()
-  const [rail, panel] = [await button.boundingBox(), await sous(page).boundingBox()]
-  expect(panel!.x).toBeGreaterThan(rail!.x + rail!.width)
-  await expect(page.locator('.scrim, .chat-scrim')).toHaveCount(0)
-  await shot('Sous open beside the page')
+  const [fab, panel] = [await button.boundingBox(), await sous(page).boundingBox()]
+  expect(panel!.y + panel!.height).toBeLessThanOrEqual(fab!.y)
+  expect(Math.round(panel!.x + panel!.width)).toBe(Math.round(fab!.x + fab!.width))
+  await expect(page.locator('.scrim')).toHaveCount(0)
+  await shot('Sous open above its button')
 
   await tab(page, 'Madplan').click()
   await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
   await expect(sous(page)).toBeVisible()
   await button.click()
-  await expect(sous(page)).toBeVisible()
-  await closeSous(page)
+  await expect(sous(page)).toBeHidden()
   await expect(button).toBeFocused()
   await expect(button).toHaveAttribute('aria-expanded', 'false')
 
