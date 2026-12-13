@@ -192,6 +192,18 @@ export const SCREENS: Screen[] = [
     },
   },
   {
+    name: 'madplan-eaten', hash: '#madplan',
+    tweak: (w) => {
+      const cards = w.rpc.recipe_cards as (args: Record<string, unknown>) => Record<string, unknown>[]
+      w.rpc.recipe_cards = (args) => cards(args).map((r) => r.id === 'groen-salat' ? { ...r, rating: 5 } : r)
+    },
+    act: async ({ page }) => {
+      await page.locator('.past-days-head').click()
+      await page.locator('.past-days .collapse').evaluate((e) => Promise.all(e.getAnimations().map((a) => a.finished)))
+      await shown(page, '.past-days').scrollIntoViewIfNeeded()
+    },
+  },
+  {
     name: 'rate-sheet', hash: '#madplan',
     act: async ({ page }) => {
       await page.locator('.past-days-head').click()
