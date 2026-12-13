@@ -110,6 +110,8 @@ test('Kost presets fill Spiser ikke and one group can be added back', async ({ p
 test('allergies, excluded ingredients, dinner time, frozen fish and sources are saved', async ({ page, openApp, shot }) => {
   await openApp()
   await settingsSection(page, 'Madplan')
+  await chip(page, 'Kost', 'Vegetar').click()
+  await expect(chip(page, 'Kost', 'Vegetar')).toHaveAttribute('aria-pressed', 'true')
   await chip(page, 'Allergier', 'Selleri').click()
   await chip(page, 'Allergier', 'Sennep').click()
   await expect(chip(page, 'Allergier', 'Selleri')).toHaveAttribute('aria-pressed', 'true')

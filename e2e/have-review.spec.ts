@@ -52,6 +52,16 @@ async function openReview(page: Page) {
   await expect(stage(page)).toHaveText('Fra fryseren')
 }
 
+const notice = (page: Page) => page.getByRole('status').filter({ hasText: /nye varer fra madplanen/ })
+async function shownPending(page: Page) {
+  await goTab(page, 'Lister')
+  await expect(title(page)).toHaveText('Indkøb')
+  await expect(notice(page)).toBeVisible({ timeout: 20_000 })
+  await settle(page)
+  await page.waitForTimeout(3_000)
+  return Number((await notice(page).textContent())!.match(/(\d+) nye varer/)![1])
+}
+
 async function countOf(page: Page) {
   return Number((await toListCount(page).textContent())!.match(/^(\d+) på listen$/)![1])
 }
@@ -63,22 +73,11 @@ test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openA
   dates = await planDates(page)
   expect(dates).toHaveLength(3)
   await shot('madplanen er klar')
-  await goTab(page, 'Lister')
-  await expect(title(page)).toHaveText('Indkøb')
-  const notice = page.getByRole('status').filter({ hasText: /nye varer fra madplanen/ })
-  await expect(notice).toBeVisible({ timeout: 20_000 })
-  await expect(notice.getByRole('button', { name: 'Gennemgå' })).toBeVisible()
-  const shown = async () => Number((await notice.textContent())!.match(/(\d+) nye varer/)![1])
-  await settle(page)
-  await page.waitForTimeout(3_000)
-  firstCount = await shown()
+  firstCount = await shownPending(page)
+  await expect(notice(page).getByRole('button', { name: 'Gennemgå' })).toBeVisible()
   // Opening the app again feeds the list from freshly loaded grocery lines.
   await openApp()
-  await goTab(page, 'Lister')
-  await expect(notice).toBeVisible({ timeout: 20_000 })
-  await settle(page)
-  await page.waitForTimeout(3_000)
-  pending = await shown()
+  pending = await shownPending(page)
   observe('pending count', [{ rightAfterReady: firstCount, afterReopen: pending }])
   expect(pending).toBeGreaterThan(0)
   await expect(page.getByText('Listen er tom.')).toBeVisible()
@@ -97,6 +96,14 @@ test('D1: the count shown right after "Gem" is the one the review ends up with',
 
 test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, openApp, shot }) => {
   await openApp()
+  if (!dates.length) {
+    test.setTimeout(150_000)
+    await makeReadyPlan(page)
+    dates = await planDates(page)
+    await openApp()
+    pending = await shownPending(page)
+    await openApp()
+  }
   await openReview(page)
   const steps = page.getByRole('list', { name: 'Trin' }).getByRole('listitem')
   await expect(steps).toHaveText(['Fryser', 'Friske', 'Holdbare'])
@@ -300,7 +307,7 @@ test('E12: plan lines name their days and dishes; amounts merge across dishes fo
 test('E12: an own count of carrots adds up with the plan\'s carrots', async ({ page, openApp }) => {
   await openApp()
   await goTab(page, 'Lister')
-  await expect(row(page, 'gulerødder').locator('.row-qty')).toHaveText('5 stk', { timeout: 5_000 })
+  await expect(rowLine(page, 'gulerødder').locator('.row-qty')).toHaveText('5 stk', { timeout: 5_000 })
 })
 
 test('E11: Gruppér efter Opskrift shows the dishes in day order; Ingen gruppering one list', async ({ page, openApp, shot }) => {

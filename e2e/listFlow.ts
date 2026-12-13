@@ -8,6 +8,7 @@ import { findSelf, openCards, openCreate, removeSides } from './plans'
  * and salt, peber, olivenolie, smør and hvedemel as staples.
  */
 export const DISHES = ['Chili con carne', 'Stående bolognese', 'Faringlaseret laks med lun rodfrugtsalat'] as const
+const DISH_SOURCES: Record<string, string> = { 'Chili con carne': 'skagenfood.dk' }
 
 export const tabs = (page: Page) => page.locator('nav.tabs')
 
@@ -33,7 +34,7 @@ export async function makeReadyPlan(page: Page, dishes: readonly string[] = DISH
   for (let i = 0; i < dishes.length; i++) {
     await findSelf(page, openCards(page).nth(i))
     await page.getByPlaceholder('Søg opskrifter').fill(dishes[i])
-    await recipeCard(page, dishes[i]).click()
+    await recipeCard(page, dishes[i], DISH_SOURCES[dishes[i]]).click()
     await page.getByRole('button', { name: /^Brug til / }).click()
     await expect(dish(page, dishes[i])).toBeVisible({ timeout: 15_000 })
   }
@@ -60,8 +61,10 @@ const SHORT = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør']
 /** "tor 10." as list lines name a dinner. */
 export const shortDay = (iso: string) => `${SHORT[new Date(`${iso}T12:00:00`).getDay()]} ${Number(iso.slice(8))}.`
 
-export const recipeCard = (page: Page, name: string) =>
-  page.getByRole('button').filter({ has: page.getByText(name, { exact: true }) }).first()
+export const recipeCard = (page: Page, name: string, source?: string) => {
+  const cards = page.getByRole('button').filter({ has: page.getByText(name, { exact: true }) })
+  return (source ? cards.filter({ hasText: source }) : cards).first()
+}
 
 export const dish = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 
