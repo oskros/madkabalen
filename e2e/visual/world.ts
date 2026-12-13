@@ -92,9 +92,9 @@ const SLOTS: Row[] = [
 ]
 
 const PLANS: Row[] = [
-  { id: 'p-uge49', status: 'locked', settings: { vegDays: 1, veganDays: 0, pescDays: 0, avoid: [], include: [] }, freezer: [], created_at: '2026-11-25T18:00:00Z' },
-  { id: 'p-uge50', status: 'locked', settings: { vegDays: 1, veganDays: 0, pescDays: 1, avoid: [], include: [], limits: { '2026-12-08': 45 } }, freezer: [], created_at: '2026-12-03T18:00:00Z' },
-  { id: 'p-uge51', status: 'draft', settings: { vegDays: 1, veganDays: 1, pescDays: 0, avoid: [], include: ['porre'], limits: { '2026-12-14': 30 } }, freezer: [], created_at: '2026-12-08T18:00:00Z' },
+  { id: 'p-uge49', status: 'locked', saved_once: true, settings: { vegDays: 1, veganDays: 0, pescDays: 0, avoid: [], include: [] }, freezer: [], created_at: '2026-11-25T18:00:00Z' },
+  { id: 'p-uge50', status: 'locked', saved_once: true, settings: { vegDays: 1, veganDays: 0, pescDays: 1, avoid: [], include: [], limits: { '2026-12-08': 45 } }, freezer: [], created_at: '2026-12-03T18:00:00Z' },
+  { id: 'p-uge51', status: 'draft', saved_once: false, settings: { vegDays: 1, veganDays: 1, pescDays: 0, avoid: [], include: ['porre'], limits: { '2026-12-14': 30 } }, freezer: [], created_at: '2026-12-08T18:00:00Z' },
 ]
 
 const LISTS: Row[] = [

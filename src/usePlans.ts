@@ -8,7 +8,7 @@ import { addSides, fillPlan, pickSide, planDiets, replaceRetired, reshuffleDay, 
 import { retiredParts } from './retired'
 import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
-import { contextFor, draftDinners, sortPlans, sortDinners } from './plans'
+import { contextFor, draftDinners, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
 import { CONTEXT_DAYS, dinnerRecipeIds, seasonMonth } from '../supabase/functions/_shared/planning'
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
@@ -100,7 +100,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   const persist = useCallback(async (next: Plan, replace: string[] = []) => {
     const dinners = sortDinners(draftDinners(next))
-    next = { ...next, dinners, settings: { ...next.settings, days: dinners.length } }
+    next = markSaved({ ...next, dinners, settings: { ...next.settings, days: dinners.length } })
     const optimistic = next.id ? plansRef.current.map((p) => (p.id === next.id ? next : p)) : [...plansRef.current, next]
     plansRef.current = sortPlans(optimistic)
     setPlans(plansRef.current)
@@ -415,13 +415,16 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     })
 
   /** A proposal that was never saved leaves no trace: no trash entry to restore. */
-  const discard = (planId: string) =>
-    editOf(planId) ? Promise.resolve(false) : run(async () => {
+  const discard = (planId: string) => {
+    const plan = byId(planId)
+    if (!plan || !isDiscardable(plan)) return Promise.resolve(false)
+    return run(async () => {
       lastSave.current = Date.now()
       await api.discardDraft(planId)
       plansRef.current = plansRef.current.filter((p) => p.id !== planId)
       setPlans(plansRef.current)
     })
+  }
 
   const restore = (planId: string) =>
     run(async () => {

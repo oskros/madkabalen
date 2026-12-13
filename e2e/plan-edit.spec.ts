@@ -613,7 +613,7 @@ test('C20 leaving an edit: unchanged goes back saved; changed asks Gem ændringe
   expect(await dishesByDate(page)).toEqual(saved)
 })
 
-test('B14b Kassér forslaget deletes an unsaved draft for good; an edited saved plan keeps Slet madplanen', async ({ page, openApp, shot }) => {
+test('B14b Kassér forslaget deletes an unsaved draft for good; a saved plan being edited keeps Slet madplanen, also on another device', async ({ page, openApp, shot }) => {
   const today = await noonToday(page)
   await openApp()
   const discards: unknown[] = []
@@ -648,4 +648,12 @@ test('B14b Kassér forslaget deletes an unsaved draft for good; an edited saved 
   await expect(page.getByRole('button', { name: 'Kassér forslaget' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Slet madplanen' })).toBeVisible()
   await shot('redigeret madplan med slet')
+
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage)) if (key.startsWith('madplan-plans:edit:')) localStorage.removeItem(key)
+  })
+  await reloadPlans(page)
+  await expect(page.getByRole('button', { name: 'Slet madplanen' })).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('button', { name: 'Kassér forslaget' })).toHaveCount(0)
+  await shot('aabnet paa en anden enhed')
 })
