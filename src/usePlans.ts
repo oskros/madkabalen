@@ -414,6 +414,15 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       setPlans(plansRef.current)
     })
 
+  /** A proposal that was never saved leaves no trace: no trash entry to restore. */
+  const discard = (planId: string) =>
+    editOf(planId) ? Promise.resolve(false) : run(async () => {
+      lastSave.current = Date.now()
+      await api.discardDraft(planId)
+      plansRef.current = plansRef.current.filter((p) => p.id !== planId)
+      setPlans(plansRef.current)
+    })
+
   const restore = (planId: string) =>
     run(async () => {
       lastSave.current = Date.now()
@@ -527,7 +536,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped, stage, redoing, addingSides, sideErrors,
-    create, shuffle, shuffleRest, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, restore, changeSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setMain, shufflePart, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

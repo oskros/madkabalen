@@ -193,6 +193,10 @@ export async function trashPlan(id: string) {
   check(await supabase.rpc('trash_plan', { p_plan: id }))
 }
 
+export async function discardDraft(id: string) {
+  check(await supabase.rpc('discard_draft', { p_plan: id }))
+}
+
 export async function restorePlan(id: string) {
   const res = await supabase.rpc('restore_plan', { p_plan: id })
   const known = res.error && PLAN_ERRORS[res.error.code]

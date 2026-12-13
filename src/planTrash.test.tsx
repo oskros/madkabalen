@@ -12,7 +12,7 @@ vi.mock('./supabase', () => ({
     },
   },
 }))
-import { restorePlan, trashedPlans, trashPlan, type TrashedPlan } from './api'
+import { discardDraft, restorePlan, trashedPlans, trashPlan, type TrashedPlan } from './api'
 import { PlanTrash, TrashList } from './PlanTrash'
 
 const TRASHED: TrashedPlan[] = [
@@ -29,6 +29,16 @@ describe('plan trash api', () => {
   it('moves a plan to the trash instead of deleting it', async () => {
     await trashPlan('p1')
     expect(calls).toEqual([{ fn: 'trash_plan', args: { p_plan: 'p1' } }])
+  })
+
+  it('discards a never-saved draft for good, without the trash', async () => {
+    await discardDraft('p2')
+    expect(calls).toEqual([{ fn: 'discard_draft', args: { p_plan: 'p2' } }])
+  })
+
+  it('passes a refused discard on', async () => {
+    answer = { data: null, error: { message: 'plan not found', code: 'P0001' } }
+    await expect(discardDraft('p1')).rejects.toThrow('plan not found')
   })
 
   it('restores a plan', async () => {
