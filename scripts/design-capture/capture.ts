@@ -359,9 +359,9 @@ export const EXTRA: Screen[] = [
     },
   },
   {
-    name: 'madplan-delete-confirm', hash: '#madplan/p-uge51',
+    name: 'madplan-discard-confirm', hash: '#madplan/p-uge51',
     act: async ({ page }) => {
-      await page.getByRole('button', { name: 'Slet madplanen' }).click()
+      await page.getByRole('button', { name: 'Kassér forslaget' }).click()
       await expect(dialog(page)).toBeVisible()
     },
   },
@@ -483,7 +483,7 @@ export const ABOUT: Record<string, { tab: Tab; about: string }> = {
   'setup-navn': { tab: 'start', about: 'First-run setup wizard, Familiens navn step (1 af 5), after Opret familie' },
   'madplan-overview-past': { tab: 'madplan', about: 'Madplaner overview with Tidligere madplaner unfolded' },
   'madplan-trash': { tab: 'madplan', about: 'Madplaner overview with Slettede madplaner unfolded: a deleted plan with Gendan' },
-  'madplan-delete-confirm': { tab: 'madplan', about: 'Slet madplanen confirmation for the draft' },
+  'madplan-discard-confirm': { tab: 'madplan', about: 'Kassér forslaget confirmation for the unsaved draft' },
   'lister-delete-confirm': { tab: 'lister', about: 'Ret listen for Byggemarked with Slet listen asked to confirm' },
   'lister-family': { tab: 'lister', about: 'Indkøb with two kinds of tomatoes grouped as one family, with Køb én slags' },
   'lister-merge': { tab: 'lister', about: 'Køb én slags sheet: pick one kind, the rest merge into it' },
