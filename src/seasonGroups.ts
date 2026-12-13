@@ -1,8 +1,6 @@
 import type { SeasonItem } from './api'
 
-export type SeasonEntry = { name: string; varieties: string[] }
-export type SeasonKind = { kind: string; entries: SeasonEntry[] }
-export type SeasonGroup = { title: string; kinds: SeasonKind[]; count: number }
+export type SeasonKind = { kind: string; fresh: string[]; stored: string[] }
 
 const KINDS = ['Grønt', 'Frugt', 'Nødder', 'Fisk og skaldyr', 'Kød og vildt', 'Andet'] as const
 const KIND_OF: Record<string, (typeof KINDS)[number]> = {
@@ -13,25 +11,15 @@ const KIND_OF: Record<string, (typeof KINDS)[number]> = {
   fish: 'Fisk og skaldyr',
   meat: 'Kød og vildt',
 }
-const GROUPS = [['Høstet nu', true], ['Fra lager', false]] as const
 const DA = new Intl.Collator('da-DK')
 
-export const seasonEntry = (i: SeasonItem): SeasonEntry => ({ name: i.name, varieties: i.varieties ?? [] })
-
-/** The month's produce split into harvested now and stored crops, each by kind; null when the rows carry no `fresh`. */
-export function seasonGroups(items: SeasonItem[]): SeasonGroup[] | null {
-  if (items.length === 0 || items.some((i) => typeof i.fresh !== 'boolean')) return null
-  return GROUPS.map(([title, fresh]) => {
-    const mine = items.filter((i) => i.fresh === fresh)
-    const kinds = KINDS.map((kind) => ({
-      kind,
-      entries: mine
-        .filter((i) => (KIND_OF[i.category ?? ''] ?? 'Andet') === kind)
-        .sort((a, b) => DA.compare(a.name, b.name))
-        .map(seasonEntry),
-    })).filter((k) => k.entries.length > 0)
-    return { title, kinds, count: mine.length }
-  }).filter((g) => g.count > 0)
+/** The month's produce by kind, harvested and stored crops side by side; a row without `fresh` counts as harvested. */
+export function seasonKinds(items: SeasonItem[]): SeasonKind[] {
+  const sorted = [...items].sort((a, b) => DA.compare(a.name, b.name))
+  return KINDS.map((kind) => {
+    const mine = sorted.filter((i) => (KIND_OF[i.category ?? ''] ?? 'Andet') === kind)
+    return { kind, fresh: mine.filter((i) => i.fresh !== false).map((i) => i.name), stored: mine.filter((i) => i.fresh === false).map((i) => i.name) }
+  }).filter((k) => k.fresh.length + k.stored.length > 0)
 }
 
 /** The name the "I sæson" list shows a season ingredient under: a variety under its produce, an umbrella name nowhere. */

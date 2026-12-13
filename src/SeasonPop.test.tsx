@@ -10,13 +10,13 @@ const DECEMBER = {
   month: 12,
   items: [
     { name: 'grønkål', fresh: true, category: 'vegetable' },
-    { name: 'beder', fresh: true, category: 'vegetable', varieties: ['bolsje', 'gul', 'rød'] },
+    { name: 'beder', fresh: true, category: 'vegetable', members: ['beder', 'rødbede'] },
     { name: 'torsk', fresh: true, category: 'fish' },
     { name: 'æble', fresh: false, category: 'fruit' },
   ],
 }
-const view = (data: Parameters<typeof SeasonView>[0]['data'], pick = 0) =>
-  renderToStaticMarkup(<SeasonView data={data} pick={pick} onPick={() => {}} onClose={() => {}} />)
+const view = (data: Parameters<typeof SeasonView>[0]['data'], onPick = () => {}) =>
+  renderToStaticMarkup(<SeasonView data={data} onPick={onPick} onClose={() => {}} />)
 
 describe('seasonHeading', () => {
   it('names the month in Danish', () => {
@@ -37,32 +37,17 @@ describe('SeasonPop', () => {
 })
 
 describe('SeasonView', () => {
-  it('shows the picked group by kind, with varieties inline and no counts', () => {
+  it('shows every item as a chip by kind, stored crops under Fra lager', () => {
     const html = view(DECEMBER)
     expect(html).toContain('<h2 tabindex="-1">I sæson i december</h2>')
     expect(html).toContain('aria-label="Luk"')
-    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*><span class="seg-label">Høstet nu<\/span><\/button><button[^>]*aria-pressed="false"[^>]*><span class="seg-label">Fra lager<\/span><\/button>/)
-    expect(html).toContain('<h3>Grønt</h3><ul class="season-grid"><li>beder<span class="season-varieties"> · bolsje, gul, rød</span></li><li>grønkål</li></ul>')
-    expect(html).toContain('<h3>Fisk og skaldyr</h3>')
-    expect(html).not.toContain('æble')
-    expect(html).not.toMatch(/· \d/)
-  })
-
-  it('switches to stored crops', () => {
-    const html = view(DECEMBER, 1)
-    expect(html).toContain('<h3>Frugt</h3><ul class="season-grid"><li>æble</li></ul>')
-    expect(html).not.toContain('torsk')
-  })
-
-  it('hides the toggle when the month has one group', () => {
-    const html = view({ month: 7, items: [{ name: 'jordbær', fresh: true, category: 'fruit' }] })
-    expect(html).toContain('<h2 tabindex="-1">I sæson i juli</h2>')
     expect(html).not.toContain('aria-pressed')
-    expect(html).toContain('<li>jordbær</li>')
+    expect(html).toContain('<h3>Grønt</h3><ul class="season-chips"><li><button type="button" class="chip small">Beder</button></li><li><button type="button" class="chip small">Grønkål</button></li></ul></section>')
+    expect(html).toContain('<h3>Frugt</h3><p class="season-sub">Fra lager</p><ul class="season-chips"><li><button type="button" class="chip small">Æble</button></li></ul>')
+    expect(html).toContain('<h3>Fisk og skaldyr</h3><ul class="season-chips"><li><button type="button" class="chip small">Torsk</button></li></ul>')
   })
 
-  it('lists rows without fresh flat, waits, and reports a failure', () => {
-    expect(view({ month: 12, items: [{ name: 'grønkål' }] })).toContain('<ul class="season-grid"><li>grønkål</li></ul>')
+  it('waits and reports a failure', () => {
     expect(view(null)).toContain('season-wait')
     expect(view('failed')).toContain('class="hint"')
   })

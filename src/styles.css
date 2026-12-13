@@ -817,11 +817,9 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .season-head { position: sticky; top: -8px; z-index: 1; margin: -8px -20px 0; padding: 8px 20px 4px; background: var(--sheet-bg); }
 .season-title { display: flex; align-items: center; gap: 8px; margin-right: -10px; }
 .season-title h2 { flex: 1; margin: 0; outline: none; }
-.season-head .seg { margin-top: 8px; }
-.season-kind h3 { margin: 20px 0 8px; }
-.season-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; line-height: 1.35; }
-.season-grid li::first-letter { text-transform: uppercase; }
-.season-varieties { color: var(--muted); font-size: var(--fs-meta); }
+.season-kind h3 { margin: 18px 0 10px; }
+.season-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.season-sub { margin: 12px 0 8px; color: var(--muted); font-size: var(--fs-meta); }
 .season-wait { display: grid; place-items: center; min-height: 80px; margin: 0; }
 
 /* logo */
