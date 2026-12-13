@@ -32,8 +32,8 @@ export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettin
   const rules = limitsText(settings.limits ?? {}, dates)
   return (
     <div className="plan-settings">
-      <button className="settings-summary rules-tonal" onClick={onOpen} aria-label={`Konfigurér madplan${chosen ? `: ${chosen}` : ''}${rules ? `. ${capitalise(rules)}` : ''}`}>
-        <span className="rules-badge"><Sliders /></span>
+      <button className="settings-summary plan-setting" onClick={onOpen} aria-label={`Konfigurér madplan${chosen ? `: ${chosen}` : ''}${rules ? `. ${capitalise(rules)}` : ''}`}>
+        <span className="setting-badge"><Sliders /></span>
         <span className="summary-text">{capitalise(label)}{rules && <span className="summary-rules">{capitalise(rules)}</span>}</span>
         <Right />
       </button>

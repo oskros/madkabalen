@@ -68,6 +68,8 @@ The full decision log is `/home/oar/madplan-handoff/redesign/DECISIONS.md`; thes
 - Amber means time only: start times, prep and over-time.
 - Selected is a deep-green fill with a check.
 - Tonal fills (`--tonal`/`--on-tonal`) mark status and confirmation: the Gemt chip, the news pill, the strip tile.
+- Settings for the whole plan (the rules entry and Fra fryseren) sit on a raised tonal card with edge, shadow and chevron, so they read apart from the dishes. A tonal fill without edge and shadow stays status-only.
+- Kale (`--kale`/`--on-kale`) marks done, and also fills the round icon badge of those plan-settings cards.
 - Category colour is a small marker (tile, dot, label) in four families, never a card fill, tint or border.
 
 **One look per control kind.**

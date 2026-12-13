@@ -13,7 +13,7 @@ const markup = () => renderToStaticMarkup(
 describe('Konfigurér madplan', () => {
   it('keeps the fields in place but unreachable while closed, so they can fold out', () => {
     const html = markup()
-    const toggle = html.match(/<button class="settings-summary rules-tonal create-plan-settings"[^>]*>/)?.[0] ?? ''
+    const toggle = html.match(/<button class="settings-summary plan-setting create-plan-settings"[^>]*>/)?.[0] ?? ''
     expect(toggle).toContain('aria-expanded="false"')
     const id = toggle.match(/aria-controls="([^"]+)"/)?.[1]
     expect(id).toBeTruthy()

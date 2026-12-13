@@ -9,7 +9,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Et forslag kan kasseres helt med Kassér forslaget, uden om Slettede madplaner.
 
 ### Ændret
-- Madplanens krav står i et lysegrønt kort.
+- Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.
+- Advarslen om en manglende ingrediens har ikke længere Ret krav.
 
 ### Ændret
 - Knapperne nederst på skærmen har lige meget luft over og under.

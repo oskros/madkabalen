@@ -812,7 +812,6 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
         <p className="hint include-miss" role="status">
           <Warning />
           <span>Ingen ret med {listText(missing, 'eller')} passer til kravene.</span>
-          {plan.id && <> <button className="link-btn small" onClick={() => sheet({ settings: plan.id! })}>Ret krav</button></>}
         </p>
       )}
       {showRetiredBanner && plan.id && (

@@ -742,12 +742,12 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .summary-rules { display: block; margin-top: 2px; color: var(--muted); font-size: var(--fs-meta); font-weight: 500; }
 .settings-summary svg { width: 16px; height: 16px; flex: none; color: var(--muted); }
 @media (hover: hover) { .settings-summary:hover { border-color: var(--check-edge); } }
-.settings-summary.rules-tonal { min-height: 56px; padding-left: 10px; border-color: color-mix(in srgb, var(--on-tonal) 28%, var(--tonal)); background: var(--tonal); }
-.rules-tonal .summary-rules, .rules-tonal .summary-text .hint { color: var(--on-tonal); }
-.settings-summary.rules-tonal > svg { color: var(--on-tonal); }
-.rules-badge { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--kale); color: var(--on-kale); }
-.settings-summary .rules-badge svg { color: inherit; }
-@media (hover: hover) { .settings-summary.rules-tonal:hover { border-color: var(--on-tonal); } }
+.settings-summary.plan-setting { min-height: 56px; padding-left: 10px; border-color: color-mix(in srgb, var(--on-tonal) 28%, var(--tonal)); background: var(--tonal); }
+.plan-setting .summary-rules, .plan-setting .summary-text .hint { color: var(--on-tonal); }
+.settings-summary.plan-setting > svg { color: var(--on-tonal); }
+.setting-badge { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--kale); color: var(--on-kale); }
+.settings-summary .setting-badge svg { color: inherit; }
+@media (hover: hover) { .settings-summary.plan-setting:hover { border-color: var(--on-tonal); } }
 @media (max-width: 759px) {
   .plan-tools { margin-top: 8px; }
   .settings-summary svg { width: 18px; height: 18px; }
