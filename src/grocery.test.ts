@@ -34,6 +34,14 @@ describe('parseLine', () => {
     expect(parseLine('1/4 tsk. salt')).toEqual({ qty: 0.25, unit: 'tsk', item: 'salt' })
     expect(parseLine('1/3 agurk')).toEqual({ qty: 1 / 3, unit: null, item: 'agurk' })
   })
+
+  it('reads the pack a recipe counts in', () => {
+    expect(parseLine('1 bakke hakket oksekød')).toEqual({ qty: 1, unit: 'bakke', item: 'hakket oksekød' })
+    expect(parseLine('2 poser spinat')).toEqual({ qty: 2, unit: 'pose', item: 'spinat' })
+    expect(parseLine('1 glas kapers')).toEqual({ qty: 1, unit: 'glas', item: 'kapers' })
+    expect(parseLine('1 flaske rødvin')).toEqual({ qty: 1, unit: 'flaske', item: 'rødvin' })
+    expect(parseLine('1 tube tomatpuré')).toEqual({ qty: 1, unit: 'tube', item: 'tomatpuré' })
+  })
 })
 
 describe('pickServingVariants', () => {
