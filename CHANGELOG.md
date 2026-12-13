@@ -13,6 +13,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Advarslen om en manglende ingrediens har ikke længere Ret krav.
 - Knapperne nederst på skærmen har lige meget luft over og under.
 - I sæson viser hele måneden på én liste; tryk på en råvare for at se dens opskrifter.
+- Ingrediensfilteret finder også sorterne: beder finder fx rødbede, og kartoffel finder nye kartofler.
 
 ### Rettet
 - Tilbehør viser sine stjerner under spiste dage.
