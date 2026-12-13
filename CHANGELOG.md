@@ -9,6 +9,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Et forslag kan kasseres helt med Kassér forslaget, uden om Slettede madplaner.
 
 ### Ændret
+- Madplanens krav står i et lysegrønt kort.
+
+### Ændret
 - Knapperne nederst på skærmen har lige meget luft over og under.
 
 ## 0.19.0 - 2026-12-12
