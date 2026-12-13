@@ -141,8 +141,8 @@ export function CreateSheet({ plans, today, household, onClose, onCreate }: {
 
       {dates.length > 0 && <DayLimits dates={dates} limitOf={limitOf} onChange={(d, l) => setTapped((t) => ({ ...t, [d]: l }))} />}
 
-      <button className="settings-summary create-plan-settings" aria-expanded={settingsOpen} aria-controls={panelId} onClick={() => setSettingsOpen((o) => !o)}>
-        <Sliders />
+      <button className="settings-summary rules-tonal create-plan-settings" aria-expanded={settingsOpen} aria-controls={panelId} onClick={() => setSettingsOpen((o) => !o)}>
+        <span className="rules-badge"><Sliders /></span>
         <span className="summary-text">Konfigurér madplan <span className="hint">{[settingsSummary(sized), limitsText(sized.limits ?? {}, dates)].filter(Boolean).join(' · ')}</span></span>
         <Down />
       </button>
