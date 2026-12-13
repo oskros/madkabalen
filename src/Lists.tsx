@@ -12,7 +12,7 @@ import {
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
 import { rangeLabel } from './dates'
 import { PageHeader } from './PageHeader'
-import { listHash, PLAN_LIST } from './route'
+import { ALL_LISTS, listHash, PLAN_LIST } from './route'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
@@ -202,8 +202,8 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           trail={!inPendingStep && <button type="button" className="icon-btn quiet" aria-label="Ret listen" title="Ret listen" onClick={() => setSheet({ edit: list })}><More /></button>}
           sub={statusSub}
         />
-      ) : view.kind === 'missing' ? (
-        <PageHeader className="lists-head" compact truncate back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }} title="Lister" />
+      ) : view.kind === 'missing' || (view.kind === 'loading' && open && open !== ALL_LISTS && open !== PLAN_LIST) ? (
+        <PageHeader className="lists-head" compact truncate back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }} title={view.kind === 'loading' ? '\u00a0' : 'Lister'} />
       ) : (
         <PageHeader
           className="lists-head"

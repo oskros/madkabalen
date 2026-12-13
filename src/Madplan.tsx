@@ -37,7 +37,7 @@ import { addDays, dayHeading, dayNo, dayOfMonth, rangeLabel, shortDate, today as
 import { useMinute } from './useRatingPrompts'
 import { defaultStart, dinnersText, firstDate, isDiscardable, isOpenPlan, isReady, lastDate, planRows } from './plans'
 import { CreateSheet } from './CreateSheet'
-import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type OverviewRow } from './planView'
+import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type PlanView, type OverviewRow } from './planView'
 import { freeDayBefore, pushHint, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
@@ -278,23 +278,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   return (
     <>
       <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
-      {(view.kind === 'plan' && view.back) || view.kind === 'missing' || stage ? (
-        <PageHeader
-          className="madplan-head"
-          compact
-          truncate
-          back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: back }}
-          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : stage ? 'Ny madplan' : 'Madplan'}
-          trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}
-        />
-      ) : (
-        <PageHeader
-          title={titled ? rangeLabel(firstDate(titled), lastDate(titled)) : 'Madplaner'}
-          className="madplan-head"
-          truncate={Boolean(titled)}
-          trail={titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />}
-        />
-      )}
+      <PlanHead view={view} param={param} stage={Boolean(stage)} titled={titled} closed={closed} saved={saved} onBack={back} />
 
       {error && <p className="error">{error}</p>}
       {guarded && <BackCloses onClose={() => setLeaveAsk(true)} />}
@@ -646,6 +630,33 @@ function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?:
       ))}
     </ul>
   )
+}
+
+export function PlanHead({ view, param, stage, titled, closed, saved, onBack }: {
+  view: PlanView
+  param: string | undefined
+  stage: boolean
+  titled: Plan | null
+  closed: boolean
+  saved: string | null | undefined
+  onBack: () => void
+}) {
+  const loading = view.kind === 'loading' && param !== OVERVIEW_PARAM
+  const trail = titled && !closed && <PlanStatus ready={isReady(titled)} just={saved === titled.id} />
+  const range = titled && rangeLabel(firstDate(titled), lastDate(titled))
+  if ((view.kind === 'plan' && view.back) || view.kind === 'missing' || stage || (loading && param !== undefined)) {
+    return (
+      <PageHeader
+        className="madplan-head"
+        compact
+        truncate
+        back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: onBack }}
+        title={range || (stage ? 'Ny madplan' : loading ? '\u00a0' : 'Madplan')}
+        trail={trail}
+      />
+    )
+  }
+  return <PageHeader title={range || (loading ? '\u00a0' : 'Madplaner')} className="madplan-head" truncate={Boolean(titled)} trail={trail} />
 }
 
 function PlanStatus({ ready, just = false }: { ready: boolean; just?: boolean }) {
