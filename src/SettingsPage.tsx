@@ -352,10 +352,10 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   )
 }
 
-function useSynced<T>(value: T) {
+function useSynced<T>(value: T, hold = false) {
   const [local, setLocal] = useState(value)
   const [seen, setSeen] = useState(value)
-  if (JSON.stringify(seen) !== JSON.stringify(value)) {
+  if (!hold && JSON.stringify(seen) !== JSON.stringify(value)) {
     setSeen(value)
     setLocal(value)
   }
@@ -365,19 +365,27 @@ function useSynced<T>(value: T) {
 type Saved = 'avoid_groups' | 'avoid' | 'allergies' | 'frozen_fish' | 'source_weights' | 'dinner_time' | 'max_minutes'
 
 function useHouseholdField<K extends Saved>(household: Household, key: K, onChange: () => void) {
-  const [value, setValue] = useSynced<Household[K]>(household[key])
+  const [saving, setSaving] = useState(0)
+  const [value, setValue] = useSynced<Household[K]>(household[key], saving > 0)
   const [failed, setFailed] = useState(false)
-  const save = async (next: Household[K]) => {
+  const queue = useRef<Promise<void>>(Promise.resolve())
+  const save = (next: Household[K]) => {
     const before = value
     setValue(next)
-    try {
-      await api.updateHousehold(household.id, { [key]: next })
-      setFailed(false)
-      onChange()
-    } catch {
-      setValue(before)
-      setFailed(true)
-    }
+    setSaving((n) => n + 1)
+    queue.current = queue.current.then(async () => {
+      try {
+        await api.updateHousehold(household.id, { [key]: next })
+        setFailed(false)
+        onChange()
+      } catch {
+        setValue(before)
+        setFailed(true)
+      } finally {
+        setSaving((n) => n - 1)
+      }
+    })
+    return queue.current
   }
   return [value, save, failed] as const
 }
