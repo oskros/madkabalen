@@ -312,6 +312,51 @@ test('every Kategori, Kost, Protein and I sæson finds recipes: the app and brow
   await expectFilterButton(page, 'Filtre')
 })
 
+test('Børn: Børnevenlig and Også måske send p_kid, show one chip and count as one filter', async ({ page, openApp, shot }) => {
+  const KID_TOTAL = { yes: 2, maybe: 3 } as const
+  const sent: (string | null)[] = []
+  await page.route('**/rest/v1/rpc/browse_recipes*', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>
+    const kid = (body.p_kid as keyof typeof KID_TOTAL | undefined) ?? null
+    sent.push(kid)
+    if (!kid) return route.continue()
+    const { p_kid: _, ...rest } = body
+    const rows = (await (await route.fetch({ postData: JSON.stringify({ ...rest, p_offset: 0 }) })).json()) as Record<string, unknown>[]
+    const n = Number(body.p_offset ?? 0) > 0 ? 0 : KID_TOTAL[kid]
+    route.fulfill({ json: rows.slice(0, n).map((r) => ({ ...r, total: KID_TOTAL[kid] })) })
+  })
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await results(page)
+  expect(sent.every((k) => k === null), 'no p_kid until the filter is on').toBe(true)
+
+  const kids = (await openFilters(page)).getByRole('group', { name: 'Børn' })
+  await expect(kids.getByRole('button', { name: 'Også måske' })).toHaveCount(0)
+  await kids.getByRole('button', { name: 'Børnevenlig' }).click()
+  await expect(kids.getByRole('button', { name: 'Børnevenlig' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(kids.getByRole('button', { name: 'Også måske' })).toHaveAttribute('aria-pressed', 'false')
+  expect(await applyFilters(page)).toBe(KID_TOTAL.yes)
+  expect((await results(page)).total).toBe(KID_TOTAL.yes)
+  expect(sent).toContain('yes')
+  const chips = page.getByRole('list', { name: 'Valgte filtre' })
+  await expect(chips.getByRole('button', { name: 'Fjern Børnevenlig', exact: true })).toBeVisible()
+  await expectFilterButton(page, 'Filtre, 1 valgt')
+
+  await (await openFilters(page)).getByRole('group', { name: 'Børn' }).getByRole('button', { name: 'Også måske' }).click()
+  await shot('børnevenlig og måske')
+  expect(await applyFilters(page)).toBe(KID_TOTAL.maybe)
+  expect(sent).toContain('maybe')
+  await expect(chips.getByRole('button', { name: 'Fjern Børnevenlig + måske' })).toBeVisible()
+  await expectFilterButton(page, 'Filtre, 1 valgt')
+
+  const before = sent.length
+  await chips.getByRole('button', { name: 'Fjern Børnevenlig + måske' }).click()
+  await results(page)
+  expect(sent.length).toBeGreaterThan(before)
+  expect(sent.slice(before).every((k) => k === null), 'removing the chip drops p_kid').toBe(true)
+  await expectFilterButton(page, 'Filtre')
+})
+
 test('in the sheet nothing applies until "Vis N opskrifter" is pressed', async ({ page, openApp }) => {
   test.skip(filterColumn(page), 'the desktop filter column applies at once')
   await openApp()

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, toggleKid, toggleKidMaybe, withoutFilter, type Filters } from './exploreFilters'
 import { MEAL_TYPES } from '../supabase/functions/chat/apptools'
 import { CATEGORY_LABEL, categoryOf } from './category'
 import { dish } from './testFixtures'
@@ -96,6 +96,40 @@ describe('pescetarian and protein filters', () => {
 
   it('are cleared by a reset', () => {
     expect(resetFilters(fishy, '')).toEqual(initialFilters(''))
+  })
+})
+
+describe('kid filter', () => {
+  const none = initialFilters('')
+
+  it('turns on as Børnevenlig, widens to maybe, and turns off from either level', () => {
+    const yes = toggleKid(none)
+    expect(yes.kid).toBe('yes')
+    expect(toggleKidMaybe(yes).kid).toBe('maybe')
+    expect(toggleKidMaybe(toggleKidMaybe(yes)).kid).toBe('yes')
+    expect(toggleKid(yes).kid).toBeUndefined()
+    expect(toggleKid(toggleKidMaybe(yes)).kid).toBeUndefined()
+  })
+
+  it('leaves maybe alone while the filter is off', () => {
+    expect(toggleKidMaybe(none)).toBe(none)
+  })
+
+  it('shows one chip naming the level, which removes the filter', () => {
+    expect(activeFilters(toggleKid(none), '')).toEqual([{ key: 'kid', label: 'Børnevenlig' }])
+    expect(activeFilters({ ...none, kid: 'maybe' }, '')).toEqual([{ key: 'kid', label: 'Børnevenlig + måske' }])
+    expect(withoutFilter({ ...none, kid: 'maybe' }, 'kid', '').kid).toBeUndefined()
+  })
+
+  it('is sent only when set and kept across a category change', () => {
+    expect(toQuery(none, '')).not.toHaveProperty('kid')
+    expect(toQuery({ ...none, kid: 'maybe' }, '')).toMatchObject({ kid: 'maybe' })
+    expect(setMealType({ ...none, kid: 'yes' }, 'dessert').kid).toBe('yes')
+  })
+
+  it('is cleared by a reset and by a shelf\'s Se alle', () => {
+    expect(resetFilters({ ...none, kid: 'maybe' }, '')).toEqual(none)
+    expect(shelfFilters({ ...none, kid: 'yes' }, 'quick', '').kid).toBeUndefined()
   })
 })
 
