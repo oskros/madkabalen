@@ -386,8 +386,8 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
 }
 .draft-why { padding: 2px 0; color: var(--danger); font-size: var(--fs-meta); font-weight: 650; text-align: left; }
 @media (max-width: 759px) {
-  html:has(.action-strip) { --strip-room: 92px; scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 66px + var(--strip-room) + 12px); }
-  html:has(.action-strip.stacked) { --strip-room: 140px; }
+  html:has(.action-strip) { --strip-room: 81px; scroll-padding-bottom: calc(env(safe-area-inset-bottom) + 66px + var(--strip-room) + 12px); }
+  html:has(.action-strip.stacked) { --strip-room: 129px; }
   .app:has(.action-strip) { padding-bottom: calc(env(safe-area-inset-bottom) + 66px + var(--strip-room) + 28px); }
 }
 @media (min-width: 760px) {
