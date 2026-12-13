@@ -8,6 +8,11 @@ import { count } from './text'
 /** A ready plan ("Klar") is stored with status 'locked'. */
 export const isReady = (p: Pick<Plan, 'status'>) => p.status === 'locked'
 
+/** A proposal never saved can be discarded for good; once saved, even while being edited again, it goes to the trash. */
+export const isDiscardable = (p: Pick<Plan, 'status' | 'savedOnce'>) => p.status === 'draft' && !p.savedOnce
+
+export const markSaved = <P extends Pick<Plan, 'status' | 'savedOnce'>>(p: P): P & { savedOnce: boolean } => ({ ...p, savedOnce: Boolean(p.savedOnce) || isReady(p) })
+
 export const firstDate = (p: Plan) => p.dinners[0]?.date ?? ''
 export const lastDate = (p: Plan) => p.dinners[p.dinners.length - 1]?.date ?? ''
 

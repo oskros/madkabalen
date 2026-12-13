@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
-import { isPickable, chunkRows, contextFor, dateStrip, defaultStart, draftDinners, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
+import { isDiscardable, markSaved, isPickable, chunkRows, contextFor, dateStrip, defaultStart, draftDinners, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { dinner, plan as planOf } from './testFixtures'
 
@@ -157,5 +157,21 @@ describe('past plan line', () => {
     p.dinners[0].main!.rating = 4
     expect(ratedSoFar(p, '2026-11-22', false)).toEqual({ rated: 1, total: 1 })
     expect(ratedSoFar(p, '2026-11-22', true)).toEqual({ rated: 1, total: 2 })
+  })
+})
+
+describe('isDiscardable', () => {
+  it('lets only a draft that was never saved be discarded', () => {
+    expect(isDiscardable({ status: 'draft', savedOnce: false })).toBe(true)
+    expect(isDiscardable({ status: 'draft' })).toBe(true)
+    expect(isDiscardable({ status: 'draft', savedOnce: true })).toBe(false)
+    expect(isDiscardable({ status: 'locked', savedOnce: true })).toBe(false)
+  })
+
+  it('keeps a plan saved once it has been locked, also when it is edited again', () => {
+    const saved = markSaved({ status: 'locked' as const, savedOnce: false })
+    expect(saved.savedOnce).toBe(true)
+    expect(isDiscardable(markSaved({ ...saved, status: 'draft' as const }))).toBe(false)
+    expect(markSaved({ status: 'draft' as const }).savedOnce).toBe(false)
   })
 })

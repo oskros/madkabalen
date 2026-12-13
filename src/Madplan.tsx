@@ -35,7 +35,7 @@ import { planPendingCount, type ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, dayOfMonth, rangeLabel, shortDate, today as todayIn, weekdayNo } from './dates'
 import { useMinute } from './useRatingPrompts'
-import { defaultStart, dinnersText, firstDate, isOpenPlan, isReady, lastDate, planRows } from './plans'
+import { defaultStart, dinnersText, firstDate, isDiscardable, isOpenPlan, isReady, lastDate, planRows } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type OverviewRow } from './planView'
 import { freeDayBefore, pushHint, reorderMoves } from './adjust'
@@ -921,7 +921,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
       )}
       {draft && plan.id && (
         <div className="plan-delete">
-          {editing ? (
+          {!isDiscardable(plan) ? (
             <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet madplanen</button>
           ) : (
             <button className="link-btn with-icon danger" onClick={() => onSheet({ discard: plan.id! })} disabled={busy}><Trash />Kassér forslaget</button>

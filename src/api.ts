@@ -23,7 +23,8 @@ export type Household = { id: string; name: string; servings: number; adults: nu
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the ingredient keys of the meat and fish the household takes from its own freezer for this plan. */
-export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; dinners: Dinner[]; freezer?: string[] }
+/** `savedOnce`: the plan has been saved at least once, so it goes to the trash instead of being discarded. */
+export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; dinners: Dinner[]; freezer?: string[]; savedOnce?: boolean }
 export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
@@ -124,7 +125,7 @@ function withDefaults(saved: SavedSettings | null | undefined, dates: string[] =
 }
 
 type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean }
-type PlanRow = { id: string; status: PlanStatus; settings: SavedSettings | null; freezer: string[] | null }
+type PlanRow = { id: string; status: PlanStatus; settings: SavedSettings | null; freezer: string[] | null; saved_once: boolean }
 
 async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<Plan[]> {
   const cards = await recipeCards([...new Set(rowIds(dinnerRows))])
@@ -136,6 +137,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
         status: p.status,
         settings: withDefaults(p.settings, rows.map((s) => s.date)),
         freezer: p.freezer ?? [],
+        savedOnce: p.saved_once,
         dinners: rows.map((s) => ({
           day: dayNo(s.date),
           date: s.date,
@@ -153,7 +155,7 @@ const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked'
 async function plansById(ids: string[]): Promise<Plan[]> {
   if (!ids.length) return []
   const [plans, dinners] = await Promise.all([
-    supabase.from('plans').select('id, status, settings, freezer').in('id', ids),
+    supabase.from('plans').select('id, status, settings, freezer, saved_once').in('id', ids),
     supabase.from('plan_slots').select(DINNER_COLUMNS).in('plan_id', ids).order('date'),
   ])
   return plansFrom(check(plans) as PlanRow[], check(dinners) as DinnerRow[])
