@@ -122,7 +122,7 @@ test('B6 B8 settings are remembered, time limits and includes are not, and a mis
   await waitForDinners(page, [today])
   const miss = page.getByRole('status').filter({ hasText: /^Ingen ret med .+ passer til kravene\./ })
   await expect(miss.locator('> span')).toHaveText(new RegExp(`^Ingen ret med ${rare} passer til kravene\\.$`, 'i'))
-  await expect(miss.getByRole('button', { name: 'Ret krav' })).toBeVisible()
+  await expect(miss.getByRole('button')).toHaveCount(0)
   await shot('ingrediens mangler')
 
   const again = await openCreate(page)

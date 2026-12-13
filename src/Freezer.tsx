@@ -12,8 +12,8 @@ export function useFreezable(plan: Plan, household: Household) {
 
 export function FreezerLine({ chosen, onOpen }: { chosen: Freezable[]; onOpen: () => void }) {
   return (
-    <button className="settings-summary freezer-line" onClick={onOpen}>
-      <Drumstick />
+    <button className="settings-summary plan-setting freezer-line" onClick={onOpen}>
+      <span className="setting-badge"><Drumstick /></span>
       <span className="summary-text">
         {chosen.length ? <>Fra fryseren: <span className="hint">{listText(chosen.map((m) => m.name))}</span></> : 'Intet fra fryseren'}
       </span>
