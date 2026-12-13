@@ -42,6 +42,12 @@ describe('parseLine', () => {
     expect(parseLine('1 flaske rødvin')).toEqual({ qty: 1, unit: 'flaske', item: 'rødvin' })
     expect(parseLine('1 tube tomatpuré')).toEqual({ qty: 1, unit: 'tube', item: 'tomatpuré' })
   })
+
+  it('reads a pinch however the recipe spells it', () => {
+    expect(parseLine('1 knsp. salt')).toEqual({ qty: 1, unit: 'knivspids', item: 'salt' })
+    expect(parseLine('1 knsp cayennepeber')).toEqual({ qty: 1, unit: 'knivspids', item: 'cayennepeber' })
+    expect(parseLine('2 knivspidser tørret ingefær')).toEqual({ qty: 2, unit: 'knivspids', item: 'tørret ingefær' })
+  })
 })
 
 describe('pickServingVariants', () => {
