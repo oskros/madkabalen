@@ -612,3 +612,40 @@ test('C20 leaving an edit: unchanged goes back saved; changed asks Gem ændringe
   await reopen()
   expect(await dishesByDate(page)).toEqual(saved)
 })
+
+test('B14b Kassér forslaget deletes an unsaved draft for good; an edited saved plan keeps Slet madplanen', async ({ page, openApp, shot }) => {
+  const today = await noonToday(page)
+  await openApp()
+  const discards: unknown[] = []
+  const trashes: unknown[] = []
+  await page.route('**/rest/v1/rpc/discard_draft', (route) => {
+    discards.push(route.request().postDataJSON())
+    return route.fulfill({ status: 204 })
+  })
+  await page.route('**/rest/v1/rpc/trash_plan', (route) => {
+    trashes.push(route.request().postDataJSON())
+    return route.continue()
+  })
+  await createPlan(page, { dates: [today, addDays(today, 1)] })
+  await expect(page.getByRole('button', { name: 'Slet madplanen' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Kassér forslaget' }).click()
+  const confirm = page.getByRole('dialog', { name: 'Kassér forslaget?' })
+  await expect(confirm).toContainText('Forslaget slettes helt.')
+  await shot('kasser forslaget')
+  await confirm.getByRole('button', { name: 'Kassér', exact: true }).click()
+  await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Forslaget er kasseret.' })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: 'Madplanen er slettet.' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Slettede madplaner' })).toHaveCount(0)
+  await shot('forslaget er kasseret')
+  expect(discards).toEqual([{ p_plan: expect.any(String) }])
+  expect(trashes).toEqual([])
+
+  await wipe()
+  await reloadPlans(page)
+  await savedPlan(page, [today, addDays(today, 1)])
+  await startEdit(page)
+  await expect(page.getByRole('button', { name: 'Kassér forslaget' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Slet madplanen' })).toBeVisible()
+  await shot('redigeret madplan med slet')
+})

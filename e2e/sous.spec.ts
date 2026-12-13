@@ -180,8 +180,8 @@ test('Sous swaps a dinner in the draft plan and Fortryd puts it back, then the c
   await closeSous(page)
   await expect(dish).toHaveText(before)
 
-  await page.getByRole('button', { name: 'Slet madplanen' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Slet madplanen' }).click()
+  await page.getByRole('button', { name: 'Kassér forslaget' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Kassér', exact: true }).click()
   await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
   await page.reload()
   await expect(page.locator('nav.tabs')).toBeVisible()

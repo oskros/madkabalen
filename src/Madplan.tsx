@@ -52,7 +52,7 @@ import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
 import './madplan.css'
 
-type SheetState = null | { settings: string } | { delete: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number }
+type SheetState = null | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { condiment: number; recipe: Recipe } | { move: number } | { rate: number }
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
@@ -176,6 +176,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   }
   const [saved, showSaved, hideSaved] = useTimedValue<string>(8000)
   const [deleted, showDeleted, hideDeleted] = useTimedValue<string>(8000)
+  const [discarded, showDiscarded] = useTimedValue<true>()
   const [trashTick, setTrashTick] = useState(0)
   const listsTrash = view.kind === 'overview' || view.kind === 'empty'
   const trash = useLoaded<api.TrashedPlan[]>(() => (listsTrash ? api.trashedPlans() : null), [listsTrash, version, trashTick], [])
@@ -446,6 +447,24 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           </ConfirmSheet>
         )
       })()}
+      {sheet && 'discard' in sheet && (() => {
+        const plan = plans.find((p) => p.id === sheet.discard)
+        if (!plan) return null
+        return (
+          <ConfirmSheet onClose={() => setSheet(null)} title="Kassér forslaget?" action="Kassér" onConfirm={() => {
+            setSheet(null)
+            if (param === plan.id) location.replace(OVERVIEW_HASH)
+            state.discard(plan.id!).then((ok) => {
+              if (!ok) return
+              hideSaved()
+              hideDeleted()
+              showDiscarded(true)
+            })
+          }}>
+            <p className="confirm-text">Forslaget slettes helt.</p>
+          </ConfirmSheet>
+        )
+      })()}
       {sheet && 'rate' in sheet && (() => {
         const dinner = find(sheet.rate)?.dinner
         if (!dinner?.main) return null
@@ -541,6 +560,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         )
       })()}
       {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
+      {discarded && !refusal && !deleted && <div className="toast plan-note" role="status"><span>Forslaget er kasseret.</span></div>}
       {deleted && !refusal && <Toast className="plan-deleted" text="Madplanen er slettet." onAction={() => restore(deleted)} />}
       {picking !== null && (() => {
         const { day, part } = picking
@@ -901,7 +921,11 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
       )}
       {draft && plan.id && (
         <div className="plan-delete">
-          <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet madplanen</button>
+          {editing ? (
+            <button className="link-btn with-icon danger" onClick={() => onSheet({ delete: plan.id! })} disabled={busy}><Trash />Slet madplanen</button>
+          ) : (
+            <button className="link-btn with-icon danger" onClick={() => onSheet({ discard: plan.id! })} disabled={busy}><Trash />Kassér forslaget</button>
+          )}
         </div>
       )}
       {draft && plan.id && (

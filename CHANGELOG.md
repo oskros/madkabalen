@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Opskrifter kan filtreres på børnevenlige retter under Filtre, Børn.
+- Et forslag kan kasseres helt med Kassér forslaget, uden om Slettede madplaner.
 
 ### Ændret
 - Knapperne nederst på skærmen har lige meget luft over og under.
