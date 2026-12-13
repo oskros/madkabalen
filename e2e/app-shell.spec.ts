@@ -147,6 +147,52 @@ test('tapping the open tab on a plan or a settings page goes to the overview', a
   await shot('settings overview by tab')
 })
 
+test('reload on a plan keeps the plan header while the plans load', async ({ page, openApp, shot }) => {
+  await openApp()
+  await tab(page, 'Madplan').click()
+  const back = toOverview(page)
+  const create = page.getByRole('button', { name: /^Ny madplan/ }).first()
+  await expect(back.or(create).first()).toBeVisible({ timeout: 15_000 })
+  if (!(await back.isVisible())) {
+    await create.click()
+    const sheet = createSheet(page)
+    await sheet.getByRole('button', { name: 'Lav madplan' }).click()
+    await expect(sheet).toBeHidden()
+  }
+  await expect(back).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator('.making')).toHaveCount(0, { timeout: 60_000 })
+  const title = page.locator('.madplan-head .page-title')
+  await expect(title).toHaveText(/^\d+\./)
+  const range = await title.textContent()
+  const hash = new URL(page.url()).hash
+  expect(hash).toMatch(/^#madplan\/[\w-]+$/)
+  expect(hash).not.toBe('#madplan/planer')
+
+  await page.addInitScript(() => {
+    const seen: string[] = []
+    Object.assign(window, { __titles: seen })
+    new MutationObserver(() => {
+      const t = document.querySelector('.madplan-head .page-title')?.textContent
+      if (t != null && seen[seen.length - 1] !== t) seen.push(t)
+    }).observe(document, { childList: true, subtree: true, characterData: true })
+  })
+  let release = () => {}
+  const held = new Promise<void>((done) => { release = done })
+  await page.route('**/rest/v1/plan_slots*', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.reload()
+  await expect(back).toBeVisible()
+  await expect(title).not.toHaveText(range!)
+  await shot('plan reloading')
+  release()
+  await expect(title).toHaveText(range!, { timeout: 30_000 })
+  const titles = await page.evaluate(() => (window as unknown as { __titles: string[] }).__titles)
+  expect(titles).not.toContain('Madplaner')
+  expect(new URL(page.url()).hash).toBe(hash)
+})
+
 test('reload keeps the open page', async ({ page, openApp, shot }) => {
   await openApp()
   await openList(page, 'Indkøb')
