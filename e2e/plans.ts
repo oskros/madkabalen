@@ -1,4 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
+import type { Pairing } from '../supabase/functions/_shared/pairing'
 import { expect } from './fixtures'
 
 const WEEKDAYS = ['søn', 'man', 'tir', 'ons', 'tor', 'fre', 'lør']
@@ -53,6 +54,7 @@ export type RecipeSeen = {
   main_protein?: string | null
   pre_prep_minutes?: number | null
   hidden?: boolean
+  pairing?: Pairing | null
 }
 
 /**

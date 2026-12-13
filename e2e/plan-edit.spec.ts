@@ -1,6 +1,7 @@
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
+import { sideSuits } from '../supabase/functions/_shared/pairing'
 import { settingsSection } from './recipeFlow'
 import { addDays, cardOn, removeSides, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
 
@@ -273,11 +274,20 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
+  const sides = () => [...seen.values()].filter((r) => r.pairing?.role === 'side' && r.is_vegetarian)
+  const takesSide = (name: string) => sides().some((s) => sideSuits(seen.get(name) ?? {}, s))
   await cardOn(page, today).locator('button.dish').click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Byt ret', exact: true }).click()
-  await settled(page)
-  await expect.poll(() => dishName(page, today)).not.toBe(main)
+  let drawn = main
+  for (let tries = 0; tries < 5; tries++) {
+    await page.getByRole('dialog').getByRole('button', { name: 'Byt ret', exact: true }).click()
+    await settled(page)
+    await expect.poll(() => dishName(page, today)).not.toBe(drawn)
+    drawn = await dishName(page, today)
+    if (takesSide(drawn)) break
+    observe('new main no side goes with', [{ main: drawn, pairing: seen.get(drawn)?.pairing }])
+  }
   const after = (await readCards(page))[0]
+  expect(takesSide(after.dish!), `${after.dish} is a main some vegetarian side goes with`).toBe(true)
   expect(after.side, `${after.dish} gets a side picked for it`).toBeTruthy()
   expect(seen.get(after.side!)?.is_vegetarian, `side ${after.side} to the new main is vegetarian`).toBe(true)
   await shot('ny ret med nyt tilbehoer')
