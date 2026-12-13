@@ -29,7 +29,8 @@ const UNITS: Record<string, string> = {
   stk: 'stk', 'stk.': 'stk', spsk: 'spsk', 'spsk.': 'spsk', tsk: 'tsk', 'tsk.': 'tsk',
   fed: 'fed', bundt: 'bundt', bdt: 'bundt', 'bdt.': 'bundt', dåse: 'dåse', dåser: 'dåse', ds: 'dåse', 'ds.': 'dåse',
   pakke: 'pakke', pakker: 'pakke', pk: 'pakke', 'pk.': 'pakke', håndfuld: 'håndfuld', håndfulde: 'håndfuld',
-  skive: 'skive', skiver: 'skive', stilk: 'stilk', stilke: 'stilk', knivspids: 'knivspids', nip: 'nip',
+  skive: 'skive', skiver: 'skive', stilk: 'stilk', stilke: 'stilk', knivspids: 'knivspids', knivspidser: 'knivspids',
+  knsp: 'knivspids', nip: 'nip',
   potte: 'potte', potter: 'potte', bakke: 'bakke', bakker: 'bakke', pose: 'pose', poser: 'pose', glas: 'glas',
   flaske: 'flaske', flasker: 'flaske', tube: 'tube', tuber: 'tube',
 }

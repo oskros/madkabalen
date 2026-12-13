@@ -18,6 +18,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanens overskrift blinker ikke længere Madplaner ved opdatering.
 - Hurtige ændringer i Indstillinger, fx flere opskriftskilder efter hinanden, bliver alle gemt.
 - Indkøbslisten viser bakke, pose, glas, flaske og tube efter mængden, fx 1 bakke hakket oksekød.
+- Indkøbslisten viser knivspids efter mængden, fx 1 knivspids salt.
 
 ## 0.19.0 - 2026-12-12
 
