@@ -16,6 +16,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Rettet
 - Tilbehør viser sine stjerner under spiste dage.
 - Madplanens overskrift blinker ikke længere Madplaner ved opdatering.
+- Indkøbslisten viser bakke, pose, glas, flaske og tube efter mængden, fx 1 bakke hakket oksekød.
 
 ## 0.19.0 - 2026-12-12
 
