@@ -55,6 +55,32 @@ These protect other households' data and the shared budget. A change that touche
 
 Rules the planner and Sous both apply live once in `supabase/functions/_shared`; `docs/shared-logic.md` lists where each rule lives and what guards it.
 
+## Design: principles from the redesign
+
+The full decision log is `/home/oar/madplan-handoff/redesign/DECISIONS.md`; these are the rules it settled on. Screenshots in light and dark go to the owner before a visual change ships.
+
+**Card table.** White cards on a cool neutral page are the things you act on: dishes, lists, recipes, settings entries. Deep green is the frame: the bar, ink and the selected state. Beet is spent only on the one primary action per screen, the current tab and badge counts.
+
+**Flat means static.** A surface in the page colour, with no edge and no shadow, is never tappable, in both themes. Anything tappable is a card, a button, a chip or a link. A tint does not make a control.
+
+**One colour, one job.**
+- Links and focus rings are green, destructive is rust, and disabled is neutral grey with a dashed edge, never faded opacity.
+- Amber means time only: start times, prep and over-time.
+- Selected is a deep-green fill with a check.
+- Tonal fills (`--tonal`/`--on-tonal`) mark status and confirmation: the Gemt chip, the news pill, the strip tile.
+- Category colour is a small marker (tile, dot, label) in four families, never a card fill, tint or border.
+
+**One look per control kind.**
+- The primary is filled beet. A secondary is an outlined pill (Byt, Byt alle), and a tertiary is a quiet link button.
+- A dashed outline marks a draft or an empty slot (Forslag, an empty evening), never an action.
+- Fields and field buttons are 48 px, and touch targets are at least 44 px.
+
+**Actions stay at the bottom.** A screen's bottom actions sit in the action strip, and sheets keep theirs in the footer. The one exception is Ret vare's Gem in the top bar, so it stays above the keyboard.
+
+**Calm over decoration.** The owner judged the louder rounds worse than live. When unsure, keep live's pattern, cut what tells the user nothing, and take a pattern from an existing app, never its look. Image-free; Sous keeps its own gold identity.
+
+**Contrast is the floor, not the review.** `contrast.test.ts` holds text at 4.5:1, UI parts at 3:1, and cards stepping off the page (dark at least 1.4:1). Dark mode climbs an elevation ladder: page, card, raised, popover.
+
 ## Styling: components own their look
 
 A shared component (`PageHeader`, `BellButton`, `Sheet`, `AddRow`, `Stars`, `.btn`, `.icon-btn`, `.chip`) is styled only in its own stylesheet, which the component imports and no other module does. A page may place one (margin, flex, grid placement, order) but never paint or size it, or reach inside it. A new look is a prop or modifier class on the component. The primitives (`.btn`, `.icon-btn`, `.chip`, `.link-btn`, `.seg`) live in `primitives.css`, with their modifiers (`.btn.primary/.small/.tiny/.large/.ghost/.danger/.danger-fill`, `.icon-btn.quiet/.small/.tiny/.on-color`, `.chip.small/.tinted`, `.link-btn.small/.with-icon/.danger`). `Sheet` takes `size`, `pop`/`popWidth`/`popBare` and a sticky `footer`; `StarRating` takes `size` and `showEffect`; `IngredientSearch` takes `inline`. No `:root` or doubled-class bumps, no `!important` outside reduced motion, no `:has()` that keys on another page's markup.
