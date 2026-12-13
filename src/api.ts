@@ -526,6 +526,8 @@ export type BrowseQuery = {
   vegan?: boolean
   pescetarian?: boolean
   protein?: Protein
+  /** 'maybe' keeps recipes labelled kid-friendly or maybe kid-friendly. */
+  kid?: 'yes' | 'maybe'
   dish?: string
   sort?: 'suggested' | 'name' | 'time' | 'rating'
   household?: boolean
@@ -554,6 +556,7 @@ async function browseOnce(q: BrowseQuery, offset: number, limit: number): Promis
       ...(q.season ? { p_season: true } : {}),
       ...(q.pescetarian ? { p_pescetarian: true } : {}),
       ...(q.protein ? { p_protein: q.protein } : {}),
+      ...(q.kid ? { p_kid: q.kid } : {}),
     }),
   ) as (Recipe & { total: number })[]
   return { recipes: rows, total: rows[0]?.total ?? 0 }

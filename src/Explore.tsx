@@ -3,7 +3,7 @@ import './explore.css'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toggleKid, toggleKidMaybe, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { ChefHat, Close, Loader, Search, Sliders } from './icons'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
@@ -239,6 +239,13 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             )}
           </div>
         )}
+        <div className="field">
+          <span className="field-label">Børn</span>
+          <div className="dish-filter" role="group" aria-label="Børn">
+            <Chip className="small" on={Boolean(f.kid)} onClick={() => update(toggleKid)}>Børnevenlig</Chip>
+            {f.kid && <Chip className="small" on={f.kid === 'maybe'} onClick={() => update(toggleKidMaybe)}>Også måske</Chip>}
+          </div>
+        </div>
         <div className="field">
           <span className="field-label">Mere</span>
           <div className={inColumn ? 'pill-grid' : 'pill-row'}>

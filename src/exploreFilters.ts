@@ -16,10 +16,11 @@ export type Filters = {
   maxMinutes: number | null
   season?: boolean
   protein?: Protein
+  kid?: BrowseQuery['kid']
   sort: NonNullable<BrowseQuery['sort']>
 }
 
-export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' | 'protein' | `i-${string}`
+export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' | 'protein' | 'kid' | `i-${string}`
 
 export type ActiveFilter = { key: FilterKey; label: string }
 
@@ -30,6 +31,8 @@ export const MEAL_LABEL: Record<string, string> = {
 }
 export const DIET_LABEL = { vegetar: 'Vegetar', vegansk: 'Vegansk', pescetar: 'Pescetar' } as const
 export const PROTEIN_LABEL: Record<Protein, string> = { fish: CATEGORY_LABEL.fish, poultry: CATEGORY_LABEL.poultry, pork: CATEGORY_LABEL.pork, red_meat: CATEGORY_LABEL.meat, plant: 'Bælgfrugter og tofu' }
+
+export const KID_LABEL = { yes: 'Børnevenlig', maybe: 'Børnevenlig + måske' } as const
 
 export function initialFilters(defaultType: string): Filters {
   return { mealType: defaultType, ingredients: [], diet: '', source: '', maxMinutes: null, sort: 'suggested' }
@@ -49,6 +52,7 @@ export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
     ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),
     ...(f.maxMinutes ? [{ key: 'time' as const, label: `Højst ${f.maxMinutes} min` }] : []),
     ...(f.season ? [{ key: 'season' as const, label: 'I sæson' }] : []),
+    ...(f.kid ? [{ key: 'kid' as const, label: KID_LABEL[f.kid] }] : []),
   ]
 }
 
@@ -62,6 +66,7 @@ export function withoutFilter(f: Filters, key: FilterKey, defaultType: string): 
     case 'time': return { ...f, maxMinutes: null }
     case 'season': return { ...f, season: undefined }
     case 'protein': return { ...f, protein: undefined }
+    case 'kid': return { ...f, kid: undefined }
   }
   return f
 }
@@ -145,5 +150,10 @@ export function toQuery(f: Filters, text: string, household = false): BrowseQuer
     ...(f.diet === 'pescetar' ? { pescetarian: true } : {}),
     ...(f.protein ? { protein: f.protein } : {}),
     ...(f.season ? { season: true } : {}),
+    ...(f.kid ? { kid: f.kid } : {}),
   }
 }
+
+export const toggleKid = (f: Filters): Filters => ({ ...f, kid: f.kid ? undefined : 'yes' })
+
+export const toggleKidMaybe = (f: Filters): Filters => (f.kid ? { ...f, kid: f.kid === 'maybe' ? 'yes' : 'maybe' } : f)
