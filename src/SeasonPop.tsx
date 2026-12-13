@@ -4,9 +4,10 @@ import * as api from './api'
 import { Close, Down, Loader } from './icons'
 import { useLoaded } from './useLoaded'
 import { FAILED_MESSAGE } from './errors'
-import { Segmented } from './Controls'
 import { Sheet } from './Sheet'
-import { seasonEntry, seasonGroups, type SeasonEntry, type SeasonKind } from './seasonGroups'
+import { seasonKinds } from './seasonGroups'
+import { showInExplore } from './exploreLink'
+import { capitalise } from './text'
 
 const MONTH = new Intl.DateTimeFormat('da-DK', { month: 'long' })
 
@@ -30,23 +31,11 @@ export function loadInSeason(day = new Date().toDateString()) {
   return inSeason.data
 }
 
-function Kinds({ kinds }: { kinds: SeasonKind[] }) {
-  return kinds.map((k) => (
-    <section key={k.kind} className="season-kind">
-      <h3>{k.kind}</h3>
-      <EntryGrid entries={k.entries} />
-    </section>
-  ))
-}
-
-function EntryGrid({ entries }: { entries: SeasonEntry[] }) {
+function Chips({ names, onPick }: { names: string[]; onPick: (name: string) => void }) {
   return (
-    <ul className="season-grid">
-      {entries.map((e) => (
-        <li key={e.name}>
-          {e.name}
-          {e.varieties.length > 0 && <span className="season-varieties"> · {e.varieties.join(', ')}</span>}
-        </li>
+    <ul className="season-chips">
+      {names.map((n) => (
+        <li key={n}><button type="button" className="chip small" onClick={() => onPick(n)}>{capitalise(n)}</button></li>
       ))}
     </ul>
   )
@@ -54,15 +43,13 @@ function EntryGrid({ entries }: { entries: SeasonEntry[] }) {
 
 type Loaded = InSeason | null | 'failed'
 
-export function SeasonView({ data, pick, onPick, onClose, headRef }: {
+export function SeasonView({ data, onPick, onClose, headRef }: {
   data: Loaded
-  pick: number
-  onPick: (pick: number) => void
+  onPick: (name: string) => void
   onClose: () => void
   headRef?: Ref<HTMLHeadingElement>
 }) {
   const loaded = data !== null && data !== 'failed' ? data : null
-  const groups = loaded && seasonGroups(loaded.items)
   return (
     <>
       <div className="season-head">
@@ -70,20 +57,25 @@ export function SeasonView({ data, pick, onPick, onClose, headRef }: {
           <h2 ref={headRef} tabIndex={-1}>{seasonHeading(loaded?.month || new Date().getMonth() + 1)}</h2>
           <button type="button" className="icon-btn" aria-label="Luk" onClick={onClose}><Close /></button>
         </div>
-        {groups && groups.length > 1 && (
-          <Segmented label="Sæson" value={pick} onChange={onPick} options={groups.map((g, i) => ({ value: i, label: g.title }))} />
-        )}
       </div>
       {data === null && <p className="season-wait"><Loader /></p>}
       {data === 'failed' && <p className="hint">{FAILED_MESSAGE}</p>}
-      {groups ? <Kinds kinds={(groups[pick] ?? groups[0]).kinds} /> : loaded && <EntryGrid entries={loaded.items.map(seasonEntry)} />}
+      {loaded && seasonKinds(loaded.items).map((k) => (
+        <section key={k.kind} className="season-kind">
+          <h3>{k.kind}</h3>
+          {k.fresh.length > 0 && <Chips names={k.fresh} onPick={onPick} />}
+          {k.stored.length > 0 && <>
+            <p className="season-sub">Fra lager</p>
+            <Chips names={k.stored} onPick={onPick} />
+          </>}
+        </section>
+      ))}
     </>
   )
 }
 
-function SeasonSheet({ onClose }: { onClose: () => void }) {
+function SeasonSheet({ onClose, onPick }: { onClose: () => void; onPick: (name: string) => void }) {
   const data = useLoaded<Loaded>(() => loadInSeason(), [], null, () => 'failed')
-  const [pick, setPick] = useState(0)
   const head = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     head.current?.focus({ preventScroll: true })
@@ -91,13 +83,13 @@ function SeasonSheet({ onClose }: { onClose: () => void }) {
   const month = data !== null && data !== 'failed' ? data.month : 0
   return (
     <Sheet onClose={onClose} label={seasonHeading(month || new Date().getMonth() + 1)} className="season-sheet" closeX={false}>
-      <SeasonView data={data} pick={pick} onPick={setPick} onClose={onClose} headRef={head} />
+      <SeasonView data={data} onPick={onPick} onClose={onClose} headRef={head} />
     </Sheet>
   )
 }
 
-/** A tappable bit of text that opens the list of everything in season this month. */
-export function SeasonPop({ text, className = '' }: { text: string; className?: string }) {
+/** A tappable bit of text that opens the list of everything in season this month; picking one shows its recipes. */
+export function SeasonPop({ text, className = '', onIngredient = showInExplore }: { text: string; className?: string; onIngredient?: (name: string) => void }) {
   const cut = text.lastIndexOf(' ') + 1
   const [lead, end] = [text.slice(0, cut), text.slice(cut)]
   const [open, setOpen] = useState(false)
@@ -106,6 +98,10 @@ export function SeasonPop({ text, className = '' }: { text: string; className?: 
     setOpen(false)
     button.current?.focus({ preventScroll: true })
   }, [])
+  const pick = (name: string) => {
+    setOpen(false)
+    onIngredient(name)
+  }
 
   return (
     <>
@@ -120,7 +116,7 @@ export function SeasonPop({ text, className = '' }: { text: string; className?: 
         <span className="season-btn-text"><span className="season-btn-lead">{lead}</span>{end}</span>
         <Down />
       </button>
-      {open && createPortal(<SeasonSheet onClose={close} />, document.body)}
+      {open && createPortal(<SeasonSheet onClose={close} onPick={pick} />, document.body)}
     </>
   )
 }

@@ -20,6 +20,7 @@ import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 import { useRail } from './media'
+import { clearPendingIngredient, pendingIngredient } from './exploreLink'
 
 const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).map(([value, label]) => ({ value, label }))]
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
@@ -70,7 +71,11 @@ async function retries(query: string, household: boolean): Promise<string[]> {
 export function Explore({ household, pick }: { household: Household; pick?: { label: string; note?: string; part?: 'main' | 'side'; rules?: Pick<Filters, 'diet' | 'maxMinutes'>; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
   const defaultType = ''
-  const [applied, setApplied] = useState<Filters>(() => (pick ? { ...initialFilters(defaultType), mealType: pick.part ?? 'main', ...pick.rules } : initialFilters(defaultType)))
+  const [applied, setApplied] = useState<Filters>(() => {
+    if (pick) return { ...initialFilters(defaultType), mealType: pick.part ?? 'main', ...pick.rules }
+    const ingredient = pendingIngredient()
+    return { ...initialFilters(defaultType), ingredients: ingredient ? [ingredient] : [] }
+  })
   const [draft, setDraft] = useState<Filters | null>(null)
   const [draftDiet, setDraftDiet] = useState(true)
   const [draftCount, setDraftCount] = useState<{ key: string; total: number | null } | null>(null)
@@ -98,6 +103,10 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   useEffect(() => {
     api.recipeSources().then(setSources).catch(() => {})
   }, [])
+
+  useEffect(() => {
+    if (!pick) clearPendingIngredient()
+  }, [pick])
 
   const q: BrowseQuery = toQuery(applied, query, diet && byDiet)
   const key = JSON.stringify(q)
@@ -178,10 +187,17 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   }, [retryQuery, retryHousehold])
   const retryShown = tries && tries.query === retryQuery ? tries.words : []
 
-  const seeAll = (shelf: Shelf['key']) => {
-    setApplied((f) => shelfFilters(f, shelf, defaultType))
+  const toTop = () => {
     window.scrollTo({ top: 0 })
     document.body.scrollTo({ top: 0 })
+  }
+  const seeAll = (shelf: Shelf['key']) => {
+    setApplied((f) => shelfFilters(f, shelf, defaultType))
+    toTop()
+  }
+  const showIngredient = (name: string) => {
+    setApplied((f) => ({ ...f, ingredients: [name] }))
+    toTop()
   }
 
   const fields = (f: Filters, update: (fn: (f: Filters) => Filters) => void, inColumn: boolean, dietOn: boolean, onDiet: (on: boolean) => void) => {
@@ -322,7 +338,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
 
           {sheet}
 
-          {browsing && <Shelves household={household} onOpen={setOpen} onAll={seeAll} later={Boolean(pick)} />}
+          {browsing && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} />}
 
           {error && <p className="error">{error}</p>}
           {notice && <p className="hint diet-notice">{notice}</p>}

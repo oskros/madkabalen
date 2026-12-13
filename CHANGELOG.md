@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.
 - Advarslen om en manglende ingrediens har ikke længere Ret krav.
 - Knapperne nederst på skærmen har lige meget luft over og under.
+- I sæson viser hele måneden på én liste; tryk på en råvare for at se dens opskrifter.
 
 ### Rettet
 - Tilbehør viser sine stjerner under spiste dage.

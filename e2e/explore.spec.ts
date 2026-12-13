@@ -75,6 +75,30 @@ test('I sæson: every dish carries produce in season, the note names the top one
   observe('season shelf sheets', opened)
 })
 
+test('I sæson sheet: every item is a chip by kind, and a chip shows its recipes', async ({ page, openApp, shot }) => {
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const season = shelf(page, 'I sæson')
+  await expect(season).toBeVisible({ timeout: 20_000 })
+  await season.locator('.season-btn').click()
+  const sheet = page.getByRole('dialog', { name: /^I sæson i / })
+  await expect(sheet.locator('.season-chips button').first()).toBeVisible()
+  await expect(sheet.getByRole('button', { name: /Høstet nu|Fra lager/ })).toHaveCount(0)
+  await shot('sæson-ark')
+  const chips = await sheet.locator('.season-chips button').allTextContents()
+  observe('season chips', chips)
+  expect(new Set(chips).size, 'each item once').toBe(chips.length)
+
+  const name = chips[0]
+  await sheet.getByRole('button', { name, exact: true }).click()
+  await expect(sheet).toHaveCount(0)
+  await expect(page.getByRole('button', { name: `Fjern ${name}` })).toBeVisible()
+  const found = await results(page)
+  observe('season chip results', [{ name, ...found }])
+  expect(found.total, `${name} has recipes`).toBeGreaterThan(0)
+  await shot(`sæson-valgt ${name}`)
+})
+
 test('Jeres favoritter: only with three or more mains rated 4 or more', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')

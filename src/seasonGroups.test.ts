@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { listedNames, listedUnder, seasonGroups } from './seasonGroups'
+import { listedNames, listedUnder, seasonKinds } from './seasonGroups'
 
-describe('seasonGroups', () => {
-  it('puts harvested produce first, then stored crops, each by kind in Danish order', () => {
-    expect(seasonGroups([
+describe('seasonKinds', () => {
+  it('sorts each kind in Danish order, harvested and stored crops side by side', () => {
+    expect(seasonKinds([
       { name: 'æble', fresh: false, category: 'fruit' },
       { name: 'torsk', fresh: true, category: 'fish' },
       { name: 'rødkål', fresh: false, category: 'vegetable' },
@@ -17,63 +17,37 @@ describe('seasonGroups', () => {
       { name: 'kastanje', fresh: true, category: 'nut' },
       { name: 'trompethat', fresh: true, category: null },
     ])).toEqual([
-      {
-        title: 'Høstet nu',
-        count: 10,
-        kinds: [
-          { kind: 'Grønt', entries: [{ name: 'grønkål', varieties: [] }, { name: 'hestebønner', varieties: [] }] },
-          { kind: 'Frugt', entries: [{ name: 'aronia', varieties: [] }, { name: 'åkande', varieties: [] }] },
-          { kind: 'Nødder', entries: [{ name: 'kastanje', varieties: [] }] },
-          { kind: 'Fisk og skaldyr', entries: [{ name: 'torsk', varieties: [] }, { name: 'østers', varieties: [] }] },
-          { kind: 'Kød og vildt', entries: [{ name: 'fasan', varieties: [] }] },
-          { kind: 'Andet', entries: [{ name: 'trompethat', varieties: [] }, { name: 'ærter', varieties: [] }] },
-        ],
-      },
-      {
-        title: 'Fra lager',
-        count: 2,
-        kinds: [
-          { kind: 'Grønt', entries: [{ name: 'rødkål', varieties: [] }] },
-          { kind: 'Frugt', entries: [{ name: 'æble', varieties: [] }] },
-        ],
-      },
+      { kind: 'Grønt', fresh: ['grønkål', 'hestebønner'], stored: ['rødkål'] },
+      { kind: 'Frugt', fresh: ['aronia', 'åkande'], stored: ['æble'] },
+      { kind: 'Nødder', fresh: ['kastanje'], stored: [] },
+      { kind: 'Fisk og skaldyr', fresh: ['torsk', 'østers'], stored: [] },
+      { kind: 'Kød og vildt', fresh: ['fasan'], stored: [] },
+      { kind: 'Andet', fresh: ['trompethat', 'ærter'], stored: [] },
     ])
   })
 
-  it('shows each produce once with its varieties under it, counting what is shown', () => {
-    const groups = seasonGroups([
-      { name: 'æble', fresh: false, category: 'fruit', varieties: ['grønt', 'madæble', 'rødt'], members: ['grønt æble', 'madæble', 'rødt æble', 'æble'] },
-      { name: 'kartoffel', fresh: false, category: 'vegetable', varieties: ['blå', 'vildmose'], members: ['blå kartoffel', 'vildmosekartoffel'] },
-      { name: 'beder', fresh: true, category: 'vegetable', varieties: ['rød'], members: ['beder', 'rødbede'] },
-    ])
-    expect(groups).toEqual([
-      { title: 'Høstet nu', count: 1, kinds: [{ kind: 'Grønt', entries: [{ name: 'beder', varieties: ['rød'] }] }] },
-      {
-        title: 'Fra lager',
-        count: 2,
-        kinds: [
-          { kind: 'Grønt', entries: [{ name: 'kartoffel', varieties: ['blå', 'vildmose'] }] },
-          { kind: 'Frugt', entries: [{ name: 'æble', varieties: ['grønt', 'madæble', 'rødt'] }] },
-        ],
-      },
+  it('shows each produce once under its own name', () => {
+    expect(seasonKinds([
+      { name: 'æble', fresh: false, category: 'fruit', members: ['grønt æble', 'madæble', 'rødt æble', 'æble'] },
+      { name: 'kartoffel', fresh: false, category: 'vegetable', members: ['blå kartoffel', 'vildmosekartoffel'] },
+      { name: 'beder', fresh: true, category: 'vegetable', members: ['beder', 'rødbede'] },
+    ])).toEqual([
+      { kind: 'Grønt', fresh: ['beder'], stored: ['kartoffel'] },
+      { kind: 'Frugt', fresh: [], stored: ['æble'] },
     ])
   })
 
-  it('leaves out a group with nothing in it', () => {
-    expect(seasonGroups([{ name: 'grønkål', fresh: true, category: 'vegetable' }])?.map((g) => g.title)).toEqual(['Høstet nu'])
-  })
-
-  it('gives up on grouping when the database sends names only', () => {
-    expect(seasonGroups([{ name: 'grønkål' }, { name: 'rødkål' }])).toBeNull()
-    expect(seasonGroups([])).toBeNull()
+  it('counts rows without fresh as harvested and leaves out empty kinds', () => {
+    expect(seasonKinds([{ name: 'grønkål' }])).toEqual([{ kind: 'Andet', fresh: ['grønkål'], stored: [] }])
+    expect(seasonKinds([])).toEqual([])
   })
 })
 
 describe('listedUnder', () => {
   const items = [
-    { name: 'æble', fresh: false, category: 'fruit', varieties: ['grønt'], members: ['grønt æble', 'æble'] },
-    { name: 'kartoffel', fresh: false, category: 'vegetable', varieties: ['blå'], members: ['blå kartoffel'] },
-    { name: 'grønkål', fresh: true, category: 'vegetable', varieties: [], members: ['grønkål'] },
+    { name: 'æble', fresh: false, category: 'fruit', members: ['grønt æble', 'æble'] },
+    { name: 'kartoffel', fresh: false, category: 'vegetable', members: ['blå kartoffel'] },
+    { name: 'grønkål', fresh: true, category: 'vegetable', members: ['grønkål'] },
   ]
 
   it('names a variety by its produce and drops umbrella names the list leaves out', () => {

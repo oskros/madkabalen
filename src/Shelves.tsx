@@ -8,7 +8,7 @@ import type { Recipe } from './types'
 import { reducedMotion } from './media'
 import { useLoaded } from './useLoaded'
 
-function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) => void; onAll?: () => void }) {
+function ShelfRow({ shelf, onOpen, onAll, onIngredient }: { shelf: Shelf; onOpen: (r: Recipe) => void; onAll?: () => void; onIngredient?: (name: string) => void }) {
   const id = useId()
   const row = useRef<HTMLUListElement>(null)
   const [edge, setEdge] = useState({ start: true, end: false })
@@ -32,7 +32,7 @@ function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) 
       <div className="shelf-head">
         <h2 id={id} className="shelf-title">{shelf.title}</h2>
         {shelf.note && (shelf.key === 'season'
-          ? <SeasonPop className="shelf-note season" text={shelf.note} />
+          ? <SeasonPop className="shelf-note season" text={shelf.note} onIngredient={onIngredient} />
           : <span className="shelf-note">{shelf.note}</span>)}
         <span className="shelf-tools">
           {onAll && <button className="link-btn shelf-all" onClick={onAll}>Se alle</button>}
@@ -53,10 +53,11 @@ function ShelfRow({ shelf, onOpen, onAll }: { shelf: Shelf; onOpen: (r: Recipe) 
 }
 
 /** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. */
-export function Shelves({ household, onOpen, onAll, later = false }: {
+export function Shelves({ household, onOpen, onAll, onIngredient, later = false }: {
   household: Household
   onOpen: (r: Recipe) => void
   onAll?: (key: Shelf['key']) => void
+  onIngredient?: (name: string) => void
   later?: boolean
 }) {
   const shelves = useLoaded<Shelf[] | null>(() => loadShelves(household), [household], null, () => [])
@@ -76,7 +77,7 @@ export function Shelves({ household, onOpen, onAll, later = false }: {
   if (shelves.length === 0) return null
   return (
     <div className="shelves">
-      {shelves.map((s) => <ShelfRow key={s.key} shelf={later && s.key === 'quick' ? { ...s, title: 'Hurtigt' } : s} onOpen={onOpen} onAll={onAll && (() => onAll(s.key))} />)}
+      {shelves.map((s) => <ShelfRow key={s.key} shelf={later && s.key === 'quick' ? { ...s, title: 'Hurtigt' } : s} onOpen={onOpen} onAll={onAll && (() => onAll(s.key))} onIngredient={onIngredient} />)}
       <h2 className="shelf-title all-title">Alle opskrifter</h2>
     </div>
   )
