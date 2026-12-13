@@ -767,21 +767,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
       </button>
       <Collapse open={pastOpen}>
         <ol id="past-days-list" className="past-list">
-          {past.rows.map(({ date, dinner: d }) => { const stars = d.main?.rating ?? null; return (
-            <li key={date} data-day={d.day} data-date={date} className={`past-day${flash === d.day ? ' flash' : ''}`}>
-              <CategoryTile cat={d.main ? categoryOf(d.main) : 'other'} />
-              <span className="past-day-text">
-                <span className="past-day-when">{dayHeading(date)}</span>
-                {d.main ? (
-                  <button className="past-dish" onClick={() => onSheet({ day: d.day, tab: 'main' })}>{displayName(d.main.name)}</button>
-                ) : <span className="empty-day">Ingen ret</span>}
-                {d.side && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'side' })}>+ {displayName(d.side.name)}</button>}
-              </span>
-              {needsRating(d)
-                ? <button className="btn tiny rate-btn" onClick={() => onSheet({ rate: d.day })}>Bedøm</button>
-                : stars != null && <StarsShown value={stars} />}
-            </li>
-          )})}
+          {past.rows.map(({ date, dinner }) => <PastDay key={date} date={date} dinner={dinner} flash={flash === dinner.day} onSheet={onSheet} />)}
         </ol>
       </Collapse>
     </section>
@@ -1118,6 +1104,26 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
 }
 
 const WEEKDAYS_FULL = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag', 'søndag']
+
+export function PastDay({ date, dinner: d, flash, onSheet }: { date: string; dinner: Dinner; flash: boolean; onSheet: (s: SheetState) => void }) {
+  const rate = needsRating(d)
+  const stars = (r: Recipe | null) => !rate && r?.rating != null && <StarsShown value={r.rating} />
+  return (
+    <li data-day={d.day} data-date={date} className={`past-day${flash ? ' flash' : ''}`}>
+      <CategoryTile cat={d.main ? categoryOf(d.main) : 'other'} />
+      <span className="past-day-text">
+        <span className="past-day-when">{dayHeading(date)}</span>
+        {d.main ? (
+          <button className="past-dish" onClick={() => onSheet({ day: d.day, tab: 'main' })}>{displayName(d.main.name)}</button>
+        ) : <span className="empty-day">Ingen ret</span>}
+        {stars(d.main)}
+        {d.side && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'side' })}>+ {displayName(d.side.name)}</button>}
+        {stars(d.side)}
+      </span>
+      {rate && <button className="btn tiny rate-btn" onClick={() => onSheet({ rate: d.day })}>Bedøm</button>}
+    </li>
+  )
+}
 
 function DayLead({ date, when = null }: { date: string; when?: string | null }) {
   return (

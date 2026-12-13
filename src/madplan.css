@@ -53,7 +53,10 @@
 .past-rate { display: block; font-size: var(--fs-meta); }
 .past-list { list-style: none; margin: 0; padding: 0 14px 8px; }
 .past-day { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
-.past-day-text { flex: 1; min-width: 0; display: grid; }
+.past-day-text { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+.past-day-text > * { grid-column: 1; }
+.past-day-text > .past-day-when { grid-column: 1 / -1; }
+.past-day-text > .stars-shown { grid-column: 2; }
 .past-day-when { font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--e0-ink); }
 .past-dish, .past-side { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; hyphens: auto; overflow-wrap: break-word; }
 .past-dish { font-weight: var(--fw-head); }

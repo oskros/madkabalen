@@ -15,6 +15,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Knapperne nederst på skærmen har lige meget luft over og under.
 
+### Rettet
+- Tilbehør viser sine stjerner under spiste dage.
+
 ## 0.19.0 - 2026-12-12
 
 Madkabalen har fået et roligere udseende, Redigér madplanen kan fortrydes, Ret vare er kortere, og Sous finder flere retter.
