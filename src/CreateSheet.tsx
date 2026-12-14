@@ -106,7 +106,6 @@ export function CreateSheet({ plans, today, eaten = false, household, onClose, o
       <button className="btn" onClick={onClose}>Annuller</button>
       <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Lav madplan</button>
     </>}>
-      <p className="hint">Vælg aftener.</p>
       <DateStrip
         label="Dage i madplanen"
         today={today}
