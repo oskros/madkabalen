@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { currentPlan, overviewRows, planView, shoppingNotes } from './planView'
 import type { ListItem } from './shoppingLists'
-import { dinner, plan as planOf } from './testFixtures'
+import { dinner, dish, plan as planOf } from './testFixtures'
 
 const plan = (id: string | null, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)
 
@@ -98,6 +98,20 @@ describe('overview details', () => {
   it('shows a dinner without a dish as empty', () => {
     const empty = { ...next, dinners: next.dinners.map((s, i) => (i === 0 ? { ...s, main: null } : s)) }
     expect(overviewRows([empty], new Set(), today)[0].days[0]).toMatchObject({ dish: null, cat: 'other' })
+  })
+  it('names the side and shows ratings once the whole dinner is rated', () => {
+    const eaten = planOf('eaten', [
+      dinner('2026-11-30', 'Lasagne', { main: dish('Lasagne', { rating: 4 }), side: dish('Grøn salat', { rating: 3 }) }),
+      dinner('2026-12-01', 'Suppe', { main: dish('Suppe', { rating: 5 }), side: dish('Brød') }),
+      dinner('2026-12-02', 'Tacos', { main: dish('Tacos', { rating: 2 }) }),
+      dinner('2026-12-03', 'Gryde'),
+    ])
+    expect(overviewRows([eaten], new Set(), today)[0].days.map((d) => [d.dish, d.dishRating, d.side, d.sideRating])).toEqual([
+      ['Lasagne', 4, 'Grøn salat', 3],
+      ['Suppe', null, 'Brød', null],
+      ['Tacos', 2, null, null],
+      ['Gryde', null, null, null],
+    ])
   })
   it('leaves the draft status to the Forslag chip', () => {
     expect(overviewRows([next], new Set(), today)[0].notes).toEqual([])
