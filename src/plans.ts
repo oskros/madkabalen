@@ -47,9 +47,9 @@ export function skippedByOther(plans: Plan[], plan: Plan, date: string): boolean
   return !dinnerOn(plans, date) && isSkipped(plans.filter((p) => p.id !== plan.id), date)
 }
 
-/** A new plan starts on the first day from today that has no dinner and no plan skipped. */
-export function defaultStart(plans: Plan[], today: string): string {
-  let date = today
+/** A new plan starts on the first day that has no dinner and no plan skipped: from today, or from tomorrow once tonight is eaten. */
+export function defaultStart(plans: Plan[], today: string, eaten = false): string {
+  let date = eaten ? addDays(today, 1) : today
   while (dinnerOn(plans, date) || isSkipped(plans, date)) date = addDays(date, 1)
   return date
 }
@@ -132,8 +132,8 @@ export const STRIP_WEEKS = 2
 export const MAX_DAYS = 28
 
 /** The days a new plan can use: from today until four weeks after the last planned dinner, shown two weeks past the default start, then a week at a time. */
-export function stripRange(plans: Plan[], today: string, extra: number) {
-  const start = defaultStart(plans, today)
+export function stripRange(plans: Plan[], today: string, extra: number, eaten = false) {
+  const start = defaultStart(plans, today, eaten)
   const max = daysBetween(today, afterLastDinner(plans, today)) + MAX_DAYS
   const shown = Math.min(max, daysBetween(today, start) + 7 * STRIP_WEEKS + extra)
   return { start, shown, max }

@@ -58,15 +58,16 @@ function useUnfold(panelRef: RefObject<HTMLDivElement | null>, open: boolean) {
   }, [open])
 }
 
-export function CreateSheet({ plans, today, household, onClose, onCreate }: {
+export function CreateSheet({ plans, today, eaten = false, household, onClose, onCreate }: {
   plans: Plan[]
   today: string
+  eaten?: boolean
   household: Household
   onClose: () => void
   onCreate: (dates: string[], settings: PlanSettings, replace: string[]) => void
 }) {
   const [extra, setExtra] = useState(0)
-  const { start, shown, max } = stripRange(plans, today, extra)
+  const { start, shown, max } = stripRange(plans, today, extra, eaten)
   const [picked, setPicked] = useState<Set<string>>(() => new Set([start]))
   const [replace, setReplace] = useState<Set<string>>(new Set())
   const [asking, setAsking] = useState<DateChoice | null>(null)
