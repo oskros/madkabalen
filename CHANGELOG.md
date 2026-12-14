@@ -18,6 +18,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nye allergier eller fravalg bytter straks basisvarer på kommende aftener.
 - Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.
 - Advarslen om en manglende ingrediens har ikke længere Ret krav.
+- Butikskæde vælges fra en liste.
 - Knapperne nederst på skærmen har lige meget luft over og under.
 - I sæson viser hele måneden på én liste; tryk på en råvare for at se dens opskrifter.
 - Ingrediensfilteret finder også sorterne: beder finder fx rødbede, og kartoffel finder nye kartofler.

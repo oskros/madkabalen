@@ -30,8 +30,21 @@ export type World = { signedIn: boolean; session: typeof SESSION; tables: Record
 const HOUSEHOLD = {
   id: 'h-visual', name: 'Familien Visuel', servings: 4, adults: 2, child_ages: [6, 9], avoid_groups: [], avoid: ['koriander'], allergies: [],
   source_weights: {}, invite_code: 'KAB123', invite_expires_at: LATER, llm_enabled: true, frozen_fish: false, dinner_time: '17:30:00',
-  max_minutes: 45, store_order: null,
+  max_minutes: 45, store_order: null, store_chain: null,
 }
+
+const chain = (id: string, name: string, sort: number, store_order: string[]): Row => ({ id, name, sort, store_order })
+
+const STORE_CHAINS: Row[] = [
+  chain('netto', 'Netto', 1, ['produce', 'meat', 'bread', 'pantry', 'chilled', 'frozen', 'household', 'drinks']),
+  chain('rema', 'Rema 1000', 2, ['produce', 'bread', 'meat', 'chilled', 'pantry', 'frozen', 'drinks', 'household']),
+  chain('lidl', 'Lidl', 3, ['produce', 'bread', 'meat', 'chilled', 'pantry', 'frozen', 'household', 'drinks']),
+  chain('fotex', 'Føtex', 4, ['produce', 'bread', 'meat', 'chilled', 'pantry', 'frozen', 'drinks', 'household']),
+  chain('bilka', 'Bilka', 5, ['bread', 'produce', 'pantry', 'meat', 'chilled', 'frozen', 'drinks', 'household']),
+  chain('superbrugsen', 'SuperBrugsen', 6, ['produce', 'bread', 'meat', 'pantry', 'chilled', 'frozen', 'drinks', 'household']),
+  chain('kvickly', 'Kvickly', 7, ['produce', 'bread', 'chilled', 'meat', 'frozen', 'drinks', 'pantry', 'household']),
+  chain('meny', 'Meny', 8, ['produce', 'meat', 'chilled', 'bread', 'frozen', 'pantry', 'drinks', 'household']),
+]
 
 const recipe = (id: string, name: string, over: Row = {}): Row => ({
   id, name, source_url: `https://www.valdemarsro.dk/${id}/`, active_minutes: 25, passive_minutes: null, tags: [], dish_type: [],
@@ -224,6 +237,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     push_subscriptions: [],
     shop_facts: [],
     staple_cuisines: STAPLE_CUISINES,
+    store_chains: STORE_CHAINS,
   }
   const rpc: Record<string, Rpc> = {
     household_people: [

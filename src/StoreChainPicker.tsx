@@ -1,12 +1,15 @@
 import { useState } from 'react'
 import * as api from './api'
 import type { Household, StoreChain } from './api'
-import { Chip, SaveError } from './Controls'
+import { SaveError } from './Controls'
 import { ConfirmSheet } from './Sheet'
 import { chainChoice, isOwnOrder, sameOrder } from './storeChains'
 import type { StoreOrder } from './shoppingLists'
 
 type Written = { store_chain: string | null; store_order: StoreOrder }
+
+const NONE = ''
+const UNSET = '-'
 
 export function StoreChainPicker({ household, chains, label, none, noneIsChoice = false, shown, onSaved, onChange }: {
   household: Household; chains: StoreChain[]; label: string; none: string; noneIsChoice?: boolean; shown?: StoreOrder
@@ -21,6 +24,7 @@ export function StoreChainPicker({ household, chains, label, none, noneIsChoice 
   const { store_chain: chainId, store_order: saved } = written ?? household
   const order = shown ?? saved
   const current = chains.find((c) => c.id === chainId)
+  const value = current ? current.id : (noneIsChoice || unknown) && chainId === null ? NONE : UNSET
 
   const save = async (chain: StoreChain | null) => {
     const choice = chainChoice(chain)
@@ -46,10 +50,12 @@ export function StoreChainPicker({ household, chains, label, none, noneIsChoice 
 
   return (
     <>
-      <div className="segmented" role="group" aria-label={label}>
-        {chains.map((c) => <Chip key={c.id} type="button" on={current?.id === c.id} onClick={() => pick(c)}>{c.name}</Chip>)}
-        <Chip type="button" on={(noneIsChoice || unknown) && chainId === null} onClick={() => pick(null)}>{none}</Chip>
-      </div>
+      <select className={`text-input chain-select${value === UNSET ? ' unset' : ''}`} aria-label={label} value={value}
+        onChange={(e) => pick(e.target.value === NONE ? null : chains.find((c) => c.id === e.target.value) ?? null)}>
+        {value === UNSET && <option value={UNSET} disabled hidden>Vælg kæde</option>}
+        {chains.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        <option value={NONE}>{none}</option>
+      </select>
       {failed && <SaveError />}
       {asking !== undefined && (
         <ConfirmSheet title="Erstat egen rækkefølge?" action="Erstat" onClose={() => setAsking(undefined)} onConfirm={() => {
