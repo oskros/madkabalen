@@ -8,7 +8,7 @@ import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.
 import { APP_TOOLS, appTools, hiddenLoader, pairedWith, type Db, type Extra } from './apptools.ts'
 import { inSidePool } from '../_shared/pairing.ts'
 import { pickSauce, sauceKit } from '../_shared/sauces.ts'
-import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES } from '../_shared/planning.ts'
+import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, suggestable } from '../_shared/planning.ts'
 import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
@@ -278,7 +278,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       })
       if (error) throw error
       const hidden = await hiddenIds()
-      const pool = shuffle((data ?? []) as Row[]).filter((r) => !hidden.has(r.id)).slice(0, 40)
+      const pool = shuffle((data ?? []) as Row[]).filter((r) => !hidden.has(r.id) && suggestable(r)).slice(0, 40)
       const { data: blocked, error: blockedError } = await db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: avoid.length ? avoid : null })
       if (blockedError) throw blockedError
       const out = new Set((blocked ?? []) as string[])

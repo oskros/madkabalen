@@ -80,7 +80,7 @@ export function hostOf(url: string | null | undefined): string | null {
 export type RecipeRow = {
   id: string; name: string; source_url: string | null; active_minutes: number | null; passive_minutes?: number | null
   proteins: string[] | null; heroes?: string[] | null; is_vegetarian: boolean | null; is_vegan: boolean | null; is_pescetarian?: boolean | null
-  main_protein?: string | null; pairing?: Pairing | null
+  main_protein?: string | null; pairing?: Pairing | null; amounts_missing?: boolean | null
 }
 
 export function toDish(r: RecipeRow): Dish {

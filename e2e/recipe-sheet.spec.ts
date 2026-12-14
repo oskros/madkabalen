@@ -40,6 +40,33 @@ test('sheet shows photo, meta line, ingredients and method', async ({ page, open
   await shot('fremgangsmåde')
 })
 
+test('a recipe lacking amounts says so above its ingredients, others do not', async ({ page, openApp, shot }) => {
+  await page.route('**/rest/v1/rpc/browse_recipes*', async (route) => {
+    const rows = (await (await route.fetch()).json()) as Record<string, unknown>[]
+    await route.fulfill({ json: rows.map((r) => ({ ...r, amounts_missing: r.name === 'Chili con carne' })) })
+  })
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  await search(page, 'Chili con carne')
+  await openRecipe(page, recipeCard(grid(page), 'Chili con carne'))
+  const note = sheet(page).getByText('Opskriften mangler mængder.')
+  await expect(note).toBeVisible()
+  const ingredients = sheet(page).locator('section.ing')
+  expect(await note.evaluate((el) => Boolean(el.closest('section.ing'))), 'note sits with the ingredients').toBe(true)
+  const n = (await note.boundingBox())!
+  const h = (await ingredients.getByRole('heading', { name: 'Ingredienser' }).boundingBox())!
+  const t = (await ingredients.locator('table').boundingBox())!
+  expect(n.y, 'under the heading').toBeGreaterThanOrEqual(h.y + h.height - 2)
+  expect(n.y + n.height, 'above the lines').toBeLessThanOrEqual(t.y + 2)
+  await shot('mangler mængder')
+  await closeSheet(page)
+
+  await search(page, OVERNIGHT)
+  await openRecipe(page, recipeCard(grid(page), OVERNIGHT))
+  await expect(sheet(page).getByRole('heading', { name: 'Ingredienser' })).toBeVisible()
+  await expect(sheet(page).getByText('Opskriften mangler mængder.')).toHaveCount(0)
+})
+
 test('pre-prep: "Natten over" heads the banner, first in the method', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
