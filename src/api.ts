@@ -14,7 +14,7 @@ import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
 import { currentConversation, isPlanChange, isProposal, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
-import { candidateArgs, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
+import { CANDIDATE_LIMITS, candidateArgs, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
 
 export type { Budget }
 export { isPlanChange, isProposal }
@@ -136,6 +136,9 @@ type PlanRow = { id: string; status: PlanStatus; settings: SavedSettings | null;
 
 const kits = new Map<string, Promise<StapleKit>>()
 supabase.auth.onAuthStateChange(() => kits.clear())
+
+/** Forgets the staples as judged by the household's old rules. */
+export const clearStapleKits = () => kits.clear()
 
 /** Every staple with the household's rules and these avoided ingredients applied, and the cuisines' rankings. */
 export function stapleKit(avoid: string[] = []): Promise<StapleKit> {
@@ -307,6 +310,20 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
   return againOnTimeout(async () => check(await supabase.rpc('plan_candidates', candidateArgs(q))) as Recipe[])
 }
 
+/** The side recipes the mains' sources suggest that the pool does not hold yet. */
+const missingTipSides = (mains: Recipe[], sides: Recipe[]) => {
+  const have = new Set(sides.map((r) => r.id))
+  return [...new Set(mains.flatMap((m) => (m.pairing?.served_with ?? []).flatMap((t) => t.sides ?? [])))].filter((id) => !have.has(id))
+}
+
+/** The pools with every side recipe these mains' sources suggest added, as far as the household's filters let them through. */
+export async function withTipSides(pools: Pools, mains: Recipe[], settings: Pick<PlanSettings, 'avoid'>, month: number): Promise<Pools> {
+  const ids = missingTipSides(mains, pools.sides)
+  if (!ids.length) return pools
+  const found = await candidates({ avoid: settings.avoid, month, mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, ids, limit: CANDIDATE_LIMITS.rows })
+  return found.length ? { ...pools, sides: [...pools.sides, ...found] } : pools
+}
+
 /** Every main any evening may take. */
 export async function loadPools(settings: PlanSettings, exclude: string[], month: number): Promise<Pools> {
   const { avoid, include, days, vegDays, veganDays, pescDays } = settings
@@ -328,11 +345,12 @@ export async function loadPools(settings: PlanSettings, exclude: string[], month
     ...include.map((name) => candidates({ ...base, maxMinutes, ...allDiet, require: name, limit: POOL_LIMITS.includeMains })),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[i], sides: sidePools.include?.[name]?.sides ?? [] }]))
-  return { mains, veg, vegan, pesc, sides: sidePools.sides, staples: sidePools.staples, include: byIngredient }
+  const pools = { mains, veg, vegan, pesc, sides: sidePools.sides, staples: sidePools.staples, include: byIngredient }
+  return withTipSides(pools, [...mains, ...veg, ...vegan, ...pesc, ...required.flat()], settings, month)
 }
 
 /** Only the sides, for adding or swapping one side: the mains pools stay empty. */
-export async function loadSidePools(settings: PlanSettings, exclude: string[], month: number): Promise<Pools> {
+export async function loadSidePools(settings: PlanSettings, exclude: string[], month: number, mains: Recipe[] = []): Promise<Pools> {
   const { avoid, include } = settings
   const sides = { avoid, exclude, month, mealType: 'side' as const, maxMinutes: SIDE_MAX_MINUTES }
   const [kit, sidePool, ...required] = await Promise.all([
@@ -341,7 +359,7 @@ export async function loadSidePools(settings: PlanSettings, exclude: string[], m
     ...include.map((name) => candidates({ ...sides, require: name, limit: POOL_LIMITS.includeSides })),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: [], sides: required[i] }]))
-  return { mains: [], veg: [], vegan: [], pesc: [], sides: sidePool, staples: kit, include: byIngredient }
+  return withTipSides({ mains: [], veg: [], vegan: [], pesc: [], sides: sidePool, staples: kit, include: byIngredient }, mains, settings, month)
 }
 
 export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes, month: seasonMonth([today()]) })

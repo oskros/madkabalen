@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { boot, dialog } from './harness'
@@ -68,11 +68,11 @@ function withStaples(w: World) {
 
 const card = (page: Page, date: string) => page.locator(`li.day[data-date="${date}"]`)
 
-async function shot(page: Page, name: string, dark: boolean) {
+async function shot(page: Page, name: string, dark: boolean, element?: Locator) {
   if (!SHOTS) return
   mkdirSync(SHOTS, { recursive: true })
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-  await page.screenshot({ path: join(SHOTS, `${name}-${dark ? 'dark' : 'light'}.png`), animations: 'disabled', caret: 'hide' })
+  await (element ?? page).screenshot({ path: join(SHOTS, `${name}-${dark ? 'dark' : 'light'}.png`), animations: 'disabled', caret: 'hide' })
 }
 
 test.use({ viewport: { width: 412, height: 915 } })
@@ -85,7 +85,9 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await expect(card(page, '2026-12-15').locator('.included-sides')).toHaveText('Med agurkesalat')
   await expect(card(page, '2026-12-15').locator('.staple-line')).toHaveText('+ jasminris')
   await expect(card(page, '2026-12-16').locator('.staple-line')).toHaveText('+ groft brød')
+  await expect(card(page, '2026-12-15').locator('.add-side')).toHaveCount(0)
   await shot(page, 'plan', dark)
+  await shot(page, 'card', dark, card(page, '2026-12-14'))
 
   await card(page, '2026-12-15').locator('.staple-line').click()
   const sheet = dialog(page)
@@ -107,6 +109,29 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await dialog(page).getByRole('button', { name: 'Fjern' }).click()
   await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveCount(0)
   await expect(card(page, '2026-12-14').locator('.side')).toContainText('Agurkesalat med dild')
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('an evening with only a staple offers + Tilbehør when the plan has sides every day', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const everyDay = (w: World) => {
+    withStaples(w)
+    const plan = w.tables.plans.find((p) => p.id === 'p-uge51')!
+    plan.settings = { ...(plan.settings as Row), sides: 'always' }
+  }
+  const { unknown, errors, settled } = await boot(page, { tweak: everyDay, hash: '#madplan/p-uge51' }, false)
+  const evening = card(page, '2026-12-15')
+  await expect(evening.locator('.staple-line')).toHaveText('+ jasminris')
+  const add = evening.getByRole('button', { name: 'Tilbehør', exact: true })
+  await expect(add).toBeVisible()
+  await shot(page, 'card-everyday', dark, evening)
+  await add.click()
+  await expect(evening.locator('.side')).toBeVisible()
+  await expect(evening.locator('.staple-line')).toHaveText('+ jasminris')
+  await expect(add).toHaveCount(0)
   await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])

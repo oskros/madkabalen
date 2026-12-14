@@ -5,7 +5,7 @@ import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
 import { covered, gaps, musts, mustTier, needsSide, sideSuits, type PairingDim } from '../supabase/functions/_shared/pairing'
-import { fallbackStaple, hasSideTip, nextStaple, sidePreference, sourceStaple, withStaple, type Staple } from '../supabase/functions/_shared/staples'
+import { canServe, fallbackStaple, hasSideTip, nextStaple, servable, sidePreference, sourceStaple, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { dinnerKeys, firstByTier, keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
 
@@ -177,6 +177,28 @@ export function swapStaple(dinners: Dinner[], day: number, pools: Pools, setting
   const diet = planDiets(dinners, settings).get(day)
   const next = nextStaple(current.main, current.staple?.id ?? null, pools.staples, diet)
   return next ? dinners.map((s) => (s.day === day ? { ...s, staple: next } : s)) : dinners
+}
+
+/**
+ * After the household's rules change: an evening ahead whose staple the family can no longer eat gets the staple's
+ * stand-in, or loses it. `replate` names the evenings left without a starch, whose plate is picked again.
+ */
+export function recheckStaples(dinners: Dinner[], kit: StapleKit, settings: PlanSettings, today: string): { dinners: Dinner[]; replate: number[] } {
+  const diets = planDiets(dinners, settings)
+  const replate: number[] = []
+  let changed = false
+  const next = dinners.map((s) => {
+    if (!s.staple || !s.main || s.date < today) return s
+    const diet = diets.get(s.day)
+    const now = kit.staples.find((k) => k.id === s.staple!.id)
+    if (now && canServe(now, diet)) return s
+    changed = true
+    const stand = servable(kit, s.staple.id, diet)
+    if (stand) return { ...s, staple: stand }
+    if (s.main.pairing && gaps(s.main.pairing).includes('stivelse') && s.side?.pairing?.stivelse !== 'full') replate.push(s.day)
+    return { ...s, staple: null }
+  })
+  return { dinners: changed ? next : dinners, replate }
 }
 
 export function uses(r: Recipe | null, ingredient: string): boolean {

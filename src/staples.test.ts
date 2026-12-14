@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { emptyDinners, fillPlan, pickPlate, reshufflePart, swapStaple } from './planner'
+import { emptyDinners, fillPlan, pickPlate, recheckStaples, reshufflePart, swapStaple } from './planner'
 import { buildList } from './grocery'
 import { stapleAmount } from './staples'
 import { planSummary, plateMain } from '../supabase/functions/chat/logic'
@@ -219,6 +219,32 @@ describe('diet fallbacks', () => {
     const m = main({ stivelse: 'none', cuisine: 'indisk' }, [{ name: 'naan', kind: 'brød', staple: 'naan' }])
     expect(plate(m, { diet: 'vegan' }).staple?.id).toBe('basmatiris')
     expect(plate(m).staple?.id).toBe('naan')
+  })
+})
+
+describe('a change to the household rules', () => {
+  const at = (day: number, m: Recipe, s: Staple | null, sideRecipe: Recipe | null = null): Dinner => ({ day, date: fromDayNo(day), main: m, side: sideRecipe, staple: s, kept: false })
+  const byId = (id: string) => STAPLES.find((s) => s.id === id)!
+  const today = fromDayNo(2)
+
+  it('swaps a staple the family can no longer eat for its stand-in', () => {
+    const d = [at(3, main({ stivelse: 'none' }), byId('groft-broed'))]
+    const { dinners, replate } = recheckStaples(d, kit(GLUTEN), SETTINGS, today)
+    expect(dinners[0].staple?.id).toBe('glutenfri-broed')
+    expect(replate).toEqual([])
+  })
+
+  it('drops a staple with no stand-in and asks for a new plate when the starch is missing', () => {
+    const d = [at(3, main({ stivelse: 'none' }), byId('kartofler'), cucumber), at(4, main({ stivelse: 'none' }), byId('kartofler'), potSalad)]
+    const { dinners, replate } = recheckStaples(d, kit(['kartofler']), SETTINGS, today)
+    expect(dinners.map((s) => s.staple)).toEqual([null, null])
+    expect(replate).toEqual([3])
+  })
+
+  it('leaves past evenings and staples that still fit as they are', () => {
+    const d = [at(1, main({ stivelse: 'none' }), byId('kartofler')), at(3, main({ stivelse: 'none' }), byId('ris'))]
+    const result = recheckStaples(d, kit(['kartofler']), SETTINGS, today)
+    expect(result.dinners).toBe(d)
   })
 })
 

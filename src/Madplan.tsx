@@ -877,6 +877,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
                 sideError={sideErrors.get(day)}
                 diet={diets.get(day)}
                 limit={limitOn(plan.settings, row.dinner.date)}
+                everyDay={plan.settings.sides === 'always'}
                 over={overLimit(row.dinner, plan.settings)}
                 prePrep={prePrep}
                 thaw={thaw}
@@ -991,7 +992,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, everyDay, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -1019,6 +1020,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   menu: React.ReactNode
   state: PlansState
   onSheet: (s: SheetState) => void
+  everyDay?: boolean
   sousMark?: SousMark
   onSousUndo?: () => void
 }) {
@@ -1079,6 +1081,11 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
                     {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
                     <DishMeta recipe={s.side} prep={prepOf(s.side)} />
                   </>
+                )}
+                {!s.side && everyDay && editable && (
+                  <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+                    {addingSide ? <Loader /> : <Plus />}Tilbehør
+                  </button>
                 )}
               </div>
             ) : editable && (
