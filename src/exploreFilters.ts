@@ -88,6 +88,10 @@ export function setMealType(f: Filters, mealType: string): Filters {
   return { ...f, mealType, dish: mealType && mealType !== 'main' ? undefined : f.dish }
 }
 
+export function pinFirst<T>(values: T[], pinned: T | undefined): T[] {
+  return pinned === undefined || !values.includes(pinned) ? values : [pinned, ...values.filter((v) => v !== pinned)]
+}
+
 export function toggled(list: string[], value: string, max: number): string[] {
   if (list.includes(value)) return list.filter((x) => x !== value)
   return list.length >= max ? list : [...list, value]

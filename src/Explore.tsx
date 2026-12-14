@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState, type FocusEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import './explore.css'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toggleKid, toggleKidMaybe, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, pinFirst, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toggleKid, toggleKidMaybe, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { ChefHat, Close, Loader, Search, Sliders } from './icons'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
@@ -26,7 +26,7 @@ const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
 const PROTEIN_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(PROTEIN_LABEL).map(([value, label]) => ({ value, label }))]
 const SEASON_OPTIONS = [{ value: '', label: 'Alle' }, { value: 'on', label: 'I sæson' }]
-const DISHES = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl', 'sandwich', 'grillet', 'farsret', 'omelet']
+const DISH_OPTIONS = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'karry', 'risotto', 'tærte', 'pizza', 'burger', 'bowl', 'sandwich', 'grillet', 'farsret', 'omelet'].map((value) => ({ value, label: capitalise(value) }))
 const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
 const RETRY_SHOWN = 3
@@ -36,6 +36,50 @@ const SORTS = [
   { value: 'time', label: 'Hurtigst' },
   { value: 'rating', label: 'Din bedømmelse' },
 ]
+
+function ChipRows({ label, options, selected, onPick, clip, chip }: {
+  label: string
+  options: { value: string; label: string }[]
+  selected: string | undefined
+  onPick: (value: string) => void
+  clip: boolean
+  chip: string
+}) {
+  const [all, setAll] = useState(false)
+  const [pinned, setPinned] = useState<string>()
+  const group = useRef<HTMLDivElement>(null)
+  const twoRows = clip && !all
+  const below = (el: Element) => {
+    const g = group.current!
+    return el.getBoundingClientRect().top - g.getBoundingClientRect().top >= g.clientHeight
+  }
+  useLayoutEffect(() => {
+    if (!twoRows || pinned === selected) {
+      if (!twoRows && pinned !== undefined) setPinned(undefined)
+      return
+    }
+    const on = group.current?.querySelector('[aria-pressed="true"]')
+    const next = on && below(on) ? selected : undefined
+    if (next !== pinned) setPinned(next)
+  })
+  const values = pinFirst(options.map((o) => o.value), twoRows && pinned === selected ? pinned : undefined)
+  const labels = new Map(options.map((o) => [o.value, o.label]))
+  return (
+    <>
+      <div ref={group} className={`dish-filter${twoRows ? ' two-rows' : ''}`} role="group" aria-label={label}
+        onFocus={(e) => { if (twoRows && below(e.target)) setAll(true) }}>
+        {values.map((v) => (
+          <Chip key={v} className={chip} on={selected === v} onClick={() => onPick(v)}>{labels.get(v)}</Chip>
+        ))}
+      </div>
+      {clip && (
+        <button className="link-btn show-all" aria-expanded={all} onClick={() => setAll(!all)}>
+          {all ? 'Vis færre' : `Vis alle (${options.length})`}
+        </button>
+      )}
+    </>
+  )
+}
 
 function Pill({ label, value, options, onChange, on = Boolean(value) }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void; on?: boolean }) {
   return (
@@ -86,7 +130,6 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
-  const [allDishes, setAllDishes] = useState(false)
   const [tries, setTries] = useState<{ query: string; words: string[] } | null>(null)
   const column = useRail() && !pick
   const chatOff = useChatOff()
@@ -203,10 +246,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const fields = (f: Filters, update: (fn: (f: Filters) => Filters) => void, inColumn: boolean, dietOn: boolean, onDiet: (on: boolean) => void) => {
     const set = (patch: Partial<Filters>) => update((d) => ({ ...d, ...patch }))
     const showDishes = !f.mealType || f.mealType === 'main'
-    const twoRows = inColumn && !allDishes
-    const revealHidden = (e: FocusEvent<HTMLDivElement>) => {
-      if (twoRows && e.target instanceof HTMLElement && e.target.offsetTop >= e.currentTarget.clientHeight) setAllDishes(true)
-    }
+    const chip = inColumn ? 'small dense' : 'small'
     return (
       <>
         <div className="field">
@@ -226,40 +266,25 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
         </div>
         <div className="field">
           <span className="field-label">Skal indeholde</span>
-          <IngredientSearch fitKeyboard={!inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
+          <IngredientSearch fitKeyboard={!inColumn} dense={inColumn} label="Skal indeholde" searchLabel="Søg ingrediens, der skal være med" selected={f.ingredients} max={MAX_INGREDIENTS} onToggle={(v) => update((d) => toggleIngredient(d, v, MAX_INGREDIENTS))} />
         </div>
         <div className="field">
           <span className="field-label">Kategori</span>
-          <div className="dish-filter" role="group" aria-label="Kategori">
-            {MEAL_TYPES.map((m) => (
-              <Chip key={m.value} className="small" on={f.mealType === m.value} onClick={() => update((d) => setMealType(d, m.value))}>
-                {m.label}
-              </Chip>
-            ))}
-          </div>
+          <ChipRows label="Kategori" options={MEAL_TYPES} selected={f.mealType} clip={inColumn} chip={chip}
+            onPick={(v) => update((d) => setMealType(d, v))} />
         </div>
         {showDishes && (
           <div className="field">
             <span className="field-label">Slags ret</span>
-            <div className={`dish-filter${twoRows ? ' two-rows' : ''}`} role="group" aria-label="Slags ret" onFocus={revealHidden}>
-              {DISHES.map((d) => (
-                <Chip key={d} className="small" on={f.dish === d} onClick={() => set({ dish: f.dish === d ? undefined : d })}>
-                  {capitalise(d)}
-                </Chip>
-              ))}
-            </div>
-            {inColumn && (
-              <button className="link-btn show-all" aria-expanded={allDishes} onClick={() => setAllDishes(!allDishes)}>
-                {allDishes ? 'Vis færre' : `Vis alle (${DISHES.length})`}
-              </button>
-            )}
+            <ChipRows label="Slags ret" options={DISH_OPTIONS} selected={f.dish} clip={inColumn} chip={chip}
+              onPick={(v) => set({ dish: f.dish === v ? undefined : v })} />
           </div>
         )}
         <div className="field">
           <span className="field-label">Børn</span>
           <div className="dish-filter" role="group" aria-label="Børn">
-            <Chip className="small" on={Boolean(f.kid)} onClick={() => update(toggleKid)}>Børnevenlig</Chip>
-            {f.kid && <Chip className="small" on={f.kid === 'maybe'} onClick={() => update(toggleKidMaybe)}>Også måske</Chip>}
+            <Chip className={chip} on={Boolean(f.kid)} onClick={() => update(toggleKid)}>Børnevenlig</Chip>
+            {f.kid && <Chip className={chip} on={f.kid === 'maybe'} onClick={() => update(toggleKidMaybe)}>Også måske</Chip>}
           </div>
         </div>
         <div className="field">

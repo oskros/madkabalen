@@ -31,3 +31,13 @@
 @media (prefers-reduced-motion: reduce) {
   .isearch-chip.fresh, .isearch-chip.leaving, .isearch .add-row.fresh .add-mark { animation: none; }
 }
+@media (min-width: 1024px) and (pointer: fine) {
+  .isearch.dense { gap: 6px; }
+  .isearch.dense .add-field-bar { min-height: 40px; padding: 0 6px 0 10px; }
+  .isearch.dense .add-field-bar .add-input { font-size: var(--fs-meta); }
+  .isearch.dense .add-lead { margin-right: 6px; }
+  .isearch.dense .add-lead svg { width: 18px; height: 18px; }
+  .isearch.dense .isearch-chips { gap: 6px; }
+  .isearch.dense .isearch-chip { min-height: 32px; padding-left: 11px; font-size: var(--fs-meta); }
+  .isearch.dense .isearch-chip button { width: 28px; height: 28px; }
+}

@@ -43,6 +43,11 @@
 .chip.on { border-color: var(--selected-edge); background: var(--selected); color: var(--on-selected); font-weight: 600; }
 .chip.exclude.on { border-color: var(--exclude-bg); background: var(--exclude-bg); color: var(--exclude-ink); }
 .chip.small { padding-inline: 14px; font-size: var(--fs-meta); }
+@media (min-width: 1024px) and (pointer: fine) {
+  .chip.dense { height: 32px; gap: 4px; padding-inline: 11px; }
+  .chip.dense::before { inset: -3px; }
+  .chip.dense .chip-check svg { width: 14px; height: 14px; }
+}
 
 /* button: outlined secondary by default, one filled primary per screen; 48 px, compact 40 px, large 52 px */
 .btn {

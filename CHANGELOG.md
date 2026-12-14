@@ -18,11 +18,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Flere dage er en lille pil efter den sidste dag i kalenderen.
 - Tidligere madplaner viser tilbehør og stjerner for hver dag.
 - Spiste dage viser stjerner for hver ret, så snart den er bedømt.
+- Filtrene på Opskrifter fylder mindre på computer, og Kategori viser to rækker med Vis alle.
 
 ### Rettet
 - Tilbehør viser sine stjerner under spiste dage.
 - Madplanens overskrift blinker ikke længere Madplaner ved opdatering.
 - Ny madplan starter i morgen, når aftenens middag er spist.
+- Filtrene på Opskrifter kan rulles for sig på computer.
 - Hurtige ændringer i Indstillinger, fx flere opskriftskilder efter hinanden, bliver alle gemt.
 - Indkøbslisten viser bakke, pose, glas, flaske og tube efter mængden, fx 1 bakke hakket oksekød.
 - Indkøbslisten viser knivspids efter mængden, fx 1 knivspids salt.

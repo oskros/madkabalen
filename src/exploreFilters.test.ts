@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, toggleKid, toggleKidMaybe, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, pinFirst, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, toggleKid, toggleKidMaybe, withoutFilter, type Filters } from './exploreFilters'
 import { MEAL_TYPES } from '../supabase/functions/chat/apptools'
 import { CATEGORY_LABEL, categoryOf } from './category'
 import { dish } from './testFixtures'
@@ -236,5 +236,21 @@ describe('retryPrefixes', () => {
   it('takes the start of every word, so a nonsense word does not hide the others', () => {
     expect(retryPrefixes(' kyling qxzqxzqx ')).toEqual(['kyl', 'qxz'])
     expect(retryPrefixes('ål i ovn')).toEqual(['ovn'])
+  })
+})
+
+describe('pinFirst', () => {
+  const kinds = ['', 'main', 'side', 'dessert', 'breakfast']
+
+  it('keeps the order when nothing is pinned', () => {
+    expect(pinFirst(kinds, undefined)).toEqual(kinds)
+  })
+
+  it('moves a pinned choice to the front and keeps the rest in order', () => {
+    expect(pinFirst(kinds, 'breakfast')).toEqual(['breakfast', '', 'main', 'side', 'dessert'])
+  })
+
+  it('ignores a pinned value that is not among the chips', () => {
+    expect(pinFirst(kinds, 'pasta')).toEqual(kinds)
   })
 })
