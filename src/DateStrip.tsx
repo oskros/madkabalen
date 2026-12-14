@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { addDays, dayOfMonth, datesFrom, isoWeekOf, weekdayLetter, weekdayNo } from './dates'
-import { Check, Down } from './icons'
+import { Check, Right } from './icons'
 
 export type StripDay = { className: string; on: boolean; label: string; disabled: boolean; note: ReactNode }
 
@@ -13,21 +13,42 @@ export function DateStrip<T extends { date: string }>({ label, today, choices, d
   onMore?: () => void
 }) {
   const lead = (weekdayNo(today) + 6) % 7
+  const weeks = weeksOf(choices, lead)
+  const moreAt = onMore ? (lead + choices.length) % 7 : -1
+  const moreRow = moreAt === 0
+  const moreBtn = useRef<HTMLButtonElement>(null)
+  const askedMore = useRef(false)
+  const lastDay = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (!askedMore.current) return
+    askedMore.current = false
+    ;(moreBtn.current ?? lastDay.current)?.focus()
+  }, [choices.length])
+  const more = (
+    <button key="more" ref={moreBtn} type="button" className="strip-day strip-more" aria-label="Flere dage" onClick={() => {
+      askedMore.current = true
+      onMore?.()
+    }}>
+      <Right />
+    </button>
+  )
   return (
     <div className="date-strip" role="group" aria-label={label}>
       <div className="strip-head" aria-hidden="true">
         <span className="strip-wk">uge</span>
         {datesFrom(addDays(today, -lead), 7).map((d) => <span key={d}>{weekdayLetter(d)}</span>)}
       </div>
-      {weeksOf(choices, lead).map((week, w) => (
+      {weeks.map((week, w) => (
         <div className="strip-week" key={week.label}>
           <span className="strip-wk" aria-hidden="true">{week.label}</span>
           {week.days.map((c, i) => {
+            if (!c && w === weeks.length - 1 && i === moreAt) return more
             if (!c) return <span key={`blank-${i}`} className="strip-blank" aria-hidden="true">{w === 0 && i < lead ? dayOfMonth(addDays(today, i - lead)) : null}</span>
             const d = day(c)
             return (
               <button
                 key={c.date}
+                ref={c === choices[choices.length - 1] ? lastDay : undefined}
                 className={`strip-day${d.on ? ' on' : ''}${d.className}`}
                 aria-pressed={d.on}
                 aria-label={d.label}
@@ -41,7 +62,12 @@ export function DateStrip<T extends { date: string }>({ label, today, choices, d
           })}
         </div>
       ))}
-      {onMore && <button className="link-btn with-icon strip-more" onClick={onMore}>Flere dage<Down /></button>}
+      {moreRow && (
+        <div className="strip-week">
+          <span className="strip-wk" aria-hidden="true" />
+          {more}
+        </div>
+      )}
     </div>
   )
 }

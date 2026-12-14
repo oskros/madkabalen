@@ -187,7 +187,8 @@
 .strip-day:disabled { border-style: dashed; border-color: var(--disabled-edge); background: none; color: var(--disabled-date-ink); cursor: not-allowed; }
 .strip-day:disabled small { color: inherit; }
 .strip-day:disabled .strip-dot { background: currentColor; }
-.strip-more { justify-self: start; margin-top: 4px; }
+.strip-more { color: var(--muted); }
+.strip-more svg { width: 20px; height: 20px; }
 .strip-summary { margin: 10px 0 0; font-size: var(--fs-body); font-weight: 600; }
 .replace-ask { margin-top: 10px; flex-wrap: wrap; }
 .create-plan-settings { display: flex; margin-top: 14px; }
