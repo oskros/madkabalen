@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { addDays, dayOfMonth, datesFrom, isoWeekOf, weekdayLetter, weekdayNo } from './dates'
-import { Check, Right } from './icons'
+import { Check, Down } from './icons'
 
 export type StripDay = { className: string; on: boolean; label: string; disabled: boolean; note: ReactNode }
 
@@ -25,11 +25,11 @@ export function DateStrip<T extends { date: string }>({ label, today, choices, d
     ;(moreBtn.current ?? lastDay.current)?.focus()
   }, [choices.length])
   const more = (
-    <button key="more" ref={moreBtn} type="button" className="strip-day strip-more" aria-label="Flere dage" onClick={() => {
+    <button key="more" ref={moreBtn} type="button" className="strip-more" aria-label="Flere dage" onClick={() => {
       askedMore.current = true
       onMore?.()
     }}>
-      <Right />
+      <Down />
     </button>
   )
   return (
