@@ -2,7 +2,6 @@ import type { Plan } from './api'
 import { categoryOf, type Category } from './category'
 import { isPending, buildRows, toListCount, onList, type ListItem } from './shoppingLists'
 import { firstDate, isReady, lastDate, ratedCount } from './plans'
-import { shownRating } from './ratingPrompt'
 import { displayName } from './recipeText'
 import { count } from './text'
 import type { Dinner } from './types'
@@ -135,8 +134,8 @@ export function overviewRows(plans: Plan[], pendingDates: Set<string>, today = '
         dish: s.main ? displayName(s.main.name) : null,
         cat: s.main ? categoryOf(s.main) : 'other',
         side: s.side ? displayName(s.side.name) : null,
-        dishRating: shownRating(s, s.main),
-        sideRating: shownRating(s, s.side),
+        dishRating: s.main?.rating ?? null,
+        sideRating: s.side?.rating ?? null,
         today: s.date === today,
         past: s.date < today,
       })),

@@ -99,7 +99,7 @@ describe('overview details', () => {
     const empty = { ...next, dinners: next.dinners.map((s, i) => (i === 0 ? { ...s, main: null } : s)) }
     expect(overviewRows([empty], new Set(), today)[0].days[0]).toMatchObject({ dish: null, cat: 'other' })
   })
-  it('names the side and shows ratings once the whole dinner is rated', () => {
+  it('names the side and gives each rated dish its own stars', () => {
     const eaten = planOf('eaten', [
       dinner('2026-11-30', 'Lasagne', { main: dish('Lasagne', { rating: 4 }), side: dish('Grøn salat', { rating: 3 }) }),
       dinner('2026-12-01', 'Suppe', { main: dish('Suppe', { rating: 5 }), side: dish('Brød') }),
@@ -108,7 +108,7 @@ describe('overview details', () => {
     ])
     expect(overviewRows([eaten], new Set(), today)[0].days.map((d) => [d.dish, d.dishRating, d.side, d.sideRating])).toEqual([
       ['Lasagne', 4, 'Grøn salat', 3],
-      ['Suppe', null, 'Brød', null],
+      ['Suppe', 5, 'Brød', null],
       ['Tacos', 2, null, null],
       ['Gryde', null, null, null],
     ])
