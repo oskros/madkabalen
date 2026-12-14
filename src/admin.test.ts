@@ -11,8 +11,8 @@ vi.mock('./supabase', () => ({
     },
   },
 }))
-import { allowEmail, allowlist, appTotals, disallowEmail, isAppAdmin, userStats } from './api'
-import { emailProblem, normalizeEmail, shortDate } from './admin'
+import { allowEmail, allowlist, disallowEmail, familyStats, isAdmin, userStats } from './api'
+import { emailProblem, normalizeEmail, numericDate, shortDate } from './admin'
 
 beforeEach(() => {
   calls.length = 0
@@ -20,20 +20,19 @@ beforeEach(() => {
 })
 
 describe('admin api', () => {
-  it('asks the database whether the account is an app admin', async () => {
+  it('asks the database whether the account is an admin', async () => {
     answer = { data: true, error: null }
-    expect(await isAppAdmin()).toBe(true)
-    expect(calls).toEqual([{ fn: 'is_app_admin', args: undefined }])
+    expect(await isAdmin()).toBe(true)
+    expect(calls).toEqual([{ fn: 'is_admin', args: undefined }])
   })
 
-  it('reads the allowlist, the user counts and the totals', async () => {
+  it('reads the allowlist, the user counts and the family counts', async () => {
     answer = { data: [{ email: 'a@example.test', added_at: '2026-12-01T10:00:00Z', has_account: true }], error: null }
     expect(await allowlist()).toHaveLength(1)
     answer = { data: [], error: null }
     expect(await userStats()).toEqual([])
-    answer = { data: [{ users: 6 }], error: null }
-    expect(await appTotals()).toEqual({ users: 6 })
-    expect(calls.map((c) => c.fn)).toEqual(['admin_allowlist', 'admin_user_stats', 'admin_totals'])
+    expect(await familyStats()).toEqual([])
+    expect(calls.map((c) => c.fn)).toEqual(['admin_allowlist', 'admin_user_stats', 'admin_family_stats'])
   })
 
   it('adds and removes an email', async () => {
@@ -80,5 +79,7 @@ describe('allowlist input', () => {
     expect(shortDate('2026-12-03T12:00:00Z', now)).toBe('3. dec.')
     expect(shortDate('2025-11-03T12:00:00Z', now)).toBe('3. nov. 2025')
     expect(shortDate(null, now)).toBe('aldrig')
+    expect(numericDate('2026-12-03T12:00:00Z', now)).toBe('3.12.')
+    expect(numericDate('2025-11-03T12:00:00Z', now)).toBe('3.11.2025')
   })
 })

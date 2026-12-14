@@ -83,7 +83,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   }, [household.id])
 
   useEffect(() => {
-    api.isAppAdmin().then(setAppAdmin)
+    api.isAdmin().then(setAppAdmin)
   }, [])
 
   useEffect(() => {
