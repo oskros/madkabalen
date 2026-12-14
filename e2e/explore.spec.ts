@@ -301,7 +301,8 @@ test('every Kategori, Kost, Protein and I sæson finds recipes: the app and brow
   await results(page)
   const kinds = (await (await openFilters(page)).getByRole('group', { name: 'Kategori' }).getByRole('button').allTextContents()).filter((k) => k !== 'Alle')
   expect(kinds.length).toBeGreaterThan(5)
-  if (!filterColumn(page)) await page.keyboard.press('Escape')
+  if (filterColumn(page)) await filterSheet(page).getByRole('button', { name: /^Vis alle \(\d+\)$/ }).first().click()
+  else await page.keyboard.press('Escape')
   for (const kind of kinds) {
     await openFilters(page)
     await filterSheet(page).getByRole('group', { name: 'Kategori' }).getByRole('button', { name: kind, exact: true }).click()
@@ -395,21 +396,32 @@ test('in the sheet nothing applies until "Vis N opskrifter" is pressed', async (
   await expect(page.getByRole('button', { name: 'Filtre', exact: true })).toBeVisible()
 })
 
-test('the desktop filter column applies at once and Slags ret opens with Vis alle', async ({ page, openApp, shot }) => {
+test('the desktop filter column applies at once, and Kategori and Slags ret open with Vis alle', async ({ page, openApp, shot }) => {
   test.skip(!filterColumn(page), 'phones use the filter sheet')
   await openApp()
   await goTab(page, 'Opskrifter')
   const all = await results(page)
   const column = await openFilters(page)
   await expect(page.getByRole('button', { name: /^Filtre/ })).toHaveCount(0)
-  const dishes = column.getByRole('group', { name: 'Slags ret' })
-  const bowlBelow = async () => {
-    const [g, b] = await Promise.all([dishes.boundingBox(), dishes.getByRole('button', { name: 'Bowl' }).boundingBox()])
-    return b!.y >= g!.y + g!.height
+  const pastRows = async (group: string, chip: string) => {
+    const g = column.getByRole('group', { name: group })
+    const [box, b] = await Promise.all([g.boundingBox(), g.getByRole('button', { name: chip, exact: true }).boundingBox()])
+    return b!.y >= box!.y + box!.height
   }
-  expect(await bowlBelow(), 'Bowl is past the two rows').toBe(true)
-  await column.getByRole('button', { name: /^Vis alle \(\d+\)$/ }).click()
-  await expect.poll(bowlBelow).toBe(false)
+  expect(await pastRows('Slags ret', 'Bowl'), 'Bowl is past the two rows').toBe(true)
+  await column.getByRole('button', { name: 'Vis alle (16)' }).click()
+  await expect.poll(() => pastRows('Slags ret', 'Bowl')).toBe(false)
+
+  expect(await pastRows('Kategori', 'Morgenmad'), 'Morgenmad is past the two rows').toBe(true)
+  await column.getByRole('button', { name: 'Vis alle (12)' }).click()
+  await expect.poll(() => pastRows('Kategori', 'Morgenmad')).toBe(false)
+  await column.getByRole('group', { name: 'Kategori' }).getByRole('button', { name: 'Morgenmad' }).click()
+  await column.getByRole('button', { name: 'Vis færre' }).click()
+  await expect(column.getByRole('button', { name: 'Vis alle (12)' })).toBeVisible()
+  expect(await pastRows('Kategori', 'Morgenmad'), 'the chosen Kategori stays in view').toBe(false)
+  await expect(column.getByRole('group', { name: 'Kategori' }).getByRole('button', { name: 'Morgenmad' })).toHaveAttribute('aria-pressed', 'true')
+  await column.getByRole('button', { name: 'Vis alle (12)' }).click()
+
   await column.getByRole('group', { name: 'Kategori' }).getByRole('button', { name: 'Dessert' }).click()
   const desserts = await applyFilters(page)
   expect(desserts).toBeLessThan(all.total)

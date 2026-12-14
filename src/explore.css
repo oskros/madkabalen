@@ -187,7 +187,9 @@
   .with-col .explore-top { margin-top: 0; }
   .with-col .explore-top .search { min-width: 0; max-width: none; }
   .filter-col {
-    position: sticky; top: 18px; padding: 2px 18px 18px;
+    --col-start: 84px;
+    position: sticky; top: 18px; max-height: calc(100dvh - var(--col-start) - 18px); overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 2px 18px 18px;
     border-radius: var(--radius-l); border: 1px solid var(--card-edge); background: var(--e1); box-shadow: var(--shadow-e1);
   }
   .filter-col .field { margin-top: 16px; }
@@ -197,5 +199,16 @@
   .pill-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .pill-grid .pill { min-width: 0; }
   .pill-grid .pill b { max-width: none; flex: 1; }
+}
+@media (min-width: 1024px) and (pointer: fine) {
+  .filter-col { padding-bottom: 14px; }
+  .filter-col .field { margin-top: 12px; }
+  .filter-col .field-label { margin-bottom: 6px; }
+  .filter-col .diet-switch { min-height: 36px; margin: -2px 0 6px; }
+  .filter-col .dish-filter { gap: 6px; }
+  .filter-col .dish-filter.two-rows { max-height: calc(2 * 32px + 6px); }
+  .filter-col .show-all { margin-top: 4px; padding: 2px 0; }
+  .filter-col .pill { height: 34px; padding: 0 12px; }
+  .filter-col .pill:has(select)::after { right: 10px; }
 }
 
