@@ -1,0 +1,13 @@
+.admin-add { display: flex; gap: 8px; margin-top: 4px; }
+.admin-add .text-input { flex: 1; min-width: 0; }
+.admin-add .btn { flex: none; }
+.admin-email { overflow-wrap: anywhere; }
+.admin-users { display: grid; gap: 10px; }
+.admin-user { display: grid; gap: 6px; }
+.admin-user h4 { margin: 0; font-size: var(--fs-body); font-weight: 650; }
+.admin-user p { margin: 0; }
+.admin-label { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-meta); font-weight: 650; }
+.admin-counts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 8px; margin: 4px 0 0; }
+.admin-counts div { display: grid; align-content: start; gap: 1px; min-width: 0; }
+.admin-counts dt { order: 2; color: var(--muted); font-size: var(--fs-meta); overflow-wrap: anywhere; }
+.admin-counts dd { order: 1; margin: 0; font-size: var(--fs-title); font-weight: 650; font-variant-numeric: tabular-nums; }

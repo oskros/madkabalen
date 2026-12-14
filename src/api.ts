@@ -402,6 +402,61 @@ export function isAdmin(): Promise<boolean> {
   return admin
 }
 
+let appAdmin: Promise<boolean> | null = null
+supabase.auth.onAuthStateChange(() => {
+  appAdmin = null
+})
+
+export function isAppAdmin(): Promise<boolean> {
+  appAdmin ??= Promise.resolve(supabase.rpc('is_app_admin')).then((res) => Boolean(check(res)), () => {
+    appAdmin = null
+    return false
+  })
+  return appAdmin
+}
+
+export type AllowedEmail = { email: string; added_at: string; has_account: boolean }
+export type UserStats = {
+  email: string; family: string | null; joined_at: string; last_sign_in_at: string | null; last_active_at: string | null; onboarded: boolean
+  ratings: number; comments: number; chat_messages: number; sous_requests: number; lists: number; items_added: number; items_checked: number; push_devices: number
+  family_members: number; plans: number; saved_plans: number; dinners: number; hidden_recipes: number
+}
+export type AppTotals = {
+  users: number; onboarded: number; households: number; allowlist: number; plans: number; saved_plans: number; trashed_plans: number; dinners: number
+  ratings: number; comments: number; chat_messages: number; sous_requests: number; lists: number; items: number; push_devices: number; hidden_recipes: number
+}
+
+const ALLOWLIST_ERRORS: Record<string, string> = {
+  MP409: 'Står allerede på listen.',
+  MP422: 'Ugyldig e-mail.',
+  MP413: 'Listen er fuld.',
+  MP404: 'Står ikke på listen.',
+}
+
+async function allowlistWrite(fn: string, email: string) {
+  const res = await supabase.rpc(fn, { p_email: email })
+  const known = res.error && ALLOWLIST_ERRORS[res.error.code]
+  if (known) throw new Error(known)
+  check(res)
+}
+
+export async function allowlist(): Promise<AllowedEmail[]> {
+  return check(await supabase.rpc('admin_allowlist')) as AllowedEmail[]
+}
+
+export const allowEmail = (email: string) => allowlistWrite('admin_allowlist_add', email)
+
+export const disallowEmail = (email: string) => allowlistWrite('admin_allowlist_remove', email)
+
+export async function userStats(): Promise<UserStats[]> {
+  return check(await supabase.rpc('admin_user_stats')) as UserStats[]
+}
+
+export async function appTotals(): Promise<AppTotals> {
+  const rows = check(await supabase.rpc('admin_totals')) as AppTotals[]
+  return rows[0]
+}
+
 export async function setReviewHidden(recipeId: string, author: string, hidden: boolean) {
   check(await supabase.rpc('set_review_hidden', { p_recipe: recipeId, p_author: author, p_hidden: hidden }))
 }

@@ -1,6 +1,6 @@
 import { Logo } from './Logo'
 import type { Session } from '@supabase/supabase-js'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household } from './api'
 import { Explore } from './Explore'
@@ -37,6 +37,8 @@ import { useChatOff } from './chatPref'
 import { cachedOrFetch, householdKey } from './offlineStart'
 import { Setup } from './Setup'
 import { pendingSetup, type SetupRole } from './onboarding'
+
+const AdminPage = lazy(() => import('./AdminPage').then((m) => ({ default: m.AdminPage })))
 
 function applyHash(): Route {
   const r = parseHash(location.hash)
@@ -272,7 +274,8 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       }} />}
       {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} storeOrder={household.store_order} reviewAsked={reviewAsked} onReviewTaken={() => setReviewAsked(false)} />}
       {tab === 'opskrifter' && <Explore household={household} />}
-      {tab === 'indstillinger' && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} />}
+      {tab === 'indstillinger' && !route.admin && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} />}
+      {tab === 'indstillinger' && route.admin && <Suspense fallback={null}><AdminPage /></Suspense>}
       {showNotifs && (
         <NotificationsSheet
           news={news.notice?.release ?? null}

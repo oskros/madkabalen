@@ -28,7 +28,7 @@ import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
 import { useWide } from './media'
-import { settingsHash, type SettingsSection } from './route'
+import { ADMIN_HASH, markAdminFromSettings, settingsHash, type SettingsSection } from './route'
 import { useOverviewBack } from './useOverviewBack'
 import { familySummary, madplanSummary, remindersSummary } from './settingsSummary'
 import { setTheme, useTheme, type ThemeChoice } from './theme'
@@ -66,6 +66,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [explainer, setExplainer] = useState(false)
+  const [appAdmin, setAppAdmin] = useState(false)
   const [typed, setTyped] = useState('')
   const [adults, setAdults] = useSynced(household.adults)
   const [ages, setAges] = useSynced<number[]>(household.child_ages)
@@ -80,6 +81,10 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   useEffect(() => {
     loadMembers()
   }, [household.id])
+
+  useEffect(() => {
+    api.isAppAdmin().then(setAppAdmin)
+  }, [])
 
   useEffect(() => {
     if (pushConfigured()) pushState().then(setPush).catch(() => {})
@@ -249,6 +254,12 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
         <span aria-hidden="true">›</span>
       </button>
       {explainer && createPortal(<Explainer onClose={() => setExplainer(false)} />, document.body)}
+      {appAdmin && (
+        <a className="row row-link" href={ADMIN_HASH} onClick={markAdminFromSettings}>
+          <span>Admin</span>
+          <span aria-hidden="true">›</span>
+        </a>
+      )}
       <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
         <span>Log ud</span>
         <LogOut />
