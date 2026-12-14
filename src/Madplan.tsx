@@ -248,7 +248,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         }}>Skub en dag</MenuItem>
         <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
           setSheet(null)
-          state.removeDinner(day)
+          removeDinner(day)
         }}>Fjern middagen</MenuItem>
       </>
     )
@@ -272,6 +272,11 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       if (dinner) return { plan, dinner }
     }
     return null
+  }
+  const removeDinner = (day: number) => {
+    const hit = find(day)
+    if (hit && hit.plan.dinners.length === 1 && param === hit.plan.id) location.replace(OVERVIEW_HASH)
+    state.removeDinner(day)
   }
 
   return (
@@ -339,6 +344,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           editing={editId === shown.id}
           editChanged={editChanged}
           onCancelEdit={() => cancelEdit(shown.id!)}
+          onRemove={removeDinner}
           shopping={shopping}
           onFreezer={onFreezer}
           now={now}
@@ -480,7 +486,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
                   <button className="link-btn with-icon danger remove-dinner" onClick={() => {
                     setSheet(null)
                     if (closed && plan === shown) removePastDinner(plan, dinner.day)
-                    else state.removeDinner(dinner.day)
+                    else removeDinner(dinner.day)
                   }}><Trash />Fjern middagen</button>
                 )}
               </>
@@ -653,13 +659,14 @@ function PlanStatus({ ready, just = false }: { ready: boolean; just?: boolean })
 }
 
 
-function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, just, sousMarks, onSousUndo, onPick, menu, onReview }: {
+function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit, onRemove, shopping, onFreezer, now, today, eaten, thaw, prePrep, flash, closed, onSheet, onTell, onSaved, just, sousMarks, onSousUndo, onPick, menu, onReview }: {
   plan: Plan
   household: Household
   state: PlansState
   editing: boolean
   editChanged: boolean
   onCancelEdit: () => void
+  onRemove: (day: number) => void
   shopping: ListItem[]
   onFreezer: (planId: string, keys: string[]) => void
   now: Date
@@ -853,6 +860,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
                 }}
                 onLoosen={plan.id ? () => sheet({ settings: plan.id! }) : undefined}
                 onPick={() => pick(day)}
+                onRemove={() => onRemove(day)}
                 onMenu={clearStuck}
                 menu={menu(day)}
                 state={state}
@@ -952,7 +960,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, onSwap, onLoosen, onPick, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -975,6 +983,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   onSwap: () => void
   onLoosen?: () => void
   onPick: () => void
+  onRemove: () => void
   onMenu: () => void
   menu: React.ReactNode
   state: PlansState
@@ -1064,7 +1073,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
               <span className="empty-tools">
                 {onLoosen && <button className="link-btn small" disabled={busy} onClick={onLoosen}>Ret krav</button>}
                 <button className="link-btn small" disabled={busy} onClick={onPick}>Vælg selv</button>
-                <button className="link-btn with-icon danger" disabled={busy} onClick={() => state.removeDinner(s.day)}><Trash />Fjern middagen</button>
+                <button className="link-btn with-icon danger" disabled={busy} onClick={onRemove}><Trash />Fjern middagen</button>
               </span>
             )}
           </>
