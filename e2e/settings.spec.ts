@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { accounts, signIn, wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
@@ -258,6 +258,35 @@ test('a failed save says so and puts the value back', async ({ page, openApp, sh
   } finally {
     await page.context().setOffline(false)
   }
+})
+
+test('a chip keeps its width on and off, so the chips around it stay put', async ({ page, openApp }, info) => {
+  test.skip(info.project.name !== 'phone-light', 'Chip widths do not depend on theme, and the phone runs the same CSS.')
+  await openApp()
+  await settingsSection(page, 'Madplan')
+  const width = async (c: Locator) => (await c.boundingBox())!.width
+  const presets = page.getByRole('group', { name: 'Kost' }).getByRole('button')
+  const was = presets.and(page.locator('[aria-pressed="true"]'))
+  const wasName = (await was.textContent())!.trim()
+  const pick = (await presets.allTextContents()).map((t) => t.trim()).find((t) => t !== wasName)!
+  const check = chip(page, 'Kost', pick)
+  const gluten = chip(page, 'Allergier', 'Gluten')
+  await expect(gluten).toHaveAttribute('aria-pressed', 'false')
+  let saves = 0
+  page.on('response', (r) => { if (r.url().includes('/rest/v1/households') && r.request().method() !== 'GET') saves++ })
+  const off = [await width(check), await width(gluten)]
+  await check.click()
+  await gluten.click()
+  await expect(check).toHaveAttribute('aria-pressed', 'true')
+  await expect(gluten).toHaveAttribute('aria-pressed', 'true')
+  const on = [await width(check), await width(gluten)]
+  console.log(`chip widths (${pick}, Gluten) off ${off.join(', ')} on ${on.join(', ')}`)
+  await expect(gluten.locator('svg path')).toHaveAttribute('d', 'M18 6 6 18M6 6l12 12')
+  await gluten.click()
+  await chip(page, 'Kost', wasName).click()
+  await expect(gluten).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => saves, { timeout: 15_000 }).toBe(4)
+  expect(on).toEqual(off)
 })
 
 test('Chat med Sous off hides the Sous button for this person', async ({ page, openApp, shot }) => {
