@@ -1,7 +1,7 @@
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { addDays, cardOn, copenhagenAt, copenhagenToday, createPlan, dishName, noonToday, settled, shortDate, tab, waitForDinners } from './plans'
+import { addDays, cardOn, createPlan, dishName, noonToday, settled, shortDate, tab, waitForDinners } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
@@ -12,7 +12,7 @@ test.beforeEach(({}, info) => {
 
 test('C18 a plan made and edited by one member shows up live for the other', async ({ page, second, openApp, shot, shotSecond }) => {
   const today = await noonToday(page)
-  await second.clock.setFixedTime(copenhagenAt(copenhagenToday(), '12:00'))
+  await noonToday(second)
   await openApp()
   await openApp(second)
   await expect(second.getByText('Ingen middage planlagt.')).toBeVisible()
@@ -37,7 +37,7 @@ test('C18 a plan made and edited by one member shows up live for the other', asy
 
 test('B12 a plan made ready with both members open fills the list once', async ({ page, second, openApp, shot, shotSecond }) => {
   const today = await noonToday(page)
-  await second.clock.setFixedTime(copenhagenAt(copenhagenToday(), '12:00'))
+  await noonToday(second)
   await openApp()
   await openApp(second)
   const dates = [today, addDays(today, 1), addDays(today, 2)]
