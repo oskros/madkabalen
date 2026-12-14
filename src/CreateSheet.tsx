@@ -135,7 +135,7 @@ export function CreateSheet({ plans, today, eaten = false, household, onClose, o
           }}>Erstat</button>
         </div>
       )}
-      <p className="strip-summary" role="status">
+      <p className="strip-summary sr-only" role="status">
         {dates.length ? `${dinnersText(dates.length)}, ${rangeLabel(dates[0], dates[dates.length - 1])}` : 'Vælg mindst én aften.'}
         {replace.size > 0 && ` ${dinnersText(replace.size)} erstattes.`}
       </p>
