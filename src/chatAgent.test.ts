@@ -563,6 +563,18 @@ describe('Sous pairs sides by the madplan rules', () => {
     expect(out.changes.map((c) => `${c.part} ${c.recipe_id}`)).toEqual(['side focaccia'])
   })
 
+  it('suggests no side from a source that lacks amounts, yet finds it by search', async () => {
+    const main = card('m', { meal_type: 'main', pairing: tags('main', ['full', 'none', 'full', 'none'], 'neutral') })
+    const bare = card('agurkesalat', { amounts_missing: true, pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
+    const full = card('tomatsalat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
+    const { db } = setup(main, [bare, full], 'browse_recipes')
+    const suggested = await ask(db, tool('search_recipes', { part: 'side', date: '2026-12-09', source: 'nemlig.com' }))
+    expect(suggested).toContain('tomatsalat |')
+    expect(suggested).not.toContain('agurkesalat')
+    const found = await ask(db, tool('find_recipes', { meal_type: 'side', date: '2026-12-09' }))
+    expect(found).toContain('agurkesalat |')
+  })
+
   it('finds no second salad for a dinner that has one', async () => {
     const fresh = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'full'], 'nordisk') })
     const salad = card('salat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })

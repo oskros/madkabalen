@@ -24,6 +24,9 @@ export function seasonMonth(dates: string[]): number {
   return Number(best.slice(5, 7))
 }
 
+/** A recipe that mostly lacks ingredient amounts is never suggested, only picked by hand, as in plan_candidates. */
+export const suggestable = (r: { amounts_missing?: boolean | null }) => !r.amounts_missing
+
 /** A dish with no known cooking time passes any limit, as in plan_candidates. */
 export const fitsTime = (activeMinutes: number, passiveMinutes: number | null | undefined, limit: number | null) =>
   limit === null || activeMinutes === 0 || activeMinutes + (passiveMinutes ?? 0) <= limit

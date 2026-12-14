@@ -16,6 +16,7 @@ The planner (`src/`) and Sous (`supabase/functions/chat`) must pick dishes by th
 | Neighbouring plans count ±7 days (`NEIGHBOUR_DAYS`) | `_shared/planning.ts` | `contextFor` (app), neighbour query (`handler.ts`) | sharedLogic test |
 | Recent dishes held back 28 days (`CONTEXT_DAYS`) | `_shared/planning.ts` | app only; Sous excludes only the plan and its neighbours | sharedLogic test |
 | Dishes on a plan (`dinnerRecipeIds`) | `_shared/planning.ts` | planner, undo, Sous `replace_dish` | sharedLogic test |
+| A recipe whose main ingredients mostly lack amounts is shown but never suggested (`amounts_missing`, `suggestable`) | SQL `recipe_browse`, `plan_candidates` | Sous `search_recipes` from a source; Explore, `find_recipes` and the recipe sheet still show it | sharedLogic test; chatAgent test |
 | Diet flags `is_vegetarian`, `is_vegan`, `is_pescetarian` (real fish) | SQL `recipe_facts` | read as data everywhere | none needed |
 | Diet days and fitting (`dietDays`, `fitsDiet`, `sideFits`, `dinnerDiet`, `clampDiet`) | `_shared/diet.ts` | planner, Sous `dayDiet` / `replace_dish`, `pairedWith` | sharedLogic test |
 | Evening type names (`DIET_LABEL`: vegansk, vegetar, fisk) | `_shared/diet.ts` | Sous plan summary and search lines; the app's own labels in `PlanSettings.tsx` and `Madplan.tsx` | none (copy) |

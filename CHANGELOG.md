@@ -13,6 +13,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retter, der selv laver fx agurkesalat, viser det under retten.
 
 ### Ændret
+- Opskrifter uden de fleste mængder foreslås ikke længere og er mærket Opskriften mangler mængder.
 - Samme vare i flere slags står samlet i en boks på indkøbslisten, med Køb én slags under varerne.
 - Passer med foreslår kun en sauce, der hører til retten, fx remoulade til stegt fisk.
 - Brød gennemgås under Holdbare varer, ikke Fra fryseren.

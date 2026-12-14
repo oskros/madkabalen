@@ -33,6 +33,8 @@ export type Recipe = {
   pairing?: Pairing | null
   /** Months until the season of a hero that does not keep and cannot be bought now; null or 0 when none. */
   off_season?: number | null
+  /** Most of the recipe's main ingredients have no amount, so it is shown but never suggested. */
+  amounts_missing?: boolean
 }
 
 /** One dinner. `day` is `date` as a day number, for date arithmetic and as the dinner's key, since a household has one dinner per date. */
