@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.20.0 - 2026-12-14
+
+Madplanen foreslår basisvarer som ris og brød og bedre tilbehør til retterne, og indkøbslisten følger jeres butikskæde.
+
 ### Nyt
 - Opskrifter kan filtreres på børnevenlige retter under Filtre, Børn.
 - Et forslag kan kasseres helt med Kassér forslaget, uden om Slettede madplaner.
