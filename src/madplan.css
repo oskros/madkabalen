@@ -60,7 +60,7 @@
 .past-day.asking .past-day-text { grid-template-columns: minmax(0, 1fr); }
 .past-day.asking .past-day-text > .stars-shown { grid-column: 1; }
 .past-day-when { font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--e0-ink); }
-.past-dish, .past-side { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; hyphens: auto; overflow-wrap: break-word; }
+.past-dish, .past-side { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; hyphens: manual; overflow-wrap: break-word; }
 .past-dish { font-weight: var(--fw-head); }
 .past-side { font-size: var(--fs-meta); color: var(--e0-ink); }
 .past-day .rate-btn { flex: none; }
