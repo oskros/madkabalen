@@ -45,7 +45,13 @@ export const openRecipe = async (page: Page) => {
 export const SCREENS: Screen[] = [
   { name: 'madplan-current', hash: '#madplan', ready: ({ page }) => expect(page.locator('.dish').first()).toBeVisible() },
   { name: 'madplan-overview', hash: '#madplan/planer', ready: ({ page }) => expect(heading(page, 'Madplaner')).toBeVisible() },
-  { name: 'madplan-draft', hash: '#madplan/p-uge51', ready: ({ page }) => expect(page.locator('.draft-actions')).toBeVisible() },
+  {
+    name: 'madplan-draft', hash: '#madplan/p-uge51',
+    ready: async ({ page }) => {
+      await expect(page.locator('.draft-actions')).toBeVisible()
+      await expect(page.locator('.add-day.before + .days.dated')).toBeVisible()
+    },
+  },
   { name: 'madplan-past', hash: '#madplan/p-uge49', ready: ({ page }) => expect(heading(page, /30\. nov/)).toBeVisible() },
   { name: 'madplan-missing', hash: '#madplan/findes-ikke', ready: ({ page }) => expect(heading(page, 'Madplan')).toBeVisible() },
   { name: 'madplan-empty', world: 'empty', hash: '#madplan', ready: ({ page }) => expect(page.getByRole('button', { name: /Ny madplan/ })).toBeVisible() },

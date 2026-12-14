@@ -234,6 +234,7 @@
 .gap-add { font-size: var(--fs-meta); }
 .gap-add svg { width: 14px; height: 14px; }
 .add-day { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 10px; font-size: var(--fs-body); }
+.add-day.before + .days { margin-top: 4px; }
 .empty-tools { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 4px; }
 .strip-day.from { border-color: var(--ink); border-style: solid; }
 .toast.plan-refused, .toast.plan-note { padding: 12px 18px; }

@@ -33,6 +33,7 @@ Madplanen foreslår basisvarer som ris og brød og bedre tilbehør til retterne,
 - Spiste dage viser stjerner for hver ret, så snart den er bedømt.
 - Filtrene på Opskrifter fylder mindre på computer, og Kategori viser to rækker med Vis alle.
 - Under madplanen står sæsonvarerne i planen, og Se alt i sæson åbner hele listen.
+- Tilføj en dag før står over den første dag.
 - Mangler retten stivelse, foreslås kun tilbehør med stivelse.
 
 ### Rettet
