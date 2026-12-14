@@ -152,6 +152,14 @@ test('a draft is remembered, then stars and comment are sent and shown on the ca
   const card = (await grid(page).locator('.recipe-card').first().textContent()) ?? ''
   observe('rated card in Opskrifter', [card])
   await expect(recipeCard(grid(page), OBSCURE).getByRole('img', { name: '4 af 5 stjerner' })).toBeVisible()
+
+  await openAt(page, openApp, new Date(afterDinner(dinnerDate).getTime() + 13 * 3600_000))
+  const toggle = page.getByRole('button', { name: 'Tidligere madplaner' })
+  if ((await toggle.getAttribute('aria-expanded')) !== 'true') await toggle.click()
+  const pastCard = page.locator('#past-plans-list .ov-card').first()
+  await expect(pastCard).toContainText('Alle bedømt')
+  await expect(pastCard.locator('.plan-strip').getByRole('img', { name: '4 af 5 stjerner' })).toBeVisible()
+  await shot('stjerner i tidligere madplaner')
 })
 
 test('the other member sees the review on the board', async ({ browser }, info) => {

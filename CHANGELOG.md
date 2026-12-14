@@ -16,6 +16,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingrediensfilteret finder også sorterne: beder finder fx rødbede, og kartoffel finder nye kartofler.
 - Ny madplan har færre hjælpetekster.
 - Flere dage vises med pilen efter den sidste dag i kalenderen.
+- Tidligere madplaner viser tilbehør og stjerner for hver dag.
 
 ### Rettet
 - Tilbehør viser sine stjerner under spiste dage.
