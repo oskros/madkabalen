@@ -10,6 +10,7 @@ import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, type RecipeSource } from './sourceCache'
 import type { ReviewRow } from './reviewRules'
+import { sauceKit, type SauceKit } from '../supabase/functions/_shared/sauces'
 import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
@@ -101,6 +102,10 @@ export async function recipeCards(ids: string[]): Promise<Map<string, Recipe>> {
   if (ids.length === 0) return new Map()
   const rows = check(await supabase.rpc('recipe_cards', { p_ids: ids })) as Recipe[]
   return new Map(rows.map((r) => [r.id, r]))
+}
+
+export async function sauces(avoid: string[] = []): Promise<SauceKit> {
+  return sauceKit(check(await supabase.rpc('sauce_kit', { p_avoid: avoid.length ? avoid : null })))
 }
 
 export async function hadBefore(recipeId: string, before: string): Promise<boolean> {

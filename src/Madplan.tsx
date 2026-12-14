@@ -15,7 +15,7 @@ import { Toast, useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
-import { limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
+import { dishDiet, limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
@@ -51,9 +51,10 @@ import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
 import { stapleAmount } from './staples'
 import { fromSource, stapleLabel } from '../supabase/functions/_shared/staples'
+import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
-type SheetState = null | { staple: number } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
+type SheetState = null | { staple: number } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
@@ -486,6 +487,9 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           </Sheet>
         )
       })()}
+      {sheet && 'sauce' in sheet && find(sheet.sauce) && (
+        <RecipeSheet recipe={sheet.recipe} household={household} browse onClose={() => setSheet(null)} />
+      )}
       {sheet && 'rate' in sheet && (() => {
         const dinner = find(sheet.rate)?.dinner
         if (!dinner?.main) return null
@@ -733,6 +737,13 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const draft = !ready && !closed
   const rows = planRows(plan)
   const diets = planDiets(plan.dinners, plan.settings)
+  const sauces = useSauces(plan.settings.avoid)
+  const sauceFor = (d: Dinner) => (d.main ? pickSauce(sauces, d, dishDiet(d.main), diets.get(d.day)) : null)
+  const openSauce = (day: number, s: Sauce) =>
+    api.recipeCards([s.id]).then((cards) => {
+      const recipe = cards.get(s.id)
+      if (recipe) onSheet({ sauce: day, recipe })
+    }).catch(() => {})
   const retired = retiredParts(plan.dinners).filter((h) => h.day >= dayNo(today))
   const retiredKey = retiredDismissKey(plan.id ?? 'new', retired)
   const [retiredSeen, setRetiredSeen] = useState<string | null>(null)
@@ -886,6 +897,8 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
                 flash={flash === day}
                 movable={draft && Boolean(plan.id)}
                 dragClass={dragClass(row.date)}
+                sauce={sauceFor(row.dinner)}
+                onSauce={(x) => openSauce(day, x)}
                 onSwap={() => {
                   clearStuck()
                   state.shuffle(day)?.then((r) => r === 'stuck' && showStuck(day))
@@ -992,7 +1005,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, everyDay, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, everyDay, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauce, onSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -1012,6 +1025,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   flash: boolean
   movable: boolean
   dragClass: string
+  sauce: Sauce | null
+  onSauce: (s: Sauce) => void
   onSwap: () => void
   onLoosen?: () => void
   onPick: () => void
@@ -1091,6 +1106,11 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             ) : editable && (
               <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
                 {addingSide ? <Loader /> : <Plus />}Tilbehør
+              </button>
+            )}
+            {sauce && !past && (
+              <button className="pairs-with" onClick={() => onSauce(sauce)}>
+                <span className="side-label">Passer med</span>{displayName(sauce.name)}
               </button>
             )}
             {sideError && editable && <p className="side-error" role="alert">{sideError}</p>}
@@ -1196,6 +1216,11 @@ function dishPreps(d: Dinner, r: Recipe, past: boolean, now: Date, dinnerTime: s
   return prepChips({ date: d.date, dinnerTime, now, cook: cookMinutes(d), prePrep: prePrep[r.id], thaw: past || r.hidden ? null : thaw.get(r.id) })
 }
 
+
+function useSauces(avoid: string[]): SauceKit {
+  const key = [...avoid].sort().join('|')
+  return useLoaded<SauceKit>(() => api.sauces(key ? key.split('|') : []), [key], NO_SAUCES)
+}
 
 export function usePrePrep(ids: string[]): Record<string, number> {
   const key = [...new Set(ids)].sort().join(',')

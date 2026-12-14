@@ -264,6 +264,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     avoid_hits: [],
     mark_list_seen: null,
     household_staples: STAPLES.map(({ category: _, ...s }) => s),
+    sauce_kit: { condiments: [], pairs: [], staples: {} },
   }
   return { signedIn: kind !== 'signedOut', session: SESSION, tables, rpc, image }
 }

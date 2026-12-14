@@ -1,5 +1,5 @@
 import {
-  addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, editsSince, historyDishes, historyText, hostOf, isIsoDate,
+  addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, dishDiet, editsSince, historyDishes, historyText, hostOf, isIsoDate,
   byVariety, moreVaried, planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, transient, unclearTarget, withoutOffSources,
   plateMain, type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type PlateStaple, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
@@ -7,6 +7,7 @@ import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
 import { APP_TOOLS, appTools, hiddenLoader, pairedWith, type Db, type Extra } from './apptools.ts'
 import { inSidePool } from '../_shared/pairing.ts'
+import { pickSauce, sauceKit } from '../_shared/sauces.ts'
 import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES } from '../_shared/planning.ts'
 import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
@@ -209,6 +210,11 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   }))
   const dinners: Dinner[] = original.map((d) => ({ ...d }))
   const need = clampDiet({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 }, slots.length)
+  const { data: sauceData } = original.some((d) => d.main)
+    ? await db.rpc('sauce_kit', { p_avoid: settings.avoid?.length ? settings.avoid : null })
+    : { data: null }
+  const sauces = sauceKit(sauceData)
+  const sauceOf = (d: Dinner) => (d.main && !d.past ? pickSauce(sauces, d, dishDiet(d.main), dayDiet(dinners, d.date, need))?.name ?? null : null)
   /** A new side is judged without the evening's current side. */
   const sideDietOn = (date: string) => dayDiet(dinners.map((d) => (d.date === date ? { ...d, side: null } : d)), date, need)
   const found = new Map<string, Found>()
@@ -341,7 +347,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       const swap = before?.id === now?.id ? 'Uændret' : ctx.saved
         ? `Foreslået ${dateLabel(day!.date)}: ${now?.name} i stedet for ${before?.name ?? 'ingen ret'}. Familien bytter selv med Byt`
         : `Byttet ${dateLabel(day!.date)}: ${before?.name ?? 'ingen ret'} er skiftet ud med ${now?.name}`
-      return { text: `${swap}.\n${planSummary(dinners, original, need)}`, error: false }
+      return { text: `${swap}.\n${planSummary(dinners, original, need, sauceOf)}`, error: false }
     }
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }
@@ -371,7 +377,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const planLines = hasPlan
     ? [
       `Ændringer familien selv har lavet i madplanen siden dit sidste svar om den:\n${edits}`,
-      `${ctx.saved ? 'Gemt madplan, som den er nu; byt bliver forslag' : 'Madplan-forslag, som det er nu'} (i dag er ${dateLabel(ctx.today)}):\n${planSummary(dinners, original, need)}`,
+      `${ctx.saved ? 'Gemt madplan, som den er nu; byt bliver forslag' : 'Madplan-forslag, som det er nu'} (i dag er ${dateLabel(ctx.today)}):\n${planSummary(dinners, original, need, sauceOf)}`,
       `Dage der kan ændres: ${dinners.filter((d) => !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
       ...(settings.freezer?.length ? [`Kød og fisk fra familiens egen fryser til denne madplan (skal ikke købes, påmindelse om at tø op aftenen før): ${settings.freezer.join(', ')}`] : []),
