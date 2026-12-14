@@ -4,7 +4,7 @@ import { retiredParts } from './retired'
 import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
-import { covered, needsSide, sideSuits } from '../supabase/functions/_shared/pairing'
+import { covered, musts, mustTier, needsSide, sideSuits } from '../supabase/functions/_shared/pairing'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { dinnerKeys, firstByTier, keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
 
@@ -81,31 +81,38 @@ function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | und
 type SideMode = 'gap' | 'any'
 
 /**
- * The side covering most of what the main lacks; ties go to the first in the
- * pool, which arrives in random order. Every side, also one picked when nothing covers a gap, keeps the pairing rules.
+ * When the main lacks a must-have, only sides that bring the most important one any fitting side can bring: the
+ * missing starch first, else another missing must-have. Among those, the most must-haves, then something fresh, then
+ * the least key-ingredient overlap; ties go to the first in the pool, which arrives in random order. A dish in `skip`
+ * comes back only when no other side reaches that level; `keep` is never picked. With no side bringing a must-have,
+ * the best by `mode` as below. Every side keeps the pairing rules.
  */
-function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap'): Recipe | null {
+function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap', keep = new Set<string>()): Recipe | null {
   const used = usedIds(dinners)
   const taken = new Set([...dinners.filter((s) => s.day !== day).flatMap(dinnerKeys), ...keyIngredients(main)])
-  const free = sides.filter((r) => sideSuits(main, r) && !used.has(r.id) && !skip.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet))
-  const loose = () => free.find((r) => keyOverlap(r, taken) === 0) ?? free.find((r) => keyOverlap(r, taken) <= 1) ?? null
+  const free = sides.filter((r) => sideSuits(main, r) && !used.has(r.id) && !keep.has(r.id) && sideFits(dishDiet(main), dishDiet(r), diet))
+  const unseen = free.filter((r) => !skip.has(r.id))
   const m = main.pairing
-  if (!m) return loose()
-  const best = free
+  if (!m) return unseen.find((r) => keyOverlap(r, taken) === 0) ?? unseen.find((r) => keyOverlap(r, taken) <= 1) ?? null
+  const ranked = free
     .filter((r) => keyOverlap(r, taken) <= 1)
     .map((r) => {
       const got = r.pairing ? covered(m, r.pairing) : []
-      return { r, n: got.length, o: keyOverlap(r, taken) }
+      return { r, tier: mustTier(got), n: musts(got).length, fresh: got.includes('friskhed'), o: keyOverlap(r, taken) }
     })
-    .filter((x) => mode === 'any' || x.n > 0)
-    .sort((a, b) => b.n - a.n || a.o - b.o)[0]
-  return best?.r ?? null
+    .sort((a, b) => b.tier - a.tier || b.n - a.n || Number(b.fresh) - Number(a.fresh) || a.o - b.o)
+  const top = ranked[0]?.tier ?? 0
+  if (top > 0) {
+    const best = ranked.filter((x) => x.tier === top)
+    return (best.find((x) => !skip.has(x.r.id)) ?? best[0]).r
+  }
+  return ranked.find((x) => !skip.has(x.r.id) && (mode === 'any' || x.fresh))?.r ?? null
 }
 
 export const wantsSide = (main: Recipe, settings: PlanSettings) => settings.sides === 'always' || needsSide(main)
 
-export function pickSide(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap'): Recipe | null {
-  return pickSideFrom(pools.sides, day, dinners, main, skip, diet, mode)
+export function pickSide(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap', keep?: Set<string>): Recipe | null {
+  return pickSideFrom(pools.sides, day, dinners, main, skip, diet, mode, keep)
 }
 
 export const sideMode = (settings: PlanSettings): SideMode => (settings.sides === 'always' ? 'any' : 'gap')
@@ -301,8 +308,9 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
     const others = dinners.map((s) => (s.day === day ? { ...s, side: null } : s))
     const all = [...others, ...context]
     const pool = lost.length ? sidesWith(pools, lost[0]) : []
-    const keep = pickSideFrom(pool, day, all, current.main, skip, diet, 'any') ?? pickSideFrom(pool, day, all, current.main, dayIds(dinners, day), diet, 'any')
-    const side = keep ?? pickSide(pools, day, all, current.main, skip, diet, 'any')
+    const here = dayIds(dinners, day)
+    const keep = pickSideFrom(pool, day, all, current.main, skip, diet, 'any', here) ?? pickSideFrom(pool, day, all, current.main, here, diet, 'any')
+    const side = keep ?? pickSide(pools, day, all, current.main, skip, diet, 'any', here)
     return side ? others.map((s) => (s.day === day ? { ...s, side } : s)) : dinners
   }
   const others = dinners.map((s) => (s.day === day ? { ...s, main: null, side: null } : s))
