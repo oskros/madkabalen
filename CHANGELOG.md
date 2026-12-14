@@ -15,6 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Madplanen foreslår ikke længere en sauce til retten.
 - Brød gennemgås under Holdbare varer, ikke Fra fryseren.
+- Nye allergier eller fravalg bytter straks basisvarer på kommende aftener.
 - Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.
 - Advarslen om en manglende ingrediens har ikke længere Ret krav.
 - Knapperne nederst på skærmen har lige meget luft over og under.

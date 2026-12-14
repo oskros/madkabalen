@@ -343,9 +343,10 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
 
 .included-sides { margin: 2px 0 0; font-size: var(--fs-meta); color: var(--muted); }
 .side-row .side-head { flex-basis: 100%; margin: 4px 0 0; }
-.side-row .staple-line { flex-basis: 100%; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-body); font-weight: 550; text-align: left; position: relative; z-index: 1; }
+.side-row:has(.staple-line) { row-gap: 0; }
+.side-row .staple-line { flex-basis: 100%; min-height: 28px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-body); line-height: 1.3; font-weight: 550; text-align: left; position: relative; z-index: 1; }
 .side-row .staple-line:hover { color: var(--link); }
-.side-row .staple-line + .side { min-height: 40px; padding-top: 0; }
+.side-row .staple-line + .side { min-height: 28px; padding-block: 0; line-height: 1.3; }
 .past-staple { font-size: var(--fs-meta); color: var(--e0-ink); }
 .staple-sheet { display: grid; gap: 6px; }
 .staple-sheet p { margin: 0; }

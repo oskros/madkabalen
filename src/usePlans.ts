@@ -4,7 +4,7 @@ import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { addSides, fillPlan, pickPlate, planDiets, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, swapStaple, type Plate, type Repairs } from './planner'
+import { addSides, fillPlan, pickPlate, planDiets, recheckStaples, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, swapStaple, type Plate, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
@@ -133,6 +133,33 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       if (--running.current === 0) setBusy(false)
     }
   }, [])
+
+  const checkedRules = useRef(avoidKey)
+  useEffect(() => {
+    if (checkedRules.current === avoidKey) return
+    checkedRules.current = avoidKey
+    api.clearStapleKits()
+    const today = todayIn()
+    for (const plan of plansRef.current.filter((p) => p.id && p.dinners.some((s) => s.staple && s.date >= today))) {
+      run(async () => {
+        const kit = await api.stapleKit(plan.settings.avoid)
+        const now = latest(plan)
+        const { dinners, replate } = recheckStaples(now.dinners, kit, now.settings, today)
+        if (dinners === now.dinners) return
+        if (replate.length) {
+          const dates = dinners.filter((s) => replate.includes(s.day)).map((s) => s.date)
+          const mains = dinners.filter((s) => replate.includes(s.day)).map((s) => s.main!)
+          const pools = await api.withTipSides(await getPools(now.settings, dates), mains, now.settings, seasonMonth(dates))
+          const diets = planDiets(dinners, now.settings)
+          const all = [...dinners, ...around(now)]
+          for (const s of dinners) {
+            if (replate.includes(s.day)) Object.assign(s, { ...s, ...pickPlate(pools, s.day, all, s.main!, seen.current, diets.get(s.day), now.settings) })
+          }
+        }
+        await persist({ ...latest(plan), dinners })
+      })
+    }
+  }, [avoidKey])
 
   const markSwapped = (days: number[]) => {
     setSwapped(new Set(days))
@@ -263,14 +290,15 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const plan = planOf(day)
     if (!plan || isPastDay(day) || sideRuns.current.has(day)) return false
     sideRuns.current.add(day)
-    const mainId = plan.dinners.find((s) => s.day === day)?.main?.id
+    const main = plan.dinners.find((s) => s.day === day)?.main ?? null
+    const mainId = main?.id
     const hadSide = Boolean(plan.dinners.find((s) => s.day === day)?.side)
     markSide(day, true)
     try {
       const context = around(plan)
       const month = seasonMonth([fromDayNo(day)])
       const { out: dinners } = await drawDinners(
-        (draw) => api.loadSidePools(plan.settings, draw === 'fresh' ? [...seen.current] : [], month),
+        (draw) => api.loadSidePools(plan.settings, draw === 'fresh' ? [...seen.current] : [], month, main ? [main] : []),
         (p) => reshufflePart(plan.dinners, day, 'side', p, plan.settings, seen.current, context),
         (dinners) => Number(dinners === plan.dinners),
         true,
@@ -407,7 +435,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   const plateFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe): Promise<Plate> =>
-    pickPlate(await getPools(plan.settings, [fromDayNo(day)]), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day), plan.settings)
+    pickPlate(await api.withTipSides(await getPools(plan.settings, [fromDayNo(day)]), [recipe], plan.settings, seasonMonth([fromDayNo(day)])), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day), plan.settings)
 
   const setMain = (day: number, recipe: Recipe) => {
     const plan = planOf(day)
@@ -525,7 +553,8 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     if (!loaded) return
     const needsSide = loaded.dinners.filter((s) => days.includes(s.day) && s.main && !s.side && !s.staple)
     if (needsSide.length > 0) {
-      const p = await getPools(loaded.settings, needsSide.map((s) => s.date))
+      const dates = needsSide.map((s) => s.date)
+      const p = await api.withTipSides(await getPools(loaded.settings, dates), needsSide.map((s) => s.main!), loaded.settings, seasonMonth(dates))
       const dinners = loaded.dinners.map((s) => ({ ...s }))
       const diets = planDiets(dinners, loaded.settings)
       const all = [...dinners, ...around(loaded)]

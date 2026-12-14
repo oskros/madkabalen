@@ -48,6 +48,8 @@ export type CandidateQuery = {
   exclude?: string[]
   require?: string
   limit?: number
+  /** Only these recipes, still through every household filter. */
+  ids?: string[]
 }
 
 /** The plan_candidates arguments for a pool, the same for the planner and for Sous. */
@@ -66,5 +68,6 @@ export function candidateArgs(q: CandidateQuery) {
     p_month: q.month,
     p_limit: q.limit ?? POOL_LIMITS.mains,
     p_require: q.require ?? null,
+    ...(q.ids?.length ? { p_ids: q.ids.slice(0, CANDIDATE_LIMITS.rows) } : {}),
   }
 }
