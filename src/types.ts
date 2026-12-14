@@ -1,4 +1,5 @@
 import type { Pairing } from '../supabase/functions/_shared/pairing'
+import type { Staple, StapleKit } from '../supabase/functions/_shared/staples'
 export type { Pairing, PairingDim, PairingLevel, StarchKind } from '../supabase/functions/_shared/pairing'
 
 export type Protein = 'pork' | 'red_meat' | 'poultry' | 'fish' | 'plant'
@@ -40,6 +41,8 @@ export type Dinner = {
   date: string
   main: Recipe | null
   side: Recipe | null
+  /** A plain staple served with the dinner ("+ ris"). Stored as `plan_slots.staple_id`. */
+  staple?: Staple | null
   /** Behold: new suggestions leave this dinner alone. Stored as `plan_slots.locked`. */
   kept: boolean
 }
@@ -66,6 +69,8 @@ export type Pools = {
   vegan?: Recipe[]
   pesc?: Recipe[]
   sides: Recipe[]
+  /** Every staple with the household's rules applied, and the cuisines' rankings. */
+  staples?: StapleKit
   include?: Record<string, { mains: Recipe[]; sides: Recipe[] }>
 }
 

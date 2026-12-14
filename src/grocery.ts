@@ -18,6 +18,8 @@ export type Line = {
   shop?: ShopFacts | null
   /** How the ingredient it is bought as (`shop.buy_as`) is bought. */
   buy?: ShopFacts | null
+  /** The dinner's staple ("+ ris"), listed with its main: an amount per person, whatever the main's servings. */
+  staple?: boolean
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }
@@ -280,16 +282,19 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   const groupBuys = new Map<string, { rank: number; buys: string }>()
   const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
-    const sorted = [...recipeLines].filter((l) => !l.extra).sort((a, b) => a.ingredient_index - b.ingredient_index)
+    const sorted = [...recipeLines].filter((l) => !l.extra && !l.staple).sort((a, b) => a.ingredient_index - b.ingredient_index)
     const variant = isVariantRecipe(sorted)
     const picked = variant ? pickServingVariants(sorted, servings) : sorted
     const keptIndex = new Set(picked.map((l) => l.ingredient_index))
-    const kept = [...picked, ...recipeLines.filter((l) => l.extra && keptIndex.has(l.ingredient_index))]
-    const factor = variant ? 1 : servings / recipeServings(sorted[0].recipe_servings)
+    const kept = [...picked, ...recipeLines.filter((l) => (l.extra && keptIndex.has(l.ingredient_index)) || l.staple)]
+    const factor = variant ? 1 : servings / recipeServings(sorted[0]?.recipe_servings ?? null)
     for (const l of kept) {
       let amount: Amount
       let itemText: string
-      if (l.extra) {
+      if (l.staple) {
+        amount = { qty: Number(l.parsed_quantity) * servings, unit: l.parsed_unit }
+        itemText = l.parsed_item ?? ''
+      } else if (l.extra) {
         amount = { qty: null, unit: null }
         itemText = l.parsed_item ?? ''
       } else if (l.parsed_item && !variant) {
@@ -319,7 +324,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         amount.qty = Math.max(amount.qty! / factor, Math.floor(amount.qty!))
       }
       // Everyone at the table gets a whole bun or wrap, children included, so bread follows the number of people rather than portions.
-      if (people && !variant && shop?.per_person && isPieces(amount)) {
+      if (people && (!variant || l.staple) && shop?.per_person && isPieces(amount)) {
         amount.qty = Math.ceil(amount.qty! * people / servings - 1e-9)
       }
       const day = dayOf.get(recipeId)

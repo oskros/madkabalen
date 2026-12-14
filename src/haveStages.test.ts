@@ -15,15 +15,17 @@ const at = (key: string, category: string, name = key) => stageOf({ key, categor
 const laks = { key: 'laks', name: 'laks' }
 
 describe('stageOf', () => {
-  it('asks about freezable meat and fish, frozen goods and bread in the freezer stage', () => {
+  it('asks about freezable meat and fish and frozen goods in the freezer stage', () => {
     expect(at('hakket oksekød', 'meat')).toBe('freezer')
     expect(at('laks', 'fish')).toBe('freezer')
     expect(at('laks', 'frozen', 'Laks, frost')).toBe('freezer')
     expect(at('ærter', 'frozen')).toBe('freezer')
     expect(at('frostgrønt', 'frozen')).toBe('freezer')
     expect(at('spinat', 'vegetable', 'Frossen spinat')).toBe('freezer')
-    for (const key of ['rugbrød', 'burgerbolle', 'pitabrød', 'tortilla', 'naan', 'fladbrød', 'baguette']) expect(at(key, 'grain')).toBe('freezer')
-    expect(at('boller', 'other')).toBe('freezer')
+  })
+  it('asks about all bread with the shelf goods, from the plan and from recipes alike', () => {
+    for (const key of ['rugbrød', 'burgerbolle', 'pitabrød', 'tortilla', 'naan', 'fladbrød', 'baguette', 'groft brød']) expect(at(key, 'grain')).toBe('pantry')
+    expect(at('boller', 'other')).toBe('pantry')
   })
   it('asks about perishables, cured meat and smoked fish in the fresh stage', () => {
     for (const [key, category] of [['gulerødder', 'vegetable'], ['citron', 'fruit'], ['persille', 'vegetable'], ['mælk', 'dairy'], ['æg', 'egg'], ['parmesan', 'cheese'], ['skinke', 'meat'], ['røget laks', 'fish'], ['blåmuslinger', 'fish'], ['smør', 'dairy']]) {
@@ -213,8 +215,8 @@ describe('store sections apart from food kinds', () => {
     expect(at('bacon', 'chilled')).toBe('freezer')
     expect(at('leverpostej', 'chilled')).toBe('fresh')
   })
-  it('asks about bread shelved in Brød in the freezer stage', () => {
-    expect(at('rugbrød', 'bread')).toBe('freezer')
+  it('asks about bread shelved in Brød with the shelf goods', () => {
+    expect(at('rugbrød', 'bread')).toBe('pantry')
   })
   it('offers bacon from the freezer while the plan is loading', () => {
     const [row] = buildRows([item({ key: 'bacon', name: 'Bacon', category: 'chilled' })], true)

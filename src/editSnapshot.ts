@@ -28,7 +28,7 @@ const shape = (p: Plan) => {
   const { days: _days, ...settings } = p.settings
   return JSON.stringify([
     canonical(settings),
-    [...p.dinners].sort((a, b) => a.date.localeCompare(b.date)).map((s) => [s.date, s.main?.id ?? null, s.side?.id ?? null]),
+    [...p.dinners].sort((a, b) => a.date.localeCompare(b.date)).map((s) => [s.date, s.main?.id ?? null, s.side?.id ?? null, s.staple?.id ?? null]),
     [...(p.freezer ?? [])].sort(),
   ])
 }

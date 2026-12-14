@@ -19,12 +19,11 @@ const ORDER: Stage[] = ['freezer', 'fresh', 'pantry']
 const FROST_WORD = /frost|frossen|frosne|frosset/
 const PERISHABLE = new Set(['vegetable', 'fruit', 'dairy', 'egg', 'cheese', 'chilled', 'meat', 'fish'])
 
-/** Where a household looks for an item: in the freezer, in the fridge or fruit bowl, or on the shelf. */
+/** Where a household looks for an item: in the freezer, in the fridge or fruit bowl, or on the shelf. Bread is asked about with the shelf goods: what is at home is frozen or vacuum-packed, and it thaws on the counter. */
 export function stageOf(item: Pick<ListItem, 'key' | 'name' | 'category'>): Stage {
   const { key, category } = item
   const facts = factsOf(key)
   if (isFreezable(facts, category) || category === 'frozen' || facts?.frozen || FROST_WORD.test(item.name.toLowerCase())) return 'freezer'
-  if ((category === 'bread' || category === 'grain' || category === 'other') && facts?.freezer_bread) return 'freezer'
   return PERISHABLE.has(category) && !(category === 'fish' && facts?.shelf_fish) ? 'fresh' : 'pantry'
 }
 

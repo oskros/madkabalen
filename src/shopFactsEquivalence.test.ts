@@ -63,7 +63,6 @@ const oldListKey = (n: string) => OLD.citrus[oldGroup(n) ?? n]?.[0] ?? oldGroup(
 const oldFreezable = (n: string, c: string) => (c === 'meat' && !OLD.keepsChilled.test(n)) || (c === 'fish' && !OLD.fishKeeps.test(n))
 function oldStage(key: string, name: string, c: string) {
   if (oldFreezable(key, c) || c === 'frozen' || OLD.frost.test(key) || OLD.frost.test(name.toLowerCase())) return 'freezer'
-  if ((c === 'grain' || c === 'other') && OLD.bread.test(key) && !OLD.shelfBread.test(key)) return 'freezer'
   return PERISHABLE.has(c) && !(c === 'fish' && OLD.shelfFish.test(key)) ? 'fresh' : 'pantry'
 }
 

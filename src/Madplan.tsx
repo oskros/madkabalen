@@ -49,9 +49,11 @@ import { MenuItem, MoreMenu } from './MoreMenu'
 import { SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
+import { stapleAmount } from './staples'
+import { fromSource, stapleLabel } from '../supabase/functions/_shared/staples'
 import './madplan.css'
 
-type SheetState = null | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
+type SheetState = null | { staple: number } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
@@ -453,6 +455,35 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           }}>
             <p className="confirm-text">Forslaget slettes helt.</p>
           </ConfirmSheet>
+        )
+      })()}
+      {sheet && 'staple' in sheet && (() => {
+        const hit = find(sheet.staple)
+        const staple = hit?.dinner.staple
+        if (!hit?.dinner.main || !staple) return null
+        const { plan, dinner } = hit
+        const editable = plan.status === 'draft' && dinner.date >= today
+        const source = fromSource(dinner.main, staple) && host(dinner.main!.source_url)
+        return (
+          <Sheet onClose={() => setSheet(null)} title="Tilbehør" size="s" footer={editable && (
+            <div className="staple-actions">
+              <button className="btn" disabled={busy} onClick={() => state.shuffleStaple(dinner.day)}><Shuffle />Byt tilbehør</button>
+              <button className="link-btn with-icon danger" disabled={busy} onClick={() => {
+                setSheet(null)
+                state.removeStaple(dinner.day)
+              }}><Trash />Fjern</button>
+            </div>
+          )}>
+            <div className="staple-sheet">
+              <p className="staple-head">
+                <strong>{capitalise(stapleLabel(dinner.main, staple))}</strong>
+                <span className="staple-amount">{stapleAmount(staple, household.servings, household.adults + household.child_ages.length)}</span>
+              </p>
+              <p className="staple-note">{staple.note}</p>
+              {source && <p className="staple-source">Foreslået af {source}</p>}
+              <p className="hint">Basisvare. Kommer på indkøbslisten.</p>
+            </div>
+          </Sheet>
         )
       })()}
       {sheet && 'rate' in sheet && (() => {
@@ -1031,13 +1062,24 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             {s.main.rating != null && !draft && <span className="dish-rating"><StarsShown value={s.main.rating} /></span>}
             <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
             {tonight?.start && <p className="tonight-start start-at">Start kl. {tonight.start}</p>}
-            {s.side ? (
+            {(s.main.pairing?.included_sides ?? []).length > 0 && <p className="included-sides">Med {listText(s.main.pairing!.included_sides!)}</p>}
+            {s.side || s.staple ? (
               <div className="side-row" aria-busy={addingSide || undefined}>
-                <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
-                  <span className="side-label">{addingSide && <Loader />}Tilbehør</span>{displayName(s.side.name)}
-                </button>
-                {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
-                <DishMeta recipe={s.side} prep={prepOf(s.side)} />
+                {s.staple && (
+                  <>
+                    <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>
+                    <button className="staple-line" onClick={() => onSheet({ staple: s.day })}>+ {stapleLabel(s.main, s.staple)}</button>
+                  </>
+                )}
+                {s.side && (
+                  <>
+                    <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
+                      {!s.staple && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
+                    </button>
+                    {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
+                    <DishMeta recipe={s.side} prep={prepOf(s.side)} />
+                  </>
+                )}
               </div>
             ) : editable && (
               <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
@@ -1102,6 +1144,7 @@ export function PastDay({ date, dinner: d, flash, onSheet }: { date: string; din
           <button className="past-dish" onClick={() => onSheet({ day: d.day, tab: 'main' })}>{displayName(d.main.name)}</button>
         ) : <span className="empty-day">Ingen ret</span>}
         {stars(d.main)}
+        {d.staple && d.main && <span className="past-staple">+ {stapleLabel(d.main, d.staple)}</span>}
         {d.side && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'side' })}>+ {displayName(d.side.name)}</button>}
         {stars(d.side)}
       </span>

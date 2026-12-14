@@ -4,6 +4,7 @@ import { tierOf, type VarietyDinner, type VarietyDish } from '../_shared/variety
 import { addDays, dateLabel as dayLabel, dayNo, MONTHS_SHORT } from '../_shared/dates.ts'
 import { listText } from '../_shared/text.ts'
 import { type Pairing } from '../_shared/pairing.ts'
+import { stapleLabel, withStaple, type Staple } from '../_shared/staples.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
@@ -43,7 +44,14 @@ export type Dish = {
   mainProtein?: string | null
 }
 
-export type Dinner = { date: string; past?: boolean; main: Dish | null; side: Dish | null }
+/** The plain staple on an evening, as Sous needs it. */
+export type PlateStaple = Pick<Staple, 'id' | 'name' | 'starch_kind'>
+
+export type Dinner = { date: string; past?: boolean; main: Dish | null; side: Dish | null; staple?: PlateStaple | null }
+
+/** The evening's main as its side sees it: with a staple on the plate it has its starch. */
+export const plateMain = (d: Pick<Dinner, 'main' | 'staple'>): Dish | null =>
+  d.main?.pairing && d.staple ? { ...d.main, pairing: withStaple(d.main.pairing, d.staple) } : d.main
 
 export type Change = { date: string; part: Part; recipe_id: string; from: string | null; from_id: string | null; to: string }
 
@@ -86,9 +94,14 @@ export function toDish(r: RecipeRow): Dish {
 
 export const dietWord = (d: Dish): string | null => (d.vegan ? DIET_LABEL.vegan : d.vegetarian ? DIET_LABEL.veg : d.pescetarian ? DIET_LABEL.pesc : null)
 
-/** A search hit for the model: id | navn | kilde | tid | kost | [type |] proteiner. */
+const servedText = (d: Dish) => {
+  const tips = (d.pairing?.served_with ?? []).map((t) => t.name)
+  return tips.length ? [`kilden: server med ${listText(tips)}`] : []
+}
+
+/** A search hit for the model: id | navn | kilde | tid | kost | [type |] proteiner [| kilden: server med …]. */
 export const recipeLine = (d: Dish, type?: string): string =>
-  [d.id, d.name, d.host ?? '?', timeFact(d.minutes, d.total) ?? '? min', dietWord(d) ?? '-', ...(type ? [type] : []), d.proteins.slice(0, 3).join(', ') || '-'].join(' | ')
+  [d.id, d.name, d.host ?? '?', timeFact(d.minutes, d.total) ?? '? min', dietWord(d) ?? '-', ...(type ? [type] : []), d.proteins.slice(0, 3).join(', ') || '-', ...servedText(d)].join(' | ')
 
 const MIN_MINUTES = 5
 const MAX_MINUTES = 600
@@ -261,6 +274,7 @@ export function replaceDish(dinners: Dinner[], input: unknown, found: Map<string
   if (part === 'main') {
     day.main = hit.dish
     day.side = null
+    day.staple = null
   } else {
     day.side = hit.dish
   }
@@ -280,9 +294,11 @@ export function planSummary(dinners: Dinner[], original: Dinner[], need?: DietCo
   const lines = dinners.map((d) => {
     const before = original.find((o) => o.date === d.date)
     const mainChanged = before?.main?.id !== d.main?.id
-    const side = d.side ? dishLine(d.side) : mainChanged ? 'vælges af appen' : 'intet'
+    const plate = [d.side ? dishLine(d.side) : null, d.staple && d.main ? `${stapleLabel(d.main, d.staple)} (basisvare)` : null].filter(Boolean).join(' + ')
+    const side = plate || (mainChanged ? 'vælges af appen' : 'intet')
+    const made = d.main?.pairing?.included_sides?.length ? ` | Med ${listText(d.main.pairing.included_sides)}` : ''
     const status = d.past ? 'har været' : 'kan ændres'
-    return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}): ${d.main ? dishLine(d.main) : 'ingen ret'} | Tilbehør: ${side}`
+    return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}): ${d.main ? dishLine(d.main) : 'ingen ret'}${made} | Tilbehør: ${side}`
   })
   const mains = dinners.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()

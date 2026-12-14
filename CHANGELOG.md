@@ -8,9 +8,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter kan filtreres på børnevenlige retter under Filtre, Børn.
 - Et forslag kan kasseres helt med Kassér forslaget, uden om Slettede madplaner.
 - Vælg jeres butikskæde under Indstillinger, Lister, så indkøbslisten følger dens rækkefølge.
+- Madplanen foreslår basisvarer som ris, kartofler og brød til retten, og de kommer på indkøbslisten.
+- Tilbehør følger opskriftens egne forslag, når retten mangler noget.
+- Retter, der selv laver fx agurkesalat, viser det under retten.
 
 ### Ændret
 - Madplanen foreslår ikke længere en sauce til retten.
+- Brød gennemgås under Holdbare varer, ikke Fra fryseren.
 - Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.
 - Advarslen om en manglende ingrediens har ikke længere Ret krav.
 - Knapperne nederst på skærmen har lige meget luft over og under.

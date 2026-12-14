@@ -40,7 +40,7 @@ const recipe = (id: string, name: string, over: Row = {}): Row => ({
   image_url: `https://img.visual.test/${id}.svg`, ...over,
 })
 
-const RECIPES: Row[] = [
+export const RECIPES: Row[] = [
   recipe('laks-citron', 'Ovnbagt laks med citron og dild', { active_minutes: 20, passive_minutes: 15, proteins: ['laks'], heroes: ['laks', 'dild'], main_protein: 'fish', is_pescetarian: true, needs_side: true, rating: 4 }),
   recipe('boller-karry', 'Boller i karry', { active_minutes: 40, proteins: ['hakket svinekød'], heroes: ['karry'], main_protein: 'pork', needs_side: true, source_url: 'https://www.arla.dk/opskrifter/boller-i-karry/' }),
   recipe('kylling-rodfrugter', 'Kyllingelår med rodfrugter', { active_minutes: 15, passive_minutes: 45, proteins: ['kyllingelår'], heroes: ['kylling', 'pastinak'], main_protein: 'poultry', season_hits: ['pastinak'] }),
@@ -124,7 +124,7 @@ const ITEMS: Row[] = [
   item('l-byg', 'Pensel', 'tools', { note: 'Bred, til vægge' }),
 ]
 
-const GROCERY: Record<string, [string, string, string][]> = {
+export const GROCERY: Record<string, [string, string, string][]> = {
   'laks-citron': [['600 g laksefilet', 'laks', 'fish'], ['1 citron', 'citron', 'fruit'], ['1 bundt dild', 'dild', 'vegetable']],
   'boller-karry': [['500 g hakket svinekød', 'hakket svinekød', 'meat'], ['1 løg', 'løg', 'vegetable'], ['2 spsk karry', 'karry', 'spice']],
   'kylling-rodfrugter': [['8 kyllingelår', 'kyllingelår', 'meat'], ['500 g pastinak', 'pastinak', 'vegetable']],
@@ -135,11 +135,47 @@ const GROCERY: Record<string, [string, string, string][]> = {
 }
 
 function groceryItems(args: Row, tables: Record<string, Row[]>): Row[] {
-  const ids = new Set(tables.plan_slots.filter((s) => s.plan_id === args.p_plan_id).flatMap((s) => [s.main_id, s.side_id]))
+  const slots = tables.plan_slots.filter((s) => s.plan_id === args.p_plan_id)
+  const ids = new Set(slots.flatMap((s) => [s.main_id, s.side_id]))
+  return [...stapleLines(slots), ...groceryRecipeLines(ids)]
+}
+
+function groceryRecipeLines(ids: Set<unknown>): Row[] {
   return Object.entries(GROCERY).filter(([id]) => ids.has(id)).flatMap(([recipe_id, lines]) => lines.map(([raw, name, category], i) => ({
     recipe_id, ingredient_index: i, raw, name, category, parsed_item: name, parsed_quantity: null, parsed_unit: null, quantity_basis: null,
     recipe_servings: '4', shop: null, buy: null,
   })))
+}
+
+const staple = (id: string, name: string, kind: string, starch_kind: string, per_person: number, category: string, note: string, over: Row = {}): Row => ({
+  id, name, kind, starch_kind, ingredient: name, per_person, unit: 'g', note, sort: 0, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true, category, ...over,
+})
+
+export const STAPLES: Row[] = [
+  staple('ris', 'ris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.'),
+  staple('jasminris', 'jasminris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.'),
+  staple('kartofler', 'kartofler', 'kartofler', 'potato', 225, 'vegetable', 'Kog i saltet vand, ca. 20 min.', { ingredient: 'kartoffel' }),
+  staple('ovnkartofler', 'ovnkartofler', 'kartofler', 'potato', 225, 'vegetable', 'Bag i ovnen ved 200 grader, ca. 40 min.', { ingredient: 'kartoffel' }),
+  staple('groft-broed', 'groft brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { is_vegan: true }),
+  staple('broed', 'brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.'),
+]
+
+const rank = (cuisine: string, ids: string[], soup = false) => ids.map((staple_id, i) => ({ cuisine, staple_id, rank: i + 1, soup }))
+const STAPLE_CUISINES: Row[] = [
+  ...rank('nordisk', ['kartofler', 'ovnkartofler', 'ris']), ...rank('nordisk', ['groft-broed', 'broed'], true),
+  ...rank('asiatisk', ['jasminris']),
+  ...rank('middelhav', ['ovnkartofler', 'ris']), ...rank('middelhav', ['broed'], true),
+]
+
+/** The staple's line on the shopping list, as grocery_items gives it: per person, under the main of its evening. */
+function stapleLines(slots: Row[]): Row[] {
+  return slots.filter((s) => s.staple_id && s.main_id).map((s) => {
+    const st = STAPLES.find((x) => x.id === s.staple_id)!
+    return {
+      recipe_id: s.main_id, ingredient_index: 1000, raw: `${st.per_person} g ${st.name}`, name: st.ingredient, category: st.category, parsed_item: st.name,
+      parsed_quantity: st.per_person, parsed_unit: 'g', quantity_basis: 'per_serving', recipe_servings: '4', list_name: st.name, staple: true, shop: null, buy: null,
+    }
+  })
 }
 
 const cards = (args: Row) => {
@@ -187,6 +223,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     push_prefs: [],
     push_subscriptions: [],
     shop_facts: [],
+    staple_cuisines: STAPLE_CUISINES,
   }
   const rpc: Record<string, Rpc> = {
     household_people: [
@@ -212,6 +249,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     ingredient_search: [],
     avoid_hits: [],
     mark_list_seen: null,
+    household_staples: STAPLES.map(({ category: _, ...s }) => s),
   }
   return { signedIn: kind !== 'signedOut', session: SESSION, tables, rpc, image }
 }
