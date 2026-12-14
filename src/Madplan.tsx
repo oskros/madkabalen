@@ -199,7 +199,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       setTimeout(() => setFlash((f) => (f === day ? null : f)), 1600)
     }, 60)
   }
-  const start = defaultStart(plans, today)
+  const start = defaultStart(plans, today, eaten)
   const chatPlan = shown?.id && !closed ? shown : undefined
   const showDayRef = useRef(showDay)
   showDayRef.current = showDay
@@ -386,6 +386,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         <CreateSheet
           plans={plans}
           today={today}
+          eaten={eaten}
           household={household}
           onClose={() => setSheet(null)}
           onCreate={(dates, settings, replace) => {

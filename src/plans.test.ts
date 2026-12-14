@@ -61,6 +61,11 @@ describe('new plan defaults', () => {
     expect(defaultStart([], '2026-12-07')).toBe('2026-12-07')
     expect(defaultStart([plan('old', ['2026-12-01', '2026-12-06'])], '2026-12-07')).toBe('2026-12-07')
   })
+  it('starts tomorrow once tonight is eaten', () => {
+    expect(defaultStart([], '2026-12-13', true)).toBe('2026-12-14')
+    expect(defaultStart([plan('a', ['2026-12-14'])], '2026-12-13', true)).toBe('2026-12-15')
+    expect(stripRange([], '2026-12-13', 0, true)).toEqual({ start: '2026-12-14', shown: 15, max: 28 })
+  })
   it('takes a free day between two plans', () => {
     const a = plan('a', ['2026-12-07', '2026-12-08'])
     const b = plan('b', ['2026-12-10', '2026-12-11'], 'locked')
