@@ -9,7 +9,9 @@ import { enablePush, pushConfigured, pushState, saveMutedReminders, type PushSta
 import { PUSH_NOTES, REMINDER_ROWS, unblockHint } from './Reminders'
 import { presetOf, presets, FOOD_GROUPS } from './diet'
 import { ALLERGIES, umbrellaLabel } from './allergies'
-import { Bell, Check, Clock, House, Left, Leaf, Info, Right, Plate } from './icons'
+import { Bag, Bell, Check, Clock, House, Left, Leaf, Info, Right, Plate } from './icons'
+import { StoreChainPicker } from './StoreChainPicker'
+import { useStoreChains } from './storeChains'
 import './setup.css'
 
 type Look = { title: string; icon: ComponentType; accent: string }
@@ -19,6 +21,7 @@ const LOOKS: Record<SetupStep, Look> = {
   kost: { title: 'Kost', icon: Leaf, accent: 'kale' },
   allergier: { title: 'Allergier', icon: Info, accent: 'beet' },
   middagstid: { title: 'Middagstid', icon: Clock, accent: 'saffron' },
+  butik: { title: 'Hvor handler I?', icon: Bag, accent: 'kale' },
   oversigt: { title: 'Familiens indstillinger', icon: Plate, accent: 'kale' },
   paamindelser: { title: 'Påmindelser', icon: Bell, accent: 'beet' },
 }
@@ -84,6 +87,7 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
             </>
           )}
           {household && step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} maxTime={false} />}
+          {household && step === 'butik' && <ChainStep household={household} onChange={onChange} />}
           {household && step === 'oversigt' && <Summary household={household} />}
         </div>}
 
@@ -184,6 +188,18 @@ function Progress({ at, total }: { at: number; total: number }) {
       </span>
       <span className="setup-count">{at + 1} af {total}</span>
     </div>
+  )
+}
+
+function ChainStep({ household, onChange }: { household: Household; onChange: () => void }) {
+  const chains = useStoreChains()
+  return (
+    <>
+      <div className="group group-pad">
+        <StoreChainPicker household={household} chains={chains} label="Butikskæde" none="Ved ikke" onChange={onChange} />
+      </div>
+      <p className="group-note">Indkøbslisten følger butikkens rækkefølge.</p>
+    </>
   )
 }
 

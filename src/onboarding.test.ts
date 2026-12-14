@@ -25,7 +25,7 @@ describe('reminders turned on in setup', () => {
 
 describe('setup steps', () => {
   it('walks a new family through its name, diet, allergies and dinner time, then reminders', () => {
-    expect(setupSteps('creator', true)).toEqual(['navn', 'kost', 'allergier', 'middagstid', 'paamindelser'])
+    expect(setupSteps('creator', true)).toEqual(['navn', 'kost', 'allergier', 'middagstid', 'butik', 'paamindelser'])
   })
 
   it('shows a joiner the family settings, then reminders', () => {
