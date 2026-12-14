@@ -9,7 +9,6 @@ import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, type RecipeSource } from './sourceCache'
 import type { ReviewRow } from './reviewRules'
-import type { Condiment } from '../supabase/functions/_shared/pairing'
 import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
@@ -316,10 +315,6 @@ export async function loadSidePools(settings: PlanSettings, exclude: string[], m
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: [], sides: required[i] }]))
   return { mains: [], veg: [], vegan: [], pesc: [], sides: sidePool, include: byIngredient }
-}
-
-export async function pairingCondiments(avoid: string[] = []): Promise<Condiment[]> {
-  return check(await supabase.rpc('pairing_condiments', { p_avoid: avoid.length ? avoid : null })) as Condiment[]
 }
 
 export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes, month: seasonMonth([today()]) })

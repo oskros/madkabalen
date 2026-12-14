@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compatible, covered, covers, gaps, goesWith, inSidePool, mainFood, needsSide, pickCondiment, type Condiment } from '../supabase/functions/_shared/pairing'
+import { compatible, covered, covers, gaps, goesWith, inSidePool, mainFood, needsSide, condimentSuits, type Condiment } from '../supabase/functions/_shared/pairing'
 import { fillPlan, pickSide, reshufflePart, wantsSide } from './planner'
 import { dish } from './testFixtures'
 import { DEFAULT_PLAN_SETTINGS, type Pairing, type PairingLevel, type Pools, type Recipe, type StarchKind } from './types'
@@ -206,36 +206,6 @@ describe('flagged cases', () => {
   })
 })
 
-describe('pickCondiment', () => {
-  const c = (id: string, cuisine: string, over: Partial<Condiment> = {}): Condiment =>
-    ({ id, name: id, cuisine, is_vegetarian: true, is_vegan: false, is_pescetarian: true, ...over })
-  const dry = (id: string, cuisine: string) => main(id, ['full', 'full', 'full', 'none'], 'light', cuisine, { needs_condiment: true })
-
-  it('suggests nothing for a main that is not dry', () => {
-    expect(pickCondiment(main('m', ['full', 'full', 'full', 'none'], 'light'), [c('aioli', 'neutral')])).toBeNull()
-  })
-
-  it('prefers the main’s own cuisine, then a neighbour or neutral', () => {
-    const pool = [c('tzatziki', 'mellemoestlig'), c('remoulade', 'nordisk'), c('salsa', 'latin')]
-    expect(pickCondiment(dry('fisk', 'nordisk'), pool)?.id).toBe('remoulade')
-    expect(pickCondiment(dry('fisk', 'fransk'), pool)?.id).toBe('remoulade')
-    expect(pickCondiment(dry('fisk', 'asiatisk'), pool)).toBeNull()
-  })
-
-  it('gives the same main the same condiment every time and spreads mains across them', () => {
-    const pool = ['a', 'b', 'c', 'd'].map((id) => c(id, 'nordisk'))
-    const one = dry('fisk-1', 'nordisk')
-    expect(pickCondiment(one, pool)?.id).toBe(pickCondiment(one, [...pool])?.id)
-    const picks = new Set(Array.from({ length: 20 }, (_, i) => pickCondiment(dry(`fisk-${i}`, 'nordisk'), pool)?.id))
-    expect(picks.size).toBeGreaterThan(1)
-  })
-
-  it('leaves out condiments the evening’s diet rules out', () => {
-    const pool = [c('bearnaise', 'nordisk', { is_vegan: false }), c('vegan-mayo', 'nordisk', { is_vegan: true })]
-    expect(pickCondiment(dry('falafel', 'nordisk'), pool, (x) => x.is_vegan)?.id).toBe('vegan-mayo')
-  })
-})
-
 const ALL_CUISINES = ['nordisk', 'fransk', 'middelhav', 'amerikansk', 'neutral', 'mellemoestlig', 'indisk', 'asiatisk', 'latin']
 /** The live pairing_cuisine_starch rows for the main cuisines. */
 const SERVES: Record<Exclude<StarchKind, 'none'>, string[]> = {
@@ -357,11 +327,11 @@ describe('any mode keeps the rules', () => {
   })
 })
 
-describe('Passer med by food', () => {
+describe('condimentSuits', () => {
   const c = (id: string, goes_with: Condiment['goes_with'], cuisine = 'nordisk'): Condiment =>
     ({ id, name: id, cuisine, is_vegetarian: true, is_vegan: false, is_pescetarian: true, goes_with })
-  const dry = (id: string, over: Partial<Recipe>) =>
-    ({ ...main(id, ['full', 'full', 'full', 'none'], 'light', 'nordisk', { needs_condiment: true }), ...over })
+  const dry = (id: string, over: Partial<Recipe>, cuisine = 'nordisk') =>
+    ({ ...main(id, ['full', 'full', 'full', 'none'], 'light', cuisine, { needs_condiment: true }), ...over })
 
   it('names the food a main is built on', () => {
     expect(mainFood({ main_protein: 'fish', is_vegetarian: false })).toBe('fish')
@@ -373,15 +343,23 @@ describe('Passer med by food', () => {
     expect(mainFood({ main_protein: 'plant', is_vegetarian: true })).toBe('veg')
   })
 
-  it('suggests only a sauce served with the main’s fish or meat', () => {
-    const pool = [c('dildmayonnaise', ['fish']), c('andesauce', ['poultry']), c('pebersauce', ['meat'])]
-    expect(pickCondiment(dry('kogt-torsk', { main_protein: 'fish' }), pool)?.id).toBe('dildmayonnaise')
-    expect(pickCondiment(dry('boeffer', { main_protein: 'red_meat' }), pool)?.id).toBe('pebersauce')
-    expect(pickCondiment(dry('falafel', { main_protein: 'none', is_vegetarian: true }), pool)).toBeNull()
+  it('takes only a sauce served with the main’s fish or meat', () => {
+    const torsk = dry('kogt-torsk', { main_protein: 'fish' })
+    expect(condimentSuits(torsk, c('dildmayonnaise', ['fish']))).toBe(true)
+    expect(condimentSuits(torsk, c('pebersauce', ['meat']))).toBe(false)
+    expect(condimentSuits(dry('boeffer', { main_protein: 'red_meat' }), c('pebersauce', ['meat']))).toBe(true)
+    expect(condimentSuits(dry('falafel', { main_protein: 'none', is_vegetarian: true }), c('andesauce', ['poultry']))).toBe(false)
   })
 
   it('lets any-food and untagged sauces go with everything', () => {
-    expect(pickCondiment(dry('kogt-torsk', { main_protein: 'fish' }), [c('aioli', ['any'])])?.id).toBe('aioli')
-    expect(pickCondiment(dry('kogt-torsk', { main_protein: 'fish' }), [c('remoulade', null)])?.id).toBe('remoulade')
+    const torsk = dry('kogt-torsk', { main_protein: 'fish' })
+    expect(condimentSuits(torsk, c('aioli', ['any']))).toBe(true)
+    expect(condimentSuits(torsk, c('remoulade', null))).toBe(true)
+  })
+
+  it('takes the main’s own, a neighbouring or a neutral cuisine', () => {
+    const fisk = (cuisine: string) => dry('fisk', { main_protein: 'fish' }, cuisine)
+    expect(condimentSuits(fisk('fransk'), c('remoulade', null, 'nordisk'))).toBe(true)
+    expect(condimentSuits(fisk('asiatisk'), c('remoulade', null, 'nordisk'))).toBe(false)
   })
 })
