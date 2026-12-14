@@ -1126,7 +1126,7 @@ export function PastDay({ date, dinner: d, flash, onSheet }: { date: string; din
   const rate = needsRating(d)
   const stars = (r: Recipe | null) => r?.rating != null && <StarsShown value={r.rating} />
   return (
-    <li data-day={d.day} data-date={date} className={`past-day${flash ? ' flash' : ''}`}>
+    <li data-day={d.day} data-date={date} className={`past-day${rate ? ' asking' : ''}${flash ? ' flash' : ''}`}>
       <CategoryTile cat={d.main ? categoryOf(d.main) : 'other'} />
       <span className="past-day-text">
         <span className="past-day-when">{dayHeading(date)}</span>

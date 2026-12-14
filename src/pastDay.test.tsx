@@ -22,6 +22,7 @@ describe('eaten evening row', () => {
     const html = render(dinner(dish('laks', 4), dish('salat', null, { meal_type: 'side' })))
     expect(shown(html)).toEqual([4])
     expect(html).toContain('Bedøm')
+    expect(html).toContain('past-day asking')
   })
   it('shows no side stars when the side review was deleted', () => {
     const html = render(dinner(dish('laks', 3), dish('salat', null, { meal_type: 'side', review_deleted: true })))
