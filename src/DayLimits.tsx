@@ -1,4 +1,5 @@
 import { dateLabel, dayHeading } from './dates'
+import { InfoTitle, infoTitleId } from './InfoTitle'
 import { nextLimit } from './planner'
 import type { DayLimit } from './types'
 
@@ -12,8 +13,10 @@ export function LimitDial({ limit }: { limit: DayLimit }) {
 export function DayLimits({ dates, limitOf, onChange }: { dates: string[]; limitOf: (date: string) => DayLimit; onChange: (date: string, limit: DayLimit) => void }) {
   return (
     <div className="field day-limits">
-      <span className="field-label" id="day-limits-label">Tid pr. aften</span>
-      <div className="limit-row" role="group" aria-labelledby="day-limits-label">
+      <div className="field-label">
+        <InfoTitle id="day-limits" title="Tid pr. aften" info="Tid i alt, uden forberedelse dagen før." />
+      </div>
+      <div className="limit-row" role="group" aria-labelledby={infoTitleId('day-limits')}>
         {dates.map((d) => {
           const limit = limitOf(d)
           return (
@@ -25,7 +28,6 @@ export function DayLimits({ dates, limitOf, onChange }: { dates: string[]; limit
           )
         })}
       </div>
-      <p className="hint">Tryk for at skifte. Tid i alt, uden forberedelse dagen før.</p>
     </div>
   )
 }
