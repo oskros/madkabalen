@@ -1,7 +1,7 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, editsSince, historyDishes, historyText, hostOf, isIsoDate,
   byVariety, moreVaried, planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, transient, unclearTarget, withoutOffSources,
-  type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Pairs, type Part, type RatingLine, type RecipeRow, type Usage,
+  type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
@@ -202,8 +202,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   }))
   const dinners: Dinner[] = original.map((d) => ({ ...d }))
   const need = clampDiet({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 }, slots.length)
-  /** A new side is judged without the evening's current side, a sauce with it. */
-  const dietOn = (date: string, kind: Pairs) => dayDiet(kind === 'side' ? dinners.map((d) => (d.date === date ? { ...d, side: null } : d)) : dinners, date, need)
+  /** A new side is judged without the evening's current side. */
+  const sideDietOn = (date: string) => dayDiet(dinners.map((d) => (d.date === date ? { ...d, side: null } : d)), date, need)
   const found = new Map<string, Found>()
   const allergyFree = async (dishes: Dish[]): Promise<Dish[]> => {
     if (!settings.allergies?.length || !dishes.length) return dishes
@@ -284,7 +284,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
       .filter((r) => input.pescetarian !== true || r.is_pescetarian)
     const main = part === 'side' && typeof input.date === 'string' ? dinners.find((d) => d.date === input.date)?.main ?? null : null
-    const paired = (await pairedWith(db, main, kept, 'side', main ? dietOn(input.date as string, 'side') : undefined)).map(toDish)
+    const paired = (await pairedWith(db, main, kept, main ? sideDietOn(input.date as string) : undefined)).map(toDish)
     const evenings = part === 'side' ? [] : date && dinners.some((d) => d.date === date) ? [date] : dinners.filter((d) => !d.past).map((d) => d.date)
     const hits = byVariety(paired, dinners, near, evenings, need).slice(0, RESULTS)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
@@ -298,7 +298,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
     household: where.household, offSources: settings.offSources ?? [], found, hiddenIds, asked: ctx.text,
     mainOn: (date) => dinners.find((d) => d.date === date)?.main ?? null,
-    dietOn: (date) => dietOn(date, 'condiment'),
+    sideDietOn,
   }) : null
   const refs = dayRefs(ctx.text, dinners, ctx.today)
   const noPlan = 'Der er ingen madplan at rette i. En laves under Madplan med "Ny madplan".'

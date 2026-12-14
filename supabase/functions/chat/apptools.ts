@@ -4,14 +4,15 @@ import {
   type SettingChange, type SlotRow,
 } from './context.ts'
 import {
-  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, MEAL_TYPE_WORD, recipeLine, suits, toDish,
-  type Dish, type Found, type Pairs, type Part, type RecipeRow,
+  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, MEAL_TYPE_WORD, recipeLine, toDish,
+  type Dish, type Found, type Part, type RecipeRow,
 } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
 import { SIDE_MAX_MINUTES, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
 import { capitalise, itemName } from '../_shared/text.ts'
 import { today as todayOf } from '../_shared/dates.ts'
 import { listKeyOf } from '../_shared/listKey.ts'
+import { sideSuits } from '../_shared/pairing.ts'
 import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, sideFits, type Diet } from '../_shared/diet.ts'
 
 type Res = { data: unknown; error: { message: string; code?: string } | null }
@@ -46,7 +47,7 @@ export const APP_TOOLS = [
         vegan: { type: 'boolean' },
         pescetarian: { type: 'boolean', description: 'Kun fisk eller skaldyr og intet kød' },
         source: { type: 'string', description: 'Kun fra denne kilde, fx valdemarsro.dk' },
-        date: { type: 'string', description: 'Til tilbehør eller dip og sauce: datoen på middagen i madplanen, ÅÅÅÅ-MM-DD, som det skal passe til' },
+        date: { type: 'string', description: 'Til tilbehør: datoen på middagen i madplanen, ÅÅÅÅ-MM-DD, som det skal passe til' },
       },
       additionalProperties: false,
     },
@@ -195,15 +196,15 @@ type DietRow = Pick<RecipeRow, 'id' | 'is_vegetarian' | 'is_vegan' | 'is_pesceta
 
 const rowDiet = (r: DietRow) => dishDiet({ vegan: Boolean(r.is_vegan), vegetarian: Boolean(r.is_vegetarian), pescetarian: Boolean(r.is_pescetarian) })
 
-/** The rows that go with the main, judged on their stored pairing and the evening's diet day. */
-export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, rows: T[], kind: Pairs, diet?: Diet): Promise<T[]> {
+/** The sides that go with the main, judged on their stored pairing and the evening's diet day. */
+export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, rows: T[], diet?: Diet): Promise<T[]> {
   if (!main || !rows.length) return rows
   const fit = rows.filter((r) => sideFits(dishDiet(main), rowDiet(r), diet))
   if (!fit.length) return fit
   const { data, error } = await db.rpc('recipe_cards', { p_ids: fit.map((r) => r.id) })
   if (error) throw dbError(error)
   const pairing = new Map(((data ?? []) as RecipeRow[]).map((c) => [c.id, c.pairing ?? null]))
-  return fit.filter((r) => suits(main, { pairing: pairing.get(r.id) ?? null, meal_type: r.meal_type }, kind))
+  return fit.filter((r) => sideSuits(main, { pairing: pairing.get(r.id) ?? null, meal_type: r.meal_type }))
 }
 
 /** The family's hidden recipes, read once per chat turn. */
@@ -236,8 +237,8 @@ export type AppEnv = {
   asked: string
   /** The main of the planned dinner on this date. */
   mainOn?: (date: string) => Dish | null
-  /** The diet day of the planned dinner on this date. */
-  dietOn?: (date: string) => Diet | undefined
+  /** The diet day a new side for the planned dinner on this date must keep. */
+  sideDietOn?: (date: string) => Diet | undefined
 }
 
 export function appTools(env: AppEnv) {
@@ -266,9 +267,8 @@ export function appTools(env: AppEnv) {
     const query = typeof input.query === 'string' && input.query.trim().length >= WORD_MIN ? input.query.trim().toLowerCase().slice(0, WORD_MAX) : null
     const ingredients = cleanWords(input.ingredients, 4)
     const mealType = MEAL_TYPES.includes(input.meal_type as string) ? (input.meal_type as string) : null
-    const pairs: Pairs | null = mealType === 'side' || mealType === 'condiment' ? mealType : null
-    const main = pairs && typeof input.date === 'string' ? env.mainOn?.(input.date) ?? null : null
-    const maxMinutes = cleanMaxMinutes(input.max_minutes) ?? (main && pairs === 'side' ? SIDE_MAX_MINUTES : null)
+    const main = mealType === 'side' && typeof input.date === 'string' ? env.mainOn?.(input.date) ?? null : null
+    const maxMinutes = cleanMaxMinutes(input.max_minutes) ?? (main ? SIDE_MAX_MINUTES : null)
     const source = cleanHost(input.source)
     if (source && env.offSources.includes(source)) return `Familien har slået ${source} fra i Indstillinger.`
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
@@ -281,8 +281,8 @@ export function appTools(env: AppEnv) {
     const pool = (rows ?? []).filter((r) => !skip.has(r.id) && !off.has(hostOf(r.source_url) ?? '')).slice(0, 40)
     const blocked = new Set(pool.length ? await must<string[]>(db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: null })) : [])
     const kept = pool.filter((r) => !blocked.has(r.id)).filter((r) => input.pescetarian !== true || r.is_pescetarian)
-    const diet = main ? env.dietOn?.(input.date as string) : undefined
-    const hits = (await pairedWith(db, main, kept, pairs ?? 'side', diet)).slice(0, FOUND)
+    const diet = main ? env.sideDietOn?.(input.date as string) : undefined
+    const hits = (await pairedWith(db, main, kept, diet)).slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
     return hits.map((r) => {
       const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && Boolean(r.is_pescetarian) }
