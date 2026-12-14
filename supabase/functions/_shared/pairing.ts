@@ -21,7 +21,14 @@ export type Pairing = Record<PairingDim, PairingLevel> & {
   families?: string[]
   /** On a condiment: what it is served with. */
   goes_with?: GoesWith[] | null
+  /** What the source serves the dish with, in its order. */
+  served_with?: ServedTip[]
+  /** Sides the recipe makes itself ("Med agurkesalat"); its pairing tags already count them. */
+  included_sides?: string[]
 }
+
+/** A source's tip: `staple` is the plain staple that covers it; `sides` are side recipes that match a salad or prepared side. */
+export type ServedTip = { name: string; kind: string; staple: string | null; sides?: string[] }
 
 type Paired = { pairing?: Pairing | null; meal_type?: string | null }
 

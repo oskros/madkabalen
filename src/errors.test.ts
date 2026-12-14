@@ -4,7 +4,9 @@ const db: { errors: ({ message: string; code?: string } | null)[]; calls: number
 vi.mock('./supabase', () => ({
   supabase: {
     auth: { onAuthStateChange: () => {} },
+    from: () => ({ select: async () => ({ data: [], error: null }) }),
     rpc: async (name: string) => {
+      if (name === 'household_staples') return { data: [], error: null }
       db.calls++
       db.names.push(name)
       const error = db.errors.shift() ?? null

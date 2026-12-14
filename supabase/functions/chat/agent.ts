@@ -1,7 +1,7 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, editsSince, historyDishes, historyText, hostOf, isIsoDate,
   byVariety, moreVaried, planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, transient, unclearTarget, withoutOffSources,
-  type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type RatingLine, type RecipeRow, type Usage,
+  plateMain, type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type PlateStaple, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
@@ -26,7 +26,7 @@ const LOGGED_INPUT_MAX = 200
 const READ_FAILED = 'Intet svar fra værktøjet lige nu. Brug de andre resultater, eller søg bredere. Nævn det kun for familien, hvis du intet har at svare med.'
 const WRITE_FAILED = 'Fejl: det lykkedes ikke. Sig det til familien, og prøv ikke igen.'
 
-export type DinnerRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean }
+export type DinnerRow = { date: string; main_id: string | null; side_id: string | null; locked: boolean; staple_id?: string | null }
 export type Neighbour = { date: string; main_id: string | null }
 export type PlanSettings = {
   days?: number; limits?: Record<string, number>; avoid?: string[]; include?: string[]; offSources?: string[]
@@ -195,10 +195,17 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const near: Near[] = neighbours.map((n) => ({ date: n.date, main: cardById.get(n.main_id) ?? null }))
   const searched = new Map<string, Dish[]>()
   const byId = new Map([...cardById].filter(([id]) => ids.includes(id)))
+  const stapleIds = [...new Set(slots.map((s) => s.staple_id).filter((x): x is string => Boolean(x)))]
+  const { data: stapleRows, error: staplesError } = stapleIds.length
+    ? await db.from('staples').select('id, name, starch_kind').in('id', stapleIds)
+    : { data: [], error: null }
+  if (staplesError) throw staplesError
+  const stapleById = new Map(((stapleRows ?? []) as PlateStaple[]).map((s) => [s.id, s]))
   const original: Dinner[] = slots.map((s) => ({
     date: s.date, past: s.date < ctx.today,
     main: s.main_id ? byId.get(s.main_id) ?? null : null,
     side: s.side_id ? byId.get(s.side_id) ?? null : null,
+    staple: s.staple_id ? stapleById.get(s.staple_id) ?? null : null,
   }))
   const dinners: Dinner[] = original.map((d) => ({ ...d }))
   const need = clampDiet({ vegDays: settings.vegDays ?? 0, veganDays: settings.veganDays ?? 0, pescDays: settings.pescDays ?? 0 }, slots.length)
@@ -283,7 +290,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       .filter((r) => part !== 'side' || inSidePool(r))
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
       .filter((r) => input.pescetarian !== true || r.is_pescetarian)
-    const main = part === 'side' && typeof input.date === 'string' ? dinners.find((d) => d.date === input.date)?.main ?? null : null
+    const evening = part === 'side' && typeof input.date === 'string' ? dinners.find((d) => d.date === input.date) : undefined
+    const main = evening ? plateMain(evening) : null
     const paired = (await pairedWith(db, main, kept, main ? sideDietOn(input.date as string) : undefined)).map(toDish)
     const evenings = part === 'side' ? [] : date && dinners.some((d) => d.date === date) ? [date] : dinners.filter((d) => !d.past).map((d) => d.date)
     const hits = byVariety(paired, dinners, near, evenings, need).slice(0, RESULTS)
@@ -297,7 +305,10 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const app = where ? appTools({
     db, userId: where.userId, householdId: where.householdId, openListId: where.context.listId,
     household: where.household, offSources: settings.offSources ?? [], found, hiddenIds, asked: ctx.text,
-    mainOn: (date) => dinners.find((d) => d.date === date)?.main ?? null,
+    mainOn: (date) => {
+      const d = dinners.find((x) => x.date === date)
+      return d ? plateMain(d) : null
+    },
     sideDietOn,
   }) : null
   const refs = dayRefs(ctx.text, dinners, ctx.today)
@@ -466,7 +477,7 @@ export async function persist(db: Db, planId: string, dinners: Dinner[], changes
   let failed: unknown = null
   for (const c of changes) {
     const d = dinners.find((x) => x.date === c.date)!
-    const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, locked: false } : { side_id: c.recipe_id, locked: false }
+    const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, staple_id: null, locked: false } : { side_id: c.recipe_id, locked: false }
     const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('date', c.date)
     if (error) {
       failed = error

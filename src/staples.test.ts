@@ -1,0 +1,288 @@
+import { describe, expect, it } from 'vitest'
+import { emptyDinners, fillPlan, pickPlate, reshufflePart, swapStaple } from './planner'
+import { buildList } from './grocery'
+import { stapleAmount } from './staples'
+import { planSummary, plateMain } from '../supabase/functions/chat/logic'
+import { fallbackStaple, nextStaple, sidePreference, sourceStaple, stapleCycle, stapleLabel, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
+import type { Pairing, ServedTip } from '../supabase/functions/_shared/pairing'
+import type { Dinner, PlanSettings, Pools, Recipe } from './types'
+import { fromDayNo } from './dates'
+import { line } from './testFixtures'
+
+const staple = (id: string, over: Partial<Staple> = {}): Staple => ({
+  id, name: id, kind: 'ris', starch_kind: 'rice', ingredient: id, per_person: 70, unit: 'g', note: 'Kog efter posen.', sort: 0,
+  alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true, ...over,
+})
+
+const STAPLES: Staple[] = [
+  staple('ris'),
+  staple('jasminris'),
+  staple('basmatiris'),
+  staple('kartofler', { kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 225 }),
+  staple('ovnkartofler', { kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 225 }),
+  staple('pasta', { kind: 'pasta', starch_kind: 'pasta', per_person: 80, alternatives: ['glutenfri-pasta'] }),
+  staple('glutenfri-pasta', { kind: 'pasta', starch_kind: 'pasta', per_person: 80 }),
+  staple('couscous', { kind: 'couscous', starch_kind: 'grain', alternatives: ['quinoa'] }),
+  staple('quinoa', { kind: 'quinoa', starch_kind: 'grain' }),
+  staple('broed', { name: 'brød', kind: 'brød', starch_kind: 'bread', ingredient: 'brød', per_person: 100, alternatives: ['glutenfri-broed'] }),
+  staple('groft-broed', { name: 'groft brød', kind: 'brød', starch_kind: 'bread', ingredient: 'groft brød', per_person: 100, alternatives: ['glutenfri-broed'] }),
+  staple('glutenfri-broed', { name: 'glutenfrit brød', kind: 'brød', starch_kind: 'bread', per_person: 100, is_vegan: false }),
+  staple('naan', { kind: 'brød', starch_kind: 'bread', per_person: 1, unit: 'stk', is_vegan: false, alternatives: ['basmatiris'] }),
+]
+
+const rank = (cuisine: string, ids: string[], soup = false) => ids.map((staple_id, i) => ({ cuisine, staple_id, rank: i + 1, soup }))
+const RANKS = [
+  ...rank('nordisk', ['kartofler', 'ovnkartofler', 'ris', 'pasta']), ...rank('nordisk', ['groft-broed', 'broed'], true),
+  ...rank('mellemoestlig', ['couscous', 'basmatiris']), ...rank('mellemoestlig', ['broed'], true),
+  ...rank('indisk', ['basmatiris', 'naan']), ...rank('indisk', ['naan'], true),
+  ...rank('asiatisk', ['jasminris']),
+]
+
+/** The household's rules: these staples are ruled out. */
+const kit = (out: string[] = []): StapleKit => ({ staples: STAPLES.map((s) => ({ ...s, allowed: !out.includes(s.id) })), ranks: RANKS })
+const GLUTEN = ['pasta', 'couscous', 'broed', 'groft-broed', 'naan']
+
+const pairing = (over: Partial<Pairing> = {}): Pairing => ({
+  role: 'main', role_confidence: 'sure', tyngde: 'light', cuisine: 'nordisk', needs_condiment: false,
+  stivelse: 'full', groent: 'full', protein: 'full', friskhed: 'full', starch_kind: 'none', ...over,
+})
+
+let n = 0
+const recipe = (p: Partial<Recipe> & { pairing: Pairing }): Recipe => {
+  n++
+  return {
+    id: p.id ?? `r${n}`, name: p.name ?? `Ret ${n}`, source_url: null, active_minutes: 20, passive_minutes: null, tags: [], dish_type: [],
+    needs_side: false, is_vegetarian: true, is_vegan: true, proteins: [], heroes: [`h${n}`], season_hits: [], rating: null, ...p,
+  }
+}
+const main = (p: Partial<Pairing>, tips: ServedTip[] = [], over: Partial<Recipe> = {}) =>
+  recipe({ ...over, pairing: pairing({ ...p, served_with: tips }) })
+const side = (id: string, p: Partial<Pairing>) =>
+  recipe({ id, pairing: pairing({ role: 'side', stivelse: 'none', groent: 'none', protein: 'none', friskhed: 'none', ...p }) })
+
+const NEEDED: Pick<PlanSettings, 'sides'> = { sides: 'needed' }
+const ALWAYS: Pick<PlanSettings, 'sides'> = { sides: 'always' }
+const SETTINGS: PlanSettings = { days: 1, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }
+
+const potSalad = side('kartoffelsalat', { stivelse: 'full', starch_kind: 'potato', friskhed: 'some' })
+const cucumber = side('agurkesalat', { friskhed: 'full' })
+const greens = side('broccoli', { groent: 'full' })
+const potGreens = side('roesti-med-groent', { stivelse: 'full', starch_kind: 'potato', groent: 'full' })
+const plainPotato = side('hasselback', { stivelse: 'full', starch_kind: 'potato' })
+const SIDES = [plainPotato, cucumber, greens, potSalad]
+
+const pools = (sides: Recipe[] = SIDES, out: string[] = []): Pools => ({ mains: [], veg: [], sides, staples: kit(out) })
+const plate = (m: Recipe, opts: { sides?: Recipe[]; out?: string[]; settings?: Pick<PlanSettings, 'sides'>; diet?: 'vegan' | 'veg'; dinners?: Dinner[] } = {}) =>
+  pickPlate(pools(opts.sides, opts.out), 1, opts.dinners ?? [], m, new Set(), opts.diet, opts.settings ?? NEEDED)
+const ids = (p: { staple: Staple | null; side: Recipe | null }) => ({ staple: p.staple?.id ?? null, side: p.side?.id ?? null })
+
+describe('pick order', () => {
+  it('gives a main that lacks nothing neither staple nor side, whatever its source suggests', () => {
+    const m = main({}, [{ name: 'brød', kind: 'brød', staple: 'broed' }])
+    expect(ids(plate(m))).toEqual({ staple: null, side: null })
+  })
+
+  it('takes the source staple for a missing starch before the cuisine ranking', () => {
+    const m = main({ stivelse: 'none' }, [{ name: 'jasminris', kind: 'ris', staple: 'jasminris' }])
+    expect(ids(plate(m))).toEqual({ staple: 'jasminris', side: null })
+  })
+
+  it('falls back to the cuisine ranking when the source names no staple', () => {
+    expect(ids(plate(main({ stivelse: 'none' })))).toEqual({ staple: 'kartofler', side: null })
+  })
+
+  it('picks the side recipe that matches the source salad for a missing friskhed', () => {
+    const m = main({ tyngde: 'heavy', friskhed: 'none' }, [{ name: 'agurkesalat', kind: 'salat', staple: null, sides: ['agurkesalat'] }])
+    const crisp = side('grøn-salat', { friskhed: 'full' })
+    expect(ids(plate(m, { sides: [crisp, cucumber] }))).toEqual({ staple: null, side: 'agurkesalat' })
+  })
+
+  it('steers a source starch salad to a matching recipe instead of a staple', () => {
+    const m = main({ stivelse: 'none' }, [{ name: 'kartoffelsalat', kind: 'kartofler', staple: null, sides: ['kartoffelsalat'] }])
+    expect(ids(plate(m))).toEqual({ staple: null, side: 'kartoffelsalat' })
+  })
+
+  it('serves the source staple and the source salad together when both fill a gap', () => {
+    const m = main({ stivelse: 'none', tyngde: 'heavy', friskhed: 'none' }, [
+      { name: 'ris', kind: 'ris', staple: 'ris' }, { name: 'agurkesalat', kind: 'salat', staple: null, sides: ['agurkesalat'] },
+    ])
+    expect(ids(plate(m))).toEqual({ staple: 'ris', side: 'agurkesalat' })
+  })
+
+  it('prefers one side recipe that brings the starch and another must-have over staple plus recipe', () => {
+    const m = main({ stivelse: 'none', groent: 'none' })
+    expect(ids(plate(m, { sides: [...SIDES, potGreens] }))).toEqual({ staple: null, side: 'roesti-med-groent' })
+  })
+
+  it('adds the cuisine staple and a side recipe for what the staple leaves open', () => {
+    const m = main({ stivelse: 'none', groent: 'none' })
+    expect(ids(plate(m))).toEqual({ staple: 'kartofler', side: 'broccoli' })
+  })
+
+  it('serves at most one staple, even when the source names two', () => {
+    const m = main({ stivelse: 'none' }, [{ name: 'ris', kind: 'ris', staple: 'ris' }, { name: 'naan', kind: 'brød', staple: 'naan' }])
+    expect(plate(m).staple?.id).toBe('ris')
+  })
+
+  it('follows the source tips on a complete main in Hver dag, with a side recipe as well', () => {
+    const m = main({}, [{ name: 'groft brød', kind: 'brød', staple: 'groft-broed' }])
+    const p = plate(m, { settings: ALWAYS })
+    expect(p.staple?.id).toBe('groft-broed')
+    expect(p.side).not.toBeNull()
+  })
+
+  it('varies the cuisine staple from the evening before', () => {
+    const before: Dinner = { day: 0, date: fromDayNo(0), main: null, side: null, staple: STAPLES[3], kept: true }
+    expect(plate(main({ stivelse: 'none' }), { dinners: [before] }).staple?.id).toBe('ovnkartofler')
+  })
+
+  it('plans staples through a whole week', () => {
+    const mains = [main({ stivelse: 'none' }), main({ stivelse: 'none', cuisine: 'asiatisk' })]
+    const week = fillPlan(emptyDinners(2), { mains, veg: [], sides: SIDES, staples: kit() }, { ...SETTINGS, days: 2 })
+    expect(week.map((d) => d.staple?.id).sort()).toEqual(['jasminris', 'kartofler'])
+  })
+})
+
+describe('gaps with a staple on the plate', () => {
+  it('counts the staple as the starch, so no starchy side recipe goes on top', () => {
+    const m = main({ stivelse: 'none', tyngde: 'heavy', friskhed: 'none' })
+    const p = plate(m, { sides: [plainPotato, potSalad, cucumber] })
+    expect(ids(p)).toEqual({ staple: 'kartofler', side: 'agurkesalat' })
+  })
+
+  it('reads the main as full of starch once the staple is there', () => {
+    expect(withStaple(pairing({ stivelse: 'none' }), STAPLES[0])).toMatchObject({ stivelse: 'full', starch_kind: 'rice' })
+    expect(withStaple(pairing({ stivelse: 'none' }), null).stivelse).toBe('none')
+  })
+
+  it('lets Sous judge sides against the main with its staple', () => {
+    const m = main({ stivelse: 'none' })
+    const dish = { id: m.id, name: m.name, host: null, minutes: 20, proteins: [], vegetarian: true, vegan: true, pairing: m.pairing }
+    expect(plateMain({ main: dish, staple: STAPLES[0] })?.pairing?.stivelse).toBe('full')
+    expect(plateMain({ main: dish, staple: null })?.pairing?.stivelse).toBe('none')
+  })
+})
+
+describe('Byt', () => {
+  const m = main({ stivelse: 'none' }, [{ name: 'ris', kind: 'ris', staple: 'ris' }])
+  const dinners = (s: Staple | null, sideRecipe: Recipe | null = null): Dinner[] => [{ day: 1, date: fromDayNo(1), main: m, side: sideRecipe, staple: s, kept: false }]
+
+  it('cycles the staple through the source, then the cuisine ranking, then back to the source', () => {
+    expect(stapleCycle(m, kit(), undefined).map((s) => s.id)).toEqual(['ris', 'kartofler', 'ovnkartofler', 'pasta'])
+    let d = dinners(STAPLES[0])
+    const seen: string[] = []
+    for (let i = 0; i < 4; i++) {
+      d = swapStaple(d, 1, pools(), SETTINGS)
+      seen.push(d[0].staple!.id)
+    }
+    expect(seen).toEqual(['kartofler', 'ovnkartofler', 'pasta', 'ris'])
+  })
+
+  it('leaves the plan as it is when no other staple fits', () => {
+    const soup = main({ soup: true, stivelse: 'none', cuisine: 'indisk' })
+    const d: Dinner[] = [{ day: 1, date: fromDayNo(1), main: soup, side: null, staple: STAPLES.find((s) => s.id === 'naan')!, kept: false }]
+    expect(swapStaple(d, 1, pools(), SETTINGS)).toBe(d)
+    expect(nextStaple(soup, 'naan', kit(), undefined)).toBeNull()
+  })
+
+  it('swaps the side recipe on its own and never to a starchy one while a staple is on the plate', () => {
+    const d = dinners(STAPLES[0], cucumber)
+    const next = reshufflePart(d, 1, 'side', pools([cucumber, plainPotato, potSalad, greens]), SETTINGS, new Set())
+    expect(next[0].staple?.id).toBe('ris')
+    expect(next[0].side?.id).toBe('broccoli')
+  })
+
+  it('fills an empty evening with the full plate when Tilbehør is added', () => {
+    const next = reshufflePart(dinners(null), 1, 'side', pools(), SETTINGS, new Set())
+    expect(next[0].staple?.id).toBe('ris')
+  })
+})
+
+describe('diet fallbacks', () => {
+  it('serves the gluten-free bread where the source serves bread', () => {
+    const m = main({ stivelse: 'none' }, [{ name: 'groft brød', kind: 'brød', staple: 'groft-broed' }])
+    expect(sourceStaple(m, kit(GLUTEN), undefined)?.id).toBe('glutenfri-broed')
+    expect(stapleLabel(m, STAPLES.find((s) => s.id === 'glutenfri-broed')!)).toBe('glutenfrit brød')
+  })
+
+  it('serves quinoa where couscous holds gluten', () => {
+    expect(fallbackStaple(main({ stivelse: 'none', cuisine: 'mellemoestlig' }), kit(GLUTEN), undefined)?.id).toBe('quinoa')
+  })
+
+  it('gives a household that avoids potatoes a starchy side recipe, not rice', () => {
+    const p = plate(main({ stivelse: 'none' }), { out: ['kartofler', 'ovnkartofler'], sides: [plainPotato, side('perlebyg', { stivelse: 'full', starch_kind: 'grain' }), cucumber] })
+    expect(p.staple).toBeNull()
+    expect(p.side?.pairing?.stivelse).toBe('full')
+  })
+
+  it('keeps naan off a vegan evening and serves its stand-in', () => {
+    const m = main({ stivelse: 'none', cuisine: 'indisk' }, [{ name: 'naan', kind: 'brød', staple: 'naan' }])
+    expect(plate(m, { diet: 'vegan' }).staple?.id).toBe('basmatiris')
+    expect(plate(m).staple?.id).toBe('naan')
+  })
+})
+
+describe('soups', () => {
+  it('gives a soup that lacks starch bread from the soup ranking', () => {
+    expect(ids(plate(main({ soup: true, stivelse: 'none' }), { sides: SIDES }))).toEqual({ staple: 'groft-broed', side: null })
+  })
+
+  it('leaves a full-starch soup plain unless the plan asks for sides every day', () => {
+    const soup = main({ soup: true })
+    expect(ids(plate(soup))).toEqual({ staple: null, side: null })
+    expect(ids(plate(soup, { settings: ALWAYS }))).toEqual({ staple: 'groft-broed', side: null })
+  })
+
+  it('never puts bread with an Asian soup', () => {
+    const ramen = main({ soup: true, cuisine: 'asiatisk' })
+    expect(plate(ramen, { settings: ALWAYS }).staple).toBeNull()
+    expect(plate(main({ soup: true, stivelse: 'none', cuisine: 'asiatisk' })).staple).toBeNull()
+  })
+})
+
+describe('source preference', () => {
+  const m = main({}, [{ name: 'tomatsalat', kind: 'salat', staple: null, sides: ['tomatsalat'] }, { name: 'dampet broccoli', kind: 'grøntsager', staple: null }])
+  it('ranks a listed side over one of the tip kind, and that over the rest', () => {
+    expect(sidePreference(m, side('tomatsalat', { friskhed: 'full' }))).toBe(2)
+    expect(sidePreference(m, greens)).toBe(1)
+    expect(sidePreference(m, cucumber)).toBe(1)
+    expect(sidePreference(m, plainPotato)).toBe(0)
+  })
+})
+
+describe('staples on the shopping list', () => {
+  it('lists the staple per portion under its own name, as a line of the dinner it is for', () => {
+    const items = buildList([
+      line('m1', 0, '400 g kyllingebryst', { name: 'kyllingebryst', category: 'meat', recipe_servings: '4' }),
+      line('m1', 1000, '100 g groft brød', { name: 'groft brød', category: 'bread', parsed_item: 'groft brød', parsed_quantity: 100, parsed_unit: 'g', quantity_basis: 'per_serving', recipe_servings: '4', list_name: 'groft brød', staple: true }),
+    ], 3, new Map([['m1', 4]]), 3)
+    const bread = items.find((i) => i.key === 'groft brød')!
+    expect(bread.name).toBe('groft brød')
+    expect(bread.amounts).toEqual([{ qty: 300, unit: 'g' }])
+    expect(bread.days).toEqual([4])
+    expect(items.find((i) => i.key === 'kyllingebryst')!.amounts).toEqual([{ qty: 300, unit: 'g' }])
+  })
+
+  it('buys a naan for everyone at the table', () => {
+    const items = buildList([
+      line('m1', 1000, '1 stk naan', { name: 'naan', category: 'bread', parsed_item: 'naan', parsed_quantity: 1, parsed_unit: 'stk', quantity_basis: 'per_serving', recipe_servings: '4', staple: true }),
+    ], 2.5, new Map([['m1', 1]]), 3)
+    expect(items[0].amounts).toEqual([{ qty: 3, unit: 'stk' }])
+  })
+
+  it('shows the amount for the household on the staple sheet', () => {
+    expect(stapleAmount(STAPLES[0], 3.5, 4)).toBe('250 g')
+    expect(stapleAmount(STAPLES[3], 5, 5)).toBe('1¼ kg')
+    expect(stapleAmount(STAPLES.find((s) => s.id === 'naan')!, 2.5, 3)).toBe('3 stk')
+  })
+})
+
+describe('Sous plan summary', () => {
+  it('names the staple, the side and what the dish makes itself', () => {
+    const m = main({}, [{ name: 'jasminris', kind: 'ris', staple: 'jasminris' }])
+    const dish = { id: m.id, name: 'Torsk med gul karry', host: 'dr.dk', minutes: 35, proteins: ['torsk'], vegetarian: false, vegan: false, pairing: { ...m.pairing!, included_sides: ['agurkesalat'] } }
+    const text = planSummary([{ date: '2099-01-02', main: dish, side: null, staple: STAPLES[1] }], [{ date: '2099-01-02', main: dish, side: null }])
+    expect(text).toContain('Torsk med gul karry')
+    expect(text).toContain('| Med agurkesalat | Tilbehør: jasminris (basisvare)')
+  })
+})

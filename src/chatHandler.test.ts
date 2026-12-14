@@ -216,6 +216,6 @@ describe('a saved plan', () => {
     const { log, deps } = swap('draft')
     const done = (await events(await handle(post({ text: 'Byt fredag til noget med kylling under en halv time', context: { tab: 'madplan', planId: plan } }), {}, json, deps))).at(-1)!
     expect(done.changes).toEqual([{ date: '2099-01-02', part: 'main', recipe_id: 'c', from: 'Ret b', from_id: 'b', to: 'Kylling i karry', plan_id: plan }])
-    expect(log).toContain('user:update:plan_slots:{"main_id":"c","side_id":null,"locked":false}')
+    expect(log).toContain('user:update:plan_slots:{"main_id":"c","side_id":null,"staple_id":null,"locked":false}')
   })
 })

@@ -12,7 +12,7 @@ const cache = createGroceryCache(api.groceryLines)
 
 export function useGrocery(plan: Plan, servings: number, people: number, frozenFish: boolean) {
   const planId = plan.id ?? null
-  const dinnersKey = plan.dinners.map((s) => `${s.main?.id}/${s.side?.id}`).join(',')
+  const dinnersKey = plan.dinners.map((s) => `${s.main?.id}/${s.side?.id}/${s.staple?.id}`).join(',')
   const [, rerender] = useReducer((n: number) => n + 1, 0)
 
   useEffect(() => cache.subscribe(rerender), [])

@@ -1,0 +1,148 @@
+import { expect, test, type Page } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { boot, dialog } from './harness'
+import { GROCERY, RECIPES, type World } from './world'
+
+type Row = Record<string, unknown>
+
+/** Where the screenshots of a run go, when asked for; the assertions run either way. */
+const SHOTS = process.env.STAPLE_SHOTS
+
+const tip = (name: string, kind: string, staple: string | null, sides?: string[]) => ({ name, kind, staple, ...(sides ? { sides } : {}) })
+const pairing = (over: Row): Row => ({
+  role: 'main', role_confidence: 'sure', stivelse: 'none', groent: 'some', protein: 'full', friskhed: 'some', tyngde: 'light', cuisine: 'nordisk',
+  needs_condiment: false, starch_kind: 'none', soup: false, served_with: [], included_sides: [], ...over,
+})
+const recipe = (id: string, name: string, over: Row): Row => ({
+  id, name, source_url: `https://www.valdemarsro.dk/${id}/`, active_minutes: 30, passive_minutes: null, tags: [], dish_type: [], needs_side: true,
+  is_vegetarian: false, is_vegan: false, is_pescetarian: false, main_protein: null, proteins: [], heroes: [id], season_hits: [], rating: null,
+  meal_type: 'main', pre_prep_minutes: null, hidden: false, hidden_reason: null, off_season: null, image_url: null, ...over,
+})
+
+const EXTRA: Row[] = [
+  recipe('cornflakes-kylling', 'Cornflakeskylling med honningdip', {
+    proteins: ['kyllingebryst'], main_protein: 'poultry',
+    pairing: pairing({ friskhed: 'none', served_with: [tip('ris', 'ris', 'ris')] }),
+  }),
+  recipe('torsk-karry', 'Torsk med gul karry', {
+    active_minutes: 35, proteins: ['torsk'], main_protein: 'fish', is_pescetarian: true, source_url: 'https://www.dr.dk/mad/opskrift/torsk-med-gul-karry',
+    pairing: pairing({ cuisine: 'asiatisk', served_with: [tip('jasminris', 'ris', 'jasminris')], included_sides: ['agurkesalat'] }),
+  }),
+  recipe('tomatsuppe', 'Tomatsuppe med basilikum', {
+    is_vegetarian: true, main_protein: 'plant', source_url: 'https://www.arla.dk/opskrifter/tomatsuppe/',
+    pairing: pairing({ soup: true, groent: 'full', served_with: [tip('groft brød', 'brød', 'groft-broed')] }),
+  }),
+  recipe('agurkesalat', 'Agurkesalat med dild', {
+    meal_type: 'side', active_minutes: 10, is_vegetarian: true, is_vegan: true, needs_side: false,
+    pairing: pairing({ role: 'side', stivelse: 'none', groent: 'some', protein: 'none', friskhed: 'full' }),
+  }),
+]
+
+const slot = (plan_id: string, date: string, main_id: string, side_id: string | null, staple_id: string | null): Row => ({ plan_id, date, main_id, side_id, staple_id, locked: false })
+
+function withStaples(w: World) {
+  for (const r of EXTRA) if (!RECIPES.some((x) => x.id === r.id)) RECIPES.push(r)
+  GROCERY['tomatsuppe'] = [['2 dåser hakkede tomater', 'hakkede tomater', 'preserved'], ['1 bundt basilikum', 'basilikum', 'vegetable']]
+  GROCERY['torsk-karry'] = [['600 g torsk', 'torsk', 'fish'], ['1 agurk', 'agurk', 'vegetable']]
+  w.tables.recipes.push(...EXTRA)
+  w.defaults = { list_items: { cleared_at: null, checked_at: null, checked_by: null, note: null, family: null, merged_into_key: null, merged_into_name: null, position: 500 } }
+  const keep = w.tables.plan_slots.filter((s) => s.plan_id === 'p-uge49' || (s.plan_id === 'p-uge50' && String(s.date) < '2026-12-10'))
+  w.tables.plan_slots = [
+    ...keep,
+    slot('p-uge50', '2026-12-10', 'tomatsuppe', null, 'groft-broed'),
+    slot('p-uge50', '2026-12-11', 'torsk-karry', null, 'jasminris'),
+    slot('p-uge51', '2026-12-14', 'cornflakes-kylling', 'agurkesalat', 'ris'),
+    slot('p-uge51', '2026-12-15', 'torsk-karry', null, 'jasminris'),
+    slot('p-uge51', '2026-12-16', 'tomatsuppe', null, 'groft-broed'),
+  ]
+  w.rpc.save_plan_dinners = (args: Row, tables: Record<string, Row[]>) => {
+    const id = args.p_plan as string
+    tables.plan_slots = [
+      ...tables.plan_slots.filter((s) => s.plan_id !== id),
+      ...(args.p_slots as Row[]).map((s) => ({ plan_id: id, ...s })),
+    ]
+    return id
+  }
+}
+
+const card = (page: Page, date: string) => page.locator(`li.day[data-date="${date}"]`)
+
+async function shot(page: Page, name: string, dark: boolean) {
+  if (!SHOTS) return
+  mkdirSync(SHOTS, { recursive: true })
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  await page.screenshot({ path: join(SHOTS, `${name}-${dark ? 'dark' : 'light'}.png`), animations: 'disabled', caret: 'hide' })
+}
+
+test.use({ viewport: { width: 412, height: 915 } })
+
+test('the plan card shows the staple, the side recipe and what the dish brings itself', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, { tweak: withStaples, hash: '#madplan/p-uge51' }, false)
+  await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveText('+ ris')
+  await expect(card(page, '2026-12-14').locator('.side')).toContainText('Agurkesalat med dild')
+  await expect(card(page, '2026-12-15').locator('.included-sides')).toHaveText('Med agurkesalat')
+  await expect(card(page, '2026-12-15').locator('.staple-line')).toHaveText('+ jasminris')
+  await expect(card(page, '2026-12-16').locator('.staple-line')).toHaveText('+ groft brød')
+  await shot(page, 'plan', dark)
+
+  await card(page, '2026-12-15').locator('.staple-line').click()
+  const sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { name: 'Tilbehør' })).toBeVisible()
+  await expect(sheet.locator('.staple-head')).toContainText('Jasminris')
+  await expect(sheet.locator('.staple-amount')).toHaveText('300 g')
+  await expect(sheet.getByText('Foreslået af dr.dk')).toBeVisible()
+  await expect(sheet.getByText('Basisvare. Kommer på indkøbslisten.')).toBeVisible()
+  await shot(page, 'staple-sheet', dark)
+  await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()
+  await expect(page.getByText('Fandt ikke noget andet tilbehør.')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await card(page, '2026-12-14').locator('.staple-line').click()
+  await dialog(page).getByRole('button', { name: 'Byt tilbehør' }).click()
+  await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveText('+ kartofler')
+  await expect(dialog(page).locator('.staple-head')).toContainText('Kartofler')
+  await expect(dialog(page).getByText(/Foreslået af/)).toHaveCount(0)
+  await dialog(page).getByRole('button', { name: 'Fjern' }).click()
+  await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveCount(0)
+  await expect(card(page, '2026-12-14').locator('.side')).toContainText('Agurkesalat med dild')
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('the shopping list buys the staple under its own name, and Har allerede asks about bread with the shelf goods', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, tables } = await boot(page, { tweak: withStaples, hash: '#lister/l-indkob' }, false)
+  const fed = () => tables.list_items.filter((i) => i.plan_id === 'p-uge50' && String(i.plan_date) >= '2026-12-10' && /brød|ris/.test(String(i.name))).map((i) => [i.name, i.qty, i.unit, i.plan_date]).sort()
+  await expect.poll(fed, { timeout: 15_000, message: errors.join('\n') }).toEqual([['groft brød', 400, 'g', '2026-12-10'], ['jasminris', 300, 'g', '2026-12-11']])
+  const notice = page.getByRole('status').filter({ hasText: /fra madplanen/ })
+  await expect(notice).toBeVisible()
+  await notice.getByRole('button', { name: 'Gennemgå' }).click()
+  const stage = page.locator('.have-head h2')
+  await expect(stage).toBeVisible()
+  const seen: Record<string, string[]> = {}
+  for (let i = 0; i < 4; i++) {
+    const name = (await stage.textContent()) ?? ''
+    seen[name] = await page.locator('.have-item').allTextContents()
+    if (name === 'Holdbare varer') break
+    await page.getByRole('button', { name: /^Næste: / }).click()
+  }
+  expect(seen['Holdbare varer']?.some((t) => /groft brød/i.test(t))).toBe(true)
+  for (const [name, items] of Object.entries(seen)) if (name !== 'Holdbare varer') expect(items.some((t) => /groft brød/i.test(t)), name).toBe(false)
+  await shot(page, 'have', dark)
+  while (await page.getByRole('button', { name: /^Næste: / }).count()) await page.getByRole('button', { name: /^Næste: / }).click()
+  await page.getByRole('button', { name: /^Tilføj \d+ til listen$/ }).click()
+  await page.getByRole('button', { name: 'Færdig' }).click()
+
+  const row = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name, exact: true }) })
+  await expect(row('groft brød')).toContainText('400 g')
+  await expect(row('groft brød').getByRole('button')).toHaveAccessibleName('groft brød tor 10.: Tomatsuppe med basilikum')
+  await expect(row('jasminris')).toContainText('300 g')
+  await shot(page, 'list', dark)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})

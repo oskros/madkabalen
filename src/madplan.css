@@ -340,3 +340,15 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
   .day.gap .gap-tools { flex-direction: row; margin: 4px 0 0 6px; }
 }
 
+
+.included-sides { margin: 2px 0 0; font-size: var(--fs-meta); color: var(--muted); }
+.side-row .side-head { flex-basis: 100%; margin: 4px 0 0; }
+.side-row .staple-line { flex-basis: 100%; min-height: 40px; margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-body); font-weight: 550; text-align: left; position: relative; z-index: 1; }
+.side-row .staple-line:hover { color: var(--link); }
+.side-row .staple-line + .side { min-height: 40px; padding-top: 0; }
+.past-staple { font-size: var(--fs-meta); color: var(--e0-ink); }
+.staple-sheet { display: grid; gap: 6px; }
+.staple-sheet p { margin: 0; }
+.staple-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.staple-amount, .staple-source { color: var(--muted); font-size: var(--fs-meta); }
+.staple-actions { display: flex; align-items: center; gap: 16px; }

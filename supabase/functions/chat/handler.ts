@@ -94,7 +94,7 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
     } else {
       planSettings = { ...(plan.settings ?? {}), freezer: plan.freezer ?? [] }
       planSaved = plan.status === 'locked'
-      const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked').eq('plan_id', ctx.planId).order('date').limit(SLOTS_MAX)
+      const { data: slotRows, error: slotsError } = await userDb.from('plan_slots').select('date, main_id, side_id, locked, staple_id').eq('plan_id', ctx.planId).order('date').limit(SLOTS_MAX)
       if (slotsError) throw slotsError
       slots = (slotRows ?? []) as DinnerRow[]
       if (slots.length) {

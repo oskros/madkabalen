@@ -16,6 +16,7 @@ const SHARED_RULES = [
   'seasonMonth', 'fitsTime', 'dinnerRecipeIds', 'candidateArgs', 'NEIGHBOUR_DAYS', 'CONTEXT_DAYS', 'EXCLUDE_MAX', 'SIDE_MAX_MINUTES',
   'POOL_LIMITS', 'CANDIDATE_LIMITS', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'DIET_DAY_WORDS', 'spreadDays', 'clampDiet',
   'sideSuits', 'needsSide', 'covered', 'musts', 'mustTier', 'pairs', 'inSidePool', 'breadSide',
+  'canServe', 'servable', 'sourceStaple', 'cuisineStaples', 'fallbackStaple', 'stapleCycle', 'nextStaple', 'withStaple', 'hasSideTip', 'sidePreference', 'stapleLabel', 'fromSource', 'KIND_STARCH',
   'keyIngredients', 'dinnerKeys', 'keyOverlap', 'SHARED_PROTEIN_WEIGHT', 'PROTEIN_PER_WEEK', 'WEEK_DAYS', 'TIERS', 'proteinFits', 'firstByTier', 'tierOf',
 ]
 

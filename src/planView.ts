@@ -3,6 +3,7 @@ import { categoryOf, type Category } from './category'
 import { isPending, buildRows, toListCount, onList, type ListItem } from './shoppingLists'
 import { firstDate, isReady, lastDate, ratedCount } from './plans'
 import { displayName } from './recipeText'
+import { stapleLabel } from '../supabase/functions/_shared/staples'
 import { count } from './text'
 import type { Dinner } from './types'
 import type { DayLink } from '../supabase/functions/_shared/links'
@@ -133,7 +134,7 @@ export function overviewRows(plans: Plan[], pendingDates: Set<string>, today = '
         date: s.date,
         dish: s.main ? displayName(s.main.name) : null,
         cat: s.main ? categoryOf(s.main) : 'other',
-        side: s.side ? displayName(s.side.name) : null,
+        side: s.side ? displayName(s.side.name) : s.staple && s.main ? stapleLabel(s.main, s.staple) : null,
         dishRating: s.main?.rating ?? null,
         sideRating: s.side?.rating ?? null,
         today: s.date === today,
