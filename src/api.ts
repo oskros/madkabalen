@@ -19,7 +19,7 @@ import { candidateArgs, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, WORD_MAX, ty
 export type { Budget }
 export { isPlanChange, isProposal }
 
-export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string; max_minutes: DayLimit; store_order: StoreOrder }
+export type Household = { id: string; name: string; servings: number; adults: number; child_ages: number[]; avoid_groups: FoodGroup[]; avoid: string[]; allergies: Allergy[]; source_weights: SourceWeights; invite_code: string; invite_expires_at: string; llm_enabled: boolean; frozen_fish: boolean; dinner_time: string; max_minutes: DayLimit; store_order: StoreOrder; store_chain: string | null }
 export type Member = { user_id: string; name: string; joined_at: string; is_me: boolean; is_creator: boolean }
 export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the ingredient keys of the meat and fish the household takes from its own freezer for this plan. */
@@ -47,7 +47,7 @@ export function check<T>(res: { data: T; error: { message: string; code?: string
 }
 
 export async function myHousehold(): Promise<Household | null> {
-  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time, max_minutes, store_order').limit(1))
+  const rows = check(await supabase.from('households').select('id, name, servings, adults, child_ages, avoid_groups, avoid, allergies, source_weights, invite_code, invite_expires_at, llm_enabled, frozen_fish, dinner_time, max_minutes, store_order, store_chain').limit(1))
   return rows[0] ? { ...rows[0], dinner_time: String(rows[0].dinner_time ?? DINNER_DEFAULT).slice(0, 5), avoid_groups: rows[0].avoid_groups ?? [], avoid: rows[0].avoid ?? [], allergies: rows[0].allergies ?? [], source_weights: cleanWeights(rows[0].source_weights), store_order: cleanOrder(rows[0].store_order) } : null
 }
 
@@ -86,8 +86,15 @@ export async function newInviteCode(): Promise<string> {
   return check(await supabase.rpc('new_invite_code'))
 }
 
-export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid_groups' | 'avoid' | 'allergies' | 'source_weights' | 'frozen_fish' | 'dinner_time' | 'max_minutes' | 'store_order'>>) {
+export async function updateHousehold(id: string, patch: Partial<Pick<Household, 'name' | 'adults' | 'child_ages' | 'avoid_groups' | 'avoid' | 'allergies' | 'source_weights' | 'frozen_fish' | 'dinner_time' | 'max_minutes' | 'store_order' | 'store_chain'>>) {
   check(await supabase.from('households').update(patch).eq('id', id))
+}
+
+/** A supermarket chain and the order a family walks through a typical store of it. */
+export type StoreChain = { id: string; name: string; store_order: string[] }
+
+export async function storeChains(): Promise<StoreChain[]> {
+  return check(await supabase.from('store_chains').select('id, name, store_order').order('sort')) as StoreChain[]
 }
 
 export async function recipeCards(ids: string[]): Promise<Map<string, Recipe>> {

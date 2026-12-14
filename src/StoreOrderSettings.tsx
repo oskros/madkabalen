@@ -6,6 +6,8 @@ import { Down, Grip, Lock } from './icons'
 import { InfoTitle } from './InfoTitle'
 import { latestWriter } from './latestWriter'
 import { isDefaultOrder, movableZones, orderOf, type StoreGroup } from './shoppingLists'
+import { StoreChainPicker } from './StoreChainPicker'
+import { baseOrder, isOwnOrder, useStoreChains } from './storeChains'
 
 const zonesKey = (zones: StoreGroup[]) => zones.map((z) => z.id).join()
 
@@ -17,6 +19,8 @@ const moved = <T,>(list: T[], from: number, to: number): T[] => {
 }
 
 export function StoreOrderSettings({ household, onChange }: { household: Household; onChange: () => void }) {
+  const chains = useStoreChains()
+  const chain = chains.find((c) => c.id === household.store_chain)
   const saved = movableZones(household.store_order)
   const [local, setLocal] = useState<StoreGroup[] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -93,11 +97,21 @@ export function StoreOrderSettings({ household, onChange }: { household: Househo
 
   return (
     <>
+      {chains.length > 0 && (
+        <>
+          <div className="group-head">
+            <InfoTitle id="store-chain" heading title="Butikskæde" info="Sætter butikkens rækkefølge. Den kan rettes bagefter." />
+          </div>
+          <div className="group group-pad">
+            <StoreChainPicker household={household} chains={chains} label="Butikskæde" none="Ingen" noneIsChoice shown={orderOf(zones)} onChange={onChange} onSaved={(order) => setLocal(movableZones(order))} />
+          </div>
+        </>
+      )}
       <div className="group-head zone-head">
         <InfoTitle id="store-order" heading title="Butikkens rækkefølge" info="Afsnittene på indkøbslisten står i den rækkefølge, I går rundt i butikken. Andet står altid sidst." />
-        <button type="button" className="link-btn" hidden={isDefaultOrder(orderOf(zones))} onClick={() => {
-          setSaid('Standardrækkefølgen er tilbage.')
-          save(movableZones())
+        <button type="button" className="link-btn" hidden={!isOwnOrder(orderOf(zones), chain)} onClick={() => {
+          setSaid(chain ? `${chain.name}-rækkefølgen er tilbage.` : 'Standardrækkefølgen er tilbage.')
+          save(movableZones(baseOrder(chain)))
         }}>Nulstil</button>
       </div>
       <ul ref={listRef} className={`group zone-order${drag ? ' dragging' : ''}`} aria-label="Butikkens rækkefølge">

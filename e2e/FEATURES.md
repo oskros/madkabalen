@@ -133,6 +133,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | E18 | Pull to refresh | Phone, pull the list down | "Opdateret" or "Kunne ikke opdatere" | `usePull` | | partly: touch drag gestures are synthetic in Playwright |
 | E19 | Fresh after reconnect | Background, reconnect | Missed changes fetched | realtime | | partly: hard to force a socket drop; use offline then online |
 | E20 | Butikkens rækkefølge | Indstillinger, Lister: drag handle or "Flyt <zone> op/ned", "Nulstil" | Sections on every list and the Opskrift cards follow the household order; Andet stays last and cannot move | `households.store_order` (zone id to rank) | Unknown or missing zone ids fall back to the default order | yes |
+| E21 | Butikskæde | Indstillinger, Lister, above Butikkens rækkefølge; setup step "Hvor handler I?" after Middagstid | Picking a chain sets the store order to its template; "Ved ikke" (setup) or "Ingen" (Indstillinger) stores none and the standard order; replacing an order the family rearranged asks first; Nulstil goes back to the chain's order; the Lister summary says "Netto" or "Netto, tilpasset" | `store_chains`, `households.store_chain` | Indstillinger shows the no-chain choice as "Ingen", setup as "Ved ikke" | yes |
 
 ## F. Recipes, explore, shelves, filters, search
 

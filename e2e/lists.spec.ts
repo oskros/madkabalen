@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { goTab, listLines, row, rowLine, synced } from './listFlow'
+import { trackWrites } from './network'
 import { observe } from './observe'
 
 test.describe.configure({ mode: 'serial' })
@@ -170,6 +171,64 @@ test('E20: Butikkens rækkefølge puts the aisles in the household order; Nulsti
   await page.getByRole('button', { name: 'Nulstil', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Nulstil', exact: true })).toHaveCount(0)
   expect((await names())[0]).toBe('Frugt og grønt')
+})
+
+test('E21: a store chain sets the order; replacing an order of the family\'s own asks first', async ({ page, openApp, shot }, info) => {
+  const writesDone = trackWrites(page)
+  await openApp()
+  await page.evaluate(() => { location.hash = '#indstillinger/lister' })
+  const order = page.getByRole('list', { name: 'Butikkens rækkefølge' })
+  const names = () => order.locator('li[data-zone] .zone-name').allTextContents()
+  const chains = page.getByRole('group', { name: 'Butikskæde' })
+  const summary = async (text: string) => {
+    await goTab(page, 'Indstillinger')
+    await expect(page.getByRole('navigation', { name: 'Afsnit' }).getByRole('link', { name: /^Lister/ })).toHaveText(new RegExp(`^Lister\\s*${text}\\s*›?$`))
+    await page.evaluate(() => { location.hash = '#indstillinger/lister' })
+  }
+  const isPhone = !info.project.name.startsWith('desktop')
+
+  await expect(chains.getByRole('button', { name: 'Ingen' })).toHaveAttribute('aria-pressed', 'true')
+  await chains.getByRole('button', { name: 'Netto' }).click()
+  await expect(chains.getByRole('button', { name: 'Netto' })).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(names).toEqual(['Frugt og grønt', 'Kød og fisk', 'Brød', 'Kolonial', 'Køl', 'Frost', 'Husholdning og pleje', 'Drikkevarer'])
+  await expect(page.getByRole('button', { name: 'Nulstil', exact: true })).toHaveCount(0)
+  if (isPhone) await summary('Netto')
+  await shot('butikskæde netto')
+
+  const kolUp = () => order.getByRole('button', { name: 'Flyt Køl op' }).click()
+  await kolUp()
+  await expect.poll(async () => (await names())[3]).toBe('Køl')
+  if (isPhone) await summary('Netto, tilpasset')
+  await page.getByRole('button', { name: 'Nulstil', exact: true }).click()
+  await expect.poll(async () => (await names())[3]).toBe('Kolonial')
+  if (isPhone) await summary('Netto')
+
+  await kolUp()
+  await expect.poll(async () => (await names())[3]).toBe('Køl')
+  const ask = page.getByRole('dialog', { name: 'Erstat egen rækkefølge?' })
+  await chains.getByRole('button', { name: 'Rema 1000' }).click()
+  await expect(ask).toContainText('Afsnittene sorteres som hos Rema 1000.')
+  await shot('erstat egen rækkefølge')
+  await ask.getByRole('button', { name: 'Annuller' }).click()
+  await expect(ask).toBeHidden()
+  expect((await names())[3]).toBe('Køl')
+  await expect(chains.getByRole('button', { name: 'Netto' })).toHaveAttribute('aria-pressed', 'true')
+  await chains.getByRole('button', { name: 'Rema 1000' }).click()
+  await ask.getByRole('button', { name: 'Erstat' }).click()
+  await expect(ask).toBeHidden()
+  await expect.poll(names).toEqual(['Frugt og grønt', 'Brød', 'Kød og fisk', 'Køl', 'Kolonial', 'Frost', 'Drikkevarer', 'Husholdning og pleje'])
+  await expect(chains.getByRole('button', { name: 'Rema 1000' })).toHaveAttribute('aria-pressed', 'true')
+
+  await chains.getByRole('button', { name: 'Ingen' }).click()
+  await expect.poll(async () => (await names())[1]).toBe('Brød')
+  await expect.poll(async () => (await names())[2]).toBe('Kolonial')
+  if (isPhone) await summary('Standardrækkefølge')
+  await expect(chains.getByRole('button', { name: 'Ingen' })).toHaveAttribute('aria-pressed', 'true')
+  await writesDone()
+  await page.reload()
+  await expect(chains.getByRole('button', { name: 'Ingen' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(chains.getByRole('button', { name: 'Rema 1000' })).toHaveAttribute('aria-pressed', 'false')
+  expect((await names()).slice(0, 3)).toEqual(['Frugt og grønt', 'Brød', 'Kolonial'])
 })
 
 test('E10: kinds of one item group, merge with "Køb én slags" and split again', async ({ page, openApp, shot }) => {

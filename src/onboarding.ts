@@ -23,11 +23,11 @@ export async function enableSetupReminders(
 
 /** Who is being set up: the person who just made the family, or someone who just joined one. */
 export type SetupRole = 'creator' | 'joiner'
-export type SetupStep = 'navn' | 'kost' | 'allergier' | 'middagstid' | 'oversigt' | 'paamindelser'
+export type SetupStep = 'navn' | 'kost' | 'allergier' | 'middagstid' | 'butik' | 'oversigt' | 'paamindelser'
 
 /** Creators name the family and set its food rules. Joiners only look at what the family set. */
 export function setupSteps(role: SetupRole, push: boolean): SetupStep[] {
-  const own: SetupStep[] = role === 'joiner' ? ['oversigt'] : ['navn', 'kost', 'allergier', 'middagstid']
+  const own: SetupStep[] = role === 'joiner' ? ['oversigt'] : ['navn', 'kost', 'allergier', 'middagstid', 'butik']
   return [...own, ...(push ? ['paamindelser' as const] : [])]
 }
 

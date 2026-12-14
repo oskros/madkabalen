@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Nyt
 - Opskrifter kan filtreres på børnevenlige retter under Filtre, Børn.
 - Et forslag kan kasseres helt med Kassér forslaget, uden om Slettede madplaner.
+- Vælg jeres butikskæde under Indstillinger, Lister, så indkøbslisten følger dens rækkefølge.
 
 ### Ændret
 - Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.
