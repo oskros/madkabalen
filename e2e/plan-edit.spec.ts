@@ -211,13 +211,29 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await openApp()
   const dates = [today, addDays(today, 1), addDays(today, 2)]
   await createPlan(page, { dates, sides: 'Hver dag', vegDays: 3 })
+  const sides = () => [...seen.values()].filter((r) => r.pairing?.role === 'side' && r.is_vegetarian)
+  const takesSide = (name: string) => sides().some((s) => sideSuits(seen.get(name) ?? {}, s))
   let cards = await readCards(page)
   observe('veg plan with sides every day', observedRows(cards, seen))
   for (const c of cards) {
+    if (!takesSide(c.dish!)) {
+      expect(c.side, `${c.dish} takes no side by the pairing rules`).toBeNull()
+      continue
+    }
     expect(c.side, `${c.dish} has a side`).toBeTruthy()
     expect(seen.get(c.side!)?.is_vegetarian, `side ${c.side} to a vegetarian main is vegetarian`).toBe(true)
   }
   await shot('tilbehoer hver dag')
+
+  for (let tries = 0; tries < 5 && !takesSide(cards[0].dish!); tries++) {
+    observe('main no side goes with', [{ main: cards[0].dish, pairing: seen.get(cards[0].dish!)?.pairing }])
+    const before = cards[0].dish
+    await cardOn(page, today).getByRole('button', { name: `Byt ${shortDate(today)}`, exact: true }).click()
+    await settled(page)
+    await expect.poll(() => dishName(page, today)).not.toBe(before)
+    cards = await readCards(page)
+  }
+  expect(cards[0].side, `${cards[0].dish} gets a side`).toBeTruthy()
 
   await cardOn(page, today).locator('button.side').click()
   const sideSheet = page.getByRole('dialog')
@@ -274,8 +290,6 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
-  const sides = () => [...seen.values()].filter((r) => r.pairing?.role === 'side' && r.is_vegetarian)
-  const takesSide = (name: string) => sides().some((s) => sideSuits(seen.get(name) ?? {}, s))
   await cardOn(page, today).locator('button.dish').click()
   let drawn = main
   for (let tries = 0; tries < 5; tries++) {
