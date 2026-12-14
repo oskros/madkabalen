@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { compatible, covered, covers, gaps, goesWith, inSidePool, mainFood, needsSide, condimentSuits, type Condiment } from '../supabase/functions/_shared/pairing'
 import { fillPlan, pickSide, reshufflePart, wantsSide } from './planner'
 import { dish } from './testFixtures'
-import { DEFAULT_PLAN_SETTINGS, type Pairing, type PairingLevel, type Pools, type Recipe, type StarchKind } from './types'
+import { DEFAULT_PLAN_SETTINGS, type Dinner, type Pairing, type PairingLevel, type Pools, type Recipe, type StarchKind } from './types'
 import { fromDayNo } from './dates'
 
 type Has = [PairingLevel, PairingLevel, PairingLevel, PairingLevel]
@@ -158,6 +158,55 @@ describe('picking the side', () => {
   it('falls back to needs_side for a dish without tags', () => {
     expect(needsSide(dish('x', { needs_side: true }))).toBe(true)
     expect(needsSide(dish('x', { needs_side: false }))).toBe(false)
+  })
+})
+
+describe('must-haves first', () => {
+  const spyd = main('spyd', ['none', 'some', 'full', 'some'], 'heavy', 'asiatisk')
+  const salad = side('salad', ['none', 'full', 'none', 'full'], 'light', 'asiatisk')
+  const slaw = side('slaw', ['none', 'full', 'none', 'full'], 'light')
+  const rice = side('rice', ['full', 'none', 'none', 'none'], 'light')
+  const noodles = side('noodles', ['full', 'full', 'none', 'full'], 'light', 'asiatisk')
+  const jasmine = side('jasmine', ['full', 'none', 'none', 'none'], 'light', 'asiatisk')
+  const at = (m: Recipe, s: Recipe | null): Dinner[] => [{ day: 1, date: fromDayNo(1), main: m, side: s, kept: false }]
+
+  it('gives a starchless heavy main a starch side over a salad bringing greens and something fresh', () => {
+    expect(pick(spyd, [salad, slaw, rice])?.id).toBe('rice')
+    expect(pick(main('m', ['none', 'none', 'full', 'none'], 'heavy'), [slaw, rice])?.id).toBe('rice')
+  })
+
+  it('ranks a starch side that also brings greens first', () => {
+    expect(pick(spyd, [salad, rice, noodles])?.id).toBe('noodles')
+  })
+
+  it('swaps only through starch sides, and cycles back to seen ones before offering a salad', () => {
+    const pools: Pools = { mains: [spyd], veg: [], sides: [salad, rice, slaw, noodles, jasmine] }
+    let dinners = at(spyd, rice)
+    const seen = new Set(['rice'])
+    const got: string[] = []
+    for (let i = 0; i < 6; i++) {
+      dinners = reshufflePart(dinners, 1, 'side', pools, settings, seen)
+      const id = dinners[0].side!.id
+      got.push(id)
+      seen.add(id)
+    }
+    expect(got.slice(0, 2)).toEqual(['noodles', 'jasmine'])
+    expect(got.every((id) => ['rice', 'noodles', 'jasmine'].includes(id))).toBe(true)
+  })
+
+  it('falls back to the best other side when no starch side fits the main', () => {
+    const nordicRice = side('nordic-rice', ['full', 'none', 'none', 'none'], 'light', 'nordisk')
+    expect(pick(spyd, [nordicRice, salad])?.id).toBe('salad')
+    const next = reshufflePart(at(spyd, salad), 1, 'side', { mains: [spyd], veg: [], sides: [nordicRice, salad, slaw] }, settings, new Set(['salad']))
+    expect(next[0].side?.id).toBe('slaw')
+  })
+
+  it('picks as before when the main lacks no must-have', () => {
+    const steg = main('steg', ['some', 'some', 'full', 'none'], 'heavy')
+    const greens = side('greens', ['none', 'full', 'none', 'none'], 'light')
+    expect(pick(steg, [greens, slaw])?.id).toBe('slaw')
+    expect(pick(steg, [greens])).toBeNull()
+    expect(pick(steg, [greens], { ...settings, sides: 'always' as const })?.id).toBe('greens')
   })
 })
 

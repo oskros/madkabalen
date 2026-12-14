@@ -78,6 +78,12 @@ export function covered(main: Pairing, side: Pairing): PairingDim[] {
   return gaps(main).filter((d) => has.includes(d))
 }
 
+/** Stivelse, groent and protein are what a dinner must have; friskhed is only nice to have. */
+export const musts = (got: PairingDim[]) => got.filter((d) => GAP_DIMS.includes(d))
+
+/** How well a side fills the main's must-haves: 2 when it brings the missing starch, 1 when it brings another missing must-have, else 0. */
+export const mustTier = (got: PairingDim[]) => (got.includes('stivelse') ? 2 : musts(got).length ? 1 : 0)
+
 /** A bread typed Bagværk is a side only when its pairing says it is a side and its starch is bread; cakes and sweet buns are not. */
 export const breadSide = (r: Paired) => r.pairing?.role === 'side' && r.pairing.starch_kind === 'bread'
 

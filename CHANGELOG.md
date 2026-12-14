@@ -21,6 +21,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tidligere madplaner viser tilbehør og stjerner for hver dag.
 - Spiste dage viser stjerner for hver ret, så snart den er bedømt.
 - Filtrene på Opskrifter fylder mindre på computer, og Kategori viser to rækker med Vis alle.
+- Mangler retten stivelse, foreslås kun tilbehør med stivelse.
 
 ### Rettet
 - Tilbehør viser sine stjerner under spiste dage.
