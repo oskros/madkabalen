@@ -76,6 +76,8 @@
 }
 textarea { min-height: 96px; resize: vertical; }
 :is(input, select, button).text-input { height: 48px; padding-block: 0; }
+.chain-select.unset { color: var(--muted); }
+.chain-select.unset option { color: var(--ink); }
 
 
 .locked-value { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: var(--fs-meta); }

@@ -59,25 +59,25 @@ describe('StoreChainPicker', () => {
   const household = (store_chain: string | null) => ({ id: 'H', store_chain, store_order: {} }) as unknown as Household
   const render = (h: Household, chains = [NETTO, BILKA], noneIsChoice = false) =>
     renderToStaticMarkup(<StoreChainPicker household={h} chains={chains} label="Butikskæde" none={noneIsChoice ? 'Ingen' : 'Ved ikke'} noneIsChoice={noneIsChoice} onChange={() => {}} />)
-  const labels = (html: string) => [...html.matchAll(/<button[^>]*>(?:<span[^>]*>.*?<\/span>)?([^<]+)<\/button>/g)].map((m) => m[1])
+  const options = (html: string) => [...html.matchAll(/<option([^>]*)>([^<]+)<\/option>/g)].filter((m) => !m[1].includes('disabled')).map((m) => m[2])
+  const picked = (html: string) => [...html.matchAll(/<option[^>]*selected=""[^>]*>([^<]+)<\/option>/g)].map((m) => m[1])
 
-  it('shows the chains in their order, then Ved ikke, with the saved chain pressed', () => {
+  it('lists the chains in their order, then Ved ikke, with the saved chain picked', () => {
     const html = render(household('bilka'))
-    expect(labels(html)).toEqual(['Netto', 'Bilka', 'Ved ikke'])
-    expect(html).toMatch(/aria-pressed="true"[^>]*>.*?Bilka</)
-    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
+    expect(html).toContain('aria-label="Butikskæde"')
+    expect(options(html)).toEqual(['Netto', 'Bilka', 'Ved ikke'])
+    expect(picked(html)).toEqual(['Bilka'])
   })
 
-  it('presses nothing for a family that has not picked', () => {
-    expect(render(household(null))).not.toContain('aria-pressed="true"')
+  it('asks for a chain in a family that has not picked', () => {
+    expect(picked(render(household(null)))).toEqual(['Vælg kæde'])
   })
 
   it('in Indstillinger names the no-chain choice Ingen and shows it picked for a family without a chain', () => {
     const html = render(household(null), [NETTO, BILKA], true)
-    expect(labels(html)).toEqual(['Netto', 'Bilka', 'Ingen'])
-    expect(html).toMatch(/aria-pressed="true"[^>]*>.*?Ingen</)
-    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1)
-    expect(render(household('netto'), [NETTO, BILKA], true)).toMatch(/aria-pressed="false"[^>]*>Ingen</)
+    expect(options(html)).toEqual(['Netto', 'Bilka', 'Ingen'])
+    expect(picked(html)).toEqual(['Ingen'])
+    expect(picked(render(household('netto'), [NETTO, BILKA], true))).toEqual(['Netto'])
   })
 
   it('renders nothing until the chains are there', () => {

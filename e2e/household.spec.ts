@@ -292,19 +292,18 @@ test('a new family gets setup once, right after it is made, and every step can b
   await next.click()
 
   await expect(title('Hvor handler I?')).toBeFocused()
-  const chains = second.getByRole('group', { name: 'Butikskæde' })
-  await expect(chains.getByRole('button')).toHaveText(['Netto', 'Rema 1000', 'Lidl', 'Føtex', 'Bilka', 'SuperBrugsen', 'Kvickly', 'Meny', 'Ved ikke'])
-  await expect(chains.locator('[aria-pressed="true"]')).toHaveCount(0)
+  const chains = second.getByRole('combobox', { name: 'Butikskæde' })
+  await expect(chains.locator('option:not([disabled])')).toHaveText(['Netto', 'Rema 1000', 'Lidl', 'Føtex', 'Bilka', 'SuperBrugsen', 'Kvickly', 'Meny', 'Ved ikke'])
+  await expect(chains).toHaveValue('-')
   const chainSaved = (chain: string | null) => second.waitForResponse((r) => r.request().method() === 'PATCH'
     && r.url().includes('/rest/v1/households') && r.request().postDataJSON()?.store_chain === chain && r.ok())
   let saved = chainSaved('netto')
-  await chains.getByRole('button', { name: 'Netto' }).click()
-  await expect(chains.getByRole('button', { name: 'Netto' })).toHaveAttribute('aria-pressed', 'true')
+  await chains.selectOption({ label: 'Netto' })
+  await expect(chains).toHaveValue('netto')
   await saved
   saved = chainSaved(null)
-  await chains.getByRole('button', { name: 'Ved ikke' }).click()
-  await expect(chains.getByRole('button', { name: 'Ved ikke' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(chains.getByRole('button', { name: 'Netto' })).toHaveAttribute('aria-pressed', 'false')
+  await chains.selectOption({ label: 'Ved ikke' })
+  await expect(chains).toHaveValue('')
   await saved
   await second.getByRole('button', { name: /^(Næste|Færdig)$/ }).click()
   if (await title('Påmindelser').count()) await reminderDone(second).click()
