@@ -429,6 +429,24 @@ test('the desktop filter column applies at once, and Kategori and Slags ret open
   await shot('filterkolonne dessert')
 })
 
+test('a dense chip in the desktop filter column keeps its width on and off', async ({ page, openApp }, info) => {
+  test.skip(info.project.name !== 'desktop-light', 'The dense chips show in the desktop filter column only.')
+  await openApp()
+  await goTab(page, 'Opskrifter')
+  const column = await openFilters(page)
+  const kid = column.getByRole('button', { name: 'Børnevenlig', exact: true })
+  await expect(kid).toHaveClass(/\bdense\b/)
+  await expect(kid).toHaveAttribute('aria-pressed', 'false')
+  const off = (await kid.boundingBox())!.width
+  await kid.click()
+  await expect(kid).toHaveAttribute('aria-pressed', 'true')
+  const on = (await kid.boundingBox())!.width
+  console.log(`dense chip width off ${off} on ${on}`)
+  await kid.click()
+  await expect(kid).toHaveAttribute('aria-pressed', 'false')
+  expect(on).toBe(off)
+})
+
 test('a search that finds nothing offers other words and hides the shelves', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
