@@ -488,7 +488,7 @@ describe('season ingredients in the plan', () => {
   ]
   const plan = (...hits: string[][]) => hits.map((h, i) => ({ ...emptyDinner(i + 1), main: r({ season_hits: h }) }))
 
-  it('names them as the I sæson nu line does, once each', () => {
+  it('names them as the season list does, once each', () => {
     const dinners = plan(['rødbede', 'grønkål'], ['butternutsquash', 'gulbede'])
     dinners[0].side = r({ season_hits: ['hokkaidogræskar'] })
     expect(seasonInPlan(dinners, listedUnder(season))).toEqual(['beder', 'græskar', 'grønkål'])

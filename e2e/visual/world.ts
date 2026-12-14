@@ -253,7 +253,6 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     recipe_sources: [{ host: 'valdemarsro.dk', recipes: 812 }, { host: 'arla.dk', recipes: 640 }, { host: 'dr.dk', recipes: 233 }],
     household_recipe_ratings: [{ recipe_id: 'laks-citron', meal_type: 'main', rating: 4, updated_at: '2026-11-20T19:00:00Z' }],
     in_season_now: [{ month: 12, name: 'grønkål', fresh: true, category: 'vegetable' }, { month: 12, name: 'pastinak', fresh: true, category: 'vegetable' }, { month: 12, name: 'rødkål', fresh: true, category: 'vegetable' }],
-    include_suggestions: [{ name: 'porre', in_season: true }, { name: 'grønkål', in_season: true }, { name: 'laks', in_season: false }],
     is_admin: false,
     recipe_ratings_for: [],
     my_llm_budget: [{ spent_micro_usd: 20000, budget_micro_usd: 200000 }],

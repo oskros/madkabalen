@@ -664,10 +664,6 @@ export function recipeSources(): Promise<RecipeSource[]> {
   return cachedSources(async () => check(await supabase.rpc('recipe_sources')) as RecipeSource[])
 }
 
-export async function includeSuggestions(limit = 16): Promise<{ name: string; in_season: boolean }[]> {
-  return check(await supabase.rpc('include_suggestions', { p_limit: limit })) as { name: string; in_season: boolean }[]
-}
-
 export type SeasonItem = { name: string; fresh?: boolean; category?: string | null; members?: string[] }
 
 export async function inSeasonNow(): Promise<{ month: number; items: SeasonItem[] }> {
