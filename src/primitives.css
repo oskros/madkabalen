@@ -72,6 +72,7 @@ a.btn:not(.primary) { color: var(--ink); }
 @media (min-width: 600px) { .btn.large { min-height: 48px; } }
 .btn.ghost { min-height: 48px; border-color: transparent; background: none; color: var(--ink); }
 .btn.quiet { border-color: transparent; background: none; color: var(--ink); }
+.btn.edge { border-color: var(--field-edge); }
 .btn.danger { color: var(--danger); }
 .btn.sous { border-color: var(--sous-soft); background: var(--sous-soft); color: var(--sous-ink); }
 .btn.danger-fill { background: var(--danger-fill); border-color: var(--danger-fill); color: var(--on-danger-fill); }

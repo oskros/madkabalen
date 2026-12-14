@@ -275,6 +275,18 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .family-head .link-btn { padding: 4px 0; font-size: var(--fs-meta); font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--link); }
 .row + .family .family-head, .family + .family .family-head, .family + .row .item-tap { border-top: 1px solid var(--hairline); }
 .family-rows { margin: 0 0 2px; padding: 0 0 0 14px; border-left: 2px solid var(--tone-soft, var(--line)); }
+
+/* a suggested group: kinds of one item the household could buy as one */
+.family.suggest { margin: 8px -10px; padding: 0 10px 12px; border: 1px solid var(--suggest-edge); border-radius: var(--radius-m); background: var(--raised); }
+.family.suggest .family-head { min-height: 0; padding: 12px 0 0; border-top: 0; color: var(--link); }
+.family-hint { margin: 2px 0 4px; color: var(--muted); font-size: var(--fs-meta); }
+.family.suggest .family-rows { margin: 0; padding: 0; border-left: 0; }
+.family.suggest + .row .item-tap { border-top: 0; }
+.family-foot { display: flex; margin-top: 8px; }
+@media (max-width: 759px) {
+  .rows > .family.suggest::before, .rows > .family.suggest + .row::before, .rows > .family.suggest + .family::before { display: none; }
+  .family.suggest .rows.family-rows > .row + .row::before { inset-inline: 0; }
+}
 .merge-pick { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
 .merge-pick button {
   width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; text-align: left;
