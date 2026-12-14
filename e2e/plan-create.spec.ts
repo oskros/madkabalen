@@ -96,7 +96,15 @@ test('B5 B9 B10 a generated plan follows time and diet days', async ({ page, ope
   for (const c of cards.filter((c) => !(c.dietDay === 'Vegetardag' && c.badge === 'Vegansk'))) expect(c.dietNote, `${c.dish} matches its diet day`).toBeNull()
 
   const season = page.locator('.season-line')
-  await expect(season).toContainText('I sæson nu:')
+  const toggle = season.getByRole('button', { name: /^(Se alt i sæson|Se sæsonens råvarer)$/ })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  const inPlan = (await season.locator('p').count()) > 0
+  if (inPlan) await expect(season.locator('p')).toContainText('I sæson i planen:')
+  await expect(toggle).toHaveText(inPlan ? 'Se alt i sæson' : 'Se sæsonens råvarer')
+  await expect(season.locator('.season-kind')).toHaveCount(0)
+  await toggle.click()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(season.locator('.season-kind').first()).toBeVisible()
   await season.scrollIntoViewIfNeeded()
   await shot('saesonlinje')
   observe('season line', [await season.textContent()])

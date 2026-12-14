@@ -213,10 +213,10 @@ export const SCREENS: Screen[] = [
     },
   },
   {
-    name: 'season-pop', hash: '#madplan/p-uge51',
+    name: 'season-list', hash: '#madplan/p-uge51',
     act: async ({ page }) => {
-      await page.locator('.season-line .season-btn').click()
-      await expect(dialog(page).locator('.season-title')).toBeVisible()
+      await page.locator('.season-line .season-toggle').click()
+      await expect(page.locator('.season-line .season-kind').first()).toBeVisible()
     },
   },
   {

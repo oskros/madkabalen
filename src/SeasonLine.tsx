@@ -1,37 +1,34 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import * as api from './api'
 import { seasonInPlan } from './planner'
 import type { Dinner } from './types'
-import { loadInSeason, SeasonPop } from './SeasonPop'
-import { listedNames, listedUnder } from './seasonGroups'
-
-let seasonNow: Promise<string[]> | null = null
-const loadSeasonNow = () =>
-  (seasonNow ??= Promise.all([api.includeSuggestions(16), loadInSeason().catch(() => null)])
-    .then(([rows, season]) => listedNames(rows.filter((r) => r.in_season).map((r) => r.name), listedUnder(season?.items ?? [])).slice(0, 5))
-    .catch(() => {
-      seasonNow = null
-      return []
-    }))
+import { loadInSeason, SeasonKinds } from './SeasonPop'
+import { listedUnder } from './seasonGroups'
+import { showInExplore } from './exploreLink'
+import { Down } from './icons'
 
 export function SeasonLine({ dinners }: { dinners: Dinner[] }) {
-  const [now, setNow] = useState<string[]>([])
   const [season, setSeason] = useState<api.SeasonItem[] | null>(null)
+  const [open, setOpen] = useState(false)
+  const id = useId()
   const planned = dinners.some((s) => s.main)
 
   useEffect(() => {
     if (!planned) return
-    loadSeasonNow().then(setNow)
     loadInSeason().then((s) => setSeason(s.items), () => setSeason([]))
   }, [planned])
 
-  const hits = season ? seasonInPlan(dinners, listedUnder(season)) : []
-  if (!planned || (now.length === 0 && hits.length === 0)) return null
+  if (!planned || !season?.length) return null
+  const hits = seasonInPlan(dinners, listedUnder(season))
   return (
-    <p className="season-line">
-      {now.length > 0 && <>I sæson nu: <SeasonPop text={now.join(', ')} /></>}
-      {now.length > 0 && hits.length > 0 && <br />}
-      {hits.length > 0 && <>I planen: <strong>{hits.join(', ')}</strong></>}
-    </p>
+    <div className="season-line">
+      {hits.length > 0 && <p>I sæson i planen: <strong>{hits.join(', ')}</strong></p>}
+      <button type="button" className="link-btn with-icon season-toggle" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+        {hits.length > 0 ? 'Se alt i sæson' : 'Se sæsonens råvarer'}<Down />
+      </button>
+      <div id={id} hidden={!open}>
+        {open && <SeasonKinds items={season} onPick={showInExplore} />}
+      </div>
+    </div>
   )
 }

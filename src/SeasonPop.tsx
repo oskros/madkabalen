@@ -60,18 +60,22 @@ export function SeasonView({ data, onPick, onClose, headRef }: {
       </div>
       {data === null && <p className="season-wait"><Loader /></p>}
       {data === 'failed' && <p className="hint">{FAILED_MESSAGE}</p>}
-      {loaded && seasonKinds(loaded.items).map((k) => (
-        <section key={k.kind} className="season-kind">
-          <h3>{k.kind}</h3>
-          {k.fresh.length > 0 && <Chips names={k.fresh} onPick={onPick} />}
-          {k.stored.length > 0 && <>
-            <p className="season-sub">Fra lager</p>
-            <Chips names={k.stored} onPick={onPick} />
-          </>}
-        </section>
-      ))}
+      {loaded && <SeasonKinds items={loaded.items} onPick={onPick} />}
     </>
   )
+}
+
+export function SeasonKinds({ items, onPick }: { items: api.SeasonItem[]; onPick: (name: string) => void }) {
+  return seasonKinds(items).map((k) => (
+    <section key={k.kind} className="season-kind">
+      <h3>{k.kind}</h3>
+      {k.fresh.length > 0 && <Chips names={k.fresh} onPick={onPick} />}
+      {k.stored.length > 0 && <>
+        <p className="season-sub">Fra lager</p>
+        <Chips names={k.stored} onPick={onPick} />
+      </>}
+    </section>
+  ))
 }
 
 function SeasonSheet({ onClose, onPick }: { onClose: () => void; onPick: (name: string) => void }) {

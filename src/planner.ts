@@ -422,7 +422,7 @@ export function replaceRetired(dinners: Dinner[], pools: Pools, settings: PlanSe
   return next
 }
 
-/** The plan's season ingredients under the names the "I sæson nu" line uses. */
+/** The plan's season ingredients under the names the season list uses. */
 export function seasonInPlan(dinners: Dinner[], under: (name: string) => string | null): string[] {
   const hits = dinners.flatMap((s) => [...(s.main?.season_hits ?? []), ...(s.side?.season_hits ?? [])])
   return listedNames(hits, under).sort((a, b) => a.localeCompare(b, 'da'))
