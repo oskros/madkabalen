@@ -26,6 +26,7 @@ describe('route', () => {
     expect(parseHash('#indstillinger/paamindelser')).toEqual({ tab: 'indstillinger', section: 'paamindelser' })
     expect(parseHash('#indstillinger/familie')).toEqual({ tab: 'indstillinger', section: 'familie' })
     expect(parseHash('#indstillinger/noget')).toEqual({ tab: 'indstillinger' })
+    expect(parseHash('#indstillinger/admin')).toEqual({ tab: 'indstillinger', admin: true })
     expect(parseHash('#indstillinger/')).toEqual({ tab: 'indstillinger' })
   })
 
