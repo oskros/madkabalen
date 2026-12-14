@@ -3,14 +3,10 @@ import { expect, test } from './fixtures'
 import { settingsSection } from './recipeFlow'
 
 const STATS_USER = {
-  family: 'Familien Prøve', joined_at: '2026-12-01T10:00:00Z', last_sign_in_at: '2026-12-12T10:00:00Z', last_active_at: '2026-12-13T18:00:00Z', onboarded: true,
-  ratings: 3, comments: 1, chat_messages: 12, sous_requests: 14, lists: 2, items_added: 40, items_checked: 31, push_devices: 1,
-  family_members: 2, plans: 5, saved_plans: 4, dinners: 28, hidden_recipes: 2,
+  family_id: 'f1', family: 'Familien Prøve', joined_at: '2026-12-01T10:00:00Z', last_sign_in_at: '2026-12-12T10:00:00Z', last_active_at: '2026-12-13T18:00:00Z', onboarded: true,
+  ratings: 3, comments: 1, chat_messages: 12, sous_requests: 14, lists: 2, items_added: 40, items_checked: 31, push_devices: 1, plans: 5, dinners: 28,
 }
-const TOTALS = {
-  users: 2, onboarded: 2, households: 1, allowlist: 2, plans: 5, saved_plans: 4, trashed_plans: 0, dinners: 28,
-  ratings: 6, comments: 2, chat_messages: 24, sous_requests: 28, lists: 4, items: 80, push_devices: 2, hidden_recipes: 2,
-}
+const FAMILY = { id: 'f1', name: 'Familien Prøve', created_at: '2026-12-01T10:00:00Z', members: 2, onboarded: 1, plans: 5, saved_plans: 4, trashed_plans: 0, dinners: 28, hidden_recipes: 2 }
 
 type Mock = { admin: boolean; emails: { email: string; added_at: string; has_account: boolean }[]; added: string[]; removed: string[]; addError?: string }
 
@@ -25,12 +21,12 @@ async function mockAdmin(page: Page, admin: boolean): Promise<Mock> {
     removed: [],
   }
   const json = (route: Route, body: unknown, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) })
-  const denied = (route: Route) => json(route, { code: '42501', message: 'not an app admin', details: null, hint: null }, 403)
-  await page.route('**/rest/v1/rpc/is_app_admin', (r) => json(r, mock.admin))
+  const denied = (route: Route) => json(route, { code: '42501', message: 'not an admin', details: null, hint: null }, 403)
+  await page.route('**/rest/v1/rpc/is_admin', (r) => json(r, mock.admin))
   await page.route('**/rest/v1/rpc/admin_allowlist', (r) => (mock.admin ? json(r, mock.emails) : denied(r)))
   await page.route('**/rest/v1/rpc/admin_user_stats', (r) =>
-    mock.admin ? json(r, [{ ...STATS_USER, email: 'anna@example.test' }, { ...STATS_USER, email: 'carl@example.test', ratings: 0, chat_messages: 0 }]) : denied(r))
-  await page.route('**/rest/v1/rpc/admin_totals', (r) => (mock.admin ? json(r, [{ ...TOTALS, allowlist: mock.emails.length }]) : denied(r)))
+    mock.admin ? json(r, [{ ...STATS_USER, email: 'anna@example.test' }, { ...STATS_USER, email: 'carl@example.test', ratings: 0, chat_messages: 0, onboarded: false }]) : denied(r))
+  await page.route('**/rest/v1/rpc/admin_family_stats', (r) => (mock.admin ? json(r, [FAMILY]) : denied(r)))
   await page.route('**/rest/v1/rpc/admin_allowlist_add', (r) => {
     if (!mock.admin) return denied(r)
     if (mock.addError) return json(r, { code: mock.addError, message: 'refused', details: null, hint: null }, 400)
@@ -116,14 +112,19 @@ test('an admin manages the allowlist and reads the counts', async ({ page, openA
   await expect(list).toHaveCount(2)
   await expect(page.getByText('bo@example.test')).toHaveCount(0)
 
-  await expect(page.getByRole('heading', { name: 'Brug', exact: true })).toBeVisible()
-  const totals = page.locator('.admin-counts').first()
-  await expect(totals.locator('div').filter({ hasText: 'Middage' })).toContainText('28')
-  await expect(totals.locator('div').filter({ hasText: 'Tilladte' })).toContainText('2')
-  const carl = page.locator('article').filter({ hasText: 'carl@example.test' })
-  await expect(carl).toContainText('Familien Prøve')
-  await expect(carl.locator('div').filter({ hasText: 'Varer tilføjet' })).toContainText('40')
-  await carl.scrollIntoViewIfNeeded()
+  const users = page.getByRole('table', { name: 'Brugere' })
+  await expect(users.getByRole('row')).toHaveCount(5)
+  const carl = users.getByRole('row', { name: /^carl/ })
+  await expect(carl.getByRole('cell').nth(0)).toHaveText('1.12.')
+  await expect(carl.getByRole('cell').nth(8)).toHaveText('40')
+  const total = users.getByRole('row', { name: /^I alt/ })
+  await expect(total).toContainText('1/2')
+  await expect(total.getByRole('cell').nth(6)).toHaveText('12')
+  await expect(total.getByRole('cell').nth(11)).toHaveText('5')
+  const families = page.getByRole('table', { name: 'Familier' })
+  await expect(families.getByRole('row', { name: /^Familien Prøve/ })).toContainText('1/2')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  await users.scrollIntoViewIfNeeded()
   await shot('brug')
 
   await page.getByRole('button', { name: 'Tilbage til Indstillinger' }).click()

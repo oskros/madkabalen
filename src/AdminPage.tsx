@@ -1,29 +1,29 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import * as api from './api'
-import type { AllowedEmail, AppTotals, UserStats } from './api'
+import type { AllowedEmail, FamilyStats, UserStats } from './api'
 import { PageHeader } from './PageHeader'
 import { ConfirmSheet } from './Sheet'
 import { userMessage } from './errors'
 import { leaveAdmin } from './route'
-import { emailProblem, FAMILY, normalizeEmail, PERSONAL, shortDate, TOTALS } from './admin'
+import { emailProblem, FAMILY_COLUMNS, normalizeEmail, shortDate, USER_COLUMNS, USER_FAMILY_COLUMNS, type Column } from './admin'
 import './admin.css'
 
-type Data = { emails: AllowedEmail[]; users: UserStats[]; totals: AppTotals }
+type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[] }
 
 export function AdminPage() {
   const [admin, setAdmin] = useState<boolean | null>(null)
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
   const load = () =>
-    Promise.all([api.allowlist(), api.userStats(), api.appTotals()])
-      .then(([emails, users, totals]) => {
-        setData({ emails, users, totals })
+    Promise.all([api.allowlist(), api.userStats(), api.familyStats()])
+      .then(([emails, users, families]) => {
+        setData({ emails, users, families })
         setFailed(false)
       })
       .catch(() => setFailed(true))
 
   useEffect(() => {
-    api.isAppAdmin().then((ok) => {
+    api.isAdmin().then((ok) => {
       setAdmin(ok)
       if (ok) load()
     })
@@ -32,7 +32,7 @@ export function AdminPage() {
   return (
     <>
       <PageHeader back={{ label: 'Indstillinger', name: 'Tilbage til Indstillinger', onClick: leaveAdmin }} title="Admin" />
-      <div className="settings settings-sub">
+      <div className="admin-page">
         {admin === false && <p className="group-note">Ingen adgang.</p>}
         {failed && <p className="group-note" role="alert">Det gik ikke. Prøv igen.</p>}
         {admin && data && <AdminView data={data} onChanged={load} />}
@@ -43,21 +43,70 @@ export function AdminPage() {
 
 export function AdminView({ data, onChanged }: { data: Data; onChanged: () => void }) {
   return (
-    <div className="settings-main">
-      <section className="settings-section" aria-labelledby="admin-allow">
+    <div className="admin">
+      <section className="settings-section admin-allow" aria-labelledby="admin-allow">
         <Allowlist emails={data.emails} onChanged={onChanged} />
       </section>
       <section className="settings-section" aria-labelledby="admin-use">
         <div className="group-head"><h3 id="admin-use">Brug</h3></div>
-        <div className="group group-pad"><Counts entries={TOTALS.map(([key, label]) => [label, data.totals[key]])} /></div>
-        <div className="group-head"><h3>Brugere</h3><span className="row-sub">{data.users.length}</span></div>
-        <div className="admin-users">
-          {data.users.map((u) => <UserCard key={u.email} user={u} />)}
-        </div>
+        <StatsTable caption="Brugere" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => <Email email={u.email} />} rowTitle={(u) => u.email}
+          columns={USER_COLUMNS} group={{ label: 'Familien', columns: USER_FAMILY_COLUMNS }} />
+        <StatsTable caption="Familier" head="Familie" rows={data.families} rowKey={(f) => f.id} rowHead={(f) => f.name} columns={FAMILY_COLUMNS} />
       </section>
     </div>
   )
 }
+
+function Email({ email }: { email: string }) {
+  const at = email.indexOf('@')
+  return <>{email.slice(0, at)}<span className="admin-domain">{email.slice(at)}</span></>
+}
+
+function StatsTable<T>({ caption, head, rows, rowKey, rowHead, rowTitle, columns, group }: {
+  caption: string; head: string; rows: T[]; rowKey: (row: T) => string; rowHead: (row: T) => ReactNode; rowTitle?: (row: T) => string; columns: Column<T>[]; group?: { label: string; columns: Column<T>[] }
+}) {
+  const all = [...columns, ...(group?.columns ?? [])]
+  const cls = (c: Column<T>, i: number) => [c.num && 'num', group && i === columns.length && 'admin-group-start'].filter(Boolean).join(' ') || undefined
+  return (
+    <>
+    <div className="group-head"><h4>{caption}</h4><span className="row-sub">{rows.length}</span></div>
+    <div className="group admin-table-wrap" tabIndex={0} role="region" aria-label={caption}>
+      <table className="admin-table">
+        <caption className="admin-caption">{caption}</caption>
+        <thead>
+          {group && (
+            <tr>
+              <td className="admin-corner" />
+              <td colSpan={columns.length} />
+              <th scope="colgroup" colSpan={group.columns.length} className="admin-group">{group.label}</th>
+            </tr>
+          )}
+          <tr>
+            <th scope="col" className="admin-corner">{head}</th>
+            {all.map((c, i) => <th key={i} scope="col" className={cls(c, i)}>{c.label}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={rowKey(r)}>
+              <th scope="row" title={rowTitle?.(r)}>{rowHead(r)}</th>
+              {all.map((c, i) => <td key={i} className={cls(c, i)}>{fmt(c.value(r))}</td>)}
+            </tr>
+          ))}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row">I alt</th>
+            {all.map((c, i) => <td key={i} className={cls(c, i)}>{fmt(c.total(rows))}</td>)}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    </>
+  )
+}
+
+const fmt = (v: string | number) => (typeof v === 'number' ? v.toLocaleString('da-DK') : v)
 
 function Allowlist({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: () => void }) {
   const [typed, setTyped] = useState('')
@@ -134,35 +183,5 @@ function Allowlist({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: (
         </ConfirmSheet>
       )}
     </>
-  )
-}
-
-function UserCard({ user }: { user: UserStats }) {
-  return (
-    <article className="group group-pad admin-user">
-      <h4 className="admin-email">{user.email}</h4>
-      <p className="row-sub">{user.family ?? 'Ingen familie'} · {user.onboarded ? 'sat op' : 'ikke sat op'}</p>
-      <p className="row-sub">Tilmeldt {shortDate(user.joined_at)} · logget ind {shortDate(user.last_sign_in_at)} · aktiv {shortDate(user.last_active_at)}</p>
-      <Counts entries={PERSONAL.map(([key, label]) => [label, user[key] as number])} />
-      {user.family !== null && (
-        <>
-          <h5 className="admin-label">Familien</h5>
-          <Counts entries={FAMILY.map(([key, label]) => [label, user[key] as number])} />
-        </>
-      )}
-    </article>
-  )
-}
-
-function Counts({ entries }: { entries: [string, number][] }) {
-  return (
-    <dl className="admin-counts">
-      {entries.map(([label, n]) => (
-        <div key={label}>
-          <dt>{label}</dt>
-          <dd>{n.toLocaleString('da-DK')}</dd>
-        </div>
-      ))}
-    </dl>
   )
 }

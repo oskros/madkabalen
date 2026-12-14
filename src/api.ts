@@ -402,28 +402,14 @@ export function isAdmin(): Promise<boolean> {
   return admin
 }
 
-let appAdmin: Promise<boolean> | null = null
-supabase.auth.onAuthStateChange(() => {
-  appAdmin = null
-})
-
-export function isAppAdmin(): Promise<boolean> {
-  appAdmin ??= Promise.resolve(supabase.rpc('is_app_admin')).then((res) => Boolean(check(res)), () => {
-    appAdmin = null
-    return false
-  })
-  return appAdmin
-}
-
 export type AllowedEmail = { email: string; added_at: string; has_account: boolean }
 export type UserStats = {
-  email: string; family: string | null; joined_at: string; last_sign_in_at: string | null; last_active_at: string | null; onboarded: boolean
+  email: string; family_id: string | null; family: string | null; joined_at: string; last_sign_in_at: string | null; last_active_at: string | null; onboarded: boolean
   ratings: number; comments: number; chat_messages: number; sous_requests: number; lists: number; items_added: number; items_checked: number; push_devices: number
-  family_members: number; plans: number; saved_plans: number; dinners: number; hidden_recipes: number
+  plans: number; dinners: number
 }
-export type AppTotals = {
-  users: number; onboarded: number; households: number; allowlist: number; plans: number; saved_plans: number; trashed_plans: number; dinners: number
-  ratings: number; comments: number; chat_messages: number; sous_requests: number; lists: number; items: number; push_devices: number; hidden_recipes: number
+export type FamilyStats = {
+  id: string; name: string; created_at: string; members: number; onboarded: number; plans: number; saved_plans: number; trashed_plans: number; dinners: number; hidden_recipes: number
 }
 
 const ALLOWLIST_ERRORS: Record<string, string> = {
@@ -452,9 +438,8 @@ export async function userStats(): Promise<UserStats[]> {
   return check(await supabase.rpc('admin_user_stats')) as UserStats[]
 }
 
-export async function appTotals(): Promise<AppTotals> {
-  const rows = check(await supabase.rpc('admin_totals')) as AppTotals[]
-  return rows[0]
+export async function familyStats(): Promise<FamilyStats[]> {
+  return check(await supabase.rpc('admin_family_stats')) as FamilyStats[]
 }
 
 export async function setReviewHidden(recipeId: string, author: string, hidden: boolean) {
