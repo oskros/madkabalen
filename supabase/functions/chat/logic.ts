@@ -289,7 +289,7 @@ function dishLine(d: Dish): string {
   return `${d.name} [${facts.filter(Boolean).join(', ')}]`
 }
 
-export function planSummary(dinners: Dinner[], original: Dinner[], need?: DietCounts): string {
+export function planSummary(dinners: Dinner[], original: Dinner[], need?: DietCounts, sauceOf: (d: Dinner) => string | null = () => null): string {
   const order = dinners.map((d) => d.date).sort()
   const lines = dinners.map((d) => {
     const before = original.find((o) => o.date === d.date)
@@ -298,7 +298,8 @@ export function planSummary(dinners: Dinner[], original: Dinner[], need?: DietCo
     const side = plate || (mainChanged ? 'vælges af appen' : 'intet')
     const made = d.main?.pairing?.included_sides?.length ? ` | Med ${listText(d.main.pairing.included_sides)}` : ''
     const status = d.past ? 'har været' : 'kan ændres'
-    return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}): ${d.main ? dishLine(d.main) : 'ingen ret'}${made} | Tilbehør: ${side}`
+    const sauce = sauceOf(d)
+    return `Middag ${order.indexOf(d.date) + 1}: ${dateLabel(d.date)} (${d.date}, ${status}): ${d.main ? dishLine(d.main) : 'ingen ret'}${made} | Tilbehør: ${side}${sauce ? ` | Passer med: ${sauce}` : ''}`
   })
   const mains = dinners.map((d) => d.main).filter((x): x is Dish => Boolean(x))
   const hosts = new Map<string, number>()

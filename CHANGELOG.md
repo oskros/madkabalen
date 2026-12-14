@@ -13,7 +13,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retter, der selv laver fx agurkesalat, viser det under retten.
 
 ### Ændret
-- Madplanen foreslår ikke længere en sauce til retten.
+- Passer med foreslår kun en sauce, der hører til retten, fx remoulade til stegt fisk.
 - Brød gennemgås under Holdbare varer, ikke Fra fryseren.
 - Nye allergier eller fravalg bytter straks basisvarer på kommende aftener.
 - Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.

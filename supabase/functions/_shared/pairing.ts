@@ -25,6 +25,12 @@ export type Pairing = Record<PairingDim, PairingLevel> & {
   served_with?: ServedTip[]
   /** Sides the recipe makes itself ("Med agurkesalat"); its pairing tags already count them. */
   included_sides?: string[]
+  /** On a main: the kind of dish a sauce is paired with (stegt fisk, frikadeller, oksesteak). */
+  dish_family?: string | null
+  /** On a side: the kind of side a sauce is paired with (pommes frites, brød). */
+  side_family?: string | null
+  /** Only a sure family lets a sauce be suggested. */
+  family_sure?: boolean
 }
 
 /** A source's tip: `staple` is the plain staple that covers it; `sides` are side recipes that match a salad or prepared side. */
