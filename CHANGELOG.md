@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Under madplanen står sæsonvarerne i planen, og Se alt i sæson åbner hele listen.
+- Tilføj en dag før står over den første dag.
+
 ## 0.20.0 - 2026-12-14
 
 Madplanen foreslår basisvarer som ris og brød og bedre tilbehør til retterne, og indkøbslisten følger jeres butikskæde.
@@ -32,8 +36,6 @@ Madplanen foreslår basisvarer som ris og brød og bedre tilbehør til retterne,
 - Tidligere madplaner viser tilbehør og stjerner for hver dag.
 - Spiste dage viser stjerner for hver ret, så snart den er bedømt.
 - Filtrene på Opskrifter fylder mindre på computer, og Kategori viser to rækker med Vis alle.
-- Under madplanen står sæsonvarerne i planen, og Se alt i sæson åbner hele listen.
-- Tilføj en dag før står over den første dag.
 - Mangler retten stivelse, foreslås kun tilbehør med stivelse.
 
 ### Rettet
