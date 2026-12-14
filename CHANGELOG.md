@@ -32,6 +32,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Indkøbslisten viser bakke, pose, glas, flaske og tube efter mængden, fx 1 bakke hakket oksekød.
 - Indkøbslisten viser knivspids efter mængden, fx 1 knivspids salt.
 - Fravalgte kost og allergier vises igen med kryds, og knapperne flytter sig ikke, når de vælges.
+- Fjernes madplanens sidste middag, vises Ny madplan i stedet for Madplanen findes ikke længere.
 
 ## 0.19.0 - 2026-12-12
 

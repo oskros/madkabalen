@@ -339,7 +339,9 @@ test('C12 a day no dish fits says so and can be removed', async ({ page, openApp
   await expect(page.getByRole('button', { name: 'Gem madplanen' })).toBeDisabled()
   await shot('ingen ret passer')
   await card.getByRole('button', { name: 'Fjern middagen' }).click()
+  await expect(page).toHaveURL(/#madplan\/planer$/)
   await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
+  await expect(page.getByText('Madplanen findes ikke længere.')).toHaveCount(0)
 })
 
 test('C14 refusals name the reason', async ({ page, openApp, shot }) => {
