@@ -24,7 +24,6 @@ export type Pairing = Record<PairingDim, PairingLevel> & {
 }
 
 type Paired = { pairing?: Pairing | null; meal_type?: string | null }
-export type MainFacts = Paired & { main_protein?: string | null; is_vegetarian: boolean }
 
 const GAP_DIMS: PairingDim[] = ['stivelse', 'groent', 'protein']
 const DIMS: PairingDim[] = [...GAP_DIMS, 'friskhed']
@@ -96,24 +95,3 @@ export const pairs = (main: Paired, side: Paired) => !main.pairing || !side.pair
 export const sideSuits = (main: Paired, side: Paired) => inSidePool(side) && pairs(main, side)
 
 export const needsSide = (main: Paired & { needs_side: boolean }) => (main.pairing ? gaps(main.pairing).length > 0 : main.needs_side)
-
-export type Condiment = { id: string; name: string; cuisine: string; is_vegetarian: boolean; is_vegan: boolean; is_pescetarian: boolean; goes_with?: GoesWith[] | null }
-
-/** The food a main is built on, as a condiment's goes_with names it; null when it is none of them. */
-export function mainFood(main: Pick<MainFacts, 'main_protein' | 'is_vegetarian'>): Exclude<GoesWith, 'any'> | null {
-  if (main.main_protein === 'fish') return 'fish'
-  if (main.main_protein === 'red_meat' || main.main_protein === 'pork') return 'meat'
-  if (main.main_protein === 'poultry') return 'poultry'
-  return main.is_vegetarian ? 'veg' : null
-}
-
-/** A condiment not yet tagged with what it goes with is taken to go with anything. */
-function servedWith(main: MainFacts, c: Pick<Condiment, 'goes_with'>): boolean {
-  if (!c.goes_with?.length || c.goes_with.includes('any')) return true
-  const food = mainFood(main)
-  return food !== null && c.goes_with.includes(food)
-}
-
-/** A condiment of a cuisine that shares the main's table, served with the main's food. */
-export const condimentSuits = (main: MainFacts, c: Pick<Condiment, 'cuisine' | 'goes_with'>) =>
-  (!main.pairing || compatible(main.pairing.cuisine, c.cuisine)) && servedWith(main, c)

@@ -3,7 +3,7 @@ import { dinnerRecipeIds, fitsTime, WORD_MAX, WORD_MIN } from '../_shared/planni
 import { tierOf, type VarietyDinner, type VarietyDish } from '../_shared/variety.ts'
 import { addDays, dateLabel as dayLabel, dayNo, MONTHS_SHORT } from '../_shared/dates.ts'
 import { listText } from '../_shared/text.ts'
-import { condimentSuits, sideSuits, type Pairing } from '../_shared/pairing.ts'
+import { type Pairing } from '../_shared/pairing.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
@@ -82,14 +82,6 @@ export function toDish(r: RecipeRow): Dish {
     proteins: r.proteins ?? [], heroes: r.heroes ?? [], vegetarian: Boolean(r.is_vegetarian), vegan: Boolean(r.is_vegan), pescetarian: Boolean(r.is_pescetarian),
     pairing: r.pairing ?? null, mainProtein: r.main_protein ?? null,
   }
-}
-
-export type Pairs = 'side' | 'condiment'
-
-/** Whether a dish goes with the main by the madplan's own rules: a side as the planner picks one, a sauce as Passer med does. */
-export function suits(main: Dish, dish: Pick<Dish, 'pairing'> & { meal_type?: string | null }, kind: Pairs): boolean {
-  if (kind === 'side') return sideSuits(main, dish)
-  return !dish.pairing || condimentSuits({ pairing: main.pairing, main_protein: main.mainProtein, is_vegetarian: main.vegetarian }, dish.pairing)
 }
 
 export const dietWord = (d: Dish): string | null => (d.vegan ? DIET_LABEL.vegan : d.vegetarian ? DIET_LABEL.veg : d.pescetarian ? DIET_LABEL.pesc : null)
