@@ -847,6 +847,14 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
         </div>
       )}
 
+      {draft && plan.id && (() => {
+        const before = freeDayBefore(state.plans, plan, today)
+        return before && (
+          <div className="add-day before">
+            <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(before)}`} onClick={() => onTell(state.addDayBefore(plan.id!))}><Plus />Tilføj {shortDate(before)}</button>
+          </div>
+        )
+      })()}
       {ahead.length > 0 && (
         <ol className={`days dated${draft ? '' : ' readonly'}`}>
           {ahead.map((row) => {
@@ -919,12 +927,9 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
       )}
 
       {draft && plan.id && (() => {
-        const before = addDays(firstDate(plan), -1)
         const after = lastDate(plan) >= today ? addDays(lastDate(plan), 1) : today
-        const open = freeDayBefore(state.plans, plan, today)
         return (
           <div className="add-day">
-            {open && <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(before)}`} onClick={() => onTell(state.addDayBefore(plan.id!))}><Plus />Tilføj {shortDate(before)}</button>}
             <button className="link-btn with-icon" disabled={busy} aria-label={`Tilføj ${shortDate(after)}`} onClick={() => onTell(state.addDayAfter(plan.id!))}><Plus />Tilføj {shortDate(after)}</button>
           </div>
         )
