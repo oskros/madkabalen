@@ -111,19 +111,3 @@ function servedWith(main: MainFacts, c: Pick<Condiment, 'goes_with'>): boolean {
 /** A condiment of a cuisine that shares the main's table, served with the main's food. */
 export const condimentSuits = (main: MainFacts, c: Pick<Condiment, 'cuisine' | 'goes_with'>) =>
   (!main.pairing || compatible(main.pairing.cuisine, c.cuisine)) && servedWith(main, c)
-
-function hash(s: string): number {
-  let h = 0
-  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
-  return Math.abs(h)
-}
-
-/** A sure condiment served with the main's food, of the main's own cuisine when there is one, else of a neighbouring or neutral one; the same main always gets the same. */
-export function pickCondiment(main: MainFacts & { id: string }, condiments: Condiment[], fits: (c: Condiment) => boolean = () => true): Condiment | null {
-  const p = main.pairing
-  if (!p?.needs_condiment) return null
-  const ok = condiments.filter((c) => condimentSuits(main, c) && fits(c))
-  const same = ok.filter((c) => c.cuisine === p.cuisine)
-  const tier = same.length ? same : ok
-  return tier.length ? tier[hash(main.id) % tier.length] : null
-}

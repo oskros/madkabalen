@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vælg jeres butikskæde under Indstillinger, Lister, så indkøbslisten følger dens rækkefølge.
 
 ### Ændret
+- Madplanen foreslår ikke længere en sauce til retten.
 - Madplanens krav og Fra fryseren står i lysegrønne kort over retterne.
 - Advarslen om en manglende ingrediens har ikke længere Ret krav.
 - Knapperne nederst på skærmen har lige meget luft over og under.

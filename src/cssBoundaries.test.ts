@@ -48,8 +48,6 @@ const BASELINE: string[] = [
   'lists.css  .family-head .link-btn  styles .link-btn (padding, font-size, font-weight, letter-spacing, text-transform, color)',
   'reviews.css  .post-actions .link-btn  styles .link-btn (padding, font-size)',
   'stars.css  .rating-hidden .link-btn  styles .link-btn (padding, font-size, color, font-weight, text-decoration)',
-  'styles.css  .pairs-with .link-btn  styles .link-btn (padding, color, font-size, font-weight, text-align, overflow-wrap)',
-  'styles.css  .pairs-with .link-btn:hover  styles .link-btn (color)',
   'styles.css  .rate-status .link-btn  styles .link-btn (padding, font-size)',
   'styles.css  .retired-note .link-btn  styles .link-btn (padding, color, font-size, font-weight)',
   'styles.css  .sheet .notif-head  reaches inside .sheet',
