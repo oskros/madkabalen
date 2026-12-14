@@ -14,7 +14,7 @@ import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from '
 import { Toast, useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
-import { isDue, needsRating, shownRating } from './ratingPrompt'
+import { isDue, needsRating } from './ratingPrompt'
 import { dishDiet, limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
 import { LimitDial } from './DayLimits'
 import { askClaude } from './chatBus'
@@ -1124,10 +1124,7 @@ const WEEKDAYS_FULL = ['mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lør
 
 export function PastDay({ date, dinner: d, flash, onSheet }: { date: string; dinner: Dinner; flash: boolean; onSheet: (s: SheetState) => void }) {
   const rate = needsRating(d)
-  const stars = (r: Recipe | null) => {
-    const value = shownRating(d, r)
-    return value != null && <StarsShown value={value} />
-  }
+  const stars = (r: Recipe | null) => r?.rating != null && <StarsShown value={r.rating} />
   return (
     <li data-day={d.day} data-date={date} className={`past-day${flash ? ' flash' : ''}`}>
       <CategoryTile cat={d.main ? categoryOf(d.main) : 'other'} />

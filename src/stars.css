@@ -20,7 +20,7 @@
 @media (prefers-reduced-motion: reduce) {
   .star-rating.large .star.on svg { animation: none; }
 }
-.stars-shown { display: inline-flex; gap: 1px; color: var(--star); vertical-align: -2px; }
+.stars-shown { display: inline-flex; gap: 1px; white-space: nowrap; color: var(--star); vertical-align: -2px; }
 .stars-shown svg { width: 13px; height: 13px; }
 .dish-rating { display: block; margin-top: 4px; }
 .side-row { flex-wrap: wrap; }

@@ -18,9 +18,9 @@ describe('eaten evening row', () => {
     expect(html.indexOf('+ salat')).toBeLessThan(html.lastIndexOf('stars-shown'))
     expect(html).not.toContain('Bedøm')
   })
-  it('asks for a rating instead of stars while the side is unrated', () => {
+  it('keeps the main its stars and asks for a rating while the side is unrated', () => {
     const html = render(dinner(dish('laks', 4), dish('salat', null, { meal_type: 'side' })))
-    expect(shown(html)).toEqual([])
+    expect(shown(html)).toEqual([4])
     expect(html).toContain('Bedøm')
   })
   it('shows no side stars when the side review was deleted', () => {

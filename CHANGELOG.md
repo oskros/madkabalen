@@ -17,6 +17,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ny madplan har færre hjælpetekster.
 - Flere dage vises med pilen efter den sidste dag i kalenderen.
 - Tidligere madplaner viser tilbehør og stjerner for hver dag.
+- Spiste dage viser stjerner for hver ret, så snart den er bedømt.
 
 ### Rettet
 - Tilbehør viser sine stjerner under spiste dage.

@@ -16,9 +16,6 @@ export function needsRating(dinner: Dinner | undefined): dinner is Dinner {
   return unrated(dinner.main) || (dinner.side !== null && unrated(dinner.side))
 }
 
-/** A dinner shows its stars once all of it is rated. */
-export const shownRating = (dinner: Dinner, recipe: Recipe | null): number | null => (needsRating(dinner) ? null : recipe?.rating ?? null)
-
 export const HISTORY_DAYS = 30
 export const HISTORY_MAX = 20
 
