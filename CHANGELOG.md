@@ -15,7 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - I sæson viser hele måneden på én liste; tryk på en råvare for at se dens opskrifter.
 - Ingrediensfilteret finder også sorterne: beder finder fx rødbede, og kartoffel finder nye kartofler.
 - Ny madplan har færre hjælpetekster.
-- Flere dage vises med pilen efter den sidste dag i kalenderen.
+- Flere dage er en lille pil efter den sidste dag i kalenderen.
 - Tidligere madplaner viser tilbehør og stjerner for hver dag.
 - Spiste dage viser stjerner for hver ret, så snart den er bedømt.
 

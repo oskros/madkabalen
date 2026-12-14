@@ -16,19 +16,20 @@ const strip = (days: number, more = true) => renderToStaticMarkup(
 
 const rows = (html: string) => html.split('<div class="strip-week">').slice(1)
 
-describe('Flere dage tile', () => {
+describe('Flere dage', () => {
   it('takes the cell after the last shown day', () => {
-    const last = rows(strip(14)).at(-1)!
-    expect(last.indexOf('>22<')).toBeLessThan(last.indexOf('aria-label="Flere dage"'))
-    expect(rows(strip(14))).toHaveLength(3)
+    const all = rows(strip(14))
+    expect(all).toHaveLength(3)
+    expect(all[2]).toContain('<strong>22</strong></button><button type="button" class="strip-more" aria-label="Flere dage">')
   })
 
-  it('starts a row of its own after a Sunday', () => {
+  it('takes Monday of a row of its own after a Sunday', () => {
     const all = rows(strip(12))
     expect(all).toHaveLength(3)
     expect(all[1]).toContain('>20<')
     expect(all[2]).toContain('aria-label="Flere dage"')
     expect(all[2]).not.toContain('<strong>')
+    expect(all[2]).not.toContain('strip-blank')
   })
 
   it('is gone once every day is shown', () => {
