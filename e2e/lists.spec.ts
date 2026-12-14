@@ -237,7 +237,10 @@ test('E10: kinds of one item group, merge with "Køb én slags" and split again'
   await expect(family).toBeVisible()
   await expect(row(family, 'tomater')).toBeVisible()
   await shot('tomater grupperet')
-  await family.getByRole('button', { name: 'Køb én slags' }).click()
+  const merge = family.getByRole('button', { name: 'Køb én slags' })
+  const [mergeBox, rowsBox] = [await merge.boundingBox(), await family.locator('.family-rows').boundingBox()]
+  expect(mergeBox!.y).toBeGreaterThanOrEqual(rowsBox!.y + rowsBox!.height)
+  await merge.click()
   const pick = page.getByRole('dialog', { name: /^Køb én slags/ })
   await expect(pick).toBeVisible()
   await shot('køb én slags')
