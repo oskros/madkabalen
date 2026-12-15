@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
-import { isDiscardable, markSaved, isPickable, chunkRows, contextFor, dateStrip, defaultStart, draftDinners, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
+import { changedDays, isDiscardable, markSaved, isPickable, chunkRows, contextFor, dateStrip, defaultStart, draftDinners, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
 import { DEFAULT_PLAN_SETTINGS } from './types'
-import { dinner, plan as planOf } from './testFixtures'
+import { dinner, dish, plan as planOf } from './testFixtures'
 
 const plan = (id: string, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)
 
@@ -178,5 +178,14 @@ describe('isDiscardable', () => {
     expect(saved.savedOnce).toBe(true)
     expect(isDiscardable(markSaved({ ...saved, status: 'draft' as const }))).toBe(false)
     expect(markSaved({ status: 'draft' as const }).savedOnce).toBe(false)
+  })
+})
+
+describe('changed days', () => {
+  it('counts the evenings whose main, side or staple changed', () => {
+    const before = [dinner('2026-12-14', 'a'), dinner('2026-12-15', 'b'), dinner('2026-12-16', 'c')]
+    const after = [dinner('2026-12-14', 'a'), dinner('2026-12-15', 'x'), dinner('2026-12-16', 'c', { side: dish('s') })]
+    expect(changedDays(before, after)).toEqual([before[1].day, before[2].day])
+    expect(changedDays(before, before)).toEqual([])
   })
 })

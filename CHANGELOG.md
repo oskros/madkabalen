@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Afvis et forslag om at samle varer på indkøbslisten med ✕.
+- Opdatér i Konfigurér madplan viser, hvor mange retter der blev byttet, og kan fortrydes.
 
 ## 0.21.0 - 2026-12-15
 

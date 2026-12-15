@@ -80,7 +80,7 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ...on('strip meta', 'muted', ['strip-bg'], TEXT),
     ...on('disabled date', 'disabled-date-ink', ['e3'], TEXT),
     ...on('I aften', 'now', ['now-soft', 'raised'], TEXT),
-    ...on('missing include warning', 'now', ['paper'], TEXT),
+    ...on('unmet wish warning', 'danger', ['tonal', 'raised'], UI),
     ...on('focus ring', 'focus', ['paper', 'raised', 'e3', 'e4'], UI),
     ...on('checkbox ring', 'check-edge', ['raised', 'e3', 'e4'], UI),
     ['segment label on its track', t['seg-ink'], t.track, TEXT],

@@ -8,7 +8,7 @@ import { addSides, fillPlan, pickPlate, planDiets, recheckStaples, replaceRetire
 import { retiredParts } from './retired'
 import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
-import { contextFor, draftDinners, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
+import { changedDays, contextFor, draftDinners, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
 import { CONTEXT_DAYS, dinnerRecipeIds, seasonMonth } from '../supabase/functions/_shared/planning'
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
@@ -227,15 +227,27 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return plan && redo((redoing) => generate(plan, plan.settings, undefined, [], true, { redoing }))
   }
 
-  const changeSettings = (planId: string, settings: PlanSettings) => {
+  /** Resolves to the days whose dishes changed, or null when the change failed. */
+  const changeSettings = async (planId: string, settings: PlanSettings): Promise<number[] | null> => {
     const plan = byId(planId)
-    return plan && redo(async (redoing) => {
+    if (!plan) return null
+    const ok = await redo(async (redoing) => {
       const added = settings.avoid.filter((a) => !plan.settings.avoid.includes(a))
       const ids = dinnerRecipeIds(plan.dinners)
       const hits = added.length && ids.length ? await api.avoidHits(ids, added) : new Set<string>()
       const next = { ...settings, days: plan.dinners.length }
       const favourites = (next.favDays ?? 0) > (plan.settings.favDays ?? 0) ? new Set(await api.favouriteMains()) : undefined
       await generate(plan, next, settingsRepairs(plan.dinners, plan.settings, next, hits, favourites), [], false, { redoing })
+    })
+    return ok ? changedDays(plan.dinners, latest(plan).dinners) : null
+  }
+
+  const undoSettings = (before: Plan) => {
+    const now = before.id ? byId(before.id) : null
+    if (!now) return null
+    return run(async () => {
+      markSwapped(changedDays(now.dinners, before.dinners))
+      await persist({ ...now, settings: before.settings, dinners: before.dinners })
     })
   }
 
@@ -584,9 +596,10 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped, stage, redoing, addingSides, sideErrors,
-    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, undoSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }
 
 export type PlansState = ReturnType<typeof usePlans>
+

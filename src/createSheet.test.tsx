@@ -20,12 +20,13 @@ describe('Konfigurér madplan', () => {
     const panel = html.match(new RegExp(`<div id="${id}"[^>]*>`))?.[0] ?? ''
     expect(panel).toContain('class="collapse"')
     expect(panel).toMatch(/\binert=""/)
-    expect(html.slice(html.indexOf(panel))).toContain('Inkluderede ingredienser')
+    expect(html.slice(html.indexOf(panel))).toContain('Skal med i ugen')
   })
 
-  it('marks the diet counts as minimums, and names a count of 0 as no requirement', () => {
+  it('marks the diet and favourite counts as minimums, and names a count of 0 as no requirement', () => {
     const html = markup()
-    expect(html).toContain('Kost · minimum')
+    expect(html).toContain('<span class="field-label">Minimum</span>')
+    expect(html).toMatch(/<output aria-label="Favoritdage: intet krav">0<\/output>/)
     expect(html).toMatch(/<output aria-label="Fiskedage: intet krav">0<\/output>/)
   })
 })

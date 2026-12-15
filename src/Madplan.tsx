@@ -4,7 +4,7 @@ import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
-import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash, Warning } from './icons'
+import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayTitle, dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
@@ -181,6 +181,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const [saved, showSaved, hideSaved] = useTimedValue<string>(8000)
   const [deleted, showDeleted, hideDeleted] = useTimedValue<string>(8000)
   const [discarded, showDiscarded] = useTimedValue<true>()
+  const [swaps, showSwaps, hideSwaps] = useTimedValue<{ before: Plan; n: number }>(8000)
   const [trashTick, setTrashTick] = useState(0)
   const listsTrash = view.kind === 'overview' || view.kind === 'empty'
   const trash = useLoaded<api.TrashedPlan[]>(() => (listsTrash ? api.trashedPlans() : null), [listsTrash, version, trashTick], [])
@@ -416,10 +417,14 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             dates={plan.dinners.filter((d) => d.date >= today).map((d) => d.date)}
             householdAvoid={household.avoid}
             householdGroups={household.avoid_groups}
+            unmet={missingIncludes(plan.dinners, plan.settings.include)}
             onClose={() => setSheet(null)}
             onApply={(s) => {
               setSheet(null)
-              state.changeSettings(plan.id!, s)
+              hideSwaps()
+              state.changeSettings(plan.id!, s).then((days) => {
+                if (days) showSwaps({ before: plan, n: days.length })
+              })
             }}
           />
         )
@@ -570,6 +575,10 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {refusal && <div className="toast plan-refused" role="status"><span>{refusal}</span></div>}
       {discarded && !refusal && !deleted && <div className="toast plan-note" role="status"><span>Forslaget er kasseret.</span></div>}
       {deleted && !refusal && <Toast className="plan-deleted" text="Madplanen er slettet." onAction={() => restore(deleted)} />}
+      {swaps && !refusal && !deleted && <Toast className="plan-swaps" text={swaps.n ? `${count(swaps.n, 'ret', 'retter')} byttet.` : 'Ingen retter byttet.'} onAction={() => {
+        hideSwaps()
+        state.undoSettings(swaps.before)
+      }} />}
       {picking !== null && (() => {
         const { day, part } = picking
         const hit = find(day)
@@ -821,7 +830,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
       )}
       {draft && plan.id && (
         <section className="plan-tools draft-tools" aria-label="Madplanen">
-          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} onOpen={() => sheet({ settings: plan.id! })} />
+          <SettingsLine settings={plan.settings} dates={plan.dinners.map((d) => d.date)} unmet={missing} favHave={favHave} onOpen={() => sheet({ settings: plan.id! })} />
           {editing && freezerChosen(plan, freezer.freezable, shopping) && (
             <FreezerLine chosen={freezer.freezable.filter((m) => plan.freezer?.includes(m.key))} onOpen={() => setFreezerOpen(true)} />
           )}
@@ -832,18 +841,6 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
           setAskCancel(false)
           onCancelEdit()
         }} />
-      )}
-      {missing.length > 0 && (
-        <p className="hint include-miss" role="status">
-          <Warning />
-          <span>Ingen ret med {listText(missing, 'eller')} passer til kravene.</span>
-        </p>
-      )}
-      {favHave < favDays && (
-        <p className="hint include-miss" role="status">
-          <Warning />
-          <span>{favHave} af {favDays} favoritdage passer til kravene.</span>
-        </p>
       )}
       {showRetiredBanner && plan.id && (
         <div className="notice retired-banner" role="status">

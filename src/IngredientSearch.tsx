@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import './addSheet.css'
 import * as api from './api'
-import { Close, Plus } from './icons'
+import { Close, Plus, Warning } from './icons'
 import { hold } from './addSearch'
 import { AddRow } from './AddRow'
 import { reducedMotion } from './media'
@@ -13,7 +13,7 @@ import { useKeyboardFit } from './useKeyboardFit'
 
 const LEAVE_MS = 160
 
-export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false }: {
+export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false, warn }: {
   label: string
   searchLabel?: string
   selected: string[]
@@ -24,6 +24,8 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   fitKeyboard?: boolean
   exclude?: boolean
   dense?: boolean
+  /** The accessible name of a warning shown on a chip, or null for none. */
+  warn?: (value: string) => string | null
 }) {
   const nameOf = umbrellas ? umbrellaLabel : capitalise
   const [text, setTyped] = useState('')
@@ -139,6 +141,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
         <div className={`isearch-chips${exclude ? ' exclude' : ''}`} role="list" aria-label={label} style={{ '--leave': `${LEAVE_MS}ms` } as CSSProperties}>
           {selected.map((v) => (
             <span key={v} role="listitem" className={`isearch-chip${fresh.has(v) ? ' fresh' : ''}${leaving.has(v) ? ' leaving' : ''}`}>
+              {warn?.(v) && <span className="isearch-warn" role="img" aria-label={warn(v)!}><Warning /></span>}
               {nameOf(v)}
               <button type="button" aria-label={`Fjern ${nameOf(v)}`} onClick={() => !leaving.has(v) && remove(v)}>
                 <Close />

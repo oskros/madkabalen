@@ -135,10 +135,10 @@ export const withPlateStaple = (main: Recipe, staple: Staple | null | undefined)
 
 /**
  * The evening's staple and side recipe. A main that lacks nothing gets nothing, unless the plan asks for sides every
- * day. Otherwise the source's suggestions come first: its staple for a missing starch (in Hver dag always), and the
+ * day. Otherwise the source's suggestions come first: its staple for a missing starch (in Til alle retter always), and the
  * side recipe that matches its salad or prepared side when that fills a gap. A starch still missing goes to one side
  * recipe that also brings another missing must-have, else to the cuisine's staple, else to a starchy side recipe. A side
- * recipe then fills what is still missing; in Hver dag every evening gets one, except a soup, which takes the
+ * recipe then fills what is still missing; in Til alle retter every evening gets one, except a soup, which takes the
  * cuisine's bread instead.
  */
 export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet: Diet | undefined, settings: Pick<PlanSettings, 'sides'>, keep?: Set<string>): Plate {
