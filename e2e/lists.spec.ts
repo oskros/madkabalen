@@ -155,10 +155,10 @@ test('E11: own items land in their aisles', async ({ page, openApp, shot }) => {
   await shot('varegrupper', { fullPage: true })
 })
 
-test('E20: Butikkens rækkefølge puts the aisles in the household order; Nulstil goes back', async ({ page, openApp, shot }) => {
+test('E20: Rækkefølge i butikken puts the aisles in the household order; Nulstil goes back', async ({ page, openApp, shot }) => {
   await openApp()
   await page.evaluate(() => { location.hash = '#indstillinger/lister' })
-  const order = page.getByRole('list', { name: 'Butikkens rækkefølge' })
+  const order = page.getByRole('list', { name: 'Rækkefølge i butikken' })
   const names = () => order.locator('.zone-name').allTextContents()
   for (let i = 0; i < 4; i++) await order.getByRole('button', { name: 'Flyt Køl op' }).click()
   await expect(order.getByRole('button', { name: 'Flyt Køl op' })).toBeDisabled()
@@ -177,9 +177,9 @@ test('E21: a store chain sets the order; replacing an order of the family\'s own
   const writesDone = trackWrites(page)
   await openApp()
   await page.evaluate(() => { location.hash = '#indstillinger/lister' })
-  const order = page.getByRole('list', { name: 'Butikkens rækkefølge' })
+  const order = page.getByRole('list', { name: 'Rækkefølge i butikken' })
   const names = () => order.locator('li[data-zone] .zone-name').allTextContents()
-  const chains = page.getByRole('combobox', { name: 'Butikskæde' })
+  const chains = page.getByRole('combobox', { name: 'Kæde' })
   const summary = async (text: string) => {
     await goTab(page, 'Indstillinger')
     await expect(page.getByRole('navigation', { name: 'Afsnit' }).getByRole('link', { name: /^Lister/ })).toHaveText(new RegExp(`^Lister\\s*${text}\\s*›?$`))

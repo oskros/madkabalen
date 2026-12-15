@@ -12,6 +12,18 @@ export const EXCLUDE_MAX = CANDIDATE_LIMITS.exclude
 export const WORD_MIN = 2
 export const WORD_MAX = 40
 
+/** How much more often plan_candidates draws a source the family set to each level; Aldrig leaves the source out. */
+export const SOURCE_FACTORS = { aldrig: 0, mindre: 0.4, normal: 1, mere: 2 } as const
+/** plan_candidates divides each recipe's weight by its source's recipe count to this power, so a big source does not drown the rest. */
+export const SOURCE_COUNT_POWER = 0.5
+
+/** Each source's expected share of suggestions, 0 to 1: its factor times its recipe count to 1 - SOURCE_COUNT_POWER, out of all sources. */
+export function sourceShares(sources: readonly { host: string; recipes: number }[], level: (host: string) => keyof typeof SOURCE_FACTORS): Map<string, number> {
+  const pull = sources.map((x) => [x.host, SOURCE_FACTORS[level(x.host)] * Math.max(0, x.recipes) ** (1 - SOURCE_COUNT_POWER)] as const)
+  const total = pull.reduce((sum, [, p]) => sum + p, 0)
+  return new Map(pull.map(([host, p]) => [host, total > 0 ? p / total : 0]))
+}
+
 /** How many dishes each pool draws: the planner's pools by evening diet, and Sous's search. */
 export const POOL_LIMITS = { mains: 150, veg: 80, vegan: 60, pesc: 60, sides: 100, includeMains: 40, includeSides: 20, search: 80 } as const
 

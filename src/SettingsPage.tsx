@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
-import { ALLERGIES, toggleAllergy } from './allergies'
+import { ALLERGIES, toggleAllergy, umbrellaLabel } from './allergies'
 import { FOOD_GROUPS, presetChoice, presetOf, presets, toggleGroup } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
@@ -9,10 +9,10 @@ import { IngredientSearch } from './IngredientSearch'
 import { Chip, SaveError, Segmented, Stepper } from './Controls'
 import { DAY_LIMITS, type DayLimit } from './types'
 import './household.css'
-import { LogOut } from './icons'
+import { LogOut, Plus } from './icons'
 import { createPortal } from 'react-dom'
 import { Explainer, EXPLAINER_TITLE } from './Explainer'
-import { InfoTitle, infoTextId, infoTitleId } from './InfoTitle'
+import { InfoTitle, infoTitleId } from './InfoTitle'
 import { PageHeader } from './PageHeader'
 import { ConfirmSheet } from './Sheet'
 import { disablePush, pushConfigured, pushState, type PushState } from './push'
@@ -27,6 +27,7 @@ import { inviteLink } from './invite'
 import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from '../supabase/functions/chat/context'
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
+import { sourceShares } from '../supabase/functions/_shared/planning'
 import { useWide } from './media'
 import { ADMIN_HASH, markAdminFromSettings, settingsHash, type SettingsSection } from './route'
 import { useOverviewBack } from './useOverviewBack'
@@ -44,6 +45,8 @@ async function signOut() {
 
 /** Invite codes expire after a week, as invite_expires_at does in the database. */
 const INVITE_DAYS = 7
+
+const FROZEN_FISH = 'Laks, torsk, sej, rejer'
 
 export function SettingsPage({ household, section, onChange, onNews }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void }) {
   const chatOff = useChatOff()
@@ -77,6 +80,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
     onChange()
   }
   const total = portions(adults, ages)
+  const leave = leaveDialog(membersFailed ? null : members.length)
 
   useEffect(() => {
     loadMembers()
@@ -191,7 +195,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
                 onClick={async () => {
                   setCode(await api.newInviteCode())
                   setExpires(new Date(Date.now() + INVITE_DAYS * DAY_MS).toISOString())
-                  setCodeMsg('Den gamle kode virker ikke mere.')
+                  setCodeMsg('Den gamle kode er erstattet.')
                 }}
               >
                 Ny kode
@@ -208,14 +212,11 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
     <>
       <DinnerTime household={household} onChange={onChange} />
 
+      <div className="group-head"><h3>Spiser ikke</h3></div>
       <DietSettings household={household} onChange={onChange} />
 
-      <div className="group-head">
-        <InfoTitle id="allergies" heading title="Allergier" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
-      </div>
+      <div className="group-head"><h3>Allergier</h3></div>
       <Allergies household={household} onChange={onChange} />
-
-      <AvoidIngredients household={household} onChange={onChange} />
 
       <FrozenFish household={household} onChange={onChange} />
 
@@ -266,32 +267,28 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
       </button>
       {confirmSignOut && (
         <ConfirmSheet title="Log ud?" action="Log ud" onConfirm={signOut} onClose={() => setConfirmSignOut(false)}>
-          <p className="confirm-text">Ændringer, der ikke er synkroniseret, går tabt.</p>
+          <p className="confirm-text">Ikke-gemte ændringer går tabt.</p>
         </ConfirmSheet>
       )}
       <button className="row row-link danger" onClick={() => setConfirmLeave(true)}>
         <span>Forlad familien</span>
       </button>
       {confirmLeave && (
-        <ConfirmSheet title="Forlad familien?" action="Forlad familien" form="leave-form" disabled={typed.trim() !== household.name}
+        <ConfirmSheet title={leave.title} action={leave.action} form="leave-form" disabled={leave.typed && typed.trim() !== household.name}
           onClose={() => { setConfirmLeave(false); setTyped('') }}>
           <form id="leave-form" onSubmit={async (e) => {
             e.preventDefault()
-            if (typed.trim() !== household.name) return
+            if (leave.typed && typed.trim() !== household.name) return
             await api.leaveHousehold()
             onChange()
           }}>
-            <p className="confirm-text">
-              {membersFailed
-                ? 'Er du den eneste tilbage, slettes familien og alle madplanerne for altid.'
-                : members.length === 1
-                  ? 'Du er det sidste medlem af denne familie. Familien og dens data slettes permanent, hvis du forlader den.'
-                  : 'Du kan ikke se familiens madplaner, før nogen inviterer dig igen.'}
-            </p>
-            <label className="field">
-              <span className="field-label">Skriv {household.name} for at bekræfte</span>
-              <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
-            </label>
+            <p className="confirm-text">{leave.text}</p>
+            {leave.typed && (
+              <label className="field">
+                <span className="field-label">Skriv {household.name} for at bekræfte</span>
+                <input id="leave-confirm" className="text-input" value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" autoFocus />
+              </label>
+            )}
           </form>
         </ConfirmSheet>
       )}
@@ -364,6 +361,13 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   )
 }
 
+/** The last member leaving deletes the family, so that case is named as a deletion and asks for the family name. */
+export function leaveDialog(members: number | null): { title: string; text: string; action: string; typed: boolean } {
+  if (members === 1) return { title: 'Slet familien?', text: 'Alle madplaner og lister slettes.', action: 'Slet familien', typed: true }
+  if (members) return { title: 'Forlad familien?', text: 'Kræver en ny invitation for at komme tilbage.', action: 'Forlad familien', typed: false }
+  return { title: 'Forlad familien?', text: 'Er du den sidste, slettes familien.', action: 'Forlad familien', typed: true }
+}
+
 function useSynced<T>(value: T, hold = false) {
   const [local, setLocal] = useState(value)
   const [seen, setSeen] = useState(value)
@@ -404,32 +408,42 @@ function useHouseholdField<K extends Saved>(household: Household, key: K, onChan
 
 type FieldProps = { household: Household; onChange: () => void; head?: boolean }
 
-export function DietSettings({ household, onChange, head = true }: FieldProps) {
-  const [groups, saveGroups, failed] = useHouseholdField(household, 'avoid_groups', onChange)
+export function DietSettings({ household, onChange }: FieldProps) {
+  const [groups, saveGroups, groupsFailed] = useHouseholdField(household, 'avoid_groups', onChange)
+  const [avoid, saveAvoid, avoidFailed] = useHouseholdField(household, 'avoid', onChange)
+  const [searching, setSearching] = useState(false)
   const preset = presetOf(groups)
+  const toggleAvoid = (v: string) => saveAvoid(toggled(avoid, v, AVOID_MAX))
   return (
     <>
-      {head && (
-        <div className="group-head">
-          <InfoTitle id="diet" heading title="Kost" info="Retter med det, I ikke spiser, foreslås aldrig i madplaner eller chat og skjules under Opskrifter. Knapperne udfylder Spiser ikke. Rødt kød: okse, kalv, lam og vildt." />
-        </div>
-      )}
-      <div className="group group-pad diet">
+      <div className="group group-pad group-search diet">
         <div className="segmented" role="group" aria-label="Kost">
           {presets.map((p) => (
             <Chip key={p.value} on={preset === p.value} onClick={() => preset !== p.value && saveGroups(presetChoice(p.value))}>{p.label}</Chip>
           ))}
         </div>
-        <span className="diet-label" id="diet-skip">Spiser ikke</span>
-        <div className="segmented" role="group" aria-labelledby="diet-skip">
+        <div className="segmented" role="group" aria-label="Spiser ikke">
           {FOOD_GROUPS.map((g) => (
             <Chip key={g.value} className="exclude" on={groups.includes(g.value)} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
               {g.label}
             </Chip>
           ))}
+          {avoid.map((v) => (
+            <Chip key={v} className="exclude" on onClick={() => toggleAvoid(v)}>{umbrellaLabel(v)}</Chip>
+          ))}
+          {!searching && (
+            <button type="button" className="chip with-icon" onClick={() => setSearching(true)} disabled={avoid.length >= AVOID_MAX}>
+              <Plus />
+              Ingrediens
+            </button>
+          )}
         </div>
+        {searching && (
+          <IngredientSearch label="Spiser ikke" searchLabel="Søg ingrediens, I ikke spiser" selected={avoid} onToggle={toggleAvoid} max={AVOID_MAX}
+            umbrellas fitKeyboard exclude chips={false} autoFocus onClose={() => setSearching(false)} />
+        )}
       </div>
-      {failed && <SaveError />}
+      {(groupsFailed || avoidFailed) && <SaveError />}
     </>
   )
 }
@@ -447,22 +461,7 @@ export function Allergies({ household, onChange }: FieldProps) {
           ))}
         </div>
       </div>
-      <p className="group-note">Ud fra opskrifternes ingredienser. Tjek altid varerne.</p>
-      {failed && <SaveError />}
-    </>
-  )
-}
-
-export function AvoidIngredients({ household, onChange }: FieldProps) {
-  const [avoid, save, failed] = useHouseholdField(household, 'avoid', onChange)
-  return (
-    <>
-      <div className="group-head">
-        <InfoTitle id="avoid" heading title="Ekskluderede ingredienser" info="Retter med dem foreslås aldrig i madplaner eller chat og skjules under Opskrifter." />
-      </div>
-      <div className="group group-pad group-search">
-        <IngredientSearch label="Ekskluderede ingredienser" selected={avoid} onToggle={(v) => save(toggled(avoid, v, AVOID_MAX))} max={AVOID_MAX} umbrellas fitKeyboard exclude />
-      </div>
+      <p className="group-note">Tjek altid varedeklarationen.</p>
       {failed && <SaveError />}
     </>
   )
@@ -477,10 +476,8 @@ export function DinnerTime({ household, onChange, head = true, maxTime = true }:
       {head && <div className="group-head"><h3>Aftensmad</h3></div>}
       <div className="group">
         <div className="row switch-line">
-          <span>
-            <InfoTitle id="dinner-time" title="Vi spiser kl." info="Påmindelser om fx marinering regnes ud fra tidspunktet. To timer efter spørger appen, hvordan maden var." />
-          </span>
-          <select id="dinner-time" className="text-input dinner-time" aria-labelledby={infoTitleId('dinner-time')} value={time} onChange={(e) => save(e.target.value)}>
+          <span id="dinner-time-title">Vi spiser kl.</span>
+          <select id="dinner-time" className="text-input dinner-time" aria-labelledby="dinner-time-title" value={time} onChange={(e) => save(e.target.value)}>
             {times.map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
           </select>
         </div>
@@ -502,16 +499,16 @@ export function DinnerTime({ household, onChange, head = true, maxTime = true }:
 
 function FrozenFish({ household, onChange }: { household: Household; onChange: () => void }) {
   const [on, save, failed] = useHouseholdField(household, 'frozen_fish', onChange)
-  const [info, setInfo] = useState(false)
   return (
     <>
       <div className="group-head"><h3>Indkøb</h3></div>
       <div className="group">
         <div className="row switch-line">
           <span>
-            <InfoTitle id="frozen" title="Fisk fra frost" info="Laks, torsk, sej og rejer på frost. Påmindelse om at tø dem op." onToggle={setInfo} />
+            <span id="frozen-title">Køb fisk på frost</span>
+            <small id="frozen-fish" className="row-sub">{FROZEN_FISH}</small>
           </span>
-          <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby={infoTitleId('frozen')} aria-describedby={info ? infoTextId('frozen') : undefined} checked={on} onChange={(e) => save(e.target.checked)} />
+          <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby="frozen-title" aria-describedby="frozen-fish" checked={on} onChange={(e) => save(e.target.checked)} />
         </div>
       </div>
       {failed && <SaveError />}
@@ -536,9 +533,7 @@ function HiddenRecipes() {
   }
   return (
     <>
-      <div className="group-head">
-        <InfoTitle id="hidden" heading title="Skjulte retter" info="Foreslås aldrig i madplanen eller chatten. Retterne findes stadig under Opskrifter." />
-      </div>
+      <div className="group-head"><h3>Skjulte retter</h3></div>
       <ul className="group">
         {hidden.map((r) => (
           <li key={r.id} className="row">
@@ -555,26 +550,16 @@ function HiddenRecipes() {
 function Sources({ household, onChange }: { household: Household; onChange: () => void }) {
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
   const [weights, save, failed] = useHouseholdField(household, 'source_weights', onChange)
+  const [dragging, setDragging] = useState<{ host: string; level: SourceLevel } | null>(null)
   useEffect(() => {
     api.recipeSources().then(setSources).catch(() => {})
   }, [])
   if (!sources.length) return null
+  const shown = (host: string) => (dragging?.host === host ? dragging.level : levelOf(weights, host))
+  const shares = sourceShares(sources, shown)
   return (
     <>
-      <div className="group-head">
-        <InfoTitle
-          id="sources"
-          heading
-          title="Opskriftskilder"
-          info={
-            <ul className="source-rules">
-              <li>Flere opskrifter giver flere forslag, men ikke lige så mange: 9 gange så mange opskrifter giver 3 gange så mange forslag.</li>
-              <li>Mere: 2 gange. Mindre: 0,4 gange.</li>
-              <li>Aldrig: ingen forslag. Retterne findes stadig under Opskrifter.</li>
-            </ul>
-          }
-        />
-      </div>
+      <div className="group-head"><h3>Opskriftskilder</h3></div>
       <ul className="group sources">
         {sources.map((x) => {
           const level = levelOf(weights, x.host)
@@ -582,9 +567,10 @@ function Sources({ household, onChange }: { household: Household; onChange: () =
             <li key={x.host} className={`row source-row level-${level}`}>
               <span className="source-name">
                 <span>{x.host.split('.').map((part, i) => i ? <Fragment key={i}><wbr />.{part}</Fragment> : part)}</span>
-                <small className="row-sub">{x.recipes.toLocaleString('da-DK')} opskrifter</small>
+                <small className="row-sub">{shareText(shares.get(x.host) ?? 0)}</small>
               </span>
-              <LevelMeter host={x.host} level={level} onChange={(next) => save(withLevel(weights, x.host, next))} />
+              <LevelMeter host={x.host} level={level} onChange={(next) => save(withLevel(weights, x.host, next))}
+                onDrag={(next) => setDragging(next ? { host: x.host, level: next } : null)} />
             </li>
           )
         })}
@@ -594,10 +580,20 @@ function Sources({ household, onChange }: { household: Household; onChange: () =
   )
 }
 
+export function shareText(share: number): string {
+  if (share <= 0) return 'ingen forslag'
+  const percent = Math.round(share * 100)
+  return percent < 1 ? 'under 1\u00a0% af forslagene' : `ca. ${percent}\u00a0% af forslagene`
+}
+
 const LEVEL_KEYS: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }
 
-function LevelMeter({ host, level, onChange }: { host: string; level: SourceLevel; onChange: (level: SourceLevel) => void }) {
-  const [dragged, setDragged] = useState<SourceLevel | null>(null)
+function LevelMeter({ host, level, onChange, onDrag }: { host: string; level: SourceLevel; onChange: (level: SourceLevel) => void; onDrag: (level: SourceLevel | null) => void }) {
+  const [dragged, setDraggedLevel] = useState<SourceLevel | null>(null)
+  const setDragged = (next: SourceLevel | null) => {
+    setDraggedLevel(next)
+    onDrag(next)
+  }
   const drag = useRef<number | null>(null)
   const shown = dragged ?? level
   const at = (e: PointerEvent<HTMLElement>) => {

@@ -58,7 +58,6 @@
 .setup-card .group-head { margin: 10px 0 -2px; }
 .setup-card .group-note { margin: 0; }
 .setup-card .diet { gap: 12px; }
-.setup-card .diet-label { margin-top: 6px; }
 
 .setup-form { display: grid; gap: 8px; }
 .setup-form .field-label { margin: 0; font-size: var(--fs-meta); }

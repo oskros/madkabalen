@@ -179,7 +179,7 @@ function Allowlist({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: (
       )}
       {removing && (
         <ConfirmSheet title={`Fjern ${removing.email}?`} action="Fjern" onConfirm={remove} onClose={() => setRemoving(null)}>
-          <p className="confirm-text">Stopper kun nye tilmeldinger. Konti, der findes, virker stadig.</p>
+          <p className="confirm-text">Kun nye tilmeldinger stoppes.</p>
         </ConfirmSheet>
       )}
     </>

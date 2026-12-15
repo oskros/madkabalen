@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AVOID_MAX } from '../supabase/functions/chat/context'
 import { DIET_DAY_WORDS } from '../supabase/functions/_shared/diet'
-import { CANDIDATE_LIMITS, candidateArgs, EXCLUDE_MAX, fitsTime, POOL_LIMITS } from '../supabase/functions/_shared/planning'
+import { CANDIDATE_LIMITS, candidateArgs, EXCLUDE_MAX, fitsTime, POOL_LIMITS, sourceShares } from '../supabase/functions/_shared/planning'
 
 const SHARED = '../supabase/functions/_shared/'
 
@@ -14,7 +14,7 @@ const FILES = Object.entries(RAW).map(([path, text]) => ({ path, text }))
 /** Rules the planner and Sous must apply the same way; each is defined once, in _shared, and imported by both. */
 const SHARED_RULES = [
   'seasonMonth', 'fitsTime', 'suggestable', 'dinnerRecipeIds', 'candidateArgs', 'NEIGHBOUR_DAYS', 'CONTEXT_DAYS', 'EXCLUDE_MAX', 'SIDE_MAX_MINUTES',
-  'POOL_LIMITS', 'CANDIDATE_LIMITS', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'DIET_DAY_WORDS', 'spreadDays', 'clampDiet',
+  'POOL_LIMITS', 'CANDIDATE_LIMITS', 'SOURCE_FACTORS', 'SOURCE_COUNT_POWER', 'sourceShares', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'DIET_DAY_WORDS', 'spreadDays', 'clampDiet',
   'sideSuits', 'needsSide', 'covered', 'musts', 'mustTier', 'pairs', 'inSidePool', 'breadSide',
   'canServe', 'servable', 'sourceStaple', 'cuisineStaples', 'fallbackStaple', 'stapleCycle', 'nextStaple', 'withStaple', 'hasSideTip', 'sidePreference', 'stapleLabel', 'fromSource', 'KIND_STARCH',
   'sauceKit', 'sauceFamilies', 'pickSauce', 'favouriteIds', 'favouriteCount', 'favouritesShort', 'dropsFavouriteDay',
@@ -51,6 +51,18 @@ describe('shared planning logic', () => {
     const args = candidateArgs({ month: 3, exclude: ids })
     expect(args.p_exclude).toEqual(ids.slice(5))
     expect(args.p_month).toBe(3)
+  })
+
+  it('shares suggestions between sources as plan_candidates weighs them', () => {
+    const sources = [{ host: 'a', recipes: 900 }, { host: 'b', recipes: 100 }]
+    const normal = sourceShares(sources, () => 'normal')
+    expect(normal.get('a')).toBeCloseTo(0.75)
+    expect(normal.get('b')).toBeCloseTo(0.25)
+    const more = sourceShares(sources, (h) => (h === 'b' ? 'mere' : 'mindre'))
+    expect(more.get('b')! / more.get('a')!).toBeCloseTo((2 * 10) / (0.4 * 30))
+    const never = sourceShares(sources, (h) => (h === 'a' ? 'aldrig' : 'normal'))
+    expect([never.get('a'), never.get('b')]).toEqual([0, 1])
+    expect(sourceShares(sources, () => 'aldrig').get('b')).toBe(0)
   })
 
   it('lets a dish with unknown time pass any limit, as plan_candidates does', () => {

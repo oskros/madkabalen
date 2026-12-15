@@ -135,7 +135,7 @@ export const APP_TOOLS = [
         dinner_time: { type: 'string', description: `Vi spiser kl., TT:MM i hele eller halve timer, ${DINNER_RANGE}` },
         adults: { type: 'integer', minimum: 1, maximum: ADULTS_MAX },
         child_ages: { type: 'array', items: { type: 'integer', minimum: 0, maximum: CHILD_AGE_MAX }, description: 'Alle børns alder i år, hele listen' },
-        frozen_fish: { type: 'boolean', description: 'Fisk fra frost' },
+        frozen_fish: { type: 'boolean', description: 'Køb fisk på frost' },
         diet: {
           type: 'string', enum: ['all', 'pescetarian', 'vegetarian', 'vegan'],
           description: 'Kost-knap, sætter hele Spiser ikke: all = intet, pescetarian = rødt kød, fjerkræ og svinekød, vegetarian = også fisk og skaldyr, vegan = alle grupper. groups_add og groups_remove ændrer bagefter enkelte grupper, fx vegan og groups_remove honey.',
