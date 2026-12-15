@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.22.0 - 2026-12-15
+
+Skriv jeres egne opskrifter, og find sjældne ingredienser, når I søger.
+
 ### Nyt
 - Opskriftskilder viser, hvor stor en del af forslagene hver kilde får.
 - Skriv jeres egne opskrifter under Opskrifter.
@@ -12,15 +16,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Opskrifter og Nyheder fylder hele skærmen på mobilen og lukker med et kryds øverst.
 - Træk et vindue ned i toppen for at lukke det på mobilen.
-- Egne opskrifter står under de andre hylder i Opskrifter.
-- Annuller i en opskrift kasserer ændringerne og kan fortrydes.
-- Gem i en opskrift skriver ved hvert felt, hvad der mangler.
-- En ny opskrift er til 4 personer.
-- Når en opskrift ikke kan gemmes, står der hvorfor.
-- Ét kort trin er nok i en egen opskrift.
-- En opskrift, der venter på en ingrediens, bliver klar, når den er tilføjet.
-- Slet en kladde under ⋮ i opskriften.
-- Skærmen ligger stille, når I tilføjer flere ingredienser i træk.
 - Afvis et forslag om at samle varer på indkøbslisten med ✕.
 - Opdatér i Konfigurér madplan viser, hvor mange retter der blev byttet, og kan fortrydes.
 - Under Tjek hvad I har sætter I flueben ved det, I har, og kød fra fryseren viser, hvornår det skal tø op.
@@ -31,9 +26,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Dobbelte ingredienser er slået sammen.
 - Krydderier er stødte, når opskriften ikke siger hele.
 - En ingrediens med farve eller sort, fx grønne asparges, står for sig.
-
-### Rettet
-- Egne opskrifter kan gemmes.
 
 ## 0.21.0 - 2026-12-15
 
