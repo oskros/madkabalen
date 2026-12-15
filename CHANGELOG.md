@@ -12,6 +12,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Egne opskrifter står under de andre hylder i Opskrifter.
 - Annuller i en opskrift kasserer ændringerne og kan fortrydes.
 - Gem i en opskrift viser, hvad der mangler.
+- Ét kort trin er nok i en egen opskrift.
+- En opskrift, der venter på en ingrediens, bliver klar, når den er tilføjet.
+- Slet en kladde under ⋮ i opskriften.
+- Skærmen ligger stille, når I tilføjer flere ingredienser i træk.
 - Afvis et forslag om at samle varer på indkøbslisten med ✕.
 - Opdatér i Konfigurér madplan viser, hvor mange retter der blev byttet, og kan fortrydes.
 - Uden madplan viser Madplan de næste 7 aftener som tomme.

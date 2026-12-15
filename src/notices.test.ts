@@ -15,6 +15,7 @@ describe('noticeReminders', () => {
   it('tells the family the answer and opens the recipe it concerns', () => {
     const out = noticeReminders({ owner: [], family: [
       family('ingredient_resolved', { name: 'tahini', ingredient: 'tahin' }),
+      family('ingredient_resolved', { id: 'x2', name: 'tahini', ingredient: 'tahin', ready: true }),
       family('ingredient_declined', { name: 'ting', recipe_id: null, recipe: null }),
       family('change_edit_done'),
       family('change_delete_done'),
@@ -23,6 +24,7 @@ describe('noticeReminders', () => {
     ] })
     expect(out.map((r) => [r.title, r.body, r.url])).toEqual([
       ['tahin er tilføjet', 'Dal', '#opskrifter/u-1'],
+      ['Dal er klar', 'tahin er tilføjet', '#opskrifter/u-1'],
       ['ting blev ikke tilføjet', undefined, '#opskrifter'],
       ['Dal kan redigeres', undefined, '#opskrifter/u-1'],
       ['Dal er slettet', undefined, '#opskrifter'],

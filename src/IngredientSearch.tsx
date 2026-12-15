@@ -22,7 +22,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   max: number
   taken?: string[]
   umbrellas?: boolean
-  fitKeyboard?: boolean
+  fitKeyboard?: boolean | 'reveal'
   exclude?: boolean
   dense?: boolean
   warn?: (value: string) => string | null

@@ -18,8 +18,20 @@ export const OWN_LIMITS = {
 } as const
 
 export const TIME_STEP = 5
-/** The text a recipe's steps need in all, as in recipe_steps_meaningful. */
-export const STEPS_MIN_CHARS = 30
+const WORD_END = '(?![\\p{L}\\p{N}_])'
+const NON_WORD = '[^\\p{L}\\p{N}_]'
+/** Lines sites put among the steps that say nothing about cooking: tips, times, sign-offs, links. As own_steps_meaningful. */
+const JUNK_STEP = new RegExp(
+  '^((tip|nb|obs|bemærk)' + WORD_END + '.*'
+  + '|(tid|forberedelse|tilberedning|bagetid|køletid|hviletid|samlet tid)\\s*:?\\s*[0-9½¼¾,.\\s–-]*(min|minutter|time|timer|t)' + WORD_END + '.*'
+  + '|(læs også|prøv også|se også|se flere|ses flere|få flere|find flere|flere opskrifter|relevante links|ingredienser|du skal bruge)' + WORD_END + '.*'
+  + '|(velbekomme|god fornøjelse|god appetit|rigtig godt nytår|glædelig jul|nyd det)' + NON_WORD + '*'
+  + '|(anretning\\s*:\\s*)?(anret )?(som vist|se billede).*'
+  + '|((mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag)' + NON_WORD + '*)+'
+  + '|.*(få opskriften|\\(link fjernet\\)|køb den her|klik her|læs mere her|opskriften her).*)$',
+  'isu',
+)
+export const isJunkStep = (step: string) => step.length <= 120 && JUNK_STEP.test(step)
 export const AMOUNT_MAX = 100000
 export const TO_TASTE = 'efter smag'
 
@@ -157,7 +169,7 @@ export function problems(f: RecipeForm): Problems {
     type: !f.mealType,
     lines: new Set(lines.filter((l) => lineState(l) !== 'ok').map((l) => l.key)),
     noLines: lines.length === 0,
-    steps: usedSteps(f).join(' ').length < STEPS_MIN_CHARS,
+    steps: !usedSteps(f).some((step) => !isJunkStep(step)),
   }
 }
 
