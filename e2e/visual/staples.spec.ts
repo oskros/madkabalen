@@ -95,7 +95,7 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await expect(sheet.locator('.staple-head')).toContainText('Jasminris')
   await expect(sheet.locator('.staple-amount')).toHaveText('300 g')
   await expect(sheet.getByText('Foreslået af dr.dk')).toBeVisible()
-  await expect(sheet.getByText('Basisvare. Kommer på indkøbslisten.')).toBeVisible()
+  await expect(sheet.getByText('Basisvare. Kommer på indkøbslisten.')).toHaveCount(0)
   await shot(page, 'staple-sheet', dark)
   await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()
   await expect(page.getByText('Fandt ikke noget andet tilbehør.')).toBeVisible()

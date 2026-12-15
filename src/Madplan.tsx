@@ -456,7 +456,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               showDiscarded(true)
             })
           }}>
-            <p className="confirm-text">Forslaget slettes helt.</p>
+            <p className="confirm-text">Kan ikke gendannes.</p>
           </ConfirmSheet>
         )
       })()}
@@ -484,7 +484,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               </p>
               <p className="staple-note">{staple.note}</p>
               {source && <p className="staple-source">Foreslået af {source}</p>}
-              <p className="hint">Basisvare. Kommer på indkøbslisten.</p>
             </div>
           </Sheet>
         )
@@ -832,9 +831,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
         <ConfirmSheet title="Kassér ændringer?" action="Kassér" onClose={() => setAskCancel(false)} onConfirm={() => {
           setAskCancel(false)
           onCancelEdit()
-        }}>
-          <p className="hint">Madplanen bliver som den var gemt.</p>
-        </ConfirmSheet>
+        }} />
       )}
       {missing.length > 0 && (
         <p className="hint include-miss" role="status">

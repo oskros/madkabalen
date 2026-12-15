@@ -49,7 +49,7 @@ test('a recipe lacking amounts says so above its ingredients, others do not', as
   await goTab(page, 'Opskrifter')
   await search(page, 'Chili con carne')
   await openRecipe(page, recipeCard(grid(page), 'Chili con carne'))
-  const note = sheet(page).getByText('Opskriften mangler mængder.')
+  const note = sheet(page).getByText('Mangler mængder.')
   await expect(note).toBeVisible()
   const ingredients = sheet(page).locator('section.ing')
   expect(await note.evaluate((el) => Boolean(el.closest('section.ing'))), 'note sits with the ingredients').toBe(true)
@@ -64,7 +64,7 @@ test('a recipe lacking amounts says so above its ingredients, others do not', as
   await search(page, OVERNIGHT)
   await openRecipe(page, recipeCard(grid(page), OVERNIGHT))
   await expect(sheet(page).getByRole('heading', { name: 'Ingredienser' })).toBeVisible()
-  await expect(sheet(page).getByText('Opskriften mangler mængder.')).toHaveCount(0)
+  await expect(sheet(page).getByText('Mangler mængder.')).toHaveCount(0)
 })
 
 test('pre-prep: "Natten over" heads the banner, first in the method', async ({ page, openApp, shot }) => {

@@ -228,7 +228,7 @@ export async function saveFreezer(planId: string, keys: string[]) {
 
 const PLAN_ERRORS: Record<string, string> = {
   MP409: 'En af dagene er optaget.',
-  MP423: 'En af dagene ligger i en klar madplan. Ret i den først.',
+  MP423: 'En af dagene er i en gemt madplan. Redigér den først.',
   MP422: 'En af dagene er fri i en anden madplan.',
 }
 
