@@ -127,7 +127,7 @@ type DietRules = Pick<Household, 'avoid_groups' | 'avoid' | 'allergies'>
 export const hasDiet = (h: DietRules) => h.avoid_groups.length + h.avoid.length + h.allergies.length > 0
 
 export function allergyNotice(h: DietRules, byDiet: boolean): string | null {
-  return !byDiet && h.allergies.length > 0 ? 'Viser alle opskrifter, også med jeres allergier.' : null
+  return !byDiet && h.allergies.length > 0 ? 'Viser også retter med jeres allergier.' : null
 }
 
 const DIET_OFF_KEY = 'madplan.explore.dietOff'

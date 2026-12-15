@@ -811,7 +811,6 @@ body:has(.picker-layer) .chat-panel { display: none; }
   background: var(--info-pop-bg); color: var(--info-pop-ink); font-size: var(--fs-meta); font-weight: 400; line-height: 1.4;
   box-shadow: var(--ring) var(--info-pop-edge), var(--shadow-e3); animation: fade var(--t-fast);
 }
-.info-pop .source-rules { gap: 4px; }
 .season-btn {
   position: relative; display: inline; padding: 0; border: 0; background: none; font: inherit; white-space: nowrap; color: var(--kale); font-weight: 600; text-align: left; cursor: pointer;
   text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px;

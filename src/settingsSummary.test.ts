@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { familySummary, limitsText, madplanSummary, remindersSummary, settingSection } from './settingsSummary'
+import { eatsNotText, familySummary, limitsText, madplanSummary, remindersSummary, settingSection } from './settingsSummary'
 
 describe('settings summaries', () => {
   it('counts the people and the members', () => {
@@ -12,6 +12,13 @@ describe('settings summaries', () => {
     expect(madplanSummary([], ['milk', 'nuts'], '18:00:00')).toBe('Spiser alt · 2 allergier · kl. 18.00')
     expect(madplanSummary(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'], [], '17:30:00')).toBe('Vegetar · kl. 17.30')
     expect(madplanSummary(['pork'], ['gluten'], '18:30')).toBe('Egen kost · 1 allergi · kl. 18.30')
+  })
+
+  it('sums up Spiser ikke as the preset or the groups, then the ingredients', () => {
+    expect(eatsNotText([], [])).toBe('Intet')
+    expect(eatsNotText(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'], ['koriander'])).toBe('Vegetar, koriander')
+    expect(eatsNotText(['pork', 'honey'], ['nødder'])).toBe('Svinekød, honning, nødder (alle slags)')
+    expect(eatsNotText([], ['oliven'])).toBe('Oliven')
   })
 
   it('says whether reminders reach this device', () => {

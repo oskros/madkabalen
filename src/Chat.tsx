@@ -460,7 +460,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         {unheard && !error && <p className="chat-hint" role="status">Hørte ikke noget.</p>}
       </div>
 
-      {spent && !error && <p className="chat-spent">Sous har fri resten af dagen. Prøv igen i morgen.</p>}
+      {spent && !error && <p className="chat-spent">Sous har fri resten af dagen.</p>}
       {shown?.length === 0 && !spent && !text && (
         <div className="chat-chips chat-starters" role="group" aria-label="Forslag">
           {suggestionsFor(place).slice(0, STARTERS).map((s) => (
