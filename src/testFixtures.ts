@@ -28,7 +28,13 @@ const NUMBERS = new Set(['substitute_rank', 'tbsp_per_pack', 'tin_amount', 'fill
 /** Snapshot of the ingredient_shopping data the migration loads. */
 export function parseShopFacts(csv: string): ShopFactsRow[] {
   const [head, ...rows] = csv.trim().split('\n').map((r) => r.split(','))
-  return rows.map((r) => Object.fromEntries(head.map((c, i) => [c, FLAGS.has(c) ? r[i] === 'true' : r[i] === '' ? null : NUMBERS.has(c) ? Number(r[i]) : r[i]])) as ShopFactsRow)
+  const value = (c: string, v: string) => {
+    if (FLAGS.has(c)) return v === 'true'
+    if (v === '') return null
+    if (c === 'unit_g') return Object.fromEntries(v.split(';').map((p) => [p.split(':')[0], Number(p.split(':')[1])]))
+    return NUMBERS.has(c) ? Number(v) : v
+  }
+  return rows.map((r) => Object.fromEntries(head.map((c, i) => [c, value(c, r[i])])) as ShopFactsRow)
 }
 
 export const SHOP_FACTS = parseShopFacts(shopCsv)

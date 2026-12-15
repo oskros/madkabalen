@@ -113,17 +113,22 @@ const fixture = new Map(SHOP_FACTS.map(({ name, ...f }) => [name, f]))
 describe('ingredient_shopping holds what the name rules decided', () => {
   it('covers the ingredient snapshot', () => {
     expect(INGREDIENTS).toHaveLength(3763)
-    expect(SHOP_FACTS).toHaveLength(445)
+    expect(SHOP_FACTS).toHaveLength(524)
     expect([...fixture.keys()].filter((n) => !INGREDIENTS.some((i) => i.name === n))).toEqual([])
   })
 
   it('gives every ingredient the facts the old rules gave it, in its own category', () => {
     const differ = INGREDIENTS.filter(({ name, category }) => {
       const want = oldFacts(name, category)
-      const got = fixture.get(name) ?? NO_FACTS
-      return JSON.stringify(want) !== JSON.stringify({ ...NO_FACTS, ...got })
+      const { buy_unit: _, unit_g: __, piece_g: ___, ...got } = fixture.get(name) ?? NO_FACTS
+      return JSON.stringify({ ...want, piece_g: null }) !== JSON.stringify({ ...NO_FACTS, ...got, piece_g: null })
     })
     expect(differ.map((i) => i.name)).toEqual([])
+  })
+
+  it('shows the weight of one piece as piece_g', () => {
+    const differ = SHOP_FACTS.filter((f) => (f.unit_g?.stk ?? null) !== f.piece_g || (OLD.pieceGrams[f.name] && OLD.pieceGrams[f.name] !== f.piece_g))
+    expect(differ.map((f) => f.name)).toEqual([])
   })
 
   it('keys, freezer choice and have-review stage come out the same for every ingredient', () => {

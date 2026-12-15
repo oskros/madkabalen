@@ -145,9 +145,9 @@ describe('planLines', () => {
   })
   it('buys a spoonful of dill and a few stems as part of one bundle', () => {
     const [dill] = week([line('a', 0, '1 spsk hakket dild', 'dild'), line('b', 0, '4 stilke dild', 'dild')])
-    expect(dill).toMatchObject({ qty: 0.5, unit: 'bundt', amount_text: null })
+    expect(dill).toMatchObject({ qty: 1, unit: 'bundt', amount_text: null })
     const [basil] = week([line('a', 0, '1 tsk hakket basilikum', 'basilikum'), line('b', 0, '5 blade basilikum', 'basilikum')])
-    expect(basil).toMatchObject({ qty: 0.5, unit: 'bundt' })
+    expect(basil).toMatchObject({ qty: 1, unit: 'potte' })
   })
   it('keeps the week total for tins as text', () => {
     const [t] = week([line('a', 0, '400 g hakkede tomater', 'hakkede tomater', 'preserved'), line('b', 0, '1 dåse hakkede tomater', 'hakkede tomater', 'preserved')])

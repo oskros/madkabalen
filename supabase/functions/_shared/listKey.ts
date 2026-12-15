@@ -32,7 +32,13 @@ export type ShopFacts = {
   shop_category?: string | null
   /** The ingredient's food kind (meat, fish, grain, ...), which its store section may differ from. */
   kind?: string | null
+  /** The unit the list shows it in when recipes measure it in different ways; bundt and potte are bought whole. */
+  buy_unit?: BuyUnit | null
+  /** What one of a unit (stk, fed, dl, bundt, ...) weighs in grams for this ingredient. */
+  unit_g?: Record<string, number> | null
 }
+
+export type BuyUnit = 'g' | 'dl' | 'stk' | 'bundt' | 'potte'
 
 export type Facts = ShopFacts | null | undefined
 
