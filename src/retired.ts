@@ -5,16 +5,16 @@ export type RetiredPart = { day: number; part: 'main' | 'side'; recipe: Recipe }
 
 const REASON_TEXT: Record<string, string> = {
   source_gone: 'Fjernet hos kilden. Mangler mængder.',
-  meal_kit: 'Retten kræver en måltidskasse.',
-  incomplete: 'Opskriften mangler ingredienser eller fremgangsmåde.',
-  no_steps: 'Opskriften mangler fremgangsmåde.',
+  meal_kit: 'Kræver en måltidskasse.',
+  incomplete: 'Mangler ingredienser eller fremgangsmåde.',
+  no_steps: 'Mangler fremgangsmåde.',
   duplicate: 'Dublet af en anden opskrift.',
-  not_a_recipe: 'Siden er ikke en opskrift.',
+  not_a_recipe: 'Ikke en opskrift.',
 }
 
 export function retiredText(r: Recipe | null | undefined): string | null {
   if (!r?.hidden) return null
-  return REASON_TEXT[r.hidden_reason ?? ''] ?? 'Retten er taget ud af opskrifterne.'
+  return REASON_TEXT[r.hidden_reason ?? ''] ?? 'Taget ud af opskrifterne.'
 }
 
 export function retiredParts(dinners: Dinner[]): RetiredPart[] {

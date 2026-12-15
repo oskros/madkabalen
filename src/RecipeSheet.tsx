@@ -217,7 +217,7 @@ export function RecipeSheet(props: {
               {lines.length > 0 && (
                 <section className="ing">
                   <h3>Ingredienser</h3>
-                  {recipe.amounts_missing && <p className="retired-note sheet-note"><span>Opskriften mangler mængder.</span></p>}
+                  {recipe.amounts_missing && <p className="retired-note sheet-note"><span>Mangler mængder.</span></p>}
                   <table className={hasAmounts ? undefined : 'no-amounts'}>
                     <tbody>
                       {lines.map((l, n) => {

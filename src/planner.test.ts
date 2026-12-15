@@ -194,8 +194,8 @@ describe('hidden dishes', () => {
   it('lists every hidden main and side with a calm reason', () => {
     expect(retiredParts(dinners).map((p) => [p.day, p.part])).toEqual([[1, 'main'], [1, 'side']])
     expect(retiredText(mains[0])).toBe('Fjernet hos kilden. Mangler mængder.')
-    expect(retiredText(sides[0])).toBe('Retten kræver en måltidskasse.')
-    expect(retiredText(r({ id: 'i1', hidden: true, hidden_reason: 'incomplete' }))).toBe('Opskriften mangler ingredienser eller fremgangsmåde.')
+    expect(retiredText(sides[0])).toBe('Kræver en måltidskasse.')
+    expect(retiredText(r({ id: 'i1', hidden: true, hidden_reason: 'incomplete' }))).toBe('Mangler ingredienser eller fremgangsmåde.')
     expect(retiredText(mains[1])).toBeNull()
     expect(retiredCountText(1)).toBe('1 ret bør skiftes')
     expect(retiredCountText(2)).toBe('2 retter bør skiftes')
