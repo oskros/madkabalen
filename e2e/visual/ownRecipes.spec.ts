@@ -205,10 +205,13 @@ test('a new recipe asks for a missing ingredient and Gem keeps it as a draft tha
   expect(saves(sent).filter((x) => x.ready)).toHaveLength(1)
 })
 
-test('Gem is always tappable: it marks what is missing, then saves a realistic recipe once', async ({ page }, info) => {
+test('Gem is always tappable: it says at each field what is missing, then saves a realistic recipe once', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
-  await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
+  await boot(page, { tweak: (w) => {
+    sent = withOwn(w)
+    w.tables.households[0].servings = 3
+  }, hash: '#opskrifter' }, false)
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   const save = form.getByRole('button', { name: 'Gem' })
@@ -216,8 +219,13 @@ test('Gem is always tappable: it marks what is missing, then saves a realistic r
   await expect(form.getByLabel('Navn')).toHaveAttribute('aria-invalid', 'true')
   await expect(form.getByLabel('Navn')).toBeInViewport()
   await expect(form.getByRole('status').filter({ hasText: 'Mangler' })).toHaveText('Mangler navn, ingredienser, fremgangsmåde.')
+  await expect(form.getByLabel('Navn')).toHaveAccessibleDescription('Mangler navn')
+  await expect(form.locator('.own-field-error')).toHaveText(['Mangler navn', 'Mangler ingrediens', 'Mangler trin'])
+  await expect(form.getByLabel('Trin 1', { exact: true })).toHaveAccessibleDescription('Mangler trin')
   expect(saves(sent)).toEqual([])
   await shot(page, '07a-gem-empty', dark)
+  await scrollSheet(page, 'end')
+  await shot(page, '07a2-gem-empty-steps', dark)
 
   await form.getByLabel('Navn').fill('Dal')
   await addLine(form, 'linser', 'røde linser', '250', 'g')
@@ -228,10 +236,13 @@ test('Gem is always tappable: it marks what is missing, then saves a realistic r
   await expect(form.getByLabel('Mængde løg')).toBeInViewport()
   await expect(form.getByLabel('Trin 1', { exact: true })).toHaveAttribute('aria-invalid', 'true')
   await expect(form.getByText(/tegn i alt/)).toHaveCount(0)
+  await expect(form.getByLabel('Mængde løg')).toHaveAccessibleDescription('Mangler mængde')
+  await expect(form.locator('.own-field-error')).toHaveText(['Mangler mængde', 'Mangler et rigtigt trin'])
   await shot(page, '07b-gem-flagged', dark)
   expect(saves(sent).some((x) => x.ready)).toBe(false)
 
   await form.getByLabel('Mængde løg').fill('1')
+  await expect(form.locator('.own-field-error')).toHaveText(['Mangler et rigtigt trin'])
   await form.getByRole('button', { name: 'Tilføj trin' }).click()
   await form.getByLabel('Trin 2', { exact: true }).fill('Kog.')
   await save.dblclick()
@@ -425,7 +436,7 @@ test('long names, long lists and a failed save stay readable', async ({ page }, 
   await form.getByRole('button', { name: 'Fjern sumak' }).click()
   await form.getByRole('button', { name: 'Fjern mormors hemmelige krydderiblanding' }).click()
   await form.getByRole('button', { name: 'Gem' }).click()
-  await expect(form.getByRole('alert')).toBeVisible()
+  await expect(form.getByRole('alert')).toHaveText('Opskriften mangler noget.')
   await expect(form.getByRole('alert')).toBeInViewport()
   await shot(page, '16-save-failed', dark)
   expect(sent.filter((x) => x.save)).toEqual([])

@@ -1,6 +1,7 @@
 import type { Recipe } from './types'
 import { parseNumber } from './grocery'
 import { readJson } from './listSync'
+import { DbError, userMessage } from './errors'
 
 /** The database's ceilings for a household's own recipes, mirrored from save_recipe; `sqlLimits.test.ts` keeps them in step. */
 export const OWN_LIMITS = {
@@ -109,8 +110,10 @@ const lineKey = () => `l${++lineSeq}`
 
 export const blankLine = (): FormLine => ({ key: lineKey(), amount: '', unit: '', ingredient: null, note: '', request: null })
 
-export function emptyForm(servings: number): RecipeForm {
-  return { id: null, name: '', servings: Math.min(OWN_LIMITS.OWN_SERVINGS, Math.max(1, Math.round(servings) || 4)), mealType: 'main', active: 30, passive: 0, prep: 0, prepNote: '', lines: [], steps: [] }
+export const NEW_SERVINGS = 4
+
+export function emptyForm(): RecipeForm {
+  return { id: null, name: '', servings: NEW_SERVINGS, mealType: 'main', active: 30, passive: 0, prep: 0, prepNote: '', lines: [], steps: [] }
 }
 
 const amountText = (n: number | undefined) => (n === undefined || n === null ? '' : String(n).replace('.', ','))
@@ -227,4 +230,32 @@ export function keepLocalForm(storage: Pick<Storage, 'setItem' | 'removeItem'>, 
   } catch {
     return
   }
+}
+
+/** The database's refusals of an own recipe, in Danish. */
+const OWN_ERRORS: Record<string, string> = {
+  'too many own recipes': `Højst ${OWN_LIMITS.OWN_RECIPES} opskrifter.`,
+  'too many name': 'Navnet er for langt.',
+  'too many ingredient name': 'Navnet er for langt.',
+  'too many ingredient lines': `Højst ${OWN_LIMITS.OWN_LINES} ingredienser.`,
+  'too many ingredient line': 'En note er for lang.',
+  'too many steps': `Højst ${OWN_LIMITS.OWN_STEPS} trin.`,
+  'too many step': 'Et trin er for langt.',
+  'too many pre-prep note': 'Forberedelsen er for lang.',
+  'too many ingredient requests': 'For mange ingrediensønsker venter.',
+  'too many change requests': 'For mange ændringer venter.',
+  'unknown ingredient': 'En ingrediens findes ikke længere. Vælg en anden.',
+  'recipe incomplete': 'Opskriften mangler noget.',
+  'no request': 'Ingrediensønsket findes ikke længere.',
+  'no open request': 'Ingrediensønsket er besvaret.',
+  'recipe already being changed': 'Ændringen er allerede sendt.',
+  MP404: 'Opskriften findes ikke længere.',
+  MP413: 'For meget i opskriften.',
+  MP422: 'Noget i opskriften er ugyldigt.',
+  MP423: 'Opskriften er låst. Bed om ændring.',
+}
+
+export function ownMessage(e: unknown, online?: boolean): string {
+  const known = e instanceof DbError && e.code?.startsWith('MP') ? OWN_ERRORS[e.message] ?? OWN_ERRORS[e.code] : undefined
+  return known ?? userMessage(e, online)
 }
