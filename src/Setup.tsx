@@ -148,7 +148,7 @@ function NameStep({ household, onCreate, onChange, onNext, onBusy: setBusy }: {
         type="search"
         aria-labelledby="setup-title"
         className="text-input"
-        placeholder="Fx Rosendal"
+        placeholder="Fx Hansen"
         value={name}
         onChange={(e) => {
           setName(e.target.value)
