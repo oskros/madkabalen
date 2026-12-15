@@ -27,6 +27,8 @@ const OWN = [
   own('u-copy', 'Fiskefrikadeller', 'draft', { main_protein: 'fish', replaces_id: 'u-fisk', ingredients: [line(500, 'g', 'torsk')] }),
 ]
 
+const REVEAL_MS = 500
+
 const CATALOGUE = ['røde linser', 'løg', 'hvidløg', 'salt', 'tomat', 'hakket tomat', 'tomatpuré', 'kokosmælk', 'karry', 'spidskommen', 'hvide bønner i tomatsauce']
 
 function withOwn(w: World, opts: { admin?: boolean } = {}) {
@@ -370,10 +372,24 @@ test('adding four ingredients in a row never scrolls back and forth', async ({ p
   await page.setViewportSize({ width: 412, height: 560 })
   const sheet = page.locator('.sheet-scroll').last()
   await sheet.evaluate((e) => {
-    const w = window as unknown as { tops: number[] }
+    const w = window as unknown as { tops: number[]; focusAt: number }
     w.tops = [e.scrollTop]
+    w.focusAt = performance.now()
     e.addEventListener('scroll', () => w.tops.push(e.scrollTop))
+    e.addEventListener('focusin', () => (w.focusAt = performance.now()))
   })
+  const settled = () => sheet.evaluate((e, wait) => new Promise<void>((done) => {
+    const w = window as unknown as { focusAt: number }
+    let last = -1
+    let same = 0
+    const frame = () => {
+      same = e.scrollTop === last ? same + 1 : 0
+      last = e.scrollTop
+      if (same >= 2 && performance.now() - w.focusAt > wait) done()
+      else requestAnimationFrame(frame)
+    }
+    requestAnimationFrame(frame)
+  }), REVEAL_MS)
   await form.getByRole('combobox', { name: 'Tilføj ingrediens' }).tap()
   for (const [query, name, amount] of [['løg', 'løg', '2'], ['hvidløg', 'hvidløg', '3'], ['hakket', 'hakket tomat', '2'], ['salt', 'salt', '1']]) {
     const search = form.getByRole('combobox', { name: 'Tilføj ingrediens' })
@@ -381,6 +397,7 @@ test('adding four ingredients in a row never scrolls back and forth', async ({ p
     await search.pressSequentially(query, { delay: 30 })
     const option = form.getByRole('button', { name: new RegExp(`^Tilføj ${name}$`, 'i') }).first()
     await expect(option).toBeInViewport()
+    await settled()
     await option.tap()
     const qty = form.getByLabel(`Mængde ${name}`)
     await expect(qty).toBeFocused()
