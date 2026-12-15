@@ -471,6 +471,7 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
 .recipe-meta a { position: relative; color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .recipe-meta a::before { content: ''; position: absolute; inset: -14px -4px; }
 .recipe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.recipe-fav { margin-top: 12px; }
 .recipe-body { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); display: grid; gap: 24px; }
 .recipe-body h3 { margin: 0 0 10px; font-size: var(--fs-head); }
 .ing table { width: 100%; border-collapse: collapse; font-size: var(--fs-body); }

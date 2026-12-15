@@ -42,6 +42,7 @@
 .chip .chip-check { flex: none; display: inline-flex; overflow: visible; margin-left: -4px; }
 .chip .chip-check svg { width: 16px; height: 16px; stroke-width: 2.6; }
 .chip[aria-pressed='false'] { padding-inline: calc(var(--chip-x) + var(--chip-slot) / 2); }
+.chip.with-icon[aria-pressed='false'] { padding-inline: var(--chip-x); }
 .chip.on { border-color: var(--selected-edge); background: var(--selected); color: var(--on-selected); }
 .chip.exclude.on { border-color: var(--exclude-bg); background: var(--exclude-bg); color: var(--exclude-ink); }
 .chip.small { --chip-x: 14px; font-size: var(--fs-meta); }

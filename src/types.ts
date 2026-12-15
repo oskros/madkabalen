@@ -60,6 +60,8 @@ export type PlanSettings = {
   vegDays: number
   veganDays: number
   pescDays: number
+  /** Favoritdage: at least this many evenings get one of the household's favourites. */
+  favDays?: number
   avoid: string[]
   include: string[]
   sides?: 'needed' | 'always'
@@ -74,6 +76,9 @@ export type Pools = {
   /** Every staple with the household's rules applied, and the cuisines' rankings. */
   staples?: StapleKit
   include?: Record<string, { mains: Recipe[]; sides: Recipe[] }>
+  /** The favourites that pass the household's filters, and every favourite's id. */
+  favourites?: Recipe[]
+  favouriteIds?: string[]
 }
 
-export const DEFAULT_PLAN_SETTINGS: PlanSettings = { days: 5, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }
+export const DEFAULT_PLAN_SETTINGS: PlanSettings = { days: 5, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, favDays: 0, avoid: [], include: [] }

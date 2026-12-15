@@ -1,0 +1,107 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { boot, dialog } from './harness'
+import { RECIPES, type World } from './world'
+
+type Row = Record<string, unknown>
+
+/** Where the screenshots of a run go, when asked for; the assertions run either way. */
+const SHOTS = process.env.FAVOURITE_SHOTS
+
+const candidates = (args: Row) => {
+  const ids = args.p_ids as string[] | undefined
+  return RECIPES.filter((r) => r.meal_type === (args.p_meal_type ?? 'main') && (!ids || ids.includes(r.id as string)))
+}
+
+/** Frikadeller is hearted and Chili sin carne has five stars from Bo; the draft asks for nothing else. */
+function withFavourites(w: World) {
+  w.tables.household_favourites = [{ household_id: 'h-visual', recipe_id: 'frikadeller', created_at: '2026-12-01T18:00:00Z', created_by: 'u', recipes: { meal_type: 'main' } }]
+  w.rpc.household_recipe_ratings = [
+    { recipe_id: 'chili-sin-carne', meal_type: 'main', rating: 5, updated_at: '2026-12-04T19:00:00Z' },
+    { recipe_id: 'laks-citron', meal_type: 'main', rating: 4, updated_at: '2026-11-20T19:00:00Z' },
+  ]
+  w.rpc.plan_candidates = candidates
+  const draft = w.tables.plans.find((p) => p.id === 'p-uge51')!
+  draft.settings = { vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }
+  w.rpc.save_plan_dinners = (args: Row, tables: Record<string, Row[]>) => {
+    const id = args.p_plan as string
+    tables.plan_slots = [...tables.plan_slots.filter((s) => s.plan_id !== id), ...(args.p_slots as Row[]).map((s) => ({ plan_id: id, ...s }))]
+    const plan = tables.plans.find((p) => p.id === id)
+    if (plan && args.p_settings) plan.settings = args.p_settings
+    return id
+  }
+}
+
+async function shot(page: Page, name: string, dark: boolean, element?: Locator) {
+  if (!SHOTS) return
+  mkdirSync(SHOTS, { recursive: true })
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  await (element ?? page).screenshot({ path: join(SHOTS, `${name}-${dark ? 'dark' : 'light'}.png`), animations: 'disabled', caret: 'hide' })
+}
+
+test.use({ viewport: { width: 412, height: 915 } })
+
+test('the household hearts a dish on its sheet and clears the heart again', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, tables } = await boot(page, { tweak: withFavourites, hash: '#opskrifter' }, false)
+  await page.locator('.recipe-card', { hasText: 'Ovnbagt laks' }).first().click()
+  const sheet = dialog(page)
+  const heart = sheet.getByRole('button', { name: 'Favorit' })
+  await expect(heart).toHaveAttribute('aria-pressed', 'false')
+  const box = await heart.evaluate((el) => {
+    const r = el.getBoundingClientRect()
+    const hit = getComputedStyle(el, '::before')
+    return { height: r.height, before: hit.content !== 'none' ? Math.max(r.height, r.height - 2 * parseFloat(hit.top)) : r.height }
+  })
+  expect(box.before).toBeGreaterThanOrEqual(44)
+  await shot(page, 'heart-off', dark, sheet)
+
+  await heart.click()
+  await expect(heart).toHaveAttribute('aria-pressed', 'true')
+  await expect.poll(() => tables.household_favourites.some((f) => f.recipe_id === 'laks-citron')).toBe(true)
+  await shot(page, 'heart-on', dark, sheet)
+
+  await heart.click()
+  await expect(heart).toHaveAttribute('aria-pressed', 'false')
+  await expect.poll(() => tables.household_favourites.some((f) => f.recipe_id === 'laks-citron')).toBe(false)
+  expect([...unknown]).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('Favoritdage keeps the favourites in the plan and says when too few fit', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, { tweak: withFavourites, hash: '#madplan/p-uge51' }, false)
+  await page.getByRole('button', { name: /^Konfigurér madplan/ }).first().click()
+  const sheet = dialog(page)
+  await expect(sheet.getByText('Favoritdage', { exact: true })).toBeVisible()
+  await sheet.getByRole('button', { name: 'Om favoritdage' }).click()
+  await expect(page.getByRole('note')).toHaveText('Så mange aftener vælges blandt jeres favoritter.')
+  const row = sheet.locator('.fav-row')
+  await row.scrollIntoViewIfNeeded()
+  await shot(page, 'favoritdage-info', dark)
+  await sheet.getByRole('button', { name: 'Om favoritdage' }).click()
+
+  for (let i = 0; i < 3; i++) await sheet.getByRole('button', { name: 'Flere favoritdage' }).click()
+  await expect(row.locator('output')).toHaveText('3')
+  await shot(page, 'favoritdage-setting', dark, row)
+  await sheet.getByRole('button', { name: 'Opdatér forslag' }).click()
+
+  await expect(page.getByRole('status').filter({ hasText: 'favoritdage' })).toHaveText('2 af 3 favoritdage passer til kravene.')
+  await expect(page.locator('.dish', { hasText: 'Frikadeller' })).toHaveCount(1)
+  await expect(page.locator('.dish', { hasText: 'Chili sin carne' })).toHaveCount(1)
+  await expect(page.getByRole('button', { name: /^Konfigurér madplan: 3 favoritdage/ })).toBeVisible()
+  await settled()
+  await expect(page.locator('.draft-actions .shuffle-all')).toBeEnabled()
+  await shot(page, 'favoritdage-short', dark)
+  expect([...unknown]).toEqual([])
+  expect(errors).toEqual([])
+})
+
+test('Vælg selv shows the favourites shelf for a dinner', async ({ page }) => {
+  await boot(page, { tweak: withFavourites, hash: '#madplan/p-uge51' }, false)
+  await page.locator('.day-more').nth(1).click()
+  await page.getByRole('menu').getByRole('menuitem', { name: 'Vælg selv', exact: true }).click()
+  const shelf = page.locator('.picker-layer .shelf', { has: page.getByRole('heading', { name: 'Jeres favoritter' }) })
+  await expect(shelf.locator('.recipe-card')).toHaveText([/Chili sin carne/, /Frikadeller/])
+})

@@ -1,10 +1,10 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { Check, Close } from './icons'
 
-export function Chip({ on, className, children, ...rest }: { on: boolean } & ButtonHTMLAttributes<HTMLButtonElement>) {
+export function Chip({ on, className, icon, children, ...rest }: { on: boolean; icon?: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button {...rest} className={`chip${className ? ` ${className}` : ''}${on ? ' on' : ''}`} aria-pressed={on}>
-      {on && <span className="chip-check" aria-hidden="true">{className?.split(' ').includes('exclude') ? <Close /> : <Check />}</span>}
+    <button {...rest} className={`chip${className ? ` ${className}` : ''}${icon ? ' with-icon' : ''}${on ? ' on' : ''}`} aria-pressed={on}>
+      {icon ?? (on && <span className="chip-check" aria-hidden="true">{className?.split(' ').includes('exclude') ? <Close /> : <Check />}</span>)}
       {children}
     </button>
   )

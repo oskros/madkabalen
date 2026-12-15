@@ -16,6 +16,8 @@ import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
 import { isDue, needsRating } from './ratingPrompt'
 import { dishDiet, limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
+import { useFavouriteIds } from './favourites'
+import { favouriteCount } from '../supabase/functions/_shared/favourites'
 import { LimitDial } from './DayLimits'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
@@ -761,6 +763,9 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
     if (flash !== null && past?.rows.some((r) => r.dinner.day === flash)) setPastOpen(true)
   }, [flash])
   const missing = draft ? missingIncludes(plan.dinners, plan.settings.include) : []
+  const favDays = draft ? plan.settings.favDays ?? 0 : 0
+  const favourites = useFavouriteIds(favDays > 0)
+  const favHave = favourites ? favouriteCount(plan.dinners, favourites) : favDays
   const [said, say] = useTimedValue<string>()
   const { rootRef, drag } = useDinnerDrag(
     draft && !busy && !sidePending && Boolean(plan.id),
@@ -835,6 +840,12 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
         <p className="hint include-miss" role="status">
           <Warning />
           <span>Ingen ret med {listText(missing, 'eller')} passer til kravene.</span>
+        </p>
+      )}
+      {favHave < favDays && (
+        <p className="hint include-miss" role="status">
+          <Warning />
+          <span>{favHave} af {favDays} favoritdage passer til kravene.</span>
         </p>
       )}
       {showRetiredBanner && plan.id && (

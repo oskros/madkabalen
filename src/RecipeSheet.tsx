@@ -5,7 +5,9 @@ import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { Clock, External, Phone, Plate, Search, Shuffle, Sprout } from './icons'
+import { Clock, External, Heart, Phone, Plate, Search, Shuffle, Sprout } from './icons'
+import { Chip } from './Controls'
+import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { displayName, safeUrl, timeText } from './recipeText'
@@ -102,6 +104,25 @@ function PrepBanner({ rows }: { rows: PrepRow[] }) {
   )
 }
 
+/** One heart per household: any member sets or clears it. */
+function FavouriteToggle({ recipeId }: { recipeId: string }) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    setOn(false)
+    let live = true
+    api.isFavourite(recipeId).then((v) => live && setOn(v)).catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [recipeId])
+  const toggle = () => {
+    const next = !on
+    setOn(next)
+    setFavourite(recipeId, next).catch(() => setOn(!next))
+  }
+  return <Chip on={on} className="small" icon={<Heart on={on} />} onClick={toggle}>Favorit</Chip>
+}
+
 export function RecipeSheet(props: {
   recipe: Recipe
   household: Household
@@ -171,6 +192,7 @@ export function RecipeSheet(props: {
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.join(', ')} i sæson</span>}
             </div>
+            <div className="recipe-fav"><FavouriteToggle recipeId={recipe.id} /></div>
             {props.notice}
 
             {!props.onUse && props.editable && (

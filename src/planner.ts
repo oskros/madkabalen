@@ -8,6 +8,7 @@ import { covered, gaps, musts, mustTier, needsSide, sideSuits, type PairingDim }
 import { canServe, fallbackStaple, hasSideTip, nextStaple, servable, sidePreference, sourceStaple, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { dinnerKeys, firstByTier, keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
+import { favouriteCount } from '../supabase/functions/_shared/favourites'
 
 export function dishDiet(r: Pick<Recipe, 'is_vegan' | 'is_vegetarian' | 'is_pescetarian'>) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -237,6 +238,40 @@ function onlyHere(dinners: Dinner[], day: number, include: string[]): string[] {
   return include.filter((i) => dinnerUses(here, i) && !dinners.some((s) => s.day !== day && dinnerUses(s, i)))
 }
 
+const favouriteSet = (pools: Pools) => new Set(pools.favouriteIds ?? [])
+
+const favouritesShort = (dinners: Dinner[], pools: Pools, settings: PlanSettings) =>
+  (settings.favDays ?? 0) - favouriteCount(dinners, favouriteSet(pools))
+
+/** Favoritdage: favourites spread over the open evenings, one eaten recently only when no other favourite fits any of them. */
+function placeFavourites(dinners: Dinner[], all: Dinner[], pools: Pools, settings: PlanSettings, diets: Map<number, Diet>, skip: Set<string>) {
+  let left = favouritesShort(dinners, pools, settings)
+  const pool = pools.favourites ?? []
+  if (left <= 0 || !pool.length) return
+  const open = dinners.filter((s) => !s.kept && !s.main).map((s) => s.day)
+  const spread = spreadDays(open, left)
+  const order = [...spread, ...open.filter((d) => !spread.includes(d))]
+  for (const avoid of [skip, new Set<string>()]) {
+    for (const day of order) {
+      const dinner = dinners.find((s) => s.day === day)!
+      if (left === 0) return
+      if (dinner.main) continue
+      const main = pickFrom(pool, day, all, diets.get(day), avoid, limitOn(settings, dinner.date))
+      if (main) {
+        dinner.main = main
+        left--
+      }
+    }
+  }
+}
+
+/** Byt on a plan short of its Favoritdage tries another favourite first. */
+function favouriteFirst(pools: Pools, day: number, plan: Dinner[], all: Dinner[], settings: PlanSettings, diet: Diet | undefined, skip: Set<string>, current: Set<string>, limit: DayLimit): Recipe | null {
+  const pool = pools.favourites ?? []
+  if (!pool.length || favouritesShort(plan, pools, settings) <= 0) return null
+  return pickFrom(pool, day, all, diet, skip, limit) ?? pickFrom(pool, day, all, diet, current, limit)
+}
+
 function placeIncludes(dinners: Dinner[], all: Dinner[], pools: Pools, settings: PlanSettings, diets: Map<number, Diet>, skip: Set<string>) {
   for (const ingredient of missingIncludes(dinners, settings.include ?? [])) {
     const free = dinners.filter((s) => !s.kept && !s.main)
@@ -291,7 +326,7 @@ export function setDates(dinners: Dinner[], days: number[]): Dinner[] {
 export type Repairs = { mains: Set<number>; sides: Set<number> }
 
 /** Days whose dish no longer fits the plan after its settings changed; everything else stays as it is. */
-export function settingsRepairs(dinners: Dinner[], before: PlanSettings, after: PlanSettings, avoidHits: Set<string>): Repairs {
+export function settingsRepairs(dinners: Dinner[], before: PlanSettings, after: PlanSettings, avoidHits: Set<string>, favourites: ReadonlySet<string> = new Set()): Repairs {
   const sized = [...dinners].sort((a, b) => a.day - b.day)
   const mains = new Set<number>()
   const sides = new Set<number>()
@@ -321,6 +356,12 @@ export function settingsRepairs(dinners: Dinner[], before: PlanSettings, after: 
     for (const s of order.slice(0, need)) mains.add(s.day)
   }
 
+  const favNeed = (after.favDays ?? 0) - favouriteCount(sized.filter((s) => !mains.has(s.day)), favourites) - mains.size
+  if (favNeed > 0) {
+    const free = (diet: boolean) => sized.filter((s) => open(s) && diets.has(s.day) === diet && !favourites.has(s.main!.id)).map((s) => s.day)
+    for (const d of [...spreadDays(free(false), favNeed), ...free(true)].slice(0, favNeed)) mains.add(d)
+  }
+
   if (after.sides === 'always' && before.sides !== 'always') {
     for (const s of sized) if (open(s) && !s.side) sides.add(s.day)
   }
@@ -346,6 +387,7 @@ export function fillPlan(dinners: Dinner[], pools: Pools, settings: PlanSettings
   const all = [...next, ...context]
   const diets = planDiets(next, settings)
   placeIncludes(next, all, pools, settings, diets, skip)
+  placeFavourites(next, all, pools, settings, diets, skip)
   for (const dinner of next) {
     if (dinner.kept) continue
     const diet = diets.get(dinner.day)
@@ -364,7 +406,7 @@ export function reshuffleDay(dinners: Dinner[], day: number, pools: Pools, setti
   const others = dinners.map((s) => (s.day === day ? { ...s, main: null, side: null, staple: null } : s))
   const all = [...others, ...context]
   const limit = limitOn(settings, fromDayNo(day))
-  const main = keepingIncludes(pools, day, all, diet, seen, current, lost, limit) ?? pickMain(pools, day, all, diet, seen, limit, current)
+  const main = keepingIncludes(pools, day, all, diet, seen, current, lost, limit) ?? favouriteFirst(pools, day, others, all, settings, diet, seen, current, limit) ?? pickMain(pools, day, all, diet, seen, limit, current)
   const target = others.find((s) => s.day === day)!
   target.main = main
   Object.assign(target, main ? pickPlate(pools, day, all, main, seen, diet, settings) : {})
@@ -406,7 +448,8 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
   const others = dinners.map((s) => (s.day === day ? { ...s, main: null, side: null, staple: null } : s))
   const all = [...others, ...context]
   const limit = limitOn(settings, current.date)
-  const main = keepingIncludes(pools, day, all, diet, skip, dayIds(dinners, day), lost, limit) ?? pickMain(pools, day, all, diet, skip, limit, dayIds(dinners, day))
+  const here = dayIds(dinners, day)
+  const main = keepingIncludes(pools, day, all, diet, skip, here, lost, limit) ?? favouriteFirst(pools, day, others, all, settings, diet, skip, here, limit) ?? pickMain(pools, day, all, diet, skip, limit, here)
   if (!main) return dinners
   const plate = pickPlate(pools, day, all, main, seen, diet, settings)
   return others.map((s) => (s.day === day ? { ...s, main, ...plate } : s))

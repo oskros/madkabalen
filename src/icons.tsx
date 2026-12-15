@@ -64,6 +64,9 @@ export const Clock = () => (
 export const Phone = () => <svg {...BASE}><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M11 18h2" /></svg>
 export const Warning = () => <svg {...BASE}><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z" /><path d="M12 10v4M12 17.5v.5" /></svg>
 export const Info = () => <svg {...BASE}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 7.5v.5" /></svg>
+export const Heart = ({ on = false }: { on?: boolean }) => (
+  <svg {...BASE} fill={on ? 'currentColor' : 'none'}><path d="M12 20s-7.5-4.6-9.1-9.3C1.8 7.4 4 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.3 0 5.5 2.9 4.4 6.2C19.5 15.4 12 20 12 20Z" /></svg>
+)
 export const Check = () => <svg {...BASE}><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 export const Close = () => <svg {...BASE}><path d="M18 6 6 18M6 6l12 12" /></svg>
 export const Plus = () => <svg {...BASE}><path d="M12 5v14M5 12h14" /></svg>
