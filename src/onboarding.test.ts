@@ -60,21 +60,21 @@ describe('saving the family name', () => {
 
   it('makes the family when there is none yet', async () => {
     const c = calls()
-    await saveFamilyName('Rosendal', null, c.create, c.rename)
-    expect(c.create).toHaveBeenCalledWith('Rosendal')
+    await saveFamilyName('Jensen', null, c.create, c.rename)
+    expect(c.create).toHaveBeenCalledWith('Jensen')
     expect(c.rename).not.toHaveBeenCalled()
   })
 
   it('renames the family after going back, and never makes another', async () => {
     const c = calls()
-    await saveFamilyName('Hansen', { id: 'h1', name: 'Rosendal' }, c.create, c.rename)
+    await saveFamilyName('Hansen', { id: 'h1', name: 'Jensen' }, c.create, c.rename)
     expect(c.rename).toHaveBeenCalledWith('h1', 'Hansen')
     expect(c.create).not.toHaveBeenCalled()
   })
 
   it('writes nothing when the name is unchanged', async () => {
     const c = calls()
-    await saveFamilyName('Rosendal', { id: 'h1', name: 'Rosendal' }, c.create, c.rename)
+    await saveFamilyName('Jensen', { id: 'h1', name: 'Jensen' }, c.create, c.rename)
     expect(c.create).not.toHaveBeenCalled()
     expect(c.rename).not.toHaveBeenCalled()
   })
