@@ -21,7 +21,7 @@ import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 import { useRail } from './media'
 import { clearPendingIngredient, pendingIngredient } from './exploreLink'
-import { asRecipe, OwnBar, OwnShelf, useOwnRecipes } from './OwnRecipes'
+import { asRecipe, OwnBar, OwnShelf, pickable, useOwnRecipes } from './OwnRecipes'
 import { RecipeForm } from './RecipeForm'
 import type { OwnRecipe } from './ownRecipe'
 import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
@@ -317,7 +317,8 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
             <Pill label="Sæson" value={f.season ? 'on' : ''} onChange={(v) => set({ season: v ? true : undefined })}
               options={SEASON_OPTIONS} />
             <Pill label="Kilde" value={f.source} onChange={(v) => set({ source: v })}
-              options={[{ value: '', label: 'Alle' }, ...sources.map((x) => ({ value: x.host, label: x.host === OWN_SOURCE ? 'Egne opskrifter' : x.host }))]} />
+              options={[{ value: '', label: 'Alle' }, ...sources.filter((x) => x.host !== OWN_SOURCE).map((x) => ({ value: x.host, label: x.host })),
+                ...(own?.some(pickable) ? [{ value: OWN_SOURCE, label: 'Egne opskrifter' }] : [])]} />
             <Pill label="Sortér" value={f.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={SORTS} />
           </div>
         </div>

@@ -5,7 +5,7 @@ export type OwnerNotice = { user_id: string; what: 'ingredient' | 'change_edit' 
 /** The owner's answer to something the family asked. */
 export type FamilyNotice = {
   user_id: string
-  what: 'ingredient_resolved' | 'ingredient_declined' | `change_${'edit' | 'delete'}_${'done' | 'declined'}`
+  what: 'ingredient_resolved' | 'ingredient_declined' | `change_${'edit' | 'delete'}_${'done' | 'declined'}` | 'copy_expired'
   id: string
   name: string
   ingredient: string | null
@@ -31,6 +31,7 @@ function familyTitle(n: FamilyNotice): string {
     case 'ingredient_declined': return `${n.name} blev ikke tilføjet`
     case 'change_edit_done': return `${n.name} kan redigeres`
     case 'change_delete_done': return `${n.name} er slettet`
+    case 'copy_expired': return `Ny udgave af ${n.name} er kasseret`
     default: return `${n.name} er uændret`
   }
 }
