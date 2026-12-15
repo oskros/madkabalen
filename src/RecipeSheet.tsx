@@ -170,7 +170,7 @@ export function RecipeSheet(props: {
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   return (
-    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" closeX={false} footer={props.onUse && (
+    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" footer={props.onUse && (
       <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
     )}>
       {props.header}

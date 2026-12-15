@@ -112,12 +112,14 @@ test('Hold skærmen tændt sits under Fremgangsmåde and stays on for the sessio
   await expect(sheet(page).getByRole('switch', { name: 'Hold skærmen tændt' })).not.toBeChecked()
 })
 
-test('the recipe sheet has no X and no Spørg Sous', async ({ page, openApp }) => {
+test('the recipe sheet closes from a back arrow on a phone and an X on desktop, and has no Spørg Sous', async ({ page, openApp }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await search(page, 'Chili con carne')
   await openRecipe(page, recipeCard(grid(page), 'Chili con carne'))
-  await expect(sheet(page).getByRole('button', { name: 'Luk' })).toHaveCount(0)
+  const wide = (page.viewportSize()?.width ?? 0) >= 760
+  await expect(sheet(page).getByRole('button', { name: wide ? 'Luk' : 'Tilbage' })).toBeVisible()
+  await expect(sheet(page).getByRole('button', { name: wide ? 'Tilbage' : 'Luk' })).toBeHidden()
   await expect(sheet(page).getByRole('button', { name: 'Spørg Sous' })).toHaveCount(0)
 })
 
