@@ -277,12 +277,10 @@ html.pull-scope { overscroll-behavior-y: contain; }
 .family-rows { margin: 0 0 2px; padding: 0 0 0 14px; border-left: 2px solid var(--tone-soft, var(--line)); }
 
 /* a suggested group: kinds of one item the household could buy as one */
-.family.suggest { margin: 8px -10px; padding: 0 10px 12px; border: 1px solid var(--suggest-edge); border-radius: var(--radius-m); background: var(--raised); }
-.family.suggest .family-head { min-height: 0; padding: 12px 0 0; border-top: 0; color: var(--link); }
-.family-hint { margin: 2px 0 4px; color: var(--muted); font-size: var(--fs-meta); }
-.family.suggest .family-rows { margin: 0; padding: 0; border-left: 0; }
+.family.suggest { margin: 8px -10px; padding: 0 4px 4px 10px; border: 1px solid var(--suggest-edge); border-radius: var(--radius-m); background: var(--raised); }
+.family.suggest .family-head { gap: 4px; padding: 2px 0 0; border-top: 0; color: var(--link); }
+.family.suggest .family-rows { margin: 0; padding: 0 6px 0 0; border-left: 0; }
 .family.suggest + .row .item-tap { border-top: 0; }
-.family-foot { display: flex; margin-top: 8px; }
 @media (max-width: 759px) {
   .rows > .family.suggest::before, .rows > .family.suggest + .row::before, .rows > .family.suggest + .family::before { display: none; }
   .family.suggest .rows.family-rows > .row + .row::before { inset-inline: 0; }

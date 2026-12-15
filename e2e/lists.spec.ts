@@ -230,22 +230,35 @@ test('E21: a store chain sets the order; replacing an order of the family\'s own
   expect((await names()).slice(0, 3)).toEqual(['Frugt og grønt', 'Brød', 'Kolonial'])
 })
 
-test('E10: kinds of one item group, merge with "Køb én slags" and split again', async ({ page, openApp, shot }) => {
+test('E10: kinds of one item group; Saml merges, ✕ keeps them apart, both undo; Del op splits', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Lister')
   const family = page.locator('li.family').filter({ has: row(page, 'cherrytomater') })
   await expect(family).toBeVisible()
   await expect(row(family, 'tomater')).toBeVisible()
   await shot('tomater grupperet')
-  const merge = family.getByRole('button', { name: 'Køb én slags' })
-  const [mergeBox, rowsBox] = [await merge.boundingBox(), await family.locator('.family-rows').boundingBox()]
-  expect(mergeBox!.y).toBeGreaterThanOrEqual(rowsBox!.y + rowsBox!.height)
-  await merge.click()
+
+  await family.getByRole('button', { name: 'Behold hver for sig' }).click()
+  await expect(toast(page)).toContainText('hver for sig.')
+  await expect(page.locator('li.family').filter({ has: row(page, 'cherrytomater') })).toHaveCount(0)
+  await expect(row(page, 'cherrytomater')).toBeVisible()
+  await shot('hver for sig')
+  await toast(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(family).toBeVisible()
+
+  await family.getByRole('button', { name: 'Saml' }).click()
   const pick = page.getByRole('dialog', { name: /^Køb én slags/ })
   await expect(pick).toBeVisible()
   await shot('køb én slags')
   await pick.getByRole('button', { name: /^tomater/ }).click()
   await expect(toast(page)).toContainText('Køber tomater.')
+  await expect(row(page, 'cherrytomater')).toHaveCount(0)
+  await toast(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(row(page, 'cherrytomater')).toBeVisible()
+  await expect(family.getByRole('button', { name: 'Saml' })).toBeVisible()
+
+  await family.getByRole('button', { name: 'Saml' }).click()
+  await pick.getByRole('button', { name: /^tomater/ }).click()
   await expect(row(page, 'cherrytomater')).toHaveCount(0)
   await shot('købt én slags')
   await page.getByRole('button', { name: 'Del op' }).click()

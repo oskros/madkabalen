@@ -19,7 +19,7 @@ export const listItem = (over: Partial<ListItem> = {}): ListItem => ({
   id: crypto.randomUUID(), list_id: 'L', name: 'Mælk', qty: null, unit: null, amount_text: null, note: null, key: 'mælk',
   category: 'dairy', position: 0, checked_at: null, checked_by: null, added_by: 'me', created_at: '2026-12-06T10:00:00Z',
   plan_id: null, plan_date: null, recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null,
-  merged_into_key: null, merged_into_name: null, ...over,
+  merged_into_key: null, merged_into_name: null, kept_apart: false, ...over,
 })
 
 const FLAGS = new Set(['whole_joint', 'per_person', 'juice_bottled', 'staple', 'vague', 'sold_frozen', 'keeps_chilled', 'freezer_bread', 'shelf_fish', 'frozen'])

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, mergePatches, newList, onList, parseInput, partsText, planPendingCount, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
+import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, keepApartPatches, mergePatches, newList, revertPatches, onList, parseInput, partsText, planPendingCount, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { line as baseLine, listItem } from './testFixtures'
 
 const item = listItem
@@ -578,5 +578,34 @@ describe('planPendingCount', () => {
     ]
     expect(planPendingCount(items, 'P')).toBe(2)
     expect(planPendingCount(items, 'R')).toBe(0)
+  })
+})
+
+describe('keeping kinds of one item apart', () => {
+  const kind = (key: string, over: Partial<ListItem> = {}) => listItem({ name: key, key, category: 'vegetable', family: 'tomat', ...over })
+
+  it('rows the household kept apart stand alone in their category', () => {
+    const rows = buildRows([kind('tomat', { kept_apart: true }), kind('cherrytomat', { kept_apart: true })], true)
+    expect(blocks(rows).map((b) => b.kind)).toEqual(['row', 'row'])
+  })
+
+  it('two kinds added later are suggested again, one alone is not', () => {
+    const kept = [kind('tomat', { kept_apart: true }), kind('cherrytomat', { kept_apart: true })]
+    expect(blocks(buildRows([...kept, kind('bøftomat')], true)).every((b) => b.kind === 'row')).toBe(true)
+    const again = blocks(buildRows([...kept, kind('bøftomat'), kind('blommetomat')], true))
+    expect(again.filter((b) => b.kind === 'family').map((b) => b.kind === 'family' && b.rows.map((r) => r.name))).toEqual([['blommetomat', 'bøftomat']])
+  })
+
+  it('keepApartPatches marks the open lines of the group, and revertPatches undoes exactly that', () => {
+    const lines = [kind('tomat'), kind('cherrytomat'), kind('bøftomat', { checked_at: '2026-12-06T11:00:00Z' })]
+    const patches = keepApartPatches(buildRows(lines, true))
+    expect(patches.map((p) => p.id).sort()).toEqual([lines[0].id, lines[1].id].sort())
+    expect(revertPatches(lines, patches).map((p) => p.patch)).toEqual([{ kept_apart: false }, { kept_apart: false }])
+  })
+
+  it('revertPatches restores a line that was already bought as another kind', () => {
+    const lines = [kind('tomat'), kind('cherrytomat', { merged_into_key: 'bøftomat', merged_into_name: 'bøftomater' })]
+    const back = revertPatches(lines, [{ id: lines[1].id, patch: { merged_into_key: 'tomat', merged_into_name: 'tomater' } }])
+    expect(back).toEqual([{ id: lines[1].id, patch: { merged_into_key: 'bøftomat', merged_into_name: 'bøftomater' } }])
   })
 })

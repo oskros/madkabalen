@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { isOptionalRow, partsText, rowTotal, type Avatar, type Block, type ListItem, type Row } from './shoppingLists'
 import { reducedMotion } from './media'
-import { More } from './icons'
+import { Close, More } from './icons'
 import { capitalise } from './text'
 
 const SETTLE_MS = 1500
@@ -144,21 +144,17 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   )
 }
 
-export function Family({ block, onMerge, onSplit, children }: { block: Block & { kind: 'family' }; onMerge?: () => void; onSplit?: () => void; children: ReactNode }) {
+export function Family({ block, onMerge, onKeepApart, onSplit, children }: { block: Block & { kind: 'family' }; onMerge?: () => void; onKeepApart?: () => void; onSplit?: () => void; children: ReactNode }) {
   const headId = useId()
   return (
     <li className={`family${onMerge ? ' suggest' : ''}`}>
       <div className="family-head">
         <span id={headId}>{capitalise(block.label)}</span>
         {onSplit && <button type="button" className="link-btn" onClick={onSplit}>Del op</button>}
+        {onMerge && <button type="button" className="btn small edge" aria-describedby={headId} onClick={onMerge}>Saml</button>}
+        {onKeepApart && <button type="button" className="icon-btn quiet" aria-label="Behold hver for sig" aria-describedby={headId} onClick={onKeepApart}><Close /></button>}
       </div>
-      {onMerge && <p className="family-hint">Samme vare i {block.rows.length} slags.</p>}
       <ul className="rows family-rows">{children}</ul>
-      {onMerge && (
-        <div className="family-foot">
-          <button type="button" className="btn edge" aria-describedby={headId} onClick={onMerge}>Køb én slags</button>
-        </div>
-      )}
     </li>
   )
 }

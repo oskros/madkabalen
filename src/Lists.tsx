@@ -6,7 +6,7 @@ import { checkCatalog } from './catalog'
 import { useShopFacts } from './shopFacts'
 import { Calendar, Check, Down, Lock, More, Plus } from './icons'
 import {
-  isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, rowAvatar,
+  isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, revertPatches, rowAvatar,
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
@@ -20,7 +20,7 @@ import { KindIcon, ListSheet, MergeSheet, RowSheet } from './ListSheets'
 import { pullReady, PULL_THRESHOLD } from './pull'
 import { syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
-import { count } from './text'
+import { capitalise, count } from './text'
 import { useOverviewBack } from './useOverviewBack'
 import { HaveReview, type FreezerChoice } from './HaveReview'
 import { useFabCollapsed } from './fabScroll'
@@ -300,7 +300,11 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'
                     ? <ItemRow key={b.row.key} {...rowProps(b.row)} sub={s.subs?.get(b.row.key)} />
                     : (
-                      <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
+                      <Family key={b.family} block={b} onMerge={b.rows.length > 1 ? () => setSheet({ family: b }) : undefined} onKeepApart={b.rows.length > 1 ? () => {
+                        const parts = b.rows.flatMap((r) => r.parts)
+                        const patches = actions.keepApart(b.rows)
+                        showToast({ text: `${capitalise(b.label)} hver for sig.`, undo: () => actions.patch(revertPatches(parts, patches)), names: [], parts: [] })
+                      } : undefined} onSplit={b.rows.some((r) => r.merged) ? () => actions.split(b.rows) : undefined}>
                         {b.rows.map((r) => <ItemRow key={r.key} {...rowProps(r)} />)}
                       </Family>
                     ))}
@@ -356,9 +360,10 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           block={sheet.family}
           onClose={() => setSheet(null)}
           onPick={(target) => {
+            const parts = sheet.family.rows.flatMap((r) => r.parts)
             const patches = actions.merge(sheet.family.rows, target)
             setSheet(null)
-            showToast({ text: `Køber ${target.name}.`, undo: () => actions.unmerge(patches.map((p) => p.id)), names: [], parts: [] })
+            showToast({ text: `Køber ${target.name}.`, undo: () => actions.patch(revertPatches(parts, patches)), names: [], parts: [] })
           }}
         />
       )}

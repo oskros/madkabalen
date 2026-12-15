@@ -46,7 +46,7 @@ function withStaples(w: World) {
   GROCERY['tomatsuppe'] = [['2 dåser hakkede tomater', 'hakkede tomater', 'preserved'], ['1 bundt basilikum', 'basilikum', 'vegetable']]
   GROCERY['torsk-karry'] = [['600 g torsk', 'torsk', 'fish'], ['1 agurk', 'agurk', 'vegetable']]
   w.tables.recipes.push(...EXTRA)
-  w.defaults = { list_items: { cleared_at: null, checked_at: null, checked_by: null, note: null, family: null, merged_into_key: null, merged_into_name: null, position: 500 } }
+  w.defaults = { list_items: { cleared_at: null, checked_at: null, checked_by: null, note: null, family: null, merged_into_key: null, merged_into_name: null, kept_apart: false, position: 500 } }
   const keep = w.tables.plan_slots.filter((s) => s.plan_id === 'p-uge49' || (s.plan_id === 'p-uge50' && String(s.date) < '2026-12-10'))
   w.tables.plan_slots = [
     ...keep,
