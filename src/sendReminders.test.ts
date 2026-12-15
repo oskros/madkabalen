@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { run, type Db } from '../supabase/functions/send-reminders/send'
 import { isPushService, toB64url } from '../supabase/functions/send-reminders/webpush'
 import type { Dinner, Input } from '../supabase/functions/send-reminders/reminders'
+import type { Notices } from '../supabase/functions/send-reminders/notices'
 
 async function keys() {
   const ecdh = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits'])) as CryptoKeyPair
@@ -24,7 +25,7 @@ type Row = { user_id: string; kind: string; ref: string }
 
 type Answer = number | Error | 'hang'
 
-async function setup(dinners: Dinner[], endpoints: string[], status: (url: string) => Answer, lease: (rows: Row[]) => Row[] = (rows) => rows, deadlineMs?: number) {
+async function setup(dinners: Dinner[], endpoints: string[], status: (url: string) => Answer, lease: (rows: Row[]) => Row[] = (rows) => rows, deadlineMs?: number, notices: Notices | Error = { owner: [], family: [] }) {
   const k = await keys()
   const input: Input = {
     people: [{ user_id: 'u1', household_id: 'h1', name: 'Signe', off: [], dinner_time: '18:00', frozen_fish: false }],
@@ -40,6 +41,10 @@ async function setup(dinners: Dinner[], endpoints: string[], status: (url: strin
     rpc: async (fn, args) => {
       calls.push([fn, args])
       if (fn === 'reminder_inputs') return input
+      if (fn === 'notice_inputs') {
+        if (notices instanceof Error) throw notices
+        return notices
+      }
       if (fn === 'lease_reminders') return lease(args!.p_rows as Row[])
       return null
     },
@@ -62,8 +67,8 @@ describe('run', () => {
   it('sends nothing another run already leased', async () => {
     const { result, calls, posted } = await setup([rated], ['https://fcm.googleapis.com/fcm/send/live'], () => 201, () => [])
     expect(result).toEqual({ due: 0, sent: 0, retry: 0, gone: 0 })
-    expect(calls[1]).toEqual(['lease_reminders', { p_rows: [rating] }])
-    expect(calls.map((c) => c[0])).toEqual(['reminder_inputs', 'lease_reminders'])
+    expect(calls[2]).toEqual(['lease_reminders', { p_rows: [rating] }])
+    expect(calls.map((c) => c[0])).toEqual(['reminder_inputs', 'notice_inputs', 'lease_reminders'])
     expect(posted).toEqual([])
   })
 
@@ -73,7 +78,7 @@ describe('run', () => {
     )
     expect(result).toEqual({ due: 1, sent: 1, retry: 0, gone: 1 })
     expect(posted.sort()).toEqual(['https://fcm.googleapis.com/fcm/send/down', 'https://fcm.googleapis.com/fcm/send/gone', 'https://fcm.googleapis.com/fcm/send/live'])
-    expect(calls.slice(2)).toEqual([
+    expect(calls.slice(3)).toEqual([
       ['finish_reminders', { p_sent: [rating], p_retry: [] }],
       ['drop_push_subscriptions', { p_endpoints: ['https://fcm.googleapis.com/fcm/send/gone'] }],
     ])
@@ -82,13 +87,13 @@ describe('run', () => {
   it('frees a reminder for retry when no device got it', async () => {
     const { result, calls } = await setup([rated], ['https://fcm.googleapis.com/fcm/send/down', 'https://fcm.googleapis.com/fcm/send/offline'], (url) => (url.endsWith('down') ? 500 : new Error('timeout')))
     expect(result).toEqual({ due: 1, sent: 0, retry: 1, gone: 0 })
-    expect(calls.slice(2)).toEqual([['finish_reminders', { p_sent: [], p_retry: [rating] }]])
+    expect(calls.slice(3)).toEqual([['finish_reminders', { p_sent: [], p_retry: [rating] }]])
   })
 
   it('marks a reminder done when every device is gone, so it is not retried', async () => {
     const { result, calls } = await setup([rated], ['https://fcm.googleapis.com/fcm/send/gone'], () => 410)
     expect(result).toEqual({ due: 1, sent: 1, retry: 0, gone: 1 })
-    expect(calls[2]).toEqual(['finish_reminders', { p_sent: [rating], p_retry: [] }])
+    expect(calls[3]).toEqual(['finish_reminders', { p_sent: [rating], p_retry: [] }])
   })
 
   it('sends reminders for the same dinner as one push and marks them all sent', async () => {
@@ -96,7 +101,7 @@ describe('run', () => {
     const { result, calls, posted } = await setup([tomorrow], ['https://fcm.googleapis.com/fcm/send/live'], () => 201)
     expect(result).toEqual({ due: 2, sent: 2, retry: 0, gone: 0 })
     expect(posted).toEqual(['https://fcm.googleapis.com/fcm/send/live'])
-    expect(calls.slice(2)).toEqual([
+    expect(calls.slice(3)).toEqual([
       [
         'finish_reminders',
         {
@@ -118,7 +123,7 @@ describe('run', () => {
     const { result, calls, posted } = await setup([rated], odd, () => 201)
     expect(posted).toEqual([])
     expect(result).toEqual({ due: 1, sent: 1, retry: 0, gone: 0 })
-    expect(calls.map((c) => c[0])).toEqual(['reminder_inputs', 'lease_reminders', 'finish_reminders'])
+    expect(calls.map((c) => c[0])).toEqual(['reminder_inputs', 'notice_inputs', 'lease_reminders', 'finish_reminders'])
   })
 
   it('finishes the reminders that settled when another push never answers', async () => {
@@ -127,12 +132,28 @@ describe('run', () => {
     const { result, calls } = await setup([rated, tomorrow], ['https://fcm.googleapis.com/fcm/send/live'], () => (pushes++ === 0 ? 'hang' : 201), undefined, 50)
     expect(pushes).toBe(2)
     expect(result).toEqual({ due: 2, sent: 1, retry: 0, gone: 0 })
-    expect(calls.map((c) => c[0])).toEqual(['reminder_inputs', 'lease_reminders', 'finish_reminders'])
-    expect((calls[2][1]!.p_sent as unknown[]).length).toBe(1)
+    expect(calls.map((c) => c[0])).toEqual(['reminder_inputs', 'notice_inputs', 'lease_reminders', 'finish_reminders'])
+    expect((calls[3][1]!.p_sent as unknown[]).length).toBe(1)
   })
 })
 
 describe('isPushService', () => {
+  it('still sends the dinner reminders when the own-recipe notices fail', async () => {
+    const { result } = await setup([rated], ['https://fcm.googleapis.com/fcm/send/live'], () => 201, undefined, undefined, new Error('no such function'))
+    expect(result).toEqual({ due: 1, sent: 1, retry: 0, gone: 0 })
+  })
+
+  it('sends the owner one push for several requests and leases each request on its own', async () => {
+    const owner = (what: Notices['owner'][number]['what'], id: string, name: string) => ({ user_id: 'u1', what, id, name, family: 'Larsen', at: '2026-12-09T18:00:00Z' })
+    const { result, calls } = await setup([], ['https://fcm.googleapis.com/fcm/send/live'], () => 201, undefined, undefined,
+      { owner: [owner('ingredient', 'q1', 'tahin'), owner('change_delete', 'c1', 'Dal')], family: [] })
+    expect(result).toEqual({ due: 2, sent: 2, retry: 0, gone: 0 })
+    expect(calls[2]).toEqual(['lease_reminders', { p_rows: [
+      { user_id: 'u1', kind: 'owner', ref: 'ingredient/q1', upto: null },
+      { user_id: 'u1', kind: 'owner', ref: 'change_delete/c1', upto: null },
+    ] }])
+  })
+
   it('accepts the browser push services only', () => {
     for (const ok of ['https://fcm.googleapis.com/fcm/send/a', 'https://updates.push.services.mozilla.com/wpush/v2/a', 'https://web.push.apple.com/a', 'https://wns2-db5p.notify.windows.com/w/?token=a']) {
       expect(isPushService(ok)).toBe(true)

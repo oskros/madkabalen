@@ -4,7 +4,7 @@ import { OVERVIEW_HASH } from './planView'
 
 export type { Tab }
 
-export type Route = { tab: Tab; list?: string; plan?: string; section?: SettingsSection; admin?: boolean; day?: DayLink; replace?: string }
+export type Route = { tab: Tab; list?: string; plan?: string; recipe?: string; section?: SettingsSection; admin?: boolean; day?: DayLink; replace?: string }
 
 export const SETTINGS_SECTIONS = ['familie', 'madplan', 'lister', 'paamindelser', 'appen'] as const
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
@@ -33,6 +33,8 @@ export function parseHash(hash: string): Route {
   if (day) return { tab: 'madplan', day }
   const plan = h.match(/^madplan(?:\/([\w-]*))?$/)
   if (plan) return plan[1] ? { tab: 'madplan', plan: plan[1] } : { tab: 'madplan' }
+  const recipe = h.match(/^opskrifter\/([\w-]+)$/)
+  if (recipe) return { tab: 'opskrifter', recipe: recipe[1] }
   if (`#${h}` === ADMIN_HASH) return { tab: 'indstillinger', admin: true }
   const settings = h.match(/^indstillinger\/([\w-]*)$/)
   if (settings) return SETTINGS_SECTIONS.includes(settings[1] as SettingsSection) ? { tab: 'indstillinger', section: settings[1] as SettingsSection } : { tab: 'indstillinger' }

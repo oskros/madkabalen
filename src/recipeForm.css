@@ -1,0 +1,34 @@
+.recipe-form .field:first-of-type { margin-top: 4px; }
+.own-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.own-row .field-label { margin: 0; min-width: 4.75rem; }
+.own-times { display: grid; gap: 10px; }
+.own-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.own-prep-note { margin-top: 10px; }
+
+.own-lines, .own-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.own-line { display: grid; grid-template-columns: 3.5rem 4.5rem minmax(0, 1fr) auto; gap: 6px; align-items: start; }
+.own-line.trailing { display: block; }
+.own-amount { padding-inline: 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.own-amount:disabled { border-style: dashed; background: none; }
+.own-unit { padding-inline: 8px; }
+.own-ing { min-width: 0; }
+.own-pick {
+  display: flex; align-items: center; gap: 8px; min-width: 0; text-align: left; color: var(--ink);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+.own-pick.wait { border-style: dashed; background: none; }
+.own-pick-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.own-tag {
+  flex: none; margin-left: auto; padding: 1px 7px; border-radius: var(--radius-pill);
+  background: var(--tonal); color: var(--on-tonal); font-size: var(--fs-meta); font-weight: 600;
+}
+.own-tag.declined { background: var(--danger-soft); color: var(--danger); }
+.own-line.flagged .own-pick { border-color: var(--danger); }
+.own-remove { margin-top: 6px; }
+
+.own-step { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+.own-step textarea { min-height: 3.75rem; }
+.own-step.trailing { grid-template-columns: 1.5rem minmax(0, 1fr); }
+.own-step.trailing textarea { border-style: dashed; }
+.own-step.flagged textarea { border-color: var(--danger); }
+.own-step-num { padding-top: 12px; text-align: right; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }

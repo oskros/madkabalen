@@ -64,7 +64,7 @@ const memory = (entries: [string, string][]) => {
 
 describe('forgetLists', () => {
   it('removes cached household, plans, lists, member names, open Købt groups, unsent changes and review drafts, keeps everything else', () => {
-    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-bought-open:h1', '["l1"]'], ['madplan-last-page:lister', '#lister']])
+    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-recipe-form:h1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-bought-open:h1', '["l1"]'], ['madplan-last-page:lister', '#lister']])
     forgetLists(storage)
     expect([...storage.data.keys()]).toEqual(['madplan-last-page:lister'])
   })
@@ -75,6 +75,7 @@ describe('hasUnsent', () => {
     expect(hasUnsent(memory([['madplan-list-queue:h1', '[]'], ['madplan-lists:h1', '{}']]))).toBe(false)
     expect(hasUnsent(memory([['madplan-list-queue:h1', '[{"type":"delete","table":"list_items","id":"a"}]']]))).toBe(true)
     expect(hasUnsent(memory([['madplan-review-draft:h1:u1:r1', '{"rating":4,"comment":""}']]))).toBe(true)
+    expect(hasUnsent(memory([['madplan-recipe-form:h1', '{"name":"Dal"}']]))).toBe(true)
   })
 })
 

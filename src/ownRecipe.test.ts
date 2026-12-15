@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { blankLine, emptyForm, isComplete, lineState, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
+
+const line = (over: Partial<ReturnType<typeof blankLine>>) => ({ ...blankLine(), ...over })
+const STEP = 'Rist løget i olien, og kog det hele i tyve minutter.'
+
+const complete = (): RecipeForm => ({
+  ...emptyForm(4),
+  name: 'Dal',
+  lines: [line({ amount: '2', unit: 'spsk', ingredient: 'tahin' }), line({ unit: TO_TASTE, ingredient: 'salt' }), blankLine()],
+  steps: [STEP, ''],
+})
+
+const own = (over: Partial<OwnRecipe> = {}): OwnRecipe => ({
+  id: 'u-1', name: 'Dal', own_status: 'ready', meal_type: 'main', servings: '4', active_minutes: 30, passive_minutes: 0, pre_prep_minutes: null,
+  pre_prep_note: null, ingredients: [], instructions: [STEP], updated_at: '2026-12-15T10:00:00Z', change_request: null, ...over,
+})
+
+describe('parseAmount', () => {
+  it('reads commas, fractions and plain numbers, and refuses nothing or zero', () => {
+    expect(parseAmount('1,5')).toBe(1.5)
+    expect(parseAmount('½')).toBe(0.5)
+    expect(parseAmount(' 2 ')).toBe(2)
+    expect(parseAmount('')).toBeNull()
+    expect(parseAmount('0')).toBeNull()
+    expect(parseAmount('lidt')).toBeNull()
+  })
+})
+
+describe('lineState', () => {
+  it('asks for an amount unless the line is to taste', () => {
+    expect(lineState(line({ ingredient: 'salt' }))).toBe('missing')
+    expect(lineState(line({ ingredient: 'salt', unit: TO_TASTE }))).toBe('ok')
+  })
+
+  it('waits on an open request and flags a declined one', () => {
+    expect(lineState(line({ amount: '1', request: { id: 'q', name: 'tahin', status: 'open' } }))).toBe('pending')
+    expect(lineState(line({ amount: '1', request: { id: 'q', name: 'tahin', status: 'declined' } }))).toBe('declined')
+  })
+})
+
+describe('problems', () => {
+  it('is complete with a name, type, finished lines and enough steps, ignoring the blank trailing rows', () => {
+    expect(isComplete(problems(complete()))).toBe(true)
+  })
+
+  it('names each gap', () => {
+    const f = { ...complete(), name: ' ', mealType: null, steps: ['Kog.'], lines: [line({ amount: '1', ingredient: null, note: 'hakket' })] }
+    const p = problems(f)
+    expect([p.name, p.type, p.steps, p.noLines, p.lines.size]).toEqual([true, true, true, false, 1])
+    expect(isComplete(p)).toBe(false)
+  })
+})
+
+describe('toPayload', () => {
+  it('sends used lines with the ingredient key or the request, and no amount for to taste', () => {
+    const f = { ...complete(), lines: [...complete().lines, line({ amount: '200', unit: 'g', request: { id: 'q1', name: 'tempeh', status: 'open' } })] }
+    expect(toPayload(f, false)).toMatchObject({
+      name: 'Dal', meal_type: 'main', servings: 4, ready: false, steps: [STEP],
+      lines: [
+        { quantity: 2, unit: 'spsk', ingredient: 'tahin' },
+        { quantity: null, unit: TO_TASTE, ingredient: 'salt' },
+        { quantity: 200, unit: 'g', request: 'q1' },
+      ],
+    })
+  })
+
+  it('drops the pre-prep note when there is no pre-prep', () => {
+    expect(toPayload({ ...complete(), prep: 0, prepNote: 'Udblød' }, true).pre_prep_note).toBe('')
+  })
+})
+
+describe('toForm', () => {
+  it('round-trips a saved recipe, waiting rows included', () => {
+    const r = own({ ingredients: [
+      { item: '2 spsk tahin', ingredient: 'tahin', quantity: 2, unit: 'spsk' },
+      { item: '200 g tempeh', quantity: 200, unit: 'g', request: 'q1', request_status: 'open', request_name: 'tempeh' },
+    ] })
+    const f = toForm(r)
+    expect(f.lines[1].request).toEqual({ id: 'q1', name: 'tempeh', status: 'open' })
+    expect(toPayload(f, true).lines).toEqual([{ quantity: 2, unit: 'spsk', ingredient: 'tahin' }, { quantity: 200, unit: 'g', request: 'q1' }])
+  })
+
+  it('sees a form unchanged once it has been given its new id', () => {
+    const f = complete()
+    expect(sameForm(f, { ...f, id: 'u-1' })).toBe(true)
+    expect(sameForm(f, { ...f, name: 'Dal makhani' })).toBe(false)
+  })
+})
+
+describe('statusChip', () => {
+  it('names where a recipe stands, and says nothing for a ready or tagged one', () => {
+    expect(statusChip(own({ own_status: 'draft' }))?.label).toBe('Kladde')
+    expect(statusChip(own({ own_status: 'draft', ingredients: [{ item: 'tempeh', request: 'q', request_status: 'open' }] }))?.label).toBe('Afventer ingrediens')
+    expect(statusChip(own({ own_status: 'in_review' }))?.label).toBe('Til gennemgang')
+    expect(statusChip(own({ own_status: 'tagged', change_request: 'delete' }))?.label).toBe('Sletning ønsket')
+    expect(statusChip(own())).toBeNull()
+    expect(statusChip(own({ own_status: 'tagged' }))).toBeNull()
+  })
+})

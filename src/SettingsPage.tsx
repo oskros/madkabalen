@@ -27,7 +27,7 @@ import { inviteLink } from './invite'
 import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from '../supabase/functions/chat/context'
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
-import { sourceShares } from '../supabase/functions/_shared/planning'
+import { OWN_SOURCE, sourceShares } from '../supabase/functions/_shared/planning'
 import { useWide } from './media'
 import { ADMIN_HASH, markAdminFromSettings, settingsHash, type SettingsSection } from './route'
 import { useOverviewBack } from './useOverviewBack'
@@ -566,7 +566,7 @@ function Sources({ household, onChange }: { household: Household; onChange: () =
           return (
             <li key={x.host} className={`row source-row level-${level}`}>
               <span className="source-name">
-                <span>{x.host.split('.').map((part, i) => i ? <Fragment key={i}><wbr />.{part}</Fragment> : part)}</span>
+                <span>{x.host === OWN_SOURCE ? 'Egne opskrifter' : x.host.split('.').map((part, i) => i ? <Fragment key={i}><wbr />.{part}</Fragment> : part)}</span>
                 <small className="row-sub">{shareText(shares.get(x.host) ?? 0)}</small>
               </span>
               <LevelMeter host={x.host} level={level} onChange={(next) => save(withLevel(weights, x.host, next))}
@@ -622,7 +622,7 @@ function LevelMeter({ host, level, onChange, onDrag }: { host: string; level: So
       className={`level-meter level-${shown}`}
       role="slider"
       tabIndex={0}
-      aria-label={`Hvor tit ${host} kommer med`}
+      aria-label={`Hvor tit ${host === OWN_SOURCE ? 'egne opskrifter' : host} kommer med`}
       aria-valuemin={1}
       aria-valuemax={SOURCE_LEVELS.length}
       aria-valuenow={levelStep(shown)}

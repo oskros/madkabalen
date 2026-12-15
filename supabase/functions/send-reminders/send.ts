@@ -1,3 +1,4 @@
+import { noticeReminders, type Notices } from './notices.ts'
 import { bundles, dueReminders, merge, type Input, type Reminder } from './reminders.ts'
 import { hostOf, isPushService, sendPush, type Vapid } from './webpush.ts'
 
@@ -9,9 +10,20 @@ const row = ({ user_id, kind, ref, upto }: Reminder) => ({ user_id, kind, ref, u
 
 export const RUN_DEADLINE_MS = 20_000
 
+/** Own-recipe notices are an extra: if they fail, the dinner reminders still go out. */
+async function notices(db: Db, now: Date): Promise<Notices> {
+  try {
+    const n = (await db.rpc('notice_inputs', { p_now: now.toISOString() })) as Notices | null
+    return { owner: n?.owner ?? [], family: n?.family ?? [] }
+  } catch (e) {
+    console.error('notice_inputs failed', e instanceof Error ? e.message : typeof e)
+    return { owner: [], family: [] }
+  }
+}
+
 export async function run(db: Db, vapid: Vapid, now = new Date(), fetchFn: typeof fetch = fetch, deadlineMs = RUN_DEADLINE_MS) {
   const input = (await db.rpc('reminder_inputs', { p_now: now.toISOString() })) as Input
-  const due = dueReminders(input, now)
+  const due = [...dueReminders(input, now), ...noticeReminders(await notices(db, now))]
   if (!due.length) return { due: 0, sent: 0, retry: 0, gone: 0 }
 
   const leased = (await db.rpc('lease_reminders', { p_rows: due.map(row) })) as Leased[]

@@ -13,7 +13,8 @@ import { useKeyboardFit } from './useKeyboardFit'
 
 const LEAVE_MS = 160
 
-export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false, warn, chips = true, autoFocus = false, onClose }: {
+/** `single`: picking a name hands it over and closes the list. `onRequest`: when nothing matches, the list offers to ask for the typed name. */
+export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false, warn, chips = true, autoFocus = false, onClose, search = api.ingredientNames, single = false, onRequest, placeholder = 'Søg ingrediens', slot = false, invalid = false }: {
   label: string
   searchLabel?: string
   selected: string[]
@@ -28,6 +29,13 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   chips?: boolean
   autoFocus?: boolean
   onClose?: () => void
+  search?: (query: string, limit: number) => Promise<string[]>
+  single?: boolean
+  onRequest?: (text: string) => void
+  placeholder?: string
+  /** An empty slot still to fill: a dashed field. */
+  slot?: boolean
+  invalid?: boolean
 }) {
   const nameOf = umbrellas ? umbrellaLabel : capitalise
   const [text, setTyped] = useState('')
@@ -51,7 +59,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
     let stale = false
     setLoading(true)
     const t = setTimeout(() => {
-      api.ingredientNames(query, 8)
+      search(query, 8)
         .then((names) => !stale && (setResult({ query, names }), setFailed(false)))
         .catch(() => !stale && (setResult({ query, names: [] }), setFailed(true)))
         .finally(() => !stale && setLoading(false))
@@ -60,7 +68,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
       stale = true
       clearTimeout(t)
     }
-  }, [query, open, held])
+  }, [query, open, held, search])
 
   const hits = result?.query === query ? result.names : []
   const found = umbrellas ? withUmbrellas(query, hits) : hits
@@ -81,9 +89,11 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   useEffect(() => {
     if (!open) return
     let pointer = false
+    const armed = performance.now()
     const down = () => { pointer = true }
     const click = (e: MouseEvent) => {
       pointer = false
+      if (e.timeStamp < armed) return
       const target = e.target as Node
       if (target.isConnected && !root.current?.contains(target)) close()
     }
@@ -99,6 +109,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   }, [open])
 
   const isOn = (v: string) => selected.includes(v) && !leaving.has(v)
+  const canAsk = Boolean(onRequest) && result?.query === query && !loading && !failed && options.length === 0 && Boolean(query)
   const full = selected.length - leaving.size >= max
 
   const remove = (v: string) => {
@@ -110,7 +121,16 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
       setLeaving((prev) => new Set([...prev].filter((x) => x !== v)))
     }, LEAVE_MS)
   }
+  const ask = () => {
+    onRequest?.(text.trim())
+    close()
+  }
   const tap = (v: string) => {
+    if (single) {
+      onToggle(v)
+      close()
+      return
+    }
     if (leaving.has(v)) return
     if (isOn(v)) return remove(v)
     if (full) return
@@ -132,6 +152,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
     } else if (e.key === 'Enter') {
       e.preventDefault()
       if (options[active]) tap(options[active])
+      else if (canAsk) ask()
     } else if (e.key === 'Escape' && open) {
       e.preventDefault()
       e.stopPropagation()
@@ -140,7 +161,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   }
 
   return (
-    <div className={`isearch${dense ? ' dense' : ''}`} ref={root}>
+    <div className={`isearch${dense ? ' dense' : ''}${slot ? ' slot' : ''}${invalid ? ' invalid' : ''}`} ref={root}>
       {chips && selected.length > 0 && (
         <div className={`isearch-chips${exclude ? ' exclude' : ''}`} role="list" aria-label={label} style={{ '--leave': `${LEAVE_MS}ms` } as CSSProperties}>
           {selected.map((v) => (
@@ -169,7 +190,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
             }}
             onFocus={() => setOpen(true)}
             onKeyDown={onKey}
-            placeholder={full ? `Højst ${max} ingredienser` : 'Søg ingrediens'}
+            placeholder={full ? `Højst ${max} ingredienser` : placeholder}
             aria-label={searchLabel}
             aria-expanded={open}
             aria-controls={listId}
@@ -194,7 +215,11 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
                 )
               })}
             </ul>
-            {options.length === 0 && (
+            {canAsk ? (
+              <ul className="add-list">
+                <AddRow on={false} fresh={false} hl onTap={ask} label={`Bed om ${text.trim()}`} className="add-ask">Bed om "{text.trim()}"</AddRow>
+              </ul>
+            ) : options.length === 0 && (
               <p className="add-hint">{loading ? 'Henter…' : failed ? 'Kunne ikke hente.' : 'Ingen fundet.'}</p>
             )}
           </div>

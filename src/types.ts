@@ -29,7 +29,8 @@ export type Recipe = {
   meal_type?: string
   pre_prep_minutes?: number | null
   hidden?: boolean
-  hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | 'no_steps' | null
+  /** `draft` and `deleted` are a household's own recipe being written or soft-deleted: it stays on plans and lists as it is. */
+  hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | 'no_steps' | 'duplicate' | 'not_a_recipe' | 'draft' | 'deleted' | null
   pairing?: Pairing | null
   /** Months until the season of a hero that does not keep and cannot be bought now; null or 0 when none. */
   off_season?: number | null

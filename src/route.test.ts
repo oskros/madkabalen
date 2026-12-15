@@ -5,6 +5,7 @@ describe('route', () => {
   it('reads an open list from the hash', () => {
     expect(parseHash('#lister/abc-123')).toEqual({ tab: 'lister', list: 'abc-123' })
     expect(parseHash('#lister/indkob')).toEqual({ tab: 'lister', list: 'indkob' })
+    expect(parseHash('#opskrifter/u-0123456789ab')).toEqual({ tab: 'opskrifter', recipe: 'u-0123456789ab' })
     expect(parseHash('#lister/')).toEqual({ tab: 'lister' })
   })
 

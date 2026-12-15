@@ -21,6 +21,10 @@ import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 import { useRail } from './media'
 import { clearPendingIngredient, pendingIngredient } from './exploreLink'
+import { asRecipe, OwnBar, OwnShelf, useOwnRecipes } from './OwnRecipes'
+import { RecipeForm } from './RecipeForm'
+import type { OwnRecipe } from './ownRecipe'
+import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
 
 const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).map(([value, label]) => ({ value, label }))]
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
@@ -112,7 +116,7 @@ async function retries(query: string, household: boolean): Promise<string[]> {
 }
 
 /** `rules`: the evening's own rules, which the picker starts filtered by; the family can lift them one at a time. */
-export function Explore({ household, pick }: { household: Household; pick?: { label: string; note?: string; part?: 'main' | 'side'; rules?: Pick<Filters, 'diet' | 'maxMinutes'>; onPick: (r: Recipe) => void; onClose: () => void } }) {
+export function Explore({ household, pick, openRecipe }: { household: Household; openRecipe?: string; pick?: { label: string; note?: string; part?: 'main' | 'side'; rules?: Pick<Filters, 'diet' | 'maxMinutes'>; onPick: (r: Recipe) => void; onClose: () => void } }) {
   const [text, setText] = useState('')
   const defaultType = ''
   const [applied, setApplied] = useState<Filters>(() => {
@@ -131,6 +135,24 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
   const [tries, setTries] = useState<{ query: string; words: string[] } | null>(null)
+  const own = useOwnRecipes()
+  const [ownOpen, setOwnOpen] = useState<string | null>(openRecipe ?? null)
+  useEffect(() => {
+    if (openRecipe) {
+      setOwnOpen(openRecipe)
+      history.replaceState(history.state, '', '#opskrifter')
+    }
+  }, [openRecipe])
+  const [editing, setEditing] = useState<OwnRecipe | 'new' | null>(null)
+  const ownShown = ownOpen ? own?.find((r) => r.id === ownOpen) : undefined
+  const openOwn = (r: OwnRecipe) => (r.own_status === 'draft' ? setEditing(r) : setOwnOpen(r.id))
+  useEffect(() => {
+    if (ownOpen && own && !ownShown) setOwnOpen(null)
+    else if (ownShown?.own_status === 'draft') {
+      setEditing(ownShown)
+      setOwnOpen(null)
+    }
+  }, [ownOpen, own, ownShown])
   const column = useRail() && !pick
   const chatOff = useChatOff()
   const [byDiet, setByDiet] = useState(() => Boolean(pick) || readByDiet(sessionStorage))
@@ -295,7 +317,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
             <Pill label="Sæson" value={f.season ? 'on' : ''} onChange={(v) => set({ season: v ? true : undefined })}
               options={SEASON_OPTIONS} />
             <Pill label="Kilde" value={f.source} onChange={(v) => set({ source: v })}
-              options={[{ value: '', label: 'Alle' }, ...sources.map((x) => ({ value: x.host, label: x.host }))]} />
+              options={[{ value: '', label: 'Alle' }, ...sources.filter((x) => x.host !== OWN_SOURCE).map((x) => ({ value: x.host, label: x.host }))]} />
             <Pill label="Sortér" value={f.sort} on={false} onChange={(v) => set({ sort: v as Filters['sort'] })} options={SORTS} />
           </div>
         </div>
@@ -363,6 +385,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
 
           {sheet}
 
+          {shelfFits && !pick && own && <OwnShelf recipes={own} onOpen={openOwn} onNew={() => setEditing('new')} />}
           {shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} fits={shelfFits} />}
 
           {error && <p className="error">{error}</p>}
@@ -412,6 +435,20 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
           onUse={pick ? () => pick.onPick(open) : undefined}
           useLabel={pick ? `Brug til ${pick.label}` : undefined}
         />
+      )}
+      {ownShown && ownShown.own_status !== 'draft' && (
+        <RecipeSheet recipe={asRecipe(ownShown)} household={household} browse onClose={() => setOwnOpen(null)}
+          notice={<OwnBar recipe={ownShown} onEdit={() => {
+            setEditing(ownShown)
+            setOwnOpen(null)
+          }} onDeleted={() => setOwnOpen(null)} />} />
+      )}
+      {editing && (
+        <RecipeForm household={household} recipe={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
+          onSaved={(id) => {
+            setEditing(null)
+            setOwnOpen(id)
+          }} />
       )}
     </div>
   )

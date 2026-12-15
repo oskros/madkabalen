@@ -83,6 +83,7 @@ export const LogOut = () => (
 export const Trash = () => (
   <svg {...BASE}><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /></svg>
 )
+export const Pencil = () => <svg {...BASE}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z" /><path d="m13.5 6.5 4 4" /></svg>
 export const Send = () => (
   <svg {...BASE}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
 )

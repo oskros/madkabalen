@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AVOID_MAX } from '../supabase/functions/chat/context'
 import { DIET_DAY_WORDS } from '../supabase/functions/_shared/diet'
-import { CANDIDATE_LIMITS, candidateArgs, EXCLUDE_MAX, fitsTime, POOL_LIMITS, sourceShares } from '../supabase/functions/_shared/planning'
+import { CANDIDATE_LIMITS, candidateArgs, EXCLUDE_MAX, fitsTime, OWN_SOURCE, POOL_LIMITS, sourceShares } from '../supabase/functions/_shared/planning'
 
 const SHARED = '../supabase/functions/_shared/'
 
@@ -63,6 +63,16 @@ describe('shared planning logic', () => {
     const never = sourceShares(sources, (h) => (h === 'a' ? 'aldrig' : 'normal'))
     expect([never.get('a'), never.get('b')]).toEqual([0, 1])
     expect(sourceShares(sources, () => 'aldrig').get('b')).toBe(0)
+  })
+
+  it('weighs each own recipe like the average library recipe, scaled by the Egne opskrifter level', () => {
+    const sources = [{ host: 'a', recipes: 900 }, { host: 'b', recipes: 100 }, { host: OWN_SOURCE, recipes: 10 }]
+    const normal = sourceShares(sources, () => 'normal')
+    const average = (30 + 10) / 1000
+    expect(normal.get(OWN_SOURCE)! / normal.get('b')!).toBeCloseTo((10 * average) / 10)
+    const more = sourceShares(sources, (h) => (h === OWN_SOURCE ? 'mere' : 'normal'))
+    expect(more.get(OWN_SOURCE)! / more.get('a')!).toBeCloseTo((2 * 10 * average) / 30)
+    expect(sourceShares(sources, (h) => (h === OWN_SOURCE ? 'aldrig' : 'normal')).get(OWN_SOURCE)).toBe(0)
   })
 
   it('lets a dish with unknown time pass any limit, as plan_candidates does', () => {
