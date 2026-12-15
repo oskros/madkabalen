@@ -53,7 +53,7 @@ export function BackCloses({ onClose }: { onClose: () => void }) {
   return null
 }
 
-const SIZES = { s: 'sheet-s', l: 'sheet-l', xl: 'sheet-xl' }
+const SIZES = { s: 'sheet-s', l: 'sheet-l', xl: 'sheet-xl', full: 'sheet-full' }
 
 /** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). An edit sheet may instead put its one action, such as Gem, in the top bar (`action`), where it stays in reach above the keyboard. */
 export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer, closeX = true, action }: {

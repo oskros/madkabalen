@@ -8,7 +8,7 @@ import { MenuItem, MoreMenu } from './MoreMenu'
 import { RecipeCard } from './RecipeCard'
 import { ConfirmSheet, Sheet } from './Sheet'
 import { userMessage } from './errors'
-import { statusChip } from './ownRecipe'
+import { keepLocalForm, readLocalForm, statusChip, toPayload, usedLines } from './ownRecipe'
 import type { Recipe } from './types'
 
 export const OWN_NAMELESS = 'Uden navn'
@@ -26,34 +26,46 @@ export function asRecipe(r: OwnRecipe): Recipe {
 /** Hand-picked into a plan: an own recipe once it is ready, before or after the owner has tagged it. */
 export const pickable = (r: OwnRecipe) => r.own_status !== 'draft'
 
-export function useOwnRecipes(): OwnRecipe[] | null {
+/** A form that could not reach the server last time is sent once as a draft, so it shows up as a Kladde. */
+async function sendUnsent(householdId: string) {
+  const f = readLocalForm(localStorage, householdId)
+  if (!f) return
+  if (!f.name.trim() && !usedLines(f).length && !f.steps.some((s) => s.trim())) return keepLocalForm(localStorage, householdId, null)
+  await api.saveRecipe(toPayload(f, false))
+  keepLocalForm(localStorage, householdId, null)
+}
+
+export function useOwnRecipes(householdId: string): OwnRecipe[] | null {
   const [list, setList] = useState<OwnRecipe[] | null>(null)
   useEffect(() => {
     let live = true
     const load = () => api.ownRecipes().then((rs) => live && setList(rs)).catch(() => live && setList((l) => l ?? []))
-    load()
+    sendUnsent(householdId).catch(() => {}).finally(load)
     window.addEventListener(api.OWN_CHANGED_EVENT, load)
     return () => {
       live = false
       window.removeEventListener(api.OWN_CHANGED_EVENT, load)
     }
-  }, [])
+  }, [householdId])
   return list
 }
 
-export function OwnShelf({ recipes, onOpen, onNew }: { recipes: OwnRecipe[]; onOpen: (r: OwnRecipe) => void; onNew?: () => void }) {
-  if (!recipes.length && !onNew) return null
+export function OwnShelf({ recipes, onOpen, onNew }: { recipes: OwnRecipe[]; onOpen: (r: OwnRecipe) => void; onNew: () => void }) {
   return (
     <section className="shelf own-shelf" aria-labelledby="own-shelf">
-      <div className="shelf-head"><h2 id="own-shelf" className="shelf-title">Egne opskrifter</h2></div>
-      <ul className="shelf-row">
-        {onNew && (
-          <li className="own-new"><button type="button" className="own-new-card" onClick={onNew}><Plus />Ny opskrift</button></li>
-        )}
-        {recipes.map((r) => (
-          <li key={r.id}><RecipeCard recipe={asRecipe(r)} showType status={statusChip(r)} draft={r.own_status === 'draft'} onOpen={() => onOpen(r)} /></li>
-        ))}
-      </ul>
+      <div className="shelf-head">
+        <h2 id="own-shelf" className="shelf-title">Egne opskrifter</h2>
+        <span className="shelf-tools">
+          <button type="button" className="link-btn with-icon shelf-all" onClick={onNew}><Plus />Ny opskrift</button>
+        </span>
+      </div>
+      {recipes.length > 0 && (
+        <ul className="shelf-row">
+          {recipes.map((r) => (
+            <li key={r.id}><RecipeCard recipe={asRecipe(r)} showType status={statusChip(r)} draft={r.own_status === 'draft'} onOpen={() => onOpen(r)} /></li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }
