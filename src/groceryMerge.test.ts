@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildList, combineMeasures, formatAmounts, roundQty, type Line } from './grocery'
+import { buildList, combineMeasures, formatAmounts, type Line } from './grocery'
 import { factsFor, line as baseLine } from './testFixtures'
 
 const line = (recipe_id: string, i: number, raw: string, name: string) => baseLine(recipe_id, i, raw, { name, category: 'dairy' })
@@ -35,8 +35,24 @@ describe('piece counts', () => {
   it('keeps two bare counts bare', () => {
     expect(amounts([line('a', 0, '1 løg', 'løg'), line('b', 0, '2 løg', 'løg')])).toBe('3')
   })
-  it('keeps stk and grams apart', () => {
-    expect(amounts([line('a', 0, '2 stk løg', 'løg'), line('b', 0, '100 g løg', 'løg')])).toBe('2 stk + 100 g')
+  it('adds stk and grams up in the unit the ingredient is bought in', () => {
+    expect(amounts([line('a', 0, '2 stk løg', 'løg'), line('b', 0, '100 g løg', 'løg')])).toBe('3 stk')
+    expect(amounts([line('a', 0, '3 gulerødder', 'gulerod'), line('b', 0, '600 g gulerødder', 'gulerod')])).toBe('900 g')
+  })
+  it('adds spoons and grams up by what a spoonful weighs', () => {
+    expect(amounts([line('a', 0, '1 spsk smør', 'smør'), line('b', 0, '20 g smør', 'smør')])).toBe('35 g')
+    expect(amounts([line('a', 0, '2 dl hvedemel', 'hvedemel'), line('b', 0, '300 g hvedemel', 'hvedemel')])).toBe('450 g')
+  })
+  it('adds grams to a liquid bought by the dl', () => {
+    expect(amounts([line('a', 0, '2 dl mælk', 'mælk'), line('b', 0, '100 g mælk', 'mælk')])).toBe('3 dl')
+  })
+  it('keeps stk and grams apart when the weight of a piece is not known', () => {
+    expect(amounts([line('a', 0, '2 stk citrongræs', 'citrongræs'), line('b', 0, '100 g citrongræs', 'citrongræs')])).toBe('2 stk + 100 g')
+    expect(amounts([line('a', 0, '1 stk smør', 'smør'), line('b', 0, '20 g smør', 'smør')])).toBe('1 stk + 20 g')
+  })
+  it('leaves a single unit as the recipe wrote it', () => {
+    expect(amounts([line('a', 0, '3 gulerødder', 'gulerod')])).toBe('3')
+    expect(amounts([line('a', 0, '2 spsk smør', 'smør')])).toBe('2 spsk')
   })
 })
 
@@ -121,27 +137,32 @@ describe('spoons next to a pack', () => {
 })
 
 describe('fresh herbs', () => {
-  it('counts a handful of parsley as half a bundle', () => {
+  it('counts a handful of parsley as part of a bundle', () => {
     const lines = [line('a', 0, '1 håndfuld persille', 'persille'), line('b', 0, '1½ bundt persille', 'persille')]
     expect(amountOf(lines, 'persille')).toBe('2 bundter')
   })
-  it('rounds handfuls up to half bundles for every fresh herb', () => {
-    for (const herb of ['dild', 'mynte', 'basilikum', 'koriander', 'purløg', 'bredbladet persille']) {
-      const [a] = combineMeasures([{ qty: 3, unit: 'håndfuld' }], factsFor(herb))
-      expect(a.unit).toBe('bundt')
-      expect(roundQty(a.qty!, a.unit)).toBe(1.5)
+  it('buys whole bundles or pots of every fresh herb', () => {
+    for (const [herb, unit] of [['dild', 'bundt'], ['mynte', 'bundt'], ['koriander', 'bundt'], ['purløg', 'bundt'], ['basilikum', 'potte']]) {
+      expect(combineMeasures([{ qty: 2, unit: 'håndfuld' }], factsFor(herb))).toEqual([{ qty: 1, unit }])
     }
+    expect(combineMeasures([{ qty: 6, unit: 'håndfuld' }], factsFor('dild'))).toEqual([{ qty: 2, unit: 'bundt' }])
+  })
+  it('buys a bundle for a spoonful of a fresh herb', () => {
+    expect(amountOf([line('a', 0, '½ tsk frisk rosmarin, hakket', 'frisk rosmarin')], 'frisk rosmarin')).toBe('1 bundt')
+  })
+  it('buys a pot of basil for a recipe asking for a bundle', () => {
+    expect(amountOf([line('a', 0, '1 bundt basilikum', 'basilikum')], 'basilikum')).toBe('1 potte')
   })
   it('takes chopped spoonfuls from the bundle', () => {
     const lines = [line('a', 0, '1 bundt dild', 'dild'), line('b', 0, '2 spsk hakket dild', 'dild')]
     expect(amountOf(lines, 'dild')).toBe('1 bundt')
   })
   it('buys stems and leaves as part of a bundle when another recipe uses the herb by the spoon', () => {
-    expect(amountOf([line('a', 0, '1 spsk hakket dild', 'dild'), line('b', 0, '4 stilke dild', 'dild')], 'dild')).toBe('½ bundt')
-    expect(amountOf([line('a', 0, '1 tsk basilikum', 'basilikum'), line('b', 0, '5 blade basilikum', 'basilikum')], 'basilikum')).toBe('½ bundt')
+    expect(amountOf([line('a', 0, '1 spsk hakket dild', 'dild'), line('b', 0, '4 stilke dild', 'dild')], 'dild')).toBe('1 bundt')
+    expect(amountOf([line('a', 0, '1 tsk basilikum', 'basilikum'), line('b', 0, '5 blade basilikum', 'basilikum')], 'basilikum')).toBe('1 potte')
   })
-  it('leaves counted stems alone when nothing else needs the herb', () => {
-    expect(amountOf([line('a', 0, '4 stilke dild', 'dild')], 'dild')).toBe('4 stilke')
+  it('buys counted stems as a bundle', () => {
+    expect(amountOf([line('a', 0, '4 stilke dild', 'dild')], 'dild')).toBe('1 bundt')
   })
   it('leaves handfuls of other things alone', () => {
     expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], factsFor('spinat'))).toEqual([{ qty: 1, unit: 'håndfuld' }])

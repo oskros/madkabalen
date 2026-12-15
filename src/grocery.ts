@@ -163,30 +163,56 @@ const MEASURES: Record<string, [string, number]> = { g: ['g', 1], kg: ['g', 1000
 const SPOONS_IN_DL: Record<string, number> = { spsk: 0.15, tsk: 0.05 }
 const SPOONS_IN_TBSP: Record<string, number> = { spsk: 1, tsk: 1 / 3 }
 
-// A handful picked from a bundle is about half of it.
-const BUNDT_PER_HANDFUL = 0.5
-// Stems, sprigs and leaves counted out when another recipe needs the herb by the spoon or bundle: one bundle holds about ten.
-const HERB_PIECES = new Set([null, 'stk', 'stilk'])
-const PIECES_PER_BUNDT = 10
-
 // Spoonfuls of something bought in packs come out of a pack already on the list.
 const PACK_UNITS = new Set(['dåse', 'pakke', 'glas', 'bundt', 'tube', 'pose', 'flaske', 'bakke'])
 
-function herbBundles(amounts: Amount[], facts: Facts): Amount[] {
-  if (facts?.sold_as !== 'bundle') return amounts
-  const has = (test: (u: string | null) => boolean) => amounts.some((a) => a.qty !== null && test(a.unit))
-  const pieces = has((u) => HERB_PIECES.has(u))
-  const measured = has((u) => u === 'bundt' || (u !== null && SPOONS_IN_TBSP[u] !== undefined))
-  if (!has((u) => u === 'håndfuld') && !(pieces && measured)) return amounts
-  let bundt = 0
-  const out: Amount[] = []
+const GRAMS: Record<string, number> = { g: 1, kg: 1000 }
+const DL: Record<string, number> = { ml: 0.01, cl: 0.1, dl: 1, l: 10, spsk: 0.15, tsk: 0.05 }
+// A bundle or a pot is bought whole, however little of it a recipe uses, and what is left of one covers a few spoonfuls more.
+const WHOLE_UNITS = new Set(['bundt', 'potte'])
+const WHOLE_SLACK = 0.2
+
+const measureOf = (unit: string | null) => (unit === null || unit === 'stk' ? 'stk' : GRAMS[unit] ? 'g' : DL[unit] ? 'dl' : unit)
+
+function grams(a: Amount, unitG: Record<string, number>): number | null {
+  if (GRAMS[a.unit!]) return a.qty! * GRAMS[a.unit!]
+  if (DL[a.unit!]) return unitG.dl ? a.qty! * DL[a.unit!] * unitG.dl : null
+  const each = unitG[a.unit ?? 'stk']
+  return each ? a.qty! * each : null
+}
+
+function inUnit(a: Amount, unit: string, unitG: Record<string, number>): number | null {
+  const measure = measureOf(a.unit)
+  if (measure === unit) return a.qty! * (GRAMS[a.unit!] ?? DL[a.unit!] ?? 1)
+  const g = grams(a, unitG)
+  const per = unit === 'g' ? 1 : unitG[unit]
+  return g !== null && per ? g / per : null
+}
+
+/** Amounts measured in different ways, as one amount in the unit the ingredient is bought in, where its weights are known. */
+function toBuyUnit(amounts: Amount[], facts: Facts): Amount[] {
+  const unit = facts?.buy_unit
+  if (!unit) return amounts
+  const unitG = facts.unit_g ?? {}
+  const whole = WHOLE_UNITS.has(unit)
+  if (!whole && new Set(amounts.filter((a) => a.qty !== null).map((a) => measureOf(a.unit))).size < 2) return amounts
+  let total = 0
+  let converted = 0
+  const rest: Amount[] = []
   for (const a of amounts) {
-    if (a.qty !== null && a.unit === 'håndfuld') bundt += a.qty * BUNDT_PER_HANDFUL
-    else if (a.qty !== null && a.unit === 'bundt') bundt += a.qty
-    else if (a.qty !== null && pieces && measured && HERB_PIECES.has(a.unit)) bundt += a.qty / PIECES_PER_BUNDT
-    else out.push(a)
+    const q = a.qty === null ? null : inUnit(a, unit, unitG)
+    if (q === null) rest.push(a)
+    else {
+      total += q
+      converted++
+    }
   }
-  return [{ qty: bundt, unit: 'bundt' }, ...out]
+  if (converted === 0 || (!whole && converted < 2)) return amounts
+  if (!whole && rest.some((a) => a.unit && PACK_UNITS.has(a.unit))) return amounts
+  if (whole) return [{ qty: Math.max(1, Math.ceil(total - WHOLE_SLACK)), unit }, ...rest]
+  if (unit === 'stk') return [{ qty: Math.ceil(total - 1e-9), unit }, ...rest]
+  if (unit === 'g') return [total >= 1000 ? { qty: total / 1000, unit: 'kg' } : { qty: total, unit: 'g' }, ...rest]
+  return [total >= 10 ? { qty: total / 10, unit: 'l' } : { qty: total, unit: 'dl' }, ...rest]
 }
 
 // Spoonfuls short of a whole pack fit in the leftovers of the packs already bought.
@@ -212,7 +238,7 @@ function foldSpoons(amounts: Amount[], facts: Facts): Amount[] {
 }
 
 export function combineMeasures(amounts: Amount[], facts: Facts = null): Amount[] {
-  return foldSpoons(combineMetric(herbBundles(amounts, facts)), facts)
+  return foldSpoons(combineMetric(toBuyUnit(amounts, facts)), facts)
 }
 
 function combineMetric(amounts: Amount[]): Amount[] {

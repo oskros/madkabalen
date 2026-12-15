@@ -4,8 +4,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Indkøbslisten lægger stk, gram og skeer sammen til én mængde, fx 900 g gulerødder.
+- Friske krydderurter står på indkøbslisten i hele bundter eller potter.
+
 ### Rettet
 - Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
+- Grøn, rød og indisk karrysovs står hver for sig på indkøbslisten.
 
 ## 0.22.0 - 2026-12-15
 

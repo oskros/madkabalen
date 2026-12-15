@@ -102,7 +102,7 @@ describe('buildList', () => {
   })
 
   it('keeps different units side by side', () => {
-    const lines = [line('a', 0, '2 stk løg', { name: 'løg' }), line('a', 1, '100 g løg', { name: 'løg' })]
+    const lines = [line('a', 0, '2 stk citrongræs', { name: 'citrongræs' }), line('a', 1, '100 g citrongræs', { name: 'citrongræs' })]
     expect(formatAmounts(buildList(lines, 4, new Map())[0].amounts)).toBe('2 stk + 100 g')
   })
 
