@@ -5,7 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Ændret
-- Flere slags af samme vare på indkøbslisten: tryk Saml for at købe én slags, eller ✕ for at beholde dem hver for sig.
+- Afvis et forslag om at samle varer på indkøbslisten med ✕.
 
 ## 0.21.0 - 2026-12-15
 
