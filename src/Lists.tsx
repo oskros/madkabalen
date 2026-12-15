@@ -177,13 +177,12 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
     <div className="plan-news" role="status">
       <span className="plan-news-icon" aria-hidden><Calendar /></span>
       <span className="plan-news-text">
-        <strong>{newCount ? `${count(newCount, 'ny vare', 'nye varer')} fra madplanen` : 'Varer fra madplanen'}</strong>
-        <small>Tjek, hvad I har, før de kommer på listen.</small>
+        <strong>{newCount ? `${count(newCount, 'vare', 'varer')} fra madplanen` : 'Varer fra madplanen'}</strong>
       </span>
       <button className="btn small" onClick={() => {
         setReviewingPending(true)
         if (list?.id !== planTarget.id) show(planTarget.id)
-      }}>Gennemgå</button>
+      }}>Tjek hvad I har</button>
     </div>
   )
 

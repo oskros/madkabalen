@@ -100,7 +100,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| D1 | New items notice | After B12: Lister overview or Indkøb | Banner "N nye varer fra madplanen", "Tjek, hvad I har." and "Se dem" | `list_items.pending` | | yes |
+| D1 | New items notice | After B12: Lister overview or Indkøb | Banner "N varer fra madplanen" and "Tjek hvad I har" | `list_items.pending` | | yes |
 | D2 | Stages | "Se dem" | Steps "Fra fryseren", "Friske varer", "Holdbare varer" (only those with items), progress "x af y har I" | `haveStages.ts`, `ingredients.category` | An ingredient in the wrong category lands in the wrong step | yes |
 | D3 | Mark had | Tick an item's checkbox, "Har alt", "Ryd" | Ticked checkbox, large running count "N på listen" that drops as items are ticked | `list_items.have_at` | | yes |
 | D4 | Staples pre-ticked | First visit to a stage | Salt, peber, olie, smør, mel, sukker already ticked | `staples.ts` | | yes |
