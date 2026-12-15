@@ -68,6 +68,8 @@ test('screenshots of the content sheets and the bottom sheets', async ({ page },
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   await expect(dialog(page).getByRole('heading', { name: 'Ny opskrift' })).toBeVisible()
   await shot(page, '04-own-form', info)
+  await scrollSheet(page, 600)
+  await shot(page, '04b-own-form-scrolled', info)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
@@ -75,6 +77,8 @@ test('screenshots of the content sheets and the bottom sheets', async ({ page },
   await page.locator('.news-pill').click()
   await expect(dialog(page).getByRole('heading', { name: 'Nyheder' })).toBeVisible()
   await shot(page, '05-news', info)
+  await scrollSheet(page, 600)
+  await shot(page, '05b-news-scrolled', info)
   await page.keyboard.press('Escape')
 
   await page.goto('./#madplan/planer')
@@ -83,34 +87,107 @@ test('screenshots of the content sheets and the bottom sheets', async ({ page },
   await shot(page, '06-new-plan-sheet', info)
 })
 
-test('on a phone the recipe sheet is a page whose back arrow closes it; on desktop it keeps a sheet with an X', async ({ page }, info) => {
+test('on a phone the recipe sheet is a page with a small X pinned over the photo; on desktop it keeps a sheet with an X', async ({ page }, info) => {
   await start(page, info, '#opskrifter')
   await openRecipe(page)
   const sheet = dialog(page)
-  const back = sheet.getByRole('button', { name: 'Tilbage' })
   const x = sheet.getByRole('button', { name: 'Luk' })
+  await expect(x).toHaveCount(1)
+  await expect(x).toBeVisible()
   await still(sheet)
   const box = (await sheet.boundingBox())!
   if (wideOf(info)) {
-    await expect(back).toBeHidden()
-    await expect(x).toBeVisible()
     expect(box.width).toBeLessThan(1280 - 100)
-    await x.click()
   } else {
-    await expect(x).toBeHidden()
-    await expect(back).toBeVisible()
+    await expect(sheet.locator('.sheet-top')).toBeHidden()
     expect(box).toMatchObject({ x: 0, y: 0, width: PHONE.width, height: PHONE.height })
-    const arrow = (await back.boundingBox())!
-    expect(arrow.width).toBeGreaterThanOrEqual(44)
-    expect(arrow.height).toBeGreaterThanOrEqual(44)
-    expect(arrow.x).toBeLessThan(20)
+    const tap = (await x.boundingBox())!
+    expect(tap.width).toBeGreaterThanOrEqual(44)
+    expect(tap.height).toBeGreaterThanOrEqual(44)
+    const photo = (await sheet.locator('.dish-photo').boundingBox())!
+    const disc = (await x.locator('span').boundingBox())!
+    expect(disc.x).toBeGreaterThan(photo.x)
+    expect(disc.x + disc.width).toBeLessThan(photo.x + photo.width)
+    expect(disc.y).toBeGreaterThan(photo.y)
+    expect(disc.y + disc.height).toBeLessThan(photo.y + photo.height)
     await scrollSheet(page, 800)
-    expect((await back.boundingBox())!.y).toBeGreaterThanOrEqual(0)
-    await back.click()
+    expect((await x.boundingBox())!.y).toBe(tap.y)
   }
+  await x.click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.locator('.recipe-card', { hasText: 'Ovnbagt laks' }).first()).toBeFocused()
   await expect(page.getByRole('heading', { level: 1, name: 'Opskrifter' })).toBeVisible()
+})
+
+test('Nyheder and the recipe form close from the same pinned X on a phone', async ({ page }, info) => {
+  test.skip(wideOf(info), 'the pinned X is the phone page')
+  await start(page, info, '#indstillinger', withOwn)
+  await page.locator('.news-pill').click()
+  const news = dialog(page)
+  await expect(news.getByRole('heading', { name: 'Nyheder' })).toBeVisible()
+  await news.getByRole('button', { name: 'Luk' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.goto('./#opskrifter')
+  await page.getByRole('button', { name: 'Ny opskrift' }).click()
+  const form = dialog(page)
+  await expect(form.getByRole('heading', { name: 'Ny opskrift' })).toBeVisible()
+  const x = form.getByRole('button', { name: 'Luk' })
+  await still(form)
+  const title = (await form.getByRole('heading', { name: 'Ny opskrift' }).boundingBox())!
+  const tap = (await x.boundingBox())!
+  expect(title.x + title.width).toBeLessThan(tap.x)
+  await x.click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+async function dragTop(page: Page, from: Locator, dy: number, steps: number) {
+  const b = (await from.boundingBox())!
+  const x = b.x + b.width / 2
+  const y = b.y + 10
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x, y + dy, { steps })
+  await page.mouse.up()
+}
+
+test('a bottom sheet closes when its top bar is dragged down far enough, and snaps back otherwise', async ({ page }, info) => {
+  test.skip(wideOf(info), 'drag-to-close is for phone bottom sheets')
+  await start(page, info, '#madplan/planer')
+  await page.getByRole('button', { name: /Ny madplan/ }).click()
+  const sheet = dialog(page)
+  await expect(sheet).toBeVisible()
+  await still(sheet)
+  const top = sheet.locator('.sheet-top')
+  const at = (await sheet.boundingBox())!.y
+
+  await dragTop(page, top, 40, 8)
+  await expect(sheet).toBeVisible()
+  await still(sheet)
+  await expect.poll(async () => (await sheet.boundingBox())!.y).toBe(at)
+
+  await sheet.locator('.sheet-scroll').evaluate((e) => e.scrollTo({ top: 0 }))
+  const body = sheet.locator('.sheet-scroll > :not(.sheet-top)').first()
+  await dragTop(page, body, 300, 10)
+  await page.waitForTimeout(300)
+  await expect(sheet).toBeVisible()
+  expect((await sheet.boundingBox())!.y).toBe(at)
+
+  await dragTop(page, top, 300, 10)
+  await expect(sheet).toBeHidden()
+  await expect(page.getByRole('heading', { level: 1, name: 'Madplaner' })).toBeVisible()
+})
+
+test('a page sheet does not drag', async ({ page }, info) => {
+  test.skip(wideOf(info), 'drag-to-close is for phone bottom sheets')
+  await start(page, info, '#opskrifter')
+  await openRecipe(page)
+  const sheet = dialog(page)
+  await still(sheet)
+  await dragTop(page, sheet.locator('.dish-photo'), 400, 10)
+  await page.waitForTimeout(300)
+  await expect(sheet).toBeVisible()
+  expect((await sheet.boundingBox())!.y).toBe(0)
 })
 
 test('history back and Escape close only the top sheet, and a confirm stays a bottom sheet', async ({ page }, info) => {
@@ -123,7 +200,7 @@ test('history back and Escape close only the top sheet, and a confirm stays a bo
     await expect(confirm).toBeVisible()
   }
   await ask()
-  await expect(confirm.getByRole('button', { name: 'Tilbage' })).toHaveCount(0)
+  await expect(confirm.getByRole('button', { name: 'Luk' })).toHaveCount(0)
   if (!wideOf(info)) {
     await still(confirm)
     const box = (await confirm.boundingBox())!
@@ -167,4 +244,24 @@ test('back on an edited recipe asks first, and Annuller keeps the form with back
   await expect(confirm).toBeHidden()
   await expect(form).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: 'Opskrifter' })).toBeVisible()
+})
+
+/** A phone recording of drag-to-close, when asked for: a short drag that snaps back, then one that closes. */
+const VIDEO = process.env.SHEET_VIDEO
+
+test('video of drag-to-close on a phone', async ({ browser }, info) => {
+  test.skip(!VIDEO || wideOf(info) || info.project.use.colorScheme === 'dark', 'one light phone video when SHEET_VIDEO is set')
+  const context = await browser.newContext({ ...info.project.use, viewport: PHONE, recordVideo: { dir: VIDEO, size: PHONE } })
+  const page = await context.newPage()
+  await boot(page, { hash: '#madplan/planer' }, false)
+  await page.getByRole('button', { name: /Ny madplan/ }).click()
+  const sheet = dialog(page)
+  await still(sheet)
+  await page.waitForTimeout(600)
+  await dragTop(page, sheet.locator('.sheet-top'), 90, 30)
+  await page.waitForTimeout(800)
+  await dragTop(page, sheet.locator('.sheet-top'), 420, 30)
+  await expect(sheet).toBeHidden()
+  await page.waitForTimeout(800)
+  await context.close()
 })

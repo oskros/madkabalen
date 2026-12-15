@@ -9,7 +9,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Skriv jeres egne opskrifter under Opskrifter.
 
 ### Ændret
-- Opskrifter og Nyheder fylder hele skærmen på mobilen og lukker med en tilbagepil.
+- Opskrifter og Nyheder fylder hele skærmen på mobilen og lukker med et kryds øverst.
+- Træk et vindue ned i toppen for at lukke det på mobilen.
 - Egne opskrifter står under de andre hylder i Opskrifter.
 - Annuller i en opskrift kasserer ændringerne og kan fortrydes.
 - Gem i en opskrift skriver ved hvert felt, hvad der mangler.

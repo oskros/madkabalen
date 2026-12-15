@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode, type RefObject } from 'react'
+import { createPortal, flushSync } from 'react-dom'
 import './sheet.css'
-import { Close, Left } from './icons'
+import { Close } from './icons'
 import { WIDE_QUERY, useVisualViewport } from './media'
 
 type SheetState = { sheet: string; sheetDepth: number }
@@ -79,7 +79,71 @@ function trapTab(e: KeyboardEvent<HTMLDivElement>) {
   }
 }
 
-/** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). An edit sheet may instead put its one action, such as Gem, in the top bar (`action`), where it stays in reach above the keyboard. A `page` sheet (default for `xl` and `full`) fills a phone's screen and closes from a back arrow before its title. */
+const DRAG_SLOP = 6
+const DRAG_CLOSE_MAX = 140
+const DRAG_CLOSE_SHARE = 0.35
+const FLICK_PX_PER_MS = 0.6
+const FLICK_MIN_PX = 24
+const SETTLE_MS = 200
+
+function shift(el: HTMLElement | null, y: number, animate: boolean) {
+  if (!el) return
+  el.style.transition = animate ? `transform ${SETTLE_MS}ms cubic-bezier(.2, .8, .2, 1)` : 'none'
+  el.style.transform = y ? `translateY(${y}px)` : ''
+  const scrim = el.previousElementSibling as HTMLElement | null
+  if (scrim?.classList.contains('scrim')) {
+    scrim.style.transition = el.style.transition.replace('transform', 'opacity')
+    scrim.style.opacity = y ? String(Math.max(0, 1 - y / el.offsetHeight)) : ''
+  }
+}
+
+function useDragClose(box: RefObject<HTMLDivElement | null>, on: boolean, close: RefObject<() => void>) {
+  const drag = useRef<{ id: number; y: number; dy: number; t: number; v: number; moving: boolean } | null>(null)
+  if (!on) return {}
+  const end = () => {
+    const d = drag.current
+    drag.current = null
+    const el = box.current
+    if (!d?.moving || !el) return
+    const far = d.dy >= Math.min(DRAG_CLOSE_MAX, el.offsetHeight * DRAG_CLOSE_SHARE)
+    const flick = d.v >= FLICK_PX_PER_MS && d.dy > FLICK_MIN_PX
+    if (!far && !flick) return shift(el, 0, true)
+    shift(el, el.offsetHeight, true)
+    setTimeout(() => {
+      flushSync(() => close.current())
+      shift(box.current, 0, true)
+    }, SETTLE_MS)
+  }
+  return {
+    onPointerDown: (e: PointerEvent<HTMLDivElement>) => {
+      if (e.button !== 0 || window.matchMedia(WIDE_QUERY).matches) return
+      if ((e.target as Element).closest('button, a, input, select, textarea, [role="menu"]')) return
+      drag.current = { id: e.pointerId, y: e.clientY, dy: 0, t: e.timeStamp, v: 0, moving: false }
+    },
+    onPointerMove: (e: PointerEvent<HTMLDivElement>) => {
+      const d = drag.current
+      if (!d || d.id !== e.pointerId) return
+      const dy = e.clientY - d.y
+      if (!d.moving) {
+        if (dy < -DRAG_SLOP) drag.current = null
+        if (dy < DRAG_SLOP) return
+        d.moving = true
+        e.currentTarget.setPointerCapture(e.pointerId)
+      }
+      d.v = (dy - d.dy) / Math.max(1, e.timeStamp - d.t)
+      d.dy = dy
+      d.t = e.timeStamp
+      shift(box.current, Math.max(0, dy), false)
+    },
+    onPointerUp: end,
+    onPointerCancel: () => {
+      if (drag.current?.moving) shift(box.current, 0, true)
+      drag.current = null
+    },
+  }
+}
+
+/** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). An edit sheet may instead put its one action, such as Gem, in the top bar (`action`), where it stays in reach above the keyboard. A `page` sheet (default for `xl` and `full`) fills a phone's screen and closes from a small X floating at its top right; other sheets close on a phone by dragging their top bar down. */
 export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer, closeX = true, action, page = size === 'xl' || size === 'full' }: {
   onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string; style?: CSSProperties
   size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode; closeX?: boolean; action?: ReactNode; page?: boolean
@@ -90,6 +154,7 @@ export function Sheet({ onClose, title, label, children, className, style, size,
   const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement))
   const titleId = useId()
   const box = useRef<HTMLDivElement>(null)
+  const dragProps = useDragClose(box, !page, close)
   useVisualViewport(box, true, (el, vv) => {
     const zoomed = Math.abs(vv.scale - 1) > 0.01
     const inset = zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
@@ -121,10 +186,10 @@ export function Sheet({ onClose, title, label, children, className, style, size,
         if (pop) clickThrough(e.clientX, e.clientY)
       }} />
       <div ref={box} tabIndex={-1} onKeyDown={trapTab} className={['sheet', size && SIZES[size], page && 'sheet-page', pop && 'pop', pop && popBare && 'pop-bare', className].filter(Boolean).join(' ')} style={popWidth ? { ...style, '--pop-w': popWidth } as CSSProperties : style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
+        {page && <button type="button" className="sheet-float-x" aria-label="Luk" onClick={onClose}><span><Close /></span></button>}
         <div className={footer ? 'sheet-scroll with-footer' : 'sheet-scroll'}>
-          <div className={title ? 'sheet-top' : 'sheet-top bare'}>
+          <div className={title ? 'sheet-top' : 'sheet-top bare'} {...dragProps}>
             <div className="sheet-grip" />
-            {page && <button type="button" className="icon-btn quiet sheet-back" aria-label="Tilbage" onClick={onClose}><Left /></button>}
             {title && <h2 id={titleId} className="sheet-title">{title}</h2>}
             {action && <div className="sheet-action">{action}</div>}
             {closeX && <button type="button" className="icon-btn sheet-x" aria-label="Luk" onClick={onClose}><Close /></button>}

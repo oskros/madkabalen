@@ -122,20 +122,30 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
   .sheet.sheet-full { width: min(40rem, calc(100vw - 48px)); max-width: none; height: min(92dvh, calc(var(--sheet-vvh, 100dvh) - 16px)); }
 }
 .sheet:focus { outline: none; }
-.sheet-back { display: none; }
+.sheet-float-x { display: none; }
 @media (max-width: 759.98px) {
+  .sheet:not(.sheet-page) .sheet-top { touch-action: none; }
   .sheet.sheet-page {
     top: var(--sheet-vvtop, 0px); bottom: auto; height: var(--sheet-vvh, 100dvh); max-height: none; max-width: none;
     border-radius: 0; animation: page-in 200ms cubic-bezier(.2, .8, .2, 1);
   }
-  .sheet-page .sheet-scroll { flex: 1 1 auto; }
-  .sheet-page .sheet-top {
-    top: -8px; min-height: 56px; gap: 4px; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px 4px;
-    margin-bottom: 12px; border-bottom: 1px solid var(--line);
-  }
-  .sheet-page .sheet-top.bare { justify-content: flex-start; }
+  .sheet-page .sheet-scroll { flex: 1 1 auto; padding-top: calc(env(safe-area-inset-top) + 8px); }
+  .sheet-page .sheet-top { position: static; padding-right: 72px; }
+  .sheet-page .sheet-top.bare:not(:has(.sheet-action)) { display: none; }
   .sheet-page .sheet-grip, .sheet-page .sheet-x { display: none; }
-  .sheet-page .sheet-back { display: grid; }
+  .sheet-float-x {
+    position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 24px; z-index: 4;
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer;
+  }
+  .sheet-float-x > span {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    background: var(--sheet-card); border: 1px solid var(--control-edge); box-shadow: var(--shadow-e2);
+  }
+  .sheet-float-x svg { width: 18px; height: 18px; }
+  .sheet-float-x:focus-visible { outline: none; }
+  .sheet-float-x:focus-visible > span { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .sheet-float-x:active > span { background: color-mix(in srgb, var(--ink) 10%, var(--sheet-card)); }
 }
 @keyframes page-in { from { transform: translateX(32px); opacity: 0; } }
 .recipe-skel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
