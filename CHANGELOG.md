@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Rettet
+- Knappen Tjek hvad I har på Lister dækker ikke længere teksten ved stor skrift.
+
 ## 0.22.0 - 2026-12-15
 
 Skriv jeres egne opskrifter, og find sjældne ingredienser, når I søger.
