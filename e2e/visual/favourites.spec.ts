@@ -77,28 +77,26 @@ test('the household hearts a dish on its sheet and clears the heart again', asyn
   expect(errors).toEqual([])
 })
 
-test('Favoritdage keeps the favourites in the plan and says when too few fit', async ({ page }, info) => {
+test('Favoritdage keeps the favourites in the plan and marks the summary when too few fit', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled } = await boot(page, { tweak: withFavourites, hash: '#madplan/p-uge51' }, false)
   await page.getByRole('button', { name: /^Konfigurér madplan/ }).first().click()
   const sheet = dialog(page)
   await expect(sheet.getByText('Favoritdage', { exact: true })).toBeVisible()
-  await sheet.getByRole('button', { name: 'Om favoritdage' }).click()
-  await expect(page.getByRole('note')).toHaveText('Så mange aftener vælges blandt jeres favoritter.')
+  await expect(sheet.getByRole('button', { name: 'Om favoritdage' })).toHaveCount(0)
   const row = sheet.locator('.fav-row')
   await row.scrollIntoViewIfNeeded()
-  await shot(page, 'favoritdage-info', dark)
-  await sheet.getByRole('button', { name: 'Om favoritdage' }).click()
+  await shot(page, 'favoritdage-block', dark)
 
   for (let i = 0; i < 3; i++) await sheet.getByRole('button', { name: 'Flere favoritdage' }).click()
   await expect(row.locator('output')).toHaveText('3')
   await shot(page, 'favoritdage-setting', dark, row)
-  await sheet.getByRole('button', { name: 'Opdatér forslag' }).click()
+  await sheet.getByRole('button', { name: 'Opdatér', exact: true }).click()
 
-  await expect(page.getByRole('status').filter({ hasText: 'favoritdage' })).toHaveText('2 af 3 favoritdage passer til kravene.')
+  await expect(page.getByRole('button', { name: /^Konfigurér madplan: 2 af 3 favoritdage \(for få favoritter passer\)/ })).toBeVisible()
+  await expect(page.locator('.plan-setting .summary-warn')).toHaveCount(1)
   await expect(page.locator('.dish', { hasText: 'Frikadeller' })).toHaveCount(1)
   await expect(page.locator('.dish', { hasText: 'Chili sin carne' })).toHaveCount(1)
-  await expect(page.getByRole('button', { name: /^Konfigurér madplan: 3 favoritdage/ })).toBeVisible()
   await settled()
   await expect(page.locator('.draft-actions .shuffle-all')).toBeEnabled()
   await shot(page, 'favoritdage-short', dark)

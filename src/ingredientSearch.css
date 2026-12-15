@@ -15,6 +15,11 @@
   border: 1px solid var(--selected); background: var(--selected); color: var(--on-selected);
 }
 .isearch-chips.exclude .isearch-chip { border-color: var(--exclude-bg); background: var(--exclude-bg); color: var(--exclude-ink); }
+.isearch-warn {
+  display: grid; place-items: center; flex: none; width: 24px; height: 24px; margin: 0 6px 0 -8px;
+  border-radius: 50%; background: var(--raised); color: var(--danger);
+}
+.isearch-warn svg { width: 15px; height: 15px; }
 .isearch-chip button {
   position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
   border: 0; border-radius: 50%; background: none; color: inherit;

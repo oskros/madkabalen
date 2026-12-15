@@ -176,7 +176,7 @@ export type NewPlan = {
   dates: string[]
   /** The same limit on every evening, set under Tid pr. aften. */
   maxMinutes?: 30 | 45 | 60 | null
-  sides?: 'Efter behov' | 'Hver dag'
+  sides?: 'Når retten mangler noget' | 'Til alle retter'
   vegDays?: number
   veganDays?: number
   pescDays?: number
@@ -232,7 +232,7 @@ export async function setDiet(scope: Locator, label: 'Vegetardage' | 'Veganske d
 }
 
 export async function includeIngredient(scope: Locator, query: string): Promise<string> {
-  const input = scope.getByRole('combobox', { name: 'Søg ingrediens til inkluderede ingredienser' })
+  const input = scope.getByRole('combobox', { name: 'Søg ingrediens, der skal med i ugen' })
   await input.fill(query)
   const option = scope.getByRole('button', { name: /^Tilføj / }).first()
   await expect(option).toBeVisible({ timeout: 15_000 })

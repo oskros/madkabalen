@@ -1,11 +1,10 @@
 import { useState } from 'react'
 import { capitalise, listText } from './text'
-import { Right, Sliders } from './icons'
+import { Right, Sliders, Warning } from './icons'
 import { dietDayKeys, forDiet, type FoodGroup } from './diet'
 import { DIET_DAY_WORDS } from '../supabase/functions/_shared/diet'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
-import { InfoTitle } from './InfoTitle'
 import { Sheet } from './Sheet'
 import { Segmented, Stepper } from './Controls'
 import './planSettings.css'
@@ -18,33 +17,49 @@ const DIET_FIELDS = Object.values(DIET_DAY_WORDS)
 
 const INCLUDE_MAX = 6
 
-export function settingsSummary(settings: PlanSettings): string {
+type SummaryPart = { text: string; warn?: string }
+
+/** `unmet`: included ingredients no dish uses; `favHave`: favourites the plan holds. */
+function summaryParts(settings: PlanSettings, unmet: string[] = [], favHave?: number): SummaryPart[] {
+  const fav = settings.favDays ?? 0
   return [
-    ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${(settings[f.key] === 1 ? f.day : f.days).toLowerCase()}`),
-    ...(settings.favDays ? [`${settings.favDays} ${settings.favDays === 1 ? 'favoritdag' : 'favoritdage'}`] : []),
-    ...(settings.include.length ? [`med ${listText(settings.include)}`] : []),
-    ...(settings.sides === 'always' ? ['altid tilbehør'] : []),
-  ].join(', ')
+    ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => ({ text: `${settings[f.key]} ${(settings[f.key] === 1 ? f.day : f.days).toLowerCase()}` })),
+    ...(!fav ? [] : favHave !== undefined && favHave < fav
+      ? [{ text: `${favHave} af ${fav} favoritdage`, warn: 'for få favoritter passer' }]
+      : [{ text: `${fav} ${fav === 1 ? 'favoritdag' : 'favoritdage'}` }]),
+    ...(settings.include.length ? [{ text: `med ${listText(settings.include)}`, warn: unmet.length ? `${listText(unmet)} passer ikke` : undefined }] : []),
+    ...(settings.sides === 'always' ? [{ text: 'altid tilbehør' }] : []),
+  ]
 }
 
-export function SettingsLine({ settings, dates, onOpen }: { settings: PlanSettings; dates: string[]; onOpen: () => void }) {
-  const chosen = settingsSummary(settings)
-  const label = chosen || 'Konfigurér madplan'
+export function settingsSummary(settings: PlanSettings): string {
+  return summaryParts(settings).map((p) => p.text).join(', ')
+}
+
+export function SettingsLine({ settings, dates, unmet, favHave, onOpen }: { settings: PlanSettings; dates: string[]; unmet?: string[]; favHave?: number; onOpen: () => void }) {
+  const parts = summaryParts(settings, unmet, favHave)
+  const chosen = parts.map((p) => (p.warn ? `${p.text} (${p.warn})` : p.text)).join(', ')
   const rules = limitsText(settings.limits ?? {}, dates)
   return (
     <div className="plan-settings">
       <button className="settings-summary plan-setting" onClick={onOpen} aria-label={`Konfigurér madplan${chosen ? `: ${chosen}` : ''}${rules ? `. ${capitalise(rules)}` : ''}`}>
         <span className="setting-badge"><Sliders /></span>
-        <span className="summary-text">{capitalise(label)}{rules && <span className="summary-rules">{capitalise(rules)}</span>}</span>
+        <span className="summary-text">
+          {parts.length ? parts.map((p, i) => (
+            <span key={i}>{i ? ', ' : ''}{i ? p.text : capitalise(p.text)}{p.warn && <span className="summary-warn" title={p.warn}><Warning /></span>}</span>
+          )) : 'Konfigurér madplan'}
+          {rules && <span className="summary-rules">{capitalise(rules)}</span>}
+        </span>
         <Right />
       </button>
     </div>
   )
 }
 
-export function SettingsSheet({ settings, dates, householdAvoid, householdGroups, onClose, onApply }: {
+export function SettingsSheet({ settings, dates, householdAvoid, householdGroups, unmet, onClose, onApply }: {
   settings: PlanSettings
   dates: string[]
+  unmet?: string[]
   householdAvoid: string[]
   householdGroups: FoodGroup[]
   onClose: () => void
@@ -54,59 +69,49 @@ export function SettingsSheet({ settings, dates, householdAvoid, householdGroups
   return (
     <Sheet onClose={onClose} title="Konfigurér madplan" closeX={false} footer={<>
       <button className="btn" onClick={onClose}>Annuller</button>
-      <button className="btn primary" onClick={() => onApply(s)}>Opdatér forslag</button>
+      <button className="btn primary" onClick={() => onApply(s)}>Opdatér</button>
     </>}>
-      <p className="hint">Kun retter der ikke passer, byttes.</p>
       {dates.length > 0 && <DayLimits dates={dates} limitOf={(d) => limitOn(s, d)} onChange={(d, l) => set({ ...s, limits: withLimit(s.limits ?? {}, d, l) })} />}
-      <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} />
+      <SettingsFields settings={s} onChange={set} householdAvoid={householdAvoid} householdGroups={householdGroups} unmet={unmet} />
     </Sheet>
   )
 }
 
 /** `settings.days` is the number of dinners, which caps the diet counts. */
-export function SettingsFields({ settings: s, onChange: set, householdAvoid, householdGroups }: {
-  settings: PlanSettings; onChange: (s: PlanSettings) => void; householdAvoid: string[]; householdGroups: FoodGroup[]
+export function SettingsFields({ settings: s, onChange: set, householdAvoid, householdGroups, unmet = [] }: {
+  settings: PlanSettings; onChange: (s: PlanSettings) => void; householdAvoid: string[]; householdGroups: FoodGroup[]; unmet?: string[]
 }) {
   const dietTotal = s.vegDays + s.veganDays + s.pescDays
   const counters = DIET_FIELDS.filter((f) => dietDayKeys(householdGroups).includes(f.key))
   return (
     <>
       <div className="field">
-        <div className="field-label">
-          <InfoTitle id="sides" title="Tilbehør" info="Efter behov: når retten mangler fx kartofler eller grønt. Hver dag: til alle retter." />
-        </div>
+        <span className="field-label">Tilbehør</span>
         <Segmented<'needed' | 'always'> label="Tilbehør" value={s.sides ?? 'needed'} onChange={(v) => set({ ...s, sides: v })}
-          options={[{ value: 'needed', label: 'Efter behov' }, { value: 'always', label: 'Hver dag' }]} />
+          options={[{ value: 'needed', label: 'Når retten mangler noget' }, { value: 'always', label: 'Til alle retter' }]} />
       </div>
 
-      {counters.length > 0 && (
-        <div className="field">
-          <span className="field-label">Kost · minimum</span>
-          <div className="diet-rows">
-            {counters.map((f) => (
-              <div className="diet-row" key={f.key}>
-                <span>{f.days}</span>
-                <Stepper
-                  small
-                  value={s[f.key]}
-                  min={0}
-                  max={s[f.key] + s.days - dietTotal}
-                  onChange={(n) => set({ ...s, [f.key]: n })}
-                  less={`Færre ${f.days.toLowerCase()}`}
-                  more={`Flere ${f.days.toLowerCase()}`}
-                  label={f.days}
-                  zero="intet krav"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
       <div className="field">
+        <span className="field-label">Minimum</span>
         <div className="diet-rows">
+          {counters.map((f) => (
+            <div className="diet-row" key={f.key}>
+              <span>{f.days}</span>
+              <Stepper
+                small
+                value={s[f.key]}
+                min={0}
+                max={s[f.key] + s.days - dietTotal}
+                onChange={(n) => set({ ...s, [f.key]: n })}
+                less={`Færre ${f.days.toLowerCase()}`}
+                more={`Flere ${f.days.toLowerCase()}`}
+                label={f.days}
+                zero="intet krav"
+              />
+            </div>
+          ))}
           <div className="diet-row fav-row">
-            <InfoTitle id="fav-days" title="Favoritdage" info="Så mange aftener vælges blandt jeres favoritter." />
+            <span>Favoritdage</span>
             <Stepper
               small
               value={s.favDays ?? 0}
@@ -123,16 +128,17 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
       </div>
 
       <div className="field">
-        <span className="field-label">Inkluderede ingredienser</span>
+        <span className="field-label">Skal med i ugen</span>
         <IngredientSearch
-          label="Inkluderede ingredienser"
+          label="Skal med i ugen"
+          searchLabel="Søg ingrediens, der skal med i ugen"
           selected={s.include}
           onToggle={(v) => set({ ...s, include: toggled(s.include, v, INCLUDE_MAX) })}
           taken={householdAvoid}
           max={INCLUDE_MAX}
+          warn={(v) => (unmet.includes(v) ? `${v} passer ikke` : null)}
           fitKeyboard
         />
-        <p className="hint">Hver vare bruges i mindst én ret.</p>
       </div>
     </>
   )

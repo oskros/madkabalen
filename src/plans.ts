@@ -138,3 +138,12 @@ export function stripRange(plans: Plan[], today: string, extra: number, eaten = 
   const shown = Math.min(max, daysBetween(today, start) + 7 * STRIP_WEEKS + extra)
   return { start, shown, max }
 }
+
+/** Days whose main, side or staple differ, as the swap toast counts them. */
+export function changedDays(before: Dinner[], after: Dinner[]): number[] {
+  const was = new Map(before.map((s) => [s.day, s]))
+  return after.filter((s) => {
+    const b = was.get(s.day)
+    return !b || b.main?.id !== s.main?.id || b.side?.id !== s.side?.id || b.staple?.id !== s.staple?.id
+  }).map((s) => s.day)
+}
