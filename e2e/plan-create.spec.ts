@@ -289,7 +289,7 @@ test('B11 B12 B14 new suggestions, ready, edit again and delete', async ({ page,
   await shot('madplanen er klar')
 
   await tab(page, 'Lister').click()
-  const news = page.getByRole('status').filter({ hasText: /\d+ nye? varer? fra madplanen/ })
+  const news = page.getByRole('status').filter({ hasText: /\d+ varer? fra madplanen/ })
   await expect(news).toBeVisible({ timeout: 20_000 })
   const count = async () => Number((await news.textContent())!.match(/\d+/)![0])
   let pending = await count()
@@ -334,7 +334,7 @@ test('B13 Redigér madplanen takes the plan\'s new items back off the list', asy
   await page.getByRole('button', { name: 'Gem madplanen' }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
   await tab(page, 'Lister').click()
-  const news = page.getByRole('status').filter({ hasText: /\d+ nye? varer? fra madplanen/ })
+  const news = page.getByRole('status').filter({ hasText: /\d+ varer? fra madplanen/ })
   await expect(news).toBeVisible({ timeout: 20_000 })
   let pending = await news.textContent()
   for (let i = 0; i < 10; i++) {
