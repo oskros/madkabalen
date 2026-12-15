@@ -102,14 +102,15 @@ export function Sheet({ onClose, title, label, children, className, style, size,
 }
 
 /** Asks before something is deleted or left for good: the question as title, what it costs, Annuller and the red action. */
-export function ConfirmSheet({ title, label, action, disabled, form, onConfirm, onClose, children }: {
-  title: string; label?: string; action: ReactNode; disabled?: boolean; form?: string; onConfirm?: () => void; onClose: () => void; children?: ReactNode
+/** `safe` is for a confirmed step that loses nothing, so its button is the plain primary. */
+export function ConfirmSheet({ title, label, action, disabled, form, onConfirm, onClose, children, safe = false }: {
+  title: string; label?: string; action: ReactNode; disabled?: boolean; form?: string; onConfirm?: () => void; onClose: () => void; children?: ReactNode; safe?: boolean
 }) {
   return createPortal(
     <Sheet onClose={onClose} title={title} label={label} size="s" closeX={false} className="confirm-sheet"
       footer={<>
         <button type="button" className="btn" onClick={onClose}>Annuller</button>
-        <button type={form ? 'submit' : 'button'} form={form} className="btn danger-fill" disabled={disabled} onClick={onConfirm}>{action}</button>
+        <button type={form ? 'submit' : 'button'} form={form} className={`btn ${safe ? 'primary' : 'danger-fill'}`} disabled={disabled} onClick={onConfirm}>{action}</button>
       </>}>
       {children}
     </Sheet>,

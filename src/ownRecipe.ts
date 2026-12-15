@@ -1,3 +1,4 @@
+import type { Recipe } from './types'
 import { parseNumber } from './grocery'
 import { readJson } from './listSync'
 
@@ -70,6 +71,9 @@ export type OwnRecipe = {
   instructions: string[]
   updated_at: string
   change_request: 'edit' | 'delete' | null
+  main_protein: Recipe['main_protein']
+  /** Set on the draft copy a family edits to replace a locked recipe. */
+  replaces_id: string | null
 }
 
 export type FormRequest = { id: string; name: string; status: RequestStatus }

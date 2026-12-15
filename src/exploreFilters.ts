@@ -1,3 +1,4 @@
+import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
 import type { BrowseQuery, Household } from './api'
 import { capitalise } from './text'
 import { QUERY_MAX } from './limits'
@@ -51,7 +52,7 @@ export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
     ...(f.diet ? [{ key: 'diet' as const, label: DIET_LABEL[f.diet] }] : []),
     ...(f.protein ? [{ key: 'protein' as const, label: PROTEIN_LABEL[f.protein] }] : []),
     ...(f.dish ? [{ key: 'dish' as const, label: capitalise(f.dish) }] : []),
-    ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),
+    ...(f.source ? [{ key: 'source' as const, label: f.source === OWN_SOURCE ? 'Egne opskrifter' : f.source }] : []),
     ...(f.maxMinutes ? [{ key: 'time' as const, label: `Højst ${f.maxMinutes} min` }] : []),
     ...(f.season ? [{ key: 'season' as const, label: 'I sæson' }] : []),
     ...(f.favourites ? [{ key: 'favourites' as const, label: 'Favoritter' }] : []),

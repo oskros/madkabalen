@@ -779,7 +779,7 @@ export async function ingredientPick(query: string, limit = 8): Promise<string[]
 
 export type IngredientRequest = { id: string; name: string; family: string; recipe: string | null; requested_at: string; status: 'open' | 'resolved' | 'declined'; ingredient: string | null }
 export type ChangeRequest = { id: string; recipe_id: string; recipe: string; family: string; kind: 'edit' | 'delete'; requested_at: string; status: 'open' | 'done' | 'declined' }
-export type ReviewQueueRow = { recipe_id: string; recipe: string; family: string; lines: number; requested_at: string }
+export type ReviewQueueRow = { recipe_id: string; recipe: string; family: string; lines: number; requested_at: string; replaces: string | null }
 
 export async function ingredientRequests(): Promise<IngredientRequest[]> {
   return check(await supabase.rpc('admin_ingredient_requests')) as IngredientRequest[]

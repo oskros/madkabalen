@@ -23,7 +23,7 @@ describe('noticeReminders', () => {
     expect(out.map((r) => [r.title, r.body, r.url])).toEqual([
       ['tahin er tilføjet', 'Dal', '#opskrifter/u-1'],
       ['ting blev ikke tilføjet', undefined, '#opskrifter'],
-      ['Dal kan rettes', undefined, '#opskrifter/u-1'],
+      ['Dal kan redigeres', undefined, '#opskrifter/u-1'],
       ['Dal er slettet', undefined, '#opskrifter'],
       ['Dal er uændret', undefined, '#opskrifter/u-1'],
     ])
