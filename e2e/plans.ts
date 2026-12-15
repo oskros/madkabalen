@@ -103,6 +103,7 @@ export type Card = {
   dietDay: string | null
   dietNote: string | null
   side: string | null
+  staple: string | null
   sideMinutes: number | null
   tonight: boolean
   prep: string | null
@@ -146,6 +147,7 @@ export async function readCards(page: Page): Promise<Card[]> {
       dietDay: text('.diet-day'),
       dietNote: text('.diet-note'),
       side: sideName ? (sideName.textContent ?? '').replace(/^Tilbehør/, '').trim() : null,
+      staple: text('button.staple-line')?.replace(/^\+\s*/, '') ?? null,
       sideMinutes: mins('.side-row .dish-meta .time'),
       tonight: el.classList.contains('tonight'),
       prep: el.querySelector('.prep-chip')?.getAttribute('aria-label') ?? null,

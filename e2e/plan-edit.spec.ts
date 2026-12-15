@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { sideSuits } from '../supabase/functions/_shared/pairing'
 import { settingsSection } from './recipeFlow'
-import { addDays, cardOn, removeSides, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
+import { addDays, type Card, cardOn, removeSides, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
@@ -218,6 +218,7 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await createPlan(page, { dates, sides: 'Til alle retter', vegDays: 3 })
   const sides = () => [...seen.values()].filter((r) => r.pairing?.role === 'side' && r.is_vegetarian)
   const takesSide = (name: string) => sides().some((s) => sideSuits(seen.get(name) ?? {}, s))
+  const soupWithBread = (c: Card) => Boolean(seen.get(c.dish!)?.pairing?.soup && c.staple)
   let cards = await readCards(page)
   observe('veg plan with sides every day', observedRows(cards, seen))
   for (const c of cards) {
@@ -225,13 +226,17 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
       expect(c.side, `${c.dish} takes no side by the pairing rules`).toBeNull()
       continue
     }
+    if (soupWithBread(c)) {
+      expect(c.side, `${c.dish} is a soup served with ${c.staple}, so it takes no side recipe`).toBeNull()
+      continue
+    }
     expect(c.side, `${c.dish} has a side`).toBeTruthy()
     expect(seen.get(c.side!)?.is_vegetarian, `side ${c.side} to a vegetarian main is vegetarian`).toBe(true)
   }
   await shot('tilbehoer hver dag')
 
-  for (let tries = 0; tries < 5 && !takesSide(cards[0].dish!); tries++) {
-    observe('main no side goes with', [{ main: cards[0].dish, pairing: seen.get(cards[0].dish!)?.pairing }])
+  for (let tries = 0; tries < 5 && (!takesSide(cards[0].dish!) || soupWithBread(cards[0])); tries++) {
+    observe('main without a side recipe', [{ main: cards[0].dish, staple: cards[0].staple, pairing: seen.get(cards[0].dish!)?.pairing }])
     const before = cards[0].dish
     await cardOn(page, today).getByRole('button', { name: `Byt ${shortDate(today)}`, exact: true }).click()
     await settled(page)
@@ -302,11 +307,13 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
     await settled(page)
     await expect.poll(() => dishName(page, today)).not.toBe(drawn)
     drawn = await dishName(page, today)
-    if (takesSide(drawn)) break
-    observe('new main no side goes with', [{ main: drawn, pairing: seen.get(drawn)?.pairing }])
+    const card = (await readCards(page))[0]
+    if (takesSide(drawn) && !soupWithBread(card)) break
+    observe('new main without a side recipe', [{ main: drawn, staple: card.staple, pairing: seen.get(drawn)?.pairing }])
   }
   const after = (await readCards(page))[0]
   expect(takesSide(after.dish!), `${after.dish} is a main some vegetarian side goes with`).toBe(true)
+  expect(soupWithBread(after), `${after.dish} is a soup served with ${after.staple}`).toBe(false)
   expect(after.side, `${after.dish} gets a side picked for it`).toBeTruthy()
   expect(seen.get(after.side!)?.is_vegetarian, `side ${after.side} to the new main is vegetarian`).toBe(true)
   await shot('ny ret med nyt tilbehoer')
