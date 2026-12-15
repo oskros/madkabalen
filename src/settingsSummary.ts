@@ -1,5 +1,6 @@
 import type { PushState } from './push'
-import { presetOf, presets, type FoodGroup } from './diet'
+import { FOOD_GROUPS, presetOf, presets, type FoodGroup } from './diet'
+import { umbrellaLabel } from './allergies'
 import { count, listText } from './text'
 import { daysBetween, weekdayName } from './dates'
 import type { SettingsSection } from './route'
@@ -16,6 +17,14 @@ export function madplanSummary(groups: readonly FoodGroup[], allergies: readonly
   return [diet, allergies.length ? count(allergies.length, 'allergi', 'allergier') : null, `kl. ${dinnerTime.slice(0, 5).replace(':', '.')}`]
     .filter(Boolean)
     .join(' · ')
+}
+
+/** What Spiser ikke holds: the preset's name when one fits, else the groups, then the ingredients. */
+export function eatsNotText(groups: readonly FoodGroup[], avoid: readonly string[]): string {
+  const preset = presetOf(groups)
+  const diet = preset === 'all' ? [] : preset ? [presets.find((p) => p.value === preset)!.label] : FOOD_GROUPS.filter((g) => groups.includes(g.value)).map((g) => g.label)
+  const parts = [...diet, ...avoid.map(umbrellaLabel)]
+  return parts.length ? parts.map((p, i) => (i ? p.toLowerCase() : p)).join(', ') : 'Intet'
 }
 
 const dayShort = (date: string) => `${weekdayName(date)}.`

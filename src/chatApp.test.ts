@@ -31,7 +31,7 @@ describe('settingsPatch', () => {
     expect(r.patch).toEqual({ dinner_time: '18:30', avoid: ['koriander', 'oliven'] })
     expect(r.changes).toEqual([
       { kind: 'setting', field: 'dinner_time', label: 'Vi spiser kl.', from: '18:00', to: '18:30' },
-      { kind: 'setting', field: 'avoid', label: 'Ekskluderede ingredienser', from: ['svampe'], to: ['koriander', 'oliven'] },
+      { kind: 'setting', field: 'avoid', label: 'Spiser ikke (ingredienser)', from: ['svampe'], to: ['koriander', 'oliven'] },
     ])
   })
   it('refuses odd times, bad counts and unknown ingredients', () => {

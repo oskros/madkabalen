@@ -100,7 +100,7 @@ test('an admin manages the allowlist and reads the counts', async ({ page, openA
 
   await page.getByRole('button', { name: 'Fjern bo@example.test' }).click()
   const confirm = page.getByRole('dialog', { name: 'Fjern bo@example.test?' })
-  await expect(confirm).toContainText('Konti, der findes, virker stadig.')
+  await expect(confirm).toContainText('Kun nye tilmeldinger stoppes.')
   await shot('fjern bekræft')
   await confirm.getByRole('button', { name: 'Annuller' }).click()
   await expect(confirm).toBeHidden()

@@ -3,12 +3,12 @@ import * as api from './api'
 import type { Household } from './api'
 import { userMessage } from './errors'
 import { NAME_MAX } from './limits'
-import { Allergies, AvoidIngredients, DietSettings, DinnerTime } from './SettingsPage'
+import { Allergies, DietSettings, DinnerTime } from './SettingsPage'
 import { enableSetupReminders, firstStep, saveFamilyName, setupSteps, SETUP_MUTED, SETUP_REMINDERS, type SetupRole, type SetupStep } from './onboarding'
 import { enablePush, pushConfigured, pushState, saveMutedReminders, type PushState } from './push'
 import { PUSH_NOTES, REMINDER_ROWS, unblockHint } from './Reminders'
-import { presetOf, presets, FOOD_GROUPS } from './diet'
-import { ALLERGIES, umbrellaLabel } from './allergies'
+import { eatsNotText } from './settingsSummary'
+import { ALLERGIES } from './allergies'
 import { Bag, Bell, Check, Clock, House, Left, Leaf, Info, Right, Plate } from './icons'
 import { StoreChainPicker } from './StoreChainPicker'
 import { useStoreChains } from './storeChains'
@@ -18,7 +18,7 @@ type Look = { title: string; icon: ComponentType; accent: string }
 
 const LOOKS: Record<SetupStep, Look> = {
   navn: { title: 'Familiens navn', icon: House, accent: 'saffron' },
-  kost: { title: 'Kost', icon: Leaf, accent: 'kale' },
+  kost: { title: 'Spiser ikke', icon: Leaf, accent: 'kale' },
   allergier: { title: 'Allergier', icon: Info, accent: 'beet' },
   middagstid: { title: 'Middagstid', icon: Clock, accent: 'saffron' },
   butik: { title: 'Hvor handler I?', icon: Bag, accent: 'kale' },
@@ -79,13 +79,8 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
 
         {step === 'paamindelser' ? <PushAsk onDone={onDone} back={back} /> : <div className={`setup-body${back ? ' from-back' : ''}`} key={step}>
           {step === 'navn' && <NameStep household={household} onCreate={onCreate} onChange={onChange} onNext={next} onBusy={setNaming} />}
-          {household && step === 'kost' && <DietSettings household={household} onChange={onChange} head={false} />}
-          {household && step === 'allergier' && (
-            <>
-              <Allergies household={household} onChange={onChange} />
-              <AvoidIngredients household={household} onChange={onChange} />
-            </>
-          )}
+          {household && step === 'kost' && <DietSettings household={household} onChange={onChange} />}
+          {household && step === 'allergier' && <Allergies household={household} onChange={onChange} />}
           {household && step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} maxTime={false} />}
           {household && step === 'butik' && <ChainStep household={household} onChange={onChange} />}
           {household && step === 'oversigt' && <Summary household={household} />}
@@ -213,16 +208,12 @@ function SummaryRow({ label, children }: { label: string; children: ReactNode })
 }
 
 function Summary({ household }: { household: Household }) {
-  const preset = presetOf(household.avoid_groups)
-  const skipped = FOOD_GROUPS.filter((g) => household.avoid_groups.includes(g.value)).map((g) => g.label)
-  const diet = preset ? presets.find((p) => p.value === preset)?.label : `Spiser ikke ${skipped.join(', ').toLowerCase()}`
   const allergies = ALLERGIES.filter((a) => household.allergies.includes(a.value)).map((a) => a.label)
   return (
     <>
       <div className="group setup-facts">
-        <SummaryRow label="Kost">{diet}</SummaryRow>
+        <SummaryRow label="Spiser ikke">{eatsNotText(household.avoid_groups, household.avoid)}</SummaryRow>
         <SummaryRow label="Allergier">{allergies.length ? allergies.join(', ') : 'Ingen'}</SummaryRow>
-        <SummaryRow label="Ekskluderet">{household.avoid.length ? household.avoid.map(umbrellaLabel).join(', ') : 'Intet'}</SummaryRow>
         <SummaryRow label="Vi spiser kl.">{clock(household.dinner_time)}</SummaryRow>
       </div>
       <p className="group-note">Kan ændres under Indstillinger.</p>

@@ -350,7 +350,7 @@ test('a spent budget gives Sous the rest of the day off', async ({ page, openApp
   await page.route('**/rest/v1/rpc/my_llm_budget', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([{ spent_micro_usd: 200000, budget_micro_usd: 200000 }]) }))
   await openApp()
   await openSous(page)
-  await expect(sous(page).getByText('Sous har fri resten af dagen. Prøv igen i morgen.')).toBeVisible()
+  await expect(sous(page).getByText('Sous har fri resten af dagen.')).toBeVisible()
   await expect(field(page)).toBeDisabled()
   await expect(field(page)).toHaveAttribute('placeholder', 'Prøv igen i morgen')
   await shot('budget spent')

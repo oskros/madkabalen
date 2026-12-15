@@ -13,7 +13,7 @@ import { useKeyboardFit } from './useKeyboardFit'
 
 const LEAVE_MS = 160
 
-export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false, warn }: {
+export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false, warn, chips = true, autoFocus = false, onClose }: {
   label: string
   searchLabel?: string
   selected: string[]
@@ -24,8 +24,10 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   fitKeyboard?: boolean
   exclude?: boolean
   dense?: boolean
-  /** The accessible name of a warning shown on a chip, or null for none. */
   warn?: (value: string) => string | null
+  chips?: boolean
+  autoFocus?: boolean
+  onClose?: () => void
 }) {
   const nameOf = umbrellas ? umbrellaLabel : capitalise
   const [text, setTyped] = useState('')
@@ -73,6 +75,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   const close = () => {
     setOpen(false)
     setText('')
+    onClose?.()
   }
 
   useEffect(() => {
@@ -81,7 +84,8 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
     const down = () => { pointer = true }
     const click = (e: MouseEvent) => {
       pointer = false
-      if (!root.current?.contains(e.target as Node)) close()
+      const target = e.target as Node
+      if (target.isConnected && !root.current?.contains(target)) close()
     }
     const focus = (e: FocusEvent) => !pointer && !root.current?.contains(e.target as Node) && close()
     document.addEventListener('pointerdown', down, true)
@@ -137,7 +141,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
 
   return (
     <div className={`isearch${dense ? ' dense' : ''}`} ref={root}>
-      {selected.length > 0 && (
+      {chips && selected.length > 0 && (
         <div className={`isearch-chips${exclude ? ' exclude' : ''}`} role="list" aria-label={label} style={{ '--leave': `${LEAVE_MS}ms` } as CSSProperties}>
           {selected.map((v) => (
             <span key={v} role="listitem" className={`isearch-chip${fresh.has(v) ? ' fresh' : ''}${leaving.has(v) ? ' leaving' : ''}`}>
@@ -173,6 +177,7 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
             autoComplete="off"
             autoCapitalize="none"
             enterKeyHint="done"
+            autoFocus={autoFocus}
           />
           {text && <button type="button" className="icon-btn quiet small" aria-label="Ryd" {...hold} onClick={() => setText('')}><Close /></button>}
         </div>

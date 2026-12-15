@@ -10,7 +10,7 @@ Columns:
 - **Risks**: known or likely data-mapping problems. B-numbers refer to the probes in `probes/BASELINE.md`.
 - **e2e**: **yes**, **partly** (what is left out) or **no** (why).
 
-Test household facts the specs can rely on after each wipe: name `E2E`, 2 adults, no children, no diet, allergies or excluded ingredients, dinner at 18:00, `Fisk fra frost` off, Sous on, no plans, no lists (the default `Indkøb` list is created on first load by `ensure_default_list`), no reviews.
+Test household facts the specs can rely on after each wipe: name `E2E`, 2 adults, no children, no diet, allergies or excluded ingredients, dinner at 18:00, `Køb fisk på frost` off, Sous on, no plans, no lists (the default `Indkøb` list is created on first load by `ensure_default_list`), no reviews.
 
 Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at all.
 
@@ -47,9 +47,9 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | A9 | Hvem spiser med | Indstillinger, "Voksne" stepper, "+ Tilføj barn", age select, "×" | Portions update (child portion by age); shopping amounts follow | `households.adults, child_ages, servings` (generated) | Serving variants in recipes (G3) and grocery amounts depend on `servings` | yes |
 | A10 | Medlemmer | Indstillinger, Familie | Both members listed, "dig" on self; display name from `full_name` | `household_people` | | yes |
 | A11 | Invitationskode | Indstillinger, Familie | Code and "Gælder til <date>"; "Udløbet. Lav en ny." when expired | `households.invite_code, invite_expires_at` | | yes |
-| A12 | Del link, Ny kode | "Del link", "Ny kode" | Share sheet or clipboard; "Den gamle kode virker ikke mere." and old code refused | `new_invite_code` | | partly: share sheet cannot be checked; clipboard can with permission |
-| A13 | Fjern member, Forlad familien | Creator: "Fjern" by a member; anyone: "Forlad familien", type the family name | Removing rotates the code; leaving as last member deletes the family | `remove_member`, `leave_household`, triggers `household_after_member_left`, `private_lists_follow_member` | Private lists follow the member; plan items on them lose their plan link | yes, as e2e-2 only, never "last member" (would delete the household; wipe recreates it but its id must match) |
-| A14 | Log ud | Indstillinger, Appen, "Log ud" | Signs out; with unsent list changes asks "Ikke synkroniserede ændringer går tabt. Log ud?"; local data cleared | `forgetLists` keys | A new localStorage key not added to `forgetLists` survives sign-out | no in the main run: it revokes the stored session; run last or in its own context with a fresh sign-in |
+| A12 | Del link, Ny kode | "Del link", "Ny kode" | Share sheet or clipboard; "Den gamle kode er erstattet." and old code refused | `new_invite_code` | | partly: share sheet cannot be checked; clipboard can with permission |
+| A13 | Fjern member, Forlad familien | Creator: "Fjern" by a member; anyone: "Forlad familien"; the last member sees "Slet familien?" and types the family name | Removing rotates the code; leaving as last member deletes the family | `remove_member`, `leave_household`, triggers `household_after_member_left`, `private_lists_follow_member` | Private lists follow the member; plan items on them lose their plan link | yes, as e2e-2 only, never "last member" (would delete the household; wipe recreates it but its id must match) |
+| A14 | Log ud | Indstillinger, Appen, "Log ud" | Signs out; with unsent list changes asks "Log ud?" with "Ikke-gemte ændringer går tabt."; local data cleared | `forgetLists` keys | A new localStorage key not added to `forgetLists` survives sign-out | no in the main run: it revokes the stored session; run last or in its own context with a fresh sign-in |
 
 ## B. Plan generation and settings
 
@@ -132,8 +132,8 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | E17 | Offline and status | Go offline (`context.setOffline`) and edit | Header says "Offline, N ændringer venter"; back online it sends and the line goes away; tap to retry | `listSync.ts`, `syncStatus.ts` | | yes |
 | E18 | Pull to refresh | Phone, pull the list down | "Opdateret" or "Kunne ikke opdatere" | `usePull` | | partly: touch drag gestures are synthetic in Playwright |
 | E19 | Fresh after reconnect | Background, reconnect | Missed changes fetched | realtime | | partly: hard to force a socket drop; use offline then online |
-| E20 | Butikkens rækkefølge | Indstillinger, Lister: drag handle or "Flyt <zone> op/ned", "Nulstil" | Sections on every list and the Opskrift cards follow the household order; Andet stays last and cannot move | `households.store_order` (zone id to rank) | Unknown or missing zone ids fall back to the default order | yes |
-| E21 | Butikskæde | Indstillinger, Lister, above Butikkens rækkefølge; setup step "Hvor handler I?" after Middagstid | Picking a chain from the Butikskæde dropdown sets the store order to its template; "Ved ikke" (setup) or "Ingen" (Indstillinger) stores none and the standard order; replacing an order the family rearranged asks first; Nulstil goes back to the chain's order; the Lister summary says "Netto" or "Netto, tilpasset" | `store_chains`, `households.store_chain` | Indstillinger shows the no-chain choice as "Ingen", setup as "Ved ikke" | yes |
+| E20 | Rækkefølge i butikken | Indstillinger, Lister: drag handle or "Flyt <zone> op/ned", "Nulstil" | Sections on every list and the Opskrift cards follow the household order; Andet stays last ("Altid sidst") and cannot move | `households.store_order` (zone id to rank) | Unknown or missing zone ids fall back to the default order | yes |
+| E21 | Butikskæde | Indstillinger, Lister, the first row "Kæde" of Rækkefølge i butikken; setup step "Hvor handler I?" after Middagstid | Picking a chain from the dropdown ("Kæde" in Indstillinger, "Butikskæde" in setup) sets the store order to its template; "Ved ikke" (setup) or "Ingen" (Indstillinger) stores none and the standard order; replacing an order the family rearranged asks first; Nulstil goes back to the chain's order; the Lister summary says "Netto" or "Netto, tilpasset" | `store_chains`, `households.store_chain` | Indstillinger shows the no-chain choice as "Ingen", setup as "Ved ikke" | yes |
 
 ## F. Recipes, explore, shelves, filters, search
 
@@ -194,7 +194,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 | I7 | Settings changes | Indstillinger, "Vi spiser kl. 18.30" | Setting changes, card with "Fortryd"; time only 16:00 to 22:00 | `update_settings` | Removing an allergy, diet rule or excluded ingredient only when the message names it | yes |
 | I8 | Help | "Hvordan inviterer jeg?" | Answer from the built-in help | `HELP` | | yes |
 | I9 | One answer at a time | Send twice quickly | Second waits or is refused | `begin_llm_request` -4 | | yes |
-| I10 | Budget spent | Spend the budget | "Sous har fri resten af dagen. Prøv igen i morgen." and the field says "Prøv igen i morgen" | `my_llm_budget` | | partly: reaching the cap costs money; mock the edge function response instead |
+| I10 | Budget spent | Spend the budget | "Sous har fri resten af dagen." and the field says "Prøv igen i morgen" | `my_llm_budget` | | partly: reaching the cap costs money; mock the edge function response instead |
 | I11 | Errors | Network failure | "Sous svarede ikke. Prøv igen."; partial answers keep their undo | `api.chat` | | partly: mock with `page.route` |
 | I12 | Chat off | Indstillinger, "Chat med Sous" off | Button gone on every tab, for this person only | `person_prefs.chat_off` | | yes |
 | I13 | Deleted plan in history | Delete a plan Sous changed | Old cards say "Madplan slettet" | `chat_messages.plan_id` | | yes |
@@ -226,15 +226,15 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
 | L1 | Section nav | Indstillinger, Familie, Madplan, Lister, Påmindelser, Appen | Scrolls to the section | | | yes |
-| L2 | Kost | Madplan, "Kost": Alt, Pescetar, Vegetar, Vegansk; "Spiser ikke": 8 groups | Preset fills Spiser ikke; one group can be added back (vegansk med honning) | `households.avoid_groups`, `diet_allows` | B11b | yes; data review checks plans and Opskrifter afterwards |
-| L3 | Allergier | 14 chips | Plans, shelves, Opskrifter and Sous never show dishes with them | `households.allergies`, `recipe_browse.allergens` | Allergens come from ingredient mapping; unresolved lines hide allergens | yes |
-| L4 | Ekskluderede ingredienser | Search, "(alle slags)" umbrellas | Same as allergies for single ingredients | `households.avoid`, `avoid_hits` | | yes |
+| L2 | Spiser ikke: kost | Madplan, "Spiser ikke": presets Alt, Pescetar, Vegetar, Vegansk, then 8 food-group pills | Preset fills the group pills; one group can be added back (vegansk med honning) | `households.avoid_groups`, `diet_allows` | B11b | yes; data review checks plans and Opskrifter afterwards |
+| L3 | Allergier | 14 chips; note "Tjek altid varedeklarationen." | Plans, shelves, Opskrifter and Sous never show dishes with them | `households.allergies`, `recipe_browse.allergens` | Allergens come from ingredient mapping; unresolved lines hide allergens | yes |
+| L4 | Spiser ikke: ingredienser | After the group pills: each excluded ingredient as a pill, then "+ Ingrediens", which opens the search with "(alle slags)" umbrellas; tapping an ingredient pill removes it | Same as allergies for single ingredients | `households.avoid`, `avoid_hits` | | yes |
 | L5 | Vi spiser kl. | Select | Saved; tonight's card greys two hours later; reminder times follow | `households.dinner_time` | | yes |
-| L6 | Fisk fra frost | Switch | Fish as frozen on the list, thaw reminder | `households.frozen_fish` | | yes |
-| L7 | Opskriftskilder | Per site: Aldrig, Mindre, Normal, Mere | Aldrig removes the site from suggestions, Mindre 0.4x, Mere 2x | `households.source_weights` | | yes for Aldrig; weights are statistical |
+| L6 | Køb fisk på frost | Switch, sub-label "Laks, torsk, sej, rejer" | Fish as frozen on the list, thaw reminder | `households.frozen_fish` | | yes |
+| L7 | Opskriftskilder | Per site: Aldrig, Mindre, Normal, Mere | Aldrig removes the site from suggestions, Mindre 0.4x, Mere 2x; each site shows its share live, "ca. 38 % af forslagene" or "ingen forslag", from `sourceShares` | `households.source_weights` | | yes for Aldrig; weights are statistical |
 | L8 | Skjulte retter | After G10 | Hidden dishes listed with "Vis igen" | `household_hidden_recipes` | | yes |
 | L9 | Chat med Sous | Appen | See I12 | `person_prefs` | | yes |
-| L10 | Info boxes | Info icons | Open on tap (phone) or hover (desktop), cream coloured | `InfoTitle.tsx` | | yes |
+| L10 | Info boxes | Info icons (in Madplan only Maks tid) | Open on tap (phone) or hover (desktop), cream coloured | `InfoTitle.tsx` | | yes |
 | L11 | Save errors | Any setting while offline | Error message, value goes back | `SaveError` | | yes (offline) |
 | L12 | Sådan virker Madkabalen | Appen | `madmatik.html` in a full-screen view inside the app; back, Tilbage or Escape return to Appen | `Explainer.tsx`, CSP `frame-src` | In-page links in the frame must not add history entries | yes |
 
