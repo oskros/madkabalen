@@ -53,6 +53,7 @@ for (const width of WIDTHS) {
         await boot(page, { tweak: writable, hash }, false)
         const notice = page.getByRole('status').filter({ hasText: /fra madplanen/ })
         await expect(notice).toBeVisible({ timeout: 15_000 })
+        if (where === 'Lister') await expect(page.locator('.list-card', { hasText: 'Indkøb' })).not.toContainText('fra madplanen')
         for (const scale of FONT_SCALES) {
           await page.evaluate((s) => { document.documentElement.style.fontSize = `${s * 100}%` }, scale)
           const box = await layout(notice)

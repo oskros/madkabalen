@@ -5,7 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Rettet
-- Knappen Tjek hvad I har på Lister dækker ikke længere teksten ved stor skrift.
+- Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
 
 ## 0.22.0 - 2026-12-15
 

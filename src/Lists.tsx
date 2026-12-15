@@ -237,7 +237,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           {pendingNotice}
           <ul className="ov-cards list-cards">
             {[...lists].sort((a, b) => Number(b.is_default) - Number(a.is_default)).map((l) => {
-              const s = listSummary(items, l, undefined, storeOrder)
+              const s = listSummary(items, l, undefined, storeOrder, !(l.is_default && pendingNotice))
               const notes = [...(l.is_default ? [s.span ? `Madplanens liste til ${rangeLabel(s.span[0], s.span[1])}` : 'Madplanens liste'] : []), ...s.notes]
               return (
                 <li key={l.id} className={`ov-card list-card tone-${KIND_TONES[listKind(l)]}${l.is_default ? ' lead' : ''}`}>
