@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, pinFirst, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toQuery, toggleIngredient, toggleKid, toggleKidMaybe, withoutFilter, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, pinFirst, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilter, shelfFilters, toQuery, toggleIngredient, toggleKid, toggleKidMaybe, withoutFilter, type Filters } from './exploreFilters'
 import { MEAL_TYPES } from '../supabase/functions/chat/apptools'
 import { CATEGORY_LABEL, categoryOf } from './category'
 import { dish } from './testFixtures'
@@ -252,5 +252,30 @@ describe('pinFirst', () => {
 
   it('ignores a pinned value that is not among the chips', () => {
     expect(pinFirst(kinds, 'pasta')).toEqual(kinds)
+  })
+})
+
+describe('shelfFilter', () => {
+  const base = initialFilters('')
+  const quickFish = dish('fish', { active_minutes: 20, is_pescetarian: true })
+  const slowVeg = dish('veg', { active_minutes: 50, is_vegetarian: true })
+  const unknownTime = dish('unknown', { active_minutes: 0, is_vegetarian: true })
+
+  it('shows every shelf dish in Opskrifter until a filter is chosen', () => {
+    expect(shelfFilter(base, '', false)?.(slowVeg)).toBe(true)
+    expect(shelfFilter({ ...base, diet: 'vegetar' }, '', false)).toBeNull()
+  })
+
+  it('keeps the shelves in Vælg selv for a dinner, narrowed by the evening diet and time', () => {
+    const fits = shelfFilter({ ...base, mealType: 'main', diet: 'pescetar', maxMinutes: 30 }, '', true)!
+    expect(fits(quickFish)).toBe(true)
+    expect(fits(slowVeg)).toBe(false)
+    expect(fits(unknownTime)).toBe(false)
+    expect(shelfFilter({ ...base, mealType: 'main' }, '', true)?.(slowVeg)).toBe(true)
+  })
+
+  it('hides the shelves in Vælg selv for a side or once other filters are chosen', () => {
+    expect(shelfFilter({ ...base, mealType: 'side' }, '', true)).toBeNull()
+    expect(shelfFilter({ ...base, mealType: 'main', source: 'arla.dk' }, '', true)).toBeNull()
   })
 })

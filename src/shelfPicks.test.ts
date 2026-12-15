@@ -1,31 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('./api', () => ({}))
-import { buildShelves, favouriteIds, seasonNote } from './shelfPicks'
-import type { HouseholdRating } from './api'
+import { buildShelves, seasonNote } from './shelfPicks'
 import type { Recipe } from './types'
 
 const recipe = (id: string, patch: Partial<Recipe> = {}): Recipe => ({
   id, name: id, source_url: null, active_minutes: 45, passive_minutes: null, tags: null, dish_type: null, needs_side: false,
   is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], season_hits: [], rating: null, ...patch,
-})
-const rating = (recipe_id: string, value: number, updated_at = '2026-12-01', meal_type: string | null = 'main'): HouseholdRating =>
-  ({ recipe_id, rating: value, updated_at, meal_type })
-
-describe('favouriteIds', () => {
-  it('keeps dinners the household rates 4 or more on average, best and newest first', () => {
-    const rows = [
-      rating('a', 5, '2026-11-01'), rating('a', 3, '2026-11-02'),
-      rating('b', 5, '2026-10-01'),
-      rating('c', 4, '2026-12-01'),
-      rating('d', 3),
-      rating('e', 5, '2026-12-05', 'dessert'),
-    ]
-    expect(favouriteIds(rows)).toEqual(['b', 'c', 'a'])
-  })
-
-  it('stops at twelve', () => {
-    expect(favouriteIds(Array.from({ length: 20 }, (_, i) => rating(`r${i}`, 5)))).toHaveLength(12)
-  })
 })
 
 describe('buildShelves', () => {
@@ -75,8 +55,9 @@ describe('buildShelves', () => {
     expect(Object.fromEntries(shelves.map((s) => [s.key, s.recipes.map((r) => r.id)]))).toEqual({ quick: ['q'], season: ['s'], favourites: ['x', 'f2', 'f3'] })
   })
 
-  it('hides favourites below three and empty shelves', () => {
-    expect(buildShelves([], [recipe('a'), recipe('b')], [])).toEqual([])
+  it('shows a single favourite and hides empty shelves', () => {
+    expect(buildShelves([], [recipe('a')], []).map((s) => [s.key, s.recipes.map((r) => r.id)])).toEqual([['favourites', ['a']]])
+    expect(buildShelves([], [], [])).toEqual([])
   })
 })
 

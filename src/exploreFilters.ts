@@ -2,7 +2,8 @@ import type { BrowseQuery, Household } from './api'
 import { capitalise } from './text'
 import { QUERY_MAX } from './limits'
 import type { Shelf } from './shelfPicks'
-import type { Protein } from './types'
+import type { Protein, Recipe } from './types'
+import { totalMinutes } from './recipeText'
 import { CATEGORY_LABEL } from './category'
 
 export type Diet = '' | 'vegetar' | 'vegansk' | 'pescetar'
@@ -72,6 +73,22 @@ export function withoutFilter(f: Filters, key: FilterKey, defaultType: string): 
 }
 
 export const QUICK_MINUTES = 30
+
+const PICK_SHELF_KEYS = new Set<FilterKey>(['type', 'diet', 'time'])
+
+const fitsDietFilter = (r: Recipe, diet: Diet) =>
+  diet === 'vegansk' ? r.is_vegan : diet === 'vegetar' ? r.is_vegetarian : diet === 'pescetar' ? r.is_vegetarian || Boolean(r.is_pescetarian) : true
+
+/**
+ * Which shelf dishes to show, or null for no shelves. In Vælg selv for a dinner the shelves stay while only the evening's
+ * diet and time narrow the list, and show only dishes that keep them.
+ */
+export function shelfFilter(f: Filters, defaultType: string, picking: boolean): ((r: Recipe) => boolean) | null {
+  const active = activeFilters(f, defaultType)
+  if (!picking) return active.length ? null : () => true
+  if (f.mealType !== 'main' || !active.every((a) => PICK_SHELF_KEYS.has(a.key))) return null
+  return (r) => fitsDietFilter(r, f.diet) && (!f.maxMinutes || (r.active_minutes >= 1 && totalMinutes(r) <= f.maxMinutes))
+}
 
 const SHELF_FILTERS: Record<Shelf['key'], Partial<Filters>> = {
   quick: { maxMinutes: QUICK_MINUTES },

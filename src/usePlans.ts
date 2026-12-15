@@ -13,6 +13,7 @@ import { CONTEXT_DAYS, dinnerRecipeIds, seasonMonth } from '../supabase/function
 import { supabase } from './supabase'
 import { cachedOrFetch, plansKey } from './offlineStart'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
+import { favouritesVersion } from './favourites'
 import { poolCache, type Draw } from './poolCache'
 import { planLoads } from './planLoads'
 import { drawDinners, heldFor, MIN_SHOWN_MS, nextPaint, runStaged, type Report, type Stage } from './progress'
@@ -40,7 +41,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   plansRef.current = plans
 
   const getPools = useCallback(
-    (settings: PlanSettings, dates: string[], draw: Draw = 'cached') => pools.current(settings, dates, [avoidKey, sourcesKey], draw, seen.current),
+    (settings: PlanSettings, dates: string[], draw: Draw = 'cached') => pools.current(settings, dates, [avoidKey, sourcesKey, String(favouritesVersion())], draw, seen.current),
     [avoidKey, sourcesKey],
   )
 
@@ -233,7 +234,8 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       const ids = dinnerRecipeIds(plan.dinners)
       const hits = added.length && ids.length ? await api.avoidHits(ids, added) : new Set<string>()
       const next = { ...settings, days: plan.dinners.length }
-      await generate(plan, next, settingsRepairs(plan.dinners, plan.settings, next, hits), [], false, { redoing })
+      const favourites = (next.favDays ?? 0) > (plan.settings.favDays ?? 0) ? new Set(await api.favouriteMains()) : undefined
+      await generate(plan, next, settingsRepairs(plan.dinners, plan.settings, next, hits, favourites), [], false, { redoing })
     })
   }
 

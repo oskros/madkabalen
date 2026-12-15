@@ -3,7 +3,7 @@ import './explore.css'
 import * as api from './api'
 import { userMessage } from './errors'
 import type { BrowseQuery, Household } from './api'
-import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, pinFirst, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilters, toggleIngredient, toggleKid, toggleKidMaybe, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
+import { activeFilters, allergyNotice, DIET_LABEL, hasDiet, initialFilters, keepByDiet, MEAL_LABEL, pinFirst, PROTEIN_LABEL, readByDiet, resetFilters, retryPrefixes, retryWords, setMealType, shelfFilter, shelfFilters, toggleIngredient, toggleKid, toggleKidMaybe, toQuery, withoutFilter, type Diet, type Filters } from './exploreFilters'
 import { ChefHat, Close, Loader, Search, Sliders } from './icons'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
@@ -317,7 +317,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
     </Sheet>
   )
 
-  const browsing = !text.trim() && active.length === 0
+  const shelfFits = text.trim() ? null : shelfFilter(applied, defaultType, Boolean(pick))
 
   return (
     <div className={pick ? 'picker' : undefined}>
@@ -363,7 +363,7 @@ export function Explore({ household, pick }: { household: Household; pick?: { la
 
           {sheet}
 
-          {browsing && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} />}
+          {shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} fits={shelfFits} />}
 
           {error && <p className="error">{error}</p>}
           {notice && <p className="hint diet-notice">{notice}</p>}

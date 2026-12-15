@@ -1,5 +1,6 @@
 import * as api from './api'
-import type { Household, HouseholdRating } from './api'
+import type { Household } from './api'
+import { favouritesVersion } from './favourites'
 import { today } from './dates'
 import { QUICK_MINUTES } from './exploreFilters'
 import { loadInSeason } from './SeasonPop'
@@ -11,22 +12,6 @@ import type { Recipe } from './types'
 export type Shelf = { key: 'quick' | 'season' | 'favourites'; title: string; note?: string; recipes: Recipe[] }
 
 const SIZE = 12
-export const MIN_FAVOURITES = 3
-
-export function favouriteIds(rows: HouseholdRating[]): string[] {
-  const byRecipe = new Map<string, { sum: number; n: number; latest: string }>()
-  for (const r of rows) {
-    if (r.meal_type !== 'main') continue
-    const g = byRecipe.get(r.recipe_id) ?? { sum: 0, n: 0, latest: '' }
-    byRecipe.set(r.recipe_id, { sum: g.sum + r.rating, n: g.n + 1, latest: r.updated_at > g.latest ? r.updated_at : g.latest })
-  }
-  return [...byRecipe]
-    .map(([id, g]) => ({ id, avg: g.sum / g.n, latest: g.latest }))
-    .filter((x) => x.avg >= 4)
-    .sort((a, b) => b.avg - a.avg || b.latest.localeCompare(a.latest))
-    .slice(0, SIZE)
-    .map((x) => x.id)
-}
 
 /** Seasonal produce that carries the dish, not a garnish on the side. */
 export const seasonHeroes = (r: Recipe) => r.season_hits.filter((h) => r.heroes.includes(h))
@@ -41,7 +26,7 @@ export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCa
     picked.forEach((r) => used.add(r.id))
     return picked
   }
-  const fav = favourites.length >= MIN_FAVOURITES ? take(favourites) : []
+  const fav = take(favourites)
   const quick = take(quickCandidates.filter((r) => r.active_minutes >= 1 && totalMinutes(r) <= QUICK_MINUTES && !r.pre_prep_minutes))
   const season = take(
     candidates
@@ -53,7 +38,7 @@ export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCa
   const shelves: Shelf[] = [
     { key: 'quick', title: 'Hurtigt i aften', note: `Højst ${QUICK_MINUTES} min`, recipes: quick },
     { key: 'season', title: 'I sæson', note: seasonNote(season, under), recipes: season },
-    { key: 'favourites', title: 'Jeres favoritter', recipes: fav.length >= MIN_FAVOURITES ? fav : [] },
+    { key: 'favourites', title: 'Jeres favoritter', recipes: fav },
   ]
   return shelves.filter((s) => s.recipes.length > 0)
 }
@@ -66,7 +51,7 @@ export function seasonNote(recipes: Recipe[], under: Under = asIs, max = 3): str
 }
 
 async function favouriteRecipes(): Promise<Recipe[]> {
-  const ids = favouriteIds(await api.householdRatings())
+  const ids = (await api.favouriteMains()).slice(0, SIZE)
   if (!ids.length) return []
   const [cards, blocked] = await Promise.all([api.recipeCards(ids), api.avoidHits(ids, [])])
   return ids.flatMap((id) => {
@@ -91,7 +76,7 @@ async function fetchShelves(): Promise<Shelf[]> {
 let cache: { key: string; shelves: Promise<Shelf[]> } | null = null
 
 export function loadShelves(h: Household): Promise<Shelf[]> {
-  const key = JSON.stringify([h.id, h.avoid_groups, h.avoid, h.allergies, h.source_weights, today()])
+  const key = JSON.stringify([h.id, h.avoid_groups, h.avoid, h.allergies, h.source_weights, today(), favouritesVersion()])
   if (cache?.key !== key) {
     const entry = {
       key,

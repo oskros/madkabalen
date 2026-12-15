@@ -1,7 +1,7 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, dishDiet, editsSince, historyDishes, historyText, hostOf, isIsoDate,
   byVariety, moreVaried, planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, transient, unclearTarget, withoutOffSources,
-  plateMain, type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type PlateStaple, type RatingLine, type RecipeRow, type Usage,
+  plateMain, type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type PlateStaple, type HeartLine, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
@@ -125,11 +125,12 @@ const PLAN_TOOLS = [
   },
   {
     name: 'recipe_ratings',
-    description: 'Familiemedlemmernes egne bedømmelser (1-5 stjerner) og kommentarer, med snit og antal fra alle brugere. Brug kun værktøjet når beskeden spørger efter favoritter, noget "vi har elsket", eller vil undgå retter nogen ikke kunne lide. Ellers planlæg som normalt uden det; bedømmelser styrer ikke forslagene. Returnerer linjer: id | navn | hovedret/tilbehør | navn og stjerner med kommentar | alle: snit (antal). Retterne kan bruges direkte i replace_dish.',
+    description: 'Familiemedlemmernes egne bedømmelser (1-5 stjerner) og kommentarer, med snit og antal fra alle brugere, og familiens favoritter. Brug kun værktøjet når beskeden spørger efter favoritter, noget "vi har elsket", eller vil undgå retter nogen ikke kunne lide. Ellers planlæg som normalt uden det; bedømmelser styrer ikke forslagene. Returnerer linjer: id | navn | hovedret/tilbehør | navn og stjerner med kommentar, og "hjertet" for en favorit familien har hjertet | alle: snit (antal). Retterne kan bruges direkte i replace_dish.',
     input_schema: {
       type: 'object',
       properties: {
-        min_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav mindst så mange stjerner, fx 4 for favoritter' },
+        favourites: { type: 'boolean', description: 'Kun familiens favoritter: retter familien har hjertet, eller som nogen gav 5 stjerner. Brug den, når beskeden spørger efter favoritter.' },
+        min_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav mindst så mange stjerner' },
         max_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav højst så mange stjerner, fx 2 for retter der skal undgås' },
       },
       additionalProperties: false,
@@ -239,10 +240,17 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
 
   const hiddenIds = hiddenLoader(db)
 
+  const hearts = async (): Promise<HeartLine[]> => {
+    const { data, error } = await db.from('household_favourites').select('recipe_id, created_at, recipes(name, meal_type)')
+    if (error) throw error
+    return ((data ?? []) as { recipe_id: string; created_at: string; recipes: { name: string; meal_type: string | null } | null }[])
+      .map((h) => ({ recipe_id: h.recipe_id, created_at: h.created_at, recipe_name: h.recipes?.name ?? h.recipe_id, meal_type: h.recipes?.meal_type ?? null }))
+  }
+
   const ratings = async (input: Record<string, unknown>): Promise<string> => {
     const { data, error } = await db.rpc('household_recipe_ratings')
     if (error) throw error
-    const { text, picked } = ratingsText((data ?? []) as RatingLine[], input)
+    const { text, picked } = ratingsText((data ?? []) as RatingLine[], input, undefined, input.favourites === true ? await hearts() : [])
     const fresh = picked.filter((p) => !found.has(p.id))
     if (fresh.length) {
       const { data: cards, error: cardsError } = await db.rpc('recipe_cards', { p_ids: fresh.map((p) => p.id) })

@@ -15,6 +15,7 @@ import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
 import { currentConversation, isPlanChange, isProposal, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
+import { favouriteIds, type FavouriteHeart } from '../supabase/functions/_shared/favourites'
 import { CANDIDATE_LIMITS, candidateArgs, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
 
 export type { Budget }
@@ -331,7 +332,7 @@ export async function withTipSides(pools: Pools, mains: Recipe[], settings: Pick
 
 /** Every main any evening may take. */
 export async function loadPools(settings: PlanSettings, exclude: string[], month: number): Promise<Pools> {
-  const { avoid, include, days, vegDays, veganDays, pescDays } = settings
+  const { avoid, include, days, vegDays, veganDays, pescDays, favDays = 0 } = settings
   const set = Object.values(settings.limits ?? {})
   const maxMinutes = set.length > 0 && set.length >= days ? Math.max(...set) : null
   const allDiet = {
@@ -341,17 +342,18 @@ export async function loadPools(settings: PlanSettings, exclude: string[], month
   }
   const base = { avoid, exclude, month }
   const none = Promise.resolve([] as Recipe[])
-  const [mains, veg, vegan, pesc, sidePools, ...required] = await Promise.all([
+  const [mains, veg, vegan, pesc, sidePools, favourites, ...required] = await Promise.all([
     candidates({ ...base, maxMinutes, include }),
     vegDays > 0 ? candidates({ ...base, maxMinutes, include, vegetarian: true, limit: POOL_LIMITS.veg }) : none,
     veganDays > 0 ? candidates({ ...base, maxMinutes, include, vegan: true, limit: POOL_LIMITS.vegan }) : none,
     pescDays > 0 ? candidates({ ...base, maxMinutes, include, pescetarian: true, limit: POOL_LIMITS.pesc }) : none,
     loadSidePools(settings, exclude, month),
+    (favDays > 0 ? favouriteMains() : Promise.resolve([])).then(async (ids) => ({ ids, recipes: ids.length ? await candidates({ avoid, month, maxMinutes, ids, limit: CANDIDATE_LIMITS.rows }) : [] })),
     ...include.map((name) => candidates({ ...base, maxMinutes, ...allDiet, require: name, limit: POOL_LIMITS.includeMains })),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[i], sides: sidePools.include?.[name]?.sides ?? [] }]))
-  const pools = { mains, veg, vegan, pesc, sides: sidePools.sides, staples: sidePools.staples, include: byIngredient }
-  return withTipSides(pools, [...mains, ...veg, ...vegan, ...pesc, ...required.flat()], settings, month)
+  const pools = { mains, veg, vegan, pesc, sides: sidePools.sides, staples: sidePools.staples, include: byIngredient, favourites: favourites.recipes, favouriteIds: favourites.ids }
+  return withTipSides(pools, [...mains, ...veg, ...vegan, ...pesc, ...favourites.recipes, ...required.flat()], settings, month)
 }
 
 /** Only the sides, for adding or swapping one side: the mains pools stay empty. */
@@ -503,6 +505,27 @@ export async function isHiddenForHousehold(recipeId: string): Promise<boolean> {
 export async function hiddenRecipes(): Promise<{ id: string; name: string }[]> {
   const rows = check(await supabase.from('household_hidden_recipes').select('recipe_id, recipes(name)').order('created_at', { ascending: false })) as unknown as { recipe_id: string; recipes: { name: string } | null }[]
   return rows.map((r) => ({ id: r.recipe_id, name: r.recipes?.name ?? r.recipe_id }))
+}
+
+export async function isFavourite(recipeId: string): Promise<boolean> {
+  const rows = check(await supabase.from('household_favourites').select('recipe_id').eq('recipe_id', recipeId).limit(1))
+  return rows.length > 0
+}
+
+export async function setFavourite(recipeId: string, on: boolean) {
+  if (on) check(await supabase.from('household_favourites').upsert({ recipe_id: recipeId }, { onConflict: 'household_id,recipe_id', ignoreDuplicates: true }))
+  else check(await supabase.from('household_favourites').delete().eq('recipe_id', recipeId))
+}
+
+async function hearts(): Promise<FavouriteHeart[]> {
+  const rows = check(await supabase.from('household_favourites').select('recipe_id, created_at, recipes(meal_type)')) as unknown as { recipe_id: string; created_at: string; recipes: { meal_type: string | null } | null }[]
+  return rows.map((r) => ({ recipe_id: r.recipe_id, created_at: r.created_at, meal_type: r.recipes?.meal_type ?? null }))
+}
+
+/** The household's favourite dinners, the newest first. */
+export async function favouriteMains(): Promise<string[]> {
+  const [ratings, hearted] = await Promise.all([householdRatings(), hearts()])
+  return favouriteIds(ratings, hearted)
 }
 
 export async function setHiddenForHousehold(recipeId: string, hidden: boolean) {

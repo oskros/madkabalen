@@ -4,3 +4,4 @@
 .diet-row > span { display: grid; gap: 1px; }
 .diet-row .stepper { gap: 10px; }
 .diet-row .stepper output { font-size: var(--fs-title); }
+.fav-row > .row-title { display: inline-flex; }

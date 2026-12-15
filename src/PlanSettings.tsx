@@ -21,6 +21,7 @@ const INCLUDE_MAX = 6
 export function settingsSummary(settings: PlanSettings): string {
   return [
     ...DIET_FIELDS.filter((f) => settings[f.key] > 0).map((f) => `${settings[f.key]} ${(settings[f.key] === 1 ? f.day : f.days).toLowerCase()}`),
+    ...(settings.favDays ? [`${settings.favDays} ${settings.favDays === 1 ? 'favoritdag' : 'favoritdage'}`] : []),
     ...(settings.include.length ? [`med ${listText(settings.include)}`] : []),
     ...(settings.sides === 'always' ? ['altid tilbehør'] : []),
   ].join(', ')
@@ -101,6 +102,25 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
           </div>
         </div>
       )}
+
+      <div className="field">
+        <div className="diet-rows">
+          <div className="diet-row fav-row">
+            <InfoTitle id="fav-days" title="Favoritdage" info="Så mange aftener vælges blandt jeres favoritter." />
+            <Stepper
+              small
+              value={s.favDays ?? 0}
+              min={0}
+              max={s.days}
+              onChange={(n) => set({ ...s, favDays: n })}
+              less="Færre favoritdage"
+              more="Flere favoritdage"
+              label="Favoritdage"
+              zero="intet krav"
+            />
+          </div>
+        </div>
+      </div>
 
       <div className="field">
         <span className="field-label">Inkluderede ingredienser</span>
