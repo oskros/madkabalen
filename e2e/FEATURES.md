@@ -114,8 +114,8 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | --- | --- | --- | --- | --- | --- | --- |
 | E1 | Lists overview | Lister, "Alle lister" | Cards with type icon, lock for private, notes (what is missing), item preview, "+N" | `shopping_lists`, `list_items` | | yes |
 | E2 | Single list opens directly | Lister with one list | Opens Indkøb, no overview | `listView` | | yes |
-| E3 | Ny liste | Overview, "Ny liste" | Navn, "Hvem kan se listen" (privat or delt), Type (10 kinds), "Gruppér efter"; opens the new list | `shopping_lists` | | yes |
-| E4 | Ret listen | Overview "Ret <navn>" (…) or list menu | Rename, type, grouping, privacy (creator only), "Slet listen" | | Indkøb keeps its type | yes |
+| E3 | Ny liste | Overview, "Ny liste" | Navn, "Hvem kan se listen" ("Kun mig" or "Familien", no hint), Type (10 kinds), "Gruppér efter"; opens the new list | `shopping_lists` | | yes |
+| E4 | Ret listen | Overview "Ret <navn>" (…) or list menu | Rename, type, grouping, privacy (creator only; others and Indkøb see the value with a lock icon), "Slet listen" | | Indkøb keeps its type | yes |
 | E5 | Add on phone | Open list, "Tilføj" | Full-screen add, "2 l mælk" parsed, stays open, "Ofte købt" and "Relaterede" suggestions, tap again removes, "Færdig" | `ingredient_catalog`, `addSearch.ts` | Suggestions from lists of the same type only | yes (phone) |
 | E5b | Tapped suggestion stays put | Open list, "Tilføj", type "Toma", tap row 2 | Field clears, rows (typed row included) stay until the next keystroke, tapped row shows ✓ "Tilføjet" then ×, "Færdig · 1"; × takes it off in place | `addSearch.ts` | | yes (phone) |
 | E6 | Add on desktop | Open list, field at the top; type anywhere or "/" | "Enter tilføjer, Esc lukker" | | | yes (desktop) |
@@ -127,7 +127,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | E12 | Plan items | Indkøb after D6 | Lines name days and dishes ("tor 10"), plural forms, optional "evt.", fish as fillets with weight, own items merged with plan items | `grocery_items`, `grocery.ts` | B05 (few ingredients) and B06 (cut lines) give wrong or missing lines; unit merging | yes; data review compares lines with recipe ingredients |
 | E13 | Who added and bought | Row sub-text | Names of the member who added and who bought | `added_by`, `checked_by` | | yes (two users) |
 | E14 | Live list sync | e2e-1 and e2e-2 on one shared list | Adds, checks, deletes appear for the other within seconds; a line the other member adds arrives with their first name as a badge, which folds to the initial after about 2 s | `user:<uid>:lists` broadcast | `broadcast_list_change` must repeat the private-list rule | yes (two contexts) |
-| E15 | Private lists | Ny liste, privat | Lock icon; the other member never sees it, not even live | RLS, broadcast | | yes (two contexts) |
+| E15 | Private lists | Ny liste, "Kun mig" (or "Familien") | Lock icon; the other member never sees it, not even live | RLS, broadcast | | yes (two contexts) |
 | E16 | Deleted list | e2e-2 deletes the list e2e-1 has open | e2e-1 sees "Listen findes ikke længere." | | | yes (two contexts) |
 | E17 | Offline and status | Go offline (`context.setOffline`) and edit | Header says "Offline, N ændringer venter"; back online it sends and the line goes away; tap to retry | `listSync.ts`, `syncStatus.ts` | | yes |
 | E18 | Pull to refresh | Phone, pull the list down | "Opdateret" or "Kunne ikke opdatere" | `usePull` | | partly: touch drag gestures are synthetic in Playwright |

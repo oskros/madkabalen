@@ -85,6 +85,8 @@ textarea { min-height: 96px; resize: vertical; }
 
 .locked-value { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--muted); font-size: var(--fs-meta); }
 .locked-value strong { color: var(--ink); font-size: var(--fs-body); font-weight: 600; }
+.locked-icon { display: inline-flex; }
+.locked-icon svg { width: 16px; height: 16px; }
 
 /* grocery */
 
