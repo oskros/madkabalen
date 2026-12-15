@@ -5,7 +5,6 @@ import { CategoryBadge, CategoryTile } from './CategoryBadge'
 import { categoryOf, dietDiffers } from './category'
 import { Explore } from './Explore'
 import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
-import { Logo } from './Logo'
 import { dayTitle, dayWhen, pastDays, tonightState } from './tonight'
 import { displayName, host, minutes } from './recipeText'
 import { PrepChips, type Prep } from './PrepChip'
@@ -316,18 +315,18 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       )}
       {loaded && open.length === 0 && !busy && view.kind !== 'missing' && (
         <div className="empty-plan">
-          <div className="empty-body">
-            <Logo className="empty-logo" />
-            <p className="empty-title">Ingen middage planlagt.</p>
-            <ol className="empty-steps">
-              <li><Calendar /><span>Vælg aftener</span></li>
-              <li><Shuffle /><span>Få retter, der passer jer</span></li>
-              <li><Check /><span>Indkøbslisten laver sig selv</span></li>
-            </ol>
-            <div className="empty-actions">
-              <button className="btn primary large" onClick={() => setSheet({ create: true })}><Plus />Ny madplan</button>
-            </div>
-          </div>
+          <p className="empty-title">Ingen middage planlagt.</p>
+          <ol className="days dated empty-week">
+            {Array.from({ length: 7 }, (_, i) => addDays(start, i)).map((date) => (
+              <li key={date} className="day gap">
+                <DayLead date={date} />
+                <span className="day-num">{dayHeading(date)}</span>
+              </li>
+            ))}
+          </ol>
+          <ActionStrip className="empty-actions">
+            <button className="btn primary" onClick={() => setSheet({ create: true })}><Plus />Ny madplan</button>
+          </ActionStrip>
         </div>
       )}
 

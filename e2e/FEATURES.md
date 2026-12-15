@@ -55,7 +55,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| B1 | Empty state | Madplan with no plans | "Ingen middage planlagt." and "Ny madplan"; grey placeholder bars only while loading | `plan_slots` | | yes |
+| B1 | Empty state | Madplan with no plans | "Ingen middage planlagt.", the next 7 evenings as dashed empty slots, and "Ny madplan" in the action strip; grey placeholder bars only while loading | `plan_slots` | | yes |
 | B2 | Ny madplan: pick evenings | "Ny madplan" or "Ny madplan fra <dato>" | Calendar strip, next free evening preselected, more days on demand, summary "N middage, <range>" | `plans`, `plan_slots` | A skipped evening inside another plan cannot be picked | yes |
 | B3 | Replace a planned evening | In the strip, a day that has a dinner | "Erstat?" with "Behold" and "Erstat"; summary says how many are replaced | `save_plan_dinners p_replace` | MP409, MP422, MP423 refusals | yes |
 | B4 | Konfigurér madplan (new) | Ny madplan, "Konfigurér madplan" | Højst tid (30, 45, 60 min, Ingen grænse), Tilbehør (Når retten mangler noget, Til alle retter), Minimum day counters incl. Favoritdage, Skal med i ugen (max 6) | `plan_candidates`, `ingredient_search` | Diet counters hidden when the family diet already covers them | yes |
