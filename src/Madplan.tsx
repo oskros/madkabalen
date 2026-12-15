@@ -285,7 +285,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   return (
     <>
       <p className="sr-only" role="status">{saved ? 'Madplanen er gemt.' : ''}</p>
-      <PlanHead view={view} param={param} stage={Boolean(stage)} titled={titled} closed={closed} saved={saved} onBack={back} />
+      <PlanHead view={view} param={param} stage={Boolean(stage)} titled={titled} closed={closed} saved={saved} household={household.name} onBack={back} />
 
       {error && <p className="error">{error}</p>}
       {guarded && <BackCloses onClose={() => setLeaveAsk(true)} />}
@@ -660,13 +660,14 @@ function PlanCards({ rows, past = false, onOpen }: { rows: OverviewRow[]; past?:
   )
 }
 
-export function PlanHead({ view, param, stage, titled, closed, saved, onBack }: {
+export function PlanHead({ view, param, stage, titled, closed, saved, household, onBack }: {
   view: PlanView
   param: string | undefined
   stage: boolean
   titled: Plan | null
   closed: boolean
   saved: string | null | undefined
+  household: string
   onBack: () => void
 }) {
   const loading = view.kind === 'loading' && param !== OVERVIEW_PARAM
@@ -681,10 +682,11 @@ export function PlanHead({ view, param, stage, titled, closed, saved, onBack }: 
         back={{ label: 'Madplaner', name: 'Tilbage til Madplaner', onClick: onBack }}
         title={range || (stage ? 'Ny madplan' : loading ? '\u00a0' : 'Madplan')}
         trail={trail}
+        sub={household}
       />
     )
   }
-  return <PageHeader title={range || (loading ? '\u00a0' : 'Madplaner')} className="madplan-head" truncate={Boolean(titled)} trail={trail} />
+  return <PageHeader title={range || (loading ? '\u00a0' : 'Madplaner')} className="madplan-head" truncate={Boolean(titled)} trail={trail} sub={household} />
 }
 
 function PlanStatus({ ready, just = false }: { ready: boolean; just?: boolean }) {
