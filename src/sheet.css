@@ -121,6 +121,23 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
 @media (min-width: 760px) {
   .sheet.sheet-full { width: min(40rem, calc(100vw - 48px)); max-width: none; height: min(92dvh, calc(var(--sheet-vvh, 100dvh) - 16px)); }
 }
+.sheet:focus { outline: none; }
+.sheet-back { display: none; }
+@media (max-width: 759.98px) {
+  .sheet.sheet-page {
+    top: var(--sheet-vvtop, 0px); bottom: auto; height: var(--sheet-vvh, 100dvh); max-height: none; max-width: none;
+    border-radius: 0; animation: page-in 200ms cubic-bezier(.2, .8, .2, 1);
+  }
+  .sheet-page .sheet-scroll { flex: 1 1 auto; }
+  .sheet-page .sheet-top {
+    top: -8px; min-height: 56px; gap: 4px; padding: calc(env(safe-area-inset-top) + 6px) 8px 6px 4px;
+    margin-bottom: 12px; border-bottom: 1px solid var(--line);
+  }
+  .sheet-page .sheet-top.bare { justify-content: flex-start; }
+  .sheet-page .sheet-grip, .sheet-page .sheet-x { display: none; }
+  .sheet-page .sheet-back { display: grid; }
+}
+@keyframes page-in { from { transform: translateX(32px); opacity: 0; } }
 .recipe-skel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
 .recipe-skel span { height: 14px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 

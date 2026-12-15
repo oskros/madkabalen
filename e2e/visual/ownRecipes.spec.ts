@@ -323,6 +323,7 @@ test('the form fills the screen, keeps step widths and shows the ingredient resu
 
   const step = form.getByLabel('Trin 1', { exact: true })
   await expect(form.getByRole('button', { name: 'Tilføj trin' })).toBeVisible()
+  await form.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
   const before = (await step.boundingBox())!.width
   await step.fill('Rist løgene gyldne.')
   expect((await step.boundingBox())!.width).toBe(before)
