@@ -16,6 +16,7 @@ export const OWN_LIMITS = {
   OWN_PASSIVE: 2880,
   REQUEST_NAME: 60,
   OPEN_REQUESTS: 20,
+  REVIEW_REASON: 120,
 } as const
 
 export const TIME_STEP = 5
@@ -87,7 +88,17 @@ export type OwnRecipe = {
   main_protein: Recipe['main_protein']
   /** Set on the draft copy a family edits to replace a locked recipe. */
   replaces_id: string | null
+  /** Why the owner sent it back after review; the family can edit and send it again. */
+  declined_reason: string | null
+  /** The family's say on the tags of a tagged recipe, kept when the owner tags it again. */
+  chips: Record<OwnTag, boolean> | null
 }
+
+export type OwnTag = 'suppe' | 'boernevenlig'
+export const OWN_TAGS: { tag: OwnTag; label: string }[] = [
+  { tag: 'suppe', label: 'Suppe' },
+  { tag: 'boernevenlig', label: 'Børnevenlig' },
+]
 
 export type FormRequest = { id: string; name: string; status: RequestStatus }
 export type FormLine = { key: string; amount: string; unit: string; ingredient: string | null; note: string; request: FormRequest | null }
@@ -204,14 +215,15 @@ export function toPayload(f: RecipeForm, ready: boolean) {
 /** Whether two forms would save the same recipe. */
 export const sameForm = (a: RecipeForm, b: RecipeForm) => JSON.stringify(toPayload({ ...a, id: null }, false)) === JSON.stringify(toPayload({ ...b, id: null }, false))
 
-export type StatusChip = { label: string; tone: 'draft' | 'wait' }
+export type StatusChip = { label: string; tone: 'draft' | 'wait' | 'declined' }
 
-export function statusChip(r: Pick<OwnRecipe, 'own_status' | 'ingredients' | 'change_request' | 'replaces_id'>): StatusChip | null {
+export function statusChip(r: Pick<OwnRecipe, 'own_status' | 'ingredients' | 'change_request' | 'replaces_id' | 'declined_reason'>): StatusChip | null {
   if (r.change_request) return { label: r.change_request === 'delete' ? 'Sletning ønsket' : 'Ændring ønsket', tone: 'wait' }
   if (r.own_status === 'draft') return r.ingredients.some((l) => l.request && l.request_status !== 'resolved')
     ? { label: 'Afventer ingrediens', tone: 'wait' }
     : { label: r.replaces_id ? 'Ny udgave' : 'Kladde', tone: 'draft' }
   if (r.own_status === 'in_review') return { label: 'Til gennemgang', tone: 'wait' }
+  if (r.own_status === 'ready' && r.declined_reason) return { label: 'Ikke godkendt', tone: 'declined' }
   return null
 }
 
@@ -249,6 +261,8 @@ const OWN_ERRORS: Record<string, string> = {
   'no request': 'Ingrediensønsket findes ikke længere.',
   'no open request': 'Ingrediensønsket er besvaret.',
   'recipe already being changed': 'Ændringen er allerede sendt.',
+  'no reason': 'Skriv en grund.',
+  'too many reason': 'Grunden er for lang.',
   MP404: 'Opskriften findes ikke længere.',
   MP413: 'For meget i opskriften.',
   MP422: 'Noget i opskriften er ugyldigt.',

@@ -9,7 +9,7 @@ import { limitsFor } from './planner'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, SOURCES_KEY, type RecipeSource } from './sourceCache'
-import type { OwnRecipe } from './ownRecipe'
+import type { OwnRecipe, OwnTag } from './ownRecipe'
 import type { ReviewRow } from './reviewRules'
 import { sauceKit, type SauceKit } from '../supabase/functions/_shared/sauces'
 import { addDays, dayNo, today } from './dates'
@@ -768,6 +768,11 @@ export async function requestRecipeChange(id: string, kind: 'edit' | 'delete') {
   ownChanged()
 }
 
+export async function setRecipeTag(id: string, tag: OwnTag, value: boolean) {
+  check(await supabase.rpc('set_recipe_tag', { p_recipe: id, p_tag: tag, p_value: value }))
+  ownChanged()
+}
+
 export async function requestIngredient(name: string, recipeId: string | null): Promise<string> {
   return check(await supabase.rpc('request_ingredient', { p_name: name, p_recipe: recipeId })) as string
 }
@@ -779,7 +784,7 @@ export async function ingredientPick(query: string, limit = 8): Promise<string[]
 
 export type IngredientRequest = { id: string; name: string; family: string; recipe: string | null; requested_at: string; status: 'open' | 'resolved' | 'declined'; ingredient: string | null }
 export type ChangeRequest = { id: string; recipe_id: string; recipe: string; family: string; kind: 'edit' | 'delete'; requested_at: string; status: 'open' | 'done' | 'declined' }
-export type ReviewQueueRow = { recipe_id: string; recipe: string; family: string; lines: number; requested_at: string; replaces: string | null }
+export type ReviewQueueRow = { recipe_id: string; recipe: string; family: string; lines: number; requested_at: string; replaces: string | null; picked: boolean }
 
 export async function ingredientRequests(): Promise<IngredientRequest[]> {
   return check(await supabase.rpc('admin_ingredient_requests')) as IngredientRequest[]
@@ -803,4 +808,12 @@ export async function resolveChangeRequest(id: string, accept: boolean) {
 
 export async function reviewQueue(): Promise<ReviewQueueRow[]> {
   return check(await supabase.rpc('admin_review_queue')) as ReviewQueueRow[]
+}
+
+export async function pickForTagging(ids: string[], pick: boolean) {
+  check(await supabase.rpc('admin_pick_for_tagging', { p_ids: ids, p_pick: pick }))
+}
+
+export async function declineReview(id: string, reason: string) {
+  check(await supabase.rpc('admin_decline_review', { p_id: id, p_reason: reason }))
 }

@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react'
 import './ownRecipes.css'
 import * as api from './api'
 import type { OwnRecipe } from './api'
-import { Segmented } from './Controls'
+import { Chip, Segmented } from './Controls'
 import { Pencil, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { RecipeCard } from './RecipeCard'
 import { ConfirmSheet, Sheet } from './Sheet'
-import { keepLocalForm, ownMessage, readLocalForm, statusChip, toPayload, usedLines } from './ownRecipe'
+import { keepLocalForm, OWN_TAGS, ownMessage, readLocalForm, statusChip, toPayload, usedLines } from './ownRecipe'
 import type { Recipe } from './types'
 
 export const OWN_NAMELESS = 'Uden navn'
@@ -102,10 +102,19 @@ export function OwnBar({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdi
   const [error, setError] = useState<string | null>(null)
   const chip = statusChip(recipe)
   const locked = recipe.own_status === 'tagged'
+  const chips = locked ? recipe.chips : null
   const act = (f: () => Promise<unknown>) => f().then(() => setError(null), (e) => setError(ownMessage(e)))
   return (
     <div className="own-bar">
       {chip && <span className={`own-status ${chip.tone}`}>{chip.label}</span>}
+      {chip?.tone === 'declined' && recipe.declined_reason && <p className="own-reason">{recipe.declined_reason}</p>}
+      {chips && (
+        <div className="own-tags" role="group" aria-label="Tags">
+          {OWN_TAGS.map(({ tag, label }) => (
+            <Chip key={tag} type="button" className="small" on={chips[tag]} onClick={() => act(() => api.setRecipeTag(recipe.id, tag, !chips[tag]))}>{label}</Chip>
+          ))}
+        </div>
+      )}
       <div className="recipe-actions">
         {locked ? (
           !recipe.change_request && <button type="button" className="btn small" onClick={() => setAsking(true)}><Pencil />Bed om ændring</button>
