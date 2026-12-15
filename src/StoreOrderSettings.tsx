@@ -3,7 +3,6 @@ import * as api from './api'
 import type { Household } from './api'
 import { SaveError } from './Controls'
 import { Down, Grip, Lock } from './icons'
-import { InfoTitle } from './InfoTitle'
 import { latestWriter } from './latestWriter'
 import { isDefaultOrder, movableZones, orderOf, type StoreGroup } from './shoppingLists'
 import { StoreChainPicker } from './StoreChainPicker'
@@ -97,24 +96,20 @@ export function StoreOrderSettings({ household, onChange }: { household: Househo
 
   return (
     <>
-      {chains.length > 0 && (
-        <>
-          <div className="group-head">
-            <InfoTitle id="store-chain" heading title="Butikskæde" info="Sætter butikkens rækkefølge. Den kan rettes bagefter." />
-          </div>
-          <div className="group group-pad">
-            <StoreChainPicker household={household} chains={chains} label="Butikskæde" none="Ingen" noneIsChoice shown={orderOf(zones)} onChange={onChange} onSaved={(order) => setLocal(movableZones(order))} />
-          </div>
-        </>
-      )}
       <div className="group-head zone-head">
-        <InfoTitle id="store-order" heading title="Butikkens rækkefølge" info="Afsnittene på indkøbslisten står i den rækkefølge, I går rundt i butikken. Andet står altid sidst." />
+        <h3 id="store-order-title">Rækkefølge i butikken</h3>
         <button type="button" className="link-btn" hidden={!isOwnOrder(orderOf(zones), chain)} onClick={() => {
           setSaid(chain ? `${chain.name}-rækkefølgen er tilbage.` : 'Standardrækkefølgen er tilbage.')
           save(movableZones(baseOrder(chain)))
         }}>Nulstil</button>
       </div>
-      <ul ref={listRef} className={`group zone-order${drag ? ' dragging' : ''}`} aria-label="Butikkens rækkefølge">
+      <ul ref={listRef} className={`group zone-order${drag ? ' dragging' : ''}`} aria-labelledby="store-order-title">
+        {chains.length > 0 && (
+          <li className="row switch-line zone-chain">
+            <span>Kæde</span>
+            <StoreChainPicker household={household} chains={chains} label="Kæde" none="Ingen" noneIsChoice shown={orderOf(zones)} onChange={onChange} onSaved={(order) => setLocal(movableZones(order))} />
+          </li>
+        )}
         {zones.map((z) => {
           const i = shown.findIndex((s) => s.id === z.id)
           const at = zones.indexOf(z)

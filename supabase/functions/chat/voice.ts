@@ -117,8 +117,8 @@ export async function handleVoice(req: Request, json: Reply, deps: VoiceDeps): P
   const { data: started, error: startError } = await adminDb.rpc('begin_llm_request', { p_user: userId, p_household: household })
   if (startError) throw startError
   if (started === -1) return json(403, { error: 'Sous er ikke slået til for jeres familie.' })
-  if (started === -2) return json(429, { error: 'Sous er brugt meget i dag. Prøv igen i morgen.', budget: await budgetOf(userDb) })
-  if (started === -3) return json(429, { error: 'Du har brugt dagens Sous-forbrug. Prøv igen i morgen.', budget: await budgetOf(userDb) })
+  if (started === -2) return json(429, { error: 'Sous har fri resten af dagen.', budget: await budgetOf(userDb) })
+  if (started === -3) return json(429, { error: 'Sous har fri resten af dagen.', budget: await budgetOf(userDb) })
   if (started === -4) return json(409, { error: 'Sous svarer allerede.' })
 
   try {

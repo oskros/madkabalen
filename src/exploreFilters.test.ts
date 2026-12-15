@@ -202,7 +202,7 @@ describe('household diet', () => {
   it('warns about allergies only when the filter is off', () => {
     const allergic = { ...none, allergies: ['nuts' as const] }
     expect(allergyNotice(allergic, true)).toBeNull()
-    expect(allergyNotice(allergic, false)).toBe('Viser alle opskrifter, også med jeres allergier.')
+    expect(allergyNotice(allergic, false)).toBe('Viser også retter med jeres allergier.')
     expect(allergyNotice({ ...none, avoid: ['koriander'] }, false)).toBeNull()
   })
 

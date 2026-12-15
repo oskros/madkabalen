@@ -6,5 +6,8 @@
   "keywords": 15,
   "WORD_MIN": 2,
   "WORD_MAX": 40,
-  "BROWSE_MAX": 60
+  "BROWSE_MAX": 60,
+  "SOURCE_LESS": 0.4,
+  "SOURCE_MORE": 2,
+  "SOURCE_COUNT_POWER": 0.5
 }

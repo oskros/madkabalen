@@ -4,8 +4,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Nyt
+- Opskriftskilder viser, hvor stor en del af forslagene hver kilde får.
+
 ### Ændret
 - Afvis et forslag om at samle varer på indkøbslisten med ✕.
+- Kost og ekskluderede ingredienser er samlet under Spiser ikke i Indstillinger.
+- Butikskæde og afsnittenes rækkefølge står samlet under Rækkefølge i butikken.
 
 ## 0.21.0 - 2026-12-15
 
