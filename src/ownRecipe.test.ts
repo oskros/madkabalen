@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { blankLine, emptyForm, isComplete, isJunkStep, lineState, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
+import { DbError, FAILED_MESSAGE } from './errors'
+import { blankLine, emptyForm, isComplete, isJunkStep, lineState, ownMessage, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
 
 const line = (over: Partial<ReturnType<typeof blankLine>>) => ({ ...blankLine(), ...over })
 const STEP = 'Rist løget i olien, og kog det hele i tyve minutter.'
 
 const complete = (): RecipeForm => ({
-  ...emptyForm(4),
+  ...emptyForm(),
   name: 'Dal',
   lines: [line({ amount: '2', unit: 'spsk', ingredient: 'tahin' }), line({ unit: TO_TASTE, ingredient: 'salt' }), blankLine()],
   steps: [STEP, ''],
@@ -114,5 +115,28 @@ describe('statusChip', () => {
     expect(statusChip(own({ own_status: 'tagged', change_request: 'delete' }))?.label).toBe('Sletning ønsket')
     expect(statusChip(own())).toBeNull()
     expect(statusChip(own({ own_status: 'tagged' }))).toBeNull()
+  })
+})
+
+describe('a new recipe', () => {
+  it('is for 4 whatever the household size', () => {
+    expect(emptyForm().servings).toBe(4)
+  })
+})
+
+describe('ownMessage', () => {
+  it('says what the database refused, by message first and then by code', () => {
+    expect(ownMessage(new DbError('too many own recipes', 'MP413'))).toBe('Højst 300 opskrifter.')
+    expect(ownMessage(new DbError('too many step', 'MP413'))).toBe('Et trin er for langt.')
+    expect(ownMessage(new DbError('unknown ingredient', 'MP422'))).toBe('En ingrediens findes ikke længere. Vælg en anden.')
+    expect(ownMessage(new DbError('recipe incomplete', 'MP422'))).toBe('Opskriften mangler noget.')
+    expect(ownMessage(new DbError('invalid unit', 'MP422'))).toBe('Noget i opskriften er ugyldigt.')
+    expect(ownMessage(new DbError('no recipe', 'MP404'))).toBe('Opskriften findes ikke længere.')
+    expect(ownMessage(new DbError('recipe locked', 'MP423'))).toBe('Opskriften er låst. Bed om ændring.')
+  })
+
+  it('keeps the generic message for errors it does not know', () => {
+    expect(ownMessage(new DbError('UPDATE requires a WHERE clause', '21000'), true)).toBe(FAILED_MESSAGE)
+    expect(ownMessage(new DbError('something new', 'MP499'), true)).toBe(FAILED_MESSAGE)
   })
 })

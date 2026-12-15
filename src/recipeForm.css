@@ -36,6 +36,8 @@
 }
 .own-tag.declined { background: var(--danger-soft); color: var(--danger); }
 .own-remove { justify-self: center; }
+.own-field-error { margin: 4px 0 0; color: var(--danger); font-size: var(--fs-meta); }
+.own-line > .own-field-error { grid-column: 1 / -1; margin-top: -2px; }
 
 .own-step { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) 2.75rem; gap: 8px; align-items: start; }
 .own-step textarea { min-height: 3.75rem; field-sizing: content; resize: none; }
@@ -49,3 +51,4 @@
 .own-foot { flex: 1; display: grid; gap: 8px; min-width: 0; }
 .own-foot-row { display: flex; gap: 8px; }
 .own-error { margin: 0; }
+.own-steps + .own-field-error { margin-left: 2rem; }

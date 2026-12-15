@@ -11,7 +11,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Egne opskrifter står under de andre hylder i Opskrifter.
 - Annuller i en opskrift kasserer ændringerne og kan fortrydes.
-- Gem i en opskrift viser, hvad der mangler.
+- Gem i en opskrift skriver ved hvert felt, hvad der mangler.
+- En ny opskrift er til 4 personer.
+- Når en opskrift ikke kan gemmes, står der hvorfor.
 - Ét kort trin er nok i en egen opskrift.
 - En opskrift, der venter på en ingrediens, bliver klar, når den er tilføjet.
 - Slet en kladde under ⋮ i opskriften.
@@ -22,6 +24,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Under Tjek hvad I har sætter I flueben ved det, I har, og kød fra fryseren viser, hvornår det skal tø op.
 - Kost og ekskluderede ingredienser er samlet under Spiser ikke i Indstillinger.
 - Butikskæde og afsnittenes rækkefølge står samlet under Rækkefølge i butikken.
+
+### Rettet
+- Egne opskrifter kan gemmes.
 
 ## 0.21.0 - 2026-12-15
 

@@ -7,8 +7,7 @@ import { Pencil, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { RecipeCard } from './RecipeCard'
 import { ConfirmSheet, Sheet } from './Sheet'
-import { userMessage } from './errors'
-import { keepLocalForm, readLocalForm, statusChip, toPayload, usedLines } from './ownRecipe'
+import { keepLocalForm, ownMessage, readLocalForm, statusChip, toPayload, usedLines } from './ownRecipe'
 import type { Recipe } from './types'
 
 export const OWN_NAMELESS = 'Uden navn'
@@ -80,7 +79,7 @@ function ChangeSheet({ recipe, onClose }: { recipe: OwnRecipe; onClose: () => vo
       await api.requestRecipeChange(recipe.id, kind)
       onClose()
     } catch (e) {
-      setError(userMessage(e))
+      setError(ownMessage(e))
       setBusy(false)
     }
   }
@@ -103,7 +102,7 @@ export function OwnBar({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdi
   const [error, setError] = useState<string | null>(null)
   const chip = statusChip(recipe)
   const locked = recipe.own_status === 'tagged'
-  const act = (f: () => Promise<unknown>) => f().then(() => setError(null), (e) => setError(userMessage(e)))
+  const act = (f: () => Promise<unknown>) => f().then(() => setError(null), (e) => setError(ownMessage(e)))
   return (
     <div className="own-bar">
       {chip && <span className={`own-status ${chip.tone}`}>{chip.label}</span>}

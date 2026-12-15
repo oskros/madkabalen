@@ -8,11 +8,10 @@ import { ConfirmSheet, Sheet } from './Sheet'
 import { Close, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { capitalise } from './text'
-import { userMessage } from './errors'
 import { latestWriter } from './latestWriter'
 import { reducedMotion } from './media'
 import {
-  blankLine, emptyForm, keepLocalForm, lineState, MEAL_TYPES, OWN_LIMITS, parseAmount, PREP_CHOICES, problems, sameForm,
+  blankLine, emptyForm, keepLocalForm, lineState, MEAL_TYPES, OWN_LIMITS, ownMessage, parseAmount, PREP_CHOICES, problems, sameForm,
   TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type RecipeForm as Form,
 } from './ownRecipe'
 
@@ -38,8 +37,13 @@ const hasAmount = (l: FormLine) => l.unit === TO_TASTE || parseAmount(l.amount) 
 /** A line waiting on the owner can wait, as long as its amount is filled in. */
 const waits = (l: FormLine) => lineState(l) === 'pending' && hasAmount(l)
 
-function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange, onRemove, onAsk, onNext }: {
+function FieldError({ id, text }: { id: string; text: string | false }) {
+  return text ? <p id={id} className="own-field-error">{text}</p> : null
+}
+
+function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount, onChange, onRemove, onAsk, onNext }: {
   line: FormLine
+  problem: string | false
   trailing: boolean
   flagged: boolean
   amountFlagged: boolean
@@ -56,6 +60,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange
   }, [focusAmount])
   const state = lineState(line)
   const toTaste = line.unit === TO_TASTE
+  const errorId = `own-line-error-${line.key}`
   if (trailing || picking || (!line.ingredient && !line.request)) {
     return (
       <li className="own-line finding">
@@ -67,6 +72,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange
             onChange({ ingredient: v, request: null })
           }}
           onClose={() => setPicking(false)} />
+        {!trailing && <FieldError id={errorId} text={problem} />}
       </li>
     )
   }
@@ -75,7 +81,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange
       <div className={`own-qty${toTaste ? ' to-taste' : ''}${amountFlagged ? ' flagged' : ''}`}>
         {!toTaste && (
           <input ref={amount} className="own-amount" inputMode="decimal" aria-label={`Mængde ${nameOf(line)}`} value={line.amount}
-            aria-invalid={amountFlagged || undefined} maxLength={8} enterKeyHint="next" onChange={(e) => onChange({ amount: e.target.value })}
+            aria-invalid={amountFlagged || undefined} aria-describedby={amountFlagged && problem ? errorId : undefined} maxLength={8} enterKeyHint="next" onChange={(e) => onChange({ amount: e.target.value })}
             onKeyDown={(e) => {
               if (e.key !== 'Enter') return
               e.preventDefault()
@@ -92,13 +98,14 @@ function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange
           <span className="own-pick-name">{capitalise(line.ingredient)}</span>
         </button>
       ) : (
-        <button type="button" className={`text-input own-pick wait${flagged ? ' flagged' : ''}`} aria-label={`${nameOf(line)}, ${state === 'declined' ? 'afvist' : 'afventer'}. Vælg en anden`}
+        <button type="button" className={`text-input own-pick wait${flagged ? ' flagged' : ''}`} aria-describedby={flagged && problem ? errorId : undefined} aria-label={`${nameOf(line)}, ${state === 'declined' ? 'afvist' : 'afventer'}. Vælg en anden`}
           onClick={() => setPicking(true)}>
           <span className="own-pick-name">{capitalise(nameOf(line))}</span>
           <span className={`own-tag${state === 'declined' ? ' declined' : ''}`}>{state === 'declined' ? 'Afvist' : 'Afventer'}</span>
         </button>
       )}
       <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern ${nameOf(line) || 'ingrediens'}`} onClick={onRemove}><Close /></button>
+      <FieldError id={errorId} text={problem} />
     </li>
   )
 }
@@ -116,7 +123,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   onSaved: (id: string) => void
   onDiscard: (d: Discard) => void
 }) {
-  const empty = useMemo(() => emptyForm(household.servings), [household.servings])
+  const empty = useMemo(() => emptyForm(), [])
   const [initial] = useState(() => seed?.form ?? (recipe ? toForm(recipe) : empty))
   const [form, setFormRaw] = useState<Form>(() => withTrailing(initial))
   const [status, setStatus] = useState(recipe?.own_status ?? 'draft')
@@ -194,7 +201,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
       keepDraft(next)
       setFocusLine(key)
     } catch (e) {
-      setError(userMessage(e))
+      setError(ownMessage(e))
     }
   }
 
@@ -219,7 +226,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
       else onClose()
     } catch (e) {
       saving.current = false
-      setError(userMessage(e))
+      setError(ownMessage(e))
       setBusy(false)
     }
   }
@@ -288,7 +295,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
     } catch (e) {
       done.current = false
       saving.current = false
-      setError(userMessage(e))
+      setError(ownMessage(e))
     }
   }
 
@@ -323,7 +330,9 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
         <div className="field">
           <label className="field-label" htmlFor="own-name">Navn</label>
           <input id="own-name" className="text-input" value={form.name} maxLength={OWN_LIMITS.OWN_NAME} autoComplete="off" enterKeyHint="done"
-            aria-invalid={(checked && p.name) || undefined} onChange={(e) => set({ name: e.target.value })} />
+            aria-invalid={(checked && p.name) || undefined} aria-describedby={checked && p.name ? 'own-name-error' : undefined}
+            onChange={(e) => set({ name: e.target.value })} />
+          <FieldError id="own-name-error" text={checked && p.name && 'Mangler navn'} />
         </div>
 
         <div className="field own-row">
@@ -333,9 +342,11 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
 
         <div className="field">
           <span className="field-label" id="own-type">Type</span>
-          <div className={`own-chips${checked && p.type ? ' flagged' : ''}`} role="group" aria-labelledby="own-type">
+          <div className={`own-chips${checked && p.type ? ' flagged' : ''}`} role="group" aria-labelledby="own-type"
+            aria-describedby={checked && p.type ? 'own-type-error' : undefined}>
             {MEAL_TYPES.map((m) => <Chip key={m.value} className="small" on={form.mealType === m.value} onClick={() => set({ mealType: m.value })}>{m.label}</Chip>)}
           </div>
+          <FieldError id="own-type-error" text={checked && p.type && 'Vælg en type'} />
         </div>
 
         <div className="field own-times">
@@ -374,6 +385,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
                 <LineRow key={l.key} line={l} trailing={trailing} focusAmount={focusLine === l.key}
                   flagged={trailing ? checked && p.noLines : bad && !amountOnly}
                   amountFlagged={bad && amountOnly}
+                  problem={bad && (amountOnly ? 'Mangler mængde' : state === 'declined' ? 'Afvist. Vælg en anden' : 'Vælg en ingrediens')}
                   onChange={(patch) => {
                     setLine(l.key, patch)
                     if (patch.ingredient) setFocusLine(l.key)
@@ -383,6 +395,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
               )
             })}
           </ul>
+          <FieldError id="own-lines-error" text={checked && p.noLines && 'Mangler ingrediens'} />
         </div>
 
         <div className="field">
@@ -394,7 +407,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
                 <li key={i} className="own-step">
                   <span className="own-step-num" aria-hidden>{i + 1}</span>
                   <textarea className="text-input" rows={2} value={s} aria-label={`Trin ${i + 1}`} maxLength={OWN_LIMITS.OWN_STEP}
-                    aria-invalid={bad || undefined} onChange={(e) => setStep(i, e.target.value)} />
+                    aria-invalid={bad || undefined} aria-describedby={bad ? 'own-steps-error' : undefined} onChange={(e) => setStep(i, e.target.value)} />
                   {steps.length === 1 && !s ? <span aria-hidden /> : (
                     <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern trin ${i + 1}`}
                       onClick={() => setForm((f) => ({ ...f, steps: f.steps.length > 1 ? f.steps.filter((_, j) => j !== i) : [''] }))}><Close /></button>
@@ -403,6 +416,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
               )
             })}
           </ol>
+          <FieldError id="own-steps-error" text={stepsFlagged && (stepsText ? 'Mangler et rigtigt trin' : 'Mangler trin')} />
           {steps.length < OWN_LIMITS.OWN_STEPS && (
             <button type="button" className="link-btn with-icon own-add-step" onClick={addStep}><Plus />Tilføj trin</button>
           )}
