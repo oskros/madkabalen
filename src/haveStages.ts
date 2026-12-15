@@ -1,10 +1,11 @@
 import type { Plan } from './api'
-import { shortDate } from './dates'
+import { addDays, shortDate, weekdayName } from './dates'
 import { isFreezable } from './frozen'
 import { groupOf, isHad, type ListItem, type Row } from './shoppingLists'
 import { factsOf } from './shopFacts'
 
-export type Freezable = { key: string; name: string }
+/** `date`: the first dinner that uses it. */
+export type Freezable = { key: string; name: string; date?: string }
 /** Each plan's freezable meat and fish, present once the plan's ingredients have loaded. */
 export type FreezableByPlan = Record<string, Freezable[]>
 
@@ -79,11 +80,19 @@ export function stageGroups(stage: Stage, rows: Row[]): { label: string | null; 
     .filter((g) => g.rows.length > 0)
 }
 
+/** The date of the first dinner a row is for. */
+export function firstDinnerDate(row: Row): string | null {
+  return row.parts.map((p) => p.plan_date).filter((d): d is string => d !== null).sort()[0] ?? null
+}
+
 /** The dinner a freezer item is for, named as the plan names its days. */
 export function dinnerDay(row: Row): string | null {
-  const date = row.parts.map((p) => p.plan_date).filter((d): d is string => d !== null).sort()[0]
+  const date = firstDinnerDate(row)
   return date ? shortDate(date) : null
 }
+
+/** Meat or fish from the freezer thaws in the fridge the evening before its dinner. */
+export const thawText = (dinnerDate: string) => `tø op ${weekdayName(addDays(dinnerDate, -1))}.`
 
 /** Freezer choices for all plans at once after ticking or unticking several rows, so one plan's choice does not overwrite another. */
 export function freezerChanges(rows: Row[], on: boolean, plans: Plan[], freezable: FreezableByPlan): Map<string, string[]> {

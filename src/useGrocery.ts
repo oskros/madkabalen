@@ -7,6 +7,7 @@ import { createGroceryCache, linesMatch } from './groceryCache'
 import { withoutRetired } from './retired'
 import type { Recipe } from './types'
 import { dishNames, recipeDays } from './planFeed'
+import { fromDayNo } from './dates'
 
 const cache = createGroceryCache(api.groceryLines)
 
@@ -33,7 +34,7 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
 
   const dishOf = useMemo(() => dishNames(plan.dinners), [plan])
 
-  const freezable = useMemo(() => items.filter((i) => isFreezable(i.facts, i.category)).map((i) => ({ key: i.key, name: i.name })), [items])
+  const freezable = useMemo(() => items.filter((i) => isFreezable(i.facts, i.category)).map((i) => ({ key: i.key, name: i.name, date: i.days.length ? fromDayNo(Math.min(...i.days)) : undefined })), [items])
   const freezerKey = (plan.freezer ?? []).join('|')
   const freezer = useMemo(() => new Set(freezable.filter((m) => plan.freezer?.includes(m.key)).map((m) => m.key)), [freezable, freezerKey])
 

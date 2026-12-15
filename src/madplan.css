@@ -254,6 +254,7 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
 .freezer-list li + li { border-top: 1px solid var(--line); }
 .freezer-list label { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 14px; cursor: pointer; }
 .freezer-list input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--kale); }
+.freezer-name { flex: 1; min-width: 0; }
 
 /* time per evening */
 @property --fill { syntax: '<number>'; inherits: false; initial-value: 0; }

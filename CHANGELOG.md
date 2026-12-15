@@ -8,6 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Afvis et forslag om at samle varer på indkøbslisten med ✕.
 - Opdatér i Konfigurér madplan viser, hvor mange retter der blev byttet, og kan fortrydes.
 - Uden madplan viser Madplan de næste 7 aftener som tomme.
+- Under Tjek hvad I har sætter I flueben ved det, I har, og kød fra fryseren viser, hvornår det skal tø op.
 
 ## 0.21.0 - 2026-12-15
 

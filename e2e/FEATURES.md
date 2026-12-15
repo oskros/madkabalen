@@ -102,9 +102,9 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | --- | --- | --- | --- | --- | --- | --- |
 | D1 | New items notice | After B12: Lister overview or Indkøb | Banner "N nye varer fra madplanen", "Tjek, hvad I har." and "Se dem" | `list_items.pending` | | yes |
 | D2 | Stages | "Se dem" | Steps "Fra fryseren", "Friske varer", "Holdbare varer" (only those with items), progress "x af y har I" | `haveStages.ts`, `ingredients.category` | An ingredient in the wrong category lands in the wrong step | yes |
-| D3 | Mark had | Tap an item, "Har alt", "Ryd" | Pressed state, large running count "N på listen" that drops as items are ticked | `list_items.have_at` | | yes |
+| D3 | Mark had | Tick an item's checkbox, "Har alt", "Ryd" | Ticked checkbox, large running count "N på listen" that drops as items are ticked | `list_items.have_at` | | yes |
 | D4 | Staples pre-ticked | First visit to a stage | Salt, peber, olie, smør, mel, sukker already ticked | `staples.ts` | | yes |
-| D5 | Fra fryseren | Freezer step, tick meat or fish | Plan's "Fra fryseren" line lists it; "Natten over" in the recipe; thaw reminder | `plans.freezer` | Rekeyed ingredients (AGENTS.md) drop the mark | yes |
+| D5 | Fra fryseren | Freezer step, tick meat or fish | The row swaps its day for a snowflake and "tø op <dag>.", also in the plan's Fra fryseren sheet; plan's "Fra fryseren" line lists it; "Natten over" in the recipe; thaw reminder | `plans.freezer` | Rekeyed ingredients (AGENTS.md) drop the mark | yes |
 | D6 | Finish | Last step, "Tilføj N til listen" or "Færdig" | "Listen er klar" with two count tiles ("N på listen", "N I havde") and "Tø ... op aftenen før" | | | yes |
 | D7 | Back | "Tilbage" | Previous step, or out of the review on the first | | | yes |
 
