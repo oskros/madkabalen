@@ -634,7 +634,8 @@ test('C20 leaving an edit: unchanged goes back saved; changed asks Gem ændringe
   const ask = page.getByRole('dialog', { name: 'Gem ændringer?' })
   await expect(ask).toBeVisible()
   await shot('gem aendringer')
-  await ask.getByRole('button', { name: 'Bliv', exact: true }).click()
+  await expect(ask.getByRole('button')).toHaveText(['Kassér ændringer', 'Gem'])
+  await page.keyboard.press('Escape')
   await expect(ask).toBeHidden()
   await expect(page.locator('.draft-actions').getByRole('button', { name: 'Annuller', exact: true })).toBeVisible()
 
@@ -644,7 +645,7 @@ test('C20 leaving an edit: unchanged goes back saved; changed asks Gem ændringe
 
   await page.goBack()
   await expect(ask).toBeVisible()
-  await ask.getByRole('button', { name: 'Kassér', exact: true }).click()
+  await ask.getByRole('button', { name: 'Kassér ændringer', exact: true }).click()
   await expect(ask).toBeHidden()
   await reopen()
   expect(await dishesByDate(page)).toEqual(saved)
