@@ -12,7 +12,7 @@ vi.mock('./supabase', () => ({
   },
 }))
 import { allowEmail, allowlist, disallowEmail, familyStats, isAdmin, userStats } from './api'
-import { emailProblem, normalizeEmail, numericDate, shortDate } from './admin'
+import { compactDate, emailProblem, normalizeEmail } from './admin'
 
 beforeEach(() => {
   calls.length = 0
@@ -74,12 +74,10 @@ describe('allowlist input', () => {
     expect(emailProblem('b@example.test', ['a@example.test'])).toBeNull()
   })
 
-  it('shows the year only outside the current one', () => {
+  it('writes dates as day/month, adding the year only outside the current one', () => {
     const now = new Date('2026-12-14T12:00:00Z')
-    expect(shortDate('2026-12-03T12:00:00Z', now)).toBe('3. dec.')
-    expect(shortDate('2025-11-03T12:00:00Z', now)).toBe('3. nov. 2025')
-    expect(shortDate(null, now)).toBe('aldrig')
-    expect(numericDate('2026-12-03T12:00:00Z', now)).toBe('3.12.')
-    expect(numericDate('2025-11-03T12:00:00Z', now)).toBe('3.11.2025')
+    expect(compactDate('2026-12-03T12:00:00Z', now)).toBe('3/12')
+    expect(compactDate('2025-11-03T12:00:00Z', now)).toBe('3/11/25')
+    expect(compactDate(null, now)).toBe('–')
   })
 })

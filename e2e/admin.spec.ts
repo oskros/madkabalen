@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { settingsSection } from './recipeFlow'
+import { MOCK } from './adminMock'
 
 const STATS_USER = {
   family_id: 'f1', family: 'Familien Prøve', joined_at: '2026-12-01T10:00:00Z', last_sign_in_at: '2026-12-12T10:00:00Z', last_active_at: '2026-12-13T18:00:00Z', onboarded: true,
@@ -68,7 +69,7 @@ test('an admin manages the allowlist and reads the counts', async ({ page, openA
   await adminLink(page).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
 
-  const list = page.locator('section.settings-section').first().getByRole('listitem')
+  const list = page.getByRole('table', { name: 'Tilladte e-mails' }).locator('tbody tr')
   await expect(list).toHaveCount(2)
   await expect(list.filter({ hasText: 'anna@example.test' })).toContainText('har konto')
   await expect(list.filter({ hasText: 'bo@example.test' })).toContainText('ingen konto')
@@ -113,20 +114,41 @@ test('an admin manages the allowlist and reads the counts', async ({ page, openA
   await expect(page.getByText('bo@example.test')).toHaveCount(0)
 
   const users = page.getByRole('table', { name: 'Brugere' })
-  await expect(users.getByRole('row')).toHaveCount(5)
+  await expect(users.getByRole('row')).toHaveCount(4)
   const carl = users.getByRole('row', { name: /^carl/ })
-  await expect(carl.getByRole('cell').nth(0)).toHaveText('1.12.')
-  await expect(carl.getByRole('cell').nth(8)).toHaveText('40')
+  await expect(carl.getByRole('cell', { name: '1/12', exact: true })).toBeVisible()
+  await expect(carl.getByRole('cell', { name: '40', exact: true })).toBeVisible()
   const total = users.getByRole('row', { name: /^I alt/ })
-  await expect(total).toContainText('1/2')
-  await expect(total.getByRole('cell').nth(6)).toHaveText('12')
-  await expect(total.getByRole('cell').nth(11)).toHaveText('5')
+  await expect(total.getByRole('cell', { name: '1/2', exact: true })).toBeVisible()
+  await expect(total.getByRole('cell', { name: '12', exact: true })).toBeVisible()
   const families = page.getByRole('table', { name: 'Familier' })
-  await expect(families.getByRole('row', { name: /^Familien Prøve/ })).toContainText('1/2')
+  const family = families.getByRole('row', { name: /^Familien Prøve/ })
+  await expect(family.getByRole('cell').nth(1)).toHaveText('2')
+  await expect(family.getByRole('cell').nth(2)).toHaveText('1')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  expect(await page.locator('.admin-sheet').evaluateAll((ts) => ts.every((t) => t.scrollWidth <= t.parentElement!.clientWidth))).toBe(true)
   await users.scrollIntoViewIfNeeded()
   await shot('brug')
 
   await page.getByRole('button', { name: 'Tilbage til Indstillinger' }).click()
   await expect(adminLink(page)).toBeVisible()
+})
+
+test('a full overview fits the screen without sideways scrolling', async ({ page, openApp, shot }) => {
+  await page.route('**/rest/v1/rpc/is_admin', (r) => r.fulfill({ contentType: 'application/json', body: 'true' }))
+  for (const [rpc, body] of [['admin_allowlist', MOCK.emails], ['admin_user_stats', MOCK.users], ['admin_family_stats', MOCK.families]] as const)
+    await page.route(`**/rest/v1/rpc/${rpc}`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) }))
+  await openApp()
+  await settingsSection(page, 'Appen')
+  await adminLink(page).click()
+  const users = page.getByRole('table', { name: 'Brugere' })
+  await expect(users.getByRole('row')).toHaveCount(MOCK.users.length + 2)
+  await expect(page.getByRole('table', { name: 'Familier' }).getByRole('columnheader', { name: 'Medlemmer' })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  expect(await page.locator('.admin-sheet').evaluateAll((ts) => ts.every((t) => t.scrollWidth <= t.parentElement!.clientWidth))).toBe(true)
+
+  const long = page.getByRole('button', { name: 'inviteret.men.ikke.tilmeldt@example.test', exact: true })
+  await long.click()
+  await expect(long).toHaveAttribute('aria-expanded', 'true')
+  await shot('overblik')
 })

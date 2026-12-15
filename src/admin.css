@@ -1,27 +1,46 @@
 .admin-page { margin-top: 12px; }
-.admin { display: grid; gap: 32px; min-width: 0; }
-.admin > .settings-section { min-width: 0; }
+.admin { display: grid; gap: 24px; min-width: 0; }
+.admin > .settings-section { min-width: 0; gap: 6px; }
 .admin-allow { max-width: 46rem; }
 .admin-add { display: flex; gap: 8px; margin-top: 4px; }
 .admin-add .text-input { flex: 1; min-width: 0; }
 .admin-add .btn { flex: none; }
-.admin-email { overflow-wrap: anywhere; }
-.admin .group-head h4 { margin: 0; font-size: var(--fs-meta); font-weight: 650; color: var(--ink); }
+.admin-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.admin .admin-table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
-.admin-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-meta); }
-.admin-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.admin-table th, .admin-table td { padding: 8px 6px; text-align: left; white-space: nowrap; border-top: 1px solid var(--line); }
-.admin-table thead th { vertical-align: bottom; white-space: normal; min-width: 3.6em; color: var(--muted); font-weight: 650; line-height: 1.25; }
-.admin-table thead tr:first-child > * { border-top: 0; }
-.admin-table thead tr + tr > * { border-top-color: transparent; }
-.admin-table tbody th { font-weight: 600; }
-.admin-table .num { text-align: right; font-variant-numeric: tabular-nums; }
-.admin-table tr > :first-child { padding-inline: 8px; position: sticky; left: 0; z-index: 1; background: var(--e1); border-right: 1px solid var(--line); }
-.admin-table tfoot > tr > * { border-top: 2px solid var(--line); font-weight: 650; }
-.admin-table .admin-group { padding-bottom: 0; text-align: center; color: var(--ink); }
-.admin-table .admin-group-start { border-left: 1px solid var(--line); }
-.admin-domain { color: var(--muted); }
-@media (max-width: 1439px) {
-  .admin-domain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.admin-sheet {
+  --zebra: color-mix(in srgb, var(--ink) 5%, var(--e1));
+  width: 100%; border-collapse: collapse; font-size: var(--fs-tag); line-height: 1.25;
+}
+.admin-sheet th, .admin-sheet td { padding: 5px 3px; text-align: left; white-space: nowrap; width: 1%; }
+.admin-sheet tr > :first-child { padding-left: 8px; }
+.admin-sheet tr > :last-child { padding-right: 8px; }
+.admin-sheet .num { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-sheet .admin-name { width: auto; max-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.admin-sheet thead th { color: var(--muted); font-weight: 650; border-bottom: 1px solid var(--line); padding-block: 7px 5px; }
+.admin-sheet tbody tr:nth-child(even) { background: var(--zebra); }
+.admin-sheet tfoot > tr > * { border-top: 1px solid var(--line); font-weight: 700; padding-block: 7px; }
+.admin-sheet .admin-quiet { color: var(--muted); }
+.admin-sheet .admin-yes { color: var(--kale); }
+.admin-sheet .admin-yes svg { width: 14px; height: 14px; vertical-align: -2px; }
+
+.admin-households tbody { border-top: 1px solid var(--line); }
+.admin-households tbody tr:nth-child(even) { background: none; }
+.admin-households .admin-family { background: var(--zebra); }
+.admin-households .admin-family > * { font-weight: 700; }
+.admin-households .admin-member { padding-left: 20px; font-weight: 400; }
+
+.admin-allowlist tbody tr { height: 44px; }
+.admin-allowlist td, .admin-allowlist th { padding-block: 0; }
+.admin-allowlist thead th { padding-block: 7px 5px; }
+.admin-allowlist .admin-name { font-weight: 400; }
+.admin-allowlist .admin-action { padding: 0; width: 44px; }
+.admin-email {
+  display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.admin-email[aria-expanded='true'] { white-space: normal; overflow-wrap: anywhere; padding-block: 6px; }
+
+@media (max-width: 719px) {
+  .admin .admin-sheet-wrap { margin-inline: -10px; }
+  .admin-sheet .admin-wide { display: none; }
 }
