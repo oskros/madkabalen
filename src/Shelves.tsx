@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import type { Household } from './api'
 import { Left, Right } from './icons'
 import { RecipeCard } from './RecipeCard'
@@ -53,33 +53,39 @@ function ShelfRow({ shelf, onOpen, onAll, onIngredient }: { shelf: Shelf; onOpen
 }
 
 /** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. */
-export function Shelves({ household, onOpen, onAll, onIngredient, later = false, fits }: {
+/** `after`: a section of the household's own, placed after the library shelves and before Alle opskrifter. */
+export function Shelves({ household, onOpen, onAll, onIngredient, later = false, fits, after }: {
   household: Household
   onOpen: (r: Recipe) => void
   onAll?: (key: Shelf['key']) => void
   onIngredient?: (name: string) => void
   later?: boolean
   fits?: (r: Recipe) => boolean
+  after?: ReactNode
 }) {
   const loaded = useLoaded<Shelf[] | null>(() => loadShelves(household), [household], null, () => [])
   const shelves = loaded && fits ? loaded.map((s) => ({ ...s, recipes: s.recipes.filter(fits) })).filter((s) => s.recipes.length > 0) : loaded
 
   if (!shelves) {
     return (
-      <div className="shelves" aria-hidden>
-        {[0, 1].map((i) => (
-          <div key={i} className="shelf shelf-skel">
-            <div className="shelf-head"><span className="skel-line" /></div>
-            <div className="shelf-row">{[0, 1, 2, 3, 4].map((j) => <span key={j} className="skel-card" />)}</div>
-          </div>
-        ))}
-      </div>
+      <>
+        <div className="shelves" aria-hidden>
+          {[0, 1].map((i) => (
+            <div key={i} className="shelf shelf-skel">
+              <div className="shelf-head"><span className="skel-line" /></div>
+              <div className="shelf-row">{[0, 1, 2, 3, 4].map((j) => <span key={j} className="skel-card" />)}</div>
+            </div>
+          ))}
+        </div>
+        {after && <div className="shelves">{after}</div>}
+      </>
     )
   }
-  if (shelves.length === 0) return null
+  if (shelves.length === 0) return after ? <div className="shelves">{after}</div> : null
   return (
     <div className="shelves">
       {shelves.map((s) => <ShelfRow key={s.key} shelf={later && s.key === 'quick' ? { ...s, title: 'Hurtigt' } : s} onOpen={onOpen} onAll={onAll && (() => onAll(s.key))} onIngredient={onIngredient} />)}
+      {after}
       <h2 className="shelf-title all-title">Alle opskrifter</h2>
     </div>
   )

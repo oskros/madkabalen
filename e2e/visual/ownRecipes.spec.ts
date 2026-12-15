@@ -26,7 +26,7 @@ const OWN = [
   own('u-copy', 'Fiskefrikadeller', 'draft', { main_protein: 'fish', replaces_id: 'u-fisk', ingredients: [line(500, 'g', 'torsk')] }),
 ]
 
-const CATALOGUE = ['røde linser', 'løg', 'hvidløg', 'salt', 'tomat', 'hakket tomat', 'tomatpuré', 'kokosmælk', 'karry', 'spidskommen']
+const CATALOGUE = ['røde linser', 'løg', 'hvidløg', 'salt', 'tomat', 'hakket tomat', 'tomatpuré', 'kokosmælk', 'karry', 'spidskommen', 'hvide bønner i tomatsauce']
 
 function withOwn(w: World, opts: { admin?: boolean } = {}) {
   const sent: Row[] = []
@@ -97,6 +97,10 @@ test('the Egne shelf shows each own recipe with where it stands', async ({ page 
   let sent: Row[] = []
   const { errors } = await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
   const shelf = page.locator('.own-shelf')
+  await expect(page.locator('.shelf').first()).not.toHaveClass(/own-shelf/)
+  await expect(page.locator('.own-new-card')).toHaveCount(0)
+  await shot(page, '00-landing', dark)
+  await shelf.scrollIntoViewIfNeeded()
   await expect(shelf.getByRole('heading', { name: 'Egne opskrifter' })).toBeVisible()
   await expect(shelf.locator('.recipe-card.draft', { hasText: 'Farmors boller i karry' })).toContainText('Afventer ingrediens')
   await expect(shelf.locator('.recipe-card', { hasText: 'Tirsdagssuppe' })).toContainText('Til gennemgang')
@@ -143,69 +147,233 @@ test('a tagged recipe is locked and changes only by asking the owner', async ({ 
   await expect.poll(() => sent).toEqual([{ change: { p_recipe: 'u-tagged', p_kind: 'delete' } }])
 })
 
-test('a new recipe asks for a missing ingredient and saves once everything is filled in', async ({ page }, info) => {
+const sheetBox = (page: Page) => page.locator('.sheet.recipe-form').boundingBox()
+const saves = (sent: Row[]) => sent.filter((x) => x.save).map((x) => x.save as Row)
+
+async function addLine(form: Locator, query: string, pick: string, amount: string, unit?: string) {
+  await form.getByRole('combobox', { name: 'Tilføj ingrediens' }).fill(query)
+  await form.getByRole('button', { name: new RegExp(`^Tilføj ${pick}$`, 'i') }).click()
+  const amountField = form.getByLabel(`Mængde ${pick}`, { exact: true })
+  await expect(amountField).toBeFocused()
+  await amountField.fill(amount)
+  if (unit !== undefined) await form.getByLabel(`Enhed ${pick}`, { exact: true }).selectOption(unit)
+}
+
+test('a new recipe asks for a missing ingredient and Gem keeps it as a draft until the owner answers', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
   await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   await expect(form.getByRole('heading', { name: 'Ny opskrift' })).toBeVisible()
-  const save = form.getByRole('button', { name: 'Gem' })
-  await expect(save).toBeDisabled()
+  await expect(form.getByRole('button', { name: 'Gem' })).toBeEnabled()
   await shot(page, '04-form-empty', dark)
 
   await form.getByLabel('Navn').fill('Linsedal med kokos')
-  const add = async (amount: string, unit: string, query: string, pick: string) => {
-    const trailing = form.locator('.own-line.trailing')
-    await trailing.getByRole('combobox').fill(query)
-    await form.getByRole('button', { name: new RegExp(`^Tilføj ${pick}$`, 'i') }).click()
-    const row = form.locator('.own-line:not(.trailing)').last()
-    await row.getByLabel('Mængde').fill(amount)
-    await row.getByLabel('Enhed').selectOption(unit)
-  }
-  await add('250', 'g', 'linser', 'røde linser')
-  await add('1', '', 'løg', 'løg')
-  await add('1', 'dåse', 'kokos', 'kokosmælk')
+  await addLine(form, 'linser', 'røde linser', '250', 'g')
+  await addLine(form, 'løg', 'løg', '1')
+  await addLine(form, 'kokos', 'kokosmælk', '1', 'dåse')
+  await addLine(form, 'spidskommen', 'spidskommen', '', 'efter smag')
 
-  await form.locator('.own-line.trailing').getByRole('combobox').fill('garam masala')
+  await form.getByRole('combobox', { name: 'Tilføj ingrediens' }).fill('garam masala')
   const ask = form.getByRole('button', { name: 'Bed om garam masala' })
   await expect(ask).toBeVisible()
   await shot(page, '05-form-ask', dark)
   await ask.click()
   const waiting = form.locator('.own-line.waiting')
   await expect(waiting).toContainText('Afventer')
-  await waiting.getByLabel('Mængde').fill('2')
-  await waiting.getByLabel('Enhed').selectOption('tsk')
-  await form.getByLabel('Trin 1').fill(STEPS[0])
-  await form.getByLabel('Trin 2').fill(STEPS[1])
-  await expect(save).toBeDisabled()
-  await scrollSheet(page, 'end')
+  await expect(form.getByLabel('Mængde garam masala')).toBeFocused()
+  await form.getByLabel('Mængde garam masala').fill('2')
+  await form.getByLabel('Enhed garam masala').selectOption('tsk')
+  await form.getByLabel('Trin 1', { exact: true }).fill(STEPS[0])
+  await form.getByRole('button', { name: 'Tilføj trin' }).click()
+  await expect(form.getByLabel('Trin 2', { exact: true })).toBeFocused()
+  await form.getByLabel('Trin 2', { exact: true }).fill(STEPS[1])
+  await scrollSheet(page, 400)
   await shot(page, '06-form-waiting', dark)
   expect(sent.find((x) => x.request)).toEqual({ request: 'garam masala' })
-  expect((sent.find((x) => x.save)!.save as Row).ready).toBe(false)
 
-  await waiting.getByRole('button', { name: /Fjern ingrediens/ }).click()
-  await expect(save).toBeEnabled()
-  await save.click()
-  await expect.poll(() => sent.some((x) => x.save && (x.save as Row).ready === true)).toBe(true)
-  const ready = sent.filter((x) => x.save && (x.save as Row).ready).at(-1)!.save as Row
-  expect(ready).toMatchObject({ name: 'Linsedal med kokos', meal_type: 'main', steps: STEPS, lines: [
+  await form.getByRole('button', { name: 'Gem' }).click()
+  await expect(form).toBeHidden()
+  const last = saves(sent).at(-1)!
+  expect(last).toMatchObject({ ready: false, name: 'Linsedal med kokos', steps: STEPS })
+  expect(last.lines).toEqual([
     { quantity: 250, unit: 'g', ingredient: 'røde linser' }, { quantity: 1, unit: null, ingredient: 'løg' }, { quantity: 1, unit: 'dåse', ingredient: 'kokosmælk' },
-  ] })
+    { quantity: null, unit: 'efter smag', ingredient: 'spidskommen' }, { quantity: 2, unit: 'tsk', request: 'q-new' },
+  ])
+  expect(saves(sent).some((x) => x.ready)).toBe(false)
 })
 
-test('a half-filled recipe marks what is missing', async ({ page }, info) => {
+test('Gem is always tappable: it marks what is missing, then saves a realistic recipe once', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  let sent: Row[] = []
+  await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
+  await page.getByRole('button', { name: 'Ny opskrift' }).click()
+  const form = dialog(page)
+  const save = form.getByRole('button', { name: 'Gem' })
+  await save.click()
+  await expect(form.getByLabel('Navn')).toHaveAttribute('aria-invalid', 'true')
+  await expect(form.getByLabel('Navn')).toBeInViewport()
+  await expect(form.getByRole('status').filter({ hasText: 'Mangler' })).toHaveText('Mangler navn, ingredienser, fremgangsmåde.')
+  expect(saves(sent)).toEqual([])
+  await shot(page, '07a-gem-empty', dark)
+
+  await form.getByLabel('Navn').fill('Dal')
+  await addLine(form, 'linser', 'røde linser', '250', 'g')
+  await addLine(form, 'løg', 'løg', '')
+  await form.getByLabel('Trin 1', { exact: true }).fill('Kog linserne.')
+  await form.getByRole('button', { name: 'Tilføj trin' }).click()
+  await form.getByLabel('Trin 2', { exact: true }).fill('Smag til.')
+  await save.click()
+  await expect(form.getByLabel('Mængde løg')).toHaveAttribute('aria-invalid', 'true')
+  await expect(form.getByLabel('Mængde løg')).toBeInViewport()
+  await expect(form.getByText('Mindst 30 tegn i alt.')).toBeVisible()
+  await shot(page, '07b-gem-flagged', dark)
+  expect(saves(sent).some((x) => x.ready)).toBe(false)
+
+  await form.getByLabel('Mængde løg').fill('1')
+  await form.getByLabel('Trin 2', { exact: true }).fill('Smag til med salt og citron.')
+  await expect(form.getByText('Mindst 30 tegn i alt.')).toHaveCount(0)
+  await save.dblclick()
+  await expect(form).toBeHidden()
+  const ready = saves(sent).filter((x) => x.ready)
+  expect(ready).toHaveLength(1)
+  expect(ready[0]).toMatchObject({ name: 'Dal', servings: 4, meal_type: 'main', steps: ['Kog linserne.', 'Smag til med salt og citron.'], lines: [
+    { quantity: 250, unit: 'g', ingredient: 'røde linser' }, { quantity: 1, unit: null, ingredient: 'løg' },
+  ] })
+  expect(new Set(saves(sent).map((x) => x.id ?? null)).size).toBeLessThanOrEqual(2)
+})
+
+test('Annuller discards a new recipe with Fortryd, and Ny opskrift opens blank', async ({ page }) => {
+  let sent: Row[] = []
+  await boot(page, { tweak: (w) => {
+    sent = withOwn(w)
+    w.rpc.delete_recipe = (args: Row) => {
+      sent.push({ delete: args.p_id })
+      return null
+    }
+  }, hash: '#opskrifter' }, false)
+  const open = () => page.getByRole('button', { name: 'Ny opskrift' }).click()
+  await open()
+  let form = dialog(page)
+  await form.getByLabel('Navn').fill('Fredagspizza')
+  await expect.poll(() => saves(sent).length).toBe(1)
+  await form.getByRole('button', { name: 'Annuller' }).click()
+  await expect(form).toBeHidden()
+  const toast = page.getByRole('status').filter({ hasText: 'Opskrift kasseret.' })
+  await expect(toast).toBeVisible()
+
+  await toast.getByRole('button', { name: 'Fortryd' }).click()
+  form = dialog(page)
+  await expect(form.getByLabel('Navn')).toHaveValue('Fredagspizza')
+  await form.getByRole('button', { name: 'Annuller' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Opskrift kasseret.' })).toBeVisible()
+  await expect.poll(() => sent.filter((x) => x.delete), { timeout: 9000 }).toEqual([{ delete: 'u-new' }])
+
+  await open()
+  await expect(dialog(page).getByLabel('Navn')).toHaveValue('')
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('madplan-recipe-form:')))).toEqual([])
+})
+
+test('Annuller on a draft puts it back as it was; back keeps what was typed', async ({ page }) => {
+  let sent: Row[] = []
+  await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
+  const shelf = page.locator('.own-shelf')
+  await shelf.locator('.recipe-card', { hasText: 'Fiskefrikadeller' }).click()
+  let form = dialog(page)
+  await form.getByLabel('Navn').fill('Fiskefrikadeller med dild')
+  await expect.poll(() => saves(sent).at(-1)?.name).toBe('Fiskefrikadeller med dild')
+  await form.getByRole('button', { name: 'Annuller' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Ændringer kasseret.' })).toBeVisible()
+  await expect.poll(() => saves(sent).at(-1)?.name, { timeout: 9000 }).toBe('Fiskefrikadeller')
+  expect(saves(sent).at(-1)).toMatchObject({ id: 'u-copy', ready: false })
+
+  await page.getByRole('button', { name: 'Ny opskrift' }).click()
+  form = dialog(page)
+  await form.getByLabel('Navn').fill('Tirsdagsgryde')
+  await page.goBack()
+  await expect(form).toBeHidden()
+  await expect.poll(() => saves(sent).at(-1)?.name).toBe('Tirsdagsgryde')
+  await page.getByRole('button', { name: 'Ny opskrift' }).click()
+  await expect(dialog(page).getByLabel('Navn')).toHaveValue('')
+  await page.keyboard.press('Escape')
+  await expect(dialog(page)).toBeHidden()
+})
+
+test('the form fills the screen, keeps step widths and puts the ingredient search at the top', async ({ page }, info) => {
+  test.skip(!info.project.use.hasTouch, 'the keyboard fit runs on touch screens')
   const dark = info.project.use.colorScheme === 'dark'
   await boot(page, { tweak: (w) => { withOwn(w) }, hash: '#opskrifter' }, false)
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
-  await form.getByLabel('Navn').fill('Halv suppe')
-  await form.locator('.own-line.trailing').getByRole('combobox').fill('tomat')
-  await form.getByRole('button', { name: /^Tilføj hakket tomat$/i }).click()
-  await form.getByLabel('Trin 1').fill('Kog.')
-  await expect(form.locator('.own-amount[aria-invalid="true"]')).toHaveCount(1)
-  await scrollSheet(page, 'end')
-  await shot(page, '07-form-flagged', dark)
+  const box = (await sheetBox(page))!
+  expect(box.y).toBeLessThan(40)
+  expect(box.y + box.height).toBeGreaterThan(915 - 2)
+
+  const step = form.getByLabel('Trin 1', { exact: true })
+  await expect(form.getByRole('button', { name: 'Tilføj trin' })).toBeVisible()
+  const before = (await step.boundingBox())!.width
+  await step.fill('Rist løgene gyldne.')
+  expect((await step.boundingBox())!.width).toBe(before)
+  await form.getByRole('button', { name: 'Tilføj trin' }).click()
+  expect((await step.boundingBox())!.width).toBe(before)
+  expect((await form.getByLabel('Trin 2', { exact: true }).boundingBox())!.width).toBe(before)
+
+  await scrollSheet(page, 0)
+  const search = form.getByRole('combobox', { name: 'Tilføj ingrediens' })
+  await search.tap()
+  await page.setViewportSize({ width: 412, height: 560 })
+  await search.fill('l')
+  const option = form.getByRole('button', { name: /^Tilføj røde linser$/i })
+  await expect(option).toBeInViewport()
+  const head = (await form.locator('.sheet-top').boundingBox())!
+  await expect.poll(async () => (await search.boundingBox())!.y - (head.y + head.height), { timeout: 3000 }).toBeLessThan(40)
+  const foot = (await form.locator('.sheet-footer').boundingBox())!
+  const hit = (await option.boundingBox())!
+  expect(hit.y + hit.height).toBeLessThanOrEqual(foot.y + 1)
+  await shot(page, '14-search-keyboard', dark)
+})
+
+test('long names, long lists and a failed save stay readable', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const long = own('u-long', 'Bedstemors langtidsstegte svinekam med sprød svær og brunede kartofler', 'draft', {
+    ingredients: [
+      line(1.5, 'kg', 'hvide bønner i tomatsauce'), line(2, 'håndfuld', 'løg'), line(null, 'efter smag', 'salt'), line(1, 'knivspids', 'spidskommen'),
+      ...Array.from({ length: 14 }, (_, i) => line(i + 1, 'g', CATALOGUE[i % CATALOGUE.length])),
+      { item: 'mormors hemmelige krydderiblanding', quantity: 2, unit: 'tsk', request: 'q-9', request_status: 'open', request_name: 'mormors hemmelige krydderiblanding' },
+      { item: 'sumak', quantity: 1, unit: 'tsk', request: 'q-8', request_status: 'declined', request_name: 'sumak' },
+    ],
+    instructions: Array.from({ length: 12 }, (_, i) => `Trin nummer ${i + 1}: ${STEPS[i % 2]} ${i % 3 === 0 ? STEPS[1] : ''}`.trim()),
+  })
+  let sent: Row[] = []
+  await boot(page, { tweak: (w) => {
+    sent = withOwn(w)
+    w.rpc.own_recipes = () => [long, ...structuredClone(OWN)]
+  }, hash: '#opskrifter' }, false)
+  await page.route(/\/rest\/v1\/rpc\/save_recipe/, async (route) => {
+    await new Promise((r) => setTimeout(r, 800))
+    await route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ code: 'MP422', message: 'recipe incomplete', details: null, hint: null }) })
+  })
+  await page.locator('.own-shelf .recipe-card', { hasText: 'Bedstemors' }).click()
+  const form = dialog(page)
+  await expect(form.getByLabel('Navn')).toHaveValue(/Bedstemors/)
+  await form.getByText('Ingredienser').scrollIntoViewIfNeeded()
+  await scrollSheet(page, 560)
+  await shot(page, '15-long-lines', dark)
+  const row = form.locator('.own-line', { hasText: 'Hvide bønner i tomatsauce' }).first()
+  const qty = (await row.locator('.own-qty').boundingBox())!
+  const name = (await row.locator('.own-pick').boundingBox())!
+  expect(qty.width).toBeGreaterThan(150)
+  expect(name.width).toBeGreaterThan(130)
+  await expect(row.locator('.own-pick-name')).toHaveText('Hvide bønner i tomatsauce')
+  expect(await row.locator('.own-pick-name').evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true)
+  await form.getByRole('button', { name: 'Fjern sumak' }).click()
+  await form.getByRole('button', { name: 'Fjern mormors hemmelige krydderiblanding' }).click()
+  await form.getByRole('button', { name: 'Gem' }).click()
+  await expect(form.getByRole('alert')).toBeVisible()
+  await expect(form.getByRole('alert')).toBeInViewport()
+  await shot(page, '16-save-failed', dark)
+  expect(sent.filter((x) => x.save)).toEqual([])
 })
 
 test('the owner sees requests, change requests and the review queue in Admin', async ({ page }, info) => {

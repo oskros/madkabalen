@@ -22,7 +22,8 @@ import { QUERY_MAX } from './limits'
 import { useRail } from './media'
 import { clearPendingIngredient, pendingIngredient } from './exploreLink'
 import { asRecipe, OwnBar, OwnShelf, pickable, useOwnRecipes } from './OwnRecipes'
-import { RecipeForm } from './RecipeForm'
+import { RecipeForm, type Discard, type FormSeed } from './RecipeForm'
+import { Toast, useTimedValue } from './Toast'
 import type { OwnRecipe } from './ownRecipe'
 import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
 
@@ -108,6 +109,8 @@ function useDebounced<T>(value: T, ms = 300): T {
 
 const countText = (n: number) => `${n.toLocaleString('da-DK')} ${n === 1 ? 'opskrift' : 'opskrifter'}`
 
+const UNDO_MS = 5000
+
 async function retries(query: string, household: boolean): Promise<string[]> {
   const names = await Promise.all(retryPrefixes(query).map((p) => api.ingredientNames(p, 6).catch(() => [])))
   const tries = retryWords(query, names)
@@ -135,7 +138,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
   const [tries, setTries] = useState<{ query: string; words: string[] } | null>(null)
-  const own = useOwnRecipes()
+  const own = useOwnRecipes(household.id)
   const [ownOpen, setOwnOpen] = useState<string | null>(openRecipe ?? null)
   useEffect(() => {
     if (openRecipe) {
@@ -143,7 +146,33 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
       history.replaceState(history.state, '', '#opskrifter')
     }
   }, [openRecipe])
-  const [editing, setEditing] = useState<OwnRecipe | 'new' | null>(null)
+  const [editing, setEditingRaw] = useState<{ recipe: OwnRecipe | null; seed?: FormSeed; n: number } | null>(null)
+  const setEditing = (r: OwnRecipe | 'new' | null, seed?: FormSeed) => setEditingRaw((e) => (r === null ? null : { recipe: r === 'new' ? null : r, seed, n: (e?.n ?? 0) + 1 }))
+  const [undo, showUndo, clearUndo] = useTimedValue<Discard>(UNDO_MS)
+  const discarding = useRef<Discard | null>(null)
+  useEffect(() => {
+    if (undo || !discarding.current) return
+    const d = discarding.current
+    discarding.current = null
+    d.commit()
+  }, [undo])
+  useEffect(() => () => {
+    discarding.current?.commit()
+  }, [])
+  const onDiscard = (d: Discard) => {
+    discarding.current?.commit()
+    discarding.current = d
+    setEditing(null)
+    showUndo(d)
+  }
+  const restore = () => {
+    const d = discarding.current
+    discarding.current = null
+    clearUndo()
+    if (d) setEditing(d.recipe ?? 'new', d.seed)
+  }
+  const hidden = undo && !undo.recipe ? undo.id() : null
+  const ownList = own && hidden ? own.filter((r) => r.id !== hidden) : own
   const ownShown = ownOpen ? own?.find((r) => r.id === ownOpen) : undefined
   const openOwn = (r: OwnRecipe) => (r.own_status === 'draft' ? setEditing(r) : setOwnOpen(r.id))
   useEffect(() => {
@@ -386,8 +415,8 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
 
           {sheet}
 
-          {shelfFits && !pick && own && <OwnShelf recipes={own} onOpen={openOwn} onNew={() => setEditing('new')} />}
-          {shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} fits={shelfFits} />}
+          {shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} fits={shelfFits}
+            after={!pick && ownList && <OwnShelf recipes={ownList} onOpen={openOwn} onNew={() => setEditing('new')} />} />}
 
           {error && <p className="error">{error}</p>}
           {notice && <p className="hint diet-notice">{notice}</p>}
@@ -445,12 +474,13 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
           }} onDeleted={() => setOwnOpen(null)} />} />
       )}
       {editing && (
-        <RecipeForm household={household} recipe={editing === 'new' ? null : editing} onClose={() => setEditing(null)}
+        <RecipeForm key={editing.n} household={household} recipe={editing.recipe} seed={editing.seed} onClose={() => setEditing(null)} onDiscard={onDiscard}
           onSaved={(id) => {
             setEditing(null)
             setOwnOpen(id)
           }} />
       )}
+      {undo && <Toast text={undo.text} onAction={restore} />}
     </div>
   )
 }

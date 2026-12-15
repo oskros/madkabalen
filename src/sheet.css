@@ -116,6 +116,11 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
 }
 
 .sheet.recipe-sheet { height: 88dvh; }
+.sheet.sheet-full { height: calc(var(--sheet-vvh, 100dvh) - env(safe-area-inset-top)); max-height: none; }
+.sheet.sheet-full .sheet-scroll { flex: 1 1 auto; }
+@media (min-width: 760px) {
+  .sheet.sheet-full { width: min(40rem, calc(100vw - 48px)); max-width: none; height: min(92dvh, calc(var(--sheet-vvh, 100dvh) - 16px)); }
+}
 .recipe-skel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
 .recipe-skel span { height: 14px; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 7%, transparent); }
 
