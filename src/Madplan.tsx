@@ -295,12 +295,9 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       {leaveAsk && editId && (
         <Sheet onClose={() => setLeaveAsk(false)} title="Gem ændringer?" size="s" closeX={false} className="confirm-sheet leave-edit"
           footer={<>
-            <button type="button" className="btn" onClick={() => setLeaveAsk(false)}>Bliv</button>
-            <button type="button" className="btn" disabled={busy || state.addingSides.size > 0} onClick={() => leaveAfter(() => cancelEdit(editId))}>Kassér</button>
+            <button type="button" className="link-btn danger" disabled={busy || state.addingSides.size > 0} onClick={() => leaveAfter(() => cancelEdit(editId))}>Kassér ændringer</button>
             <button type="button" className="btn primary" disabled={busy || Boolean(shown?.dinners.some((d) => !d.main))} onClick={() => leaveAfter(() => state.saveEdit(editId))}>Gem</button>
-          </>}>
-          <p className="hint">Kassér sætter madplanen tilbage, som den var gemt.</p>
-        </Sheet>
+          </>}>{null}</Sheet>
       )}
       {stage ? <Making stage={stage} /> : <>
       {view.kind === 'loading' && (
