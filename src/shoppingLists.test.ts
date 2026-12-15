@@ -311,6 +311,12 @@ describe('listSummary', () => {
     expect(listSummary([salt], shop).notes).toEqual(['Varer fra madplanen'])
   })
 
+  it('leaves the plan note out when the plan notice above already says it, without falling back to Ingen varer', () => {
+    const waiting = item({ name: 'Løg', key: 'løg', pending: true, plan_id: 'P' })
+    expect(listSummary([waiting], shop, 5, {}, false).notes).toEqual([])
+    expect(listSummary([item({ name: 'Æg', key: 'æg' }), waiting], shop, 5, {}, false)).toMatchObject({ notes: [], preview: ['Æg'] })
+  })
+
   it('previews in the order the list shows, by aisle on a grocery list', () => {
     const items = [
       item({ name: 'Mælk', key: 'mælk', category: 'dairy' }),

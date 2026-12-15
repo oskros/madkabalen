@@ -594,16 +594,17 @@ export function canChangePrivacy(list: ShoppingList, me: string | null): boolean
 
 export type ListSummary = { left: number; notes: string[]; preview: string[]; more: number; span: [string, string] | null }
 
-/** What the overview card says about a list: what is left, what the plan added, the plan dates it shops for, and the first things missing in list order. */
-export function listSummary(items: ListItem[], list: ShoppingList, max = 5, order: StoreOrder = {}): ListSummary {
+/** What the overview card says about a list: what is left, what the plan added (unless the plan notice above already says it), the plan dates it shops for, and the first things missing in list order. */
+export function listSummary(items: ListItem[], list: ShoppingList, max = 5, order: StoreOrder = {}, planNote = true): ListSummary {
   const mine = items.filter((i) => i.list_id === list.id)
   const grouping = listGrouping(list)
   const rows = buildRows(mine.filter(onList), grouping !== 'ingen')
   const open = openSections(rows, grouping, kindRules(listKind(list)).grocery, mine, order).flatMap((s) => s.rows)
   const waiting = buildRows(mine.filter(isPending), true)
   const pending = toListCount(waiting)
-  const notes = pending ? [`${count(pending, 'ny', 'nye')} fra madplanen`] : waiting.length ? ['Varer fra madplanen'] : []
-  if (!open.length && !notes.length) notes.push(rows.length ? 'Alt købt' : 'Ingen varer')
+  const fromPlan = pending ? `${count(pending, 'ny', 'nye')} fra madplanen` : waiting.length ? 'Varer fra madplanen' : null
+  const notes = fromPlan && planNote ? [fromPlan] : []
+  if (!open.length && !fromPlan) notes.push(rows.length ? 'Alt købt' : 'Ingen varer')
   const shown = open.length > max ? max - 1 : open.length
   const dates = mine.filter((i) => i.cleared_at === null && i.plan_date !== null).map((i) => i.plan_date!).sort()
   return { left: open.length, notes, preview: open.slice(0, shown).map((r) => r.name), more: open.length - shown, span: dates.length ? [dates[0], dates[dates.length - 1]] : null }
