@@ -94,14 +94,14 @@ export function rowLine(scope: Page | Locator, name: string) {
 /** A list row's checkmark by its item name: the only part of the row that ticks it. */
 export const row = (scope: Page | Locator, name: string) => rowLine(scope, name).getByRole('checkbox')
 
-/** The have-review items of the current stage: name, meta (amount, evt., day), pressed. */
+/** The have-review items of the current stage: name, meta (amount, evt., day), ticked. */
 export async function reviewItems(page: Page) {
   return page.locator('.have-item').evaluateAll((els) =>
     els.map((e) => ({
       group: e.closest('section')?.getAttribute('aria-label') ?? '',
       name: (e.querySelector('.have-name')?.textContent ?? '').toLocaleLowerCase('da-DK'),
       meta: e.querySelector('.have-meta')?.textContent ?? '',
-      had: e.getAttribute('aria-pressed') === 'true',
+      had: (e.querySelector('input') as HTMLInputElement | null)?.checked ?? false,
     })),
   )
 }

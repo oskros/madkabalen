@@ -356,6 +356,8 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
 .notice > svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
 .notice span { flex: 1; }
 .notice .btn { flex: none; }
+.thaw-note { flex: none; display: inline-flex; align-items: center; gap: 4px; color: var(--tone-ink, var(--muted)); font-size: var(--fs-meta); font-weight: 600; white-space: nowrap; }
+.thaw-note svg { width: 15px; height: 15px; }
 .summary-warn { display: inline-flex; margin-left: 4px; vertical-align: -2px; color: var(--danger); }
 .settings-summary .summary-warn svg { width: 15px; height: 15px; color: inherit; }
 

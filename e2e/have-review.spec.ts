@@ -3,7 +3,8 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { DISHES, dish, goTab, listLines, makeReadyPlan, planDates, reviewItems, row, stageItems, settle, shortDay, synced, rowLine } from './listFlow'
 import { observe } from './observe'
-import { noonToday } from './plans'
+import { addDays, noonToday } from './plans'
+import { weekdayName } from '../supabase/functions/_shared/dates'
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(wipe)
@@ -37,7 +38,8 @@ const cancelEdit = async (page: Page) => {
   await page.locator('.draft-actions').getByRole('button', { name: 'Annuller', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Redigér madplanen' })).toBeEnabled()
 }
-const item = (page: Page, name: string) => page.getByRole('button').filter({ has: page.getByText(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')) }).and(page.locator('.have-item'))
+const haveRow = (page: Page, name: string) => page.locator('.have-item').filter({ has: page.locator('.have-name').getByText(new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i')) })
+const item = (page: Page, name: string) => haveRow(page, name).getByRole('checkbox')
 const next = (page: Page) => page.getByRole('button', { name: /^Næste: / })
 const finish = (page: Page) => page.getByRole('button', { name: /^Tilføj \d+ til listen$|^Færdig$/ })
 
@@ -114,11 +116,12 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   all.push(...freezer)
   expect(freezer.map((i) => i.name)).toEqual(['hakket oksekød', 'laks'])
   expect(freezer.every((i) => !i.had)).toBe(true)
-  await expect(item(page, 'hakket oksekød')).toContainText(`450 g · ${shortDay(dates[0])}`)
-  await expect(item(page, 'laks')).toContainText(`300 g · ${shortDay(dates[2])}`)
+  await expect(haveRow(page, 'hakket oksekød')).toContainText(`450 g · ${shortDay(dates[0])}`)
+  await expect(haveRow(page, 'laks')).toContainText(`300 g · ${shortDay(dates[2])}`)
+  await expect(page.locator('.have-item .thaw-note')).toHaveCount(0)
   await expect(progress(page)).toHaveText('0 af 2 har I')
   await expect(toListCount(page), 'the footer starts at the banner count').toHaveText(`${pending} på listen`)
-  await expect(page.getByText('Tryk på det, I har. Kød og fisk huskes at tø op.')).toBeVisible()
+  await expect(page.getByText(/^Tryk på det/)).toHaveCount(0)
   await shot('fra fryseren')
 
   await next(page).click()
@@ -128,8 +131,8 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   all.push(...fresh)
   expect([...new Set(fresh.map((i) => i.group))]).toEqual(expect.arrayContaining(['Grønt', 'Køl']))
   for (const name of ['gulerødder', 'løg', 'avocado', 'mælk', 'creme fraiche', 'mozzarella']) expect(fresh.map((i) => i.name)).toContain(name)
-  await expect(item(page, 'smør')).toHaveAttribute('aria-pressed', 'true')
-  await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'false')
+  await expect(item(page, 'smør')).toBeChecked()
+  await expect(item(page, 'gulerødder')).not.toBeChecked()
   await expect(progress(page)).toHaveText(`1 af ${fresh.length} har I`)
   await shot('friske varer', { fullPage: true })
 
@@ -138,7 +141,7 @@ test('D2/D4: stages in kitchen order, staples already ticked', async ({ page, op
   const pantry = await stageItems(page)
   all.push(...pantry)
   for (const name of ['ris', 'rigatoni', 'kidneybønner', 'flåede tomater', 'farin']) expect(pantry.map((i) => i.name)).toContain(name)
-  for (const name of PANTRY_STAPLES) await expect(item(page, name)).toHaveAttribute('aria-pressed', 'true')
+  for (const name of PANTRY_STAPLES) await expect(item(page, name)).toBeChecked()
   await expect(progress(page)).toHaveText(`${PANTRY_STAPLES.length} af ${pantry.length} har I`)
   await expect(finish(page)).toHaveText(`Tilføj ${pending} til listen`)
   await expect(toListCount(page)).toHaveText(`${pending} på listen`)
@@ -177,12 +180,12 @@ test('D3: tapping marks had, Har alt and Ryd do the whole step', async ({ page, 
   const total = (await stageItems(page)).length
 
   await item(page, 'gulerødder').click()
-  await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'true')
+  await expect(item(page, 'gulerødder')).toBeChecked()
   await expect(progress(page)).toHaveText(`2 af ${total} har I`)
   await expect(toListCount(page)).toHaveText(`${before - 1} på listen`)
   await shot('gulerødder har vi')
   await item(page, 'gulerødder').click()
-  await expect(item(page, 'gulerødder')).toHaveAttribute('aria-pressed', 'false')
+  await expect(item(page, 'gulerødder')).not.toBeChecked()
   await expect(toListCount(page)).toHaveText(`${before} på listen`)
 
   await page.getByRole('button', { name: 'Har alt' }).click()
@@ -200,8 +203,8 @@ test('D3: tapping marks had, Har alt and Ryd do the whole step', async ({ page, 
   await openApp()
   await openReview(page)
   await next(page).click()
-  await expect(item(page, 'mozzarella')).toHaveAttribute('aria-pressed', 'true')
-  await expect(item(page, 'smør')).toHaveAttribute('aria-pressed', 'true')
+  await expect(item(page, 'mozzarella')).toBeChecked()
+  await expect(item(page, 'smør')).toBeChecked()
 })
 
 test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums up', async ({ page, openApp, shot }) => {
@@ -218,7 +221,9 @@ test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums
   await openApp()
   await openReview(page)
   await item(page, 'hakket oksekød').click()
-  await expect(item(page, 'hakket oksekød')).toHaveAttribute('aria-pressed', 'true')
+  await expect(item(page, 'hakket oksekød')).toBeChecked()
+  await expect(haveRow(page, 'hakket oksekød').locator('.thaw-note')).toHaveText(`tø op ${weekdayName(addDays(dates[0], -1))}.`)
+  await expect(haveRow(page, 'hakket oksekød')).not.toContainText(shortDay(dates[0]))
   await expect(progress(page)).toHaveText('1 af 2 har I')
   await shot('hakket oksekød fra fryseren')
   await next(page).click()
@@ -258,7 +263,9 @@ test('D5: the freezer choice made in the review shows on the plan', async ({ pag
   await freezerButton(page).click()
   const sheet = page.getByRole('dialog', { name: 'Fra fryseren' })
   await shot('fra fryseren efter gennemgang')
-  await expect(sheet.getByRole('checkbox', { name: 'Hakket oksekød' })).toBeChecked()
+  await expect(sheet.getByRole('checkbox', { name: /^Hakket oksekød/ })).toBeChecked()
+  await expect(sheet.locator('label', { hasText: 'Hakket oksekød' }).locator('.thaw-note')).toHaveText(`tø op ${weekdayName(addDays(dates[0], -1))}.`)
+  await expect(sheet.locator('label', { hasText: 'Laks' }).locator('.thaw-note')).toHaveCount(0)
   await page.keyboard.press('Escape')
   await cancelEdit(page)
 })
@@ -351,16 +358,16 @@ test('D5: Fra fryseren on the plan: tick laks, Færdig, no error, the choice per
 
   await line.click()
   const sheet = page.getByRole('dialog', { name: 'Fra fryseren' })
-  await expect(sheet.getByRole('checkbox', { name: 'Laks' })).not.toBeChecked()
-  await sheet.getByRole('checkbox', { name: 'Hakket oksekød' }).check()
-  await sheet.getByRole('checkbox', { name: 'Laks' }).check()
+  await expect(sheet.getByRole('checkbox', { name: /^Laks/ })).not.toBeChecked()
+  await sheet.getByRole('checkbox', { name: /^Hakket oksekød/ }).check()
+  await sheet.getByRole('checkbox', { name: /^Laks/ }).check()
   await shot('fra fryseren valgt laks')
   await sheet.getByRole('button', { name: 'Færdig' }).click()
   await expect(sheet).toBeHidden()
   await settle(page)
   await line.click()
-  await expect(sheet.getByRole('checkbox', { name: 'Hakket oksekød' })).toBeChecked()
-  await expect(sheet.getByRole('checkbox', { name: 'Laks' })).toBeChecked()
+  await expect(sheet.getByRole('checkbox', { name: /^Hakket oksekød/ })).toBeChecked()
+  await expect(sheet.getByRole('checkbox', { name: /^Laks/ })).toBeChecked()
   await sheet.getByRole('button', { name: 'Færdig' }).click()
   await expect(sheet).toBeHidden()
   await page.getByRole('button', { name: 'Gem madplanen' }).click()
@@ -389,8 +396,8 @@ test('D5: the freezer choice made in the sheet is still there after reopening th
   await editPlan(page)
   await freezerButton(page).click()
   const sheet = page.getByRole('dialog', { name: 'Fra fryseren' })
-  await expect(sheet.getByRole('checkbox', { name: 'Hakket oksekød' })).toBeChecked()
-  await expect(sheet.getByRole('checkbox', { name: 'Laks' })).toBeChecked()
+  await expect(sheet.getByRole('checkbox', { name: /^Hakket oksekød/ })).toBeChecked()
+  await expect(sheet.getByRole('checkbox', { name: /^Laks/ })).toBeChecked()
   await page.keyboard.press('Escape')
   await cancelEdit(page)
   await expect(dish(page, DISHES[2])).toBeVisible()

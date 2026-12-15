@@ -3,13 +3,14 @@ import './haveReview.css'
 import { ActionStrip } from './ActionStrip'
 import type { Plan } from './api'
 import {
-  dinnerDay, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT, toListCount,
+  dinnerDay, firstDinnerDate, freezerChanges, haveStages, isHad, reviewSummary, stageGroups, STAGE_LABELS, STAGE_SHORT, toListCount,
   type FreezableByPlan, type ReviewSummary, type Stage,
 } from './haveStages'
 import { Check, Jar, Leaf, Snowflake } from './icons'
 import { buildRows, isOptionalRow, rowTotal, type ListItem, type Row } from './shoppingLists'
 import type { ListsState } from './useLists'
 import { capitalise, count, listText } from './text'
+import { ThawNote } from './Freezer'
 
 export type FreezerChoice = { plans: Plan[]; freezable: FreezableByPlan; setFreezer: (planId: string, keys: string[]) => void }
 
@@ -56,8 +57,9 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
     scrollTop()
   }
   const Icon = STAGE_ICONS[current.stage]
+  const thawOn = (r: Row) => (current.stage === 'freezer' && isHad(r) ? firstDinnerDate(r) : null)
   const meta = (r: Row) => {
-    const day = current.stage === 'freezer' ? dinnerDay(r) : null
+    const day = current.stage === 'freezer' && !thawOn(r) ? dinnerDay(r) : null
     return [rowTotal(r), isOptionalRow(r) ? 'evt.' : '', day ?? ''].filter(Boolean).join(' · ')
   }
 
@@ -84,20 +86,21 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
             {allHad ? 'Ryd' : 'Har alt'}
           </button>
         </header>
-        <p className="hint have-hint">{current.stage === 'freezer' ? 'Tryk på det, I har. Kød og fisk huskes at tø op.' : 'Tryk på det, I har.'}</p>
         {stageGroups(current.stage, current.rows).map((g) => (
           <section key={g.label ?? 'all'} className="have-group" aria-label={g.label ?? STAGE_LABELS[current.stage]}>
             {g.label && <h3>{g.label}</h3>}
             <ul className="have-items">
               {g.rows.map((r) => {
                 const on = isHad(r)
+                const thaw = thawOn(r)
                 return (
                   <li key={r.key}>
-                    <button type="button" className={`have-item${on ? ' on' : ''}`} aria-pressed={on} onClick={() => mark([r], !on)}>
+                    <label className={`have-item${on ? ' on' : ''}`}>
                       <span className="have-name">{capitalise(r.name)}</span>
                       <span className="have-meta">{meta(r)}</span>
-                      <span className="have-tag" aria-hidden>{on && <Check />}Har</span>
-                    </button>
+                      {thaw && <ThawNote date={thaw} />}
+                      <input type="checkbox" checked={on} onChange={() => mark([r], !on)} />
+                    </label>
                   </li>
                 )
               })}

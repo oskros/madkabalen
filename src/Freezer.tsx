@@ -1,9 +1,9 @@
 import type { Household, Plan } from './api'
 import { useGrocery } from './useGrocery'
-import { Drumstick, Right } from './icons'
+import { Drumstick, Right, Snowflake } from './icons'
 import { Sheet } from './Sheet'
 import { capitalise, listText } from './text'
-import { toggleFreezer, type Freezable } from './haveStages'
+import { thawText, toggleFreezer, type Freezable } from './haveStages'
 
 export function useFreezable(plan: Plan, household: Household) {
   const g = useGrocery(plan, household.servings, household.adults + household.child_ages.length, household.frozen_fish)
@@ -22,7 +22,9 @@ export function FreezerLine({ chosen, onOpen }: { chosen: Freezable[]; onOpen: (
   )
 }
 
-const hint = <p className="hint">Mærkes på listen. Påmindelse om at tø op aftenen før.</p>
+export function ThawNote({ date }: { date: string }) {
+  return <span className="thaw-note"><Snowflake />{thawText(date)}</span>
+}
 
 function FreezerChecks({ items, chosen, onChange }: { items: Freezable[]; chosen: string[]; onChange: (keys: string[]) => void }) {
   return (
@@ -30,7 +32,8 @@ function FreezerChecks({ items, chosen, onChange }: { items: Freezable[]; chosen
       {items.map((m) => (
         <li key={m.key}>
           <label>
-            <span>{capitalise(m.name)}</span>
+            <span className="freezer-name">{capitalise(m.name)}</span>
+            {chosen.includes(m.key) && m.date && <ThawNote date={m.date} />}
             <input type="checkbox" checked={chosen.includes(m.key)} onChange={(e) => onChange(toggleFreezer(chosen, m.key, e.target.checked))} />
           </label>
         </li>
@@ -42,7 +45,6 @@ function FreezerChecks({ items, chosen, onChange }: { items: Freezable[]; chosen
 export function FreezerSheet({ items, chosen, onChange, onClose }: { items: Freezable[]; chosen: string[]; onChange: (keys: string[]) => void; onClose: () => void }) {
   return (
     <Sheet onClose={onClose} label="Fra fryseren" title="Fra fryseren">
-      {hint}
       <FreezerChecks items={items} chosen={chosen} onChange={onChange} />
       <div className="actions sheet-actions">
         <button className="btn primary" onClick={onClose}>Færdig</button>
