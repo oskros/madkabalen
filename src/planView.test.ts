@@ -130,7 +130,7 @@ describe('overview details', () => {
 const line = (key: string, planId: string | null, over: Partial<ListItem> = {}): ListItem => ({
   id: `${key}-${planId}`, list_id: 'home', name: key, qty: null, unit: null, amount_text: null, note: null, key, category: 'other', position: 0,
   checked_at: null, checked_by: null, added_by: null, created_at: '2026-12-01', plan_id: planId, plan_date: null, recipe_id: null,
-  cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null, ...over,
+  cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null, kept_apart: false, ...over,
 })
 
 describe('shopping notes', () => {

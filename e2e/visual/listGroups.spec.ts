@@ -37,25 +37,93 @@ const family = (page: Page, label: string) => page.locator('li.family').filter({
 
 test.use({ viewport: { width: 412, height: 915 } })
 
-test('a suggested group of kinds reads as one block, with Køb én slags below its rows', async ({ page }, info) => {
+const settleFrame = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+
+async function shoot(page: Page, name: string, dark: boolean) {
+  if (!SHOTS) return
+  mkdirSync(SHOTS, { recursive: true })
+  await page.getByRole('checkbox', { name: 'persille' }).evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }))
+  await settleFrame(page)
+  await page.screenshot({ path: join(SHOTS, `${SHOT_NAME}-${name}-${dark ? 'dark' : 'light'}.png`), animations: 'disabled', caret: 'hide' })
+}
+
+const toast = (page: Page) => page.getByRole('status').filter({ has: page.getByRole('button', { name: 'Fortryd' }) })
+
+const lines = (tables: Record<string, Row[]>, family: string) => tables.list_items.filter((i) => i.family === family)
+
+test('a suggested group of kinds shows Saml and ✕ in its heading, with no hint and no button below', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors } = await boot(page, { tweak: withFamilies, hash: '#lister/l-indkob' }, false)
   const salat = family(page, 'Salat')
   await expect(salat.getByRole('checkbox', { name: 'icebergsalat' })).toBeVisible()
   await expect(family(page, 'Svampe').getByRole('checkbox', { name: 'østershatte' })).toBeVisible()
+  await expect(salat.locator('p')).toHaveCount(0)
+  await shoot(page, 'card', dark)
 
-  if (SHOTS) {
-    mkdirSync(SHOTS, { recursive: true })
-    await page.getByRole('checkbox', { name: 'persille' }).evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }))
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
-    await page.screenshot({ path: join(SHOTS, `${SHOT_NAME}-${dark ? 'dark' : 'light'}.png`), animations: 'disabled', caret: 'hide' })
+  const head = salat.locator('.family-head')
+  const merge = head.getByRole('button', { name: 'Saml' })
+  const keep = head.getByRole('button', { name: 'Behold hver for sig' })
+  await expect(merge).toBeVisible()
+  await expect(keep).toBeVisible()
+  const firstRow = await salat.getByRole('checkbox', { name: 'crisp salat' }).boundingBox()
+  for (const b of [merge, keep]) {
+    const box = (await b.boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(firstRow!.y)
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.textContent ?? null, [box.x + box.width / 2, box.y + box.height / 2 - 22])
+    expect(hit, 'tap target reaches 44 px').toBe(await b.textContent())
+    const below = await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.closest('button')?.textContent ?? null, [box.x + box.width / 2, box.y + box.height / 2 + 21])
+    expect(below, 'tap target reaches 44 px').toBe(await b.textContent())
   }
 
-  const merge = salat.getByRole('button', { name: 'Køb én slags' })
-  const lastRow = salat.getByRole('checkbox', { name: 'icebergsalat' })
-  const [mergeBox, rowBox] = [await merge.boundingBox(), await lastRow.boundingBox()]
-  expect(mergeBox!.y).toBeGreaterThan(rowBox!.y + rowBox!.height)
-  expect(mergeBox!.height).toBeGreaterThanOrEqual(44)
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('✕ keeps the kinds apart as ordinary rows, Fortryd brings the group back, and the no is stored for the whole family', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, tables } = await boot(page, { tweak: withFamilies, hash: '#lister/l-indkob' }, false)
+  const salat = family(page, 'Salat')
+  await expect(salat).toBeVisible()
+
+  await salat.getByRole('button', { name: 'Behold hver for sig' }).click()
+  await expect(toast(page)).toContainText('Salat hver for sig.')
+  await expect(family(page, 'Salat')).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'icebergsalat' })).toBeVisible()
+  await expect(family(page, 'Svampe')).toBeVisible()
+  await expect.poll(() => lines(tables, 'salat').map((i) => i.kept_apart)).toEqual([true, true])
+  await shoot(page, 'undo-toast', dark)
+
+  await toast(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(family(page, 'Salat')).toBeVisible()
+  await expect.poll(() => lines(tables, 'salat').map((i) => i.kept_apart)).toEqual([false, false])
+
+  await family(page, 'Salat').getByRole('button', { name: 'Behold hver for sig' }).click()
+  await expect(toast(page)).toHaveCount(0, { timeout: 8_000 })
+  await expect(family(page, 'Salat')).toHaveCount(0)
+  await shoot(page, 'dismissed', dark)
+
+  await page.reload()
+  await expect(page.getByRole('checkbox', { name: 'icebergsalat' })).toBeVisible()
+  await expect(family(page, 'Svampe')).toBeVisible()
+  await expect(family(page, 'Salat')).toHaveCount(0)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('Saml buys one kind, and Fortryd puts every line back as it was', async ({ page }) => {
+  const { unknown, errors, tables } = await boot(page, { tweak: withFamilies, hash: '#lister/l-indkob' }, false)
+  await family(page, 'Salat').getByRole('button', { name: 'Saml' }).click()
+  const pick = page.getByRole('dialog', { name: /^Køb én slags/ })
+  await pick.getByRole('button', { name: /^icebergsalat/ }).click()
+  await expect(toast(page)).toContainText('Køber icebergsalat.')
+  await expect(page.getByRole('checkbox', { name: 'crisp salat' })).toHaveCount(0)
+  await expect.poll(() => lines(tables, 'salat').map((i) => i.merged_into_key)).toEqual(['icebergsalat', null])
+
+  await toast(page).getByRole('button', { name: 'Fortryd' }).click()
+  await expect(family(page, 'Salat').getByRole('button', { name: 'Saml' })).toBeVisible()
+  await expect(page.getByRole('checkbox', { name: 'crisp salat' })).toBeVisible()
+  await expect.poll(() => lines(tables, 'salat').map((i) => [i.merged_into_key, i.merged_into_name])).toEqual([[null, null], [null, null]])
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

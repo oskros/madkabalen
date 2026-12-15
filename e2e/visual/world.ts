@@ -120,7 +120,7 @@ let itemNo = 0
 const item = (list_id: string, name: string, category: string, over: Row = {}): Row => ({
   id: `i-${++itemNo}`, list_id, name, qty: null, unit: null, amount_text: null, note: null, key: name.toLowerCase(), category, position: itemNo,
   checked_at: null, checked_by: null, added_by: USER.id, created_at: '2026-12-08T09:00:00Z', plan_id: null, plan_date: null, recipe_id: null,
-  cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null, ...over,
+  cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null, kept_apart: false, ...over,
 })
 
 const ITEMS: Row[] = [

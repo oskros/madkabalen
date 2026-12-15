@@ -130,7 +130,8 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ['muted on a sheet card', t.muted, t['sheet-card'], TEXT],
     ['logo tile', t['icon-ink'], t['icon-tile'], UI],
     ...on('suggested group heading on its card', 'link', ['raised'], TEXT),
-    ...on('Køb én slags edge on the group card', 'field-edge', ['raised'], UI),
+    ...on('Saml edge on the group card', 'field-edge', ['raised'], UI),
+    ...on('keep-apart ✕ on the group card', 'ink', ['raised'], UI),
     ...on('suggested group card edge', 'suggest-edge', ['raised'], UI),
   ] as Pair[])('%s', (_, fg, bg, min) => {
     expect(ratio(fg, bg)).toBeGreaterThanOrEqual(min)

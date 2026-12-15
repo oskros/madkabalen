@@ -80,7 +80,7 @@ describe('frozen fish on the list', () => {
     id: crypto.randomUUID(), list_id: 'L', name: l.name, qty: l.qty, unit: l.unit, amount_text: l.amount_text, note: l.note, key: l.key,
     category: l.category, position: 0, checked_at: null, checked_by: null, added_by: null, created_at: '2026-12-06T10:00:00Z',
     plan_id: 'P', plan_date: l.plan_date, recipe_id: l.recipe_id, cleared_at: null, pending: false, have_at: null, family: null,
-    merged_into_key: null, merged_into_name: null, ...over,
+    merged_into_key: null, merged_into_name: null, kept_apart: false, ...over,
   })
 
   it('labels frozen fish and files it under Frost, keeping its amount', () => {

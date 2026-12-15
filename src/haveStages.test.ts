@@ -9,7 +9,7 @@ const plan = (id: string, freezer: string[] = []): Plan => ({ id, status: 'locke
 const item = (over: Partial<ListItem>): ListItem => ({
   id: crypto.randomUUID(), list_id: 'L', name: 'X', qty: null, unit: null, amount_text: null, note: null, key: 'x', category: 'other',
   position: 0, checked_at: null, checked_by: null, added_by: null, created_at: '2026-12-06T10:00:00Z', plan_id: 'P', plan_date: null,
-  recipe_id: null, cleared_at: null, pending: true, have_at: null, family: null, merged_into_key: null, merged_into_name: null, ...over,
+  recipe_id: null, cleared_at: null, pending: true, have_at: null, family: null, merged_into_key: null, merged_into_name: null, kept_apart: false, ...over,
 })
 const at = (key: string, category: string, name = key) => stageOf({ key, category, name })
 const laks = { key: 'laks', name: 'laks' }

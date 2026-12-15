@@ -3,7 +3,7 @@ import * as api from './api'
 import { placeOf, readTyped, type Learned, type Past } from './addSearch'
 import { getShopCatalog } from './catalog'
 import type { Plan } from './api'
-import { mergePatches, newList, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
+import { keepApartPatches, mergePatches, newList, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
 import { applyBroadcast, applyChange, arrivalOf, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
@@ -250,7 +250,7 @@ export function useLists(householdId: string, userId: string) {
         id: crypto.randomUUID(), list_id: listId, name, qty: parsed.qty, unit: parsed.unit, amount_text: null, note: null,
         key, category, position: Date.now() / 1000,
         checked_at: null, checked_by: null, added_by: memberNames.me, created_at: now(), plan_id: null, plan_date: null,
-        recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null,
+        recipe_id: null, cleared_at: null, pending: false, have_at: null, family: null, merged_into_key: null, merged_into_name: null, kept_apart: false,
       }
       run([{ type: 'insert', table: 'list_items', id: row.id, row }])
       return row.id
@@ -301,8 +301,13 @@ export function useLists(householdId: string, userId: string) {
     split(rows: Row[]) {
       run(splitPatches(rows).map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
     },
-    unmerge(ids: string[]) {
-      run(ids.map((id) => ({ type: 'update', table: 'list_items', id, patch: { merged_into_key: null, merged_into_name: null } })))
+    keepApart(rows: Row[]): Patch[] {
+      const patches = keepApartPatches(rows)
+      run(patches.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
+      return patches
+    },
+    patch(patches: Patch[]) {
+      run(patches.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
     },
     acceptPending(items: ListItem[], all: boolean) {
       run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null } : { pending: false }))

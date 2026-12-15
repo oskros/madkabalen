@@ -44,6 +44,7 @@ export type ListItem = {
   family: string | null
   merged_into_key: string | null
   merged_into_name: string | null
+  kept_apart: boolean
 }
 
 const UNIT_PART = `(${UNITS.join('|')})\\.?`
@@ -182,6 +183,7 @@ export type Row = {
   planOnly: boolean
   family: string | null
   merged: boolean
+  keptApart: boolean
 }
 
 export function amountOf(item: Pick<ListItem, 'qty' | 'unit' | 'amount_text'>): string {
@@ -206,7 +208,7 @@ export function buildRows(items: ListItem[], byStore: boolean): Row[] {
     return items
       .slice()
       .sort((a, b) => a.position - b.position)
-      .map((i) => ({ key: i.id, name: i.name, category: i.category, parts: [i], checked: i.checked_at !== null, planOnly: i.plan_id !== null, family: null, merged: false }))
+      .map((i) => ({ key: i.id, name: i.name, category: i.category, parts: [i], checked: i.checked_at !== null, planOnly: i.plan_id !== null, family: null, merged: false, keptApart: false }))
   }
   const rows = new Map<string, ListItem[]>()
   for (const i of items) {
@@ -225,6 +227,7 @@ export function buildRows(items: ListItem[], byStore: boolean): Row[] {
       planOnly: parts.every((p) => p.plan_id !== null),
       family: parts.find((p) => p.family)?.family ?? null,
       merged: parts.some((p) => p.merged_into_key !== null),
+      keptApart: parts.some((p) => p.kept_apart),
     }
   })
 }
@@ -237,12 +240,13 @@ export type Block = { kind: 'row'; row: Row } | { kind: 'family'; family: string
 
 export function blocks(rows: Row[]): Block[] {
   const byFamily = new Map<string, Row[]>()
-  for (const r of rows) if (r.family) byFamily.set(r.family, [...(byFamily.get(r.family) ?? []), r])
+  const grouped = (r: Row) => r.family !== null && (r.merged || !r.keptApart)
+  for (const r of rows) if (grouped(r)) byFamily.set(r.family!, [...(byFamily.get(r.family!) ?? []), r])
   const out: Block[] = []
   const seen = new Set<string>()
   for (const r of rows) {
-    const kin = r.family ? byFamily.get(r.family)! : []
-    if (!r.family || (kin.length < 2 && !r.merged)) {
+    const kin = grouped(r) ? byFamily.get(r.family!)! : []
+    if (!r.family || !grouped(r) || (kin.length < 2 && !r.merged)) {
       out.push({ kind: 'row', row: r })
     } else if (!seen.has(r.family)) {
       seen.add(r.family)
@@ -271,6 +275,25 @@ export function splitPatches(rows: Row[]): Patch[] {
     .flatMap((r) => r.parts)
     .filter((p) => p.merged_into_key !== null)
     .map((p) => ({ id: p.id, patch: { merged_into_key: null, merged_into_name: null } }))
+}
+
+export function keepApartPatches(rows: Row[]): Patch[] {
+  return rows
+    .filter((r) => !r.checked && !r.merged)
+    .flatMap((r) => r.parts)
+    .filter((p) => !p.kept_apart)
+    .map((p) => ({ id: p.id, patch: { kept_apart: true } }))
+}
+
+/** The patches that put each patched line back as it was before `patches`. */
+export function revertPatches(parts: ListItem[], patches: Patch[]): Patch[] {
+  const byId = new Map(parts.map((p) => [p.id, p]))
+  return patches.flatMap(({ id, patch }) => {
+    const before = byId.get(id)
+    if (!before) return []
+    const keys = Object.keys(patch) as (keyof ListItem)[]
+    return [{ id, patch: Object.fromEntries(keys.map((k) => [k, before[k]])) as Partial<ListItem> }]
+  })
 }
 
 const pieces = (unit: string | null) => unit === null || unit === 'stk'
