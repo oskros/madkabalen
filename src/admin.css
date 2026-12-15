@@ -23,11 +23,6 @@
 .admin-sheet .admin-yes { color: var(--kale); }
 .admin-sheet .admin-yes svg { width: 14px; height: 14px; vertical-align: -2px; }
 
-.admin-households tbody { border-top: 1px solid var(--line); }
-.admin-households tbody tr:nth-child(even) { background: none; }
-.admin-households .admin-family { background: var(--zebra); }
-.admin-households .admin-family > * { font-weight: 700; }
-.admin-households .admin-member { padding-left: 20px; font-weight: 400; }
 
 .admin-allowlist tbody tr { height: 44px; }
 .admin-allowlist td, .admin-allowlist th { padding-block: 0; }
@@ -42,5 +37,9 @@
 
 @media (max-width: 719px) {
   .admin .admin-sheet-wrap { margin-inline: -10px; }
+  .admin-sheet:not(.admin-allowlist) { font-size: var(--fs-sheet); }
+  .admin-sheet:not(.admin-allowlist) :is(th, td) { padding: 4px 2.5px; }
+  .admin-sheet:not(.admin-allowlist) tr > :first-child { padding-left: 8px; }
+  .admin-sheet:not(.admin-allowlist) tr > :last-child { padding-right: 8px; }
   .admin-sheet .admin-wide { display: none; }
 }

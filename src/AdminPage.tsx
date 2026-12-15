@@ -6,13 +6,10 @@ import { ConfirmSheet } from './Sheet'
 import { Check, Trash } from './icons'
 import { userMessage } from './errors'
 import { leaveAdmin } from './route'
-import { compactDate, emailProblem, FAMILY_COLUMNS, GROUP_COLUMNS, GROUP_NAME_SPAN, households, localPart, NEVER, normalizeEmail, USER_COLUMNS, type Column } from './admin'
+import { compactDate, emailProblem, FAMILY_COLUMNS, localPart, NEVER, normalizeEmail, USER_COLUMNS, type Column } from './admin'
 import './admin.css'
 
 type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[] }
-type Layout = 'sheets' | 'households'
-
-const LAYOUT: Layout = 'sheets'
 
 export function AdminPage() {
   const [admin, setAdmin] = useState<boolean | null>(null)
@@ -45,29 +42,20 @@ export function AdminPage() {
   )
 }
 
-export function AdminView({ data, onChanged, layout = LAYOUT }: { data: Data; onChanged: () => void; layout?: Layout }) {
+export function AdminView({ data, onChanged }: { data: Data; onChanged: () => void }) {
   return (
     <div className="admin">
       <section className="settings-section admin-allow" aria-labelledby="admin-allow">
         <Allowlist emails={data.emails} onChanged={onChanged} />
       </section>
-      {layout === 'sheets' ? (
-        <>
-          <section className="settings-section" aria-labelledby="admin-users">
-            <SectionHead id="admin-users" title="Brugere" count={data.users.length} />
-            <StatSheet labelledBy="admin-users" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => localPart(u.email)} rowTitle={(u) => u.email} columns={USER_COLUMNS} />
-          </section>
-          <section className="settings-section" aria-labelledby="admin-families">
-            <SectionHead id="admin-families" title="Familier" count={data.families.length} />
-            <StatSheet labelledBy="admin-families" head="Familie" rows={data.families} rowKey={(f) => f.id} rowHead={(f) => f.name} rowTitle={(f) => f.name} columns={FAMILY_COLUMNS} />
-          </section>
-        </>
-      ) : (
-        <section className="settings-section" aria-labelledby="admin-households">
-          <SectionHead id="admin-households" title="Familier og brugere" count={`${data.families.length} · ${data.users.length}`} />
-          <HouseholdSheet labelledBy="admin-households" users={data.users} families={data.families} />
-        </section>
-      )}
+      <section className="settings-section" aria-labelledby="admin-users">
+        <SectionHead id="admin-users" title="Brugere" count={data.users.length} />
+        <StatSheet labelledBy="admin-users" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => localPart(u.email)} rowTitle={(u) => u.email} columns={USER_COLUMNS} />
+      </section>
+      <section className="settings-section" aria-labelledby="admin-families">
+        <SectionHead id="admin-families" title="Familier" count={data.families.length} />
+        <StatSheet labelledBy="admin-families" head="Familie" rows={data.families} rowKey={(f) => f.id} rowHead={(f) => f.name} rowTitle={(f) => f.name} columns={FAMILY_COLUMNS} />
+      </section>
     </div>
   )
 }
@@ -116,37 +104,6 @@ function StatSheet<T>({ labelledBy, head, rows, rowKey, rowHead, rowTitle, colum
           <tr>
             <th scope="row" className="admin-name">I alt</th>
             {columns.map((c) => <Cell key={c.label} v={c.total(rows)} col={c} />)}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-  )
-}
-
-function HouseholdSheet({ labelledBy, users, families }: { labelledBy: string; users: UserStats[]; families: FamilyStats[] }) {
-  const groups = households(users, families)
-  return (
-    <div className="group admin-sheet-wrap">
-      <table className="admin-sheet admin-households" aria-labelledby={labelledBy}>
-        <thead><HeadRow name="Navn" columns={GROUP_COLUMNS} /></thead>
-        {groups.map((h) => (
-          <tbody key={h.family?.id ?? ''}>
-            <tr className="admin-family">
-              <th scope="rowgroup" colSpan={GROUP_NAME_SPAN + 1} className="admin-name" title={h.family?.name}>{h.family?.name ?? 'Uden familie'}</th>
-              {GROUP_COLUMNS.slice(GROUP_NAME_SPAN).map((c) => <Cell key={c.label} v={c.family(h)} col={c} />)}
-            </tr>
-            {h.members.map((u) => (
-              <tr key={u.email}>
-                <th scope="row" className="admin-name admin-member" title={u.email}>{localPart(u.email)}</th>
-                {GROUP_COLUMNS.map((c) => <Cell key={c.label} v={c.user(u)} col={c} />)}
-              </tr>
-            ))}
-          </tbody>
-        ))}
-        <tfoot>
-          <tr>
-            <th scope="row" className="admin-name">I alt</th>
-            {GROUP_COLUMNS.map((c) => <Cell key={c.label} v={c.total(groups)} col={c} />)}
           </tr>
         </tfoot>
       </table>
