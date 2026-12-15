@@ -7,6 +7,7 @@ import { loadInSeason } from './SeasonPop'
 import { listedNames, listedUnder } from './seasonGroups'
 import { totalMinutes } from './recipeText'
 import { capitalise } from './text'
+import { ingredientName } from './ingredientNames'
 import type { Recipe } from './types'
 
 export type Shelf = { key: 'quick' | 'season' | 'favourites'; title: string; note?: string; recipes: Recipe[] }
@@ -47,7 +48,7 @@ export function seasonNote(recipes: Recipe[], under: Under = asIs, max = 3): str
   const count = new Map<string, number>()
   recipes.forEach((r) => listedNames(seasonHeroes(r), under).forEach((h) => count.set(h, (count.get(h) ?? 0) + 1)))
   const top = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'da')).slice(0, max).map(([h]) => h)
-  return top.length ? capitalise(top.join(', ')) : undefined
+  return top.length ? capitalise(top.map(ingredientName).join(', ')) : undefined
 }
 
 async function favouriteRecipes(): Promise<Recipe[]> {

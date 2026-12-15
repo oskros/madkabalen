@@ -20,6 +20,7 @@ import { fillsSharply, isPortrait, photoFrame, sizedImage } from './image'
 import { WIDE_QUERY } from './media'
 import type { Recipe } from './types'
 import { MenuItem, MoreMenu } from './MoreMenu'
+import { ingredientName, useIngredientNames } from './ingredientNames'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -142,6 +143,7 @@ export function RecipeSheet(props: {
   notice?: ReactNode
   dayActions?: ReactNode
 }) {
+  useIngredientNames()
   const { recipe } = props
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
   useEffect(() => {
@@ -190,7 +192,7 @@ export function RecipeSheet(props: {
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
-              {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.join(', ')} i sæson</span>}
+              {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.map(ingredientName).join(', ')} i sæson</span>}
             </div>
             <div className="recipe-fav"><FavouriteToggle recipeId={recipe.id} /></div>
             {props.notice}

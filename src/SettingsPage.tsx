@@ -35,6 +35,7 @@ import { familySummary, madplanSummary, remindersSummary } from './settingsSumma
 import { setTheme, useTheme, type ThemeChoice } from './theme'
 import { StoreOrderSettings } from './StoreOrderSettings'
 import { orderSummary, useStoreChains } from './storeChains'
+import { useIngredientNames } from './ingredientNames'
 
 async function signOut() {
   await disablePush().catch(() => {})
@@ -49,6 +50,7 @@ const INVITE_DAYS = 7
 const FROZEN_FISH = 'Laks, torsk, sej, rejer'
 
 export function SettingsPage({ household, section, onChange, onNews }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void }) {
+  useIngredientNames()
   const chatOff = useChatOff()
   const theme = useTheme()
   const wide = useWide()

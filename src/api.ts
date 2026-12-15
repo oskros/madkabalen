@@ -720,6 +720,11 @@ export async function ingredientCatalogVersion(): Promise<string> {
   return check(await supabase.rpc('ingredient_catalog_version')) as string
 }
 
+/** Ingredients whose name is shown with capitals beyond the first letter ("Karl Johan"). */
+export async function ingredientDisplayNames(): Promise<{ name: string; display_name: string }[]> {
+  return check(await supabase.from('ingredients').select('name, display_name').not('display_name', 'is', null)) as { name: string; display_name: string }[]
+}
+
 export async function ingredientNames(prefix: string, limit = 12): Promise<string[]> {
   const rows = check(await supabase.rpc('ingredient_search', { p_prefix: prefix.trim().slice(0, WORD_MAX), p_limit: limit })) as { name: string }[]
   return rows.map((r) => r.name)
