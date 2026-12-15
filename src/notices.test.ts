@@ -19,6 +19,7 @@ describe('noticeReminders', () => {
       family('change_edit_done'),
       family('change_delete_done'),
       family('change_edit_declined'),
+      family('copy_expired', { id: 'u-2', recipe_id: 'u-1' }),
     ] })
     expect(out.map((r) => [r.title, r.body, r.url])).toEqual([
       ['tahin er tilføjet', 'Dal', '#opskrifter/u-1'],
@@ -26,6 +27,7 @@ describe('noticeReminders', () => {
       ['Dal kan redigeres', undefined, '#opskrifter/u-1'],
       ['Dal er slettet', undefined, '#opskrifter'],
       ['Dal er uændret', undefined, '#opskrifter/u-1'],
+      ['Ny udgave af Dal er kasseret', undefined, '#opskrifter/u-1'],
     ])
     expect(out.every((r) => r.kind === 'recipe')).toBe(true)
   })

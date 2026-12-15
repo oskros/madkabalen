@@ -191,11 +191,11 @@ export const sameForm = (a: RecipeForm, b: RecipeForm) => JSON.stringify(toPaylo
 
 export type StatusChip = { label: string; tone: 'draft' | 'wait' }
 
-export function statusChip(r: Pick<OwnRecipe, 'own_status' | 'ingredients' | 'change_request'>): StatusChip | null {
+export function statusChip(r: Pick<OwnRecipe, 'own_status' | 'ingredients' | 'change_request' | 'replaces_id'>): StatusChip | null {
   if (r.change_request) return { label: r.change_request === 'delete' ? 'Sletning ønsket' : 'Ændring ønsket', tone: 'wait' }
   if (r.own_status === 'draft') return r.ingredients.some((l) => l.request && l.request_status !== 'resolved')
     ? { label: 'Afventer ingrediens', tone: 'wait' }
-    : { label: 'Kladde', tone: 'draft' }
+    : { label: r.replaces_id ? 'Ny udgave' : 'Kladde', tone: 'draft' }
   if (r.own_status === 'in_review') return { label: 'Til gennemgang', tone: 'wait' }
   return null
 }

@@ -101,7 +101,11 @@ test('the Egne shelf shows each own recipe with where it stands', async ({ page 
   await expect(shelf.locator('.recipe-card.draft', { hasText: 'Farmors boller i karry' })).toContainText('Afventer ingrediens')
   await expect(shelf.locator('.recipe-card', { hasText: 'Tirsdagssuppe' })).toContainText('Til gennemgang')
   await expect(shelf.locator('.recipe-card', { hasText: 'Mormors frikadeller' })).toContainText('Gris')
+  await expect(shelf.locator('.recipe-card.draft', { hasText: 'Fiskefrikadeller' })).toContainText('Ny udgave')
   await shot(page, '01-shelf', dark)
+  await shelf.locator('.shelf-row').evaluate((e) => e.scrollTo({ left: e.scrollWidth, behavior: 'instant' }))
+  await shot(page, '01b-shelf-end', dark)
+  await shelf.locator('.shelf-row').evaluate((e) => e.scrollTo({ left: 0, behavior: 'instant' }))
 
   await shelf.locator('.recipe-card', { hasText: 'Linsedal' }).click()
   const sheet = dialog(page)

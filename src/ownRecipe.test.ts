@@ -91,6 +91,7 @@ describe('toForm', () => {
 describe('statusChip', () => {
   it('names where a recipe stands, and says nothing for a ready or tagged one', () => {
     expect(statusChip(own({ own_status: 'draft' }))?.label).toBe('Kladde')
+    expect(statusChip(own({ own_status: 'draft', replaces_id: 'u-0' }))?.label).toBe('Ny udgave')
     expect(statusChip(own({ own_status: 'draft', ingredients: [{ item: 'tempeh', request: 'q', request_status: 'open' }] }))?.label).toBe('Afventer ingrediens')
     expect(statusChip(own({ own_status: 'in_review' }))?.label).toBe('Til gennemgang')
     expect(statusChip(own({ own_status: 'tagged', change_request: 'delete' }))?.label).toBe('Sletning ønsket')
