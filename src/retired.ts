@@ -12,16 +12,21 @@ const REASON_TEXT: Record<string, string> = {
   not_a_recipe: 'Ikke en opskrift.',
 }
 
+/** A household's own recipe it is still writing or has deleted stays on its plans and lists without asking to be swapped. */
+const OWN_REASONS = new Set(['draft', 'deleted'])
+
+const isRetired = (r: Recipe | null | undefined): r is Recipe => Boolean(r?.hidden) && !OWN_REASONS.has(r!.hidden_reason ?? '')
+
 export function retiredText(r: Recipe | null | undefined): string | null {
-  if (!r?.hidden) return null
+  if (!isRetired(r)) return null
   return REASON_TEXT[r.hidden_reason ?? ''] ?? 'Taget ud af opskrifterne.'
 }
 
 export function retiredParts(dinners: Dinner[]): RetiredPart[] {
   const out: RetiredPart[] = []
   for (const s of dinners) {
-    if (s.main?.hidden) out.push({ day: s.day, part: 'main', recipe: s.main })
-    if (s.side?.hidden) out.push({ day: s.day, part: 'side', recipe: s.side })
+    if (isRetired(s.main)) out.push({ day: s.day, part: 'main', recipe: s.main })
+    if (isRetired(s.side)) out.push({ day: s.day, part: 'side', recipe: s.side })
   }
   return out
 }

@@ -17,9 +17,19 @@ export const SOURCE_FACTORS = { aldrig: 0, mindre: 0.4, normal: 1, mere: 2 } as 
 /** plan_candidates divides each recipe's weight by its source's recipe count to this power, so a big source does not drown the rest. */
 export const SOURCE_COUNT_POWER = 0.5
 
-/** Each source's expected share of suggestions, 0 to 1: its factor times its recipe count to 1 - SOURCE_COUNT_POWER, out of all sources. */
+/** The source key of a household's own recipes in recipe_sources and source_weights. */
+export const OWN_SOURCE = 'egne'
+
+/**
+ * Each source's expected share of suggestions, 0 to 1: its factor times its recipe count to 1 - SOURCE_COUNT_POWER, out of all sources.
+ * A household's own recipes each weigh like the average library recipe, scaled by their own factor.
+ */
 export function sourceShares(sources: readonly { host: string; recipes: number }[], level: (host: string) => keyof typeof SOURCE_FACTORS): Map<string, number> {
-  const pull = sources.map((x) => [x.host, SOURCE_FACTORS[level(x.host)] * Math.max(0, x.recipes) ** (1 - SOURCE_COUNT_POWER)] as const)
+  const libraryPull = (x: { host: string; recipes: number }) => SOURCE_FACTORS[level(x.host)] * Math.max(0, x.recipes) ** (1 - SOURCE_COUNT_POWER)
+  const library = sources.filter((x) => x.host !== OWN_SOURCE)
+  const libraryRecipes = library.reduce((sum, x) => sum + Math.max(0, x.recipes), 0)
+  const average = libraryRecipes > 0 ? library.reduce((sum, x) => sum + libraryPull(x), 0) / libraryRecipes : 1
+  const pull = sources.map((x) => [x.host, x.host === OWN_SOURCE ? SOURCE_FACTORS[level(x.host)] * Math.max(0, x.recipes) * average : libraryPull(x)] as const)
   const total = pull.reduce((sum, [, p]) => sum + p, 0)
   return new Map(pull.map(([host, p]) => [host, total > 0 ? p / total : 0]))
 }

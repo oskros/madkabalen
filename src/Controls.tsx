@@ -36,7 +36,7 @@ export function LockedValue({ value }: { value: string }) {
   return <p className="locked-value"><strong>{value}</strong><span className="locked-icon" role="img" aria-label="Låst"><Lock /></span></p>
 }
 
-export function Stepper({ value, min, max, onChange, less, more, label, zero, small = false }: {
+export function Stepper({ value, min, max, onChange, less, more, label, zero, small = false, step = 1 }: {
   value: number
   min: number
   max: number
@@ -46,14 +46,15 @@ export function Stepper({ value, min, max, onChange, less, more, label, zero, sm
   label?: string
   zero?: string
   small?: boolean
+  step?: number
 }) {
   const unset = value === 0 && zero !== undefined
   const btn = small ? 'icon-btn small' : 'icon-btn'
   return (
     <div className="stepper">
-      <button className={btn} aria-label={less} disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+      <button className={btn} aria-label={less} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
       <output aria-label={unset && label ? `${label}: ${zero}` : label}>{value}</output>
-      <button className={btn} aria-label={more} disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+      <button className={btn} aria-label={more} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
     </div>
   )
 }

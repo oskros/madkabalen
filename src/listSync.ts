@@ -97,12 +97,12 @@ const keysMatching = (storage: Keys, pattern: RegExp) =>
 
 /** Whether this device holds list changes not yet saved or a review not yet sent, which signing out would lose. */
 export function hasUnsent(storage: Keys & Pick<Storage, 'getItem'> = localStorage): boolean {
-  return keysMatching(storage, /^madplan-review-draft:/).length > 0
+  return keysMatching(storage, /^madplan-(review-draft|recipe-form):/).length > 0
     || keysMatching(storage, /^madplan-list-queue:/).some((k) => readQueue(storage, k).length > 0)
 }
 
 export function forgetLists(storage: Keys & Pick<Storage, 'removeItem'> = localStorage) {
-  keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft|household|plans|bought-open):/).forEach((k) => storage.removeItem(k))
+  keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft|recipe-form|household|plans|bought-open):/).forEach((k) => storage.removeItem(k))
   storage.removeItem(SOURCES_KEY)
 }
 

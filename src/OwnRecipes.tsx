@@ -1,0 +1,125 @@
+import { useEffect, useState } from 'react'
+import './ownRecipes.css'
+import * as api from './api'
+import type { OwnRecipe } from './api'
+import { Segmented } from './Controls'
+import { Pencil, Plus, Trash } from './icons'
+import { MenuItem, MoreMenu } from './MoreMenu'
+import { RecipeCard } from './RecipeCard'
+import { ConfirmSheet, Sheet } from './Sheet'
+import { userMessage } from './errors'
+import { statusChip } from './ownRecipe'
+import type { Recipe } from './types'
+
+export const OWN_NAMELESS = 'Uden navn'
+
+/** An own recipe in the shape the recipe cards and the recipe sheet read. */
+export function asRecipe(r: OwnRecipe): Recipe {
+  return {
+    id: r.id, name: r.name || OWN_NAMELESS, source_url: null, active_minutes: r.active_minutes, passive_minutes: r.passive_minutes,
+    tags: [], dish_type: [], needs_side: false, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], season_hits: [],
+    rating: null, meal_type: r.meal_type ?? undefined, pre_prep_minutes: r.pre_prep_minutes,
+  }
+}
+
+/** Hand-picked into a plan: an own recipe once it is ready, before or after the owner has tagged it. */
+export const pickable = (r: OwnRecipe) => r.own_status !== 'draft'
+
+export function useOwnRecipes(): OwnRecipe[] | null {
+  const [list, setList] = useState<OwnRecipe[] | null>(null)
+  useEffect(() => {
+    let live = true
+    const load = () => api.ownRecipes().then((rs) => live && setList(rs)).catch(() => live && setList((l) => l ?? []))
+    load()
+    window.addEventListener(api.OWN_CHANGED_EVENT, load)
+    return () => {
+      live = false
+      window.removeEventListener(api.OWN_CHANGED_EVENT, load)
+    }
+  }, [])
+  return list
+}
+
+export function OwnShelf({ recipes, onOpen, onNew }: { recipes: OwnRecipe[]; onOpen: (r: OwnRecipe) => void; onNew?: () => void }) {
+  if (!recipes.length && !onNew) return null
+  return (
+    <section className="shelf own-shelf" aria-labelledby="own-shelf">
+      <div className="shelf-head"><h2 id="own-shelf" className="shelf-title">Egne opskrifter</h2></div>
+      <ul className="shelf-row">
+        {onNew && (
+          <li className="own-new"><button type="button" className="own-new-card" onClick={onNew}><Plus />Ny opskrift</button></li>
+        )}
+        {recipes.map((r) => (
+          <li key={r.id}><RecipeCard recipe={asRecipe(r)} showType status={statusChip(r)} draft={r.own_status === 'draft'} onOpen={() => onOpen(r)} /></li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+function ChangeSheet({ recipe, onClose }: { recipe: OwnRecipe; onClose: () => void }) {
+  const [kind, setKind] = useState<'edit' | 'delete'>('edit')
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const send = async () => {
+    setBusy(true)
+    try {
+      await api.requestRecipeChange(recipe.id, kind)
+      onClose()
+    } catch (e) {
+      setError(userMessage(e))
+      setBusy(false)
+    }
+  }
+  return (
+    <Sheet onClose={onClose} title="Bed om ændring" size="s" closeX={false} footer={<>
+      <button type="button" className="btn" onClick={onClose}>Annuller</button>
+      <button type="button" className="btn primary" disabled={busy} onClick={send}>Send</button>
+    </>}>
+      <Segmented label="Ændring" value={kind} onChange={setKind} className="wrap"
+        options={[{ value: 'edit', label: 'Ret opskriften' }, { value: 'delete', label: 'Slet opskriften' }]} />
+      {error && <p className="error" role="alert">{error}</p>}
+    </Sheet>
+  )
+}
+
+/** Status and actions on the sheet of a household's own recipe. A tagged recipe is locked and changes only through the owner. */
+export function OwnBar({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdit: () => void; onDeleted: () => void }) {
+  const [deleting, setDeleting] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const chip = statusChip(recipe)
+  const locked = recipe.own_status === 'tagged'
+  const act = (f: () => Promise<unknown>) => f().then(() => setError(null), (e) => setError(userMessage(e)))
+  return (
+    <div className="own-bar">
+      {chip && <span className={`own-status ${chip.tone}`}>{chip.label}</span>}
+      <div className="recipe-actions">
+        {locked ? (
+          !recipe.change_request && <button type="button" className="btn small" onClick={() => setAsking(true)}><Pencil />Bed om ændring</button>
+        ) : (
+          <>
+            <button type="button" className="btn small" onClick={onEdit}><Pencil />Ret</button>
+            {recipe.own_status === 'ready' && (
+              <button type="button" className="btn small" onClick={() => act(() => api.sendForReview(recipe.id))}>Send til gennemgang</button>
+            )}
+            <MoreMenu label="Mere om opskriften">
+              <MenuItem icon={<Trash />} danger onClick={() => setDeleting(true)}>Slet</MenuItem>
+            </MoreMenu>
+          </>
+        )}
+      </div>
+      {error && <p className="error" role="alert">{error}</p>}
+      {asking && <ChangeSheet recipe={recipe} onClose={() => setAsking(false)} />}
+      {deleting && (
+        <ConfirmSheet title="Slet opskriften?" action="Slet" onClose={() => setDeleting(false)}
+          onConfirm={() => act(async () => {
+            await api.deleteRecipe(recipe.id)
+            onDeleted()
+          }).finally(() => setDeleting(false))}>
+          <p className="confirm-text">Bliver på madplaner, den allerede er på.</p>
+        </ConfirmSheet>
+      )}
+    </div>
+  )
+}

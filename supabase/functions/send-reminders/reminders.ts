@@ -3,7 +3,7 @@ import { addDays, copenhagenNow, daysBetween, dayNo, fromDayNo, MINUTES_PER_DAY 
 import { count, listText } from '../_shared/text.ts'
 import { dayHash } from '../_shared/links.ts'
 
-export const KINDS = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list'] as const
+export const KINDS = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list', 'owner', 'recipe'] as const
 export type ReminderKind = (typeof KINDS)[number]
 /** Kinds people opt into; everyone starts with these switched off. */
 export const DEFAULT_OFF: ReminderKind[] = ['cook']
@@ -229,8 +229,18 @@ export function bundles(reminders: Reminder[]): Reminder[][] {
   return [...groups.values()]
 }
 
-/** A bundle that names a dish opens that dish. */
-export const merge = (g: Reminder[]): Reminder =>
-  g.length === 1 ? g[0] : { ...g[0], body: g.map((x) => x.body).filter(Boolean).join('\n'), url: (g.find((x) => x.kind === 'prep' || x.kind === 'cook') ?? g[0]).url }
+const BUNDLE_TITLE: Partial<Record<ReminderKind, string>> = { owner: 'Nyt i Admin' }
+
+/** A bundle that names a dish opens that dish. Several of the owner's notices share one title and list each in the body. */
+export const merge = (g: Reminder[]): Reminder => {
+  if (g.length === 1) return g[0]
+  const title = BUNDLE_TITLE[g[0].kind]
+  return {
+    ...g[0],
+    title: title ?? g[0].title,
+    body: g.map((x) => (title ? `${x.title}: ${x.body}` : x.body)).filter(Boolean).join('\n'),
+    url: (g.find((x) => x.kind === 'prep' || x.kind === 'cook') ?? g[0]).url,
+  }
+}
 
 export const bundle = (reminders: Reminder[]): Reminder[] => bundles(reminders).map(merge)

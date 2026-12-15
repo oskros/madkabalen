@@ -24,11 +24,16 @@
 .admin-sheet .admin-yes svg { width: 14px; height: 14px; vertical-align: -2px; }
 
 
-.admin-allowlist tbody tr { height: 44px; }
-.admin-allowlist td, .admin-allowlist th { padding-block: 0; }
-.admin-allowlist thead th { padding-block: 7px 5px; }
+.admin-allowlist tbody tr, .admin-requests tbody tr:not(.admin-use) { height: 44px; }
+.admin-allowlist td, .admin-allowlist th, .admin-requests td, .admin-requests th { padding-block: 0; }
+.admin-allowlist thead th, .admin-requests thead th { padding-block: 7px 5px; }
 .admin-allowlist .admin-name { font-weight: 400; }
 .admin-allowlist .admin-action { padding: 0; width: 44px; }
+.admin-requests .admin-action { padding: 0; width: 88px; }
+.admin-buttons { display: flex; }
+.admin-requests .admin-done { color: var(--muted); }
+.admin-requests .admin-done .admin-name { font-weight: 400; }
+.admin-requests .admin-use > td { padding: 4px 8px 8px; white-space: normal; }
 .admin-email {
   display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: left; cursor: pointer;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;

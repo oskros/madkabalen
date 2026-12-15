@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Opskriftskilder viser, hvor stor en del af forslagene hver kilde får.
+- Skriv jeres egne opskrifter under Opskrifter.
 
 ### Ændret
 - Afvis et forslag om at samle varer på indkøbslisten med ✕.

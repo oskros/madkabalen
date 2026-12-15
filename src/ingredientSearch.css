@@ -7,6 +7,8 @@
 .isearch .add-hit:disabled { opacity: 0.45; }
 .isearch .add-row.hl .add-mark { border-color: var(--ink); }
 .isearch .add-row.fresh .add-mark { animation: add-pop 320ms ease-out; }
+.isearch.slot .add-field-bar { border-style: dashed; }
+.isearch.invalid .add-field-bar { border-color: var(--danger); }
 
 .isearch-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .isearch-chip {

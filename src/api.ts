@@ -8,7 +8,8 @@ import { DEFAULT_PLAN_SETTINGS } from './types'
 import { limitsFor } from './planner'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
-import { cachedSources, type RecipeSource } from './sourceCache'
+import { cachedSources, SOURCES_KEY, type RecipeSource } from './sourceCache'
+import type { OwnRecipe } from './ownRecipe'
 import type { ReviewRow } from './reviewRules'
 import { sauceKit, type SauceKit } from '../supabase/functions/_shared/sauces'
 import { addDays, dayNo, today } from './dates'
@@ -727,4 +728,79 @@ export async function ingredientNames(prefix: string, limit = 12): Promise<strin
 export async function avoidHits(ids: string[], avoid: string[]): Promise<Set<string>> {
   const rows = check(await supabase.rpc('avoid_hits', { p_ids: ids, p_avoid: avoid })) as string[]
   return new Set(rows)
+}
+
+export type { OwnRecipe } from './ownRecipe'
+
+export const OWN_CHANGED_EVENT = 'madplan:own-recipes'
+
+function ownChanged() {
+  window.dispatchEvent(new Event(OWN_CHANGED_EVENT))
+  try {
+    localStorage.removeItem(SOURCES_KEY)
+  } catch {
+    return
+  }
+}
+
+export async function ownRecipes(): Promise<OwnRecipe[]> {
+  return check(await supabase.rpc('own_recipes')) as OwnRecipe[]
+}
+
+export async function saveRecipe(payload: Record<string, unknown>): Promise<{ id: string; own_status: OwnRecipe['own_status']; updated_at: string }> {
+  const saved = check(await supabase.rpc('save_recipe', { p: payload })) as { id: string; own_status: OwnRecipe['own_status']; updated_at: string }
+  ownChanged()
+  return saved
+}
+
+export async function deleteRecipe(id: string) {
+  check(await supabase.rpc('delete_recipe', { p_id: id }))
+  ownChanged()
+}
+
+export async function sendForReview(id: string) {
+  check(await supabase.rpc('send_for_review', { p_id: id }))
+  ownChanged()
+}
+
+export async function requestRecipeChange(id: string, kind: 'edit' | 'delete') {
+  check(await supabase.rpc('request_recipe_change', { p_recipe: id, p_kind: kind }))
+  ownChanged()
+}
+
+export async function requestIngredient(name: string, recipeId: string | null): Promise<string> {
+  return check(await supabase.rpc('request_ingredient', { p_name: name, p_recipe: recipeId })) as string
+}
+
+export async function ingredientPick(query: string, limit = 8): Promise<string[]> {
+  const rows = check(await supabase.rpc('ingredient_pick', { p_query: query.trim().slice(0, WORD_MAX), p_limit: limit })) as { name: string }[]
+  return rows.map((r) => r.name)
+}
+
+export type IngredientRequest = { id: string; name: string; family: string; recipe: string | null; requested_at: string; status: 'open' | 'resolved' | 'declined'; ingredient: string | null }
+export type ChangeRequest = { id: string; recipe_id: string; recipe: string; family: string; kind: 'edit' | 'delete'; requested_at: string; status: 'open' | 'done' | 'declined' }
+export type ReviewQueueRow = { recipe_id: string; recipe: string; family: string; lines: number; requested_at: string }
+
+export async function ingredientRequests(): Promise<IngredientRequest[]> {
+  return check(await supabase.rpc('admin_ingredient_requests')) as IngredientRequest[]
+}
+
+export async function resolveIngredientRequest(id: string, ingredient: string) {
+  check(await supabase.rpc('admin_resolve_ingredient_request', { p_id: id, p_ingredient: ingredient }))
+}
+
+export async function declineIngredientRequest(id: string) {
+  check(await supabase.rpc('admin_decline_ingredient_request', { p_id: id }))
+}
+
+export async function changeRequests(): Promise<ChangeRequest[]> {
+  return check(await supabase.rpc('admin_change_requests')) as ChangeRequest[]
+}
+
+export async function resolveChangeRequest(id: string, accept: boolean) {
+  check(await supabase.rpc('admin_resolve_change_request', { p_id: id, p_accept: accept }))
+}
+
+export async function reviewQueue(): Promise<ReviewQueueRow[]> {
+  return check(await supabase.rpc('admin_review_queue')) as ReviewQueueRow[]
 }

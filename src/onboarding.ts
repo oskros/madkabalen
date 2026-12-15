@@ -4,7 +4,9 @@ import { KINDS, type ReminderKind } from '../supabase/functions/send-reminders/r
 
 /** Reminders switched on during setup start with help for cooking; the rest stay off until turned on in Indstillinger. */
 export const SETUP_REMINDERS: readonly ReminderKind[] = ['thaw', 'prep', 'cook']
-export const SETUP_MUTED: ReminderKind[] = KINDS.filter((k) => !SETUP_REMINDERS.includes(k))
+/** Answers to what the family or the owner asked about own recipes; setup leaves them on. */
+const ANSWERS: readonly ReminderKind[] = ['owner', 'recipe']
+export const SETUP_MUTED: ReminderKind[] = KINDS.filter((k) => !SETUP_REMINDERS.includes(k) && !ANSWERS.includes(k))
 
 /** `pending` means the device is subscribed but the setup choice of kinds is not stored yet. */
 export async function enableSetupReminders(

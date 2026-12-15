@@ -1,0 +1,214 @@
+import { parseNumber } from './grocery'
+import { readJson } from './listSync'
+
+/** The database's ceilings for a household's own recipes, mirrored from save_recipe; `sqlLimits.test.ts` keeps them in step. */
+export const OWN_LIMITS = {
+  OWN_RECIPES: 300,
+  OWN_NAME: 120,
+  OWN_LINES: 60,
+  OWN_STEPS: 40,
+  OWN_STEP: 1000,
+  OWN_PREP_NOTE: 120,
+  OWN_SERVINGS: 24,
+  OWN_ACTIVE: 600,
+  OWN_PASSIVE: 2880,
+  REQUEST_NAME: 60,
+  OPEN_REQUESTS: 20,
+} as const
+
+export const TIME_STEP = 5
+/** The text a recipe's steps need in all, as in recipe_steps_meaningful. */
+export const STEPS_MIN_CHARS = 30
+export const AMOUNT_MAX = 100000
+export const TO_TASTE = 'efter smag'
+
+export const UNITS = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'stk', 'spsk', 'tsk', 'fed', 'bundt', 'dåse', 'pakke', 'håndfuld', 'skive',
+  'stilk', 'knivspids', 'nip', 'potte', 'bakke', 'pose', 'glas', 'flaske', 'tube', TO_TASTE] as const
+
+export type MealType = 'main' | 'side' | 'condiment' | 'dessert' | 'other'
+export const MEAL_TYPES: { value: MealType; label: string }[] = [
+  { value: 'main', label: 'Hovedret' },
+  { value: 'side', label: 'Tilbehør' },
+  { value: 'condiment', label: 'Sovs' },
+  { value: 'dessert', label: 'Dessert' },
+  { value: 'other', label: 'Andet' },
+]
+
+/** Pre-prep the reminders already know: an hour before, overnight and the day before. */
+export const PREP_CHOICES: { value: number; label: string }[] = [
+  { value: 0, label: 'Ingen' },
+  { value: 60, label: '1 time før' },
+  { value: 720, label: 'Natten over' },
+  { value: 1440, label: 'Dagen før' },
+]
+
+export type OwnStatus = 'draft' | 'ready' | 'in_review' | 'tagged'
+export type RequestStatus = 'open' | 'resolved' | 'declined'
+
+export type OwnLine = {
+  item: string
+  ingredient?: string
+  quantity?: number
+  unit?: string
+  note?: string
+  request?: string
+  request_status?: RequestStatus
+  request_name?: string
+}
+
+export type OwnRecipe = {
+  id: string
+  name: string
+  own_status: OwnStatus
+  meal_type: string | null
+  servings: string | null
+  active_minutes: number
+  passive_minutes: number | null
+  pre_prep_minutes: number | null
+  pre_prep_note: string | null
+  ingredients: OwnLine[]
+  instructions: string[]
+  updated_at: string
+  change_request: 'edit' | 'delete' | null
+}
+
+export type FormRequest = { id: string; name: string; status: RequestStatus }
+export type FormLine = { key: string; amount: string; unit: string; ingredient: string | null; note: string; request: FormRequest | null }
+
+export type RecipeForm = {
+  id: string | null
+  name: string
+  servings: number
+  mealType: MealType | null
+  active: number
+  passive: number
+  prep: number
+  prepNote: string
+  lines: FormLine[]
+  steps: string[]
+}
+
+let lineSeq = 0
+const lineKey = () => `l${++lineSeq}`
+
+export const blankLine = (): FormLine => ({ key: lineKey(), amount: '', unit: '', ingredient: null, note: '', request: null })
+
+export function emptyForm(servings: number): RecipeForm {
+  return { id: null, name: '', servings: Math.min(OWN_LIMITS.OWN_SERVINGS, Math.max(1, Math.round(servings) || 4)), mealType: 'main', active: 30, passive: 0, prep: 0, prepNote: '', lines: [], steps: [] }
+}
+
+const amountText = (n: number | undefined) => (n === undefined || n === null ? '' : String(n).replace('.', ','))
+
+export function toForm(r: OwnRecipe): RecipeForm {
+  return {
+    id: r.id,
+    name: r.name,
+    servings: Number(r.servings?.match(/\d+/)?.[0] ?? 4) || 4,
+    mealType: MEAL_TYPES.some((m) => m.value === r.meal_type) ? (r.meal_type as MealType) : null,
+    active: r.active_minutes ?? 0,
+    passive: r.passive_minutes ?? 0,
+    prep: r.pre_prep_minutes ?? 0,
+    prepNote: r.pre_prep_note ?? '',
+    lines: r.ingredients.map((l) => ({
+      key: lineKey(),
+      amount: amountText(l.quantity),
+      unit: l.unit ?? '',
+      ingredient: l.ingredient ?? null,
+      note: l.note ?? '',
+      request: l.request ? { id: l.request, name: l.request_name ?? l.item, status: l.request_status ?? 'open' } : null,
+    })),
+    steps: [...r.instructions],
+  }
+}
+
+/** A typed amount as a number: "1,5", "½" and "1/2" all read; null when empty or not a positive number. */
+export function parseAmount(text: string): number | null {
+  const t = text.trim()
+  if (!t) return null
+  const n = parseNumber(t)
+  return n !== null && n > 0 && n <= AMOUNT_MAX ? Math.round(n * 1000) / 1000 : null
+}
+
+const isBlank = (l: FormLine) => !l.amount.trim() && !l.ingredient && !l.request && !l.note.trim()
+
+export type LineState = 'ok' | 'pending' | 'declined' | 'missing'
+
+/** What a filled-in row still lacks: an ingredient (or the owner's answer to a request), or an amount unless it is to taste. */
+export function lineState(l: FormLine): LineState {
+  if (l.request && !l.ingredient) return l.request.status === 'declined' ? 'declined' : 'pending'
+  if (!l.ingredient) return 'missing'
+  if (l.unit !== TO_TASTE && parseAmount(l.amount) === null) return 'missing'
+  return 'ok'
+}
+
+export const usedLines = (f: RecipeForm) => f.lines.filter((l) => !isBlank(l))
+export const usedSteps = (f: RecipeForm) => f.steps.map((s) => s.trim()).filter(Boolean)
+
+export type Problems = { name: boolean; type: boolean; lines: Set<string>; noLines: boolean; steps: boolean }
+
+export function problems(f: RecipeForm): Problems {
+  const lines = usedLines(f)
+  return {
+    name: !f.name.trim(),
+    type: !f.mealType,
+    lines: new Set(lines.filter((l) => lineState(l) !== 'ok').map((l) => l.key)),
+    noLines: lines.length === 0,
+    steps: usedSteps(f).join(' ').length < STEPS_MIN_CHARS,
+  }
+}
+
+export const isComplete = (p: Problems) => !p.name && !p.type && p.lines.size === 0 && !p.noLines && !p.steps
+
+export function toPayload(f: RecipeForm, ready: boolean) {
+  return {
+    id: f.id,
+    name: f.name.trim().slice(0, OWN_LIMITS.OWN_NAME),
+    meal_type: f.mealType,
+    servings: f.servings,
+    active_minutes: f.active,
+    passive_minutes: f.passive,
+    pre_prep_minutes: f.prep,
+    pre_prep_note: f.prep ? f.prepNote.trim() : '',
+    lines: usedLines(f).map((l) => {
+      const toTaste = l.unit === TO_TASTE
+      const out: Record<string, unknown> = { quantity: toTaste ? null : parseAmount(l.amount), unit: l.unit || null }
+      if (l.ingredient) out.ingredient = l.ingredient
+      else if (l.request) out.request = l.request.id
+      if (l.note.trim()) out.note = l.note.trim()
+      return out
+    }),
+    steps: usedSteps(f),
+    ready,
+  }
+}
+
+/** Whether two forms would save the same recipe. */
+export const sameForm = (a: RecipeForm, b: RecipeForm) => JSON.stringify(toPayload({ ...a, id: null }, false)) === JSON.stringify(toPayload({ ...b, id: null }, false))
+
+export type StatusChip = { label: string; tone: 'draft' | 'wait' }
+
+export function statusChip(r: Pick<OwnRecipe, 'own_status' | 'ingredients' | 'change_request'>): StatusChip | null {
+  if (r.change_request) return { label: r.change_request === 'delete' ? 'Sletning ønsket' : 'Ændring ønsket', tone: 'wait' }
+  if (r.own_status === 'draft') return r.ingredients.some((l) => l.request && l.request_status !== 'resolved')
+    ? { label: 'Afventer ingrediens', tone: 'wait' }
+    : { label: 'Kladde', tone: 'draft' }
+  if (r.own_status === 'in_review') return { label: 'Til gennemgang', tone: 'wait' }
+  return null
+}
+
+/** The form's unsent state on this device, so a draft survives going offline or closing the app. */
+export const formKey = (householdId: string) => `madplan-recipe-form:${householdId}`
+
+export function readLocalForm(storage: Pick<Storage, 'getItem'>, householdId: string): RecipeForm | null {
+  const f = readJson<RecipeForm | null>(storage, formKey(householdId), null)
+  return f && typeof f === 'object' && Array.isArray(f.lines) && Array.isArray(f.steps) ? f : null
+}
+
+export function keepLocalForm(storage: Pick<Storage, 'setItem' | 'removeItem'>, householdId: string, f: RecipeForm | null) {
+  try {
+    if (f) storage.setItem(formKey(householdId), JSON.stringify(f))
+    else storage.removeItem(formKey(householdId))
+  } catch {
+    return
+  }
+}

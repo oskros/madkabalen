@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { SaveError } from './Controls'
+import * as api from './api'
 import { Collapse } from './Collapse'
 import { START_AT, THAW_AT } from '../supabase/functions/send-reminders/reminders'
 import { DEFAULT_OFF, disablePush, enablePush, isIphone, mutedReminders, pushState, saveMutedReminders, type ReminderKind, type PushState } from './push'
@@ -12,7 +13,11 @@ export const REMINDER_ROWS: { kind: ReminderKind; title: string; info: string }[
   { kind: 'plan', title: 'Ændret madplan', info: 'Når en anden gør en madplan klar.' },
   { kind: 'rating', title: 'Bedøm aftensmad', info: 'To timer efter spisetid.' },
   { kind: 'list', title: 'Nye varer', info: 'Når andre tilføjer til fælles lister.' },
+  { kind: 'recipe', title: 'Egne opskrifter', info: 'Svar på jeres ønsker.' },
 ]
+
+/** Only the owner hears about families' requests. */
+const OWNER_ROW = { kind: 'owner' as const, title: 'Ønsker fra familier', info: 'Ingredienser, ændringer og gennemgang.' }
 
 export const PUSH_NOTES: Partial<Record<PushState, string>> = {
   install: 'Føj til hjemmeskærm for at få påmindelser.',
@@ -27,6 +32,10 @@ export function Reminders() {
   const [muted, setMuted] = useState<ReminderKind[]>(DEFAULT_OFF)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [admin, setAdmin] = useState(false)
+  useEffect(() => {
+    api.isAdmin().then(setAdmin, () => setAdmin(false))
+  }, [])
   const [how, setHow] = useState(false)
 
   useEffect(() => {
@@ -87,7 +96,7 @@ export function Reminders() {
             />
           </div>
         )}
-        {REMINDER_ROWS.map((r) => (
+        {[...REMINDER_ROWS, ...(admin ? [OWNER_ROW] : [])].map((r) => (
           <div key={r.kind} className="row switch-line">
             <span className="reminder-text">
               <span className="row-title" id={`push-${r.kind}-title`}>{r.title}</span>
