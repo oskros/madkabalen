@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.21.0 - 2026-12-15
+
+Markér jeres favoritter med et hjerte, og vælg Favoritdage, så de kommer på madplanen.
+
 ### Nyt
 - Markér en ret som Favorit med hjertet. Jeres favoritter står øverst i Opskrifter og i Vælg selv; Se alle viser dem alle.
 - Vælg Favoritdage under Konfigurér madplan, så nogle aftener får en af jeres favoritter. Sous holder antallet, når den bytter.
