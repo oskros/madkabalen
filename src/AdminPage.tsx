@@ -3,12 +3,16 @@ import * as api from './api'
 import type { AllowedEmail, FamilyStats, UserStats } from './api'
 import { PageHeader } from './PageHeader'
 import { ConfirmSheet } from './Sheet'
+import { Check, Trash } from './icons'
 import { userMessage } from './errors'
 import { leaveAdmin } from './route'
-import { emailProblem, FAMILY_COLUMNS, normalizeEmail, shortDate, USER_COLUMNS, USER_FAMILY_COLUMNS, type Column } from './admin'
+import { compactDate, emailProblem, FAMILY_COLUMNS, GROUP_COLUMNS, GROUP_NAME_SPAN, households, localPart, NEVER, normalizeEmail, USER_COLUMNS, type Column } from './admin'
 import './admin.css'
 
 type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[] }
+type Layout = 'sheets' | 'households'
+
+const LAYOUT: Layout = 'sheets'
 
 export function AdminPage() {
   const [admin, setAdmin] = useState<boolean | null>(null)
@@ -41,78 +45,121 @@ export function AdminPage() {
   )
 }
 
-export function AdminView({ data, onChanged }: { data: Data; onChanged: () => void }) {
+export function AdminView({ data, onChanged, layout = LAYOUT }: { data: Data; onChanged: () => void; layout?: Layout }) {
   return (
     <div className="admin">
       <section className="settings-section admin-allow" aria-labelledby="admin-allow">
         <Allowlist emails={data.emails} onChanged={onChanged} />
       </section>
-      <section className="settings-section" aria-labelledby="admin-use">
-        <div className="group-head"><h3 id="admin-use">Brug</h3></div>
-        <StatsTable caption="Brugere" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => <Email email={u.email} />} rowTitle={(u) => u.email}
-          columns={USER_COLUMNS} group={{ label: 'Familien', columns: USER_FAMILY_COLUMNS }} />
-        <StatsTable caption="Familier" head="Familie" rows={data.families} rowKey={(f) => f.id} rowHead={(f) => f.name} columns={FAMILY_COLUMNS} />
-      </section>
+      {layout === 'sheets' ? (
+        <>
+          <section className="settings-section" aria-labelledby="admin-users">
+            <SectionHead id="admin-users" title="Brugere" count={data.users.length} />
+            <StatSheet labelledBy="admin-users" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => localPart(u.email)} rowTitle={(u) => u.email} columns={USER_COLUMNS} />
+          </section>
+          <section className="settings-section" aria-labelledby="admin-families">
+            <SectionHead id="admin-families" title="Familier" count={data.families.length} />
+            <StatSheet labelledBy="admin-families" head="Familie" rows={data.families} rowKey={(f) => f.id} rowHead={(f) => f.name} rowTitle={(f) => f.name} columns={FAMILY_COLUMNS} />
+          </section>
+        </>
+      ) : (
+        <section className="settings-section" aria-labelledby="admin-households">
+          <SectionHead id="admin-households" title="Familier og brugere" count={`${data.families.length} · ${data.users.length}`} />
+          <HouseholdSheet labelledBy="admin-households" users={data.users} families={data.families} />
+        </section>
+      )}
     </div>
   )
 }
 
-function Email({ email }: { email: string }) {
-  const at = email.indexOf('@')
-  return <>{email.slice(0, at)}<span className="admin-domain">{email.slice(at)}</span></>
+function SectionHead({ id, title, count }: { id: string; title: string; count: ReactNode }) {
+  return <div className="group-head"><h3 id={id}>{title}</h3><span className="row-sub">{count}</span></div>
 }
 
-function StatsTable<T>({ caption, head, rows, rowKey, rowHead, rowTitle, columns, group }: {
-  caption: string; head: string; rows: T[]; rowKey: (row: T) => string; rowHead: (row: T) => ReactNode; rowTitle?: (row: T) => string; columns: Column<T>[]; group?: { label: string; columns: Column<T>[] }
-}) {
-  const all = [...columns, ...(group?.columns ?? [])]
-  const cls = (c: Column<T>, i: number) => [c.num && 'num', group && i === columns.length && 'admin-group-start'].filter(Boolean).join(' ') || undefined
+type Head = { label: string; title: string; text?: boolean; wide?: boolean }
+type Value = string | number
+
+const fmt = (v: Value) => (typeof v === 'number' ? v.toLocaleString('da-DK') : v)
+const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ') || undefined
+
+function Cell({ v, col }: { v: Value; col: Head }) {
+  return <td className={classes(!col.text && 'num', col.wide && 'admin-wide', (v === 0 || v === NEVER) && 'admin-quiet')}>{fmt(v)}</td>
+}
+
+function HeadRow({ name, columns }: { name: string; columns: Head[] }) {
   return (
-    <>
-    <div className="group-head"><h4>{caption}</h4><span className="row-sub">{rows.length}</span></div>
-    <div className="group admin-table-wrap" tabIndex={0} role="region" aria-label={caption}>
-      <table className="admin-table">
-        <caption className="admin-caption">{caption}</caption>
-        <thead>
-          {group && (
-            <tr>
-              <td className="admin-corner" />
-              <td colSpan={columns.length} />
-              <th scope="colgroup" colSpan={group.columns.length} className="admin-group">{group.label}</th>
-            </tr>
-          )}
-          <tr>
-            <th scope="col" className="admin-corner">{head}</th>
-            {all.map((c, i) => <th key={i} scope="col" className={cls(c, i)}>{c.label}</th>)}
-          </tr>
-        </thead>
+    <tr>
+      <th scope="col" className="admin-name">{name}</th>
+      {columns.map((c) => (
+        <th key={c.label} scope="col" title={c.title} aria-label={c.label === c.title ? undefined : c.title} className={classes(!c.text && 'num', c.wide && 'admin-wide')}>{c.label}</th>
+      ))}
+    </tr>
+  )
+}
+
+function StatSheet<T>({ labelledBy, head, rows, rowKey, rowHead, rowTitle, columns }: {
+  labelledBy: string; head: string; rows: T[]; rowKey: (row: T) => string; rowHead: (row: T) => ReactNode; rowTitle: (row: T) => string; columns: Column<T>[]
+}) {
+  return (
+    <div className="group admin-sheet-wrap">
+      <table className="admin-sheet" aria-labelledby={labelledBy}>
+        <thead><HeadRow name={head} columns={columns} /></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={rowKey(r)}>
-              <th scope="row" title={rowTitle?.(r)}>{rowHead(r)}</th>
-              {all.map((c, i) => <td key={i} className={cls(c, i)}>{fmt(c.value(r))}</td>)}
+              <th scope="row" className="admin-name" title={rowTitle(r)}>{rowHead(r)}</th>
+              {columns.map((c) => <Cell key={c.label} v={c.value(r)} col={c} />)}
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
-            <th scope="row">I alt</th>
-            {all.map((c, i) => <td key={i} className={cls(c, i)}>{fmt(c.total(rows))}</td>)}
+            <th scope="row" className="admin-name">I alt</th>
+            {columns.map((c) => <Cell key={c.label} v={c.total(rows)} col={c} />)}
           </tr>
         </tfoot>
       </table>
     </div>
-    </>
   )
 }
 
-const fmt = (v: string | number) => (typeof v === 'number' ? v.toLocaleString('da-DK') : v)
+function HouseholdSheet({ labelledBy, users, families }: { labelledBy: string; users: UserStats[]; families: FamilyStats[] }) {
+  const groups = households(users, families)
+  return (
+    <div className="group admin-sheet-wrap">
+      <table className="admin-sheet admin-households" aria-labelledby={labelledBy}>
+        <thead><HeadRow name="Navn" columns={GROUP_COLUMNS} /></thead>
+        {groups.map((h) => (
+          <tbody key={h.family?.id ?? ''}>
+            <tr className="admin-family">
+              <th scope="rowgroup" colSpan={GROUP_NAME_SPAN + 1} className="admin-name" title={h.family?.name}>{h.family?.name ?? 'Uden familie'}</th>
+              {GROUP_COLUMNS.slice(GROUP_NAME_SPAN).map((c) => <Cell key={c.label} v={c.family(h)} col={c} />)}
+            </tr>
+            {h.members.map((u) => (
+              <tr key={u.email}>
+                <th scope="row" className="admin-name admin-member" title={u.email}>{localPart(u.email)}</th>
+                {GROUP_COLUMNS.map((c) => <Cell key={c.label} v={c.user(u)} col={c} />)}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+        <tfoot>
+          <tr>
+            <th scope="row" className="admin-name">I alt</th>
+            {GROUP_COLUMNS.map((c) => <Cell key={c.label} v={c.total(groups)} col={c} />)}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  )
+}
 
 function Allowlist({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: () => void }) {
   const [typed, setTyped] = useState('')
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const [removing, setRemoving] = useState<AllowedEmail | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
 
   const add = async (e: FormEvent) => {
     e.preventDefault()
@@ -145,7 +192,7 @@ function Allowlist({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: (
 
   return (
     <>
-      <div className="group-head"><h3 id="admin-allow">Tilladte e-mails</h3><span className="row-sub">{emails.length}</span></div>
+      <SectionHead id="admin-allow" title="Tilladte e-mails" count={emails.length} />
       <form className="admin-add" onSubmit={add} noValidate>
         <input
           className="text-input"
@@ -165,17 +212,34 @@ function Allowlist({ emails, onChanged }: { emails: AllowedEmail[]; onChanged: (
       </form>
       {msg && <p className="group-note" role={msg.error ? 'alert' : 'status'}>{msg.text}</p>}
       {emails.length > 0 && (
-        <ul className="group">
-          {emails.map((x) => (
-            <li key={x.email} className="row">
-              <span>
-                <span className="admin-email">{x.email}</span>
-                <small className="row-sub">{shortDate(x.added_at)} · {x.has_account ? 'har konto' : 'ingen konto'}</small>
-              </span>
-              <button className="btn small" aria-label={`Fjern ${x.email}`} onClick={() => setRemoving(x)}>Fjern</button>
-            </li>
-          ))}
-        </ul>
+        <div className="group admin-sheet-wrap">
+          <table className="admin-sheet admin-allowlist" aria-labelledby="admin-allow">
+            <thead>
+              <tr>
+                <th scope="col" className="admin-name">E-mail</th>
+                <th scope="col" className="num">Konto</th>
+                <th scope="col" className="num">Tilføjet</th>
+                <th scope="col" className="admin-action"><span className="admin-sr">Fjern</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {emails.map((x) => (
+                <tr key={x.email}>
+                  <th scope="row" className="admin-name">
+                    <button type="button" className="admin-email" title={x.email} aria-expanded={open === x.email} onClick={() => setOpen(open === x.email ? null : x.email)}>{x.email}</button>
+                  </th>
+                  <td className={classes('num', x.has_account ? 'admin-yes' : 'admin-quiet')}>
+                    {x.has_account ? <Check /> : NEVER}<span className="admin-sr">{x.has_account ? 'har konto' : 'ingen konto'}</span>
+                  </td>
+                  <td className="num">{compactDate(x.added_at)}</td>
+                  <td className="admin-action">
+                    <button type="button" className="icon-btn quiet" aria-label={`Fjern ${x.email}`} title="Fjern" onClick={() => setRemoving(x)}><Trash /></button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
       {removing && (
         <ConfirmSheet title={`Fjern ${removing.email}?`} action="Fjern" onConfirm={remove} onClose={() => setRemoving(null)}>
