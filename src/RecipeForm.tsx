@@ -5,14 +5,15 @@ import type { Household, OwnRecipe } from './api'
 import { Chip, Stepper } from './Controls'
 import { IngredientSearch } from './IngredientSearch'
 import { ConfirmSheet, Sheet } from './Sheet'
-import { Close, Plus } from './icons'
+import { Close, Plus, Trash } from './icons'
+import { MenuItem, MoreMenu } from './MoreMenu'
 import { capitalise } from './text'
 import { userMessage } from './errors'
 import { latestWriter } from './latestWriter'
 import { reducedMotion } from './media'
 import {
-  blankLine, emptyForm, keepLocalForm, lineState, MEAL_TYPES, OWN_LIMITS, PREP_CHOICES, problems, sameForm,
-  STEPS_MIN_CHARS, TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type RecipeForm as Form,
+  blankLine, emptyForm, keepLocalForm, lineState, MEAL_TYPES, OWN_LIMITS, parseAmount, PREP_CHOICES, problems, sameForm,
+  TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type RecipeForm as Form,
 } from './ownRecipe'
 
 const SAVE_DELAY_MS = 900
@@ -33,8 +34,11 @@ function withTrailing(f: Form): Form {
 
 const scrollTo = (el: Element | null | undefined) => el?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' })
 const nameOf = (l: FormLine) => l.ingredient ?? l.request?.name ?? ''
+const hasAmount = (l: FormLine) => l.unit === TO_TASTE || parseAmount(l.amount) !== null
+/** A line waiting on the owner can wait, as long as its amount is filled in. */
+const waits = (l: FormLine) => lineState(l) === 'pending' && hasAmount(l)
 
-function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange, onRemove, onAsk }: {
+function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange, onRemove, onAsk, onNext }: {
   line: FormLine
   trailing: boolean
   flagged: boolean
@@ -43,6 +47,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange
   onChange: (patch: Partial<FormLine>) => void
   onRemove: () => void
   onAsk: (text: string) => void
+  onNext: () => void
 }) {
   const [picking, setPicking] = useState(false)
   const amount = useRef<HTMLInputElement>(null)
@@ -55,7 +60,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange
     return (
       <li className="own-line finding">
         <IngredientSearch label="Ingrediens" searchLabel={trailing ? 'Tilføj ingrediens' : `Skift ${nameOf(line) || 'ingrediens'}`}
-          selected={[]} max={1} single chips={false} fitKeyboard autoFocus={picking}
+          selected={[]} max={1} single chips={false} fitKeyboard="reveal" autoFocus={picking}
           placeholder={trailing ? 'Tilføj ingrediens' : 'Søg ingrediens'} search={api.ingredientPick} onRequest={onAsk} slot={trailing} invalid={flagged}
           onToggle={(v) => {
             setPicking(false)
@@ -70,7 +75,12 @@ function LineRow({ line, trailing, flagged, amountFlagged, focusAmount, onChange
       <div className={`own-qty${toTaste ? ' to-taste' : ''}${amountFlagged ? ' flagged' : ''}`}>
         {!toTaste && (
           <input ref={amount} className="own-amount" inputMode="decimal" aria-label={`Mængde ${nameOf(line)}`} value={line.amount}
-            aria-invalid={amountFlagged || undefined} maxLength={8} enterKeyHint="done" onChange={(e) => onChange({ amount: e.target.value })} />
+            aria-invalid={amountFlagged || undefined} maxLength={8} enterKeyHint="next" onChange={(e) => onChange({ amount: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return
+              e.preventDefault()
+              onNext()
+            }} />
         )}
         <select className="own-unit" aria-label={`Enhed ${nameOf(line)}`} value={line.unit} onChange={(e) => onChange({ unit: e.target.value })}>
           <option value="">stk</option>
@@ -113,6 +123,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [checked, setChecked] = useState(false)
   const [focusLine, setFocusLine] = useState<string | null>(null)
   const [focusStep, setFocusStep] = useState<number | null>(null)
@@ -189,23 +200,22 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
 
   const save = async () => {
     if (done.current || saving.current) return
-    const waitingOnly = [...p.lines].every((k) => lineState(form.lines.find((l) => l.key === k)!) === 'pending')
+    const waitingOnly = [...p.lines].every((k) => waits(form.lines.find((l) => l.key === k)!))
     if (p.name || p.type || p.noLines || p.steps || !waitingOnly) {
       setChecked(true)
       requestAnimationFrame(() => scrollTo(scroll.current?.querySelector('[aria-invalid="true"], .flagged')))
       return
     }
-    const ready = p.lines.size === 0
     saving.current = true
     setBusy(true)
     setError(null)
     clearTimeout(timer.current)
     try {
       await inflight.current
-      const r = await api.saveRecipe(toPayload({ ...form, id: id.current }, ready))
+      const r = await api.saveRecipe(toPayload({ ...form, id: id.current }, true))
       done.current = true
       keepLocalForm(localStorage, household.id, null)
-      if (ready) onSaved(r.id)
+      if (r.own_status !== 'draft') onSaved(r.id)
       else onClose()
     } catch (e) {
       saving.current = false
@@ -263,6 +273,25 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
     onClose()
   }
 
+  const nextLine = () => scroll.current?.querySelector<HTMLInputElement>('.own-line.finding:last-child input')?.focus({ preventScroll: true })
+
+  const remove = async () => {
+    setDeleting(false)
+    done.current = true
+    saving.current = true
+    clearTimeout(timer.current)
+    try {
+      await inflight.current
+      if (id.current) await api.deleteRecipe(id.current)
+      if (!base.current) keepLocalForm(localStorage, household.id, null)
+      onClose()
+    } catch (e) {
+      done.current = false
+      saving.current = false
+      setError(userMessage(e))
+    }
+  }
+
   const addStep = () => {
     const last = form.steps.length - 1
     if (!form.steps[last]?.trim()) return setFocusStep(last)
@@ -274,10 +303,15 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   const steps = form.steps
   const stepsText = usedSteps(form).length > 0
   const stepsFlagged = checked && p.steps
-  const linesFlagged = [...p.lines].some((k) => lineState(lines.find((l) => l.key === k)!) !== 'pending')
+  const linesFlagged = [...p.lines].some((k) => !waits(lines.find((l) => l.key === k)!))
   const cue = [p.name && 'navn', (p.noLines || linesFlagged) && 'ingredienser', p.steps && 'fremgangsmåde'].filter(Boolean).join(', ')
   return (
     <Sheet onClose={leave} title={recipe ? 'Redigér opskrift' : 'Ny opskrift'} size="full" className="recipe-form" closeX={false}
+      action={draft && recipe ? (
+        <MoreMenu label="Mere om opskriften" disabled={busy}>
+          <MenuItem icon={<Trash />} danger onClick={() => setDeleting(true)}>Slet</MenuItem>
+        </MoreMenu>
+      ) : undefined}
       footer={<div className="own-foot">
         {error && <p className="error own-error" role="alert">{error}</p>}
         <div className="own-foot-row">
@@ -334,17 +368,18 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
             {lines.map((l, i) => {
               const trailing = i === lines.length - 1 && !l.ingredient && !l.request && !l.amount.trim()
               const state = lineState(l)
-              const bad = checked && p.lines.has(l.key) && state !== 'pending'
+              const bad = checked && p.lines.has(l.key) && !waits(l)
+              const amountOnly = Boolean(l.ingredient || state === 'pending') && state !== 'declined' && !hasAmount(l)
               return (
                 <LineRow key={l.key} line={l} trailing={trailing} focusAmount={focusLine === l.key}
-                  flagged={trailing ? checked && p.noLines : bad && !(state === 'missing' && l.ingredient)}
-                  amountFlagged={bad && state === 'missing' && Boolean(l.ingredient)}
+                  flagged={trailing ? checked && p.noLines : bad && !amountOnly}
+                  amountFlagged={bad && amountOnly}
                   onChange={(patch) => {
                     setLine(l.key, patch)
                     if (patch.ingredient) setFocusLine(l.key)
                   }}
                   onRemove={() => setForm((f) => ({ ...f, lines: f.lines.filter((x) => x.key !== l.key) }))}
-                  onAsk={(text) => ask(l.key, text)} />
+                  onAsk={(text) => ask(l.key, text)} onNext={nextLine} />
               )
             })}
           </ul>
@@ -368,7 +403,6 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
               )
             })}
           </ol>
-          {stepsFlagged && stepsText && <p className="own-cue">Mindst {STEPS_MIN_CHARS} tegn i alt.</p>}
           {steps.length < OWN_LIMITS.OWN_STEPS && (
             <button type="button" className="link-btn with-icon own-add-step" onClick={addStep}><Plus />Tilføj trin</button>
           )}
@@ -382,6 +416,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
           onClose()
         }} onClose={() => setLeaving(false)} />
       )}
+      {deleting && <ConfirmSheet title="Slet opskriften?" action="Slet" onConfirm={remove} onClose={() => setDeleting(false)} />}
     </Sheet>
   )
 }

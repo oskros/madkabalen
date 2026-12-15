@@ -11,6 +11,8 @@ export type FamilyNotice = {
   ingredient: string | null
   recipe_id: string | null
   recipe: string | null
+  /** The answer filled the recipe's last waiting line, so the recipe the family had saved with Gem is now ready. */
+  ready?: boolean
   at: string
 }
 export type Notices = { owner: OwnerNotice[]; family: FamilyNotice[] }
@@ -27,7 +29,7 @@ const OWNER_TITLE: Record<OwnerNotice['what'], string> = {
 
 function familyTitle(n: FamilyNotice): string {
   switch (n.what) {
-    case 'ingredient_resolved': return `${n.ingredient ?? n.name} er tilføjet`
+    case 'ingredient_resolved': return n.ready && n.recipe ? `${n.recipe} er klar` : `${n.ingredient ?? n.name} er tilføjet`
     case 'ingredient_declined': return `${n.name} blev ikke tilføjet`
     case 'change_edit_done': return `${n.name} kan redigeres`
     case 'change_delete_done': return `${n.name} er slettet`
@@ -45,7 +47,7 @@ export function noticeReminders(n: Notices): Reminder[] {
     })),
     ...n.family.map((x): Reminder => ({
       user_id: x.user_id, kind: 'recipe', ref: `${x.what}/${x.id}`, title: familyTitle(x),
-      body: x.what.startsWith('ingredient') && x.recipe ? x.recipe : undefined,
+      body: x.what === 'ingredient_resolved' && x.ready && x.recipe ? `${x.ingredient ?? x.name} er tilføjet` : x.what.startsWith('ingredient') && x.recipe ? x.recipe : undefined,
       url: x.what === 'change_delete_done' ? RECIPES_URL : recipeUrl(x.recipe_id), tag: `recipe-${x.recipe_id ?? x.id}`,
     })),
   ]

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blankLine, emptyForm, isComplete, lineState, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
+import { blankLine, emptyForm, isComplete, isJunkStep, lineState, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
 
 const line = (over: Partial<ReturnType<typeof blankLine>>) => ({ ...blankLine(), ...over })
 const STEP = 'Rist løget i olien, og kog det hele i tyve minutter.'
@@ -40,15 +40,32 @@ describe('lineState', () => {
 })
 
 describe('problems', () => {
-  it('is complete with a name, type, finished lines and enough steps, ignoring the blank trailing rows', () => {
+  it('is complete with a name, type, finished lines and one real step, ignoring the blank trailing rows', () => {
     expect(isComplete(problems(complete()))).toBe(true)
   })
 
   it('names each gap', () => {
-    const f = { ...complete(), name: ' ', mealType: null, steps: ['Kog.'], lines: [line({ amount: '1', ingredient: null, note: 'hakket' })] }
+    const f = { ...complete(), name: ' ', mealType: null, steps: ['Tip: brug friske.', ' '], lines: [line({ amount: '1', ingredient: null, note: 'hakket' })] }
     const p = problems(f)
     expect([p.name, p.type, p.steps, p.noLines, p.lines.size]).toEqual([true, true, true, false, 1])
     expect(isComplete(p)).toBe(false)
+  })
+})
+
+describe('steps', () => {
+  it('takes one short step', () => {
+    expect(problems({ ...complete(), steps: ['Rør.'] }).steps).toBe(false)
+  })
+
+  it('skips tips, times, sign-offs and links, as the server does', () => {
+    for (const s of ['Tip: brug friske', 'NB husk salt', 'Tid: 20 min', 'Tilberedning: 45 minutter.', 'Velbekomme!', 'Anret som vist', 'Mandag, tirsdag', 'Klik her for mere', 'Ingredienser:', 'TIP: STOR'])
+      expect(isJunkStep(s), s).toBe(true)
+    for (const s of ['Tipsy kage bages', 'Tidlig morgen: rør dejen', 'Velbekommen', 'Mandagsret laves sådan', 'Ingrediensen hakkes', 'Bemærkning tilføjes', 'Nyd dejen frisk', 'Steg løget\nTip: salt', 'Rør.'])
+      expect(isJunkStep(s), s).toBe(false)
+  })
+
+  it('keeps a long line that starts like a tip', () => {
+    expect(isJunkStep(`Tip: ${'rør godt '.repeat(15)}`)).toBe(false)
   })
 })
 

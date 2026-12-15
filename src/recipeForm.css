@@ -42,7 +42,6 @@
 .own-step textarea[aria-invalid='true'] { border-color: var(--danger); }
 .own-step .own-remove { justify-self: center; margin-top: 6px; }
 .own-step-num { padding-top: 12px; text-align: right; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-.own-cue { margin: 6px 0 0 2rem; color: var(--danger); font-size: var(--fs-meta); font-weight: 600; }
 .own-add-step { margin: 4px 0 0 2rem; }
 .recipe-form .text-input[aria-invalid='true'] { border-color: var(--danger); }
 .own-form { position: relative; }

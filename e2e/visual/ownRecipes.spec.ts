@@ -43,7 +43,8 @@ function withOwn(w: World, opts: { admin?: boolean } = {}) {
   w.rpc.save_recipe = (args: Row) => {
     const p = args.p as Row
     sent.push({ save: p })
-    return { id: (p.id as string | null) ?? 'u-new', own_status: p.ready ? 'ready' : 'draft', updated_at: '2026-12-09T15:00:00Z' }
+    const wants = Boolean(p.ready) && (p.lines as Row[]).some((l) => l.request)
+    return { id: (p.id as string | null) ?? 'u-new', own_status: p.ready && !wants ? 'ready' : 'draft', updated_at: '2026-12-09T15:00:00Z', wants_ready: wants }
   }
   w.rpc.request_recipe_change = (args: Row) => {
     sent.push({ change: args })
@@ -159,7 +160,7 @@ async function addLine(form: Locator, query: string, pick: string, amount: strin
   if (unit !== undefined) await form.getByLabel(`Enhed ${pick}`, { exact: true }).selectOption(unit)
 }
 
-test('a new recipe asks for a missing ingredient and Gem keeps it as a draft until the owner answers', async ({ page }, info) => {
+test('a new recipe asks for a missing ingredient and Gem keeps it as a draft that is ready once the owner answers', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
   await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
@@ -196,12 +197,12 @@ test('a new recipe asks for a missing ingredient and Gem keeps it as a draft unt
   await form.getByRole('button', { name: 'Gem' }).click()
   await expect(form).toBeHidden()
   const last = saves(sent).at(-1)!
-  expect(last).toMatchObject({ ready: false, name: 'Linsedal med kokos', steps: STEPS })
+  expect(last).toMatchObject({ ready: true, name: 'Linsedal med kokos', steps: STEPS })
   expect(last.lines).toEqual([
     { quantity: 250, unit: 'g', ingredient: 'røde linser' }, { quantity: 1, unit: null, ingredient: 'løg' }, { quantity: 1, unit: 'dåse', ingredient: 'kokosmælk' },
     { quantity: null, unit: 'efter smag', ingredient: 'spidskommen' }, { quantity: 2, unit: 'tsk', request: 'q-new' },
   ])
-  expect(saves(sent).some((x) => x.ready)).toBe(false)
+  expect(saves(sent).filter((x) => x.ready)).toHaveLength(1)
 })
 
 test('Gem is always tappable: it marks what is missing, then saves a realistic recipe once', async ({ page }, info) => {
@@ -221,24 +222,23 @@ test('Gem is always tappable: it marks what is missing, then saves a realistic r
   await form.getByLabel('Navn').fill('Dal')
   await addLine(form, 'linser', 'røde linser', '250', 'g')
   await addLine(form, 'løg', 'løg', '')
-  await form.getByLabel('Trin 1', { exact: true }).fill('Kog linserne.')
-  await form.getByRole('button', { name: 'Tilføj trin' }).click()
-  await form.getByLabel('Trin 2', { exact: true }).fill('Smag til.')
+  await form.getByLabel('Trin 1', { exact: true }).fill('Tip: server med ris.')
   await save.click()
   await expect(form.getByLabel('Mængde løg')).toHaveAttribute('aria-invalid', 'true')
   await expect(form.getByLabel('Mængde løg')).toBeInViewport()
-  await expect(form.getByText('Mindst 30 tegn i alt.')).toBeVisible()
+  await expect(form.getByLabel('Trin 1', { exact: true })).toHaveAttribute('aria-invalid', 'true')
+  await expect(form.getByText(/tegn i alt/)).toHaveCount(0)
   await shot(page, '07b-gem-flagged', dark)
   expect(saves(sent).some((x) => x.ready)).toBe(false)
 
   await form.getByLabel('Mængde løg').fill('1')
-  await form.getByLabel('Trin 2', { exact: true }).fill('Smag til med salt og citron.')
-  await expect(form.getByText('Mindst 30 tegn i alt.')).toHaveCount(0)
+  await form.getByRole('button', { name: 'Tilføj trin' }).click()
+  await form.getByLabel('Trin 2', { exact: true }).fill('Kog.')
   await save.dblclick()
   await expect(form).toBeHidden()
   const ready = saves(sent).filter((x) => x.ready)
   expect(ready).toHaveLength(1)
-  expect(ready[0]).toMatchObject({ name: 'Dal', servings: 4, meal_type: 'main', steps: ['Kog linserne.', 'Smag til med salt og citron.'], lines: [
+  expect(ready[0]).toMatchObject({ name: 'Dal', servings: 4, meal_type: 'main', steps: ['Tip: server med ris.', 'Kog.'], lines: [
     { quantity: 250, unit: 'g', ingredient: 'røde linser' }, { quantity: 1, unit: null, ingredient: 'løg' },
   ] })
   expect(new Set(saves(sent).map((x) => x.id ?? null)).size).toBeLessThanOrEqual(2)
@@ -300,7 +300,7 @@ test('Annuller on a draft puts it back as it was; back keeps what was typed', as
   await expect(dialog(page)).toBeHidden()
 })
 
-test('the form fills the screen, keeps step widths and puts the ingredient search at the top', async ({ page }, info) => {
+test('the form fills the screen, keeps step widths and shows the ingredient results above the keyboard', async ({ page }, info) => {
   test.skip(!info.project.use.hasTouch, 'the keyboard fit runs on touch screens')
   const dark = info.project.use.colorScheme === 'dark'
   await boot(page, { tweak: (w) => { withOwn(w) }, hash: '#opskrifter' }, false)
@@ -326,12 +326,67 @@ test('the form fills the screen, keeps step widths and puts the ingredient searc
   await search.fill('l')
   const option = form.getByRole('button', { name: /^Tilføj røde linser$/i })
   await expect(option).toBeInViewport()
-  const head = (await form.locator('.sheet-top').boundingBox())!
-  await expect.poll(async () => (await search.boundingBox())!.y - (head.y + head.height), { timeout: 3000 }).toBeLessThan(40)
   const foot = (await form.locator('.sheet-footer').boundingBox())!
   const hit = (await option.boundingBox())!
   expect(hit.y + hit.height).toBeLessThanOrEqual(foot.y + 1)
   await shot(page, '14-search-keyboard', dark)
+})
+
+test('adding four ingredients in a row never scrolls back and forth', async ({ page }, info) => {
+  test.skip(!info.project.use.hasTouch, 'the keyboard fit runs on touch screens')
+  await boot(page, { tweak: (w) => { withOwn(w) }, hash: '#opskrifter' }, false)
+  await page.getByRole('button', { name: 'Ny opskrift' }).click()
+  const form = dialog(page)
+  await form.getByLabel('Navn').fill('Tomatsuppe')
+  await page.setViewportSize({ width: 412, height: 560 })
+  const sheet = page.locator('.sheet-scroll').last()
+  await sheet.evaluate((e) => {
+    const w = window as unknown as { tops: number[] }
+    w.tops = [e.scrollTop]
+    e.addEventListener('scroll', () => w.tops.push(e.scrollTop))
+  })
+  await form.getByRole('combobox', { name: 'Tilføj ingrediens' }).tap()
+  for (const [query, name, amount] of [['løg', 'løg', '2'], ['hvidløg', 'hvidløg', '3'], ['hakket', 'hakket tomat', '2'], ['salt', 'salt', '1']]) {
+    const search = form.getByRole('combobox', { name: 'Tilføj ingrediens' })
+    await expect(search).toBeFocused()
+    await search.pressSequentially(query, { delay: 30 })
+    const option = form.getByRole('button', { name: new RegExp(`^Tilføj ${name}$`, 'i') }).first()
+    await expect(option).toBeInViewport()
+    await option.tap()
+    const qty = form.getByLabel(`Mængde ${name}`)
+    await expect(qty).toBeFocused()
+    await qty.pressSequentially(amount)
+    await qty.press('Enter')
+    await page.waitForTimeout(500)
+  }
+  const tops = await page.evaluate(() => (window as unknown as { tops: number[] }).tops)
+  const back = tops.slice(1).map((t, i) => tops[i] - t).filter((d) => d > 2)
+  expect(back, JSON.stringify(tops)).toEqual([])
+  await expect(form.getByLabel('Mængde salt')).toHaveValue('1')
+})
+
+test('a draft is deleted from the form after asking', async ({ page }, info) => {
+  let sent: Row[] = []
+  await boot(page, { tweak: (w) => {
+    sent = withOwn(w)
+    w.rpc.delete_recipe = (args: Row) => {
+      sent.push({ deleted: args.p_id })
+      return null
+    }
+  }, hash: '#opskrifter' }, false)
+  await page.locator('.own-shelf .recipe-card', { hasText: 'Fiskefrikadeller' }).click()
+  const form = dialog(page)
+  await form.getByRole('button', { name: 'Mere om opskriften' }).click()
+  await shot(page, '15-draft-menu', info.project.use.colorScheme === 'dark')
+  await page.getByRole('menuitem', { name: 'Slet' }).click()
+  const confirm = page.getByRole('dialog', { name: 'Slet opskriften?' })
+  await confirm.getByRole('button', { name: 'Slet' }).click()
+  await expect(form).toBeHidden()
+  expect(sent).toContainEqual({ deleted: 'u-copy' })
+
+  await page.getByRole('button', { name: 'Ny opskrift' }).click()
+  await dialog(page).getByLabel('Navn').fill('Tirsdagsgryde')
+  await expect(dialog(page).getByRole('button', { name: 'Mere om opskriften' })).toHaveCount(0)
 })
 
 test('long names, long lists and a failed save stay readable', async ({ page }, info) => {

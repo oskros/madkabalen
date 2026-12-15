@@ -6,6 +6,7 @@ const ROOMY = 320
 const SETTLE_MS = 120
 const FALLBACK_MS = 400
 const TAP_MS = 400
+const REVEAL_DROP = 200
 
 function scroller(el: HTMLElement): HTMLElement | null {
   for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
@@ -15,7 +16,7 @@ function scroller(el: HTMLElement): HTMLElement | null {
   return null
 }
 
-export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = true) {
+export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled: boolean | 'reveal' = true) {
   useEffect(() => {
     const el = field.current
     const vv = window.visualViewport
@@ -64,9 +65,18 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
         } else window.scrollBy({ top: delta() })
         fit()
       }
+      const reveal = () => {
+        if (userMoved || zoomed() || !box) return fit()
+        const need = Math.round(barBottom() + REVEAL_DROP + GAP - floor())
+        const most = Math.round(el.getBoundingClientRect().top - Math.max(vv.offsetTop, box.getBoundingClientRect().top) - GAP)
+        const by = Math.min(need, most, box.scrollHeight - box.clientHeight - box.scrollTop)
+        if (by > 1) box.scrollBy({ top: by, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+        fit()
+      }
+      const settle = enabled === 'reveal' ? reveal : toTop
       const later = (ms: number) => {
         clearTimeout(timer)
-        timer = window.setTimeout(toTop, ms)
+        timer = window.setTimeout(settle, ms)
       }
       let top = box?.scrollTop ?? 0
       const onBoxScroll = () => {
@@ -82,7 +92,7 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled = t
       const onResize = () => {
         fit()
         if (vv.height < lastHeight - 1) later(SETTLE_MS)
-        else if (vv.height > lastHeight + 1) trim()
+        else if (vv.height > lastHeight + 1 && enabled !== 'reveal') trim()
         lastHeight = vv.height
       }
       const onUser = (e: Event) => {
