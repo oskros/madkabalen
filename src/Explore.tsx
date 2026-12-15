@@ -26,6 +26,7 @@ import { RecipeForm, type Discard, type FormSeed } from './RecipeForm'
 import { Toast, useTimedValue } from './Toast'
 import type { OwnRecipe } from './ownRecipe'
 import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
+import { useIngredientNames } from './ingredientNames'
 
 const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).map(([value, label]) => ({ value, label }))]
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
@@ -120,6 +121,7 @@ async function retries(query: string, household: boolean): Promise<string[]> {
 
 /** `rules`: the evening's own rules, which the picker starts filtered by; the family can lift them one at a time. */
 export function Explore({ household, pick, openRecipe }: { household: Household; openRecipe?: string; pick?: { label: string; note?: string; part?: 'main' | 'side'; rules?: Pick<Filters, 'diet' | 'maxMinutes'>; onPick: (r: Recipe) => void; onClose: () => void } }) {
+  useIngredientNames()
   const [text, setText] = useState('')
   const defaultType = ''
   const [applied, setApplied] = useState<Filters>(() => {

@@ -7,7 +7,7 @@ import { IngredientSearch } from './IngredientSearch'
 import { ConfirmSheet, Sheet } from './Sheet'
 import { Close, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
-import { capitalise } from './text'
+import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { latestWriter } from './latestWriter'
 import { reducedMotion } from './media'
 import {
@@ -53,6 +53,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
   onAsk: (text: string) => void
   onNext: () => void
 }) {
+  useIngredientNames()
   const [picking, setPicking] = useState(false)
   const amount = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -95,12 +96,12 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
       </div>
       {line.ingredient ? (
         <button type="button" className="text-input own-pick" aria-label={`Skift ${line.ingredient}`} onClick={() => setPicking(true)}>
-          <span className="own-pick-name">{capitalise(line.ingredient)}</span>
+          <span className="own-pick-name">{ingredientLabel(line.ingredient)}</span>
         </button>
       ) : (
         <button type="button" className={`text-input own-pick wait${flagged ? ' flagged' : ''}`} aria-describedby={flagged && problem ? errorId : undefined} aria-label={`${nameOf(line)}, ${state === 'declined' ? 'afvist' : 'afventer'}. Vælg en anden`}
           onClick={() => setPicking(true)}>
-          <span className="own-pick-name">{capitalise(nameOf(line))}</span>
+          <span className="own-pick-name">{ingredientLabel(nameOf(line))}</span>
           <span className={`own-tag${state === 'declined' ? ' declined' : ''}`}>{state === 'declined' ? 'Afvist' : 'Afventer'}</span>
         </button>
       )}

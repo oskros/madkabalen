@@ -1,6 +1,7 @@
 import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
 import type { BrowseQuery, Household } from './api'
 import { capitalise } from './text'
+import { ingredientLabel } from './ingredientNames'
 import { QUERY_MAX } from './limits'
 import type { Shelf } from './shelfPicks'
 import type { Protein, Recipe } from './types'
@@ -48,7 +49,7 @@ export function resetFilters(f: Filters, defaultType: string): Filters {
 export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
   return [
     ...(f.mealType !== defaultType ? [{ key: 'type' as const, label: MEAL_LABEL[f.mealType] ?? 'Alle' }] : []),
-    ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: capitalise(i) })),
+    ...f.ingredients.map((i) => ({ key: `i-${i}` as const, label: ingredientLabel(i) })),
     ...(f.diet ? [{ key: 'diet' as const, label: DIET_LABEL[f.diet] }] : []),
     ...(f.protein ? [{ key: 'protein' as const, label: PROTEIN_LABEL[f.protein] }] : []),
     ...(f.dish ? [{ key: 'dish' as const, label: capitalise(f.dish) }] : []),

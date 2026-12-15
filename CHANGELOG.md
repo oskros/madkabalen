@@ -27,6 +27,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Under Tjek hvad I har sætter I flueben ved det, I har, og kød fra fryseren viser, hvornår det skal tø op.
 - Kost og ekskluderede ingredienser er samlet under Spiser ikke i Indstillinger.
 - Butikskæde og afsnittenes rækkefølge står samlet under Rækkefølge i butikken.
+- Søg ingrediens finder ord inde i navnet og sjældne ingredienser.
+- Svampe hedder deres art, fx Karl Johan, og tørrede svampe står for sig.
+- Dobbelte ingredienser er slået sammen.
+- Krydderier er stødte, når opskriften ikke siger hele.
+- En ingrediens med farve eller sort, fx grønne asparges, står for sig.
 
 ### Rettet
 - Egne opskrifter kan gemmes.

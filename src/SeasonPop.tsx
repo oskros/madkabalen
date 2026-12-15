@@ -7,7 +7,7 @@ import { FAILED_MESSAGE } from './errors'
 import { Sheet } from './Sheet'
 import { seasonKinds } from './seasonGroups'
 import { showInExplore } from './exploreLink'
-import { capitalise } from './text'
+import { ingredientLabel, useIngredientNames } from './ingredientNames'
 
 const MONTH = new Intl.DateTimeFormat('da-DK', { month: 'long' })
 
@@ -32,10 +32,11 @@ export function loadInSeason(day = new Date().toDateString()) {
 }
 
 function Chips({ names, onPick }: { names: string[]; onPick: (name: string) => void }) {
+  useIngredientNames()
   return (
     <ul className="season-chips">
       {names.map((n) => (
-        <li key={n}><button type="button" className="chip small" onClick={() => onPick(n)}>{capitalise(n)}</button></li>
+        <li key={n}><button type="button" className="chip small" onClick={() => onPick(n)}>{ingredientLabel(n)}</button></li>
       ))}
     </ul>
   )

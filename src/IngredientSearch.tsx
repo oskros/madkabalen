@@ -7,7 +7,7 @@ import { AddRow } from './AddRow'
 import { reducedMotion } from './media'
 import { WORD_MAX } from '../supabase/functions/_shared/planning'
 import './ingredientSearch.css'
-import { capitalise } from './text'
+import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { umbrellaLabel, withUmbrellas } from './allergies'
 import { useKeyboardFit } from './useKeyboardFit'
 
@@ -37,7 +37,8 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   slot?: boolean
   invalid?: boolean
 }) {
-  const nameOf = umbrellas ? umbrellaLabel : capitalise
+  useIngredientNames()
+  const nameOf = umbrellas ? umbrellaLabel : ingredientLabel
   const [text, setTyped] = useState('')
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
