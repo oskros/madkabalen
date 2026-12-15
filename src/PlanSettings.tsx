@@ -87,7 +87,7 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
     <>
       <div className="field">
         <span className="field-label">Tilbehør</span>
-        <Segmented<'needed' | 'always'> label="Tilbehør" value={s.sides ?? 'needed'} onChange={(v) => set({ ...s, sides: v })}
+        <Segmented<'needed' | 'always'> label="Tilbehør" className="wrap" value={s.sides ?? 'needed'} onChange={(v) => set({ ...s, sides: v })}
           options={[{ value: 'needed', label: 'Når retten mangler noget' }, { value: 'always', label: 'Til alle retter' }]} />
       </div>
 
