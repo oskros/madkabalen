@@ -55,16 +55,16 @@ describe('moveChoices', () => {
 })
 
 describe('pushHint', () => {
-  it('names the day and the day the dinner lands on, with real short day names', () => {
-    expect(pushHint(a, '2026-12-07')).toBe('Man → tir, følgende dage rykkes også')
+  it('names the range of dinners that move and where they land, with real short day names', () => {
+    expect(pushHint(a, '2026-12-07')).toBe('man-lør → tir-søn')
   })
   it('skips a free date, as Skub en dag does', () => {
     expect(pushTarget(a, '2026-12-09')).toBe('2026-12-11')
-    expect(pushHint(a, '2026-12-09')).toBe('Ons → fre, følgende dage rykkes også')
+    expect(pushHint(a, '2026-12-09')).toBe('ons-lør → fre-søn')
   })
   it('lands the last dinner the day after the plan', () => {
     expect(pushTarget(a, '2026-12-12')).toBe('2026-12-13')
-    expect(pushHint(a, '2026-12-12')).toBe('Lør → søn, følgende dage rykkes også')
+    expect(pushHint(a, '2026-12-12')).toBe('lør → søn')
   })
   it('matches where pushDinners puts the dinner', () => {
     for (const from of ['2026-12-07', '2026-12-09', '2026-12-12']) {
