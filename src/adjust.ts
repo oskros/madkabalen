@@ -1,6 +1,5 @@
 import type { Plan } from './api'
 import { addDays, dayHeading, dayNo, shortDate, weekdayName } from './dates'
-import { capitalise } from './text'
 import { dinnerOn, firstDate, lastDate, skippedByOther, sortDinners } from './plans'
 import { emptyDinner } from './planner'
 import type { Dinner } from './types'
@@ -86,8 +85,11 @@ export function pushTarget(plan: Plan, from: string): string {
   return next ? next.date : addDays(lastDate(plan), 1)
 }
 
+/** The dinners Skub en dag moves, as a range of weekdays before and after: "tir-tor → ons-fre". */
 export function pushHint(plan: Plan, from: string): string {
-  return `${capitalise(weekdayName(from))} → ${weekdayName(pushTarget(plan, from))}, følgende dage rykkes også`
+  const last = lastDate(plan)
+  const span = (a: string, b: string) => (a === b ? weekdayName(a) : `${weekdayName(a)}-${weekdayName(b)}`)
+  return `${span(from, last)} → ${span(pushTarget(plan, from), addDays(last, 1))}`
 }
 
 export function pushDinners(plans: Plan[], plan: Plan, from: string, today: string): Adjusted {
