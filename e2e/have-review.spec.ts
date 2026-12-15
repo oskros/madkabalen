@@ -50,18 +50,18 @@ let firstCount = 0
 async function openReview(page: Page) {
   await goTab(page, 'Lister')
   await expect(title(page)).toHaveText('Indkøb')
-  await page.getByRole('button', { name: 'Gennemgå' }).click()
+  await page.getByRole('button', { name: 'Tjek hvad I har' }).click()
   await expect(stage(page)).toHaveText('Fra fryseren')
 }
 
-const notice = (page: Page) => page.getByRole('status').filter({ hasText: /nye varer fra madplanen/ })
+const notice = (page: Page) => page.getByRole('status').filter({ hasText: /varer fra madplanen/ })
 async function shownPending(page: Page) {
   await goTab(page, 'Lister')
   await expect(title(page)).toHaveText('Indkøb')
   await expect(notice(page)).toBeVisible({ timeout: 20_000 })
   await settle(page)
   await page.waitForTimeout(3_000)
-  return Number((await notice(page).textContent())!.match(/(\d+) nye varer/)![1])
+  return Number((await notice(page).textContent())!.match(/(\d+) varer/)![1])
 }
 
 async function countOf(page: Page) {
@@ -76,7 +76,8 @@ test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openA
   expect(dates).toHaveLength(3)
   await shot('madplanen er klar')
   firstCount = await shownPending(page)
-  await expect(notice(page).getByRole('button', { name: 'Gennemgå' })).toBeVisible()
+  await expect(notice(page).getByRole('button', { name: 'Tjek hvad I har' })).toBeVisible()
+  await expect(notice(page).locator('small')).toHaveCount(0)
   // Opening the app again feeds the list from freshly loaded grocery lines.
   await openApp()
   pending = await shownPending(page)
@@ -87,7 +88,7 @@ test('D1: a ready plan announces its groceries on Indkøb', async ({ page, openA
 
   await page.getByRole('button', { name: 'Tilbage til alle lister', exact: true }).click()
   await expect(title(page)).toHaveText('Lister')
-  await expect(page.getByRole('status').filter({ hasText: `${pending} nye varer fra madplanen` })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: `${pending} varer fra madplanen` })).toBeVisible()
   await expect(page.getByRole('link', { name: /Indkøb/ })).toContainText(`${pending} nye`)
   await shot('oversigt med nye varer')
 })
@@ -167,7 +168,7 @@ test('D7: Tilbage goes a step back, and the header back leaves the review from t
   await expect(page.getByRole('button', { name: 'Tilbage', exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Tilbage til listen', exact: true }).click()
   await expect(stage(page)).toHaveCount(0)
-  await expect(page.getByRole('status').filter({ hasText: `${pending} nye varer fra madplanen` })).toBeVisible()
+  await expect(page.getByRole('status').filter({ hasText: `${pending} varer fra madplanen` })).toBeVisible()
   await shot('ude af gennemgangen')
 })
 
@@ -242,7 +243,7 @@ test('D5/D6: meat from the freezer is marked for thawing; the finish screen sums
   await shot('listen er klar')
   await done.getByRole('button', { name: 'Færdig' }).click()
 
-  await expect(page.getByText(/nye varer fra madplanen/)).toHaveCount(0)
+  await expect(page.getByText(/varer fra madplanen/)).toHaveCount(0)
   const lines = await listLines(page)
   observe('Indkøb after review', lines)
   await shot('indkøb efter gennemgang', { fullPage: true })
@@ -419,8 +420,8 @@ test('Quick swap: a dish swapped right before "Gem" gets its groceries, and no s
   await goTab(page, 'Lister')
   await page.waitForTimeout(5_000)
   await shot('indkøb efter hurtigt byt', { fullPage: true })
-  await expect(page.getByRole('button', { name: 'Gennemgå' })).toBeVisible({ timeout: 15_000 })
-  await page.getByRole('button', { name: 'Gennemgå' }).click()
+  await expect(page.getByRole('button', { name: 'Tjek hvad I har' })).toBeVisible({ timeout: 15_000 })
+  await page.getByRole('button', { name: 'Tjek hvad I har' }).click()
   while (await next(page).count()) await next(page).click()
   await finish(page).click()
   await page.locator('.have-finish').getByRole('button', { name: 'Færdig' }).click()

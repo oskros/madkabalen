@@ -145,7 +145,7 @@ test('the shopping list buys the staple under its own name, and Har allerede ask
   await expect.poll(fed, { timeout: 15_000, message: errors.join('\n') }).toEqual([['groft brød', 400, 'g', '2026-12-10'], ['jasminris', 300, 'g', '2026-12-11']])
   const notice = page.getByRole('status').filter({ hasText: /fra madplanen/ })
   await expect(notice).toBeVisible()
-  await notice.getByRole('button', { name: 'Gennemgå' }).click()
+  await notice.getByRole('button', { name: 'Tjek hvad I har' }).click()
   const stage = page.locator('.have-head h2')
   await expect(stage).toBeVisible()
   const seen: Record<string, string[]> = {}
