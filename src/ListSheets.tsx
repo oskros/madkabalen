@@ -54,7 +54,7 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   const [isPrivate, setPrivate] = useState(list ? list.private : true)
   const shownGroupBy = groupBy ?? defaultGroupBy(kind)
   const canShare = !list || canChangePrivacy(list, me)
-  const shareHint = list?.is_default ? 'altid for madplanens liste' : canShare ? null : 'kun ejeren kan ændre det'
+  const locked = Boolean(list?.is_default) || !canShare
   const pickKind = (k: ListKind) => {
     setKind(k)
     if (!groupTouched) setGroupBy(defaultGroupBy(k))
@@ -81,11 +81,8 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
           <input className="text-input" value={name} maxLength={NAME_MAX} onChange={(e) => setName(e.target.value)} placeholder="Fx Byggemarked" autoFocus={!list} />
         </label>
         <div className="field privacy-field">
-          {shareHint ? <LockedValue value={isPrivate ? 'Privat' : 'Delt'} why={shareHint} /> : (
-            <>
-              <Segmented label="Hvem kan se listen" value={isPrivate} onChange={setPrivate} options={[{ value: true, label: 'Privat' }, { value: false, label: 'Delt' }]} />
-              <small className="hint">{isPrivate ? 'Kun for dig.' : 'For hele familien.'}</small>
-            </>
+          {locked ? <LockedValue value={isPrivate ? 'Kun mig' : 'Familien'} /> : (
+            <Segmented label="Hvem kan se listen" value={isPrivate} onChange={setPrivate} options={[{ value: true, label: 'Kun mig' }, { value: false, label: 'Familien' }]} />
           )}
         </div>
         {!list?.is_default && (
