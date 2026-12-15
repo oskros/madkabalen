@@ -5,7 +5,7 @@ import { addDays, dateLabel as dayLabel, dayNo, MONTHS_SHORT } from '../_shared/
 import { listText } from '../_shared/text.ts'
 import { type Pairing } from '../_shared/pairing.ts'
 import { stapleLabel, withStaple, type Staple } from '../_shared/staples.ts'
-import { favouriteIds } from '../_shared/favourites.ts'
+import { favouriteCount } from '../_shared/favourites.ts'
 import { contextLabel, type ListChange, type RecipeCard, type SettingChange, type StoredContext } from './context.ts'
 
 export type Usage = { input: number; output: number; cacheRead: number; cacheWrite: number }
@@ -251,6 +251,25 @@ export function moreVaried(chosen: Dish, pool: Dish[], dinners: Dinner[], near: 
     .map((x) => x.d)
 }
 
+/** Favourite mains that fit this evening as the planner would place them: its diet day and time limit, not already on the plan or around it; most varied first. */
+export function favouritesFitting(favourites: Dish[], dinners: Dinner[], near: Near[], date: string, limit: number | null, need?: DietCounts): Dish[] {
+  const taken = new Set([...dinnerRecipeIds(dinners), ...near.flatMap((n) => (n.main ? [n.main.id] : []))])
+  const open = dinners.map((d) => (d.date === date ? { ...d, main: null, side: null } : d))
+  const diet = dayDiet(open, date, need)
+  return favourites
+    .filter((d) => !taken.has(d.id) && fitsDiet(dishDiet(d), diet) && fitsTime(d.minutes ?? 0, (d.total ?? 0) - (d.minutes ?? 0), limit))
+    .map((d) => ({ d, tier: mainTier(d, dinners, near, date, need) }))
+    .sort((a, b) => a.tier - b.tier)
+    .map((x) => x.d)
+}
+
+/** The plan's Favoritdage against the favourites on it, for Sous's context and after each swap. */
+export function favouriteDaysText(dinners: Dinner[], favourites: ReadonlySet<string>, favDays: number): string {
+  const on = dinners.filter((d) => d.main && favourites.has(d.main.id))
+  const which = on.map((d) => `${dateLabel(d.date)}: ${d.main!.name}`).join('; ')
+  return `Favoritdage: mindst ${favDays} middage med en af familiens favoritter (hjertede retter); planen har ${favouriteCount(dinners, favourites)}${which ? ` (${which})` : ''}.`
+}
+
 export function replaceDish(dinners: Dinner[], input: unknown, found: Map<string, Found>, need?: DietCounts): string | null {
   const i = (input ?? {}) as Record<string, unknown>
   const part: Part = i.part === 'side' ? 'side' : 'main'
@@ -352,6 +371,7 @@ export function toolStatus(name: string, input: unknown): string {
     return i.part === 'side' ? `Bytter tilbehør ${dateLabel(i.date)}…` : `Bytter ${dateLabel(i.date)}…`
   }
   if (name === 'recipe_ratings') return 'Ser på jeres bedømmelser…'
+  if (name === 'favourites') return 'Ser på jeres favoritter…'
   if (name === 'find_recipes') {
     const words = [typeof i.query === 'string' ? i.query.trim().toLowerCase() : '', ...cleanWords(i.ingredients, 2)].filter(Boolean)
     return words.length ? `Søger efter ${listText(words.slice(0, 3))}…` : 'Søger opskrifter…'
@@ -374,37 +394,26 @@ export const MEAL_TYPE_WORD: Record<string, string> = {
 
 export type RatingLine = {
   recipe_id: string; recipe_name: string; meal_type: string | null; name: string; rating: number; comment: string | null
-  avg_rating: number | string | null; rating_count: number; updated_at?: string
+  avg_rating: number | string | null; rating_count: number
 }
-
-export type HeartLine = { recipe_id: string; recipe_name: string; meal_type: string | null; created_at: string }
 
 const stars = (n: unknown, fallback: number) => (Number.isInteger(n) && (n as number) >= 1 && (n as number) <= 5 ? (n as number) : fallback)
 
-/** With `favourites`, the household's favourites: hearted, or given five stars by a member. */
-export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, limit = 40, hearts: HeartLine[] = []): { text: string; picked: { id: string; part: Part }[] } {
+export function ratingsText(rows: RatingLine[], input: Record<string, unknown>, limit = 40): { text: string; picked: { id: string; part: Part }[] } {
   const min = stars(input.min_stars, 1)
   const max = stars(input.max_stars, 5)
   const byRecipe = new Map<string, RatingLine[]>()
   for (const r of rows) byRecipe.set(r.recipe_id, [...(byRecipe.get(r.recipe_id) ?? []), r])
-  const hearted = new Map(hearts.map((h) => [h.recipe_id, h]))
-  const ids = input.favourites === true
-    ? favouriteIds(rows.map((r) => ({ ...r, updated_at: r.updated_at ?? '' })), hearts, null)
-    : [...byRecipe].filter(([, rs]) => rs.some((r) => r.rating >= min && r.rating <= max)).map(([id]) => id)
-  const kept = ids.slice(0, limit)
-  if (!kept.length) return { text: input.favourites === true ? 'Familien har ingen favoritter endnu.' : 'Ingen i familien har bedømt retter, der passer.', picked: [] }
+  const kept = [...byRecipe.values()].filter((rs) => rs.some((r) => r.rating >= min && r.rating <= max)).slice(0, limit)
+  if (!kept.length) return { text: 'Ingen i familien har bedømt retter, der passer.', picked: [] }
   const picked: { id: string; part: Part }[] = []
-  const text = kept.map((id) => {
-    const rs = byRecipe.get(id) ?? []
-    const first = rs[0] ?? { ...hearted.get(id)!, avg_rating: null, rating_count: 0 }
+  const text = kept.map((rs) => {
+    const first = rs[0]
     const part = first.meal_type === 'main' || first.meal_type === 'side' ? first.meal_type : null
-    if (part) picked.push({ id, part })
-    const people = [
-      ...rs.map((r) => `${String(r.name ?? '').replace(/\s+/g, ' ').slice(0, 40)} ${r.rating}★${r.comment ? ` "${r.comment.replace(/\s+/g, ' ').slice(0, 140)}"` : ''}`),
-      ...(hearted.has(id) ? ['hjertet'] : []),
-    ].join(', ')
+    if (part) picked.push({ id: first.recipe_id, part })
+    const people = rs.map((r) => `${String(r.name ?? '').replace(/\s+/g, ' ').slice(0, 40)} ${r.rating}★${r.comment ? ` "${r.comment.replace(/\s+/g, ' ').slice(0, 140)}"` : ''}`).join(', ')
     const avg = first.avg_rating == null ? '-' : `${Number(first.avg_rating).toFixed(1).replace('.', ',')} (${first.rating_count})`
-    return [id, first.recipe_name, MEAL_TYPE_WORD[first.meal_type ?? ''] ?? 'andet', people, `alle: ${avg}`].join(' | ')
+    return [first.recipe_id, first.recipe_name, MEAL_TYPE_WORD[first.meal_type ?? ''] ?? 'andet', people, `alle: ${avg}`].join(' | ')
   }).join('\n')
   return { text, picked }
 }

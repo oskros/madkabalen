@@ -14,13 +14,21 @@ const candidates = (args: Row) => {
   return RECIPES.filter((r) => r.meal_type === (args.p_meal_type ?? 'main') && (!ids || ids.includes(r.id as string)))
 }
 
-/** Frikadeller is hearted and Chili sin carne has five stars from Bo; the draft asks for nothing else. */
+/** Frikadeller and Chili sin carne are hearted; Ovnbagt laks has five stars but no heart, so it is no favourite. The draft asks for nothing else. */
 function withFavourites(w: World) {
-  w.tables.household_favourites = [{ household_id: 'h-visual', recipe_id: 'frikadeller', created_at: '2026-12-01T18:00:00Z', created_by: 'u', recipes: { meal_type: 'main' } }]
-  w.rpc.household_recipe_ratings = [
-    { recipe_id: 'chili-sin-carne', meal_type: 'main', rating: 5, updated_at: '2026-12-04T19:00:00Z' },
-    { recipe_id: 'laks-citron', meal_type: 'main', rating: 4, updated_at: '2026-11-20T19:00:00Z' },
+  w.tables.household_favourites = [
+    { household_id: 'h-visual', recipe_id: 'frikadeller', created_at: '2026-12-01T18:00:00Z', created_by: 'u', recipes: { meal_type: 'main' } },
+    { household_id: 'h-visual', recipe_id: 'chili-sin-carne', created_at: '2026-12-04T19:00:00Z', created_by: 'u', recipes: { meal_type: 'main' } },
   ]
+  w.rpc.household_recipe_ratings = [{ recipe_id: 'laks-citron', meal_type: 'main', rating: 5, updated_at: '2026-12-10T19:00:00Z' }]
+  const browse = w.rpc.browse_recipes as (args: Row, tables: Record<string, Row[]>) => Row[]
+  w.rpc.browse_recipes = (args: Row, tables: Record<string, Row[]>) => {
+    const rows = browse(args, tables)
+    if (!args.p_favourites) return rows
+    const hearted = new Set(tables.household_favourites.map((f) => f.recipe_id))
+    const hits = rows.filter((r) => hearted.has(r.id))
+    return hits.map((r) => ({ ...r, total: hits.length }))
+  }
   w.rpc.plan_candidates = candidates
   const draft = w.tables.plans.find((p) => p.id === 'p-uge51')!
   draft.settings = { vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }
@@ -104,4 +112,19 @@ test('Vælg selv shows the favourites shelf for a dinner', async ({ page }) => {
   await page.getByRole('menu').getByRole('menuitem', { name: 'Vælg selv', exact: true }).click()
   const shelf = page.locator('.picker-layer .shelf', { has: page.getByRole('heading', { name: 'Jeres favoritter' }) })
   await expect(shelf.locator('.recipe-card')).toHaveText([/Chili sin carne/, /Frikadeller/])
+})
+
+test('Se alle on Jeres favoritter lists only the hearted dishes, not the five-star one', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors } = await boot(page, { tweak: withFavourites, hash: '#opskrifter' }, false)
+  const shelf = page.locator('.shelf', { has: page.getByRole('heading', { name: 'Jeres favoritter' }) })
+  await expect(shelf.locator('.recipe-card')).toHaveText([/Chili sin carne/, /Frikadeller/])
+  await shelf.locator('.shelf-all').click()
+  await expect(page.getByRole('button', { name: /Favoritter/ }).first()).toBeVisible()
+  const cards = page.locator('.recipe-card')
+  await expect(cards).toHaveCount(2)
+  await expect(cards.filter({ hasText: 'Ovnbagt laks' })).toHaveCount(0)
+  await shot(page, 'se-alle', dark)
+  expect([...unknown]).toEqual([])
+  expect(errors).toEqual([])
 })

@@ -1,7 +1,7 @@
 import {
   addUsage, BROWSE_MAX, costMicroUsd, changesBetween, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dayDiet, dayRefs, dishDiet, editsSince, historyDishes, historyText, hostOf, isIsoDate,
-  byVariety, moreVaried, planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, transient, unclearTarget, withoutOffSources,
-  plateMain, type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type PlateStaple, type HeartLine, type RatingLine, type RecipeRow, type Usage,
+  byVariety, favouriteDaysText, favouritesFitting, moreVaried, planSummary, ratingsText, recipeLine, replaceDish, rowIds, toDish, toolStatus, transient, unclearTarget, withoutOffSources,
+  plateMain, type Change, type ChatLine, type Dinner, type Dish, type Found, type Near, type Part, type PlateStaple, type RatingLine, type RecipeRow, type Usage,
 } from './logic.ts'
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
@@ -9,6 +9,7 @@ import { APP_TOOLS, appTools, hiddenLoader, pairedWith, type Db, type Extra } fr
 import { inSidePool } from '../_shared/pairing.ts'
 import { pickSauce, sauceKit } from '../_shared/sauces.ts'
 import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, suggestable } from '../_shared/planning.ts'
+import { dropsFavouriteDay, favouriteIds, favouritesShort, type FavouriteHeart } from '../_shared/favourites.ts'
 import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
 export const MODEL = 'claude-haiku-5-5'
@@ -21,7 +22,7 @@ export const NEIGHBOURS_MAX = 300
 export const PROMPT_MAX = 300_000
 export const TOOL_TEXT_MAX = 200_000
 const DATA_TOOLS = new Set(['read_list', 'item_dishes', 'recipe_details', 'recipe_ratings'])
-const READ_TOOLS = new Set(['search_recipes', 'recipe_ratings', 'find_recipes', 'show_recipes', 'recipe_details', 'read_list', 'item_dishes'])
+const READ_TOOLS = new Set(['search_recipes', 'recipe_ratings', 'favourites', 'find_recipes', 'show_recipes', 'recipe_details', 'read_list', 'item_dishes'])
 const RETRY_MS = 300
 const LOGGED_INPUT_MAX = 200
 const READ_FAILED = 'Intet svar fra værktøjet lige nu. Brug de andre resultater, eller søg bredere. Nævn det kun for familien, hvis du intet har at svare med.'
@@ -35,6 +36,7 @@ export type PlanSettings = {
   allergies?: string[]
   freezer?: string[]
   vegDays?: number | null; veganDays?: number | null; pescDays?: number | null
+  favDays?: number | null
 }
 type Row = RecipeRow & { pairing?: { role: string } | null }
 type TextBlock = { type: 'text'; text: string }
@@ -72,10 +74,11 @@ Madplanen: Ret kun i madplanen i beskeden. Er den gemt, ændrer replace_dish den
 Sådan arbejder du med madplanen:
 1. Læs hele beskeden og gør dig alle krav klart: hvilke dage, hvor mange retter, kost (vegetar, vegansk), tid, kilder, ingredienser der ønskes eller undgås. Krav som "højst 2 fra en kilde", "højst én pastaret" eller "mere fisk" gælder hele planen.
 2. Spørgsmål, tak og småsnak: svar ud fra madplanen uden værktøjer.
-3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter eller noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
+3. Ellers: find kandidater med search_recipes og byt med replace_dish. Kald gerne flere værktøjer i samme svar, fx en søgning der dækker flere dage og derefter flere byt på én gang. Spørger beskeden efter favoritter, så brug favourites. Spørger den efter noget familien har elsket, eller vil den undgå retter nogen ikke kunne lide, så brug recipe_ratings.
 4. Byt kun dage markeret "kan ændres". Middage markeret "har været" er spist og kan aldrig byttes.
 5. Byt så få retter som muligt for at opfylde kravene. Hold variation: gentag ikke protein eller hovedingrediens fra resten af planen eller fra de andre middage lige før og efter. search_recipes giver hovedretter med mest variation først for aftenen i date, så tag fra toppen. Afviser replace_dish en ret for at gentage, så vælg en af dem, den foreslår.
 6. Overhold aftenens tidsgrænse (søg med date for den aften), det de ikke spiser og det de undgår, medmindre beskeden siger andet. Familiens allergier gælder altid. Kostkrav er et antal middage i planen, ikke bestemte dage, og retterne må stå på hvilken som helst dato. En fiskemiddag har fisk eller skaldyr og intet kød; en vegetarret tæller ikke som fisk. Når du selv vælger en ny ret, så hold antallet: byttes en vegetarret ud, så vælg en vegetarret igen (søg med vegetarian, vegan eller pescetarian). Beder beskeden om en bestemt ret der får planen under kravet, så gør det alligevel, byt ikke andre dage, og sig fx "Planen har nu 1 af 2 vegetarmiddage" og tilbyd at gøre en anden middag vegetar.
+6a. Favoritdage er et antal middage med en af familiens favoritter. Byttes en favorit ud, så vælg en anden favorit fra favourites, der passer aftenen. Passer ingen, så sig det kort i svaret, fx "Planen har nu 1 af 2 favoritdage".
 6b. Beder beskeden om at få en tidligere ret tilbage, så brug dens id fra samtalen direkte i replace_dish uden at søge.
 7. Efter hvert byt får du den opdaterede plan med optælling. Tjek hvert krav mod optællingen. Mangler noget, så søg og byt igen.
 8. Afslut med svaret til familien. Nævn for hvert byt datoen og retten der blev skiftet ud, fx "Tirsdag 9. dec: lasagnen er skiftet ud." Gentag ikke tider og kilder, og nævn ikke tilbehør appen vælger. Kunne et krav ikke opfyldes helt, så sig klart hvilket og hvorfor, fx at der ikke var nok vegetarretter fra andre kilder inden for tidsgrænsen.
@@ -125,13 +128,23 @@ const PLAN_TOOLS = [
   },
   {
     name: 'recipe_ratings',
-    description: 'Familiemedlemmernes egne bedømmelser (1-5 stjerner) og kommentarer, med snit og antal fra alle brugere, og familiens favoritter. Brug kun værktøjet når beskeden spørger efter favoritter, noget "vi har elsket", eller vil undgå retter nogen ikke kunne lide. Ellers planlæg som normalt uden det; bedømmelser styrer ikke forslagene. Returnerer linjer: id | navn | hovedret/tilbehør | navn og stjerner med kommentar, og "hjertet" for en favorit familien har hjertet | alle: snit (antal). Retterne kan bruges direkte i replace_dish.',
+    description: 'Familiemedlemmernes egne bedømmelser (1-5 stjerner) og kommentarer, med snit og antal fra alle brugere. Stjerner gør ikke en ret til favorit. Brug kun værktøjet når beskeden spørger efter noget "vi har elsket", eller vil undgå retter nogen ikke kunne lide. Ellers planlæg som normalt uden det; bedømmelser styrer ikke forslagene. Returnerer linjer: id | navn | hovedret/tilbehør | navn og stjerner med kommentar | alle: snit (antal). Retterne kan bruges direkte i replace_dish.',
     input_schema: {
       type: 'object',
       properties: {
-        favourites: { type: 'boolean', description: 'Kun familiens favoritter: retter familien har hjertet, eller som nogen gav 5 stjerner. Brug den, når beskeden spørger efter favoritter.' },
-        min_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav mindst så mange stjerner' },
+        min_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav mindst så mange stjerner, fx 4 for retter de kunne lide' },
         max_stars: { type: 'integer', minimum: 1, maximum: 5, description: 'Kun retter hvor mindst én i familien gav højst så mange stjerner, fx 2 for retter der skal undgås' },
+      },
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'favourites',
+    description: 'Familiens favoritter: de retter familien har markeret med hjertet. Brug værktøjet når beskeden spørger efter favoritter, og når du bytter en favorit ud på en plan med Favoritdage. Returnerer linjer: id | navn | kilde | tid | kost | hovedret/tilbehør | proteiner. Med date står de hovedretter, der passer den aften, først. Retterne kan bruges direkte i replace_dish.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        date: { type: 'string', description: 'Datoen en favorit skal stå på som ÅÅÅÅ-MM-DD; giver kun hovedretter, der passer aftenens kost og tidsgrænse' },
       },
       additionalProperties: false,
     },
@@ -240,17 +253,10 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
 
   const hiddenIds = hiddenLoader(db)
 
-  const hearts = async (): Promise<HeartLine[]> => {
-    const { data, error } = await db.from('household_favourites').select('recipe_id, created_at, recipes(name, meal_type)')
-    if (error) throw error
-    return ((data ?? []) as { recipe_id: string; created_at: string; recipes: { name: string; meal_type: string | null } | null }[])
-      .map((h) => ({ recipe_id: h.recipe_id, created_at: h.created_at, recipe_name: h.recipes?.name ?? h.recipe_id, meal_type: h.recipes?.meal_type ?? null }))
-  }
-
   const ratings = async (input: Record<string, unknown>): Promise<string> => {
     const { data, error } = await db.rpc('household_recipe_ratings')
     if (error) throw error
-    const { text, picked } = ratingsText((data ?? []) as RatingLine[], input, undefined, input.favourites === true ? await hearts() : [])
+    const { text, picked } = ratingsText((data ?? []) as RatingLine[], input)
     const fresh = picked.filter((p) => !found.has(p.id))
     if (fresh.length) {
       const { data: cards, error: cardsError } = await db.rpc('recipe_cards', { p_ids: fresh.map((p) => p.id) })
@@ -261,6 +267,48 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       for (const dish of await allergyFree(withoutOffSources(usable, settings.offSources))) found.set(dish.id, { dish, part: partOf.get(dish.id)! })
     }
     return text
+  }
+
+  const favDays = hasPlan ? settings.favDays ?? 0 : 0
+  let hearted: Promise<{ ids: Set<string>; mains: Dish[]; all: Found[] }> | null = null
+  const favourites = () => {
+    hearted ??= (async () => {
+      const { data, error } = await db.from('household_favourites').select('recipe_id, created_at, recipes(meal_type)')
+      if (error) throw error
+      const hearts: FavouriteHeart[] = ((data ?? []) as { recipe_id: string; created_at: string; recipes: { meal_type: string | null } | null }[])
+        .map((h) => ({ recipe_id: h.recipe_id, created_at: h.created_at, meal_type: h.recipes?.meal_type ?? null }))
+      const order = favouriteIds(hearts, null)
+      const partOf = new Map(hearts.map((h) => [h.recipe_id, h.meal_type]))
+      const { data: cards, error: cardsError } = order.length ? await db.rpc('recipe_cards', { p_ids: order }) : { data: [], error: null }
+      if (cardsError) throw cardsError
+      const hidden = await hiddenIds()
+      const usable = ((cards ?? []) as (Row & { hidden?: boolean })[]).filter((r) => !r.hidden && !hidden.has(r.id)).map(toDish)
+      const safe = new Map((await allergyFree(withoutOffSources(usable, settings.offSources))).map((d) => [d.id, d]))
+      const all = order.flatMap((id): Found[] => {
+        const dish = safe.get(id)
+        const type = partOf.get(id)
+        return dish && (type === 'main' || type === 'side') ? [{ dish, part: type }] : []
+      })
+      for (const f of all) if (!found.has(f.dish.id)) found.set(f.dish.id, f)
+      return { ids: new Set(favouriteIds(hearts)), mains: all.filter((f) => f.part === 'main').map((f) => f.dish), all }
+    })()
+    hearted.catch(() => {
+      hearted = null
+    })
+    return hearted
+  }
+  const favouriteIdsOnPlan = favDays > 0 ? await favourites().then((f) => f.ids, () => new Set<string>()) : new Set<string>()
+
+  const favouritesTool = async (input: Record<string, unknown>): Promise<string> => {
+    const fav = await favourites()
+    if (!fav.all.length) return 'Familien har ingen favoritter endnu. De markeres med hjertet Favorit på en opskrift.'
+    const date = isIsoDate(input.date) && dinners.some((d) => d.date === input.date) ? input.date : null
+    const lines = date
+      ? favouritesFitting(fav.mains, dinners, near, date, settings.limits?.[date] ?? null, need).map((d) => recipeLine(d, 'hovedret'))
+      : fav.all.map((f) => recipeLine(f.dish, f.part === 'main' ? 'hovedret' : 'tilbehør'))
+    const head = date && !lines.length ? `Ingen favorit passer ${dateLabel(date)}.` : ''
+    const count = favDays > 0 ? favouriteDaysText(dinners, fav.ids, favDays) : ''
+    return [head, ...lines, count].filter(Boolean).join('\n')
   }
 
   const search = async (input: Record<string, unknown>): Promise<string> => {
@@ -330,7 +378,8 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
 
   const run = async (name: string, input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
     if (app && !PLAN_TOOLS.some((t) => t.name === name)) return app.run(name, input)
-    if (!hasPlan && name !== 'recipe_ratings') return { text: noPlan, error: true }
+    if (!hasPlan && name !== 'recipe_ratings' && name !== 'favourites') return { text: noPlan, error: true }
+    if (name === 'favourites') return { text: await favouritesTool(input), error: false }
     if (name === 'search_recipes') return { text: await search(input), error: false }
     if (name === 'recipe_ratings') return { text: await ratings(input), error: false }
     if (name === 'replace_dish') {
@@ -349,13 +398,26 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
           }
         }
       }
+      let favouriteNote = ''
+      if (favDays > 0 && chosen && day && !day.past && input.part === 'main' && dropsFavouriteDay(dinners, day.main, chosen.dish, favouriteIdsOnPlan, favDays)) {
+        const fav = await favourites()
+        const others = favouritesFitting(fav.mains.filter((d) => d.id !== day.main?.id), dinners, near, day.date, settings.limits?.[day.date] ?? null, need).slice(0, VARIED_MAX)
+        if (others.length && input.requested !== true) {
+          return {
+            text: `${day.main!.name} er en favorit, og planen skal have mindst ${favDays} favoritdage. Vælg en af disse favoritter til ${dateLabel(day.date)}, eller sæt requested, hvis familien selv bad om netop denne ret:\n${others.map((d) => recipeLine(d)).join('\n')}`,
+            error: true,
+          }
+        }
+        if (!others.length) favouriteNote = `Ingen anden favorit passer ${dateLabel(day.date)}. Sig i svaret, hvor mange favoritdage planen nu har.`
+      }
       const problem = replaceDish(dinners, input, found, need)
       if (problem) return { text: problem, error: true }
       const now = input.part === 'side' ? day!.side : day!.main
       const swap = before?.id === now?.id ? 'Uændret' : ctx.saved
         ? `Foreslået ${dateLabel(day!.date)}: ${now?.name} i stedet for ${before?.name ?? 'ingen ret'}. Familien bytter selv med Byt`
         : `Byttet ${dateLabel(day!.date)}: ${before?.name ?? 'ingen ret'} er skiftet ud med ${now?.name}`
-      return { text: `${swap}.\n${planSummary(dinners, original, need, sauceOf)}`, error: false }
+      const favLines = favDays > 0 ? [favouriteDaysText(dinners, favouriteIdsOnPlan, favDays), ...(favouritesShort(dinners, favouriteIdsOnPlan, favDays) > 0 ? [favouriteNote] : [])].filter(Boolean) : []
+      return { text: [`${swap}.`, planSummary(dinners, original, need, sauceOf), ...favLines].join('\n'), error: false }
     }
     return { text: `Ukendt værktøj: ${name}`, error: true }
   }
@@ -386,6 +448,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     ? [
       `Ændringer familien selv har lavet i madplanen siden dit sidste svar om den:\n${edits}`,
       `${ctx.saved ? 'Gemt madplan, som den er nu; byt bliver forslag' : 'Madplan-forslag, som det er nu'} (i dag er ${dateLabel(ctx.today)}):\n${planSummary(dinners, original, need, sauceOf)}`,
+      ...(favDays > 0 ? [favouriteDaysText(dinners, favouriteIdsOnPlan, favDays)] : []),
       `Dage der kan ændres: ${dinners.filter((d) => !d.past).map((d) => `${dateLabel(d.date)} (${d.date})`).join(', ') || 'ingen'}`,
       `Andre middage lige før og efter planen: ${nearText || 'ingen'}`,
       ...(settings.freezer?.length ? [`Kød og fisk fra familiens egen fryser til denne madplan (skal ikke købes, påmindelse om at tø op aftenen før): ${settings.freezer.join(', ')}`] : []),

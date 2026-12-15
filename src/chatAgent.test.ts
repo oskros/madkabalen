@@ -210,7 +210,7 @@ describe('prompt caching', () => {
     }
     expect(JSON.stringify(seen[0].system)).toContain('Om appen:')
     expect((seen[0].tools as { name: string }[]).map((t) => t.name)).toEqual([
-      'search_recipes', 'replace_dish', 'recipe_ratings', 'find_recipes', 'show_recipes', 'recipe_details', 'read_list', 'item_dishes', 'add_list_items', 'remove_list_items', 'check_list_items', 'update_settings',
+      'search_recipes', 'replace_dish', 'recipe_ratings', 'favourites', 'find_recipes', 'show_recipes', 'recipe_details', 'read_list', 'item_dishes', 'add_list_items', 'remove_list_items', 'check_list_items', 'update_settings',
     ])
   })
 })
@@ -470,6 +470,67 @@ describe('Sous keeps the planner\'s variety', () => {
       [text('Byttet.')],
     ])
     expect(out.changes.map((c) => c.recipe_id)).toEqual(['laks2'])
+  })
+})
+
+describe('Sous keeps the plan\'s Favoritdage', () => {
+  const dish = (id: string, protein: string, proteins: string[]) =>
+    ({ id, name: `Ret ${id}`, source_url: 'https://nemlig.com/x', active_minutes: 30, proteins, heroes: [], main_protein: protein, is_vegetarian: false, is_vegan: false })
+  const slots = [
+    { date: '2026-12-08', main_id: 'a', side_id: null, locked: false },
+    { date: '2026-12-09', main_id: 'fav1', side_id: null, locked: false },
+  ]
+  const cards = [dish('a', 'red_meat', ['oksekød']), dish('fav1', 'poultry', ['kylling']), dish('fav2', 'pork', ['svinekød']), dish('pasta', 'none', [])]
+  const heart = (recipe_id: string, created_at: string) => ({ recipe_id, created_at, recipes: { meal_type: 'main' } })
+  const run = async (hearts: Row[], turns: Block[][]) => {
+    const { db } = fakeDb({ household_hidden_recipes: [], household_favourites: hearts }, {
+      recipe_cards: (args) => cards.filter((c) => (args.p_ids as string[]).includes(c.id)),
+      plan_candidates: () => [cards[3]],
+    })
+    const { client, params } = fakeClient(turns)
+    const out = await converse({
+      ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Noget andet onsdag'),
+      planId: 'p1', slots, settings: { avoid: [], offSources: [], favDays: 1 },
+    })
+    const first = JSON.stringify(params[0].messages)
+    const results = params.slice(1).map((p) => JSON.stringify((p.messages as unknown[]).at(-1)))
+    return { out, first, results }
+  }
+  const search = tool('search_recipes', { part: 'main', date: '2026-12-09' }, 's')
+
+  it('tells Sous the count and which dinners are favourites', async () => {
+    const { first } = await run([heart('fav1', '2026-12-01')], [[text('Svar.')]])
+    expect(first).toContain('Favoritdage: mindst 1 middage med en af familiens favoritter (hjertede retter); planen har 1 (')
+    expect(first).toContain('Ret fav1')
+  })
+
+  it('refuses to swap a favourite for another dish while another favourite fits, then takes the favourite', async () => {
+    const { out, results } = await run([heart('fav1', '2026-12-01'), heart('fav2', '2026-12-02')], [
+      [search],
+      [tool('replace_dish', { date: '2026-12-09', part: 'main', recipe_id: 'pasta' }, 'r1')],
+      [tool('replace_dish', { date: '2026-12-09', part: 'main', recipe_id: 'fav2' }, 'r2')],
+      [text('Byttet.')],
+    ])
+    expect(results[1]).toContain('Ret fav1 er en favorit, og planen skal have mindst 1 favoritdage')
+    expect(results[1]).toContain('fav2 | Ret fav2')
+    expect(out.changes.map((c) => c.recipe_id)).toEqual(['fav2'])
+  })
+
+  it('swaps when no other favourite fits and asks Sous to say so', async () => {
+    const { out, results } = await run([heart('fav1', '2026-12-01')], [
+      [search],
+      [tool('replace_dish', { date: '2026-12-09', part: 'main', recipe_id: 'pasta' }, 'r1')],
+      [text('Byttet.')],
+    ])
+    expect(out.changes.map((c) => c.recipe_id)).toEqual(['pasta'])
+    expect(results[1]).toContain('planen har 0')
+    expect(results[1]).toContain('Ingen anden favorit passer')
+  })
+
+  it('lists the hearted dishes, newest first, and no stars', async () => {
+    const { results } = await run([heart('fav1', '2026-12-01'), heart('fav2', '2026-12-05')], [[tool('favourites', {}, 'f')], [text('Svar.')]])
+    expect(results[0].indexOf('fav2 | Ret fav2')).toBeLessThan(results[0].indexOf('fav1 | Ret fav1'))
+    expect(results[0]).not.toContain('★')
   })
 })
 

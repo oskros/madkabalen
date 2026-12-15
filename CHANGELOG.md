@@ -5,8 +5,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Markér en ret som Favorit med hjertet; den og retter med 5 stjerner står under Jeres favoritter, også i Vælg selv.
-- Vælg Favoritdage under Konfigurér madplan, så nogle aftener får en af jeres favoritter.
+- Markér en ret som Favorit med hjertet. Jeres favoritter står øverst i Opskrifter og i Vælg selv; Se alle viser dem alle.
+- Vælg Favoritdage under Konfigurér madplan, så nogle aftener får en af jeres favoritter. Sous holder antallet, når den bytter.
 
 ### Ændret
 - Under madplanen står sæsonvarerne i planen, og Se alt i sæson åbner hele listen.
