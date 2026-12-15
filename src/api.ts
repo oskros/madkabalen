@@ -522,10 +522,9 @@ async function hearts(): Promise<FavouriteHeart[]> {
   return rows.map((r) => ({ recipe_id: r.recipe_id, created_at: r.created_at, meal_type: r.recipes?.meal_type ?? null }))
 }
 
-/** The household's favourite dinners, the newest first. */
+/** The dinners the household hearted, the newest first. */
 export async function favouriteMains(): Promise<string[]> {
-  const [ratings, hearted] = await Promise.all([householdRatings(), hearts()])
-  return favouriteIds(ratings, hearted)
+  return favouriteIds(await hearts())
 }
 
 export async function setHiddenForHousehold(recipeId: string, hidden: boolean) {
@@ -653,6 +652,8 @@ export type BrowseQuery = {
   sort?: 'suggested' | 'name' | 'time' | 'rating'
   household?: boolean
   season?: boolean
+  /** Only the dishes the household hearted. */
+  favourites?: boolean
 }
 
 export async function browse(q: BrowseQuery, offset = 0, limit = 48): Promise<{ recipes: Recipe[]; total: number }> {
@@ -678,6 +679,7 @@ async function browseOnce(q: BrowseQuery, offset: number, limit: number): Promis
       ...(q.pescetarian ? { p_pescetarian: true } : {}),
       ...(q.protein ? { p_protein: q.protein } : {}),
       ...(q.kid ? { p_kid: q.kid } : {}),
+      ...(q.favourites ? { p_favourites: true } : {}),
     }),
   ) as (Recipe & { total: number })[]
   return { recipes: rows, total: rows[0]?.total ?? 0 }

@@ -1,32 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { favouriteCount, favouriteIds, type FavouriteHeart, type FavouriteRating } from '../supabase/functions/_shared/favourites'
+import { dropsFavouriteDay, favouriteCount, favouriteIds, favouritesShort, type FavouriteHeart } from '../supabase/functions/_shared/favourites'
 import { emptyDinners, fillPlan, reshufflePart, settingsRepairs } from './planner'
 import type { Dinner, PlanSettings, Pools, Recipe } from './types'
 
-const rating = (recipe_id: string, value: number, updated_at = '2026-12-01', meal_type: string | null = 'main'): FavouriteRating =>
-  ({ recipe_id, rating: value, updated_at, meal_type })
 const heart = (recipe_id: string, created_at = '2026-12-01', meal_type: string | null = 'main'): FavouriteHeart => ({ recipe_id, created_at, meal_type })
 
 describe('favouriteIds', () => {
-  it('counts a heart or one member giving five stars, not four, newest first', () => {
-    const ratings = [rating('five', 5, '2026-11-01'), rating('four', 4, '2026-12-05'), rating('mixed', 5, '2026-11-20'), rating('mixed', 2, '2026-11-21')]
-    expect(favouriteIds(ratings, [heart('hearted', '2026-11-10')])).toEqual(['mixed', 'hearted', 'five'])
-  })
-
-  it('lists a dish hearted and rated once, by its newest mark', () => {
-    expect(favouriteIds([rating('a', 5, '2026-11-01'), rating('b', 5, '2026-11-05')], [heart('a', '2026-12-01')])).toEqual(['a', 'b'])
+  it('lists the hearted dishes, newest first', () => {
+    expect(favouriteIds([heart('old', '2026-11-01'), heart('new', '2026-12-05'), heart('mid', '2026-11-20')])).toEqual(['new', 'mid', 'old'])
   })
 
   it('keeps to dinners unless asked for every meal type', () => {
-    const ratings = [rating('cake', 5, '2026-12-01', 'dessert')]
     const hearts = [heart('salad', '2026-12-02', 'side'), heart('stew')]
-    expect(favouriteIds(ratings, hearts)).toEqual(['stew'])
-    expect(favouriteIds(ratings, hearts, null)).toEqual(['salad', 'cake', 'stew'])
+    expect(favouriteIds(hearts)).toEqual(['stew'])
+    expect(favouriteIds(hearts, null)).toEqual(['salad', 'stew'])
   })
 
-  it('counts the dinners whose main is a favourite', () => {
+  it('counts the dinners whose main is a favourite and how many Favoritdage are missing', () => {
     const fav = new Set(['a'])
-    expect(favouriteCount([{ main: { id: 'a' } }, { main: { id: 'b' } }, { main: null }], fav)).toBe(1)
+    const dinners = [{ main: { id: 'a' } }, { main: { id: 'b' } }, { main: null }]
+    expect(favouriteCount(dinners, fav)).toBe(1)
+    expect(favouritesShort(dinners, fav, 3)).toBe(2)
+    expect(favouritesShort(dinners, fav, 0)).toBe(0)
+  })
+
+  it('says when a swap leaves the plan short of its Favoritdage', () => {
+    const fav = new Set(['a', 'c'])
+    const dinners = [{ main: { id: 'a' } }, { main: { id: 'b' } }]
+    expect(dropsFavouriteDay(dinners, { id: 'a' }, { id: 'x' }, fav, 1)).toBe(true)
+    expect(dropsFavouriteDay(dinners, { id: 'a' }, { id: 'c' }, fav, 1)).toBe(false)
+    expect(dropsFavouriteDay(dinners, { id: 'b' }, { id: 'x' }, fav, 1)).toBe(false)
+    expect(dropsFavouriteDay(dinners, { id: 'a' }, { id: 'x' }, fav, 0)).toBe(false)
   })
 })
 

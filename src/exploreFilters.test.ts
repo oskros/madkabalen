@@ -175,7 +175,17 @@ describe('shelfFilters', () => {
   it('opens each shelf as dinners narrowed the same way, dropping other filters', () => {
     expect(shelfFilters(full, 'quick', '')).toEqual({ ...initialFilters(''), mealType: 'main', maxMinutes: 30, sort: 'time' })
     expect(shelfFilters(full, 'season', '')).toEqual({ ...initialFilters(''), mealType: 'main', season: true, sort: 'suggested' })
-    expect(shelfFilters(full, 'favourites', '')).toEqual({ ...initialFilters(''), mealType: 'main', sort: 'rating' })
+    expect(shelfFilters(full, 'favourites', '')).toEqual({ ...initialFilters(''), mealType: 'main', favourites: true, sort: 'suggested' })
+  })
+})
+
+describe('favourites filter', () => {
+  it('shows as a chip that removes it, and asks browse for the hearted dishes only', () => {
+    const f = { ...initialFilters(''), mealType: 'main', favourites: true }
+    expect(activeFilters(f, '')).toContainEqual({ key: 'favourites', label: 'Favoritter' })
+    expect(toQuery(f, '').favourites).toBe(true)
+    expect(withoutFilter(f, 'favourites', '').favourites).toBeUndefined()
+    expect(toQuery(initialFilters(''), '').favourites).toBeUndefined()
   })
 })
 

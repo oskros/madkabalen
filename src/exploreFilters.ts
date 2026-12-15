@@ -16,12 +16,13 @@ export type Filters = {
   source: string
   maxMinutes: number | null
   season?: boolean
+  favourites?: boolean
   protein?: Protein
   kid?: BrowseQuery['kid']
   sort: NonNullable<BrowseQuery['sort']>
 }
 
-export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' | 'protein' | 'kid' | `i-${string}`
+export type FilterKey = 'type' | 'diet' | 'dish' | 'source' | 'time' | 'season' | 'favourites' | 'protein' | 'kid' | `i-${string}`
 
 export type ActiveFilter = { key: FilterKey; label: string }
 
@@ -53,6 +54,7 @@ export function activeFilters(f: Filters, defaultType: string): ActiveFilter[] {
     ...(f.source ? [{ key: 'source' as const, label: f.source }] : []),
     ...(f.maxMinutes ? [{ key: 'time' as const, label: `Højst ${f.maxMinutes} min` }] : []),
     ...(f.season ? [{ key: 'season' as const, label: 'I sæson' }] : []),
+    ...(f.favourites ? [{ key: 'favourites' as const, label: 'Favoritter' }] : []),
     ...(f.kid ? [{ key: 'kid' as const, label: KID_LABEL[f.kid] }] : []),
   ]
 }
@@ -66,6 +68,7 @@ export function withoutFilter(f: Filters, key: FilterKey, defaultType: string): 
     case 'source': return { ...f, source: '' }
     case 'time': return { ...f, maxMinutes: null }
     case 'season': return { ...f, season: undefined }
+    case 'favourites': return { ...f, favourites: undefined }
     case 'protein': return { ...f, protein: undefined }
     case 'kid': return { ...f, kid: undefined }
   }
@@ -93,7 +96,7 @@ export function shelfFilter(f: Filters, defaultType: string, picking: boolean): 
 const SHELF_FILTERS: Record<Shelf['key'], Partial<Filters>> = {
   quick: { maxMinutes: QUICK_MINUTES },
   season: { season: true, sort: 'suggested' },
-  favourites: { sort: 'rating' },
+  favourites: { favourites: true, sort: 'suggested' },
 }
 
 /** The full list behind a shelf's "Se alle": every dinner, narrowed the way the shelf is. */
@@ -171,6 +174,7 @@ export function toQuery(f: Filters, text: string, household = false): BrowseQuer
     ...(f.diet === 'pescetar' ? { pescetarian: true } : {}),
     ...(f.protein ? { protein: f.protein } : {}),
     ...(f.season ? { season: true } : {}),
+    ...(f.favourites ? { favourites: true } : {}),
     ...(f.kid ? { kid: f.kid } : {}),
   }
 }

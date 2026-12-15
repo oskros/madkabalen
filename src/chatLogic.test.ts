@@ -265,18 +265,6 @@ describe('ratingsText', () => {
     expect(ratingsText(sild, {}).text).toBe('karrysild | Karrysild | smørrebrød og pålæg | Anna 5★ | alle: 3,0 (1)')
     expect(ratingsText(sild, {}).picked).toEqual([])
   })
-  it('lists the favourites: hearted dishes and five stars from anyone, newest first', () => {
-    const rated = [
-      line({ recipe_id: 'lasagne', recipe_name: 'Lasagne', rating: 5, updated_at: '2026-12-01' }),
-      line({ recipe_id: 'lasagne', recipe_name: 'Lasagne', name: 'Bo', rating: 3, updated_at: '2026-12-02' }),
-      line({ recipe_id: 'kylling', recipe_name: 'Kylling', rating: 4, updated_at: '2026-12-05' }),
-    ]
-    const hearts = [{ recipe_id: 'suppe', recipe_name: 'Suppe', meal_type: 'main', created_at: '2026-12-03' }]
-    const { text, picked } = ratingsText(rated, { favourites: true }, 40, hearts)
-    expect(text.split('\n')).toEqual(['suppe | Suppe | hovedret | hjertet | alle: -', 'lasagne | Lasagne | hovedret | Anna 5★, Bo 3★ | alle: 3,0 (1)'])
-    expect(picked.map((p) => p.id)).toEqual(['suppe', 'lasagne'])
-    expect(ratingsText([], { favourites: true }).text).toBe('Familien har ingen favoritter endnu.')
-  })
   it('ignores nonsense star limits and says when nothing matches', () => {
     expect(ratingsText(rows, { min_stars: 9 }).picked).toHaveLength(3)
     expect(ratingsText([], {}).text).toBe('Ingen i familien har bedømt retter, der passer.')

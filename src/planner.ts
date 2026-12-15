@@ -8,7 +8,7 @@ import { covered, gaps, musts, mustTier, needsSide, sideSuits, type PairingDim }
 import { canServe, fallbackStaple, hasSideTip, nextStaple, servable, sidePreference, sourceStaple, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { dinnerKeys, firstByTier, keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
-import { favouriteCount } from '../supabase/functions/_shared/favourites'
+import { favouriteCount, favouritesShort } from '../supabase/functions/_shared/favourites'
 
 export function dishDiet(r: Pick<Recipe, 'is_vegan' | 'is_vegetarian' | 'is_pescetarian'>) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -240,12 +240,9 @@ function onlyHere(dinners: Dinner[], day: number, include: string[]): string[] {
 
 const favouriteSet = (pools: Pools) => new Set(pools.favouriteIds ?? [])
 
-const favouritesShort = (dinners: Dinner[], pools: Pools, settings: PlanSettings) =>
-  (settings.favDays ?? 0) - favouriteCount(dinners, favouriteSet(pools))
-
 /** Favoritdage: favourites spread over the open evenings, one eaten recently only when no other favourite fits any of them. */
 function placeFavourites(dinners: Dinner[], all: Dinner[], pools: Pools, settings: PlanSettings, diets: Map<number, Diet>, skip: Set<string>) {
-  let left = favouritesShort(dinners, pools, settings)
+  let left = favouritesShort(dinners, favouriteSet(pools), settings.favDays ?? 0)
   const pool = pools.favourites ?? []
   if (left <= 0 || !pool.length) return
   const open = dinners.filter((s) => !s.kept && !s.main).map((s) => s.day)
@@ -268,7 +265,7 @@ function placeFavourites(dinners: Dinner[], all: Dinner[], pools: Pools, setting
 /** Byt on a plan short of its Favoritdage tries another favourite first. */
 function favouriteFirst(pools: Pools, day: number, plan: Dinner[], all: Dinner[], settings: PlanSettings, diet: Diet | undefined, skip: Set<string>, current: Set<string>, limit: DayLimit): Recipe | null {
   const pool = pools.favourites ?? []
-  if (!pool.length || favouritesShort(plan, pools, settings) <= 0) return null
+  if (!pool.length || favouritesShort(plan, favouriteSet(pools), settings.favDays ?? 0) <= 0) return null
   return pickFrom(pool, day, all, diet, skip, limit) ?? pickFrom(pool, day, all, diet, current, limit)
 }
 
