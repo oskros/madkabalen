@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Under madplanen står sæsonvarerne i planen, og Se alt i sæson åbner hele listen.
 - Tilføj en dag før står over den første dag.
+- Madplan viser, hvilken familie I er logget ind som.
 
 ## 0.20.0 - 2026-12-14
 

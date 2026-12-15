@@ -12,7 +12,7 @@ const TODAY = '2026-12-13'
 const head = (param: string | undefined, loaded: boolean, open: Plan[] = [], past?: Plan | null) => {
   const view = planView(open, param, loaded, TODAY, past)
   const shown = view.kind === 'plan' ? view.plan : null
-  return renderToStaticMarkup(<PlanHead view={view} param={param} stage={false} titled={shown} closed={false} saved={null} onBack={() => {}} />)
+  return renderToStaticMarkup(<PlanHead view={view} param={param} stage={false} titled={shown} closed={false} saved={null} household="Familien Skotte Kaiser" onBack={() => {}} />)
 }
 const title = (html: string) => html.match(/<h1 class="page-title">(.*?)<\/h1>/)?.[1]
 
@@ -40,5 +40,11 @@ describe('plan header on a plan route', () => {
   })
   it('shows no overview title while the default route loads', () => {
     expect(title(head(undefined, false))).not.toContain('Madplaner')
+  })
+  it('names the household under the title on the overview, a plan and a missing plan', () => {
+    const sub = (html: string) => html.match(/<p class="page-sub">(.*?)<\/p>/)?.[1]
+    for (const html of [head('planer', true, [PLAN]), head(undefined, true), head('p1', true, [PLAN]), head('p9', true, [PLAN], null), head('p1', false)]) {
+      expect(sub(html)).toBe('Familien Skotte Kaiser')
+    }
   })
 })

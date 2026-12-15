@@ -15,6 +15,54 @@ test('B1 empty state offers a new plan', async ({ page, openApp, shot }) => {
   await shot('tom madplan')
 })
 
+const LONG_FAMILY = 'Familien Skotte Kaiser-Vestergaard Rasmussen fra Østerbro'
+
+test('B17 Madplan names the household under the heading while empty, as a draft and saved, and no other tab does', async ({ page, openApp, shot }, info) => {
+  test.setTimeout(120_000)
+  if (info.project.name.startsWith('phone')) await page.setViewportSize({ width: 412, height: 915 })
+  await page.route('**/rest/v1/households*', async (route) => {
+    if (route.request().method() !== 'GET') return route.continue()
+    const response = await route.fetch()
+    const rows = await response.json() as { name: string }[]
+    await route.fulfill({ response, json: rows.map((r) => ({ ...r, name: LONG_FAMILY })) })
+  })
+  const today = await noonToday(page)
+  await openApp()
+  const sub = page.locator('.madplan-head .page-sub')
+  const fits = async () => {
+    await expect(sub).toHaveText(LONG_FAMILY)
+    await expect(sub.locator('a, button')).toHaveCount(0)
+    const box = (await sub.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+  }
+
+  await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
+  await fits()
+  await shot('tom madplan')
+
+  await createPlan(page, { dates: [today, addDays(today, 1)] })
+  await expect(page.locator('.plan-status')).toHaveText('Forslag')
+  await fits()
+  await shot('forslag')
+
+  await page.getByRole('button', { name: 'Gem madplanen' }).click()
+  await expect(page.locator('.plan-status.ready')).toHaveText('Gemt')
+  await fits()
+  await shot('gemt')
+
+  if (await toOverview(page).isVisible()) await toOverview(page).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Madplaner' })).toBeVisible()
+  await fits()
+  await shot('oversigt')
+
+  for (const name of ['Lister', 'Opskrifter', 'Indstillinger'] as const) {
+    await tab(page, name).click()
+    await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    await expect(page.locator('.page-sub').filter({ hasText: LONG_FAMILY })).toHaveCount(0)
+  }
+})
+
 test('B2 B4 the new plan sheet picks evenings and shows every setting', async ({ page, openApp, shot }) => {
   test.setTimeout(120_000)
   const today = await noonToday(page)
