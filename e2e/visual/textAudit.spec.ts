@@ -91,11 +91,10 @@ test('10 an unmet wish is a warning icon on the summary and on its chip', async 
   await shot(page, '10-sheet', dark(info), sheet)
 })
 
-test('02 the empty Madplan shows the coming week', async ({ page }, info) => {
+test('02 the empty Madplan explains the steps', async ({ page }, info) => {
   await boot(page, { world: 'empty', hash: '#madplan' }, false)
   await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
-  await expect(page.locator('.empty-week .day.gap')).toHaveCount(7)
-  await expect(page.locator('.empty-week .day.gap').first()).toContainText('Ons 9.')
+  await expect(page.locator('.empty-steps li')).toHaveCount(3)
   await expect(page.getByRole('button', { name: 'Ny madplan', exact: true })).toBeVisible()
   await shot(page, '02', dark(info))
 })

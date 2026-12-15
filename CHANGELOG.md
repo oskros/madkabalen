@@ -23,7 +23,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Skærmen ligger stille, når I tilføjer flere ingredienser i træk.
 - Afvis et forslag om at samle varer på indkøbslisten med ✕.
 - Opdatér i Konfigurér madplan viser, hvor mange retter der blev byttet, og kan fortrydes.
-- Uden madplan viser Madplan de næste 7 aftener som tomme.
 - Under Tjek hvad I har sætter I flueben ved det, I har, og kød fra fryseren viser, hvornår det skal tø op.
 - Kost og ekskluderede ingredienser er samlet under Spiser ikke i Indstillinger.
 - Butikskæde og afsnittenes rækkefølge står samlet under Rækkefølge i butikken.

@@ -152,8 +152,21 @@
 .ghost-week span { height: 10px; width: 40%; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--ink) 7%, var(--e0)); }
 .ghost-week span:nth-child(2) { width: 85%; height: 14px; }
 .ghost-week span:nth-child(3) { width: 30%; }
-.empty-title { margin: 0 0 12px; color: var(--ink); font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
-.empty-week .day.gap { min-height: 44px; grid-row: auto; }
+.empty-body {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 36px 20px 28px; border-radius: var(--radius-l); border: 1px solid var(--card-edge); background: var(--e1); box-shadow: var(--shadow-e1);
+  text-align: center; color: var(--muted);
+}
+.empty-title { margin: 0; color: var(--ink); font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
+.empty-logo { width: 72px; height: 72px; margin-bottom: 8px; }
+.empty-steps { list-style: none; display: grid; gap: 10px; margin: 18px 0 0; padding: 0; text-align: left; counter-reset: step; }
+.empty-steps li { display: flex; align-items: center; gap: 12px; color: var(--ink); font-size: var(--fs-body); font-weight: 600; counter-increment: step; }
+.empty-steps svg {
+  flex: none; box-sizing: content-box; width: 18px; height: 18px; padding: 8px; border-radius: 50%;
+  background: var(--tonal); color: var(--on-tonal);
+}
+.empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 22px; }
+.empty-actions .btn { flex: 0 0 auto; min-width: 14rem; }
 @media (min-width: 760px) {
   .ghost-week { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ghost-week li { min-height: 9rem; align-content: start; }

@@ -6,15 +6,13 @@ import { addDays, cardOn, chip, findSelf, createPlan, createSheet, dateLabel, da
 test.beforeAll(wipe)
 test.beforeEach(wipe)
 
-test('B1 empty state shows the coming week and offers a new plan', async ({ page, openApp, shot }) => {
-  const today = await noonToday(page)
+test('B1 empty state offers a new plan', async ({ page, openApp, shot }) => {
+  await noonToday(page)
   await openApp()
   await expect(page.getByText('Ingen middage planlagt.')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Ny madplan', exact: true })).toBeVisible()
   await expect(page.locator('.ghost-week'), 'loading bars only while loading').toHaveCount(0)
-  const week = page.locator('.empty-week .day.gap')
-  await expect(week).toHaveCount(7)
-  await expect(week.first()).toContainText(dayHeading(today))
+  await expect(page.locator('.empty-steps li')).toHaveCount(3)
   await shot('tom madplan')
 })
 
