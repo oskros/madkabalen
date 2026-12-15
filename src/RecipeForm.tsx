@@ -153,7 +153,7 @@ export function RecipeForm({ household, recipe, onClose, onSaved }: {
   const lines = form.lines
   const steps = form.steps
   return (
-    <Sheet onClose={close} title={recipe ? 'Ret opskrift' : 'Ny opskrift'} size="l" className="recipe-form" closeX={false}
+    <Sheet onClose={close} title={recipe ? 'Redigér opskrift' : 'Ny opskrift'} size="l" className="recipe-form" closeX={false}
       footer={<>
         <button type="button" className="btn" onClick={close}>Annuller</button>
         <button type="button" className="btn primary" disabled={!complete || busy} onClick={save}>Gem</button>

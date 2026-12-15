@@ -12,8 +12,8 @@ const REASON_TEXT: Record<string, string> = {
   not_a_recipe: 'Ikke en opskrift.',
 }
 
-/** A household's own recipe it is still writing or has deleted stays on its plans and lists without asking to be swapped. */
-const OWN_REASONS = new Set(['draft', 'deleted'])
+/** A household's own recipe it is still writing, has deleted or is rewriting stays on its plans and lists without asking to be swapped. */
+const OWN_REASONS = new Set(['draft', 'deleted', 'replaced'])
 
 const isRetired = (r: Recipe | null | undefined): r is Recipe => Boolean(r?.hidden) && !OWN_REASONS.has(r!.hidden_reason ?? '')
 

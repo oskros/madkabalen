@@ -8,7 +8,7 @@ import { userMessage } from './errors'
 import { compactDate } from './admin'
 import { capitalise } from './text'
 
-const KIND_TEXT = { edit: 'Ret', delete: 'Slet' } as const
+const KIND_TEXT = { edit: 'Redigér', delete: 'Slet' } as const
 
 function Head({ id, title, count }: { id: string; title: string; count: number }) {
   return <div className="group-head"><h3 id={id}>{title}</h3><span className="row-sub">{count}</span></div>
@@ -106,7 +106,7 @@ export function ChangeRequests({ rows, onChanged }: { rows: ChangeRequest[]; onC
   const [msg, act] = useAct(onChanged)
   const open = rows.filter((r) => r.status === 'open')
   const confirm: Record<string, { title: (n: string) => string; action: string; text?: ReactNode }> = {
-    edit: { title: (n) => `Lås ${n} op?`, action: 'Lås op', text: 'Foreslås først igen efter ny tagging.' },
+    edit: { title: (n) => `Redigér ${n}?`, action: 'Lav kopi', text: 'Familien retter en kopi, som erstatter opskriften efter gennemgang.' },
     delete: { title: (n) => `Slet ${n}?`, action: 'Slet', text: 'Bliver på madplaner, den allerede er på.' },
     decline: { title: () => 'Afvis ønsket?', action: 'Afvis' },
   }
@@ -134,7 +134,7 @@ export function ChangeRequests({ rows, onChanged }: { rows: ChangeRequest[]; onC
                   <td>{KIND_TEXT[r.kind]}{r.status !== 'open' && <span className="admin-quiet">{r.status === 'done' ? ' · udført' : ' · afvist'}</span>}</td>
                   <td className="num">{compactDate(r.requested_at)}</td>
                   {r.status === 'open'
-                    ? <Actions name={r.recipe} accept={r.kind === 'edit' ? 'Lås op' : 'Slet'} onAccept={() => setDeciding({ row: r, accept: true })} onDecline={() => setDeciding({ row: r, accept: false })} />
+                    ? <Actions name={r.recipe} accept={r.kind === 'edit' ? 'Lav kopi af' : 'Slet'} onAccept={() => setDeciding({ row: r, accept: true })} onDecline={() => setDeciding({ row: r, accept: false })} />
                     : <td className="admin-action" />}
                 </tr>
               ))}
@@ -144,7 +144,7 @@ export function ChangeRequests({ rows, onChanged }: { rows: ChangeRequest[]; onC
       )}
       <Note msg={msg} />
       {deciding && shown && (
-        <ConfirmSheet title={shown.title(deciding.row.recipe)} action={shown.action} onClose={() => setDeciding(null)}
+        <ConfirmSheet title={shown.title(deciding.row.recipe)} action={shown.action} safe={deciding.accept && deciding.row.kind === 'edit'} onClose={() => setDeciding(null)}
           onConfirm={() => act(() => api.resolveChangeRequest(deciding.row.id, deciding.accept)).finally(() => setDeciding(null))}>
           {shown.text && <p className="confirm-text">{shown.text}</p>}
         </ConfirmSheet>
@@ -171,7 +171,9 @@ export function ReviewQueue({ rows }: { rows: ReviewQueueRow[] }) {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.recipe_id}>
-                  <th scope="row" className="admin-name" title={r.recipe}>{r.recipe}</th>
+                  <th scope="row" className="admin-name" title={r.replaces ? `Erstatter ${r.replaces}` : r.recipe}>
+                    {r.recipe}{r.replaces && <span className="admin-quiet"> · ny udgave</span>}
+                  </th>
                   <td>{r.family}</td>
                   <td className="num">{r.lines}</td>
                   <td className="num">{compactDate(r.requested_at)}</td>

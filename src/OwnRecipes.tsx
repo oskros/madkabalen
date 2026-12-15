@@ -17,8 +17,9 @@ export const OWN_NAMELESS = 'Uden navn'
 export function asRecipe(r: OwnRecipe): Recipe {
   return {
     id: r.id, name: r.name || OWN_NAMELESS, source_url: null, active_minutes: r.active_minutes, passive_minutes: r.passive_minutes,
-    tags: [], dish_type: [], needs_side: false, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], season_hits: [],
+    tags: [], dish_type: [], needs_side: false, is_vegetarian: false, is_vegan: false, heroes: [], season_hits: [],
     rating: null, meal_type: r.meal_type ?? undefined, pre_prep_minutes: r.pre_prep_minutes,
+    main_protein: r.main_protein, proteins: r.ingredients.flatMap((l) => (l.ingredient ? [l.ingredient] : [])),
   }
 }
 
@@ -77,7 +78,7 @@ function ChangeSheet({ recipe, onClose }: { recipe: OwnRecipe; onClose: () => vo
       <button type="button" className="btn primary" disabled={busy} onClick={send}>Send</button>
     </>}>
       <Segmented label="Ændring" value={kind} onChange={setKind} className="wrap"
-        options={[{ value: 'edit', label: 'Ret opskriften' }, { value: 'delete', label: 'Slet opskriften' }]} />
+        options={[{ value: 'edit', label: 'Redigér opskriften' }, { value: 'delete', label: 'Slet opskriften' }]} />
       {error && <p className="error" role="alert">{error}</p>}
     </Sheet>
   )
@@ -99,7 +100,7 @@ export function OwnBar({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdi
           !recipe.change_request && <button type="button" className="btn small" onClick={() => setAsking(true)}><Pencil />Bed om ændring</button>
         ) : (
           <>
-            <button type="button" className="btn small" onClick={onEdit}><Pencil />Ret</button>
+            <button type="button" className="btn small" onClick={onEdit}><Pencil />Redigér</button>
             {recipe.own_status === 'ready' && (
               <button type="button" className="btn small" onClick={() => act(() => api.sendForReview(recipe.id))}>Send til gennemgang</button>
             )}

@@ -29,7 +29,7 @@ function familyTitle(n: FamilyNotice): string {
   switch (n.what) {
     case 'ingredient_resolved': return `${n.ingredient ?? n.name} er tilføjet`
     case 'ingredient_declined': return `${n.name} blev ikke tilføjet`
-    case 'change_edit_done': return `${n.name} kan rettes`
+    case 'change_edit_done': return `${n.name} kan redigeres`
     case 'change_delete_done': return `${n.name} er slettet`
     default: return `${n.name} er uændret`
   }
