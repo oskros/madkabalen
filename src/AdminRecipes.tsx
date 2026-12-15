@@ -1,4 +1,4 @@
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import * as api from './api'
 import type { ChangeRequest, IngredientRequest, ReviewQueueRow } from './api'
 import { ConfirmSheet } from './Sheet'
@@ -7,6 +7,7 @@ import { IngredientSearch } from './IngredientSearch'
 import { userMessage } from './errors'
 import { compactDate } from './admin'
 import { capitalise } from './text'
+import { OWN_LIMITS } from './ownRecipe'
 
 const KIND_TEXT = { edit: 'Redigér', delete: 'Slet' } as const
 
@@ -153,35 +154,80 @@ export function ChangeRequests({ rows, onChanged }: { rows: ChangeRequest[]; onC
   )
 }
 
-export function ReviewQueue({ rows }: { rows: ReviewQueueRow[] }) {
+export function ReviewQueue({ rows, onChanged }: { rows: ReviewQueueRow[]; onChanged: () => void }) {
+  const [declining, setDeclining] = useState<ReviewQueueRow | null>(null)
+  const [reason, setReason] = useState('')
+  const [msg, act] = useAct(onChanged)
+  const [shown, setShown] = useState<Record<string, boolean>>({})
+  useEffect(() => setShown({}), [rows])
+  const isPicked = (r: ReviewQueueRow) => shown[r.recipe_id] ?? r.picked
+  const pick = (ids: string[], on: boolean) => {
+    setShown((s) => ({ ...s, ...Object.fromEntries(ids.map((id) => [id, on])) }))
+    act(() => api.pickForTagging(ids, on).catch((e) => {
+      setShown({})
+      throw e
+    }))
+  }
+  const picked = rows.filter(isPicked).length
+  const all = rows.length > 0 && picked === rows.length
+  const close = () => {
+    setDeclining(null)
+    setReason('')
+  }
   return (
     <section className="settings-section" aria-labelledby="admin-queue">
       <Head id="admin-queue" title="Til gennemgang" count={rows.length} />
       {rows.length > 0 && (
         <div className="group admin-sheet-wrap">
-          <table className="admin-sheet" aria-labelledby="admin-queue">
+          <table className="admin-sheet admin-queue" aria-labelledby="admin-queue">
             <thead>
               <tr>
+                <th scope="col" className="admin-pick">
+                  <input type="checkbox" aria-label="Vælg alle" checked={all}
+                    onChange={() => pick(rows.filter((r) => isPicked(r) === all).map((r) => r.recipe_id), !all)} />
+                </th>
                 <th scope="col" className="admin-name">Opskrift</th>
                 <th scope="col">Familie</th>
                 <th scope="col" className="num" title="Ingredienser" aria-label="Ingredienser">Ingr</th>
                 <th scope="col" className="num">Dato</th>
+                <th scope="col" className="admin-action"><span className="admin-sr">Handling</span></th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.recipe_id}>
+                  <td className="admin-pick">
+                    <input type="checkbox" aria-label={`Vælg ${r.recipe}`} checked={isPicked(r)} onChange={() => pick([r.recipe_id], !isPicked(r))} />
+                  </td>
                   <th scope="row" className="admin-name" title={r.replaces ? `Erstatter ${r.replaces}` : r.recipe}>
                     {r.recipe}{r.replaces && <span className="admin-quiet"> · ny udgave</span>}
                   </th>
                   <td>{r.family}</td>
                   <td className="num">{r.lines}</td>
                   <td className="num">{compactDate(r.requested_at)}</td>
+                  <td className="admin-action">
+                    <button type="button" className="icon-btn quiet" aria-label={`Afvis ${r.recipe}`} title="Afvis" onClick={() => setDeclining(r)}><Close /></button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+      {picked > 0 && <p className="group-note">{picked} valgt. Mærkes fra din computer.</p>}
+      <Note msg={msg} />
+      {declining && (
+        <ConfirmSheet title={`Afvis ${declining.recipe}?`} action="Afvis" form="decline-form" disabled={!reason.trim()} onClose={close}>
+          <form id="decline-form" onSubmit={(e) => {
+            e.preventDefault()
+            if (reason.trim()) act(() => api.declineReview(declining.recipe_id, reason)).finally(close)
+          }}>
+            <label className="field">
+              <span className="field-label">Grund til familien</span>
+              <input className="text-input" value={reason} maxLength={OWN_LIMITS.REVIEW_REASON} onChange={(e) => setReason(e.target.value)} autoComplete="off" autoFocus />
+            </label>
+          </form>
+        </ConfirmSheet>
       )}
     </section>
   )

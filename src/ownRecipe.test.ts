@@ -14,7 +14,7 @@ const complete = (): RecipeForm => ({
 
 const own = (over: Partial<OwnRecipe> = {}): OwnRecipe => ({
   id: 'u-1', name: 'Dal', own_status: 'ready', meal_type: 'main', servings: '4', active_minutes: 30, passive_minutes: 0, pre_prep_minutes: null,
-  pre_prep_note: null, ingredients: [], instructions: [STEP], updated_at: '2026-12-15T10:00:00Z', change_request: null, main_protein: null, replaces_id: null, ...over,
+  pre_prep_note: null, ingredients: [], instructions: [STEP], updated_at: '2026-12-15T10:00:00Z', change_request: null, main_protein: null, replaces_id: null, declined_reason: null, chips: null, ...over,
 })
 
 describe('parseAmount', () => {
@@ -115,6 +115,8 @@ describe('statusChip', () => {
     expect(statusChip(own({ own_status: 'tagged', change_request: 'delete' }))?.label).toBe('Sletning ønsket')
     expect(statusChip(own())).toBeNull()
     expect(statusChip(own({ own_status: 'tagged' }))).toBeNull()
+    expect(statusChip(own({ declined_reason: 'Mangler mængder' }))).toEqual({ label: 'Ikke godkendt', tone: 'declined' })
+    expect(statusChip(own({ own_status: 'in_review', declined_reason: 'Mangler mængder' }))?.label).toBe('Til gennemgang')
   })
 })
 

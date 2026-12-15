@@ -15,14 +15,15 @@ const line = (quantity: number | null, unit: string | null, ingredient: string, 
 const own = (id: string, name: string, own_status: string, extra: Row = {}): Row => ({
   id, name, own_status, meal_type: 'main', servings: '4', active_minutes: 30, passive_minutes: 20, pre_prep_minutes: null, pre_prep_note: null,
   ingredients: [line(250, 'g', 'røde linser'), line(1, null, 'løg'), line(2, 'fed', 'hvidløg'), line(null, 'efter smag', 'salt')],
-  instructions: STEPS, updated_at: '2026-12-08T18:00:00Z', change_request: null, main_protein: 'plant', replaces_id: null, ...extra,
+  instructions: STEPS, updated_at: '2026-12-08T18:00:00Z', change_request: null, main_protein: 'plant', replaces_id: null, declined_reason: null, chips: null, ...extra,
 })
 
 const OWN = [
   own('u-draft', 'Farmors boller i karry', 'draft', { main_protein: 'pork', ingredients: [line(500, 'g', 'hakket svinekød'), { item: 'karrypasta', quantity: 2, unit: 'spsk', request: 'q-1', request_status: 'open', request_name: 'karrypasta' }] }),
   own('u-ready', 'Linsedal', 'ready'),
   own('u-review', 'Tirsdagssuppe', 'in_review'),
-  own('u-tagged', 'Mormors frikadeller', 'tagged', { main_protein: 'pork', ingredients: [line(500, 'g', 'hakket svinekød'), line(1, null, 'løg')] }),
+  own('u-tagged', 'Mormors frikadeller', 'tagged', { main_protein: 'pork', ingredients: [line(500, 'g', 'hakket svinekød'), line(1, null, 'løg')], chips: { suppe: false, boernevenlig: true } }),
+  own('u-declined', 'Kartoffelsuppe', 'ready', { declined_reason: 'Mangler mængder på krydderierne' }),
   own('u-copy', 'Fiskefrikadeller', 'draft', { main_protein: 'fish', replaces_id: 'u-fisk', ingredients: [line(500, 'g', 'torsk')] }),
 ]
 
@@ -51,6 +52,10 @@ function withOwn(w: World, opts: { admin?: boolean } = {}) {
     return null
   }
   w.rpc.send_for_review = null
+  w.rpc.set_recipe_tag = (args: Row) => {
+    sent.push({ tag: args })
+    return null
+  }
   w.tables.recipes.push(...OWN.map((r) => ({
     id: r.id, name: r.name, source_url: null, servings: r.servings, prep_minutes: 30, cook_minutes: 0, passive_minutes: 20, ingredients: r.ingredients,
     instructions: r.instructions, step_groups: null, image_url: null, pre_prep_minutes: null, pre_prep_note: null,
@@ -71,11 +76,23 @@ function withOwn(w: World, opts: { admin?: boolean } = {}) {
       { id: 'c-2', recipe_id: 'u-y', recipe: 'Gammel lasagne', family: 'Testesen', kind: 'delete', requested_at: '2026-12-07T09:00:00Z', status: 'open' },
       { id: 'c-3', recipe_id: 'u-z', recipe: 'Fiskefrikadeller', family: 'Demo', kind: 'edit', requested_at: '2026-12-02T09:00:00Z', status: 'done' },
     ]
-    w.rpc.admin_review_queue = [
-      { recipe_id: 'u-review', recipe: 'Tirsdagssuppe', family: 'Familien Prøve', lines: 9, requested_at: '2026-12-09T08:00:00Z', replaces: null },
-      { recipe_id: 'u-q', recipe: 'Bedstes æblekage med en meget lang titel', family: 'Hansen-Eksempel og børn', lines: 14, requested_at: '2026-12-06T08:00:00Z', replaces: null },
-      { recipe_id: 'u-copy', recipe: 'Fiskefrikadeller', family: 'Demo', lines: 6, requested_at: '2026-12-05T08:00:00Z', replaces: 'Fiskefrikadeller' },
+    const queue: Row[] = [
+      { recipe_id: 'u-review', recipe: 'Tirsdagssuppe', family: 'Familien Prøve', lines: 9, requested_at: '2026-12-09T08:00:00Z', replaces: null, picked: true },
+      { recipe_id: 'u-q', recipe: 'Bedstes æblekage med en meget lang titel', family: 'Hansen-Eksempel og børn', lines: 14, requested_at: '2026-12-06T08:00:00Z', replaces: null, picked: false },
+      { recipe_id: 'u-copy', recipe: 'Fiskefrikadeller', family: 'Demo', lines: 6, requested_at: '2026-12-05T08:00:00Z', replaces: 'Fiskefrikadeller', picked: false },
     ]
+    w.rpc.admin_review_queue = () => structuredClone(queue)
+    w.rpc.admin_pick_for_tagging = (args: Row) => {
+      sent.push({ pick: args })
+      const ids = args.p_ids as string[]
+      for (const r of queue) if (ids.includes(r.recipe_id as string)) r.picked = args.p_pick
+      return ids.length
+    }
+    w.rpc.admin_decline_review = (args: Row) => {
+      sent.push({ decline: args })
+      queue.splice(queue.findIndex((r) => r.recipe_id === args.p_id), 1)
+      return null
+    }
     w.rpc.admin_resolve_ingredient_request = null
   }
   return sent
@@ -445,7 +462,8 @@ test('long names, long lists and a failed save stay readable', async ({ page }, 
 
 test('the owner sees requests, change requests and the review queue in Admin', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
-  const { errors } = await boot(page, { tweak: (w) => { withOwn(w, { admin: true }) }, hash: '#indstillinger/admin' }, false)
+  let sent: Row[] = []
+  const { errors } = await boot(page, { tweak: (w) => { sent = withOwn(w, { admin: true }) }, hash: '#indstillinger/admin' }, false)
   const requests = page.locator('section[aria-labelledby="admin-requests"]')
   await expect(requests.getByRole('heading', { name: 'Ingrediensønsker' })).toBeVisible()
   await requests.scrollIntoViewIfNeeded()
@@ -465,6 +483,50 @@ test('the owner sees requests, change requests and the review queue in Admin', a
   const queue = page.locator('section[aria-labelledby="admin-queue"]')
   await queue.scrollIntoViewIfNeeded()
   await expect(queue).toContainText('ny udgave')
+  await expect(queue).toContainText('1 valgt. Mærkes fra din computer.')
   await shot(page, '13-admin-queue', dark)
+  await queue.getByRole('checkbox', { name: 'Vælg Fiskefrikadeller' }).check()
+  await expect(queue).toContainText('2 valgt.')
+  await queue.getByRole('checkbox', { name: 'Vælg alle' }).check()
+  await expect(queue).toContainText('3 valgt.')
+  await queue.getByRole('checkbox', { name: 'Vælg alle' }).uncheck()
+  await expect(queue.getByText(/valgt\./)).toHaveCount(0)
+  await queue.getByRole('button', { name: 'Afvis Bedstes æblekage med en meget lang titel' }).click()
+  const decline = dialog(page)
+  await expect(decline.getByRole('button', { name: 'Afvis' })).toBeDisabled()
+  await decline.getByLabel('Grund til familien').fill('Mangler mængder på krydderierne')
+  await shot(page, '13b-admin-decline', dark)
+  await decline.getByRole('button', { name: 'Afvis' }).click()
+  await expect(queue.getByRole('row')).toHaveCount(3)
+  expect(sent).toEqual([
+    { pick: { p_ids: ['u-copy'], p_pick: true } },
+    { pick: { p_ids: ['u-q'], p_pick: true } },
+    { pick: { p_ids: ['u-review', 'u-q', 'u-copy'], p_pick: false } },
+    { decline: { p_id: 'u-q', p_reason: 'Mangler mængder på krydderierne' } },
+  ])
   expect(errors).toEqual([])
+})
+
+test('after review the family sees why a recipe was sent back, and sets the chips of a tagged one', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  let sent: Row[] = []
+  await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
+  const shelf = page.locator('.own-shelf')
+  await shelf.scrollIntoViewIfNeeded()
+  await expect(shelf.locator('.recipe-card', { hasText: 'Kartoffelsuppe' })).toContainText('Ikke godkendt')
+  await shelf.locator('.recipe-card', { hasText: 'Kartoffelsuppe' }).click()
+  let sheet = dialog(page)
+  await expect(sheet.getByText('Mangler mængder på krydderierne')).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Redigér', exact: true })).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Send til gennemgang' })).toBeVisible()
+  await shot(page, '17-sheet-declined', dark)
+  await page.keyboard.press('Escape')
+  await shelf.locator('.recipe-card', { hasText: 'Mormors frikadeller' }).click()
+  sheet = dialog(page)
+  const tags = sheet.getByRole('group', { name: 'Tags' })
+  await expect(tags.getByRole('button', { name: 'Børnevenlig' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(tags.getByRole('button', { name: 'Suppe' })).toHaveAttribute('aria-pressed', 'false')
+  await shot(page, '18-sheet-tagged-chips', dark)
+  await tags.getByRole('button', { name: 'Suppe' }).click()
+  await expect.poll(() => sent).toEqual([{ tag: { p_recipe: 'u-tagged', p_tag: 'suppe', p_value: true } }])
 })

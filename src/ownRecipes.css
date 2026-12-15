@@ -6,3 +6,6 @@
   display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill);
   background: var(--tonal); color: var(--on-tonal); font-size: var(--fs-meta); font-weight: 600;
 }
+.own-status.declined { background: var(--danger-soft); color: var(--danger); }
+.own-reason { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-meta); }
+.own-tags { display: flex; flex-wrap: wrap; gap: 6px; }

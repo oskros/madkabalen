@@ -51,7 +51,7 @@ export function AdminView({ data, onChanged }: { data: Data; onChanged: () => vo
       </section>
       {data.requests && <IngredientRequests rows={data.requests} onChanged={onChanged} />}
       {data.changes && <ChangeRequests rows={data.changes} onChanged={onChanged} />}
-      {data.queue && <ReviewQueue rows={data.queue} />}
+      {data.queue && <ReviewQueue rows={data.queue} onChanged={onChanged} />}
       <section className="settings-section" aria-labelledby="admin-users">
         <SectionHead id="admin-users" title="Brugere" count={data.users.length} />
         <StatSheet labelledBy="admin-users" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => localPart(u.email)} rowTitle={(u) => u.email} columns={USER_COLUMNS} />

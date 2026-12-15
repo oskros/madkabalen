@@ -31,6 +31,9 @@
 .admin-allowlist .admin-action { padding: 0; width: 44px; }
 .admin-requests .admin-action { padding: 0; width: 88px; }
 .admin-buttons { display: flex; }
+.admin-queue .admin-action { padding: 0; width: 44px; }
+.admin-queue .admin-pick { width: 32px; padding-inline: 6px 2px; }
+.admin-queue .admin-pick input { width: 18px; height: 18px; margin: 0; accent-color: var(--kale); vertical-align: middle; }
 .admin-requests .admin-done { color: var(--muted); }
 .admin-requests .admin-done .admin-name { font-weight: 400; }
 .admin-requests .admin-use > td { padding: 4px 8px 8px; white-space: normal; }

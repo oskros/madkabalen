@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Nyt
 - Opskriftskilder viser, hvor stor en del af forslagene hver kilde får.
 - Skriv jeres egne opskrifter under Opskrifter.
+- Egne opskrifter kommer på madplanen, når de er gennemgået. Sæt selv Suppe og Børnevenlig.
 
 ### Ændret
 - Opskrifter og Nyheder fylder hele skærmen på mobilen og lukker med et kryds øverst.
