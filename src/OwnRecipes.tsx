@@ -34,7 +34,7 @@ async function sendUnsent(householdId: string) {
   keepLocalForm(localStorage, householdId, null)
 }
 
-export function useOwnRecipes(householdId: string): OwnRecipe[] | null {
+export function useOwnRecipes(householdId: string, refreshed = 0): OwnRecipe[] | null {
   const [list, setList] = useState<OwnRecipe[] | null>(null)
   useEffect(() => {
     let live = true
@@ -45,7 +45,7 @@ export function useOwnRecipes(householdId: string): OwnRecipe[] | null {
       live = false
       window.removeEventListener(api.OWN_CHANGED_EVENT, load)
     }
-  }, [householdId])
+  }, [householdId, refreshed])
   return list
 }
 

@@ -27,6 +27,10 @@ import { Toast, useTimedValue } from './Toast'
 import type { OwnRecipe } from './ownRecipe'
 import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
 import { useIngredientNames } from './ingredientNames'
+import { browsedNow, keepBrowsed } from './browseCache'
+import { loadShelves } from './shelfPicks'
+import { usePullToRefresh } from './usePull'
+import { PullIndicator } from './PullIndicator'
 
 const MEAL_TYPES = [{ value: '', label: 'Alle' }, ...Object.entries(MEAL_LABEL).map(([value, label]) => ({ value, label }))]
 const DIET_OPTIONS = [{ value: '', label: 'Alle' }, ...Object.entries(DIET_LABEL).map(([value, label]) => ({ value, label }))]
@@ -140,7 +144,8 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
   const [error, setError] = useState<string | null>(null)
   const [open, setOpen] = useState<Recipe | null>(null)
   const [tries, setTries] = useState<{ query: string; words: string[] } | null>(null)
-  const own = useOwnRecipes(household.id)
+  const [refreshed, setRefreshed] = useState(0)
+  const own = useOwnRecipes(household.id, refreshed)
   const [ownOpen, setOwnOpen] = useState<string | null>(openRecipe ?? null)
   useEffect(() => {
     if (openRecipe) {
@@ -194,6 +199,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
   }
   const latest = useRef(0)
   const query = useDebounced(text.trim())
+  const shelfFits = text.trim() ? null : shelfFilter(applied, defaultType, Boolean(pick))
   usePrefetchImages(results?.map((r) => r.id) ?? [])
 
   useEffect(() => {
@@ -206,21 +212,40 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
 
   const q: BrowseQuery = toQuery(applied, query, diet && byDiet)
   const key = JSON.stringify(q)
+  const firstKey = useRef(key)
+  const persist = !pick && key === firstKey.current
+
+  const fetchPage = (id: number) => api.browse(JSON.parse(key), 0, PAGE).then((r) => {
+    if (id !== latest.current) return
+    keepBrowsed(household.id, key, r, persist)
+    setResults(r.recipes)
+    setTotal(r.total)
+    setError(null)
+  })
 
   useEffect(() => {
     const id = ++latest.current
+    const cached = browsedNow(household.id, key)
     setError(null)
-    setSearching(true)
-    api
-      .browse(JSON.parse(key), 0, PAGE)
-      .then((r) => {
-        if (id !== latest.current) return
-        setResults(r.recipes)
-        setTotal(r.total)
-      })
-      .catch((e) => id === latest.current && setError(userMessage(e)))
+    if (cached) {
+      setResults(cached.recipes)
+      setTotal(cached.total)
+    }
+    setSearching(!cached)
+    fetchPage(id)
+      .catch((e) => id === latest.current && !cached && setError(userMessage(e)))
       .finally(() => id === latest.current && setSearching(false))
   }, [key])
+
+  const [pullFailed, showPullFailed, clearPullFailed] = useTimedValue<true>(UNDO_MS)
+  const refresh = async () => {
+    clearPullFailed()
+    const shelves = shelfFits ? loadShelves(household, true) : null
+    setRefreshed((n) => n + 1)
+    const done = await Promise.allSettled([shelves, fetchPage(latest.current)])
+    if (done.some((d) => d.status === 'rejected')) showPullFailed(true)
+  }
+  const pull = usePullToRefresh(!pick && !column && !open && !ownShown && !editing && !draft, refresh)
 
   const draftKey = draft && JSON.stringify(toQuery(draft, query, diet && draftDiet))
   useEffect(() => {
@@ -371,8 +396,6 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
     </Sheet>
   )
 
-  const shelfFits = text.trim() ? null : shelfFilter(applied, defaultType, Boolean(pick))
-
   return (
     <div className={pick ? 'picker' : undefined}>
       <PageHeader
@@ -382,6 +405,8 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
         sub={pick?.note || undefined}
         trail={pick && <button className="icon-btn pick-close" aria-label="Luk" onClick={pick.onClose}><Close /></button>}
       />
+
+      <PullIndicator pull={pull} />
 
       <div className={`explore-body${column ? ' with-col' : ''}`}>
         {column && (
@@ -417,7 +442,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
 
           {sheet}
 
-          {shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} fits={shelfFits}
+          {shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} fits={shelfFits} refreshed={refreshed}
             after={!pick && ownList && <OwnShelf recipes={ownList} onOpen={openOwn} onNew={() => setEditing('new')} />} />}
 
           {error && <p className="error">{error}</p>}
@@ -483,6 +508,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
           }} />
       )}
       {undo && <Toast text={undo.text} onAction={restore} />}
+      {!undo && pullFailed && <Toast text="Kunne ikke opdatere" action="Prøv igen" onAction={refresh} />}
     </div>
   )
 }

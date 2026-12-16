@@ -17,9 +17,9 @@ import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
 import { KindIcon, ListSheet, MergeSheet, RowSheet } from './ListSheets'
-import { pullReady, PULL_THRESHOLD } from './pull'
 import { syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
+import { PullIndicator } from './PullIndicator'
 import { capitalise, count } from './text'
 import { useOverviewBack } from './useOverviewBack'
 import { HaveReview, type FreezerChoice } from './HaveReview'
@@ -210,18 +210,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           sub={statusSub}
         />
       )}
-      {pull.phase !== 'idle' && (
-        <div
-          className={`pull-ind${pull.phase === 'refreshing' ? ' busy' : ` pulling${pullReady(pull.offset) ? ' ready' : ''}`}`}
-          style={{ transform: `translate(-50%, ${pull.phase === 'refreshing' ? PULL_THRESHOLD : pull.offset}px)` }}
-          aria-hidden
-        >
-          <svg viewBox="0 0 24 24" style={pull.phase === 'pulling' ? { transform: `rotate(${pull.offset * 3}deg)` } : undefined}>
-            <path d="M20 12a8 8 0 1 1-2.34-5.66" />
-            <path d="M20 4v4.5h-4.5" />
-          </svg>
-        </div>
-      )}
+      <PullIndicator pull={pull} />
 
       {error && <p className="error">{error}</p>}
       {view.kind === 'loading' && <p className="hint">Henter lister…</p>}

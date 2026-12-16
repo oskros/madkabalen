@@ -9,6 +9,7 @@ import { totalMinutes } from './recipeText'
 import { capitalise } from './text'
 import { ingredientName } from './ingredientNames'
 import type { Recipe } from './types'
+import { readJson } from './listSync'
 
 export type Shelf = { key: 'quick' | 'season' | 'favourites'; title: string; note?: string; recipes: Recipe[] }
 
@@ -74,14 +75,34 @@ async function fetchShelves(): Promise<Shelf[]> {
   return buildShelves(withPrep(candidates), withPrep(favourites), withPrep(quick), listedUnder(season?.items ?? []))
 }
 
-let cache: { key: string; shelves: Promise<Shelf[]> } | null = null
+type Entry = { key: string; shelves: Promise<Shelf[]>; value?: Shelf[] }
+type Stored = { key: string; shelves: Shelf[] }
 
-export function loadShelves(h: Household): Promise<Shelf[]> {
-  const key = JSON.stringify([h.id, h.avoid_groups, h.avoid, h.allergies, h.source_weights, today(), favouritesVersion()])
-  if (cache?.key !== key) {
-    const entry = {
+let cache: Entry | null = null
+
+export const shelvesStoreKey = (householdId: string) => `madplan-shelves:${householdId}`
+
+const settingsKey = (h: Household) => JSON.stringify([h.id, h.avoid_groups, h.avoid, h.allergies, h.source_weights])
+const shelvesKey = (h: Household) => JSON.stringify([settingsKey(h), today(), favouritesVersion()])
+
+function store(householdId: string, value: Stored) {
+  try {
+    localStorage.setItem(shelvesStoreKey(householdId), JSON.stringify(value))
+  } catch {
+    return
+  }
+}
+
+export function loadShelves(h: Household, fresh = false): Promise<Shelf[]> {
+  const key = shelvesKey(h)
+  if (fresh || cache?.key !== key) {
+    const entry: Entry = {
       key,
-      shelves: fetchShelves().catch((e) => {
+      shelves: fetchShelves().then((shelves) => {
+        entry.value = shelves
+        store(h.id, { key: settingsKey(h), shelves })
+        return shelves
+      }, (e) => {
         if (cache === entry) cache = null
         throw e
       }),
@@ -89,4 +110,11 @@ export function loadShelves(h: Household): Promise<Shelf[]> {
     cache = entry
   }
   return cache.shelves
+}
+
+/** The shelves to show before any fetch: this session's, or the last ones stored under the household's current settings. */
+export function shelvesNow(h: Household): Shelf[] | null {
+  if (cache?.key === shelvesKey(h) && cache.value) return cache.value
+  const stored = readJson<Partial<Stored> | null>(localStorage, shelvesStoreKey(h.id), null)
+  return stored?.key === settingsKey(h) && Array.isArray(stored.shelves) ? stored.shelves : null
 }
