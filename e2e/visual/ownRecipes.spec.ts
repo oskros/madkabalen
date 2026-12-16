@@ -336,6 +336,36 @@ test('Annuller on a draft puts it back as it was; back keeps what was typed', as
   await expect(dialog(page)).toBeHidden()
 })
 
+test('Gem on a draft opens the ready recipe, not the form again from the list it had before saving', async ({ page }) => {
+  let saved = false
+  let release = () => {}
+  const held = new Promise<void>((r) => { release = r })
+  await boot(page, { tweak: (w) => {
+    withOwn(w)
+    w.rpc.own_recipes = () => structuredClone(OWN).map((r) => (saved && r.id === 'u-copy' ? { ...r, own_status: 'ready' } : r))
+    const save = w.rpc.save_recipe as (args: Row) => Row
+    w.rpc.save_recipe = (args: Row) => {
+      saved = true
+      return save(args)
+    }
+  }, hash: '#opskrifter' }, false)
+  await page.route('**/rest/v1/rpc/own_recipes', async (route) => {
+    if (saved) await held
+    await route.fallback()
+  })
+  await page.locator('.own-shelf .recipe-card', { hasText: 'Fiskefrikadeller' }).click()
+  const form = page.getByRole('dialog', { name: 'Redigér opskrift' })
+  await expect(form).toBeVisible()
+  await form.getByRole('button', { name: 'Gem' }).click()
+  await expect.poll(() => saved).toBe(true)
+  await page.waitForTimeout(REVEAL_MS)
+  await expect(page.getByRole('dialog', { name: 'Redigér opskrift' })).toHaveCount(0)
+  release()
+  const sheet = dialog(page)
+  await expect(sheet.getByRole('button', { name: 'Send til gennemgang' })).toBeVisible()
+  await expect(page.getByRole('dialog', { name: 'Redigér opskrift' })).toHaveCount(0)
+})
+
 test('the form fills the screen, keeps step widths and shows the ingredient results above the keyboard', async ({ page }, info) => {
   test.skip(!info.project.use.hasTouch, 'the keyboard fit runs on touch screens')
   const dark = info.project.use.colorScheme === 'dark'
