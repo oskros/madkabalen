@@ -2,12 +2,17 @@ import { useEffect, useState } from 'react'
 import * as api from './api'
 
 let version = 0
+const lastSet = new Map<string, boolean>()
 
 /** Changes whenever this device sets or clears a heart, so caches holding favourites refill. */
 export const favouritesVersion = () => version
 
+/** Whether this device last set or cleared the heart on a recipe, or undefined if it never touched it. */
+export const heartSetHere = (recipeId: string) => lastSet.get(recipeId)
+
 export async function setFavourite(recipeId: string, on: boolean) {
   await api.setFavourite(recipeId, on)
+  lastSet.set(recipeId, on)
   version++
 }
 

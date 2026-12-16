@@ -1,0 +1,8 @@
+.fav-section { margin-top: 18px; }
+.fav-section + .shelves { margin-top: 28px; }
+.fav-head { display: flex; align-items: baseline; gap: 4px 10px; min-height: 34px; }
+.fav-section .recipe-grid { margin-top: 6px; }
+.fav-empty-title { margin: 2px 0 0; font-weight: 600; }
+.fav-empty-hint { margin-top: 2px; }
+.fav-heart { display: inline-flex; align-items: baseline; gap: 3px; color: var(--ink); font-weight: 600; white-space: nowrap; }
+.fav-heart svg { width: 1.1em; height: 1.1em; align-self: center; }

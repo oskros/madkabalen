@@ -51,8 +51,8 @@ function ShelfRow({ shelf, onOpen, onAll, onIngredient }: { shelf: Shelf; onOpen
   )
 }
 
-/** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. */
-export function Shelves({ household, onOpen, onAll, onIngredient, later = false, fits, library = false, empty, refreshed = 0 }: {
+/** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. `favourites`: Forslag lists every favourite above the shelves, so it leaves that shelf out. */
+export function Shelves({ household, onOpen, onAll, onIngredient, later = false, fits, library = false, empty, refreshed = 0, favourites = true }: {
   household: Household
   onOpen: (r: Recipe) => void
   onAll?: (key: Shelf['key']) => void
@@ -62,6 +62,7 @@ export function Shelves({ household, onOpen, onAll, onIngredient, later = false,
   library?: boolean
   empty?: ReactNode
   refreshed?: number
+  favourites?: boolean
 }) {
   const [loaded, setLoaded] = useState<Shelf[] | null>(() => shelvesNow(household))
   useEffect(() => {
@@ -71,7 +72,8 @@ export function Shelves({ household, onOpen, onAll, onIngredient, later = false,
       live = false
     }
   }, [household, refreshed])
-  const shelves = loaded && fits ? loaded.map((s) => ({ ...s, recipes: s.recipes.filter(fits) })).filter((s) => s.recipes.length > 0) : loaded
+  const kept = loaded && !favourites ? loaded.filter((s) => s.key !== 'favourites') : loaded
+  const shelves = kept && fits ? kept.map((s) => ({ ...s, recipes: s.recipes.filter(fits) })).filter((s) => s.recipes.length > 0) : kept
 
   if (!shelves) {
     return (

@@ -539,6 +539,11 @@ export async function favouriteMains(): Promise<string[]> {
   return favouriteIds(await hearts())
 }
 
+/** Every recipe the household hearted, of any meal type, the newest first. */
+export async function favouriteAll(): Promise<string[]> {
+  return favouriteIds(await hearts(), null)
+}
+
 export async function setHiddenForHousehold(recipeId: string, hidden: boolean) {
   if (hidden) check(await supabase.from('household_hidden_recipes').upsert({ recipe_id: recipeId }, { onConflict: 'household_id,recipe_id', ignoreDuplicates: true }))
   else check(await supabase.from('household_hidden_recipes').delete().eq('recipe_id', recipeId))

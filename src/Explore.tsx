@@ -13,6 +13,7 @@ import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
 import { Chip, Segmented } from './Controls'
 import { Shelves } from './Shelves'
+import { FavouriteList } from './FavouriteList'
 import type { Shelf } from './shelfPicks'
 import type { Protein, Recipe } from './types'
 import { capitalise } from './text'
@@ -517,8 +518,11 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
         <div id={`${TABS_ID}-panel`} className="recipes-panel" role="tabpanel" aria-labelledby={`${TABS_ID}-${tab}`}>
           {tab === 'alle' && libraryView}
           {tab === 'forslag' && (
-            <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} refreshed={refreshed}
-              empty={<p className="hint">Ingen forslag.</p>} />
+            <>
+              <FavouriteList householdId={household.id} openId={open?.id ?? null} onOpen={setOpen} refreshed={refreshed} />
+              <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} refreshed={refreshed} favourites={false}
+                empty={<p className="hint">Ingen forslag.</p>} />
+            </>
           )}
           {tab === 'egne' && <OwnList recipes={ownList} onOpen={openOwn} onNew={() => setEditing('new')} />}
         </div>
