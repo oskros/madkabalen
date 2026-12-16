@@ -9,7 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - **Billeder på egne opskrifter:** Giv jeres egne opskrifter et billede af retten.
 
 ### Nyt
-- Se hvad en ingrediens kan erstattes med, i opskriften og under Ret vare på listen.
+- Se hvad en ingrediens kan erstattes med, i opskriften og under Ret vare på listen. Byt, og mængden regnes om, fx gær til tørgær.
 - Skift måned i sæsonlisten med pilene ved titlen.
 - Træk ned på Opskrifter for at hente nye forslag.
 - Giv jeres egne opskrifter et billede, kun til familien.
@@ -17,6 +17,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Del egne opskrifter i afsnit, fx Dej og Fyld.
 
 ### Ændret
+- Mizuna hedder mizunasalat.
 - Favorit, Redigér og ⋮ står på én linje i opskriften, og status står ved titlen.
 - Ny madplan starter efter dage, I har sprunget over.
 - Knappen Sæsonvarer på Forslag åbner sæsonlisten, én gruppe ad gangen på mobilen.

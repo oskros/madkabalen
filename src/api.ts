@@ -393,7 +393,11 @@ export async function recipeDetail(id: string): Promise<RecipeDetail> {
 }
 
 /** A substitute the household may use instead of an ingredient; the household's allergies and diet are already applied. */
-export type Substitute = { ingredient: string; substitute: string; name: string; list_name: string; note: string | null }
+/** `ratio`: how much of the substitute replaces one of the ingredient in `from_units`, given in `to_unit` when set; null swaps 1:1. */
+export type Substitute = {
+  ingredient: string; substitute: string; name: string; list_name: string; note: string | null
+  ratio: number | null; from_units: string[] | null; to_unit: string | null
+}
 export type LineSubstitute = { idx: number; ingredient: string; substitute: string; name: string; note: string | null }
 
 export async function recipeSubstitutes(id: string): Promise<LineSubstitute[]> {
