@@ -1,4 +1,7 @@
-export type Release = { version: string; date: string; summary: string; sections: { title: string; items: string[] }[] }
+export type Release = { version: string; date: string; summary: string; highlights: string[]; sections: { title: string; items: string[] }[] }
+
+/** Picked by hand at release time, written for families rather than listing every change. */
+export const HIGHLIGHTS = 'Højdepunkter'
 
 const HEADING = /^(\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/
 
@@ -8,7 +11,7 @@ export function parseChangelog(md: string): Release[] {
     const [head, ...rest] = block.split('\n')
     const m = HEADING.exec(head.trim())
     if (!m) continue
-    const release: Release = { version: m[1], date: m[2], summary: '', sections: [] }
+    const release: Release = { version: m[1], date: m[2], summary: '', highlights: [], sections: [] }
     const summary: string[] = []
     for (const raw of rest) {
       const line = raw.trim()
@@ -18,10 +21,14 @@ export function parseChangelog(md: string): Release[] {
       else if (!release.sections.length) summary.push(line)
     }
     release.summary = summary.join(' ')
+    release.highlights = release.sections.find((s) => s.title === HIGHLIGHTS)?.items ?? []
+    release.sections = release.sections.filter((s) => s.title !== HIGHLIGHTS)
     out.push(release)
   }
   return out
 }
+
+export const changeCount = (r: Release) => r.sections.reduce((n, s) => n + s.items.length, 0)
 
 export function compareVersions(a: string, b: string): number {
   const pa = a.split('.').map(Number)

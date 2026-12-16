@@ -1,8 +1,9 @@
 import { useId, useState } from 'react'
 import changelog from '../CHANGELOG.md?raw'
-import { boldParts, newsNotice, parseChangelog, type Release } from './changelog'
+import { boldParts, changeCount, newsNotice, parseChangelog, type Release } from './changelog'
 import { Sheet } from './Sheet'
 import { Collapse } from './Collapse'
+import { Down } from './icons'
 import './news.css'
 
 export const releases = parseChangelog(changelog)
@@ -33,17 +34,36 @@ function Rich({ text }: { text: string }) {
 const dateText = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' })
 
 function ReleaseBody({ r }: { r: Release }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const n = changeCount(r)
   return (
     <>
       <p className="news-summary"><Rich text={r.summary} /></p>
-      {r.sections.map((s) => (
-        <section key={s.title} className="news-section" data-kind={s.title.toLowerCase()}>
-          <h4>{s.title}</h4>
-          <ul>
-            {s.items.map((item, i) => <li key={i}><Rich text={item} /></li>)}
-          </ul>
-        </section>
-      ))}
+      {r.highlights.length > 0 && (
+        <ul className="news-highlights">
+          {r.highlights.map((h, i) => <li key={i}><Rich text={h} /></li>)}
+        </ul>
+      )}
+      {n > 0 && (
+        <>
+          <button type="button" className="link-btn with-icon news-more" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+            {n === 1 ? 'Se 1 ændring' : `Se alle ${n} ændringer`}<Down />
+          </button>
+          <Collapse id={id} open={open}>
+            <div className="news-all">
+              {r.sections.map((s) => (
+                <section key={s.title} className="news-section" data-kind={s.title.toLowerCase()}>
+                  <h4>{s.title}</h4>
+                  <ul>
+                    {s.items.map((item, i) => <li key={i}><Rich text={item} /></li>)}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </Collapse>
+        </>
+      )}
     </>
   )
 }

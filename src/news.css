@@ -1,5 +1,12 @@
 .news-meta { margin: 0 0 6px; color: var(--muted); font-size: var(--fs-meta); }
-.news-summary { margin: 0 0 18px; font-size: var(--fs-head); font-weight: var(--fw-head); line-height: 1.4; max-width: 38em; text-wrap: pretty; }
+.news-summary { margin: 0 0 14px; font-size: var(--fs-head); font-weight: var(--fw-head); line-height: 1.4; max-width: 38em; text-wrap: pretty; }
+.news-highlights { margin: 0 0 6px; padding-left: 1.1em; display: grid; gap: 10px; line-height: 1.55; max-width: 38em; }
+.news-highlights li { text-wrap: pretty; }
+.news-highlights li::marker { color: var(--kale); }
+.news-more svg { transition: rotate 150ms ease; }
+.news-more[aria-expanded='true'] svg { rotate: 180deg; }
+@media (prefers-reduced-motion: reduce) { .news-more svg { transition: none; } }
+.news-all { padding-top: 8px; }
 .news-section {
   --kind: var(--muted);
   margin: 0 0 16px; padding: 14px 18px 16px; border-radius: var(--radius-m); background: var(--raised);
