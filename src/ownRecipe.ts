@@ -17,6 +17,9 @@ export const OWN_LIMITS = {
   REQUEST_NAME: 60,
   OPEN_REQUESTS: 20,
   REVIEW_REASON: 120,
+  OWN_SECTION: 60,
+  OWN_WRITTEN: 120,
+  IMPORTS_DAY: 20,
 } as const
 
 export const TIME_STEP = 5
@@ -69,6 +72,10 @@ export type OwnLine = {
   request?: string
   request_status?: RequestStatus
   request_name?: string
+  /** The section heading the line sits under, e.g. DEJ. */
+  group?: string
+  /** A line read from a page that names no catalogue ingredient yet, as written. */
+  written?: string
 }
 
 export type OwnRecipe = {
@@ -83,6 +90,8 @@ export type OwnRecipe = {
   pre_prep_note: string | null
   ingredients: OwnLine[]
   instructions: string[]
+  /** The section heading of each step, beside instructions; null when the recipe has no sections. */
+  step_groups?: (string | null)[] | null
   updated_at: string
   change_request: 'edit' | 'delete' | null
   main_protein: Recipe['main_protein']
@@ -101,25 +110,35 @@ export const OWN_TAGS: { tag: OwnTag; label: string }[] = [
 ]
 
 export type FormRequest = { id: string; name: string; status: RequestStatus }
-export type FormLine = { key: string; amount: string; unit: string; ingredient: string | null; note: string; request: FormRequest | null }
+export type FormLine = {
+  key: string; amount: string; unit: string; ingredient: string | null; note: string; request: FormRequest | null
+  /** The section the line belongs to; '' is a section whose name is still being typed. */
+  group: string | null
+  written: string | null
+}
+export type FormStep = { key: string; text: string; group: string | null }
 
 export type RecipeForm = {
   id: string | null
   name: string
-  servings: number
+  /** Null until the family says, for a recipe read from a page that does not say. */
+  servings: number | null
   mealType: MealType | null
   active: number
   passive: number
   prep: number
   prepNote: string
   lines: FormLine[]
-  steps: string[]
+  steps: FormStep[]
 }
 
 let lineSeq = 0
 const lineKey = () => `l${++lineSeq}`
+let stepSeq = 0
+const stepKey = () => `s${++stepSeq}`
 
-export const blankLine = (): FormLine => ({ key: lineKey(), amount: '', unit: '', ingredient: null, note: '', request: null })
+export const blankLine = (group: string | null = null): FormLine => ({ key: lineKey(), amount: '', unit: '', ingredient: null, note: '', request: null, group, written: null })
+export const newStep = (text = '', group: string | null = null): FormStep => ({ key: stepKey(), text, group })
 
 export const NEW_SERVINGS = 4
 
@@ -133,7 +152,7 @@ export function toForm(r: OwnRecipe): RecipeForm {
   return {
     id: r.id,
     name: r.name,
-    servings: Number(r.servings?.match(/\d+/)?.[0] ?? 4) || 4,
+    servings: r.servings === null ? null : Number(r.servings.match(/\d+/)?.[0] ?? NEW_SERVINGS) || NEW_SERVINGS,
     mealType: MEAL_TYPES.some((m) => m.value === r.meal_type) ? (r.meal_type as MealType) : null,
     active: r.active_minutes ?? 0,
     passive: r.passive_minutes ?? 0,
@@ -146,8 +165,10 @@ export function toForm(r: OwnRecipe): RecipeForm {
       ingredient: l.ingredient ?? null,
       note: l.note ?? '',
       request: l.request ? { id: l.request, name: l.request_name ?? l.item, status: l.request_status ?? 'open' } : null,
+      group: l.group ?? null,
+      written: l.ingredient || l.request ? null : l.written ?? null,
     })),
-    steps: [...r.instructions],
+    steps: r.instructions.map((text, n) => newStep(text, r.step_groups?.length === r.instructions.length ? r.step_groups[n] ?? null : null)),
   }
 }
 
@@ -159,7 +180,7 @@ export function parseAmount(text: string): number | null {
   return n !== null && n > 0 && n <= AMOUNT_MAX ? Math.round(n * 1000) / 1000 : null
 }
 
-const isBlank = (l: FormLine) => !l.amount.trim() && !l.ingredient && !l.request && !l.note.trim()
+const isBlank = (l: FormLine) => !l.amount.trim() && !l.ingredient && !l.request && !l.note.trim() && !l.written
 
 export type LineState = 'ok' | 'pending' | 'declined' | 'missing'
 
@@ -172,14 +193,17 @@ export function lineState(l: FormLine): LineState {
 }
 
 export const usedLines = (f: RecipeForm) => f.lines.filter((l) => !isBlank(l))
-export const usedSteps = (f: RecipeForm) => f.steps.map((s) => s.trim()).filter(Boolean)
+const usedStepRows = (f: RecipeForm) => f.steps.filter((s) => s.text.trim())
+export const usedSteps = (f: RecipeForm) => usedStepRows(f).map((s) => s.text.trim())
+const groupName = (g: string | null) => g?.trim().replace(/\s+/g, ' ') || null
 
-export type Problems = { name: boolean; type: boolean; lines: Set<string>; noLines: boolean; steps: boolean }
+export type Problems = { name: boolean; servings: boolean; type: boolean; lines: Set<string>; noLines: boolean; steps: boolean }
 
 export function problems(f: RecipeForm): Problems {
   const lines = usedLines(f)
   return {
     name: !f.name.trim(),
+    servings: f.servings === null,
     type: !f.mealType,
     lines: new Set(lines.filter((l) => lineState(l) !== 'ok').map((l) => l.key)),
     noLines: lines.length === 0,
@@ -187,7 +211,7 @@ export function problems(f: RecipeForm): Problems {
   }
 }
 
-export const isComplete = (p: Problems) => !p.name && !p.type && p.lines.size === 0 && !p.noLines && !p.steps
+export const isComplete = (p: Problems) => !p.name && !p.servings && !p.type && p.lines.size === 0 && !p.noLines && !p.steps
 
 export function toPayload(f: RecipeForm, ready: boolean) {
   return {
@@ -204,12 +228,21 @@ export function toPayload(f: RecipeForm, ready: boolean) {
       const out: Record<string, unknown> = { quantity: toTaste ? null : parseAmount(l.amount), unit: l.unit || null }
       if (l.ingredient) out.ingredient = l.ingredient
       else if (l.request) out.request = l.request.id
+      else if (l.written) out.written = l.written
       if (l.note.trim()) out.note = l.note.trim()
+      const group = groupName(l.group)
+      if (group) out.group = group
       return out
     }),
     steps: usedSteps(f),
+    ...(stepGroups(f) ? { step_groups: stepGroups(f) } : {}),
     ready,
   }
+}
+
+function stepGroups(f: RecipeForm): (string | null)[] | null {
+  const groups = usedStepRows(f).map((s) => groupName(s.group))
+  return groups.some(Boolean) ? groups : null
 }
 
 /** Whether two forms would save the same recipe. */
@@ -232,7 +265,12 @@ export const formKey = (householdId: string) => `madplan-recipe-form:${household
 
 export function readLocalForm(storage: Pick<Storage, 'getItem'>, householdId: string): RecipeForm | null {
   const f = readJson<RecipeForm | null>(storage, formKey(householdId), null)
-  return f && typeof f === 'object' && Array.isArray(f.lines) && Array.isArray(f.steps) ? f : null
+  if (!f || typeof f !== 'object' || !Array.isArray(f.lines) || !Array.isArray(f.steps)) return null
+  return {
+    ...f,
+    lines: f.lines.map((l) => ({ ...l, group: l.group ?? null, written: l.written ?? null })),
+    steps: f.steps.map((s: FormStep | string) => (typeof s === 'string' ? newStep(s) : { ...s, group: s.group ?? null })),
+  }
 }
 
 export function keepLocalForm(storage: Pick<Storage, 'setItem' | 'removeItem'>, householdId: string, f: RecipeForm | null) {
@@ -251,6 +289,9 @@ const OWN_ERRORS: Record<string, string> = {
   'too many ingredient name': 'Navnet er for langt.',
   'too many ingredient lines': `Højst ${OWN_LIMITS.OWN_LINES} ingredienser.`,
   'too many ingredient line': 'En note er for lang.',
+  'too many section': 'Et afsnitsnavn er for langt.',
+  'too many written': 'En ingredienslinje er for lang.',
+  'invalid step groups': 'Noget i opskriften er ugyldigt.',
   'too many steps': `Højst ${OWN_LIMITS.OWN_STEPS} trin.`,
   'too many step': 'Et trin er for langt.',
   'too many pre-prep note': 'Forberedelsen er for lang.',

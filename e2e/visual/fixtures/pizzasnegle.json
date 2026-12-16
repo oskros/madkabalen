@@ -1,0 +1,406 @@
+{
+ "source": "import-pilot results/claude-opus-5-5/14.json, converted; dish_photos hand-placed on page 13",
+ "reading": {
+  "name": "Pizzasnegle",
+  "name_confidence": "high",
+  "name_doubts": [],
+  "servings": null,
+  "meal_type": "main",
+  "times": {
+   "active_minutes": null,
+   "passive_minutes": 50,
+   "pre_prep": "none"
+  },
+  "ingredients": [
+   {
+    "group": "DEJ",
+    "quantity": "50",
+    "unit": "g",
+    "item": "gær",
+    "name": "gær",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "3",
+    "unit": "dl",
+    "item": "lunkent vand",
+    "name": "lunkent vand",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "1",
+    "unit": "tsk",
+    "item": "groft salt",
+    "name": "groft salt",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "2",
+    "unit": "spsk",
+    "item": "olie",
+    "name": "olie",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "500",
+    "unit": "g",
+    "item": "pizzamel",
+    "name": "pizzamel",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "1",
+    "unit": "ds.",
+    "item": "tomatpuré (ca. 140g)",
+    "name": "tomatpuré (ca. 140g)",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "1/4",
+    "unit": "tsk",
+    "item": "groft salt",
+    "name": "groft salt",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "",
+    "unit": "",
+    "item": "friskkværnet peber",
+    "name": "friskkværnet peber",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "150",
+    "unit": "g",
+    "item": "skinke i strimler",
+    "name": "skinke i strimler",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "100",
+    "unit": "g",
+    "item": "pepperoni i skiver",
+    "name": "pepperoni i skiver",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "2",
+    "unit": "",
+    "item": "røde peberfrugter",
+    "name": "røde peberfrugter",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "1",
+    "unit": "",
+    "item": "løg",
+    "name": "løg",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "150",
+    "unit": "g",
+    "item": "pizzaost",
+    "name": "pizzaost",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "",
+    "unit": "",
+    "item": "oregano",
+    "name": "oregano",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   }
+  ],
+  "steps": [
+   {
+    "group": "DEJ",
+    "text": "Smuldr gær i en stor skål, og hæld det lunkne vand i.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Rør til alt gæren er opløst.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Tilsæt salt og olie, og rør igen.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Hæld langsomt 3/4 af melet i, under omrøring.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Ælt nu dejen mens den sidste 1/4 af melet tilføjes.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Dejen er æltet færdig når den ikke sætter sig fast på fingrene længere.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Stil til at hæve mens fyldet laves.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "text": "Hak løget meget fint og bland tomatpuré, løg og salt & peber i en skål",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "text": "Hak derneæst pepperoni og peberfrugt meget fint, og bland det i en skål med skinke og halvdelen af osten.",
+    "confidence": "medium",
+    "doubts": [
+     {
+      "word": "derneæst",
+      "alternative": "dernæst"
+     }
+    ]
+   },
+   {
+    "group": "",
+    "text": "Når dejen er færdig med at hæve (ca. 30 min) hældes lidt mel på bordet, og dejen rulles ud i et rektangel med en kagerulle.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Påfør tomatblandingen i et jævnt lag og derefter resten af fyldet.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Rul nu dejen på den lange led til en pølse og twist pølsen en gang rundt om sig selv.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Skær pølsen ud i stykker på ca. 2cm, som placeres på en bageplade.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Hæld resten af osten ud over de ubagte snegle",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Bag i 20 min ved 200°C.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Efter bagning drysses lidt oregano ud over sneglene",
+    "confidence": "high",
+    "doubts": []
+   }
+  ],
+  "other_text": [],
+  "dish_photos": [
+   {
+    "x": 132,
+    "y": 50,
+    "width": 868,
+    "height": 668,
+    "shows": "cooking"
+   },
+   {
+    "x": 140,
+    "y": 752,
+    "width": 868,
+    "height": 676,
+    "shows": "finished_dish"
+   }
+  ],
+  "dish_photo_pick": 1
+ },
+ "lookups": [
+  [
+   "gær",
+   "50 g gær"
+  ],
+  [
+   "lunkent vand",
+   "3 dl lunkent vand"
+  ],
+  [
+   "groft salt",
+   "1 tsk groft salt"
+  ],
+  [
+   "olie",
+   "2 spsk olie"
+  ],
+  [
+   "pizzamel",
+   "500 g pizzamel"
+  ],
+  [
+   "tomatpuré (ca. 140g)",
+   "1 ds. tomatpuré (ca. 140g)"
+  ],
+  [
+   "groft salt",
+   "1/4 tsk groft salt"
+  ],
+  [
+   "friskkværnet peber"
+  ],
+  [
+   "skinke i strimler",
+   "150 g skinke i strimler"
+  ],
+  [
+   "pepperoni i skiver",
+   "100 g pepperoni i skiver"
+  ],
+  [
+   "røde peberfrugter",
+   "2 røde peberfrugter"
+  ],
+  [
+   "løg",
+   "1 løg"
+  ],
+  [
+   "pizzaost",
+   "150 g pizzaost"
+  ],
+  [
+   "oregano"
+  ]
+ ],
+ "matches": [
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "gær"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "vand"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "groft salt"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "olie"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "pizzamel"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": null
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "groft salt"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "peber"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "skinke"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": null
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "rød peberfrugt"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "løg"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "pizzaost"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "oregano"
+  }
+ ]
+}

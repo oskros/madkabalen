@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { DbError, isTimeout } from './errors'
+import { DbError, isTimeout, userMessage } from './errors'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
 import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner } from './types'
@@ -10,6 +10,7 @@ import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, SOURCES_KEY, type RecipeSource } from './sourceCache'
 import type { OwnRecipe, OwnTag } from './ownRecipe'
+import type { Match, Reading } from './fromPhoto'
 import type { ReviewRow } from './reviewRules'
 import { sauceKit, type SauceKit } from '../supabase/functions/_shared/sauces'
 import { addDays, dayNo, today } from './dates'
@@ -904,3 +905,27 @@ async function tagOwnRecipes<T>(mode: 'quote' | 'run', ids: string[]): Promise<T
 
 export const tagQuote = (ids: string[]) => tagOwnRecipes<TagQuote>('quote', ids)
 export const tagRun = (ids: string[]) => tagOwnRecipes<{ outcomes: TagOutcome[]; usd: number }>('run', ids)
+
+export type PhotoShot = { data: string; type: 'image/jpeg'; width: number; height: number }
+const READ_FAILED = 'Det gik galt. Prøv igen.'
+
+/** Claude reads the recipe page, and finds the photos on the facing page when it is given. */
+export async function readRecipePhoto(page: PhotoShot, dish: PhotoShot | null): Promise<Reading> {
+  let res: Response
+  try {
+    res = await fetch(`${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/recipe-from-photo`, {
+      method: 'POST',
+      headers: { ...(await functionHeaders()), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ page, dish }),
+    })
+  } catch (e) {
+    throw new Error(userMessage(e))
+  }
+  const body = await res.json().catch(() => null)
+  if (!res.ok || !body?.reading) throw new Error(body?.error ?? READ_FAILED)
+  return body.reading as Reading
+}
+
+export async function importMatch(lookups: string[][]): Promise<Match[]> {
+  return check(await supabase.rpc('import_match', { p_lines: lookups })) as Match[]
+}

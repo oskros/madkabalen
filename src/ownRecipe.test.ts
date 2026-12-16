@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { DbError, FAILED_MESSAGE } from './errors'
-import { blankLine, emptyForm, isComplete, isJunkStep, lineState, ownMessage, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
+import { blankLine, emptyForm, isComplete, formKey, newStep, readLocalForm, isJunkStep, lineState, ownMessage, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
 
 const line = (over: Partial<ReturnType<typeof blankLine>>) => ({ ...blankLine(), ...over })
+const st = (...xs: string[]) => xs.map((t) => newStep(t))
 const STEP = 'Rist løget i olien, og kog det hele i tyve minutter.'
 
 const complete = (): RecipeForm => ({
   ...emptyForm(),
   name: 'Dal',
   lines: [line({ amount: '2', unit: 'spsk', ingredient: 'tahin' }), line({ unit: TO_TASTE, ingredient: 'salt' }), blankLine()],
-  steps: [STEP, ''],
+  steps: st(STEP, ''),
 })
 
 const own = (over: Partial<OwnRecipe> = {}): OwnRecipe => ({
@@ -46,7 +47,7 @@ describe('problems', () => {
   })
 
   it('names each gap', () => {
-    const f = { ...complete(), name: ' ', mealType: null, steps: ['Tip: brug friske.', ' '], lines: [line({ amount: '1', ingredient: null, note: 'hakket' })] }
+    const f = { ...complete(), name: ' ', mealType: null, steps: st('Tip: brug friske.', ' '), lines: [line({ amount: '1', ingredient: null, note: 'hakket' })] }
     const p = problems(f)
     expect([p.name, p.type, p.steps, p.noLines, p.lines.size]).toEqual([true, true, true, false, 1])
     expect(isComplete(p)).toBe(false)
@@ -55,7 +56,7 @@ describe('problems', () => {
 
 describe('steps', () => {
   it('takes one short step', () => {
-    expect(problems({ ...complete(), steps: ['Rør.'] }).steps).toBe(false)
+    expect(problems({ ...complete(), steps: st('Rør.') }).steps).toBe(false)
   })
 
   it('skips tips, times, sign-offs and links, as the server does', () => {
@@ -140,5 +141,51 @@ describe('ownMessage', () => {
   it('keeps the generic message for errors it does not know', () => {
     expect(ownMessage(new DbError('UPDATE requires a WHERE clause', '21000'), true)).toBe(FAILED_MESSAGE)
     expect(ownMessage(new DbError('something new', 'MP499'), true)).toBe(FAILED_MESSAGE)
+  })
+})
+
+describe('sections', () => {
+  it('sends the section of each line, and of the steps beside them only when there are any', () => {
+    const f: RecipeForm = {
+      ...complete(),
+      lines: [line({ amount: '500', unit: 'g', ingredient: 'hvedemel', group: ' DEJ ' }), line({ amount: '2', ingredient: 'æg', group: 'FYLD' }), blankLine('FYLD')],
+      steps: [newStep('Ælt dejen.', 'DEJ'), newStep('Rør fyldet.', 'FYLD'), newStep('', 'FYLD')],
+    }
+    const out = toPayload(f, false)
+    expect(out.lines).toEqual([{ quantity: 500, unit: 'g', ingredient: 'hvedemel', group: 'DEJ' }, { quantity: 2, unit: null, ingredient: 'æg', group: 'FYLD' }])
+    expect(out.step_groups).toEqual(['DEJ', 'FYLD'])
+    expect(toPayload(complete(), false)).not.toHaveProperty('step_groups')
+  })
+
+  it('reads sections back from a saved recipe, and ignores step groups that do not line up', () => {
+    const f = toForm(own({ ingredients: [{ item: 'mel', ingredient: 'hvedemel', quantity: 1, unit: 'kg', group: 'DEJ' }], instructions: ['a', 'b'], step_groups: ['DEJ', null] }))
+    expect(f.lines[0].group).toBe('DEJ')
+    expect(f.steps.map((x) => x.group)).toEqual(['DEJ', null])
+    expect(toForm(own({ instructions: ['a'], step_groups: ['x', 'y'] })).steps[0].group).toBeNull()
+  })
+})
+
+describe('lines read from a page', () => {
+  it('keeps a line with no ingredient as written, and it blocks Gem until one is picked', () => {
+    const f = { ...complete(), lines: [line({ amount: '1', written: 'pizzakrydderi' })] }
+    expect(toPayload(f, false).lines).toEqual([{ quantity: 1, unit: null, written: 'pizzakrydderi' }])
+    expect(problems(f).lines.size).toBe(1)
+  })
+
+  it('asks for servings when the page does not say', () => {
+    const f = { ...complete(), servings: null }
+    expect(problems(f).servings).toBe(true)
+    expect(isComplete(problems(f))).toBe(false)
+    expect(toForm(own({ servings: null })).servings).toBeNull()
+  })
+})
+
+describe('readLocalForm', () => {
+  it('reads a form kept before steps had sections', () => {
+    const old = { ...complete(), steps: [STEP], lines: [{ key: 'l1', amount: '1', unit: '', ingredient: 'salt', note: '', request: null }] }
+    const storage = { getItem: (k: string) => (k === formKey('h') ? JSON.stringify(old) : null) }
+    const f = readLocalForm(storage, 'h')!
+    expect(f.steps[0]).toMatchObject({ text: STEP, group: null })
+    expect(f.lines[0]).toMatchObject({ group: null, written: null })
   })
 })

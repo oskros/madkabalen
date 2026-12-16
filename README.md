@@ -39,5 +39,6 @@ Edge functions are deployed by hand:
 
 ```bash
 npx supabase functions deploy chat --project-ref <ref>
+npx supabase functions deploy recipe-from-photo --project-ref <ref>
 npx supabase secrets set ANTHROPIC_API_KEY=<key> --project-ref <ref>
 ```
