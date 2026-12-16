@@ -32,6 +32,9 @@ export function spendRows(rows: LlmSpend[]): { features: SpendRow[]; total: Spen
   return { features, total }
 }
 
-const number = (n: number) => n.toLocaleString('da-DK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-export const krOf = (usd: number) => `${number(usd * DKK_PER_USD)} kr`
-export const usdOf = (usd: number) => '$' + number(usd)
+const number = (n: number, digits: number) => n.toLocaleString('da-DK', { minimumFractionDigits: digits, maximumFractionDigits: digits })
+export function krOf(usd: number) {
+  const kr = usd * DKK_PER_USD
+  return `${number(kr, kr >= 10 ? 0 : 2)} kr`
+}
+export const usdOf = (usd: number) => '$' + number(usd, 2)

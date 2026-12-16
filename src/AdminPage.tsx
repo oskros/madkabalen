@@ -69,10 +69,7 @@ export function AdminView({ data, onChanged }: { data: Data; onChanged: () => vo
 
 function SpendCell({ usd }: { usd: number }) {
   return (
-    <td className={classes('num', usd === 0 && 'admin-quiet')}>
-      <span className="admin-kr">{krOf(usd)}</span>
-      <span className="admin-usd">{usdOf(usd)}</span>
-    </td>
+    <td className={classes('num', usd === 0 && 'admin-quiet')} title={usdOf(usd)}>{krOf(usd)}</td>
   )
 }
 
