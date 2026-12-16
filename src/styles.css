@@ -729,7 +729,7 @@ body:has(.picker-layer) .chat-panel { display: none; }
 }
 
 /* dish tabs in the recipe sheet */
-.dish-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-width: 22rem; margin: 0 0 16px; padding: 3px; border-radius: var(--radius-pill); background: var(--track); }
+.dish-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-width: 22rem; margin: 0 0 16px; padding: 3px; border-radius: var(--radius-pill); background: var(--raised); box-shadow: var(--ring-inset) var(--control-edge); }
 .dish-tab {
   position: relative; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
   border: 0; border-radius: var(--radius-pill); background: none; color: var(--seg-ink); font-weight: 600; white-space: nowrap;

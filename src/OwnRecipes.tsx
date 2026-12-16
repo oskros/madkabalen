@@ -71,7 +71,7 @@ function useSous(): 'on' | 'family' | 'member' | null {
 export function OwnList({ recipes, onOpen, onNew }: { recipes: OwnRecipe[] | null; onOpen: (r: OwnRecipe) => void; onNew: () => void }) {
   const [reading, setReading] = useState(false)
   const sous = useSous()
-  const why = sous === 'family' ? 'Jeres familie har ikke fået adgang til Fra billede endnu.' : sous === 'member' ? 'Slå Sous til under Indstillinger for at bruge Fra billede.' : null
+  const why = sous === 'family' ? 'Jeres familie har ikke fået adgang til Fra billede-funktionen endnu. Spørg admin om adgang.' : sous === 'member' ? 'Slå Sous til under Indstillinger for at bruge Fra billede.' : null
   if (!recipes) return null
   const empty = recipes.length === 0
   return (
