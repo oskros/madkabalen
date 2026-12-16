@@ -43,6 +43,16 @@ describe('piece counts', () => {
     expect(amounts([line('a', 0, '1 spsk smør', 'smør'), line('b', 0, '20 g smør', 'smør')])).toBe('35 g')
     expect(amounts([line('a', 0, '2 dl hvedemel', 'hvedemel'), line('b', 0, '300 g hvedemel', 'hvedemel')])).toBe('450 g')
   })
+  it('counts a bare number of garlic as cloves and a stk as a whole head', () => {
+    expect(amounts([line('a', 0, '2 hvidløg', 'hvidløg'), line('b', 0, '4 fed hvidløg', 'hvidløg')])).toBe('6 fed')
+    expect(amounts([line('a', 0, '2 hvidløg', 'hvidløg')])).toBe('2 fed')
+    expect(amounts([line('a', 0, '1 stk hvidløg', 'hvidløg'), line('b', 0, '2 fed hvidløg', 'hvidløg')])).toBe('12 fed')
+    expect(amounts([line('a', 0, '4 fed hvidløg', 'hvidløg')])).toBe('4 fed')
+  })
+  it('leaves amounts alone for a buy unit the app does not know', () => {
+    const facts = { ...factsFor('hvidløg')!, buy_unit: 'net' as never }
+    expect(combineMeasures([{ qty: 2, unit: null }, { qty: 4, unit: 'fed' }], facts)).toEqual([{ qty: 2, unit: null }, { qty: 4, unit: 'fed' }])
+  })
   it('adds grams to a liquid bought by the dl', () => {
     expect(amounts([line('a', 0, '2 dl mælk', 'mælk'), line('b', 0, '100 g mælk', 'mælk')])).toBe('3 dl')
   })
