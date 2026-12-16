@@ -57,3 +57,6 @@
 }
 .admin-tag { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .admin-tag .btn { flex: none; }
+.admin-spend td { line-height: 1.25; }
+.admin-kr, .admin-usd { display: block; white-space: nowrap; }
+.admin-usd { color: var(--muted); font-size: var(--fs-tag); }

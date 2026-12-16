@@ -929,3 +929,24 @@ export async function readRecipePhoto(page: PhotoShot, dish: PhotoShot | null): 
 export async function importMatch(lookups: string[][]): Promise<Match[]> {
   return check(await supabase.rpc('import_match', { p_lines: lookups })) as Match[]
 }
+
+let sousFamily: Promise<boolean> | null = null
+
+/** Whether the family has Sous, cached for the session: Fra billede is Sous reading a page. */
+export function familyHasSous(): Promise<boolean> {
+  sousFamily ??= Promise.resolve(supabase.from('households').select('llm_enabled').limit(1))
+    .then(({ data }) => Boolean((data as { llm_enabled: boolean }[] | null)?.[0]?.llm_enabled))
+    .catch(() => {
+      sousFamily = null
+      return false
+    })
+  return sousFamily
+}
+
+export type LlmSpend = { feature: 'sous' | 'photo' | 'tagging'; today_usd: number; week_usd: number; month_usd: number; all_usd: number }
+
+export async function adminLlmSpend(): Promise<LlmSpend[]> {
+  return (check(await supabase.rpc('admin_llm_spend')) as LlmSpend[]).map((r) => ({
+    ...r, today_usd: Number(r.today_usd), week_usd: Number(r.week_usd), month_usd: Number(r.month_usd), all_usd: Number(r.all_usd),
+  }))
+}

@@ -67,16 +67,21 @@ describe('fromReading', () => {
     expect(payload.lines).toEqual([
       { quantity: 50, unit: 'g', group: 'DEJ', ingredient: 'gær' },
       { quantity: 6, unit: 'skive', note: '5-6, gerne røget', group: 'FYLD', ingredient: 'skinke' },
-      { quantity: null, unit: null, group: 'FYLD', written: 'pizzakrydderi' },
+      { quantity: null, unit: 'efter smag', group: 'FYLD', written: 'pizzakrydderi' },
     ])
     expect(payload.step_groups).toEqual(['Sådan bages de:'])
     expect(review.lines.map((m) => m.written)).toEqual(['50 g gær', '5-6 skiver skinke i strimler', 'pizzakrydderi'])
     expect(review.lines[2]).toMatchObject({ confidence: 'low', doubts: [{ word: 'pizza', alternative: 'pasta' }] })
   })
 
+  it('reads a line with neither amount nor unit as to taste, but keeps a bare unit for the family to fill in', () => {
+    const { payload } = fromReading(reading({ ingredients: [line({ item: 'oregano', name: 'oregano' }), line({ unit: 'tsk', item: 'spidskommen', name: 'spidskommen' })] }), [hit('oregano'), hit('spidskommen')])
+    expect(payload.lines).toEqual([{ quantity: null, unit: 'efter smag', ingredient: 'oregano' }, { quantity: null, unit: 'tsk', ingredient: 'spidskommen' }])
+  })
+
   it('adds the other ingredients a combined line names, at the same amount', () => {
     const { payload, review } = fromReading(reading({ ingredients: [line({ item: 'salt og peber', name: 'salt og peber' })] }), [hit('salt', ['peber'])])
-    expect(payload.lines).toEqual([{ quantity: null, unit: null, ingredient: 'salt' }, { quantity: null, unit: null, ingredient: 'peber' }])
+    expect(payload.lines).toEqual([{ quantity: null, unit: 'efter smag', ingredient: 'salt' }, { quantity: null, unit: 'efter smag', ingredient: 'peber' }])
     expect(review.lines).toHaveLength(2)
   })
 

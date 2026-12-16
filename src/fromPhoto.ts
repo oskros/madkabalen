@@ -1,6 +1,6 @@
 import type { Confidence, Doubt, ReadLine, Reading } from '../supabase/functions/recipe-from-photo/reading'
 import { UNIT_WORDS } from './grocery'
-import { OWN_LIMITS, parseAmount, TIME_STEP } from './ownRecipe'
+import { OWN_LIMITS, parseAmount, TIME_STEP, TO_TASTE } from './ownRecipe'
 
 export type { Doubt, Reading } from '../supabase/functions/recipe-from-photo/reading'
 
@@ -96,7 +96,9 @@ export function fromReading(r: Reading, matches: Match[]): { payload: ImportPayl
     const u = readUnit(l.unit)
     const amount = parseAmount(q.amount)
     const note = clip([q.range, u.unknown, q.rest, l.note.trim()].filter(Boolean).join(', '), NOTE_MAX)
-    const base: Record<string, unknown> = { quantity: amount, unit: u.unit || null }
+    // A line with neither amount nor unit, such as oregano or salt og peber, is to taste.
+    const unit = !l.quantity.trim() && !l.unit.trim() ? TO_TASTE : u.unit
+    const base: Record<string, unknown> = { quantity: amount, unit: unit || null }
     if (note) base.note = note
     const g = group(l.group)
     if (g) base.group = g
@@ -104,7 +106,7 @@ export function fromReading(r: Reading, matches: Match[]): { payload: ImportPayl
     lines.push(m.ingredient ? { ...base, ingredient: m.ingredient } : { ...base, written: clip(l.name, OWN_LIMITS.OWN_WRITTEN) || written })
     marks.push(mark)
     for (const extra of m.extras) {
-      lines.push({ quantity: amount, unit: u.unit || null, ingredient: extra, ...(g ? { group: g } : {}) })
+      lines.push({ quantity: amount, unit: unit || null, ingredient: extra, ...(g ? { group: g } : {}) })
       marks.push({ ...mark, doubts: [] })
     }
   })

@@ -19,6 +19,7 @@ export const ERRORS = {
   signIn: 'Log ind igen.',
   body: 'Billedet kan ikke sendes.',
   cap: 'Højst 20 opskrifter fra billede om dagen.',
+  sousOff: 'Fra billede kræver Sous.',
   setup: 'Fra billede er ikke sat op.',
   refused: 'Siden kan ikke læses. Prøv et andet billede.',
   tooLong: 'Siden er for lang til at læse.',
@@ -61,6 +62,7 @@ export async function handle(req: Request, json: Reply, deps: Deps): Promise<Res
   const begun = await userDb.rpc('begin_recipe_import', { p_pages: body.dish ? 2 : 1 })
   if (begun.error) {
     if (begun.error.code === 'MP413') return json(429, { error: ERRORS.cap })
+    if (begun.error.code === 'MP403') return json(403, { error: ERRORS.sousOff })
     if (begun.error.code === '42501' || begun.error.code === 'PGRST301') return json(401, { error: ERRORS.signIn })
     deps.logError('begin_recipe_import', begun.error)
     return json(500, { error: ERRORS.failed })

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import * as api from './api'
-import type { AllowedEmail, ChangeRequest, FamilyStats, IngredientRequest, ReviewQueueRow, TaggingRun, UserStats } from './api'
+import type { AllowedEmail, ChangeRequest, FamilyStats, IngredientRequest, LlmSpend, ReviewQueueRow, TaggingRun, UserStats } from './api'
+import { krOf, PERIODS, spendRows, usdOf, type SpendRow } from './adminSpend'
 import { ChangeRequests, IngredientRequests, ReviewQueue } from './AdminRecipes'
 import { PageHeader } from './PageHeader'
 import { ConfirmSheet } from './Sheet'
@@ -10,16 +11,17 @@ import { leaveAdmin } from './route'
 import { compactDate, emailProblem, FAMILY_COLUMNS, localPart, NEVER, normalizeEmail, USER_COLUMNS, type Column } from './admin'
 import './admin.css'
 
-type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[]; requests?: IngredientRequest[]; changes?: ChangeRequest[]; queue?: ReviewQueueRow[]; runs?: TaggingRun[] }
+type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[]; requests?: IngredientRequest[]; changes?: ChangeRequest[]; queue?: ReviewQueueRow[]; runs?: TaggingRun[]; spend?: LlmSpend[] }
 
 export function AdminPage() {
   const [admin, setAdmin] = useState<boolean | null>(null)
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
   const load = () =>
-    Promise.all([api.allowlist(), api.userStats(), api.familyStats(), api.ingredientRequests(), api.changeRequests(), api.reviewQueue(), api.taggingRuns().catch(() => [])])
-      .then(([emails, users, families, requests, changes, queue, runs]) => {
-        setData({ emails, users, families, requests, changes, queue, runs })
+    Promise.all([api.allowlist(), api.userStats(), api.familyStats(), api.ingredientRequests(), api.changeRequests(), api.reviewQueue(), api.taggingRuns().catch(() => []),
+      api.adminLlmSpend().catch(() => undefined)])
+      .then(([emails, users, families, requests, changes, queue, runs, spend]) => {
+        setData({ emails, users, families, requests, changes, queue, runs, spend })
         setFailed(false)
       })
       .catch(() => setFailed(true))
@@ -52,6 +54,7 @@ export function AdminView({ data, onChanged }: { data: Data; onChanged: () => vo
       {data.requests && <IngredientRequests rows={data.requests} onChanged={onChanged} />}
       {data.changes && <ChangeRequests rows={data.changes} onChanged={onChanged} />}
       {data.queue && <ReviewQueue rows={data.queue} runs={data.runs} onChanged={onChanged} />}
+      {data.spend && <Spend rows={data.spend} />}
       <section className="settings-section" aria-labelledby="admin-users">
         <SectionHead id="admin-users" title="Brugere" count={data.users.length} />
         <StatSheet labelledBy="admin-users" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => localPart(u.email)} rowTitle={(u) => u.email} columns={USER_COLUMNS} />
@@ -61,6 +64,46 @@ export function AdminView({ data, onChanged }: { data: Data; onChanged: () => vo
         <StatSheet labelledBy="admin-families" head="Familie" rows={data.families} rowKey={(f) => f.id} rowHead={(f) => f.name} rowTitle={(f) => f.name} columns={FAMILY_COLUMNS} />
       </section>
     </div>
+  )
+}
+
+function SpendCell({ usd }: { usd: number }) {
+  return (
+    <td className={classes('num', usd === 0 && 'admin-quiet')}>
+      <span className="admin-kr">{krOf(usd)}</span>
+      <span className="admin-usd">{usdOf(usd)}</span>
+    </td>
+  )
+}
+
+function SpendLine({ row }: { row: SpendRow }) {
+  return (
+    <tr>
+      <th scope="row" className="admin-name">{row.label}</th>
+      {PERIODS.map((p) => <SpendCell key={p.key} usd={row.usd[p.key]} />)}
+    </tr>
+  )
+}
+
+/** What Claude has cost, per feature, in Copenhagen days; weeks start on Monday. */
+function Spend({ rows }: { rows: LlmSpend[] }) {
+  const { features, total } = spendRows(rows)
+  return (
+    <section className="settings-section" aria-labelledby="admin-spend">
+      <SectionHead id="admin-spend" title="Claude-forbrug" count={krOf(total.usd.month_usd) + ' denne måned'} />
+      <div className="group admin-sheet-wrap">
+        <table className="admin-sheet admin-spend" aria-labelledby="admin-spend">
+          <thead>
+            <tr>
+              <th scope="col" className="admin-name">Funktion</th>
+              {PERIODS.map((p) => <th key={p.key} scope="col" className="num">{p.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>{features.map((f) => <SpendLine key={f.label} row={f} />)}</tbody>
+          <tfoot><SpendLine row={total} /></tfoot>
+        </table>
+      </div>
+    </section>
   )
 }
 
