@@ -74,7 +74,7 @@ describe('citrus lines that name the fruit after the part', () => {
       line('c', 0, '2 grønne citroner', 'grøn citron'),
       line('c', 1, '1 lime', 'lime'),
     ]
-    expect(list(lines).map((i) => `${i.name} ${formatAmounts(i.amounts)}`)).toEqual(['clementiner 3 stk', 'grapefrugter 1 stk', 'limefrugter 3 stk'])
+    expect(list(lines).map((i) => `${i.name} ${formatAmounts(i.amounts)}`)).toEqual(['clementiner 3 stk', 'grapefrugter 1 stk', 'lime 3 stk'])
   })
   it('adds nothing for a few drops of juice', () => {
     const lines = [counted('a', 0, '2 dråber citronsaft', 'citronsaft', null), line('b', 0, '1 citron', 'citron')]
