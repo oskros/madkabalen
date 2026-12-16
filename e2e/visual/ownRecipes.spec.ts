@@ -645,3 +645,44 @@ test('after review the family sees why a recipe was sent back, and sets the chip
   await tags.getByRole('button', { name: 'Suppe' }).click()
   await expect.poll(() => sent).toEqual([{ tag: { p_recipe: 'u-tagged', p_tag: 'suppe', p_value: true } }])
 })
+
+const withBread = (w: World) => {
+  const sent = withOwn(w)
+  w.rpc.own_recipes = () => [...structuredClone(OWN), own('u-bread', 'Rugbrød', 'draft', { meal_type: 'baking' })]
+  return sent
+}
+
+test('the type chooser shows five types and folds the rest behind Flere', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  await boot(page, { tweak: (w) => { withOwn(w) }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
+  await page.getByRole('button', { name: 'Ny opskrift' }).click()
+  const types = dialog(page).getByRole('group', { name: 'Type' })
+  await expect(types.getByRole('button')).toHaveText(['Hovedret', 'Tilbehør', 'Dip og sauce', 'Dessert', 'Andet', 'Flere'])
+  await types.scrollIntoViewIfNeeded()
+  await shot(page, '30-type-collapsed', dark)
+  await types.getByRole('button', { name: 'Flere' }).click()
+  await expect(types.getByRole('button', { name: 'Flere' })).toHaveCount(0)
+  await expect(types.getByRole('button', { name: 'Forret' })).toBeFocused()
+  await expect(types.getByRole('button')).toHaveCount(11)
+  await types.getByRole('button', { name: 'Bagværk' }).click()
+  await expect(types.getByRole('button', { name: 'Bagværk' })).toHaveAttribute('aria-pressed', 'true')
+  await shot(page, '31-type-expanded', dark)
+})
+
+test('a recipe of a folded type opens with every type shown and its own selected', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  let sent: Row[] = []
+  await boot(page, { tweak: (w) => { sent = withBread(w) }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
+  await expect(page.locator('.own-list .recipe-card', { hasText: 'Rugbrød' })).toContainText('Bagværk')
+  await page.locator('.own-list .recipe-card', { hasText: 'Rugbrød' }).click()
+  const form = page.getByRole('dialog', { name: 'Redigér opskrift' })
+  const types = form.getByRole('group', { name: 'Type' })
+  await expect(types.getByRole('button')).toHaveCount(11)
+  await expect(types.getByRole('button', { name: 'Bagværk' })).toHaveAttribute('aria-pressed', 'true')
+  await types.scrollIntoViewIfNeeded()
+  await shot(page, '32-type-hidden-selected', dark)
+  await form.getByRole('button', { name: 'Gem' }).click()
+  await expect.poll(() => saves(sent).at(-1)?.meal_type).toBe('baking')
+})

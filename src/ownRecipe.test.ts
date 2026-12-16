@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DbError, FAILED_MESSAGE } from './errors'
-import { blankLine, emptyForm, isComplete, formKey, newStep, readLocalForm, isJunkStep, lineState, ownMessage, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
+import { MEAL_TYPES as CHAT_MEAL_TYPES } from '../supabase/functions/chat/apptools'
+import { blankLine, emptyForm, isCommonMealType, isComplete, MEAL_TYPES, formKey, newStep, readLocalForm, isJunkStep, lineState, ownMessage, parseAmount, problems, sameForm, statusChip, toForm, toPayload, TO_TASTE, type OwnRecipe, type RecipeForm } from './ownRecipe'
 
 const line = (over: Partial<ReturnType<typeof blankLine>>) => ({ ...blankLine(), ...over })
 const st = (...xs: string[]) => xs.map((t) => newStep(t))
@@ -104,6 +105,22 @@ describe('toForm', () => {
     const f = complete()
     expect(sameForm(f, { ...f, id: 'u-1' })).toBe(true)
     expect(sameForm(f, { ...f, name: 'Dal makhani' })).toBe(false)
+  })
+
+  it('keeps every meal type the library has, and drops one it does not know', () => {
+    expect(toForm(own({ meal_type: 'baking' })).mealType).toBe('baking')
+    expect(toForm(own({ meal_type: 'brunch' })).mealType).toBeNull()
+  })
+})
+
+describe('meal types', () => {
+  it('offers the same types as Explore and the chat', () => {
+    expect(MEAL_TYPES.map((m) => m.value).sort()).toEqual([...CHAT_MEAL_TYPES].sort())
+  })
+
+  it('shows the five common types and folds the rest', () => {
+    expect(MEAL_TYPES.filter((m) => isCommonMealType(m.value)).map((m) => m.label)).toEqual(['Hovedret', 'Tilbehør', 'Dip og sauce', 'Dessert', 'Andet'])
+    expect(isCommonMealType(null)).toBe(true)
   })
 })
 

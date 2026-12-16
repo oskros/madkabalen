@@ -134,6 +134,13 @@ describe('recipe-from-photo', () => {
 })
 
 describe('readAnswer', () => {
+  it('reads every meal type and falls back to a main for one it does not know', () => {
+    const type = (meal_type: string) => { const read = readAnswer(reply({ ...ANSWER, meal_type })); return read.ok && read.reading.meal_type }
+    expect(type('baking')).toBe('baking')
+    expect(type('condiment')).toBe('condiment')
+    expect(type('brunch')).toBe('main')
+  })
+
   it('keeps the dish pick only when it points at a photo', () => {
     const read = readAnswer(reply({ ...ANSWER, dish_photo_pick: 3 }))
     expect(read.ok && read.reading.dish_photo_pick).toBeNull()

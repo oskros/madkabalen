@@ -13,6 +13,7 @@ const DOUBTS = {
     additionalProperties: false,
   },
 } as const
+const MEAL_TYPES = ['main', 'side', 'condiment', 'dessert', 'appetizer', 'smorrebrod', 'baking', 'drink', 'snack', 'breakfast', 'other'] as const
 const MINUTES = { anyOf: [{ type: 'integer' }, { type: 'null' }] } as const
 
 export const SCHEMA = {
@@ -24,7 +25,7 @@ export const SCHEMA = {
     name_doubts: DOUBTS,
     servings: { anyOf: [{ type: 'integer' }, { type: 'null' }] },
     servings_text: { type: 'string' },
-    meal_type: { type: 'string', enum: ['main', 'side', 'condiment', 'dessert', 'other'] },
+    meal_type: { type: 'string', enum: MEAL_TYPES },
     times: {
       type: 'object',
       properties: {
@@ -115,7 +116,7 @@ Steps: the method text in reading order, one entry per sentence or short instruc
 
 other_text: any other written text that is neither an ingredient line, a method step nor a footnote you put in a note, exactly as written, with its kind: "serving" for serving suggestions ("Kan serveres med:" and the list that follows, as one entry), "signoff" for greetings and sign-offs ("Velbekomme", smileys), "other" for anything else. Do not repeat the title or the INGREDIENSER heading here.
 
-name: the recipe title as written. servings / servings_text: only if the page states a number of servings or portions; otherwise null and "". times: minutes only when the page states a time for the whole recipe or a step (active = hands-on cooking, passive = waiting such as rising, soaking, simmering, baking); null when not stated; source_text quotes the words the times come from. pre_prep: "overnight" or "day_before" only when the page says to start that early, otherwise "none". meal_type: your best classification of the dish (main, side, condiment, dessert, other).
+name: the recipe title as written. servings / servings_text: only if the page states a number of servings or portions; otherwise null and "". times: minutes only when the page states a time for the whole recipe or a step (active = hands-on cooking, passive = waiting such as rising, soaking, simmering, baking); null when not stated; source_text quotes the words the times come from. pre_prep: "overnight" or "day_before" only when the page says to start that early, otherwise "none". meal_type: your best classification of the dish: main (dinner dish), side, condiment (dip, sauce, dressing), dessert, appetizer, smorrebrod (open sandwiches and cold cuts), baking (bread, buns, cakes, biscuits), drink, snack (sweets and snacks), breakfast, other.
 
 Dish photos: when a second image is given, it is the facing page of the notebook, with one or more photos glued or printed on it. For each photo on that second image give its bounding box as absolute pixel coordinates of the second image as sent (x and y of the top left corner, width and height), tight around the photo, and what it shows: "finished_dish" for the dish ready to eat, "ingredients", "cooking" for a step on the way (dough, unbaked, in the pan), "other". dish_photo_pick is the index in dish_photos of the photo that best shows the finished dish, or null when none does. With no second image, dish_photos is [] and dish_photo_pick is null.`
 
@@ -160,7 +161,7 @@ export type Reading = {
   name_confidence: Confidence
   name_doubts: Doubt[]
   servings: number | null
-  meal_type: 'main' | 'side' | 'condiment' | 'dessert' | 'other'
+  meal_type: typeof MEAL_TYPES[number]
   times: { active_minutes: number | null; passive_minutes: number | null; pre_prep: 'none' | '1h_before' | 'overnight' | 'day_before' }
   ingredients: ReadLine[]
   steps: ReadStep[]
@@ -208,7 +209,7 @@ export function readAnswer(m: Message): Outcome {
       name_confidence: conf(out.name_confidence),
       name_doubts: doubts(out.name_doubts),
       servings: int(out.servings),
-      meal_type: oneOf(out.meal_type, ['main', 'side', 'condiment', 'dessert', 'other'] as const, 'main'),
+      meal_type: oneOf(out.meal_type, MEAL_TYPES, 'main'),
       times: {
         active_minutes: int(times.active_minutes),
         passive_minutes: int(times.passive_minutes),
