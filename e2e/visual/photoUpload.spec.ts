@@ -55,11 +55,14 @@ async function droppedPhoto(page: Page) {
   }, bytes)
 }
 
-test('Fra billede says Tag billede on a phone and Vælg billede on a desktop', async ({ page }, info) => {
+test('Fra billede says Tag billede on a phone and Vælg billede, eller træk det hertil, on a desktop', async ({ page }, info) => {
   const { errors, sheet } = await openFromPhoto(page, info)
   const word = touchOf(info) ? 'Tag billede' : 'Vælg billede'
   const other = touchOf(info) ? 'Vælg billede' : 'Tag billede'
-  await expect(sheet.locator('.photo-slot-empty')).toHaveText([word, word])
+  const hint = touchOf(info) ? '' : ' eller træk det hertil'
+  await expect(sheet.locator('.photo-slot-empty')).toHaveText([word + hint, word + hint])
+  await expect(sheet.locator('.photo-slot-hint')).toHaveCount(touchOf(info) ? 0 : 2)
+  if (!touchOf(info)) await expect(sheet.getByRole('button', { name: 'Vælg billede eller træk det hertil' })).toHaveCount(2)
   await expect(sheet.getByText(other)).toHaveCount(0)
   await shot(page, info, '01-empty')
   expect(errors).toEqual([])
@@ -80,7 +83,7 @@ test('a desktop drops a page photo onto Opskriften, shrunk and without EXIF like
 
   await zone.dispatchEvent('dragleave', { dataTransfer })
   await expect(slot).not.toHaveClass(/dropping/)
-  await expect(zone).toHaveText('Vælg billede')
+  await expect(zone).toHaveText('Vælg billede eller træk det hertil')
 
   await zone.dispatchEvent('dragover', { dataTransfer })
   await zone.dispatchEvent('drop', { dataTransfer })

@@ -27,7 +27,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Egne opskrifter vises med det samme, uden at appen bliver langsom.
 
 ### Rettet
-- På computer siger Fra billede Vælg billede, og billeder kan trækkes ind.
+- På computer siger Fra billede Vælg billede, og billedet kan trækkes ind.
 - Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
 - Grøn, rød og indisk karrysovs står hver for sig på indkøbslisten.
 - Gem på en kladde åbner opskriften, ikke formularen igen.
