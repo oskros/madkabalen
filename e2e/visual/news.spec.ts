@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { changeCount, parseChangelog } from '../../src/changelog'
+import { changeCount, parseChangelog, type Release } from '../../src/changelog'
 import { ROOT } from '../env'
 import { boot, dialog } from './harness'
 
@@ -12,6 +12,7 @@ const PHONE = { width: 412, height: 915 }
 const RELEASES = parseChangelog(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'))
 const [LATEST, PREVIOUS] = RELEASES
 const plain = (s: string) => s.replace(/\*\*/g, '')
+const shown = (r: Release) => r.highlights.map((h) => `${h.title}${plain(h.text)}`)
 
 const wideOf = (info: TestInfo) => !info.project.use.hasTouch
 
@@ -35,7 +36,7 @@ test('Nyheder leads with the highlights and folds the other changes behind one l
   const sheet = dialog(page)
   const latest = sheet.locator('.news-latest')
   await expect(latest.locator('.news-summary')).toHaveText(plain(LATEST.summary))
-  await expect(latest.locator('.news-highlights li')).toHaveText(LATEST.highlights.map(plain))
+  await expect(latest.locator('.news-highlights li')).toHaveText(shown(LATEST))
   const more = latest.getByRole('button', { name: `Se alle ${changeCount(LATEST)} ændringer` })
   await expect(more).toHaveAttribute('aria-expanded', 'false')
   await expect(latest.locator('.news-section').first()).toBeHidden()
@@ -47,29 +48,25 @@ test('Nyheder leads with the highlights and folds the other changes behind one l
   await expect(latest.locator('.news-section').first()).toBeVisible()
   await shot(page, 'nyheder-alle', info)
 
+  await more.click()
+  await expect(latest.locator('.news-section').first()).toBeHidden()
   const older = sheet.locator('.news-release').first()
   await older.locator('.news-release-head').click()
-  await expect(older.locator('.news-highlights li')).toHaveText(PREVIOUS.highlights.map(plain))
+  await expect(older.locator('.news-highlights li')).toHaveText(shown(PREVIOUS))
   await expect(older.locator('.news-section').first()).toBeHidden()
+  await older.scrollIntoViewIfNeeded()
+  await shot(page, 'nyheder-tidligere', info)
   await older.getByRole('button', { name: `Se alle ${changeCount(PREVIOUS)} ændringer` }).click()
   await expect(older.locator('.news-section').first()).toBeVisible()
 })
 
-test('a release without highlights opens on its summary and the line to every change', async ({ page }, info) => {
-  const BARE = RELEASES.find((r) => !r.highlights.length && changeCount(r) > 1)!
+test('a release without changes listed shows its highlights and no line to them', async ({ page }, info) => {
   const EMPTY = RELEASES.find((r) => !changeCount(r))!
   await start(page, info)
   await page.locator('.news-pill').click()
-  const sheet = dialog(page)
-  const release = (v: string) => sheet.locator('.news-release').filter({ has: page.locator('.news-version').getByText(v, { exact: true }) })
-  const bare = release(BARE.version)
-  await bare.locator('.news-release-head').click()
-  await expect(bare.locator('.news-highlights')).toHaveCount(0)
-  await expect(bare.getByRole('button', { name: `Se alle ${changeCount(BARE)} ændringer` })).toBeVisible()
-  await expect(bare.locator('.news-section').first()).toBeHidden()
-
-  const empty = release(EMPTY.version)
+  const empty = dialog(page).locator('.news-release').filter({ has: page.locator('.news-version').getByText(EMPTY.version, { exact: true }) })
   await empty.locator('.news-release-head').click()
+  await expect(empty.locator('.news-highlights li')).toHaveText(shown(EMPTY))
   await expect(empty.locator('.news-more')).toHaveCount(0)
 })
 

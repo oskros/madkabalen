@@ -1,7 +1,9 @@
-export type Release = { version: string; date: string; summary: string; highlights: string[]; sections: { title: string; items: string[] }[] }
+export type Highlight = { title: string; text: string }
+export type Release = { version: string; date: string; summary: string; highlights: Highlight[]; sections: { title: string; items: string[] }[] }
 
-/** Picked by hand at release time, written for families rather than listing every change. */
+/** Picked by hand at release time, written for families rather than listing every change: `- **Headline:** What you can now do.` */
 export const HIGHLIGHTS = 'Højdepunkter'
+const HIGHLIGHT_LINE = /^\*\*([^*]+):\*\* (.+)$/
 
 const HEADING = /^(\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})$/
 
@@ -21,7 +23,10 @@ export function parseChangelog(md: string): Release[] {
       else if (!release.sections.length) summary.push(line)
     }
     release.summary = summary.join(' ')
-    release.highlights = release.sections.find((s) => s.title === HIGHLIGHTS)?.items ?? []
+    release.highlights = (release.sections.find((s) => s.title === HIGHLIGHTS)?.items ?? []).map((item) => {
+      const m = HIGHLIGHT_LINE.exec(item)
+      return m ? { title: m[1], text: m[2] } : { title: '', text: item }
+    })
     release.sections = release.sections.filter((s) => s.title !== HIGHLIGHTS)
     out.push(release)
   }
