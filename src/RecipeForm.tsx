@@ -5,7 +5,7 @@ import type { Household, OwnRecipe } from './api'
 import { Chip, Stepper } from './Controls'
 import { IngredientSearch } from './IngredientSearch'
 import { ConfirmSheet, Sheet } from './Sheet'
-import { Close, Plus, Trash } from './icons'
+import { Close, Down, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PhotoField } from './OwnPhoto'
 import { PageView } from './PageView'
@@ -15,8 +15,8 @@ import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { latestWriter } from './latestWriter'
 import { reducedMotion } from './media'
 import {
-  blankLine, emptyForm, keepLocalForm, lineState, MEAL_TYPES, NEW_SERVINGS, newStep, OWN_LIMITS, ownMessage, parseAmount, PREP_CHOICES, problems,
-  sameForm, TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type RecipeForm as Form,
+  blankLine, COMMON_MEAL_TYPES, emptyForm, isCommonMealType, keepLocalForm, lineState, MEAL_TYPES, NEW_SERVINGS, newStep, OWN_LIMITS, ownMessage, parseAmount, PREP_CHOICES, problems,
+  sameForm, TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type MealType, type RecipeForm as Form,
 } from './ownRecipe'
 
 const SAVE_DELAY_MS = 900
@@ -83,6 +83,26 @@ function Marked({ text, doubts }: { text: string; doubts: Doubt[] }) {
 
 function Guess({ on }: { on: boolean }) {
   return on ? <span className="own-tag own-guess">Gæt</span> : null
+}
+
+function TypeChips({ value, flagged, onPick }: { value: MealType | null; flagged: boolean; onPick: (t: MealType) => void }) {
+  const [more, setMore] = useState(false)
+  const group = useRef<HTMLDivElement>(null)
+  const all = more || !isCommonMealType(value)
+  return (
+    <div ref={group} className={`own-chips${flagged ? ' flagged' : ''}`} role="group" aria-labelledby="own-type"
+      aria-describedby={flagged ? 'own-type-error' : undefined}>
+      {(all ? MEAL_TYPES : MEAL_TYPES.slice(0, COMMON_MEAL_TYPES)).map((m) => (
+        <Chip key={m.value} className="small" on={value === m.value} onClick={() => onPick(m.value)}>{m.label}</Chip>
+      ))}
+      {!all && (
+        <button type="button" className="chip small with-icon" aria-expanded={false} onClick={() => {
+          setMore(true)
+          requestAnimationFrame(() => (group.current?.children[COMMON_MEAL_TYPES] as HTMLElement | undefined)?.focus())
+        }}><Down />Flere</button>
+      )}
+    </div>
+  )
 }
 
 function Heading({ id, value, label, onChange, onRemove }: { id: string; value: string; label: string; onChange: (v: string) => void; onRemove: () => void }) {
@@ -531,13 +551,10 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
 
         <div className="field">
           <span className="field-label" id="own-type">Type<Guess on={Boolean(review?.guess.type)} /></span>
-          <div className={`own-chips${checked && p.type ? ' flagged' : ''}`} role="group" aria-labelledby="own-type"
-            aria-describedby={checked && p.type ? 'own-type-error' : undefined}>
-            {MEAL_TYPES.map((m) => <Chip key={m.value} className="small" on={form.mealType === m.value} onClick={() => {
-              unguess('type')
-              set({ mealType: m.value })
-            }}>{m.label}</Chip>)}
-          </div>
+          <TypeChips value={form.mealType} flagged={Boolean(checked && p.type)} onPick={(t) => {
+            unguess('type')
+            set({ mealType: t })
+          }} />
           <FieldError id="own-type-error" text={checked && p.type && 'Vælg en type'} />
         </div>
 

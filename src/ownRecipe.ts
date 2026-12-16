@@ -44,13 +44,23 @@ export const UNITS = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'stk', 'spsk', 'tsk', 'f
   'stilk', 'knivspids', 'nip', 'potte', 'bakke', 'pose', 'glas', 'flaske', 'tube', TO_TASTE] as const
 
 export type MealType = 'main' | 'side' | 'condiment' | 'dessert' | 'other'
+  | 'appetizer' | 'smorrebrod' | 'baking' | 'drink' | 'snack' | 'breakfast'
 export const MEAL_TYPES: { value: MealType; label: string }[] = [
   { value: 'main', label: 'Hovedret' },
   { value: 'side', label: 'Tilbehør' },
-  { value: 'condiment', label: 'Sovs' },
+  { value: 'condiment', label: 'Dip og sauce' },
   { value: 'dessert', label: 'Dessert' },
   { value: 'other', label: 'Andet' },
+  { value: 'appetizer', label: 'Forret' },
+  { value: 'smorrebrod', label: 'Smørrebrød og pålæg' },
+  { value: 'baking', label: 'Bagværk' },
+  { value: 'drink', label: 'Drikke' },
+  { value: 'snack', label: 'Slik og snacks' },
+  { value: 'breakfast', label: 'Morgenmad' },
 ]
+/** The types most own recipes are; the form folds the rest behind Flere. */
+export const COMMON_MEAL_TYPES = 5
+export const isCommonMealType = (t: MealType | null) => t === null || MEAL_TYPES.findIndex((m) => m.value === t) < COMMON_MEAL_TYPES
 
 /** Pre-prep the reminders already know: an hour before, overnight and the day before. */
 export const PREP_CHOICES: { value: number; label: string }[] = [
