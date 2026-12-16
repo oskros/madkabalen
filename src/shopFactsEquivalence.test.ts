@@ -21,7 +21,7 @@ const OLD = {
   buys: { piskefløde: 'piskefløde', fløde: 'piskefløde', madlavningsfløde: 'madlavningsfløde', madfløde: 'madlavningsfløde', kaffefløde: 'kaffefløde' } as Record<string, string>,
   fruit: {
     citron: { juice: 3, zest: 1, slice: 8, bottled: false, plural: 'citroner' },
-    lime: { juice: 2, zest: 2 / 3, slice: 8, bottled: false, plural: 'limefrugter' },
+    lime: { juice: 2, zest: 2 / 3, slice: 8, bottled: false, plural: 'lime' },
     appelsin: { juice: 6, zest: 2, slice: 10, bottled: true, plural: 'appelsiner' },
   } as Record<string, { juice: number; zest: number; slice: number; bottled: boolean; plural: string }>,
   familyPlural: { tomat: 'tomater', peberfrugt: 'peberfrugter', kartoffel: 'kartofler', æble: 'æbler', pære: 'pærer', melon: 'meloner' } as Record<string, string>,
