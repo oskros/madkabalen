@@ -37,12 +37,36 @@ export function planRows(plan: Plan): PlanRow[] {
   return datesBetween(firstDate(plan), lastDate(plan)).map((date) => ({ date, dinner: byDate.get(date) ?? null }))
 }
 
-/** A day strictly between a plan's first and last dinner without a dinner was skipped on purpose and belongs to that plan. */
-export function isSkipped(plans: Plan[], date: string): boolean {
-  return !dinnerOn(plans, date) && plans.some((p) => firstDate(p) < date && date < lastDate(p))
+const nextPlan = (plans: Plan[], today: string) => sortPlans(plans.filter((p) => p.dinners.length && firstDate(p) >= today))[0]
+
+/**
+ * A free day before the next plan was left out on purpose when no other plan has a dinner from the day after that
+ * plan was made up to that day. A gap after another plan's dinners stays a gap between plans.
+ */
+function beforeNextPlan(plans: Plan[], date: string, today: string): boolean {
+  const next = nextPlan(plans, today)
+  if (!next || date < today || date >= firstDate(next) || dinnerOn(plans, date)) return false
+  const after = addDays(next.createdOn ?? today, 1)
+  return !plans.some((p) => p !== next && p.dinners.some((s) => s.date >= after && s.date < date))
 }
 
-/** A free date another plan skipped; no dinner may land there. */
+/** A free day was skipped on purpose when it lies strictly between a plan's first and last dinner, or, counting from today, before the next plan. */
+export function isSkipped(plans: Plan[], date: string, today?: string): boolean {
+  if (dinnerOn(plans, date)) return false
+  if (plans.some((p) => firstDate(p) < date && date < lastDate(p))) return true
+  return today !== undefined && beforeNextPlan(plans, date, today)
+}
+
+/** The free days before the plan that count as skipped, from today or from tomorrow once tonight is eaten. */
+export function leadingRows(plans: Plan[], plan: Plan, today: string, eaten: boolean): PlanRow[] {
+  const first = firstDate(plan)
+  const from = eaten ? addDays(today, 1) : today
+  const next = nextPlan(plans, today)
+  if (!first || !next || (next !== plan && (plan.id === null || next.id !== plan.id)) || from >= first || !beforeNextPlan(plans, addDays(first, -1), today)) return []
+  return datesBetween(from, addDays(first, -1)).map((date) => ({ date, dinner: null }))
+}
+
+/** A free date inside another plan; no dinner may land there. The days before a plan stay open to an explicit pick. */
 export function skippedByOther(plans: Plan[], plan: Plan, date: string): boolean {
   return !dinnerOn(plans, date) && isSkipped(plans.filter((p) => p.id !== plan.id), date)
 }
@@ -50,7 +74,7 @@ export function skippedByOther(plans: Plan[], plan: Plan, date: string): boolean
 /** A new plan starts on the first day that has no dinner and no plan skipped: from today, or from tomorrow once tonight is eaten. */
 export function defaultStart(plans: Plan[], today: string, eaten = false): string {
   let date = eaten ? addDays(today, 1) : today
-  while (dinnerOn(plans, date) || isSkipped(plans, date)) date = addDays(date, 1)
+  while (dinnerOn(plans, date) || isSkipped(plans, date, today)) date = addDays(date, 1)
   return date
 }
 
@@ -95,7 +119,7 @@ export function dateStrip(plans: Plan[], from: string, days: number, today: stri
   })
 }
 
-/** Dates a person can pick for a new plan: free ones no plan skipped, and taken ones only in a draft plan from today on. */
+/** Dates a person can pick for a new plan: free ones not inside a plan, and taken ones only in a draft plan from today on. */
 export const isPickable = (c: DateChoice) => !c.skipped && (!c.taken || (!c.taken.ready && !c.taken.past))
 
 export function ratedCount(plan: Plan): { rated: number; total: number } {

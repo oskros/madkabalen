@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { Plan } from './api'
 import { planDiets } from './planner'
-import { changedDays, isDiscardable, markSaved, isPickable, chunkRows, contextFor, dateStrip, defaultStart, draftDinners, fewerMisses, isOpenPlan, isSkipped, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
+import { changedDays, isDiscardable, markSaved, isPickable, chunkRows, contextFor, dateStrip, defaultStart, draftDinners, fewerMisses, isOpenPlan, isSkipped, leadingRows, planRows, ratedCount, ratedSoFar, stripRange } from './plans'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { dinner, dish, plan as planOf } from './testFixtures'
 
 const plan = (id: string, dates: string[], status: Plan['status'] = 'draft') => planOf(id, dates.map((d) => dinner(d)), status)
+const made = (p: Plan, createdOn: string): Plan => ({ ...p, createdOn })
 
 // Monday 7 December 2026: a plan from Wednesday 9th to Sunday 20th with Thursday 10th and Tuesday 15th off.
 const longPlan = () => plan('long', ['2026-12-09', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'])
@@ -54,8 +55,44 @@ describe('plan rows', () => {
 
 describe('new plan defaults', () => {
   it('starts on the first free day from today, past the days a plan skipped', () => {
-    expect(defaultStart([longPlan(), plan('old', ['2026-12-01'])], '2026-12-07')).toBe('2026-12-07')
+    expect(defaultStart([longPlan(), plan('old', ['2026-12-01'])], '2026-12-07')).toBe('2026-12-21')
     expect(defaultStart([longPlan()], '2026-12-09')).toBe('2026-12-21')
+  })
+  it('starts after the next plan when the days before it were left out', () => {
+    const tueToFri = made(plan('a', ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'], 'locked'), '2026-12-13')
+    expect(defaultStart([tueToFri], '2026-12-13')).toBe('2026-12-19')
+    expect(defaultStart([tueToFri], '2026-12-14')).toBe('2026-12-19')
+  })
+  it('skips Monday when the plan was made on Sunday while still eating from the last one', () => {
+    const last = plan('last', ['2026-12-11', '2026-12-12', '2026-12-13'], 'locked')
+    const tueToFri = made(plan('a', ['2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18'], 'locked'), '2026-12-13')
+    expect(isSkipped([last, tueToFri], '2026-12-14', '2026-12-14')).toBe(true)
+    expect(defaultStart([last, tueToFri], '2026-12-13', true)).toBe('2026-12-19')
+    expect(defaultStart([last, tueToFri], '2026-12-14')).toBe('2026-12-19')
+  })
+  it('starts after a plan that begins tomorrow when today is free', () => {
+    expect(defaultStart([made(plan('a', ['2026-12-14', '2026-12-15', '2026-12-16']), '2026-12-13')], '2026-12-13')).toBe('2026-12-17')
+  })
+  it('offers the gap between two plans first, on any day', () => {
+    const plans = [made(plan('a', ['2026-12-17', '2026-12-18']), '2026-12-10'), made(plan('b', ['2026-12-25', '2026-12-26', '2026-12-27', '2026-12-28']), '2026-12-16')]
+    expect(defaultStart(plans, '2026-12-16')).toBe('2026-12-19')
+    expect(defaultStart(plans, '2026-12-17')).toBe('2026-12-19')
+    expect(defaultStart(plans, '2026-12-19')).toBe('2026-12-19')
+    expect(defaultStart(plans, '2026-12-21')).toBe('2026-12-21')
+  })
+  it('skips the days before a plan made with nothing planned in between', () => {
+    expect(defaultStart([made(plan('ferie', ['2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26']), '2026-12-09')], '2026-12-16')).toBe('2026-12-27')
+  })
+  it('offers the days after a plan that had dinners left when the next one was made', () => {
+    const before = plan('a', ['2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15'])
+    const next = plan('b', ['2026-12-18', '2026-12-19'])
+    expect(defaultStart([before, made(next, '2026-12-14')], '2026-12-16')).toBe('2026-12-16')
+    expect(defaultStart([before, made(next, '2026-12-16')], '2026-12-16')).toBe('2026-12-20')
+  })
+  it('offers the gap after a plan that is still running', () => {
+    const running = plan('a', ['2026-12-10', '2026-12-11', '2026-12-13'])
+    const next = made(plan('b', ['2026-12-16', '2026-12-17']), '2026-12-09')
+    expect(defaultStart([running, next], '2026-12-12')).toBe('2026-12-14')
   })
   it('starts today when nothing is planned ahead', () => {
     expect(defaultStart([], '2026-12-07')).toBe('2026-12-07')
@@ -64,6 +101,8 @@ describe('new plan defaults', () => {
   it('starts tomorrow once tonight is eaten', () => {
     expect(defaultStart([], '2026-12-13', true)).toBe('2026-12-14')
     expect(defaultStart([plan('a', ['2026-12-14'])], '2026-12-13', true)).toBe('2026-12-15')
+    expect(defaultStart([made(plan('a', ['2026-12-15', '2026-12-16']), '2026-12-13')], '2026-12-13', true)).toBe('2026-12-17')
+    expect(defaultStart([plan('a', ['2026-12-13']), made(plan('b', ['2026-12-16']), '2026-12-12')], '2026-12-13', true)).toBe('2026-12-14')
     expect(stripRange([], '2026-12-13', 0, true)).toEqual({ start: '2026-12-14', shown: 15, max: 28 })
   })
   it('takes a free day between two plans', () => {
@@ -78,7 +117,7 @@ describe('new plan defaults', () => {
   })
   it('shows two weeks past the start, and up to four weeks after the last dinner', () => {
     expect(stripRange([], '2026-12-07', 0)).toEqual({ start: '2026-12-07', shown: 14, max: 28 })
-    expect(stripRange([longPlan()], '2026-12-07', 0)).toEqual({ start: '2026-12-07', shown: 14, max: 14 + 28 })
+    expect(stripRange([longPlan()], '2026-12-07', 0)).toEqual({ start: '2026-12-21', shown: 14 + 14, max: 14 + 28 })
     expect(stripRange([longPlan()], '2026-12-07', 100).shown).toBe(14 + 28)
     expect(stripRange([longPlan()], '2026-12-09', 0)).toEqual({ start: '2026-12-21', shown: 12 + 14, max: 12 + 28 })
   })
@@ -96,6 +135,30 @@ describe('skipped days', () => {
   })
   it('does not count a day another plan fills as skipped', () => {
     expect(isSkipped([longPlan(), plan('o', ['2026-12-10'])], '2026-12-10')).toBe(false)
+  })
+  it('counts the free days from today to the next plan as skipped', () => {
+    const plans = [longPlan()]
+    expect(isSkipped(plans, '2026-12-07', '2026-12-07')).toBe(true)
+    expect(isSkipped(plans, '2026-12-08', '2026-12-07')).toBe(true)
+    expect(isSkipped(plans, '2026-12-06', '2026-12-07')).toBe(false)
+    expect(isSkipped(plans, '2026-12-21', '2026-12-07')).toBe(false)
+    expect(isSkipped(plans, '2026-12-08')).toBe(false)
+  })
+  it('shows the days before the next plan in its day list, from tomorrow once tonight is eaten', () => {
+    const plans = [longPlan()]
+    expect(leadingRows(plans, plans[0], '2026-12-07', false)).toEqual([{ date: '2026-12-07', dinner: null }, { date: '2026-12-08', dinner: null }])
+    expect(leadingRows(plans, plans[0], '2026-12-07', true)).toEqual([{ date: '2026-12-08', dinner: null }])
+    expect(leadingRows(plans, plans[0], '2026-12-08', true)).toEqual([])
+    const later = plan('later', ['2026-12-23'])
+    expect(leadingRows([...plans, later], later, '2026-12-07', false)).toEqual([])
+    const a = made(plan('a', ['2026-12-17', '2026-12-18']), '2026-12-10')
+    const b = made(plan('b', ['2026-12-25', '2026-12-26']), '2026-12-16')
+    expect(leadingRows([a, b], b, '2026-12-19', false)).toEqual([])
+    expect(leadingRows([a, b], a, '2026-12-16', false)).toEqual([{ date: '2026-12-16', dinner: null }])
+  })
+  it('lets a day before the next plan be picked for a new plan', () => {
+    const strip = dateStrip([longPlan()], '2026-12-07', 2, '2026-12-07')
+    expect(strip.map(isPickable)).toEqual([true, true])
   })
   it('makes skipped days unpickable in the strip', () => {
     const strip = dateStrip([longPlan()], '2026-12-07', 16, '2026-12-07')

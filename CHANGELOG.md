@@ -17,6 +17,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Favorit, Redigér og ⋮ står på én linje i opskriften, og status står ved titlen.
+- Ny madplan starter efter dage, I har sprunget over.
 - Knappen Sæsonvarer på Forslag åbner sæsonlisten, én gruppe ad gangen på mobilen.
 - Egne opskrifter kan også være fx Bagværk, Forret eller Morgenmad under Flere.
 - Opskrifter har fanerne Alle, Forslag, Favoritter og Egne og åbner, hvor du slap.
