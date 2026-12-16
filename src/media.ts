@@ -2,6 +2,7 @@ import { useEffect, useState, type CSSProperties, type RefObject } from 'react'
 
 export const WIDE_QUERY = '(min-width: 760px)'
 export const RAIL_QUERY = '(min-width: 1024px)'
+export const TOUCH_QUERY = '(pointer: coarse)'
 
 function useMedia(query: string) {
   const [match, setMatch] = useState(() => window.matchMedia(query).matches)
@@ -17,6 +18,7 @@ function useMedia(query: string) {
 
 export const useWide = () => useMedia(WIDE_QUERY)
 export const useRail = () => useMedia(RAIL_QUERY)
+export const useTouch = () => useMedia(TOUCH_QUERY)
 
 export const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 

@@ -10,3 +10,5 @@
 .photo-slot-shot { display: grid; gap: 8px; }
 .photo-slot-shot img { display: block; width: 100%; max-height: 14rem; object-fit: contain; border-radius: var(--radius-m); background: var(--e3); }
 .photo-slot-actions { display: flex; gap: 16px; }
+.photo-slot.dropping .photo-slot-empty { border-style: solid; border-color: var(--focus); outline: 1.5px solid var(--focus); outline-offset: -3px; }
+.photo-slot.dropping .photo-slot-shot img { outline: 3px solid var(--focus); outline-offset: 2px; }

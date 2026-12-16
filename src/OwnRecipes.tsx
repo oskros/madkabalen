@@ -3,9 +3,10 @@ import './ownRecipes.css'
 import * as api from './api'
 import type { OwnRecipe } from './api'
 import { Chip, Segmented } from './Controls'
-import { Camera, Pencil, Plus, Trash } from './icons'
+import { Camera, Pencil, Picture, Plus, Trash } from './icons'
 import { FromPhoto } from './FromPhoto'
 import { useChatOff } from './chatPref'
+import { useTouch } from './media'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PhotoField } from './OwnPhoto'
 import { RecipeCard } from './RecipeCard'
@@ -71,6 +72,7 @@ function useSous(): 'on' | 'family' | 'member' | null {
 export function OwnList({ recipes, onOpen, onNew }: { recipes: OwnRecipe[] | null; onOpen: (r: OwnRecipe) => void; onNew: () => void }) {
   const [reading, setReading] = useState(false)
   const sous = useSous()
+  const touch = useTouch()
   const why = sous === 'family' ? 'Jeres familie har ikke fået adgang til Fra billede-funktionen endnu. Spørg admin om adgang.' : sous === 'member' ? 'Slå Sous til under Indstillinger for at bruge Fra billede.' : null
   if (!recipes) return null
   const empty = recipes.length === 0
@@ -80,7 +82,7 @@ export function OwnList({ recipes, onOpen, onNew }: { recipes: OwnRecipe[] | nul
       <div className="own-tools">
         <button type="button" className={`btn${empty ? ' primary' : ' small'}`} onClick={onNew}><Plus />Ny opskrift</button>
         <button type="button" className={`btn${empty ? '' : ' small'}`} disabled={sous !== 'on'} aria-describedby={why ? 'own-sous-off' : undefined}
-          onClick={() => setReading(true)}><Camera />Fra billede</button>
+          onClick={() => setReading(true)}>{touch ? <Camera /> : <Picture />}Fra billede</button>
       </div>
       {why && <p id="own-sous-off" className="group-note own-sous-off">{why}</p>}
       {reading && <FromPhoto onClose={() => setReading(false)} onRead={(r) => {

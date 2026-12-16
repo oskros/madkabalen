@@ -90,6 +90,9 @@ export const Pencil = () => <svg {...BASE}><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4
 export const Camera = () => (
   <svg {...BASE}><path d="M4.5 7.5h2.8l1.8-2.5h5.8l1.8 2.5h2.8a1.5 1.5 0 0 1 1.5 1.5v9.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5V9a1.5 1.5 0 0 1 1.5-1.5Z" /><circle cx="12" cy="13.5" r="3.5" /></svg>
 )
+export const Picture = () => (
+  <svg {...BASE}><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="9.5" r="1.5" /><path d="m21 15.5-4.5-4.5L6 20" /></svg>
+)
 export const Send = () => (
   <svg {...BASE}><path d="M12 19V5" /><path d="m5 12 7-7 7 7" /></svg>
 )
