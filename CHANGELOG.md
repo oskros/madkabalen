@@ -13,6 +13,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Friske krydderurter står på indkøbslisten i hele bundter eller potter.
 - Hvidløg står i fed på indkøbslisten, og et helt hvidløg tæller som 10 fed.
 - Opskrifter åbner med de seneste forslag med det samme.
+- Egne opskrifter vises med det samme, uden at appen bliver langsom.
 
 ### Rettet
 - Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
