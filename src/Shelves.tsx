@@ -3,10 +3,9 @@ import type { Household } from './api'
 import { Left, Right } from './icons'
 import { RecipeCard } from './RecipeCard'
 import { SeasonPop } from './SeasonPop'
-import { loadShelves, type Shelf } from './shelfPicks'
+import { loadShelves, shelvesNow, type Shelf } from './shelfPicks'
 import type { Recipe } from './types'
 import { reducedMotion } from './media'
-import { useLoaded } from './useLoaded'
 
 function ShelfRow({ shelf, onOpen, onAll, onIngredient }: { shelf: Shelf; onOpen: (r: Recipe) => void; onAll?: () => void; onIngredient?: (name: string) => void }) {
   const id = useId()
@@ -54,7 +53,7 @@ function ShelfRow({ shelf, onOpen, onAll, onIngredient }: { shelf: Shelf; onOpen
 
 /** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. */
 /** `after`: a section of the household's own, placed after the library shelves and before Alle opskrifter. */
-export function Shelves({ household, onOpen, onAll, onIngredient, later = false, fits, after }: {
+export function Shelves({ household, onOpen, onAll, onIngredient, later = false, fits, after, refreshed = 0 }: {
   household: Household
   onOpen: (r: Recipe) => void
   onAll?: (key: Shelf['key']) => void
@@ -62,8 +61,16 @@ export function Shelves({ household, onOpen, onAll, onIngredient, later = false,
   later?: boolean
   fits?: (r: Recipe) => boolean
   after?: ReactNode
+  refreshed?: number
 }) {
-  const loaded = useLoaded<Shelf[] | null>(() => loadShelves(household), [household], null, () => [])
+  const [loaded, setLoaded] = useState<Shelf[] | null>(() => shelvesNow(household))
+  useEffect(() => {
+    let live = true
+    loadShelves(household).then((v) => live && setLoaded(v), () => live && setLoaded((prev) => prev ?? []))
+    return () => {
+      live = false
+    }
+  }, [household, refreshed])
   const shelves = loaded && fits ? loaded.map((s) => ({ ...s, recipes: s.recipes.filter(fits) })).filter((s) => s.recipes.length > 0) : loaded
 
   if (!shelves) {

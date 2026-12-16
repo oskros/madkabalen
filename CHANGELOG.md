@@ -4,10 +4,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Nyt
+- Træk ned på Opskrifter for at hente nye forslag.
+
 ### Ændret
 - Indkøbslisten lægger stk, gram og skeer sammen til én mængde, fx 900 g gulerødder.
 - Friske krydderurter står på indkøbslisten i hele bundter eller potter.
 - Hvidløg står i fed på indkøbslisten, og et helt hvidløg tæller som 10 fed.
+- Opskrifter åbner med de seneste forslag med det samme.
 
 ### Rettet
 - Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
