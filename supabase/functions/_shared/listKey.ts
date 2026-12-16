@@ -34,11 +34,11 @@ export type ShopFacts = {
   kind?: string | null
   /** The unit the list shows it in when recipes measure it in different ways; bundt and potte are bought whole. */
   buy_unit?: BuyUnit | null
-  /** What one of a unit (stk, fed, dl, bundt, ...) weighs in grams for this ingredient. */
+  /** What one of a unit (stk, fed, dl, bundt, ...) weighs in grams for this ingredient; antal is what a bare count weighs where it is not a stk. */
   unit_g?: Record<string, number> | null
 }
 
-export type BuyUnit = 'g' | 'dl' | 'stk' | 'bundt' | 'potte'
+export type BuyUnit = 'g' | 'dl' | 'stk' | 'fed' | 'bundt' | 'potte'
 
 export type Facts = ShopFacts | null | undefined
 

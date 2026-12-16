@@ -177,12 +177,12 @@ const measureOf = (unit: string | null) => (unit === null || unit === 'stk' ? 's
 function grams(a: Amount, unitG: Record<string, number>): number | null {
   if (GRAMS[a.unit!]) return a.qty! * GRAMS[a.unit!]
   if (DL[a.unit!]) return unitG.dl ? a.qty! * DL[a.unit!] * unitG.dl : null
-  const each = unitG[a.unit ?? 'stk']
+  const each = a.unit === null ? unitG.antal ?? unitG.stk : unitG[a.unit]
   return each ? a.qty! * each : null
 }
 
 function inUnit(a: Amount, unit: string, unitG: Record<string, number>): number | null {
-  const measure = measureOf(a.unit)
+  const measure = a.unit === null && unitG.antal ? 'antal' : measureOf(a.unit)
   if (measure === unit) return a.qty! * (GRAMS[a.unit!] ?? DL[a.unit!] ?? 1)
   const g = grams(a, unitG)
   const per = unit === 'g' ? 1 : unitG[unit]
@@ -195,7 +195,8 @@ function toBuyUnit(amounts: Amount[], facts: Facts): Amount[] {
   if (!unit) return amounts
   const unitG = facts.unit_g ?? {}
   const whole = WHOLE_UNITS.has(unit)
-  if (!whole && new Set(amounts.filter((a) => a.qty !== null).map((a) => measureOf(a.unit))).size < 2) return amounts
+  const bareCount = unitG.antal !== undefined && amounts.some((a) => a.qty !== null && a.unit === null)
+  if (!whole && !bareCount && new Set(amounts.filter((a) => a.qty !== null).map((a) => measureOf(a.unit))).size < 2) return amounts
   let total = 0
   let converted = 0
   const rest: Amount[] = []
@@ -207,12 +208,13 @@ function toBuyUnit(amounts: Amount[], facts: Facts): Amount[] {
       converted++
     }
   }
-  if (converted === 0 || (!whole && converted < 2)) return amounts
+  if (converted === 0 || (!whole && !bareCount && converted < 2)) return amounts
   if (!whole && rest.some((a) => a.unit && PACK_UNITS.has(a.unit))) return amounts
   if (whole) return [{ qty: Math.max(1, Math.ceil(total - WHOLE_SLACK)), unit }, ...rest]
-  if (unit === 'stk') return [{ qty: Math.ceil(total - 1e-9), unit }, ...rest]
+  if (unit === 'stk' || unit === 'fed') return [{ qty: Math.ceil(total - 1e-9), unit }, ...rest]
   if (unit === 'g') return [total >= 1000 ? { qty: total / 1000, unit: 'kg' } : { qty: total, unit: 'g' }, ...rest]
-  return [total >= 10 ? { qty: total / 10, unit: 'l' } : { qty: total, unit: 'dl' }, ...rest]
+  if (unit === 'dl') return [total >= 10 ? { qty: total / 10, unit: 'l' } : { qty: total, unit: 'dl' }, ...rest]
+  return amounts
 }
 
 // Spoonfuls short of a whole pack fit in the leftovers of the packs already bought.
