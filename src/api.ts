@@ -392,6 +392,18 @@ export async function recipeDetail(id: string): Promise<RecipeDetail> {
   return detail
 }
 
+/** A substitute the household may use instead of an ingredient; the household's allergies and diet are already applied. */
+export type Substitute = { ingredient: string; substitute: string; name: string; list_name: string; note: string | null }
+export type LineSubstitute = { idx: number; ingredient: string; substitute: string; name: string; note: string | null }
+
+export async function recipeSubstitutes(id: string): Promise<LineSubstitute[]> {
+  return check(await supabase.rpc('recipe_substitutes', { p_recipe: id })) as LineSubstitute[]
+}
+
+export async function substituteOptions(): Promise<Substitute[]> {
+  return check(await supabase.rpc('substitute_options')) as Substitute[]
+}
+
 const images = new Map<string, string | null>()
 
 export function knownImage(id: string): string | null | undefined {

@@ -29,6 +29,7 @@ const LIST_NAMES = 40
 const PLANS_MAX = 4
 const SLOTS_AHEAD = 60
 const NAMED_MAX = 60
+const SUBSTITUTE_ITEMS = 10
 export const MEAL_TYPES = Object.keys(MEAL_TYPE_WORD)
 const LIST_PARAM = { type: 'string', description: 'Listens navn. Udelad for den åbne liste, ellers Indkøb.' }
 
@@ -79,6 +80,16 @@ export const APP_TOOLS = [
       type: 'object',
       properties: { item: { type: 'string', description: 'Varen som på listen, fx "Dild"' } },
       required: ['item'],
+      additionalProperties: false,
+    },
+  },
+  {
+    name: 'substitutes',
+    description: 'Find hvad ingredienser kan erstattes med, hver med en kort note. Kun erstatninger familien kan spise: allergier og det, de ikke spiser, er sorteret fra. Nævn kun dem, og find ikke selv på andre.',
+    input_schema: {
+      type: 'object',
+      properties: { items: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: SUBSTITUTE_ITEMS, description: 'Ingredienser som i opskriften eller på listen, fx ["parmesan"]' } },
+      required: ['items'],
       additionalProperties: false,
     },
   },
@@ -151,6 +162,16 @@ export const APP_TOOLS = [
     },
   },
 ]
+
+type SubstituteRow = { ingredient: string; name: string; note: string | null }
+
+/** One line per ingredient with what it can be replaced by; an ingredient with no safe swap says so. */
+export function substitutesText(asked: string[], rows: SubstituteRow[]): string {
+  const by = new Map<string, SubstituteRow[]>()
+  for (const r of rows) by.set(r.ingredient, [...(by.get(r.ingredient) ?? []), r])
+  const lines = [...by].map(([ingredient, subs]) => `${ingredient}: ${subs.map((s) => (s.note ? `${s.name} (${s.note})` : s.name)).join('; ')}`)
+  return lines.length ? lines.join('\n') : `Ingen kendte erstatninger for ${asked.join(', ')}. Sig det til familien.`
+}
 
 const escapeRe = (w: string) => w.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const stem = (w: string) => (w.length > 4 ? w.replace(/(er|en|e|r)$/, '') : w)
@@ -402,6 +423,13 @@ export function appTools(env: AppEnv) {
     return { text: itemDishesText(asked, keys, plans, slots, (id) => names.get(id), dateLabel), error: false }
   }
 
+  const substitutes = async (input: Record<string, unknown>): Promise<{ text: string; error: boolean }> => {
+    const asked = cleanItemNames(input.items, SUBSTITUTE_ITEMS)
+    if (!asked.length) return { text: 'Angiv en ingrediens.', error: true }
+    const rows = await must<SubstituteRow[]>(db.rpc('substitute_options', { p_names: asked }))
+    return { text: substitutesText(asked, rows), error: false }
+  }
+
   const unaskedShare = (list: ListRef): string | null =>
     readPrivate && !list.private && !mentions(env.asked, [list.name])
       ? `Ikke gjort: der er læst en privat liste, og beskeden nævner ikke "${oneLine(list.name, 60)}". Spørg brugeren, om det skal på "${oneLine(list.name, 60)}".`
@@ -486,6 +514,7 @@ export function appTools(env: AppEnv) {
     if (name === 'recipe_details') return recipeDetails(input)
     if (name === 'read_list') return readList(input)
     if (name === 'item_dishes') return itemDishes(input)
+    if (name === 'substitutes') return substitutes(input)
     if (name === 'add_list_items') return addItems(input)
     if (name === 'remove_list_items') return changeItems(input, 'remove')
     if (name === 'check_list_items') return changeItems(input, input.checked === false ? 'uncheck' : 'check')

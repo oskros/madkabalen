@@ -9,6 +9,7 @@ import { Chip, LockedValue, Segmented } from './Controls'
 import { ITEM_NAME_MAX, NAME_MAX, NOTE_MAX } from './limits'
 import { draftOf, readQty, stepQty, unitChoices, type ItemDraft } from './rename'
 import { itemName } from './text'
+import type { SwapOption, Swaps } from './substitutes'
 
 export function MergeSheet({ block, onClose, onPick }: { block: Block & { kind: 'family' }; onClose: () => void; onPick: (target: Row) => void }) {
   return (
@@ -116,8 +117,10 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   )
 }
 
-export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit, onEdit }: {
+export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit, onEdit, swaps, onSwap }: {
   row: Row
+  swaps?: Swaps | null
+  onSwap?: (choice: SwapOption) => void
   aisles: boolean
   grocery: boolean
   order: StoreOrder
@@ -186,6 +189,19 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
         </form>
       ) : (
         hint && <p className="hint">{hint}</p>
+      )}
+      {swaps && onSwap && (
+        <section className="row-swaps" aria-labelledby={`${formId}-swaps`}>
+          <span className="field-label" id={`${formId}-swaps`}>Kan erstattes med</span>
+          <ul>
+            {swaps.options.map((o) => (
+              <li key={o.key}>
+                <span className="row-swap-text"><span>{o.name}</span>{o.note && <small>{o.note}</small>}</span>
+                <button type="button" className="btn small edge" aria-label={`Byt til ${o.name}`} onClick={() => onSwap(o)}>Byt</button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {aisles && (onEdit ? (
         <div className="row-group">

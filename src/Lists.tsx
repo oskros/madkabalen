@@ -26,6 +26,7 @@ import { HaveReview, type FreezerChoice } from './HaveReview'
 import { useFabCollapsed } from './fabScroll'
 import { canEdit } from './rename'
 import { Collapse } from './Collapse'
+import { swapPatches, swapsFor, useSubstitutes } from './substitutes'
 
 const KIND_TONES: Record<ListKind, string> = {
   dagligvarer: 'produce',
@@ -141,10 +142,11 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
   }
 
   const label = (p: ListItem) => partLabel(p, state.who)
+  const subs = useSubstitutes(state.householdId)
   const slot = !!list && hasAvatarSlot(list, state.me, state.names)
   const rowProps = (r: Row) => ({
     row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null, arrived: r.parts.some((p) => p.id in state.arrived),
-    onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide,
+    onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide, swap: swapsFor(r, subs) !== null,
   })
   const boughtPart = (where: string) => bought.length > 0 && (
     <section key={list?.id} className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
@@ -379,6 +381,15 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
             const renamed = patches[0].patch.name
             showToast({ text: renamed ? `Omdøbt til ${renamed}.` : `${row.name} rettet.`, undo: () => actions.unedit(row.parts), names: [], parts: [] })
           } : undefined}
+          swaps={swapsFor(sheet.row, subs)}
+          onSwap={(choice) => {
+            const row = sheet.row
+            const parts = row.parts
+            const patches = swapPatches(row, choice)
+            actions.patch(patches)
+            setSheet(null)
+            showToast({ text: `Køber ${choice.name}.`, undo: () => actions.patch(revertPatches(parts, patches)), names: [], parts: [] })
+          }}
           onRemove={() => {
             actions.remove(sheet.row)
             setSheet(null)

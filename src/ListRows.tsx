@@ -42,8 +42,10 @@ function subText(row: Row, label: (p: ListItem) => string): string {
   return [row.parts.length > 1 ? partsText(row.parts, label) : '', ...notes].filter(Boolean).join(' · ')
 }
 
-export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false }: {
+export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false, swap = false }: {
   row: Row
+  /** The line can be bought as something else; Ret vare offers it. */
+  swap?: boolean
   /** A line another member just added: the badge shows their name before folding to the initial. */
   arrived?: boolean
   amounts?: boolean
@@ -129,7 +131,7 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
           <span className="tick" aria-hidden><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         </button>
         <button type="button" className="item-text" aria-haspopup="dialog">
-          <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}</span>
+          <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}{swap && <span className="row-swap" role="img" aria-label="Kan erstattes">⇄</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
         </button>
         {amounts && <span className="row-qty">{rowTotal(row)}</span>}

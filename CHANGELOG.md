@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - **Billeder på egne opskrifter:** Giv jeres egne opskrifter et billede af retten.
 
 ### Nyt
+- Se hvad en ingrediens kan erstattes med, i opskriften og under Ret vare på listen.
 - Skift måned i sæsonlisten med pilene ved titlen.
 - Træk ned på Opskrifter for at hente nye forslag.
 - Giv jeres egne opskrifter et billede, kun til familien.
@@ -29,6 +30,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Egne opskrifter vises med det samme, uden at appen bliver langsom.
 
 ### Rettet
+- Opskrifter med røget ørred eller havørred sætter dem på indkøbslisten i stedet for ørred.
 - På computer siger Fra billede Vælg billede, og billedet kan trækkes ind.
 - Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
 - Grøn, rød og indisk karrysovs står hver for sig på indkøbslisten.
