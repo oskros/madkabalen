@@ -96,6 +96,12 @@ function withOwn(w: World, opts: { admin?: boolean } = {}) {
       return null
     }
     w.rpc.admin_resolve_ingredient_request = null
+    w.rpc.admin_review_recipes = (args: Row) => (args.p_ids as string[]).flatMap((id) => {
+      const r = OWN.find((o) => o.id === id)
+      const q = queue.find((x) => x.recipe_id === id)
+      return r && q ? [{ ...structuredClone(r), family: q.family, prep_minutes: 30, cook_minutes: 0, step_groups: null, picked: q.picked }] : []
+    })
+    w.rpc.admin_tagging_runs = [{ run_at: '2026-12-15T20:00:00Z', recipes: 3, tagged: 3, usd: 0.0108, total_usd: 0.0251 }]
   }
   return sent
 }
@@ -500,7 +506,7 @@ test('the owner sees requests, change requests and the review queue in Admin', a
   const queue = page.locator('section[aria-labelledby="admin-queue"]')
   await queue.scrollIntoViewIfNeeded()
   await expect(queue).toContainText('ny udgave')
-  await expect(queue).toContainText('1 valgt. Mærkes fra din computer.')
+  await expect(queue).toContainText('1 valgt.')
   await shot(page, '13-admin-queue', dark)
   await queue.getByRole('checkbox', { name: 'Vælg Fiskefrikadeller' }).check()
   await expect(queue).toContainText('2 valgt.')
@@ -521,6 +527,59 @@ test('the owner sees requests, change requests and the review queue in Admin', a
     { pick: { p_ids: ['u-review', 'u-q', 'u-copy'], p_pick: false } },
     { decline: { p_id: 'u-q', p_reason: 'Mangler mængder på krydderierne' } },
   ])
+  expect(errors).toEqual([])
+})
+
+test('the owner reads a queued recipe and tags the picked ones from Admin', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const tagged = new Set<string>()
+  const calls: Row[] = []
+  const { errors } = await boot(page, { tweak: (w) => {
+    withOwn(w, { admin: true })
+    const queue = w.rpc.admin_review_queue as () => Row[]
+    w.rpc.admin_review_queue = () => queue().filter((r) => !tagged.has(r.recipe_id as string))
+  }, hash: '#indstillinger/admin' }, false)
+  await page.route(/\/functions\/v1\/tag-own-recipes$/, async (route) => {
+    const body = route.request().postDataJSON() as { mode: string; ids: string[] }
+    calls.push(body)
+    const headers = { 'access-control-allow-origin': '*' }
+    if (body.mode === 'quote') return route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify({ recipes: body.ids.length, usd: 0.0021, worst_usd: 0.03 }) })
+    await new Promise((r) => setTimeout(r, 400))
+    tagged.add('u-review')
+    return route.fulfill({ status: 200, contentType: 'application/json', headers, body: JSON.stringify({
+      usd: 0.0019, outcomes: [{ id: 'u-review', name: 'Tirsdagssuppe' }, { id: 'u-copy', name: 'Fiskefrikadeller', error: 'Claude svarede ikke.' }],
+    }) })
+  })
+  const queue = page.locator('section[aria-labelledby="admin-queue"]')
+  await queue.scrollIntoViewIfNeeded()
+  await expect(queue).toContainText('1 valgt.')
+  await expect(queue).toContainText('Sidste kørsel 15.12: 3 af 3 tagget, ca. 0,07 kr. I alt ca. 0,16 kr.')
+  await shot(page, '19-admin-tag-queue', dark)
+
+  await queue.getByRole('button', { name: 'Tirsdagssuppe', exact: true }).click()
+  const sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { name: 'Tirsdagssuppe' })).toBeVisible()
+  await expect(sheet.getByRole('heading', { name: 'Ingredienser' })).toBeVisible()
+  await expect(sheet.getByText(STEPS[0])).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Favorit' })).toHaveCount(0)
+  await shot(page, '20-admin-tag-recipe', dark)
+  await page.keyboard.press('Escape')
+  await expect(sheet).toHaveCount(0)
+
+  await queue.getByRole('checkbox', { name: 'Vælg Fiskefrikadeller' }).check()
+  await expect(queue).toContainText('2 valgt.')
+  await queue.getByRole('button', { name: 'Tag valgte' }).click()
+  const confirm = dialog(page)
+  await expect(confirm.getByRole('heading', { name: 'Tag valgte?' })).toBeVisible()
+  await expect(confirm).toContainText('2 opskrifter, ca. 0,01 kr')
+  await shot(page, '21-admin-tag-price', dark)
+  await confirm.getByRole('button', { name: 'Tag', exact: true }).click()
+  await expect(queue.getByRole('status')).toHaveText('Tagger 2…')
+  await expect(queue.getByRole('alert')).toHaveText('1 af 2 tagget. Fiskefrikadeller: Claude svarede ikke.')
+  await expect(queue.getByRole('button', { name: 'Tirsdagssuppe', exact: true })).toHaveCount(0)
+  await expect(queue.getByRole('button', { name: /^Fiskefrikadeller/ })).toBeVisible()
+  await shot(page, '22-admin-tag-done', dark)
+  expect(calls).toEqual([{ mode: 'quote', ids: ['u-review', 'u-copy'] }, { mode: 'run', ids: ['u-review', 'u-copy'] }])
   expect(errors).toEqual([])
 })
 

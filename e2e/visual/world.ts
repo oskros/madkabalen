@@ -259,6 +259,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     admin_ingredient_requests: [],
     admin_change_requests: [],
     admin_review_queue: [],
+    admin_tagging_runs: [],
     recipe_ratings_for: [],
     my_llm_budget: [{ spent_micro_usd: 20000, budget_micro_usd: 200000 }],
     ingredient_catalog: [],

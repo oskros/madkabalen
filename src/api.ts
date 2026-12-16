@@ -822,3 +822,37 @@ export async function pickForTagging(ids: string[], pick: boolean) {
 export async function declineReview(id: string, reason: string) {
   check(await supabase.rpc('admin_decline_review', { p_id: id, p_reason: reason }))
 }
+
+export type ReviewRecipe = RecipeDetailRow & {
+  family: string; meal_type: string | null; main_protein: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null
+  updated_at: string; replaces_id: string | null; picked: boolean
+}
+export type TagQuote = { recipes: number; usd: number; worst_usd: number }
+export type TagOutcome = { id: string; name: string; error?: string }
+export type TaggingRun = { run_at: string; recipes: number; tagged: number; usd: number; total_usd: number }
+
+export async function reviewRecipe(id: string): Promise<ReviewRecipe> {
+  const rows = check(await supabase.rpc('admin_review_recipes', { p_ids: [id] })) as ReviewRecipe[]
+  if (!rows[0]) throw new DbError('Opskriften er ikke længere til gennemgang.', 'MP404')
+  return rows[0]
+}
+
+export async function taggingRuns(): Promise<TaggingRun[]> {
+  return check(await supabase.rpc('admin_tagging_runs')) as TaggingRun[]
+}
+
+const TAG_FAILED = 'Det gik galt. Prøv igen.'
+
+async function tagOwnRecipes<T>(mode: 'quote' | 'run', ids: string[]): Promise<T> {
+  const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL as string}/functions/v1/tag-own-recipes`, {
+    method: 'POST',
+    headers: { ...(await functionHeaders()), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode, ids }),
+  })
+  const body = await res.json().catch(() => null)
+  if (!res.ok) throw new Error(body?.error ?? TAG_FAILED)
+  return body as T
+}
+
+export const tagQuote = (ids: string[]) => tagOwnRecipes<TagQuote>('quote', ids)
+export const tagRun = (ids: string[]) => tagOwnRecipes<{ outcomes: TagOutcome[]; usd: number }>('run', ids)

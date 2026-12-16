@@ -1,0 +1,2347 @@
+{
+ "recipes": [
+  {
+   "id": "own-main",
+   "name": "Kylling i karry",
+   "meal_type": "main",
+   "servings": "4",
+   "main_protein": "poultry",
+   "updated_at": "2026-12-16T09:00:00.123456+00:00",
+   "replaces_id": null,
+   "family": "Familien Test",
+   "ingredients": [
+    {
+     "item": "600 g kyllingebryst",
+     "ingredient": "kyllingebryst",
+     "group": "Kylling"
+    },
+    {
+     "item": "2 løg",
+     "group": "Kylling"
+    },
+    {
+     "item": ""
+    },
+    "løs tekst",
+    {
+     "item": "4 dl ris",
+     "group": "Ris"
+    },
+    {
+     "item": "1 tsk salt"
+    }
+   ],
+   "instructions": [
+    "Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. ",
+    "Server med ris.",
+    "Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. ",
+    "Pynt med koriander."
+   ]
+  },
+  {
+   "id": "own-side",
+   "name": "Kartoffelsalat",
+   "meal_type": "side",
+   "servings": null,
+   "main_protein": null,
+   "updated_at": "2026-12-16T09:01:00+00:00",
+   "replaces_id": "lib-1",
+   "family": "Familien Test",
+   "ingredients": [
+    {
+     "item": "1 kg kartofler"
+    },
+    {
+     "item": "1 dl creme fraiche"
+    }
+   ],
+   "instructions": [
+    "Kog kartoflerne."
+   ]
+  },
+  {
+   "id": "own-sauce",
+   "name": "Dildsauce",
+   "meal_type": "condiment",
+   "servings": "4",
+   "main_protein": "none",
+   "updated_at": "2026-12-16T09:02:00+00:00",
+   "replaces_id": null,
+   "family": "Familien To",
+   "ingredients": [
+    {
+     "item": "2 dl creme fraiche",
+     "group": "Sauce"
+    },
+    {
+     "item": "1 bundt dild",
+     "group": "Sauce"
+    }
+   ],
+   "instructions": [
+    "Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. "
+   ]
+  },
+  {
+   "id": "own-cake",
+   "name": "Æblekage",
+   "meal_type": "dessert",
+   "servings": "6",
+   "main_protein": null,
+   "updated_at": "2026-12-16T09:03:00+00:00",
+   "replaces_id": null,
+   "family": "Familien To",
+   "ingredients": null,
+   "instructions": []
+  },
+  {
+   "id": "own-bread",
+   "name": "Boller",
+   "meal_type": "baking",
+   "servings": "12",
+   "main_protein": null,
+   "updated_at": "2026-12-16T09:04:00+00:00",
+   "replaces_id": null,
+   "family": "Familien To",
+   "ingredients": [
+    {
+     "item": "50 g gær"
+    }
+   ],
+   "instructions": [
+    "Ælt dejen",
+    "Bag"
+   ]
+  }
+ ],
+ "answers": {
+  "own-main": {
+   "pairing": {
+    "reason": "r",
+    "role": "main",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "indian"
+   },
+   "dishtype": {
+    "dish_type": [
+     "karry",
+     "gryderet",
+     "karry"
+    ],
+    "sure": false
+   },
+   "dishtype_sonnet": {
+    "dish_type": [
+     "karry"
+    ]
+   },
+   "kidlabel": {
+    "kid_friendly": "maybe",
+    "sure": true
+   },
+   "families": {
+    "reason": "x",
+    "family": "indisk_karry",
+    "confidence": "sure"
+   }
+  },
+  "own-side": {
+   "pairing": {
+    "reason": "r",
+    "role": "side",
+    "role_confidence": "unsure",
+    "has": {
+     "stivelse": "full",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "danish"
+   },
+   "dishtype": {
+    "dish_type": [
+     "salat"
+    ],
+    "sure": true
+   },
+   "kidlabel": {
+    "kid_friendly": "yes",
+    "sure": false
+   },
+   "families": {
+    "reason": "x",
+    "family": "kartoffelsalat",
+    "confidence": "unsure"
+   }
+  },
+  "own-sauce": {
+   "pairing": {
+    "reason": "r",
+    "role": "condiment",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": false,
+    "tyngde": "heavy",
+    "cuisine": "nordic"
+   },
+   "dishtype": {
+    "dish_type": [],
+    "sure": true
+   },
+   "kidlabel": {
+    "kid_friendly": "no",
+    "sure": true
+   },
+   "families": {
+    "reason": "x",
+    "family": "flodesovs",
+    "confidence": "sure"
+   },
+   "goes_with": {
+    "reason": "x",
+    "goes_with": [
+     "veg",
+     "fish"
+    ],
+    "kind": "condiment",
+    "kind_confidence": "sure"
+   }
+  },
+  "own-cake": {
+   "dishtype": {
+    "dish_type": [],
+    "sure": true
+   },
+   "kidlabel": {
+    "kid_friendly": "yes",
+    "sure": true
+   }
+  },
+  "own-bread": {
+   "pairing": {
+    "reason": "r",
+    "role": "other",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "nordic"
+   },
+   "dishtype": {
+    "dish_type": [
+     "pizza"
+    ],
+    "sure": false
+   },
+   "kidlabel": {
+    "kid_friendly": "yes",
+    "sure": true
+   }
+  }
+ },
+ "quote": {
+  "requests": 23,
+  "input_tokens": 73028,
+  "measured": false,
+  "messages": [
+   0.017887,
+   0.274352875
+  ],
+  "batch": [
+   0.0089435,
+   0.1371764375
+  ]
+ },
+ "runs": {
+  "own-main": {
+   "stage_one": {
+    "dishtype": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "5e4ddf2edcfedd4a",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dish_type": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ovnret",
+            "salat",
+            "pasta",
+            "gryderet",
+            "sandwich",
+            "grillet",
+            "suppe",
+            "karry",
+            "risotto",
+            "farsret",
+            "pizza",
+            "wok",
+            "burger",
+            "tærte",
+            "bowl",
+            "omelet"
+           ]
+          }
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "dish_type",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kylling i karry\nPortioner: 4\n\nIngredienser:\n- 600 g kyllingebryst\n- 2 løg\n- 4 dl ris\n- 1 tsk salt\n\nFremgangsmåde:\n1. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. \n2. Server med ris.\n3. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. \n4. Pynt med koriander."
+      }
+     ]
+    },
+    "kidlabel": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "aca54404f2ead108",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kid_friendly": {
+          "type": "string",
+          "enum": [
+           "yes",
+           "maybe",
+           "no"
+          ]
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "kid_friendly",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kylling i karry\nPortioner: 4\n\nIngredienser:\n- 600 g kyllingebryst\n- 2 løg\n- 4 dl ris\n- 1 tsk salt\n\nFremgangsmåde:\n1. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. \n2. Server med ris.\n3. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. \n4. Pynt med koriander."
+      }
+     ]
+    },
+    "pairing": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "69ab10118d098504",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "main",
+           "side",
+           "condiment",
+           "other"
+          ]
+         },
+         "role_confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         },
+         "has": {
+          "type": "object",
+          "properties": {
+           "stivelse": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "groent": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "protein": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "friskhed": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           }
+          },
+          "required": [
+           "stivelse",
+           "groent",
+           "protein",
+           "friskhed"
+          ],
+          "additionalProperties": false
+         },
+         "needs_condiment": {
+          "type": "boolean"
+         },
+         "tyngde": {
+          "type": "string",
+          "enum": [
+           "heavy",
+           "light"
+          ]
+         },
+         "cuisine": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "reason",
+         "role",
+         "role_confidence",
+         "has",
+         "needs_condiment",
+         "tyngde",
+         "cuisine"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kylling i karry\n\nIngredienser:\nKylling:\n- 600 g kyllingebryst\n- 2 løg\nRis:\n- 4 dl ris\n- 1 tsk salt\n\nFremgangsmåde (uddrag):\nSteg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved …"
+      }
+     ]
+    }
+   },
+   "stage_two": {
+    "dishtype_sonnet": {
+     "model": "claude-sonnet-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "8867dfd917cb34da",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "low",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dish_type": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ovnret",
+            "salat",
+            "pasta",
+            "gryderet",
+            "sandwich",
+            "grillet",
+            "suppe",
+            "karry",
+            "risotto",
+            "farsret",
+            "pizza",
+            "wok",
+            "burger",
+            "tærte",
+            "bowl",
+            "omelet"
+           ]
+          }
+         }
+        },
+        "required": [
+         "dish_type"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kylling i karry\nPortioner: 4\n\nIngredienser:\n- 600 g kyllingebryst\n- 2 løg\n- 4 dl ris\n- 1 tsk salt\n\nFremgangsmåde:\n1. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. \n2. Server med ris.\n3. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. \n4. Pynt med koriander."
+      }
+     ]
+    },
+    "families": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "e30a158d9dd7e0c9",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "family": {
+          "type": "string",
+          "enum": [
+           "fisk_paneret_pande",
+           "fisk_fritureret",
+           "fiskepinde",
+           "fiskefrikadeller",
+           "fisk_dampet_pocheret",
+           "fisk_ovnbagt",
+           "fisk_grillet",
+           "fisk_asiatisk",
+           "frikadeller",
+           "hakkebof",
+           "pariserbof",
+           "oksesteak",
+           "roastbeef",
+           "lam",
+           "flaeskesteg",
+           "stegt_flaesk",
+           "svin_pande",
+           "schnitzel",
+           "kylling_ovn_pande",
+           "kylling_grillet",
+           "and_vildt_fest",
+           "grillpolser",
+           "grillspyd_kebab",
+           "burger",
+           "tacos_tex_mex",
+           "chili_con_carne",
+           "falafel_mellemost",
+           "indisk_tor",
+           "indisk_karry",
+           "wok_asiatisk",
+           "asiatisk_grill",
+           "foraarsruller",
+           "bbq_pulled",
+           "groentsagsbof",
+           "grillet_kod_blandet",
+           "anden_ret"
+          ]
+         },
+         "confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         }
+        },
+        "required": [
+         "reason",
+         "family",
+         "confidence"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kylling i karry\nSidens kategori: main; rettype: gryderet, karry; protein: poultry; køkken: indian\n\nIngredienser:\nKylling:\n- 600 g kyllingebryst\n- 2 løg\nRis:\n- 4 dl ris\n- 1 tsk salt\n\nFremgangsmåde:\n1. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til\n[…]\nog \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. Steg løget blødt i smør, tilsæt hvidløg og \"lidt\" chili; rør godt rundt og lad det simre 🍲 ved svag varme, til saucen er tyk. \n4. Pynt med koriander."
+      }
+     ]
+    }
+   },
+   "answers": {
+    "dishtype": [
+     [
+      "gryderet",
+      "karry"
+     ],
+     false
+    ],
+    "kidlabel": [
+     "maybe",
+     true
+    ],
+    "pairing": {
+     "role": "main",
+     "role_confidence": "sure",
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "indian",
+     "needs_condiment": true
+    },
+    "dishtype_sonnet": [
+     [
+      "karry"
+     ],
+     null
+    ],
+    "families": {
+     "family": "indisk_karry",
+     "confidence": "sure",
+     "reason": "x"
+    }
+   },
+   "tags": {
+    "pairing": {
+     "role": "main",
+     "role_confidence": "sure",
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "indian",
+     "needs_condiment": true,
+     "tag_version": 1
+    },
+    "family": {
+     "family": "indisk_karry",
+     "sure": true
+    },
+    "goes_with": null,
+    "dish_type": [
+     "karry"
+    ],
+    "kid_friendly": "maybe",
+    "kid_sure": true
+   }
+  },
+  "own-side": {
+   "stage_one": {
+    "dishtype": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "5e4ddf2edcfedd4a",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dish_type": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ovnret",
+            "salat",
+            "pasta",
+            "gryderet",
+            "sandwich",
+            "grillet",
+            "suppe",
+            "karry",
+            "risotto",
+            "farsret",
+            "pizza",
+            "wok",
+            "burger",
+            "tærte",
+            "bowl",
+            "omelet"
+           ]
+          }
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "dish_type",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kartoffelsalat\nPortioner: ukendt\n\nIngredienser:\n- 1 kg kartofler\n- 1 dl creme fraiche\n\nFremgangsmåde:\n1. Kog kartoflerne."
+      }
+     ]
+    },
+    "kidlabel": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "aca54404f2ead108",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kid_friendly": {
+          "type": "string",
+          "enum": [
+           "yes",
+           "maybe",
+           "no"
+          ]
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "kid_friendly",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kartoffelsalat\nPortioner: ukendt\n\nIngredienser:\n- 1 kg kartofler\n- 1 dl creme fraiche\n\nFremgangsmåde:\n1. Kog kartoflerne."
+      }
+     ]
+    },
+    "pairing": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "69ab10118d098504",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "main",
+           "side",
+           "condiment",
+           "other"
+          ]
+         },
+         "role_confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         },
+         "has": {
+          "type": "object",
+          "properties": {
+           "stivelse": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "groent": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "protein": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "friskhed": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           }
+          },
+          "required": [
+           "stivelse",
+           "groent",
+           "protein",
+           "friskhed"
+          ],
+          "additionalProperties": false
+         },
+         "needs_condiment": {
+          "type": "boolean"
+         },
+         "tyngde": {
+          "type": "string",
+          "enum": [
+           "heavy",
+           "light"
+          ]
+         },
+         "cuisine": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "reason",
+         "role",
+         "role_confidence",
+         "has",
+         "needs_condiment",
+         "tyngde",
+         "cuisine"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kartoffelsalat\n\nIngredienser:\n- 1 kg kartofler\n- 1 dl creme fraiche\n\nFremgangsmåde (uddrag):\nKog kartoflerne."
+      }
+     ]
+    }
+   },
+   "stage_two": {
+    "families": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "93c4e27bda91d69e",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "family": {
+          "type": "string",
+          "enum": [
+           "pommes_frites",
+           "kogte_kartofler",
+           "ovnkartofler",
+           "kartoffelsalat",
+           "kartoffelmos",
+           "pasta_side",
+           "ris_korn",
+           "broed",
+           "groen_salat",
+           "raakost_kaalsalat",
+           "varme_groentsager",
+           "andet_tilbehoer"
+          ]
+         },
+         "confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         }
+        },
+        "required": [
+         "reason",
+         "family",
+         "confidence"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Kartoffelsalat\nSidens kategori: side\n\nIngredienser:\n- 1 kg kartofler\n- 1 dl creme fraiche\n\nFremgangsmåde:\n1. Kog kartoflerne."
+      }
+     ]
+    }
+   },
+   "answers": {
+    "dishtype": [
+     [
+      "salat"
+     ],
+     true
+    ],
+    "kidlabel": [
+     "yes",
+     false
+    ],
+    "pairing": {
+     "role": "side",
+     "role_confidence": "unsure",
+     "stivelse": "full",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "danish",
+     "needs_condiment": false
+    },
+    "families": {
+     "family": "kartoffelsalat",
+     "confidence": "unsure",
+     "reason": "x"
+    }
+   },
+   "tags": {
+    "pairing": {
+     "role": "side",
+     "role_confidence": "unsure",
+     "stivelse": "full",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "danish",
+     "needs_condiment": false,
+     "tag_version": 1
+    },
+    "family": {
+     "family": "kartoffelsalat",
+     "sure": false
+    },
+    "goes_with": null,
+    "dish_type": [
+     "salat"
+    ],
+    "kid_friendly": "yes",
+    "kid_sure": false
+   }
+  },
+  "own-sauce": {
+   "stage_one": {
+    "dishtype": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "5e4ddf2edcfedd4a",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dish_type": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ovnret",
+            "salat",
+            "pasta",
+            "gryderet",
+            "sandwich",
+            "grillet",
+            "suppe",
+            "karry",
+            "risotto",
+            "farsret",
+            "pizza",
+            "wok",
+            "burger",
+            "tærte",
+            "bowl",
+            "omelet"
+           ]
+          }
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "dish_type",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Dildsauce\nPortioner: 4\n\nIngredienser:\n- 2 dl creme fraiche\n- 1 bundt dild\n\nFremgangsmåde:\n1. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. "
+      }
+     ]
+    },
+    "kidlabel": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "aca54404f2ead108",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kid_friendly": {
+          "type": "string",
+          "enum": [
+           "yes",
+           "maybe",
+           "no"
+          ]
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "kid_friendly",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Dildsauce\nPortioner: 4\n\nIngredienser:\n- 2 dl creme fraiche\n- 1 bundt dild\n\nFremgangsmåde:\n1. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. "
+      }
+     ]
+    },
+    "pairing": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "69ab10118d098504",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "main",
+           "side",
+           "condiment",
+           "other"
+          ]
+         },
+         "role_confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         },
+         "has": {
+          "type": "object",
+          "properties": {
+           "stivelse": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "groent": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "protein": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "friskhed": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           }
+          },
+          "required": [
+           "stivelse",
+           "groent",
+           "protein",
+           "friskhed"
+          ],
+          "additionalProperties": false
+         },
+         "needs_condiment": {
+          "type": "boolean"
+         },
+         "tyngde": {
+          "type": "string",
+          "enum": [
+           "heavy",
+           "light"
+          ]
+         },
+         "cuisine": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "reason",
+         "role",
+         "role_confidence",
+         "has",
+         "needs_condiment",
+         "tyngde",
+         "cuisine"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Dildsauce\n\nIngredienser:\nSauce:\n- 2 dl creme fraiche\n- 1 bundt dild\n\nFremgangsmåde (uddrag):\nRør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det …"
+      }
+     ]
+    }
+   },
+   "stage_two": {
+    "families": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "d2e3989eb4f3c1b9",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "family": {
+          "type": "string",
+          "enum": [
+           "remoulade",
+           "tatarsauce",
+           "bearnaise",
+           "hollandaise",
+           "aioli",
+           "mayo_krydret",
+           "mayo_basis",
+           "tzatziki",
+           "raita",
+           "chutney",
+           "salsa_verde",
+           "pesto",
+           "guacamole",
+           "salsa",
+           "chimichurri",
+           "peanutsauce",
+           "sod_chili",
+           "bbq",
+           "ketchup",
+           "brun_sovs",
+           "julesovs_andesauce",
+           "steg_sovs",
+           "pebersauce",
+           "flodesovs",
+           "persillesovs",
+           "sennepssovs",
+           "raevesovs",
+           "karrysovs",
+           "hvid_fiskesauce",
+           "skaldyrssauce",
+           "kryddersmor",
+           "asiatisk_glace",
+           "tahin_hummus",
+           "romesco_peberfrugt",
+           "relish_pickles",
+           "kompot",
+           "dressing",
+           "dip_creme",
+           "tomatsauce",
+           "anden_sauce",
+           "ikke_condiment"
+          ]
+         },
+         "confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         }
+        },
+        "required": [
+         "reason",
+         "family",
+         "confidence"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Dildsauce\nSidens kategori: condiment\n\nIngredienser:\nSauce:\n- 2 dl creme fraiche\n- 1 bundt dild\n\nFremgangsmåde:\n1. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. "
+      }
+     ]
+    },
+    "goes_with": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "0d0f04c1f8991c42",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "goes_with": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "fish",
+            "meat",
+            "poultry",
+            "veg",
+            "any"
+           ]
+          }
+         },
+         "kind": {
+          "type": "string",
+          "enum": [
+           "condiment",
+           "cooking_sauce",
+           "dessert_sauce",
+           "dish",
+           "other"
+          ]
+         },
+         "kind_confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         }
+        },
+        "required": [
+         "reason",
+         "goes_with",
+         "kind",
+         "kind_confidence"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Dildsauce\n\nIngredienser:\nSauce:\n- 2 dl creme fraiche\n- 1 bundt dild\n\nFremgangsmåde (uddrag):\nRør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. Rør det hele sammen. …"
+      }
+     ]
+    }
+   },
+   "answers": {
+    "dishtype": [
+     [],
+     true
+    ],
+    "kidlabel": [
+     "no",
+     true
+    ],
+    "pairing": {
+     "role": "condiment",
+     "role_confidence": "sure",
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "nordic",
+     "needs_condiment": false
+    },
+    "families": {
+     "family": "flodesovs",
+     "confidence": "sure",
+     "reason": "x"
+    },
+    "goes_with": {
+     "goes_with": [
+      "fish",
+      "veg"
+     ],
+     "role": "condiment",
+     "kind": "condiment"
+    }
+   },
+   "tags": {
+    "pairing": {
+     "role": "condiment",
+     "role_confidence": "sure",
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "nordic",
+     "needs_condiment": false,
+     "tag_version": 1
+    },
+    "family": {
+     "family": "flodesovs",
+     "sure": true
+    },
+    "goes_with": {
+     "goes_with": [
+      "fish",
+      "veg"
+     ],
+     "role": "condiment",
+     "kind": "condiment"
+    },
+    "dish_type": [],
+    "kid_friendly": "no",
+    "kid_sure": true
+   }
+  },
+  "own-cake": {
+   "stage_one": {
+    "dishtype": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "5e4ddf2edcfedd4a",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dish_type": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ovnret",
+            "salat",
+            "pasta",
+            "gryderet",
+            "sandwich",
+            "grillet",
+            "suppe",
+            "karry",
+            "risotto",
+            "farsret",
+            "pizza",
+            "wok",
+            "burger",
+            "tærte",
+            "bowl",
+            "omelet"
+           ]
+          }
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "dish_type",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Æblekage\nPortioner: 6\n\nIngredienser:\n\n\nFremgangsmåde:\n"
+      }
+     ]
+    },
+    "kidlabel": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "aca54404f2ead108",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kid_friendly": {
+          "type": "string",
+          "enum": [
+           "yes",
+           "maybe",
+           "no"
+          ]
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "kid_friendly",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Æblekage\nPortioner: 6\n\nIngredienser:\n\n\nFremgangsmåde:\n"
+      }
+     ]
+    }
+   },
+   "stage_two": {},
+   "answers": {
+    "dishtype": [
+     [],
+     true
+    ],
+    "kidlabel": [
+     "yes",
+     true
+    ]
+   },
+   "tags": {
+    "pairing": null,
+    "family": null,
+    "goes_with": null,
+    "dish_type": [],
+    "kid_friendly": "yes",
+    "kid_sure": true
+   }
+  },
+  "own-bread": {
+   "stage_one": {
+    "dishtype": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "5e4ddf2edcfedd4a",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dish_type": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ovnret",
+            "salat",
+            "pasta",
+            "gryderet",
+            "sandwich",
+            "grillet",
+            "suppe",
+            "karry",
+            "risotto",
+            "farsret",
+            "pizza",
+            "wok",
+            "burger",
+            "tærte",
+            "bowl",
+            "omelet"
+           ]
+          }
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "dish_type",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Boller\nPortioner: 12\n\nIngredienser:\n- 50 g gær\n\nFremgangsmåde:\n1. Ælt dejen\n2. Bag"
+      }
+     ]
+    },
+    "kidlabel": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "aca54404f2ead108",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "kid_friendly": {
+          "type": "string",
+          "enum": [
+           "yes",
+           "maybe",
+           "no"
+          ]
+         },
+         "sure": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "kid_friendly",
+         "sure"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Boller\nPortioner: 12\n\nIngredienser:\n- 50 g gær\n\nFremgangsmåde:\n1. Ælt dejen\n2. Bag"
+      }
+     ]
+    },
+    "pairing": {
+     "model": "claude-haiku-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "69ab10118d098504",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "medium",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "reason": {
+          "type": "string"
+         },
+         "role": {
+          "type": "string",
+          "enum": [
+           "main",
+           "side",
+           "condiment",
+           "other"
+          ]
+         },
+         "role_confidence": {
+          "type": "string",
+          "enum": [
+           "sure",
+           "unsure"
+          ]
+         },
+         "has": {
+          "type": "object",
+          "properties": {
+           "stivelse": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "groent": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "protein": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           },
+           "friskhed": {
+            "type": "string",
+            "enum": [
+             "none",
+             "some",
+             "full"
+            ]
+           }
+          },
+          "required": [
+           "stivelse",
+           "groent",
+           "protein",
+           "friskhed"
+          ],
+          "additionalProperties": false
+         },
+         "needs_condiment": {
+          "type": "boolean"
+         },
+         "tyngde": {
+          "type": "string",
+          "enum": [
+           "heavy",
+           "light"
+          ]
+         },
+         "cuisine": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "reason",
+         "role",
+         "role_confidence",
+         "has",
+         "needs_condiment",
+         "tyngde",
+         "cuisine"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Boller\n\nIngredienser:\n- 50 g gær\n\nFremgangsmåde (uddrag):\nÆlt dejen Bag"
+      }
+     ]
+    }
+   },
+   "stage_two": {
+    "dishtype_sonnet": {
+     "model": "claude-sonnet-5-5",
+     "max_tokens": 4000,
+     "system": [
+      {
+       "type": "text",
+       "text": "8867dfd917cb34da",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ],
+     "thinking": {
+      "type": "adaptive"
+     },
+     "output_config": {
+      "effort": "low",
+      "format": {
+       "type": "json_schema",
+       "schema": {
+        "type": "object",
+        "properties": {
+         "dish_type": {
+          "type": "array",
+          "items": {
+           "type": "string",
+           "enum": [
+            "ovnret",
+            "salat",
+            "pasta",
+            "gryderet",
+            "sandwich",
+            "grillet",
+            "suppe",
+            "karry",
+            "risotto",
+            "farsret",
+            "pizza",
+            "wok",
+            "burger",
+            "tærte",
+            "bowl",
+            "omelet"
+           ]
+          }
+         }
+        },
+        "required": [
+         "dish_type"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "messages": [
+      {
+       "role": "user",
+       "content": "Navn: Boller\nPortioner: 12\n\nIngredienser:\n- 50 g gær\n\nFremgangsmåde:\n1. Ælt dejen\n2. Bag"
+      }
+     ]
+    }
+   },
+   "answers": {
+    "dishtype": [
+     [
+      "pizza"
+     ],
+     false
+    ],
+    "kidlabel": [
+     "yes",
+     true
+    ],
+    "pairing": {
+     "role": "other",
+     "role_confidence": "sure",
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "nordic",
+     "needs_condiment": false
+    }
+   },
+   "tags": {
+    "pairing": {
+     "role": "other",
+     "role_confidence": "sure",
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none",
+     "tyngde": "heavy",
+     "cuisine": "nordic",
+     "needs_condiment": false,
+     "tag_version": 1
+    },
+    "family": null,
+    "goes_with": null,
+    "dish_type": [
+     "pizza"
+    ],
+    "kid_friendly": "yes",
+    "kid_sure": true
+   }
+  }
+ },
+ "parse": [
+  {
+   "step": "pairing",
+   "role": null,
+   "answer": {
+    "reason": "r",
+    "role": "main",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "indian"
+   },
+   "stop_reason": "end_turn",
+   "ok": {
+    "role": "main",
+    "role_confidence": "sure",
+    "stivelse": "none",
+    "groent": "some",
+    "protein": "full",
+    "friskhed": "none",
+    "tyngde": "heavy",
+    "cuisine": "indian",
+    "needs_condiment": true
+   }
+  },
+  {
+   "step": "pairing",
+   "role": null,
+   "answer": {
+    "reason": "r",
+    "role": "condiment",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "indian"
+   },
+   "stop_reason": "end_turn",
+   "ok": {
+    "role": "condiment",
+    "role_confidence": "sure",
+    "stivelse": "none",
+    "groent": "some",
+    "protein": "full",
+    "friskhed": "none",
+    "tyngde": "heavy",
+    "cuisine": "indian",
+    "needs_condiment": false
+   }
+  },
+  {
+   "step": "pairing",
+   "role": null,
+   "answer": {
+    "reason": "r",
+    "role": "main",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "Indian"
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "pairing",
+   "role": null,
+   "answer": {
+    "reason": "r",
+    "role": "main",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "indian",
+    "extra": 1
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "pairing",
+   "role": null,
+   "answer": {
+    "reason": "r",
+    "role": "main",
+    "role_confidence": "sure",
+    "has": {
+     "stivelse": "none",
+     "groent": "some",
+     "protein": "full",
+     "friskhed": "none"
+    },
+    "needs_condiment": true,
+    "tyngde": "heavy",
+    "cuisine": "indian"
+   },
+   "stop_reason": "max_tokens",
+   "error": true
+  },
+  {
+   "step": "dishtype",
+   "role": null,
+   "answer": {
+    "dish_type": [
+     "wok",
+     "pasta",
+     "wok"
+    ],
+    "sure": true
+   },
+   "stop_reason": "end_turn",
+   "ok": [
+    [
+     "pasta",
+     "wok"
+    ],
+    true
+   ]
+  },
+  {
+   "step": "dishtype",
+   "role": null,
+   "answer": {
+    "dish_type": [
+     "wok",
+     "pasta",
+     "salat",
+     "suppe"
+    ],
+    "sure": true
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "dishtype",
+   "role": null,
+   "answer": {
+    "dish_type": [
+     "wok"
+    ]
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "dishtype",
+   "role": null,
+   "answer": {
+    "dish_type": [
+     "kage"
+    ],
+    "sure": true
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "dishtype_sonnet",
+   "role": null,
+   "answer": {
+    "dish_type": [
+     "suppe",
+     "bowl"
+    ]
+   },
+   "stop_reason": "end_turn",
+   "ok": [
+    [
+     "suppe",
+     "bowl"
+    ],
+    null
+   ]
+  },
+  {
+   "step": "kidlabel",
+   "role": null,
+   "answer": {
+    "kid_friendly": "maybe",
+    "sure": false
+   },
+   "stop_reason": "end_turn",
+   "ok": [
+    "maybe",
+    false
+   ]
+  },
+  {
+   "step": "kidlabel",
+   "role": null,
+   "answer": {
+    "kid_friendly": "ja",
+    "sure": false
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "kidlabel",
+   "role": null,
+   "answer": [
+    1
+   ],
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "families",
+   "role": "main",
+   "answer": {
+    "reason": " x ",
+    "family": "burger",
+    "confidence": "unsure"
+   },
+   "stop_reason": "end_turn",
+   "ok": {
+    "family": "burger",
+    "confidence": "unsure",
+    "reason": "x"
+   }
+  },
+  {
+   "step": "families",
+   "role": "side",
+   "answer": {
+    "reason": "x",
+    "family": "burger",
+    "confidence": "sure"
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "goes_with",
+   "role": null,
+   "answer": {
+    "reason": "x",
+    "goes_with": [
+     "veg",
+     "fish"
+    ],
+    "kind": "dish",
+    "kind_confidence": "sure"
+   },
+   "stop_reason": "end_turn",
+   "ok": {
+    "goes_with": [
+     "fish",
+     "veg"
+    ],
+    "role": "other",
+    "kind": "dish"
+   }
+  },
+  {
+   "step": "goes_with",
+   "role": null,
+   "answer": {
+    "reason": "x",
+    "goes_with": [
+     "any",
+     "fish"
+    ],
+    "kind": "condiment",
+    "kind_confidence": "sure"
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "goes_with",
+   "role": null,
+   "answer": {
+    "reason": "x",
+    "goes_with": [],
+    "kind": "condiment",
+    "kind_confidence": "sure"
+   },
+   "stop_reason": "end_turn",
+   "error": true
+  },
+  {
+   "step": "goes_with",
+   "role": null,
+   "answer": "not json",
+   "stop_reason": "end_turn",
+   "error": true
+  }
+ ]
+}

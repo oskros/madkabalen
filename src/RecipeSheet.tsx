@@ -126,7 +126,9 @@ function FavouriteToggle({ recipeId }: { recipeId: string }) {
 
 export function RecipeSheet(props: {
   recipe: Recipe
-  household: Household
+  household: Pick<Household, 'servings'>
+  load?: (id: string) => Promise<RecipeDetail>
+  readOnly?: boolean
   thaw?: string[]
   preps?: Prep[]
   browse?: boolean
@@ -144,21 +146,23 @@ export function RecipeSheet(props: {
   dayActions?: ReactNode
 }) {
   useIngredientNames()
-  const { recipe } = props
+  const { recipe, readOnly } = props
+  const load = props.load ?? api.recipeDetail
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
   useEffect(() => {
     setDetail(null)
     let live = true
     document.querySelector('.recipe-sheet .sheet-scroll')?.scrollTo({ top: 0 })
-    api.recipeDetail(recipe.id).then((d) => live && setDetail(d)).catch(() => {})
+    load(recipe.id).then((d) => live && setDetail(d)).catch(() => {})
     return () => {
       live = false
     }
   }, [recipe.id])
   useEffect(() => {
+    if (readOnly) return
     setOpenRecipe({ id: recipe.id, name: recipe.name })
     return () => clearOpenRecipe(recipe.id)
-  }, [recipe.id, recipe.name])
+  }, [recipe.id, recipe.name, readOnly])
   const [awake, setAwake] = useKeepScreenOn()
   const wake = wakeLockSupported()
   const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
@@ -194,7 +198,7 @@ export function RecipeSheet(props: {
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.map(ingredientName).join(', ')} i sæson</span>}
             </div>
-            <div className="recipe-fav"><FavouriteToggle recipeId={recipe.id} /></div>
+            {!readOnly && <div className="recipe-fav"><FavouriteToggle recipeId={recipe.id} /></div>}
             {props.notice}
 
             {!props.onUse && props.editable && (
@@ -260,7 +264,7 @@ export function RecipeSheet(props: {
                   {props.footer}
                 </section>
               )}
-              <RecipeReviews recipe={recipe} ready={props.ready} browse={props.browse} />
+              {!readOnly && <RecipeReviews recipe={recipe} ready={props.ready} browse={props.browse} />}
             </div>
           )}
         </div>
