@@ -10,3 +10,4 @@
 .own-reason { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-meta); }
 .own-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .own-bar .own-photo { margin-top: 8px; }
+.own-sous-off { margin: -4px 0 8px; text-align: right; }

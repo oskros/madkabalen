@@ -5,6 +5,7 @@ import type { OwnRecipe } from './api'
 import { Chip, Segmented } from './Controls'
 import { Camera, Pencil, Plus, Trash } from './icons'
 import { FromPhoto } from './FromPhoto'
+import { useChatOff } from './chatPref'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PhotoField } from './OwnPhoto'
 import { RecipeCard } from './RecipeCard'
@@ -51,17 +52,37 @@ export function useOwnRecipes(householdId: string, refreshed = 0): OwnRecipe[] |
   return list
 }
 
+/** Fra billede follows Sous: off for a family without it, and for a member who turned it off. */
+function useSous(): 'on' | 'family' | 'member' | null {
+  const chatOff = useChatOff()
+  const [family, setFamily] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    api.familyHasSous().then((on) => live && setFamily(on))
+    return () => {
+      live = false
+    }
+  }, [])
+  if (family === null) return null
+  if (!family) return 'family'
+  return chatOff ? 'member' : 'on'
+}
+
 export function OwnShelf({ recipes, onOpen, onNew }: { recipes: OwnRecipe[]; onOpen: (r: OwnRecipe) => void; onNew: () => void }) {
   const [reading, setReading] = useState(false)
+  const sous = useSous()
+  const why = sous === 'family' ? 'Fra billede kræver Sous.' : sous === 'member' ? 'Fra billede kræver Sous. Slå Sous til under Indstillinger.' : null
   return (
     <section className="shelf own-shelf" aria-labelledby="own-shelf">
       <div className="shelf-head">
         <h2 id="own-shelf" className="shelf-title">Egne opskrifter</h2>
         <span className="shelf-tools">
-          <button type="button" className="link-btn with-icon shelf-all" onClick={() => setReading(true)}><Camera />Fra billede</button>
+          <button type="button" className="link-btn with-icon shelf-all" disabled={sous !== 'on'} aria-describedby={why ? 'own-sous-off' : undefined}
+            onClick={() => setReading(true)}><Camera />Fra billede</button>
           <button type="button" className="link-btn with-icon shelf-all" onClick={onNew}><Plus />Ny opskrift</button>
         </span>
       </div>
+      {why && <p id="own-sous-off" className="group-note own-sous-off">{why}</p>}
       {reading && <FromPhoto onClose={() => setReading(false)} onRead={(r) => {
         setReading(false)
         onOpen(r)

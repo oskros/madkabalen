@@ -110,6 +110,13 @@ describe('recipe-from-photo', () => {
     expect(calls.claude).toHaveLength(0)
   })
 
+  it('refuses before calling Claude when Sous is off for the family or the member', async () => {
+    const { deps, calls } = setup({ begin: { data: null, error: { code: 'MP403' } } })
+    expect(await run(post({ page: IMAGE }), deps)).toEqual({ status: 403, body: { error: ERRORS.sousOff } })
+    expect(calls.claude).toHaveLength(0)
+    expect(calls.admin).toHaveLength(0)
+  })
+
   it('turns away the signed out, bad bodies and a missing key, before counting', async () => {
     const signedOut = setup({ begin: { data: null, error: { code: '42501' } } })
     expect((await run(post({ page: IMAGE }), signedOut.deps)).status).toBe(401)

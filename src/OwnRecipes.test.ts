@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('./api', () => ({}))
+vi.mock('./chatPref', () => ({ useChatOff: () => false }))
 import { proteinsOf } from './category'
 import { asRecipe } from './OwnRecipes'
 import type { OwnRecipe } from './ownRecipe'
