@@ -70,6 +70,7 @@ describe.each(THEMES)('%s %s', (_palette, theme, t) => {
     ...on('Sous meta', 'sous-meta', ['chat-bg', 'chat-tint', 'sous-card'], TEXT),
     ...on('Sous placeholder', 'sous-placeholder', ['sous-field', 'chat-tint'], TEXT),
     ...on('muted', 'muted', ['paper', 'raised', 'e0', 'e3', 'e4'], TEXT),
+    ...on('list note', 'muted-quiet', ['raised', 'e3', 'e4'], TEXT),
     ...on('placeholder', 'placeholder', ['field', 'raised', 'e3', 'chat-tint'], TEXT),
     ...on('link', 'link', ['paper', 'raised', 'e3'], TEXT),
     ...on('Fjern and Slet', 'danger', ['paper', 'raised', 'e3', 'e4'], TEXT),

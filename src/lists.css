@@ -129,7 +129,7 @@ span.sync-line { cursor: default; }
 .item-tap { cursor: pointer; }
 .item-text .row-name { display: block; }
 .row-optional { margin-left: 6px; color: var(--muted); font-size: var(--fs-meta); font-weight: 400; }
-.item-text .row-hint { display: block; margin-top: 1px; font-size: var(--fs-tag); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.item-text .row-hint { display: block; margin-top: 1px; color: var(--muted-quiet); font-size: var(--fs-tag); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .strike {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 0% 1.5px;
   transition: background-size 250ms ease-out;
