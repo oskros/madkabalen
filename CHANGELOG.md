@@ -9,7 +9,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Højdepunkter
 - **Kan erstattes med:** Se hvad en ingrediens kan byttes med, og byt den på indkøbslisten.
 - **Opskrift fra billede:** Tag et billede af en håndskrevet opskrift, og få den gemt som jeres egen.
-- **Billeder på egne opskrifter:** Giv jeres egne opskrifter et billede af retten.
 
 ### Nyt
 - Se hvad en ingrediens kan erstattes med, i opskriften og under Ret vare på listen. Byt, og mængden regnes om, fx gær til tørgær.
