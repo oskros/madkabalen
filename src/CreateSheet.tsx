@@ -30,7 +30,9 @@ function useUnfold(panelRef: RefObject<HTMLDivElement | null>, open: boolean) {
     const full = panel.firstElementChild?.scrollHeight ?? 0
     const from = panel.getBoundingClientRect().height
     const to = open ? full : 0
-    const toggleTop = toggle.getBoundingClientRect().top - scroll.getBoundingClientRect().top + scroll.scrollTop - TOGGLE_GAP
+    const scrollTop = scroll.getBoundingClientRect().top
+    const header = scroll.querySelector('.sheet-top')?.getBoundingClientRect().bottom ?? scrollTop
+    const toggleTop = toggle.getBoundingClientRect().top - header + scroll.scrollTop - TOGGLE_GAP
     if (Math.abs(to - from) < 0.5) {
       sheet.style.height = ''
       if (open) scroll.scrollTop = Math.max(scroll.scrollTop, Math.min(toggleTop, scroll.scrollHeight - scroll.clientHeight))
@@ -102,7 +104,7 @@ export function CreateSheet({ plans, today, eaten = false, household, onClose, o
   }
 
   return (
-    <Sheet onClose={onClose} title="Ny madplan" label="Ny madplan" closeX={false} footer={<>
+    <Sheet onClose={onClose} title="Ny madplan" label="Ny madplan" closeX={false} grows footer={<>
       <button className="btn" onClick={onClose}>Annuller</button>
       <button className="btn primary" disabled={!dates.length} onClick={() => onCreate(dates, sized, [...replace])}>Lav madplan</button>
     </>}>
