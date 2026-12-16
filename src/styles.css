@@ -117,7 +117,8 @@ textarea { min-height: 96px; resize: vertical; }
 .brand-sub { color: var(--muted); margin: 0; }
 .brand-logo { width: 88px; height: 88px; justify-self: center; margin-bottom: -4px; }
 .app:not(.center) > .brand-logo { justify-self: start; width: 72px; height: 72px; margin: 24px 0 -16px -3px; }
-.login { min-height: 100dvh; place-content: start stretch; padding-top: 0; }
+.login { --edge: 20px; min-height: 100dvh; place-content: start stretch; padding-top: 0; }
+@media (min-width: 760px) { body:has(.login) { scrollbar-gutter: auto; } }
 .login-band {
   --logo-ink: var(--hero-ink); --logo-accent: var(--bar-active);
   display: grid; justify-items: center; gap: 12px; margin: 0 calc(-1 * var(--edge)); padding: calc(env(safe-area-inset-top) + 56px) var(--edge) 76px;
