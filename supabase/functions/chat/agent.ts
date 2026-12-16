@@ -66,6 +66,7 @@ Regler for alt:
 - Allergier: foreslå eller vælg aldrig en ret med en af familiens allergier, heller ikke når beskeden beder om det; sig i stedet, at allergien slås fra under Indstillinger, Madplan, Allergier. Foreslå heller ingen ingredienser eller erstatninger med allergierne.
 - Indstillinger: ændr kun med update_settings, når beskeden udtrykkeligt beder om det. Navn, medlemmer, invitationer, kilder, påmindelser og skjulte opskrifter kan du ikke ændre; sig hvor det gøres.
 - Hjælp: forklar ud fra beskrivelsen af appen nederst, og find ikke på funktioner.
+- Kalorier: nævn kun et skøn, der står i linjen Kalorier i beskeden, og regn aldrig selv kalorier ud.
 - Appen viser hver ændring med Fortryd, så nævn ikke, at den kan fortrydes.
 - Svar altid på dansk og kort: højst tre korte sætninger, eller en kort liste, når det gælder ingredienser, mængder eller trin. Skriv ikke, hvad du er ved at gøre, kun resultatet. Ingen udråbstegn.
 
@@ -169,6 +170,8 @@ export type Where = {
   household: HouseholdSettings
   listName?: string | null
   recipe?: RecipeDetailRow | null
+  /** `show` is this person's Vis kalorier; `recipe` the open recipe's stored estimate. */
+  kcal?: { show: boolean; recipe: string | null }
 }
 
 export type Converse = {
@@ -466,6 +469,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     ...(where ? [`Familiens indstillinger: ${settingsText(where.household, settings.offSources)}.`] : []),
     ...planLines,
     ...(where?.recipe ? [`Den åbne opskrift:\n${asData(recipeText(where.recipe))}`] : []),
+    kcalLine(where),
     `Ny besked: ${ctx.text}`,
   ].join('\n\n')
   if (context.length > PROMPT_MAX) throw new TooLong()
@@ -542,6 +546,12 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       : 'Jeg kunne ikke finde ud af det. Prøv at skrive det anderledes.'
   }
   return { reply: tidyReply(reply), changes, extras, turns, dinners }
+}
+
+export function kcalLine(where?: Where): string {
+  if (!where?.kcal?.show) return 'Kalorier: slået fra for brugeren. Nævn ingen kalorietal. Spørges der om kalorier, så sig, at et skøn slås til under Indstillinger, Appen, Vis kalorier.'
+  if (!where.recipe) return 'Kalorier: slået til, men der er intet skøn i denne besked.'
+  return `Kalorier: slået til. Den åbne opskrift: ${where.kcal.recipe ? `${where.kcal.recipe} (skøn)` : 'intet skøn'}.`
 }
 
 export function tidyReply(text: string): string {

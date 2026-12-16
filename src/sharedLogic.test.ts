@@ -18,6 +18,7 @@ const SHARED_RULES = [
   'sideSuits', 'needsSide', 'covered', 'musts', 'mustTier', 'pairs', 'inSidePool', 'breadSide',
   'canServe', 'servable', 'sourceStaple', 'cuisineStaples', 'fallbackStaple', 'stapleCycle', 'nextStaple', 'withStaple', 'hasSideTip', 'sidePreference', 'stapleLabel', 'fromSource', 'KIND_STARCH',
   'sauceKit', 'sauceFamilies', 'pickSauce', 'favouriteIds', 'favouriteCount', 'favouritesShort', 'dropsFavouriteDay',
+  'dinnerKcal', 'withoutSide', 'roundKcal', 'kcalText', 'KCAL_STEP',
   'keyIngredients', 'dinnerKeys', 'keyOverlap', 'SHARED_PROTEIN_WEIGHT', 'PROTEIN_PER_WEEK', 'WEEK_DAYS', 'TIERS', 'proteinFits', 'firstByTier', 'tierOf',
 ]
 

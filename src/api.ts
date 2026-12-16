@@ -988,3 +988,25 @@ export async function adminLlmSpend(): Promise<LlmSpend[]> {
     ...r, today_usd: Number(r.today_usd), week_usd: Number(r.week_usd), month_usd: Number(r.month_usd), all_usd: Number(r.all_usd),
   }))
 }
+
+export async function kcalPref(): Promise<boolean> {
+  const rows = check(await supabase.from('person_prefs').select('show_kcal').limit(1)) as { show_kcal: boolean }[]
+  return Boolean(rows[0]?.show_kcal)
+}
+
+export async function saveKcalPref(on: boolean): Promise<void> {
+  const { error } = await supabase.from('person_prefs').upsert({ show_kcal: on, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+  if (error) throw new DbError(error.message, error.code)
+}
+
+/** Each recipe's stored estimate per person; a recipe without one is left out. */
+export async function recipeKcal(ids: string[]): Promise<Map<string, number>> {
+  if (!ids.length) return new Map()
+  const rows = check(await supabase.from('recipe_kcal').select('recipe_id, kcal').in('recipe_id', ids)) as { recipe_id: string; kcal: number | null }[]
+  return new Map(rows.filter((r) => r.kcal != null).map((r) => [r.recipe_id, r.kcal!]))
+}
+
+export async function stapleKcal(): Promise<Map<string, number>> {
+  const rows = check(await supabase.from('staple_kcal').select('staple_id, kcal')) as { staple_id: string; kcal: number | null }[]
+  return new Map(rows.filter((r) => r.kcal != null).map((r) => [r.staple_id, r.kcal!]))
+}

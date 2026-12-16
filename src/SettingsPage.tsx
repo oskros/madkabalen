@@ -22,6 +22,7 @@ import { displayName } from './recipeText'
 import { levelAt, levelOf, levelStep, nudgeLevel, SOURCE_LEVELS, withLevel, type SourceLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
+import { resetKcalPref, setShowKcal, useShowKcal } from './kcal'
 import { forgetLists, hasUnsent } from './listSync'
 import { inviteLink } from './invite'
 import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from '../supabase/functions/chat/context'
@@ -41,6 +42,7 @@ async function signOut() {
   await disablePush().catch(() => {})
   await supabase.auth.signOut()
   resetChatPref()
+  resetKcalPref()
   forgetLists()
 }
 
@@ -52,6 +54,7 @@ const FROZEN_FISH = 'Laks, torsk, sej, rejer'
 export function SettingsPage({ household, section, onChange, onNews }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void }) {
   useIngredientNames()
   const chatOff = useChatOff()
+  const showKcal = useShowKcal()
   const theme = useTheme()
   const wide = useWide()
   const chains = useStoreChains()
@@ -243,6 +246,21 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
           />
         </div>
       )}
+      <div className="row switch-line">
+        <span>
+          <span id="kcal-title">Vis kalorier</span>
+          <small id="kcal-hint" className="row-sub">Et skøn pr. person.</small>
+        </span>
+        <input
+          type="checkbox"
+          role="switch"
+          className="switch"
+          aria-labelledby="kcal-title"
+          aria-describedby="kcal-hint"
+          checked={showKcal}
+          onChange={(e) => setShowKcal(e.target.checked).catch(() => {})}
+        />
+      </div>
       <div className="row">
         <span id="theme-title">Udseende</span>
         <Segmented<ThemeChoice> labelledBy="theme-title" value={theme} onChange={setTheme}
