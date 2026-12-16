@@ -71,6 +71,7 @@ function Slot({ label, optional = false, shot, busy, onPick, onRemove }: {
       ) : (
         <button type="button" className="photo-slot-empty" aria-busy={busy || undefined} onClick={() => !busy && input.current?.click()}>
           {busy ? <Loader /> : touch ? <Camera /> : <Picture />}<span>{over ? 'Slip billedet' : touch ? 'Tag billede' : 'Vælg billede'}</span>
+          {!touch && !over && !busy && <>{' '}<span className="photo-slot-hint">eller træk det hertil</span></>}
         </button>
       )}
       <input ref={input} type="file" accept="image/*" hidden aria-label={label} onChange={(e) => {
