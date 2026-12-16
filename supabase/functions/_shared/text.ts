@@ -23,3 +23,25 @@ export function stepHeadings(groups: readonly (string | null)[] | null | undefin
   const starts = heads.filter(Boolean).length
   return starts === 1 && heads[0] ? Array(count).fill(null) : heads
 }
+
+/** null: a step; tip: a tip the source put among the steps; tip_label: a bare label ("TIP:") whose tip is the next step. */
+export type StepKind = 'tip' | 'tip_label' | null
+export type MethodStep = { text: string; group: string | null; tip: boolean }
+
+/** The method as shown: a bare tip label is joined to its tip, and tips are marked so they are not counted as steps. */
+export function methodSteps(steps: readonly string[], groups?: readonly (string | null)[] | null, kinds?: readonly StepKind[] | null): MethodStep[] {
+  const groupOf = (n: number) => (groups?.length === steps.length ? groups[n] ?? null : null)
+  const kindOf = (n: number) => (kinds?.length === steps.length ? kinds[n] ?? null : null)
+  const out: MethodStep[] = []
+  let label = ''
+  steps.forEach((step, n) => {
+    const kind = kindOf(n)
+    if (kind === 'tip_label' && n < steps.length - 1) {
+      label += `${step.trim()} `
+      return
+    }
+    out.push({ text: label + step, group: groupOf(n), tip: kind !== null || label !== '' })
+    label = ''
+  })
+  return out
+}

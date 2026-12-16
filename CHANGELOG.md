@@ -19,6 +19,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Mizuna hedder mizunasalat.
+- Tips i opskrifter står som tips uden nummer, ikke som trin.
 - Fjern en ingrediens eller et trin i egne opskrifter fra ⠿-menuen.
 - Favorit, Redigér og ⋮ står på én linje i opskriften, og status står ved titlen.
 - Ny madplan starter efter dage, I har sprunget over.

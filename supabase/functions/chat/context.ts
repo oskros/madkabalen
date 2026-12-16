@@ -1,7 +1,7 @@
 import { ALLERGY_ORDER, allergyText, isAllergy, type Allergy } from './allergies.ts'
 import { FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, orderedGroups, PRESET_GROUPS, presetOf, PRESET_WORDS, type Preset } from '../_shared/diet.ts'
 import { listKeyOf, type Facts } from '../_shared/listKey.ts'
-import { stepHeadings } from '../_shared/text.ts'
+import { methodSteps, stepHeadings, type StepKind } from '../_shared/text.ts'
 
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
 export const TABS: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
@@ -318,7 +318,8 @@ export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: nu
 
 export type RecipeDetailRow = {
   id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null
-  ingredients: { item: string; group?: string }[] | null; instructions: string[] | null; step_groups?: (string | null)[] | null; source_url?: string | null
+  ingredients: { item: string; group?: string }[] | null; instructions: string[] | null; step_groups?: (string | null)[] | null; step_kinds?: StepKind[] | null
+  source_url?: string | null
 }
 
 export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
@@ -328,8 +329,13 @@ export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
     const head = i.group && i.group !== group ? `${oneLine((group = i.group), 100)}:\n` : ''
     return `${head}- ${oneLine(String(i.item), 300)}`
   })
-  const heads = stepHeadings(r.step_groups, (r.instructions ?? []).length)
-  const steps = (r.instructions ?? []).flatMap((s, n) => [...(heads[n] ? [`${oneLine(heads[n]!, 100)}:`] : []), `${n + 1}. ${oneLine(String(s), maxChars)}`])
+  const method = methodSteps((r.instructions ?? []).map(String), r.step_groups, r.step_kinds)
+  const heads = stepHeadings(method.map((s) => s.group), method.length)
+  let num = 0
+  const steps = method.flatMap((s, n) => [
+    ...(heads[n] ? [`${oneLine(heads[n]!, 100)}:`] : []),
+    `${s.tip ? 'Tip, ikke et trin:' : `${++num}.`} ${oneLine(s.text, maxChars)}`,
+  ])
   const text = [
     `${oneLine(r.name)} (id ${r.id})${r.servings ? `, ${r.servings} personer` : ''}${time ? `, ${time}` : ''}`,
     'Ingredienser:', ...ings, 'Fremgangsmåde:', ...steps,
