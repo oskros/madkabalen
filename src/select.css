@@ -5,7 +5,7 @@ body {
 input, textarea, [contenteditable]:not([contenteditable='false']),
 .recipe-sheet .ing table, .recipe-sheet .steps p, .recipe-sheet .step-group,
 .chat-msg p,
-.news-summary, .news-section li,
+.news-highlights li, .news-section li,
 .rate-note-text, .post-text,
 .invite .code {
   -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;

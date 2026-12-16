@@ -3,7 +3,7 @@ import * as api from './api'
 import { Bell, Check, Close } from './icons'
 import { Sheet } from './Sheet'
 import { popAnchor } from './media'
-import type { Release } from './changelog'
+import { headlines, type Release } from './changelog'
 import { displayName } from './recipeText'
 import { dinnerDay, dishesToRate, type RatingEntry } from './ratingPrompt'
 import { Star } from './Stars'
@@ -202,7 +202,7 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
           <div className={`notif ${state(NEWS_KEY)} news`}>
             <button className="notif-open" onClick={onNews}>
               <strong>Nyt i version {news.version}</strong>
-              <span className="hint">{news.summary}</span>
+              <span className="hint">{headlines(news)}</span>
             </button>
             <Remove label="Fjern" onClick={onDismissNews} />
           </div>

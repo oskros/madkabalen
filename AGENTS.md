@@ -16,7 +16,7 @@ A lot of text is a sign of bad design. If a screen needs a hint or a long label 
 
 Every push to `main` deploys, so users get a change as soon as it is pushed. In the same commit as any change a user can notice, add a bullet under `## Næste version` at the top of `CHANGELOG.md`, in a `### Nyt`, `### Ændret` or `### Rettet` group. This includes database and chat changes users notice, even though the schema lives in another repo.
 
-Write in Danish for the families testing the app: what they notice, not how it was built. One bullet per change, one plain sentence that a family member who has not seen the feature understands without the app in front of them: what you can now do or what changed, and where, using the on-screen names. Clarity first, then brevity: typically 5-12 words. No filler, no "nu", no long why or how. Example: "Skjul en ret, så den ikke bliver foreslået igen." not "Skjul retter." The release summary is one clear sentence. Changes nobody notices (refactors, tests, tooling) get no entry.
+Write in Danish for the families testing the app: what they notice, not how it was built. One bullet per change, one plain sentence that a family member who has not seen the feature understands without the app in front of them: what you can now do or what changed, and where, using the on-screen names. Clarity first, then brevity: typically 5-12 words. No filler, no "nu", no long why or how. Example: "Skjul en ret, så den ikke bliver foreslået igen." not "Skjul retter." Changes nobody notices (refactors, tests, tooling) get no entry.
 
 ## Releases: when it is worth announcing
 
@@ -26,14 +26,13 @@ To release:
 
 1. Catch what was missed: read `git log <last tag>..HEAD` here, and, if you have the private oar_configs repo, the migrations added to its `alembic/versions/` since the last tag's date. Add bullets under `## Næste version` for anything users notice that has none.
 2. Rename `## Næste version` to `## X.Y.Z - YYYY-MM-DD` and put a fresh empty `## Næste version` above it.
-3. Under the new heading, write a one-sentence summary before the first `###`: short and plain, since the notification shows it.
-   Under it, a `### Højdepunkter` group holds 1-3 lines `- **Headline:** Subtitle.`: a 2-4 word feature name and one plain sentence on what families can now do. Only new features people need to know about; a fix only if families felt the bug; no UI or layout facts and no fine print. Fold UI changes into at most one `**Mindre justeringer:**` line, which is the only highlight of a release with no such feature. Nyheder shows these and folds every bullet behind Se alle. Draft them under `## Næste version` as changes land.
+3. Under the new heading, a `### Højdepunkter` group holds 1-3 lines `- **Headline:** Subtitle.`: a 2-4 word feature name and one plain sentence on what families can now do. Only new features people need to know about; a fix only if families felt the bug; no UI or layout facts and no fine print. Fold UI changes into at most one `**Mindre justeringer:**` line, which is the only highlight of a release with no such feature. The notification and the folded release row show the headlines joined with ` · `, and Nyheder shows the highlights and folds every bullet behind Se alle. Draft them under `## Næste version` as changes land.
 4. Pick the level from the bullets being released, and state it with a one-line reason when reporting the release:
    - **Major:** something users relied on is removed or works differently enough that they must relearn it, or their saved data changes shape (e.g. weekly plans becoming dated plans).
    - **Minor:** anything new or changed that users notice, with nothing taken away.
    - **Patch:** only fixes under `### Rettet`.
    While on 0.x, a major-level change bumps minor; leaving 0.x for 1.0.0 is the owner's call, not a consequence of any single change.
-   Set `version` in `package.json` and `package-lock.json` to X.Y.Z. `src/changelog.test.ts` fails if the newest release and the package version differ, or a release has no summary.
+   Set `version` in `package.json` and `package-lock.json` to X.Y.Z. `src/changelog.test.ts` fails if the newest release and the package version differ, or a release's highlights break the rule in step 3.
 5. Commit, push, and once the Pages deploy succeeds, tag it: `git tag -a vX.Y.Z -m vX.Y.Z && git push origin vX.Y.Z`.
 
 ## Ingredient changes: carry shopping-list lines along

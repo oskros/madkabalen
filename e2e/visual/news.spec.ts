@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { changeCount, parseChangelog, type Release } from '../../src/changelog'
+import { changeCount, headlines, parseChangelog, type Release } from '../../src/changelog'
 import { ROOT } from '../env'
 import { boot, dialog } from './harness'
 
@@ -35,7 +35,6 @@ test('Nyheder leads with the highlights and folds the other changes behind one l
   await page.locator('.news-pill').click()
   const sheet = dialog(page)
   const latest = sheet.locator('.news-latest')
-  await expect(latest.locator('.news-summary')).toHaveText(plain(LATEST.summary))
   await expect(latest.locator('.news-highlights li')).toHaveText(shown(LATEST))
   const more = latest.getByRole('button', { name: `Se alle ${changeCount(LATEST)} ændringer` })
   await expect(more).toHaveAttribute('aria-expanded', 'false')
@@ -51,6 +50,7 @@ test('Nyheder leads with the highlights and folds the other changes behind one l
   await more.click()
   await expect(latest.locator('.news-section').first()).toBeHidden()
   const older = sheet.locator('.news-release').first()
+  await expect(older.locator('.news-gist')).toHaveText(headlines(PREVIOUS))
   await older.locator('.news-release-head').click()
   await expect(older.locator('.news-highlights li')).toHaveText(shown(PREVIOUS))
   await expect(older.locator('.news-section').first()).toBeHidden()
@@ -70,11 +70,11 @@ test('a release without changes listed shows its highlights and no line to them'
   await expect(empty.locator('.news-more')).toHaveCount(0)
 })
 
-test('the bell shows the release as one entry with its summary only', async ({ page }, info) => {
+test('the bell shows the release as one entry with its highlight headlines', async ({ page }, info) => {
   await start(page, info)
   await page.getByRole('button', { name: /^Notifikationer/ }).click()
   const entry = page.getByRole('dialog', { name: 'Notifikationer' }).locator('.notif.news')
   await expect(entry).toHaveCount(1)
-  await expect(entry.locator('.notif-open')).toHaveText(`Nyt i version ${LATEST.version}${plain(LATEST.summary)}`)
+  await expect(entry.locator('.notif-open')).toHaveText(`Nyt i version ${LATEST.version}${headlines(LATEST)}`)
   await shot(page, 'klokke', info)
 })

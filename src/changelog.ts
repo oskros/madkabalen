@@ -1,5 +1,5 @@
 export type Highlight = { title: string; text: string }
-export type Release = { version: string; date: string; summary: string; highlights: Highlight[]; sections: { title: string; items: string[] }[] }
+export type Release = { version: string; date: string; highlights: Highlight[]; sections: { title: string; items: string[] }[] }
 
 /** Picked by hand at release time, written for families rather than listing every change: `- **Headline:** What you can now do.` */
 export const HIGHLIGHTS = 'Højdepunkter'
@@ -13,16 +13,13 @@ export function parseChangelog(md: string): Release[] {
     const [head, ...rest] = block.split('\n')
     const m = HEADING.exec(head.trim())
     if (!m) continue
-    const release: Release = { version: m[1], date: m[2], summary: '', highlights: [], sections: [] }
-    const summary: string[] = []
+    const release: Release = { version: m[1], date: m[2], highlights: [], sections: [] }
     for (const raw of rest) {
       const line = raw.trim()
       if (!line) continue
       if (line.startsWith('### ')) release.sections.push({ title: line.slice(4), items: [] })
       else if (line.startsWith('- ') && release.sections.length) release.sections.at(-1)!.items.push(line.slice(2))
-      else if (!release.sections.length) summary.push(line)
     }
-    release.summary = summary.join(' ')
     release.highlights = (release.sections.find((s) => s.title === HIGHLIGHTS)?.items ?? []).map((item) => {
       const m = HIGHLIGHT_LINE.exec(item)
       return m ? { title: m[1], text: m[2] } : { title: '', text: item }
@@ -32,6 +29,8 @@ export function parseChangelog(md: string): Release[] {
   }
   return out
 }
+
+export const headlines = (r: Release) => r.highlights.map((h) => h.title).filter(Boolean).join(' · ')
 
 export const changeCount = (r: Release) => r.sections.reduce((n, s) => n + s.items.length, 0)
 

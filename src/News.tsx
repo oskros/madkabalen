@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import changelog from '../CHANGELOG.md?raw'
-import { boldParts, changeCount, newsNotice, parseChangelog, type Release } from './changelog'
+import { boldParts, changeCount, headlines, newsNotice, parseChangelog, type Release } from './changelog'
 import { Sheet } from './Sheet'
 import { Collapse } from './Collapse'
 import { Down } from './icons'
@@ -39,7 +39,6 @@ function ReleaseBody({ r }: { r: Release }) {
   const n = changeCount(r)
   return (
     <>
-      <p className="news-summary"><Rich text={r.summary} /></p>
       {r.highlights.length > 0 && (
         <ul className="news-highlights">
           {r.highlights.map((h, i) => <li key={i}><strong>{h.title}</strong><span><Rich text={h.text} /></span></li>)}
@@ -75,7 +74,7 @@ function OlderRelease({ r }: { r: Release }) {
     <div className={`news-release${open ? ' open' : ''}`}>
       <button type="button" className="news-release-head" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <span className="news-version">{r.version}</span>
-        <span className="news-gist"><Rich text={r.summary} /></span>
+        <span className="news-gist">{headlines(r)}</span>
       </button>
       <Collapse id={id} open={open}>
         <div className="news-release-body"><ReleaseBody r={r} /></div>
