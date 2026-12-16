@@ -23,7 +23,7 @@ export const listItem = (over: Partial<ListItem> = {}): ListItem => ({
 })
 
 const FLAGS = new Set(['whole_joint', 'per_person', 'juice_bottled', 'staple', 'vague', 'sold_frozen', 'keeps_chilled', 'freezer_bread', 'shelf_fish', 'frozen'])
-const NUMBERS = new Set(['substitute_rank', 'tbsp_per_pack', 'tin_amount', 'fillet_g', 'fillets_per_tin', 'piece_g', 'juice_tbsp', 'zest_tbsp', 'slices'])
+const NUMBERS = new Set(['substitute_rank', 'tbsp_per_pack', 'tin_amount', 'fillet_g', 'fillets_per_tin', 'piece_g', 'juice_tbsp', 'zest_tbsp', 'slices', 'pack_margin'])
 
 /** Snapshot of the ingredient_shopping data the migration loads. */
 export function parseShopFacts(csv: string): ShopFactsRow[] {
@@ -32,6 +32,7 @@ export function parseShopFacts(csv: string): ShopFactsRow[] {
     if (FLAGS.has(c)) return v === 'true'
     if (v === '') return null
     if (c === 'unit_g') return Object.fromEntries(v.split(';').map((p) => [p.split(':')[0], Number(p.split(':')[1])]))
+    if (c === 'count_words') return Object.fromEntries(v.split(';').map((p) => p.split(':')))
     return NUMBERS.has(c) ? Number(v) : v
   }
   return rows.map((r) => Object.fromEntries(head.map((c, i) => [c, value(c, r[i])])) as ShopFactsRow)
