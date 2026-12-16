@@ -14,7 +14,7 @@
 .admin-sheet th, .admin-sheet td { padding: 5px 3px; text-align: left; white-space: nowrap; width: 1%; }
 .admin-sheet tr > :first-child { padding-left: 8px; }
 .admin-sheet tr > :last-child { padding-right: 8px; }
-.admin-sheet .num { text-align: right; font-variant-numeric: tabular-nums; }
+.admin-sheet .num { text-align: right; }
 .admin-sheet .admin-name { width: auto; max-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
 .admin-sheet thead th { color: var(--muted); font-weight: 650; border-bottom: 1px solid var(--line); padding-block: 7px 5px; }
 .admin-sheet tbody tr:nth-child(even) { background: var(--zebra); }
@@ -57,6 +57,3 @@
 }
 .admin-tag { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .admin-tag .btn { flex: none; }
-.admin-spend td { line-height: 1.25; }
-.admin-kr, .admin-usd { display: block; white-space: nowrap; }
-.admin-usd { color: var(--muted); font-size: var(--fs-tag); }

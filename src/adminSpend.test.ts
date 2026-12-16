@@ -13,8 +13,10 @@ describe('spendRows', () => {
     expect(total.usd.today_usd).toBeCloseTo(0.15)
   })
 
-  it('shows kroner and dollars', () => {
+  it('shows kroner, whole from 10 kr, and dollars', () => {
     expect(krOf(1)).toBe('6,50 kr')
+    expect(krOf(1.9025)).toBe('12 kr')
+    expect(krOf(1000)).toBe('6.500 kr')
     expect(usdOf(0.046)).toBe('$0,05')
   })
 })
