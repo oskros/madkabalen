@@ -117,9 +117,10 @@ export function ListSheet({ list, me, onClose, onSave, onDelete }: {
   )
 }
 
-export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit, onEdit, swaps, onSwap }: {
+export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose, onCategory, onRemove, onSplit, onEdit, swaps, onSwap, total }: {
   row: Row
   swaps?: Swaps | null
+  total?: string
   onSwap?: (choice: SwapOption) => void
   aisles: boolean
   grocery: boolean
@@ -147,7 +148,7 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
     if (onEdit && dirty && named && qty !== undefined) onEdit(draft, before)
     onCategory(c)
   }
-  const hint = [amounts ? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')
+  const hint = [amounts ? total ?? rowTotal(row) : '', partsText(row.parts, label)].filter(Boolean).join(' · ')
   const formId = useId()
   const [picking, setPicking] = useState(false)
   const groups = (

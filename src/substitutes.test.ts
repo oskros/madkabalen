@@ -1,14 +1,17 @@
 import { describe, expect, it, vi } from 'vitest'
 import { buildRows } from './shoppingLists'
-import { indexSubstitutes, swapPatches, swapsFor } from './substitutes'
+import { boughtTotal, indexSubstitutes, swapPatches, swapsFor, swapTotal } from './substitutes'
 import { listItem } from './testFixtures'
 import { substitutesText } from '../supabase/functions/chat/apptools'
 
 vi.mock('./api', () => ({}))
 
+const ONE_TO_ONE = { ratio: null, from_units: null, to_unit: null }
 const SUBS = indexSubstitutes([
-  { ingredient: 'parmesan', substitute: 'pecorino', name: 'pecorino', list_name: 'pecorino', note: 'Fåremælk; saltere og skarpere, så smag til med salt.' },
-  { ingredient: 'parmesan', substitute: 'grana padano', name: 'grana padano', list_name: 'grana padano', note: null },
+  { ingredient: 'parmesan', substitute: 'pecorino', name: 'pecorino', list_name: 'pecorino', note: 'Fåremælk; saltere og skarpere, så smag til med salt.', ...ONE_TO_ONE },
+  { ingredient: 'parmesan', substitute: 'grana padano', name: 'grana padano', list_name: 'grana padano', note: null, ...ONE_TO_ONE },
+  { ingredient: 'gær', substitute: 'tørgær', name: 'tørgær', list_name: 'tørgær', note: null, ratio: 0.24, from_units: ['g'], to_unit: null },
+  { ingredient: 'vaniljestang', substitute: 'vaniljepulver', name: 'vaniljepulver', list_name: 'vaniljepulver', note: null, ratio: 0.5, from_units: ['stk'], to_unit: 'tsk' },
 ])
 
 const parmesan = (over = {}) => listItem({ id: 'a', key: 'parmesan', name: 'parmesan', qty: 50, unit: 'g', plan_id: 'p1', recipe_id: 'r1', ...over })
@@ -19,8 +22,8 @@ describe('swapsFor', () => {
     expect(swapsFor(row, SUBS)).toEqual({
       current: 'parmesan',
       options: [
-        { key: 'pecorino', name: 'pecorino', note: 'Fåremælk; saltere og skarpere, så smag til med salt.', original: false },
-        { key: 'grana padano', name: 'grana padano', note: null, original: false },
+        { key: 'pecorino', name: 'pecorino', note: 'Fåremælk; saltere og skarpere, så smag til med salt.', original: false, amount: null },
+        { key: 'grana padano', name: 'grana padano', note: null, original: false, amount: null },
       ],
     })
   })
@@ -50,6 +53,36 @@ describe('swapPatches', () => {
     ])
     const [swapped] = buildRows([parmesan({ merged_into_key: 'pecorino', merged_into_name: 'pecorino' })], true)
     expect(swapPatches(swapped, swapsFor(swapped, SUBS)!.options[0])).toEqual([{ id: 'a', patch: { merged_into_key: null, merged_into_name: null } }])
+  })
+})
+
+describe('amounts on a swap', () => {
+  const gaer = (over = {}) => listItem({ id: 'g', key: 'gær', name: 'gær', qty: 25, unit: 'g', plan_id: 'p1', recipe_id: 'r1', ...over })
+  const vanilla = (over = {}) => listItem({ id: 'v', key: 'vaniljestang', name: 'vaniljestang', qty: 1, unit: 'stk', plan_id: 'p1', recipe_id: 'r1', ...over })
+  const optionFor = (item: ReturnType<typeof listItem>, key: string) => swapsFor(buildRows([item], true)[0], SUBS)!.options.find((o) => o.key === key)!
+
+  it('gives the substitute amount for the toast, in whole grams', () => {
+    const [row] = buildRows([gaer()], true)
+    expect(swapTotal(row, optionFor(gaer(), 'tørgær'))).toBe('6 g')
+  })
+
+  it('changes the unit where the source gives one: a vanilla pod is half a teaspoon of powder', () => {
+    const [row] = buildRows([vanilla({ qty: 3 })], true)
+    expect(swapTotal(row, optionFor(vanilla(), 'vaniljepulver'))).toBe('1½ tsk')
+  })
+
+  it('shows a swapped line in the substitute amount, and an unconvertible unit without an amount', () => {
+    const swapped = (over = {}) => gaer({ merged_into_key: 'tørgær', merged_into_name: 'tørgær', ...over })
+    expect(boughtTotal(buildRows([swapped()], true)[0], SUBS)).toBe('6 g')
+    expect(boughtTotal(buildRows([swapped({ qty: 1, unit: 'pk' })], true)[0], SUBS)).toBe('')
+  })
+
+  it('keeps a 1:1 swap and the way back in the original amount', () => {
+    const [row] = buildRows([parmesan()], true)
+    expect(swapTotal(row, swapsFor(row, SUBS)!.options[0])).toBe('50 g')
+    const [back] = buildRows([gaer({ merged_into_key: 'tørgær', merged_into_name: 'tørgær' })], true)
+    expect(swapTotal(back, swapsFor(back, SUBS)!.options[0])).toBe('25 g')
+    expect(boughtTotal(buildRows([parmesan({ merged_into_key: 'pecorino', merged_into_name: 'pecorino' })], true)[0], SUBS)).toBe('50 g')
   })
 })
 

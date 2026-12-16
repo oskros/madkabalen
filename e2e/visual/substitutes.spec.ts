@@ -13,11 +13,13 @@ const PECORINO_NOTE = 'Fåremælk; saltere og skarpere, så smag til med salt.'
 function withSubstitutes(w: World) {
   w.rpc.recipe_substitutes = [{ idx: 0, ingredient: 'laks', substitute: 'ørred', name: 'ørred', note: LAKS_NOTE }]
   w.rpc.substitute_options = [
-    { ingredient: 'parmesan', substitute: 'pecorino', name: 'pecorino', list_name: 'pecorino', note: PECORINO_NOTE },
-    { ingredient: 'parmesan', substitute: 'grana padano', name: 'grana padano', list_name: 'grana padano', note: 'Mildere og kortere lagret; samme brug.' },
+    { ingredient: 'parmesan', substitute: 'pecorino', name: 'pecorino', list_name: 'pecorino', note: PECORINO_NOTE, ratio: null, from_units: null, to_unit: null },
+    { ingredient: 'parmesan', substitute: 'grana padano', name: 'grana padano', list_name: 'grana padano', note: 'Mildere og kortere lagret; samme brug.', ratio: null, from_units: null, to_unit: null },
+    { ingredient: 'gær', substitute: 'tørgær', name: 'tørgær', list_name: 'tørgær', note: null, ratio: 0.24, from_units: ['g'], to_unit: null },
   ]
   const first = w.tables.list_items.find((i) => i.list_id === 'l-indkob')!
   w.tables.list_items.push({ ...first, id: 'i-parmesan', name: 'parmesan', key: 'parmesan', category: 'dairy', qty: 100, unit: 'g', position: 0.5 })
+  w.tables.list_items.push({ ...first, id: 'i-gaer', name: 'gær', key: 'gær', category: 'dairy', qty: 50, unit: 'g', position: 0.6 })
 }
 
 async function phone(page: Page, info: TestInfo) {
@@ -60,7 +62,7 @@ test('a list line with a substitute is marked, and Ret vare swaps it and back', 
   const row = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name, exact: true }) })
   await expect(row('parmesan').getByRole('img', { name: 'Kan erstattes' })).toBeVisible()
   await expect(row('Mælk').getByRole('img', { name: 'Kan erstattes' })).toHaveCount(0)
-  await expect(page.locator('.row-swap')).toHaveCount(1)
+  await expect(page.locator('.row-swap')).toHaveCount(2)
   await shot(page, info, 'list-mark')
 
   await row('parmesan').locator('.item-text').click()
@@ -69,7 +71,7 @@ test('a list line with a substitute is marked, and Ret vare swaps it and back', 
   await expect(sheet.getByText(PECORINO_NOTE)).toBeVisible()
   await shot(page, info, 'ret-vare')
   await sheet.getByRole('button', { name: 'Byt til pecorino' }).click()
-  await expect(page.getByText('Køber pecorino.')).toBeVisible()
+  await expect(page.getByText('Køber 100 g pecorino.')).toBeVisible()
   await expect(row('pecorino')).toContainText('100 g')
   await expect.poll(() => tables.list_items.find((i) => i.id === 'i-parmesan')?.merged_into_key).toBe('pecorino')
 
@@ -79,6 +81,21 @@ test('a list line with a substitute is marked, and Ret vare swaps it and back', 
   await dialog(page).getByRole('button', { name: 'Byt til parmesan' }).click()
   await expect(row('parmesan')).toBeVisible()
   await expect.poll(() => tables.list_items.find((i) => i.id === 'i-parmesan')?.merged_into_key).toBeNull()
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('a swap with a sourced amount buys the substitute amount', async ({ page }, info) => {
+  await phone(page, info)
+  const { unknown, errors, tables, settled } = await boot(page, { tweak: withSubstitutes, hash: '#lister/l-indkob' }, false)
+  const row = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name, exact: true }) })
+  await row('gær').locator('.item-text').click()
+  await dialog(page).getByRole('button', { name: 'Byt til tørgær' }).click()
+  await expect(page.getByText('Køber 12 g tørgær.')).toBeVisible()
+  await expect(row('tørgær')).toContainText('12 g')
+  await expect.poll(() => tables.list_items.find((i) => i.id === 'i-gaer')?.qty).toBe(50)
   await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
