@@ -41,7 +41,7 @@ const DISH_OPTIONS = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'k
 const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
 const RETRY_SHOWN = 3
-const TABS: { value: RecipesTab; label: string }[] = [{ value: 'alle', label: 'Alle' }, { value: 'forslag', label: 'Forslag' }, { value: 'egne', label: 'Egne' }]
+const TABS: { value: RecipesTab; label: string }[] = [{ value: 'alle', label: 'Alle' }, { value: 'forslag', label: 'Forslag' }, { value: 'favoritter', label: 'Favoritter' }, { value: 'egne', label: 'Egne' }]
 const TABS_ID = 'recipes-tab'
 const SORTS = [
   { value: 'suggested', label: 'Forslag' },
@@ -508,7 +508,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
 
       {!pick && (
         <div className="recipes-tabs">
-          <Segmented tabs={TABS_ID} label="Opskrifter" value={tab} onChange={pickTab} options={TABS} />
+          <Segmented tabs={TABS_ID} className="fit" label="Opskrifter" value={tab} onChange={pickTab} options={TABS} />
         </div>
       )}
 
@@ -518,11 +518,16 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
         <div id={`${TABS_ID}-panel`} className="recipes-panel" role="tabpanel" aria-labelledby={`${TABS_ID}-${tab}`}>
           {tab === 'alle' && libraryView}
           {tab === 'forslag' && (
-            <>
-              <FavouriteList householdId={household.id} openId={open?.id ?? null} onOpen={setOpen} refreshed={refreshed} />
-              <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} refreshed={refreshed} favourites={false}
-                empty={<p className="hint">Ingen forslag.</p>} />
-            </>
+            <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} refreshed={refreshed} favourites={false}
+              empty={<p className="hint">Ingen forslag.</p>} />
+          )}
+          {tab === 'favoritter' && (
+            <FavouriteList householdId={household.id} openId={open?.id ?? ownOpen} refreshed={`${refreshed}:${own?.map((r) => r.id).join() ?? ''}`}
+              onOpen={(r) => {
+                const mine = own?.find((o) => o.id === r.id)
+                if (mine) openOwn(mine)
+                else setOpen(r)
+              }} />
           )}
           {tab === 'egne' && <OwnList recipes={ownList} onOpen={openOwn} onNew={() => setEditing('new')} />}
         </div>

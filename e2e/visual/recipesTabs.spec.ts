@@ -85,7 +85,7 @@ test('Opskrifter opens on Alle with search and filters; Forslag holds the shelve
 test('the tabs are a tablist: arrow keys, Home and End move between them, and each is at least 44 px to tap', async ({ page }) => {
   await boot(page, { tweak: withOwn, hash: '#opskrifter' }, false)
   const all = page.getByRole('tab')
-  await expect(all).toHaveText(['Alle', 'Forslag', 'Egne'])
+  await expect(all).toHaveText(['Alle', 'Forslag', 'Favoritter', 'Egne'])
   await expect(tab(page, 'Alle')).toHaveAttribute('tabindex', '0')
   await expect(tab(page, 'Forslag')).toHaveAttribute('tabindex', '-1')
   for (const t of await all.all()) {
@@ -98,6 +98,9 @@ test('the tabs are a tablist: arrow keys, Home and End move between them, and ea
   await expect(tab(page, 'Forslag')).toBeFocused()
   await expect(tab(page, 'Forslag')).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('.shelf').first()).toBeVisible()
+  await page.keyboard.press('ArrowRight')
+  await expect(tab(page, 'Favoritter')).toBeFocused()
+  await expect(page.locator('.fav-list')).toBeVisible()
   await page.keyboard.press('End')
   await expect(tab(page, 'Egne')).toBeFocused()
   await expect(page.locator('.own-list')).toBeVisible()
@@ -124,6 +127,11 @@ test('Opskrifter returns to the tab it was left on, also after a reload', async 
   await page.reload()
   await expect(tab(page, 'Forslag')).toHaveAttribute('aria-selected', 'true')
   await expect(page.locator('.shelf').first()).toBeVisible()
+
+  await recipesTab(page, 'Favoritter')
+  await page.reload()
+  await expect(tab(page, 'Favoritter')).toHaveAttribute('aria-selected', 'true')
+  await expect(page.locator('.fav-list')).toBeVisible()
 
   await recipesTab(page, 'Alle')
   await page.reload()

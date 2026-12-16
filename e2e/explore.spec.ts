@@ -102,17 +102,18 @@ test('I sæson sheet: every item is a chip by kind, and a chip shows its recipes
   await shot(`sæson-valgt ${name}`)
 })
 
-test('Favoritter on Forslag lists every hearted recipe, the newest first, above the shelves', async ({ page, openApp, shot }) => {
+test('Favoritter lists every hearted recipe, the newest first, and Forslag has no favourites shelf', async ({ page, openApp, shot }) => {
   const at = (h: number) => new Date(Date.UTC(2026, 11, 1, h)).toISOString()
   let hearts: { recipe_id: string; created_at: string; recipes: { meal_type: string } }[] = []
   await page.route('**/rest/v1/household_favourites?*', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: hearts }) : route.continue()))
   await openApp()
   await goTab(page, 'Opskrifter')
   await recipesTab(page, 'Forslag')
-  const fav = shelf(page, 'Favoritter')
-  await expect(fav.getByText('Ingen favoritter endnu')).toBeVisible({ timeout: 20_000 })
   await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
   await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
+  await recipesTab(page, 'Favoritter')
+  const fav = shelf(page, 'Favoritter')
+  await expect(fav.getByRole('heading', { name: 'Ingen favoritter endnu' })).toBeVisible({ timeout: 20_000 })
 
   hearts = [
     { recipe_id: 'oksegryde-med-polenta', created_at: at(10), recipes: { meal_type: 'main' } },
@@ -121,13 +122,12 @@ test('Favoritter on Forslag lists every hearted recipe, the newest first, above 
   ]
   await openApp()
   await goTab(page, 'Opskrifter')
-  await recipesTab(page, 'Forslag')
+  await expect(page.getByRole('tab', { name: 'Favoritter', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(fav.locator('.recipe-card')).toHaveCount(hearts.length, { timeout: 20_000 })
   await shot('favoritter')
   const shown = await cards(fav)
-  observe('favourites section (mocked hearts)', [{ hearts }, ...shown])
+  observe('Favoritter tab (mocked hearts)', [{ hearts }, ...shown])
   expect(shown.map((c) => c.name)).toEqual([expect.stringMatching(/^Hvid pizza/), 'Tandoorikylling med mangosalsa og ris', 'Oksegryde med polenta'])
-  await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
 })
 
 test('search follows the text, shows a count and says when nothing fits', async ({ page, openApp, shot }) => {

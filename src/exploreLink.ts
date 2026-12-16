@@ -12,7 +12,7 @@ export function clearPendingIngredient() {
   pending = null
 }
 
-export const RECIPES_TABS = ['alle', 'forslag', 'egne'] as const
+export const RECIPES_TABS = ['alle', 'forslag', 'favoritter', 'egne'] as const
 export type RecipesTab = (typeof RECIPES_TABS)[number]
 export const RECIPES_TAB_KEY = 'madplan-recipes-tab'
 
