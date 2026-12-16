@@ -69,4 +69,18 @@ describe('AdminPage', () => {
     expect(rowOf(h, 'I alt')).toContain('<td class="num">3</td><td class="num">2</td><td class="num">6</td>')
     expect(rowOf(h, 'I alt')).toContain('<td class="num">26</td><td class="num">4</td></tr>')
   })
+
+  it('lists each family with its month of Sous cost and a labelled switch', () => {
+    const sous = [{ id: 'f1', name: 'Familien Test', llm_enabled: true, month_usd: 1.25 }, { id: 'f2', name: 'Larsen', llm_enabled: false, month_usd: 0 }]
+    const h = renderToStaticMarkup(<AdminView data={{ ...DATA, sous }} onChanged={() => {}} />)
+    expect(h).toContain('<h3 id="admin-sous">Sous</h3><span class="row-sub">1 af 2</span>')
+    const s = sheet(h, 'admin-sous')
+    expect(rowOf(s, 'Familien Test')).toMatch(/<td class="num" title="\$1,25">[\d,]+ kr<\/td><td class="admin-action"><input type="checkbox" role="switch" class="switch" aria-label="Sous for Familien Test" checked=""/)
+    expect(rowOf(s, 'Larsen')).toContain('<td class="num admin-quiet" title="$0,00">0,00 kr</td>')
+    expect(rowOf(s, 'Larsen')).not.toContain('checked')
+  })
+
+  it('leaves the Sous list out when the database has no admin_family_sous yet', () => {
+    expect(html()).not.toContain('admin-sous')
+  })
 })

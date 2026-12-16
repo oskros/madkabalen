@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import * as api from './api'
-import type { AllowedEmail, ChangeRequest, FamilyStats, IngredientRequest, LlmSpend, ReviewQueueRow, TaggingRun, UserStats } from './api'
+import type { AllowedEmail, ChangeRequest, FamilySous, FamilyStats, IngredientRequest, LlmSpend, ReviewQueueRow, TaggingRun, UserStats } from './api'
 import { krOf, PERIODS, spendRows, usdOf, type SpendRow } from './adminSpend'
 import { ChangeRequests, IngredientRequests, ReviewQueue } from './AdminRecipes'
 import { PageHeader } from './PageHeader'
@@ -11,7 +11,7 @@ import { leaveAdmin } from './route'
 import { compactDate, emailProblem, FAMILY_COLUMNS, localPart, NEVER, normalizeEmail, USER_COLUMNS, type Column } from './admin'
 import './admin.css'
 
-type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[]; requests?: IngredientRequest[]; changes?: ChangeRequest[]; queue?: ReviewQueueRow[]; runs?: TaggingRun[]; spend?: LlmSpend[] }
+type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[]; requests?: IngredientRequest[]; changes?: ChangeRequest[]; queue?: ReviewQueueRow[]; runs?: TaggingRun[]; spend?: LlmSpend[]; sous?: FamilySous[] }
 
 export function AdminPage() {
   const [admin, setAdmin] = useState<boolean | null>(null)
@@ -19,9 +19,9 @@ export function AdminPage() {
   const [failed, setFailed] = useState(false)
   const load = () =>
     Promise.all([api.allowlist(), api.userStats(), api.familyStats(), api.ingredientRequests(), api.changeRequests(), api.reviewQueue(), api.taggingRuns().catch(() => []),
-      api.adminLlmSpend().catch(() => undefined)])
-      .then(([emails, users, families, requests, changes, queue, runs, spend]) => {
-        setData({ emails, users, families, requests, changes, queue, runs, spend })
+      api.adminLlmSpend().catch(() => undefined), api.adminFamilySous().catch(() => undefined)])
+      .then(([emails, users, families, requests, changes, queue, runs, spend, sous]) => {
+        setData({ emails, users, families, requests, changes, queue, runs, spend, sous })
         setFailed(false)
       })
       .catch(() => setFailed(true))
@@ -55,6 +55,7 @@ export function AdminView({ data, onChanged }: { data: Data; onChanged: () => vo
       {data.changes && <ChangeRequests rows={data.changes} onChanged={onChanged} />}
       {data.queue && <ReviewQueue rows={data.queue} runs={data.runs} onChanged={onChanged} />}
       {data.spend && <Spend rows={data.spend} />}
+      {data.sous && <SousAccess rows={data.sous} />}
       <section className="settings-section" aria-labelledby="admin-users">
         <SectionHead id="admin-users" title="Brugere" count={data.users.length} />
         <StatSheet labelledBy="admin-users" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => localPart(u.email)} rowTitle={(u) => u.email} columns={USER_COLUMNS} />
@@ -98,6 +99,55 @@ function Spend({ rows }: { rows: LlmSpend[] }) {
           </thead>
           <tbody>{features.map((f) => <SpendLine key={f.label} row={f} />)}</tbody>
           <tfoot><SpendLine row={total} /></tfoot>
+        </table>
+      </div>
+    </section>
+  )
+}
+
+/** Which families have Sous, which also opens Fra billede; cost is this month's Sous use in Copenhagen months. */
+function SousAccess({ rows }: { rows: FamilySous[] }) {
+  const [on, setOn] = useState<Record<string, boolean>>(() => Object.fromEntries(rows.map((r) => [r.id, r.llm_enabled])))
+  const [failed, setFailed] = useState<string | null>(null)
+  useEffect(() => setOn(Object.fromEntries(rows.map((r) => [r.id, r.llm_enabled]))), [rows])
+
+  const flip = async (id: string, next: boolean) => {
+    setOn((o) => ({ ...o, [id]: next }))
+    setFailed(null)
+    try {
+      await api.setFamilySous(id, next)
+    } catch (err) {
+      setOn((o) => ({ ...o, [id]: !next }))
+      setFailed(userMessage(err))
+    }
+  }
+
+  const count = rows.filter((r) => on[r.id]).length
+  return (
+    <section className="settings-section" aria-labelledby="admin-sous">
+      <SectionHead id="admin-sous" title="Sous" count={`${count} af ${rows.length}`} />
+      {failed && <p className="group-note" role="alert">{failed}</p>}
+      <div className="group admin-sheet-wrap">
+        <table className="admin-sheet admin-sous" aria-labelledby="admin-sous">
+          <thead>
+            <tr>
+              <th scope="col" className="admin-name">Familie</th>
+              <th scope="col" className="num">Måned</th>
+              <th scope="col" className="admin-action"><span className="admin-sr">Sous til</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.id}>
+                <th scope="row" className="admin-name" title={r.name}>{r.name}</th>
+                <SpendCell usd={r.month_usd} />
+                <td className="admin-action">
+                  <input type="checkbox" role="switch" className="switch" aria-label={`Sous for ${r.name}`} checked={Boolean(on[r.id])}
+                    onChange={(e) => flip(r.id, e.target.checked)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
         </table>
       </div>
     </section>
