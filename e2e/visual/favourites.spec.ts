@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { boot, dialog } from './harness'
+import { boot, dialog, recipesTab } from './harness'
 import { RECIPES, type World } from './world'
 
 type Row = Record<string, unknown>
@@ -115,9 +115,11 @@ test('Vælg selv shows the favourites shelf for a dinner', async ({ page }) => {
 test('Se alle on Jeres favoritter lists only the hearted dishes, not the five-star one', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors } = await boot(page, { tweak: withFavourites, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Forslag')
   const shelf = page.locator('.shelf', { has: page.getByRole('heading', { name: 'Jeres favoritter' }) })
   await expect(shelf.locator('.recipe-card')).toHaveText([/Chili sin carne/, /Frikadeller/])
   await shelf.locator('.shelf-all').click()
+  await expect(page.getByRole('tab', { name: 'Alle', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('button', { name: /Favoritter/ }).first()).toBeVisible()
   const cards = page.locator('.recipe-card')
   await expect(cards).toHaveCount(2)

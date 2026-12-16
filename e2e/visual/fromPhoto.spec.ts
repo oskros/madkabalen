@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { boot, dialog } from './harness'
+import { boot, dialog, recipesTab } from './harness'
 import { fileURLToPath } from 'node:url'
 import type { World } from './world'
 
@@ -95,6 +95,7 @@ test('Fra billede reads Pizzasnegle from a page photo into a draft to check, wit
   const dark = info.project.use.colorScheme === 'dark'
   let sent!: ReturnType<typeof withImport>
   const { errors, files } = await boot(page, { tweak: (w) => { sent = withImport(w) }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.route('**/functions/v1/recipe-from-photo', async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } })
     sent.read.push(route.request().postDataJSON() as Row)
@@ -187,11 +188,8 @@ test('Fra billede reads Pizzasnegle from a page photo into a draft to check, wit
   expect(ready).toMatchObject({ ready: true, servings: 4 })
   expect((ready.lines as Row[]).every((l) => l.ingredient)).toBe(true)
 
-  const editor = page.getByRole('dialog', { name: 'Redigér opskrift' })
-  if (await editor.isVisible()) await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Pizzasnegle' }).click()
   const saved = dialog(page)
+  await expect(page.getByRole('dialog', { name: 'Redigér opskrift' })).toHaveCount(0)
   await expect(saved.getByRole('heading', { name: 'Pizzasnegle' })).toBeVisible()
   await expect(saved.locator('.ing-group').first()).toHaveText('Dej')
   await expect(saved.locator('h4.step-group').first()).toHaveText('Dej')
@@ -210,6 +208,7 @@ test('Fra billede is off for a member who turned Sous off', async ({ page }, inf
     },
     hash: '#opskrifter',
   }, false)
+  await recipesTab(page, 'Egne')
   const entry = page.getByRole('button', { name: 'Fra billede' })
   await entry.scrollIntoViewIfNeeded()
   await expect(entry).toBeDisabled()
@@ -227,6 +226,7 @@ test('Fra billede is off for a family without Sous', async ({ page }, info) => {
     },
     hash: '#opskrifter',
   }, false)
+  await recipesTab(page, 'Egne')
   const entry = page.getByRole('button', { name: 'Fra billede' })
   await entry.scrollIntoViewIfNeeded()
   await expect(entry).toBeDisabled()

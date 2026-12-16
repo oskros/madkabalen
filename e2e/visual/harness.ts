@@ -13,6 +13,11 @@ export type Screen = {
 
 export const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name })
 export const dialog = (page: Page) => page.getByRole('dialog').last()
+export async function recipesTab(page: Page, name: 'Alle' | 'Forslag' | 'Egne') {
+  const tab = page.getByRole('tab', { name, exact: true })
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
+}
 
 export const shown = (page: Page, selector: string) => page.locator(`${selector} >> visible=true`).first()
 export const hover = (page: Page, selector: string) => shown(page, selector).hover()

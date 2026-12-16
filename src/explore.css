@@ -1,3 +1,5 @@
+.recipes-tabs { margin-top: 14px; max-width: 26rem; }
+
 .explore-top { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; }
 .explore-top .search { flex: 1 1 0; min-width: 0; max-width: 30rem; margin: 0; }
 @media (min-width: 760px) {
@@ -122,6 +124,7 @@
 .recipe-grid.stale { opacity: 0.55; transition: opacity 150ms ease var(--t-fast); }
 
 .shelves { margin-top: 22px; }
+.recipes-panel > .shelves { margin-top: 18px; }
 .shelf + .shelf { margin-top: 24px; }
 .shelf-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-height: 34px; }
 .shelf-title { margin: 0; font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; }

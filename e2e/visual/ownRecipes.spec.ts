@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { boot, dialog } from './harness'
+import { boot, dialog, recipesTab } from './harness'
 import type { World } from './world'
 
 type Row = Record<string, unknown>
@@ -118,32 +118,30 @@ const scrollSheet = (page: Page, to: number | 'end') =>
 
 test.use({ viewport: { width: 412, height: 915 } })
 
-test('the Egne shelf shows each own recipe with where it stands', async ({ page }, info) => {
+test('Egne lists each own recipe with where it stands', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
   const { errors } = await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
-  const shelf = page.locator('.own-shelf')
-  await expect(page.locator('.shelf').first()).not.toHaveClass(/own-shelf/)
-  await expect(page.locator('.own-new-card')).toHaveCount(0)
+  await recipesTab(page, 'Egne')
+  const list = page.locator('.own-list')
   await shot(page, '00-landing', dark)
-  await shelf.scrollIntoViewIfNeeded()
-  await expect(shelf.getByRole('heading', { name: 'Egne opskrifter' })).toBeVisible()
-  await expect(shelf.locator('.recipe-card.draft', { hasText: 'Farmors boller i karry' })).toContainText('Afventer ingrediens')
-  await expect(shelf.locator('.recipe-card', { hasText: 'Tirsdagssuppe' })).toContainText('Til gennemgang')
-  await expect(shelf.locator('.recipe-card', { hasText: 'Mormors frikadeller' })).toContainText('Gris')
-  await expect(shelf.locator('.recipe-card.draft', { hasText: 'Fiskefrikadeller' })).toContainText('Ny udgave')
+  await expect(list.locator('.recipe-card.draft', { hasText: 'Farmors boller i karry' })).toContainText('Afventer ingrediens')
+  await expect(list.locator('.recipe-card', { hasText: 'Tirsdagssuppe' })).toContainText('Til gennemgang')
+  await expect(list.locator('.recipe-card', { hasText: 'Mormors frikadeller' })).toContainText('Gris')
+  await expect(list.locator('.recipe-card.draft', { hasText: 'Fiskefrikadeller' })).toContainText('Ny udgave')
+  await expect(list.getByRole('button', { name: 'Ny opskrift' })).toBeVisible()
+  await expect(page.locator('.filter-btn')).toHaveCount(0)
+  await expect(page.getByPlaceholder('Søg opskrifter')).toHaveCount(0)
   await shot(page, '01-shelf', dark)
-  await shelf.locator('.shelf-row').evaluate((e) => e.scrollTo({ left: e.scrollWidth, behavior: 'instant' }))
-  await shot(page, '01b-shelf-end', dark)
-  await shelf.locator('.shelf-row').evaluate((e) => e.scrollTo({ left: 0, behavior: 'instant' }))
 
-  await shelf.locator('.recipe-card', { hasText: 'Linsedal' }).click()
+  await list.locator('.recipe-card', { hasText: 'Linsedal' }).click()
   const sheet = dialog(page)
   await expect(sheet.getByRole('button', { name: 'Send til gennemgang' })).toBeVisible()
   await expect(sheet.getByRole('button', { name: 'Redigér', exact: true })).toBeVisible()
   await expect(sheet.getByText('Rist løg og hvidløg i olien i fem minutter.')).toBeVisible()
   await shot(page, '02-sheet-ready', dark)
   await page.keyboard.press('Escape')
+  await recipesTab(page, 'Alle')
   await page.locator('.filter-btn').click()
   const source = dialog(page).getByRole('combobox', { name: 'Kilde' })
   await expect(source.locator('option', { hasText: 'Egne opskrifter' })).toHaveCount(1)
@@ -159,7 +157,8 @@ test('a tagged recipe is locked and changes only by asking the owner', async ({ 
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
   await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Mormors frikadeller' }).click()
+  await recipesTab(page, 'Egne')
+  await page.locator('.own-list .recipe-card', { hasText: 'Mormors frikadeller' }).click()
   const sheet = dialog(page)
   await expect(sheet.getByRole('button', { name: 'Redigér', exact: true })).toHaveCount(0)
   await expect(sheet.getByText('Rist løg og hvidløg i olien i fem minutter.')).toBeVisible()
@@ -189,6 +188,7 @@ test('a new recipe asks for a missing ingredient and Gem keeps it as a draft tha
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
   await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   await expect(form.getByRole('heading', { name: 'Ny opskrift' })).toBeVisible()
@@ -237,6 +237,7 @@ test('Gem is always tappable: it says at each field what is missing, then saves 
     sent = withOwn(w)
     w.tables.households[0].servings = 3
   }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   const save = form.getByRole('button', { name: 'Gem' })
@@ -289,6 +290,7 @@ test('Annuller discards a new recipe with Fortryd, and Ny opskrift opens blank',
       return null
     }
   }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   const open = () => page.getByRole('button', { name: 'Ny opskrift' }).click()
   await open()
   let form = dialog(page)
@@ -314,8 +316,9 @@ test('Annuller discards a new recipe with Fortryd, and Ny opskrift opens blank',
 test('Annuller on a draft puts it back as it was; back keeps what was typed', async ({ page }) => {
   let sent: Row[] = []
   await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
-  const shelf = page.locator('.own-shelf')
-  await shelf.locator('.recipe-card', { hasText: 'Fiskefrikadeller' }).click()
+  await recipesTab(page, 'Egne')
+  const list = page.locator('.own-list')
+  await list.locator('.recipe-card', { hasText: 'Fiskefrikadeller' }).click()
   let form = dialog(page)
   await form.getByLabel('Navn').fill('Fiskefrikadeller med dild')
   await expect.poll(() => saves(sent).at(-1)?.name).toBe('Fiskefrikadeller med dild')
@@ -349,11 +352,12 @@ test('Gem on a draft opens the ready recipe, not the form again from the list it
       return save(args)
     }
   }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.route('**/rest/v1/rpc/own_recipes', async (route) => {
     if (saved) await held
     await route.fallback()
   })
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Fiskefrikadeller' }).click()
+  await page.locator('.own-list .recipe-card', { hasText: 'Fiskefrikadeller' }).click()
   const form = page.getByRole('dialog', { name: 'Redigér opskrift' })
   await expect(form).toBeVisible()
   await form.getByRole('button', { name: 'Gem' }).click()
@@ -370,6 +374,7 @@ test('the form fills the screen, keeps step widths and shows the ingredient resu
   test.skip(!info.project.use.hasTouch, 'the keyboard fit runs on touch screens')
   const dark = info.project.use.colorScheme === 'dark'
   await boot(page, { tweak: (w) => { withOwn(w) }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   const box = (await sheetBox(page))!
@@ -402,6 +407,7 @@ test('the form fills the screen, keeps step widths and shows the ingredient resu
 test('adding four ingredients in a row never scrolls back and forth', async ({ page }, info) => {
   test.skip(!info.project.use.hasTouch, 'the keyboard fit runs on touch screens')
   await boot(page, { tweak: (w) => { withOwn(w) }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   await form.getByLabel('Navn').fill('Tomatsuppe')
@@ -456,7 +462,8 @@ test('a draft is deleted from the form after asking', async ({ page }, info) => 
       return null
     }
   }, hash: '#opskrifter' }, false)
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Fiskefrikadeller' }).click()
+  await recipesTab(page, 'Egne')
+  await page.locator('.own-list .recipe-card', { hasText: 'Fiskefrikadeller' }).click()
   const form = dialog(page)
   await form.getByRole('button', { name: 'Mere om opskriften' }).click()
   await shot(page, '15-draft-menu', info.project.use.colorScheme === 'dark')
@@ -487,11 +494,12 @@ test('long names, long lists and a failed save stay readable', async ({ page }, 
     sent = withOwn(w)
     w.rpc.own_recipes = () => [long, ...structuredClone(OWN)]
   }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.route(/\/rest\/v1\/rpc\/save_recipe/, async (route) => {
     await new Promise((r) => setTimeout(r, 800))
     await route.fulfill({ status: 400, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ code: 'MP422', message: 'recipe incomplete', details: null, hint: null }) })
   })
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Bedstemors' }).click()
+  await page.locator('.own-list .recipe-card', { hasText: 'Bedstemors' }).click()
   const form = dialog(page)
   await expect(form.getByLabel('Navn')).toHaveValue(/Bedstemors/)
   await form.getByText('Ingredienser').scrollIntoViewIfNeeded()
@@ -617,17 +625,18 @@ test('after review the family sees why a recipe was sent back, and sets the chip
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
   await boot(page, { tweak: (w) => { sent = withOwn(w) }, hash: '#opskrifter' }, false)
-  const shelf = page.locator('.own-shelf')
-  await shelf.scrollIntoViewIfNeeded()
-  await expect(shelf.locator('.recipe-card', { hasText: 'Kartoffelsuppe' })).toContainText('Ikke godkendt')
-  await shelf.locator('.recipe-card', { hasText: 'Kartoffelsuppe' }).click()
+  await recipesTab(page, 'Egne')
+  const list = page.locator('.own-list')
+  await list.scrollIntoViewIfNeeded()
+  await expect(list.locator('.recipe-card', { hasText: 'Kartoffelsuppe' })).toContainText('Ikke godkendt')
+  await list.locator('.recipe-card', { hasText: 'Kartoffelsuppe' }).click()
   let sheet = dialog(page)
   await expect(sheet.getByText('Mangler mængder på krydderierne')).toBeVisible()
   await expect(sheet.getByRole('button', { name: 'Redigér', exact: true })).toBeVisible()
   await expect(sheet.getByRole('button', { name: 'Send til gennemgang' })).toBeVisible()
   await shot(page, '17-sheet-declined', dark)
   await page.keyboard.press('Escape')
-  await shelf.locator('.recipe-card', { hasText: 'Mormors frikadeller' }).click()
+  await list.locator('.recipe-card', { hasText: 'Mormors frikadeller' }).click()
   sheet = dialog(page)
   const tags = sheet.getByRole('group', { name: 'Tags' })
   await expect(tags.getByRole('button', { name: 'Børnevenlig' })).toHaveAttribute('aria-pressed', 'true')

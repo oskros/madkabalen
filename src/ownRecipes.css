@@ -1,4 +1,7 @@
-.own-shelf { margin-top: 28px; }
+.own-list { margin-top: 18px; }
+.own-list.empty { margin-top: 28px; }
+.own-empty-title { margin: 0 0 14px; font-size: var(--fs-head); font-weight: var(--fw-head); }
+.own-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 .own-bar { margin-top: 12px; }
 .own-bar .recipe-actions { margin-top: 10px; }
@@ -10,4 +13,4 @@
 .own-reason { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-meta); }
 .own-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .own-bar .own-photo { margin-top: 8px; }
-.own-sous-off { margin: -4px 0 8px; text-align: right; }
+.own-sous-off { margin: 8px 0 0; }
