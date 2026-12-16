@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Nyt
+- Slå Vis kalorier til under Indstillinger for at se et skøn pr. person ved retterne.
+
 ### Ændret
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
 - Skift mellem ret og tilbehør øverst i opskriften, på computer med et kort for hver.

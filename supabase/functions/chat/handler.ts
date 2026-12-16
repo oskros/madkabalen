@@ -1,5 +1,6 @@
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
 import { NEIGHBOUR_DAYS } from '../_shared/planning.ts'
+import { kcalText, withoutSide } from '../_shared/kcal.ts'
 import { CHAT_HISTORY_MAX, currentConversation, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
 import { converse, NEIGHBOURS_MAX, persist, SLOTS_MAX, type Converse, type Neighbour, type DinnerRow } from './agent.ts'
 import type { Db } from './apptools.ts'
@@ -75,6 +76,17 @@ export async function handle(req: Request, cors: Cors, json: Reply, deps: Deps) 
   }
 }
 
+/** The stored estimate of a recipe shown alone, as the recipe sheet words it. */
+async function kcalOf(db: Client, id: string): Promise<string | null> {
+  const [{ data: rows }, { data: cards }] = await Promise.all([
+    db.from('recipe_kcal').select('recipe_id, kcal').eq('recipe_id', id).limit(1),
+    db.rpc('recipe_cards', { p_ids: [id] }),
+  ])
+  const kcal = (rows as { kcal: number | null }[] | null)?.[0]?.kcal ?? null
+  const card = Array.isArray(cards) ? cards.find((c) => c.id === id) : null
+  return card ? kcalText(kcal, withoutSide(card)) : null
+}
+
 type Ask = { userDb: UserDb; adminDb: Client; userId: string; household: string; ctx: ChatContext; text: string; apiKey: string }
 
 async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps): Promise<Response> {
@@ -142,8 +154,10 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
   const [{ data: past }, { data: prefs }] = await Promise.all([
     userDb.from('chat_messages').select('role, content, changes, context, created_at').eq('user_id', userId)
       .order('created_at', { ascending: false }).limit(CHAT_HISTORY_MAX),
-    userDb.from('person_prefs').select('chat_fresh_from').eq('user_id', userId).maybeSingle(),
+    userDb.from('person_prefs').select('chat_fresh_from, show_kcal').eq('user_id', userId).maybeSingle(),
   ])
+  const showKcal = prefs?.show_kcal === true
+  const recipeKcal = showKcal && recipe ? await kcalOf(userDb, recipe.id) : null
   const history = currentConversation(((past ?? []) as (ChatLine & { created_at: string })[]).reverse(), prefs?.chat_fresh_from ?? null)
   let before: unknown = null
   if (ctx.planId) {
@@ -152,7 +166,7 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
     before = lastReply?.plan_after ?? null
   }
   const client = deps.model(apiKey)
-  const where = { context: ctx, userId, householdId: household, household: homeSettings, listName, recipe }
+  const where = { context: ctx, userId, householdId: household, household: homeSettings, listName, recipe, kcal: { show: showKcal, recipe: recipeKcal } }
   const context = storedContext(ctx, recipe?.name ?? listName ?? null)
 
   const recordUsage = async (u: Usage, cost: number) => {

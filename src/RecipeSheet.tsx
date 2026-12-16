@@ -21,6 +21,8 @@ import { MenuItem, MoreMenu } from './MoreMenu'
 import { ingredientName, useIngredientNames } from './ingredientNames'
 import { useOwnPhotoUrl } from './OwnPhoto'
 import { capitalise } from './text'
+import { useKcal } from './kcal'
+import { kcalText, withoutSide } from '../supabase/functions/_shared/kcal'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -195,6 +197,8 @@ export function RecipeSheet(props: {
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   const badge = <CategoryBadge recipe={recipe} />
   const shuffle = !props.onUse && props.editable
+  const kcal = useKcal(readOnly ? [] : [recipe.id])
+  const kcalLine = kcal && !readOnly && kcalText(kcal.recipes.get(recipe.id) ?? null, withoutSide(recipe))
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" bar={props.bar} footer={props.onUse && (
       <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
@@ -212,6 +216,7 @@ export function RecipeSheet(props: {
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.map(ingredientName).join(', ')} i sæson</span>}
+              {kcalLine && <span className="kcal">{kcalLine}</span>}
             </div>
             {props.notice}
             {(!readOnly || shuffle || props.actions) && (

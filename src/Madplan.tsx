@@ -21,6 +21,8 @@ import { favouriteCount } from '../supabase/functions/_shared/favourites'
 import { LimitDial } from './DayLimits'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
+import { useKcal } from './kcal'
+import { dinnerKcal, kcalText, withoutSide } from '../supabase/functions/_shared/kcal'
 import { SeasonLine } from './SeasonLine'
 import { DIET_DAY_WORDS, type Diet } from '../supabase/functions/_shared/diet'
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
@@ -765,6 +767,8 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const diets = planDiets(plan.dinners, plan.settings)
   const sauces = useSauces(plan.settings.avoid)
   const sauceFor = (d: Dinner) => (d.main ? pickSauce(sauces, d, dishDiet(d.main), diets.get(d.day)) : null)
+  const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple))
+  const kcalFor = (d: Dinner) => (kcal && d.main ? kcalText(dinnerKcal(d, kcal.recipes, kcal.staples), withoutSide(d.main, d.side, d.staple)) : null)
   const openSauce = (day: number, s: Sauce) =>
     api.recipeCards([s.id]).then((cards) => {
       const recipe = cards.get(s.id)
@@ -927,6 +931,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
                 movable={draft && Boolean(plan.id)}
                 dragClass={dragClass(row.date)}
                 sauce={sauceFor(row.dinner)}
+                kcal={kcalFor(row.dinner)}
                 onSauce={(x) => openSauce(day, x)}
                 onSwap={() => {
                   clearStuck()
@@ -1031,7 +1036,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, everyDay, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauce, onSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, everyDay, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauce, kcal, onSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -1052,6 +1057,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   movable: boolean
   dragClass: string
   sauce: Sauce | null
+  kcal: string | null
   onSauce: (s: Sauce) => void
   onSwap: () => void
   onLoosen?: () => void
@@ -1134,6 +1140,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
                 {addingSide ? <Loader /> : <Plus />}Tilbehør
               </button>
             )}
+            {kcal && <p className="dinner-kcal">{kcal}</p>}
             {sauce && !past && (
               <button className="pairs-with" onClick={() => onSauce(sauce)}>
                 <span className="side-label">Passer med</span>{displayName(sauce.name)}

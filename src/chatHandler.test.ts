@@ -219,3 +219,30 @@ describe('a saved plan', () => {
     expect(log).toContain('user:update:plan_slots:{"main_id":"c","side_id":null,"staple_id":null,"locked":false}')
   })
 })
+
+describe('calories', () => {
+  const recipeRow = { id: 'lasagne', name: 'Lasagne', servings: '4', prep_minutes: 20, cook_minutes: 40, passive_minutes: null, ingredients: [], instructions: [], source_url: null }
+  const ask = async (prefs: Row[]) => {
+    const { deps, prompts, log } = setup({
+      tables: { recipes: [recipeRow], person_prefs: prefs, recipe_kcal: [{ recipe_id: 'lasagne', kcal: 640 }] },
+      rpcs: { recipe_cards: [{ id: 'lasagne', needs_side: true, pairing: null, meal_type: 'main' }] },
+    })
+    await events(await handle(post({ text: 'Hvor mange kalorier er der i den?', context: { tab: 'opskrifter', recipeId: 'lasagne' } }), {}, json, deps))
+    return { prompt: prompts[0], log }
+  }
+
+  it('gives no number and points to Vis kalorier for a person who has not switched it on', async () => {
+    for (const prefs of [[], [{ user_id: 'u1', chat_fresh_from: null, show_kcal: false }]]) {
+      const { prompt, log } = await ask(prefs)
+      expect(prompt).toContain('Kalorier: slået fra for brugeren. Nævn ingen kalorietal.')
+      expect(prompt).toContain('Indstillinger, Appen, Vis kalorier')
+      expect(prompt).not.toMatch(/\d\s?kcal/)
+      expect(log).not.toContain('user:select:recipe_kcal')
+    }
+  })
+
+  it('adds the stored estimate of the open recipe for a person who switched it on', async () => {
+    const { prompt } = await ask([{ user_id: 'u1', chat_fresh_from: null, show_kcal: true }])
+    expect(prompt).toContain('Kalorier: slået til. Den åbne opskrift: ca. 650\u00a0kcal pr. person, uden tilbehør (skøn).')
+  })
+})
