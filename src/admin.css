@@ -24,12 +24,14 @@
 .admin-sheet .admin-yes svg { width: 14px; height: 14px; vertical-align: -2px; }
 
 
-.admin-allowlist tbody tr, .admin-requests tbody tr:not(.admin-use) { height: 44px; }
-.admin-allowlist td, .admin-allowlist th, .admin-requests td, .admin-requests th { padding-block: 0; }
-.admin-allowlist thead th, .admin-requests thead th { padding-block: 7px 5px; }
+.admin-allowlist tbody tr, .admin-requests tbody tr:not(.admin-use), .admin-sous tbody tr { height: 44px; }
+.admin-allowlist td, .admin-allowlist th, .admin-requests td, .admin-requests th, .admin-sous td, .admin-sous th { padding-block: 0; }
+.admin-allowlist thead th, .admin-requests thead th, .admin-sous thead th { padding-block: 7px 5px; }
 .admin-allowlist .admin-name { font-weight: 400; }
 .admin-allowlist .admin-action { padding: 0; width: 44px; }
 .admin-requests .admin-action { padding: 0; width: 88px; }
+.admin-sous tr > .admin-action { width: 48px; padding-inline: 12px 16px; vertical-align: middle; line-height: 0; }
+.admin-sous .num { padding-inline: 12px; }
 .admin-buttons { display: flex; }
 .admin-queue .admin-action { padding: 0; width: 44px; }
 .admin-queue .admin-pick { width: 32px; padding-inline: 6px 2px; }
@@ -45,10 +47,10 @@
 
 @media (max-width: 719px) {
   .admin .admin-sheet-wrap { margin-inline: -10px; }
-  .admin-sheet:not(.admin-allowlist) { font-size: var(--fs-sheet); }
-  .admin-sheet:not(.admin-allowlist) :is(th, td) { padding: 4px 2.5px; }
-  .admin-sheet:not(.admin-allowlist) tr > :first-child { padding-left: 8px; }
-  .admin-sheet:not(.admin-allowlist) tr > :last-child { padding-right: 8px; }
+  .admin-sheet:not(.admin-allowlist, .admin-sous) { font-size: var(--fs-sheet); }
+  .admin-sheet:not(.admin-allowlist, .admin-sous) :is(th, td) { padding: 4px 2.5px; }
+  .admin-sheet:not(.admin-allowlist, .admin-sous) tr > :first-child { padding-left: 8px; }
+  .admin-sheet:not(.admin-allowlist, .admin-sous) tr > :last-child { padding-right: 8px; }
   .admin-sheet .admin-wide { display: none; }
 }
 .admin-open {

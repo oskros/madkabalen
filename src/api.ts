@@ -491,6 +491,16 @@ export async function familyStats(): Promise<FamilyStats[]> {
   return check(await supabase.rpc('admin_family_stats')) as FamilyStats[]
 }
 
+export type FamilySous = { id: string; name: string; llm_enabled: boolean; month_usd: number }
+
+export async function adminFamilySous(): Promise<FamilySous[]> {
+  return (check(await supabase.rpc('admin_family_sous')) as FamilySous[]).map((r) => ({ ...r, month_usd: Number(r.month_usd) }))
+}
+
+export async function setFamilySous(household: string, on: boolean) {
+  check(await supabase.rpc('admin_set_llm_enabled', { p_household: household, p_on: on }))
+}
+
 export async function setReviewHidden(recipeId: string, author: string, hidden: boolean) {
   check(await supabase.rpc('set_review_hidden', { p_recipe: recipeId, p_author: author, p_hidden: hidden }))
 }
