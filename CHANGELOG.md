@@ -20,6 +20,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Rettet
 - Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
 - Grøn, rød og indisk karrysovs står hver for sig på indkøbslisten.
+- Gem på en kladde åbner opskriften, ikke formularen igen.
 
 ## 0.22.0 - 2026-12-15
 

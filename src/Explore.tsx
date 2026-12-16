@@ -180,15 +180,20 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
   }
   const hidden = undo && !undo.recipe ? undo.id() : null
   const ownList = own && hidden ? own.filter((r) => r.id !== hidden) : own
-  const ownShown = ownOpen ? own?.find((r) => r.id === ownOpen) : undefined
+  const [justSaved, setJustSaved] = useState<string | null>(null)
+  const ownFound = ownOpen ? own?.find((r) => r.id === ownOpen) : undefined
+  const stale = Boolean(ownOpen) && ownOpen === justSaved && (!ownFound || ownFound.own_status === 'draft')
+  const ownShown = stale ? undefined : ownFound
   const openOwn = (r: OwnRecipe) => (r.own_status === 'draft' ? setEditing(r) : setOwnOpen(r.id))
   useEffect(() => {
+    if (stale) return
+    if (justSaved && ownShown?.id === justSaved) setJustSaved(null)
     if (ownOpen && own && !ownShown) setOwnOpen(null)
     else if (ownShown?.own_status === 'draft') {
       setEditing(ownShown)
       setOwnOpen(null)
     }
-  }, [ownOpen, own, ownShown])
+  }, [ownOpen, own, ownShown, stale, justSaved])
   const column = useRail() && !pick
   const chatOff = useChatOff()
   const [byDiet, setByDiet] = useState(() => Boolean(pick) || readByDiet(sessionStorage))
@@ -504,6 +509,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
         <RecipeForm key={editing.n} household={household} recipe={editing.recipe} seed={editing.seed} onClose={() => setEditing(null)} onDiscard={onDiscard}
           onSaved={(id) => {
             setEditing(null)
+            setJustSaved(id)
             setOwnOpen(id)
           }} />
       )}
