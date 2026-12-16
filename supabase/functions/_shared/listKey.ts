@@ -36,10 +36,12 @@ export type ShopFacts = {
   buy_unit?: BuyUnit | null
   /** What one of a unit (stk, fed, dl, bundt, ...) weighs in grams for this ingredient; antal is what a bare count weighs where it is not a stk. */
   unit_g?: Record<string, number> | null
-  /** Set where the buy unit is a pack bought whole (bundt, potte): the share of a pack its leftovers cover beyond its nominal size. */
+  /** Set where the buy unit is a pack bought whole (bundt, potte): the share of a pack the leftovers of the last pack cover. */
   pack_margin?: number | null
-  /** Words that make a bare count of this ingredient mean another unit: "1 helt hvidløg" is a stk, a head. */
+  /** Words that make a count of this ingredient mean another unit: "1 helt hvidløg" is a stk, a head; "1 stk. lille fed hvidløg" a fed. */
   count_words?: Record<string, string> | null
+  /** The largest stk count on a recipe line that still counts whole pieces; above it, stk counts what a bare count does: "4 stk. hvidløg" is 4 fed. */
+  stk_head_max?: number | null
 }
 
 export type BuyUnit = 'g' | 'dl' | 'stk' | 'fed' | 'bundt' | 'potte'

@@ -207,7 +207,7 @@ function toBuyUnit(amounts: Amount[], facts: Facts): Amount[] {
   }
   if (converted === 0 || (!whole && !bareCount && converted < 2)) return amounts
   if (!whole && rest.some((a) => a.unit && PACK_UNITS.has(a.unit))) return amounts
-  if (whole) return [{ qty: Math.max(1, Math.ceil(total / (1 + margin) - 1e-9)), unit }, ...rest]
+  if (whole) return [{ qty: Math.max(1, Math.ceil(total - margin - 1e-9)), unit }, ...rest]
   if (unit === 'stk' || unit === 'fed') return [{ qty: Math.ceil(total - 1e-9), unit }, ...rest]
   if (unit === 'g') return [total >= 1000 ? { qty: total / 1000, unit: 'kg' } : { qty: total, unit: 'g' }, ...rest]
   if (unit === 'dl') return [total >= 10 ? { qty: total / 10, unit: 'l' } : { qty: total, unit: 'dl' }, ...rest]
@@ -281,6 +281,16 @@ function citrusFruits(y: ShopFacts, part: CitrusPart, a: Amount): number | null 
 
 const isPieces = (a: Amount) => a.qty !== null && (a.unit === null || a.unit === 'stk')
 
+/** The unit a count on a recipe line is in, where a word on the line or the size of the count says more than the unit written. */
+function countedUnit(p: Parsed, shop: Facts): string | null {
+  if (p.qty === null || (p.unit !== null && p.unit !== 'stk') || !shop) return p.unit
+  const words = shop.count_words
+  const named = words && p.item.toLowerCase().split(/[^\p{L}]+/u).map((w) => words[w]).find(Boolean)
+  if (named) return named
+  if (p.unit === 'stk' && shop.stk_head_max != null && p.qty > shop.stk_head_max) return null
+  return p.unit
+}
+
 /** A bare count and stk both count pieces, so they add up, as stk when either says stk, unless a bare count of the ingredient weighs something else. */
 export function addAmount(amounts: Amount[], amount: Amount, facts: Facts = null) {
   const pieces = (amount.unit === null || amount.unit === 'stk') && facts?.unit_g?.antal === undefined
@@ -328,14 +338,10 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         itemText = l.parsed_item
       } else {
         const p = parseLine(l.raw)
-        amount = { qty: p.qty === null ? null : p.qty * factor, unit: p.unit }
+        amount = { qty: p.qty === null ? null : p.qty * factor, unit: countedUnit(p, l.shop) }
         itemText = p.item
       }
       const shop = l.shop ?? null
-      if (amount.qty !== null && amount.unit === null && shop?.count_words) {
-        const counted = shop.count_words[itemText.trim().split(/[\s,(]+/)[0].toLowerCase()]
-        if (counted) amount.unit = counted
-      }
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
       // Danish tap water is drinkable, so water is never bought.
       if (!named || shop?.not_bought === 'tap_water') continue
