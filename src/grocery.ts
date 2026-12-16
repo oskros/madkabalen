@@ -168,10 +168,6 @@ const PACK_UNITS = new Set(['dåse', 'pakke', 'glas', 'bundt', 'tube', 'pose', '
 
 const GRAMS: Record<string, number> = { g: 1, kg: 1000 }
 const DL: Record<string, number> = { ml: 0.01, cl: 0.1, dl: 1, l: 10, spsk: 0.15, tsk: 0.05 }
-// A bundle or a pot is bought whole, however little of it a recipe uses, and what is left of one covers a few spoonfuls more.
-const WHOLE_UNITS = new Set(['bundt', 'potte'])
-const WHOLE_SLACK = 0.2
-
 const measureOf = (unit: string | null) => (unit === null || unit === 'stk' ? 'stk' : GRAMS[unit] ? 'g' : DL[unit] ? 'dl' : unit)
 
 function grams(a: Amount, unitG: Record<string, number>): number | null {
@@ -194,7 +190,8 @@ function toBuyUnit(amounts: Amount[], facts: Facts): Amount[] {
   const unit = facts?.buy_unit
   if (!unit) return amounts
   const unitG = facts.unit_g ?? {}
-  const whole = WHOLE_UNITS.has(unit)
+  const margin = facts.pack_margin
+  const whole = margin != null
   const bareCount = unitG.antal !== undefined && amounts.some((a) => a.qty !== null && a.unit === null)
   if (!whole && !bareCount && new Set(amounts.filter((a) => a.qty !== null).map((a) => measureOf(a.unit))).size < 2) return amounts
   let total = 0
@@ -210,7 +207,7 @@ function toBuyUnit(amounts: Amount[], facts: Facts): Amount[] {
   }
   if (converted === 0 || (!whole && !bareCount && converted < 2)) return amounts
   if (!whole && rest.some((a) => a.unit && PACK_UNITS.has(a.unit))) return amounts
-  if (whole) return [{ qty: Math.max(1, Math.ceil(total - WHOLE_SLACK)), unit }, ...rest]
+  if (whole) return [{ qty: Math.max(1, Math.ceil(total / (1 + margin) - 1e-9)), unit }, ...rest]
   if (unit === 'stk' || unit === 'fed') return [{ qty: Math.ceil(total - 1e-9), unit }, ...rest]
   if (unit === 'g') return [total >= 1000 ? { qty: total / 1000, unit: 'kg' } : { qty: total, unit: 'g' }, ...rest]
   if (unit === 'dl') return [total >= 10 ? { qty: total / 10, unit: 'l' } : { qty: total, unit: 'dl' }, ...rest]
@@ -284,9 +281,9 @@ function citrusFruits(y: ShopFacts, part: CitrusPart, a: Amount): number | null 
 
 const isPieces = (a: Amount) => a.qty !== null && (a.unit === null || a.unit === 'stk')
 
-/** A bare count and stk both count pieces, so they add up, as stk when either says stk. */
-export function addAmount(amounts: Amount[], amount: Amount) {
-  const pieces = amount.unit === null || amount.unit === 'stk'
+/** A bare count and stk both count pieces, so they add up, as stk when either says stk, unless a bare count of the ingredient weighs something else. */
+export function addAmount(amounts: Amount[], amount: Amount, facts: Facts = null) {
+  const pieces = (amount.unit === null || amount.unit === 'stk') && facts?.unit_g?.antal === undefined
   const same = amounts.find((a) => a.qty !== null && (a.unit === amount.unit || (pieces && (a.unit === null || a.unit === 'stk'))))
   if (!same) {
     amounts.push({ ...amount })
@@ -335,6 +332,10 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         itemText = p.item
       }
       const shop = l.shop ?? null
+      if (amount.qty !== null && amount.unit === null && shop?.count_words) {
+        const counted = shop.count_words[itemText.trim().split(/[\s,(]+/)[0].toLowerCase()]
+        if (counted) amount.unit = counted
+      }
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
       // Danish tap water is drinkable, so water is never bought.
       if (!named || shop?.not_bought === 'tap_water') continue
@@ -388,7 +389,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         if (!best || shop!.substitute_rank! > best.rank) groupBuys.set(name, { rank: shop!.substitute_rank!, buys: shop!.substitute_buys! })
       }
       const item = items.get(name) ?? { key: name, name, category: l.category, amounts: [], days: [], uses: [], lines: [], facts }
-      if (amount.qty !== null) addAmount(item.amounts, amount)
+      if (amount.qty !== null) addAmount(item.amounts, amount, facts)
       else if (!item.amounts.some((a) => a.qty === null && a.unit === amount.unit)) item.amounts.push({ ...amount })
       addUse(item, day, recipeId)
       item.lines.push(l.raw)

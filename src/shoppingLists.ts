@@ -512,7 +512,7 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
 
 function sumAmounts(amounts: Amount[], facts: ShopFacts | null): Amount[] {
   const summed: Amount[] = []
-  for (const a of amounts) if (a.qty !== null) addAmount(summed, a)
+  for (const a of amounts) if (a.qty !== null) addAmount(summed, a, facts)
   return combineMeasures(summed.map((a) => ({ ...a, qty: Math.round(a.qty! * 100) / 100 })), facts)
 }
 

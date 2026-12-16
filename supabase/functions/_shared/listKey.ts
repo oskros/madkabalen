@@ -32,10 +32,14 @@ export type ShopFacts = {
   shop_category?: string | null
   /** The ingredient's food kind (meat, fish, grain, ...), which its store section may differ from. */
   kind?: string | null
-  /** The unit the list shows it in when recipes measure it in different ways; bundt and potte are bought whole. */
+  /** The unit the list shows it in when recipes measure it in different ways. */
   buy_unit?: BuyUnit | null
   /** What one of a unit (stk, fed, dl, bundt, ...) weighs in grams for this ingredient; antal is what a bare count weighs where it is not a stk. */
   unit_g?: Record<string, number> | null
+  /** Set where the buy unit is a pack bought whole (bundt, potte): the share of a pack its leftovers cover beyond its nominal size. */
+  pack_margin?: number | null
+  /** Words that make a bare count of this ingredient mean another unit: "1 helt hvidløg" is a stk, a head. */
+  count_words?: Record<string, string> | null
 }
 
 export type BuyUnit = 'g' | 'dl' | 'stk' | 'fed' | 'bundt' | 'potte'

@@ -49,6 +49,12 @@ describe('piece counts', () => {
     expect(amounts([line('a', 0, '1 stk hvidløg', 'hvidløg'), line('b', 0, '2 fed hvidløg', 'hvidløg')])).toBe('12 fed')
     expect(amounts([line('a', 0, '4 fed hvidløg', 'hvidløg')])).toBe('4 fed')
   })
+  it('counts a whole garlic as a head', () => {
+    expect(amounts([line('a', 0, '1 helt hvidløg', 'hvidløg'), line('b', 0, '2 hvidløg', 'hvidløg')])).toBe('12 fed')
+    expect(amounts([line('a', 0, '1 knold hvidløg', 'hvidløg')])).toBe('1 stk')
+    expect(amounts([line('a', 0, '2 hele hvidløg, flækket igennem', 'hvidløg')])).toBe('2 stk')
+    expect(amounts([line('a', 0, '1 stk hvidløg', 'hvidløg'), line('b', 0, '2 hvidløg', 'hvidløg')])).toBe('12 fed')
+  })
   it('leaves amounts alone for a buy unit the app does not know', () => {
     const facts = { ...factsFor('hvidløg')!, buy_unit: 'net' as never }
     expect(combineMeasures([{ qty: 2, unit: null }, { qty: 4, unit: 'fed' }], facts)).toEqual([{ qty: 2, unit: null }, { qty: 4, unit: 'fed' }])
@@ -156,6 +162,12 @@ describe('fresh herbs', () => {
       expect(combineMeasures([{ qty: 2, unit: 'håndfuld' }], factsFor(herb))).toEqual([{ qty: 1, unit }])
     }
     expect(combineMeasures([{ qty: 6, unit: 'håndfuld' }], factsFor('dild'))).toEqual([{ qty: 2, unit: 'bundt' }])
+  })
+  it('buys another pack only when the need goes past what the packs cover with their margin', () => {
+    expect(amountOf([line('a', 0, '1 potte basilikum', 'basilikum'), line('b', 0, '20 g basilikum', 'basilikum')], 'basilikum')).toBe('2 potter')
+    expect(amountOf([line('a', 0, '1 potte basilikum', 'basilikum'), line('b', 0, '5 g basilikum', 'basilikum')], 'basilikum')).toBe('1 potte')
+    expect(combineMeasures([{ qty: 6, unit: 'bundt' }], factsFor('persille'))).toEqual([{ qty: 5, unit: 'bundt' }])
+    expect(combineMeasures([{ qty: 6, unit: 'bundt' }], { ...factsFor('persille')!, pack_margin: 0 })).toEqual([{ qty: 6, unit: 'bundt' }])
   })
   it('buys a bundle for a spoonful of a fresh herb', () => {
     expect(amountOf([line('a', 0, '½ tsk frisk rosmarin, hakket', 'frisk rosmarin')], 'frisk rosmarin')).toBe('1 bundt')
