@@ -26,7 +26,8 @@ export type Parsed = { qty: number | null; unit: string | null; item: string }
 
 const FRACTIONS: Record<string, number> = { '½': 0.5, '¼': 0.25, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 }
 
-const UNITS: Record<string, string> = {
+/** Unit words as recipes write them, to the unit they mean. */
+export const UNIT_WORDS: Record<string, string> = {
   g: 'g', gr: 'g', gram: 'g', kg: 'kg', ml: 'ml', cl: 'cl', dl: 'dl', l: 'l', liter: 'l',
   stk: 'stk', 'stk.': 'stk', spsk: 'spsk', 'spsk.': 'spsk', tsk: 'tsk', 'tsk.': 'tsk',
   fed: 'fed', bundt: 'bundt', bdt: 'bundt', 'bdt.': 'bundt', dåse: 'dåse', dåser: 'dåse', ds: 'dåse', 'ds.': 'dåse',
@@ -54,7 +55,7 @@ const SPOON_SIZE = /^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfy
 function takeUnit(rest: string): { unit: string | null; rest: string } {
   rest = rest.replace(SPOON_SIZE, '')
   const word = rest.match(/^([a-zæøå]+)\s*\.?(?:\s*,\s*|\s+)(.*)$/i)
-  const unit = word && UNITS[word[1].toLowerCase()]
+  const unit = word && UNIT_WORDS[word[1].toLowerCase()]
   return unit ? { unit, rest: word[2] } : { unit: null, rest }
 }
 
@@ -334,7 +335,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         itemText = l.parsed_item ?? ''
       } else if (l.parsed_item && !variant) {
         const q = l.parsed_quantity === null || Number(l.parsed_quantity) === 0 ? null : Number(l.parsed_quantity)
-        amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: l.parsed_unit ? UNITS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null }
+        amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: l.parsed_unit ? UNIT_WORDS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null }
         itemText = l.parsed_item
       } else {
         const p = parseLine(l.raw)

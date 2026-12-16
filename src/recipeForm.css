@@ -52,3 +52,29 @@
 .own-foot-row { display: flex; gap: 8px; }
 .own-error { margin: 0; }
 .own-steps + .own-field-error { margin-left: 2rem; }
+
+.own-form.checking { display: grid; gap: 16px; }
+.own-fields { min-width: 0; }
+.own-page { display: grid; gap: 6px; }
+.own-page-hint { margin: 0; color: var(--muted); font-size: var(--fs-meta); }
+@media (min-width: 900px) {
+  .own-form.checking { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 24px; }
+  .own-page { position: sticky; top: 0; }
+}
+
+.own-guess { margin-left: 8px; vertical-align: 1px; }
+.own-written { grid-column: 1 / -1; margin: 0; color: var(--muted); font-size: var(--fs-meta); overflow-wrap: anywhere; }
+.own-written.unsure { color: var(--ink); }
+.own-written-label { font-weight: 600; }
+.own-line.finding .own-written { margin-bottom: 4px; }
+.own-form mark { padding: 0 2px; border-radius: var(--radius-xxs); background: var(--now-soft); color: var(--ink); text-decoration: underline 2px var(--now); text-underline-offset: 3px; }
+.own-doubts { grid-column: 1 / -1; list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.own-step .own-doubts { grid-column: 2 / -1; margin-top: 0; }
+.own-doubt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.own-heading { display: grid; grid-template-columns: minmax(0, 1fr) 2.75rem; gap: 6px; align-items: center; margin-top: 10px; }
+.own-heading:first-child { margin-top: 0; }
+.own-heading .text-input { font-weight: 700; }
+.own-heading .own-remove { justify-self: center; }
+.own-steps .own-heading { margin-left: 2rem; }
+.own-add-section { margin-top: 4px; }

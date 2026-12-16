@@ -3,7 +3,7 @@ import './ownPhoto.css'
 import * as api from './api'
 import type { OwnPhoto } from './api'
 import { OFFLINE_MESSAGE, TIMEOUT_MESSAGE, userMessage } from './errors'
-import { Camera, Loader } from './icons'
+import { Camera, Check, Loader } from './icons'
 import { PhotoError, shrinkPhoto } from './photo'
 import { ConfirmSheet } from './Sheet'
 
@@ -37,13 +37,18 @@ function photoMessage(e: unknown, removing: boolean): string {
  * Adds, replaces or removes the one photo of an own recipe, at once and apart from Gem. `ensureId` gives a recipe not
  * yet saved an id first.
  */
-export function PhotoField({ recipeId, ensureId, preview = true }: { recipeId: string | null; ensureId?: () => Promise<string>; preview?: boolean }) {
+export function PhotoField({ recipeId, ensureId, preview = true, offers, picked = null }: {
+  recipeId: string | null; ensureId?: () => Promise<string>; preview?: boolean
+  /** Photos cut from the page beside a recipe read from a photo, to choose one from; `picked` is the one already set. */
+  offers?: { url: string; blob: Blob }[]; picked?: number | null
+}) {
   const [startId] = useState(recipeId)
   const [photo, setPhoto] = useState<OwnPhoto | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [busy, setBusy] = useState<'save' | 'remove' | null>(null)
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [chosen, setChosen] = useState<number | null>(picked)
   const input = useRef<HTMLInputElement>(null)
   const has = Boolean(photo?.updated_at)
 
@@ -61,7 +66,7 @@ export function PhotoField({ recipeId, ensureId, preview = true }: { recipeId: s
     }
   }, [startId])
 
-  const add = async (file: File | undefined) => {
+  const add = async (file: Blob | undefined) => {
     if (!file || busy) return
     setBusy('save')
     setError(null)
@@ -77,6 +82,13 @@ export function PhotoField({ recipeId, ensureId, preview = true }: { recipeId: s
     } finally {
       setBusy(null)
     }
+  }
+
+  const choose = (n: number | null) => {
+    if (busy || n === chosen) return
+    setChosen(n)
+    if (n === null) remove()
+    else add(offers![n].blob)
   }
 
   const remove = async () => {
@@ -107,6 +119,20 @@ export function PhotoField({ recipeId, ensureId, preview = true }: { recipeId: s
           </button>
         )}
       </div>
+      {offers && offers.length > 0 && (
+        <div className="own-photo-offers" role="radiogroup" aria-label="Billede af retten">
+          {offers.map((o, n) => (
+            <button key={n} type="button" role="radio" aria-checked={chosen === n} aria-label={`Billede ${n + 1}`} className="own-photo-offer" onClick={() => choose(n)}>
+              <img src={o.url} alt="" />
+              {chosen === n && <span className="own-photo-check" aria-hidden><Check /></span>}
+            </button>
+          ))}
+          <button type="button" role="radio" aria-checked={chosen === null} className="own-photo-offer none" onClick={() => choose(null)}>
+            Ingen billede
+            {chosen === null && <span className="own-photo-check" aria-hidden><Check /></span>}
+          </button>
+        </div>
+      )}
       {error && <p className="own-photo-error" role="alert">{error}</p>}
       <input ref={input} type="file" accept="image/*" hidden aria-label="Billede" onChange={(e) => {
         add(e.target.files?.[0])

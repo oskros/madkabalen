@@ -1,0 +1,8 @@
+.page-view { position: relative; margin: 0; }
+.page-view-box {
+  overflow: hidden; touch-action: none; max-height: min(45vh, 30rem); aspect-ratio: 3 / 4;
+  border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--e3); cursor: zoom-in;
+}
+.page-view-box.zoomed { cursor: grab; }
+.page-view-box img { display: block; width: 100%; height: 100%; object-fit: contain; transform-origin: 0 0; user-select: none; -webkit-user-drag: none; }
+.page-view-zoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-pill); background: var(--raised); box-shadow: var(--shadow-e1); }

@@ -61,3 +61,62 @@ export async function shrinkPhoto(file: Blob): Promise<Blob> {
     bitmap.close()
   }
 }
+
+/** The long side Claude reads a page at without scaling it, so the boxes it gives are in the pixels sent. */
+export const READ_SIDE = 1568
+const READ_QUALITY = 0.85
+
+/** A page photo as Claude gets it, and as the check screen shows it. */
+export type PageShot = { data: string; type: 'image/jpeg'; width: number; height: number; url: string }
+
+const dataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
+  const r = new FileReader()
+  r.onload = () => resolve(r.result as string)
+  r.onerror = () => reject(new PhotoError('read'))
+  r.readAsDataURL(blob)
+})
+
+/** Upright, shrunk to READ_SIDE and redrawn, so no EXIF or GPS position leaves the phone. */
+export async function shrinkForReading(file: Blob): Promise<PageShot> {
+  let bitmap: ImageBitmap
+  try {
+    bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
+  } catch {
+    throw new PhotoError('read')
+  }
+  try {
+    const size = fitSide(bitmap, READ_SIDE)
+    const canvas = document.createElement('canvas')
+    canvas.width = size.width
+    canvas.height = size.height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new PhotoError('encode')
+    ctx.fillStyle = '#fff'
+    ctx.fillRect(0, 0, size.width, size.height)
+    ctx.drawImage(bitmap, 0, 0, size.width, size.height)
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, JPEG, READ_QUALITY))
+    if (!blob || blob.type !== JPEG) throw new PhotoError('encode')
+    const url = await dataUrl(blob)
+    return { data: url.slice(url.indexOf(',') + 1), type: JPEG, width: size.width, height: size.height, url }
+  } finally {
+    bitmap.close()
+  }
+}
+
+/** The part of a page photo inside a box, as an image of its own. */
+export async function cropShot(shot: PageShot, box: { x: number; y: number; width: number; height: number }): Promise<Blob> {
+  const img = new Image()
+  img.src = shot.url
+  await img.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = box.width
+  canvas.height = box.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new PhotoError('encode')
+  ctx.drawImage(img, box.x, box.y, box.width, box.height, 0, 0, box.width, box.height)
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, JPEG, READ_QUALITY))
+  if (!blob) throw new PhotoError('encode')
+  return blob
+}
+
+export { dataUrl as blobUrl }

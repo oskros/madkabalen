@@ -3,7 +3,8 @@ import './ownRecipes.css'
 import * as api from './api'
 import type { OwnRecipe } from './api'
 import { Chip, Segmented } from './Controls'
-import { Pencil, Plus, Trash } from './icons'
+import { Camera, Pencil, Plus, Trash } from './icons'
+import { FromPhoto } from './FromPhoto'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PhotoField } from './OwnPhoto'
 import { RecipeCard } from './RecipeCard'
@@ -30,7 +31,7 @@ export const pickable = (r: OwnRecipe) => r.own_status !== 'draft'
 async function sendUnsent(householdId: string) {
   const f = readLocalForm(localStorage, householdId)
   if (!f) return
-  if (!f.name.trim() && !usedLines(f).length && !f.steps.some((s) => s.trim())) return keepLocalForm(localStorage, householdId, null)
+  if (!f.name.trim() && !usedLines(f).length && !f.steps.some((s) => s.text.trim())) return keepLocalForm(localStorage, householdId, null)
   await api.saveRecipe(toPayload(f, false))
   keepLocalForm(localStorage, householdId, null)
 }
@@ -51,14 +52,20 @@ export function useOwnRecipes(householdId: string, refreshed = 0): OwnRecipe[] |
 }
 
 export function OwnShelf({ recipes, onOpen, onNew }: { recipes: OwnRecipe[]; onOpen: (r: OwnRecipe) => void; onNew: () => void }) {
+  const [reading, setReading] = useState(false)
   return (
     <section className="shelf own-shelf" aria-labelledby="own-shelf">
       <div className="shelf-head">
         <h2 id="own-shelf" className="shelf-title">Egne opskrifter</h2>
         <span className="shelf-tools">
+          <button type="button" className="link-btn with-icon shelf-all" onClick={() => setReading(true)}><Camera />Fra billede</button>
           <button type="button" className="link-btn with-icon shelf-all" onClick={onNew}><Plus />Ny opskrift</button>
         </span>
       </div>
+      {reading && <FromPhoto onClose={() => setReading(false)} onRead={(r) => {
+        setReading(false)
+        onOpen(r)
+      }} />}
       {recipes.length > 0 && (
         <ul className="shelf-row">
           {recipes.map((r) => (

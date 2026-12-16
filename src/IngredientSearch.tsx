@@ -14,7 +14,7 @@ import { useKeyboardFit } from './useKeyboardFit'
 const LEAVE_MS = 160
 
 /** `single`: picking a name hands it over and closes the list. `onRequest`: when nothing matches, the list offers to ask for the typed name. */
-export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false, warn, chips = true, autoFocus = false, onClose, search = api.ingredientNames, single = false, onRequest, placeholder = 'Søg ingrediens', slot = false, invalid = false }: {
+export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${label.toLowerCase()}`, selected, onToggle, max, taken = [], umbrellas = false, fitKeyboard = false, exclude = false, dense = false, warn, chips = true, autoFocus = false, onClose, search = api.ingredientNames, single = false, onRequest, placeholder = 'Søg ingrediens', slot = false, invalid = false, initial = '' }: {
   label: string
   searchLabel?: string
   selected: string[]
@@ -36,10 +36,12 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   /** An empty slot still to fill: a dashed field. */
   slot?: boolean
   invalid?: boolean
+  /** Text to search for at once, e.g. the words a line was written with. */
+  initial?: string
 }) {
   useIngredientNames()
   const nameOf = umbrellas ? umbrellaLabel : ingredientLabel
-  const [text, setTyped] = useState('')
+  const [text, setTyped] = useState(() => initial.slice(0, WORD_MAX))
   const [open, setOpen] = useState(false)
   const [result, setResult] = useState<{ query: string; names: string[] } | null>(null)
   const [held, setHeld] = useState<string[] | null>(null)

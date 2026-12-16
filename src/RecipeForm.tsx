@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import './recipeForm.css'
 import * as api from './api'
 import type { Household, OwnRecipe } from './api'
@@ -8,12 +8,15 @@ import { ConfirmSheet, Sheet } from './Sheet'
 import { Close, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PhotoField } from './OwnPhoto'
+import { PageView } from './PageView'
+import { accept, openDoubts, type Doubt, type LineMark, type Mark } from './fromPhoto'
+import { takeImport, type ImportSession } from './importStash'
 import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { latestWriter } from './latestWriter'
 import { reducedMotion } from './media'
 import {
-  blankLine, emptyForm, keepLocalForm, lineState, MEAL_TYPES, OWN_LIMITS, ownMessage, parseAmount, PREP_CHOICES, problems, sameForm,
-  TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type RecipeForm as Form,
+  blankLine, emptyForm, keepLocalForm, lineState, MEAL_TYPES, NEW_SERVINGS, newStep, OWN_LIMITS, ownMessage, parseAmount, PREP_CHOICES, problems,
+  sameForm, TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type RecipeForm as Form,
 } from './ownRecipe'
 
 const SAVE_DELAY_MS = 900
@@ -27,8 +30,8 @@ export type Discard = { text: string; seed: FormSeed; recipe: OwnRecipe | null; 
 function withTrailing(f: Form): Form {
   const last = f.lines[f.lines.length - 1]
   const room = f.lines.length < OWN_LIMITS.OWN_LINES
-  const lines = room && (!last || last.ingredient || last.request || last.amount.trim()) ? [...f.lines, blankLine()] : f.lines
-  const steps = f.steps.length === 0 ? [''] : f.steps
+  const lines = room && (!last || last.ingredient || last.request || last.written || last.amount.trim()) ? [...f.lines, blankLine(last?.group ?? null)] : f.lines
+  const steps = f.steps.length === 0 ? [newStep()] : f.steps
   return lines === f.lines && steps === f.steps ? f : { ...f, lines, steps }
 }
 
@@ -42,8 +45,105 @@ function FieldError({ id, text }: { id: string; text: string | false }) {
   return text ? <p id={id} className="own-field-error">{text}</p> : null
 }
 
-function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount, onChange, onRemove, onAsk, onNext }: {
+/** Words read from the page the model was unsure of, still in the text: one tap takes its other reading, Behold keeps it. */
+function Doubts({ doubts, onAccept, onKeep }: { doubts: Doubt[]; onAccept: (d: Doubt) => void; onKeep: (d: Doubt) => void }) {
+  if (doubts.length === 0) return null
+  return (
+    <ul className="own-doubts" aria-label="Usikre ord">
+      {doubts.map((d) => (
+        <li key={d.word} className="own-doubt">
+          <mark>{d.word}</mark>
+          {d.alternative && <button type="button" className="chip small" aria-label={`Ret ${d.word} til ${d.alternative}`} onClick={() => onAccept(d)}>{d.alternative}</button>}
+          <button type="button" className="link-btn small" aria-label={`Behold ${d.word}`} onClick={() => onKeep(d)}>Behold</button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The text with the words still in doubt marked. */
+function Marked({ text, doubts }: { text: string; doubts: Doubt[] }) {
+  const words = doubts.map((d) => d.word).filter(Boolean)
+  if (words.length === 0) return <>{text}</>
+  const out: (string | { mark: string })[] = []
+  let rest = text
+  while (rest) {
+    const hits = words.map((w) => ({ w, at: rest.indexOf(w) })).filter((h) => h.at >= 0).sort((a, b) => a.at - b.at)
+    if (hits.length === 0) {
+      out.push(rest)
+      break
+    }
+    const { w, at } = hits[0]
+    if (at > 0) out.push(rest.slice(0, at))
+    out.push({ mark: w })
+    rest = rest.slice(at + w.length)
+  }
+  return <>{out.map((x, i) => (typeof x === 'string' ? x : <mark key={i}>{x.mark}</mark>))}</>
+}
+
+function Guess({ on }: { on: boolean }) {
+  return on ? <span className="own-tag own-guess">Gæt</span> : null
+}
+
+function Heading({ id, value, label, onChange, onRemove }: { id: string; value: string; label: string; onChange: (v: string) => void; onRemove: () => void }) {
+  return (
+    <li className="own-heading">
+      <input className="text-input" data-heading={id} value={value} placeholder="Afsnit, fx Dej" aria-label={label} maxLength={OWN_LIMITS.OWN_SECTION}
+        autoComplete="off" enterKeyHint="done" onChange={(e) => onChange(e.target.value)} />
+      <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern afsnit ${value}`.trim()} onClick={onRemove}><Close /></button>
+    </li>
+  )
+}
+
+const startsRun = <T extends { group: string | null }>(xs: T[], i: number) => xs[i].group !== null && (i === 0 || xs[i - 1].group !== xs[i].group)
+
+/** The keys of the run of rows that share a section with row i. */
+function runOf<T extends { key: string; group: string | null }>(xs: T[], i: number): Set<string> {
+  const out = new Set<string>()
+  for (let j = i; j < xs.length && xs[j].group === xs[i].group; j++) out.add(xs[j].key)
+  return out
+}
+
+/** Gives the rows a section: all of them when none has one yet, else a new one from the last row on. */
+function addSection<T extends { key: string; group: string | null }>(xs: T[], from: string): T[] {
+  if (!xs.some((x) => x.group !== null)) return xs.map((x) => ({ ...x, group: '' }))
+  return xs.map((x) => (x.key === from ? { ...x, group: '' } : x))
+}
+
+/** Taking a heading away puts its rows in the section above. */
+function dropSection<T extends { key: string; group: string | null }>(xs: T[], i: number): T[] {
+  const run = runOf(xs, i)
+  const above = i > 0 ? xs[i - 1].group : null
+  return xs.map((x) => (run.has(x.key) ? { ...x, group: above } : x))
+}
+
+function renameSection<T extends { key: string; group: string | null }>(xs: T[], i: number, name: string): T[] {
+  const run = runOf(xs, i)
+  return xs.map((x) => (run.has(x.key) ? { ...x, group: name } : x))
+}
+
+type Review = {
+  page: ImportSession['page']
+  name: Mark
+  lines: Map<string, LineMark>
+  steps: Map<string, Mark>
+  guess: { type: boolean; times: boolean; prep: boolean }
+  kept: Set<string>
+}
+
+function reviewOf(s: ImportSession | null, f: Form): Review | null {
+  if (!s) return null
+  const lines = s.review.lines.length === f.lines.length ? new Map(f.lines.map((l, n) => [l.key, s.review.lines[n]])) : new Map<string, LineMark>()
+  const steps = s.review.steps.length === f.steps.length ? new Map(f.steps.map((x, n) => [x.key, s.review.steps[n]])) : new Map<string, Mark>()
+  return { page: s.page, name: s.review.name, lines, steps, guess: { type: true, times: true, prep: true }, kept: new Set() }
+}
+
+function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount, mark, doubts, onChange, onRemove, onAsk, onNext, onAccept, onKeep }: {
   line: FormLine
+  mark?: LineMark
+  doubts: Doubt[]
+  onAccept: (d: Doubt) => void
+  onKeep: (d: Doubt) => void
   problem: string | false
   trailing: boolean
   flagged: boolean
@@ -63,23 +163,32 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
   const state = lineState(line)
   const toTaste = line.unit === TO_TASTE
   const errorId = `own-line-error-${line.key}`
+  const written = mark && (
+    <p className={`own-written${mark.confidence === 'high' ? '' : ' unsure'}`}>
+      <span className="own-written-label">Står der</span> <Marked text={mark.written} doubts={doubts} />
+    </p>
+  )
+  const doubtRow = <Doubts doubts={doubts} onAccept={onAccept} onKeep={onKeep} />
   if (trailing || picking || (!line.ingredient && !line.request)) {
     return (
       <li className="own-line finding">
-        <IngredientSearch label="Ingrediens" searchLabel={trailing ? 'Tilføj ingrediens' : `Skift ${nameOf(line) || 'ingrediens'}`}
-          selected={[]} max={1} single chips={false} fitKeyboard="reveal" autoFocus={picking}
+        {written}
+        <IngredientSearch label="Ingrediens" searchLabel={trailing ? 'Tilføj ingrediens' : `Skift ${nameOf(line) || line.written || 'ingrediens'}`}
+          selected={[]} max={1} single chips={false} fitKeyboard="reveal" autoFocus={picking} initial={line.written ? mark?.name || line.written : ''}
           placeholder={trailing ? 'Tilføj ingrediens' : 'Søg ingrediens'} search={api.ingredientPick} onRequest={onAsk} slot={trailing} invalid={flagged}
           onToggle={(v) => {
             setPicking(false)
-            onChange({ ingredient: v, request: null })
+            onChange({ ingredient: v, request: null, written: null })
           }}
           onClose={() => setPicking(false)} />
+        {doubtRow}
         {!trailing && <FieldError id={errorId} text={problem} />}
       </li>
     )
   }
   return (
-    <li className={`own-line${line.ingredient ? '' : ' waiting'}`}>
+    <li className={`own-line${line.ingredient ? '' : ' waiting'}${mark ? ' read' : ''}`}>
+      {written}
       <div className={`own-qty${toTaste ? ' to-taste' : ''}${amountFlagged ? ' flagged' : ''}`}>
         {!toTaste && (
           <input ref={amount} className="own-amount" inputMode="decimal" aria-label={`Mængde ${nameOf(line)}`} value={line.amount}
@@ -107,6 +216,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
         </button>
       )}
       <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern ${nameOf(line) || 'ingrediens'}`} onClick={onRemove}><Close /></button>
+      {doubtRow}
       <FieldError id={errorId} text={problem} />
     </li>
   )
@@ -126,7 +236,9 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   onDiscard: (d: Discard) => void
 }) {
   const empty = useMemo(() => emptyForm(), [])
+  const [session] = useState(() => (seed ? null : takeImport(recipe?.id)))
   const [initial] = useState(() => seed?.form ?? (recipe ? toForm(recipe) : empty))
+  const [review, setReview] = useState(() => reviewOf(session, initial))
   const [form, setFormRaw] = useState<Form>(() => withTrailing(initial))
   const [status, setStatus] = useState(recipe?.own_status ?? 'draft')
   const [error, setError] = useState<string | null>(null)
@@ -136,7 +248,8 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   const [checked, setChecked] = useState(false)
   const [focusLine, setFocusLine] = useState<string | null>(null)
   const [focusStep, setFocusStep] = useState<number | null>(null)
-  const base = useRef<Form | null>(seed ? seed.base : recipe ? toForm(recipe) : null)
+  const [focusHeading, setFocusHeading] = useState<string | null>(null)
+  const base = useRef<Form | null>(seed ? seed.base : recipe && !session ? toForm(recipe) : null)
   const saved = useRef<Form>(seed ? (seed.base ?? empty) : initial)
   const id = useRef<string | null>(initial.id)
   const latest = useRef(form)
@@ -155,7 +268,26 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   const setForm = (fn: (f: Form) => Form) => setFormRaw((f) => withTrailing(fn(f)))
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }))
   const setLine = (key: string, patch: Partial<FormLine>) => setForm((f) => ({ ...f, lines: f.lines.map((l) => (l.key === key ? { ...l, ...patch } : l)) }))
-  const setStep = (i: number, text: string) => setForm((f) => ({ ...f, steps: f.steps.map((s, j) => (j === i ? text : s)) }))
+  const setStep = (key: string, text: string) => setForm((f) => ({ ...f, steps: f.steps.map((s) => (s.key === key ? { ...s, text } : s)) }))
+  const unguess = (k: keyof Review['guess']) => review?.guess[k] && setReview((r) => r && { ...r, guess: { ...r.guess, [k]: false } })
+  const doubtsOf = (scope: string, text: string, mark: Mark | undefined) =>
+    mark ? openDoubts(text, mark.doubts).filter((d) => !review!.kept.has(`${scope}:${d.word}`)) : []
+  const keep = (scope: string) => (d: Doubt) => setReview((r) => r && { ...r, kept: new Set(r.kept).add(`${scope}:${d.word}`) })
+
+  const acceptLine = async (key: string, d: Doubt) => {
+    const mark = review?.lines.get(key)
+    if (!mark) return
+    const next = { ...mark, written: accept(mark.written, d), name: accept(mark.name, d) }
+    setReview((r) => r && { ...r, lines: new Map(r.lines).set(key, next) })
+    const line = latest.current.lines.find((l) => l.key === key)
+    if (line?.written) setLine(key, { written: next.name || next.written })
+    try {
+      const [m] = await api.importMatch([[...new Set([next.name, next.written].filter(Boolean))]])
+      if (m?.ingredient) setLine(key, { ingredient: m.ingredient, request: null, written: null })
+    } catch {
+      return
+    }
+  }
 
   const writer = useMemo(() => latestWriter(async (f: Form) => {
     const r = await api.saveRecipe(toPayload({ ...f, id: id.current }, false))
@@ -187,6 +319,12 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
     setFocusStep(null)
   }, [focusStep])
 
+  useEffect(() => {
+    if (focusHeading === null) return
+    scroll.current?.querySelector<HTMLInputElement>(`[data-heading="${focusHeading}"]`)?.focus()
+    setFocusHeading(null)
+  }, [focusHeading])
+
   const ask = async (key: string, text: string) => {
     setError(null)
     try {
@@ -197,7 +335,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
       }
       setStatus('draft')
       const req = await api.requestIngredient(text.slice(0, OWN_LIMITS.REQUEST_NAME), id.current)
-      const next = withTrailing({ ...latest.current, lines: latest.current.lines.map((l) => (l.key === key ? { ...l, ingredient: null, request: { id: req, name: text, status: 'open' as const } } : l)) })
+      const next = withTrailing({ ...latest.current, lines: latest.current.lines.map((l) => (l.key === key ? { ...l, ingredient: null, written: null, request: { id: req, name: text, status: 'open' as const } } : l)) })
       setFormRaw(next)
       base.current = next
       keepDraft(next)
@@ -210,7 +348,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   const save = async () => {
     if (done.current || saving.current) return
     const waitingOnly = [...p.lines].every((k) => waits(form.lines.find((l) => l.key === k)!))
-    if (p.name || p.type || p.noLines || p.steps || !waitingOnly) {
+    if (p.name || p.servings || p.type || p.noLines || p.steps || !waitingOnly) {
       setChecked(true)
       requestAnimationFrame(() => scrollTo(scroll.current?.querySelector('[aria-invalid="true"], .flagged')))
       return
@@ -312,9 +450,32 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
 
   const addStep = () => {
     const last = form.steps.length - 1
-    if (!form.steps[last]?.trim()) return setFocusStep(last)
-    setForm((f) => ({ ...f, steps: [...f.steps, ''] }))
+    if (!form.steps[last]?.text.trim()) return setFocusStep(last)
+    setForm((f) => ({ ...f, steps: [...f.steps, newStep('', f.steps[last]?.group ?? null)] }))
     setFocusStep(last + 1)
+  }
+
+  const addLineSection = () => {
+    const trailing = form.lines[form.lines.length - 1]
+    if (!trailing) return
+    const first = !form.lines.some((l) => l.group !== null)
+    if (!first && form.lines[form.lines.length - 2]?.group === '' ) return setFocusHeading(form.lines.find((l) => l.group === '')!.key)
+    const lines = addSection(form.lines, trailing.key)
+    setForm((f) => ({ ...f, lines }))
+    setFocusHeading((first ? lines[0] : trailing).key)
+  }
+
+  const addStepSection = () => {
+    const last = form.steps[form.steps.length - 1]
+    const first = !form.steps.some((x) => x.group !== null)
+    if (first) {
+      setForm((f) => ({ ...f, steps: addSection(f.steps, '') }))
+      return setFocusHeading(form.steps[0].key)
+    }
+    if (form.steps.length >= OWN_LIMITS.OWN_STEPS) return
+    const fresh = last && !last.text.trim() ? last : newStep()
+    setForm((f) => ({ ...f, steps: fresh === last ? f.steps.map((x) => (x.key === fresh.key ? { ...x, group: '' } : x)) : [...f.steps, { ...fresh, group: '' }] }))
+    setFocusHeading(fresh.key)
   }
 
   const lines = form.lines
@@ -322,9 +483,10 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   const stepsText = usedSteps(form).length > 0
   const stepsFlagged = checked && p.steps
   const linesFlagged = [...p.lines].some((k) => !waits(lines.find((l) => l.key === k)!))
-  const cue = [p.name && 'navn', (p.noLines || linesFlagged) && 'ingredienser', p.steps && 'fremgangsmåde'].filter(Boolean).join(', ')
+  const cue = [p.name && 'navn', p.servings && 'personer', (p.noLines || linesFlagged) && 'ingredienser', p.steps && 'fremgangsmåde'].filter(Boolean).join(', ')
+  const nameDoubts = doubtsOf('name', form.name, review?.name)
   return (
-    <Sheet onClose={leave} title={recipe ? 'Redigér opskrift' : 'Ny opskrift'} size="full" className="recipe-form" closeX={false}
+    <Sheet onClose={leave} title={review ? 'Tjek opskrift' : recipe ? 'Redigér opskrift' : 'Ny opskrift'} size="full" className="recipe-form" closeX={false}
       action={draft && recipe ? (
         <MoreMenu label="Mere om opskriften" disabled={busy}>
           <MenuItem icon={<Trash />} danger onClick={() => setDeleting(true)}>Slet</MenuItem>
@@ -337,9 +499,16 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
           <button type="button" className="btn primary" aria-busy={busy || undefined} onClick={save}>Gem</button>
         </div>
       </div>}>
-      <div ref={scroll} className="own-form">
+      <div ref={scroll} className={`own-form${review ? ' checking' : ''}`}>
+        {review && (
+          <div className="own-page">
+            <PageView src={review.page.url} label="Siden" />
+            <p className="own-page-hint">Tjek mod billedet. Usikre ord er markeret.</p>
+          </div>
+        )}
+        <div className="own-fields">
         <div className="field">
-          <PhotoField recipeId={initial.id} ensureId={ensureId} />
+          <PhotoField recipeId={initial.id} ensureId={ensureId} offers={session?.crops} picked={session?.pick ?? null} />
         </div>
 
         <div className="field">
@@ -347,19 +516,27 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
           <input id="own-name" className="text-input" value={form.name} maxLength={OWN_LIMITS.OWN_NAME} autoComplete="off" enterKeyHint="done"
             aria-invalid={(checked && p.name) || undefined} aria-describedby={checked && p.name ? 'own-name-error' : undefined}
             onChange={(e) => set({ name: e.target.value })} />
+          <Doubts doubts={nameDoubts} onAccept={(d) => set({ name: accept(form.name, d) })} onKeep={keep('name')} />
           <FieldError id="own-name-error" text={checked && p.name && 'Mangler navn'} />
         </div>
 
-        <div className="field own-row">
-          <span className="field-label" id="own-servings">Personer</span>
-          <Stepper value={form.servings} min={1} max={OWN_LIMITS.OWN_SERVINGS} onChange={(n) => set({ servings: n })} less="Færre personer" more="Flere personer" label="Personer" />
+        <div className="field">
+          <div className="own-row">
+            <span className="field-label" id="own-servings">Personer</span>
+            <Stepper value={form.servings} min={1} max={OWN_LIMITS.OWN_SERVINGS} start={NEW_SERVINGS} invalid={checked && p.servings} onChange={(n) => set({ servings: n })}
+              less="Færre personer" more="Flere personer" label="Personer" />
+          </div>
+          <FieldError id="own-servings-error" text={checked && p.servings && 'Vælg antal personer'} />
         </div>
 
         <div className="field">
-          <span className="field-label" id="own-type">Type</span>
+          <span className="field-label" id="own-type">Type<Guess on={Boolean(review?.guess.type)} /></span>
           <div className={`own-chips${checked && p.type ? ' flagged' : ''}`} role="group" aria-labelledby="own-type"
             aria-describedby={checked && p.type ? 'own-type-error' : undefined}>
-            {MEAL_TYPES.map((m) => <Chip key={m.value} className="small" on={form.mealType === m.value} onClick={() => set({ mealType: m.value })}>{m.label}</Chip>)}
+            {MEAL_TYPES.map((m) => <Chip key={m.value} className="small" on={form.mealType === m.value} onClick={() => {
+              unguess('type')
+              set({ mealType: m.value })
+            }}>{m.label}</Chip>)}
           </div>
           <FieldError id="own-type-error" text={checked && p.type && 'Vælg en type'} />
         </div>
@@ -367,20 +544,31 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
         <div className="field own-times">
           <div className="own-row">
             <span className="field-label">Tid</span>
-            <Stepper value={form.active} min={0} max={OWN_LIMITS.OWN_ACTIVE} step={TIME_STEP} onChange={(n) => set({ active: n })} less="Kortere tid" more="Længere tid" label="Tid i minutter" />
+            <Stepper value={form.active} min={0} max={OWN_LIMITS.OWN_ACTIVE} step={TIME_STEP} onChange={(n) => {
+              unguess('times')
+              set({ active: n })
+            }} less="Kortere tid" more="Længere tid" label="Tid i minutter" />
             <span aria-hidden>min</span>
+            <Guess on={Boolean(review?.guess.times)} />
           </div>
           <div className="own-row">
             <span className="field-label">Ventetid</span>
-            <Stepper value={form.passive} min={0} max={OWN_LIMITS.OWN_PASSIVE} step={TIME_STEP} onChange={(n) => set({ passive: n })} less="Kortere ventetid" more="Længere ventetid" label="Ventetid i minutter" />
+            <Stepper value={form.passive} min={0} max={OWN_LIMITS.OWN_PASSIVE} step={TIME_STEP} onChange={(n) => {
+              unguess('times')
+              set({ passive: n })
+            }} less="Kortere ventetid" more="Længere ventetid" label="Ventetid i minutter" />
             <span aria-hidden>min</span>
+            <Guess on={Boolean(review?.guess.times)} />
           </div>
         </div>
 
         <div className="field">
-          <span className="field-label" id="own-prep">Forberedelse</span>
+          <span className="field-label" id="own-prep">Forberedelse<Guess on={Boolean(review?.guess.prep)} /></span>
           <div className="own-chips" role="group" aria-labelledby="own-prep">
-            {PREP_CHOICES.map((c) => <Chip key={c.value} className="small" on={form.prep === c.value} onClick={() => set({ prep: c.value })}>{c.label}</Chip>)}
+            {PREP_CHOICES.map((c) => <Chip key={c.value} className="small" on={form.prep === c.value} onClick={() => {
+              unguess('prep')
+              set({ prep: c.value })
+            }}>{c.label}</Chip>)}
           </div>
           {form.prep > 0 && (
             <input className="text-input own-prep-note" aria-label="Hvad skal forberedes" placeholder="Hvad?" value={form.prepNote}
@@ -396,8 +584,16 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
               const state = lineState(l)
               const bad = checked && p.lines.has(l.key) && !waits(l)
               const amountOnly = Boolean(l.ingredient || state === 'pending') && state !== 'declined' && !hasAmount(l)
+              const mark = review?.lines.get(l.key)
               return (
-                <LineRow key={l.key} line={l} trailing={trailing} focusAmount={focusLine === l.key}
+                <Fragment key={l.key}>
+                {startsRun(lines, i) && (
+                  <Heading id={l.key} value={l.group ?? ''} label="Afsnit" onChange={(v) => setForm((f) => ({ ...f, lines: renameSection(f.lines, i, v) }))}
+                    onRemove={() => setForm((f) => ({ ...f, lines: dropSection(f.lines, i) }))} />
+                )}
+                <LineRow line={l} trailing={trailing} focusAmount={focusLine === l.key}
+                  mark={mark} doubts={mark ? doubtsOf(l.key, mark.written, mark) : []}
+                  onAccept={(d) => acceptLine(l.key, d)} onKeep={keep(l.key)}
                   flagged={trailing ? checked && p.noLines : bad && !amountOnly}
                   amountFlagged={bad && amountOnly}
                   problem={bad && (amountOnly ? 'Mangler mængde' : state === 'declined' ? 'Afvist. Vælg en anden' : 'Vælg en ingrediens')}
@@ -407,27 +603,37 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
                   }}
                   onRemove={() => setForm((f) => ({ ...f, lines: f.lines.filter((x) => x.key !== l.key) }))}
                   onAsk={(text) => ask(l.key, text)} onNext={nextLine} />
+                </Fragment>
               )
             })}
           </ul>
           <FieldError id="own-lines-error" text={checked && p.noLines && 'Mangler ingrediens'} />
+          <button type="button" className="link-btn with-icon own-add-section" onClick={addLineSection}><Plus />Tilføj afsnit</button>
         </div>
 
         <div className="field">
           <h3 className="field-label">Fremgangsmåde</h3>
           <ol className="own-steps">
             {steps.map((s, i) => {
-              const bad = stepsFlagged && (!stepsText || Boolean(s.trim()))
+              const bad = stepsFlagged && (!stepsText || Boolean(s.text.trim()))
+              const doubts = doubtsOf(s.key, s.text, review?.steps.get(s.key))
               return (
-                <li key={i} className="own-step">
-                  <span className="own-step-num" aria-hidden>{i + 1}</span>
-                  <textarea className="text-input" rows={2} value={s} aria-label={`Trin ${i + 1}`} maxLength={OWN_LIMITS.OWN_STEP}
-                    aria-invalid={bad || undefined} aria-describedby={bad ? 'own-steps-error' : undefined} onChange={(e) => setStep(i, e.target.value)} />
-                  {steps.length === 1 && !s ? <span aria-hidden /> : (
-                    <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern trin ${i + 1}`}
-                      onClick={() => setForm((f) => ({ ...f, steps: f.steps.length > 1 ? f.steps.filter((_, j) => j !== i) : [''] }))}><Close /></button>
+                <Fragment key={s.key}>
+                  {startsRun(steps, i) && (
+                    <Heading id={s.key} value={s.group ?? ''} label="Afsnit i fremgangsmåden" onChange={(v) => setForm((f) => ({ ...f, steps: renameSection(f.steps, i, v) }))}
+                      onRemove={() => setForm((f) => ({ ...f, steps: dropSection(f.steps, i) }))} />
                   )}
-                </li>
+                  <li className="own-step">
+                    <span className="own-step-num" aria-hidden>{i + 1}</span>
+                    <textarea className="text-input" rows={2} value={s.text} aria-label={`Trin ${i + 1}`} maxLength={OWN_LIMITS.OWN_STEP}
+                      aria-invalid={bad || undefined} aria-describedby={bad ? 'own-steps-error' : undefined} onChange={(e) => setStep(s.key, e.target.value)} />
+                    {steps.length === 1 && !s.text ? <span aria-hidden /> : (
+                      <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern trin ${i + 1}`}
+                        onClick={() => setForm((f) => ({ ...f, steps: f.steps.length > 1 ? f.steps.filter((x) => x.key !== s.key) : [newStep()] }))}><Close /></button>
+                    )}
+                    <Doubts doubts={doubts} onAccept={(d) => setStep(s.key, accept(s.text, d))} onKeep={keep(s.key)} />
+                  </li>
+                </Fragment>
               )
             })}
           </ol>
@@ -435,6 +641,8 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
           {steps.length < OWN_LIMITS.OWN_STEPS && (
             <button type="button" className="link-btn with-icon own-add-step" onClick={addStep}><Plus />Tilføj trin</button>
           )}
+          <button type="button" className="link-btn with-icon own-add-step" onClick={addStepSection}><Plus />Tilføj afsnit</button>
+        </div>
         </div>
 
         <p className="own-sr" role="status">{checked && cue ? `Mangler ${cue}.` : ''}</p>
