@@ -121,7 +121,7 @@ export function SeasonView({ data, onPick, onClose, headRef }: {
     <>
       <div className="season-head">
         <div className="season-title">
-          <h2 ref={headRef} tabIndex={-1}>{month === null ? seasonHeading(now) : capitalise(monthName(month))}</h2>
+          <h2 ref={headRef} tabIndex={-1}>{capitalise(monthName(shown))}</h2>
           {month !== null && <button type="button" className="link-btn small season-now" onClick={() => setMonth(null)}>Til {monthName(now)}</button>}
           <span className="season-steps">
             <button type="button" className="icon-btn small quiet" aria-label={`Vis ${monthName(shift(shown, -1))}`} onClick={() => step(-1)}><Left /></button>
