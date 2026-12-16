@@ -25,6 +25,8 @@ describe('the Opskrifter tab', () => {
     expect(lastRecipesTab(s)).toBe('egne')
     keepRecipesTab(s, 'forslag')
     expect(lastRecipesTab(s)).toBe('forslag')
+    keepRecipesTab(s, 'favoritter')
+    expect(lastRecipesTab(s)).toBe('favoritter')
     keepRecipesTab(s, 'alle')
     expect(lastRecipesTab(s)).toBe('alle')
   })
@@ -37,7 +39,7 @@ describe('the Opskrifter tab', () => {
 
   it('is forgotten on sign-out', () => {
     const s = memory()
-    keepRecipesTab(s, 'egne')
+    keepRecipesTab(s, 'favoritter')
     forgetLists(s)
     expect(lastRecipesTab(s)).toBe('alle')
   })

@@ -95,6 +95,9 @@ a.btn:not(.primary) { color: var(--ink); }
 .seg .seg-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .seg.wrap button { white-space: normal; line-height: 1.15; padding-block: 6px; text-align: center; }
 .seg.wrap .seg-label { overflow: visible; text-wrap: balance; }
+.seg.fit { grid-auto-columns: auto; }
+.seg.fit button { min-width: min-content; }
+.seg.fit .seg-label { overflow: visible; }
 .seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
 .seg button:disabled { cursor: default; }
 .seg button:focus-visible { outline-offset: -2px; }

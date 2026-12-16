@@ -33,7 +33,7 @@ export async function goTab(page: Page, name: Tab) {
   await expect(tabs(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
 }
 
-export async function recipesTab(page: Page, name: 'Alle' | 'Forslag' | 'Egne') {
+export async function recipesTab(page: Page, name: 'Alle' | 'Forslag' | 'Favoritter' | 'Egne') {
   const tab = page.getByRole('tab', { name, exact: true })
   await tab.click()
   await expect(tab).toHaveAttribute('aria-selected', 'true')

@@ -13,7 +13,7 @@ export type Screen = {
 
 export const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name })
 export const dialog = (page: Page) => page.getByRole('dialog').last()
-export async function recipesTab(page: Page, name: 'Alle' | 'Forslag' | 'Egne') {
+export async function recipesTab(page: Page, name: 'Alle' | 'Forslag' | 'Favoritter' | 'Egne') {
   const tab = page.getByRole('tab', { name, exact: true })
   await tab.click()
   await expect(tab).toHaveAttribute('aria-selected', 'true')

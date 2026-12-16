@@ -51,7 +51,7 @@ function ShelfRow({ shelf, onOpen, onAll, onIngredient }: { shelf: Shelf; onOpen
   )
 }
 
-/** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. `favourites`: Forslag lists every favourite above the shelves, so it leaves that shelf out. */
+/** `later`: the shelves serve a pick for any evening, so the quick shelf does not promise tonight. `favourites`: Opskrifter has a Favoritter tab, so Forslag leaves that shelf out. */
 export function Shelves({ household, onOpen, onAll, onIngredient, later = false, fits, library = false, empty, refreshed = 0, favourites = true }: {
   household: Household
   onOpen: (r: Recipe) => void

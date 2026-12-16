@@ -24,8 +24,8 @@ async function fetchFavourites(): Promise<Recipe[]> {
 
 const countText = (n: number) => `${n.toLocaleString('da-DK')} ${n === 1 ? 'opskrift' : 'opskrifter'}`
 
-/** Every recipe the household hearted, at the top of Forslag. `openId`: the recipe open in a sheet over the list. The list holds still until it closes, then drops the dish if its heart was cleared. */
-export function FavouriteList({ householdId, openId, onOpen, refreshed }: { householdId: string; openId: string | null; onOpen: (r: Recipe) => void; refreshed: number }) {
+/** Every recipe the household hearted. `openId`: the recipe open in a sheet over the list. The list holds still until it closes, then drops the dish if its heart was cleared. */
+export function FavouriteList({ householdId, openId, onOpen, refreshed }: { householdId: string; openId: string | null; onOpen: (r: Recipe) => void; refreshed: string }) {
   const [recipes, setRecipes] = useState<Recipe[] | null>(() => (cache?.household === householdId ? cache.recipes : null))
   const [error, setError] = useState<string | null>(null)
   const [removed, showRemoved, clearRemoved] = useTimedValue<{ recipe: Recipe; at: number }>(UNDO_MS)
@@ -81,25 +81,24 @@ export function FavouriteList({ householdId, openId, onOpen, refreshed }: { hous
   }
 
   const toast = removed && <Toast text="Fjernet fra favoritter" onAction={undo} />
+  if (!recipes) return error ? <p className="error">{error}</p> : <p className="hint fav-loading"><Loader /> Henter…</p>
+  if (recipes.length === 0) {
+    return (
+      <section className="fav-list empty" aria-label="Favoritter">
+        <h2 className="fav-empty-title">Ingen favoritter endnu</h2>
+        <p className="hint fav-empty-hint">Tryk på <span className="fav-heart"><Heart />Favorit</span> på en opskrift.</p>
+        {toast}
+      </section>
+    )
+  }
   return (
-    <section className="fav-section" aria-labelledby="fav-title">
-      <div className="fav-head">
-        <h2 id="fav-title" className="shelf-title">Favoritter</h2>
-        {recipes && recipes.length > 0 && <span className="shelf-note">{countText(recipes.length)}</span>}
-      </div>
-      {!recipes ? (error ? <p className="error">{error}</p> : <p className="hint"><Loader /> Henter…</p>)
-        : recipes.length === 0 ? (
-          <>
-            <p className="fav-empty-title">Ingen favoritter endnu</p>
-            <p className="hint fav-empty-hint">Tryk på <span className="fav-heart"><Heart />Favorit</span> på en opskrift.</p>
-          </>
-        ) : (
-          <ul className="recipe-grid">
-            {recipes.map((r) => (
-              <li key={r.id}><RecipeCard recipe={r} showType onOpen={onOpen} /></li>
-            ))}
-          </ul>
-        )}
+    <section className="fav-list" aria-label="Favoritter">
+      <p className="hint fav-count">{countText(recipes.length)}</p>
+      <ul className="recipe-grid">
+        {recipes.map((r) => (
+          <li key={r.id}><RecipeCard recipe={r} showType onOpen={onOpen} /></li>
+        ))}
+      </ul>
       {toast}
     </section>
   )

@@ -16,8 +16,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Egne opskrifter kan også være fx Bagværk, Forret eller Morgenmad under Flere.
-- Opskrifter har fanerne Alle, Forslag og Egne og åbner, hvor du slap.
-- Forslag viser alle jeres favoritter øverst, også tilbehør og egne opskrifter.
+- Opskrifter har fanerne Alle, Forslag, Favoritter og Egne og åbner, hvor du slap.
+- Fanen Favoritter samler alle retter med hjerte, også tilbehør og egne opskrifter.
 - Indkøbslisten lægger stk, gram og skeer sammen til én mængde, fx 900 g gulerødder.
 - Friske krydderurter står på indkøbslisten i hele bundter eller potter.
 - Hvidløg står i fed på indkøbslisten, og et helt hvidløg tæller som 10 fed.
@@ -58,11 +58,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## 0.21.0 - 2026-12-15
 
 ### Højdepunkter
-- **Jeres favoritter:** Giv de retter, I holder af, et hjerte, så finder I dem under Forslag.
+- **Jeres favoritter:** Giv de retter, I holder af, et hjerte, så finder I dem under Favoritter.
 - **Favoritdage på madplanen:** Lad nogle aftener i madplanen blive en af jeres favoritter.
 
 ### Nyt
-- Markér en ret som Favorit med hjertet. Jeres favoritter står under Forslag i Opskrifter og i Vælg selv.
+- Markér en ret som Favorit med hjertet. Jeres favoritter står under Favoritter i Opskrifter og i Vælg selv.
 - Vælg Favoritdage under Konfigurér madplan, så nogle aftener får en af jeres favoritter. Sous holder antallet, når den bytter.
 
 ### Ændret
