@@ -430,8 +430,8 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return applyAdjusted(plan, adjust.closeGap(plan, date, todayIn()))
   }
 
-  const addDinner = (date: string) => {
-    const plan = adjust.planForDate(plansRef.current, date)
+  const addDinner = (date: string, planId?: string | null) => {
+    const plan = planId ? byId(planId) : adjust.planForDate(plansRef.current, date)
     if (!plan) return 'Ingen madplan.'
     return applyAdjusted(plan, adjust.addDates(plansRef.current, plan, [date], todayIn()))
   }
