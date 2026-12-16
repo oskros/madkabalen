@@ -26,8 +26,8 @@ To release:
 
 1. Catch what was missed: read `git log <last tag>..HEAD` here, and, if you have the private oar_configs repo, the migrations added to its `alembic/versions/` since the last tag's date. Add bullets under `## Næste version` for anything users notice that has none.
 2. Rename `## Næste version` to `## X.Y.Z - YYYY-MM-DD` and put a fresh empty `## Næste version` above it.
-3. Under the new heading, write a one-sentence summary before the first `###`. The notification shows it, so it should say why the release matters.
-   Under it, a `### Højdepunkter` group picks 1-3 changes worth telling a family member about; a fix belongs there only if families felt the bug. Write each as what they can now do, warm and concrete, not a feature name. Nyheder shows these and folds every other bullet behind Se alle. Draft them under `## Næste version` as changes land.
+3. Under the new heading, write a one-sentence summary before the first `###`: short and plain, since the notification shows it.
+   Under it, a `### Højdepunkter` group holds 1-3 lines `- **Headline:** Subtitle.`: a 2-4 word feature name and one plain sentence on what families can now do. Only new features people need to know about; a fix only if families felt the bug; no UI or layout facts and no fine print. Fold UI changes into at most one `**Mindre justeringer:**` line, which is the only highlight of a release with no such feature. Nyheder shows these and folds every bullet behind Se alle. Draft them under `## Næste version` as changes land.
 4. Pick the level from the bullets being released, and state it with a one-line reason when reporting the release:
    - **Major:** something users relied on is removed or works differently enough that they must relearn it, or their saved data changes shape (e.g. weekly plans becoming dated plans).
    - **Minor:** anything new or changed that users notice, with nothing taken away.

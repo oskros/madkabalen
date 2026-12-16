@@ -42,7 +42,7 @@ function ReleaseBody({ r }: { r: Release }) {
       <p className="news-summary"><Rich text={r.summary} /></p>
       {r.highlights.length > 0 && (
         <ul className="news-highlights">
-          {r.highlights.map((h, i) => <li key={i}><Rich text={h} /></li>)}
+          {r.highlights.map((h, i) => <li key={i}><strong>{h.title}</strong><span><Rich text={h.text} /></span></li>)}
         </ul>
       )}
       {n > 0 && (

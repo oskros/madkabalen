@@ -2,6 +2,8 @@ import real from '../CHANGELOG.md?raw'
 import { describe, expect, it } from 'vitest'
 import { boldParts, changeCount, compareVersions, newsNotice, parseChangelog } from './changelog'
 
+const MINOR = 'Mindre justeringer'
+
 const md = `# Ændringer
 
 Intro.
@@ -16,7 +18,8 @@ Intro.
 Kort om versionen.
 
 ### Højdepunkter
-- Læs **nyheder** i appen
+- **Nyheder i appen:** Klokken viser **nye** versioner.
+- Uden overskrift
 
 ### Nyt
 - **Nyheder** i appen
@@ -35,7 +38,7 @@ describe('changelog', () => {
     const r = parseChangelog(md)
     expect(r.map((x) => x.version)).toEqual(['0.7.0', '0.6.0'])
     expect(r[0]).toEqual({
-      version: '0.7.0', date: '2026-12-07', summary: 'Kort om versionen.', highlights: ['Læs **nyheder** i appen'],
+      version: '0.7.0', date: '2026-12-07', summary: 'Kort om versionen.', highlights: [{ title: 'Nyheder i appen', text: 'Klokken viser **nye** versioner.' }, { title: '', text: 'Uden overskrift' }],
       sections: [{ title: 'Nyt', items: ['**Nyheder** i appen', 'Mere'] }, { title: 'Rettet', items: ['En fejl'] }],
     })
   })
@@ -61,14 +64,20 @@ describe('changelog', () => {
   it('splits bold text', () => {
     expect(boldParts('**Nyheder** i appen')).toEqual([{ text: 'Nyheder', bold: true }, { text: ' i appen', bold: false }])
   })
-  it('every release in the real changelog has a summary, at most 3 highlights, and the newest has some', () => {
+  it('every release in the real changelog has a summary and 1-3 highlights, each a short headline and a subtitle', () => {
     const r = parseChangelog(real)
     expect(r.length).toBeGreaterThan(0)
     for (const x of r) {
       expect(x.summary, x.version).not.toBe('')
-      expect(x.highlights.length, `${x.version} has at most 3 highlights`).toBeLessThanOrEqual(3)
+      expect(x.highlights.length, `${x.version} has 1-3 highlights`).toBeGreaterThanOrEqual(1)
+      expect(x.highlights.length, `${x.version} has 1-3 highlights`).toBeLessThanOrEqual(3)
+      for (const h of x.highlights) {
+        expect(h.title.split(' ').length, `${x.version} "${h.text}" has a 2-4 word headline`).toBeGreaterThanOrEqual(2)
+        expect(h.title.split(' ').length, `${x.version} "${h.title}" has a 2-4 word headline`).toBeLessThanOrEqual(4)
+        expect(h.text, `${x.version} ${h.title} has a subtitle`).toMatch(/\S/)
+      }
+      expect(x.highlights.filter((h) => h.title === MINOR).length, `${x.version} has at most one ${MINOR}`).toBeLessThanOrEqual(1)
     }
-    expect(r[0].highlights.length, `${r[0].version} has highlights`).toBeGreaterThan(0)
     expect(r[0].version).toBe(__APP_VERSION__)
   })
 })
