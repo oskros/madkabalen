@@ -4,7 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.23.0 - 2026-12-16
+
 ### Højdepunkter
+- **Kan erstattes med:** Se hvad en ingrediens kan byttes med, og byt den på indkøbslisten.
 - **Opskrift fra billede:** Tag et billede af en håndskrevet opskrift, og få den gemt som jeres egen.
 - **Billeder på egne opskrifter:** Giv jeres egne opskrifter et billede af retten.
 
@@ -13,11 +16,13 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Skift måned i sæsonlisten med pilene ved titlen.
 - Træk ned på Opskrifter for at hente nye forslag.
 - Giv jeres egne opskrifter et billede, kun til familien.
-- Tag et billede af en opskrift, og tjek den, før I gemmer.
+- Brug et billede af en opskrift, og tjek den, før I gemmer.
 - Del egne opskrifter i afsnit, fx Dej og Fyld.
 - Flyt ingredienser og trin i egne opskrifter: træk i ⠿, eller tryk for Flyt op og Flyt ned.
 
 ### Ændret
+- Lubbe, sej og parmigiano hedder lyssej, mørksej og parmesan.
+- Opskrifter uden en rigtig fremgangsmåde bliver ikke foreslået.
 - Mizuna hedder mizunasalat.
 - Tips i opskrifter står som tips uden nummer, ikke som trin.
 - Fjern en ingrediens eller et trin i egne opskrifter fra ⠿-menuen.
@@ -34,6 +39,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Egne opskrifter vises med det samme, uden at appen bliver langsom.
 
 ### Rettet
+- Lime står som lime på indkøbslisten, ikke limefrugter.
+- Flere opskrifter har hele fremgangsmåden og bliver foreslået igen.
 - Opskrifter med røget ørred eller havørred sætter dem på indkøbslisten i stedet for ørred.
 - På computer siger Fra billede Vælg billede, og billedet kan trækkes ind.
 - Knappen Tjek hvad I har dækker ikke længere teksten på Lister.
