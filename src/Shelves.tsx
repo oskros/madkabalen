@@ -28,11 +28,10 @@ function ShelfRow({ shelf, onOpen, onAll, onIngredient }: { shelf: Shelf; onOpen
   }
   return (
     <section className="shelf" aria-labelledby={id}>
-      <div className="shelf-head">
+      <div className={`shelf-head${shelf.key === 'season' ? ' with-pill' : ''}`}>
         <h2 id={id} className="shelf-title">{shelf.title}</h2>
-        {shelf.note && (shelf.key === 'season'
-          ? <SeasonPop className="shelf-note season" text={shelf.note} onIngredient={onIngredient} />
-          : <span className="shelf-note">{shelf.note}</span>)}
+        {shelf.key === 'season' && <SeasonPop className="season-pop" onIngredient={onIngredient} />}
+        {shelf.note && <span className="shelf-note">{shelf.note}</span>}
         <span className="shelf-tools">
           {onAll && <button className="link-btn shelf-all" onClick={onAll}>Se alle</button>}
           <span className="shelf-nav" aria-hidden>

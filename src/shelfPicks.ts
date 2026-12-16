@@ -3,11 +3,7 @@ import type { Household } from './api'
 import { favouritesVersion } from './favourites'
 import { today } from './dates'
 import { QUICK_MINUTES } from './exploreFilters'
-import { loadInSeason } from './SeasonPop'
-import { listedNames, listedUnder } from './seasonGroups'
 import { totalMinutes } from './recipeText'
-import { capitalise } from './text'
-import { ingredientName } from './ingredientNames'
 import type { Recipe } from './types'
 import { readJson } from './listSync'
 
@@ -18,10 +14,7 @@ const SIZE = 12
 /** Seasonal produce that carries the dish, not a garnish on the side. */
 export const seasonHeroes = (r: Recipe) => r.season_hits.filter((h) => r.heroes.includes(h))
 
-type Under = (name: string) => string | null
-const asIs: Under = (name) => name
-
-export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCandidates: Recipe[], under: Under = asIs): Shelf[] {
+export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCandidates: Recipe[]): Shelf[] {
   const used = new Set<string>()
   const take = (rs: Recipe[]) => {
     const picked = rs.filter((r) => !used.has(r.id)).slice(0, SIZE)
@@ -39,17 +32,10 @@ export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCa
   )
   const shelves: Shelf[] = [
     { key: 'quick', title: 'Hurtigt i aften', note: `Højst ${QUICK_MINUTES} min`, recipes: quick },
-    { key: 'season', title: 'I sæson', note: seasonNote(season, under), recipes: season },
+    { key: 'season', title: 'I sæson', recipes: season },
     { key: 'favourites', title: 'Jeres favoritter', recipes: fav },
   ]
   return shelves.filter((s) => s.recipes.length > 0)
-}
-
-export function seasonNote(recipes: Recipe[], under: Under = asIs, max = 3): string | undefined {
-  const count = new Map<string, number>()
-  recipes.forEach((r) => listedNames(seasonHeroes(r), under).forEach((h) => count.set(h, (count.get(h) ?? 0) + 1)))
-  const top = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'da')).slice(0, max).map(([h]) => h)
-  return top.length ? capitalise(top.map(ingredientName).join(', ')) : undefined
 }
 
 async function favouriteRecipes(): Promise<Recipe[]> {
@@ -63,16 +49,15 @@ async function favouriteRecipes(): Promise<Recipe[]> {
 }
 
 async function fetchShelves(): Promise<Shelf[]> {
-  const [candidates, quick, favourites, season] = await Promise.all([
+  const [candidates, quick, favourites] = await Promise.all([
     api.shelfCandidates(),
     api.shelfCandidates(QUICK_MINUTES),
     favouriteRecipes().catch(() => []),
-    loadInSeason().catch(() => null),
   ])
   const ids = new Set([...candidates, ...quick, ...favourites].map((r) => r.id))
   const prep = await api.prePrep([...ids]).catch(() => ({} as Record<string, number>))
   const withPrep = (rs: Recipe[]) => rs.map((r) => ({ ...r, pre_prep_minutes: prep[r.id] ?? null }))
-  return buildShelves(withPrep(candidates), withPrep(favourites), withPrep(quick), listedUnder(season?.items ?? []))
+  return buildShelves(withPrep(candidates), withPrep(favourites), withPrep(quick))
 }
 
 type Entry = { key: string; shelves: Promise<Shelf[]>; value?: Shelf[] }

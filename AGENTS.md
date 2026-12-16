@@ -72,7 +72,7 @@ The full decision log is `/home/oar/madplan-handoff/redesign/DECISIONS.md`; thes
 - Tonal fills (`--tonal`/`--on-tonal`) mark status and confirmation: the Gemt chip, the news pill, the strip tile.
 - Settings for the whole plan (the rules entry and Fra fryseren) sit on a raised tonal card with edge, shadow and chevron, so they read apart from the dishes. A tonal fill without edge and shadow stays status-only.
 - Kale (`--kale`/`--on-kale`) marks done, and also fills the round icon badge of those plan-settings cards.
-- Category colour is a small marker (tile, dot, label) in four families, never a card fill, tint or border.
+- Category colour is a small marker (tile, dot, label) in four families, never a card fill, tint or border. The one exception: on a wide screen the season list's kind columns sit on a faint tint of their category colour.
 
 **One look per control kind.**
 - The primary is filled beet. A secondary is an outlined pill (Byt, Byt alle), and a tertiary is a quiet link button.

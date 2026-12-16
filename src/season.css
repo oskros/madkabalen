@@ -1,0 +1,44 @@
+.season-head { position: sticky; top: -8px; z-index: 1; margin: -8px -20px 0; padding: 8px 20px 4px; background: var(--sheet-bg); }
+.season-title { display: flex; align-items: center; gap: 8px; margin-right: -10px; }
+.season-title h2 { flex: 1; min-width: 0; margin: 0; outline: none; }
+.season-title .season-now { flex: none; margin-right: auto; }
+.season-title h2:has(+ .season-now) { flex: none; }
+.season-steps { display: flex; flex: none; }
+.season-wait { display: grid; place-items: center; min-height: 80px; margin: 0; }
+
+.season-board { container-type: inline-size; margin-top: 8px; }
+.season-tabs { margin-bottom: 14px; }
+.season-kind { display: none; }
+.season-kind.on { display: block; }
+.season-kind h3 { display: none; align-items: center; gap: 10px; margin: 0 0 10px; font-size: var(--fs-head); }
+.season-kind .cat-tile { width: 28px; height: 28px; }
+.season-kind .cat-tile svg { width: 16px; height: 16px; }
+.season-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.season-item {
+  width: 100%; min-height: 44px; display: flex; align-items: center; padding: 0 14px; text-align: left;
+  border-radius: var(--radius-s); border: 1px solid var(--card-edge); background: var(--raised); color: var(--ink); font-weight: 600;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: border-color var(--t-fast);
+}
+.season-items.stored .season-item { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 500; }
+@media (hover: hover) { .season-item:hover { border-color: var(--muted); } }
+.season-item:active { transform: var(--press); }
+.season-sub { margin: 16px 0 8px; color: var(--muted); font-size: var(--fs-meta); font-weight: 650; }
+
+@container (min-width: 640px) {
+  .season-tabs { display: none; }
+  .season-cols { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 15rem)); gap: 12px; align-items: start; }
+  .season-kind, .season-kind.on {
+    display: block; padding: 12px; border-radius: var(--radius-m);
+    background: color-mix(in srgb, var(--cat) 8%, var(--sheet-bg, var(--paper)));
+  }
+  .season-kind.wide { grid-column: span 2; }
+  .season-kind h3 { display: flex; }
+  .season-items { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .season-kind.wide .season-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .season-sub { margin-top: 14px; }
+}
+@media (pointer: fine) {
+  @container (min-width: 640px) {
+    .season-item { min-height: 36px; padding-inline: 12px; }
+  }
+}
