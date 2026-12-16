@@ -1,5 +1,6 @@
 import type { ListItem, ShoppingList } from './shoppingLists'
 import { SOURCES_KEY } from './sourceCache'
+import { RECIPES_TAB_KEY } from './exploreLink'
 
 export type Table = 'shopping_lists' | 'list_items'
 
@@ -104,6 +105,7 @@ export function hasUnsent(storage: Keys & Pick<Storage, 'getItem'> = localStorag
 export function forgetLists(storage: Keys & Pick<Storage, 'removeItem'> = localStorage) {
   keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft|recipe-form|household|plans|bought-open|shelves|browse):/).forEach((k) => storage.removeItem(k))
   storage.removeItem(SOURCES_KEY)
+  storage.removeItem(RECIPES_TAB_KEY)
 }
 
 export const boughtOpenKey = (householdId: string) => `madplan-bought-open:${householdId}`

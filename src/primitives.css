@@ -95,10 +95,10 @@ a.btn:not(.primary) { color: var(--ink); }
 .seg .seg-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .seg.wrap button { white-space: normal; line-height: 1.15; padding-block: 6px; text-align: center; }
 .seg.wrap .seg-label { overflow: visible; text-wrap: balance; }
-.seg button[aria-pressed='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
+.seg button[aria-pressed='true'], .seg button[aria-selected='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
 .seg button:disabled { cursor: default; }
 .seg button:focus-visible { outline-offset: -2px; }
-@media (hover: hover) { .seg button:not([aria-pressed='true']):not(:disabled):hover { color: var(--ink); } }
+@media (hover: hover) { .seg button:not([aria-pressed='true']):not([aria-selected='true']):not(:disabled):hover { color: var(--ink); } }
 @media (max-width: 379px) { .seg:has(> :nth-child(3)) button { font-size: var(--fs-meta); } }
 
 /* link button: green, underlined in running text; with an icon it is a text button */

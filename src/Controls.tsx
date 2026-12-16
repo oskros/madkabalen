@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import type { ButtonHTMLAttributes, KeyboardEvent, ReactNode } from 'react'
 import { Check, Close, Lock } from './icons'
 
 export function Chip({ on, className, icon, children, ...rest }: { on: boolean; icon?: ReactNode } & ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -12,7 +12,7 @@ export function Chip({ on, className, icon, children, ...rest }: { on: boolean; 
 
 export type SegmentOption<T> = { value: T; label: ReactNode; name?: string }
 
-export function Segmented<T>({ options, value, onChange, label, labelledBy, disabled, className }: {
+export function Segmented<T>({ options, value, onChange, label, labelledBy, disabled, className, tabs }: {
   options: SegmentOption<T>[]
   value: T
   onChange: (value: T) => void
@@ -20,14 +20,29 @@ export function Segmented<T>({ options, value, onChange, label, labelledBy, disa
   labelledBy?: string
   disabled?: boolean
   className?: string
+  tabs?: string
 }) {
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const at = options.findIndex((o) => o.value === value)
+    const step = { ArrowRight: 1, ArrowLeft: -1, Home: -at, End: options.length - 1 - at }[e.key]
+    if (step === undefined) return
+    e.preventDefault()
+    const next = (at + step + options.length) % options.length
+    onChange(options[next].value)
+    ;(e.currentTarget.children[next] as HTMLElement | undefined)?.focus()
+  }
   return (
-    <div className={`seg${className ? ` ${className}` : ''}`} role="group" aria-label={label} aria-labelledby={labelledBy}>
-      {options.map((o) => (
-        <button key={String(o.value)} type="button" aria-pressed={o.value === value} aria-label={o.name} disabled={disabled} onClick={() => onChange(o.value)}>
-          <span className="seg-label">{o.label}</span>
-        </button>
-      ))}
+    <div className={`seg${className ? ` ${className}` : ''}`} role={tabs ? 'tablist' : 'group'} aria-label={label} aria-labelledby={labelledBy}
+      onKeyDown={tabs ? onKeyDown : undefined}>
+      {options.map((o) => {
+        const on = o.value === value
+        const tab = tabs ? { role: 'tab', id: `${tabs}-${String(o.value)}`, 'aria-selected': on, 'aria-controls': on ? `${tabs}-panel` : undefined, tabIndex: on ? 0 : -1 } : { 'aria-pressed': on }
+        return (
+          <button key={String(o.value)} type="button" {...tab} aria-label={o.name} disabled={disabled} onClick={() => onChange(o.value)}>
+            <span className="seg-label">{o.label}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }

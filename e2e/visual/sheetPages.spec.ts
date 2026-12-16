@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { boot, dialog, openRecipe, withReviews } from './harness'
+import { boot, dialog, openRecipe, recipesTab, withReviews } from './harness'
 import type { World } from './world'
 
 /** Where the screenshots of a run go, when asked for; the assertions run either way. */
@@ -65,6 +65,7 @@ test('screenshots of the content sheets and the bottom sheets', async ({ page },
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
+  await recipesTab(page, 'Egne')
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   await expect(dialog(page).getByRole('heading', { name: 'Ny opskrift' })).toBeVisible()
   await shot(page, '04-own-form', info)
@@ -129,6 +130,7 @@ test('Nyheder and the recipe form close from the same pinned X on a phone', asyn
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await page.goto('./#opskrifter')
+  await recipesTab(page, 'Egne')
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   await expect(form.getByRole('heading', { name: 'Ny opskrift' })).toBeVisible()
@@ -224,7 +226,8 @@ test('history back and Escape close only the top sheet, and a confirm stays a bo
 
 test('back on an edited recipe asks first, and Annuller keeps the form with back still working', async ({ page }, info) => {
   await start(page, info, '#opskrifter', withOwn)
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Linsedal' }).click()
+  await recipesTab(page, 'Egne')
+  await page.locator('.own-list .recipe-card', { hasText: 'Linsedal' }).click()
   await dialog(page).getByRole('button', { name: 'Redigér', exact: true }).click()
   const form = page.locator('.recipe-form[role="dialog"]')
   await form.getByLabel('Navn').fill('Linsedal med kokos')

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { boot, dialog } from './harness'
+import { boot, dialog, recipesTab } from './harness'
 import type { World } from './world'
 
 type Row = Record<string, unknown>
@@ -103,6 +103,7 @@ test('a new recipe takes a photo, shrunk on the phone with no EXIF, and loses it
   const dark = info.project.use.colorScheme === 'dark'
   let sent: Row[] = []
   const { errors, files } = await boot(page, { tweak: (w) => { sent = withPhotos(w, {}) }, hash: '#opskrifter' }, false)
+  await recipesTab(page, 'Egne')
   await page.getByRole('button', { name: 'Ny opskrift' }).click()
   const form = dialog(page)
   await expect(form.getByRole('button', { name: 'Tilføj billede' })).toBeVisible()
@@ -147,7 +148,8 @@ test('a locked recipe shows its photo in the sheet header and can still change i
     },
     hash: '#opskrifter',
   }, false)
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Mormors frikadeller' }).click()
+  await recipesTab(page, 'Egne')
+  await page.locator('.own-list .recipe-card', { hasText: 'Mormors frikadeller' }).click()
   const sheet = dialog(page)
   const photo = sheet.locator('.dish-photo-img')
   await expect(photo).toBeVisible()
@@ -158,7 +160,7 @@ test('a locked recipe shows its photo in the sheet header and can still change i
   await shot(page, '03-sheet-header', dark)
 
   await page.keyboard.press('Escape')
-  await page.locator('.own-shelf .recipe-card', { hasText: 'Linsedal' }).click()
+  await page.locator('.own-list .recipe-card', { hasText: 'Linsedal' }).click()
   await expect(dialog(page).getByText('Rør farsen med løg, æg og mel.')).toBeVisible()
   await expect(dialog(page).locator('.dish-photo')).toHaveCount(0)
   await expect(dialog(page).getByRole('button', { name: 'Tilføj billede' })).toHaveCount(0)

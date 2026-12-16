@@ -11,7 +11,7 @@ import { IngredientSearch } from './IngredientSearch'
 import { PageHeader } from './PageHeader'
 import { RecipeCard } from './RecipeCard'
 import { Sheet } from './Sheet'
-import { Chip } from './Controls'
+import { Chip, Segmented } from './Controls'
 import { Shelves } from './Shelves'
 import type { Shelf } from './shelfPicks'
 import type { Protein, Recipe } from './types'
@@ -20,8 +20,8 @@ import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 import { useRail } from './media'
-import { clearPendingIngredient, pendingIngredient } from './exploreLink'
-import { asRecipe, OwnBar, OwnShelf, pickable, useOwnRecipes } from './OwnRecipes'
+import { clearPendingIngredient, keepRecipesTab, lastRecipesTab, pendingIngredient, type RecipesTab } from './exploreLink'
+import { asRecipe, OwnBar, OwnList, pickable, useOwnRecipes } from './OwnRecipes'
 import { RecipeForm, type Discard, type FormSeed } from './RecipeForm'
 import { Toast, useTimedValue } from './Toast'
 import type { OwnRecipe } from './ownRecipe'
@@ -40,6 +40,8 @@ const DISH_OPTIONS = ['pasta', 'suppe', 'salat', 'gryderet', 'ovnret', 'wok', 'k
 const PAGE = BROWSE_MAX
 const MAX_INGREDIENTS = 6
 const RETRY_SHOWN = 3
+const TABS: { value: RecipesTab; label: string }[] = [{ value: 'alle', label: 'Alle' }, { value: 'forslag', label: 'Forslag' }, { value: 'egne', label: 'Egne' }]
+const TABS_ID = 'recipes-tab'
 const SORTS = [
   { value: 'suggested', label: 'Forslag' },
   { value: 'name', label: 'Navn' },
@@ -126,6 +128,11 @@ async function retries(query: string, household: boolean): Promise<string[]> {
 /** `rules`: the evening's own rules, which the picker starts filtered by; the family can lift them one at a time. */
 export function Explore({ household, pick, openRecipe }: { household: Household; openRecipe?: string; pick?: { label: string; note?: string; part?: 'main' | 'side'; rules?: Pick<Filters, 'diet' | 'maxMinutes'>; onPick: (r: Recipe) => void; onClose: () => void } }) {
   useIngredientNames()
+  const [tab, setTabState] = useState<RecipesTab>(() => (pendingIngredient() ? 'alle' : openRecipe ? 'egne' : lastRecipesTab(localStorage)))
+  const setTab = (t: RecipesTab) => {
+    setTabState(t)
+    keepRecipesTab(localStorage, t)
+  }
   const [text, setText] = useState('')
   const defaultType = ''
   const [applied, setApplied] = useState<Filters>(() => {
@@ -149,6 +156,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
   const [ownOpen, setOwnOpen] = useState<string | null>(openRecipe ?? null)
   useEffect(() => {
     if (openRecipe) {
+      setTabState('egne')
       setOwnOpen(openRecipe)
       history.replaceState(history.state, '', '#opskrifter')
     }
@@ -194,7 +202,8 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
       setOwnOpen(null)
     }
   }, [ownOpen, own, ownShown, stale, justSaved])
-  const column = useRail() && !pick
+  const rail = useRail()
+  const column = rail && !pick && tab === 'alle'
   const chatOff = useChatOff()
   const [byDiet, setByDiet] = useState(() => Boolean(pick) || readByDiet(sessionStorage))
   const diet = hasDiet(household)
@@ -245,12 +254,12 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
   const [pullFailed, showPullFailed, clearPullFailed] = useTimedValue<true>(UNDO_MS)
   const refresh = async () => {
     clearPullFailed()
-    const shelves = shelfFits ? loadShelves(household, true) : null
+    const shelves = loadShelves(household, true)
     setRefreshed((n) => n + 1)
     const done = await Promise.allSettled([shelves, fetchPage(latest.current)])
     if (done.some((d) => d.status === 'rejected')) showPullFailed(true)
   }
-  const pull = usePullToRefresh(!pick && !column && !open && !ownShown && !editing && !draft, refresh)
+  const pull = usePullToRefresh(!pick && !rail && !open && !ownShown && !editing && !draft, refresh)
 
   const draftKey = draft && JSON.stringify(toQuery(draft, query, diet && draftDiet))
   useEffect(() => {
@@ -317,12 +326,21 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
     window.scrollTo({ top: 0 })
     document.body.scrollTo({ top: 0 })
   }
-  const seeAll = (shelf: Shelf['key']) => {
-    setApplied((f) => shelfFilters(f, shelf, defaultType))
+  const toLibrary = () => {
+    setText('')
+    if (!pick) setTab('alle')
     toTop()
   }
+  const seeAll = (shelf: Shelf['key']) => {
+    setApplied((f) => shelfFilters(f, shelf, defaultType))
+    toLibrary()
+  }
   const showIngredient = (name: string) => {
-    setApplied((f) => ({ ...f, ingredients: [name] }))
+    setApplied((f) => ({ ...(pick ? f : resetFilters(f, defaultType)), ingredients: [name] }))
+    toLibrary()
+  }
+  const pickTab = (t: RecipesTab) => {
+    setTab(t)
     toTop()
   }
 
@@ -401,18 +419,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
     </Sheet>
   )
 
-  return (
-    <div className={pick ? 'picker' : undefined}>
-      <PageHeader
-        title={pick ? `${pick.part === 'side' ? 'Tilbehør' : 'Ret'} til ${pick.label}` : 'Opskrifter'}
-        bell={!pick}
-        truncate={Boolean(pick)}
-        sub={pick?.note || undefined}
-        trail={pick && <button className="icon-btn pick-close" aria-label="Luk" onClick={pick.onClose}><Close /></button>}
-      />
-
-      <PullIndicator pull={pull} />
-
+  const libraryView = (
       <div className={`explore-body${column ? ' with-col' : ''}`}>
         {column && (
           <aside className="filter-col" aria-label="Filtre">
@@ -447,8 +454,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
 
           {sheet}
 
-          {shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later={Boolean(pick)} fits={shelfFits} refreshed={refreshed}
-            after={!pick && ownList && <OwnShelf recipes={ownList} onOpen={openOwn} onNew={() => setEditing('new')} />} />}
+          {pick && shelfFits && <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} later fits={shelfFits} library />}
 
           {error && <p className="error">{error}</p>}
           {notice && <p className="hint diet-notice">{notice}</p>}
@@ -487,6 +493,36 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
           )}
         </div>
       </div>
+  )
+
+  return (
+    <div className={pick ? 'picker' : undefined}>
+      <PageHeader
+        title={pick ? `${pick.part === 'side' ? 'Tilbehør' : 'Ret'} til ${pick.label}` : 'Opskrifter'}
+        bell={!pick}
+        truncate={Boolean(pick)}
+        sub={pick?.note || undefined}
+        trail={pick && <button className="icon-btn pick-close" aria-label="Luk" onClick={pick.onClose}><Close /></button>}
+      />
+
+      {!pick && (
+        <div className="recipes-tabs">
+          <Segmented tabs={TABS_ID} label="Opskrifter" value={tab} onChange={pickTab} options={TABS} />
+        </div>
+      )}
+
+      <PullIndicator pull={pull} />
+
+      {pick ? libraryView : (
+        <div id={`${TABS_ID}-panel`} className="recipes-panel" role="tabpanel" aria-labelledby={`${TABS_ID}-${tab}`}>
+          {tab === 'alle' && libraryView}
+          {tab === 'forslag' && (
+            <Shelves household={household} onOpen={setOpen} onAll={seeAll} onIngredient={showIngredient} refreshed={refreshed}
+              empty={<p className="hint">Ingen forslag.</p>} />
+          )}
+          {tab === 'egne' && <OwnList recipes={ownList} onOpen={openOwn} onNew={() => setEditing('new')} />}
+        </div>
+      )}
 
       {open && (
         <RecipeSheet

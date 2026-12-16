@@ -68,27 +68,27 @@ function useSous(): 'on' | 'family' | 'member' | null {
   return chatOff ? 'member' : 'on'
 }
 
-export function OwnShelf({ recipes, onOpen, onNew }: { recipes: OwnRecipe[]; onOpen: (r: OwnRecipe) => void; onNew: () => void }) {
+export function OwnList({ recipes, onOpen, onNew }: { recipes: OwnRecipe[] | null; onOpen: (r: OwnRecipe) => void; onNew: () => void }) {
   const [reading, setReading] = useState(false)
   const sous = useSous()
   const why = sous === 'family' ? 'Fra billede kræver Sous.' : sous === 'member' ? 'Fra billede kræver Sous. Slå Sous til under Indstillinger.' : null
+  if (!recipes) return null
+  const empty = recipes.length === 0
   return (
-    <section className="shelf own-shelf" aria-labelledby="own-shelf">
-      <div className="shelf-head">
-        <h2 id="own-shelf" className="shelf-title">Egne opskrifter</h2>
-        <span className="shelf-tools">
-          <button type="button" className="link-btn with-icon shelf-all" disabled={sous !== 'on'} aria-describedby={why ? 'own-sous-off' : undefined}
-            onClick={() => setReading(true)}><Camera />Fra billede</button>
-          <button type="button" className="link-btn with-icon shelf-all" onClick={onNew}><Plus />Ny opskrift</button>
-        </span>
+    <section className={`own-list${empty ? ' empty' : ''}`} aria-label="Egne opskrifter">
+      {empty && <h2 className="own-empty-title">Ingen egne opskrifter</h2>}
+      <div className="own-tools">
+        <button type="button" className={`btn${empty ? ' primary' : ' small'}`} onClick={onNew}><Plus />Ny opskrift</button>
+        <button type="button" className={`btn${empty ? '' : ' small'}`} disabled={sous !== 'on'} aria-describedby={why ? 'own-sous-off' : undefined}
+          onClick={() => setReading(true)}><Camera />Fra billede</button>
       </div>
       {why && <p id="own-sous-off" className="group-note own-sous-off">{why}</p>}
       {reading && <FromPhoto onClose={() => setReading(false)} onRead={(r) => {
         setReading(false)
         onOpen(r)
       }} />}
-      {recipes.length > 0 && (
-        <ul className="shelf-row">
+      {!empty && (
+        <ul className="recipe-grid">
           {recipes.map((r) => (
             <li key={r.id}><RecipeCard recipe={asRecipe(r)} showType status={statusChip(r)} draft={r.own_status === 'draft'} onOpen={() => onOpen(r)} /></li>
           ))}

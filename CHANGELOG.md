@@ -11,6 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Del egne opskrifter i afsnit, fx Dej og Fyld.
 
 ### Ændret
+- Opskrifter har fanerne Alle, Forslag og Egne og åbner, hvor du slap.
 - Indkøbslisten lægger stk, gram og skeer sammen til én mængde, fx 900 g gulerødder.
 - Friske krydderurter står på indkøbslisten i hele bundter eller potter.
 - Hvidløg står i fed på indkøbslisten, og et helt hvidløg tæller som 10 fed.
