@@ -48,18 +48,16 @@ test('Hurtigt i aften: 12 dishes, each at most 30 min in total and without pre-p
   observe('quick shelf sheets', opened)
 })
 
-test('I sæson: every dish carries produce in season, the note names the top ones', async ({ page, openApp, shot }) => {
+test('I sæson: every dish carries produce in season, and the shelf opens the season list', async ({ page, openApp, shot }) => {
   test.setTimeout(120_000)
   await openApp()
   await goTab(page, 'Opskrifter')
   await recipesTab(page, 'Forslag')
   const season = shelf(page, 'I sæson')
   await expect(season).toBeVisible({ timeout: 20_000 })
-  const note = (await season.locator('.shelf-note').textContent()) ?? ''
+  await expect(season.getByRole('button', { name: 'Sæsonvarer' })).toBeVisible()
   const shown = await cards(season)
-  observe('season shelf', [{ note }, ...shown])
-  expect(note.split(',').length).toBeGreaterThanOrEqual(1)
-  expect(note.split(',').length).toBeLessThanOrEqual(3)
+  observe('season shelf', shown)
   expect(shown.length).toBeGreaterThan(0)
   expect(shown.length).toBeLessThanOrEqual(SHELF_SIZE)
 
@@ -77,18 +75,18 @@ test('I sæson: every dish carries produce in season, the note names the top one
   observe('season shelf sheets', opened)
 })
 
-test('I sæson sheet: every item is a chip by kind, and a chip shows its recipes', async ({ page, openApp, shot }) => {
+test('I sæson sheet: every item once by kind, and an item shows its recipes', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await recipesTab(page, 'Forslag')
   const season = shelf(page, 'I sæson')
   await expect(season).toBeVisible({ timeout: 20_000 })
-  await season.locator('.season-btn').click()
+  await season.getByRole('button', { name: 'Sæsonvarer' }).click()
   const sheet = page.getByRole('dialog', { name: /^I sæson i / })
-  await expect(sheet.locator('.season-chips button').first()).toBeVisible()
+  await expect(sheet.locator('.season-kind.on .season-item').first()).toBeVisible()
   await expect(sheet.getByRole('button', { name: /Høstet nu|Fra lager/ })).toHaveCount(0)
   await shot('sæson-ark')
-  const chips = await sheet.locator('.season-chips button').allTextContents()
+  const chips = await sheet.locator('.season-item').allTextContents()
   observe('season chips', chips)
   expect(new Set(chips).size, 'each item once').toBe(chips.length)
 

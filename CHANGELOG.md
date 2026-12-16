@@ -9,12 +9,14 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - **Billeder på egne opskrifter:** Giv jeres egne opskrifter et billede af retten.
 
 ### Nyt
+- Skift måned i sæsonlisten med pilene ved titlen.
 - Træk ned på Opskrifter for at hente nye forslag.
 - Giv jeres egne opskrifter et billede, kun til familien.
 - Tag et billede af en opskrift, og tjek den, før I gemmer.
 - Del egne opskrifter i afsnit, fx Dej og Fyld.
 
 ### Ændret
+- Knappen Sæsonvarer på Forslag åbner sæsonlisten, én gruppe ad gangen på mobilen.
 - Egne opskrifter kan også være fx Bagværk, Forret eller Morgenmad under Flere.
 - Opskrifter har fanerne Alle, Forslag, Favoritter og Egne og åbner, hvor du slap.
 - Fanen Favoritter samler alle retter med hjerte, også tilbehør og egne opskrifter.

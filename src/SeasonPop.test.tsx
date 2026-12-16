@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
 const inSeasonNow = vi.fn()
-vi.mock('./api', () => ({ inSeasonNow: () => inSeasonNow() }))
+vi.mock('./api', () => ({ inSeasonNow: () => inSeasonNow(), inSeason: () => Promise.resolve([]) }))
 
 const { loadInSeason, SeasonPop, SeasonView, seasonHeading } = await import('./SeasonPop')
 
@@ -26,25 +26,41 @@ describe('seasonHeading', () => {
 })
 
 describe('SeasonPop', () => {
-  it('is a closed button that opens a dialog', () => {
-    const html = renderToStaticMarkup(<SeasonPop text="Rødkål, grønkål" />)
-    expect(html).toMatch(/^<button[^>]*type="button"/)
+  it('is a closed Sæsonvarer button that opens a dialog', () => {
+    const html = renderToStaticMarkup(<SeasonPop />)
+    expect(html).toMatch(/^<button[^>]*type="button"[^>]*class="btn tiny /)
     expect(html).toContain('aria-haspopup="dialog"')
     expect(html).toContain('aria-expanded="false"')
-    expect(html).toContain('<span class="season-btn-lead">Rødkål, </span>grønkål</span><svg')
+    expect(html).toMatch(/<\/svg>Sæsonvarer<\/button>$/)
     expect(html).not.toContain('role="dialog"')
   })
 })
 
 describe('SeasonView', () => {
-  it('shows every item as a chip by kind, stored crops under Fra lager', () => {
+  it('shows the current month with steps to the months around it', () => {
     const html = view(DECEMBER)
     expect(html).toContain('<h2 tabindex="-1">I sæson i december</h2>')
+    expect(html).toContain('aria-label="Vis november"')
+    expect(html).toContain('aria-label="Vis januar"')
+    expect(html).not.toContain('season-now')
     expect(html).toContain('aria-label="Luk"')
-    expect(html).not.toContain('aria-pressed')
-    expect(html).toContain('<h3>Grønt</h3><ul class="season-chips"><li><button type="button" class="chip small">Beder</button></li><li><button type="button" class="chip small">Grønkål</button></li></ul></section>')
-    expect(html).toContain('<h3>Frugt</h3><p class="season-sub">Fra lager</p><ul class="season-chips"><li><button type="button" class="chip small">Æble</button></li></ul>')
-    expect(html).toContain('<h3>Fisk og skaldyr</h3><ul class="season-chips"><li><button type="button" class="chip small">Torsk</button></li></ul>')
+  })
+
+  it('tabs one kind at a time, the first shown, stored crops under Fra lager', () => {
+    const html = view(DECEMBER)
+    expect(html.match(/<button type="button" aria-pressed="(true|false)"><span class="seg-label">([^<]+)</g)).toEqual([
+      '<button type="button" aria-pressed="true"><span class="seg-label">Grønt<',
+      '<button type="button" aria-pressed="false"><span class="seg-label">Frugt<',
+      '<button type="button" aria-pressed="false"><span class="seg-label">Fisk<',
+    ])
+    expect(html).toContain('class="season-kind cat-vegetarian on"><h3>')
+    expect(html).toContain('Grønt</h3><ul class="season-items"><li><button type="button" class="season-item">Beder</button></li><li><button type="button" class="season-item">Grønkål</button></li></ul></section>')
+    expect(html).toContain('Frugt</h3><p class="season-sub">Fra lager</p><ul class="season-items stored"><li><button type="button" class="season-item">Æble</button></li></ul>')
+    expect(html).toContain('class="season-kind cat-fish">')
+  })
+
+  it('leaves out the tabs when one kind is in season', () => {
+    expect(view({ month: 6, items: [{ name: 'torsk', fresh: true, category: 'fish' }] })).not.toContain('season-tabs')
   })
 
   it('waits and reports a failure', () => {

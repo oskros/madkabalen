@@ -142,7 +142,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | F1 | Search | Opskrifter, "Søg opskrifter" | Results follow the text after a short pause, old results stay while searching, count "N opskrifter" or "Ingen opskrifter passer." | `browse_recipes` | | yes |
 | F2 | Vis flere | Bottom of results | "Vis flere (N tilbage)" appends full rows | `browse_recipes p_offset` | | yes |
 | F3 | Hurtigt i aften | Opskrifter, no search or filters | Up to 12 dishes, each at most 30 min total and no pre-prep | `plan_candidates` (100 rows), `prePrep`, `shelfPicks.ts` | **On `main` it picks from 100 random candidates in the browser, so it shows about 5 (B03).** Fix on branch `quick-shelf`. B02 dishes that need prep anyway | yes; assert 12 cards and check each card's time |
-| F4 | I sæson | Same | Dishes whose main produce is in season, note with the top 3 | `season_hits`, `heroes` | | yes |
+| F4 | I sæson | Same | Dishes whose main produce is in season; Sæsonvarer opens the month's season list (one kind per tab on a phone, columns on a wide screen, ‹ › for other months) | `season_hits`, `heroes`, `in_season_now`, `in_season` | | yes |
 | F5 | Jeres favoritter | Same, after at least 3 mains rated 4 or more | Those dishes, not hidden or blocked by diet | `household_recipe_ratings`, `avoid_hits` | | yes (needs ratings first, H1) |
 | F6 | Filtre | "Filtre" | Sheet with Kategori, Skal indeholde (max 6, all required), Slags ret (main only), Kilde, Tid, Kost, Sortér; button shows the live count "Vis N opskrifter"; nothing applies until it is pressed | `browse_recipes`, `recipe_sources` | | yes |
 | F7 | Active filters | Under the search box | A chip per filter with "Fjern <x>", "Nulstil"; badge count on "Filtre" | | | yes |

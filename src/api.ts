@@ -708,12 +708,18 @@ export function recipeSources(): Promise<RecipeSource[]> {
 
 export type SeasonItem = { name: string; fresh?: boolean; category?: string | null; members?: string[] }
 
+type SeasonRow = { month: number } & SeasonItem
+const seasonOf = (rows: SeasonRow[]) => ({
+  month: rows[0]?.month ?? 0,
+  items: rows.map(({ name, fresh, category, members }) => ({ name, fresh, category, members })),
+})
+
 export async function inSeasonNow(): Promise<{ month: number; items: SeasonItem[] }> {
-  const rows = check(await supabase.rpc('in_season_now')) as ({ month: number } & SeasonItem)[]
-  return {
-    month: rows[0]?.month ?? 0,
-    items: rows.map(({ name, fresh, category, members }) => ({ name, fresh, category, members })),
-  }
+  return seasonOf(check(await supabase.rpc('in_season_now')) as SeasonRow[])
+}
+
+export async function inSeason(month: number): Promise<SeasonItem[]> {
+  return seasonOf(check(await supabase.rpc('in_season', { p_month: month })) as SeasonRow[]).items
 }
 
 type CatalogRow = { name: string; recipes: number; family: string | null }

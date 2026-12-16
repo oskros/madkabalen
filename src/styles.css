@@ -817,21 +817,6 @@ body:has(.picker-layer) .chat-panel { display: none; }
   background: var(--info-pop-bg); color: var(--info-pop-ink); font-size: var(--fs-meta); font-weight: 400; line-height: 1.4;
   box-shadow: var(--ring) var(--info-pop-edge), var(--shadow-e3); animation: fade var(--t-fast);
 }
-.season-btn {
-  position: relative; display: inline; padding: 0; border: 0; background: none; font: inherit; white-space: nowrap; color: var(--kale); font-weight: 600; text-align: left; cursor: pointer;
-  text-decoration: underline dotted; text-decoration-thickness: 1px; text-underline-offset: 4px;
-}
-.season-btn::before { content: ''; position: absolute; inset: -12px -2px; }
-.season-btn svg { display: inline; width: 14px; height: 14px; margin-left: 2px; vertical-align: -2px; transition: transform var(--t-fast); }
-.season-btn-lead { white-space: normal; }
-.season-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
-.season-head { position: sticky; top: -8px; z-index: 1; margin: -8px -20px 0; padding: 8px 20px 4px; background: var(--sheet-bg); }
-.season-title { display: flex; align-items: center; gap: 8px; margin-right: -10px; }
-.season-title h2 { flex: 1; margin: 0; outline: none; }
-.season-kind h3 { margin: 18px 0 10px; }
-.season-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
-.season-sub { margin: 12px 0 8px; color: var(--muted); font-size: var(--fs-meta); }
-.season-wait { display: grid; place-items: center; min-height: 80px; margin: 0; }
 
 /* logo */
 .logo { display: block; flex: none; }

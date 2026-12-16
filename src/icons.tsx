@@ -51,6 +51,9 @@ export const Leaf = () => (
 export const Sprout = () => (
   <svg {...BASE}><path d="M12 21v-9" /><path d="M12 12c0-3.9-3.1-7-7-7 0 3.9 3.1 7 7 7Z" /><path d="M12 14c0-3.3 2.7-6 6-6 0 3.3-2.7 6-6 6Z" /></svg>
 )
+export const Apple = () => (
+  <svg {...BASE}><path d="M12 7.5c-1.6-1.2-4.6-1.5-6.3.6C3.4 11 5 16.6 7.6 19.2c1.3 1.3 2.7 1.3 4.4.6 1.7.7 3.1.7 4.4-.6 2.6-2.6 4.2-8.2 1.9-11.1-1.7-2.1-4.7-1.8-6.3-.6Z" /><path d="M12 7.5c0-2 .8-3.5 2.5-4.5" /></svg>
+)
 export const Plate = () => (
   <svg {...BASE}><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /></svg>
 )
