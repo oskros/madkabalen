@@ -120,7 +120,7 @@ describe('ingredient_shopping holds what the name rules decided', () => {
   it('gives every ingredient the facts the old rules gave it, in its own category', () => {
     const differ = INGREDIENTS.filter(({ name, category }) => {
       const want = oldFacts(name, category)
-      const { buy_unit: _, unit_g: __, piece_g: ___, pack_margin: ____, count_words: _____, ...got } = fixture.get(name) ?? NO_FACTS
+      const { buy_unit: _, unit_g: __, piece_g: ___, pack_margin: ____, count_words: _____, stk_head_max: ______, ...got } = fixture.get(name) ?? NO_FACTS
       return JSON.stringify({ ...want, piece_g: null }) !== JSON.stringify({ ...NO_FACTS, ...got, piece_g: null })
     })
     expect(differ.map((i) => i.name)).toEqual([])

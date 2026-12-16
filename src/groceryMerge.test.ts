@@ -54,6 +54,21 @@ describe('piece counts', () => {
     expect(amounts([line('a', 0, '1 knold hvidløg', 'hvidløg')])).toBe('1 stk')
     expect(amounts([line('a', 0, '2 hele hvidløg, flækket igennem', 'hvidløg')])).toBe('2 stk')
     expect(amounts([line('a', 0, '1 stk hvidløg', 'hvidløg'), line('b', 0, '2 hvidløg', 'hvidløg')])).toBe('12 fed')
+    expect(amounts([line('a', 0, '1 helt hvidløg (ikke bare et fed)', 'hvidløg')])).toBe('1 stk')
+  })
+  it('counts more than one stk of garlic on a line as cloves, unless the line says whole', () => {
+    expect(amounts([line('a', 0, '4 stk. hvidløg, revet', 'hvidløg')])).toBe('4 fed')
+    expect(amounts([line('a', 0, '2 stk. hele hvidløg', 'hvidløg')])).toBe('2 stk')
+    expect(amounts([line('a', 0, '1 stk. lille fed hvidløg', 'hvidløg')])).toBe('1 fed')
+    expect(amounts([line('a', 0, '1 stk hvidløg', 'hvidløg'), line('b', 0, '2 stk hvidløg', 'hvidløg')])).toBe('12 fed')
+  })
+  it('reads the size of a stk count on the line before scaling it to the household', () => {
+    const lines = [{ ...line('a', 0, '1 stk hvidløg', 'hvidløg'), recipe_servings: '2' }]
+    expect(formatAmounts(list(lines)[0].amounts)).toBe('2 stk')
+  })
+  it('takes a stored reading of a line as it is', () => {
+    const stored = { ...line('a', 0, '2 stk hvidløg', 'hvidløg'), parsed_item: 'hvidløg', parsed_quantity: 2, parsed_unit: 'stk', quantity_basis: 'total' }
+    expect(formatAmounts(list([stored])[0].amounts)).toBe('2 stk')
   })
   it('leaves amounts alone for a buy unit the app does not know', () => {
     const facts = { ...factsFor('hvidløg')!, buy_unit: 'net' as never }
@@ -163,11 +178,14 @@ describe('fresh herbs', () => {
     }
     expect(combineMeasures([{ qty: 6, unit: 'håndfuld' }], factsFor('dild'))).toEqual([{ qty: 2, unit: 'bundt' }])
   })
-  it('buys another pack only when the need goes past what the packs cover with their margin', () => {
+  it('buys another pack only when the need goes past what the leftovers of the last pack cover', () => {
+    expect(amountOf([line('a', 0, '45 g basilikum', 'basilikum')], 'basilikum')).toBe('1 potte')
+    expect(amountOf([line('a', 0, '1 potte basilikum', 'basilikum'), line('b', 0, '8 g basilikum', 'basilikum')], 'basilikum')).toBe('1 potte')
     expect(amountOf([line('a', 0, '1 potte basilikum', 'basilikum'), line('b', 0, '20 g basilikum', 'basilikum')], 'basilikum')).toBe('2 potter')
-    expect(amountOf([line('a', 0, '1 potte basilikum', 'basilikum'), line('b', 0, '5 g basilikum', 'basilikum')], 'basilikum')).toBe('1 potte')
-    expect(combineMeasures([{ qty: 6, unit: 'bundt' }], factsFor('persille'))).toEqual([{ qty: 5, unit: 'bundt' }])
-    expect(combineMeasures([{ qty: 6, unit: 'bundt' }], { ...factsFor('persille')!, pack_margin: 0 })).toEqual([{ qty: 6, unit: 'bundt' }])
+    for (const [need, buy] of [[1.2, 1], [1.3, 2], [2.2, 2], [6, 6]]) {
+      expect(combineMeasures([{ qty: need, unit: 'bundt' }], factsFor('persille'))).toEqual([{ qty: buy, unit: 'bundt' }])
+    }
+    expect(combineMeasures([{ qty: 1.1, unit: 'bundt' }], { ...factsFor('persille')!, pack_margin: 0 })).toEqual([{ qty: 2, unit: 'bundt' }])
   })
   it('buys a bundle for a spoonful of a fresh herb', () => {
     expect(amountOf([line('a', 0, '½ tsk frisk rosmarin, hakket', 'frisk rosmarin')], 'frisk rosmarin')).toBe('1 bundt')

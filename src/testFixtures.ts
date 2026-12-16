@@ -23,7 +23,7 @@ export const listItem = (over: Partial<ListItem> = {}): ListItem => ({
 })
 
 const FLAGS = new Set(['whole_joint', 'per_person', 'juice_bottled', 'staple', 'vague', 'sold_frozen', 'keeps_chilled', 'freezer_bread', 'shelf_fish', 'frozen'])
-const NUMBERS = new Set(['substitute_rank', 'tbsp_per_pack', 'tin_amount', 'fillet_g', 'fillets_per_tin', 'piece_g', 'juice_tbsp', 'zest_tbsp', 'slices', 'pack_margin'])
+const NUMBERS = new Set(['substitute_rank', 'tbsp_per_pack', 'tin_amount', 'fillet_g', 'fillets_per_tin', 'piece_g', 'juice_tbsp', 'zest_tbsp', 'slices', 'pack_margin', 'stk_head_max'])
 
 /** Snapshot of the ingredient_shopping data the migration loads. */
 export function parseShopFacts(csv: string): ShopFactsRow[] {
