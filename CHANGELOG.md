@@ -15,9 +15,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Giv jeres egne opskrifter et billede, kun til familien.
 - Tag et billede af en opskrift, og tjek den, før I gemmer.
 - Del egne opskrifter i afsnit, fx Dej og Fyld.
+- Flyt ingredienser og trin i egne opskrifter: træk i ⠿, eller tryk for Flyt op og Flyt ned.
 
 ### Ændret
 - Mizuna hedder mizunasalat.
+- Fjern en ingrediens eller et trin i egne opskrifter fra ⠿-menuen.
 - Favorit, Redigér og ⋮ står på én linje i opskriften, og status står ved titlen.
 - Ny madplan starter efter dage, I har sprunget over.
 - Knappen Sæsonvarer på Forslag åbner sæsonlisten, én gruppe ad gangen på mobilen.

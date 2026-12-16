@@ -5,7 +5,7 @@ import type { Household, OwnRecipe } from './api'
 import { Chip, Stepper } from './Controls'
 import { IngredientSearch } from './IngredientSearch'
 import { ConfirmSheet, Sheet } from './Sheet'
-import { Close, Down, Plus, Trash } from './icons'
+import { Close, Down, Plus, Trash, Up } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PhotoField } from './OwnPhoto'
 import { PageView } from './PageView'
@@ -14,6 +14,8 @@ import { takeImport, type ImportSession } from './importStash'
 import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { latestWriter } from './latestWriter'
 import { reducedMotion } from './media'
+import { dropRow, startsRun, stepRow, type Sectioned } from './rowOrder'
+import { useRowDrag } from './useRowDrag'
 import {
   blankLine, COMMON_MEAL_TYPES, emptyForm, isCommonMealType, keepLocalForm, lineState, MEAL_TYPES, NEW_SERVINGS, newStep, OWN_LIMITS, ownMessage, parseAmount, PREP_CHOICES, problems,
   sameForm, TIME_STEP, TO_TASTE, toForm, toPayload, UNITS, usedLines, usedSteps, type FormLine, type MealType, type RecipeForm as Form,
@@ -107,15 +109,13 @@ function TypeChips({ value, flagged, onPick }: { value: MealType | null; flagged
 
 function Heading({ id, value, label, onChange, onRemove }: { id: string; value: string; label: string; onChange: (v: string) => void; onRemove: () => void }) {
   return (
-    <li className="own-heading">
+    <li className="own-heading" data-head>
       <input className="text-input" data-heading={id} value={value} placeholder="Afsnit, fx Dej" aria-label={label} maxLength={OWN_LIMITS.OWN_SECTION}
         autoComplete="off" enterKeyHint="done" onChange={(e) => onChange(e.target.value)} />
       <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern afsnit ${value}`.trim()} onClick={onRemove}><Close /></button>
     </li>
   )
 }
-
-const startsRun = <T extends { group: string | null }>(xs: T[], i: number) => xs[i].group !== null && (i === 0 || xs[i - 1].group !== xs[i].group)
 
 /** The keys of the run of rows that share a section with row i. */
 function runOf<T extends { key: string; group: string | null }>(xs: T[], i: number): Set<string> {
@@ -142,6 +142,18 @@ function renameSection<T extends { key: string; group: string | null }>(xs: T[],
   return xs.map((x) => (run.has(x.key) ? { ...x, group: name } : x))
 }
 
+/** The grip of a row: drag it to move the row, or tap it for Flyt op, Flyt ned and Fjern. */
+function RowMenu({ label, canMove, onMove, onRemove }: { label: string; canMove: (dir: -1 | 1) => boolean; onMove: (dir: -1 | 1) => void; onRemove: () => void }) {
+  const [can, setCan] = useState({ up: true, down: true })
+  return (
+    <MoreMenu grip label={label} className="own-grip" onOpen={() => setCan({ up: canMove(-1), down: canMove(1) })}>
+      <MenuItem icon={<Up />} disabled={!can.up} onClick={() => onMove(-1)}>Flyt op</MenuItem>
+      <MenuItem icon={<Down />} disabled={!can.down} onClick={() => onMove(1)}>Flyt ned</MenuItem>
+      <MenuItem icon={<Close />} danger onClick={onRemove}>Fjern</MenuItem>
+    </MoreMenu>
+  )
+}
+
 type Review = {
   page: ImportSession['page']
   name: Mark
@@ -158,7 +170,7 @@ function reviewOf(s: ImportSession | null, f: Form): Review | null {
   return { page: s.page, name: s.review.name, lines, steps, guess: { type: true, times: true, prep: true }, kept: new Set() }
 }
 
-function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount, mark, doubts, onChange, onRemove, onAsk, onNext, onAccept, onKeep }: {
+function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount, mark, doubts, onChange, onRemove, canMove, onMove, onAsk, onNext, onAccept, onKeep }: {
   line: FormLine
   mark?: LineMark
   doubts: Doubt[]
@@ -171,6 +183,8 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
   focusAmount: boolean
   onChange: (patch: Partial<FormLine>) => void
   onRemove: () => void
+  canMove: (dir: -1 | 1) => boolean
+  onMove: (dir: -1 | 1) => void
   onAsk: (text: string) => void
   onNext: () => void
 }) {
@@ -191,7 +205,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
   const doubtRow = <Doubts doubts={doubts} onAccept={onAccept} onKeep={onKeep} />
   if (trailing || picking || (!line.ingredient && !line.request)) {
     return (
-      <li className="own-line finding">
+      <li className="own-line finding" data-row={line.key} data-pin={trailing || undefined}>
         {written}
         <IngredientSearch label="Ingrediens" searchLabel={trailing ? 'Tilføj ingrediens' : `Skift ${nameOf(line) || line.written || 'ingrediens'}`}
           selected={[]} max={1} single chips={false} fitKeyboard="reveal" autoFocus={picking} initial={line.written ? mark?.name || line.written : ''}
@@ -207,7 +221,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
     )
   }
   return (
-    <li className={`own-line${line.ingredient ? '' : ' waiting'}${mark ? ' read' : ''}`}>
+    <li className={`own-line${line.ingredient ? '' : ' waiting'}${mark ? ' read' : ''}`} data-row={line.key}>
       {written}
       <div className={`own-qty${toTaste ? ' to-taste' : ''}${amountFlagged ? ' flagged' : ''}`}>
         {!toTaste && (
@@ -235,7 +249,7 @@ function LineRow({ line, trailing, flagged, amountFlagged, problem, focusAmount,
           <span className={`own-tag${state === 'declined' ? ' declined' : ''}`}>{state === 'declined' ? 'Afvist' : 'Afventer'}</span>
         </button>
       )}
-      <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern ${nameOf(line) || 'ingrediens'}`} onClick={onRemove}><Close /></button>
+      <RowMenu label={`Mere om ${nameOf(line) || 'ingrediens'}`} canMove={canMove} onMove={onMove} onRemove={onRemove} />
       {doubtRow}
       <FieldError id={errorId} text={problem} />
     </li>
@@ -269,6 +283,8 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
   const [focusLine, setFocusLine] = useState<string | null>(null)
   const [focusStep, setFocusStep] = useState<number | null>(null)
   const [focusHeading, setFocusHeading] = useState<string | null>(null)
+  const [focusGrip, setFocusGrip] = useState<string | null>(null)
+  const [said, setSaid] = useState('')
   const base = useRef<Form | null>(seed ? seed.base : recipe && !session ? toForm(recipe) : null)
   const saved = useRef<Form>(seed ? (seed.base ?? empty) : initial)
   const id = useRef<string | null>(initial.id)
@@ -338,6 +354,45 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
     scroll.current?.querySelectorAll<HTMLTextAreaElement>('.own-step textarea')[focusStep]?.focus()
     setFocusStep(null)
   }, [focusStep])
+
+  useEffect(() => {
+    if (focusGrip === null) return
+    scroll.current?.querySelector<HTMLElement>(`[data-row="${focusGrip}"] [data-grip]`)?.focus()
+    setFocusGrip(null)
+  }, [focusGrip])
+
+  const placeLines = (next: FormLine[], key: string, keepFocus = false) => {
+    const i = next.findIndex((l) => l.key === key)
+    const l = next[i]
+    let n = 1
+    while (n <= i && next[i - n].group === l.group) n++
+    setForm((f) => ({ ...f, lines: next }))
+    setSaid(`${ingredientLabel(nameOf(l) || l.written || 'Ingrediens')} flyttet til plads ${n}${l.group ? ` i ${l.group}` : ''}.`)
+    if (keepFocus) setFocusGrip(key)
+  }
+  const placeSteps = (next: Form['steps'], key: string, keepFocus = false) => {
+    const from = latest.current.steps.findIndex((x) => x.key === key)
+    setForm((f) => ({ ...f, steps: next }))
+    setSaid(`Trin ${from + 1} er nu trin ${next.findIndex((x) => x.key === key) + 1}.`)
+    if (keepFocus) setFocusGrip(key)
+  }
+  const lineDrag = useRowDrag((key, slot) => {
+    const xs = latest.current.lines
+    const next = dropRow(xs, key, slot, true)
+    if (next !== xs) placeLines(next, key)
+  })
+  const stepDrag = useRowDrag((key, slot) => {
+    const xs = latest.current.steps
+    const next = dropRow(xs, key, slot)
+    if (next !== xs) placeSteps(next, key)
+  })
+  const mover = <T extends Sectioned>(xs: () => T[], key: string, pin: boolean, place: (next: T[], key: string, keepFocus: boolean) => void) => ({
+    canMove: (dir: -1 | 1) => stepRow(xs(), key, dir, pin) !== null,
+    onMove: (dir: -1 | 1) => {
+      const next = stepRow(xs(), key, dir, pin)
+      if (next) place(next, key, true)
+    },
+  })
 
   useEffect(() => {
     if (focusHeading === null) return
@@ -595,7 +650,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
 
         <div className="field">
           <h3 className="field-label">Ingredienser</h3>
-          <ul className="own-lines">
+          <ul ref={lineDrag.rootRef} className="own-lines">
             {lines.map((l, i) => {
               const trailing = i === lines.length - 1 && !l.ingredient && !l.request && !l.amount.trim()
               const state = lineState(l)
@@ -619,6 +674,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
                     if (patch.ingredient) setFocusLine(l.key)
                   }}
                   onRemove={() => setForm((f) => ({ ...f, lines: f.lines.filter((x) => x.key !== l.key) }))}
+                  {...mover(() => latest.current.lines, l.key, true, placeLines)}
                   onAsk={(text) => ask(l.key, text)} onNext={nextLine} />
                 </Fragment>
               )
@@ -630,7 +686,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
 
         <div className="field">
           <h3 className="field-label">Fremgangsmåde</h3>
-          <ol className="own-steps">
+          <ol ref={stepDrag.rootRef} className="own-steps">
             {steps.map((s, i) => {
               const bad = stepsFlagged && (!stepsText || Boolean(s.text.trim()))
               const doubts = doubtsOf(s.key, s.text, review?.steps.get(s.key))
@@ -640,13 +696,13 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
                     <Heading id={s.key} value={s.group ?? ''} label="Afsnit i fremgangsmåden" onChange={(v) => setForm((f) => ({ ...f, steps: renameSection(f.steps, i, v) }))}
                       onRemove={() => setForm((f) => ({ ...f, steps: dropSection(f.steps, i) }))} />
                   )}
-                  <li className="own-step">
+                  <li className="own-step" data-row={s.key}>
                     <span className="own-step-num" aria-hidden>{i + 1}</span>
                     <textarea className="text-input" rows={2} value={s.text} aria-label={`Trin ${i + 1}`} maxLength={OWN_LIMITS.OWN_STEP}
                       aria-invalid={bad || undefined} aria-describedby={bad ? 'own-steps-error' : undefined} onChange={(e) => setStep(s.key, e.target.value)} />
                     {steps.length === 1 && !s.text ? <span aria-hidden /> : (
-                      <button type="button" className="icon-btn quiet small own-remove" aria-label={`Fjern trin ${i + 1}`}
-                        onClick={() => setForm((f) => ({ ...f, steps: f.steps.length > 1 ? f.steps.filter((x) => x.key !== s.key) : [newStep()] }))}><Close /></button>
+                      <RowMenu label={`Mere om trin ${i + 1}`} {...mover(() => latest.current.steps, s.key, false, placeSteps)}
+                        onRemove={() => setForm((f) => ({ ...f, steps: f.steps.length > 1 ? f.steps.filter((x) => x.key !== s.key) : [newStep()] }))} />
                     )}
                     <Doubts doubts={doubts} onAccept={(d) => setStep(s.key, accept(s.text, d))} onKeep={keep(s.key)} />
                   </li>
@@ -663,6 +719,7 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
         </div>
 
         <p className="own-sr" role="status">{checked && cue ? `Mangler ${cue}.` : ''}</p>
+        <p className="own-sr" role="status">{said}</p>
       </div>
       {leaving && (
         <ConfirmSheet title="Kassér ændringerne?" action="Kassér" onConfirm={() => {

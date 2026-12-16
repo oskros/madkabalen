@@ -512,8 +512,10 @@ test('long names, long lists and a failed save stay readable', async ({ page }, 
   expect(name.width).toBeGreaterThan(130)
   await expect(row.locator('.own-pick-name')).toHaveText('Hvide bønner i tomatsauce')
   expect(await row.locator('.own-pick-name').evaluate((e) => e.scrollHeight <= e.clientHeight + 1)).toBe(true)
-  await form.getByRole('button', { name: 'Fjern sumak' }).click()
-  await form.getByRole('button', { name: 'Fjern mormors hemmelige krydderiblanding' }).click()
+  for (const name of ['sumak', 'mormors hemmelige krydderiblanding']) {
+    await form.getByRole('button', { name: `Mere om ${name}` }).click()
+    await page.getByRole('menu', { name: `Mere om ${name}` }).getByRole('menuitem', { name: 'Fjern' }).click()
+  }
   await form.getByRole('button', { name: 'Gem' }).click()
   await expect(form.getByRole('alert')).toHaveText('Opskriften mangler noget.')
   await expect(form.getByRole('alert')).toBeInViewport()

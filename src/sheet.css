@@ -166,6 +166,8 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
   .sheet.pop-bare .sheet-top.bare { display: none; }
 }
 
+.more-btn.grip { cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
 .more-menu {
   position: fixed; z-index: 30; display: grid; padding: 6px; overflow-y: auto; overscroll-behavior: contain;
   border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--menu-bg); box-shadow: var(--shadow-e3); animation: fade var(--t-fast);

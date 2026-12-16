@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
-import { More } from './icons'
+import { Grip, More } from './icons'
 import { placeNear, useDismiss } from './popover'
 
 export function MenuItem({ icon, danger, disabled, hint, onClick, children }: { icon: ReactNode; danger?: boolean; disabled?: boolean; hint?: string; onClick: () => void; children: string }) {
@@ -13,8 +13,11 @@ export function MenuItem({ icon, danger, disabled, hint, onClick, children }: { 
   )
 }
 
-/** `label` names both the ⋮ and its menu, so a list of cards can say which card each belongs to. */
-export function MoreMenu({ children, label = 'Mere', className, disabled, onOpen }: { children: ReactNode; label?: string; className?: string; disabled?: boolean; onOpen?: () => void }) {
+/**
+ * `label` names both the ⋮ and its menu, so a list of cards can say which card each belongs to. A `grip` menu shows a
+ * grip instead, for a row that is also dragged by it (see useRowDrag).
+ */
+export function MoreMenu({ children, label = 'Mere', className, disabled, onOpen, grip = false }: { children: ReactNode; label?: string; className?: string; disabled?: boolean; onOpen?: () => void; grip?: boolean }) {
   const [place, setPlace] = useState<CSSProperties | null>(null)
   const button = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
@@ -44,12 +47,12 @@ export function MoreMenu({ children, label = 'Mere', className, disabled, onOpen
 
   return (
     <>
-      <button ref={button} type="button" className={['icon-btn quiet small more-btn', className].filter(Boolean).join(' ')} aria-label={label} title="Mere" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+      <button ref={button} type="button" className={['icon-btn quiet small more-btn', grip && 'grip', className].filter(Boolean).join(' ')} aria-label={label} title={grip ? 'Træk for at flytte' : 'Mere'} data-grip={grip || undefined} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
         disabled={disabled} onClick={() => {
           if (!open) onOpen?.()
           setPlace(open || !button.current ? null : placeNear(button.current, 260))
         }}>
-        <More />
+        {grip ? <Grip /> : <More />}
       </button>
       {open && (
         <div ref={pop} id={id} role="menu" aria-label={label} className="more-menu" style={place} onKeyDown={onKey} onClick={(e) => (e.target as HTMLElement).closest('[role="menuitem"]') && close()}>
