@@ -14,7 +14,7 @@ vi.mock('./supabase', () => ({
     },
   },
 }))
-import { browse, loadPools } from './api'
+import { browse, loadPools, recipeSources } from './api'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { DbError, FAILED_MESSAGE, OFFLINE_MESSAGE, TIMEOUT_MESSAGE, userMessage } from './errors'
 
@@ -78,5 +78,22 @@ describe('plan_candidates', () => {
     db.errors = [{ message: 'too many avoided ingredients', code: 'MP413' }]
     await expect(loadPools(DEFAULT_PLAN_SETTINGS, [], 12)).rejects.toThrow('too many avoided')
     expect(db.calls).toBe(2)
+  })
+})
+
+describe('recipe_sources', () => {
+  beforeEach(() => {
+    const data = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) })
+  })
+  it('tries once more after a timeout', async () => {
+    db.errors = [TIMEOUT]
+    expect(await recipeSources()).toHaveLength(1)
+    expect(db.names).toEqual(['recipe_sources', 'recipe_sources'])
+  })
+  it('does not retry other errors', async () => {
+    db.errors = [{ message: 'permission denied', code: '42501' }]
+    await expect(recipeSources()).rejects.toThrow('permission denied')
+    expect(db.calls).toBe(1)
   })
 })

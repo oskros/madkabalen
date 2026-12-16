@@ -688,7 +688,7 @@ async function browseOnce(q: BrowseQuery, offset: number, limit: number): Promis
 }
 
 export function recipeSources(): Promise<RecipeSource[]> {
-  return cachedSources(async () => check(await supabase.rpc('recipe_sources')) as RecipeSource[])
+  return cachedSources(() => againOnTimeout(async () => check(await supabase.rpc('recipe_sources')) as RecipeSource[]))
 }
 
 export type SeasonItem = { name: string; fresh?: boolean; category?: string | null; members?: string[] }
