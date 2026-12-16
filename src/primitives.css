@@ -64,6 +64,7 @@ a.btn:not(.primary) { color: var(--ink); }
 .btn svg { width: 18px; height: 18px; flex: none; }
 .btn.primary { background: var(--action); border-color: var(--action); color: var(--on-action); }
 .btn.primary::after { display: none; }
+.btn[aria-pressed='true'] { background: var(--selected); border-color: var(--selected-edge); color: var(--on-selected); }
 @media (hover: hover) { .btn.primary:not(:disabled):hover { background: var(--action-hover); border-color: var(--action-hover); } }
 .btn.primary:not(:disabled):active { background: var(--action-press); border-color: var(--action-press); }
 .btn.small, .btn.tiny { flex: none; min-height: 40px; padding: 0 16px; }

@@ -3,14 +3,13 @@
 .own-empty-title { margin: 0 0 14px; font-size: var(--fs-head); font-weight: var(--fw-head); }
 .own-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-.own-bar { margin-top: 12px; }
-.own-bar .recipe-actions { margin-top: 10px; }
 .own-status {
-  display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill);
-  background: var(--tonal); color: var(--on-tonal); font-size: var(--fs-meta); font-weight: 600;
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: var(--radius-pill);
+  background: var(--tonal); color: var(--on-tonal); font-size: var(--fs-tag); font-weight: var(--fw-tag); white-space: nowrap;
 }
 .own-status.declined { background: var(--danger-soft); color: var(--danger); }
-.own-reason { margin: 6px 0 0; color: var(--muted); font-size: var(--fs-meta); }
+.own-reason { margin: 8px 0 0; color: var(--muted); font-size: var(--fs-meta); }
 .own-tags { display: flex; flex-wrap: wrap; gap: 6px; }
-.own-bar .own-photo { margin-top: 8px; }
+.own-extras { display: grid; gap: 8px; margin-top: 12px; }
+.own-error { flex-basis: 100%; margin: 0; }
 .own-sous-off { margin: 8px 0 0; }

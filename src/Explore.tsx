@@ -22,7 +22,7 @@ import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 import { useRail } from './media'
 import { clearPendingIngredient, keepRecipesTab, lastRecipesTab, pendingIngredient, type RecipesTab } from './exploreLink'
-import { asRecipe, OwnBar, OwnList, pickable, useOwnRecipes } from './OwnRecipes'
+import { asRecipe, OwnList, ownSheetParts, pickable, useOwnRecipes } from './OwnRecipes'
 import { RecipeForm, type Discard, type FormSeed } from './RecipeForm'
 import { Toast, useTimedValue } from './Toast'
 import type { OwnRecipe } from './ownRecipe'
@@ -545,10 +545,10 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
       )}
       {ownShown && ownShown.own_status !== 'draft' && (
         <RecipeSheet recipe={asRecipe(ownShown)} household={household} browse onClose={() => setOwnOpen(null)}
-          notice={<OwnBar recipe={ownShown} onEdit={() => {
+          {...ownSheetParts(ownShown, () => {
             setEditing(ownShown)
             setOwnOpen(null)
-          }} onDeleted={() => setOwnOpen(null)} />} />
+          }, () => setOwnOpen(null))} />
       )}
       {editing && (
         <RecipeForm key={editing.n} household={household} recipe={editing.recipe} seed={editing.seed} onClose={() => setEditing(null)} onDiscard={onDiscard}

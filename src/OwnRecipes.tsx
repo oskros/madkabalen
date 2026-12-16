@@ -126,43 +126,38 @@ function ChangeSheet({ recipe, onClose }: { recipe: OwnRecipe; onClose: () => vo
   )
 }
 
-/** Status and actions on the sheet of a household's own recipe. A tagged recipe is locked and changes only through the owner. */
-export function OwnBar({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdit: () => void; onDeleted: () => void }) {
+/** What the recipe sheet of a household's own recipe adds: where it stands, why it was sent back, its actions and, once tagged, its chips and photo. A tagged recipe is locked and changes only through the owner. */
+export function ownSheetParts(recipe: OwnRecipe, onEdit: () => void, onDeleted: () => void) {
+  const chip = statusChip(recipe)
+  return {
+    status: chip && <span className={`own-status ${chip.tone}`}>{chip.label}</span>,
+    notice: chip?.tone === 'declined' && recipe.declined_reason && <p className="own-reason">{recipe.declined_reason}</p>,
+    actions: <OwnActions recipe={recipe} onEdit={onEdit} onDeleted={onDeleted} />,
+    extras: recipe.own_status === 'tagged' && <OwnExtras recipe={recipe} />,
+  }
+}
+
+function OwnActions({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdit: () => void; onDeleted: () => void }) {
   const [deleting, setDeleting] = useState(false)
   const [asking, setAsking] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const chip = statusChip(recipe)
-  const locked = recipe.own_status === 'tagged'
-  const chips = locked ? recipe.chips : null
   const act = (f: () => Promise<unknown>) => f().then(() => setError(null), (e) => setError(ownMessage(e)))
   return (
-    <div className="own-bar">
-      {chip && <span className={`own-status ${chip.tone}`}>{chip.label}</span>}
-      {chip?.tone === 'declined' && recipe.declined_reason && <p className="own-reason">{recipe.declined_reason}</p>}
-      {chips && (
-        <div className="own-tags" role="group" aria-label="Tags">
-          {OWN_TAGS.map(({ tag, label }) => (
-            <Chip key={tag} type="button" className="small" on={chips[tag]} onClick={() => act(() => api.setRecipeTag(recipe.id, tag, !chips[tag]))}>{label}</Chip>
-          ))}
-        </div>
+    <>
+      {recipe.own_status === 'tagged' ? (
+        !recipe.change_request && <button type="button" className="btn tiny" onClick={() => setAsking(true)}><Pencil />Bed om ændring</button>
+      ) : (
+        <>
+          <button type="button" className="btn tiny" onClick={onEdit}><Pencil />Redigér</button>
+          {recipe.own_status === 'ready' && (
+            <button type="button" className="btn tiny" onClick={() => act(() => api.sendForReview(recipe.id))}>Send til gennemgang</button>
+          )}
+          <MoreMenu label="Mere om opskriften">
+            <MenuItem icon={<Trash />} danger onClick={() => setDeleting(true)}>Slet</MenuItem>
+          </MoreMenu>
+        </>
       )}
-      <div className="recipe-actions">
-        {locked ? (
-          !recipe.change_request && <button type="button" className="btn small" onClick={() => setAsking(true)}><Pencil />Bed om ændring</button>
-        ) : (
-          <>
-            <button type="button" className="btn small" onClick={onEdit}><Pencil />Redigér</button>
-            {recipe.own_status === 'ready' && (
-              <button type="button" className="btn small" onClick={() => act(() => api.sendForReview(recipe.id))}>Send til gennemgang</button>
-            )}
-            <MoreMenu label="Mere om opskriften">
-              <MenuItem icon={<Trash />} danger onClick={() => setDeleting(true)}>Slet</MenuItem>
-            </MoreMenu>
-          </>
-        )}
-      </div>
-      {locked && <PhotoField recipeId={recipe.id} preview={false} />}
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error own-error" role="alert">{error}</p>}
       {asking && <ChangeSheet recipe={recipe} onClose={() => setAsking(false)} />}
       {deleting && (
         <ConfirmSheet title="Slet opskriften?" action="Slet" onClose={() => setDeleting(false)}
@@ -173,6 +168,25 @@ export function OwnBar({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdi
           <p className="confirm-text">Bliver på madplaner, den allerede er på.</p>
         </ConfirmSheet>
       )}
+    </>
+  )
+}
+
+function OwnExtras({ recipe }: { recipe: OwnRecipe }) {
+  const [error, setError] = useState<string | null>(null)
+  const chips = recipe.chips
+  return (
+    <div className="own-extras">
+      {chips && (
+        <div className="own-tags" role="group" aria-label="Tags">
+          {OWN_TAGS.map(({ tag, label }) => (
+            <Chip key={tag} type="button" className="small" on={chips[tag]}
+              onClick={() => api.setRecipeTag(recipe.id, tag, !chips[tag]).then(() => setError(null), (e) => setError(ownMessage(e)))}>{label}</Chip>
+          ))}
+        </div>
+      )}
+      <PhotoField recipeId={recipe.id} preview={false} />
+      {error && <p className="error" role="alert">{error}</p>}
     </div>
   )
 }

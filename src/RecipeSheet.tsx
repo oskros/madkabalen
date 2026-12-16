@@ -6,7 +6,6 @@ import { categoryOf, proteinsOf } from './category'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
 import { Clock, External, Heart, Phone, Plate, Search, Shuffle, Sprout } from './icons'
-import { Chip } from './Controls'
 import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
@@ -122,7 +121,7 @@ function FavouriteToggle({ recipeId }: { recipeId: string }) {
     setOn(next)
     setFavourite(recipeId, next).catch(() => setOn(!next))
   }
-  return <Chip on={on} className="small" icon={<Heart on={on} />} onClick={toggle}>Favorit</Chip>
+  return <button type="button" className="btn tiny" aria-pressed={on} onClick={toggle}><Heart on={on} />Favorit</button>
 }
 
 export function RecipeSheet(props: {
@@ -143,7 +142,10 @@ export function RecipeSheet(props: {
   useLabel?: string
   header?: ReactNode
   footer?: ReactNode
+  status?: ReactNode
   notice?: ReactNode
+  actions?: ReactNode
+  extras?: ReactNode
   dayActions?: ReactNode
 }) {
   useIngredientNames()
@@ -177,6 +179,8 @@ export function RecipeSheet(props: {
   const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
+  const badge = props.header ? proteinsOf(recipe).length > 1 && <CategoryBadge recipe={recipe} extrasOnly /> : <CategoryBadge recipe={recipe} />
+  const shuffle = !props.onUse && props.editable
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" footer={props.onUse && (
       <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
@@ -186,11 +190,7 @@ export function RecipeSheet(props: {
         {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={link && { host, href: recipe.source_dead ? null : link.href }} />}
         <div className="recipe-text">
           <div className="sheet-head">
-            {props.header ? (
-              proteinsOf(recipe).length > 1 && <div className="sheet-badges"><CategoryBadge recipe={recipe} extrasOnly /></div>
-            ) : (
-              <div className="sheet-badges"><CategoryBadge recipe={recipe} /></div>
-            )}
+            {(badge || props.status) && <div className="sheet-badges">{badge}{props.status}</div>}
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
@@ -200,18 +200,23 @@ export function RecipeSheet(props: {
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
               {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.map(ingredientName).join(', ')} i sæson</span>}
             </div>
-            {!readOnly && <div className="recipe-fav"><FavouriteToggle recipeId={recipe.id} /></div>}
             {props.notice}
-
-            {!props.onUse && props.editable && (
+            {(!readOnly || shuffle || props.actions) && (
               <div className="recipe-actions">
-                <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
-                <MoreMenu>
-                  <MenuItem icon={<Search />} onClick={props.onSearch!}>Vælg selv</MenuItem>
-                  {props.dayActions}
-                </MoreMenu>
+                {!readOnly && <FavouriteToggle recipeId={recipe.id} />}
+                {shuffle && (
+                  <>
+                    <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
+                    <MoreMenu>
+                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Vælg selv</MenuItem>
+                      {props.dayActions}
+                    </MoreMenu>
+                  </>
+                )}
+                {props.actions}
               </div>
             )}
+            {props.extras}
           </div>
 
           {!detail && (
