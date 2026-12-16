@@ -173,9 +173,15 @@
 }
 
 /* new plan: date strip */
-.date-strip { margin-top: 10px; display: grid; gap: 4px; }
+.date-strip { margin-top: 10px; display: grid; }
+.date-strip > * + :not(.strip-added), .strip-added .strip-week { margin-top: 4px; }
 .strip-head, .strip-week { display: grid; grid-template-columns: 2.25rem repeat(7, minmax(0, 1fr)); gap: 3px; align-items: stretch; }
 @media (max-width: 400px) { .strip-head, .strip-week { margin-inline: -8px; } }
+.strip-added { display: grid; grid-template-rows: 1fr; animation: strip-unfold var(--t-unfold); }
+.strip-added > div { min-height: 0; animation: strip-clip var(--t-unfold); }
+@keyframes strip-unfold { from { grid-template-rows: 0fr; opacity: 0; } }
+@keyframes strip-clip { from, to { overflow: hidden; } }
+@media (prefers-reduced-motion: reduce) { .strip-added, .strip-added > div { animation: none; } }
 .strip-head span { text-align: center; font-size: var(--fs-tag); font-weight: var(--fw-tag); color: var(--muted); }
 .strip-wk { align-self: center; padding-right: 6px; text-align: left; font-size: var(--fs-tag); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
 .strip-head .strip-wk { text-align: left; }

@@ -24,7 +24,7 @@ export function MoveSheet({ plans, plan, dinner, today, onClose, onMove }: {
   const target = choices.find((c) => c.date === to)
   const name = displayName(dinner.main?.name ?? 'Middagen')
   return (
-    <Sheet onClose={onClose} title={`Flyt ${name}`} label="Flyt middagen" closeX={false} footer={<>
+    <Sheet onClose={onClose} title={`Flyt ${name}`} label="Flyt middagen" closeX={false} grows footer={<>
       <button className="btn" onClick={onClose}>Annuller</button>
       <button className="btn primary" disabled={!target} onClick={() => to && onMove(to)}>{target?.dish ? 'Byt' : 'Flyt'}</button>
     </>}>

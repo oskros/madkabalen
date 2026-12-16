@@ -268,3 +268,33 @@ test('video of drag-to-close on a phone', async ({ browser }, info) => {
   await page.waitForTimeout(800)
   await context.close()
 })
+
+test('on desktop Ny madplan keeps its top edge still while more days and Konfigurér madplan unfold', async ({ page }, info) => {
+  test.skip(!wideOf(info), 'a phone bottom sheet grows upward')
+  await start(page, info, '#madplan/planer')
+  await page.getByRole('button', { name: /Ny madplan/ }).click()
+  const sheet = dialog(page)
+  await still(sheet)
+  const top = (await sheet.boundingBox())!.y
+  const tops = async (act: () => Promise<void>) => {
+    await page.evaluate(() => {
+      const w = window as unknown as { tops: number[] }
+      w.tops = []
+      const el = document.querySelector('.sheet[role="dialog"]')!
+      const t0 = performance.now()
+      const tick = () => {
+        w.tops.push(el.getBoundingClientRect().top)
+        if (performance.now() - t0 < 600) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    const before = (await sheet.boundingBox())!.height
+    await act()
+    await page.waitForTimeout(700)
+    expect((await sheet.boundingBox())!.height).not.toBe(before)
+    return page.evaluate(() => (window as unknown as { tops: number[] }).tops)
+  }
+  const more = await tops(() => sheet.locator('.strip-more').click())
+  const unfold = await tops(() => sheet.getByRole('button', { name: /^Konfigurér madplan/ }).evaluate((b: HTMLElement) => b.click()))
+  for (const t of [...more, ...unfold]) expect(Math.abs(t - top)).toBeLessThanOrEqual(1)
+})
