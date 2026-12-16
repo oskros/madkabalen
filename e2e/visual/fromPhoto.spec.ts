@@ -230,7 +230,7 @@ test('Fra billede is off for a family without Sous', async ({ page }, info) => {
   const entry = page.getByRole('button', { name: 'Fra billede' })
   await entry.scrollIntoViewIfNeeded()
   await expect(entry).toBeDisabled()
-  await expect(page.locator('#own-sous-off')).toHaveText('Jeres familie har ikke fået adgang til Fra billede endnu.')
+  await expect(page.locator('#own-sous-off')).toHaveText('Jeres familie har ikke fået adgang til Fra billede-funktionen endnu. Spørg admin om adgang.')
   await shot(page, '12-off-family', dark)
   expect(errors).toEqual([])
 })
