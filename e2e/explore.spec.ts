@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { findSelf } from './plans'
 import type { Page } from '@playwright/test'
-import { applyFilters, cards, dataIssue, draftPlan, closeSheet, filterColumn, filterSheet, goTab, grid, openFilters, openRecipe, recipeCard, results, search, shelf, type SheetInfo } from './recipeFlow'
+import { applyFilters, cards, dataIssue, draftPlan, closeSheet, filterColumn, filterSheet, goTab, grid, openFilters, openRecipe, recipeCard, recipesTab, results, search, shelf, type SheetInfo } from './recipeFlow'
 
 test.beforeAll(wipe)
 
@@ -20,6 +20,7 @@ test('Hurtigt i aften: 12 dishes, each at most 30 min in total and without pre-p
   test.setTimeout(180_000)
   await openApp()
   await goTab(page, 'Opskrifter')
+  await recipesTab(page, 'Forslag')
   const quick = shelf(page, 'Hurtigt i aften')
   await expect(quick).toBeVisible({ timeout: 20_000 })
   await expect(quick.getByText(`Højst ${QUICK_MAX} min`)).toBeVisible()
@@ -51,6 +52,7 @@ test('I sæson: every dish carries produce in season, the note names the top one
   test.setTimeout(120_000)
   await openApp()
   await goTab(page, 'Opskrifter')
+  await recipesTab(page, 'Forslag')
   const season = shelf(page, 'I sæson')
   await expect(season).toBeVisible({ timeout: 20_000 })
   const note = (await season.locator('.shelf-note').textContent()) ?? ''
@@ -78,6 +80,7 @@ test('I sæson: every dish carries produce in season, the note names the top one
 test('I sæson sheet: every item is a chip by kind, and a chip shows its recipes', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
+  await recipesTab(page, 'Forslag')
   const season = shelf(page, 'I sæson')
   await expect(season).toBeVisible({ timeout: 20_000 })
   await season.locator('.season-btn').click()
@@ -102,6 +105,7 @@ test('I sæson sheet: every item is a chip by kind, and a chip shows its recipes
 test('Jeres favoritter: only with three or more mains rated 4 or more', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
+  await recipesTab(page, 'Forslag')
   await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
   await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
 
@@ -116,6 +120,7 @@ test('Jeres favoritter: only with three or more mains rated 4 or more', async ({
   await page.route('**/rest/v1/rpc/household_recipe_ratings*', (route) => route.fulfill({ json: rows }))
   await openApp()
   await goTab(page, 'Opskrifter')
+  await recipesTab(page, 'Forslag')
   const fav = shelf(page, 'Jeres favoritter')
   await expect(fav).toBeVisible({ timeout: 20_000 })
   await shot('favoritter')
@@ -126,6 +131,7 @@ test('Jeres favoritter: only with three or more mains rated 4 or more', async ({
   await page.route('**/rest/v1/rpc/household_recipe_ratings*', (route) => route.fulfill({ json: rows.slice(1) }))
   await openApp()
   await goTab(page, 'Opskrifter')
+  await recipesTab(page, 'Forslag')
   await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
   await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
 })
@@ -153,7 +159,11 @@ test('search follows the text, shows a count and says when nothing fits', async 
   await shot('ingen opskrifter')
 
   await page.getByPlaceholder('Søg opskrifter').fill('')
+  await page.waitForTimeout(400)
+  expect((await results(page)).total).toBe(all.total)
+  await recipesTab(page, 'Forslag')
   await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByPlaceholder('Søg opskrifter')).toHaveCount(0)
 })
 
 test('Vis flere appends the next page of results', async ({ page, openApp, shot }) => {
@@ -447,7 +457,7 @@ test('a dense chip in the desktop filter column keeps its width on and off', asy
   expect(on).toBe(off)
 })
 
-test('a search that finds nothing offers other words and hides the shelves', async ({ page, openApp, shot }) => {
+test('a search that finds nothing offers other words', async ({ page, openApp, shot }) => {
   await openApp()
   await goTab(page, 'Opskrifter')
   await results(page)

@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { accounts, signIn, wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { cards, dataIssue, draftPlan, filterSheet, goTab, grid, openFilters, applyFilters, readSheet, results, settingsSection, sheet, shelf, type Card, type SheetInfo } from './recipeFlow'
+import { cards, dataIssue, draftPlan, filterSheet, goTab, grid, openFilters, applyFilters, readSheet, recipesTab, results, settingsSection, sheet, shelf, type Card, type SheetInfo } from './recipeFlow'
 
 test.describe.configure({ mode: 'serial' })
 test.beforeAll(wipe)
@@ -195,6 +195,7 @@ test('Opskrifter follows the settings: shelves and results skip what the family 
   const wide = (page.viewportSize()?.width ?? 0) >= 1024
   if (!wide) await expect(filterButton).toHaveAccessibleName('Filtre, 1 valgt')
   await expect(page.getByText('Skjul fravalgt kost')).toHaveCount(wide ? 1 : 0)
+  await recipesTab(page, 'Forslag')
   await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
   await shot('opskrifter med kost')
 
@@ -218,6 +219,8 @@ test('Opskrifter follows the settings: shelves and results skip what the family 
     }
     observe(`shelf ${title} sheets with settings`, sheets)
   }
+
+  await recipesTab(page, 'Alle')
 
   const filtered = await results(page)
   const shown = await cards(grid(page))
