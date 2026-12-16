@@ -21,6 +21,7 @@ import { WIDE_QUERY } from './media'
 import type { Recipe } from './types'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { ingredientName, useIngredientNames } from './ingredientNames'
+import { useOwnPhotoUrl } from './OwnPhoto'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -165,7 +166,8 @@ export function RecipeSheet(props: {
   }, [recipe.id, recipe.name, readOnly])
   const [awake, setAwake] = useKeepScreenOn()
   const wake = wakeLockSupported()
-  const image = detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id)
+  const ownImage = useOwnPhotoUrl(recipe.id, !recipe.source_url)
+  const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []

@@ -7,6 +7,7 @@ import { IngredientSearch } from './IngredientSearch'
 import { ConfirmSheet, Sheet } from './Sheet'
 import { Close, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
+import { PhotoField } from './OwnPhoto'
 import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { latestWriter } from './latestWriter'
 import { reducedMotion } from './media'
@@ -281,6 +282,15 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
     onClose()
   }
 
+  const ensureId = async () => {
+    if (!id.current) {
+      clearTimeout(timer.current)
+      await inflight.current
+      if (!id.current) await writer(latest.current)
+    }
+    return id.current!
+  }
+
   const nextLine = () => scroll.current?.querySelector<HTMLInputElement>('.own-line.finding:last-child input')?.focus({ preventScroll: true })
 
   const remove = async () => {
@@ -328,6 +338,10 @@ export function RecipeForm({ household, recipe, seed, onClose, onSaved, onDiscar
         </div>
       </div>}>
       <div ref={scroll} className="own-form">
+        <div className="field">
+          <PhotoField recipeId={initial.id} ensureId={ensureId} />
+        </div>
+
         <div className="field">
           <label className="field-label" htmlFor="own-name">Navn</label>
           <input id="own-name" className="text-input" value={form.name} maxLength={OWN_LIMITS.OWN_NAME} autoComplete="off" enterKeyHint="done"

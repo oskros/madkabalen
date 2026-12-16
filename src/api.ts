@@ -778,6 +778,54 @@ export async function setRecipeTag(id: string, tag: OwnTag, value: boolean) {
   ownChanged()
 }
 
+export const PHOTO_BUCKET = 'recipe-photos'
+export const PHOTO_CHANGED_EVENT = 'madplan:own-photo'
+const PHOTO_URL_SECONDS = 3600
+const PHOTO_URL_MARGIN_MS = 5 * 60_000
+
+/** Where an own recipe's photo lives; `updated_at` is null while it has none. A draft copy answers with its original's. */
+export type OwnPhoto = { recipe_id: string; path: string; updated_at: string | null }
+
+const photoUrls = new Map<string, { at: string; url: string; until: number }>()
+supabase.auth.onAuthStateChange(() => photoUrls.clear())
+
+function storageCheck<T>(res: { data: T; error: { message: string } | null }): NonNullable<T> {
+  if (res.error || res.data == null) throw new DbError(res.error?.message ?? 'no data')
+  return res.data
+}
+
+export async function ownPhoto(recipeId: string): Promise<OwnPhoto | null> {
+  return check(await supabase.rpc('recipe_photo', { p_recipe: recipeId })) as OwnPhoto | null
+}
+
+export async function photoUrl(photo: OwnPhoto): Promise<string | null> {
+  if (!photo.updated_at) return null
+  const hit = photoUrls.get(photo.path)
+  if (hit && hit.at === photo.updated_at && hit.until > Date.now() + PHOTO_URL_MARGIN_MS) return hit.url
+  const { signedUrl } = storageCheck(await supabase.storage.from(PHOTO_BUCKET).createSignedUrl(photo.path, PHOTO_URL_SECONDS))
+  photoUrls.set(photo.path, { at: photo.updated_at, url: signedUrl, until: Date.now() + PHOTO_URL_SECONDS * 1000 })
+  return signedUrl
+}
+
+function photoChanged(recipeId: string) {
+  window.dispatchEvent(new CustomEvent(PHOTO_CHANGED_EVENT, { detail: recipeId }))
+}
+
+export async function uploadPhoto(photo: OwnPhoto, blob: Blob): Promise<OwnPhoto> {
+  storageCheck(await supabase.storage.from(PHOTO_BUCKET).upload(photo.path, blob, { upsert: true, contentType: blob.type, cacheControl: String(PHOTO_URL_SECONDS) }))
+  const saved = check(await supabase.rpc('set_recipe_photo', { p_recipe: photo.recipe_id, p_on: true })) as OwnPhoto
+  photoChanged(photo.recipe_id)
+  return saved
+}
+
+export async function removePhoto(photo: OwnPhoto): Promise<OwnPhoto> {
+  storageCheck(await supabase.storage.from(PHOTO_BUCKET).remove([photo.path]))
+  check(await supabase.rpc('set_recipe_photo', { p_recipe: photo.recipe_id, p_on: false }))
+  photoUrls.delete(photo.path)
+  photoChanged(photo.recipe_id)
+  return { ...photo, updated_at: null }
+}
+
 export async function requestIngredient(name: string, recipeId: string | null): Promise<string> {
   return check(await supabase.rpc('request_ingredient', { p_name: name, p_recipe: recipeId })) as string
 }

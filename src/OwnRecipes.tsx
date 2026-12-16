@@ -5,6 +5,7 @@ import type { OwnRecipe } from './api'
 import { Chip, Segmented } from './Controls'
 import { Pencil, Plus, Trash } from './icons'
 import { MenuItem, MoreMenu } from './MoreMenu'
+import { PhotoField } from './OwnPhoto'
 import { RecipeCard } from './RecipeCard'
 import { ConfirmSheet, Sheet } from './Sheet'
 import { keepLocalForm, OWN_TAGS, ownMessage, readLocalForm, statusChip, toPayload, usedLines } from './ownRecipe'
@@ -130,6 +131,7 @@ export function OwnBar({ recipe, onEdit, onDeleted }: { recipe: OwnRecipe; onEdi
           </>
         )}
       </div>
+      {locked && <PhotoField recipeId={recipe.id} preview={false} />}
       {error && <p className="error" role="alert">{error}</p>}
       {asking && <ChangeSheet recipe={recipe} onClose={() => setAsking(false)} />}
       {deleting && (
