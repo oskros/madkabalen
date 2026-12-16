@@ -30,8 +30,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## 0.22.0 - 2026-12-15
 
-Skriv jeres egne opskrifter i appen.
-
 ### Højdepunkter
 - **Egne opskrifter:** Skriv familiens egne opskrifter, og få dem med på madplanen.
 
@@ -56,8 +54,6 @@ Skriv jeres egne opskrifter i appen.
 
 ## 0.21.0 - 2026-12-15
 
-Markér jeres favoritter, og få dem oftere på madplanen.
-
 ### Højdepunkter
 - **Jeres favoritter:** Giv de retter, I holder af, et hjerte, så står de øverst i Opskrifter.
 - **Favoritdage på madplanen:** Lad nogle aftener i madplanen blive en af jeres favoritter.
@@ -72,8 +68,6 @@ Markér jeres favoritter, og få dem oftere på madplanen.
 - Madplan viser, hvilken familie I er logget ind som.
 
 ## 0.20.0 - 2026-12-14
-
-Madplanen foreslår ris, kartofler og brød, og listen følger jeres butik.
 
 ### Højdepunkter
 - **Basisvarer til retten:** Madplanen foreslår ris, kartofler eller brød og sætter dem på indkøbslisten.
@@ -119,8 +113,6 @@ Madplanen foreslår ris, kartofler og brød, og listen følger jeres butik.
 - Dobbelte opskrifter er skjult, og smørrebrød foreslås ikke længere til aftensmad.
 
 ## 0.19.0 - 2026-12-12
-
-Roligere udseende, og ændringer i madplanen kan fortrydes.
 
 ### Højdepunkter
 - **Fortryd ændringer:** Fortryd en ændring i madplanen, også når Sous har skiftet en ret.
@@ -284,8 +276,6 @@ Roligere udseende, og ændringer i madplanen kan fortrydes.
 
 ## 0.18.0 - 2026-12-11
 
-Appen har ny adresse, og varer på listen kan rettes.
-
 ### Højdepunkter
 - **Ny adresse:** Appen er flyttet til oskros.github.io/madkabalen. Installér den igen.
 - **Ret en vare:** Tryk på en vare for at rette navn, mængde og note.
@@ -358,8 +348,6 @@ Appen har ny adresse, og varer på listen kan rettes.
 
 ## 0.17.0 - 2026-12-10
 
-Appen hedder Madkabalen og varierer madplanen bedre.
-
 ### Højdepunkter
 - **Nyt navn:** Appen hedder Madkabalen og har nyt ikon.
 - **Mere variation:** Samme kød eller fisk kommer ikke to aftener i træk.
@@ -395,8 +383,6 @@ Appen hedder Madkabalen og varierer madplanen bedre.
 - Sous lukker ikke af sig selv, når Madplan åbner jeres madplan.
 
 ## 0.16.0 - 2026-12-10
-
-Madplanen passer bedre til jeres aftener og jeres butik.
 
 ### Højdepunkter
 - **Tid pr. aften:** Vælg, hvor lang tid I har til madlavning hver aften.
@@ -540,8 +526,6 @@ Madplanen passer bedre til jeres aftener og jeres butik.
 
 ## 0.15.0 - 2026-12-07
 
-Mød Sous, og få madplaner efter jeres kost.
-
 ### Højdepunkter
 - **Sous, jeres souschef:** Spørg om opskrifter, ret madplanen eller tilføj varer i en chat på alle faner.
 - **Kost og allergier:** Vælg familiens kost og allergier, så I kun får retter, I kan spise.
@@ -678,8 +662,6 @@ Mød Sous, og få madplaner efter jeres kost.
 
 ## 0.14.0 - 2026-12-07
 
-Madplaner på datoer, og hver ret kan bedømmes.
-
 ### Højdepunkter
 - **Madplan på datoer:** Vælg aftenerne til en madplan i en kalender.
 - **Bedøm retterne:** Giv hver ret stjerner og en kort kommentar til familien.
@@ -728,8 +710,6 @@ Madplaner på datoer, og hver ret kan bedømmes.
 
 ## 0.13.0 - 2026-12-07
 
-Private lister, som kun du kan se.
-
 ### Højdepunkter
 - **Private lister:** Lav lister, som kun du kan se.
 
@@ -742,8 +722,6 @@ Private lister, som kun du kan se.
 - Ret, del og slet en liste direkte fra oversigten over lister.
 
 ## 0.12.0 - 2026-12-06
-
-Ingredienser i grupper og en oversigt over lister.
 
 ### Højdepunkter
 - **Oversigt over lister:** Se alle lister på én side, og hvor langt I er.
@@ -780,8 +758,6 @@ Ingredienser i grupper og en oversigt over lister.
 
 ## 0.11.0 - 2026-12-06
 
-Hurtigere at tilføje varer, og fisk på frost huskes.
-
 ### Højdepunkter
 - **Tilføj flere varer:** Tilføj flere varer i træk, med jeres sædvanlige mængder.
 - **Fisk på frost:** Få en påmindelse om at tø fisken op.
@@ -804,8 +780,6 @@ Hurtigere at tilføje varer, og fisk på frost huskes.
 - Forslag passer til det, du skriver, fx ikke yoghurt for "sødm".
 
 ## 0.10.0 - 2026-12-06
-
-Flere lister, der deles live med familien.
 
 ### Højdepunkter
 - **Flere lister:** Lav fx en liste til indkøb og en til byggemarkedet.
@@ -841,8 +815,6 @@ Flere lister, der deles live med familien.
 
 ## 0.9.0 - 2026-12-06
 
-Forberedelse står på dagens kort.
-
 ### Højdepunkter
 - **Forberedelse på kortet:** Et timeglas viser, når en ret skal forberedes.
 
@@ -873,8 +845,6 @@ Forberedelse står på dagens kort.
 
 ## 0.8.0 - 2026-12-06
 
-Roligere farver og hele ugen på én skærm på computer.
-
 ### Højdepunkter
 - **Mindre justeringer:** Roligere farver og rettelser på indkøbslisten.
 
@@ -893,8 +863,6 @@ Roligere farver og hele ugen på én skærm på computer.
 
 ## 0.7.0 - 2026-12-06
 
-Appen fortæller selv, når der er nyt.
-
 ### Højdepunkter
 - **Nyheder i appen:** Klokken fortæller, når der er en ny version.
 
@@ -902,8 +870,6 @@ Appen fortæller selv, når der er nyt.
 - **Nyheder**: klokken viser nye versioner, og alle versioner står i Indstillinger.
 
 ## 0.6.0 - 2026-12-06
-
-Vælg selv, hvilke opskriftssider I får forslag fra.
 
 ### Højdepunkter
 - **Vælg opskriftskilder:** Vælg, hvor tit hver opskriftsside kommer med i forslagene.
@@ -919,8 +885,6 @@ Vælg selv, hvilke opskriftssider I får forslag fra.
 - Opskrifterne er gået igennem for forkerte mængder, kopier og sider uden opskrift.
 
 ## 0.5.0 - 2026-12-06
-
-En klogere chat og indkøbsliste.
 
 ### Højdepunkter
 - **Fortryd i chatten:** Hver ændring fra chatten kan fortrydes for sig.
@@ -946,8 +910,6 @@ En klogere chat og indkøbsliste.
 
 ## 0.4.0 - 2026-12-05
 
-Stjerner, tilbehør og dage, der kan flyttes.
-
 ### Højdepunkter
 - **Stjerner til retterne:** Giv retterne 1-5 stjerner.
 - **Tilbehør til retten:** Tilføj eller fjern tilbehør på hver dag.
@@ -971,8 +933,6 @@ Stjerner, tilbehør og dage, der kan flyttes.
 
 ## 0.3.0 - 2026-12-05
 
-Kostdage, sæsonforslag og billeder af retterne.
-
 ### Højdepunkter
 - **Vegetar- og fiskedage:** Vælg dage i ugen med vegetar, vegansk eller fisk.
 - **Mad i sæson:** Få forslag til retter med det, der er i sæson.
@@ -992,8 +952,6 @@ Kostdage, sæsonforslag og billeder af retterne.
 
 ## 0.2.0 - 2026-12-05
 
-Søg i alle opskrifter, og planlæg ugen i en chat.
-
 ### Højdepunkter
 - **Søg i opskrifter:** Find retter med filtre under Opskrifter.
 - **Planlæg med Claude:** Planlæg ugen i en chat med Claude.
@@ -1007,8 +965,6 @@ Søg i alle opskrifter, og planlæg ugen i en chat.
 - Notifikationer under klokken.
 
 ## 0.1.0 - 2026-12-05
-
-Første version af appen.
 
 ### Højdepunkter
 - **Madplan og indkøbsliste:** Planlæg ugens aftensmad, og få en indkøbsliste til den.

@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { wipe } from './accounts'
+import { headlines, parseChangelog } from '../src/changelog'
 import { ROOT } from './env'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
@@ -10,8 +11,9 @@ import { goTab, settingsSection } from './recipeFlow'
 test.beforeAll(wipe)
 
 const CHANGELOG = readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8')
-const RELEASE = /^## (\d+\.\d+\.\d+) - (\d{4}-\d{2}-\d{2})\n\n(.+)$/m.exec(CHANGELOG)!
-const [, VERSION, , SUMMARY] = RELEASE
+const RELEASE = /^## (\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}$/m.exec(CHANGELOG)!
+const [LATEST] = parseChangelog(CHANGELOG)
+const VERSION = LATEST.version
 const UNRELEASED = CHANGELOG.slice(CHANGELOG.indexOf('## Næste version'), RELEASE.index).split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2))
 const plain = (s: string) => s.replace(/\*\*/g, '')
 
@@ -26,7 +28,7 @@ test('a new release shows under the bell, opens Nyheder and can be removed', asy
   await bell(page).click()
   const entry = notifs(page).locator('.notif.news')
   await expect(entry).toContainText(`Nyt i version ${VERSION}`)
-  await expect(entry).toContainText(plain(SUMMARY))
+  await expect(entry).toContainText(headlines(LATEST))
   await expect(entry).toHaveClass(/\bnew\b/)
   await shot('notifikationer med nyhed')
   await page.keyboard.press('Escape')
@@ -62,7 +64,7 @@ test('Nyheder lists the latest release, older ones folded, never the unreleased 
   const sheet = news(page)
   await expect(sheet.getByRole('heading', { name: 'Nyheder' })).toBeVisible()
   await expect(sheet.locator('.news-meta')).toHaveText(new RegExp(`^Version ${VERSION.replace(/\./g, '\\.')}, \\d+\\. \\w+ \\d{4}$`))
-  await expect(sheet.locator('.news-latest .news-summary')).toHaveText(plain(SUMMARY))
+  await expect(sheet.locator('.news-latest .news-highlights strong')).toHaveText(LATEST.highlights.map((h) => h.title))
   expect(await sheet.locator('.news-latest .news-highlights li').count()).toBeGreaterThan(0)
   await expect(sheet.locator('.news-latest .news-section').first()).toBeHidden()
   await shot('nyheder')

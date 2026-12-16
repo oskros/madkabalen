@@ -1,6 +1,6 @@
 import real from '../CHANGELOG.md?raw'
 import { describe, expect, it } from 'vitest'
-import { boldParts, changeCount, compareVersions, newsNotice, parseChangelog } from './changelog'
+import { boldParts, changeCount, compareVersions, headlines, newsNotice, parseChangelog } from './changelog'
 
 const MINOR = 'Mindre justeringer'
 
@@ -15,8 +15,6 @@ Intro.
 
 ## 0.7.0 - 2026-12-07
 
-Kort om versionen.
-
 ### Højdepunkter
 - **Nyheder i appen:** Klokken viser **nye** versioner.
 - Uden overskrift
@@ -30,7 +28,8 @@ Kort om versionen.
 
 ## 0.6.0 - 2026-12-06
 
-Første.
+### Højdepunkter
+- **Første version:** Madplan og indkøbsliste.
 `
 
 describe('changelog', () => {
@@ -38,7 +37,7 @@ describe('changelog', () => {
     const r = parseChangelog(md)
     expect(r.map((x) => x.version)).toEqual(['0.7.0', '0.6.0'])
     expect(r[0]).toEqual({
-      version: '0.7.0', date: '2026-12-07', summary: 'Kort om versionen.', highlights: [{ title: 'Nyheder i appen', text: 'Klokken viser **nye** versioner.' }, { title: '', text: 'Uden overskrift' }],
+      version: '0.7.0', date: '2026-12-07', highlights: [{ title: 'Nyheder i appen', text: 'Klokken viser **nye** versioner.' }, { title: '', text: 'Uden overskrift' }],
       sections: [{ title: 'Nyt', items: ['**Nyheder** i appen', 'Mere'] }, { title: 'Rettet', items: ['En fejl'] }],
     })
   })
@@ -46,7 +45,9 @@ describe('changelog', () => {
     const [latest, first] = parseChangelog(md)
     expect(latest.sections.map((s) => s.title)).toEqual(['Nyt', 'Rettet'])
     expect(changeCount(latest)).toBe(3)
-    expect(first).toMatchObject({ highlights: [], sections: [] })
+    expect(first).toMatchObject({ highlights: [{ title: 'Første version', text: 'Madplan og indkøbsliste.' }], sections: [] })
+    expect(headlines(latest)).toBe('Nyheder i appen')
+    expect(headlines({ ...latest, highlights: [{ title: 'A b', text: 'x' }, { title: 'C d', text: 'y' }] })).toBe('A b · C d')
     expect(changeCount(first)).toBe(0)
   })
   it('compares versions by number, not text', () => {
@@ -64,11 +65,10 @@ describe('changelog', () => {
   it('splits bold text', () => {
     expect(boldParts('**Nyheder** i appen')).toEqual([{ text: 'Nyheder', bold: true }, { text: ' i appen', bold: false }])
   })
-  it('every release in the real changelog has a summary and 1-3 highlights, each a short headline and a subtitle', () => {
+  it('every release in the real changelog has 1-3 highlights, each a short headline and a subtitle', () => {
     const r = parseChangelog(real)
     expect(r.length).toBeGreaterThan(0)
     for (const x of r) {
-      expect(x.summary, x.version).not.toBe('')
       expect(x.highlights.length, `${x.version} has 1-3 highlights`).toBeGreaterThanOrEqual(1)
       expect(x.highlights.length, `${x.version} has 1-3 highlights`).toBeLessThanOrEqual(3)
       for (const h of x.highlights) {
