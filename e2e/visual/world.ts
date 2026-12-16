@@ -24,8 +24,8 @@ export const SESSION = { access_token: ACCESS_TOKEN, token_type: 'bearer', expir
 
 type Row = Record<string, unknown>
 export type Rpc = Row | Row[] | string | number | boolean | null | ((args: Row, tables: Record<string, Row[]>) => unknown)
-/** `defaults` fills the columns the database would default on insert, per table. */
-export type World = { signedIn: boolean; session: typeof SESSION; tables: Record<string, Row[]>; rpc: Record<string, Rpc>; image: (path: string) => string; defaults?: Record<string, Row> }
+/** `defaults` fills the columns the database would default on insert, per table; `files` holds Storage objects by bucket and path. */
+export type World = { signedIn: boolean; session: typeof SESSION; tables: Record<string, Row[]>; rpc: Record<string, Rpc>; image: (path: string) => string; defaults?: Record<string, Row>; files?: Record<string, { body: string | Uint8Array; type: string }> }
 
 const HOUSEHOLD = {
   id: 'h-visual', name: 'Familien Visuel', servings: 4, adults: 2, child_ages: [6, 9], avoid_groups: [], avoid: ['koriander'], allergies: [],

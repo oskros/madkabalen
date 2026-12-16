@@ -27,7 +27,7 @@ function csp(env: Record<string, string>): Plugin {
         `manifest-src ${app}manifest.webmanifest`,
         `worker-src ${app}sw.js`,
         `frame-src ${app}madmatik.html`,
-        `connect-src ${['rest', 'auth', 'functions'].map((p) => `${api}/${p}/v1/`).join(' ')} ${api.replace(/^http/, 'ws')}/realtime/v1/`,
+        `connect-src ${['rest', 'auth', 'functions', 'storage'].map((p) => `${api}/${p}/v1/`).join(' ')} ${api.replace(/^http/, 'ws')}/realtime/v1/`,
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'none'",

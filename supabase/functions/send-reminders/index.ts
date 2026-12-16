@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
+import { clearPhotoTrash, PHOTO_BUCKET } from './photoTrash.ts'
 import { run, type Db } from './send.ts'
 
 function env(name: string): string {
@@ -26,8 +27,15 @@ Deno.serve(async (req) => {
         return data
       },
     }
-    const result = await run(db, { publicKey: env('VAPID_PUBLIC_KEY'), privateKey: env('VAPID_PRIVATE_KEY'), subject: env('VAPID_SUBJECT') })
-    return Response.json(result)
+    const removePhotos = async (paths: string[]) => {
+      const { error } = await client.storage.from(PHOTO_BUCKET).remove(paths)
+      if (error) throw new Error(error.message)
+    }
+    const [result, photos] = await Promise.all([
+      run(db, { publicKey: env('VAPID_PUBLIC_KEY'), privateKey: env('VAPID_PRIVATE_KEY'), subject: env('VAPID_SUBJECT') }),
+      clearPhotoTrash(db, removePhotos),
+    ])
+    return Response.json({ ...result, ...photos })
   } catch (e) {
     console.error('send-reminders failed', e)
     return Response.json({ error: 'failed' }, { status: 500 })

@@ -35,3 +35,9 @@ declare module 'node:child_process' {
 declare module 'node:zlib' {
   export function gzipSync(data: string): Uint8Array
 }
+
+type NodeBuffer = Uint8Array & { toString(encoding?: 'latin1' | 'utf8' | 'base64'): string }
+declare const Buffer: {
+  from(data: Uint8Array | string, encoding?: 'latin1' | 'utf8' | 'base64'): NodeBuffer
+  alloc(size: number): NodeBuffer
+}

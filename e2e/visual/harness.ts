@@ -312,11 +312,11 @@ export async function boot(page: Page, screen: Pick<Screen, 'world' | 'tweak' | 
       if (!localStorage.getItem(key)) localStorage.setItem(key, session)
     }, [STORAGE_KEY, JSON.stringify(SESSION)] as const)
   }
-  const { unknown, tables } = await mockBackend(page, world)
+  const { unknown, tables, files } = await mockBackend(page, world)
 
   await page.goto(`./${screen.hash}`)
   if (world.signedIn && screen.world !== 'setup') await expect(page.locator('nav.tabs')).toBeVisible()
   const pending = () => inFlight
   await settle(page, pending)
-  return { ctx: { page, wide } satisfies Ctx, unknown, errors, tables, settled: () => settle(page, pending) }
+  return { ctx: { page, wide } satisfies Ctx, unknown, errors, tables, files, settled: () => settle(page, pending) }
 }

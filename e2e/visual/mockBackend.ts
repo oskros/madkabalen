@@ -69,9 +69,26 @@ function slice<T>(rows: T[], params: URLSearchParams): T[] {
   return rows.slice(offset, limit === null ? undefined : offset + Number(limit))
 }
 
+export type StoredFile = { body: Uint8Array; type: string }
+
+/** The file part of a storage-js upload, which sends a Blob as multipart form data. */
+function uploadedFile(body: Uint8Array, contentType: string): StoredFile {
+  const boundary = /boundary=([^;]+)/.exec(contentType)?.[1]
+  if (!boundary) return { body, type: contentType }
+  for (const part of Buffer.from(body).toString('latin1').split(`--${boundary}`)) {
+    const head = part.indexOf('\r\n\r\n')
+    if (head < 0 || !/filename=/.test(part.slice(0, head))) continue
+    const type = /content-type:\s*([^\r\n]+)/i.exec(part.slice(0, head))?.[1] ?? 'application/octet-stream'
+    return { body: Buffer.from(part.slice(head + 4, part.length - 2), 'latin1'), type }
+  }
+  return { body, type: contentType }
+}
+
 /** Answers every Supabase call of the app from `world`, so the app runs with no network and no live database. */
-export async function mockBackend(page: Page, world: World): Promise<{ unknown: Set<string>; tables: Record<string, Row[]> }> {
+export async function mockBackend(page: Page, world: World): Promise<{ unknown: Set<string>; tables: Record<string, Row[]>; files: Map<string, StoredFile> }> {
   const unknown = new Set<string>()
+  const files = new Map<string, StoredFile>(Object.entries(world.files ?? {}).map(([k, v]) => [k, { body: Buffer.from(v.body), type: v.type }]))
+  let signed = 0
   const tables = structuredClone(world.tables)
   let ids = 0
 
@@ -135,6 +152,29 @@ export async function mockBackend(page: Page, world: World): Promise<{ unknown: 
     return answer([])
   }
 
+  const storage = async (route: Route, path: string) => {
+    const req = route.request()
+    const method = req.method()
+    const sign = /^object\/sign\/(.+)$/.exec(path)
+    if (sign && method === 'POST') return json(route, { signedURL: `/object/sign/${encodeURI(sign[1])}?token=t${++signed}` })
+    if (sign && method === 'GET') {
+      const file = files.get(sign[1])
+      if (!file) return json(route, { error: 'not_found' }, 400)
+      return route.fulfill({ status: 200, contentType: file.type, headers: { 'access-control-allow-origin': '*' }, body: Buffer.from(file.body) as never })
+    }
+    const object = /^object\/(.+)$/.exec(path)
+    if (object && method === 'POST') {
+      files.set(object[1], uploadedFile(new Uint8Array(req.postDataBuffer() ?? []), req.headers()['content-type'] ?? ''))
+      return json(route, { Id: `obj-${files.size}`, Key: object[1] })
+    }
+    if (object && method === 'DELETE') {
+      const gone = ((req.postDataJSON() as { prefixes: string[] }).prefixes ?? []).filter((p) => files.delete(`${object[1]}/${p}`))
+      return json(route, gone.map((name) => ({ name })))
+    }
+    unknown.add(`${method} storage ${path}`)
+    return json(route, {}, 404)
+  }
+
   await page.route(`${MOCK_URL}/**`, async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
@@ -144,6 +184,7 @@ export async function mockBackend(page: Page, world: World): Promise<{ unknown: 
     if (path === '/auth/v1/token') return json(route, world.session)
     if (path === '/auth/v1/logout') return route.fulfill({ status: 204 })
     if (path === '/functions/v1/chat/transcribe') return json(route, {})
+    if (path.startsWith('/storage/v1/')) return storage(route, decodeURIComponent(path.slice('/storage/v1/'.length)))
     unknown.add(`${route.request().method()} ${path}`)
     return json(route, {}, 404)
   })
@@ -162,5 +203,5 @@ export async function mockBackend(page: Page, world: World): Promise<{ unknown: 
 
   await page.route(/^https:\/\/img\.visual\.test\//, (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: world.image(new URL(route.request().url()).pathname) }))
 
-  return { unknown, tables }
+  return { unknown, tables, files }
 }

@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Træk ned på Opskrifter for at hente nye forslag.
+- Giv jeres egne opskrifter et billede, kun til familien.
 
 ### Ændret
 - Indkøbslisten lægger stk, gram og skeer sammen til én mængde, fx 900 g gulerødder.
