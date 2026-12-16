@@ -102,37 +102,31 @@ test('I sæson sheet: every item is a chip by kind, and a chip shows its recipes
   await shot(`sæson-valgt ${name}`)
 })
 
-test('Jeres favoritter: only with three or more mains rated 4 or more', async ({ page, openApp, shot }) => {
+test('Favoritter on Forslag lists every hearted recipe, the newest first, above the shelves', async ({ page, openApp, shot }) => {
+  const at = (h: number) => new Date(Date.UTC(2026, 11, 1, h)).toISOString()
+  let hearts: { recipe_id: string; created_at: string; recipes: { meal_type: string } }[] = []
+  await page.route('**/rest/v1/household_favourites?*', (route) => (route.request().method() === 'GET' ? route.fulfill({ json: hearts }) : route.continue()))
   await openApp()
   await goTab(page, 'Opskrifter')
   await recipesTab(page, 'Forslag')
+  const fav = shelf(page, 'Favoritter')
+  await expect(fav.getByText('Ingen favoritter endnu')).toBeVisible({ timeout: 20_000 })
   await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
   await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
 
-  const at = (h: number) => new Date(Date.UTC(2026, 11, 1, h)).toISOString()
-  const rows = [
-    { recipe_id: 'oksegryde-med-polenta', meal_type: 'main', rating: 5, updated_at: at(10) },
-    { recipe_id: 'tandoorikylling-med-mangosalsa-og-ris', meal_type: 'main', rating: 4, updated_at: at(12) },
-    { recipe_id: 'lammespyd-med-grillet-gr-nt', meal_type: 'main', rating: 5, updated_at: at(11) },
-    { recipe_id: 'madpandekager-med-linser', meal_type: 'main', rating: 3, updated_at: at(13) },
-    { recipe_id: 'hvid-pizza-med-ricotta-spinat-og-solt-rrede-tomater', meal_type: 'side', rating: 5, updated_at: at(14) },
+  hearts = [
+    { recipe_id: 'oksegryde-med-polenta', created_at: at(10), recipes: { meal_type: 'main' } },
+    { recipe_id: 'tandoorikylling-med-mangosalsa-og-ris', created_at: at(12), recipes: { meal_type: 'main' } },
+    { recipe_id: 'hvid-pizza-med-ricotta-spinat-og-solt-rrede-tomater', created_at: at(14), recipes: { meal_type: 'side' } },
   ]
-  await page.route('**/rest/v1/rpc/household_recipe_ratings*', (route) => route.fulfill({ json: rows }))
   await openApp()
   await goTab(page, 'Opskrifter')
   await recipesTab(page, 'Forslag')
-  const fav = shelf(page, 'Jeres favoritter')
-  await expect(fav).toBeVisible({ timeout: 20_000 })
+  await expect(fav.locator('.recipe-card')).toHaveCount(hearts.length, { timeout: 20_000 })
   await shot('favoritter')
   const shown = await cards(fav)
-  observe('favourites shelf (mocked ratings)', [{ ratings: rows }, ...shown])
-  expect(shown.map((c) => c.name)).toEqual(['Lammespyd med grillet grønt', 'Oksegryde med polenta', 'Tandoorikylling med mangosalsa og ris'])
-
-  await page.route('**/rest/v1/rpc/household_recipe_ratings*', (route) => route.fulfill({ json: rows.slice(1) }))
-  await openApp()
-  await goTab(page, 'Opskrifter')
-  await recipesTab(page, 'Forslag')
-  await expect(shelf(page, 'Hurtigt i aften')).toBeVisible({ timeout: 20_000 })
+  observe('favourites section (mocked hearts)', [{ hearts }, ...shown])
+  expect(shown.map((c) => c.name)).toEqual([expect.stringMatching(/^Hvid pizza/), 'Tandoorikylling med mangosalsa og ris', 'Oksegryde med polenta'])
   await expect(shelf(page, 'Jeres favoritter')).toHaveCount(0)
 })
 
