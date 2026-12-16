@@ -5,7 +5,7 @@ import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
 import { categoryOf, proteinsOf } from './category'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { Clock, External, Heart, Phone, Plate, Search, Shuffle, Sprout } from './icons'
+import { Bulb, Clock, External, Heart, Phone, Plate, Search, Shuffle, Sprout } from './icons'
 import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
@@ -281,11 +281,13 @@ export function RecipeSheet(props: {
                       <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
                     </label>
                   )}
-                  {stepSections((detail.instructions ?? []).map(fixSpelling), detail.step_groups).map((section) => (
-                    <Fragment key={section.start}>
+                  {stepSections((detail.instructions ?? []).map(fixSpelling), detail.step_groups, detail.step_kinds).map((section, s) => (
+                    <Fragment key={s}>
                       {section.heading && <h4 className="step-group">{sentenceCase(section.heading)}</h4>}
-                      <ol className="steps" start={section.start + 1}>
-                        {section.steps.map((step, i) => <li key={i}><span className="step-num">{section.start + i + 1}</span><p>{step}</p></li>)}
+                      <ol className="steps">
+                        {section.items.map((step, i) => step.num === null
+                          ? <li key={i} className="step-tip"><span className="step-tip-mark" role="img" aria-label="Tip"><Bulb /></span><p>{step.text}</p></li>
+                          : <li key={i} value={step.num}><span className="step-num">{step.num}</span><p>{step.text}</p></li>)}
                       </ol>
                     </Fragment>
                   ))}

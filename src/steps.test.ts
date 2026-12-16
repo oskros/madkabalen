@@ -16,7 +16,7 @@ describe('splitSteps', () => {
 
   it('does not split after abbreviations followed by lowercase or numbers', () => {
     const step = 'Bag i ca. 20 min. ved 200 grader, evt. lidt længere. ' + 'Tilsæt fløde og lad det simre i ca. 5 min. til saucen tykner og får en god, cremet konsistens der hænger ved skeen.'
-    const out = texts(splitSteps([step], null, 120))
+    const out = texts(splitSteps([step], null, null, 120))
     expect(out).toEqual(['Bag i ca. 20 min. ved 200 grader, evt. lidt længere.', 'Tilsæt fløde og lad det simre i ca. 5 min. til saucen tykner og får en god, cremet konsistens der hænger ved skeen.'])
   })
 
@@ -26,7 +26,7 @@ describe('splitSteps', () => {
 
   it('gives every chunk of a long step the step’s section', () => {
     const out = splitSteps(['Skyl agurken.', porrer], ['Råsyltet agurk', 'Porrer'])
-    expect(out[0]).toEqual({ text: 'Skyl agurken.', group: 'Råsyltet agurk' })
+    expect(out[0]).toEqual({ text: 'Skyl agurken.', group: 'Råsyltet agurk', tip: false })
     expect(out.length).toBeGreaterThan(3)
     expect(out.slice(1).every((s) => s.group === 'Porrer')).toBe(true)
   })
@@ -53,14 +53,38 @@ describe('stepSections', () => {
     const steps = ['Skyl agurken.', 'Krydr.', 'Blend ærter.', 'Form kødet.', 'Skær gedeost.']
     const groups = ['Råsyltet agurk', 'Råsyltet agurk', 'Ærtepesto', 'Burger med gedeost', 'Burger med gedeost']
     expect(stepSections(steps, groups)).toEqual([
-      { heading: 'Råsyltet agurk', start: 0, steps: ['Skyl agurken.', 'Krydr.'] },
-      { heading: 'Ærtepesto', start: 2, steps: ['Blend ærter.'] },
-      { heading: 'Burger med gedeost', start: 3, steps: ['Form kødet.', 'Skær gedeost.'] },
+      { heading: 'Råsyltet agurk', items: [{ text: 'Skyl agurken.', num: 1 }, { text: 'Krydr.', num: 2 }] },
+      { heading: 'Ærtepesto', items: [{ text: 'Blend ærter.', num: 3 }] },
+      { heading: 'Burger med gedeost', items: [{ text: 'Form kødet.', num: 4 }, { text: 'Skær gedeost.', num: 5 }] },
     ])
   })
 
   it('is one section without a heading when the recipe has no sections', () => {
-    expect(stepSections(['A.', 'B.'], null)).toEqual([{ heading: null, start: 0, steps: ['A.', 'B.'] }])
+    expect(stepSections(['A.', 'B.'], null)).toEqual([{ heading: null, items: [{ text: 'A.', num: 1 }, { text: 'B.', num: 2 }] }])
     expect(stepSections([], null)).toEqual([])
+  })
+
+  it('keeps a tip in its place, unnumbered, and numbers the steps around it', () => {
+    const steps = ['Tip: Læg ikke for mange spyd af gangen i gryden.', 'Skær kylling.', 'Varm olien.', 'OBS: Olien skal være varm.', 'Steg.']
+    expect(stepSections(steps, null, ['tip', null, null, 'tip', null])[0].items).toEqual([
+      { text: 'Tip: Læg ikke for mange spyd af gangen i gryden.', num: null },
+      { text: 'Skær kylling.', num: 1 },
+      { text: 'Varm olien.', num: 2 },
+      { text: 'OBS: Olien skal være varm.', num: null },
+      { text: 'Steg.', num: 3 },
+    ])
+  })
+
+  it('joins a bare tip label to its tip and never splits a long tip', () => {
+    const items = stepSections(['TIP:', 'Pancettaen kan erstattes med bacon.', 'Steg.', `Fif: ${porrer}`], null, ['tip_label', 'tip', null, 'tip'])[0].items
+    expect(items).toEqual([
+      { text: 'TIP: Pancettaen kan erstattes med bacon.', num: null },
+      { text: 'Steg.', num: 1 },
+      { text: `Fif: ${porrer}`, num: null },
+    ])
+  })
+
+  it('ignores kinds that do not line up with the steps', () => {
+    expect(stepSections(['Tip: A.', 'B.'], null, ['tip'])[0].items.map((s) => s.num)).toEqual([1, 2])
   })
 })

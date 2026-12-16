@@ -132,6 +132,12 @@ describe('recipeText', () => {
     const single = recipeText({ ...base, instructions: ['A.', 'B.'], step_groups: ['Burger', 'Burger'] })
     expect(single.split('Fremgangsmåde:\n')[1]).toBe('1. A.\n2. B.')
   })
+
+  it('marks tips as tips and numbers only the steps', () => {
+    const base = { id: 'k', name: 'Kylling på spyd', servings: null, prep_minutes: null, cook_minutes: null, passive_minutes: null, ingredients: [] }
+    const text = recipeText({ ...base, instructions: ['Tip: Læg få spyd i ad gangen.', 'Skær kyllingen.', 'TIP:', 'Brug bacon.', 'Steg.'], step_kinds: ['tip', null, 'tip_label', 'tip', null] })
+    expect(text.split('Fremgangsmåde:\n')[1]).toBe('Tip, ikke et trin: Tip: Læg få spyd i ad gangen.\n1. Skær kyllingen.\nTip, ikke et trin: TIP: Brug bacon.\n2. Steg.')
+  })
 })
 
 describe('history across tabs', () => {
