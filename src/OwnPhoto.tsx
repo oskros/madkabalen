@@ -3,7 +3,8 @@ import './ownPhoto.css'
 import * as api from './api'
 import type { OwnPhoto } from './api'
 import { OFFLINE_MESSAGE, TIMEOUT_MESSAGE, userMessage } from './errors'
-import { Camera, Check, Loader } from './icons'
+import { Camera, Check, Loader, Picture } from './icons'
+import { useTouch } from './media'
 import { PhotoError, shrinkPhoto } from './photo'
 import { ConfirmSheet } from './Sheet'
 
@@ -50,6 +51,7 @@ export function PhotoField({ recipeId, ensureId, preview = true, offers, picked 
   const [error, setError] = useState<string | null>(null)
   const [chosen, setChosen] = useState<number | null>(picked)
   const input = useRef<HTMLInputElement>(null)
+  const touch = useTouch()
   const has = Boolean(photo?.updated_at)
 
   useEffect(() => {
@@ -111,7 +113,7 @@ export function PhotoField({ recipeId, ensureId, preview = true, offers, picked 
       {preview && url && has && <img className="own-photo-img" src={url} alt="" />}
       <div className="own-photo-actions" aria-live="polite">
         <button type="button" className="btn small" aria-busy={busy === 'save' || undefined} onClick={() => !busy && input.current?.click()}>
-          {busy === 'save' ? <Loader /> : <Camera />}{busy === 'save' ? 'Gemmer…' : has ? 'Skift billede' : 'Tilføj billede'}
+          {busy === 'save' ? <Loader /> : touch ? <Camera /> : <Picture />}{busy === 'save' ? 'Gemmer…' : has ? 'Skift billede' : 'Tilføj billede'}
         </button>
         {has && (
           <button type="button" className="link-btn small danger" aria-busy={busy === 'remove' || undefined} onClick={() => !busy && setAsking(true)}>

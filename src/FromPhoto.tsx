@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type DragEvent } from 'react'
 import './fromPhoto.css'
 import * as api from './api'
 import type { OwnRecipe } from './api'
 import { clampBox, fromReading, lookups } from './fromPhoto'
 import { keepImport } from './importStash'
-import { Camera, Loader } from './icons'
+import { Camera, Loader, Picture } from './icons'
+import { useTouch } from './media'
 import { ownMessage } from './ownRecipe'
 import { cropShot, blobUrl, PhotoError, shrinkForReading, shrinkPhoto, type PageShot } from './photo'
 import { Sheet } from './Sheet'
@@ -37,8 +38,27 @@ function Slot({ label, optional = false, shot, busy, onPick, onRemove }: {
   label: string; optional?: boolean; shot: PageShot | null; busy: boolean; onPick: (f: File) => void; onRemove?: () => void
 }) {
   const input = useRef<HTMLInputElement>(null)
+  const touch = useTouch()
+  const [over, setOver] = useState(false)
+  const holdsFile = (e: DragEvent) => Array.from(e.dataTransfer.types).includes('Files')
   return (
-    <div className="field photo-slot">
+    <div className={over ? 'field photo-slot dropping' : 'field photo-slot'}
+      onDragOver={(e) => {
+        if (!holdsFile(e)) return
+        e.preventDefault()
+        e.dataTransfer.dropEffect = 'copy'
+        setOver(true)
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false)
+      }}
+      onDrop={(e) => {
+        if (!holdsFile(e)) return
+        e.preventDefault()
+        setOver(false)
+        const f = e.dataTransfer.files[0]
+        if (f && !busy) onPick(f)
+      }}>
       <span className="field-label">{label}{optional && <span className="photo-slot-tag">Valgfri</span>}</span>
       {shot ? (
         <div className="photo-slot-shot">
@@ -50,7 +70,7 @@ function Slot({ label, optional = false, shot, busy, onPick, onRemove }: {
         </div>
       ) : (
         <button type="button" className="photo-slot-empty" aria-busy={busy || undefined} onClick={() => !busy && input.current?.click()}>
-          {busy ? <Loader /> : <Camera />}<span>Tag billede</span>
+          {busy ? <Loader /> : touch ? <Camera /> : <Picture />}<span>{over ? 'Slip billedet' : touch ? 'Tag billede' : 'Vælg billede'}</span>
         </button>
       )}
       <input ref={input} type="file" accept="image/*" hidden aria-label={label} onChange={(e) => {
@@ -119,7 +139,7 @@ export function FromPhoto({ onClose, onRead }: { onClose: () => void; onRead: (r
           </button>
         </div>
       </div>}>
-      <div className="from-photo-slots">
+      <div className="from-photo-slots" onDragOver={(e) => e.preventDefault()} onDrop={(e) => e.preventDefault()}>
         <Slot label="Opskriften" shot={page} busy={busy === 'page'} onPick={(f) => take('page', f)} />
         <Slot label="Billede af retten" optional shot={dish} busy={busy === 'dish'} onPick={(f) => take('dish', f)} onRemove={() => setDish(null)} />
       </div>
