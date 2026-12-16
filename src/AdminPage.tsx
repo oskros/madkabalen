@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import * as api from './api'
-import type { AllowedEmail, ChangeRequest, FamilyStats, IngredientRequest, ReviewQueueRow, UserStats } from './api'
+import type { AllowedEmail, ChangeRequest, FamilyStats, IngredientRequest, ReviewQueueRow, TaggingRun, UserStats } from './api'
 import { ChangeRequests, IngredientRequests, ReviewQueue } from './AdminRecipes'
 import { PageHeader } from './PageHeader'
 import { ConfirmSheet } from './Sheet'
@@ -10,16 +10,16 @@ import { leaveAdmin } from './route'
 import { compactDate, emailProblem, FAMILY_COLUMNS, localPart, NEVER, normalizeEmail, USER_COLUMNS, type Column } from './admin'
 import './admin.css'
 
-type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[]; requests?: IngredientRequest[]; changes?: ChangeRequest[]; queue?: ReviewQueueRow[] }
+type Data = { emails: AllowedEmail[]; users: UserStats[]; families: FamilyStats[]; requests?: IngredientRequest[]; changes?: ChangeRequest[]; queue?: ReviewQueueRow[]; runs?: TaggingRun[] }
 
 export function AdminPage() {
   const [admin, setAdmin] = useState<boolean | null>(null)
   const [data, setData] = useState<Data | null>(null)
   const [failed, setFailed] = useState(false)
   const load = () =>
-    Promise.all([api.allowlist(), api.userStats(), api.familyStats(), api.ingredientRequests(), api.changeRequests(), api.reviewQueue()])
-      .then(([emails, users, families, requests, changes, queue]) => {
-        setData({ emails, users, families, requests, changes, queue })
+    Promise.all([api.allowlist(), api.userStats(), api.familyStats(), api.ingredientRequests(), api.changeRequests(), api.reviewQueue(), api.taggingRuns().catch(() => [])])
+      .then(([emails, users, families, requests, changes, queue, runs]) => {
+        setData({ emails, users, families, requests, changes, queue, runs })
         setFailed(false)
       })
       .catch(() => setFailed(true))
@@ -51,7 +51,7 @@ export function AdminView({ data, onChanged }: { data: Data; onChanged: () => vo
       </section>
       {data.requests && <IngredientRequests rows={data.requests} onChanged={onChanged} />}
       {data.changes && <ChangeRequests rows={data.changes} onChanged={onChanged} />}
-      {data.queue && <ReviewQueue rows={data.queue} onChanged={onChanged} />}
+      {data.queue && <ReviewQueue rows={data.queue} runs={data.runs} onChanged={onChanged} />}
       <section className="settings-section" aria-labelledby="admin-users">
         <SectionHead id="admin-users" title="Brugere" count={data.users.length} />
         <StatSheet labelledBy="admin-users" head="Bruger" rows={data.users} rowKey={(u) => u.email} rowHead={(u) => localPart(u.email)} rowTitle={(u) => u.email} columns={USER_COLUMNS} />

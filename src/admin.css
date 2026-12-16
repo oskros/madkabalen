@@ -51,3 +51,9 @@
   .admin-sheet:not(.admin-allowlist) tr > :last-child { padding-right: 8px; }
   .admin-sheet .admin-wide { display: none; }
 }
+.admin-open {
+  display: block; width: 100%; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: var(--link); text-align: left; cursor: pointer;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px;
+}
+.admin-tag { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-tag .btn { flex: none; }

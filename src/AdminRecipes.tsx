@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react'
 import * as api from './api'
-import type { ChangeRequest, IngredientRequest, ReviewQueueRow } from './api'
+import type { ChangeRequest, IngredientRequest, ReviewQueueRow, ReviewRecipe, TaggingRun, TagQuote } from './api'
 import { ConfirmSheet } from './Sheet'
+import { RecipeSheet } from './RecipeSheet'
+import { outcomeText, reviewAsDetail, reviewAsRecipe, runText, tagPriceText } from './adminTagging'
 import { Check, Close } from './icons'
 import { IngredientSearch } from './IngredientSearch'
 import { userMessage } from './errors'
@@ -154,9 +156,58 @@ export function ChangeRequests({ rows, onChanged }: { rows: ChangeRequest[]; onC
   )
 }
 
-export function ReviewQueue({ rows, onChanged }: { rows: ReviewQueueRow[]; onChanged: () => void }) {
+const READ_SERVINGS = 4
+
+function TagPicked({ ids, runs, onChanged }: { ids: string[]; runs: TaggingRun[]; onChanged: () => void }) {
+  const [busy, setBusy] = useState<'quote' | 'run' | null>(null)
+  const [quote, setQuote] = useState<TagQuote | null>(null)
+  const [msg, setMsg] = useState<string | null>(null)
+  const ask = async () => {
+    setBusy('quote')
+    setMsg(null)
+    try {
+      setQuote(await api.tagQuote(ids))
+    } catch (e) {
+      setMsg(userMessage(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+  const run = async () => {
+    setQuote(null)
+    setBusy('run')
+    try {
+      setMsg(outcomeText((await api.tagRun(ids)).outcomes))
+      onChanged()
+    } catch (e) {
+      setMsg(userMessage(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+  return (
+    <>
+      {ids.length > 0 && (
+        <div className="admin-tag">
+          <p className="group-note" role="status">{busy === 'run' ? `Tagger ${ids.length}…` : `${ids.length} valgt.`}</p>
+          <button type="button" className="btn small" disabled={busy !== null} onClick={ask}>Tag valgte</button>
+        </div>
+      )}
+      {msg && <p className="group-note" role="alert">{msg}</p>}
+      {runs[0] && <p className="group-note">{runText(runs[0])}</p>}
+      {quote && (
+        <ConfirmSheet title="Tag valgte?" action="Tag" safe onClose={() => setQuote(null)} onConfirm={run}>
+          <p className="confirm-text">{tagPriceText(quote.recipes, quote.usd)}</p>
+        </ConfirmSheet>
+      )}
+    </>
+  )
+}
+
+export function ReviewQueue({ rows, runs = [], onChanged }: { rows: ReviewQueueRow[]; runs?: TaggingRun[]; onChanged: () => void }) {
   const [declining, setDeclining] = useState<ReviewQueueRow | null>(null)
   const [reason, setReason] = useState('')
+  const [reading, setReading] = useState<ReviewRecipe | null>(null)
   const [msg, act] = useAct(onChanged)
   const [shown, setShown] = useState<Record<string, boolean>>({})
   useEffect(() => setShown({}), [rows])
@@ -168,7 +219,9 @@ export function ReviewQueue({ rows, onChanged }: { rows: ReviewQueueRow[]; onCha
       throw e
     }))
   }
-  const picked = rows.filter(isPicked).length
+  const pickedIds = rows.filter(isPicked).map((r) => r.recipe_id)
+  const picked = pickedIds.length
+  const read = (id: string) => act(() => api.reviewRecipe(id).then(setReading))
   const all = rows.length > 0 && picked === rows.length
   const close = () => {
     setDeclining(null)
@@ -200,7 +253,9 @@ export function ReviewQueue({ rows, onChanged }: { rows: ReviewQueueRow[]; onCha
                     <input type="checkbox" aria-label={`Vælg ${r.recipe}`} checked={isPicked(r)} onChange={() => pick([r.recipe_id], !isPicked(r))} />
                   </td>
                   <th scope="row" className="admin-name" title={r.replaces ? `Erstatter ${r.replaces}` : r.recipe}>
-                    {r.recipe}{r.replaces && <span className="admin-quiet"> · ny udgave</span>}
+                    <button type="button" className="admin-open" onClick={() => read(r.recipe_id)}>
+                      {r.recipe}{r.replaces && <span className="admin-quiet"> · ny udgave</span>}
+                    </button>
                   </th>
                   <td>{r.family}</td>
                   <td className="num">{r.lines}</td>
@@ -214,8 +269,12 @@ export function ReviewQueue({ rows, onChanged }: { rows: ReviewQueueRow[]; onCha
           </table>
         </div>
       )}
-      {picked > 0 && <p className="group-note">{picked} valgt. Mærkes fra din computer.</p>}
+      <TagPicked ids={pickedIds} runs={runs} onChanged={onChanged} />
       <Note msg={msg} />
+      {reading && (
+        <RecipeSheet recipe={reviewAsRecipe(reading)} household={{ servings: Number.parseInt(reading.servings ?? '', 10) || READ_SERVINGS }} readOnly
+          load={async () => reviewAsDetail(reading)} onClose={() => setReading(null)} />
+      )}
       {declining && (
         <ConfirmSheet title={`Afvis ${declining.recipe}?`} action="Afvis" form="decline-form" disabled={!reason.trim()} onClose={close}>
           <form id="decline-form" onSubmit={(e) => {
