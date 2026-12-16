@@ -21,6 +21,7 @@ import type { Recipe } from './types'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { ingredientName, useIngredientNames } from './ingredientNames'
 import { useOwnPhotoUrl } from './OwnPhoto'
+import { capitalise } from './text'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -161,6 +162,23 @@ export function RecipeSheet(props: {
       live = false
     }
   }, [recipe.id])
+  const [swaps, setSwaps] = useState<Map<number, api.LineSubstitute[]>>(() => new Map())
+  const [swapOpen, setSwapOpen] = useState<number | null>(null)
+  useEffect(() => {
+    setSwaps(new Map())
+    setSwapOpen(null)
+    if (readOnly) return
+    let live = true
+    api.recipeSubstitutes(recipe.id).then((rows) => {
+      if (!live) return
+      const byLine = new Map<number, api.LineSubstitute[]>()
+      for (const r of rows) byLine.set(r.idx, [...(byLine.get(r.idx) ?? []), r])
+      setSwaps(byLine)
+    }, () => {})
+    return () => {
+      live = false
+    }
+  }, [recipe.id, readOnly])
   useEffect(() => {
     if (readOnly) return
     setOpenRecipe({ id: recipe.id, name: recipe.name })
@@ -172,7 +190,7 @@ export function RecipeSheet(props: {
   const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i) => ({ raw: fixSpelling(i.item), group: i.group })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(i.item), group: i.group, idx })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
   const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
@@ -237,12 +255,15 @@ export function RecipeSheet(props: {
                         const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
                         if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
                         const { amount, item } = splitAmount(l.raw)
+                        const subs = swaps.get(l.idx)
+                        const swap = subs && <SwapLink subs={subs} open={swapOpen === n} onToggle={() => setSwapOpen(swapOpen === n ? null : n)} />
                         return (
                           <Fragment key={n}>
                             {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
                             {hasAmounts
-                              ? <tr><td className="amt">{amount}</td><td className="item">{item}</td></tr>
-                              : <tr><td className="item">{l.raw.trim()}</td></tr>}
+                              ? <tr><td className="amt">{amount}</td><td className="item">{item}{swap}</td></tr>
+                              : <tr><td className="item">{l.raw.trim()}{swap}</td></tr>}
+                            {subs && swapOpen === n && <SwapNotes subs={subs} cols={hasAmounts ? 2 : 1} />}
                           </Fragment>
                         )
                       })}
@@ -277,5 +298,24 @@ export function RecipeSheet(props: {
         </div>
       </div>
     </Sheet>
+  )
+}
+
+const swapNames = (subs: api.LineSubstitute[]) => subs.map((s) => ingredientName(s.name)).join(', ')
+
+/** "eller pecorino" after an ingredient line; with a note, it opens the note under the line. */
+function SwapLink({ subs, open, onToggle }: { subs: api.LineSubstitute[]; open: boolean; onToggle: () => void }) {
+  const text = `eller ${swapNames(subs)}`
+  if (!subs.some((s) => s.note)) return <span className="ing-swap">{text}</span>
+  return <button type="button" className="ing-swap" aria-expanded={open} onClick={onToggle}>{text}</button>
+}
+
+function SwapNotes({ subs, cols }: { subs: api.LineSubstitute[]; cols: number }) {
+  const noted = subs.filter((s) => s.note)
+  return (
+    <tr className="ing-swap-note">
+      {cols === 2 && <td />}
+      <td>{noted.map((s) => <p key={s.substitute}>{noted.length > 1 || subs.length > 1 ? <><strong>{capitalise(ingredientName(s.name))}:</strong> {s.note}</> : s.note}</p>)}</td>
+    </tr>
   )
 }

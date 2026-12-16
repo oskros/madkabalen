@@ -379,6 +379,7 @@ export function toolStatus(name: string, input: unknown): string {
   if (name === 'show_recipes') return 'Finder opskrifterne frem…'
   if (name === 'recipe_details') return 'Læser opskriften…'
   if (name === 'read_list') return 'Læser listen…'
+  if (name === 'substitutes') return 'Finder erstatninger…'
   if (name === 'add_list_items') return 'Tilføjer til listen…'
   if (name === 'remove_list_items') return 'Fjerner fra listen…'
   if (name === 'check_list_items') return i.checked === false ? 'Fjerner kryds…' : 'Krydser af…'
