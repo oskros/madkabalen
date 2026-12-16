@@ -33,6 +33,12 @@ export async function goTab(page: Page, name: Tab) {
   await expect(tabs(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
 }
 
+export async function recipesTab(page: Page, name: 'Alle' | 'Forslag' | 'Egne') {
+  const tab = page.getByRole('tab', { name, exact: true })
+  await tab.click()
+  await expect(tab).toHaveAttribute('aria-selected', 'true')
+}
+
 export type SettingsSection = 'Familie' | 'Madplan' | 'Påmindelser' | 'Appen'
 
 /** Phones list the settings sections and open one at a time; desktop shows them all on one page. */
