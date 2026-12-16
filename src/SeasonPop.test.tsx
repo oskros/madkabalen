@@ -39,7 +39,7 @@ describe('SeasonPop', () => {
 describe('SeasonView', () => {
   it('shows the current month with steps to the months around it', () => {
     const html = view(DECEMBER)
-    expect(html).toContain('<h2 tabindex="-1">I sæson i december</h2>')
+    expect(html).toContain('<h2 tabindex="-1">December</h2>')
     expect(html).toContain('aria-label="Vis november"')
     expect(html).toContain('aria-label="Vis januar"')
     expect(html).not.toContain('season-now')
