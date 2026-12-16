@@ -28,6 +28,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Grøn, rød og indisk karrysovs står hver for sig på indkøbslisten.
 - Gem på en kladde åbner opskriften, ikke formularen igen.
 - Kilde under Filtre er ikke længere tom, når opskrifterne hentes langsomt.
+- Forsiden før login fylder hele skærmen på computer.
 
 ## 0.22.0 - 2026-12-15
 
