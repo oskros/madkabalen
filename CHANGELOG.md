@@ -4,6 +4,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Højdepunkter
+- Tag et billede af en opskrift i kogebogen, så bliver den til jeres egen.
+- Giv jeres egne opskrifter et billede af retten.
+- Indkøbslisten viser krydderurter i hele bundter eller potter, som I køber dem.
+
 ### Nyt
 - Træk ned på Opskrifter for at hente nye forslag.
 - Giv jeres egne opskrifter et billede, kun til familien.
@@ -26,7 +31,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## 0.22.0 - 2026-12-15
 
-Skriv jeres egne opskrifter, og find sjældne ingredienser, når I søger.
+Skriv jeres egne opskrifter, og få dem på madplanen.
+
+### Højdepunkter
+- Skriv familiens egne opskrifter under Opskrifter.
+- Når en egen opskrift er gennemgået, kan den komme på madplanen.
+- Opskrifter fylder hele skærmen på mobilen, så de er nemme at læse, mens I laver mad.
 
 ### Nyt
 - Opskriftskilder viser, hvor stor en del af forslagene hver kilde får.
@@ -50,6 +60,10 @@ Skriv jeres egne opskrifter, og find sjældne ingredienser, når I søger.
 ## 0.21.0 - 2026-12-15
 
 Markér jeres favoritter med et hjerte, og vælg Favoritdage, så de kommer på madplanen.
+
+### Højdepunkter
+- Giv de retter, I holder af, et hjerte, så står de øverst i Opskrifter.
+- Vælg Favoritdage, så nogle aftener i ugen bliver en af jeres favoritter.
 
 ### Nyt
 - Markér en ret som Favorit med hjertet. Jeres favoritter står øverst i Opskrifter og i Vælg selv; Se alle viser dem alle.
