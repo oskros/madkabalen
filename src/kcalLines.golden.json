@@ -4890,6 +4890,147 @@
     5
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1500.0,
+    "i": 0,
+    "ing": "nakkekam",
+    "low_energy": false,
+    "raw": "1 Nakkekam af 1½ kg.",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_fraction",
+   "line": {
+    "i": 0,
+    "ing": "nakkekam",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 Nakkekam af 1½ kg."
+   },
+   "recipe": "pulled-pork-i-ovn",
+   "rules": [
+    4,
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1750.0,
+    "i": 0,
+    "ing": "lam",
+    "low_energy": false,
+    "raw": "1 stk. lammekøller med ben a 1½-2 kg",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": true
+   },
+   "kind": "printed_fraction",
+   "line": {
+    "i": 0,
+    "ing": "lam",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. lammekøller med ben a 1½-2 kg"
+   },
+   "recipe": "lammek-lle-med-fl-dekartofler",
+   "rules": [
+    4,
+    5,
+    10
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 6,
+    "ing": "rødkål",
+    "low_energy": false,
+    "raw": "½ lille rødkål på ca. 500 g",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_fraction",
+   "line": {
+    "i": 6,
+    "ing": "rødkål",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ lille rødkål på ca. 500 g"
+   },
+   "recipe": "m-rbrad-med-r-dk-lssalat-og-brunede-kartofler",
+   "rules": [
+    4,
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1750.0,
+    "i": 0,
+    "ing": "høns",
+    "low_energy": false,
+    "raw": "1 høne eller kylling af 1½ - 2 kg",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_fraction",
+   "line": {
+    "i": 0,
+    "ing": "høns",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 høne eller kylling af 1½ - 2 kg"
+   },
+   "recipe": "h-nsek-dssuppe-gammeldags-og-nem-opskrift-p-h-nsek-dssuppe",
+   "rules": [
+    4,
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 2000.0,
+    "i": 0,
+    "ing": "lammekølle",
+    "low_energy": false,
+    "raw": "1 lammekølle af ca. 1½ - 2½ kg",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_fraction",
+   "line": {
+    "i": 0,
+    "ing": "lammekølle",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lammekølle af ca. 1½ - 2½ kg"
+   },
+   "recipe": "langtidsstegt-lammek-lle-2",
+   "rules": [
+    4,
+    5
+   ],
+   "servings": "4"
   }
  ],
  "facts": {
@@ -5044,6 +5185,10 @@
    },
    {
     "category": "meat",
+    "name": "høns"
+   },
+   {
+    "category": "meat",
     "name": "krondyr"
    },
    {
@@ -5069,6 +5214,18 @@
    {
     "category": "meat",
     "name": "kyllingevinge"
+   },
+   {
+    "category": "meat",
+    "name": "lam"
+   },
+   {
+    "category": "meat",
+    "name": "lammekølle"
+   },
+   {
+    "category": "meat",
+    "name": "nakkekam"
    },
    {
     "category": "meat",
@@ -5827,6 +5984,15 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "nakkekam",
+    "kcal_100g": 195.641769230769,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "oksebryst",
     "kcal_100g": 197.1,
     "low_energy": false,
@@ -5996,6 +6162,24 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 72.0,
+    "g_per_dl": null,
+    "ingredient": "høns",
+    "kcal_100g": 213.65,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 73.0,
+    "g_per_dl": null,
+    "ingredient": "lam",
+    "kcal_100g": 330.1,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 74.5,
     "g_per_dl": null,
     "ingredient": "frillicesalat",
@@ -6054,6 +6238,15 @@
     "g_per_dl": null,
     "ingredient": "grønne bønner",
     "kcal_100g": 30.1544,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 79.0,
+    "g_per_dl": null,
+    "ingredient": "lammekølle",
+    "kcal_100g": 179.690909090909,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -6573,6 +6766,14 @@
     "buy_as": null,
     "fillet_g": null,
     "name": "kyllingepølse",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "lammekølle",
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": null
@@ -7218,6 +7419,12 @@
     "unit": "stk"
    },
    {
+    "grams": 1500,
+    "ingredient": "høns",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
     "grams": 160,
     "ingredient": "kyllingebryst",
     "per_serving": false,
@@ -7232,6 +7439,12 @@
    {
     "grams": 180,
     "ingredient": "peberfrugt",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 1900,
+    "ingredient": "lammekølle",
     "per_serving": false,
     "unit": "stk"
    },
