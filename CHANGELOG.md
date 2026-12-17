@@ -7,6 +7,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
 
+### Rettet
+- På computer flugter madplanen i én kolonne, og Byt alle og Gem ligger i en bund over hele skærmen.
+
 ## 0.23.0 - 2026-12-16
 
 ### Højdepunkter

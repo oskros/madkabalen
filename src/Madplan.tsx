@@ -961,7 +961,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
         </div>
       )}
       {draft && plan.id && (
-        <ActionStrip className="draft-actions" stacked={Boolean(emptyDay)} status={emptyDay && (
+        <ActionStrip className="draft-actions" docked stacked={Boolean(emptyDay)} status={emptyDay && (
           <button className="link-btn draft-why" onClick={() => scrollTo(emptyDay.date)}>{shortDate(emptyDay.date)} mangler en ret</button>
         )}>
           <button className="btn shuffle-all" onClick={() => {
@@ -982,7 +982,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
         </ActionStrip>
       )}
       {ready && !closed && (pending > 0 || just) && (
-        <ActionStrip className="plan-handoff" status={
+        <ActionStrip className="plan-handoff" docked status={
           <StripStatus icon={<Check />} title={just ? 'Gemt' : 'Indkøb'} sub={pending > 0 ? `${count(pending, 'vare', 'varer')} at tjekke` : undefined} />
         }>
           {pending > 0 && <button className="btn primary" onClick={onReview}>Gennemgå</button>}
