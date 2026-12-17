@@ -3,7 +3,7 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, persons, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = 'c91123f8988f3e015988054dcde739e1f60c6c0ec09345e9cc26485aadee8142'
+const GOLDEN_SHA256 = '5198a5cdf8130ef2c9b06c515dda3851309e942de22a7090cad2baffc498f6b1'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -39,6 +39,19 @@ describe('kcal line parsing', () => {
       expect(parse(raw).unit, raw).toBe('fed')
     }
     expect(parse('2 hakkede løg').unit).toBeNull()
+  })
+
+  it('reads the amount past a leading bullet, dash or lead word', () => {
+    const leads = new Set(['evt.', 'ca.', 'minimum'])
+    for (const raw of ['• 3 fed hvidløg', '- 3 fed hvidløg', 'evt. 3 fed hvidløg', 'Evt. ca. 3 fed hvidløg', 'evt., 3 fed hvidløg', '\ufeff3 fed\ufeff hvidløg']) {
+      expect(parse(raw, leads), raw).toMatchObject({ quantity: 3, unit: 'fed', rest: 'hvidløg' })
+    }
+    expect(parse('minimum 20 fed hvidløg', leads)).toMatchObject({ quantity: 20, unit: 'fed' })
+    expect(parse('evt. 1-2 dl fløde', leads)).toMatchObject({ quantity: 1.5, unit: 'dl', range: true })
+    expect(parse('evt. 3 fed hvidløg').quantity).toBeNull()
+    expect(parse('evt. salt', leads).rest).toBe('evt. salt')
+    expect(parse('12 hele hvidløgsfed (kan udelades)', leads)).toMatchObject({ quantity: 12, unit: 'fed' })
+    expect(parse('3 stk. hele fed hvidløg', leads)).toMatchObject({ quantity: 3, unit: 'fed' })
   })
 
   it('feeds no known number of people from jars, but a glass of a drink is a serving', () => {

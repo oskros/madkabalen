@@ -1,3 +1,4 @@
+import { afterLead, NO_LEAD_WORDS, type LeadWords } from '../supabase/functions/_shared/leadWords'
 import { listKeyOf, type CitrusPart, type Facts, type ShopFacts } from '../supabase/functions/_shared/listKey'
 
 export type Line = {
@@ -59,8 +60,9 @@ function takeUnit(rest: string): { unit: string | null; rest: string } {
   return unit ? { unit, rest: word[2] } : { unit: null, rest }
 }
 
-export function parseLine(raw: string): Parsed {
-  const text = raw.trim().replace(/\s+/g, ' ').replace(APPROXIMATELY, '')
+/** Amount, unit and item of a line, the amount read past a leading bullet, dash or lead word ("evt. 2 fed hvidløg"). */
+export function parseLine(raw: string, leads: LeadWords = NO_LEAD_WORDS): Parsed {
+  const text = afterLead(raw.trim().replace(/\s+/g, ' '), leads)
   const m = text.match(/^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*((?:\d+(?:[.,]\d+)?)))?\s*(.*)$/)
   if (!m) return { qty: null, unit: null, item: text }
   const n = parseNumber(m[2] ?? m[1])
@@ -96,10 +98,10 @@ export function recipeServings(s: string | null): number {
   return n > 0 ? n : 4
 }
 
-export function pickServingVariants<T extends { raw: string }>(lines: T[], servings: number): T[] {
+export function pickServingVariants<T extends { raw: string }>(lines: T[], servings: number, leads: LeadWords = NO_LEAD_WORDS): T[] {
   const groups = new Map<string, number[]>()
   lines.forEach((l, i) => {
-    const p = parseLine(l.raw)
+    const p = parseLine(l.raw, leads)
     if (p.qty === null) return
     const key = `${p.item.toLowerCase()}|${p.unit ?? ''}`
     groups.set(key, [...(groups.get(key) ?? []), i])
@@ -107,7 +109,7 @@ export function pickServingVariants<T extends { raw: string }>(lines: T[], servi
   const drop = new Set<number>()
   for (const idx of groups.values()) {
     if (idx.length < 3) continue
-    const qtys = idx.map((i) => parseLine(lines[i].raw).qty!)
+    const qtys = idx.map((i) => parseLine(lines[i].raw, leads).qty!)
     const ascending = qtys.every((q, i) => i === 0 || q > qtys[i - 1])
     if (!ascending) continue
     const keep = idx[Math.min(Math.max(1, Math.ceil(servings)), idx.length) - 1]
@@ -116,8 +118,8 @@ export function pickServingVariants<T extends { raw: string }>(lines: T[], servi
   return lines.filter((_, i) => !drop.has(i))
 }
 
-export function isVariantRecipe(lines: { raw: string }[]): boolean {
-  return pickServingVariants(lines, 1).length < lines.length
+export function isVariantRecipe(lines: { raw: string }[], leads: LeadWords = NO_LEAD_WORDS): boolean {
+  return pickServingVariants(lines, 1, leads).length < lines.length
 }
 
 function ceilTo(v: number, step: number) {
@@ -282,11 +284,18 @@ function citrusFruits(y: ShopFacts, part: CitrusPart, a: Amount): number | null 
 
 const isPieces = (a: Amount) => a.qty !== null && (a.unit === null || a.unit === 'stk')
 
+/** The unit the first count word of a line names; a count word right after it names what is counted ("hele fed"). */
+function namedUnit(item: string, words: Record<string, string>): string | undefined {
+  const ws = item.toLowerCase().split(/[^\p{L}]+/u)
+  const at = ws.findIndex((w) => words[w])
+  return at < 0 ? undefined : words[ws[at + 1]] ?? words[ws[at]]
+}
+
 /** The unit a count on a recipe line is in, where a word on the line or the size of the count says more than the unit written. */
 function countedUnit(p: Parsed, shop: Facts): string | null {
   if (p.qty === null || (p.unit !== null && p.unit !== 'stk') || !shop) return p.unit
   const words = shop.count_words
-  const named = words && p.item.toLowerCase().split(/[^\p{L}]+/u).map((w) => words[w]).find(Boolean)
+  const named = words && namedUnit(p.item, words)
   if (named) return named
   if (p.unit === 'stk' && shop.stk_head_max != null && p.qty > shop.stk_head_max) return null
   return p.unit
@@ -304,7 +313,7 @@ export function addAmount(amounts: Amount[], amount: Amount, facts: Facts = null
   if (amount.unit === 'stk') same.unit = 'stk'
 }
 
-export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>, people?: number): Item[] {
+export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>, people?: number, leads: LeadWords = NO_LEAD_WORDS): Item[] {
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
     if (!l.raw?.trim() || JUNK.test(l.raw.trim()) || isMetaLine(l.raw)) continue
@@ -319,8 +328,8 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
     const sorted = [...recipeLines].filter((l) => !l.extra && !l.staple).sort((a, b) => a.ingredient_index - b.ingredient_index)
-    const variant = isVariantRecipe(sorted)
-    const picked = variant ? pickServingVariants(sorted, servings) : sorted
+    const variant = isVariantRecipe(sorted, leads)
+    const picked = variant ? pickServingVariants(sorted, servings, leads) : sorted
     const keptIndex = new Set(picked.map((l) => l.ingredient_index))
     const kept = [...picked, ...recipeLines.filter((l) => (l.extra && keptIndex.has(l.ingredient_index)) || l.staple)]
     const factor = variant ? 1 : servings / recipeServings(sorted[0]?.recipe_servings ?? null)
@@ -338,7 +347,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: l.parsed_unit ? UNIT_WORDS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null }
         itemText = l.parsed_item
       } else {
-        const p = parseLine(l.raw)
+        const p = parseLine(l.raw, leads)
         amount = { qty: p.qty === null ? null : p.qty * factor, unit: countedUnit(p, l.shop) }
         itemText = p.item
       }

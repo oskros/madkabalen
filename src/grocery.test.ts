@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty } from './grocery'
 import { isMetaLine, sentenceCase, splitAmount } from './grocery'
-import { line } from './testFixtures'
+import { LEAD_WORDS, line } from './testFixtures'
 
 describe('sentenceCase', () => {
   it('quiets an all-caps heading and keeps a written one as is', () => {
@@ -147,8 +147,22 @@ describe('splitAmount', () => {
 
 describe('amount words around the number', () => {
   it('reads an approximate amount', () => {
-    expect(parseLine('Ca. 200 g ærter')).toEqual({ qty: 200, unit: 'g', item: 'ærter' })
-    expect(parseLine('cirka 2 dl fløde')).toEqual({ qty: 2, unit: 'dl', item: 'fløde' })
+    expect(parseLine('Ca. 200 g ærter', LEAD_WORDS)).toEqual({ qty: 200, unit: 'g', item: 'ærter' })
+    expect(parseLine('cirka 2 dl fløde', LEAD_WORDS)).toEqual({ qty: 2, unit: 'dl', item: 'fløde' })
+  })
+  it('reads the amount past a leading bullet, dash or lead word', () => {
+    for (const raw of ['• 3 fed hvidløg', '- 3 fed hvidløg', '* 3 fed hvidløg', 'evt. 3 fed hvidløg', 'Evt 3 fed hvidløg', 'evt., 3 fed hvidløg', 'Evt. ca. 3 fed hvidløg', '\ufeff3 fed\ufeff hvidløg'])
+      expect(parseLine(raw, LEAD_WORDS), raw).toEqual({ qty: 3, unit: 'fed', item: 'hvidløg' })
+    expect(parseLine('minimum 20 fed hvidløg', LEAD_WORDS)).toMatchObject({ qty: 20, unit: 'fed' })
+    expect(parseLine('Gerne 3 spsk. hakket basilikum', LEAD_WORDS)).toMatchObject({ qty: 3, unit: 'spsk' })
+    expect(parseLine('evt. 1-2 dl fløde', LEAD_WORDS)).toMatchObject({ qty: 2, unit: 'dl' })
+    expect(parseLine('• 1/2 dl ketchup', LEAD_WORDS)).toMatchObject({ qty: 0.5, unit: 'dl' })
+    expect(parseLine('evt. ½ tsk salt', LEAD_WORDS)).toMatchObject({ qty: 0.5, unit: 'tsk' })
+  })
+  it('leaves a line whose lead word is followed by no amount as it is', () => {
+    expect(parseLine('evt. salt', LEAD_WORDS)).toEqual({ qty: null, unit: null, item: 'evt. salt' })
+    expect(parseLine('- salt og peber', LEAD_WORDS)).toEqual({ qty: null, unit: null, item: '- salt og peber' })
+    expect(parseLine('eller 1 bundt asparges', LEAD_WORDS).qty).toBeNull()
   })
   it('keeps the spoon when it is levelled or heaped', () => {
     expect(parseLine('1 strøget spsk. tahin (sesampasta)')).toMatchObject({ qty: 1, unit: 'spsk', item: 'tahin (sesampasta)' })

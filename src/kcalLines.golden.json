@@ -3920,6 +3920,34 @@
   {
    "expected": {
     "fat_pct": null,
+    "grams": 182.0,
+    "i": 1,
+    "ing": "rapsolie",
+    "low_energy": false,
+    "raw": "Mindst 2 liter rapsolie – solsikkeolie burde også kunne bruges – oliven er NO GO!",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 1,
+    "ing": "rapsolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Mindst 2 liter rapsolie – solsikkeolie burde også kunne bruges – oliven er NO GO!"
+   },
+   "recipe": "triple-cooked-fries",
+   "rules": [
+    5,
+    11
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
     "grams": 5.5,
     "i": 9,
     "ing": "olie",
@@ -3939,33 +3967,6 @@
     "raw": "neutral olie til fritering"
    },
    "recipe": "japansk-friteret-hopballe-kylling-karaage-style-med-shichimi-t-garashi-pak-choy-chili-syltede-r-dl-g-ris",
-   "rules": [
-    11
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 45.5,
-    "i": 2,
-    "ing": "rapsolie",
-    "low_energy": false,
-    "raw": "5 dl raps- el. solsikkeolie",
-    "rule": "deep_fry",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "deep_fry",
-   "line": {
-    "i": 2,
-    "ing": "rapsolie",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "5 dl raps- el. solsikkeolie"
-   },
-   "recipe": "r-dbede-og-pastinakchips",
    "rules": [
     11
    ],
@@ -5184,6 +5185,276 @@
     5
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 57.5,
+    "i": 1,
+    "ing": "ketchup",
+    "low_energy": false,
+    "raw": "- 1/2 dl ketchup - her er Heinz naturligvis at foretrække:)",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_mark",
+   "line": {
+    "i": 1,
+    "ing": "ketchup",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "- 1/2 dl ketchup - her er Heinz naturligvis at foretrække:)"
+   },
+   "recipe": "barbecue-marinade",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 37.5,
+    "i": 1,
+    "ing": "æblecidereddike",
+    "low_energy": true,
+    "raw": "• 2-3 spsk æblecidereddike",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_mark",
+   "line": {
+    "i": 1,
+    "ing": "æblecidereddike",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "• 2-3 spsk æblecidereddike"
+   },
+   "recipe": "taco-al-pastor-taco-med-krydret-nakkefilet",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1000.0,
+    "i": 8,
+    "ing": "nakkekam",
+    "low_energy": false,
+    "raw": "• 1 kg nakkesteg- eller filet",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_mark",
+   "line": {
+    "i": 8,
+    "ing": "nakkekam",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "• 1 kg nakkesteg- eller filet"
+   },
+   "recipe": "taco-al-pastor-taco-med-krydret-nakkefilet",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 110.0,
+    "i": 10,
+    "ing": "løg",
+    "low_energy": true,
+    "raw": "• 1 løg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_mark",
+   "line": {
+    "i": 10,
+    "ing": "løg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "• 1 løg"
+   },
+   "recipe": "taco-al-pastor-taco-med-krydret-nakkefilet",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 10.5,
+    "i": 2,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "• 3 fed hvidløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_mark",
+   "line": {
+    "i": 2,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "• 3 fed hvidløg"
+   },
+   "recipe": "taco-al-pastor-taco-med-krydret-nakkefilet",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 3,
+    "ing": "koriander",
+    "low_energy": true,
+    "raw": "evt. 1 håndfuld frisk koriander",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_word",
+   "line": {
+    "i": 3,
+    "ing": "koriander",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "evt. 1 håndfuld frisk koriander"
+   },
+   "recipe": "karrysild-med-ble",
+   "rules": [
+    5
+   ],
+   "servings": "8"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 31.5,
+    "i": 9,
+    "ing": "honning",
+    "low_energy": false,
+    "raw": "Evt. 1 – 2 spsk. honning",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_word",
+   "line": {
+    "i": 9,
+    "ing": "honning",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Evt. 1 – 2 spsk. honning"
+   },
+   "recipe": "stegt-havkat-lsauce-bler",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 7.0,
+    "i": 3,
+    "ing": "honning",
+    "low_energy": false,
+    "raw": "Evt. 1 tsk honning",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_word",
+   "line": {
+    "i": 3,
+    "ing": "honning",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Evt. 1 tsk honning"
+   },
+   "recipe": "gr-nk-lsslaw-med-fermenteret-selleri",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 13.5,
+    "i": 11,
+    "ing": "sesamfrø",
+    "low_energy": false,
+    "raw": "evt. 1-2 spsk. sesamfrø",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_word",
+   "line": {
+    "i": 11,
+    "ing": "sesamfrø",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "evt. 1-2 spsk. sesamfrø"
+   },
+   "recipe": "lynstegt-oksek-d-med-pak-choi-ingef-r-og-koriander",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 40.9,
+    "i": 10,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "evt. 3 spsk. olie eller smør",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "lead_word",
+   "line": {
+    "i": 10,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "evt. 3 spsk. olie eller smør"
+   },
+   "recipe": "grydestegt-kylling-med-kartoffelmos-og-ble-bladsellerisalat",
+   "rules": [
+    5
+   ],
+   "servings": null
   }
  ],
  "facts": {
@@ -5201,6 +5472,11 @@
    {
     "grams": 10.0,
     "ingredient": "honning",
+    "per_serving": false
+   },
+   {
+    "grams": 15.0,
+    "ingredient": "ketchup",
     "per_serving": false
    },
    {
@@ -5227,6 +5503,11 @@
     "grams": 25,
     "ingredient": "piskefløde",
     "per_serving": true
+   },
+   {
+    "grams": 5,
+    "ingredient": "sesamfrø",
+    "per_serving": false
    },
    {
     "grams": 5.0,
@@ -5482,6 +5763,10 @@
     "name": "mandel"
    },
    {
+    "category": "nut",
+    "name": "sesamfrø"
+   },
+   {
     "category": "oil",
     "name": "neutral olie"
    },
@@ -5524,6 +5809,10 @@
    {
     "category": "other",
     "name": "hvidvin"
+   },
+   {
+    "category": "other",
+    "name": "ketchup"
    },
    {
     "category": "other",
@@ -5598,6 +5887,10 @@
     "name": "sort peber"
    },
    {
+    "category": "spice",
+    "name": "æblecidereddike"
+   },
+   {
     "category": "vegetable",
     "name": "bagekartoffel"
    },
@@ -5655,6 +5948,10 @@
    },
    {
     "category": "vegetable",
+    "name": "koriander"
+   },
+   {
+    "category": "vegetable",
     "name": "løg"
    },
    {
@@ -5704,6 +6001,50 @@
    {
     "category": "vegetable",
     "name": "tomat"
+   }
+  ],
+  "lead_words": [
+   {
+    "word": "ca"
+   },
+   {
+    "word": "ca."
+   },
+   {
+    "word": "cirka"
+   },
+   {
+    "word": "eventuelt"
+   },
+   {
+    "word": "evt"
+   },
+   {
+    "word": "evt."
+   },
+   {
+    "word": "gerne"
+   },
+   {
+    "word": "godt"
+   },
+   {
+    "word": "knap"
+   },
+   {
+    "word": "maks."
+   },
+   {
+    "word": "min."
+   },
+   {
+    "word": "mindst"
+   },
+   {
+    "word": "minimum"
+   },
+   {
+    "word": "omkring"
    }
   ],
   "nutrition": [
@@ -6178,6 +6519,15 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "ketchup",
+    "kcal_100g": 113.8,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "kyllingepølse",
     "kcal_100g": 194.09,
     "low_energy": false,
@@ -6295,6 +6645,15 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "sesamfrø",
+    "kcal_100g": 604.94,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "sojabønner",
     "kcal_100g": 131.8,
     "low_energy": false,
@@ -6325,6 +6684,15 @@
     "ingredient": "torsk",
     "kcal_100g": 75.271,
     "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "æblecidereddike",
+    "kcal_100g": 19.6,
+    "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -6496,6 +6864,15 @@
     "ingredient": "lammekølle",
     "kcal_100g": 179.690909090909,
     "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 80.0,
+    "g_per_dl": null,
+    "ingredient": "koriander",
+    "kcal_100g": 22.28,
+    "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -7017,12 +7394,37 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "ketchup",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 115
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "kokosmælk",
     "tin_amount": 4,
     "tin_unit": "dl",
     "unit_g": {
      "dl": 95,
      "dåse": 380
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "koriander",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "bundt": 50,
+     "dl": 10,
+     "håndfuld": 15,
+     "potte": 25,
+     "stilk": 1,
+     "stk": 1
     }
    },
    {
@@ -7296,6 +7698,16 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "sesamfrø",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 60
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "smagsneutral olie",
     "tin_amount": null,
     "tin_unit": null,
@@ -7379,6 +7791,16 @@
     "unit_g": {
      "stk": 125
     }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "æblecidereddike",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 100
+    }
    }
   ],
   "unit_grams": [
@@ -7390,6 +7812,16 @@
    {
     "grams": 1,
     "ingredient": "dild",
+    "unit": "stk"
+   },
+   {
+    "grams": 1,
+    "ingredient": "koriander",
+    "unit": "stilk"
+   },
+   {
+    "grams": 1,
+    "ingredient": "koriander",
     "unit": "stk"
    },
    {
@@ -7426,6 +7858,11 @@
     "grams": 10,
     "ingredient": "hovedsalat",
     "unit": "blad"
+   },
+   {
+    "grams": 10,
+    "ingredient": "koriander",
+    "unit": "dl"
    },
    {
     "grams": 10,
@@ -7478,6 +7915,11 @@
     "unit": "dl"
    },
    {
+    "grams": 100,
+    "ingredient": "æblecidereddike",
+    "unit": "dl"
+   },
+   {
     "grams": 100.0,
     "ingredient": "citron",
     "unit": "dl"
@@ -7526,6 +7968,11 @@
     "grams": 110,
     "ingredient": "løg",
     "unit": "stk"
+   },
+   {
+    "grams": 115,
+    "ingredient": "ketchup",
+    "unit": "dl"
    },
    {
     "grams": 120,
@@ -7591,6 +8038,11 @@
     "grams": 15,
     "ingredient": "grønkål",
     "unit": "blad"
+   },
+   {
+    "grams": 15,
+    "ingredient": "koriander",
+    "unit": "håndfuld"
    },
    {
     "grams": 15,
@@ -7738,6 +8190,11 @@
     "unit": "håndfuld"
    },
    {
+    "grams": 25,
+    "ingredient": "koriander",
+    "unit": "potte"
+   },
+   {
     "grams": 250,
     "ingredient": "frisk båndpasta",
     "unit": "pakke"
@@ -7873,6 +8330,11 @@
     "unit": "dl"
    },
    {
+    "grams": 50,
+    "ingredient": "koriander",
+    "unit": "bundt"
+   },
+   {
     "grams": 50.0,
     "ingredient": "figen",
     "unit": "stk"
@@ -7905,6 +8367,11 @@
    {
     "grams": 60,
     "ingredient": "mandel",
+    "unit": "dl"
+   },
+   {
+    "grams": 60,
+    "ingredient": "sesamfrø",
     "unit": "dl"
    },
    {

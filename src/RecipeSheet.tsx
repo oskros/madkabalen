@@ -13,6 +13,7 @@ import { PrepIcon, type Prep } from './PrepChip'
 import { prepRows, type PrepRow } from './prepTime'
 import { RecipeReviews } from './RecipeReviews'
 import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
+import { useLeadWords } from './leadWords'
 import { Sheet } from './Sheet'
 import { fillsSharply, isPortrait, photoFrame, sizedImage } from './image'
 import { WIDE_QUERY } from './media'
@@ -183,25 +184,26 @@ export function RecipeSheet(props: {
     return () => clearOpenRecipe(recipe.id)
   }, [recipe.id, recipe.name, readOnly])
   const [awake, setAwake] = useKeepScreenOn()
+  const leads = useLeadWords()
   const wake = wakeLockSupported()
   const ownImage = useOwnPhotoUrl(recipe.id, !recipe.source_url)
   const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(i.item), group: i.group, idx })), props.household.servings).filter((l) => !isMetaLine(l.raw)) : []
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(i.item), group: i.group, idx })), props.household.servings, leads).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
   const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
   const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
-  const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
+  const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item })), leads) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
   const sources = new Map((detail?.corrections ?? []).map((c) => [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, c.source]))
   const sourceMark = (key: string) => sources.has(key) && (
     <SourceMark open={sourceOpen === key} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
   )
   const sourceNote = (key: string) => sourceOpen === key && sources.has(key) && `Kilden: ${sources.get(key) ?? 'intet antal'}`
   const stepsCorrected = new Set((detail?.corrections ?? []).flatMap((c) => (c.target === 'step' && c.idx !== null ? [c.idx] : [])))
-  const servingsCorrected = servings !== null && !isVariantRecipe((detail?.ingredients ?? []).map((i) => ({ raw: i.item })))
+  const servingsCorrected = servings !== null && !isVariantRecipe((detail?.ingredients ?? []).map((i) => ({ raw: i.item })), leads)
   const badge = <CategoryBadge recipe={recipe} />
   const shuffle = !props.onUse && props.editable
   const kcal = useKcal(readOnly ? [] : [recipe.id])
