@@ -16,6 +16,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kost, Spiser ikke og Allergier i Indstillinger er rækker, der folder ud.
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
 - Skift mellem ret og tilbehør øverst i opskriften, på computer med et kort for hver.
+- På mobilen står aftenens ris, kartofler eller brød øverst i opskriften med mængden.
 - Valget Tilbehør er væk fra madplanens indstillinger; tilføj tilbehør til enhver ret med + Tilbehør, også ved ris eller brød.
 
 ### Rettet

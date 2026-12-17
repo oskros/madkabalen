@@ -1,0 +1,14 @@
+.dinner-switch { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.dinner-switch:not(:has(.dish-tabs)) { min-height: 44px; align-content: center; }
+.dish-tabs { display: grid; grid-template-columns: 1fr 1fr; width: min(100%, 22rem); gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--raised); box-shadow: var(--ring-inset) var(--control-edge); }
+.dish-tab {
+  position: relative; min-width: 0; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 16px;
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--seg-ink); font-size: var(--fs-body); font-weight: 600; white-space: nowrap;
+}
+.dish-tab::before { content: ''; position: absolute; inset: -3px 0; }
+.dish-tab svg { flex: none; width: 18px; height: 18px; }
+.dish-tab[aria-selected='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
+@media (hover: hover) { .dish-tab:not([aria-selected='true']):hover { color: var(--ink); } }
+.staple-link { justify-self: start; max-width: 100%; min-width: 0; }
+.staple-link-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 760px) { .dinner-switch { display: none; } }
