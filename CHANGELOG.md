@@ -15,7 +15,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Højdepunkter
 - **Kalorier pr. person:** Slå [Indstillinger › Appen › Vis kalorier] til for at se et skøn pr. person ved retterne.
-- **Tilbehør efter behov:** Retter får tilbehør, når de mangler noget, og [+ Tilbehør] giver det til enhver anden ret.
 
 ### Nyt
 - Slå [Indstillinger › Appen › Vis kalorier] til for at se et skøn pr. person ved retterne.
@@ -30,7 +29,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - [Se alt i sæson] i madplanen åbner sæsonlisten med alle måneder.
 - Skift mellem [Ret] og [Tilbehør] øverst i opskriften, på computer med et kort for hver.
 - På mobilen står aftenens ris, kartofler eller brød øverst i opskriften med mængden.
-- Valget Tilbehør er væk fra [Konfigurér madplan]; tilføj tilbehør til enhver ret med [+ Tilbehør], også ved ris eller brød.
+- Valget Tilbehør er fjernet fra [Konfigurér madplan].
 
 ### Rettet
 - [Vegetar] og de andre kostvalg forbliver valgt, når I fravælger noget mere.
