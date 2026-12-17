@@ -390,10 +390,15 @@ export async function recipeDetail(id: string): Promise<RecipeDetail> {
 }
 
 /** A substitute the household may use instead of an ingredient; the household's allergies and diet are already applied. */
-/** `ratio`: how much of the substitute replaces one of the ingredient in `from_units`, given in `to_unit` when set; null swaps 1:1. */
+/**
+ * `ratio`: how much of the substitute replaces one of the ingredient in `from_units`, given in `to_unit` when set; null swaps 1:1.
+ * `unit_g`: the ingredient's weight per unit, so a pack or a piece converts through its grams. `category`: the substitute's shop
+ * section; `ingredient_category`: the ingredient's.
+ */
 export type Substitute = {
   ingredient: string; substitute: string; name: string; list_name: string; note: string | null
   ratio: number | null; from_units: string[] | null; to_unit: string | null
+  unit_g?: Record<string, number> | null; category?: string | null; ingredient_category?: string | null
 }
 export type LineSubstitute = { idx: number; ingredient: string; substitute: string; name: string; note: string | null }
 

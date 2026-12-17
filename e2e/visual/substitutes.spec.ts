@@ -8,6 +8,7 @@ import type { World } from './world'
 const SHOTS = process.env.SUBSTITUTE_SHOTS
 
 const LAKS_NOTE = 'Mildere, lysere og lidt mindre fed; mindre fileter, kortere tid.'
+const SHEETS_NOTE = 'Kog få plader ad gangen i rigeligt vand med lidt olie, og læg dem side om side på en smurt plade. Giv lidt mere sauce.'
 const PECORINO_NOTE = 'Fåremælk; saltere og skarpere, så smag til med salt.'
 
 function withSubstitutes(w: World) {
@@ -16,10 +17,12 @@ function withSubstitutes(w: World) {
     { ingredient: 'parmesan', substitute: 'pecorino', name: 'pecorino', list_name: 'pecorino', note: PECORINO_NOTE, ratio: null, from_units: null, to_unit: null },
     { ingredient: 'parmesan', substitute: 'grana padano', name: 'grana padano', list_name: 'grana padano', note: 'Mildere og kortere lagret; samme brug.', ratio: null, from_units: null, to_unit: null },
     { ingredient: 'gær', substitute: 'tørgær', name: 'tørgær', list_name: 'tørgær', note: null, ratio: 0.24, from_units: ['g'], to_unit: null },
+    { ingredient: 'friske lasagneplader', substitute: 'lasagneplader', name: 'lasagneplader', list_name: 'lasagneplader', note: SHEETS_NOTE, ratio: 0.75, from_units: ['g'], to_unit: null, unit_g: { stk: 42, pakke: 250 }, category: 'grain', ingredient_category: 'chilled' },
   ]
   const first = w.tables.list_items.find((i) => i.list_id === 'l-indkob')!
   w.tables.list_items.push({ ...first, id: 'i-parmesan', name: 'parmesan', key: 'parmesan', category: 'dairy', qty: 100, unit: 'g', position: 0.5 })
   w.tables.list_items.push({ ...first, id: 'i-gaer', name: 'gær', key: 'gær', category: 'dairy', qty: 50, unit: 'g', position: 0.6 })
+  w.tables.list_items.push({ ...first, id: 'i-sheets', name: 'friske lasagneplader', key: 'friske lasagneplader', category: 'chilled', qty: 1, unit: 'pakke', position: 0.7 })
 }
 
 async function phone(page: Page, info: TestInfo) {
@@ -62,7 +65,7 @@ test('a list line with a substitute is marked, and Ret vare swaps it and back', 
   const row = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name, exact: true }) })
   await expect(row('parmesan').getByRole('img', { name: 'Kan erstattes' })).toBeVisible()
   await expect(row('Mælk').getByRole('img', { name: 'Kan erstattes' })).toHaveCount(0)
-  await expect(page.locator('.row-swap')).toHaveCount(2)
+  await expect(page.locator('.row-swap')).toHaveCount(3)
   await shot(page, info, 'list-mark')
 
   await row('parmesan').locator('.item-text').click()
@@ -97,6 +100,35 @@ test('a swap with a sourced amount buys the substitute amount', async ({ page },
   await expect(row('tørgær')).toContainText('12 g')
   await expect.poll(() => tables.list_items.find((i) => i.id === 'i-gaer')?.qty).toBe(50)
   await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('a pack swaps through its weight into the substitute and its section', async ({ page }, info) => {
+  await phone(page, info)
+  const { unknown, errors, tables, settled } = await boot(page, { tweak: withSubstitutes, hash: '#lister/l-indkob' }, false)
+  const row = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name, exact: true }) })
+  const section = (name: string) => page.locator('section').filter({ has: row(name) }).first()
+  await expect(section('friske lasagneplader')).toContainText('Køl')
+  await row('friske lasagneplader').locator('.item-text').click()
+  await expect(dialog(page).getByText(SHEETS_NOTE)).toBeVisible()
+  await settled()
+  await shot(page, info, 'pack-ret-vare')
+  await dialog(page).getByRole('button', { name: 'Byt til lasagneplader' }).click()
+  await expect(page.getByText('Køber 190 g lasagneplader.')).toBeVisible()
+  await expect(row('lasagneplader')).toContainText('190 g')
+  await expect(section('lasagneplader')).toContainText('Kolonial')
+  await expect.poll(() => tables.list_items.find((i) => i.id === 'i-sheets')?.category).toBe('grain')
+  await expect.poll(() => tables.list_items.find((i) => i.id === 'i-sheets')?.qty).toBe(1)
+  await settled()
+  await shot(page, info, 'pack-swap')
+  await shot(page, info, 'pack-swap-row', row('lasagneplader'))
+
+  await row('lasagneplader').locator('.item-text').click()
+  await dialog(page).getByRole('button', { name: 'Byt til friske lasagneplader' }).click()
+  await expect(section('friske lasagneplader')).toContainText('Køl')
+  await expect.poll(() => tables.list_items.find((i) => i.id === 'i-sheets')?.category).toBe('chilled')
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

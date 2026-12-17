@@ -14,6 +14,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Indkøbslisten og kalorieskønnet bruger samme stykvægte.
 - Frisk timian og oregano kan erstattes med tørret, og friske krydderurter købes friske.
 - Frisk pasta og friske lasagneplader købes friske og kan erstattes med tørrede.
+- En byttet vare får en mængde, også fra pakker og stk., og står under sin egen varegruppe.
 
 ## 0.24.0 - 2026-12-17
 
