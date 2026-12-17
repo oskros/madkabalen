@@ -175,7 +175,7 @@ export function RowSheet({ row, aisles, grocery, order, amounts, label, onClose,
             onChange={(e) => set({ name: e.target.value })} />
           {amounts && (
             <div className="row-amount">
-              <input className="text-input row-qty-input" aria-label="Mængde" placeholder={before.fixedAmount ?? 'Mængde'} inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={8}
+              <input className="text-input" aria-label="Mængde" placeholder={before.fixedAmount ?? 'Mængde'} inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={8}
                 aria-invalid={qty === undefined} value={draft.qty} onChange={(e) => set({ qty: e.target.value })} />
               <select className={draft.unit ? 'text-input' : 'text-input unset'} aria-label="Enhed" value={draft.unit} onChange={(e) => set({ unit: e.target.value })}>
                 <option value="">Enhed</option>
