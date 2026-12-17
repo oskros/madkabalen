@@ -116,6 +116,37 @@ test('each tab reopens its last page and tapping the open tab goes to its overvi
   await shot('lists overview')
 })
 
+test('a remembered list or plan that is gone opens the tab start, a link to it says it is gone', async ({ page, openApp, shot }) => {
+  await openApp()
+  const gone = { lister: `#lister/${crypto.randomUUID()}`, madplan: `#madplan/${crypto.randomUUID()}` }
+  await page.evaluate((g) => {
+    localStorage.setItem('madplan-last-page:lister', g.lister)
+    localStorage.setItem('madplan-last-page:madplan', g.madplan)
+  }, gone)
+  await tab(page, 'Opskrifter').click()
+  await expect(heading(page, 'Opskrifter')).toBeVisible()
+
+  await expect(tab(page, 'Lister')).toHaveAttribute('href', gone.lister)
+  await tab(page, 'Lister').click()
+  await expect.poll(() => new URL(page.url()).hash).toBe('#lister')
+  await expect(page.locator('.lists-head')).toBeVisible()
+  await expect(page.getByText('Listen findes ikke længere.')).toHaveCount(0)
+  await shot('remembered list gone')
+
+  await expect(tab(page, 'Madplan')).toHaveAttribute('href', gone.madplan)
+  await tab(page, 'Madplan').click()
+  await expect.poll(() => new URL(page.url()).hash, { timeout: 15_000 }).not.toBe(gone.madplan)
+  await expect(page.locator('.madplan-head')).toBeVisible()
+  await expect(page.getByText('Madplanen findes ikke længere.')).toHaveCount(0)
+  await shot('remembered plan gone')
+
+  await page.evaluate((h) => { location.hash = h }, gone.lister)
+  await expect(page.getByText('Listen findes ikke længere.')).toBeVisible()
+  await page.evaluate((h) => { location.hash = h }, gone.madplan)
+  await expect(page.getByText('Madplanen findes ikke længere.')).toBeVisible({ timeout: 15_000 })
+  await shot('linked plan gone')
+})
+
 test('tapping the open tab on a plan or a settings page goes to the overview', async ({ page, openApp, shot }, info) => {
   await openApp()
   await tab(page, 'Madplan').click()

@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Rettet
 - På computer flugter madplanen i én kolonne, og Byt alle og Gem ligger i en bund over hele skærmen.
+- Lister og Madplan åbner ikke længere en anden kontos liste eller madplan.
 
 ## 0.23.0 - 2026-12-16
 

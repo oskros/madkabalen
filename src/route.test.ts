@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseHash, tabHref } from './route'
+import { isRecalled, markRecalled, parseHash, settleRecall, tabHref } from './route'
 
 describe('route', () => {
   it('reads an open list from the hash', () => {
@@ -72,5 +72,21 @@ describe('hostile hashes', () => {
   })
   it('only returns a stored page that is a hash', () => {
     expect(tabHref('lister', 'madplan', 'javascript:alert(1)')).toBe('#lister')
+  })
+
+  it('knows a page reached by its tab from memory, so a gone one can fall back to the start', () => {
+    markRecalled('#lister/gone', '#lister/gone')
+    settleRecall('#lister/gone')
+    expect(isRecalled('#lister/gone')).toBe(true)
+    settleRecall('#opskrifter')
+    expect(isRecalled('#lister/gone')).toBe(false)
+  })
+
+  it('treats a page opened from a link or a tab without memory as asked for', () => {
+    markRecalled('#lister', null)
+    expect(isRecalled('#lister')).toBe(false)
+    markRecalled('#lister/alle', '#lister/gone')
+    expect(isRecalled('#lister/gone')).toBe(false)
+    expect(isRecalled('#madplan/gone')).toBe(false)
   })
 })

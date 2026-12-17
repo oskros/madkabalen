@@ -63,10 +63,10 @@ const memory = (entries: [string, string][]) => {
 }
 
 describe('forgetLists', () => {
-  it('removes cached household, plans, lists, member names, open Købt groups, unsent changes and review drafts, keeps everything else', () => {
-    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-recipe-form:h1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-bought-open:h1', '["l1"]'], ['madplan-last-page:lister', '#lister']])
+  it('removes cached household, plans, lists, member names, open Købt groups, unsent changes, review drafts and the last page per tab, keeps everything else', () => {
+    const storage = memory([['madplan-lists:h1', '{}'], ['madplan-people:h1', '{}'], ['madplan-list-queue:h1', '[]'], ['madplan-review-draft:h1:u1:r1', '{}'], ['madplan-recipe-form:h1', '{}'], ['madplan-household:u1', '{}'], ['madplan-plans:u1', '[]'], ['madplan-bought-open:h1', '["l1"]'], ['madplan-last-page:lister', '#lister/l1'], ['madplan-last-page:madplan', '#madplan/p1'], ['madplan-theme', 'dark']])
     forgetLists(storage)
-    expect([...storage.data.keys()]).toEqual(['madplan-last-page:lister'])
+    expect([...storage.data.keys()]).toEqual(['madplan-theme'])
   })
 })
 

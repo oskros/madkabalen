@@ -55,8 +55,8 @@ describe('cachedSources', () => {
   })
 
   it('is forgotten on sign-out', () => {
-    const storage = memory([[SOURCES_KEY, '{}'], ['madplan-last-page:lister', '#lister']])
+    const storage = memory([[SOURCES_KEY, '{}'], ['madplan-theme', 'dark']])
     forgetLists(storage)
-    expect([...storage.data.keys()]).toEqual(['madplan-last-page:lister'])
+    expect([...storage.data.keys()]).toEqual(['madplan-theme'])
   })
 })
