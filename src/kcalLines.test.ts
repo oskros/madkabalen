@@ -3,7 +3,7 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, persons, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '953dd2ee1b42e0a07e61093a8160ff10fa91321d67052ffa947eee6d16366eb9'
+const GOLDEN_SHA256 = 'edd56dadf53bccf7cfe8247767a52555f070b0469705c7a0109c6165e8f7a636'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -128,13 +128,13 @@ describe('kcal line rules', () => {
     expect(resolveLines(f, { ...r, steps: ['Fritér rejerne.'] })[0].rule).toBe('deep_fry')
   })
 
-  it("takes a line's own unit weights before the ingredient's", () => {
-    const r = lines(['smør til formen', 'smør'], ['olivenolie på spray', 'olivenolie'], ['4 stk lille oksekød', 'oksekød'], ['4 stk oksekød', 'oksekød'], ['olivenolie', 'olivenolie'])
+  it("takes a line's own unit weights before the ingredient's, size words included", () => {
+    const r = lines(['smør til formen', 'smør'], ['olivenolie på spray', 'olivenolie'], ['4 stk lille oksekød', 'oksekød'], ['4 stk oksekød', 'oksekød'], ['olivenolie', 'olivenolie'], ['4 stk lille oksekød', 'oksekød'])
     Object.assign(r.lines[0], { au: { none: 15 } })
     Object.assign(r.lines[1], { au: { none: '2.5' } })
     Object.assign(r.lines[2], { au: { stk: 62.5 } })
     expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([
-      ['line_default', 15], ['line_default', 2.5], ['piece', 157.5], ['piece', 800], ['fat_per_serving', 55.2]])
+      ['line_default', 15], ['line_default', 2.5], ['piece', 250], ['piece', 800], ['fat_per_serving', 55.2], ['piece', 504]])
   })
 
   it('counts the eaten share of a line the review gave a role, instead of the frying rule', () => {

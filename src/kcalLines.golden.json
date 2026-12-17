@@ -2494,29 +2494,29 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 378.0,
-    "i": 3,
-    "ing": "tomat",
-    "low_energy": true,
-    "raw": "8 stk små tomater på stilk",
+    "grams": 75.6,
+    "i": 6,
+    "ing": "kæmpeskildpadde",
+    "low_energy": false,
+    "raw": "6 stk. Toms Kæmpeskildpadde eller 12 mini",
     "rule": "piece",
     "status": "grams",
     "whole": false
    },
    "kind": "size_small",
    "line": {
-    "i": 3,
-    "ing": "tomat",
+    "i": 6,
+    "ing": "kæmpeskildpadde",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "8 stk små tomater på stilk"
+    "raw": "6 stk. Toms Kæmpeskildpadde eller 12 mini"
    },
-   "recipe": "grillstegt-tun-i-wrap-med-fyld-af-h-rdkogt-g-oliven-tomater-og-gr-nne-b-nner",
+   "recipe": "skildpaddeis",
    "rules": [
     7
    ],
-   "servings": "4"
+   "servings": "6"
   },
   {
    "expected": {
@@ -2543,7 +2543,8 @@
    "rules": [
     7
    ],
-   "servings": "4"
+   "servings": "6",
+   "yield_unit": "personer"
   },
   {
    "expected": {
@@ -2625,7 +2626,8 @@
     5,
     7
    ],
-   "servings": "6"
+   "servings": "6",
+   "yield_unit": "stk"
   },
   {
    "expected": {
@@ -4585,7 +4587,7 @@
     5
    ],
    "servings": "10",
-   "yield_unit": "personer"
+   "yield_unit": "stk"
   },
   {
    "expected": {
@@ -4865,7 +4867,8 @@
    "rules": [
     5
    ],
-   "servings": "12"
+   "servings": "10",
+   "yield_unit": "personer"
   },
   {
    "expected": {
@@ -5139,7 +5142,8 @@
    "rules": [
     14
    ],
-   "servings": null
+   "servings": "10",
+   "servings_fixed": true
   },
   {
    "expected": {
@@ -6006,11 +6010,11 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 157.5,
-    "i": 5,
-    "ing": "chorizo",
-    "low_energy": false,
-    "raw": "4 stk. lille frisk chorizo",
+    "grams": 120.0,
+    "i": 3,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "8 stk små tomater på stilk",
     "rule": "piece",
     "status": "grams",
     "whole": false
@@ -6018,16 +6022,16 @@
    "kind": "line_piece",
    "line": {
     "au": {
-     "stk": 62.5
+     "stk": 15.0
     },
-    "i": 5,
-    "ing": "chorizo",
+    "i": 3,
+    "ing": "tomat",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "4 stk. lille frisk chorizo"
+    "raw": "8 stk små tomater på stilk"
    },
-   "recipe": "morgenmadssandwich-med-chorizo-og-spejl-g",
+   "recipe": "grillstegt-tun-i-wrap-med-fyld-af-h-rdkogt-g-oliven-tomater-og-gr-nne-b-nner",
    "rules": [
     5,
     7
@@ -6037,11 +6041,11 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 250.0,
-    "i": 0,
-    "ing": "chorizo",
-    "low_energy": false,
-    "raw": "4 stk. frisk chorizo",
+    "grams": 225.0,
+    "i": 4,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "15 stk cherry- eller blommetomater",
     "rule": "piece",
     "status": "grams",
     "whole": false
@@ -6049,16 +6053,16 @@
    "kind": "line_piece",
    "line": {
     "au": {
-     "stk": 62.5
+     "stk": 15.0
     },
-    "i": 0,
-    "ing": "chorizo",
+    "i": 4,
+    "ing": "tomat",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "4 stk. frisk chorizo"
+    "raw": "15 stk cherry- eller blommetomater"
    },
-   "recipe": "chorizo-dogs-med-syltede-jalapenos",
+   "recipe": "asiatisk-b-fsalat",
    "rules": [
     5
    ],
@@ -6067,11 +6071,11 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 500.0,
-    "i": 0,
-    "ing": "chorizo",
-    "low_energy": false,
-    "raw": "8 stk Chorizo picante",
+    "grams": 60.0,
+    "i": 11,
+    "ing": "bladselleri",
+    "low_energy": true,
+    "raw": "2 stk stængler bladselleri",
     "rule": "piece",
     "status": "grams",
     "whole": false
@@ -6079,16 +6083,16 @@
    "kind": "line_piece",
    "line": {
     "au": {
-     "stk": 62.5
+     "stk": 30.0
     },
-    "i": 0,
-    "ing": "chorizo",
+    "i": 11,
+    "ing": "bladselleri",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "8 stk Chorizo picante"
+    "raw": "2 stk stængler bladselleri"
    },
-   "recipe": "p-lser-basquaise-med-oliven-majroer-og-persille",
+   "recipe": "k-dboller-som-p-sardinien-med-st-rk-tomatsauce",
    "rules": [
     5
    ],
@@ -6097,11 +6101,11 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 315.0,
-    "i": 11,
-    "ing": "chorizo",
-    "low_energy": false,
-    "raw": "8 stk. små friske chorizoer",
+    "grams": 180.0,
+    "i": 5,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "12 stk små tomater på stilk",
     "rule": "piece",
     "status": "grams",
     "whole": false
@@ -6109,16 +6113,16 @@
    "kind": "line_piece",
    "line": {
     "au": {
-     "stk": 62.5
+     "stk": 15.0
     },
-    "i": 11,
-    "ing": "chorizo",
+    "i": 5,
+    "ing": "tomat",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "8 stk. små friske chorizoer"
+    "raw": "12 stk små tomater på stilk"
    },
-   "recipe": "linsesalat-med-blomk-l-svampe-og-chorizo",
+   "recipe": "gratineret-filet-royal-af-msc-m-rksej-med-porrer-squash-karry-og-parmesanost",
    "rules": [
     5,
     7
@@ -6302,6 +6306,161 @@
     "Læg dem på en tallerken med køkkenrulle, så det kan suge fedtet.",
     "Server med det samme."
    ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 120.0,
+    "i": 5,
+    "ing": "chorizo",
+    "low_energy": false,
+    "raw": "4 stk. lille frisk chorizo",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece_sized",
+   "line": {
+    "au": {
+     "stk": 30
+    },
+    "i": 5,
+    "ing": "chorizo",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. lille frisk chorizo"
+   },
+   "recipe": "morgenmadssandwich-med-chorizo-og-spejl-g",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 300.0,
+    "i": 1,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "20 stk små tomater på stilk",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece_sized",
+   "line": {
+    "au": {
+     "stk": 15.0
+    },
+    "i": 1,
+    "ing": "tomat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "20 stk små tomater på stilk"
+   },
+   "recipe": "gratinerede-gnocchi-med-ansjoser-cherrytomater-og-fennikel",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 1,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "4 stk små tomater på stilk",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece_sized",
+   "line": {
+    "au": {
+     "stk": 15.0
+    },
+    "i": 1,
+    "ing": "tomat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk små tomater på stilk"
+   },
+   "recipe": "parmesanbagte-isinger-p-rigatoni-med-svampe",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 240.0,
+    "i": 4,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "16 stk små tomater på stilk",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece_sized",
+   "line": {
+    "au": {
+     "stk": 15.0
+    },
+    "i": 4,
+    "ing": "tomat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "16 stk små tomater på stilk"
+   },
+   "recipe": "krydrede-fladbr-d-med-skipjack-tun-og-spr-dt-gr-nt",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 180.0,
+    "i": 3,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "12 stk små tomater på stilk",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece_sized",
+   "line": {
+    "au": {
+     "stk": 15.0
+    },
+    "i": 3,
+    "ing": "tomat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "12 stk små tomater på stilk"
+   },
+   "recipe": "butterdejskister-med-broccoli-tomat-og-r-dl-g-4-pers",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
   }
  ],
  "facts": {
@@ -6677,6 +6836,10 @@
    },
    {
     "category": "other",
+    "name": "kæmpeskildpadde"
+   },
+   {
+    "category": "other",
     "name": "lagkagebund"
    },
    {
@@ -6754,6 +6917,10 @@
    {
     "category": "vegetable",
     "name": "bagekartoffel"
+   },
+   {
+    "category": "vegetable",
+    "name": "bladselleri"
    },
    {
     "category": "vegetable",
@@ -7421,6 +7588,15 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "kæmpeskildpadde",
+    "kcal_100g": 406.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "lagkagebund",
     "kcal_100g": 423.779370629371,
     "low_energy": false,
@@ -7640,6 +7816,15 @@
     "ingredient": "frølår",
     "kcal_100g": 69.1,
     "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 67.7692,
+    "g_per_dl": null,
+    "ingredient": "bladselleri",
+    "kcal_100g": 23.34,
+    "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -8023,6 +8208,19 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 125
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "bladselleri",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "blad": 30,
+     "bundt": 500,
+     "stilk": 30,
+     "stk": 500
     }
    },
    {
@@ -8993,6 +9191,11 @@
     "unit": "skive"
    },
    {
+    "grams": 20,
+    "ingredient": "kæmpeskildpadde",
+    "unit": "stk"
+   },
+   {
     "grams": 200,
     "ingredient": "bagekartoffel",
     "unit": "stk"
@@ -9096,6 +9299,16 @@
     "grams": 3.5,
     "ingredient": "hvidløg",
     "unit": "fed"
+   },
+   {
+    "grams": 30,
+    "ingredient": "bladselleri",
+    "unit": "blad"
+   },
+   {
+    "grams": 30,
+    "ingredient": "bladselleri",
+    "unit": "stilk"
    },
    {
     "grams": 30,
@@ -9215,6 +9428,16 @@
    {
     "grams": 50.0,
     "ingredient": "figen",
+    "unit": "stk"
+   },
+   {
+    "grams": 500,
+    "ingredient": "bladselleri",
+    "unit": "bundt"
+   },
+   {
+    "grams": 500,
+    "ingredient": "bladselleri",
     "unit": "stk"
    },
    {

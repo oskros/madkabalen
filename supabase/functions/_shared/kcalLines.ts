@@ -311,7 +311,7 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   if (u === 'stk' && ug.get('skive') && LOAF.test(name) && (q >= 2 || !(ug.get('stk') || ug.get('antal')))) return [q * ug.get('skive')!, 'slice']
   let g = ug.get(u) || (u === 'stk' ? ug.get('antal') : undefined)
   if (g == null) return [null, `no_piece_weight:${u}`]
-  if (u === 'stk') {
+  if (u === 'stk' && !(own?.[u] != null || (own?.antal != null && !ug.get(u)))) {
     const s = SIZE.exec(raw)
     if (s && !SIZE.test(name)) g *= s[1] ? SMALL : LARGE
   }
