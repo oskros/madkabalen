@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, combineMeasures, formatAmounts, type Line } from './grocery'
-import { factsFor, line as baseLine } from './testFixtures'
+import { factsFor, LEAD_WORDS, line as baseLine } from './testFixtures'
 
 const line = (recipe_id: string, i: number, raw: string, name: string) => baseLine(recipe_id, i, raw, { name, category: 'dairy' })
 const list = (lines: Line[]) => buildList(lines, 4, new Map([['a', 1], ['b', 2]]))
@@ -48,6 +48,14 @@ describe('piece counts', () => {
     expect(amounts([line('a', 0, '2 hvidløg', 'hvidløg')])).toBe('2 fed')
     expect(amounts([line('a', 0, '1 stk hvidløg', 'hvidløg'), line('b', 0, '2 fed hvidløg', 'hvidløg')])).toBe('12 fed')
     expect(amounts([line('a', 0, '4 fed hvidløg', 'hvidløg')])).toBe('4 fed')
+  })
+  it('counts the clove a size word names as a clove', () => {
+    expect(amounts([line('a', 0, '12 hele hvidløgsfed (kan udelades)', 'hvidløg')])).toBe('12 fed')
+    expect(amounts([line('a', 0, '3 stk. hele fed hvidløg', 'hvidløg')])).toBe('3 fed')
+  })
+  it('reads the amount of a line opening with a bullet, dash or lead word', () => {
+    const lines = [line('a', 0, '• 3 fed hvidløg', 'hvidløg'), line('a', 1, 'evt. 2 fed hvidløg', 'hvidløg'), line('b', 0, 'minimum 20 fed hvidløg', 'hvidløg')]
+    expect(formatAmounts(buildList(lines, 4, new Map([['a', 1], ['b', 2]]), undefined, LEAD_WORDS)[0].amounts)).toBe('25 fed')
   })
   it('counts a whole garlic as a head', () => {
     expect(amounts([line('a', 0, '1 helt hvidløg', 'hvidløg'), line('b', 0, '2 hvidløg', 'hvidløg')])).toBe('12 fed')

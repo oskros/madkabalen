@@ -4,6 +4,8 @@
  * src/kcalLines.golden.json holds the cases both copies must give the same row for.
  */
 
+import { afterLead, NO_LEAD_WORDS, type LeadWords } from './leadWords.ts'
+
 const WORD = '[\\p{L}\\p{N}_]'
 const SPACE = '[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
 const BOUNDARY = `(?:(?<=${WORD})(?!${WORD})|(?<!${WORD})(?=${WORD}))`
@@ -29,6 +31,7 @@ function py(source: string, flags = ''): RegExp {
 }
 
 const SPACES = py('\\s+', 'g')
+const BOM = /\ufeff/g
 const EDGE_SPACES = new RegExp(`^${SPACE}+|${SPACE}+$`, 'gu')
 const strip = (s: string) => s.replace(EDGE_SPACES, '')
 
@@ -44,7 +47,6 @@ const UNIT_WORDS = new Map(Object.entries({
   tube: 'tube', tuber: 'tube', ark: 'ark', plade: 'ark', plader: 'ark', bæger: 'bæger', bægre: 'bæger',
   brik: 'brik', brikker: 'brik', kugle: 'kugle', kugler: 'kugle', blad: 'blad', blade: 'blad',
 }))
-const APPROX = py('^(?:ca\\.?|cirka|omkring|godt|knap)\\s+(?=[\\d½¼¾⅓⅔])', 'i')
 const SPOON = py('^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfyldte|knap|knappe|godt|gode|rundet)\\s+', 'i')
 const NUM = py('^((?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?)(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\\s*[-–]\\s*((?:\\d+(?:[.,]\\d+)?)))?\\s*(.*)$')
 const SIZED_UNITS = new Set(['skive', 'ark', 'spsk', 'tsk', 'dl'])
@@ -74,9 +76,9 @@ function num(s: string): number | null {
 
 export type Parsed = { quantity: number | null; unit: string | null; rest: string; range: boolean }
 
-/** Amount, unit and the rest of a line; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, a slice, sheet, spoon, dl or garlic clove after "stk." or a size or preparation word is the unit, and so is the clove in "fedhvidløg". */
-export function parse(raw: string | null | undefined): Parsed {
-  const text = strip((raw ?? '').replace(SPACES, ' ')).replace(APPROX, '')
+/** Amount, unit and the rest of a line, read past a leading bullet, dash or lead word; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, a slice, sheet, spoon, dl or garlic clove after "stk." or a size or preparation word is the unit, and so is the clove in "fedhvidløg". */
+export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD_WORDS): Parsed {
+  const text = afterLead(strip((raw ?? '').replace(BOM, ' ').replace(SPACES, ' ')), leads)
   const m = NUM.exec(text)
   if (!m) return { quantity: null, unit: null, rest: text, range: false }
   const lo = num(m[1])
@@ -167,6 +169,7 @@ export type FactRows = {
   defaults?: { ingredient: string; grams: Num; per_serving: boolean }[]
   nutrition: { ingredient: string; g_per_dl?: Num | null; negligible?: boolean | null; low_energy?: boolean | null }[]
   variants: { ingredient: string }[]
+  lead_words?: { word: string }[]
 }
 
 export function servings(s: string | null | undefined): number {
@@ -185,7 +188,7 @@ export function persons(r: RecipeLines): number {
   return PIECE_YIELDS.has(r.yield_unit ?? '') && !r.servings_fixed ? Math.min(n, DEFAULT_SERVINGS) : n
 }
 
-/** Reference data: ingredients, unit weights, shop facts, nutrition and fat variants. */
+/** Reference data: ingredients, unit weights, shop facts, nutrition, fat variants and the lead words of a line. */
 export class Facts {
   private ing: Map<string, FactRows['ingredients'][number]>
   private shop: Map<string, FactRows['shop'][number]>
@@ -193,6 +196,7 @@ export class Facts {
   readonly none = new Map<string, [number, boolean]>()
   private nut: Map<string, FactRows['nutrition'][number]>
   readonly variants = new Set<string>()
+  readonly leads: LeadWords
 
   constructor(rows: FactRows) {
     this.ing = new Map(rows.ingredients.map((i) => [i.name, i]))
@@ -204,6 +208,7 @@ export class Facts {
     for (const r of rows.defaults ?? []) this.none.set(r.ingredient, [Number(r.grams), r.per_serving])
     this.nut = new Map(rows.nutrition.map((n) => [n.ingredient, n]))
     for (const v of rows.variants) this.variants.add(v.ingredient)
+    this.leads = new Set((rows.lead_words ?? []).map((w) => w.word))
   }
 
   category(name: string): string | null {
@@ -343,7 +348,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       Object.assign(row, { status: 'skip', rule: 'negligible' })
       continue
     }
-    let { quantity: q, unit } = parse(raw)
+    let { quantity: q, unit } = parse(raw, f.leads)
     if (l.nq != null) {
       q = Number(l.nq)
       unit = l.nu ?? null

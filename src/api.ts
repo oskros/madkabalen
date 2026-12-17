@@ -438,6 +438,10 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return lines
 }
 
+export async function leadWords(): Promise<string[]> {
+  return (check(await supabase.from('line_lead_words').select('word')) as { word: string }[]).map((r) => r.word)
+}
+
 export async function shopFacts(): Promise<ShopFactsRow[]> {
   return check(await supabase.from('shop_facts').select('*')) as ShopFactsRow[]
 }

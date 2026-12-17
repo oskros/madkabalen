@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer } from 'react'
 import * as api from './api'
 import type { Plan } from './api'
 import { buildList } from './grocery'
+import { loadLeadWords, useLeadWords } from './leadWords'
 import { isFreezable, frozenKeys, thawNames } from './frozen'
 import { createGroceryCache, linesMatch } from './groceryCache'
 import { withoutRetired } from './retired'
@@ -9,12 +10,13 @@ import type { Recipe } from './types'
 import { dishNames, recipeDays } from './planFeed'
 import { fromDayNo } from './dates'
 
-const cache = createGroceryCache(api.groceryLines)
+const cache = createGroceryCache(async (planId) => (await Promise.all([api.groceryLines(planId), loadLeadWords()]))[0])
 
 export function useGrocery(plan: Plan, servings: number, people: number, frozenFish: boolean) {
   const planId = plan.id ?? null
   const dinnersKey = plan.dinners.map((s) => `${s.main?.id}/${s.side?.id}/${s.staple?.id}`).join(',')
   const [, rerender] = useReducer((n: number) => n + 1, 0)
+  const leads = useLeadWords()
 
   useEffect(() => cache.subscribe(rerender), [])
 
@@ -29,8 +31,8 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
 
   const items = useMemo(() => {
     if (!lines) return []
-    return buildList(lines, servings, recipeDays(plan.dinners), people)
-  }, [lines, plan, servings, people])
+    return buildList(lines, servings, recipeDays(plan.dinners), people, leads)
+  }, [lines, plan, servings, people, leads])
 
   const dishOf = useMemo(() => dishNames(plan.dinners), [plan])
 
