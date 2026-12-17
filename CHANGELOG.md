@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
+
 ## 0.23.0 - 2026-12-16
 
 ### Højdepunkter

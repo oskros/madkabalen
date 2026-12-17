@@ -58,6 +58,20 @@ async function shot(page: Page, info: TestInfo, name: string) {
   await page.screenshot({ path: join(SHOTS, `${name}-${size}-${info.project.use.colorScheme}.png`), animations: 'disabled', caret: 'hide' })
 }
 
+async function openPlan(page: Page, info: TestInfo) {
+  if (info.project.use.hasTouch) await page.setViewportSize({ width: 412, height: 915 })
+  const hits: Record<string, string[]> = { frikadeller: ['rødkål'], 'chili-sin-carne': ['æble'] }
+  const tweak = (w: World) => {
+    const cards = w.rpc.recipe_cards as (args: Row) => Row[]
+    w.rpc.recipe_cards = (args: Row) => cards(args).map((r) => ({ ...r, season_hits: hits[r.id as string] ?? r.season_hits }))
+    w.rpc.in_season_now = year[12]
+  }
+  const { errors } = await boot(page, { hash: '#madplan/p-uge51', tweak }, !info.project.use.hasTouch)
+  const line = page.locator('.season-line')
+  await expect(line).toBeVisible()
+  return { errors, line }
+}
+
 async function open(page: Page, info: TestInfo, asked: number[] = []) {
   if (info.project.use.hasTouch) await page.setViewportSize({ width: 412, height: 915 })
   const { errors } = await boot(page, { hash: '#opskrifter', tweak: (w) => world(w, asked) }, !info.project.use.hasTouch)
@@ -135,5 +149,31 @@ test('the list steps to other months, back to this one, and an item there still 
   await expect(sheet(page)).toHaveCount(0)
   await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: /^Fjern rosenkål$/i })).toBeVisible()
   expect(asked).toEqual([1, 11])
+  expect(errors).toEqual([])
+})
+
+test('the plan line opens the same season list, on this month with its steps', async ({ page }, info) => {
+  const { line, errors } = await openPlan(page, info)
+  await expect(line.locator('p')).toHaveText(/^I sæson i planen: /)
+  const link = line.getByRole('button', { name: 'Se alt i sæson' })
+  await expect(link).toHaveAttribute('aria-haspopup', 'dialog')
+  await expect(link.locator('svg')).toHaveCount(0)
+  await expect(line.locator('.season-kind')).toHaveCount(0)
+  await line.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await shot(page, info, '6-plan-line')
+  await link.click()
+  await expect(sheet(page)).toHaveAccessibleName('I sæson i december')
+  await expect(sheet(page).getByRole('heading', { name: 'December', exact: true })).toBeVisible()
+  await expect(sheet(page).getByRole('button', { name: 'Vis januar' })).toBeVisible()
+  if (info.project.use.hasTouch) await expect(sheet(page).getByRole('button', { name: 'Grønt', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  else await expect(sheet(page).locator('.season-tabs')).toBeHidden()
+  await shot(page, info, '7-plan-sheet')
+  await sheet(page).getByRole('button', { name: 'Luk' }).click()
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(link).toBeFocused()
+  await link.click()
+  await sheet(page).locator('.season-item', { hasText: 'Grønkål' }).click()
+  await expect(sheet(page)).toHaveCount(0)
+  await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: /^Fjern grønkål$/i })).toBeVisible()
   expect(errors).toEqual([])
 })
