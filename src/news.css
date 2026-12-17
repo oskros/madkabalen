@@ -49,3 +49,7 @@
 .news-pill.unread::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--badge); }
 .news-pill:hover { background: color-mix(in srgb, var(--on-tonal) 10%, var(--tonal)); }
 
+
+
+.news-ui-label { font-weight: 650; white-space: nowrap; }
+.news-ui-sep { color: var(--muted); }

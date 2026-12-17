@@ -1,6 +1,6 @@
 import real from '../CHANGELOG.md?raw'
 import { describe, expect, it } from 'vitest'
-import { boldParts, changeCount, compareVersions, headlines, newsNotice, parseChangelog } from './changelog'
+import { changeCount, compareVersions, headlines, newsNotice, parseChangelog, plainText, richParts } from './changelog'
 
 const MINOR = 'Mindre justeringer'
 
@@ -63,7 +63,27 @@ describe('changelog', () => {
     expect(newsNotice([], null, null)).toBeNull()
   })
   it('splits bold text', () => {
-    expect(boldParts('**Nyheder** i appen')).toEqual([{ text: 'Nyheder', bold: true }, { text: ' i appen', bold: false }])
+    expect(richParts('**Nyheder** i appen')).toEqual([{ text: 'Nyheder', bold: true }, { text: ' i appen' }])
+  })
+  it('reads an on-screen label in brackets, and a path to it split on ›', () => {
+    expect(richParts('Tilføj med [+ Tilbehør].')).toEqual([{ text: 'Tilføj med ' }, { text: '+ Tilbehør', ui: ['+ Tilbehør'] }, { text: '.' }])
+    expect(richParts('Slå [Indstillinger › Appen › Vis kalorier] til')).toEqual([
+      { text: 'Slå ' }, { text: 'Indstillinger › Appen › Vis kalorier', ui: ['Indstillinger', 'Appen', 'Vis kalorier'] }, { text: ' til' },
+    ])
+    expect(richParts('[Byt alle] og [Gem]').map((p) => p.ui)).toEqual([['Byt alle'], undefined, ['Gem']])
+    expect(richParts('Tom [] og en [ uden slut')).toEqual([{ text: 'Tom [] og en [ uden slut' }])
+  })
+  it('shows labels without brackets or stars where the text is plain', () => {
+    expect(plainText('Slå [Indstillinger › Appen › Vis kalorier] til med **ét** tryk.')).toBe('Slå Indstillinger › Appen › Vis kalorier til med ét tryk.')
+    const [latest] = parseChangelog(md)
+    expect(headlines({ ...latest, highlights: [{ title: '[Byt alle] igen', text: 'x' }, { title: 'C d', text: 'y' }] })).toBe('Byt alle igen · C d')
+  })
+  it('the real changelog closes every label it opens, and paths have a label on each side of ›', () => {
+    for (const line of real.split('\n').filter((l) => l.startsWith('- '))) {
+      const rest = line.replace(/\[[^\[\]]+\]/g, '')
+      expect(rest, line).not.toMatch(/[[\]]/)
+      for (const p of richParts(line).filter((x) => x.ui)) expect(p.ui!.every((label) => label.trim() === label && label.length > 0), line).toBe(true)
+    }
   })
   it('every release in the real changelog has 1-3 highlights, each a short headline and a subtitle', () => {
     const r = parseChangelog(real)

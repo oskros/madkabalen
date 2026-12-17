@@ -30,7 +30,7 @@ export function parseChangelog(md: string): Release[] {
   return out
 }
 
-export const headlines = (r: Release) => r.highlights.map((h) => h.title).filter(Boolean).join(' · ')
+export const headlines = (r: Release) => r.highlights.map((h) => plainText(h.title)).filter(Boolean).join(' · ')
 
 export const changeCount = (r: Release) => r.sections.reduce((n, s) => n + s.items.length, 0)
 
@@ -48,6 +48,18 @@ export function newsNotice(releases: Release[], seen: string | null, dismissed: 
   return { release: latest, unread: !seen || compareVersions(latest.version, seen) > 0 }
 }
 
-export function boldParts(text: string): { text: string; bold: boolean }[] {
-  return text.split('**').map((t, i) => ({ text: t, bold: i % 2 === 1 })).filter((p) => p.text)
+/** An on-screen label is written `[Vis kalorier]`, and the way to it `[Indstillinger › Appen › Vis kalorier]`. */
+const MARKUP = /(\*\*[^*]+\*\*|\[[^\]]+\])/
+export const PATH_SEP = ' › '
+
+export type RichPart = { text: string; bold?: true; ui?: string[] }
+
+export function richParts(text: string): RichPart[] {
+  return text.split(MARKUP).filter(Boolean).map((t) => {
+    if (t.startsWith('**') && t.endsWith('**') && t.length > 4) return { text: t.slice(2, -2), bold: true }
+    if (t.startsWith('[') && t.endsWith(']') && t.length > 2) return { text: t.slice(1, -1), ui: t.slice(1, -1).split(PATH_SEP) }
+    return { text: t }
+  })
 }
+
+export const plainText = (text: string) => richParts(text).map((p) => p.text).join('')
