@@ -60,7 +60,8 @@ export function resetKcalPref() {
   emit()
 }
 
-const known = (): KcalTable => new Map([...recipeKcal].flatMap(([id, row]) => row?.kcal != null ? [[id, row.kcal] as const] : []))
+/** A recipe that makes jars has no kcal per person, so a dinner it is part of has no total. */
+const known = (): KcalTable => new Map([...recipeKcal].flatMap(([id, row]) => row?.kcal != null && row.yield_unit !== 'glas' ? [[id, row.kcal] as const] : []))
 const knownRows = (): ReadonlyMap<string, KcalRow> => new Map([...recipeKcal].flatMap(([id, row]) => row ? [[id, row] as const] : []))
 
 async function loadRecipeKcal(ids: string[]): Promise<void> {

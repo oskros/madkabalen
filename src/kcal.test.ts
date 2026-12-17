@@ -57,6 +57,13 @@ describe('calorie estimate', () => {
     expect(kcalText(4, false, 'baking', { ...cookies, kcal: 4 })).toBe('ca. 10 kcal pr. stk.')
   })
 
+  it('words a recipe that makes jars per 100 g, and a drink by the glass per person', () => {
+    const jar = { kcal: 900, kcal_100g: 140, yield_unit: 'glas', servings_real: true }
+    expect(kcalText(900, false, 'side', jar)).toBe('ca. 140 kcal pr. 100 g')
+    expect(kcalText(900, false, 'condiment', { ...jar, kcal_100g: null })).toBeNull()
+    expect(kcalText(240, false, 'drink', { ...jar, kcal: 240 })).toBe('ca. 250 kcal pr. person')
+  })
+
   it('keeps per person for baking when only the number is known', () => {
     expect(kcalText(240, false, 'baking')).toBe('ca. 250 kcal pr. person')
   })
