@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+
 export const MOCK_URL = 'https://visual-mock.supabase.co'
 export const MOCK_KEY = 'sb_publishable_visual_mock'
 export const STORAGE_KEY = 'sb-visual-mock-auth-token'
@@ -26,6 +29,11 @@ type Row = Record<string, unknown>
 export type Rpc = Row | Row[] | string | number | boolean | null | ((args: Row, tables: Record<string, Row[]>) => unknown)
 /** `defaults` fills the columns the database would default on insert, per table; `files` holds Storage objects by bucket and path. */
 export type World = { signedIn: boolean; session: typeof SESSION; tables: Record<string, Row[]>; rpc: Record<string, Rpc>; image: (path: string) => string; defaults?: Record<string, Row>; files?: Record<string, { body: string | Uint8Array; type: string }> }
+
+/** The line_lead_words rows the migration loads, from the app's snapshot of its CSV. */
+const LEAD_WORDS = readFileSync(fileURLToPath(new URL('../../src/fixtures/line_lead_words.csv', import.meta.url)), 'utf8')
+  .trim().split('\n').slice(1).map((r) => r.split(','))
+  .map(([word, optional]) => ({ word, optional: optional === 'true' }))
 
 const HOUSEHOLD = {
   id: 'h-visual', name: 'Familien Visuel', servings: 4, adults: 2, child_ages: [6, 9], avoid_groups: [], avoid: ['koriander'], allergies: [],
@@ -238,6 +246,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     push_prefs: [],
     push_subscriptions: [],
     shop_facts: [],
+    line_lead_words: LEAD_WORDS,
     staple_cuisines: STAPLE_CUISINES,
     store_chains: STORE_CHAINS,
   }
