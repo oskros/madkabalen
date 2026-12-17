@@ -102,6 +102,7 @@ const WEIGHT = '(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])'
 const PER_PIECE = py(`(?:\\b(?:à|á|a|af|hver\\s+på|på)\\s+(?:ca\\.?\\s*|cirka\\s*)?|\\bx\\s*)${WEIGHT}(?:\\s*-\\s*${WEIGHT})?\\s*(g|gram|kg)\\b`, 'i')
 const PAREN = py(`\\((?:ca\\.?\\s*|cirka\\s*|i alt\\s*)?${WEIGHT}(?:\\s*-\\s*${WEIGHT})?\\s*(g|gram|kg)\\b([^)]*)\\)`, 'i')
 const EACH_WORD = py('\\bhver\\b|\\bstk\\b|\\bpr\\.?\\s*stk', 'i')
+const TOTAL = py(`\\bi alt\\s+(?:ca\\.?\\s*|cirka\\s*)?${WEIGHT}(?:\\s*[-–]\\s*${WEIGHT})?\\s*(g|gram|kg)\\b`, 'i')
 
 const grams = (n: string, unit: string) => {
   const g = num(n)!
@@ -110,9 +111,11 @@ const grams = (n: string, unit: string) => {
 
 type Grams = [number, string]
 
-/** Grams the line prints: "4 bøffer (à 200 g)" and "(ca. 125 g hver)" per piece, "1 pakke parmaskinke (70 g)" in total. */
+/** Grams the line prints: "4 bøffer (à 200 g)" and "(ca. 125 g hver)" per piece, "1 pakke parmaskinke (70 g)" and "(i alt ca. 200 g)" in total. */
 export function printedGrams(raw: string, q: number | null): Grams | null {
-  let p = PER_PIECE.exec(raw)
+  let p = TOTAL.exec(raw)
+  if (p) return [!p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2, 'printed_total']
+  p = PER_PIECE.exec(raw)
   if (p) {
     const g = !p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2
     return [(q || 1) * g, 'printed_each']
@@ -154,7 +157,6 @@ const OIL_G_PER_DL = 92
 const OIL_SPSK_G = 13.8
 const BUTTER_SPSK_G = 15
 const DEFAULT_SERVINGS = 4
-const DEEP_FRY = py('fritur|friture|fritering|fritere|frituregryde|dybstegning', 'i')
 const FRYING_FAT = py('olie|fedt\\b|ghee|palmin')
 const DEEP_FRY_MIN_G = 450
 const DEEP_FRY_EATEN = 0.1
@@ -170,6 +172,7 @@ export type FactRows = {
   nutrition: { ingredient: string; g_per_dl?: Num | null; negligible?: boolean | null; low_energy?: boolean | null }[]
   variants: { ingredient: string }[]
   lead_words?: { word: string; optional?: boolean }[]
+  frying_words?: { stem: string }[]
 }
 
 export function servings(s: string | null | undefined): number {
@@ -179,7 +182,17 @@ export function servings(s: string | null | undefined): number {
 
 const PIECE_YIELDS = new Set(['stk', 'whole', 'glas'])
 
-export type RecipeLines = { servings?: string | null; yield_unit?: string | null; servings_fixed?: boolean | null; meal_type?: string | null; lines?: Line[] | null }
+export type RecipeLines = {
+  servings?: string | null; yield_unit?: string | null; servings_fixed?: boolean | null; meal_type?: string | null
+  steps?: unknown[] | null; lines?: Line[] | null
+}
+
+const NOT_LETTERS = /[^\p{L}]+/gu
+
+/** The words of a text, lower case: runs of letters. */
+export function words(text: string | null | undefined): string[] {
+  return (text ?? '').toLowerCase().replace(NOT_LETTERS, ' ').split(' ').filter(Boolean)
+}
 
 /** The people a recipe feeds: its servings, unless they count pieces or jars (18 blinis are not 18 people); a glass of a drink is a serving. */
 export function persons(r: RecipeLines): number {
@@ -188,7 +201,7 @@ export function persons(r: RecipeLines): number {
   return PIECE_YIELDS.has(r.yield_unit ?? '') && !r.servings_fixed ? Math.min(n, DEFAULT_SERVINGS) : n
 }
 
-/** Reference data: ingredients, unit weights, shop facts, nutrition, fat variants and the lead words of a line. */
+/** Reference data: ingredients, unit weights, shop facts, nutrition, fat variants, the lead words of a line and the stems of the words that say a fat is deep-fried. */
 export class Facts {
   private ing: Map<string, FactRows['ingredients'][number]>
   private shop: Map<string, FactRows['shop'][number]>
@@ -198,6 +211,7 @@ export class Facts {
   readonly variants = new Set<string>()
   readonly leads: LeadWords
   readonly optional: LeadWords
+  readonly frying: string[]
 
   constructor(rows: FactRows) {
     this.ing = new Map(rows.ingredients.map((i) => [i.name, i]))
@@ -211,6 +225,11 @@ export class Facts {
     for (const v of rows.variants) this.variants.add(v.ingredient)
     this.leads = new Set((rows.lead_words ?? []).map((w) => w.word))
     this.optional = new Set((rows.lead_words ?? []).filter((w) => w.optional).map((w) => w.word))
+    this.frying = (rows.frying_words ?? []).map((w) => w.stem)
+  }
+
+  fries(text: string | null | undefined): boolean {
+    return words(text).some((w) => this.frying.some((stem) => w.startsWith(stem)))
   }
 
   category(name: string): string | null {
@@ -262,11 +281,13 @@ export function lowEnergyRule(name: string, category: string | null): boolean {
   return Boolean(name) && (LOW_ENERGY_CATS.has(category ?? '') || HERB.test(name)) && !DENSE_IN_LOW_CATS.test(name)
 }
 
-function lineGrams(f: Facts, q: number | null, unit: string | null, name: string, raw: string, srv: number, people: number): [number | null, string] {
+/** own: the unit weights of the line's text (alias_unit_grams); 'none' is the amount of a line without one. */
+function lineGrams(f: Facts, q: number | null, unit: string | null, name: string, raw: string, srv: number, people: number, own: Record<string, Num> | null | undefined): [number | null, string] {
   if (unit !== 'g' && unit !== 'kg') {
     const p = printedGrams(raw, q)
     if (p) return p
   }
+  if (q === null && own?.none != null) return [Number(own.none), 'line_default']
   if (q === null) {
     if (FAT_NAMES.test(name)) {
       const per = f.none.get(name)
@@ -286,6 +307,7 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   }
   const u = unit || 'stk'
   const ug = f.unitG(name)
+  for (const [k, v] of Object.entries(own ?? {})) if (k !== 'none') ug.set(k, Number(v))
   if (u === 'stk' && ug.get('skive') && LOAF.test(name) && (q >= 2 || !(ug.get('stk') || ug.get('antal')))) return [q * ug.get('skive')!, 'slice']
   let g = ug.get(u) || (u === 'stk' ? ug.get('antal') : undefined)
   if (g == null) return [null, `no_piece_weight:${u}`]
@@ -315,7 +337,7 @@ export function round1(x: number): number {
 /** role and share: rule 14, the eaten share of a line the review gave a role (recipe_line_role). */
 export type Line = {
   i: number; raw: string | null; ing: string | null; noise?: string | null; nq?: Num | null; nu?: string | null
-  role?: string | null; share?: Num | null
+  role?: string | null; share?: Num | null; au?: Record<string, Num> | null
 }
 export type LineStatus = 'noise' | 'skip' | 'grams' | 'unresolved'
 export type LineRow = {
@@ -327,6 +349,7 @@ export type LineRow = {
 export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
   const srv = servings(r.servings)
   const people = persons(r)
+  const stepsFry = f.fries((r.steps ?? []).filter((s): s is string => typeof s === 'string').join(' '))
   const out: LineRow[] = []
   for (const l of r.lines ?? []) {
     const raw = l.raw ?? ''
@@ -361,7 +384,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       Object.assign(row, { status: 'skip', rule: 'served_with' })
       continue
     }
-    let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people)
+    let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people, l.au)
     const spice = f.spice(name)
     if ((g === null && spice) || (g !== null && spice && g < 5)) {
       Object.assign(row, { status: 'skip', rule: 'spice' })
@@ -377,7 +400,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       continue
     }
     if (l.role != null) [g, rule] = [g * Number(l.share), `role:${l.role}`]
-    else if (FRYING_FAT.test(name) && (DEEP_FRY.test(raw) || g >= DEEP_FRY_MIN_G)) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
+    else if (FRYING_FAT.test(name) && (f.fries(raw) || (g >= DEEP_FRY_MIN_G && stepsFry))) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
     Object.assign(row, { status: 'grams', grams: round1(g), rule })
   }
   return out
