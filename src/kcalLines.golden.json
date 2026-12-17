@@ -4617,6 +4617,141 @@
     11
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": "husblas",
+    "low_energy": false,
+    "raw": "4 blad husblas",
+    "rule": "no_piece_weight:blad",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "leaf",
+   "line": {
+    "i": 0,
+    "ing": "husblas",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 blad husblas"
+   },
+   "recipe": "citronfromage-med-lakridsfl-deskum",
+   "rules": [
+    5
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 5,
+    "ing": "husblas",
+    "low_energy": false,
+    "raw": "2,5 blad husblas",
+    "rule": "no_piece_weight:blad",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "leaf",
+   "line": {
+    "i": 5,
+    "ing": "husblas",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2,5 blad husblas"
+   },
+   "recipe": "panna-cotta-med-ribs",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 1,
+    "ing": "palmekål",
+    "low_energy": true,
+    "raw": "4 blad palmekål",
+    "rule": "no_piece_weight:blad",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "leaf",
+   "line": {
+    "i": 1,
+    "ing": "palmekål",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 blad palmekål"
+   },
+   "recipe": "kik-rtesalat-med-k-l-og-za-atar-dressing",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 12,
+    "ing": "husblas",
+    "low_energy": false,
+    "raw": "2 blade husblas",
+    "rule": "no_piece_weight:blad",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "leaf",
+   "line": {
+    "i": 12,
+    "ing": "husblas",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 blade husblas"
+   },
+   "recipe": "lagkage-a-la-tiramisu",
+   "rules": [
+    5
+   ],
+   "servings": "12"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 11,
+    "ing": "hovedsalat",
+    "low_energy": true,
+    "raw": "4 blad hovedsalat",
+    "rule": "no_piece_weight:blad",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "leaf",
+   "line": {
+    "i": 11,
+    "ing": "hovedsalat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 blad hovedsalat"
+   },
+   "recipe": "sildesalat-med-r-dbeder-og-kapers",
+   "rules": [
+    5
+   ],
+   "servings": "4"
   }
  ],
  "facts": {
@@ -4847,6 +4982,10 @@
    },
    {
     "category": "other",
+    "name": "husblas"
+   },
+   {
+    "category": "other",
     "name": "hvidvin"
    },
    {
@@ -4963,6 +5102,10 @@
    },
    {
     "category": "vegetable",
+    "name": "hovedsalat"
+   },
+   {
+    "category": "vegetable",
     "name": "hvidkål"
    },
    {
@@ -4976,6 +5119,10 @@
    {
     "category": "vegetable",
     "name": "løg"
+   },
+   {
+    "category": "vegetable",
+    "name": "palmekål"
    },
    {
     "category": "vegetable",
@@ -5244,6 +5391,15 @@
     "g_per_dl": 67.0,
     "ingredient": "hvedemel",
     "kcal_100g": 343.2892,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 72.0,
+    "ingredient": "husblas",
+    "kcal_100g": 348.5,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -5636,6 +5792,15 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 53.7273,
+    "g_per_dl": null,
+    "ingredient": "palmekål",
+    "kcal_100g": 60.3189,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 59.1578947368421,
     "g_per_dl": 65,
     "ingredient": "kalamataoliven",
@@ -5675,6 +5840,15 @@
     "edible_pct": 74.5,
     "g_per_dl": null,
     "ingredient": "frillicesalat",
+    "kcal_100g": 13.95,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 74.5,
+    "g_per_dl": null,
+    "ingredient": "hovedsalat",
     "kcal_100g": 13.95,
     "low_energy": true,
     "negligible": false,
@@ -6865,6 +7039,18 @@
     "unit": "stk"
    },
    {
+    "grams": 2,
+    "ingredient": "husblas",
+    "per_serving": false,
+    "unit": "ark"
+   },
+   {
+    "grams": 2,
+    "ingredient": "husblas",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
     "grams": 20,
     "ingredient": "flute",
     "per_serving": false,
@@ -6903,6 +7089,12 @@
    {
     "grams": 200.0,
     "ingredient": "bøf",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 200.0,
+    "ingredient": "hovedsalat",
     "per_serving": false,
     "unit": "stk"
    },

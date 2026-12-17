@@ -42,7 +42,7 @@ const UNIT_WORDS = new Map(Object.entries({
   knsp: 'knivspids', nip: 'nip', potte: 'potte', potter: 'potte', bakke: 'bakke', bakker: 'bakke',
   pose: 'pose', poser: 'pose', glas: 'glas', flaske: 'flaske', flasker: 'flaske', fl: 'flaske',
   tube: 'tube', tuber: 'tube', ark: 'ark', plade: 'ark', plader: 'ark', bæger: 'bæger', bægre: 'bæger',
-  brik: 'brik', brikker: 'brik', kugle: 'kugle', kugler: 'kugle',
+  brik: 'brik', brikker: 'brik', kugle: 'kugle', kugler: 'kugle', blad: 'blad', blade: 'blad',
 }))
 const APPROX = py('^(?:ca\\.?|cirka|omkring|godt|knap)\\s+(?=[\\d½¼¾⅓⅔])', 'i')
 const SPOON = py('^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfyldte|knap|knappe|godt|gode|rundet)\\s+', 'i')
