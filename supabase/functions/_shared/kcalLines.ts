@@ -91,12 +91,13 @@ export function parse(raw: string | null | undefined): Parsed {
   return { quantity: q || null, unit, rest: strip(rest), range: hi !== null }
 }
 
-const PER_PIECE = py('(?:\\b(?:à|á|a|af|hver\\s+på|på)\\s+(?:ca\\.?\\s*|cirka\\s*)?|\\bx\\s*)(\\d+(?:[.,]\\d+)?)(?:\\s*-\\s*(\\d+(?:[.,]\\d+)?))?\\s*(g|gram|kg)\\b', 'i')
-const PAREN = py('\\((?:ca\\.?\\s*|cirka\\s*|i alt\\s*)?(\\d+(?:[.,]\\d+)?)(?:\\s*-\\s*(\\d+(?:[.,]\\d+)?))?\\s*(g|gram|kg)\\b([^)]*)\\)', 'i')
+const WEIGHT = '(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])'
+const PER_PIECE = py(`(?:\\b(?:à|á|a|af|hver\\s+på|på)\\s+(?:ca\\.?\\s*|cirka\\s*)?|\\bx\\s*)${WEIGHT}(?:\\s*-\\s*${WEIGHT})?\\s*(g|gram|kg)\\b`, 'i')
+const PAREN = py(`\\((?:ca\\.?\\s*|cirka\\s*|i alt\\s*)?${WEIGHT}(?:\\s*-\\s*${WEIGHT})?\\s*(g|gram|kg)\\b([^)]*)\\)`, 'i')
 const EACH_WORD = py('\\bhver\\b|\\bstk\\b|\\bpr\\.?\\s*stk', 'i')
 
 const grams = (n: string, unit: string) => {
-  const g = Number(n.replace(',', '.'))
+  const g = num(n)!
   return unit.toLowerCase() === 'kg' ? g * 1000 : g
 }
 
