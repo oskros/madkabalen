@@ -1,0 +1,6148 @@
+{
+ "about": "Golden cases for resolve_lines: scripts/meal-plans/kcal/build_golden.py in oar_configs.",
+ "cases": [
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 4,
+    "ing": null,
+    "low_energy": false,
+    "raw": "1 par små cocktail glas (medmindre du drikker alene naturligvis, og så skal du gange med 2 af ovenstående)",
+    "rule": null,
+    "status": "noise",
+    "whole": false
+   },
+   "kind": "noise",
+   "line": {
+    "i": 4,
+    "ing": null,
+    "noise": "equipment",
+    "nq": null,
+    "nu": null,
+    "raw": "1 par små cocktail glas (medmindre du drikker alene naturligvis, og så skal du gange med 2 af ovenstående)"
+   },
+   "recipe": "wednesdays-whisky-old-fashioned-michter-s-bourbon-rye",
+   "rules": [
+    1
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": null,
+    "low_energy": false,
+    "raw": "INGREDIENSER:",
+    "rule": null,
+    "status": "noise",
+    "whole": false
+   },
+   "kind": "noise",
+   "line": {
+    "i": 0,
+    "ing": null,
+    "noise": "heading",
+    "nq": null,
+    "nu": null,
+    "raw": "INGREDIENSER:"
+   },
+   "recipe": "gastromand-sour-christmas-edition",
+   "rules": [
+    1
+   ],
+   "servings": "1"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 7,
+    "ing": null,
+    "low_energy": false,
+    "raw": "stanniol",
+    "rule": null,
+    "status": "noise",
+    "whole": false
+   },
+   "kind": "noise",
+   "line": {
+    "i": 7,
+    "ing": null,
+    "noise": "equipment",
+    "nq": null,
+    "nu": null,
+    "raw": "stanniol"
+   },
+   "recipe": "lammeculotte-med-grillede-r-dl-g",
+   "rules": [
+    1
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 4,
+    "ing": null,
+    "low_energy": false,
+    "raw": "1 form på ca. 20 x 30 cm",
+    "rule": null,
+    "status": "noise",
+    "whole": false
+   },
+   "kind": "noise",
+   "line": {
+    "i": 4,
+    "ing": null,
+    "noise": "equipment",
+    "nq": null,
+    "nu": null,
+    "raw": "1 form på ca. 20 x 30 cm"
+   },
+   "recipe": "rocky-road-med-pistacien-dder-og-traneb-r",
+   "rules": [
+    1
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 18,
+    "ing": null,
+    "low_energy": false,
+    "raw": "Til servering:",
+    "rule": null,
+    "status": "noise",
+    "whole": false
+   },
+   "kind": "noise",
+   "line": {
+    "i": 18,
+    "ing": null,
+    "noise": "heading",
+    "nq": null,
+    "nu": null,
+    "raw": "Til servering:"
+   },
+   "recipe": "muffins-med-hindb-r-kokos-og-ricottacreme",
+   "rules": [
+    1
+   ],
+   "servings": "10"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 2,
+    "ing": null,
+    "low_energy": false,
+    "raw": "Is-sandwich:",
+    "rule": "ignorable",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "ignorable",
+   "line": {
+    "i": 2,
+    "ing": null,
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Is-sandwich:"
+   },
+   "recipe": "her-er-3-opskrifter-p-l-kre-hjemmelavede-is",
+   "rules": [
+    1
+   ],
+   "servings": "8"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": null,
+    "low_energy": false,
+    "raw": "Klar Parat Kassen",
+    "rule": "no_ingredient",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_ingredient",
+   "line": {
+    "i": 0,
+    "ing": null,
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Klar Parat Kassen"
+   },
+   "recipe": "kullerfilet-med-basilikumsm-r-krydderurte-pasta-samt-rustikbr-d",
+   "rules": [
+    1
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 30,
+    "ing": null,
+    "low_energy": false,
+    "raw": "200 g flutes",
+    "rule": "no_ingredient",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_ingredient",
+   "line": {
+    "i": 30,
+    "ing": null,
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "200 g flutes"
+   },
+   "recipe": "ostebord-med-charcuteri-og-tilbeh-r",
+   "rules": [
+    1
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": null,
+    "low_energy": false,
+    "raw": "Klar Parat Kassen",
+    "rule": "no_ingredient",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_ingredient",
+   "line": {
+    "i": 0,
+    "ing": null,
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Klar Parat Kassen"
+   },
+   "recipe": "m-rksej-med-kryddersm-r-porre-i-pesto-samt-perlebyg-med-krydderurter",
+   "rules": [
+    1
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 8,
+    "ing": null,
+    "low_energy": false,
+    "raw": "ELLER",
+    "rule": "no_ingredient",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_ingredient",
+   "line": {
+    "i": 8,
+    "ing": null,
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "ELLER"
+   },
+   "recipe": "risalamande-ris-l-amande",
+   "rules": [
+    1
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 1,
+    "ing": null,
+    "low_energy": false,
+    "raw": "30 supper lyder måske som lige lovligt meget af det samme. Men der er faktisk utroligt meget variation i disse supper. Der er cremede supper og supper med lidt mere bid i, og vegeratiske supper eller supper med kød, fisk eller skaldyr.",
+    "rule": "no_ingredient",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_ingredient",
+   "line": {
+    "i": 1,
+    "ing": null,
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "30 supper lyder måske som lige lovligt meget af det samme. Men der er faktisk utroligt meget variation i disse supper. Der er cremede supper og supper med lidt mere bid i, og vegeratiske supper eller supper med kød, fisk eller skaldyr."
+   },
+   "recipe": "30-l-kre-supper",
+   "rules": [
+    1
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 3,
+    "ing": "frisk rosmarin",
+    "low_energy": false,
+    "raw": "1½ spsk. frisk hakket rosmarin",
+    "rule": "negligible",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "negligible",
+   "line": {
+    "i": 3,
+    "ing": "frisk rosmarin",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1½ spsk. frisk hakket rosmarin"
+   },
+   "recipe": "lammeculotte-i-safran",
+   "rules": [
+    2
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 5,
+    "ing": "krydderiblanding",
+    "low_energy": false,
+    "raw": "12 g Mexicansk krydderiblanding (stærk)",
+    "rule": "negligible",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "negligible",
+   "line": {
+    "i": 5,
+    "ing": "krydderiblanding",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "12 g Mexicansk krydderiblanding (stærk)"
+   },
+   "recipe": "bl-de-tacos-med-gris-ananas-og-friske-majs",
+   "rules": [
+    2
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 6,
+    "ing": "chiliflager",
+    "low_energy": false,
+    "raw": "8 g chili flager",
+    "rule": "negligible",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "negligible",
+   "line": {
+    "i": 6,
+    "ing": "chiliflager",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 g chili flager"
+   },
+   "recipe": "marineret-aubergine-med-ris-spicy-agurkesalat-og-gulerodssalat",
+   "rules": [
+    2
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 9,
+    "ing": "sort peber",
+    "low_energy": false,
+    "raw": "sort peber",
+    "rule": "negligible",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "negligible",
+   "line": {
+    "i": 9,
+    "ing": "sort peber",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "sort peber"
+   },
+   "recipe": "pocheret-r-dsp-tte-i-jordskokkesuppe-med-r-get-chili-og-croutons",
+   "rules": [
+    2
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 9,
+    "ing": "peber",
+    "low_energy": false,
+    "raw": "peber",
+    "rule": "negligible",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "negligible",
+   "line": {
+    "i": 9,
+    "ing": "peber",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "peber"
+   },
+   "recipe": "hvide-asparges-med-frisk-tomatkompot",
+   "rules": [
+    2
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 14,
+    "ing": "groft brød",
+    "low_energy": false,
+    "raw": "Groft brød",
+    "rule": "served_with",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "served_with",
+   "line": {
+    "i": 14,
+    "ing": "groft brød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Groft brød"
+   },
+   "recipe": "fyldig-salat-med-g-kartofler-og-l-g",
+   "rules": [
+    3
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 11,
+    "ing": "rugbrød",
+    "low_energy": false,
+    "raw": "ristet rugbrød",
+    "rule": "served_with",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "served_with",
+   "line": {
+    "i": 11,
+    "ing": "rugbrød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "ristet rugbrød"
+   },
+   "recipe": "spinat-ricotta-muffins",
+   "rules": [
+    3
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 13,
+    "ing": "groft brød",
+    "low_energy": false,
+    "raw": "groft brød",
+    "rule": "served_with",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "served_with",
+   "line": {
+    "i": 13,
+    "ing": "groft brød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "groft brød"
+   },
+   "recipe": "asparges-med-laks-og-r-vesauce",
+   "rules": [
+    3
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 11,
+    "ing": "brød",
+    "low_energy": false,
+    "raw": "Sprødt brød eller pita",
+    "rule": "served_with",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "served_with",
+   "line": {
+    "i": 11,
+    "ing": "brød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Sprødt brød eller pita"
+   },
+   "recipe": "gr-sk-bagt-feta-med-tomater-bouyiourdi",
+   "rules": [
+    3
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 13,
+    "ing": "flute",
+    "low_energy": false,
+    "raw": "flutes eller ristet brød",
+    "rule": "served_with",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "served_with",
+   "line": {
+    "i": 13,
+    "ing": "flute",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "flutes eller ristet brød"
+   },
+   "recipe": "lun-laks-i-orangesauce",
+   "rules": [
+    3
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 0,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 stk. ruller butterdej (a 250 g)",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_each",
+   "line": {
+    "i": 0,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. ruller butterdej (a 250 g)"
+   },
+   "recipe": "dessertpizza-med-marcipan-rabarber-og-bl-b-r",
+   "rules": [
+    4
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 0,
+    "ing": "langefilet",
+    "low_energy": false,
+    "raw": "1 stk. langefilet eller anden hvid fisk på ca. 500 g",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_each",
+   "line": {
+    "i": 0,
+    "ing": "langefilet",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. langefilet eller anden hvid fisk på ca. 500 g"
+   },
+   "recipe": "hvide-asparges-bagt-lange-med-crumble-asparges-hvidvinssauce",
+   "rules": [
+    4
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 3000.0,
+    "i": 0,
+    "ing": "oksebryst",
+    "low_energy": false,
+    "raw": "1 stk. Brisket af ca. 2 - 4 kg",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_each",
+   "line": {
+    "i": 0,
+    "ing": "oksebryst",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. Brisket af ca. 2 - 4 kg"
+   },
+   "recipe": "brisket",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1000.0,
+    "i": 0,
+    "ing": "oksekød",
+    "low_energy": false,
+    "raw": "1 oksetværreb af ca. 1 kg",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_each",
+   "line": {
+    "i": 0,
+    "ing": "oksekød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 oksetværreb af ca. 1 kg"
+   },
+   "recipe": "oksetv-rreb-sous-vide",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 6,
+    "ing": "torsk",
+    "low_energy": false,
+    "raw": "4 stk. torskeloin a ca. 125 g",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_each",
+   "line": {
+    "i": 6,
+    "ing": "torsk",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. torskeloin a ca. 125 g"
+   },
+   "recipe": "skindstegt-torsk-med-blomk-lspur",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 1,
+    "ing": "mozzarella",
+    "low_energy": false,
+    "raw": "2 kugler frisk mozzarella (i alt 250 g)",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_total",
+   "line": {
+    "i": 1,
+    "ing": "mozzarella",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 kugler frisk mozzarella (i alt 250 g)"
+   },
+   "recipe": "pita-pizza-med-pesto-serranoskinke-og-friske-figner",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 4,
+    "ing": "laks",
+    "low_energy": false,
+    "raw": "4 stk. laksebøffer ,uden skind (ca. 500 g)",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_total",
+   "line": {
+    "i": 4,
+    "ing": "laks",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. laksebøffer ,uden skind (ca. 500 g)"
+   },
+   "recipe": "tacos-med-grillet-laks-og-agurkesalsa",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 700.0,
+    "i": 2,
+    "ing": "kartoffel",
+    "low_energy": false,
+    "raw": "1 bakke (700 g) kartofler",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_total",
+   "line": {
+    "i": 2,
+    "ing": "kartoffel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 bakke (700 g) kartofler"
+   },
+   "recipe": "grillet-kalkun-med-stegte-gr-nne-tomater-og-vintersalat",
+   "rules": [
+    4
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 1,
+    "ing": "piskefløde",
+    "low_energy": false,
+    "raw": "2½ dl piskefløde (250 g)",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_total",
+   "line": {
+    "i": 1,
+    "ing": "piskefløde",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2½ dl piskefløde (250 g)"
+   },
+   "recipe": "chokoladetr-fler",
+   "rules": [
+    4,
+    5
+   ],
+   "servings": "20"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 450.0,
+    "i": 0,
+    "ing": "bagekartoffel",
+    "low_energy": false,
+    "raw": "2 stk. bagekartoffel (ca. 450 g)",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_total",
+   "line": {
+    "i": 0,
+    "ing": "bagekartoffel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. bagekartoffel (ca. 450 g)"
+   },
+   "recipe": "kartoffelfad-med-svampe-og-spr-d-topping",
+   "rules": [
+    4
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 400.0,
+    "i": 0,
+    "ing": "fettuccine",
+    "low_energy": false,
+    "raw": "400 g fettuccine (smal båndpasta)",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "g",
+   "line": {
+    "i": 0,
+    "ing": "fettuccine",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "400 g fettuccine (smal båndpasta)"
+   },
+   "recipe": "pasta-med-ovnbagte-tomater",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 170.0,
+    "i": 0,
+    "ing": "mørksej",
+    "low_energy": false,
+    "raw": "170 g mørksejfilet med skind",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "g",
+   "line": {
+    "i": 0,
+    "ing": "mørksej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "170 g mørksejfilet med skind"
+   },
+   "recipe": "karrystegt-m-rksej-med-basilikumsalat",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 200.0,
+    "i": 5,
+    "ing": "æble",
+    "low_energy": true,
+    "raw": "200 g æbler",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "g",
+   "line": {
+    "i": 5,
+    "ing": "æble",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "200 g æbler"
+   },
+   "recipe": "andebryst-og-rodfrugtsalat-med-citrusdressing",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 200.0,
+    "i": 0,
+    "ing": "laks",
+    "low_energy": false,
+    "raw": "200 g Laks",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "g",
+   "line": {
+    "i": 0,
+    "ing": "laks",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "200 g Laks"
+   },
+   "recipe": "ggekage-med-spinat-og-laks",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 8.0,
+    "i": 11,
+    "ing": "madras karry",
+    "low_energy": true,
+    "raw": "8 g madras karry",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "g",
+   "line": {
+    "i": 11,
+    "ing": "madras karry",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 g madras karry"
+   },
+   "recipe": "curry-med-kylling-spinat-og-yoghurtdressing",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1000.0,
+    "i": 12,
+    "ing": "kartoffel",
+    "low_energy": false,
+    "raw": "1 kg kartofler",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kg",
+   "line": {
+    "i": 12,
+    "ing": "kartoffel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 kg kartofler"
+   },
+   "recipe": "linsefrikadeller-med-krydrede-kartofler-og-yoghurtcreme",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 6,
+    "ing": "kartoffel",
+    "low_energy": false,
+    "raw": "0,5 kg kartofler",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kg",
+   "line": {
+    "i": 6,
+    "ing": "kartoffel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "0,5 kg kartofler"
+   },
+   "recipe": "laks-med-spinat-og-kartofler-i-fl-desauce",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 2000.0,
+    "i": 0,
+    "ing": "krondyr",
+    "low_energy": false,
+    "raw": "2 kg ossobuco af krondyr",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kg",
+   "line": {
+    "i": 0,
+    "ing": "krondyr",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 kg ossobuco af krondyr"
+   },
+   "recipe": "krondyr-ossobuco-med-rodfrugt-kartoffelmos-gremolata",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 0,
+    "ing": "kartoffel",
+    "low_energy": false,
+    "raw": "½ kg (gerne nye) kartofler",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kg",
+   "line": {
+    "i": 0,
+    "ing": "kartoffel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ kg (gerne nye) kartofler"
+   },
+   "recipe": "kartoffelsalat-med-r-dbede",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1000.0,
+    "i": 5,
+    "ing": "hvidkål",
+    "low_energy": true,
+    "raw": "1 kg brede strimler hvidkål",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kg",
+   "line": {
+    "i": 5,
+    "ing": "hvidkål",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 kg brede strimler hvidkål"
+   },
+   "recipe": "lam-i-k-l",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 70.0,
+    "i": 1,
+    "ing": "lime",
+    "low_energy": true,
+    "raw": "1 stk. lime",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "piece",
+   "line": {
+    "i": 1,
+    "ing": "lime",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. lime"
+   },
+   "recipe": "ovnbagt-laks-med-gr-ntsager-og-valn-dder",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 600.0,
+    "i": 9,
+    "ing": "ananas",
+    "low_energy": false,
+    "raw": "0,5 stk. ananasser",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "piece",
+   "line": {
+    "i": 9,
+    "ing": "ananas",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "0,5 stk. ananasser"
+   },
+   "recipe": "french-toast-brul-med-ananas-og-skyrcreme",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 360.0,
+    "i": 3,
+    "ing": "peberfrugt",
+    "low_energy": true,
+    "raw": "2 peberfrugter",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "piece",
+   "line": {
+    "i": 3,
+    "ing": "peberfrugt",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 peberfrugter"
+   },
+   "recipe": "pikant-kylling-i-fad",
+   "rules": [
+    5
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 640.0,
+    "i": 1,
+    "ing": "flasketomat",
+    "low_energy": true,
+    "raw": "8 flasketomater , aflange",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "piece",
+   "line": {
+    "i": 1,
+    "ing": "flasketomat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 flasketomater , aflange"
+   },
+   "recipe": "stegte-majskorn-tomat-og-polenta",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 480.0,
+    "i": 0,
+    "ing": "burgerbøf",
+    "low_energy": false,
+    "raw": "4 stk Burgerbøf Sous vide med grønt",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "piece",
+   "line": {
+    "i": 0,
+    "ing": "burgerbøf",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk Burgerbøf Sous vide med grønt"
+   },
+   "recipe": "b-rneburger-med-fritter",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 12.8,
+    "i": 1,
+    "ing": "sukker",
+    "low_energy": false,
+    "raw": "1 spsk sukker",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "volume",
+   "line": {
+    "i": 1,
+    "ing": "sukker",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 spsk sukker"
+   },
+   "recipe": "ovndampet-sea-brass-med-sterlandske-aner-og-lynstegt-gr-nt",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 13.7,
+    "i": 1,
+    "ing": "smagsneutral olie",
+    "low_energy": false,
+    "raw": "1 spsk. smagsneutral olie til stegning",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "volume",
+   "line": {
+    "i": 1,
+    "ing": "smagsneutral olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 spsk. smagsneutral olie til stegning"
+   },
+   "recipe": "kylling-i-karry-a-la-ristaffel",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 9.1,
+    "i": 7,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "2 tsk. olivenolie",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "volume",
+   "line": {
+    "i": 7,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 tsk. olivenolie"
+   },
+   "recipe": "r-dbedetatar-med-persilleolie-og-gedeost",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 200.0,
+    "i": 15,
+    "ing": "piskefløde",
+    "low_energy": false,
+    "raw": "2 dl piskefløde",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "volume",
+   "line": {
+    "i": 15,
+    "ing": "piskefløde",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 dl piskefløde"
+   },
+   "recipe": "p-skekage-gulerodslagkage-med-citronfromage",
+   "rules": [
+    5
+   ],
+   "servings": "8"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 12,
+    "ing": "kokosmælk",
+    "low_energy": false,
+    "raw": "1 dl kokosmælk light",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "volume",
+   "line": {
+    "i": 12,
+    "ing": "kokosmælk",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 dl kokosmælk light"
+   },
+   "recipe": "pandekager-med-fyld-af-rejer-for-rsl-g-svampe-og-kokos",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 4,
+    "ing": "lime",
+    "low_energy": true,
+    "raw": "1-2 spsk. lime",
+    "rule": "no_density",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_density",
+   "line": {
+    "i": 4,
+    "ing": "lime",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1-2 spsk. lime"
+   },
+   "recipe": "hotdog-a-la-completo",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 5,
+    "ing": "rødbede",
+    "low_energy": true,
+    "raw": "1 - 2 spsk. fint hakkede rødbeder",
+    "rule": "no_density",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_density",
+   "line": {
+    "i": 5,
+    "ing": "rødbede",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 - 2 spsk. fint hakkede rødbeder"
+   },
+   "recipe": "laksetatar-p-spr-dt-skind",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 11,
+    "ing": "rødkål",
+    "low_energy": false,
+    "raw": "6 spsk. syltet rødkål fra glas",
+    "rule": "no_density",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_density",
+   "line": {
+    "i": 11,
+    "ing": "rødkål",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "6 spsk. syltet rødkål fra glas"
+   },
+   "recipe": "fl-skestegssandwich-med-ble-og-sennepscreme",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 5,
+    "ing": "rucola",
+    "low_energy": true,
+    "raw": "0.5 dl Hakket rucola",
+    "rule": "no_density",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_density",
+   "line": {
+    "i": 5,
+    "ing": "rucola",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "0.5 dl Hakket rucola"
+   },
+   "recipe": "ggerulle-med-laks-og-rucola",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 4,
+    "ing": "grønkål",
+    "low_energy": true,
+    "raw": "4 dl. grofthakket grøntkål",
+    "rule": "no_density",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_density",
+   "line": {
+    "i": 4,
+    "ing": "grønkål",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 dl. grofthakket grøntkål"
+   },
+   "recipe": "rosenk-lssalat-2",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 2,
+    "ing": "grønne bønner",
+    "low_energy": false,
+    "raw": "2 håndfulde grønne bønner",
+    "rule": "no_piece_weight:håndfuld",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_piece_weight",
+   "line": {
+    "i": 2,
+    "ing": "grønne bønner",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 håndfulde grønne bønner"
+   },
+   "recipe": "en-slags-snysk",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 2,
+    "ing": "calçot",
+    "low_energy": true,
+    "raw": "1 calçot",
+    "rule": "no_piece_weight:stk",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_piece_weight",
+   "line": {
+    "i": 2,
+    "ing": "calçot",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 calçot"
+   },
+   "recipe": "spinat-scramble-med-cal-ot-l-g-og-fennikelsalat-med-tomat",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 13,
+    "ing": "sukker",
+    "low_energy": false,
+    "raw": "1 nip sukker",
+    "rule": "no_piece_weight:nip",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_piece_weight",
+   "line": {
+    "i": 13,
+    "ing": "sukker",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 nip sukker"
+   },
+   "recipe": "vegetarlasagne-med-spinat",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 8,
+    "ing": "sojabønner",
+    "low_energy": false,
+    "raw": "1 dåse sojabønner eller kikærter",
+    "rule": "no_piece_weight:dåse",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_piece_weight",
+   "line": {
+    "i": 8,
+    "ing": "sojabønner",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 dåse sojabønner eller kikærter"
+   },
+   "recipe": "rugsalat-med-artiskok-og-b-nner",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 15,
+    "ing": "sukker",
+    "low_energy": false,
+    "raw": "1 stk. sukker",
+    "rule": "no_piece_weight:stk",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_piece_weight",
+   "line": {
+    "i": 15,
+    "ing": "sukker",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. sukker"
+   },
+   "recipe": "fish-n-chips-med-hjemmelavet-remoulade",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 55.2,
+    "i": 10,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "olivenolie, EVOO",
+    "rule": "fat_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_per_serving",
+   "line": {
+    "i": 10,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olivenolie, EVOO"
+   },
+   "recipe": "marrokansk-one-pot-kylling-med-tzatziki",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 6,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "smør og/eller olie til stegning",
+    "rule": "fat_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_per_serving",
+   "line": {
+    "i": 6,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "smør og/eller olie til stegning"
+   },
+   "recipe": "fiskefrikadeller-med-bulgursalat-og-urtedressing",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 55.2,
+    "i": 9,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "olivenolie, EVOO",
+    "rule": "fat_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_per_serving",
+   "line": {
+    "i": 9,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olivenolie, EVOO"
+   },
+   "recipe": "bagt-gr-skar-med-quinoa-feta-og-appelsin",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 55.2,
+    "i": 11,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "olivenolie, EVOO",
+    "rule": "fat_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_per_serving",
+   "line": {
+    "i": 11,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olivenolie, EVOO"
+   },
+   "recipe": "laks-gril-e-diable-med-diablesauce-og-majskolber",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 13,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "smør",
+    "rule": "fat_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_per_serving",
+   "line": {
+    "i": 13,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "smør"
+   },
+   "recipe": "mexicanske-majs-med-queso-fresco-frisk-oregano",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 24.0,
+    "i": 3,
+    "ing": "parmesan",
+    "low_energy": false,
+    "raw": "parmesan",
+    "rule": "none_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_serving",
+   "line": {
+    "i": 3,
+    "ing": "parmesan",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "parmesan"
+   },
+   "recipe": "pasta-med-tomat-ristep-lser-og-salat",
+   "rules": [
+    6
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 24.0,
+    "i": 6,
+    "ing": "parmesan",
+    "low_energy": false,
+    "raw": "evt. parmesan",
+    "rule": "none_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_serving",
+   "line": {
+    "i": 6,
+    "ing": "parmesan",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "evt. parmesan"
+   },
+   "recipe": "kalkunspyd-med-frisk-pasta-og-grillet-aubergine-med-cherrytomat-og-ramsl-g",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 24.0,
+    "i": 3,
+    "ing": "parmesan",
+    "low_energy": false,
+    "raw": "parmesan",
+    "rule": "none_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_serving",
+   "line": {
+    "i": 3,
+    "ing": "parmesan",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "parmesan"
+   },
+   "recipe": "gnocchi-med-parmesan-og-tomatsovs",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 24.0,
+    "i": 4,
+    "ing": "parmesan",
+    "low_energy": false,
+    "raw": "Parmesan",
+    "rule": "none_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_serving",
+   "line": {
+    "i": 4,
+    "ing": "parmesan",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Parmesan"
+   },
+   "recipe": "pizza-quattro-formaggi-2",
+   "rules": [
+    6
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": 38.0,
+    "grams": 72.0,
+    "i": 3,
+    "ing": "creme fraiche",
+    "low_energy": false,
+    "raw": "creme fraiche 38%",
+    "rule": "none_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_serving",
+   "line": {
+    "i": 3,
+    "ing": "creme fraiche",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "creme fraiche 38%"
+   },
+   "recipe": "oksesteak-med-spidsk-l-slaw-og-stegte-tomater",
+   "rules": [
+    6,
+    9
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 10.0,
+    "i": 6,
+    "ing": "citronsaft",
+    "low_energy": true,
+    "raw": "citronsaft",
+    "rule": "none_per_line",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_line",
+   "line": {
+    "i": 6,
+    "ing": "citronsaft",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "citronsaft"
+   },
+   "recipe": "coleslaw",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 5.0,
+    "i": 8,
+    "ing": "sukker",
+    "low_energy": false,
+    "raw": "lidt sukker",
+    "rule": "none_per_line",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_line",
+   "line": {
+    "i": 8,
+    "ing": "sukker",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "lidt sukker"
+   },
+   "recipe": "sk-rising-en-papilotte-med-kryddersm-r-og-sm-kartofler",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 8.0,
+    "i": 15,
+    "ing": "hvedemel",
+    "low_energy": false,
+    "raw": "hvedemel",
+    "rule": "none_per_line",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_line",
+   "line": {
+    "i": 15,
+    "ing": "hvedemel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "hvedemel"
+   },
+   "recipe": "fiskefingre-af-kuller-med-pommes-frites-remoulade-og-blomk-lssalat",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 9.0,
+    "i": 11,
+    "ing": "majsstivelse",
+    "low_energy": false,
+    "raw": "majsstivelse",
+    "rule": "none_per_line",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_line",
+   "line": {
+    "i": 11,
+    "ing": "majsstivelse",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "majsstivelse"
+   },
+   "recipe": "gris-og-spr-de-gr-ntsager-med-hoisinsauce-og-nudler",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 5.0,
+    "i": 1,
+    "ing": "sukker",
+    "low_energy": false,
+    "raw": "sukker",
+    "rule": "none_per_line",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_line",
+   "line": {
+    "i": 1,
+    "ing": "sukker",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "sukker"
+   },
+   "recipe": "appelsinsalat-med-feta-r-dl-g-og-ristede-solsikkekerner-4-pers",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 1,
+    "ing": "salt",
+    "low_energy": false,
+    "raw": "salt og peber",
+    "rule": "spice",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "spice",
+   "line": {
+    "i": 1,
+    "ing": "salt",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "salt og peber"
+   },
+   "recipe": "torsk-i-pakke-med-gr-sk-salat",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 11,
+    "ing": "salt",
+    "low_energy": false,
+    "raw": "salt",
+    "rule": "spice",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "spice",
+   "line": {
+    "i": 11,
+    "ing": "salt",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "salt"
+   },
+   "recipe": "stegt-kylling-med-rissalat",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 13,
+    "ing": "brøndkarse",
+    "low_energy": false,
+    "raw": "1 håndfuld brøndkarse",
+    "rule": "spice",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "spice",
+   "line": {
+    "i": 13,
+    "ing": "brøndkarse",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 håndfuld brøndkarse"
+   },
+   "recipe": "salatwrap-med-m-rbrad-og-dressing",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 12,
+    "ing": "eddike",
+    "low_energy": false,
+    "raw": "(æblecider)eddike",
+    "rule": "spice",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "spice",
+   "line": {
+    "i": 12,
+    "ing": "eddike",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "(æblecider)eddike"
+   },
+   "recipe": "br-ndende-k-rlighed-med-frisk-gulerodsalat",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 1,
+    "ing": "salt",
+    "low_energy": false,
+    "raw": "salt og peber",
+    "rule": "spice",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "spice",
+   "line": {
+    "i": 1,
+    "ing": "salt",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "salt og peber"
+   },
+   "recipe": "laks-med-spr-d-pestotop-og-gr-nne-b-nner",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 2,
+    "ing": "savojkål",
+    "low_energy": true,
+    "raw": "savoykål",
+    "rule": "no_amount",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_amount",
+   "line": {
+    "i": 2,
+    "ing": "savojkål",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "savoykål"
+   },
+   "recipe": "nye-bagte-kartofler-med-tomat-savoyk-ls-salsa",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 11,
+    "ing": "squash",
+    "low_energy": true,
+    "raw": "courgetter",
+    "rule": "no_amount",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_amount",
+   "line": {
+    "i": 11,
+    "ing": "squash",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "courgetter"
+   },
+   "recipe": "majspandekage-med-gr-ntsagsrester",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": "frillicesalat",
+    "low_energy": true,
+    "raw": "frillicesalat",
+    "rule": "no_amount",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_amount",
+   "line": {
+    "i": 0,
+    "ing": "frillicesalat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "frillicesalat"
+   },
+   "recipe": "frillice-lidt-a-la-waldorff",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": "tagliolini",
+    "low_energy": false,
+    "raw": "ELLER 2 pakker friske tagliolini, ca. 400-500 g",
+    "rule": "no_amount",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_amount",
+   "line": {
+    "i": 0,
+    "ing": "tagliolini",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "ELLER 2 pakker friske tagliolini, ca. 400-500 g"
+   },
+   "recipe": "pasta-med-rejer-og-asparges",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 1,
+    "ing": "sodavand",
+    "low_energy": false,
+    "raw": "pink grape sodavand (f.eks. three cents)",
+    "rule": "no_amount",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "no_amount",
+   "line": {
+    "i": 1,
+    "ing": "sodavand",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "pink grape sodavand (f.eks. three cents)"
+   },
+   "recipe": "pink-grape-og-gin",
+   "rules": [
+    6
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 280.0,
+    "i": 3,
+    "ing": "salatløg",
+    "low_energy": true,
+    "raw": "2 stk. små salatløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 3,
+    "ing": "salatløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. små salatløg"
+   },
+   "recipe": "hotdogs-med-kylling-kimchi-og-grillede-l-g",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 84.0,
+    "i": 2,
+    "ing": "løg",
+    "low_energy": true,
+    "raw": "1 lille løg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 2,
+    "ing": "løg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille løg"
+   },
+   "recipe": "stegt-lammesalat-med-asiatisk-waldorf",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 210.0,
+    "i": 7,
+    "ing": "romainesalat",
+    "low_energy": true,
+    "raw": "1 mini-romainesalat",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 7,
+    "ing": "romainesalat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 mini-romainesalat"
+   },
+   "recipe": "avocado-sandwich-med-r-get-laks-og-hytteost",
+   "rules": [
+    7
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 168.0,
+    "i": 3,
+    "ing": "citron",
+    "low_energy": true,
+    "raw": "2 små økocitroner (riv skallen til dressingen)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 3,
+    "ing": "citron",
+    "noise": null,
+    "nq": 2.0,
+    "nu": null,
+    "raw": "2 små økocitroner (riv skallen til dressingen)"
+   },
+   "recipe": "bulgur-med-citron-b-nner-og-skvalderk-l",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 560.0,
+    "i": 3,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "8 stk små tomater på stilk",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 3,
+    "ing": "tomat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 stk små tomater på stilk"
+   },
+   "recipe": "grillstegt-tun-i-wrap-med-fyld-af-h-rdkogt-g-oliven-tomater-og-gr-nne-b-nner",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 13.0,
+    "i": 2,
+    "ing": "chili",
+    "low_energy": true,
+    "raw": "1 stk stor tørret chili (mild og sødlig type)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 2,
+    "ing": "chili",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk stor tørret chili (mild og sødlig type)"
+   },
+   "recipe": "ristet-savojk-l-og-bler-med-indiske-krydderier-og-kokos-6-pers",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 234.0,
+    "i": 10,
+    "ing": "peberfrugt",
+    "low_energy": true,
+    "raw": "1 stor rød peberfrugt",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 10,
+    "ing": "peberfrugt",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stor rød peberfrugt"
+   },
+   "recipe": "krydrede-k-dboller-i-chili-tomat-sauce",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 390.0,
+    "i": 3,
+    "ing": "pastinak",
+    "low_energy": true,
+    "raw": "2 store pastinakker",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 3,
+    "ing": "pastinak",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 store pastinakker"
+   },
+   "recipe": "fiskepakker-med-gr-ntsager-og-pasta-med-pesto",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 260.0,
+    "i": 12,
+    "ing": "tomat",
+    "low_energy": true,
+    "raw": "2 store tomater",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 12,
+    "ing": "tomat",
+    "noise": null,
+    "nq": 2.0,
+    "nu": null,
+    "raw": "2 store tomater"
+   },
+   "recipe": "burger-med-oksek-d",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 936.0,
+    "i": 1,
+    "ing": "peberfrugt",
+    "low_energy": true,
+    "raw": "4 stk. Rød peberfrugt, store",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 1,
+    "ing": "peberfrugt",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. Rød peberfrugt, store"
+   },
+   "recipe": "fyldte-peberfrugter-med-ricotta",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 860.0,
+    "i": 0,
+    "ing": "kyllingelår",
+    "low_energy": false,
+    "raw": "4 stk udbenet kyllingelårsteaks",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_part",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk udbenet kyllingelårsteaks"
+   },
+   "recipe": "kyllingel-r-med-bagt-hokkaido-og-chimichurri",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 2580.0,
+    "i": 0,
+    "ing": "kyllingelår",
+    "low_energy": false,
+    "raw": "12 stk. kyllingelår",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_part",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "12 stk. kyllingelår"
+   },
+   "recipe": "kyllingel-r-p-grill-opskrift-p-l-kre-grillede-underl-r",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1000.0,
+    "i": 0,
+    "ing": "kyllingelår",
+    "low_energy": false,
+    "raw": "1 kg kyllingelår",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_part",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 kg kyllingelår"
+   },
+   "recipe": "kyllingel-r-i-gr-ntsagsfad",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": "kyllingelår",
+    "low_energy": false,
+    "raw": "1 pakke kyllingelår",
+    "rule": "no_piece_weight:pakke",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "bird_part",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 pakke kyllingelår"
+   },
+   "recipe": "kyllingel-r-med-ovnbagte-guler-dder-og-nye-r-dbeder",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 0,
+    "ing": "kyllingebryst",
+    "low_energy": false,
+    "raw": "500 g kyllingeinderfilet",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_part",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "500 g kyllingeinderfilet"
+   },
+   "recipe": "kyllinge-pestospyd-med-nudler",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 0,
+    "ing": "kylling",
+    "low_energy": false,
+    "raw": "500 g Kylling i strimler",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_whole",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "500 g Kylling i strimler"
+   },
+   "recipe": "kylling-i-karry",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 0,
+    "ing": "kylling",
+    "low_energy": false,
+    "raw": "250 g stegt eller kogt kyllingekød",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_whole",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "250 g stegt eller kogt kyllingekød"
+   },
+   "recipe": "h-nsesalat-med-gr-nne-asparges",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1820.0,
+    "i": 19,
+    "ing": "kylling",
+    "low_energy": false,
+    "raw": "1 stor kylling skåret i passende stykker",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_whole",
+   "line": {
+    "i": 19,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stor kylling skåret i passende stykker"
+   },
+   "recipe": "chicken-gumbo-med-krydret-p-lse",
+   "rules": [
+    7,
+    8
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 7,
+    "ing": "kylling",
+    "low_energy": false,
+    "raw": "100 g kylling i tern, topping",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_whole",
+   "line": {
+    "i": 7,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "100 g kylling i tern, topping"
+   },
+   "recipe": "omvendt-pizza",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 0,
+    "ing": "kylling",
+    "low_energy": false,
+    "raw": "kylling af ½ kogt kylling, hakket groft",
+    "rule": "no_amount",
+    "status": "unresolved",
+    "whole": false
+   },
+   "kind": "bird_whole",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "kylling af ½ kogt kylling, hakket groft"
+   },
+   "recipe": "sandwich-med-h-nsesalat-karry-bladselleri-og-bler",
+   "rules": [
+    6,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": 18.0,
+    "grams": 15.0,
+    "i": 9,
+    "ing": "creme fraiche",
+    "low_energy": false,
+    "raw": "1 spsk. cremefraiche 18 %",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_pct",
+   "line": {
+    "i": 9,
+    "ing": "creme fraiche",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 spsk. cremefraiche 18 %"
+   },
+   "recipe": "grillet-kuller-og-kartoffelsalat-med-nye-l-g",
+   "rules": [
+    5,
+    9
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": 18.0,
+    "grams": 200.0,
+    "i": 7,
+    "ing": "creme fraiche",
+    "low_energy": false,
+    "raw": "2 dl creme fraiche 18%",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_pct",
+   "line": {
+    "i": 7,
+    "ing": "creme fraiche",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 dl creme fraiche 18%"
+   },
+   "recipe": "filet-a-la-m-rbrad-med-peberfrugtrelish-og-knuste-kartofler",
+   "rules": [
+    5,
+    9
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": 9.0,
+    "grams": 400.0,
+    "i": 3,
+    "ing": "fløde",
+    "low_energy": false,
+    "raw": "400 ml fløde 9%",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_pct",
+   "line": {
+    "i": 3,
+    "ing": "fløde",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "400 ml fløde 9%"
+   },
+   "recipe": "fiskefrikadeller-med-danske-gr-nne-b-nner-og-citronsauce",
+   "rules": [
+    5,
+    9
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": 18.0,
+    "grams": 200.0,
+    "i": 7,
+    "ing": "creme fraiche",
+    "low_energy": false,
+    "raw": "200 ml creme fraiche 18%",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_pct",
+   "line": {
+    "i": 7,
+    "ing": "creme fraiche",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "200 ml creme fraiche 18%"
+   },
+   "recipe": "minestronesuppe-med-champignon-salvie-og-creme-fraiche",
+   "rules": [
+    5,
+    9
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": 38.0,
+    "grams": 200.0,
+    "i": 1,
+    "ing": "fløde",
+    "low_energy": false,
+    "raw": "2 dl fløde 38% (piskefløde)",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_pct",
+   "line": {
+    "i": 1,
+    "ing": "fløde",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 dl fløde 38% (piskefløde)"
+   },
+   "recipe": "fl-de-og-hvidvinspocherede-guler-dder-og-fennikel-4-pers",
+   "rules": [
+    5,
+    9
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 3,
+    "ing": "rød chili",
+    "low_energy": true,
+    "raw": "1 hel rød chili",
+    "rule": "piece",
+    "status": "grams",
+    "whole": true
+   },
+   "kind": "whole",
+   "line": {
+    "i": 3,
+    "ing": "rød chili",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 hel rød chili"
+   },
+   "recipe": "gr-skarchutney",
+   "rules": [
+    5,
+    10
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 240.0,
+    "i": 2,
+    "ing": "æg",
+    "low_energy": false,
+    "raw": "4 hele æg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": true
+   },
+   "kind": "whole",
+   "line": {
+    "i": 2,
+    "ing": "æg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 hele æg"
+   },
+   "recipe": "muffins-med-gulerod-og-squash",
+   "rules": [
+    5,
+    10
+   ],
+   "servings": "12"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 860.0,
+    "i": 0,
+    "ing": "kyllingelår",
+    "low_energy": false,
+    "raw": "4 stk hele kyllingelår",
+    "rule": "piece",
+    "status": "grams",
+    "whole": true
+   },
+   "kind": "whole",
+   "line": {
+    "i": 0,
+    "ing": "kyllingelår",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk hele kyllingelår"
+   },
+   "recipe": "bagte-kyllingel-r-med-mozzarella-og-basilikum-hertil-stegte-gnocchi-og-tomatsalat",
+   "rules": [
+    5,
+    10
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 1,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "2 stk. hele hvidløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": true
+   },
+   "kind": "whole",
+   "line": {
+    "i": 1,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. hele hvidløg"
+   },
+   "recipe": "kylling-i-fad-med-hvidl-g-kartofler-og-tomatsalat",
+   "rules": [
+    5,
+    10
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 200.0,
+    "i": 11,
+    "ing": "frølår",
+    "low_energy": false,
+    "raw": "4 - 6 stk. hele frølår",
+    "rule": "piece",
+    "status": "grams",
+    "whole": true
+   },
+   "kind": "whole",
+   "line": {
+    "i": 11,
+    "ing": "frølår",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 - 6 stk. hele frølår"
+   },
+   "recipe": "stegte-fr-l-r-i-hvidl-g",
+   "rules": [
+    5,
+    10
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 20.0,
+    "i": 6,
+    "ing": "citronsaft",
+    "low_energy": true,
+    "raw": "saft af ½ citron",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized",
+   "line": {
+    "i": 6,
+    "ing": "citronsaft",
+    "noise": null,
+    "nq": 0.5,
+    "nu": null,
+    "raw": "saft af ½ citron"
+   },
+   "recipe": "andebryst-glaseret-med-eneb-rsalt-og-r-ddike-jordskokkesalat",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 120.0,
+    "i": 4,
+    "ing": "citronskal",
+    "low_energy": false,
+    "raw": "Skal af 1 citron",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized",
+   "line": {
+    "i": 4,
+    "ing": "citronskal",
+    "noise": null,
+    "nq": 1.0,
+    "nu": null,
+    "raw": "Skal af 1 citron"
+   },
+   "recipe": "gr-nk-lssalsa",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 120.0,
+    "i": 3,
+    "ing": "citronskal",
+    "low_energy": false,
+    "raw": "Skal af 1 citron",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized",
+   "line": {
+    "i": 3,
+    "ing": "citronskal",
+    "noise": null,
+    "nq": 1.0,
+    "nu": null,
+    "raw": "Skal af 1 citron"
+   },
+   "recipe": "r-dfisk-med-citrus",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 1,
+    "ing": "grøntsagsbouillon",
+    "low_energy": true,
+    "raw": "5 dl grøntsagsbouillon",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized",
+   "line": {
+    "i": 1,
+    "ing": "grøntsagsbouillon",
+    "noise": null,
+    "nq": 5.0,
+    "nu": "dl",
+    "raw": "5 dl grøntsagsbouillon"
+   },
+   "recipe": "bulgursalat-med-grillet-halloumi",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 20.0,
+    "i": 6,
+    "ing": "citronsaft",
+    "low_energy": true,
+    "raw": "Saften fra ½ citron",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized",
+   "line": {
+    "i": 6,
+    "ing": "citronsaft",
+    "noise": null,
+    "nq": 0.5,
+    "nu": null,
+    "raw": "Saften fra ½ citron"
+   },
+   "recipe": "langtidsstegt-lammek-lle-2",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 37.5,
+    "i": 4,
+    "ing": "piskefløde",
+    "low_energy": false,
+    "raw": "2-3 spsk. piskefløde",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range",
+   "line": {
+    "i": 4,
+    "ing": "piskefløde",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2-3 spsk. piskefløde"
+   },
+   "recipe": "frisk-pasta-med-rtepur-og-mynte",
+   "rules": [
+    5
+   ],
+   "servings": "3"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 150.0,
+    "i": 14,
+    "ing": "rødvin",
+    "low_energy": false,
+    "raw": "1-2 dl rødvin",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range",
+   "line": {
+    "i": 14,
+    "ing": "rødvin",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1-2 dl rødvin"
+   },
+   "recipe": "langtidsstegt-and-2",
+   "rules": [
+    5
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 20.5,
+    "i": 10,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "1-2 spsk. olivenolie",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range",
+   "line": {
+    "i": 10,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1-2 spsk. olivenolie"
+   },
+   "recipe": "krydret-laks-med-s-de-tomater-og-bulgur-med-spinat",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 400.0,
+    "i": 17,
+    "ing": "vand",
+    "low_energy": false,
+    "raw": "3 - 5 dl. vand.",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range",
+   "line": {
+    "i": 17,
+    "ing": "vand",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "3 - 5 dl. vand."
+   },
+   "recipe": "pulled-pork-i-ovn",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 13.5,
+    "i": 20,
+    "ing": "sesamfrø",
+    "low_energy": false,
+    "raw": "1-2 spsk sesamfrø",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range",
+   "line": {
+    "i": 20,
+    "ing": "sesamfrø",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1-2 spsk sesamfrø"
+   },
+   "recipe": "gr-ntsagsklatkager-med-yoghurtdip-og-gulerodssalat",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 7.5,
+    "i": 5,
+    "ing": "rød chili",
+    "low_energy": true,
+    "raw": "½ rød chili, finthakket",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fraction",
+   "line": {
+    "i": 5,
+    "ing": "rød chili",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ rød chili, finthakket"
+   },
+   "recipe": "muslinger-i-hvidvin-og-fl-desauce-moules-frites",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 375.0,
+    "i": 3,
+    "ing": "hvidvin",
+    "low_energy": false,
+    "raw": "½ fl. hvidvin",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fraction",
+   "line": {
+    "i": 3,
+    "ing": "hvidvin",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ fl. hvidvin"
+   },
+   "recipe": "stenbiderrogn-p-lammetunger",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 257.5,
+    "i": 10,
+    "ing": "yoghurt",
+    "low_energy": false,
+    "raw": "2½ dl yoghurt naturel",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fraction",
+   "line": {
+    "i": 10,
+    "ing": "yoghurt",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2½ dl yoghurt naturel"
+   },
+   "recipe": "indiske-lammefrikadeller-med-spinat-og-raita",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 62.5,
+    "i": 17,
+    "ing": "balsamico",
+    "low_energy": true,
+    "raw": "½ dl balsamico",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fraction",
+   "line": {
+    "i": 17,
+    "ing": "balsamico",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ dl balsamico"
+   },
+   "recipe": "skovdue-solb-r-og-peberrod",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 600.0,
+    "i": 6,
+    "ing": "ananas",
+    "low_energy": false,
+    "raw": "½ frisk ananas",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fraction",
+   "line": {
+    "i": 6,
+    "ing": "ananas",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ frisk ananas"
+   },
+   "recipe": "hawaiiansk-kyllingesalat-med-grillet-ananas",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 144.0,
+    "i": 8,
+    "ing": "bacon",
+    "low_energy": false,
+    "raw": "Ca. 12 skiver bacon",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "approx",
+   "line": {
+    "i": 8,
+    "ing": "bacon",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Ca. 12 skiver bacon"
+   },
+   "recipe": "bagt-julesalat-med-parmesan-bacon-og-spr-d-salsa-4-pers",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 103.0,
+    "i": 10,
+    "ing": "sødmælk",
+    "low_energy": false,
+    "raw": "Ca. 1 dl økologisk sødmælk",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "approx",
+   "line": {
+    "i": 10,
+    "ing": "sødmælk",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Ca. 1 dl økologisk sødmælk"
+   },
+   "recipe": "krydrede-lammefrikadeller-med-anissyltede-r-dbeder",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 11,
+    "ing": "feta",
+    "low_energy": false,
+    "raw": "Ca. 100 g. god saltet fetaost",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "approx",
+   "line": {
+    "i": 11,
+    "ing": "feta",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Ca. 100 g. god saltet fetaost"
+   },
+   "recipe": "fyldte-mini-peberfrugter",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 600.0,
+    "i": 8,
+    "ing": "hvedemel",
+    "low_energy": false,
+    "raw": "ca. 600 g hvedemel",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "approx",
+   "line": {
+    "i": 8,
+    "ing": "hvedemel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "ca. 600 g hvedemel"
+   },
+   "recipe": "brydeboller",
+   "rules": [
+    5
+   ],
+   "servings": "18"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 214.5,
+    "i": 7,
+    "ing": "marmelade",
+    "low_energy": false,
+    "raw": "ca. 1½ dl marmelade",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "approx",
+   "line": {
+    "i": 7,
+    "ing": "marmelade",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "ca. 1½ dl marmelade"
+   },
+   "recipe": "fastelavnsboller-med-marmelade-og-n-ddedrys",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 520.0,
+    "i": 0,
+    "ing": "pølse",
+    "low_energy": false,
+    "raw": "8 gode pølser, f.eks. fra Hanegal",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "spoon_word",
+   "line": {
+    "i": 0,
+    "ing": "pølse",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 gode pølser, f.eks. fra Hanegal"
+   },
+   "recipe": "k-l-hotdogs-med-gr-ntsager-og-basilikumcreme",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 800.0,
+    "i": 11,
+    "ing": "bøf",
+    "low_energy": false,
+    "raw": "4 gode bøffer, gerne rib eye steaks",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "spoon_word",
+   "line": {
+    "i": 11,
+    "ing": "bøf",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 gode bøffer, gerne rib eye steaks"
+   },
+   "recipe": "sp-ndende-rodfritter-med-sennepsmayo",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 400.0,
+    "i": 0,
+    "ing": "lagkagebund",
+    "low_energy": false,
+    "raw": "2 gode lagkagebunde",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "spoon_word",
+   "line": {
+    "i": 0,
+    "ing": "lagkagebund",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 gode lagkagebunde"
+   },
+   "recipe": "chokolademousse-med-hindb-rsyltet-j",
+   "rules": [
+    5
+   ],
+   "servings": "9"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 17,
+    "ing": "brød",
+    "low_energy": false,
+    "raw": "1 godt brød",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "spoon_word",
+   "line": {
+    "i": 17,
+    "ing": "brød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 godt brød"
+   },
+   "recipe": "bagt-laks-med-fetacrumble-og-bromb-rsalat",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 97.5,
+    "i": 1,
+    "ing": "pølse",
+    "low_energy": false,
+    "raw": "1-2 gode tørrede pølser",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "spoon_word",
+   "line": {
+    "i": 1,
+    "ing": "pølse",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1-2 gode tørrede pølser"
+   },
+   "recipe": "ost-og-p-lse-med-vaniljebagte-blommer",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  }
+ ],
+ "facts": {
+  "ingredients": [
+   {
+    "category": "cheese",
+    "name": "feta"
+   },
+   {
+    "category": "cheese",
+    "name": "mozzarella"
+   },
+   {
+    "category": "cheese",
+    "name": "parmesan"
+   },
+   {
+    "category": "chilled",
+    "name": "butterdej"
+   },
+   {
+    "category": "dairy",
+    "name": "creme fraiche"
+   },
+   {
+    "category": "dairy",
+    "name": "fløde"
+   },
+   {
+    "category": "dairy",
+    "name": "mælk"
+   },
+   {
+    "category": "dairy",
+    "name": "piskefløde"
+   },
+   {
+    "category": "dairy",
+    "name": "smør"
+   },
+   {
+    "category": "dairy",
+    "name": "sødmælk"
+   },
+   {
+    "category": "dairy",
+    "name": "yoghurt"
+   },
+   {
+    "category": "egg",
+    "name": "æg"
+   },
+   {
+    "category": "fish",
+    "name": "laks"
+   },
+   {
+    "category": "fish",
+    "name": "langefilet"
+   },
+   {
+    "category": "fish",
+    "name": "mørksej"
+   },
+   {
+    "category": "fish",
+    "name": "torsk"
+   },
+   {
+    "category": "fruit",
+    "name": "ananas"
+   },
+   {
+    "category": "fruit",
+    "name": "citron"
+   },
+   {
+    "category": "fruit",
+    "name": "citronsaft"
+   },
+   {
+    "category": "fruit",
+    "name": "citronskal"
+   },
+   {
+    "category": "fruit",
+    "name": "lime"
+   },
+   {
+    "category": "fruit",
+    "name": "æble"
+   },
+   {
+    "category": "grain",
+    "name": "brød"
+   },
+   {
+    "category": "grain",
+    "name": "fettuccine"
+   },
+   {
+    "category": "grain",
+    "name": "flute"
+   },
+   {
+    "category": "grain",
+    "name": "groft brød"
+   },
+   {
+    "category": "grain",
+    "name": "hvedemel"
+   },
+   {
+    "category": "grain",
+    "name": "rugbrød"
+   },
+   {
+    "category": "grain",
+    "name": "tagliolini"
+   },
+   {
+    "category": "legume",
+    "name": "sojabønner"
+   },
+   {
+    "category": "meat",
+    "name": "bacon"
+   },
+   {
+    "category": "meat",
+    "name": "burgerbøf"
+   },
+   {
+    "category": "meat",
+    "name": "bøf"
+   },
+   {
+    "category": "meat",
+    "name": "frølår"
+   },
+   {
+    "category": "meat",
+    "name": "krondyr"
+   },
+   {
+    "category": "meat",
+    "name": "kylling"
+   },
+   {
+    "category": "meat",
+    "name": "kyllingebryst"
+   },
+   {
+    "category": "meat",
+    "name": "kyllingelår"
+   },
+   {
+    "category": "meat",
+    "name": "kyllingeoverlår"
+   },
+   {
+    "category": "meat",
+    "name": "kyllingevinge"
+   },
+   {
+    "category": "meat",
+    "name": "oksebryst"
+   },
+   {
+    "category": "meat",
+    "name": "oksekød"
+   },
+   {
+    "category": "meat",
+    "name": "pølse"
+   },
+   {
+    "category": "nut",
+    "name": "sesamfrø"
+   },
+   {
+    "category": "oil",
+    "name": "olivenolie"
+   },
+   {
+    "category": "oil",
+    "name": "smagsneutral olie"
+   },
+   {
+    "category": "other",
+    "name": "hvidvin"
+   },
+   {
+    "category": "other",
+    "name": "lagkagebund"
+   },
+   {
+    "category": "other",
+    "name": "majsstivelse"
+   },
+   {
+    "category": "other",
+    "name": "rødvin"
+   },
+   {
+    "category": "other",
+    "name": "sodavand"
+   },
+   {
+    "category": "other",
+    "name": "sukker"
+   },
+   {
+    "category": "other",
+    "name": "vand"
+   },
+   {
+    "category": "preserved",
+    "name": "kokosmælk"
+   },
+   {
+    "category": "preserved",
+    "name": "marmelade"
+   },
+   {
+    "category": "spice",
+    "name": "balsamico"
+   },
+   {
+    "category": "spice",
+    "name": "chiliflager"
+   },
+   {
+    "category": "spice",
+    "name": "eddike"
+   },
+   {
+    "category": "spice",
+    "name": "grøntsagsbouillon"
+   },
+   {
+    "category": "spice",
+    "name": "krydderiblanding"
+   },
+   {
+    "category": "spice",
+    "name": "madras karry"
+   },
+   {
+    "category": "spice",
+    "name": "peber"
+   },
+   {
+    "category": "spice",
+    "name": "salt"
+   },
+   {
+    "category": "spice",
+    "name": "sort peber"
+   },
+   {
+    "category": "vegetable",
+    "name": "bagekartoffel"
+   },
+   {
+    "category": "vegetable",
+    "name": "brøndkarse"
+   },
+   {
+    "category": "vegetable",
+    "name": "calçot"
+   },
+   {
+    "category": "vegetable",
+    "name": "chili"
+   },
+   {
+    "category": "vegetable",
+    "name": "flasketomat"
+   },
+   {
+    "category": "vegetable",
+    "name": "frillicesalat"
+   },
+   {
+    "category": "vegetable",
+    "name": "frisk rosmarin"
+   },
+   {
+    "category": "vegetable",
+    "name": "grønkål"
+   },
+   {
+    "category": "vegetable",
+    "name": "grønne bønner"
+   },
+   {
+    "category": "vegetable",
+    "name": "hvidkål"
+   },
+   {
+    "category": "vegetable",
+    "name": "hvidløg"
+   },
+   {
+    "category": "vegetable",
+    "name": "kartoffel"
+   },
+   {
+    "category": "vegetable",
+    "name": "løg"
+   },
+   {
+    "category": "vegetable",
+    "name": "pastinak"
+   },
+   {
+    "category": "vegetable",
+    "name": "peberfrugt"
+   },
+   {
+    "category": "vegetable",
+    "name": "romainesalat"
+   },
+   {
+    "category": "vegetable",
+    "name": "rucola"
+   },
+   {
+    "category": "vegetable",
+    "name": "rød chili"
+   },
+   {
+    "category": "vegetable",
+    "name": "rødbede"
+   },
+   {
+    "category": "vegetable",
+    "name": "rødkål"
+   },
+   {
+    "category": "vegetable",
+    "name": "salatløg"
+   },
+   {
+    "category": "vegetable",
+    "name": "savojkål"
+   },
+   {
+    "category": "vegetable",
+    "name": "squash"
+   },
+   {
+    "category": "vegetable",
+    "name": "tomat"
+   }
+  ],
+  "nutrition": [
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "balsamico",
+    "kcal_100g": 88.0,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "butterdej",
+    "kcal_100g": 558,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "chiliflager",
+    "kcal_100g": null,
+    "low_energy": true,
+    "negligible": true,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "frisk rosmarin",
+    "kcal_100g": null,
+    "low_energy": true,
+    "negligible": true,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "kokosmælk",
+    "kcal_100g": 180.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "krondyr",
+    "kcal_100g": 120,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "krydderiblanding",
+    "kcal_100g": null,
+    "low_energy": true,
+    "negligible": true,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "kyllingebryst",
+    "kcal_100g": 127.9069,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": 48.0
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "kyllingeoverlår",
+    "kcal_100g": 154.9,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": 90.0
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "laks",
+    "kcal_100g": 228.3167,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": 91.7658
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "mørksej",
+    "kcal_100g": 78.5883,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": 48.0
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "oksekød",
+    "kcal_100g": 207.0781,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": 85.0
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 100.0,
+    "ingredient": "vand",
+    "kcal_100g": 0.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 103.1,
+    "ingredient": "sødmælk",
+    "kcal_100g": 63.0772,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 103.1,
+    "ingredient": "yoghurt",
+    "kcal_100g": 62.1832,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 103.4,
+    "ingredient": "mælk",
+    "kcal_100g": 47.5053,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 103.735,
+    "ingredient": "sodavand",
+    "kcal_100g": 41.1907692307692,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 103.8,
+    "ingredient": "citronsaft",
+    "kcal_100g": 31.2,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 104.0,
+    "ingredient": "grøntsagsbouillon",
+    "kcal_100g": 4.35,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 121.7,
+    "ingredient": "salt",
+    "kcal_100g": 0.0,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 143.0,
+    "ingredient": "marmelade",
+    "kcal_100g": 201.55,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 67.0,
+    "ingredient": "hvedemel",
+    "kcal_100g": 343.2892,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 91.1,
+    "ingredient": "smør",
+    "kcal_100g": 740.9018,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 91.8,
+    "ingredient": "olivenolie",
+    "kcal_100g": 900.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 92.0,
+    "ingredient": "smagsneutral olie",
+    "kcal_100g": 900.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 97.8,
+    "ingredient": "creme fraiche",
+    "kcal_100g": 362.1796,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 98.4,
+    "ingredient": "fløde",
+    "kcal_100g": 360.3515,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 98.4,
+    "ingredient": "piskefløde",
+    "kcal_100g": 360.3515,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 99.0,
+    "ingredient": "hvidvin",
+    "kcal_100g": 67.7,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 99.0,
+    "ingredient": "rødvin",
+    "kcal_100g": 77.3,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "bacon",
+    "kcal_100g": 262.5209,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "brød",
+    "kcal_100g": 262.1969,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "burgerbøf",
+    "kcal_100g": 217.224761904762,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "citronskal",
+    "kcal_100g": 51.5,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "eddike",
+    "kcal_100g": 19.6,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "feta",
+    "kcal_100g": 303.1485,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "fettuccine",
+    "kcal_100g": 361.4,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "flute",
+    "kcal_100g": 262.1969,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "groft brød",
+    "kcal_100g": 256.3689,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "lagkagebund",
+    "kcal_100g": 423.779370629371,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "langefilet",
+    "kcal_100g": 79.8,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "madras karry",
+    "kcal_100g": 302.77,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "majsstivelse",
+    "kcal_100g": 361.2,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "mozzarella",
+    "kcal_100g": 326.3,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "oksebryst",
+    "kcal_100g": 197.1,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "parmesan",
+    "kcal_100g": 359.7028,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "peber",
+    "kcal_100g": 303.94,
+    "low_energy": true,
+    "negligible": true,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "pølse",
+    "kcal_100g": 282.9,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "rugbrød",
+    "kcal_100g": 198.1473,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "sesamfrø",
+    "kcal_100g": 604.94,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "sojabønner",
+    "kcal_100g": 131.8,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "sort peber",
+    "kcal_100g": 303.94,
+    "low_energy": true,
+    "negligible": true,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "sukker",
+    "kcal_100g": 399.52,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "tagliolini",
+    "kcal_100g": 361.4,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "torsk",
+    "kcal_100g": 75.271,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 17.0526,
+    "g_per_dl": null,
+    "ingredient": "brøndkarse",
+    "kcal_100g": 18.5997,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 48.625,
+    "g_per_dl": null,
+    "ingredient": "ananas",
+    "kcal_100g": 46.37,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 53.7273,
+    "g_per_dl": null,
+    "ingredient": "grønkål",
+    "kcal_100g": 60.3189,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 65.0,
+    "g_per_dl": null,
+    "ingredient": "citron",
+    "kcal_100g": 44.2,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 65.0,
+    "g_per_dl": null,
+    "ingredient": "frølår",
+    "kcal_100g": 69.1,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 70,
+    "g_per_dl": null,
+    "ingredient": "kylling",
+    "kcal_100g": 174.0975,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 74.5,
+    "g_per_dl": null,
+    "ingredient": "frillicesalat",
+    "kcal_100g": 13.95,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 74.8,
+    "g_per_dl": null,
+    "ingredient": "bagekartoffel",
+    "kcal_100g": 77.0399,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 74.8,
+    "g_per_dl": null,
+    "ingredient": "kartoffel",
+    "kcal_100g": 77.0399,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 75.0,
+    "g_per_dl": null,
+    "ingredient": "kyllingevinge",
+    "kcal_100g": 187.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 76.8,
+    "g_per_dl": null,
+    "ingredient": "rødbede",
+    "kcal_100g": 52.0437,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 78.2,
+    "g_per_dl": null,
+    "ingredient": "grønne bønner",
+    "kcal_100g": 30.1544,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 80.0,
+    "g_per_dl": null,
+    "ingredient": "pastinak",
+    "kcal_100g": 62.7,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 80.0,
+    "g_per_dl": null,
+    "ingredient": "savojkål",
+    "kcal_100g": 27.0999,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 81.3158,
+    "g_per_dl": null,
+    "ingredient": "hvidløg",
+    "kcal_100g": 100.5,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 82.6444,
+    "g_per_dl": null,
+    "ingredient": "romainesalat",
+    "kcal_100g": 17.4182,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 84.0,
+    "g_per_dl": null,
+    "ingredient": "lime",
+    "kcal_100g": 36.58,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 84.6556,
+    "g_per_dl": null,
+    "ingredient": "peberfrugt",
+    "kcal_100g": 31.4552,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 88.1579,
+    "g_per_dl": null,
+    "ingredient": "chili",
+    "kcal_100g": 44.2,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 88.1579,
+    "g_per_dl": null,
+    "ingredient": "rød chili",
+    "kcal_100g": 44.2,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 88.464,
+    "g_per_dl": null,
+    "ingredient": "løg",
+    "kcal_100g": 43.193,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 88.464,
+    "g_per_dl": null,
+    "ingredient": "salatløg",
+    "kcal_100g": 43.193,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 90.0,
+    "g_per_dl": 103.5,
+    "ingredient": "æg",
+    "kcal_100g": 136.9975,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 90.0,
+    "g_per_dl": null,
+    "ingredient": "kyllingelår",
+    "kcal_100g": 154.9,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 90.3,
+    "g_per_dl": null,
+    "ingredient": "æble",
+    "kcal_100g": 55.0647,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 91.63636363636364,
+    "g_per_dl": null,
+    "ingredient": "rødkål",
+    "kcal_100g": 31.5777777777778,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 92.1429,
+    "g_per_dl": null,
+    "ingredient": "hvidkål",
+    "kcal_100g": 31.5669,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 92.6,
+    "g_per_dl": null,
+    "ingredient": "squash",
+    "kcal_100g": 14.805,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 95.0,
+    "g_per_dl": null,
+    "ingredient": "rucola",
+    "kcal_100g": 21.355,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 98.0,
+    "g_per_dl": null,
+    "ingredient": "bøf",
+    "kcal_100g": 151.8,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 98.7,
+    "g_per_dl": null,
+    "ingredient": "tomat",
+    "kcal_100g": 20.6612,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   }
+  ],
+  "shop": [
+   {
+    "buy_as": "citron",
+    "fillet_g": null,
+    "name": "citronsaft",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": "citron",
+    "fillet_g": null,
+    "name": "citronskal",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": "fløde",
+    "fillet_g": null,
+    "name": "piskefløde",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": "mælk",
+    "fillet_g": null,
+    "name": "sødmælk",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": 125,
+    "name": "laks",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": 125,
+    "name": "torsk",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "bacon",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "skive": 12,
+     "stk": 12
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "bagekartoffel",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 250
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "balsamico",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 125
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "brød",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "citron",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "creme fraiche",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 100
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "eddike",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 100
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "feta",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 50,
+     "håndfuld": 30,
+     "stk": 200
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "flasketomat",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 80
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "flute",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "fløde",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 100
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "frisk rosmarin",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "bundt": 25,
+     "dl": 11,
+     "håndfuld": 10,
+     "potte": 25,
+     "stilk": 1.5,
+     "stk": 1.5
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "groft brød",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "grønkål",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "håndfuld": 25
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "hvedemel",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 60
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "hvidkål",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 1200
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "hvidløg",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "antal": 5,
+     "dl": 100,
+     "fed": 5,
+     "stk": 50
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "hvidvin",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "kartoffel",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 100
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "kokosmælk",
+    "tin_amount": 4,
+    "tin_unit": "dl",
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "kyllingebryst",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 160
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "lime",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "løg",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 65,
+     "stk": 120
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "majsstivelse",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 55
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "mozzarella",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 125
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "mælk",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 103
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "mørksej",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "olivenolie",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 91
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "parmesan",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 40
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "pastinak",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 150
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "peber",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "peberfrugt",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 180
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "pølse",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "rucola",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "håndfuld": 15
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "rugbrød",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "rødbede",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 150
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "rødkål",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 1200
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "rødvin",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "salatløg",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 200
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "salt",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "sesamfrø",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 60
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "smagsneutral olie",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 91
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "smør",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 100
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "sodavand",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "sort peber",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "squash",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 300
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "sukker",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 85
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "tomat",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 100
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "vand",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "yoghurt",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 103
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "æble",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 150
+    }
+   }
+  ],
+  "unit_grams": [
+   {
+    "grams": 1.5,
+    "ingredient": "frisk rosmarin",
+    "per_serving": false,
+    "unit": "stilk"
+   },
+   {
+    "grams": 1.5,
+    "ingredient": "frisk rosmarin",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 10,
+    "ingredient": "chili",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 10,
+    "ingredient": "frisk rosmarin",
+    "per_serving": false,
+    "unit": "håndfuld"
+   },
+   {
+    "grams": 10.0,
+    "ingredient": "citronsaft",
+    "per_serving": false,
+    "unit": "none"
+   },
+   {
+    "grams": 10.0,
+    "ingredient": "grønkål",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 100,
+    "ingredient": "creme fraiche",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100,
+    "ingredient": "eddike",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100,
+    "ingredient": "fløde",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100,
+    "ingredient": "hvidløg",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100,
+    "ingredient": "kartoffel",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 100,
+    "ingredient": "smør",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100,
+    "ingredient": "tomat",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 100.0,
+    "ingredient": "citron",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100.0,
+    "ingredient": "citronsaft",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100.0,
+    "ingredient": "grøntsagsbouillon",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100.0,
+    "ingredient": "hvidvin",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100.0,
+    "ingredient": "kokosmælk",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 100.0,
+    "ingredient": "rødvin",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 103,
+    "ingredient": "mælk",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 103,
+    "ingredient": "yoghurt",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 11,
+    "ingredient": "frisk rosmarin",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 110.0,
+    "ingredient": "kyllingeoverlår",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 12,
+    "ingredient": "bacon",
+    "per_serving": false,
+    "unit": "skive"
+   },
+   {
+    "grams": 12,
+    "ingredient": "bacon",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 120,
+    "ingredient": "burgerbøf",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 120,
+    "ingredient": "løg",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 120.0,
+    "ingredient": "citron",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 1200,
+    "ingredient": "hvidkål",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 1200,
+    "ingredient": "rødkål",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 1200.0,
+    "ingredient": "ananas",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 125,
+    "ingredient": "balsamico",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 125,
+    "ingredient": "mozzarella",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 125.0,
+    "ingredient": "mozzarella",
+    "per_serving": false,
+    "unit": "pakke"
+   },
+   {
+    "grams": 1400.0,
+    "ingredient": "kylling",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 15,
+    "ingredient": "rucola",
+    "per_serving": false,
+    "unit": "håndfuld"
+   },
+   {
+    "grams": 15.0,
+    "ingredient": "rød chili",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 15.0,
+    "ingredient": "smør",
+    "per_serving": true,
+    "unit": "none"
+   },
+   {
+    "grams": 150,
+    "ingredient": "pastinak",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 150,
+    "ingredient": "rødbede",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 150,
+    "ingredient": "æble",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 160,
+    "ingredient": "kyllingebryst",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 18.0,
+    "ingredient": "creme fraiche",
+    "per_serving": true,
+    "unit": "none"
+   },
+   {
+    "grams": 180,
+    "ingredient": "peberfrugt",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 200,
+    "ingredient": "feta",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 200,
+    "ingredient": "lagkagebund",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 200,
+    "ingredient": "salatløg",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 200.0,
+    "ingredient": "bøf",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 200.0,
+    "ingredient": "oksekød",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 215.0,
+    "ingredient": "kyllingelår",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 25,
+    "ingredient": "frisk rosmarin",
+    "per_serving": false,
+    "unit": "bundt"
+   },
+   {
+    "grams": 25,
+    "ingredient": "frisk rosmarin",
+    "per_serving": false,
+    "unit": "potte"
+   },
+   {
+    "grams": 25,
+    "ingredient": "grønkål",
+    "per_serving": false,
+    "unit": "håndfuld"
+   },
+   {
+    "grams": 250,
+    "ingredient": "bagekartoffel",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 275,
+    "ingredient": "butterdej",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 30,
+    "ingredient": "feta",
+    "per_serving": false,
+    "unit": "håndfuld"
+   },
+   {
+    "grams": 300,
+    "ingredient": "squash",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 300.0,
+    "ingredient": "flute",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 300.0,
+    "ingredient": "frillicesalat",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 300.0,
+    "ingredient": "romainesalat",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 340.0,
+    "ingredient": "ananas",
+    "per_serving": false,
+    "unit": "dåse"
+   },
+   {
+    "grams": 35.0,
+    "ingredient": "brød",
+    "per_serving": false,
+    "unit": "skive"
+   },
+   {
+    "grams": 40,
+    "ingredient": "frølår",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 40,
+    "ingredient": "parmesan",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 40.0,
+    "ingredient": "citronsaft",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 40.0,
+    "ingredient": "groft brød",
+    "per_serving": false,
+    "unit": "skive"
+   },
+   {
+    "grams": 400.0,
+    "ingredient": "kokosmælk",
+    "per_serving": false,
+    "unit": "dåse"
+   },
+   {
+    "grams": 400.0,
+    "ingredient": "tomat",
+    "per_serving": false,
+    "unit": "bakke"
+   },
+   {
+    "grams": 5,
+    "ingredient": "hvidløg",
+    "per_serving": false,
+    "unit": "antal"
+   },
+   {
+    "grams": 5,
+    "ingredient": "hvidløg",
+    "per_serving": false,
+    "unit": "fed"
+   },
+   {
+    "grams": 5.0,
+    "ingredient": "sukker",
+    "per_serving": false,
+    "unit": "none"
+   },
+   {
+    "grams": 50,
+    "ingredient": "feta",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 50,
+    "ingredient": "hvidløg",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 50.0,
+    "ingredient": "hvidvin",
+    "per_serving": false,
+    "unit": "none"
+   },
+   {
+    "grams": 50.0,
+    "ingredient": "mælk",
+    "per_serving": false,
+    "unit": "none"
+   },
+   {
+    "grams": 50.0,
+    "ingredient": "æg",
+    "per_serving": false,
+    "unit": "none"
+   },
+   {
+    "grams": 500.0,
+    "ingredient": "brød",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 500.0,
+    "ingredient": "groft brød",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 55,
+    "ingredient": "majsstivelse",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 6.0,
+    "ingredient": "parmesan",
+    "per_serving": true,
+    "unit": "none"
+   },
+   {
+    "grams": 60,
+    "ingredient": "hvedemel",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 60,
+    "ingredient": "sesamfrø",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 60.0,
+    "ingredient": "rugbrød",
+    "per_serving": false,
+    "unit": "skive"
+   },
+   {
+    "grams": 60.0,
+    "ingredient": "æg",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 65,
+    "ingredient": "løg",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 65.0,
+    "ingredient": "pølse",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 65.0,
+    "ingredient": "rucola",
+    "per_serving": false,
+    "unit": "pakke"
+   },
+   {
+    "grams": 70.0,
+    "ingredient": "lime",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 750.0,
+    "ingredient": "hvidvin",
+    "per_serving": false,
+    "unit": "flaske"
+   },
+   {
+    "grams": 750.0,
+    "ingredient": "rødvin",
+    "per_serving": false,
+    "unit": "flaske"
+   },
+   {
+    "grams": 8.0,
+    "ingredient": "hvedemel",
+    "per_serving": false,
+    "unit": "none"
+   },
+   {
+    "grams": 80,
+    "ingredient": "flasketomat",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 800,
+    "ingredient": "savojkål",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 85,
+    "ingredient": "sukker",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 9.0,
+    "ingredient": "majsstivelse",
+    "per_serving": false,
+    "unit": "none"
+   },
+   {
+    "grams": 90.0,
+    "ingredient": "kyllingevinge",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 91,
+    "ingredient": "olivenolie",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 91,
+    "ingredient": "smagsneutral olie",
+    "per_serving": false,
+    "unit": "dl"
+   }
+  ],
+  "variants": [
+   {
+    "fat_hi": 11,
+    "fat_lo": 5,
+    "ingredient": "fløde",
+    "kcal_100g": 110.84
+   },
+   {
+    "fat_hi": 12,
+    "fat_lo": 5,
+    "ingredient": "creme fraiche",
+    "kcal_100g": 118.24
+   },
+   {
+    "fat_hi": 15,
+    "fat_lo": 12,
+    "ingredient": "fløde",
+    "kcal_100g": 150.7886
+   },
+   {
+    "fat_hi": 25,
+    "fat_lo": 13,
+    "ingredient": "creme fraiche",
+    "kcal_100g": 191.9991
+   },
+   {
+    "fat_hi": 25,
+    "fat_lo": 16,
+    "ingredient": "fløde",
+    "kcal_100g": 190.0
+   },
+   {
+    "fat_hi": 40,
+    "fat_lo": 30,
+    "ingredient": "creme fraiche",
+    "kcal_100g": 362.1796
+   },
+   {
+    "fat_hi": 40,
+    "fat_lo": 30,
+    "ingredient": "fløde",
+    "kcal_100g": 360.3515
+   },
+   {
+    "fat_hi": 40,
+    "fat_lo": 30,
+    "ingredient": "piskefløde",
+    "kcal_100g": 360.3515
+   }
+  ]
+ }
+}

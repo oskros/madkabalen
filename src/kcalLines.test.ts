@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import goldenText from './kcalLines.golden.json?raw'
+import { Facts, parse, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
+
+/** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
+const GOLDEN_SHA256 = '3f23530dcc4f77f2c07c6c704746ab7a5e968ab369e7626bc62053babea919fe'
+
+type Case = { kind: string; rules: number[]; servings: string | null; line: Line; expected: LineRow }
+const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
+
+async function sha256(text: string) {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+describe('kcal line rules match model.py', () => {
+  it('reads the same golden file as oar_configs', async () => {
+    expect(await sha256(goldenText)).toBe(GOLDEN_SHA256)
+    expect(golden.cases.length).toBeGreaterThanOrEqual(60)
+    expect(new Set(golden.cases.flatMap((c) => c.rules))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]))
+  })
+
+  const f = new Facts(golden.facts)
+  for (const c of golden.cases) {
+    it(`${c.kind}: ${c.line.raw}`, () => {
+      expect(resolveLines(f, { servings: c.servings, lines: [c.line] })[0]).toEqual(c.expected)
+    })
+  }
+})
+
+describe('kcal line parsing', () => {
+  it('reads Danish letters as word characters, as Python does', () => {
+    expect(printedGrams('4 bøffer (à 200 g)', 4)).toEqual([800, 'printed_each'])
+    expect(parse('2 små løg').quantity).toBe(2)
+  })
+
+  it('reads ranges, mixed fractions and units', () => {
+    expect(parse('1 1/2 dl fløde')).toMatchObject({ quantity: 1.5, unit: 'dl' })
+    expect(parse('2-4 stk løg')).toMatchObject({ quantity: 3, unit: 'stk', range: true })
+    expect(parse('4 stængler bladselleri').unit).toBe('stilk')
+    expect(parse('1 constructor').unit).toBeNull()
+  })
+
+  it('rounds half to even like Python', () => {
+    expect([round1(0.25), round1(0.75), round1(1.25), round1(4.55), round1(4.65)]).toEqual([0.2, 0.8, 1.2, 4.5, 4.7])
+  })
+})

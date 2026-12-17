@@ -1,3 +1,4 @@
+import { GRAMS_OUT_PER_ITEM, GRAMS_SCHEMA, GRAMS_SYSTEM, weighText, type Weigh } from './grams.ts'
 import { SCHEMAS, SETTINGS, SYSTEM } from './prompts.ts'
 
 export type Ingredient = { item?: string; group?: string; ingredient?: string } | string | null
@@ -118,12 +119,25 @@ function params(model: string, maxTokens: number, system: string, effort: string
   }
 }
 
+/** The kid label request also weighs the lines the kcal rules leave unresolved, in the same answer. */
+function withGrams(p: Params, weigh: Weigh[]): Params {
+  if (!weigh.length) return p
+  const schema = p.output_config.format.schema as { properties: Record<string, unknown>; required: string[] }
+  return {
+    ...p,
+    max_tokens: p.max_tokens + GRAMS_OUT_PER_ITEM * weigh.length,
+    system: [...p.system, { type: 'text', text: GRAMS_SYSTEM, cache_control: { type: 'ephemeral' } }],
+    output_config: { ...p.output_config, format: { type: 'json_schema', schema: { ...schema, properties: { ...schema.properties, grams: GRAMS_SCHEMA }, required: [...schema.required, 'grams'] } } },
+    messages: [{ role: 'user', content: `${p.messages[0].content}\n\n${weighText(weigh)}` }],
+  }
+}
+
 const M = SETTINGS.max_tokens
 export const request = {
   pairing: (r: OwnRecipe) => params(SETTINGS.haiku, M.pairing, SYSTEM.pairing, SETTINGS.pairing_effort, SCHEMAS.pairing, pairingText(r)),
   dishtype: (r: OwnRecipe) => params(SETTINGS.haiku, M.dishtype, SYSTEM.dishtype_sure, SETTINGS.dishtype_haiku_effort, SCHEMAS.dishtype_sure, recipeText(r)),
   dishtype_sonnet: (r: OwnRecipe) => params(SETTINGS.sonnet, M.dishtype, SYSTEM.dishtype, SETTINGS.dishtype_sonnet_effort, SCHEMAS.dishtype, recipeText(r)),
-  kidlabel: (r: OwnRecipe) => params(SETTINGS.haiku, M.kidlabel, SYSTEM.kidlabel, SETTINGS.kidlabel_effort, SCHEMAS.kidlabel, recipeText(r)),
+  kidlabel: (r: OwnRecipe, weigh: Weigh[] = []) => withGrams(params(SETTINGS.haiku, M.kidlabel, SYSTEM.kidlabel, SETTINGS.kidlabel_effort, SCHEMAS.kidlabel, recipeText(r)), weigh),
   families: (kind: Kind, r: Hints) => params(SETTINGS.haiku, M.families, SYSTEM[`families_${kind}`], SETTINGS.families_effort, SCHEMAS[`families_${kind}`], familiesText(kind, r)),
   goes_with: (r: Hints) => params(SETTINGS.haiku, M.goes_with, SYSTEM.goes_with, SETTINGS.goes_with_effort, SCHEMAS.goes_with, goesWithText(r)),
 }
@@ -131,8 +145,8 @@ export const request = {
 const hints = (r: OwnRecipe, dish: string[] = [], cuisine: string | null = null): Hints => ({ ...r, dish_type: dish, cuisine })
 const needsPairing = (r: OwnRecipe) => (SETTINGS.pairing_meal_types as readonly (string | null)[]).includes(r.meal_type)
 
-export function stageOne(r: OwnRecipe): Partial<Record<Step, Params>> {
-  return { dishtype: request.dishtype(r), kidlabel: request.kidlabel(r), ...(needsPairing(r) ? { pairing: request.pairing(r) } : {}) }
+export function stageOne(r: OwnRecipe, weigh: Weigh[] = []): Partial<Record<Step, Params>> {
+  return { dishtype: request.dishtype(r), kidlabel: request.kidlabel(r, weigh), ...(needsPairing(r) ? { pairing: request.pairing(r) } : {}) }
 }
 
 export function stageTwo(r: OwnRecipe, a: Answers): Partial<Record<Step, Params>> {
@@ -161,17 +175,19 @@ type Price = { input: number; cache_write: number; cache_read: number; output: n
 const priceOf = (model: string): Price => (SETTINGS.price as Record<string, Price>)[model]
 
 /** USD for the run: expected (Sonnet for the usual share of dish types, mean output) and worst (every request, no cache hits, every answer at max_tokens). */
-export function quote(recipes: OwnRecipe[]) {
+export function quote(recipes: OwnRecipe[], weigh: ReadonlyMap<string, Weigh[]> = new Map()) {
   let expected = 0
   let worst = 0
   let requests = 0
   let inputTokens = 0
   for (const r of recipes) {
-    for (const [step, p] of Object.entries({ ...stageOne(r), ...stageTwoWorst(r) }) as [Step, Params][]) {
+    const lines = weigh.get(r.id) ?? []
+    for (const [step, p] of Object.entries({ ...stageOne(r, lines), ...stageTwoWorst(r) }) as [Step, Params][]) {
       const n = estimatedTokens(p)
       const price = priceOf(p.model)
       const share = step === 'dishtype_sonnet' ? SETTINGS.cascade_flag_rate : 1
-      expected += (share * (n * price.input + SETTINGS.expected_output[step] * price.output)) / 1e6
+      const out = SETTINGS.expected_output[step] + (step === 'kidlabel' ? GRAMS_OUT_PER_ITEM * lines.length : 0)
+      expected += (share * (n * price.input + out * price.output)) / 1e6
       worst += (n * price.cache_write + p.max_tokens * price.output) / 1e6
       requests += 1
       inputTokens += n
