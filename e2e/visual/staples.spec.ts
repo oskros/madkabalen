@@ -115,29 +115,6 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   expect(errors, 'page errors').toEqual([])
 })
 
-test('an evening with only a staple offers + Tilbehør when the plan has sides every day', async ({ page }, info) => {
-  const dark = info.project.use.colorScheme === 'dark'
-  const everyDay = (w: World) => {
-    withStaples(w)
-    const plan = w.tables.plans.find((p) => p.id === 'p-uge51')!
-    plan.settings = { ...(plan.settings as Row), sides: 'always' }
-  }
-  const { unknown, errors, settled } = await boot(page, { tweak: everyDay, hash: '#madplan/p-uge51' }, false)
-  const evening = card(page, '2026-12-15')
-  await expect(evening.locator('.staple-line')).toHaveText('+ jasminris')
-  const add = evening.getByRole('button', { name: 'Tilbehør', exact: true })
-  await expect(add).toBeVisible()
-  await shot(page, 'card-everyday', dark, evening)
-  await add.click()
-  await expect(evening.locator('.side')).toBeVisible()
-  await expect(evening.locator('.staple-line')).toHaveText('+ jasminris')
-  await expect(add).toHaveCount(0)
-  await settled()
-
-  expect([...unknown], 'calls the mock does not answer').toEqual([])
-  expect(errors, 'page errors').toEqual([])
-})
-
 test('the shopping list buys the staple under its own name, and Har allerede asks about bread with the shelf goods', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, tables } = await boot(page, { tweak: withStaples, hash: '#lister/l-indkob' }, false)

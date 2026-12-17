@@ -14,6 +14,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kost, Spiser ikke og Allergier i Indstillinger er rækker, der folder ud.
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
 - Skift mellem ret og tilbehør øverst i opskriften, på computer med et kort for hver.
+- Valget Tilbehør er væk fra madplanens indstillinger; tilføj tilbehør til en ret med + Tilbehør.
 
 ### Rettet
 - Vegetar og de andre kostvalg forbliver valgt, når I fravælger noget mere.

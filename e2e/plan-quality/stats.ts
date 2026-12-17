@@ -161,7 +161,7 @@ export function violations(p: PlanRecord): string[] {
     }
     for (const x of dishes(d)) if (x.is_vegetarian && MEAT_OR_FISH.has(x.main_protein ?? '')) out.push(`${at}: ${x.id} is marked vegetarian but its main protein is ${x.main_protein}`)
     if (d.main.is_vegetarian && d.side && !d.side.is_vegetarian) out.push(`${at}: meat side ${d.side.id} with vegetarian main`)
-    if ((p.settings.sides ?? 'needed') === 'needed' && d.side && !d.main.needs_side) out.push(`${at}: side on a complete main`)
+    if (d.side && !d.main.needs_side) out.push(`${at}: side on a complete main`)
   }
   const wanted = p.settings.vegDays + p.settings.veganDays + p.settings.pescDays
   const got = p.days.filter((d) => d.diet).length

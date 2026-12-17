@@ -115,13 +115,9 @@ function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Rec
   return ranked.find((x) => !skip.has(x.r.id) && (mode === 'any' || x.fresh))?.r ?? null
 }
 
-export const wantsSide = (main: Recipe, settings: Pick<PlanSettings, 'sides'>) => settings.sides === 'always' || needsSide(main)
-
 export function pickSide(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet?: Diet, mode: SideMode = 'gap', keep?: Set<string>): Recipe | null {
   return pickSideFrom(pools.sides, day, dinners, main, skip, diet, mode, keep)
 }
-
-export const sideMode = (settings: Pick<PlanSettings, 'sides'>): SideMode => (settings.sides === 'always' ? 'any' : 'gap')
 
 /** What goes with an evening's main: at most one plain staple, and a side recipe. */
 export type Plate = { staple: Staple | null; side: Recipe | null }
@@ -134,26 +130,25 @@ export const withPlateStaple = (main: Recipe, staple: Staple | null | undefined)
   main.pairing && staple ? { ...main, pairing: withStaple(main.pairing, staple) } : main
 
 /**
- * The evening's staple and side recipe. A main that lacks nothing gets nothing, unless the plan asks for sides every
- * day. Otherwise the source's suggestions come first: its staple for a missing starch (in Til alle retter always), and the
- * side recipe that matches its salad or prepared side when that fills a gap. A starch still missing goes to one side
- * recipe that also brings another missing must-have, else to the cuisine's staple, else to a starchy side recipe. A side
- * recipe then fills what is still missing; in Til alle retter every evening gets one, except a soup, which takes the
- * cuisine's bread instead.
+ * The evening's staple and side recipe. A main that lacks nothing gets nothing, unless the family `asked` for a side
+ * with + Tilbehør. Otherwise the source's suggestions come first: its staple for a missing starch (always when asked),
+ * and the side recipe that matches its salad or prepared side when that fills a gap. A starch still missing goes to one
+ * side recipe that also brings another missing must-have, else to the cuisine's staple, else to a starchy side recipe.
+ * A side recipe then fills what is still missing; when asked the evening always gets one, except a soup, which takes
+ * the cuisine's bread instead.
  */
-export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet: Diet | undefined, settings: Pick<PlanSettings, 'sides'>, keep?: Set<string>): Plate {
+export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet: Diet | undefined, keep?: Set<string>, asked = false): Plate {
   const kit = pools.staples
   const m = main.pairing
-  const always = settings.sides === 'always'
-  if (!kit || !m) return { staple: null, side: wantsSide(main, settings) ? pickSideFrom(pools.sides, day, dinners, main, skip, diet, sideMode(settings), keep) : null }
-  if (!always && gaps(m).length === 0) return { staple: null, side: null }
+  if (!kit || !m) return { staple: null, side: asked || needsSide(main) ? pickSideFrom(pools.sides, day, dinners, main, skip, diet, asked ? 'any' : 'gap', keep) : null }
+  if (!asked && gaps(m).length === 0) return { staple: null, side: null }
   const prefer = (r: Recipe) => sidePreference(main, r)
   const pick = (staple: Staple | null, mode: SideMode, only?: SideRank['only']) =>
     pickSideFrom(pools.sides, day, dinners, withPlateStaple(main, staple), skip, diet, mode, keep, { prefer, only })
 
   const src = sourceStaple(main, kit, diet)
-  let staple = src && (always || gaps(m).includes('stivelse')) ? src : null
-  let side = hasSideTip(main) ? pick(staple, 'any', (got, preferred) => preferred > 0 && (always || got.length > 0)) : null
+  let staple = src && (asked || gaps(m).includes('stivelse')) ? src : null
+  let side = hasSideTip(main) ? pick(staple, 'any', (got, preferred) => preferred > 0 && (asked || got.length > 0)) : null
   const open = () => {
     const left = gaps(withStaple(m, staple))
     const got = side?.pairing ? covered(withStaple(m, staple), side.pairing) : []
@@ -164,9 +159,9 @@ export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Re
     side = pick(null, 'gap', (got) => got.includes('stivelse') && musts(got).length > 1)
   }
   if (!staple && open().includes('stivelse')) staple = fallbackStaple(main, kit, diet, nearStaples(dinners, day))
-  else if (!staple && always && m.soup && !side) staple = fallbackStaple(main, kit, diet, nearStaples(dinners, day))
+  else if (!staple && asked && m.soup && !side) staple = fallbackStaple(main, kit, diet, nearStaples(dinners, day))
 
-  if (!side && always && !(m.soup && staple)) side = pick(staple, 'any')
+  if (!side && asked && !(m.soup && staple)) side = pick(staple, 'any')
   else if (!side && open().length) side = pick(staple, 'gap')
   return { staple, side }
 }
@@ -294,7 +289,7 @@ function carriesAlone(dinners: Dinner[], dinner: Dinner, part: 'main' | 'side', 
 function placeIncludeSides(dinners: Dinner[], all: Dinner[], pools: Pools, settings: PlanSettings, diets: Map<number, Diet>, skip: Set<string>) {
   const include = settings.include ?? []
   for (const ingredient of missingIncludes(dinners, include)) {
-    const open = dinners.filter((s) => !s.kept && s.main && wantsSide(s.main, settings) && !carriesAlone(dinners, s, 'side', include))
+    const open = dinners.filter((s) => !s.kept && s.main && needsSide(s.main) && !carriesAlone(dinners, s, 'side', include))
     const pool = sidesWith(pools, ingredient)
     placing: for (const avoid of [skip, new Set<string>()]) {
       for (const dinner of open) {
@@ -359,13 +354,10 @@ export function settingsRepairs(dinners: Dinner[], before: PlanSettings, after: 
     for (const d of [...spreadDays(free(false), favNeed), ...free(true)].slice(0, favNeed)) mains.add(d)
   }
 
-  if (after.sides === 'always' && before.sides !== 'always') {
-    for (const s of sized) if (open(s) && !s.side) sides.add(s.day)
-  }
   return { mains, sides }
 }
 
-/** A new staple and side on each of these days by the plan's side setting, e.g. after "Tilbehør: hver dag" is switched on; `fixed` days keep theirs. */
+/** A new staple and side on each of these days, e.g. after the side on them became something the family avoids; `fixed` days keep theirs. */
 export function addSides(dinners: Dinner[], days: Iterable<number>, pools: Pools, settings: PlanSettings, skip: Set<string>, context: Dinner[] = [], fixed: (day: number) => boolean = () => false): Dinner[] {
   let out = dinners
   for (const day of days) {
@@ -373,7 +365,7 @@ export function addSides(dinners: Dinner[], days: Iterable<number>, pools: Pools
     const main = out[i]?.main
     if (!main || fixed(day)) continue
     const others = out.map((s, j) => (j === i ? { ...s, side: null, staple: null } : s))
-    out = others.map((s, j) => (j === i ? { ...s, ...pickPlate(pools, day, [...others, ...context], main, skip, planDiets(others, settings).get(day), settings) } : s))
+    out = others.map((s, j) => (j === i ? { ...s, ...pickPlate(pools, day, [...others, ...context], main, skip, planDiets(others, settings).get(day)) } : s))
   }
   return out
 }
@@ -390,7 +382,7 @@ export function fillPlan(dinners: Dinner[], pools: Pools, settings: PlanSettings
     const diet = diets.get(dinner.day)
     const main = dinner.main ?? pickMain(pools, dinner.day, all, diet, skip, limitOn(settings, dinner.date))
     dinner.main = main
-    Object.assign(dinner, main ? pickPlate(pools, dinner.day, all, main, skip, diet, settings) : { side: null, staple: null })
+    Object.assign(dinner, main ? pickPlate(pools, dinner.day, all, main, skip, diet) : { side: null, staple: null })
   }
   placeIncludeSides(next, all, pools, settings, diets, skip)
   return next
@@ -406,7 +398,7 @@ export function reshuffleDay(dinners: Dinner[], day: number, pools: Pools, setti
   const main = keepingIncludes(pools, day, all, diet, seen, current, lost, limit) ?? favouriteFirst(pools, day, others, all, settings, diet, seen, current, limit) ?? pickMain(pools, day, all, diet, seen, limit, current)
   const target = others.find((s) => s.day === day)!
   target.main = main
-  Object.assign(target, main ? pickPlate(pools, day, all, main, seen, diet, settings) : {})
+  Object.assign(target, main ? pickPlate(pools, day, all, main, seen, diet) : {})
   return others
 }
 
@@ -433,7 +425,7 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
     const pool = lost.length ? sidesWith(pools, lost[0]) : []
     const here = dayIds(dinners, day)
     if (!current.side && !current.staple && pools.staples && !lost.length) {
-      const plate = pickPlate(pools, day, all, current.main, skip, diet, { sides: 'always' }, here)
+      const plate = pickPlate(pools, day, all, current.main, skip, diet, here, true)
       return plate.side || plate.staple ? others.map((s) => (s.day === day ? { ...s, ...plate } : s)) : dinners
     }
     const main = withPlateStaple(current.main, current.staple)
@@ -448,7 +440,7 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
   const here = dayIds(dinners, day)
   const main = keepingIncludes(pools, day, all, diet, skip, here, lost, limit) ?? favouriteFirst(pools, day, others, all, settings, diet, skip, here, limit) ?? pickMain(pools, day, all, diet, skip, limit, here)
   if (!main) return dinners
-  const plate = pickPlate(pools, day, all, main, seen, diet, settings)
+  const plate = pickPlate(pools, day, all, main, seen, diet)
   return others.map((s) => (s.day === day ? { ...s, main, ...plate } : s))
 }
 

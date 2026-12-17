@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { compatible, covered, covers, gaps, goesWith, inSidePool, needsSide } from '../supabase/functions/_shared/pairing'
-import { fillPlan, pickSide, reshufflePart, wantsSide } from './planner'
+import { fillPlan, pickSide, reshufflePart } from './planner'
 import { dish } from './testFixtures'
 import { DEFAULT_PLAN_SETTINGS, type Dinner, type Pairing, type PairingLevel, type Pools, type Recipe, type StarchKind } from './types'
 import { fromDayNo } from './dates'
@@ -17,8 +17,9 @@ const side = (id: string, has: Has, tyngde: Pairing['tyngde'], cuisine = 'neutra
   dish(id, { pairing: tags('side', has, tyngde, cuisine, over), heroes: [id] })
 
 const settings = { ...DEFAULT_PLAN_SETTINGS, days: 1 }
-const pick = (m: Recipe, sides: Recipe[], s = settings) =>
-  wantsSide(m, s) ? pickSide({ mains: [], veg: [], sides }, 1, [], m, new Set(), undefined, s.sides === 'always' ? 'any' : 'gap') : null
+/** `asked`: the family added a side with + Tilbehør. */
+const pick = (m: Recipe, sides: Recipe[], asked = false) =>
+  asked || needsSide(m) ? pickSide({ mains: [], veg: [], sides }, 1, [], m, new Set(), undefined, asked ? 'any' : 'gap') : null
 
 describe('gaps', () => {
   it('counts stivelse, groent and protein only at none', () => {
@@ -82,9 +83,9 @@ describe('picking the side', () => {
     expect(pick(m, [side('s', ['full', 'full', 'none', 'full'], 'light')])).toBeNull()
   })
 
-  it('still adds one every day when the household wants a side every day', () => {
+  it('still adds one when the family asks for a side', () => {
     const m = main('m', ['full', 'full', 'full', 'none'], 'light')
-    expect(pick(m, [side('s', ['none', 'full', 'none', 'full'], 'light')], { ...settings, sides: 'always' as const })?.id).toBe('s')
+    expect(pick(m, [side('s', ['none', 'full', 'none', 'full'], 'light')], true)?.id).toBe('s')
   })
 
   it('picks the side covering the most gaps', () => {
@@ -206,7 +207,7 @@ describe('must-haves first', () => {
     const greens = side('greens', ['none', 'full', 'none', 'none'], 'light')
     expect(pick(steg, [greens, slaw])?.id).toBe('slaw')
     expect(pick(steg, [greens])).toBeNull()
-    expect(pick(steg, [greens], { ...settings, sides: 'always' as const })?.id).toBe('greens')
+    expect(pick(steg, [greens], true)?.id).toBe('greens')
   })
 })
 
@@ -316,18 +317,18 @@ describe('soups', () => {
     expect(pick(s, [salad, beets, potatoes])).toBeNull()
   })
 
-  it('take bread or nothing when the household wants a side every day', () => {
+  it('take bread or nothing when the family asks for a side', () => {
     const s = soup('kaalsuppe', ['some', 'full', 'some', 'none'])
-    const always = { ...settings, sides: 'always' as const }
-    expect(pick(s, [salad, beets, bread], always)?.id).toBe('rugbroed')
-    expect(pick(s, [salad, beets], always)).toBeNull()
+    const asked = true
+    expect(pick(s, [salad, beets, bread], asked)?.id).toBe('rugbroed')
+    expect(pick(s, [salad, beets], asked)).toBeNull()
   })
 
   it('take a bread typed Bagværk when its pairing makes it a bread side', () => {
     const s = soup('tomatsuppe', ['none', 'full', 'none', 'none'])
     const focaccia = { ...starch('focaccia', 'bread'), meal_type: 'baking' }
     expect(pick(s, [salad, beets, potatoes, focaccia])?.id).toBe('focaccia')
-    expect(pick(s, [salad, focaccia], { ...settings, sides: 'always' as const })?.id).toBe('focaccia')
+    expect(pick(s, [salad, focaccia], true)?.id).toBe('focaccia')
   })
 
   it('never take sweet baking', () => {
@@ -337,7 +338,7 @@ describe('soups', () => {
     const knaekbroed = { ...starch('knaekbroed', 'grain'), meal_type: 'baking' }
     for (const sweet of [kanelsnegle, kage, knaekbroed]) expect(inSidePool(sweet)).toBe(false)
     expect(pick(s, [kanelsnegle, kage, knaekbroed])).toBeNull()
-    expect(pick(main('stew', ['none', 'full', 'full', 'none'], 'light'), [kanelsnegle, kage, knaekbroed], { ...settings, sides: 'always' as const })).toBeNull()
+    expect(pick(main('stew', ['none', 'full', 'full', 'none'], 'light'), [kanelsnegle, kage, knaekbroed], true)).toBeNull()
   })
 
   it('get no bread when they are a full starch themselves or their cuisine eats none', () => {
@@ -366,12 +367,12 @@ describe('repeats between main and side', () => {
 describe('any mode keeps the rules', () => {
   it('adds nothing rather than a side that breaks a rule', () => {
     const heavy = main('flaeskesteg', ['full', 'full', 'full', 'full'], 'heavy', 'nordisk')
-    const always = { ...settings, sides: 'always' as const }
+    const asked = true
     const sides = [
       starch('kartofler', 'potato'),
       side('kimchi', ['none', 'full', 'none', 'none'], 'light', 'asiatisk'),
     ]
-    expect(pick(heavy, sides, always)).toBeNull()
-    expect(pick(heavy, [...sides, side('dampede-groentsager', ['none', 'full', 'none', 'none'], 'light')], always)?.id).toBe('dampede-groentsager')
+    expect(pick(heavy, sides, asked)).toBeNull()
+    expect(pick(heavy, [...sides, side('dampede-groentsager', ['none', 'full', 'none', 'none'], 'light')], asked)?.id).toBe('dampede-groentsager')
   })
 })

@@ -3,7 +3,7 @@ import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { sideSuits } from '../supabase/functions/_shared/pairing'
 import { settingsSection } from './recipeFlow'
-import { addDays, type Card, cardOn, removeSides, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
+import { addDays, cardOn, removeSides, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
@@ -215,27 +215,14 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   const seen = recordRecipes(page)
   await openApp()
   const dates = [today, addDays(today, 1), addDays(today, 2)]
-  await createPlan(page, { dates, sides: 'Til alle retter', vegDays: 3 })
+  await createPlan(page, { dates, vegDays: 3 })
   const sides = () => [...seen.values()].filter((r) => r.pairing?.role === 'side' && r.is_vegetarian)
   const takesSide = (name: string) => sides().some((s) => sideSuits(seen.get(name) ?? {}, s))
-  const soupWithBread = (c: Card) => Boolean(seen.get(c.dish!)?.pairing?.soup && c.staple)
   let cards = await readCards(page)
-  observe('veg plan with sides every day', observedRows(cards, seen))
-  for (const c of cards) {
-    if (!takesSide(c.dish!)) {
-      expect(c.side, `${c.dish} takes no side by the pairing rules`).toBeNull()
-      continue
-    }
-    if (soupWithBread(c)) {
-      expect(c.side, `${c.dish} is a soup served with ${c.staple}, so it takes no side recipe`).toBeNull()
-      continue
-    }
-    expect(c.side, `${c.dish} has a side`).toBeTruthy()
-    expect(seen.get(c.side!)?.is_vegetarian, `side ${c.side} to a vegetarian main is vegetarian`).toBe(true)
-  }
-  await shot('tilbehoer hver dag')
+  observe('veg plan', observedRows(cards, seen))
+  for (const c of cards) if (c.side) expect(seen.get(c.side)?.is_vegetarian, `side ${c.side} to a vegetarian main is vegetarian`).toBe(true)
 
-  for (let tries = 0; tries < 5 && (!takesSide(cards[0].dish!) || soupWithBread(cards[0])); tries++) {
+  for (let tries = 0; tries < 5 && (!takesSide(cards[0].dish!) || seen.get(cards[0].dish!)?.pairing?.soup); tries++) {
     observe('main without a side recipe', [{ main: cards[0].dish, staple: cards[0].staple, pairing: seen.get(cards[0].dish!)?.pairing }])
     const before = cards[0].dish
     await cardOn(page, today).getByRole('button', { name: `Byt ${shortDate(today)}`, exact: true }).click()
@@ -243,14 +230,20 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
     await expect.poll(() => dishName(page, today)).not.toBe(before)
     cards = await readCards(page)
   }
-  expect(cards[0].side, `${cards[0].dish} gets a side`).toBeTruthy()
 
-  await cardOn(page, today).locator('button.side').click()
-  const sideSheet = page.getByRole('dialog')
-  await sideSheet.getByRole('button', { name: 'Mere', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Fjern tilbehør', exact: true }).click()
-  await expect(sideSheet).toBeHidden()
-  await settled(page)
+  if (cards[0].side) {
+    await cardOn(page, today).locator('button.side').click()
+    const sideSheet = page.getByRole('dialog')
+    await sideSheet.getByRole('button', { name: 'Mere', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Fjern tilbehør', exact: true }).click()
+    await expect(sideSheet).toBeHidden()
+    await settled(page)
+  }
+  if (cards[0].staple) {
+    await cardOn(page, today).locator('.staple-line').click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Fjern', exact: true }).click()
+    await settled(page)
+  }
   await expect(cardOn(page, today).locator('button.side')).toHaveCount(0)
   await shot('tilbehoer fjernet')
   await cardOn(page, today).getByRole('button', { name: 'Tilbehør', exact: true }).click()
@@ -308,12 +301,11 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
     await expect.poll(() => dishName(page, today)).not.toBe(drawn)
     drawn = await dishName(page, today)
     const card = (await readCards(page))[0]
-    if (takesSide(drawn) && !soupWithBread(card)) break
+    if (card.side) break
     observe('new main without a side recipe', [{ main: drawn, staple: card.staple, pairing: seen.get(drawn)?.pairing }])
   }
   const after = (await readCards(page))[0]
   expect(takesSide(after.dish!), `${after.dish} is a main some vegetarian side goes with`).toBe(true)
-  expect(soupWithBread(after), `${after.dish} is a soup served with ${after.staple}`).toBe(false)
   expect(after.side, `${after.dish} gets a side picked for it`).toBeTruthy()
   expect(seen.get(after.side!)?.is_vegetarian, `side ${after.side} to the new main is vegetarian`).toBe(true)
   await shot('ny ret med nyt tilbehoer')

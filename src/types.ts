@@ -65,7 +65,6 @@ export type PlanSettings = {
   favDays?: number
   avoid: string[]
   include: string[]
-  sides?: 'needed' | 'always'
 }
 
 export type Pools = {

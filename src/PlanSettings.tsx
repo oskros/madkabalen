@@ -6,7 +6,7 @@ import { DIET_DAY_WORDS } from '../supabase/functions/_shared/diet'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { Sheet } from './Sheet'
-import { Segmented, Stepper } from './Controls'
+import { Stepper } from './Controls'
 import './planSettings.css'
 import type { PlanSettings } from './types'
 import { limitsText } from './settingsSummary'
@@ -28,7 +28,6 @@ function summaryParts(settings: PlanSettings, unmet: string[] = [], favHave?: nu
       ? [{ text: `${favHave} af ${fav} favoritdage`, warn: 'for få favoritter passer' }]
       : [{ text: `${fav} ${fav === 1 ? 'favoritdag' : 'favoritdage'}` }]),
     ...(settings.include.length ? [{ text: `med ${listText(settings.include)}`, warn: unmet.length ? `${listText(unmet)} passer ikke` : undefined }] : []),
-    ...(settings.sides === 'always' ? [{ text: 'altid tilbehør' }] : []),
   ]
 }
 
@@ -85,12 +84,6 @@ export function SettingsFields({ settings: s, onChange: set, householdAvoid, hou
   const counters = DIET_FIELDS.filter((f) => dietDayKeys(householdGroups).includes(f.key))
   return (
     <>
-      <div className="field">
-        <span className="field-label">Tilbehør</span>
-        <Segmented<'needed' | 'always'> label="Tilbehør" className="wrap" value={s.sides ?? 'needed'} onChange={(v) => set({ ...s, sides: v })}
-          options={[{ value: 'needed', label: 'Når retten mangler noget' }, { value: 'always', label: 'Til alle retter' }]} />
-      </div>
-
       <div className="field">
         <span className="field-label">Minimum</span>
         <div className="diet-rows">

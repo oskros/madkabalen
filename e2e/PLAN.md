@@ -58,7 +58,7 @@ Each finding is traced to its cause in `src/planner.ts`, `plan_candidates` (oar_
 
 ## Plan quality layer
 
-`e2e/plan-quality/generate.ts` generates about 150 plans through the app's own code path (`loadPools` with the `plan_candidates` RPC as e2e-1, then `fillPlan`, with the one retry `usePlans.create` makes) and saves none of them. `e2e/plan-quality/matrix.ts` holds the settings: 3, 5 and 7 days; no, 1, 2 and all vegetarian days; vegan and pescetarian days; no limit, 30 and 45 minutes; "Til alle retter" sides; avoid lists (svampe, fisk, kylling); include lists; family mixes; and six repeats of five settings to measure variety. Plans start on a fixed Monday (`PLAN_QUALITY_START`, default 2026-12-14).
+`e2e/plan-quality/generate.ts` generates about 150 plans through the app's own code path (`loadPools` with the `plan_candidates` RPC as e2e-1, then `fillPlan`, with the one retry `usePlans.create` makes) and saves none of them. `e2e/plan-quality/matrix.ts` holds the settings: 3, 5 and 7 days; no, 1, 2 and all vegetarian days; vegan and pescetarian days; no limit, 30 and 45 minutes; avoid lists (svampe, fisk, kylling); include lists; family mixes; and six repeats of five settings to measure variety. Plans start on a fixed Monday (`PLAN_QUALITY_START`, default 2026-12-14).
 
 ```bash
 npm run plan-quality                          # fetch pools and generate, about a minute

@@ -178,7 +178,6 @@ export type NewPlan = {
   dates: string[]
   /** The same limit on every evening, set under Tid pr. aften. */
   maxMinutes?: 30 | 45 | 60 | null
-  sides?: 'Når retten mangler noget' | 'Til alle retter'
   vegDays?: number
   veganDays?: number
   pescDays?: number
@@ -256,7 +255,6 @@ export async function setLimit(sheet: Locator, date: string, limit: 30 | 45 | 60
 }
 
 export async function fillSettings(scope: Locator, p: Omit<NewPlan, 'dates' | 'shot' | 'maxMinutes'>) {
-  if (p.sides) await chip(scope, p.sides).click()
   if (p.vegDays !== undefined) await setDiet(scope, 'Vegetardage', p.vegDays)
   if (p.veganDays !== undefined) await setDiet(scope, 'Veganske dage', p.veganDays)
   if (p.pescDays !== undefined) await setDiet(scope, 'Fiskedage', p.pescDays)

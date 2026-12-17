@@ -60,8 +60,6 @@ const main = (p: Partial<Pairing>, tips: ServedTip[] = [], over: Partial<Recipe>
 const side = (id: string, p: Partial<Pairing>) =>
   recipe({ id, pairing: pairing({ role: 'side', stivelse: 'none', groent: 'none', protein: 'none', friskhed: 'none', ...p }) })
 
-const NEEDED: Pick<PlanSettings, 'sides'> = { sides: 'needed' }
-const ALWAYS: Pick<PlanSettings, 'sides'> = { sides: 'always' }
 const SETTINGS: PlanSettings = { days: 1, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, avoid: [], include: [] }
 
 const potSalad = side('kartoffelsalat', { stivelse: 'full', starch_kind: 'potato', friskhed: 'some' })
@@ -72,8 +70,8 @@ const plainPotato = side('hasselback', { stivelse: 'full', starch_kind: 'potato'
 const SIDES = [plainPotato, cucumber, greens, potSalad]
 
 const pools = (sides: Recipe[] = SIDES, out: string[] = []): Pools => ({ mains: [], veg: [], sides, staples: kit(out) })
-const plate = (m: Recipe, opts: { sides?: Recipe[]; out?: string[]; settings?: Pick<PlanSettings, 'sides'>; diet?: 'vegan' | 'veg'; dinners?: Dinner[] } = {}) =>
-  pickPlate(pools(opts.sides, opts.out), 1, opts.dinners ?? [], m, new Set(), opts.diet, opts.settings ?? NEEDED)
+const plate = (m: Recipe, opts: { sides?: Recipe[]; out?: string[]; asked?: boolean; diet?: 'vegan' | 'veg'; dinners?: Dinner[] } = {}) =>
+  pickPlate(pools(opts.sides, opts.out), 1, opts.dinners ?? [], m, new Set(), opts.diet, undefined, opts.asked)
 const ids = (p: { staple: Staple | null; side: Recipe | null }) => ({ staple: p.staple?.id ?? null, side: p.side?.id ?? null })
 
 describe('pick order', () => {
@@ -124,9 +122,9 @@ describe('pick order', () => {
     expect(plate(m).staple?.id).toBe('ris')
   })
 
-  it('follows the source tips on a complete main in Hver dag, with a side recipe as well', () => {
+  it('follows the source tips on a complete main when the family asks for a side, with a side recipe as well', () => {
     const m = main({}, [{ name: 'groft brød', kind: 'brød', staple: 'groft-broed' }])
-    const p = plate(m, { settings: ALWAYS })
+    const p = plate(m, { asked: true })
     expect(p.staple?.id).toBe('groft-broed')
     expect(p.side).not.toBeNull()
   })
@@ -253,15 +251,15 @@ describe('soups', () => {
     expect(ids(plate(main({ soup: true, stivelse: 'none' }), { sides: SIDES }))).toEqual({ staple: 'groft-broed', side: null })
   })
 
-  it('leaves a full-starch soup plain unless the plan asks for sides every day', () => {
+  it('leaves a full-starch soup plain unless the family asks for a side', () => {
     const soup = main({ soup: true })
     expect(ids(plate(soup))).toEqual({ staple: null, side: null })
-    expect(ids(plate(soup, { settings: ALWAYS }))).toEqual({ staple: 'groft-broed', side: null })
+    expect(ids(plate(soup, { asked: true }))).toEqual({ staple: 'groft-broed', side: null })
   })
 
   it('never puts bread with an Asian soup', () => {
     const ramen = main({ soup: true, cuisine: 'asiatisk' })
-    expect(plate(ramen, { settings: ALWAYS }).staple).toBeNull()
+    expect(plate(ramen, { asked: true }).staple).toBeNull()
     expect(plate(main({ soup: true, stivelse: 'none', cuisine: 'asiatisk' })).staple).toBeNull()
   })
 })
