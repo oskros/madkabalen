@@ -2328,7 +2328,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 280.0,
+    "grams": 252.0,
     "i": 3,
     "ing": "salatløg",
     "low_energy": true,
@@ -2355,7 +2355,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 84.0,
+    "grams": 75.6,
     "i": 2,
     "ing": "løg",
     "low_energy": true,
@@ -2382,7 +2382,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 210.0,
+    "grams": 189.0,
     "i": 7,
     "ing": "romainesalat",
     "low_energy": true,
@@ -2409,7 +2409,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 168.0,
+    "grams": 151.2,
     "i": 3,
     "ing": "citron",
     "low_energy": true,
@@ -2437,7 +2437,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 560.0,
+    "grams": 504.0,
     "i": 3,
     "ing": "tomat",
     "low_energy": true,
@@ -2464,7 +2464,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 13.0,
+    "grams": 14.5,
     "i": 2,
     "ing": "chili",
     "low_energy": true,
@@ -2491,7 +2491,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 234.0,
+    "grams": 261.0,
     "i": 10,
     "ing": "peberfrugt",
     "low_energy": true,
@@ -2518,7 +2518,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 390.0,
+    "grams": 435.0,
     "i": 3,
     "ing": "pastinak",
     "low_energy": true,
@@ -2545,7 +2545,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 260.0,
+    "grams": 290.0,
     "i": 12,
     "ing": "tomat",
     "low_energy": true,
@@ -2573,7 +2573,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 936.0,
+    "grams": 1044.0,
     "i": 1,
     "ing": "peberfrugt",
     "low_energy": true,
@@ -2796,7 +2796,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 1820.0,
+    "grams": 2030.0,
     "i": 19,
     "ing": "kylling",
     "low_energy": false,
@@ -4752,6 +4752,61 @@
     5
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 160.0,
+    "i": 16,
+    "ing": "små kartoffel",
+    "low_energy": false,
+    "raw": "4 små kartofler",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_in_name",
+   "line": {
+    "i": 16,
+    "ing": "små kartoffel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 små kartofler"
+   },
+   "recipe": "adam-aamanns-opskrift-p-sm-rrebr-d-med-tatar",
+   "rules": [
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 375.0,
+    "i": 12,
+    "ing": "små tomater",
+    "low_energy": true,
+    "raw": "10 - 15 stk. små tomater",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_in_name",
+   "line": {
+    "i": 12,
+    "ing": "små tomater",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "10 - 15 stk. små tomater"
+   },
+   "recipe": "bagt-kylling-med-b-nner-og-linser",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": null
   }
  ],
  "facts": {
@@ -5159,6 +5214,14 @@
    {
     "category": "vegetable",
     "name": "savojkål"
+   },
+   {
+    "category": "vegetable",
+    "name": "små kartoffel"
+   },
+   {
+    "category": "vegetable",
+    "name": "små tomater"
    },
    {
     "category": "vegetable",
@@ -5954,6 +6017,15 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 85.0,
+    "g_per_dl": null,
+    "ingredient": "små kartoffel",
+    "kcal_100g": 75.7,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 88.1579,
     "g_per_dl": null,
     "ingredient": "chili",
@@ -6076,6 +6148,15 @@
     "ingredient": "flasketomat",
     "kcal_100g": 20.6611503770095,
     "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 98.7,
+    "g_per_dl": null,
+    "ingredient": "små tomater",
+    "kcal_100g": 20.6612,
+    "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -6639,6 +6720,26 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "små kartoffel",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 40
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "små tomater",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 30
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "smør",
     "tin_amount": null,
     "tin_unit": null,
@@ -7165,6 +7266,12 @@
     "unit": "håndfuld"
    },
    {
+    "grams": 30,
+    "ingredient": "små tomater",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
     "grams": 300,
     "ingredient": "squash",
     "per_serving": false,
@@ -7217,6 +7324,12 @@
     "ingredient": "parmesan",
     "per_serving": false,
     "unit": "dl"
+   },
+   {
+    "grams": 40,
+    "ingredient": "små kartoffel",
+    "per_serving": false,
+    "unit": "stk"
    },
    {
     "grams": 40.0,
