@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dinnerKcal, kcalText, roundKcal, withoutSide } from '../supabase/functions/_shared/kcal'
+import { dinnerKcal, kcalParts, kcalText, roundKcal, withoutSide } from '../supabase/functions/_shared/kcal'
 
 const recipes = new Map([['laks', 420], ['salat', 90], ['agurk', 30]])
 const staples = new Map([['ris', 260]])
@@ -38,5 +38,11 @@ describe('calorie estimate', () => {
     expect(kcalText(424, true)).toBe('ca. 400 kcal pr. person, uden tilbehør')
     expect(kcalText(1230, false)).toBe('ca. 1.250 kcal pr. person')
     expect(kcalText(null, true)).toBeNull()
+  })
+
+  it('words every meal type per person, baking and dessert included', () => {
+    expect(kcalText(240, false, 'baking')).toBe('ca. 250 kcal pr. person')
+    expect(kcalText(240, false, 'dessert')).toBe('ca. 250 kcal pr. person')
+    expect(kcalParts(690, true, 'main')).toEqual({ amount: 'ca. 700 kcal', per: 'pr. person', side: ', uden tilbehør' })
   })
 })

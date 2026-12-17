@@ -4,7 +4,7 @@ import type { Household, RecipeDetail } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { Bulb, Check, Clock, External, Heart, Phone, Plate, Search, Shuffle, Sprout } from './icons'
+import { Bulb, Check, Clock, External, Heart, Phone, Plate, Search, Shuffle, Calendar } from './icons'
 import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
@@ -22,7 +22,7 @@ import { ingredientName, useIngredientNames } from './ingredientNames'
 import { useOwnPhotoUrl } from './OwnPhoto'
 import { capitalise } from './text'
 import { useKcal } from './kcal'
-import { kcalText, withoutSide } from '../supabase/functions/_shared/kcal'
+import { KcalNote } from './KcalNote'
 
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
@@ -146,6 +146,7 @@ export function RecipeSheet(props: {
   actions?: ReactNode
   extras?: ReactNode
   dayActions?: ReactNode
+  kcalNoSide?: boolean
 }) {
   useIngredientNames()
   const { recipe, readOnly } = props
@@ -198,7 +199,8 @@ export function RecipeSheet(props: {
   const badge = <CategoryBadge recipe={recipe} />
   const shuffle = !props.onUse && props.editable
   const kcal = useKcal(readOnly ? [] : [recipe.id])
-  const kcalLine = kcal && !readOnly && kcalText(kcal.recipes.get(recipe.id) ?? null, withoutSide(recipe))
+  const kcalOn = kcal && !readOnly
+  const seasonal = recipe.season_hits?.length > 0
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" bar={props.bar} footer={props.onUse && (
       <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
@@ -207,16 +209,21 @@ export function RecipeSheet(props: {
         {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={link && { host, href: recipe.source_dead ? null : link.href }} />}
         <div className="recipe-text">
           <div className="sheet-head">
-            {(badge || props.status) && <div className="sheet-badges">{badge}{props.status}</div>}
+            {(badge || props.status || seasonal) && (
+              <div className="sheet-badges">
+                {badge}
+                {props.status}
+                {seasonal && <span className="season-badge"><Calendar />I sæson: {recipe.season_hits.map(ingredientName).join(', ')}</span>}
+              </div>
+            )}
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {servings && <span><Plate />Til {servings} personer</span>}
+              {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} />}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
-              {recipe.season_hits?.length > 0 && <span className="season"><Sprout />{recipe.season_hits.map(ingredientName).join(', ')} i sæson</span>}
-              {kcalLine && <span className="kcal">{kcalLine}</span>}
             </div>
             {props.notice}
             {(!readOnly || shuffle || props.actions) && (

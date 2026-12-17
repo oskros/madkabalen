@@ -84,7 +84,7 @@ async function kcalOf(db: Client, id: string): Promise<string | null> {
   ])
   const kcal = (rows as { kcal: number | null }[] | null)?.[0]?.kcal ?? null
   const card = Array.isArray(cards) ? cards.find((c) => c.id === id) : null
-  return card ? kcalText(kcal, withoutSide(card)) : null
+  return card ? kcalText(kcal, withoutSide(card), card.meal_type) : null
 }
 
 type Ask = { userDb: UserDb; adminDb: Client; userId: string; household: string; ctx: ChatContext; text: string; apiKey: string }

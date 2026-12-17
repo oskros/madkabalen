@@ -9,6 +9,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Jeres egne opskrifter får også et kalorieskøn, når de er gennemgået.
 
 ### Ændret
+- Kalorieskønnet er kortere og har et ikon.
+- I sæson står ved kategorien øverst i opskriften.
 - Kost, Spiser ikke og Allergier i Indstillinger er rækker, der folder ud.
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
 - Skift mellem ret og tilbehør øverst i opskriften, på computer med et kort for hver.
