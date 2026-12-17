@@ -275,7 +275,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       }} />}
       {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} storeOrder={household.store_order} reviewAsked={reviewAsked} onReviewTaken={() => setReviewAsked(false)} />}
       {tab === 'opskrifter' && <Explore household={household} openRecipe={route.recipe} />}
-      {tab === 'indstillinger' && !route.admin && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} />}
+      {tab === 'indstillinger' && !route.admin && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} newsUnread={unreadNews} />}
       {tab === 'indstillinger' && route.admin && <Suspense fallback={null}><AdminPage /></Suspense>}
       {showNotifs && (
         <NotificationsSheet

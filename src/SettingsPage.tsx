@@ -51,7 +51,7 @@ const INVITE_DAYS = 7
 
 const FROZEN_FISH = 'Laks, torsk, sej, rejer'
 
-export function SettingsPage({ household, section, onChange, onNews }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void }) {
+export function SettingsPage({ household, section, onChange, onNews, newsUnread = false }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void; newsUnread?: boolean }) {
   useIngredientNames()
   const chatOff = useChatOff()
   const showKcal = useShowKcal()
@@ -340,7 +340,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
     return (
       <>
         <PageHeader title="Indstillinger" />
-        <button type="button" className="news-pill" onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
+        <button type="button" className={`news-pill${newsUnread ? ' unread' : ''}`} onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
         <nav className="group settings-index" aria-label="Afsnit">
           {sections.map((x) => (
             <a key={x.id} className="row row-link" href={settingsHash(x.id)} onClick={overview.markFromOverview}>
@@ -356,7 +356,7 @@ export function SettingsPage({ household, section, onChange, onNews }: { househo
   return (
     <>
       <PageHeader title="Indstillinger" />
-      <button type="button" className="news-pill" onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
+      <button type="button" className={`news-pill${newsUnread ? ' unread' : ''}`} onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
 
       <div className="settings">
         <nav className="settings-nav" aria-label="Afsnit">
