@@ -4,7 +4,7 @@ import type { Household, RecipeDetail } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { Bulb, Check, Clock, External, Heart, Phone, Plate, Search, Shuffle, Calendar } from './icons'
+import { Bulb, Clock, External, Heart, Phone, Plate, Search, Shuffle, Calendar } from './icons'
 import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
@@ -23,18 +23,6 @@ import { useOwnPhotoUrl } from './OwnPhoto'
 import { capitalise } from './text'
 import { useKcal } from './kcal'
 import { KcalNote } from './KcalNote'
-
-export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
-  return (
-    <div className="dish-tabs" role="tablist" aria-label="Retter">
-      {([['main', 'Ret', main], ['side', 'Tilbehør', side]] as const).map(([key, label, r]) => (
-        <button key={key} role="tab" aria-selected={tab === key} aria-label={`${label}: ${displayName(r.name)}`} className="dish-tab" onClick={() => onTab(key)}>
-          {tab === key && <Check />}{label}
-        </button>
-      ))}
-    </div>
-  )
-}
 
 export function usePrefetchImages(ids: string[]) {
   const key = [...ids].sort().join(',')

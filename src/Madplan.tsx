@@ -30,7 +30,8 @@ import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { capitalise, count, listText } from './text'
 import { BackCloses, ConfirmSheet, Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
-import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
+import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
+import { DinnerSwitch } from './DinnerSwitch'
 import { DinnerCards } from './DinnerCards'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
@@ -516,16 +517,17 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const past = dinner.date < today
         const editable = plan.status === 'draft' && !past
         const isSide = recipe === dinner.side
+        const staple = dinner.main && dinner.staple ? { name: capitalise(stapleLabel(dinner.main, dinner.staple)), amount: stapleAmount(dinner.staple, household.servings, household.adults + household.child_ages.length) } : null
         return (
           <RecipeSheet
             recipe={recipe}
-            bar={dinner.main && (dinner.side || dinner.staple) ? (
+            bar={dinner.main && (dinner.side || staple) ? (
               <>
-                {dinner.side && <SheetTabs main={dinner.main} side={dinner.side} tab={isSide ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} />}
+                <DinnerSwitch main={dinner.main} side={dinner.side ?? null} staple={staple} tab={isSide ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} onStaple={() => setSheet({ staple: sheet.day })} />
                 <DinnerCards
                   main={dinner.main}
                   side={dinner.side ?? null}
-                  staple={dinner.staple ? { name: capitalise(stapleLabel(dinner.main, dinner.staple)), note: stapleAmount(dinner.staple, household.servings, household.adults + household.child_ages.length) } : null}
+                  staple={staple && { name: staple.name, note: staple.amount }}
                   tab={isSide ? 'side' : 'main'}
                   onTab={(tab) => setSheet({ day: sheet.day, tab })}
                   onStaple={() => setSheet({ staple: sheet.day })}
