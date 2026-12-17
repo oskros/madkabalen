@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { buildRows } from './shoppingLists'
 import { boughtTotal, indexSubstitutes, swapPatches, swapsFor, swapTotal } from './substitutes'
+import { setShopFacts } from './shopFacts'
 import { listItem } from './testFixtures'
 import { substitutesText } from '../supabase/functions/chat/apptools'
 
@@ -22,8 +23,8 @@ describe('swapsFor', () => {
     expect(swapsFor(row, SUBS)).toEqual({
       current: 'parmesan',
       options: [
-        { key: 'pecorino', name: 'pecorino', note: 'Fåremælk; saltere og skarpere, så smag til med salt.', original: false, amount: null },
-        { key: 'grana padano', name: 'grana padano', note: null, original: false, amount: null },
+        { key: 'pecorino', name: 'pecorino', note: 'Fåremælk; saltere og skarpere, så smag til med salt.', original: false, amount: null, category: null },
+        { key: 'grana padano', name: 'grana padano', note: null, original: false, amount: null, category: null },
       ],
     })
   })
@@ -83,6 +84,37 @@ describe('amounts on a swap', () => {
     const [back] = buildRows([gaer({ merged_into_key: 'tørgær', merged_into_name: 'tørgær' })], true)
     expect(swapTotal(back, swapsFor(back, SUBS)!.options[0])).toBe('25 g')
     expect(boughtTotal(buildRows([parmesan({ merged_into_key: 'pecorino', merged_into_name: 'pecorino' })], true)[0], SUBS)).toBe('50 g')
+  })
+})
+
+describe('a swap through the ingredient weight', () => {
+  const SHEETS = indexSubstitutes([
+    { ingredient: 'friske lasagneplader', substitute: 'lasagneplader', name: 'lasagneplader', list_name: 'lasagneplader', note: null, ratio: 0.75, from_units: ['g'], to_unit: null, unit_g: { pakke: 250, stk: 42 }, category: 'grain', ingredient_category: 'chilled' },
+    { ingredient: 'frisk spinat', substitute: 'frossen spinat', name: 'frossen spinat', list_name: 'frossen spinat', note: null, ratio: 1, from_units: ['g'], to_unit: null, unit_g: { pose: 100 }, category: 'frozen', ingredient_category: 'vegetables' },
+  ])
+  const sheets = (over = {}) => listItem({ id: 's', key: 'friske lasagneplader', name: 'friske lasagneplader', category: 'chilled', qty: 1, unit: 'pakke', plan_id: 'p1', recipe_id: 'r1', ...over })
+  const swapped = (over = {}) => sheets({ merged_into_key: 'lasagneplader', merged_into_name: 'lasagneplader', ...over })
+
+  it('converts a pack through its grams, rounded to 10 g', () => {
+    expect(boughtTotal(buildRows([swapped()], true)[0], SHEETS)).toBe('190 g')
+    expect(boughtTotal(buildRows([swapped({ qty: 8, unit: 'stk' })], true)[0], SHEETS)).toBe('250 g')
+    expect(boughtTotal(buildRows([swapped({ qty: 200, unit: 'g' })], true)[0], SHEETS)).toBe('150 g')
+    expect(boughtTotal(buildRows([swapped({ qty: 2, unit: 'dl' })], true)[0], SHEETS)).toBe('')
+  })
+
+  it('buys the substitute in its buy unit where it has one', () => {
+    setShopFacts([{ name: 'frossen spinat', buy_unit: 'stk', unit_g: { stk: 450 } } as never])
+    const leaves = listItem({ id: 'f', key: 'frisk spinat', name: 'frisk spinat', qty: 6, unit: 'pose', merged_into_key: 'frossen spinat', merged_into_name: 'frossen spinat' })
+    expect(boughtTotal(buildRows([leaves], true)[0], SHEETS)).toBe('2 stk')
+    setShopFacts([])
+  })
+
+  it('moves the line to the section of the substitute, and back', () => {
+    const [row] = buildRows([sheets()], true)
+    const [dried] = swapsFor(row, SHEETS)!.options
+    expect(swapPatches(row, dried)).toEqual([{ id: 's', patch: { merged_into_key: 'lasagneplader', merged_into_name: 'lasagneplader', category: 'grain' } }])
+    const [back] = buildRows([swapped({ category: 'grain' })], true)
+    expect(swapPatches(back, swapsFor(back, SHEETS)!.options[0])).toEqual([{ id: 's', patch: { merged_into_key: null, merged_into_name: null, category: 'chilled' } }])
   })
 })
 

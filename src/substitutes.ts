@@ -5,8 +5,8 @@ import { listKeyOf } from '../supabase/functions/_shared/listKey'
 import { factsOf } from './shopFacts'
 import { OPTIONAL_AMOUNT, rowTotal, type ListItem, type Patch, type Row } from './shoppingLists'
 
-export type Amount = Pick<Substitute, 'ratio' | 'from_units' | 'to_unit'>
-export type SwapOption = { key: string; name: string; note: string | null; original: boolean; amount: Amount | null }
+export type Amount = Pick<Substitute, 'ratio' | 'from_units' | 'to_unit' | 'unit_g'> & { key?: string }
+export type SwapOption = { key: string; name: string; note: string | null; original: boolean; amount: Amount | null; category: string | null }
 export type Swaps = { current: string; options: SwapOption[] }
 
 let byIngredient = new Map<string, Substitute[]>()
@@ -59,19 +59,22 @@ export function swapsFor(row: Row, subs: Map<string, Substitute[]>): Swaps | nul
   if (!mine?.length) return null
   const current = parts[0].merged_into_key ?? key
   if (parts.some((p) => (p.merged_into_key ?? key) !== current)) return null
-  const options: SwapOption[] = mine.map((s) => ({ key: substituteKey(s), name: s.list_name, note: s.note, original: false, amount: s.ratio == null ? null : s }))
+  const options: SwapOption[] = mine.map((s) => ({ key: substituteKey(s), name: s.list_name, note: s.note, original: false, amount: s.ratio == null ? null : { ...s, key: substituteKey(s) }, category: s.category ?? null }))
   if (current === key) return { current, options }
-  return { current, options: [{ key, name: parts[0].name, note: null, original: true, amount: null }, ...options.filter((o) => o.key !== current)] }
+  return { current, options: [{ key, name: parts[0].name, note: null, original: true, amount: null, category: mine[0].ingredient_category ?? null }, ...options.filter((o) => o.key !== current)] }
 }
 
 /** The writes that buy the line as the chosen option; the original keeps the line's own name and key. */
 export function swapPatches(row: Row, choice: SwapOption): Patch[] {
   const patch: Partial<ListItem> = choice.original ? { merged_into_key: null, merged_into_name: null } : { merged_into_key: choice.key, merged_into_name: choice.name }
+  if (choice.category) patch.category = choice.category
   return open(row).map((p) => ({ id: p.id, patch }))
 }
 
 const WHOLE_UNITS = new Set(['g', 'ml'])
 const STEP = 0.25
+const MASS: Record<string, number> = { g: 1, kg: 1000 }
+const COUNTED = new Set(['stk', 'fed', 'bundt', 'potte'])
 
 function scaled(qty: number, ratio: number, unit: string | null): number {
   const v = qty * ratio
@@ -79,15 +82,40 @@ function scaled(qty: number, ratio: number, unit: string | null): number {
   return Math.max(STEP, Math.round(v / STEP) * STEP)
 }
 
+const roundGrams = (g: number) => Math.max(1, g >= 100 ? Math.round(g / 10) * 10 : g >= 20 ? Math.round(g / 5) * 5 : Math.round(g))
+
+/** Grams of the substitute in its buy unit, where its shop facts weigh that unit; null where it is bought by weight. */
+function inBuyUnit(grams: number, key: string | null): { qty: number; unit: string } | null {
+  const facts = key ? factsOf(key) : null
+  const unit = facts?.buy_unit
+  const each = unit && unit !== 'g' ? facts?.unit_g?.[unit] : undefined
+  if (!unit || !each) return null
+  const n = grams / each
+  return { qty: COUNTED.has(unit) ? Math.max(1, Math.ceil(n - 1e-9)) : Math.max(STEP, Math.round(n / STEP) * STEP), unit }
+}
+
 /**
- * A part bought as a substitute, in the substitute's amount: the ratio applies to the units a source gives it for
- * (a count with no unit is pieces), and an amount in any other unit cannot be converted, so it is left out.
+ * A part bought as a substitute, in the substitute's amount: the ratio applies to the units a source gives it for (a count
+ * with no unit is pieces). A gram ratio also takes a pack, piece or other unit the ingredient has a weight for, through
+ * that weight. An amount in any other unit cannot be converted, so it is left out.
  */
 export function convertedPart(p: ListItem, amount: Amount | null): ListItem {
   if (!amount || amount.ratio == null || p.amount_text === OPTIONAL_AMOUNT) return p
   const unit = p.unit ?? 'stk'
-  if (p.amount_text !== null || p.qty === null || !(amount.from_units ?? []).includes(unit)) return { ...p, qty: null, unit: null, amount_text: null }
-  return { ...p, key: p.merged_into_key ?? p.key, qty: scaled(p.qty, amount.ratio, amount.to_unit ?? p.unit), unit: amount.to_unit ?? p.unit }
+  const key = p.merged_into_key ?? p.key
+  const units = amount.from_units ?? []
+  const target = amount.key ?? key
+  if (p.amount_text === null && p.qty !== null && units.includes(unit)) {
+    const to = amount.to_unit ?? p.unit
+    const bought = to === 'g' ? inBuyUnit(p.qty * amount.ratio, target) : null
+    return { ...p, key, ...(bought ?? { qty: scaled(p.qty, amount.ratio, to), unit: to }) }
+  }
+  const each = p.unit !== null && MASS[p.unit] ? MASS[p.unit] : amount.unit_g?.[p.unit ?? 'antal'] ?? (p.unit === null ? amount.unit_g?.stk : undefined)
+  if (p.amount_text === null && p.qty !== null && units.includes('g') && !amount.to_unit && each) {
+    const g = p.qty * each * amount.ratio
+    return { ...p, key, ...(inBuyUnit(g, target) ?? { qty: roundGrams(g), unit: 'g' }) }
+  }
+  return { ...p, qty: null, unit: null, amount_text: null }
 }
 
 function amountOf(p: ListItem, subs: Map<string, Substitute[]>): Amount | null {
