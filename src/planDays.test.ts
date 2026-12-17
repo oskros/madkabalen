@@ -56,9 +56,8 @@ describe('settingsRepairs', () => {
     expect(days(out.mains)).toEqual([4])
     expect(days(out.sides)).toEqual([2])
   })
-  it('makes room for a new food to include and adds sides when every day should have one', () => {
+  it('makes room for a new food to include', () => {
     expect(settingsRepairs(plan(), base, { ...base, include: ['kapers'] }, none).mains.size).toBe(1)
-    expect(days(settingsRepairs(plan(), base, { ...base, sides: 'always' }, none).sides)).toEqual([1])
   })
 })
 

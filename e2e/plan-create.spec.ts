@@ -1,7 +1,7 @@
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { addDays, cardOn, chip, findSelf, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows, holdSession, openCreate, openSettings, pickDates, readCards, setLimit, recordRecipes, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, copenhagenAt, toOverview } from './plans'
+import { addDays, cardOn, findSelf, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows, holdSession, openCreate, openSettings, pickDates, readCards, setLimit, recordRecipes, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, copenhagenAt, toOverview } from './plans'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
@@ -92,7 +92,7 @@ test('B2 B4 the new plan sheet picks evenings and shows every setting', async ({
   const limits = sheet.getByRole('group', { name: 'Tid pr. aften' })
   await expect(limits.getByRole('button')).toHaveCount(3)
   for (const d of [today, addDays(today, 1), addDays(today, 2)]) await expect(limits.getByRole('button', { name: new RegExp(`^${dateLabel(d)}: `) })).toBeVisible()
-  for (const name of ['Når retten mangler noget', 'Til alle retter']) await expect(chip(sheet, name)).toBeVisible()
+  await expect(sheet.getByRole('group', { name: 'Tilbehør' })).toHaveCount(0)
   for (const label of ['Vegetardage', 'Veganske dage', 'Fiskedage']) await expect(sheet.locator(`output[aria-label^="${label}"]`)).toHaveText('0')
   await sheet.getByRole('button', { name: 'Flere vegetardage' }).click()
   await sheet.getByRole('button', { name: 'Flere vegetardage' }).click()
@@ -166,7 +166,7 @@ test('B6 B8 settings are remembered, time limits and includes are not, and a mis
   await pickDates(sheet, [today])
   await openSettings(sheet)
   await setLimit(sheet, today, 30)
-  await fillSettings(sheet, { sides: 'Til alle retter', veganDays: 1 })
+  await fillSettings(sheet, { veganDays: 1 })
   const rare = await includeIngredient(sheet, 'oksemørbrad')
   await shot('vegansk dag med oksemoerbrad')
   const make = sheet.getByRole('button', { name: 'Lav madplan' })
@@ -189,7 +189,6 @@ test('B6 B8 settings are remembered, time limits and includes are not, and a mis
   await pickDates(again, [addDays(today, 1), addDays(today, 2)])
   await openSettings(again)
   await expect(again.getByRole('button', { name: `${dateLabel(addDays(today, 1))}: ingen grænse` })).toBeVisible()
-  await expect(chip(again, 'Til alle retter')).toHaveAttribute('aria-pressed', 'true')
   await expect(again.locator('output[aria-label="Veganske dage"]')).toHaveText('1')
   await expect(again.getByRole('list', { name: 'Skal med i ugen' })).toHaveCount(0)
   await shot('indstillinger husket')

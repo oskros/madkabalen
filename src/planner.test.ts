@@ -1,7 +1,7 @@
 import { fromDayNo } from './dates'
 import { describe, expect, it } from 'vitest'
 import { dietDays, clampDiet, spreadDays } from '../supabase/functions/_shared/diet'
-import { addSides, emptyDinner, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, seasonInPlan, settingsRepairs } from './planner'
+import { addSides, emptyDinner, emptyDinners, fillPlan, missingIncludes, replaceRetired, reshuffleDay, reshufflePart, planDiets, seasonInPlan } from './planner'
 import { listedUnder } from './seasonGroups'
 import { PROTEIN_PER_WEEK } from '../supabase/functions/_shared/variety'
 import { seasonMonth } from '../supabase/functions/_shared/planning'
@@ -121,12 +121,11 @@ describe('fillPlan', () => {
     expect(plan[1].side?.id).toBe('side-ok')
   })
 
-  it('gives every day a side when the week asks for sides every day', () => {
+  it('gives no side to a main that needs none', () => {
     const mains = [r({ heroes: ['a'] }), r({ heroes: ['b'] })]
     const sides = [r({ heroes: ['c'] }), r({ heroes: ['d'] })]
     const pools: Pools = { mains, veg: [], sides }
     expect(fillPlan(emptyDinners(2), pools, { ...settings, days: 2 }).every((s) => s.side === null)).toBe(true)
-    expect(fillPlan(emptyDinners(2), pools, { ...settings, days: 2, sides: 'always' }).every((s) => s.side !== null)).toBe(true)
   })
 })
 
@@ -393,30 +392,18 @@ describe('diet labels follow the whole dinner', () => {
     const pools: Pools = { mains: [], veg: [], sides: [mozzarella, beans] }
     const plan = [dinnerOn(1, pizza, mozzarella), dinnerOn(2, curry, rice)]
     expect(planDiets(plan, s).get(1)).toBe('veg')
-    const next = reshufflePart(plan, 1, 'side', pools, { ...s, sides: 'always' }, new Set())
+    const next = reshufflePart(plan, 1, 'side', pools, s, new Set())
     expect(next[0].side?.id).toBe(beans.id)
     const diets = planDiets(next, s)
     for (const d of next) if (diets.get(d.day) === 'vegan') expect(d.side?.is_vegan).toBe(true)
   })
 })
 
-describe('switching on a side every day', () => {
-  it('adds a side to every open day of an existing plan', () => {
-    const mains = Array.from({ length: 3 }, (_, i) => r({ heroes: [`m${i}`] }))
-    const sides = Array.from({ length: 3 }, (_, i) => r({ heroes: [`s${i}`] }))
-    const before = { ...settings, days: 3, sides: 'needed' as const }
-    const after = { ...before, sides: 'always' as const }
-    const plan = fillPlan(emptyDinners(3), { mains, veg: [], sides }, before)
-    expect(plan.every((d) => d.side === null)).toBe(true)
-    const repairs = settingsRepairs(plan, before, after, new Set())
-    const next = addSides(plan, repairs.sides, { mains, veg: [], sides }, after, new Set())
-    expect(next.filter((d) => d.side).length).toBe(3)
-  })
-
+describe('addSides', () => {
   it('leaves fixed days alone', () => {
-    const mains = Array.from({ length: 2 }, (_, i) => r({ heroes: [`m${i}`] }))
+    const mains = Array.from({ length: 2 }, (_, i) => r({ heroes: [`m${i}`], needs_side: true }))
     const sides = Array.from({ length: 2 }, (_, i) => r({ heroes: [`s${i}`] }))
-    const after = { ...settings, days: 2, sides: 'always' as const }
+    const after = { ...settings, days: 2 }
     const plan = fillPlan(emptyDinners(2), { mains, veg: [], sides: [] }, after)
     const next = addSides(plan, [1, 2], { mains, veg: [], sides }, after, new Set(), [], (day) => day === 1)
     expect(next.map((d) => Boolean(d.side))).toEqual([false, true])

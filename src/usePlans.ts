@@ -154,7 +154,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
           const diets = planDiets(dinners, now.settings)
           const all = [...dinners, ...around(now)]
           for (const s of dinners) {
-            if (replate.includes(s.day)) Object.assign(s, { ...s, ...pickPlate(pools, s.day, all, s.main!, seen.current, diets.get(s.day), now.settings) })
+            if (replate.includes(s.day)) Object.assign(s, { ...s, ...pickPlate(pools, s.day, all, s.main!, seen.current, diets.get(s.day)) })
           }
         }
         await persist({ ...latest(plan), dinners })
@@ -449,7 +449,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   const plateFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe): Promise<Plate> =>
-    pickPlate(await api.withTipSides(await getPools(plan.settings, [fromDayNo(day)]), [recipe], plan.settings, seasonMonth([fromDayNo(day)])), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day), plan.settings)
+    pickPlate(await api.withTipSides(await getPools(plan.settings, [fromDayNo(day)]), [recipe], plan.settings, seasonMonth([fromDayNo(day)])), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day))
 
   const setMain = (day: number, recipe: Recipe) => {
     const plan = planOf(day)
@@ -573,7 +573,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       const diets = planDiets(dinners, loaded.settings)
       const all = [...dinners, ...around(loaded)]
       for (const s of dinners) {
-        if (needsSide.some((n) => n.day === s.day)) Object.assign(s, pickPlate(p, s.day, all, s.main!, seen.current, diets.get(s.day), loaded.settings))
+        if (needsSide.some((n) => n.day === s.day)) Object.assign(s, pickPlate(p, s.day, all, s.main!, seen.current, diets.get(s.day)))
       }
       remember(dinners)
       await persist({ ...loaded, dinners })
