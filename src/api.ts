@@ -4,6 +4,7 @@ import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
 import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner } from './types'
 import type { Staple, StapleKit, StapleRank } from '../supabase/functions/_shared/staples'
+import type { KcalRow } from '../supabase/functions/_shared/kcal'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { limitsFor } from './planner'
 import { splitEvents } from './chatStream'
@@ -999,11 +1000,11 @@ export async function saveKcalPref(on: boolean): Promise<void> {
   if (error) throw new DbError(error.message, error.code)
 }
 
-/** Each recipe's stored estimate per person; a recipe without one is left out. */
-export async function recipeKcal(ids: string[]): Promise<Map<string, number>> {
+/** Each recipe's stored estimate; a recipe without one is left out. */
+export async function recipeKcal(ids: string[]): Promise<Map<string, KcalRow>> {
   if (!ids.length) return new Map()
-  const rows = check(await supabase.from('recipe_kcal').select('recipe_id, kcal').in('recipe_id', ids)) as { recipe_id: string; kcal: number | null }[]
-  return new Map(rows.filter((r) => r.kcal != null).map((r) => [r.recipe_id, r.kcal!]))
+  const rows = check(await supabase.from('recipe_kcal').select('recipe_id, kcal, kcal_100g, yield_unit, servings_real').in('recipe_id', ids)) as ({ recipe_id: string } & KcalRow)[]
+  return new Map(rows.filter((r) => r.kcal != null || r.kcal_100g != null).map(({ recipe_id, ...row }) => [recipe_id, row]))
 }
 
 export async function stapleKcal(): Promise<Map<string, number>> {

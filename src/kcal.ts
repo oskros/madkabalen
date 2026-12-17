@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import * as api from './api'
 import { useLoaded } from './useLoaded'
-import type { KcalTable } from '../supabase/functions/_shared/kcal'
+import type { KcalRow, KcalTable } from '../supabase/functions/_shared/kcal'
 
 let showKcal = false
 let changes = 0
@@ -10,7 +10,7 @@ let saving: Promise<unknown> = Promise.resolve()
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 
-const recipeKcal = new Map<string, number | null>()
+const recipeKcal = new Map<string, KcalRow | null>()
 let stapleKcal: Promise<KcalTable> | null = null
 
 export function loadKcalPref() {
@@ -60,15 +60,15 @@ export function resetKcalPref() {
   emit()
 }
 
-const known = (): KcalTable => new Map([...recipeKcal].filter((e): e is [string, number] => e[1] != null))
+const known = (): KcalTable => new Map([...recipeKcal].flatMap(([id, row]) => row?.kcal != null ? [[id, row.kcal] as const] : []))
+const knownRows = (): ReadonlyMap<string, KcalRow> => new Map([...recipeKcal].flatMap(([id, row]) => row ? [[id, row] as const] : []))
 
-async function loadRecipeKcal(ids: string[]): Promise<KcalTable> {
+async function loadRecipeKcal(ids: string[]): Promise<void> {
   const missing = ids.filter((id) => !recipeKcal.has(id))
   if (missing.length) {
     const found = await api.recipeKcal(missing)
     for (const id of missing) recipeKcal.set(id, found.get(id) ?? null)
   }
-  return known()
 }
 
 function loadStapleKcal(): Promise<KcalTable> {
@@ -81,8 +81,9 @@ function loadStapleKcal(): Promise<KcalTable> {
   return stapleKcal
 }
 
-export type Kcal = { recipes: KcalTable; staples: KcalTable }
-const NONE: Kcal = { recipes: new Map(), staples: new Map() }
+/** recipes holds kcal per person for adding up a dinner; rows holds each recipe's whole estimate for its own label. */
+export type Kcal = { recipes: KcalTable; staples: KcalTable; rows: ReadonlyMap<string, KcalRow> }
+const NONE: Kcal = { recipes: new Map(), staples: new Map(), rows: new Map() }
 
 /** The estimates for `ids`, and for every staple when `staples`; null while the person has the estimate switched off. */
 export function useKcal(ids: (string | null | undefined)[], staples = false): Kcal | null {
@@ -91,9 +92,9 @@ export function useKcal(ids: (string | null | undefined)[], staples = false): Kc
   const kcal = useLoaded<Kcal>(() => {
     if (!on) return null
     return saving.catch(() => {}).then(() => Promise.all([
-      key ? loadRecipeKcal(key.split(',')) : known(),
+      key ? loadRecipeKcal(key.split(',')) : undefined,
       staples ? loadStapleKcal() : new Map<string, number>(),
-    ])).then(([recipes, staple]) => ({ recipes, staples: staple }))
+    ])).then(([, staple]) => ({ recipes: known(), staples: staple, rows: knownRows() }))
   }, [on, key, staples], NONE)
   return on ? kcal : null
 }

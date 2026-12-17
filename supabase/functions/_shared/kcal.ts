@@ -20,23 +20,38 @@ export function dinnerKcal(d: { main: Part; side?: Part; staple?: Part }, recipe
 /** A main normally served with a side, shown with neither a side recipe nor a staple, leaves the side out of its estimate. */
 export const withoutSide = (dish: Dish, side?: Part, staple?: Part) => !side && !staple && dish.meal_type !== 'side' && needsSide(dish)
 
-export const roundKcal = (kcal: number) => Math.max(KCAL_STEP, Math.round(kcal / KCAL_STEP) * KCAL_STEP)
+export const roundKcal = (kcal: number, step = KCAL_STEP) => Math.max(step, Math.round(kcal / step) * step)
+
+/** A biscuit or a slice is small, so baking is rounded to the nearest 10. */
+export const KCAL_PIECE_STEP = 10
 
 export const KCAL_PER_PERSON = 'pr. person'
+export const KCAL_PER_PIECE = 'pr. stk.'
+export const KCAL_PER_100G = 'pr. 100 g'
 
-/** The estimate divides a recipe by its servings; a meal type whose servings are not people names its own unit here. */
-const KCAL_PER: Readonly<Record<string, string>> = {}
+/** A recipe's stored estimate: kcal per serving, kcal per 100 g, what its servings count and whether kcal divides by that count. */
+export type KcalRow = { kcal: number | null; kcal_100g: number | null; yield_unit: string | null; servings_real: boolean }
 
-export const kcalPer = (mealType?: string | null) => KCAL_PER[mealType ?? ''] ?? KCAL_PER_PERSON
+/**
+ * Baking serves pieces or a whole cake or loaf, not people: per piece when its yield counts pieces and the estimate
+ * divides by that count, otherwise per 100 g. Every other meal type is per person.
+ */
+export function kcalPer(mealType?: string | null, row?: KcalRow | null): string {
+  if (mealType !== 'baking' || !row) return KCAL_PER_PERSON
+  return row.yield_unit === 'stk' && row.servings_real && row.kcal != null ? KCAL_PER_PIECE : KCAL_PER_100G
+}
 
 export type KcalParts = { amount: string; per: string; side: string }
 
-export function kcalParts(kcal: number | null, noSide: boolean, mealType?: string | null): KcalParts | null {
-  if (kcal == null) return null
-  return { amount: `ca. ${roundKcal(kcal).toLocaleString('da-DK')} kcal`, per: kcalPer(mealType), side: noSide ? ', uden tilbehør' : '' }
+export function kcalParts(kcal: number | null, noSide: boolean, mealType?: string | null, row?: KcalRow | null): KcalParts | null {
+  const per = kcalPer(mealType, row)
+  const value = per === KCAL_PER_100G ? row!.kcal_100g : per === KCAL_PER_PIECE ? row!.kcal : kcal
+  if (value == null) return null
+  const step = per === KCAL_PER_PERSON ? KCAL_STEP : KCAL_PIECE_STEP
+  return { amount: `ca. ${roundKcal(value, step).toLocaleString('da-DK')} kcal`, per, side: per === KCAL_PER_PERSON && noSide ? ', uden tilbehør' : '' }
 }
 
-export function kcalText(kcal: number | null, noSide: boolean, mealType?: string | null): string | null {
-  const p = kcalParts(kcal, noSide, mealType)
+export function kcalText(kcal: number | null, noSide: boolean, mealType?: string | null, row?: KcalRow | null): string | null {
+  const p = kcalParts(kcal, noSide, mealType, row)
   return p && `${p.amount} ${p.per}${p.side}`
 }

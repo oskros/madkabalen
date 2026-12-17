@@ -1,9 +1,9 @@
-import { KCAL_PER_PERSON, kcalParts } from '../supabase/functions/_shared/kcal'
+import { KCAL_PER_PERSON, kcalParts, type KcalRow } from '../supabase/functions/_shared/kcal'
 import { Flame } from './icons'
 import './kcalNote.css'
 
-export function KcalNote({ kcal, noSide, mealType }: { kcal: number | null; noSide: boolean; mealType?: string | null }) {
-  const p = kcalParts(kcal, noSide, mealType)
+export function KcalNote({ kcal, noSide, mealType, row }: { kcal: number | null; noSide: boolean; mealType?: string | null; row?: KcalRow | null }) {
+  const p = kcalParts(kcal, noSide, mealType, row)
   if (!p) return null
   return (
     <span className="kcal-note" title={`${p.amount} ${p.per}${p.side}`}>
