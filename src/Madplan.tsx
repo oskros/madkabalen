@@ -39,6 +39,7 @@ import { useMinute } from './useRatingPrompts'
 import { defaultStart, dinnersText, firstDate, isDiscardable, isOpenPlan, isReady, lastDate, leadingRows, planRows } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type PlanView, type OverviewRow } from './planView'
+import { isRecalled, leaveRecalled } from './route'
 import { freeDayBefore, pushHint, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
@@ -90,6 +91,10 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const askedId = param !== undefined && param !== OVERVIEW_PARAM && !open.some((p) => p.id === param) ? param : undefined
   const askedPast = useAskedPlan(askedId, pastKey)
   const view = planView(open, param, loaded, today, askedPast)
+  const recalledGone = view.kind === 'missing' && isRecalled(location.hash)
+  useEffect(() => {
+    if (recalledGone) leaveRecalled('madplan')
+  }, [recalledGone])
   const shown = view.kind === 'plan' ? view.plan : null
   const titled = stage ? null : shown
   const closed = shown ? isClosed(shown, today) : false
@@ -308,7 +313,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           </ol>
         </div>
       )}
-      {view.kind === 'missing' && (
+      {view.kind === 'missing' && !recalledGone && (
         <div className="gone-page">
           <p>Madplanen findes ikke længere.</p>
           <button className="btn compact" onClick={goBack}>Til Madplaner</button>

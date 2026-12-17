@@ -28,7 +28,7 @@ import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { firstDate, isOpenPlan, isReady } from './plans'
 import { dayNo, today as todayIn } from './dates'
-import { listHash, parseHash, PLAN_LIST, rememberPage, settingsHash, type Route } from './route'
+import { listHash, parseHash, PLAN_LIST, rememberPage, settingsHash, settleRecall, type Route } from './route'
 import { settingSection } from './settingsSummary'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
@@ -43,6 +43,7 @@ const AdminPage = lazy(() => import('./AdminPage').then((m) => ({ default: m.Adm
 function applyHash(): Route {
   const r = parseHash(location.hash)
   if (r.replace) history.replaceState(null, '', r.replace)
+  settleRecall(location.hash)
   if (!r.day) rememberPage(r.tab, r.replace ?? (location.hash || `#${r.tab}`))
   return r
 }

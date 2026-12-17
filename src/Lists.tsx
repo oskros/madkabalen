@@ -12,7 +12,7 @@ import {
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
 import { rangeLabel } from './dates'
 import { PageHeader } from './PageHeader'
-import { ALL_LISTS, listHash, PLAN_LIST } from './route'
+import { ALL_LISTS, isRecalled, leaveRecalled, listHash, PLAN_LIST } from './route'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
@@ -50,6 +50,10 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
   const [browsing, setBrowsing] = useState(false)
   const view = listView(lists, open, loaded, PLAN_LIST, !browsing)
   const list = view.kind === 'list' ? view.list : undefined
+  const recalledGone = view.kind === 'missing' && isRecalled(location.hash)
+  useEffect(() => {
+    if (recalledGone) leaveRecalled('lister')
+  }, [recalledGone])
   const overview = useOverviewBack('#lister', view.kind === 'overview')
   const goBack = () => {
     setBrowsing(true)
@@ -216,7 +220,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
 
       {error && <p className="error">{error}</p>}
       {view.kind === 'loading' && <p className="hint">Henter lister…</p>}
-      {view.kind === 'missing' && (
+      {view.kind === 'missing' && !recalledGone && (
         <div className="gone-page">
           <p>Listen findes ikke længere.</p>
           <a className="btn compact" href="#lister">Til lister</a>

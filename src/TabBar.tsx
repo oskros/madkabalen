@@ -1,7 +1,7 @@
 import type { MouseEvent } from 'react'
 import { Logo } from './Logo'
 import { Book, Calendar, ChefHat, Checklist, Close, Gear } from './icons'
-import { lastPage, tabHref, type Tab } from './route'
+import { lastPage, markRecalled, tabHref, type Tab } from './route'
 import { TAB_NAMES } from '../supabase/functions/chat/context'
 import { closeSous } from './chatBus'
 import { useRail } from './media'
@@ -23,12 +23,20 @@ export function leaveSous(e: MouseEvent<HTMLAnchorElement>) {
 export function TabBar({ current, onSous, sousOpen = false }: { current: Tab; onSous?: () => void; sousOpen?: boolean }) {
   const rail = useRail()
   const onTab = sousOpen && !rail ? leaveSous : undefined
-  const links = TABS.map(({ id, label, Icon }) => (
-    <a key={id} className="tab" href={tabHref(id, current, lastPage(id))} aria-label={label} title={label} aria-current={current === id ? 'page' : undefined} onClick={onTab}>
-      <Icon />
-      <span className="tab-label" aria-hidden="true">{label}</span>
-    </a>
-  ))
+  const links = TABS.map(({ id, label, Icon }) => {
+    const last = lastPage(id)
+    const href = tabHref(id, current, last)
+    const onClick = (e: MouseEvent<HTMLAnchorElement>) => {
+      markRecalled(href, last)
+      onTab?.(e)
+    }
+    return (
+      <a key={id} className="tab" href={href} aria-label={label} title={label} aria-current={current === id ? 'page' : undefined} onClick={onClick}>
+        <Icon />
+        <span className="tab-label" aria-hidden="true">{label}</span>
+      </a>
+    )
+  })
   return (
     <div className="bar">
       <nav className="tabs" aria-label="Hovedmenu">

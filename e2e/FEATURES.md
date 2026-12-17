@@ -243,7 +243,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Tab bar | Bottom (phone, tablet) or left rail (from 1024px) | Four tabs, current marked, Sous in the middle when on (an X labelled "Luk" while the chat is open); the rail has the logo and the tab names; from 1024px Sous is a round "Spørg Sous" button bottom-right | `TabBar.tsx`, `SousFab.tsx` | | yes (smoke) |
-| M2 | Last page per tab | Open a list or plan, switch tab, come back | Lister and Madplan reopen the last page; tapping the open tab goes to its start | `madplan-last-page:*` | | yes |
+| M2 | Last page per tab | Open a list or plan, switch tab, come back | Lister and Madplan reopen the last page, or their start when it is gone; tapping the open tab goes to its start; sign-out forgets it | `madplan-last-page:*` | | yes |
 | M3 | Back button | Browser back with a sheet or chat open | Closes it instead of leaving | `BackCloses`, `Sheet` | | yes (`page.goBack`) |
 | M4 | Offline shell | Offline after first load | App opens from the service worker | `sw.ts` | | partly: the preview build registers the worker; reload offline in the same context |
 | M5 | Auto update | New build while open | Takes the new version on the next visit | `registerSW` | | partly: needs two builds |

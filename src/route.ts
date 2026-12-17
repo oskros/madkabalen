@@ -62,6 +62,24 @@ export function lastPage(tab: Tab): string | null {
   }
 }
 
+let recalled: string | null = null
+
+export function markRecalled(href: string, last: string | null) {
+  recalled = href === last ? href : null
+}
+
+export function settleRecall(hash: string) {
+  if (recalled !== hash) recalled = null
+}
+
+/** A remembered page that is gone (deleted, or another account's) falls back to the tab's start; a gone page opened from a link says so. */
+export const isRecalled = (hash: string) => recalled !== null && recalled === hash
+
+export function leaveRecalled(tab: Tab) {
+  recalled = null
+  location.replace(`#${tab}`)
+}
+
 export function rememberPage(tab: Tab, hash: string) {
   if (!REMEMBERED.includes(tab)) return
   try {
