@@ -134,6 +134,44 @@ test('an evening with only a staple offers + Tilbehør', async ({ page }, info) 
   expect(errors, 'page errors').toEqual([])
 })
 
+test('a three-part evening: main, side recipe and staple on the card and in the recipe sheet', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const wide = info.project.name.startsWith('desktop')
+  const width = wide ? 1280 : 412
+  if (wide) await page.setViewportSize({ width, height: 800 })
+  const { unknown, errors } = await boot(page, { tweak: withStaples, hash: '#madplan/p-uge51' }, false)
+  const evening = card(page, '2026-12-14')
+  await expect(evening.locator('.dish')).toHaveText('Cornflakeskylling med honningdip')
+  await expect(evening.locator('.staple-line')).toHaveText('+ ris')
+  await expect(evening.locator('.side')).toContainText('Agurkesalat med dild')
+  await expect(evening.locator('.add-side')).toHaveCount(0)
+  await shot(page, `three-part-card-${width}`, dark, evening)
+
+  await evening.locator('button.dish').click()
+  const sheet = dialog(page)
+  if (wide) {
+    const parts = sheet.locator('.dinner-cards .dinner-card')
+    await expect(parts).toHaveCount(3)
+    await expect(parts.nth(0)).toHaveAccessibleName('Ret: Cornflakeskylling med honningdip')
+    await expect(parts.nth(1)).toHaveAccessibleName('Tilbehør: Agurkesalat med dild')
+    await expect(parts.nth(2)).toHaveAccessibleName('Tilbehør: Ris')
+    const boxes = await parts.evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((b) => ({ w: b.width, h: b.height, y: b.top })))
+    for (const b of boxes) {
+      expect(Math.abs(b.w - boxes[0].w), 'the three cards share the row evenly').toBeLessThan(1)
+      expect(Math.abs(b.y - boxes[0].y), 'the three cards sit on one row').toBeLessThan(1)
+      expect(Math.abs(b.h - boxes[0].h), 'the three cards are equally tall').toBeLessThan(1)
+    }
+  } else {
+    const tabs = sheet.getByRole('tablist', { name: 'Retter' })
+    await expect(tabs.getByRole('tab')).toHaveCount(2)
+    await expect(sheet.locator('.dinner-cards')).toBeHidden()
+  }
+  await shot(page, `three-part-sheet-${width}`, dark)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
 test('the shopping list buys the staple under its own name, and Har allerede asks about bread with the shelf goods', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, tables } = await boot(page, { tweak: withStaples, hash: '#lister/l-indkob' }, false)
