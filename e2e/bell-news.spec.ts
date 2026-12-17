@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { wipe } from './accounts'
-import { headlines, parseChangelog } from '../src/changelog'
+import { headlines, parseChangelog, plainText } from '../src/changelog'
 import { ROOT } from './env'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
@@ -15,7 +15,6 @@ const RELEASE = /^## (\d+\.\d+\.\d+) - \d{4}-\d{2}-\d{2}$/m.exec(CHANGELOG)!
 const [LATEST] = parseChangelog(CHANGELOG)
 const VERSION = LATEST.version
 const UNRELEASED = CHANGELOG.slice(CHANGELOG.indexOf('## Næste version'), RELEASE.index).split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2))
-const plain = (s: string) => s.replace(/\*\*/g, '')
 
 const bell = (page: Page) => page.getByRole('button', { name: /^Notifikationer/ })
 const notifs = (page: Page) => page.getByRole('dialog', { name: 'Notifikationer' })
@@ -84,7 +83,7 @@ test('Nyheder lists the latest release, older ones folded, never the unreleased 
   await expect(sheet.locator('.news-release').first().locator('.news-section').first()).toBeVisible()
   await expect(sheet.getByText('Appen er i test og kan ændre sig.')).toBeAttached()
   const text = (await sheet.textContent()) ?? ''
-  for (const line of UNRELEASED) expect.soft(text, `unreleased: ${line}`).not.toContain(plain(line))
+  for (const line of UNRELEASED) expect.soft(text, `unreleased: ${line}`).not.toContain(plainText(line))
   await sheet.getByText('Appen er i test og kan ændre sig.').scrollIntoViewIfNeeded()
   await shot('nyheder bund')
   await page.keyboard.press('Escape')

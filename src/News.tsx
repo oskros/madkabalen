@@ -1,6 +1,6 @@
-import { useId, useState } from 'react'
+import { Fragment, useId, useState } from 'react'
 import changelog from '../CHANGELOG.md?raw'
-import { boldParts, changeCount, headlines, newsNotice, parseChangelog, type Release } from './changelog'
+import { changeCount, headlines, newsNotice, parseChangelog, plainText, richParts, type Release } from './changelog'
 import { Sheet } from './Sheet'
 import { Collapse } from './Collapse'
 import { Down } from './icons'
@@ -27,9 +27,25 @@ export function useNews() {
   }
 }
 
-function Rich({ text }: { text: string }) {
-  return <>{boldParts(text).map((p, i) => (p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}</>
+function UiLabel({ path }: { path: string[] }) {
+  return (
+    <span className="news-ui">
+      {path.map((label, i) => (
+        <Fragment key={i}>
+          {i > 0 && <span className="news-ui-sep" aria-hidden="true">{SEP}</span>}
+          <span className="news-ui-label">{label}</span>
+        </Fragment>
+      ))}
+    </span>
+  )
 }
+
+function Rich({ text }: { text: string }) {
+  return <>{richParts(text).map((p, i) => (p.ui ? <UiLabel key={i} path={p.ui} /> : p.bold ? <strong key={i}>{p.text}</strong> : <span key={i}>{p.text}</span>))}</>
+}
+
+/** The no-break space keeps › with the label before it. */
+const SEP = '\u00a0› '
 
 const dateText = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('da-DK', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -41,7 +57,7 @@ function ReleaseBody({ r }: { r: Release }) {
     <>
       {r.highlights.length > 0 && (
         <ul className="news-highlights">
-          {r.highlights.map((h, i) => <li key={i}><strong>{h.title}</strong><span><Rich text={h.text} /></span></li>)}
+          {r.highlights.map((h, i) => <li key={i}><strong>{plainText(h.title)}</strong><span><Rich text={h.text} /></span></li>)}
         </ul>
       )}
       {n > 0 && (

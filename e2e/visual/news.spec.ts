@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { changeCount, headlines, parseChangelog, type Release } from '../../src/changelog'
+import { changeCount, headlines, parseChangelog, plainText, richParts, type Release } from '../../src/changelog'
 import { ROOT } from '../env'
 import { boot, dialog } from './harness'
 
@@ -11,8 +11,7 @@ const SHOTS = process.env.NEWS_SHOTS
 const PHONE = { width: 412, height: 915 }
 const RELEASES = parseChangelog(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'))
 const [LATEST, PREVIOUS] = RELEASES
-const plain = (s: string) => s.replace(/\*\*/g, '')
-const shown = (r: Release) => r.highlights.map((h) => `${h.title}${plain(h.text)}`)
+const shown = (r: Release) => r.highlights.map((h) => `${h.title}${plainText(h.text)}`)
 
 const wideOf = (info: TestInfo) => !info.project.use.hasTouch
 
@@ -60,6 +59,25 @@ test('Nyheder leads with the highlights and folds the other changes behind one l
   await expect(older.locator('.news-section').first()).toBeVisible()
 })
 
+const labelsIn = (r: Release) => [...r.highlights.map((h) => h.text), ...r.sections.flatMap((s) => s.items)].flatMap((t) => richParts(t).flatMap((p) => p.ui ?? []))
+
+test('on-screen labels in the notes stand out, without their brackets, and a path reads with › between its steps', async ({ page }, info) => {
+  const MARKED = RELEASES.find((r) => r.highlights.some((h) => richParts(h.text).some((p) => (p.ui?.length ?? 0) > 1)))!
+  await start(page, info)
+  await page.locator('.news-pill').click()
+  const sheet = dialog(page)
+  const body = MARKED === LATEST ? sheet.locator('.news-latest') : sheet.locator('.news-release').filter({ has: page.locator('.news-version').getByText(MARKED.version, { exact: true }) })
+  if (MARKED !== LATEST) await body.locator('.news-release-head').click()
+  await body.getByRole('button', { name: /^Se (alle \d+ ændringer|1 ændring)$/ }).click()
+  await expect(body.locator('.news-ui-label')).toHaveText(labelsIn(MARKED))
+  await expect(body.locator('.news-ui-sep').first()).toHaveAttribute('aria-hidden', 'true')
+  const label = body.locator('.news-highlights .news-ui-label').first()
+  const [labelWeight, textWeight] = await label.evaluate((el) => [el, el.closest('li')!.querySelector('span')!].map((x) => Number(getComputedStyle(x).fontWeight)))
+  expect(labelWeight).toBeGreaterThan(textWeight)
+  expect(await sheet.innerText()).not.toMatch(/[[\]]/)
+  await shot(page, 'nyheder-etiketter', info)
+})
+
 test('a release without changes listed shows its highlights and no line to them', async ({ page }, info) => {
   const EMPTY = RELEASES.find((r) => !changeCount(r))!
   await start(page, info)
@@ -76,6 +94,7 @@ test('the bell shows the release as one entry with its highlight headlines', asy
   const entry = page.getByRole('dialog', { name: 'Notifikationer' }).locator('.notif.news')
   await expect(entry).toHaveCount(1)
   await expect(entry.locator('.notif-open')).toHaveText(`Nyt i version ${LATEST.version}${headlines(LATEST)}`)
+  await expect(entry).not.toContainText('[')
   await shot(page, 'klokke', info)
 })
 
