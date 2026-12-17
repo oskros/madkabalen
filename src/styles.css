@@ -745,16 +745,19 @@ body:has(.picker-layer) .chat-panel { display: none; }
 }
 
 /* dish tabs in the recipe sheet */
-.dish-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; max-width: 22rem; margin: 0 0 16px; padding: 3px; border-radius: var(--radius-pill); background: var(--raised); box-shadow: var(--ring-inset) var(--control-edge); }
+.dish-tabs { display: grid; grid-template-columns: repeat(2, minmax(9.5rem, 1fr)); gap: 2px; padding: 3px; border-radius: var(--radius-pill); background: var(--raised); box-shadow: var(--ring-inset) var(--control-edge); }
 .dish-tab {
-  position: relative; min-width: 0; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px;
-  border: 0; border-radius: var(--radius-pill); background: none; color: var(--seg-ink); font-weight: 600; white-space: nowrap;
+  position: relative; min-width: 0; min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 16px;
+  border: 0; border-radius: var(--radius-pill); background: none; color: var(--seg-ink); font-size: var(--fs-body); font-weight: 600; white-space: nowrap;
 }
 .dish-tab::before { content: ''; position: absolute; inset: -3px 0; }
-.dish-tab svg { flex: none; width: 16px; height: 16px; color: var(--cat-ink); }
+.dish-tab svg { flex: none; width: 18px; height: 18px; }
 .dish-tab[aria-selected='true'] { background: var(--selected); color: var(--on-selected); box-shadow: var(--ring-inset) var(--selected-edge); }
-.dish-tab[aria-selected='true'] svg { color: inherit; }
 @media (hover: hover) { .dish-tab:not([aria-selected='true']):hover { color: var(--ink); } }
+@media (max-width: 759.98px) {
+  .dish-tabs { grid-template-columns: 1fr 1fr; width: min(100%, 22rem); }
+}
+@media (min-width: 760px) { .dish-tabs { display: none; } }
 .next-dish { margin-top: 14px; display: inline-block; color: var(--ink); text-align: left; }
 .next-dish strong { font-weight: 650; }
 

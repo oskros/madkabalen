@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
+- Skift mellem ret og tilbehør øverst i opskriften, på computer med et kort for hver.
 
 ### Rettet
 - På computer flugter madplanen i én kolonne, og Byt alle og Gem ligger i en bund over hele skærmen.

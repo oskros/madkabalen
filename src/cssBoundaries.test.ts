@@ -15,10 +15,11 @@ const OWNED: [RegExp, string[]][] = [
   [/^action-strip(-status|-actions|-tile|-text)?$/, ['actionStrip.css']],
   [/^pull-ind$/, ['pullIndicator.css']],
   [/^own-photo(-img|-actions|-error)?$/, ['ownPhoto.css']],
+  [/^dish-thumb$/, ['dishThumb.css']],
 ]
 
 /** The module that imports each owned sheet, and is the only one that does. */
-const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx', 'collapse.css': 'Collapse.tsx', 'actionStrip.css': 'ActionStrip.tsx', 'pullIndicator.css': 'PullIndicator.tsx', 'ownPhoto.css': 'OwnPhoto.tsx' }
+const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx', 'collapse.css': 'Collapse.tsx', 'actionStrip.css': 'ActionStrip.tsx', 'pullIndicator.css': 'PullIndicator.tsx', 'ownPhoto.css': 'OwnPhoto.tsx', 'dishThumb.css': 'DishThumb.tsx' }
 
 const LAYOUT = /^(position|z-index|margin(-[a-z-]+)?|flex(-[a-z]+)?|order|grid-(area|column|row)(-[a-z]+)?|align-self|justify-self|max-width|min-width)$/
 
