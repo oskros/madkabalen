@@ -1,0 +1,7 @@
+.dish-thumb {
+  flex: none; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--radius-m); overflow: hidden;
+  background: var(--cat-soft, color-mix(in srgb, var(--ink) 7%, transparent)); color: var(--cat-ink, var(--muted));
+}
+.dish-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dish-thumb svg { width: 26px; height: 26px; }
+:where([data-theme='dark']) .dish-thumb { background: color-mix(in srgb, var(--cat, var(--ink)) 18%, transparent); color: var(--cat, var(--muted)); }

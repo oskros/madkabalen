@@ -1,11 +1,10 @@
 import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react'
 import * as api from './api'
 import type { Household, RecipeDetail } from './api'
-import { CategoryBadge, CATEGORY_ICON } from './CategoryBadge'
-import { categoryOf, proteinsOf } from './category'
+import { CategoryBadge } from './CategoryBadge'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { Bulb, Clock, External, Heart, Phone, Plate, Search, Shuffle, Sprout } from './icons'
+import { Bulb, Check, Clock, External, Heart, Phone, Plate, Search, Shuffle, Sprout } from './icons'
 import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
@@ -26,14 +25,11 @@ import { capitalise } from './text'
 export function SheetTabs({ main, side, tab, onTab }: { main: Recipe; side: Recipe; tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void }) {
   return (
     <div className="dish-tabs" role="tablist" aria-label="Retter">
-      {([['main', 'Ret', main], ['side', 'Tilbehør', side]] as const).map(([key, label, r]) => {
-        const Icon = CATEGORY_ICON[categoryOf(r)]
-        return (
-          <button key={key} role="tab" aria-selected={tab === key} aria-label={`${label}: ${displayName(r.name)}`} className={`dish-tab cat-${categoryOf(r)}`} onClick={() => onTab(key)}>
-            <Icon />{label}
-          </button>
-        )
-      })}
+      {([['main', 'Ret', main], ['side', 'Tilbehør', side]] as const).map(([key, label, r]) => (
+        <button key={key} role="tab" aria-selected={tab === key} aria-label={`${label}: ${displayName(r.name)}`} className="dish-tab" onClick={() => onTab(key)}>
+          {tab === key && <Check />}{label}
+        </button>
+      ))}
     </div>
   )
 }
@@ -141,7 +137,7 @@ export function RecipeSheet(props: {
   onSearch?: () => void
   onUse?: () => void
   useLabel?: string
-  header?: ReactNode
+  bar?: ReactNode
   footer?: ReactNode
   status?: ReactNode
   notice?: ReactNode
@@ -197,13 +193,12 @@ export function RecipeSheet(props: {
   const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
-  const badge = props.header ? proteinsOf(recipe).length > 1 && <CategoryBadge recipe={recipe} extrasOnly /> : <CategoryBadge recipe={recipe} />
+  const badge = <CategoryBadge recipe={recipe} />
   const shuffle = !props.onUse && props.editable
   return (
-    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" footer={props.onUse && (
+    <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" bar={props.bar} footer={props.onUse && (
       <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
     )}>
-      {props.header}
       <div className="recipe-main">
         {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={link && { host, href: recipe.source_dead ? null : link.href }} />}
         <div className="recipe-text">

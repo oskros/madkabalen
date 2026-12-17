@@ -28,6 +28,7 @@ import { capitalise, count, listText } from './text'
 import { BackCloses, ConfirmSheet, Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, SheetTabs, usePrefetchImages } from './RecipeSheet'
+import { DinnerCards } from './DinnerCards'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
 import { ActionStrip, StripStatus } from './ActionStrip'
@@ -515,8 +516,18 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         return (
           <RecipeSheet
             recipe={recipe}
-            header={dinner.side && dinner.main ? (
-              <SheetTabs main={dinner.main} side={dinner.side} tab={isSide ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} />
+            bar={dinner.main && (dinner.side || dinner.staple) ? (
+              <>
+                {dinner.side && <SheetTabs main={dinner.main} side={dinner.side} tab={isSide ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} />}
+                <DinnerCards
+                  main={dinner.main}
+                  side={dinner.side ?? null}
+                  staple={dinner.staple ? { name: capitalise(stapleLabel(dinner.main, dinner.staple)), note: stapleAmount(dinner.staple, household.servings, household.adults + household.child_ages.length) } : null}
+                  tab={isSide ? 'side' : 'main'}
+                  onTab={(tab) => setSheet({ day: sheet.day, tab })}
+                  onStaple={() => setSheet({ staple: sheet.day })}
+                />
+              </>
             ) : undefined}
             footer={(
               <>

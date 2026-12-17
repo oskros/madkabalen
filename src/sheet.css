@@ -20,6 +20,7 @@
 :where(.sheet) h2 { font-size: var(--fs-title); line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
 .sheet-title { flex: 1; min-width: 0; margin: 0; }
 .sheet-x, .sheet-action { margin-left: auto; }
+.sheet-bar { display: flex; min-width: 0; margin-right: auto; }
 .sheet-action { display: flex; flex: none; }
 @media (min-width: 760px) { .sheet.pop-bare .sheet-x { display: none; } }
 :where(.sheet) h3 { font-size: var(--fs-body); margin: 24px 0 8px; }
@@ -32,6 +33,8 @@
   }
   .sheet-grip { display: none; }
   .sheet-top { padding-top: 12px; }
+  .sheet-top.bare:has(.sheet-bar) { align-items: flex-start; padding-bottom: 12px; }
+  .sheet-top:has(.sheet-bar) .sheet-bar { flex: 1; margin: 0; }
   .sheet.sheet-s { width: min(28rem, calc(100vw - 48px)); }
   .sheet.sheet-l { width: min(40rem, calc(100vw - 48px)); max-width: none; }
   .sheet.sheet-xl { width: min(64rem, calc(100vw - 48px)); max-width: none; }
@@ -96,7 +99,7 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
   .dish-photo { aspect-ratio: auto; max-height: none; height: clamp(240px, 46vh, 420px); margin-bottom: 20px; }
   .recipe-sheet .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; }
   .recipe-main:has(> .dish-photo.portrait) {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: center;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 40px; align-items: start;
   }
   .recipe-main:has(> .dish-photo.portrait) .sheet-head h2 { font-size: var(--fs-display); line-height: 1.15; margin-top: 4px; }
   .recipe-main:has(> .dish-photo.portrait) .recipe-meta { flex-direction: column; gap: 10px; margin-top: 20px; font-size: var(--fs-body); }
@@ -134,7 +137,8 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
   }
   .sheet-page .sheet-scroll { flex: 1 1 auto; padding-top: calc(env(safe-area-inset-top) + 8px); }
   .sheet-page .sheet-top { position: static; padding-right: 72px; }
-  .sheet-page .sheet-top.bare:not(:has(.sheet-action)) { display: none; }
+  .sheet-page .sheet-bar { flex: 1; }
+  .sheet-page .sheet-top.bare:not(:has(.sheet-action, .sheet-bar)) { display: none; }
   .sheet-page .sheet-grip, .sheet-page .sheet-x { display: none; }
   .sheet-float-x {
     position: absolute; top: calc(env(safe-area-inset-top) + 12px); right: 24px; z-index: 4;
