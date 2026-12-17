@@ -26,7 +26,8 @@ export function stepHeadings(groups: readonly (string | null)[] | null | undefin
 
 /** null: a step; tip: a tip the source put among the steps; tip_label: a bare label ("TIP:") whose tip is the next step. */
 export type StepKind = 'tip' | 'tip_label' | null
-export type MethodStep = { text: string; group: string | null; tip: boolean }
+/** `idx`: the source step it shows (a tip label joined to its tip counts as the tip's step). */
+export type MethodStep = { text: string; group: string | null; tip: boolean; idx: number }
 
 /** The method as shown: a bare tip label is joined to its tip, and tips are marked so they are not counted as steps. */
 export function methodSteps(steps: readonly string[], groups?: readonly (string | null)[] | null, kinds?: readonly StepKind[] | null): MethodStep[] {
@@ -40,7 +41,7 @@ export function methodSteps(steps: readonly string[], groups?: readonly (string 
       label += `${step.trim()} `
       return
     }
-    out.push({ text: label + step, group: groupOf(n), tip: kind !== null || label !== '' })
+    out.push({ text: label + step, group: groupOf(n), tip: kind !== null || label !== '', idx: n })
     label = ''
   })
   return out

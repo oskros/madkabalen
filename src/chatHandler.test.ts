@@ -84,7 +84,7 @@ async function events(res: Response): Promise<Row[]> {
   return text.split('\n').filter(Boolean).map((l) => JSON.parse(l))
 }
 
-const contextTables = ['plans', 'plan_slots', 'shopping_lists', 'recipes', 'households', 'chat_messages']
+const contextTables = ['plans', 'plan_slots', 'shopping_lists', 'recipe_detail', 'households', 'chat_messages']
 
 describe('chat request admission', () => {
   it('answers 409 while a request from the same person is running, before reading any context', async () => {
@@ -225,7 +225,7 @@ describe('calories', () => {
   const ask = async (prefs: Row[]) => {
     const { deps, prompts, log } = setup({
       tables: { recipes: [recipeRow], person_prefs: prefs, recipe_kcal: [{ recipe_id: 'lasagne', kcal: 640 }] },
-      rpcs: { recipe_cards: [{ id: 'lasagne', needs_side: true, pairing: null, meal_type: 'main' }] },
+      rpcs: { recipe_cards: [{ id: 'lasagne', needs_side: true, pairing: null, meal_type: 'main' }], recipe_detail: recipeRow },
     })
     await events(await handle(post({ text: 'Hvor mange kalorier er der i den?', context: { tab: 'opskrifter', recipeId: 'lasagne' } }), {}, json, deps))
     return { prompt: prompts[0], log }

@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Rettet
+- Fejl i opskrifter er rettet; tryk på ikonet for at se kildens tekst.
+
 ## 0.24.0 - 2026-12-17
 
 ### Højdepunkter

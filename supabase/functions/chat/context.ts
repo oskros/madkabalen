@@ -316,10 +316,13 @@ export type ListOp = 'add' | 'remove' | 'check' | 'uncheck'
 export type ListChange = { kind: 'list'; op: ListOp; list_id: string; list: string; ids: string[]; names: string[] }
 export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: number | null; active?: number; host: string | null; part?: 'main' | 'side' }
 
+/** A value we corrected where the source is wrong; `source` is what the source says, `idx` the line or step. */
+export type RecipeCorrection = { target: 'line' | 'step' | 'servings'; idx: number | null; source: string | null }
+
 export type RecipeDetailRow = {
   id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null
   ingredients: { item: string; group?: string }[] | null; instructions: string[] | null; step_groups?: (string | null)[] | null; step_kinds?: StepKind[] | null
-  source_url?: string | null
+  source_url?: string | null; corrections?: RecipeCorrection[] | null
 }
 
 export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
