@@ -1166,7 +1166,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 360.0,
+    "grams": 400.0,
     "i": 3,
     "ing": "peberfrugt",
     "low_energy": true,
@@ -2355,7 +2355,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 75.6,
+    "grams": 69.3,
     "i": 2,
     "ing": "løg",
     "low_energy": true,
@@ -2409,7 +2409,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 151.2,
+    "grams": 126.0,
     "i": 3,
     "ing": "citron",
     "low_energy": true,
@@ -2437,7 +2437,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 504.0,
+    "grams": 378.0,
     "i": 3,
     "ing": "tomat",
     "low_energy": true,
@@ -2491,7 +2491,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 261.0,
+    "grams": 290.0,
     "i": 10,
     "ing": "peberfrugt",
     "low_energy": true,
@@ -2518,7 +2518,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 435.0,
+    "grams": 362.5,
     "i": 3,
     "ing": "pastinak",
     "low_energy": true,
@@ -2545,7 +2545,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 290.0,
+    "grams": 217.5,
     "i": 12,
     "ing": "tomat",
     "low_energy": true,
@@ -2573,7 +2573,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 1044.0,
+    "grams": 1160.0,
     "i": 1,
     "ing": "peberfrugt",
     "low_energy": true,
@@ -3104,7 +3104,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 100.0,
+    "grams": 70.0,
     "i": 1,
     "ing": "hvidløg",
     "low_energy": true,
@@ -3187,7 +3187,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 120.0,
+    "grams": 100.0,
     "i": 4,
     "ing": "citronskal",
     "low_energy": false,
@@ -3214,7 +3214,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 120.0,
+    "grams": 100.0,
     "i": 3,
     "ing": "citronskal",
     "low_energy": false,
@@ -3565,7 +3565,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 144.0,
+    "grams": 240.0,
     "i": 8,
     "ing": "bacon",
     "low_energy": false,
@@ -4268,7 +4268,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 225.0,
+    "grams": 187.5,
     "i": 1,
     "ing": "æble",
     "low_energy": true,
@@ -5034,6 +5034,83 @@
   }
  ],
  "facts": {
+  "defaults": [
+   {
+    "grams": 10,
+    "ingredient": "flormelis",
+    "per_serving": false
+   },
+   {
+    "grams": 10.0,
+    "ingredient": "citronsaft",
+    "per_serving": false
+   },
+   {
+    "grams": 10.0,
+    "ingredient": "honning",
+    "per_serving": false
+   },
+   {
+    "grams": 15.0,
+    "ingredient": "smør",
+    "per_serving": true
+   },
+   {
+    "grams": 18.0,
+    "ingredient": "creme fraiche",
+    "per_serving": true
+   },
+   {
+    "grams": 20,
+    "ingredient": "fløde",
+    "per_serving": true
+   },
+   {
+    "grams": 20,
+    "ingredient": "mandel",
+    "per_serving": false
+   },
+   {
+    "grams": 25,
+    "ingredient": "piskefløde",
+    "per_serving": true
+   },
+   {
+    "grams": 5.0,
+    "ingredient": "sukker",
+    "per_serving": false
+   },
+   {
+    "grams": 50.0,
+    "ingredient": "hvidvin",
+    "per_serving": false
+   },
+   {
+    "grams": 50.0,
+    "ingredient": "mælk",
+    "per_serving": false
+   },
+   {
+    "grams": 6.0,
+    "ingredient": "parmesan",
+    "per_serving": true
+   },
+   {
+    "grams": 60,
+    "ingredient": "æg",
+    "per_serving": false
+   },
+   {
+    "grams": 8.0,
+    "ingredient": "hvedemel",
+    "per_serving": false
+   },
+   {
+    "grams": 9.0,
+    "ingredient": "majsstivelse",
+    "per_serving": false
+   }
+  ],
   "ingredients": [
    {
     "category": "cheese",
@@ -6466,7 +6543,10 @@
     "name": "citronsaft",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "dl": 100.0,
+     "stk": 40.0
+    }
    },
    {
     "buy_as": "citron",
@@ -6515,8 +6595,9 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "skive": 12,
-     "stk": 12
+     "pakke": 150,
+     "skive": 20,
+     "stk": 20
     }
    },
    {
@@ -6526,7 +6607,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 250
+     "stk": 200
     }
    },
    {
@@ -6545,7 +6626,10 @@
     "name": "brød",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "skive": 35.0,
+     "stk": 500.0
+    }
    },
    {
     "buy_as": null,
@@ -6553,7 +6637,10 @@
     "name": "citron",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "dl": 100.0,
+     "stk": 100
+    }
    },
    {
     "buy_as": null,
@@ -6638,7 +6725,10 @@
     "name": "flute",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "skive": 20,
+     "stk": 300.0
+    }
    },
    {
     "buy_as": null,
@@ -6671,7 +6761,10 @@
     "name": "groft brød",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "skive": 40.0,
+     "stk": 500.0
+    }
    },
    {
     "buy_as": null,
@@ -6680,7 +6773,8 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "håndfuld": 25
+     "håndfuld": 25,
+     "stk": 10.0
     }
    },
    {
@@ -6710,7 +6804,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 1200
+     "stk": 2000
     }
    },
    {
@@ -6720,10 +6814,10 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "antal": 5,
+     "antal": 3.5,
      "dl": 100,
-     "fed": 5,
-     "stk": 50
+     "fed": 3.5,
+     "stk": 35
     }
    },
    {
@@ -6732,7 +6826,10 @@
     "name": "hvidvin",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "dl": 100.0,
+     "flaske": 750.0
+    }
    },
    {
     "buy_as": null,
@@ -6741,7 +6838,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 100
+     "stk": 70
     }
    },
    {
@@ -6750,7 +6847,10 @@
     "name": "kokosmælk",
     "tin_amount": 4,
     "tin_unit": "dl",
-    "unit_g": null
+    "unit_g": {
+     "dl": 100.0,
+     "dåse": 400.0
+    }
    },
    {
     "buy_as": null,
@@ -6759,7 +6859,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 160
+     "stk": 170
     }
    },
    {
@@ -6776,7 +6876,9 @@
     "name": "lammekølle",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "stk": 1900
+    }
    },
    {
     "buy_as": null,
@@ -6784,7 +6886,9 @@
     "name": "lime",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "stk": 70.0
+    }
    },
    {
     "buy_as": null,
@@ -6794,7 +6898,7 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 65,
-     "stk": 120
+     "stk": 110
     }
    },
    {
@@ -6815,7 +6919,7 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 60,
-     "stk": 1.2
+     "stk": 1
     }
    },
    {
@@ -6825,6 +6929,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
+     "pakke": 125.0,
      "stk": 125
     }
    },
@@ -6901,7 +7006,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 150
+     "stk": 125
     }
    },
    {
@@ -6919,7 +7024,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 180
+     "stk": 200
     }
    },
    {
@@ -6928,7 +7033,9 @@
     "name": "pølse",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "stk": 65.0
+    }
    },
    {
     "buy_as": null,
@@ -6947,7 +7054,8 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "håndfuld": 15
+     "håndfuld": 15,
+     "pakke": 65.0
     }
    },
    {
@@ -6956,7 +7064,9 @@
     "name": "rugbrød",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "skive": 60.0
+    }
    },
    {
     "buy_as": null,
@@ -6965,7 +7075,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 150
+     "stk": 160
     }
    },
    {
@@ -6975,7 +7085,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 1200
+     "stk": 1500
     }
    },
    {
@@ -6984,7 +7094,10 @@
     "name": "rødvin",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "dl": 100.0,
+     "flaske": 750.0
+    }
    },
    {
     "buy_as": null,
@@ -7087,7 +7200,8 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 100
+     "bakke": 400.0,
+     "stk": 75
     }
    },
    {
@@ -7107,7 +7221,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 150
+     "stk": 125
     }
    }
   ],
@@ -7115,787 +7229,581 @@
    {
     "grams": 1,
     "ingredient": "dild",
-    "per_serving": false,
     "unit": "stilk"
    },
    {
     "grams": 1,
     "ingredient": "dild",
-    "per_serving": false,
     "unit": "stk"
    },
    {
-    "grams": 1.2,
+    "grams": 1,
     "ingredient": "mandel",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 1.5,
     "ingredient": "frisk rosmarin",
-    "per_serving": false,
     "unit": "stilk"
    },
    {
     "grams": 1.5,
     "ingredient": "frisk rosmarin",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 10,
     "ingredient": "chili",
-    "per_serving": false,
     "unit": "stk"
-   },
-   {
-    "grams": 10,
-    "ingredient": "flormelis",
-    "per_serving": false,
-    "unit": "none"
    },
    {
     "grams": 10,
     "ingredient": "frisk rosmarin",
-    "per_serving": false,
     "unit": "håndfuld"
    },
    {
     "grams": 10.0,
-    "ingredient": "citronsaft",
-    "per_serving": false,
-    "unit": "none"
-   },
-   {
-    "grams": 10.0,
     "ingredient": "grønkål",
-    "per_serving": false,
     "unit": "stk"
    },
    {
-    "grams": 10.0,
-    "ingredient": "honning",
-    "per_serving": false,
-    "unit": "none"
+    "grams": 100,
+    "ingredient": "citron",
+    "unit": "stk"
    },
    {
     "grams": 100,
     "ingredient": "creme fraiche",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100,
     "ingredient": "eddike",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100,
     "ingredient": "fløde",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100,
     "ingredient": "hvidløg",
-    "per_serving": false,
     "unit": "dl"
-   },
-   {
-    "grams": 100,
-    "ingredient": "kartoffel",
-    "per_serving": false,
-    "unit": "stk"
    },
    {
     "grams": 100,
     "ingredient": "smør",
-    "per_serving": false,
     "unit": "dl"
-   },
-   {
-    "grams": 100,
-    "ingredient": "tomat",
-    "per_serving": false,
-    "unit": "stk"
    },
    {
     "grams": 100.0,
     "ingredient": "citron",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100.0,
     "ingredient": "citronsaft",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100.0,
     "ingredient": "grøntsagsbouillon",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100.0,
     "ingredient": "hvidvin",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100.0,
     "ingredient": "kokosmælk",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 100.0,
     "ingredient": "rødvin",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 103,
     "ingredient": "mælk",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 103,
     "ingredient": "yoghurt",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 11,
     "ingredient": "frisk rosmarin",
-    "per_serving": false,
     "unit": "dl"
+   },
+   {
+    "grams": 110,
+    "ingredient": "løg",
+    "unit": "stk"
    },
    {
     "grams": 110.0,
     "ingredient": "kyllingeoverlår",
-    "per_serving": false,
-    "unit": "stk"
-   },
-   {
-    "grams": 12,
-    "ingredient": "bacon",
-    "per_serving": false,
-    "unit": "skive"
-   },
-   {
-    "grams": 12,
-    "ingredient": "bacon",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 120,
     "ingredient": "burgerbøf",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 120,
     "ingredient": "fiskesauce",
-    "per_serving": false,
     "unit": "dl"
-   },
-   {
-    "grams": 120,
-    "ingredient": "løg",
-    "per_serving": false,
-    "unit": "stk"
-   },
-   {
-    "grams": 120.0,
-    "ingredient": "citron",
-    "per_serving": false,
-    "unit": "stk"
-   },
-   {
-    "grams": 1200,
-    "ingredient": "hvidkål",
-    "per_serving": false,
-    "unit": "stk"
-   },
-   {
-    "grams": 1200,
-    "ingredient": "rødkål",
-    "per_serving": false,
-    "unit": "stk"
    },
    {
     "grams": 1200.0,
     "ingredient": "ananas",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 125,
     "ingredient": "balsamico",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 125,
     "ingredient": "mozzarella",
-    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 125,
+    "ingredient": "pastinak",
+    "unit": "stk"
+   },
+   {
+    "grams": 125,
+    "ingredient": "æble",
     "unit": "stk"
    },
    {
     "grams": 125.0,
     "ingredient": "mozzarella",
-    "per_serving": false,
     "unit": "pakke"
    },
    {
     "grams": 140,
     "ingredient": "honning",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 1400.0,
     "ingredient": "kylling",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 15,
     "ingredient": "dild",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 15,
     "ingredient": "dild",
-    "per_serving": false,
     "unit": "håndfuld"
    },
    {
     "grams": 15,
     "ingredient": "rucola",
-    "per_serving": false,
     "unit": "håndfuld"
    },
    {
     "grams": 15.0,
     "ingredient": "rød chili",
-    "per_serving": false,
     "unit": "stk"
-   },
-   {
-    "grams": 15.0,
-    "ingredient": "smør",
-    "per_serving": true,
-    "unit": "none"
    },
    {
     "grams": 150,
     "ingredient": "bacon",
-    "per_serving": false,
     "unit": "pakke"
-   },
-   {
-    "grams": 150,
-    "ingredient": "pastinak",
-    "per_serving": false,
-    "unit": "stk"
-   },
-   {
-    "grams": 150,
-    "ingredient": "rødbede",
-    "per_serving": false,
-    "unit": "stk"
-   },
-   {
-    "grams": 150,
-    "ingredient": "æble",
-    "per_serving": false,
-    "unit": "stk"
    },
    {
     "grams": 1500,
     "ingredient": "høns",
-    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 1500,
+    "ingredient": "rødkål",
     "unit": "stk"
    },
    {
     "grams": 160,
-    "ingredient": "kyllingebryst",
-    "per_serving": false,
+    "ingredient": "rødbede",
     "unit": "stk"
    },
    {
-    "grams": 18.0,
-    "ingredient": "creme fraiche",
-    "per_serving": true,
-    "unit": "none"
-   },
-   {
-    "grams": 180,
-    "ingredient": "peberfrugt",
-    "per_serving": false,
+    "grams": 170,
+    "ingredient": "kyllingebryst",
     "unit": "stk"
    },
    {
     "grams": 1900,
     "ingredient": "lammekølle",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 2,
     "ingredient": "husblas",
-    "per_serving": false,
     "unit": "ark"
    },
    {
     "grams": 2,
     "ingredient": "husblas",
-    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 20,
+    "ingredient": "bacon",
+    "unit": "skive"
+   },
+   {
+    "grams": 20,
+    "ingredient": "bacon",
     "unit": "stk"
    },
    {
     "grams": 20,
     "ingredient": "flute",
-    "per_serving": false,
     "unit": "skive"
    },
    {
-    "grams": 20,
-    "ingredient": "fløde",
-    "per_serving": true,
-    "unit": "none"
-   },
-   {
-    "grams": 20,
-    "ingredient": "mandel",
-    "per_serving": false,
-    "unit": "none"
+    "grams": 200,
+    "ingredient": "bagekartoffel",
+    "unit": "stk"
    },
    {
     "grams": 200,
     "ingredient": "feta",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 200,
     "ingredient": "lagkagebund",
-    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 200,
+    "ingredient": "peberfrugt",
     "unit": "stk"
    },
    {
     "grams": 200,
     "ingredient": "salatløg",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 200.0,
     "ingredient": "bøf",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 200.0,
     "ingredient": "hovedsalat",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 200.0,
     "ingredient": "oksekød",
-    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 2000,
+    "ingredient": "hvidkål",
     "unit": "stk"
    },
    {
     "grams": 215.0,
     "ingredient": "kyllingelår",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 25,
     "ingredient": "dild",
-    "per_serving": false,
     "unit": "potte"
    },
    {
     "grams": 25,
     "ingredient": "frisk rosmarin",
-    "per_serving": false,
     "unit": "bundt"
    },
    {
     "grams": 25,
     "ingredient": "frisk rosmarin",
-    "per_serving": false,
     "unit": "potte"
    },
    {
     "grams": 25,
     "ingredient": "grønkål",
-    "per_serving": false,
     "unit": "håndfuld"
-   },
-   {
-    "grams": 25,
-    "ingredient": "piskefløde",
-    "per_serving": true,
-    "unit": "none"
-   },
-   {
-    "grams": 250,
-    "ingredient": "bagekartoffel",
-    "per_serving": false,
-    "unit": "stk"
    },
    {
     "grams": 275,
     "ingredient": "butterdej",
-    "per_serving": false,
     "unit": "pakke"
    },
    {
     "grams": 275,
     "ingredient": "butterdej",
-    "per_serving": false,
     "unit": "stk"
+   },
+   {
+    "grams": 3.5,
+    "ingredient": "hvidløg",
+    "unit": "antal"
+   },
+   {
+    "grams": 3.5,
+    "ingredient": "hvidløg",
+    "unit": "fed"
    },
    {
     "grams": 30,
     "ingredient": "feta",
-    "per_serving": false,
     "unit": "håndfuld"
    },
    {
     "grams": 30,
     "ingredient": "små tomater",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 300,
     "ingredient": "squash",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 300.0,
     "ingredient": "flute",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 300.0,
     "ingredient": "frillicesalat",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 300.0,
     "ingredient": "romainesalat",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 340.0,
     "ingredient": "ananas",
-    "per_serving": false,
     "unit": "dåse"
+   },
+   {
+    "grams": 35,
+    "ingredient": "hvidløg",
+    "unit": "stk"
    },
    {
     "grams": 35.0,
     "ingredient": "brød",
-    "per_serving": false,
     "unit": "skive"
    },
    {
     "grams": 4,
     "ingredient": "rugbrødchips",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 4.5,
     "ingredient": "kalamataoliven",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 40,
     "ingredient": "frølår",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 40,
     "ingredient": "parmesan",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 40,
     "ingredient": "små kartoffel",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 40.0,
     "ingredient": "citronsaft",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 40.0,
     "ingredient": "groft brød",
-    "per_serving": false,
     "unit": "skive"
    },
    {
     "grams": 400.0,
     "ingredient": "kokosmælk",
-    "per_serving": false,
     "unit": "dåse"
    },
    {
     "grams": 400.0,
     "ingredient": "tomat",
-    "per_serving": false,
     "unit": "bakke"
    },
    {
     "grams": 46,
     "ingredient": "butterdej",
-    "per_serving": false,
     "unit": "ark"
-   },
-   {
-    "grams": 5,
-    "ingredient": "hvidløg",
-    "per_serving": false,
-    "unit": "antal"
-   },
-   {
-    "grams": 5,
-    "ingredient": "hvidløg",
-    "per_serving": false,
-    "unit": "fed"
-   },
-   {
-    "grams": 5.0,
-    "ingredient": "sukker",
-    "per_serving": false,
-    "unit": "none"
    },
    {
     "grams": 50,
     "ingredient": "ananas",
-    "per_serving": false,
     "unit": "skive"
    },
    {
     "grams": 50,
     "ingredient": "dild",
-    "per_serving": false,
     "unit": "bundt"
    },
    {
     "grams": 50,
     "ingredient": "feta",
-    "per_serving": false,
     "unit": "dl"
-   },
-   {
-    "grams": 50,
-    "ingredient": "hvidløg",
-    "per_serving": false,
-    "unit": "stk"
    },
    {
     "grams": 50.0,
     "ingredient": "figen",
-    "per_serving": false,
     "unit": "stk"
-   },
-   {
-    "grams": 50.0,
-    "ingredient": "hvidvin",
-    "per_serving": false,
-    "unit": "none"
-   },
-   {
-    "grams": 50.0,
-    "ingredient": "mælk",
-    "per_serving": false,
-    "unit": "none"
-   },
-   {
-    "grams": 50.0,
-    "ingredient": "æg",
-    "per_serving": false,
-    "unit": "none"
    },
    {
     "grams": 500.0,
     "ingredient": "brød",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 500.0,
     "ingredient": "groft brød",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 55,
     "ingredient": "flormelis",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 55,
     "ingredient": "majsstivelse",
-    "per_serving": false,
     "unit": "dl"
-   },
-   {
-    "grams": 6.0,
-    "ingredient": "parmesan",
-    "per_serving": true,
-    "unit": "none"
    },
    {
     "grams": 60,
     "ingredient": "hvedemel",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 60,
     "ingredient": "mandel",
-    "per_serving": false,
     "unit": "dl"
+   },
+   {
+    "grams": 60,
+    "ingredient": "æg",
+    "unit": "stk"
    },
    {
     "grams": 60.0,
     "ingredient": "rugbrød",
-    "per_serving": false,
     "unit": "skive"
-   },
-   {
-    "grams": 60.0,
-    "ingredient": "æg",
-    "per_serving": false,
-    "unit": "stk"
    },
    {
     "grams": 65,
     "ingredient": "løg",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 65.0,
     "ingredient": "pølse",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 65.0,
     "ingredient": "rucola",
-    "per_serving": false,
     "unit": "pakke"
+   },
+   {
+    "grams": 70,
+    "ingredient": "kartoffel",
+    "unit": "stk"
    },
    {
     "grams": 70.0,
     "ingredient": "lime",
-    "per_serving": false,
+    "unit": "stk"
+   },
+   {
+    "grams": 75,
+    "ingredient": "tomat",
     "unit": "stk"
    },
    {
     "grams": 750.0,
     "ingredient": "hvidvin",
-    "per_serving": false,
     "unit": "flaske"
    },
    {
     "grams": 750.0,
     "ingredient": "rødvin",
-    "per_serving": false,
     "unit": "flaske"
-   },
-   {
-    "grams": 8.0,
-    "ingredient": "hvedemel",
-    "per_serving": false,
-    "unit": "none"
    },
    {
     "grams": 80,
     "ingredient": "flasketomat",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 800,
     "ingredient": "savojkål",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 85,
     "ingredient": "sukker",
-    "per_serving": false,
     "unit": "dl"
-   },
-   {
-    "grams": 9.0,
-    "ingredient": "majsstivelse",
-    "per_serving": false,
-    "unit": "none"
    },
    {
     "grams": 90.0,
     "ingredient": "kyllingevinge",
-    "per_serving": false,
     "unit": "stk"
    },
    {
     "grams": 91,
     "ingredient": "neutral olie",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 91,
     "ingredient": "olie",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 91,
     "ingredient": "olivenolie",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 91,
     "ingredient": "rapsolie",
-    "per_serving": false,
     "unit": "dl"
    },
    {
     "grams": 91,
     "ingredient": "smagsneutral olie",
-    "per_serving": false,
     "unit": "dl"
    }
   ],
