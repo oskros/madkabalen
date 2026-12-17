@@ -4807,6 +4807,89 @@
     7
    ],
    "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 9,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "smør til stegning",
+    "rule": "fat_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_piece_yield",
+   "line": {
+    "i": 9,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "smør til stegning"
+   },
+   "recipe": "squashblinis-med-ricotta-og-parmaskinke",
+   "rules": [
+    6
+   ],
+   "servings": "18",
+   "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 6,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "smør til stegning",
+    "rule": "fat_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_piece_yield",
+   "line": {
+    "i": 6,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "smør til stegning"
+   },
+   "recipe": "bananpandekager-med-nutellafyld-og-bl-b-r",
+   "rules": [
+    6
+   ],
+   "servings": "12",
+   "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 48.0,
+    "i": 8,
+    "ing": "rugbrødchips",
+    "low_energy": false,
+    "raw": "12 stk. rugbrødschips",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "rye_chips",
+   "line": {
+    "i": 8,
+    "ing": "rugbrødchips",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "12 stk. rugbrødschips"
+   },
+   "recipe": "rugbr-dschips-med-r-get-laks-og-avocadocreme",
+   "rules": [
+    5
+   ],
+   "servings": "4"
   }
  ],
  "facts": {
@@ -4930,6 +5013,10 @@
    {
     "category": "grain",
     "name": "rugbrød"
+   },
+   {
+    "category": "grain",
+    "name": "rugbrødchips"
    },
    {
     "category": "grain",
@@ -5358,6 +5445,15 @@
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": 85.0
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "rugbrødchips",
+    "kcal_100g": 450,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
    },
    {
     "edible_pct": 100.0,
@@ -7306,6 +7402,12 @@
     "ingredient": "brød",
     "per_serving": false,
     "unit": "skive"
+   },
+   {
+    "grams": 4,
+    "ingredient": "rugbrødchips",
+    "per_serving": false,
+    "unit": "stk"
    },
    {
     "grams": 4.5,
