@@ -74,8 +74,6 @@
 .hidden-name { min-width: 0; flex: 1; }
 .dinner-time { width: auto; min-width: 6rem; min-height: 44px; flex: none; }
 .group-search { overflow: visible; }
-.diet { display: grid; gap: 10px; justify-items: start; }
-.diet > .isearch { justify-self: stretch; }
 
 .settings-index { margin-top: 20px; }
 a.row-link { text-decoration: none; }
@@ -106,3 +104,35 @@ a.row-link { text-decoration: none; }
 .zone-moves { gap: 8px; }
 .zone-up svg { rotate: 180deg; }
 @media (prefers-reduced-motion: reduce) { .zone-order.dragging .zone-row { transition: none; } }
+.diet-fold { cursor: pointer; flex-wrap: nowrap; }
+.diet-fold > span:first-child { flex: none; }
+.diet-fold .row-end { min-width: 0; }
+.diet-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.diet-panel { display: grid; gap: 10px; padding: 0 14px 14px; }
+.diet.group-pad { display: grid; gap: 16px; }
+.group-pad > .diet-panel { padding: 0; }
+.diet-panel + .diet-fold { border-top: 1px solid var(--line); }
+.diet-options { display: grid; border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; }
+.diet-option, .diet-check { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; cursor: pointer; }
+.diet-option + .diet-option { border-top: 1px solid var(--line); }
+.diet-option > span, .diet-check > span { display: grid; min-width: 0; }
+.diet-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.diet-box {
+  flex: none; display: grid; place-items: center; width: 22px; height: 22px;
+  border: 1.5px solid var(--check-edge); border-radius: var(--radius-xs); background: var(--control-bg);
+}
+.diet-box svg { width: 15px; height: 15px; stroke-width: 2.6; }
+.diet-check.on { background: var(--exclude-bg); color: var(--exclude-ink); }
+.diet-check.on .diet-box { border-color: var(--exclude-ink); background: none; }
+.diet-check.covered .diet-box { border-color: transparent; background: var(--track); color: var(--muted); }
+.diet-check.covered .diet-box svg { width: 13px; height: 13px; stroke-width: 2.2; }
+.diet-option .diet-box { border-radius: 50%; }
+.diet-option.on .diet-box { border-color: var(--selected-edge); background: var(--selected); color: var(--on-selected); }
+.diet-option { position: relative; }
+.diet-option:has(.diet-input:focus-visible), .diet-check:has(.diet-input:focus-visible) { outline: 2px solid var(--focus); outline-offset: -2px; }
+.diet-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.diet-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+@media (min-width: 600px) { .diet-checks { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); } }
+.diet-check { position: relative; padding-inline: 8px; border-radius: var(--radius-s); }
+.diet-check.covered { cursor: default; color: var(--muted); }
+.diet-chips { display: flex; flex-wrap: wrap; gap: 6px; }

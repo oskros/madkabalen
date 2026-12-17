@@ -66,7 +66,6 @@
 
 .field { margin-top: 20px; }
 .field-label { font-weight: 600; margin-bottom: 8px; display: block; }
-.segmented { display: flex; flex-wrap: wrap; gap: 8px; }
 .stepper { display: flex; align-items: center; gap: 16px; }
 .stepper.invalid output { color: var(--danger); }
 .stepper output { font-size: var(--fs-title); font-weight: var(--fw-title); min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }

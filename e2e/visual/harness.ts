@@ -244,6 +244,7 @@ export const SCREENS: Screen[] = [
   {
     name: 'ingredient-drop-page', hash: '#indstillinger/madplan', tweak: withIngredients,
     act: async ({ page }) => {
+      await page.getByRole('button', { name: /^Spiser ikke/ }).click()
       await page.getByRole('group', { name: 'Spiser ikke' }).getByRole('button', { name: 'Ingrediens', exact: true }).click()
       const input = page.locator('.isearch .add-input').first()
       await input.fill('po')

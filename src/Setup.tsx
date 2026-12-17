@@ -79,8 +79,8 @@ export function Setup({ household, role, onChange, onDone, onCreate, onExit }: S
 
         {step === 'paamindelser' ? <PushAsk onDone={onDone} back={back} /> : <div className={`setup-body${back ? ' from-back' : ''}`} key={step}>
           {step === 'navn' && <NameStep household={household} onCreate={onCreate} onChange={onChange} onNext={next} onBusy={setNaming} />}
-          {household && step === 'kost' && <DietSettings household={household} onChange={onChange} />}
-          {household && step === 'allergier' && <Allergies household={household} onChange={onChange} />}
+          {household && step === 'kost' && <DietSettings household={household} onChange={onChange} unfolded />}
+          {household && step === 'allergier' && <Allergies household={household} onChange={onChange} unfolded />}
           {household && step === 'middagstid' && <DinnerTime household={household} onChange={onChange} head={false} maxTime={false} />}
           {household && step === 'butik' && <ChainStep household={household} onChange={onChange} />}
           {household && step === 'oversigt' && <Summary household={household} />}
