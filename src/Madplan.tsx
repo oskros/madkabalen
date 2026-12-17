@@ -1133,6 +1133,11 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
                     <DishMeta recipe={s.side} prep={prepOf(s.side)} />
                   </>
                 )}
+                {!s.side && editable && (
+                  <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+                    {addingSide ? <Loader /> : <Plus />}Tilbehør
+                  </button>
+                )}
               </div>
             ) : editable && (
               <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
