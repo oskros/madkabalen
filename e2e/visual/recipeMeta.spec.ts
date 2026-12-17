@@ -50,7 +50,7 @@ function withMeta(w: World) {
     { plan_id: 'p-uge51', date: '2026-12-16', main_id: 'roedbedetaerte', side_id: 'groen-salat', staple_id: null, locked: false },
   ]
   w.tables.recipe_kcal = [
-    { recipe_id: 'skagen-torsk', kcal: 690 }, { recipe_id: 'kanelsnegle', kcal: 240 }, { recipe_id: 'roedbedetaerte', kcal: 520 }, { recipe_id: 'groen-salat', kcal: 120 },
+    { recipe_id: 'skagen-torsk', kcal: 690 }, { recipe_id: 'kanelsnegle', kcal: 240, kcal_100g: 330, yield_unit: 'stk', servings_real: true }, { recipe_id: 'roedbedetaerte', kcal: 520 }, { recipe_id: 'groen-salat', kcal: 120 },
   ]
   w.tables.staple_kcal = []
 }
@@ -80,7 +80,7 @@ async function close(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0)
 }
 
-test('on a plan dinner the sheet head says uden tilbehør when the side is missing, baking stays per person, and season has its own icon', async ({ page, isMobile }, info) => {
+test('on a plan dinner the sheet head says uden tilbehør when the side is missing, baking counted in pieces shows per piece, and season has its own icon', async ({ page, isMobile }, info) => {
   const tag = `${isMobile ? '412' : '1280'}-${info.project.use.colorScheme}`
   await page.setViewportSize(isMobile ? { width: 412, height: 915 } : { width: 1280, height: 800 })
   const { unknown, errors, settled } = await boot(page, { tweak: withMeta, hash: '#madplan/p-uge51' }, !isMobile)
@@ -101,7 +101,7 @@ test('on a plan dinner the sheet head says uden tilbehør when the side is missi
   await close(page)
 
   await open(page, '2026-12-15', BAKING)
-  await expect(dialog(page).locator('.kcal-note')).toHaveText('ca. 250 kcal pr. person')
+  await expect(dialog(page).locator('.kcal-note')).toHaveText('ca. 240 kcal pr. stk.')
   await settled()
   await shot(page, `baking-${tag}`)
   await close(page)

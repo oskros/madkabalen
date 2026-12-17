@@ -220,7 +220,7 @@ export function RecipeSheet(props: {
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {servings && <span><Plate />Til {servings} personer</span>}
-              {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} />}
+              {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} row={kcal.rows.get(recipe.id)} />}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}

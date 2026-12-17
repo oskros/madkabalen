@@ -40,9 +40,24 @@ describe('calorie estimate', () => {
     expect(kcalText(null, true)).toBeNull()
   })
 
-  it('words every meal type per person, baking and dessert included', () => {
-    expect(kcalText(240, false, 'baking')).toBe('ca. 250 kcal pr. person')
-    expect(kcalText(240, false, 'dessert')).toBe('ca. 250 kcal pr. person')
+  it('words every meal type but baking per person', () => {
+    const row = { kcal: 240, kcal_100g: 310, yield_unit: 'stk', servings_real: true }
+    expect(kcalText(240, false, 'dessert', row)).toBe('ca. 250 kcal pr. person')
     expect(kcalParts(690, true, 'main')).toEqual({ amount: 'ca. 700 kcal', per: 'pr. person', side: ', uden tilbehør' })
+  })
+
+  it('words baking per piece when its yield counts pieces and the estimate divides by it, else per 100 g', () => {
+    const cookies = { kcal: 83, kcal_100g: 480, yield_unit: 'stk', servings_real: true }
+    expect(kcalText(83, false, 'baking', cookies)).toBe('ca. 80 kcal pr. stk.')
+    expect(kcalText(null, false, 'baking', { ...cookies, kcal: null })).toBe('ca. 480 kcal pr. 100 g')
+    expect(kcalText(83, false, 'baking', { ...cookies, servings_real: false })).toBe('ca. 480 kcal pr. 100 g')
+    expect(kcalText(83, false, 'baking', { ...cookies, yield_unit: null })).toBe('ca. 480 kcal pr. 100 g')
+    expect(kcalText(900, true, 'baking', { ...cookies, yield_unit: 'whole' })).toBe('ca. 480 kcal pr. 100 g')
+    expect(kcalText(900, false, 'baking', { ...cookies, yield_unit: 'personer', kcal_100g: null })).toBeNull()
+    expect(kcalText(4, false, 'baking', { ...cookies, kcal: 4 })).toBe('ca. 10 kcal pr. stk.')
+  })
+
+  it('keeps per person for baking when only the number is known', () => {
+    expect(kcalText(240, false, 'baking')).toBe('ca. 250 kcal pr. person')
   })
 })

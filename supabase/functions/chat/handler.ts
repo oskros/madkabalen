@@ -1,6 +1,6 @@
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
 import { NEIGHBOUR_DAYS } from '../_shared/planning.ts'
-import { kcalText, withoutSide } from '../_shared/kcal.ts'
+import { kcalText, withoutSide, type KcalRow } from '../_shared/kcal.ts'
 import { CHAT_HISTORY_MAX, currentConversation, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
 import { converse, NEIGHBOURS_MAX, persist, SLOTS_MAX, type Converse, type Neighbour, type DinnerRow } from './agent.ts'
 import type { Db } from './apptools.ts'
@@ -79,12 +79,12 @@ export async function handle(req: Request, cors: Cors, json: Reply, deps: Deps) 
 /** The stored estimate of a recipe shown alone, as the recipe sheet words it. */
 async function kcalOf(db: Client, id: string): Promise<string | null> {
   const [{ data: rows }, { data: cards }] = await Promise.all([
-    db.from('recipe_kcal').select('recipe_id, kcal').eq('recipe_id', id).limit(1),
+    db.from('recipe_kcal').select('recipe_id, kcal, kcal_100g, yield_unit, servings_real').eq('recipe_id', id).limit(1),
     db.rpc('recipe_cards', { p_ids: [id] }),
   ])
-  const kcal = (rows as { kcal: number | null }[] | null)?.[0]?.kcal ?? null
+  const row = (rows as KcalRow[] | null)?.[0] ?? null
   const card = Array.isArray(cards) ? cards.find((c) => c.id === id) : null
-  return card ? kcalText(kcal, withoutSide(card), card.meal_type) : null
+  return card ? kcalText(row?.kcal ?? null, withoutSide(card), card.meal_type, row) : null
 }
 
 type Ask = { userDb: UserDb; adminDb: Client; userId: string; household: string; ctx: ChatContext; text: string; apiKey: string }
