@@ -85,7 +85,8 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await expect(card(page, '2026-12-15').locator('.included-sides')).toHaveText('Med agurkesalat')
   await expect(card(page, '2026-12-15').locator('.staple-line')).toHaveText('+ jasminris')
   await expect(card(page, '2026-12-16').locator('.staple-line')).toHaveText('+ groft brød')
-  await expect(card(page, '2026-12-15').locator('.add-side')).toHaveCount(0)
+  await expect(card(page, '2026-12-14').locator('.add-side')).toHaveCount(0)
+  await expect(card(page, '2026-12-15').locator('.add-side')).toBeVisible()
   await shot(page, 'plan', dark)
   await shot(page, 'card', dark, card(page, '2026-12-14'))
 
@@ -109,6 +110,24 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await dialog(page).getByRole('button', { name: 'Fjern' }).click()
   await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveCount(0)
   await expect(card(page, '2026-12-14').locator('.side')).toContainText('Agurkesalat med dild')
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('an evening with only a staple offers + Tilbehør', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, { tweak: withStaples, hash: '#madplan/p-uge51' }, false)
+  const evening = card(page, '2026-12-15')
+  await expect(evening.locator('.staple-line')).toHaveText('+ jasminris')
+  const add = evening.getByRole('button', { name: 'Tilbehør', exact: true })
+  await expect(add).toBeVisible()
+  await shot(page, 'card-staple-add', dark, evening)
+  await add.click()
+  await expect(evening.locator('.side')).toBeVisible()
+  await expect(evening.locator('.staple-line')).toHaveText('+ jasminris')
+  await expect(add).toHaveCount(0)
   await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
