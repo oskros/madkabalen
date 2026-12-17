@@ -4,6 +4,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+## 0.24.0 - 2026-12-17
+
+### Højdepunkter
+- **Kalorier pr. person:** Slå Vis kalorier til under Indstillinger for at se et skøn pr. person ved retterne.
+- **Tilbehør efter behov:** Retter får tilbehør, når de mangler noget, og + Tilbehør giver det til enhver anden ret.
+
 ### Nyt
 - Slå Vis kalorier til under Indstillinger for at se et skøn pr. person ved retterne.
 - Jeres egne opskrifter får også et kalorieskøn, når de er gennemgået.
