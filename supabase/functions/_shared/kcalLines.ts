@@ -136,6 +136,12 @@ const OIL_G_PER_DL = 92
 const OIL_SPSK_G = 13.8
 const BUTTER_SPSK_G = 15
 const DEFAULT_SERVINGS = 4
+const DEEP_FRY = py('fritur|friture|fritering|fritere|frituregryde|dybstegning', 'i')
+const FRYING_FAT = py('olie|fedt\\b|ghee')
+const DEEP_FRY_MIN_G = 500
+const DEEP_FRY_EATEN = 0.1
+const IMPLIED_G_MIN = 50
+const LOAF = py('brød|flute|baguette|ciabatta|focaccia|bolle')
 
 type Num = number | string
 export type FactRows = {
@@ -238,6 +244,7 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
     if (none) return none[1] ? [none[0] * srv, 'none_per_serving'] : [none[0], 'none_per_line']
     return [null, 'no_amount']
   }
+  if ((unit === null || unit === 'kg') && q >= IMPLIED_G_MIN) return [q, 'implied_g']
   if (unit === 'g') return [q, 'g']
   if (unit === 'kg') return [q * 1000, 'g']
   if (unit && DL.has(unit)) {
@@ -246,6 +253,7 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   }
   const u = unit || 'stk'
   const ug = f.unitG(name)
+  if (u === 'stk' && ug.get('skive') && LOAF.test(name) && (q >= 2 || !(ug.get('stk') || ug.get('antal')))) return [q * ug.get('skive')!, 'slice']
   let g = ug.get(u) || (u === 'stk' ? ug.get('antal') : undefined)
   if (g == null) return [null, `no_piece_weight:${u}`]
   if (u === 'stk') {
@@ -314,7 +322,7 @@ export function resolveLines(f: Facts, r: { servings?: string | null; lines?: Li
       Object.assign(row, { status: 'skip', rule: 'served_with' })
       continue
     }
-    const [g, rule] = lineGrams(f, q, unit, name, raw, srv)
+    let [g, rule] = lineGrams(f, q, unit, name, raw, srv)
     const spice = f.spice(name)
     if ((g === null && spice) || (g !== null && spice && g < 5)) {
       Object.assign(row, { status: 'skip', rule: 'spice' })
@@ -325,6 +333,7 @@ export function resolveLines(f: Facts, r: { servings?: string | null; lines?: Li
       row.rule = rule
       continue
     }
+    if (FRYING_FAT.test(name) && (DEEP_FRY.test(raw) || g >= DEEP_FRY_MIN_G)) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
     Object.assign(row, { status: 'grams', grams: round1(g), rule })
   }
   return out
