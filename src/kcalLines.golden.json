@@ -3831,6 +3831,413 @@
     5
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 91.0,
+    "i": 12,
+    "ing": "neutral olie",
+    "low_energy": false,
+    "raw": "1 l neutral olie til fritering",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 12,
+    "ing": "neutral olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 l neutral olie til fritering"
+   },
+   "recipe": "dampet-r-dsp-tte-i-persillevelout-med-rter-friteret-kartoffel-og-spr-d-bacon",
+   "rules": [
+    11
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 91.0,
+    "i": 7,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "1 liter smagsneutral olie (til stegning)",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 7,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 liter smagsneutral olie (til stegning)"
+   },
+   "recipe": "churros-med-softice",
+   "rules": [
+    11
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 5.5,
+    "i": 9,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "neutral olie til fritering",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 9,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "neutral olie til fritering"
+   },
+   "recipe": "japansk-friteret-hopballe-kylling-karaage-style-med-shichimi-t-garashi-pak-choy-chili-syltede-r-dl-g-ris",
+   "rules": [
+    11
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 5.5,
+    "i": 10,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "fritureolie (1 liter)",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 10,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "fritureolie (1 liter)"
+   },
+   "recipe": "tatar-med-fritter-og-gr-n-salat",
+   "rules": [
+    11
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 121.4,
+    "i": 9,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "lidt olie til stegning",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 9,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "lidt olie til stegning"
+   },
+   "recipe": "salte-bleskiver-med-torsk",
+   "rules": [
+    11
+   ],
+   "servings": "88"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 11,
+    "ing": "kalamataoliven",
+    "low_energy": false,
+    "raw": "60 kalamata oliven helst uden sten",
+    "rule": "implied_g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "implied_g",
+   "line": {
+    "i": 11,
+    "ing": "kalamataoliven",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "60 kalamata oliven helst uden sten"
+   },
+   "recipe": "gr-sk-farsbr-d-nem-og-sk-n-opskrift",
+   "rules": [
+    12
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 200.0,
+    "i": 8,
+    "ing": "kimchi",
+    "low_energy": false,
+    "raw": "200 drænet kimchi",
+    "rule": "implied_g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "implied_g",
+   "line": {
+    "i": 8,
+    "ing": "kimchi",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "200 drænet kimchi"
+   },
+   "recipe": "kimchipandekage",
+   "rules": [
+    12
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 150.0,
+    "i": 6,
+    "ing": "mandel",
+    "low_energy": false,
+    "raw": "150 mandler, blendet fint til mandelmel",
+    "rule": "implied_g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "implied_g",
+   "line": {
+    "i": 6,
+    "ing": "mandel",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "150 mandler, blendet fint til mandelmel"
+   },
+   "recipe": "mandelkage-med-to-slags-chokolade",
+   "rules": [
+    12
+   ],
+   "servings": "10"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 11,
+    "ing": "flormelis",
+    "low_energy": false,
+    "raw": "100 flormelis",
+    "rule": "implied_g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "implied_g",
+   "line": {
+    "i": 11,
+    "ing": "flormelis",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "100 flormelis"
+   },
+   "recipe": "fastelavnsboller-med-vaniljecreme-vandbakkelser-med-fyld",
+   "rules": [
+    12
+   ],
+   "servings": "12"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 200.0,
+    "i": 7,
+    "ing": "sukker",
+    "low_energy": false,
+    "raw": "200 sukker",
+    "rule": "implied_g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "implied_g",
+   "line": {
+    "i": 7,
+    "ing": "sukker",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "200 sukker"
+   },
+   "recipe": "citrus-macarons",
+   "rules": [
+    12
+   ],
+   "servings": "80"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 240.0,
+    "i": 10,
+    "ing": "rugbrød",
+    "low_energy": false,
+    "raw": "4 stk. rugbrød",
+    "rule": "slice",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "slice",
+   "line": {
+    "i": 10,
+    "ing": "rugbrød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. rugbrød"
+   },
+   "recipe": "b-rnenes-favorit-madpakke-til-4-dage",
+   "rules": [
+    13
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 0,
+    "ing": "rugbrød",
+    "low_energy": false,
+    "raw": "1 tyk skive rugbrød",
+    "rule": "slice",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "slice",
+   "line": {
+    "i": 0,
+    "ing": "rugbrød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 tyk skive rugbrød"
+   },
+   "recipe": "rabarberkompot-med-skyr-og-knas",
+   "rules": [
+    13
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 140.0,
+    "i": 0,
+    "ing": "brød",
+    "low_energy": false,
+    "raw": "4 brød, fx surdejsbrød",
+    "rule": "slice",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "slice",
+   "line": {
+    "i": 0,
+    "ing": "brød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 brød, fx surdejsbrød"
+   },
+   "recipe": "svampe-og-avocado-p-surdejsbr-d",
+   "rules": [
+    13
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 30.0,
+    "i": 1,
+    "ing": "rugbrød",
+    "low_energy": false,
+    "raw": "½ rugbrød",
+    "rule": "slice",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "slice",
+   "line": {
+    "i": 1,
+    "ing": "rugbrød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ rugbrød"
+   },
+   "recipe": "oksetatar-r-dbede-peberrod-og-urter",
+   "rules": [
+    5,
+    13
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 30.0,
+    "i": 11,
+    "ing": "rugbrød",
+    "low_energy": false,
+    "raw": "½ rugbrød",
+    "rule": "slice",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "slice",
+   "line": {
+    "i": 11,
+    "ing": "rugbrød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ rugbrød"
+   },
+   "recipe": "ggekage-med-ristet-r-dbede-og-gedeost",
+   "rules": [
+    5,
+    13
+   ],
+   "servings": "4"
   }
  ],
  "facts": {
@@ -3850,6 +4257,10 @@
    {
     "category": "chilled",
     "name": "butterdej"
+   },
+   {
+    "category": "chilled",
+    "name": "kimchi"
    },
    {
     "category": "dairy",
@@ -4009,7 +4420,19 @@
    },
    {
     "category": "nut",
+    "name": "mandel"
+   },
+   {
+    "category": "nut",
     "name": "sesamfrø"
+   },
+   {
+    "category": "oil",
+    "name": "neutral olie"
+   },
+   {
+    "category": "oil",
+    "name": "olie"
    },
    {
     "category": "oil",
@@ -4018,6 +4441,10 @@
    {
     "category": "oil",
     "name": "smagsneutral olie"
+   },
+   {
+    "category": "other",
+    "name": "flormelis"
    },
    {
     "category": "other",
@@ -4046,6 +4473,10 @@
    {
     "category": "other",
     "name": "vand"
+   },
+   {
+    "category": "preserved",
+    "name": "kalamataoliven"
    },
    {
     "category": "preserved",
@@ -4189,6 +4620,15 @@
    }
   ],
   "nutrition": [
+   {
+    "edible_pct": 100,
+    "g_per_dl": 100,
+    "ingredient": "kimchi",
+    "kcal_100g": 15,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
    {
     "edible_pct": 100,
     "g_per_dl": null,
@@ -4380,6 +4820,24 @@
    },
    {
     "edible_pct": 100.0,
+    "g_per_dl": 46.0,
+    "ingredient": "mandel",
+    "kcal_100g": 606.4,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 60,
+    "ingredient": "flormelis",
+    "kcal_100g": 399.52,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
     "g_per_dl": 67.0,
     "ingredient": "hvedemel",
     "kcal_100g": 343.2892,
@@ -4400,6 +4858,24 @@
     "edible_pct": 100.0,
     "g_per_dl": 91.8,
     "ingredient": "olivenolie",
+    "kcal_100g": 900.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 92.0,
+    "ingredient": "neutral olie",
+    "kcal_100g": 900.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 92.0,
+    "ingredient": "olie",
     "kcal_100g": 900.0,
     "low_energy": false,
     "negligible": false,
@@ -4708,6 +5184,15 @@
     "ingredient": "grønkål",
     "kcal_100g": 60.3189,
     "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 59.1578947368421,
+    "g_per_dl": 65,
+    "ingredient": "kalamataoliven",
+    "kcal_100g": 134.1,
+    "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -5105,6 +5590,16 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "flormelis",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 55
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "flute",
     "tin_amount": null,
     "tin_unit": null,
@@ -5254,6 +5749,17 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "mandel",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 60,
+     "stk": 1.2
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "mozzarella",
     "tin_amount": null,
     "tin_unit": null,
@@ -5278,6 +5784,26 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "neutral olie",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 91
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "olie",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 91
+    }
    },
    {
     "buy_as": null,
@@ -5505,6 +6031,12 @@
    }
   ],
   "unit_grams": [
+   {
+    "grams": 1.2,
+    "ingredient": "mandel",
+    "per_serving": false,
+    "unit": "stk"
+   },
    {
     "grams": 1.5,
     "ingredient": "frisk rosmarin",
@@ -5878,6 +6410,12 @@
     "unit": "skive"
    },
    {
+    "grams": 4.5,
+    "ingredient": "kalamataoliven",
+    "per_serving": false,
+    "unit": "stk"
+   },
+   {
     "grams": 40,
     "ingredient": "frølår",
     "per_serving": false,
@@ -5975,6 +6513,12 @@
    },
    {
     "grams": 55,
+    "ingredient": "flormelis",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 55,
     "ingredient": "majsstivelse",
     "per_serving": false,
     "unit": "dl"
@@ -5988,6 +6532,12 @@
    {
     "grams": 60,
     "ingredient": "hvedemel",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 60,
+    "ingredient": "mandel",
     "per_serving": false,
     "unit": "dl"
    },
@@ -6080,6 +6630,18 @@
     "ingredient": "kyllingevinge",
     "per_serving": false,
     "unit": "stk"
+   },
+   {
+    "grams": 91,
+    "ingredient": "neutral olie",
+    "per_serving": false,
+    "unit": "dl"
+   },
+   {
+    "grams": 91,
+    "ingredient": "olie",
+    "per_serving": false,
+    "unit": "dl"
    },
    {
     "grams": 91,
