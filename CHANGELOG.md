@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Kalorieskønnet er kortere og har et ikon.
+- Kalorieskønnet regner rigtigt på friturestegt mad, kålblade og flere opskrifter.
 - I sæson står ved kategorien øverst i opskriften.
 - Kost, Spiser ikke og Allergier i Indstillinger er rækker, der folder ud.
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
