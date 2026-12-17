@@ -23,6 +23,8 @@ import { useOwnPhotoUrl } from './OwnPhoto'
 import { capitalise } from './text'
 import { useKcal } from './kcal'
 import { KcalNote } from './KcalNote'
+import { isSchemaMismatch, timeLimit } from './errors'
+import { checkNewVersion, hasNewVersion } from './swReload'
 
 export function usePrefetchImages(ids: string[]) {
   const key = [...ids].sort().join(',')
@@ -140,15 +142,22 @@ export function RecipeSheet(props: {
   const { recipe, readOnly } = props
   const load = props.load ?? api.recipeDetail
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
+  const [failed, setFailed] = useState<DetailFailure | null>(null)
+  const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     setDetail(null)
+    setFailed(null)
     let live = true
     document.querySelector('.recipe-sheet .sheet-scroll')?.scrollTo({ top: 0 })
-    load(recipe.id).then((d) => live && setDetail(d)).catch(() => {})
+    timeLimit(load(recipe.id), DETAIL_TIME_LIMIT_MS).then((d) => live && setDetail(d), (e: unknown) => {
+      if (!live) return
+      setFailed(hasNewVersion() ? 'update' : 'retry')
+      if (isSchemaMismatch(e)) void checkNewVersion().then((newer) => live && newer && setFailed('update'))
+    })
     return () => {
       live = false
     }
-  }, [recipe.id])
+  }, [recipe.id, attempt])
   const [sourceOpen, setSourceOpen] = useState<string | null>(null)
   useEffect(() => setSourceOpen(null), [recipe.id])
   const [swaps, setSwaps] = useState<Map<number, api.LineSubstitute[]>>(() => new Map())
@@ -242,7 +251,8 @@ export function RecipeSheet(props: {
             {props.extras}
           </div>
 
-          {!detail && (
+          {!detail && failed && <DetailFailed failure={failed} onRetry={() => setAttempt((n) => n + 1)} onUpdate={() => location.reload()} />}
+          {!detail && !failed && (
             <div className="recipe-skel" role="status" aria-label="Henter opskrift">
               {[62, 48, 70, 40, 56, 66, 44].map((w, i) => <span key={i} style={{ width: `${w}%` }} />)}
             </div>
@@ -314,6 +324,21 @@ export function RecipeSheet(props: {
         </div>
       </div>
     </Sheet>
+  )
+}
+
+export const DETAIL_TIME_LIMIT_MS = 15_000
+
+/** `update`: a newer app version is out, so retrying the running one would not help. */
+export type DetailFailure = 'retry' | 'update'
+
+export function DetailFailed({ failure, onRetry, onUpdate }: { failure: DetailFailure; onRetry: () => void; onUpdate: () => void }) {
+  const update = failure === 'update'
+  return (
+    <p className="retired-note sheet-note" role="alert">
+      <span>{update ? 'Ny version klar.' : 'Kunne ikke hente opskriften.'}</span>
+      <button type="button" className="link-btn" onClick={update ? onUpdate : onRetry}>{update ? 'Opdatér' : 'Prøv igen'}</button>
+    </p>
   )
 }
 

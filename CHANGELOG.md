@@ -19,6 +19,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En byttet vare får en mængde, også fra pakker og stk., og står under sin egen varegruppe.
 - Kalorieskønnet tæller kun den del af lage, marinade og stegefedt, der spises.
 - Kalorieskønnet vejer hvidløgsfed, linser og bønner på dåse rigtigt og tæller ikke overskrifter med.
+- En opskrift, der ikke kan hentes, viser [Prøv igen] i stedet for at hente i det uendelige.
 
 ## 0.24.0 - 2026-12-17
 
