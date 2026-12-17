@@ -78,3 +78,14 @@ test('the bell shows the release as one entry with its highlight headlines', asy
   await expect(entry.locator('.notif-open')).toHaveText(`Nyt i version ${LATEST.version}${headlines(LATEST)}`)
   await shot(page, 'klokke', info)
 })
+
+test('the dot on the news pill shows until the news has been read', async ({ page }, info) => {
+  await start(page, info)
+  const pill = page.locator('.news-pill')
+  await expect(pill).toHaveClass(/\bunread\b/)
+  await pill.click()
+  await dialog(page).getByRole('button', { name: /Luk/ }).first().click()
+  await expect(pill).not.toHaveClass(/\bunread\b/)
+  await page.reload()
+  await expect(page.locator('.news-pill')).not.toHaveClass(/\bunread\b/)
+})

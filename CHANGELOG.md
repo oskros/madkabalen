@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Skift mellem ret og tilbehør øverst i opskriften, på computer med et kort for hver.
 
 ### Rettet
+- Prikken ved Nyt i version forsvinder, når nyhederne er læst.
 - På computer flugter madplanen i én kolonne, og Byt alle og Gem ligger i en bund over hele skærmen.
 - Lister og Madplan åbner ikke længere en anden kontos liste eller madplan.
 
