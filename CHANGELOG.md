@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Mængder med komma står samlet, fx 1,5 dl, i opskrifter og på indkøbslisten.
 - Kalorieskønnet vejer lammekølle, fasanbryst og vægte som 2½ kg rigtigt.
 - Indkøbslisten og kalorieskønnet bruger samme stykvægte.
+- Frisk timian og oregano kan erstattes med tørret, og friske krydderurter købes friske.
 
 ## 0.24.0 - 2026-12-17
 
