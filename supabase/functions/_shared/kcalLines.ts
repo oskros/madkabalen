@@ -299,7 +299,11 @@ export function round1(x: number): number {
   return Number(x.toFixed(1))
 }
 
-export type Line = { i: number; raw: string | null; ing: string | null; noise?: string | null; nq?: Num | null; nu?: string | null }
+/** role and share: rule 14, the eaten share of a line the review gave a role (recipe_line_role). */
+export type Line = {
+  i: number; raw: string | null; ing: string | null; noise?: string | null; nq?: Num | null; nu?: string | null
+  role?: string | null; share?: Num | null
+}
 export type LineStatus = 'noise' | 'skip' | 'grams' | 'unresolved'
 export type LineRow = {
   i: number; raw: string; ing: string | null; grams: number | null; status: LineStatus; rule: string | null
@@ -354,7 +358,12 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       row.rule = rule
       continue
     }
-    if (FRYING_FAT.test(name) && (DEEP_FRY.test(raw) || g >= DEEP_FRY_MIN_G)) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
+    if (l.role != null && Number(l.share) === 0) {
+      Object.assign(row, { status: 'skip', rule: `role:${l.role}` })
+      continue
+    }
+    if (l.role != null) [g, rule] = [g * Number(l.share), `role:${l.role}`]
+    else if (FRYING_FAT.test(name) && (DEEP_FRY.test(raw) || g >= DEEP_FRY_MIN_G)) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
     Object.assign(row, { status: 'grams', grams: round1(g), rule })
   }
   return out

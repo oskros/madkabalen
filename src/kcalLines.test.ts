@@ -3,7 +3,7 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '8a34f7b2859ce9829bddeaf341762a81146a1260b7e70989c49b26948cf3be92'
+const GOLDEN_SHA256 = 'efcc4be854af45861850d95a3ffb61b9b70e4cf27d37e7ad7e88cfa491719bcd'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -17,7 +17,7 @@ describe('kcal line rules match model.py', () => {
   it('reads the same golden file as oar_configs', async () => {
     expect(await sha256(goldenText)).toBe(GOLDEN_SHA256)
     expect(golden.cases.length).toBeGreaterThanOrEqual(60)
-    expect(new Set(golden.cases.flatMap((c) => c.rules))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]))
+    expect(new Set(golden.cases.flatMap((c) => c.rules))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]))
   })
 
   const f = new Facts(golden.facts)
@@ -78,5 +78,15 @@ describe('kcal line rules', () => {
   it('takes half a litre of oil, and palmin, as frying fat', () => {
     expect(resolveLines(f, lines(['½ l olivenolie', 'olivenolie'], ['4 dl olivenolie', 'olivenolie'], ['1 kg palmin', 'palmin']))
       .map((x) => [x.rule, x.grams])).toEqual([['deep_fry', 46], ['volume', 368], ['deep_fry', 100]])
+  })
+
+  it('counts the eaten share of a line the review gave a role, instead of the frying rule', () => {
+    const r = lines(['½ l olivenolie', 'olivenolie'], ['2 dl olivenolie', 'olivenolie'], ['1 kg palmin', 'palmin'], ['1 kg palmin', 'palmin'])
+    Object.assign(r.lines[0], { role: 'pan_fry_fat', share: 0.2 })
+    Object.assign(r.lines[1], { role: 'pickle_liquid', share: '0.5' })
+    Object.assign(r.lines[3], { role: 'salt_crust', share: 0 })
+    expect(resolveLines(f, r).map((x) => [x.status, x.rule, x.grams])).toEqual([
+      ['grams', 'role:pan_fry_fat', 92], ['grams', 'role:pickle_liquid', 92], ['grams', 'deep_fry', 100],
+      ['skip', 'role:salt_crust', null]])
   })
 })
