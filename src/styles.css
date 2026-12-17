@@ -493,6 +493,15 @@ button.ing-swap {
 }
 button.ing-swap::before { content: ''; position: absolute; inset: -12px -4px; }
 button.ing-swap[aria-expanded='true'] { text-decoration-style: solid; }
+button.source-mark {
+  position: relative; display: inline-grid; place-items: center; margin-left: 5px; padding: 0; border: 0; background: none;
+  color: var(--muted); vertical-align: -2px; cursor: pointer;
+}
+button.source-mark svg { width: 14px; height: 14px; }
+.recipe-meta button.source-mark { margin-left: 0; }
+button.source-mark::before { content: ''; position: absolute; inset: -15px -10px; }
+button.source-mark[aria-expanded='true'] { color: var(--link); }
+.source-note { display: block; margin: 4px 0 0; color: var(--muted); font-size: var(--fs-meta); line-height: 1.4; }
 .ing-swap-note td { padding: 0 0 6px; }
 .ing-swap-note p { margin: 0; color: var(--muted); font-size: var(--fs-meta); line-height: 1.4; }
 .ing-swap-note p + p { margin-top: 2px; }

@@ -248,6 +248,10 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     ],
     ensure_default_list: 'l-indkob',
     recipe_cards: cards,
+    recipe_detail: (args: Row, tables: Record<string, Row[]>) => {
+      const r = tables.recipes.find((x) => x.id === args.p_id)
+      return r ? { corrections: [], ...r } : null
+    },
     trashed_plans: empty ? [] : [{ id: 'p-trash', deleted_at: '2026-12-06T12:00:00Z', status: 'draft', first: '2026-11-23', last: '2026-11-27', dinners: 5 }],
     grocery_items: groceryItems,
     plan_candidates: RECIPES,

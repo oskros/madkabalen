@@ -4,7 +4,7 @@ import type { Household, RecipeDetail } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { Bulb, Clock, External, Heart, Phone, Plate, Search, Shuffle, Calendar } from './icons'
+import { Bulb, Clock, External, Heart, Info, Phone, Plate, Search, Shuffle, Calendar } from './icons'
 import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
@@ -149,6 +149,8 @@ export function RecipeSheet(props: {
       live = false
     }
   }, [recipe.id])
+  const [sourceOpen, setSourceOpen] = useState<string | null>(null)
+  useEffect(() => setSourceOpen(null), [recipe.id])
   const [swaps, setSwaps] = useState<Map<number, api.LineSubstitute[]>>(() => new Map())
   const [swapOpen, setSwapOpen] = useState<number | null>(null)
   useEffect(() => {
@@ -184,6 +186,13 @@ export function RecipeSheet(props: {
   const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item }))) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
+  const sources = new Map((detail?.corrections ?? []).map((c) => [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, c.source]))
+  const sourceMark = (key: string) => sources.has(key) && (
+    <SourceMark open={sourceOpen === key} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
+  )
+  const sourceNote = (key: string) => sourceOpen === key && sources.has(key) && `Kilden: ${sources.get(key) ?? 'intet antal'}`
+  const stepsCorrected = new Set((detail?.corrections ?? []).flatMap((c) => (c.target === 'step' && c.idx !== null ? [c.idx] : [])))
+  const servingsCorrected = servings !== null && !isVariantRecipe((detail?.ingredients ?? []).map((i) => ({ raw: i.item })))
   const badge = <CategoryBadge recipe={recipe} />
   const shuffle = !props.onUse && props.editable
   const kcal = useKcal(readOnly ? [] : [recipe.id])
@@ -207,12 +216,13 @@ export function RecipeSheet(props: {
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
-              {servings && <span><Plate />Til {servings} personer</span>}
+              {servings && <span><Plate />Til {servings} personer{servingsCorrected && sourceMark('servings')}</span>}
               {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} row={kcal.rows.get(recipe.id)} />}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
             </div>
+            {servingsCorrected && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
             {props.notice}
             {(!readOnly || shuffle || props.actions) && (
               <div className="recipe-actions">
@@ -252,12 +262,15 @@ export function RecipeSheet(props: {
                         const { amount, item } = splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const swap = subs && <SwapLink subs={subs} open={swapOpen === n} onToggle={() => setSwapOpen(swapOpen === n ? null : n)} />
+                        const key = `line:${l.idx}`
+                        const note = sourceNote(key)
                         return (
                           <Fragment key={n}>
                             {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
                             {hasAmounts
-                              ? <tr><td className="amt">{amount}</td><td className="item">{item}{swap}</td></tr>
-                              : <tr><td className="item">{l.raw.trim()}{swap}</td></tr>}
+                              ? <tr><td className="amt">{amount}</td><td className="item">{item}{sourceMark(key)}{swap}</td></tr>
+                              : <tr><td className="item">{l.raw.trim()}{sourceMark(key)}{swap}</td></tr>}
+                            {note && <tr className="ing-swap-note">{hasAmounts && <td />}<td><p>{note}</p></td></tr>}
                             {subs && swapOpen === n && <SwapNotes subs={subs} cols={hasAmounts ? 2 : 1} />}
                           </Fragment>
                         )
@@ -276,13 +289,17 @@ export function RecipeSheet(props: {
                       <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
                     </label>
                   )}
-                  {stepSections((detail.instructions ?? []).map(fixSpelling), detail.step_groups, detail.step_kinds).map((section, s) => (
+                  {stepSections((detail.instructions ?? []).map(fixSpelling), detail.step_groups, detail.step_kinds, stepsCorrected).map((section, s) => (
                     <Fragment key={s}>
                       {section.heading && <h4 className="step-group">{sentenceCase(section.heading)}</h4>}
                       <ol className="steps">
-                        {section.items.map((step, i) => step.num === null
-                          ? <li key={i} className="step-tip"><span className="step-tip-mark" role="img" aria-label="Tip"><Bulb /></span><p>{step.text}</p></li>
-                          : <li key={i} value={step.num}><span className="step-num">{step.num}</span><p>{step.text}</p></li>)}
+                        {section.items.map((step, i) => {
+                          const key = `step:${step.marked}`
+                          const text = <p>{step.text}{step.marked !== undefined && sourceMark(key)}{step.marked !== undefined && sourceNote(key) && <span className="source-note">{sourceNote(key)}</span>}</p>
+                          return step.num === null
+                            ? <li key={i} className="step-tip"><span className="step-tip-mark" role="img" aria-label="Tip"><Bulb /></span>{text}</li>
+                            : <li key={i} value={step.num}><span className="step-num">{step.num}</span>{text}</li>
+                        })}
                       </ol>
                     </Fragment>
                   ))}
@@ -295,6 +312,15 @@ export function RecipeSheet(props: {
         </div>
       </div>
     </Sheet>
+  )
+}
+
+/** A small mark on a value we corrected; it opens what the source says. */
+function SourceMark({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  return (
+    <button type="button" className="source-mark" aria-label={open ? 'Skjul kildens tekst' : 'Rettet. Vis kildens tekst'} aria-expanded={open} onClick={onToggle}>
+      <Info />
+    </button>
   )
 }
 

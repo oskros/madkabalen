@@ -26,7 +26,7 @@ describe('splitSteps', () => {
 
   it('gives every chunk of a long step the step’s section', () => {
     const out = splitSteps(['Skyl agurken.', porrer], ['Råsyltet agurk', 'Porrer'])
-    expect(out[0]).toEqual({ text: 'Skyl agurken.', group: 'Råsyltet agurk', tip: false })
+    expect(out[0]).toEqual({ text: 'Skyl agurken.', group: 'Råsyltet agurk', tip: false, idx: 0 })
     expect(out.length).toBeGreaterThan(3)
     expect(out.slice(1).every((s) => s.group === 'Porrer')).toBe(true)
   })
@@ -82,6 +82,14 @@ describe('stepSections', () => {
       { text: 'Steg.', num: 1 },
       { text: `Fif: ${porrer}`, num: null },
     ])
+  })
+
+  it('marks a corrected step on its last part, after a joined tip label too', () => {
+    const items = stepSections(['TIP:', 'Brug bacon.', 'Skær løg.', porrer], null, ['tip_label', 'tip', null, null], new Set([1, 3]))[0].items
+    expect(items[0].marked).toBe(1)
+    expect(items[1].marked).toBeUndefined()
+    expect(items.filter((s) => s.marked === 3)).toHaveLength(1)
+    expect(items.at(-1)!.marked).toBe(3)
   })
 
   it('ignores kinds that do not line up with the steps', () => {

@@ -47,6 +47,7 @@ function fakeDb(tables: Record<string, Row[]>, rpc: Record<string, (args: Row) =
     from,
     rpc: async (fn: string, args: Row = {}) => {
       calls.push({ table: `rpc:${fn}`, op: 'rpc', filters: [], payload: args })
+      if (fn === 'recipe_detail' && !rpc[fn]) return { data: (tables.recipes ?? []).find((r) => r.id === args.p_id) ?? null, error: null }
       return { data: rpc[fn] ? rpc[fn](args) : [], error: null }
     },
   } as unknown as Db
@@ -682,7 +683,7 @@ describe('prompt limits', () => {
     const per = Math.ceil(TOOL_TEXT_MAX / 4900) + 5
     const { client, params } = fakeClient([Array.from({ length: per }, (_, i) => tool('recipe_details', { id: 'r' }, `t${i}`)), [text('Ok.')]])
     await converse(base(db, client, where({ tab: 'opskrifter' }), 'Vis den'))
-    const ran = calls.filter((c) => c.table === 'recipes').length
+    const ran = calls.filter((c) => c.table === 'rpc:recipe_detail').length
     expect(ran).toBeLessThan(per)
     const results = (params[1].messages as { content: { content: string; is_error?: boolean }[] }[])[2].content
     expect(results.filter((r) => r.is_error).length).toBe(per - ran)

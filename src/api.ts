@@ -381,14 +381,10 @@ export async function householdRatings(): Promise<HouseholdRating[]> {
   return check(await supabase.rpc('household_recipe_ratings')) as HouseholdRating[]
 }
 
+/** The recipe as shown, with our corrections applied; `corrections` keeps what the source says. */
 export async function recipeDetail(id: string): Promise<RecipeDetail> {
-  const detail = check(
-    await supabase
-      .from('recipes')
-      .select('id, name, source_url, servings, prep_minutes, cook_minutes, passive_minutes, ingredients, instructions, step_groups, step_kinds, image_url, pre_prep_minutes, pre_prep_note')
-      .eq('id', id)
-      .single(),
-  )
+  const detail = check(await supabase.rpc('recipe_detail', { p_id: id })) as RecipeDetail | null
+  if (!detail) throw new Error('Opskriften findes ikke.')
   images.set(id, detail.image_url)
   return detail
 }
