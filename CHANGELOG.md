@@ -22,6 +22,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En opskrift, der ikke kan hentes, viser [Prøv igen] i stedet for at hente i det uendelige.
 - Indkøbslisten og kalorieskønnet læser mængden, når linjen starter med punkttegn eller "evt.".
 - Kalorieskønnet tæller en portion dressing pr. person og sprayolie, smurte forme og frisk chorizo rigtigt.
+- Opskrifter til fx "4-6 personer" regner med 4, og stykantal tælles ikke som personer.
 
 ## 0.24.0 - 2026-12-17
 
