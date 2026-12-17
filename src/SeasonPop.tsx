@@ -62,7 +62,7 @@ const WIDE_KIND = 12
 const span = (names: number) => (names > WIDE_KIND ? 2 : 1)
 
 /** The month's produce: one kind at a time where there is little room, every kind as a column where there is. */
-export function SeasonKinds({ items, onPick }: { items: api.SeasonItem[]; onPick: (name: string) => void }) {
+function SeasonKinds({ items, onPick }: { items: api.SeasonItem[]; onPick: (name: string) => void }) {
   useIngredientNames()
   const kinds = seasonKinds(items)
   const [chosen, setChosen] = useState('')
@@ -152,7 +152,11 @@ function SeasonSheet({ onClose, onPick }: { onClose: () => void; onPick: (name: 
 }
 
 /** Opens everything in season this month; picking one shows its recipes. */
-export function SeasonPop({ className = '', onIngredient = showInExplore }: { className?: string; onIngredient?: (name: string) => void }) {
+export function SeasonPop({ className = 'btn tiny', children = <><Sprout />Sæsonvarer</>, onIngredient = showInExplore }: {
+  className?: string
+  children?: ReactNode
+  onIngredient?: (name: string) => void
+}) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const close = useCallback(() => {
@@ -166,8 +170,8 @@ export function SeasonPop({ className = '', onIngredient = showInExplore }: { cl
 
   return (
     <>
-      <button ref={button} type="button" className={`btn tiny ${className}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-        <Sprout />Sæsonvarer
+      <button ref={button} type="button" className={className} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        {children}
       </button>
       {open && createPortal(<SeasonSheet onClose={close} onPick={pick} />, document.body)}
     </>

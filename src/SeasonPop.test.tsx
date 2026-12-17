@@ -28,11 +28,16 @@ describe('seasonHeading', () => {
 describe('SeasonPop', () => {
   it('is a closed Sæsonvarer button that opens a dialog', () => {
     const html = renderToStaticMarkup(<SeasonPop />)
-    expect(html).toMatch(/^<button[^>]*type="button"[^>]*class="btn tiny /)
+    expect(html).toMatch(/^<button[^>]*type="button"[^>]*class="btn tiny"/)
     expect(html).toContain('aria-haspopup="dialog"')
     expect(html).toContain('aria-expanded="false"')
     expect(html).toMatch(/<\/svg>Sæsonvarer<\/button>$/)
     expect(html).not.toContain('role="dialog"')
+  })
+
+  it('takes the look and label of the link that opens it', () => {
+    expect(renderToStaticMarkup(<SeasonPop className="link-btn">Se alt i sæson</SeasonPop>))
+      .toBe('<button type="button" class="link-btn" aria-haspopup="dialog" aria-expanded="false">Se alt i sæson</button>')
   })
 })
 
