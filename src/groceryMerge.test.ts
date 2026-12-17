@@ -62,6 +62,14 @@ describe('piece counts', () => {
     expect(amounts([line('a', 0, '1 stk. lille fed hvidløg', 'hvidløg')])).toBe('1 fed')
     expect(amounts([line('a', 0, '1 stk hvidløg', 'hvidløg'), line('b', 0, '2 stk hvidløg', 'hvidløg')])).toBe('12 fed')
   })
+  it('reads fed after size and preparation words and in the compound words as cloves', () => {
+    expect(amounts([line('a', 0, '5 revet fed hvidløg', 'hvidløg')])).toBe('5 fed')
+    expect(amounts([line('a', 0, '2 store fed hvidløg, hakket', 'hvidløg')])).toBe('2 fed')
+    expect(amounts([line('a', 0, '4 stk revet fed hvidløg', 'hvidløg')])).toBe('4 fed')
+    expect(amounts([line('a', 0, '4 hvidløgsfed', 'hvidløg')])).toBe('4 fed')
+    expect(amounts([line('a', 0, '6 fedhvidløg', 'hvidløg')])).toBe('6 fed')
+    expect(amounts([line('a', 0, '5 revet fed hvidløg', 'hvidløg'), line('b', 0, '1 stk hvidløg', 'hvidløg')])).toBe('15 fed')
+  })
   it('reads the size of a stk count on the line before scaling it to the household', () => {
     const lines = [{ ...line('a', 0, '1 stk hvidløg', 'hvidløg'), recipe_servings: '2' }]
     expect(formatAmounts(list(lines)[0].amounts)).toBe('2 stk')
