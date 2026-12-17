@@ -3,7 +3,7 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = 'a5fd815bdd1fc2cc815c20c56ff71933989fa244954cde8f2e67f9cd9d64e09f'
+const GOLDEN_SHA256 = '8a34f7b2859ce9829bddeaf341762a81146a1260b7e70989c49b26948cf3be92'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -65,9 +65,9 @@ describe('kcal line rules', () => {
   it('weighs a leaf per leaf and never as a whole head', () => {
     const rows = (ug: FactRows['unit_grams']) => resolveLines(new Facts({ ingredients: [{ name: 'hvidkål', category: 'vegetable' }], shop: [], unit_grams: ug, nutrition: [], variants: [] }),
       lines(['6 blad hvidkål', 'hvidkål']))[0]
-    const head = { ingredient: 'hvidkål', unit: 'stk', grams: 1200, per_serving: false }
+    const head = { ingredient: 'hvidkål', unit: 'stk', grams: 1200 }
     expect(rows([head])).toMatchObject({ status: 'unresolved', rule: 'no_piece_weight:blad' })
-    expect(rows([head, { ingredient: 'hvidkål', unit: 'blad', grams: 40, per_serving: false }]).grams).toBe(240)
+    expect(rows([head, { ingredient: 'hvidkål', unit: 'blad', grams: 40 }]).grams).toBe(240)
   })
 
   it('costs a chicken fillet or sausage as that part, not the whole bird', () => {

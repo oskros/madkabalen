@@ -158,7 +158,8 @@ type Num = number | string
 export type FactRows = {
   ingredients: { name: string; category: string | null }[]
   shop: { name: string; buy_as: string | null; unit_g: Record<string, Num> | null; fillet_g: Num | null; tin_amount: Num | null; tin_unit: string | null }[]
-  unit_grams: { ingredient: string; unit: string; grams: Num; per_serving?: boolean | null }[]
+  unit_grams: { ingredient: string; unit: string; grams: Num }[]
+  defaults?: { ingredient: string; grams: Num; per_serving: boolean }[]
   nutrition: { ingredient: string; g_per_dl?: Num | null; negligible?: boolean | null; low_energy?: boolean | null }[]
   variants: { ingredient: string }[]
 }
@@ -191,12 +192,10 @@ export class Facts {
     this.ing = new Map(rows.ingredients.map((i) => [i.name, i]))
     this.shop = new Map(rows.shop.map((s) => [s.name, s]))
     for (const r of rows.unit_grams) {
-      if (r.unit === 'none') this.none.set(r.ingredient, [Number(r.grams), Boolean(r.per_serving)])
-      else {
-        if (!this.ug.has(r.ingredient)) this.ug.set(r.ingredient, new Map())
-        this.ug.get(r.ingredient)!.set(r.unit, Number(r.grams))
-      }
+      if (!this.ug.has(r.ingredient)) this.ug.set(r.ingredient, new Map())
+      this.ug.get(r.ingredient)!.set(r.unit, Number(r.grams))
     }
+    for (const r of rows.defaults ?? []) this.none.set(r.ingredient, [Number(r.grams), r.per_serving])
     this.nut = new Map(rows.nutrition.map((n) => [n.ingredient, n]))
     for (const v of rows.variants) this.variants.add(v.ingredient)
   }
