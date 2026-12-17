@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dietDayKeys, FOOD_GROUPS, forDiet, presetChoice, presetOf, presets, toggleGroup } from './diet'
+import { dietBase, dietDayKeys, FOOD_GROUPS, forDiet, presetChoice, presetOf, presets, toggleGroup, withDiet, type FoodGroup } from './diet'
 import { toggled } from './exploreFilters'
 import { rulesText, sideFits } from '../supabase/functions/_shared/diet'
 
@@ -79,5 +79,23 @@ describe('diet labels', () => {
   it('names presets and food groups as on screen', () => {
     expect(presets.map((p) => p.label)).toEqual(['Alt', 'Pescetar', 'Vegetar', 'Vegansk'])
     expect(FOOD_GROUPS.map((g) => g.label)).toEqual(['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød', 'Mælkeprodukter', 'Æg', 'Honning'])
+  })
+})
+
+describe('diet with extras', () => {
+  it('reads the strictest diet the groups cover, the rest as extras', () => {
+    expect(dietBase([])).toBe('all')
+    expect(dietBase(['pork'])).toBe('all')
+    expect(dietBase(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'egg'])).toBe('vegetarian')
+    expect(dietBase(all8.filter((g) => g !== 'honey'))).toBe('vegetarian')
+    expect(dietBase([...all8])).toBe('vegan')
+  })
+
+  it('switching diet keeps the extras the new diet does not cover', () => {
+    const vegEgg = ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'egg'] as FoodGroup[]
+    expect(withDiet(vegEgg, 'pescetarian')).toEqual(['red_meat', 'poultry', 'pork', 'egg'])
+    expect(withDiet(vegEgg, 'all')).toEqual(['egg'])
+    expect(withDiet(['pork'], 'vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
+    expect(withDiet([...all8], 'vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
   })
 })

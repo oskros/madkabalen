@@ -9,10 +9,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Jeres egne opskrifter får også et kalorieskøn, når de er gennemgået.
 
 ### Ændret
+- Kost, Spiser ikke og Allergier i Indstillinger er rækker, der folder ud.
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
 - Skift mellem ret og tilbehør øverst i opskriften, på computer med et kort for hver.
 
 ### Rettet
+- Vegetar og de andre kostvalg forbliver valgt, når I fravælger noget mere.
 - Prikken ved Nyt i version forsvinder, når nyhederne er læst.
 - På computer flugter madplanen i én kolonne, og Byt alle og Gem ligger i en bund over hele skærmen.
 - Lister og Madplan åbner ikke længere en anden kontos liste eller madplan.

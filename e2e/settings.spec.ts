@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { accounts, signIn, wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
@@ -13,7 +13,13 @@ const ALLERGENS = /selleri|sennep/i
 const MEAT = /(?<!\p{L})(kylling\p{L}*|oksekød|svinekød|bacon|skinke|laks|torsk|rejer|hakket kød|lammekød|kalvekød)(?!\p{L})/iu
 
 const section = (page: Page, name: string) => page.locator('section.settings-section').filter({ has: page.getByRole('heading', { level: 2, name, exact: true }) })
-const chip = (page: Page, group: string, name: string) => page.getByRole('group', { name: group }).getByRole('button', { name: new RegExp(`^\\W?\\s*${name}$`) })
+const row = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) }).and(page.locator('[aria-expanded]'))
+async function unfold(page: Page, name: string) {
+  if (await row(page, name).getAttribute('aria-expanded') === 'false') await row(page, name).click()
+  await expect(row(page, name)).toHaveAttribute('aria-expanded', 'true')
+}
+const diet = (page: Page, name: string) => page.getByRole('group', { name: 'Kost' }).getByRole('radio', { name: new RegExp(`^${name}`) })
+const box = (page: Page, group: string, name: string) => page.getByRole('group', { name: group }).getByRole('checkbox', { name: new RegExp(`^${name}( |$)`) })
 const sourceLevel = (page: Page, host: string) => page.getByRole('slider', { name: `Hvor tit ${host} kommer med` })
 const LEVEL_KEYS = { aldrig: ['Home'], mindre: ['Home', 'ArrowRight'], normal: ['End', 'ArrowLeft'], mere: ['End'] }
 async function setLevel(page: Page, host: string, level: keyof typeof LEVEL_KEYS) {
@@ -89,36 +95,49 @@ test('vegetarian days in Konfigurér madplan give vegetarian dishes on those day
   for (const d of vegDays) expect.soft(d.badge, `${d.date} ${d.main}: vegetarian dish on a vegetarian day`).toMatch(/Vegetardag(Vegetar|Vegansk)/)
 })
 
-test('Kost presets fill Spiser ikke and one group can be added back', async ({ page, openApp, shot }) => {
+test('Kost covers its groups, and an extra group stays when the diet changes', async ({ page, openApp, shot }) => {
   await openApp()
   await settingsSection(page, 'Madplan')
-  await chip(page, 'Kost', 'Vegansk').click()
-  for (const g of ['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød', 'Mælkeprodukter', 'Æg', 'Honning']) {
-    await expect(chip(page, 'Spiser ikke', g)).toHaveAttribute('aria-pressed', 'true')
+  await unfold(page, 'Kost')
+  await unfold(page, 'Spiser ikke')
+  await diet(page, 'Vegetar').check()
+  for (const g of ['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød']) {
+    await expect(box(page, 'Spiser ikke', g)).toBeChecked()
+    await expect(box(page, 'Spiser ikke', g)).toBeDisabled()
+    await expect(box(page, 'Spiser ikke', g)).toHaveAccessibleName(`${g} Dækket af Vegetar`)
   }
-  await chip(page, 'Spiser ikke', 'Honning').click()
-  await expect(chip(page, 'Spiser ikke', 'Honning')).toHaveAttribute('aria-pressed', 'false')
-  for (const p of ['Alt', 'Pescetar', 'Vegetar', 'Vegansk']) await expect(chip(page, 'Kost', p)).toHaveAttribute('aria-pressed', 'false')
-  await chip(page, 'Kost', 'Vegansk').scrollIntoViewIfNeeded()
-  await shot('vegansk med honning')
+  for (const g of ['Mælkeprodukter', 'Æg', 'Honning']) await expect(box(page, 'Spiser ikke', g)).not.toBeChecked()
 
-  await chip(page, 'Kost', 'Vegetar').click()
-  await expect(chip(page, 'Kost', 'Vegetar')).toHaveAttribute('aria-pressed', 'true')
-  for (const g of ['Fisk', 'Skaldyr', 'Rødt kød', 'Fjerkræ', 'Svinekød']) await expect(chip(page, 'Spiser ikke', g)).toHaveAttribute('aria-pressed', 'true')
-  for (const g of ['Mælkeprodukter', 'Æg', 'Honning']) await expect(chip(page, 'Spiser ikke', g)).toHaveAttribute('aria-pressed', 'false')
-  await shot('vegetar')
+  await box(page, 'Spiser ikke', 'Æg').check()
+  await expect(diet(page, 'Vegetar')).toBeChecked()
+  await expect(row(page, 'Spiser ikke')).toContainText('Æg')
+  await shot('vegetar uden æg')
+
+  await diet(page, 'Pescetar').check()
+  await expect(box(page, 'Spiser ikke', 'Fisk')).toBeEnabled()
+  await expect(box(page, 'Spiser ikke', 'Fisk')).not.toBeChecked()
+  await expect(box(page, 'Spiser ikke', 'Æg')).toBeChecked()
+
+  await diet(page, 'Vegansk').check()
+  for (const g of ['Fisk', 'Mælkeprodukter', 'Æg', 'Honning']) await expect(box(page, 'Spiser ikke', g)).toBeDisabled()
+  await diet(page, 'Alt').check()
+  for (const g of ['Fisk', 'Svinekød', 'Æg', 'Honning']) await expect(box(page, 'Spiser ikke', g)).not.toBeChecked()
 })
 
 test('allergies, excluded ingredients, dinner time, frozen fish and sources are saved', async ({ page, openApp, shot }) => {
   await openApp()
   await settingsSection(page, 'Madplan')
-  await chip(page, 'Kost', 'Vegetar').click()
-  await expect(chip(page, 'Kost', 'Vegetar')).toHaveAttribute('aria-pressed', 'true')
-  await chip(page, 'Allergier', 'Selleri').click()
-  await chip(page, 'Allergier', 'Sennep').click()
-  await expect(chip(page, 'Allergier', 'Selleri')).toHaveAttribute('aria-pressed', 'true')
-  await expect(chip(page, 'Allergier', 'Sennep')).toHaveAttribute('aria-pressed', 'true')
+  await unfold(page, 'Kost')
+  await diet(page, 'Vegetar').check()
+  await expect(diet(page, 'Vegetar')).toBeChecked()
+  await unfold(page, 'Allergier')
+  await box(page, 'Allergier', 'Selleri').check()
+  await box(page, 'Allergier', 'Sennep').check()
+  await expect(box(page, 'Allergier', 'Selleri')).toBeChecked()
+  await expect(box(page, 'Allergier', 'Sennep')).toBeChecked()
+  await expect(row(page, 'Allergier')).toContainText('Selleri, Sennep')
 
+  await unfold(page, 'Spiser ikke')
   const skip = page.getByRole('group', { name: 'Spiser ikke' })
   const addPill = skip.getByRole('button', { name: 'Ingrediens', exact: true })
   const avoid = page.getByRole('combobox', { name: 'Søg ingrediens, I ikke spiser' })
@@ -134,7 +153,7 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
   await page.keyboard.press('Escape')
   await expect(avoid).toHaveCount(0)
   await expect(addPill).toBeVisible()
-  const ingredients = skip.locator('button.chip.on').filter({ hasNotText: /^\W?\s*(Fisk|Skaldyr|Rødt kød|Fjerkræ|Svinekød|Mælkeprodukter|Æg|Honning)$/ })
+  const ingredients = skip.locator('button.chip.on')
   await expect(ingredients).toHaveText(['Svampe (alle slags)', 'Koriander', 'Oliven'])
   await shot('spiser ikke')
   await skip.getByRole('button', { name: 'Oliven' }).click()
@@ -172,9 +191,9 @@ test('allergies, excluded ingredients, dinner time, frozen fish and sources are 
 
   await openApp()
   await settingsSection(page, 'Madplan')
-  await expect(chip(page, 'Kost', 'Vegetar')).toHaveAttribute('aria-pressed', 'true')
-  await expect(chip(page, 'Allergier', 'Selleri')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.getByRole('group', { name: 'Spiser ikke' }).getByRole('button', { name: 'Koriander' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(row(page, 'Kost')).toContainText('Vegetar')
+  await expect(row(page, 'Allergier')).toContainText('Selleri, Sennep')
+  await expect(row(page, 'Spiser ikke')).toContainText('Svampe (alle slags), Koriander')
   await expect(page.locator('select#dinner-time')).toHaveValue('18:30')
   await expect(page.getByRole('switch', { name: 'Køb fisk på frost' })).toBeChecked()
   await expect(sourceLevel(page, neverHost)).toHaveAttribute('aria-valuetext', 'Aldrig')
@@ -270,13 +289,14 @@ test('a new plan follows the settings', async ({ page, openApp, shot }) => {
 test('a failed save says so and puts the value back', async ({ page, openApp, shot }) => {
   await openApp()
   await settingsSection(page, 'Madplan')
-  const gluten = chip(page, 'Allergier', 'Gluten')
-  await expect(gluten).toHaveAttribute('aria-pressed', 'false')
+  await unfold(page, 'Allergier')
+  const gluten = box(page, 'Allergier', 'Gluten')
+  await expect(gluten).not.toBeChecked()
   await page.context().setOffline(true)
   try {
     await gluten.click()
     await expect(page.getByRole('alert').filter({ hasText: 'Kunne ikke gemme. Prøv igen.' })).toBeVisible({ timeout: 15_000 })
-    await expect(gluten).toHaveAttribute('aria-pressed', 'false')
+    await expect(gluten).not.toBeChecked()
     await gluten.scrollIntoViewIfNeeded()
     await shot('kunne ikke gemme')
   } finally {
@@ -284,33 +304,32 @@ test('a failed save says so and puts the value back', async ({ page, openApp, sh
   }
 })
 
-test('a chip keeps its width on and off, so the chips around it stay put', async ({ page, openApp }, info) => {
-  test.skip(info.project.name !== 'phone-light', 'Chip widths do not depend on theme, and the phone runs the same CSS.')
+test('a checklist row keeps its size on and off, and each tap saves once', async ({ page, openApp }, info) => {
+  test.skip(info.project.name !== 'phone-light', 'Row sizes do not depend on theme, and the phone runs the same CSS.')
   await openApp()
   await settingsSection(page, 'Madplan')
-  const width = async (c: Locator) => (await c.boundingBox())!.width
-  const presets = page.getByRole('group', { name: 'Kost' }).getByRole('button')
-  const was = presets.and(page.locator('[aria-pressed="true"]'))
-  const wasName = (await was.textContent())!.trim()
-  const pick = (await presets.allTextContents()).map((t) => t.trim()).find((t) => t !== wasName)!
-  const check = chip(page, 'Kost', pick)
-  const gluten = chip(page, 'Allergier', 'Gluten')
-  await expect(gluten).toHaveAttribute('aria-pressed', 'false')
+  await unfold(page, 'Kost')
+  await unfold(page, 'Allergier')
+  const was = page.getByRole('group', { name: 'Kost' }).getByRole('radio', { checked: true })
+  const wasName = (await was.evaluate((e) => e.closest('label')!.querySelector('span:not(.diet-box)')!.firstChild!.textContent!)).trim()
+  const pick = ['Alt', 'Pescetar', 'Vegetar', 'Vegansk'].find((t) => t !== wasName)!
+  const gluten = box(page, 'Allergier', 'Gluten')
+  const glutenRow = gluten.locator('xpath=ancestor::label')
+  await expect(gluten).not.toBeChecked()
   let saves = 0
   page.on('response', (r) => { if (r.url().includes('/rest/v1/households') && r.request().method() !== 'GET') saves++ })
-  const off = [await width(check), await width(gluten)]
-  await check.click()
-  await gluten.click()
-  await expect(check).toHaveAttribute('aria-pressed', 'true')
-  await expect(gluten).toHaveAttribute('aria-pressed', 'true')
-  const on = [await width(check), await width(gluten)]
-  console.log(`chip widths (${pick}, Gluten) off ${off.join(', ')} on ${on.join(', ')}`)
-  await expect(gluten.locator('svg path')).toHaveAttribute('d', 'M18 6 6 18M6 6l12 12')
-  await gluten.click()
-  await chip(page, 'Kost', wasName).click()
-  await expect(gluten).toHaveAttribute('aria-pressed', 'false')
+  const off = await glutenRow.boundingBox()
+  await diet(page, pick).check()
+  await gluten.check()
+  await expect(diet(page, pick)).toBeChecked()
+  await expect(gluten).toBeChecked()
+  const on = await glutenRow.boundingBox()
+  await expect(glutenRow.locator('.diet-box svg path')).toHaveAttribute('d', 'M18 6 6 18M6 6l12 12')
+  await gluten.uncheck()
+  await diet(page, wasName).check()
+  await expect(gluten).not.toBeChecked()
   await expect.poll(() => saves, { timeout: 15_000 }).toBe(4)
-  expect(on).toEqual(off)
+  expect([on!.width, on!.height]).toEqual([off!.width, off!.height])
 })
 
 test('Chat med Sous off hides the Sous button for this person', async ({ page, openApp, shot }) => {

@@ -2,14 +2,14 @@ import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type Pointer
 import * as api from './api'
 import type { Household, Member } from './api'
 import { ALLERGIES, toggleAllergy, umbrellaLabel } from './allergies'
-import { FOOD_GROUPS, presetChoice, presetOf, presets, toggleGroup } from './diet'
+import { coveredBy, dietBase, FOOD_GROUPS, PRESET_NOTE, presets, toggleGroup, withDiet } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
 import { Chip, SaveError, Segmented, Stepper } from './Controls'
 import { DAY_LIMITS, type DayLimit } from './types'
 import './household.css'
-import { LogOut, Plus } from './icons'
+import { Check, Close, Down, Lock, LogOut, Plus, Right } from './icons'
 import { createPortal } from 'react-dom'
 import { Explainer, EXPLAINER_TITLE } from './Explainer'
 import { InfoTitle, infoTitleId } from './InfoTitle'
@@ -217,10 +217,8 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
     <>
       <DinnerTime household={household} onChange={onChange} />
 
-      <div className="group-head"><h3>Spiser ikke</h3></div>
+      <div className="group-head"><h3>Kost og allergier</h3></div>
       <DietSettings household={household} onChange={onChange} />
-
-      <div className="group-head"><h3>Allergier</h3></div>
       <Allergies household={household} onChange={onChange} />
 
       <FrozenFish household={household} onChange={onChange} />
@@ -428,58 +426,95 @@ function useHouseholdField<K extends Saved>(household: Household, key: K, onChan
 
 type FieldProps = { household: Household; onChange: () => void; head?: boolean }
 
-export function DietSettings({ household, onChange }: FieldProps) {
+function Fold({ id, label, value, unfolded, children }: { id: string; label: string; value: string; unfolded?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(false)
+  if (unfolded) return <div className="diet-panel" role="group" aria-label={label}>{children}</div>
+  return (
+    <>
+      <button type="button" className="row row-link diet-fold" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen((o) => !o)}>
+        <span>{label}</span>
+        <span className="row-end"><span className="diet-value">{value}</span>{open ? <Down /> : <Right />}</span>
+      </button>
+      {open && <div className="diet-panel" id={`${id}-panel`} role="group" aria-label={label}>{children}</div>}
+    </>
+  )
+}
+
+function DietCheck({ label, on, onToggle, coveredBy }: { label: string; on: boolean; onToggle: () => void; coveredBy?: string }) {
+  return (
+    <label className={`diet-check${coveredBy ? ' covered' : on ? ' on' : ''}`}>
+      <input type="checkbox" className="diet-input" checked={on} disabled={!!coveredBy} onChange={onToggle} />
+      <span className="diet-box" aria-hidden="true">{coveredBy ? <Lock /> : on && <Close />}</span>
+      <span>{label}{coveredBy && <small className="row-sub"><span className="diet-sr">Dækket af </span>{coveredBy}</small>}</span>
+    </label>
+  )
+}
+
+const listText = (labels: string[], none: string) => labels.join(', ') || none
+
+export function DietSettings({ household, onChange, unfolded }: FieldProps & { unfolded?: boolean }) {
   const [groups, saveGroups, groupsFailed] = useHouseholdField(household, 'avoid_groups', onChange)
   const [avoid, saveAvoid, avoidFailed] = useHouseholdField(household, 'avoid', onChange)
   const [searching, setSearching] = useState(false)
-  const preset = presetOf(groups)
+  const base = dietBase(groups)
   const toggleAvoid = (v: string) => saveAvoid(toggled(avoid, v, AVOID_MAX))
+  const baseLabel = presets.find((p) => p.value === base)!.label
+  const extras = [...FOOD_GROUPS.filter((g) => groups.includes(g.value) && !coveredBy(base, g.value)).map((g) => g.label), ...avoid.map(umbrellaLabel)]
   return (
     <>
-      <div className="group group-pad group-search diet">
-        <div className="segmented" role="group" aria-label="Kost">
-          {presets.map((p) => (
-            <Chip key={p.value} on={preset === p.value} onClick={() => preset !== p.value && saveGroups(presetChoice(p.value))}>{p.label}</Chip>
-          ))}
-        </div>
-        <div className="segmented" role="group" aria-label="Spiser ikke">
-          {FOOD_GROUPS.map((g) => (
-            <Chip key={g.value} className="exclude" on={groups.includes(g.value)} onClick={() => saveGroups(toggleGroup(groups, g.value))}>
-              {g.label}
-            </Chip>
-          ))}
-          {avoid.map((v) => (
-            <Chip key={v} className="exclude" on onClick={() => toggleAvoid(v)}>{umbrellaLabel(v)}</Chip>
-          ))}
-          {!searching && (
-            <button type="button" className="chip with-icon" onClick={() => setSearching(true)} disabled={avoid.length >= AVOID_MAX}>
-              <Plus />
-              Ingrediens
-            </button>
+      <div className={`group group-search diet${unfolded ? ' group-pad' : ''}`}>
+        <Fold id="diet-kost" label="Kost" value={baseLabel} unfolded={unfolded}>
+          <div className="diet-options">
+            {presets.map((p) => (
+              <label key={p.value} className={`diet-option${base === p.value ? ' on' : ''}`}>
+                <input type="radio" className="diet-input" name="diet-kost" checked={base === p.value} onChange={() => saveGroups(withDiet(groups, p.value))} />
+                <span className="diet-box" aria-hidden="true">{base === p.value && <Check />}</span>
+                <span>{p.label}{PRESET_NOTE[p.value] && <small className="row-sub">{PRESET_NOTE[p.value]}</small>}</span>
+              </label>
+            ))}
+          </div>
+        </Fold>
+        <Fold id="diet-skip" label="Spiser ikke" value={listText(extras, 'Intet ekstra')} unfolded={unfolded}>
+          <div className="diet-checks">
+            {FOOD_GROUPS.map((g) => (
+              <DietCheck key={g.value} label={g.label} on={groups.includes(g.value)} onToggle={() => saveGroups(toggleGroup(groups, g.value))}
+                coveredBy={coveredBy(base, g.value) ? baseLabel : undefined} />
+            ))}
+          </div>
+          <div className="diet-chips">
+            {avoid.map((v) => (
+              <Chip key={v} className="exclude small" on onClick={() => toggleAvoid(v)}>{umbrellaLabel(v)}</Chip>
+            ))}
+            {!searching && (
+              <button type="button" className="chip small with-icon" onClick={() => setSearching(true)} disabled={avoid.length >= AVOID_MAX}>
+                <Plus />
+                Ingrediens
+              </button>
+            )}
+          </div>
+          {searching && (
+            <IngredientSearch label="Spiser ikke" searchLabel="Søg ingrediens, I ikke spiser" selected={avoid} onToggle={toggleAvoid} max={AVOID_MAX}
+              umbrellas fitKeyboard exclude chips={false} autoFocus onClose={() => setSearching(false)} />
           )}
-        </div>
-        {searching && (
-          <IngredientSearch label="Spiser ikke" searchLabel="Søg ingrediens, I ikke spiser" selected={avoid} onToggle={toggleAvoid} max={AVOID_MAX}
-            umbrellas fitKeyboard exclude chips={false} autoFocus onClose={() => setSearching(false)} />
-        )}
+        </Fold>
       </div>
       {(groupsFailed || avoidFailed) && <SaveError />}
     </>
   )
 }
 
-export function Allergies({ household, onChange }: FieldProps) {
+export function Allergies({ household, onChange, unfolded }: FieldProps & { unfolded?: boolean }) {
   const [list, save, failed] = useHouseholdField(household, 'allergies', onChange)
   return (
     <>
-      <div className="group group-pad diet">
-        <div className="segmented" role="group" aria-label="Allergier">
-          {ALLERGIES.map((a) => (
-            <Chip key={a.value} className="exclude" on={list.includes(a.value)} onClick={() => save(toggleAllergy(list, a.value))}>
-              {a.label}
-            </Chip>
-          ))}
-        </div>
+      <div className={`group diet${unfolded ? ' group-pad' : ''}`}>
+        <Fold id="diet-allergies" label="Allergier" value={listText(ALLERGIES.filter((a) => list.includes(a.value)).map((a) => a.label), 'Ingen')} unfolded={unfolded}>
+          <div className="diet-checks">
+            {ALLERGIES.map((a) => (
+              <DietCheck key={a.value} label={a.label} on={list.includes(a.value)} onToggle={() => save(toggleAllergy(list, a.value))} />
+            ))}
+          </div>
+        </Fold>
       </div>
       <p className="group-note">Tjek altid varedeklarationen.</p>
       {failed && <SaveError />}

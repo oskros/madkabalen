@@ -28,13 +28,19 @@ describe('source share', () => {
 })
 
 describe('Spiser ikke', () => {
-  it('shows presets, food groups and excluded ingredients as pills, ending with + Ingrediens', () => {
-    const household = { id: 'H', avoid_groups: ['pork'], avoid: ['koriander', 'svampe'] } as unknown as Household
+  it('folds into a Kost row and a Spiser ikke row showing the diet and what else is left out', () => {
+    const household = { id: 'H', avoid_groups: ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'egg'], avoid: ['koriander', 'svampe'] } as unknown as Household
     const html = renderToStaticMarkup(<DietSettings household={household} onChange={() => {}} />)
-    const pills = [...html.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''))
-    expect(pills.slice(0, 4)).toEqual(['Alt', 'Pescetar', 'Vegetar', 'Vegansk'])
-    expect(pills.slice(-3)).toEqual(['Koriander', 'Svampe (alle slags)', 'Ingrediens'])
-    expect(html).toMatch(/aria-pressed="true"[^>]*>.*?Svinekød/)
+    const rows = [...html.matchAll(/<button[^>]*aria-expanded="false"[^>]*>(.*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, '|').split('|').filter(Boolean))
+    expect(rows).toEqual([['Kost', 'Vegetar'], ['Spiser ikke', 'Æg, Koriander, Svampe (alle slags)']])
     expect(html).not.toContain('role="combobox"')
+  })
+
+  it('unfolded for setup, the diet the groups cover is picked, its groups locked as covered, and extras excluded', () => {
+    const household = { id: 'H', avoid_groups: ['red_meat', 'poultry', 'pork', 'dairy'], avoid: [] } as unknown as Household
+    const html = renderToStaticMarkup(<DietSettings household={household} onChange={() => {}} unfolded />)
+    expect(html).toMatch(/<label class="diet-option on"><input type="radio" class="diet-input" name="diet-kost" checked=""\/>.*?<span>Pescetar/)
+    expect(html).toMatch(/<label class="diet-check covered"><input type="checkbox" class="diet-input" disabled="" checked=""\/>.*?<span>Svinekød<small class="row-sub"><span class="diet-sr">Dækket af <\/span>Pescetar<\/small>/)
+    expect(html).toMatch(/<label class="diet-check on"><input type="checkbox" class="diet-input" checked=""\/>.*?<span>Mælkeprodukter<\/span>/)
   })
 })
