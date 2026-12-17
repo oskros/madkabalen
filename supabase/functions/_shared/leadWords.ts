@@ -10,14 +10,18 @@ export const NO_LEAD_WORDS: LeadWords = new Set()
 const LEAD_MARKS = /^[•·*–—-]+ ?/
 const AMOUNT_START = /^[0-9½¼¾⅓⅔]/
 
-/** The line from its amount on, or the line itself when no amount follows; spaces already collapsed to one. */
-export function afterLead(text: string, leads: LeadWords): string {
+/** The lead words before the amount and the line from its amount on; none and the line itself when no amount follows. Spaces already collapsed to one. */
+export function splitLead(text: string, leads: LeadWords): [string[], string] {
   let rest = text.replace(LEAD_MARKS, '')
+  const words: string[] = []
   for (;;) {
     const cut = rest.indexOf(' ')
-    const word = cut < 0 ? rest : rest.slice(0, cut)
-    if (!leads.has(word.replace(/,+$/, '').toLowerCase())) break
+    const word = (cut < 0 ? rest : rest.slice(0, cut)).replace(/,+$/, '').toLowerCase()
+    if (!leads.has(word)) break
     rest = cut < 0 ? '' : rest.slice(cut + 1)
+    words.push(word)
   }
-  return AMOUNT_START.test(rest) ? rest : text
+  return AMOUNT_START.test(rest) ? [words, rest] : [[], text]
 }
+
+export const afterLead = (text: string, leads: LeadWords): string => splitLead(text, leads)[1]
