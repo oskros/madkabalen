@@ -7,7 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - [Nyheder] viser knapper og indstillinger med fed, fx [Indstillinger › Appen › Vis kalorier].
 - Alternativer til en ingrediens står under den i opskriften og folder ud til én linje pr. alternativ med noten.
-- Opskrifter, der giver et glas, viser kalorier pr. 100 g.
+- Opskrifter, der giver et glas, og dips og saucer uden antal personer, fx krydderolie, viser kalorier pr. 100 g.
 
 ### Rettet
 - Fejl i opskrifter er rettet; tryk på ikonet for at se kildens tekst.
@@ -21,7 +21,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kalorieskønnet vejer hvidløgsfed, linser og bønner på dåse rigtigt og tæller ikke overskrifter med.
 - En opskrift, der ikke kan hentes, viser [Prøv igen] i stedet for at hente i det uendelige.
 - Indkøbslisten og kalorieskønnet læser mængden, når linjen starter med punkttegn eller "evt.".
-- Kalorieskønnet tæller olie til dressing, sprayolie, smurte forme og frisk chorizo rigtigt.
+- Kalorieskønnet tæller en portion dressing pr. person og sprayolie, smurte forme og frisk chorizo rigtigt.
 
 ## 0.24.0 - 2026-12-17
 

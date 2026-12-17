@@ -5115,6 +5115,35 @@
   {
    "expected": {
     "fat_pct": null,
+    "grams": 31.4,
+    "i": 5,
+    "ing": "citronsaft",
+    "low_energy": true,
+    "raw": "70 ml citronsaft",
+    "rule": "role:kept_leftover",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "role",
+   "line": {
+    "i": 5,
+    "ing": "citronsaft",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "70 ml citronsaft",
+    "role": "kept_leftover",
+    "share": 0.4491
+   },
+   "recipe": "til-10-portioner-br-dsauce-vierge",
+   "rules": [
+    14
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
     "grams": 45.5,
     "i": 2,
     "ing": "rapsolie",
@@ -5175,43 +5204,6 @@
     14
    ],
    "servings": "6"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 45.5,
-    "i": 6,
-    "ing": "olivenolie",
-    "low_energy": false,
-    "raw": "5 dl olivenolie",
-    "rule": "role:storage_fat",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "role",
-   "line": {
-    "i": 6,
-    "ing": "olivenolie",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "5 dl olivenolie",
-    "role": "storage_fat",
-    "share": 0.1
-   },
-   "meal_type": "other",
-   "recipe": "henkogte-tomater",
-   "rules": [
-    14
-   ],
-   "servings": "2",
-   "steps": [
-    "Skyl tomaterne, og skær større tomater i mindre stykker. Skyl chili, og hak dem groft. Fordel tomater i skoldede sylteglas sammen med chili, skyllede krydderurter, salt og pillede hvidløgsfed.",
-    "Hæld olie over tomaterne, til de er dækket.",
-    "Stil glassene i ovnen ved 110°-120°. Læg lågene løst over, og stram dem ikke til. Tomaterne er færdige, når væsken koger let. Det tager ca. 2 timer.",
-    "Luk glassene til, så snart de er kolde nok til, at du kan røre ved dem."
-   ],
-   "yield_unit": "glas"
   },
   {
    "expected": {
