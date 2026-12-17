@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - [Nyheder] viser knapper og indstillinger med fed, fx [Indstillinger › Appen › Vis kalorier].
 - Alternativer til en ingrediens står under den i opskriften og folder ud til én linje pr. alternativ med noten.
+- Opskrifter, der giver et glas, viser kalorier pr. 100 g.
 
 ### Rettet
 - Fejl i opskrifter er rettet; tryk på ikonet for at se kildens tekst.
@@ -17,6 +18,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Frisk pasta og friske lasagneplader købes friske og kan erstattes med tørrede.
 - En byttet vare får en mængde, også fra pakker og stk., og står under sin egen varegruppe.
 - Kalorieskønnet tæller kun den del af lage, marinade og stegefedt, der spises.
+- Kalorieskønnet vejer hvidløgsfed, linser og bønner på dåse rigtigt og tæller ikke overskrifter med.
 
 ## 0.24.0 - 2026-12-17
 

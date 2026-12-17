@@ -3855,11 +3855,13 @@
     "nu": null,
     "raw": "5 dl olivenolie"
    },
+   "meal_type": "side",
    "recipe": "semidried-tomater-i-olivenolie",
    "rules": [
     11
    ],
-   "servings": "2"
+   "servings": "2",
+   "yield_unit": "glas"
   },
   {
    "expected": {
@@ -5022,7 +5024,7 @@
     "fat_pct": null,
     "grams": 240.0,
     "i": 6,
-    "ing": "grønne linser",
+    "ing": "linser",
     "low_energy": false,
     "raw": "1 dåse grønne linser (400 g)",
     "rule": "role:drained_tin",
@@ -5032,7 +5034,7 @@
    "kind": "role",
    "line": {
     "i": 6,
-    "ing": "grønne linser",
+    "ing": "linser",
     "noise": null,
     "nq": null,
     "nu": null,
@@ -5043,6 +5045,143 @@
    "recipe": "salat-med-bagte-jordskokker",
    "rules": [
     14
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 17.5,
+    "i": 11,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "5 fedhvidløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "clove",
+   "line": {
+    "i": 11,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 fedhvidløg"
+   },
+   "recipe": "sommerrisotto-med-flamberede-tigerrejer",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 7.0,
+    "i": 3,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "2 hakket fed hvidløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "clove",
+   "line": {
+    "i": 3,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 hakket fed hvidløg"
+   },
+   "recipe": "spansk-tortilla-3",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 7.0,
+    "i": 5,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "2 hakket fed hvidløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "clove",
+   "line": {
+    "i": 5,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 hakket fed hvidløg"
+   },
+   "recipe": "spidsbryst-marineret-i-kaffe",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 42.0,
+    "i": 8,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "12 hele hvidløgsfed (kan udelades)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": true
+   },
+   "kind": "clove",
+   "line": {
+    "i": 8,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": 12,
+    "nu": "fed",
+    "raw": "12 hele hvidløgsfed (kan udelades)"
+   },
+   "recipe": "langtidsstegt-lam-med-bler-og-rodfrugter",
+   "rules": [
+    5,
+    10
+   ],
+   "servings": "6",
+   "servings_fixed": true
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 21.0,
+    "i": 5,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "6 store fed hvidløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "clove",
+   "line": {
+    "i": 5,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "6 store fed hvidløg"
+   },
+   "recipe": "r-buk-med-cremede-b-nner",
+   "rules": [
+    5
    ],
    "servings": "4"
   }
@@ -5260,7 +5399,7 @@
    },
    {
     "category": "legume",
-    "name": "grønne linser"
+    "name": "linser"
    },
    {
     "category": "legume",
@@ -6030,15 +6169,6 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
-    "ingredient": "grønne linser",
-    "kcal_100g": 309.7667,
-    "low_energy": false,
-    "negligible": false,
-    "whole_edible_pct": null
-   },
-   {
-    "edible_pct": 100.0,
-    "g_per_dl": null,
     "ingredient": "honning",
     "kcal_100g": 327.2,
     "low_energy": false,
@@ -6068,6 +6198,15 @@
     "g_per_dl": null,
     "ingredient": "langefilet",
     "kcal_100g": 79.8,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "linser",
+    "kcal_100g": 90.28,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -7574,8 +7713,8 @@
     "unit": "stk"
    },
    {
-    "grams": 240.0,
-    "ingredient": "grønne linser",
+    "grams": 240,
+    "ingredient": "linser",
     "unit": "dåse"
    },
    {
@@ -7835,7 +7974,7 @@
    },
    {
     "grams": 85,
-    "ingredient": "grønne linser",
+    "ingredient": "linser",
     "unit": "dl"
    },
    {

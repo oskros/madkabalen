@@ -48,7 +48,11 @@ const APPROX = py('^(?:ca\\.?|cirka|omkring|godt|knap)\\s+(?=[\\d½¼¾⅓⅔])'
 const SPOON = py('^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfyldte|knap|knappe|godt|gode|rundet)\\s+', 'i')
 const NUM = py('^((?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?)(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\\s*[-–]\\s*((?:\\d+(?:[.,]\\d+)?)))?\\s*(.*)$')
 const SIZED_UNITS = new Set(['skive', 'ark', 'spsk', 'tsk', 'dl'])
-const SIZE_WORDS = py('^(?:(?:store|stor|små|lille|tynde|tynd|tykke|tyk|pæne|pæn|gode|god|hele|hel)\\s+)+', 'i')
+const SIZE_WORDS = py('^(?:(?:store|stor|små|lille|tynde|tynd|tykke|tyk|pæne|pæn|gode|god|hele|hel|friske|frisk|'
+  + 'revet|revne|hakket|hakkede|finthakket|finthakkede|grofthakket|grofthakkede|presset|pressede|'
+  + 'knust|knuste|pillet|pillede)\\s+)+', 'i')
+const AFTER_WORDS = new Set([...SIZED_UNITS, 'fed'])
+const CLOVE_WORDS = new Set(['fedhvidløg', 'hvidløgsfed', 'hvidløgsfedd'])
 const UNIT_WORD = py('^([a-zæøå]+)\\s*\\.?(?:\\s*,\\s*|\\s+)(.*)$', 'i')
 const NUM_FRACTION = py('^(\\d+)\\s*([½¼¾⅓⅔])$')
 const NUM_MIXED = py('^(\\d+)\\s+(\\d+)/(\\d+)$')
@@ -70,7 +74,7 @@ function num(s: string): number | null {
 
 export type Parsed = { quantity: number | null; unit: string | null; rest: string; range: boolean }
 
-/** Amount, unit and the rest of a line; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, and a slice, sheet, spoon or dl after "stk." or a size word is the unit. */
+/** Amount, unit and the rest of a line; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, a slice, sheet, spoon, dl or garlic clove after "stk." or a size or preparation word is the unit, and so is the clove in "fedhvidløg". */
 export function parse(raw: string | null | undefined): Parsed {
   const text = strip((raw ?? '').replace(SPACES, ' ')).replace(APPROX, '')
   const m = NUM.exec(text)
@@ -86,7 +90,8 @@ export function parse(raw: string | null | undefined): Parsed {
     const after = rest.replace(SIZE_WORDS, '')
     const w2 = unit || after !== rest ? UNIT_WORD.exec(after) : null
     const u2 = w2 ? UNIT_WORDS.get(w2[1].toLowerCase()) : undefined
-    if (u2 && SIZED_UNITS.has(u2)) [unit, rest] = [u2, w2![2]]
+    if (u2 && AFTER_WORDS.has(u2)) [unit, rest] = [u2, w2![2]]
+    else if (CLOVE_WORDS.has(after.split(' ', 1)[0].replace(/[.,]+$/, '').toLowerCase())) unit = 'fed'
   }
   return { quantity: q || null, unit, rest: strip(rest), range: hi !== null }
 }
@@ -169,13 +174,14 @@ export function servings(s: string | null | undefined): number {
   return m && parseInt(m[0], 10) > 0 ? Number(m[0]) : DEFAULT_SERVINGS
 }
 
-const PIECE_YIELDS = new Set(['stk', 'whole'])
+const PIECE_YIELDS = new Set(['stk', 'whole', 'glas'])
 
-export type RecipeLines = { servings?: string | null; yield_unit?: string | null; servings_fixed?: boolean | null; lines?: Line[] | null }
+export type RecipeLines = { servings?: string | null; yield_unit?: string | null; servings_fixed?: boolean | null; meal_type?: string | null; lines?: Line[] | null }
 
-/** The people a recipe feeds: its servings, unless they count pieces (18 blinis are not 18 people). */
+/** The people a recipe feeds: its servings, unless they count pieces or jars (18 blinis are not 18 people); a glass of a drink is a serving. */
 export function persons(r: RecipeLines): number {
   const n = servings(r.servings)
+  if (r.yield_unit === 'glas' && r.meal_type === 'drink') return n
   return PIECE_YIELDS.has(r.yield_unit ?? '') && !r.servings_fixed ? Math.min(n, DEFAULT_SERVINGS) : n
 }
 

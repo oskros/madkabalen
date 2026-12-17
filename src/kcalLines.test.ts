@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import goldenText from './kcalLines.golden.json?raw'
-import { Facts, parse, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
+import { Facts, parse, persons, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = 'efcc4be854af45861850d95a3ffb61b9b70e4cf27d37e7ad7e88cfa491719bcd'
+const GOLDEN_SHA256 = 'c91123f8988f3e015988054dcde739e1f60c6c0ec09345e9cc26485aadee8142'
 
-type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; line: Line; expected: LineRow }
+type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
 
 async function sha256(text: string) {
@@ -23,7 +23,7 @@ describe('kcal line rules match model.py', () => {
   const f = new Facts(golden.facts)
   for (const c of golden.cases) {
     it(`${c.kind}: ${c.line.raw}`, () => {
-      expect(resolveLines(f, { servings: c.servings, yield_unit: c.yield_unit, servings_fixed: c.servings_fixed, lines: [c.line] })[0]).toEqual(c.expected)
+      expect(resolveLines(f, { servings: c.servings, yield_unit: c.yield_unit, servings_fixed: c.servings_fixed, meal_type: c.meal_type, lines: [c.line] })[0]).toEqual(c.expected)
     })
   }
 })
@@ -32,6 +32,18 @@ describe('kcal line parsing', () => {
   it('reads Danish letters as word characters, as Python does', () => {
     expect(printedGrams('4 bøffer (à 200 g)', 4)).toEqual([800, 'printed_each'])
     expect(parse('2 små løg').quantity).toBe(2)
+  })
+
+  it('reads a clove after preparation words and in compounds', () => {
+    for (const raw of ['5 revet fed hvidløg', '6 store fed hvidløg', '4 stk. fed hvidløg', '6 fedhvidløg', '5 hvidløgsfed']) {
+      expect(parse(raw).unit, raw).toBe('fed')
+    }
+    expect(parse('2 hakkede løg').unit).toBeNull()
+  })
+
+  it('feeds no known number of people from jars, but a glass of a drink is a serving', () => {
+    expect(persons({ servings: '6', yield_unit: 'glas' })).toBe(4)
+    expect(persons({ servings: '6', yield_unit: 'glas', meal_type: 'drink' })).toBe(6)
   })
 
   it('reads ranges, mixed fractions and units', () => {
