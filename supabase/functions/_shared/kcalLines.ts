@@ -46,7 +46,9 @@ const UNIT_WORDS = new Map(Object.entries({
 }))
 const APPROX = py('^(?:ca\\.?|cirka|omkring|godt|knap)\\s+(?=[\\d½¼¾⅓⅔])', 'i')
 const SPOON = py('^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfyldte|knap|knappe|godt|gode|rundet)\\s+', 'i')
-const NUM = py('^((?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?)(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\\s*-\\s*((?:\\d+(?:[.,]\\d+)?)))?\\s*(.*)$')
+const NUM = py('^((?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?)(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\\s*[-–]\\s*((?:\\d+(?:[.,]\\d+)?)))?\\s*(.*)$')
+const SIZED_UNITS = new Set(['skive', 'ark', 'spsk', 'tsk', 'dl'])
+const SIZE_WORDS = py('^(?:(?:store|stor|små|lille|tynde|tynd|tykke|tyk|pæne|pæn|gode|god|hele|hel)\\s+)+', 'i')
 const UNIT_WORD = py('^([a-zæøå]+)\\s*\\.?(?:\\s*,\\s*|\\s+)(.*)$', 'i')
 const NUM_FRACTION = py('^(\\d+)\\s*([½¼¾⅓⅔])$')
 const NUM_MIXED = py('^(\\d+)\\s+(\\d+)/(\\d+)$')
@@ -68,7 +70,7 @@ function num(s: string): number | null {
 
 export type Parsed = { quantity: number | null; unit: string | null; rest: string; range: boolean }
 
-/** Amount, unit and the rest of a line; a range gives its midpoint and "1 1/2" reads as 1.5. */
+/** Amount, unit and the rest of a line; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, and a slice, sheet, spoon or dl after "stk." or a size word is the unit. */
 export function parse(raw: string | null | undefined): Parsed {
   const text = strip((raw ?? '').replace(SPACES, ' ')).replace(APPROX, '')
   const m = NUM.exec(text)
@@ -78,8 +80,14 @@ export function parse(raw: string | null | undefined): Parsed {
   const q = lo && hi ? (lo + hi) / 2 : lo
   let rest = m[3].replace(SPOON, '')
   const w = UNIT_WORD.exec(rest)
-  const unit = w ? UNIT_WORDS.get(w[1].toLowerCase()) ?? null : null
+  let unit = w ? UNIT_WORDS.get(w[1].toLowerCase()) ?? null : null
   if (unit) rest = w![2]
+  if (unit === null || unit === 'stk') {
+    const after = rest.replace(SIZE_WORDS, '')
+    const w2 = unit || after !== rest ? UNIT_WORD.exec(after) : null
+    const u2 = w2 ? UNIT_WORDS.get(w2[1].toLowerCase()) : undefined
+    if (u2 && SIZED_UNITS.has(u2)) [unit, rest] = [u2, w2![2]]
+  }
   return { quantity: q || null, unit, rest: strip(rest), range: hi !== null }
 }
 
@@ -126,7 +134,8 @@ const SERVED_STARCH = new Set(['ris', 'kartoffel', 'nye kartofler', 'basmatiris'
 const SERVING_WORDS = py('servering|server|\\btil\\b|\\bevt|kogte|kogt\\b|\\beller\\b|\\bsom tilbehør', 'i')
 export const BIRD_PARTS: readonly [RegExp, string][] = [
   [py('udbenet\\s+(\\w+\\s+)?overlår|overlårsfilet|lårfilet', 'i'), 'kyllingeoverlår'],
-  [py('bryst|inderfilet', 'i'), 'kyllingebryst'],
+  [py('bryst|filet', 'i'), 'kyllingebryst'],
+  [py('pølse', 'i'), 'kyllingepølse'],
   [py('lår|overlår|underlår|ben\\b', 'i'), 'kyllingelår'],
   [py('vinge', 'i'), 'kyllingevinge'],
 ]
@@ -137,8 +146,8 @@ const OIL_SPSK_G = 13.8
 const BUTTER_SPSK_G = 15
 const DEFAULT_SERVINGS = 4
 const DEEP_FRY = py('fritur|friture|fritering|fritere|frituregryde|dybstegning', 'i')
-const FRYING_FAT = py('olie|fedt\\b|ghee')
-const DEEP_FRY_MIN_G = 500
+const FRYING_FAT = py('olie|fedt\\b|ghee|palmin')
+const DEEP_FRY_MIN_G = 450
 const DEEP_FRY_EATEN = 0.1
 const IMPLIED_G_MIN = 50
 const LOAF = py('brød|flute|baguette|ciabatta|focaccia|bolle')

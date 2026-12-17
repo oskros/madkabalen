@@ -213,7 +213,7 @@ describe('tag-own-recipes edge function', () => {
     const s = setup({ picked: recipes.slice(0, 2), replaced: { 'own-side': 'own-original' } })
     await s.call({ mode: 'run', ids: ['own-main', 'own-side'] })
     const inputs = s.calls.filter((c) => c.fn === 'kcal_inputs')
-    expect(inputs.map((c) => c.args)).toEqual([{ p_ids: ['own-main', 'own-side'], p_extra: ['kyllingeoverlår', 'kyllingebryst', 'kyllingelår', 'kyllingevinge'] }])
+    expect(inputs.map((c) => c.args)).toEqual([{ p_ids: ['own-main', 'own-side'], p_extra: ['kyllingeoverlår', 'kyllingebryst', 'kyllingepølse', 'kyllingelår', 'kyllingevinge'] }])
     const writes = s.calls.filter((c) => c.fn === 'kcal_write')
     expect(writes.map((c) => c.args!.p_id)).toEqual(['own-main', 'own-original'])
     expect(writes[0].args!.p_lines).toEqual([
