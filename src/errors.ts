@@ -21,3 +21,20 @@ export function userMessage(e: unknown, online = typeof navigator === 'undefined
   if (e instanceof DbError || e instanceof TypeError) return isNetworkError(message, online) ? OFFLINE_MESSAGE : FAILED_MESSAGE
   return message
 }
+
+/** PostgREST and Postgres codes for a function, column or table that is missing, changed or no longer granted. */
+const SCHEMA_MISMATCH_CODES = new Set(['PGRST200', 'PGRST202', 'PGRST203', 'PGRST204', 'PGRST205', '42883', '42703', '42P01', '42501'])
+
+/** The error an app older than the database gets. */
+export const isSchemaMismatch = (e: unknown) => e instanceof DbError && SCHEMA_MISMATCH_CODES.has(e.code ?? '')
+
+export class TimeLimitError extends Error {}
+
+/** Rejects once `ms` pass, so a request that never answers still ends. */
+export function timeLimit<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const limit = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TimeLimitError(TIMEOUT_MESSAGE)), ms)
+  })
+  return Promise.race([promise, limit]).finally(() => clearTimeout(timer))
+}
