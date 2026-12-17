@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - [Nyheder] viser knapper og indstillinger med fed, fx [Indstillinger › Appen › Vis kalorier].
+- Alternativer til en ingrediens står under den i opskriften og folder ud til én linje pr. alternativ med noten.
 
 ### Rettet
 - Fejl i opskrifter er rettet; tryk på ikonet for at se kildens tekst.

@@ -4,7 +4,7 @@ import type { Household, RecipeDetail } from './api'
 import { CategoryBadge } from './CategoryBadge'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
-import { Bulb, Clock, External, Heart, Info, Phone, Plate, Search, Shuffle, Calendar } from './icons'
+import { Bulb, Clock, External, Heart, Info, Phone, Plate, Right, Search, Shuffle, Calendar } from './icons'
 import { setFavourite } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
@@ -261,17 +261,19 @@ export function RecipeSheet(props: {
                         if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
                         const { amount, item } = splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
-                        const swap = subs && <SwapLink subs={subs} open={swapOpen === n} onToggle={() => setSwapOpen(swapOpen === n ? null : n)} />
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)
                         return (
                           <Fragment key={n}>
                             {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
-                            {hasAmounts
-                              ? <tr><td className="amt">{amount}</td><td className="item">{item}{sourceMark(key)}{swap}</td></tr>
-                              : <tr><td className="item">{l.raw.trim()}{sourceMark(key)}{swap}</td></tr>}
-                            {note && <tr className="ing-swap-note">{hasAmounts && <td />}<td><p>{note}</p></td></tr>}
-                            {subs && swapOpen === n && <SwapNotes subs={subs} cols={hasAmounts ? 2 : 1} />}
+                            <tr>
+                              {hasAmounts && <td className="amt">{amount}</td>}
+                              <td className="item">
+                                {hasAmounts ? item : l.raw.trim()}{sourceMark(key)}
+                                {note && <span className="source-note">{note}</span>}
+                                {subs && <Swaps subs={subs} open={swapOpen === n} onToggle={() => setSwapOpen(swapOpen === n ? null : n)} />}
+                              </td>
+                            </tr>
                           </Fragment>
                         )
                       })}
@@ -324,21 +326,22 @@ function SourceMark({ open, onToggle }: { open: boolean; onToggle: () => void })
   )
 }
 
-const swapNames = (subs: api.LineSubstitute[]) => subs.map((s) => ingredientName(s.name)).join(', ')
+const SWAPS_SHOWN = 2
 
-/** "eller pecorino" after an ingredient line; with a note, it opens the note under the line. */
-function SwapLink({ subs, open, onToggle }: { subs: api.LineSubstitute[]; open: boolean; onToggle: () => void }) {
-  const text = `eller ${swapNames(subs)}`
-  if (!subs.some((s) => s.note)) return <span className="ing-swap">{text}</span>
-  return <button type="button" className="ing-swap" aria-expanded={open} onClick={onToggle}>{text}</button>
-}
-
-function SwapNotes({ subs, cols }: { subs: api.LineSubstitute[]; cols: number }) {
-  const noted = subs.filter((s) => s.note)
+/** "eller kuller, kulmule +3" under an ingredient line; it opens one row per alternative with its note. */
+function Swaps({ subs, open, onToggle }: { subs: api.LineSubstitute[]; open: boolean; onToggle: () => void }) {
+  const names = subs.map((s) => ingredientName(s.name))
+  const label = `eller ${names.join(', ')}`
+  if (!subs.some((s) => s.note) && names.length <= SWAPS_SHOWN) return <span className="ing-swap">{label}</span>
+  const short = names.length > SWAPS_SHOWN ? `${names.slice(0, SWAPS_SHOWN).join(', ')} +${names.length - SWAPS_SHOWN}` : names.join(', ')
   return (
-    <tr className="ing-swap-note">
-      {cols === 2 && <td />}
-      <td>{noted.map((s) => <p key={s.substitute}>{noted.length > 1 || subs.length > 1 ? <><strong>{capitalise(ingredientName(s.name))}:</strong> {s.note}</> : s.note}</p>)}</td>
-    </tr>
+    <>
+      <button type="button" className="ing-swap" aria-label={label} aria-expanded={open} onClick={onToggle}><span>{open ? 'eller' : `eller ${short}`}</span><Right /></button>
+      {open && (
+        <ul className="ing-swap-list">
+          {subs.map((s) => <li key={s.substitute}><strong>{capitalise(ingredientName(s.name))}</strong>{s.note && <> {s.note}</>}</li>)}
+        </ul>
+      )}
+    </>
   )
 }
