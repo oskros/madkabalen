@@ -22,7 +22,21 @@ export const withoutSide = (dish: Dish, side?: Part, staple?: Part) => !side && 
 
 export const roundKcal = (kcal: number) => Math.max(KCAL_STEP, Math.round(kcal / KCAL_STEP) * KCAL_STEP)
 
-export function kcalText(kcal: number | null, noSide: boolean): string | null {
+export const KCAL_PER_PERSON = 'pr. person'
+
+/** The estimate divides a recipe by its servings; a meal type whose servings are not people names its own unit here. */
+const KCAL_PER: Readonly<Record<string, string>> = {}
+
+export const kcalPer = (mealType?: string | null) => KCAL_PER[mealType ?? ''] ?? KCAL_PER_PERSON
+
+export type KcalParts = { amount: string; per: string; side: string }
+
+export function kcalParts(kcal: number | null, noSide: boolean, mealType?: string | null): KcalParts | null {
   if (kcal == null) return null
-  return `ca. ${roundKcal(kcal).toLocaleString('da-DK')} kcal pr. person${noSide ? ', uden tilbehør' : ''}`
+  return { amount: `ca. ${roundKcal(kcal).toLocaleString('da-DK')} kcal`, per: kcalPer(mealType), side: noSide ? ', uden tilbehør' : '' }
+}
+
+export function kcalText(kcal: number | null, noSide: boolean, mealType?: string | null): string | null {
+  const p = kcalParts(kcal, noSide, mealType)
+  return p && `${p.amount} ${p.per}${p.side}`
 }

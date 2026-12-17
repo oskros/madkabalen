@@ -22,7 +22,8 @@ import { LimitDial } from './DayLimits'
 import { askClaude } from './chatBus'
 import { useChatOff } from './chatPref'
 import { useKcal } from './kcal'
-import { dinnerKcal, kcalText, withoutSide } from '../supabase/functions/_shared/kcal'
+import { dinnerKcal, withoutSide } from '../supabase/functions/_shared/kcal'
+import { KcalNote } from './KcalNote'
 import { SeasonLine } from './SeasonLine'
 import { DIET_DAY_WORDS, type Diet } from '../supabase/functions/_shared/diet'
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
@@ -552,6 +553,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             preps={dishPreps(dinner, recipe, past, now, household.dinner_time, prePrep, thaw)}
             ready={isReady(plan) || past}
             editable={editable}
+            kcalNoSide={!isSide && withoutSide(dinner.main!, dinner.side, dinner.staple)}
             onClose={() => setSheet(null)}
             dayActions={editable && (isSide ? sideActions(dinner.day) : dayActions(dinner.day))}
             notice={retiredText(recipe) && (
@@ -768,7 +770,11 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const sauces = useSauces(plan.settings.avoid)
   const sauceFor = (d: Dinner) => (d.main ? pickSauce(sauces, d, dishDiet(d.main), diets.get(d.day)) : null)
   const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple))
-  const kcalFor = (d: Dinner) => (kcal && d.main ? kcalText(dinnerKcal(d, kcal.recipes, kcal.staples), withoutSide(d.main, d.side, d.staple)) : null)
+  const kcalFor = (d: Dinner) => {
+    if (!kcal || !d.main) return null
+    const value = dinnerKcal(d, kcal.recipes, kcal.staples)
+    return value == null ? null : <KcalNote kcal={value} noSide={withoutSide(d.main, d.side, d.staple)} mealType={d.side || d.staple ? null : d.main.meal_type} />
+  }
   const openSauce = (day: number, s: Sauce) =>
     api.recipeCards([s.id]).then((cards) => {
       const recipe = cards.get(s.id)
@@ -1057,7 +1063,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   movable: boolean
   dragClass: string
   sauce: Sauce | null
-  kcal: string | null
+  kcal: React.ReactNode
   onSauce: (s: Sauce) => void
   onSwap: () => void
   onLoosen?: () => void
