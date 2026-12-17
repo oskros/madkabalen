@@ -1,3 +1,5 @@
+import { toWeigh, weighed, withModel, type ModelLine, type Weigh, type Weighed } from './grams.ts'
+import { ruleLines, writeKcal } from './kcal.ts'
 import { costOf, parse, quote, RECIPES_MAX, stageOne, stageTwo, tags, type Answers, type Message, type OwnRecipe, type Params, type Step } from './tagging.ts'
 
 type Result = { data: unknown; error: { code?: string; message?: string } | null }
@@ -57,7 +59,7 @@ async function pool<T, R>(items: T[], work: (item: T) => Promise<R>): Promise<R[
 type Spend = { usd: number; input: number; output: number }
 
 async function collect(recipes: OwnRecipe[], answers: Map<string, Answers>, errors: Map<string, string[]>, ask: Ask, spend: Spend,
-  build: (r: OwnRecipe) => Partial<Record<Step, Params>>, logError: Deps['logError']) {
+  build: (r: OwnRecipe) => Partial<Record<Step, Params>>, logError: Deps['logError'], seen?: (r: OwnRecipe, step: Step, m: Message) => void) {
   const jobs = recipes.flatMap((r) => (Object.entries(build(r)) as [Step, Params][]).map(([step, p]) => ({ r, step, p })))
   const replies = await pool(jobs, (j) => ask(j.p).then((m) => m, (e) => {
     logError(`${j.r.id} ${j.step}`, e)
@@ -70,6 +72,7 @@ async function collect(recipes: OwnRecipe[], answers: Map<string, Answers>, erro
       spend.input += (m.usage?.input_tokens ?? 0) + (m.usage?.cache_creation_input_tokens ?? 0) + (m.usage?.cache_read_input_tokens ?? 0)
       spend.output += m.usage?.output_tokens ?? 0
     }
+    if (m) seen?.(r, step, m)
     const a = answers.get(r.id)!
     try {
       if (!m) throw new Error('no answer')
@@ -80,14 +83,28 @@ async function collect(recipes: OwnRecipe[], answers: Map<string, Answers>, erro
   })
 }
 
-/** Asks Claude both stages for the recipes and writes each complete answer through own_tags_write, as tag-own-recipes.py does. */
+/** The lines each recipe's kid label request also weighs: those the kcal rules leave unresolved. */
+async function toWeighAll(recipes: OwnRecipe[], adminDb: Db, logError: Deps['logError']) {
+  const rules = await ruleLines(recipes.map((r) => r.id), adminDb, logError)
+  const weigh = new Map<string, Weigh[]>(recipes.map((r) => [r.id, toWeigh(rules.get(r.id) ?? [], r.servings)]))
+  return { rules, weigh }
+}
+
+/** Asks Claude both stages for the recipes and writes each complete answer through own_tags_write, as tag-own-recipes.py does.
+ *  The kid label request also weighs the lines the kcal rules leave unresolved; each tagged recipe then gets its lines and
+ *  kcal, on the original when a tagged copy replaced it. */
 export async function tagRecipes(recipes: OwnRecipe[], ask: Ask, adminDb: Db, logError: Deps['logError']) {
   const answers = new Map(recipes.map((r) => [r.id, {} as Answers]))
   const errors = new Map(recipes.map((r) => [r.id, [] as string[]]))
   const spend: Spend = { usd: 0, input: 0, output: 0 }
-  await collect(recipes, answers, errors, ask, spend, stageOne, logError)
+  const { rules, weigh } = await toWeighAll(recipes, adminDb, logError)
+  const grams = new Map<string, Weighed[]>()
+  await collect(recipes, answers, errors, ask, spend, (r) => stageOne(r, weigh.get(r.id)), logError, (r, step, m) => {
+    if (step === 'kidlabel') grams.set(r.id, weighed(m, weigh.get(r.id) ?? []))
+  })
   await collect(recipes, answers, errors, ask, spend, (r) => stageTwo(r, answers.get(r.id)!), logError)
   const outcomes: Outcome[] = []
+  const kcal: [string, ModelLine[]][] = []
   for (const r of recipes) {
     const t = tags(r, answers.get(r.id)!)
     if (!t) {
@@ -95,14 +112,17 @@ export async function tagRecipes(recipes: OwnRecipe[], ask: Ask, adminDb: Db, lo
       outcomes.push({ id: r.id, name: r.name, error: ERRORS.noAnswer })
       continue
     }
-    const { error } = await adminDb.rpc('own_tags_write', { p_id: r.id, p_seen: r.updated_at, p: t })
+    const { data, error } = await adminDb.rpc('own_tags_write', { p_id: r.id, p_seen: r.updated_at, p: t })
     if (error) {
       logError(`${r.id} write`, error)
       outcomes.push({ id: r.id, name: r.name, error: error.code === 'MP409' ? ERRORS.changed : ERRORS.notSaved })
     } else {
       outcomes.push({ id: r.id, name: r.name })
+      const lines = rules.get(r.id)
+      if (lines) kcal.push([typeof data === 'string' ? data : r.id, withModel(lines, grams.get(r.id) ?? [])])
     }
   }
+  await writeKcal(kcal, adminDb, logError)
   return { outcomes, spend }
 }
 
@@ -123,7 +143,7 @@ export async function handle(req: Request, json: Reply, deps: Deps): Promise<Res
   if (!recipes.length) return json(422, { error: ERRORS.none })
   if (recipes.length > RECIPES_MAX) return json(422, { error: ERRORS.tooMany })
   if (body.mode === 'quote') {
-    const q = quote(recipes)
+    const q = quote(recipes, (await toWeighAll(recipes, adminDb, deps.logError)).weigh)
     return json(200, { recipes: recipes.length, usd: q.expected, worst_usd: q.worst })
   }
   if (!deps.apiKey) return json(500, { error: ERRORS.setup })

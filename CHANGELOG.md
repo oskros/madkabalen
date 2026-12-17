@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Slå Vis kalorier til under Indstillinger for at se et skøn pr. person ved retterne.
+- Jeres egne opskrifter får også et kalorieskøn, når de er gennemgået.
 
 ### Ændret
 - Se alt i sæson i madplanen åbner sæsonlisten med alle måneder.
