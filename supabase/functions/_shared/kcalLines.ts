@@ -139,8 +139,9 @@ export const BIRD_PARTS: readonly [RegExp, string][] = [
   [py('lår|overlår|underlår|ben\\b', 'i'), 'kyllingelår'],
   [py('vinge', 'i'), 'kyllingevinge'],
 ]
-const CATEGORY_G_PER_DL = new Map(Object.entries({ grain: 80, legume: 80, spice: 45, cheese: 40, preserved: 105, dairy: 100, other: 100, nut: 60 }))
+const CATEGORY_G_PER_DL = new Map(Object.entries({ grain: 75, legume: 80, spice: 45, cheese: 40, preserved: 105, dairy: 100, other: 100, nut: 60 }))
 const LIQUID_G_PER_DL = 100
+const [SMALL, LARGE] = [0.63, 1.45]
 const OIL_G_PER_DL = 92
 const OIL_SPSK_G = 13.8
 const BUTTER_SPSK_G = 15
@@ -267,7 +268,7 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   if (g == null) return [null, `no_piece_weight:${u}`]
   if (u === 'stk') {
     const s = SIZE.exec(raw)
-    if (s) g *= s[1] ? 0.7 : 1.3
+    if (s && !SIZE.test(name)) g *= s[1] ? SMALL : LARGE
   }
   return [q * g, 'piece']
 }

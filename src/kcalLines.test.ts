@@ -3,7 +3,7 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '9e1c575ab0bd0851aeffc66bc6ce6dedb39f733c6d593bf5acbbd81c8fa2172b'
+const GOLDEN_SHA256 = '5ad991dfe936a8e526a30b83560b7e5ecb752d53df672124e90268361333073e'
 
 type Case = { kind: string; rules: number[]; servings: string | null; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
