@@ -2,7 +2,7 @@ import { BIRD_PARTS, Facts, resolveLines, type FactRows, type Line, type LineRow
 import type { ModelLine } from './grams.ts'
 import type { Db, Deps } from './handler.ts'
 
-type Inputs = { recipes: { id: string; servings: string | null; lines: Line[] | null }[]; facts: FactRows }
+type Inputs = { recipes: { id: string; servings: string | null; steps: string[] | null; lines: Line[] | null }[]; facts: FactRows }
 
 /** Each recipe's lines resolved by the rules; none when the inputs cannot be read, which is logged and never fails the tagging. */
 export async function ruleLines(ids: string[], adminDb: Db, logError: Deps['logError']): Promise<Map<string, LineRow[]>> {

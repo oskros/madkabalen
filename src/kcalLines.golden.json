@@ -1297,7 +1297,16 @@
    "rules": [
     5
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Brun kyllingestrimlerne i olie i en gryde. Drys karry over, og lad det stege med.",
+    "Pil og hak løget groft. Skyl æblet, og skær det i tern. Skræl gulerødderne, og skær dem i skiver.",
+    "Vend løg, æble og gulerødder sammen med kyllingestrimlerne i gryden, og lad det stege med.",
+    "Pres saften af citronen. Tilsæt bouillon og kokosmælk, og lad retten simre under låg i 25 minutter.",
+    "Smag til med salt, peber, citronsaft og evt. mere karry.",
+    "Kog risene med salt, stjerneanis og korianderfrø efter anvisningen på emballagen.",
+    "Servér kylling i karry sammen med krydrede ris og små skåle med peanuts, rosiner, granatæblekerner og kokoschips."
+   ]
   },
   {
    "expected": {
@@ -1324,7 +1333,14 @@
    "rules": [
     5
    ],
-   "servings": "2"
+   "servings": "2",
+   "steps": [
+    "Skær rødbeder i meget små tern, og hak løg samt kapers.",
+    "Bland det hele sammen med citronsaft og olivenolie, og smag til med salt og peber.",
+    "Rør hakket persille og olivenolie sammen.",
+    "Fordel rødbeden på tallerkener, dryp med persilleolie, top med gedeost, og drys til sidst knuste rugbrødschips over.",
+    "Servér straks med ekstra stykker ristet rugbrød."
+   ]
   },
   {
    "expected": {
@@ -1676,7 +1692,19 @@
    "rules": [
     6
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Gulerødderne skrælles og skæres i rustikke, mundrette bidder.",
+    "Løg hakkes mellem-groft.",
+    "Hvidløget hakkes fint. Halvdelen af hvidløget kommes over i yoghurten, resten skal bruges til kyllingen.",
+    "Abrikoserne hakkes/skæres mellemfint. Du skal bruge omkring 1 spsk hakkede abrikoser pr. person.",
+    "Kyllingen brunes kort i olie på en stor pande, der kan rumme hele retten - den skal ikke være færdigstegt, bare lige have farve. Drys halvdelen af freekeeh-krydderiet over kyllingen og krydr med salt og peber. Stil kyllingen til side på en tallerken, og dæk den til.",
+    "Løg, gulerødderne og resten af hvidløget steges i kyllinge-panden i lidt ekstra olie. Tilsæt risen og resten af freekeeh-krydderiet, og riv omkring 1 tsk citronskal pr. person over. Tilsæt vand efter anvisningen på rispakken, og lad simre under låg til risen næsten er mør.",
+    "Når risen næsten er mør lægges kyllingen ned til risen. Pres den forsigtigt ned, så kun halvdelen stikker op. Kyllingen damper med under låg til den lige er gennemstegt, omkring 5-7 minutter. Lad retten stå og trække 5 minutter inden I spiser.",
+    "Agurken deles i fire på langs, og snittes fint. Vend agurken over i yoghurten, og smag tzatzikien til med salt, peber og god olivenolie.",
+    "Citronen skæres i både til at dryppe over kyllingen, og serveres sammen med risen og tzatzikien.",
+    "*velbekomme*"
+   ]
   },
   {
    "expected": {
@@ -1730,7 +1758,22 @@
    "rules": [
     6
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Tænd ovnen på 200 grader varmluft.",
+    "Start med at halvere græskarret, og fjern kernehuset. Skær græskarret ud i grove både, og vend dem med lidt olivenolie, salt og lidt røget chili.",
+    "Bag dem, til de er møre i ca. 25 min.",
+    "Når der er 5 min. tilbage af bagetiden, drysser du græskarkernerne ud over bådene, og lader dem bage med de sidste 5 min.",
+    "Sæt en gryde med rigeligt, letsaltet vand over at koge med quinoa, og kog den i 15 minutter. Dræn vandet fra, og kom quinoaen tilbage i gryden. Hold den varm under låg.",
+    "Skræl appelsinen, og skær den ud i skiver. Skær den derefter ud i bidder.",
+    "Skræl skalotteløget, og snit det i super tynde skiver.",
+    "Pluk fetaost ud i små bidder.",
+    "Pluk endive ud i blade, og skær dem i mindre strimler.",
+    "Vend appelsinstykker, appelsinsaft, salat og skalotteløg sammen i en skål.",
+    "Vend fetaosten op i quinoaen, og smag til med lidt salt og et skud olivenolie.",
+    "Anret græskar, quinoa og salat på en tallerken.",
+    "Velbekomme!"
+   ]
   },
   {
    "expected": {
@@ -1757,7 +1800,19 @@
    "rules": [
     6
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Skyl alle grøntsager samt eventuelle krydderurter og frugter. Husk at vaske dine hænder og køkkenredskaber umiddelbart efter håndtering af rå fisk, råt kød og grøntsager med jord.",
+    "Find alle de køkkenredskaber frem, du skal bruge til retten.",
+    "Skyl risene grundigt i rigeligt koldt vand. Hæld dem i en gryde, og rør rundt med en ske eller med hånden. Kassér derefter vandet, der er blevet hvidt. Gentag, indtil vandet er klart.",
+    "Kog rigeligt vand (som når du koger pasta) op med lidt salt i. Kom ris i, når vandet koger. Sæt låg på, bring tilbage i kog, og skru ned, så risene netop koger! Sæt uret, tik, tak - efter 9 min. hældes vandet fra. På med låget igen, skru ned på 1, og lad risene trække 5-10 min.",
+    "Kom fisken i en skål, og vend rundt med halvdelen af krydderierne, sennep (gem 1/3 til sovsen), salt og peber.",
+    "Kom fisken på et stykke bagepapir med skindsiden nedad, og drys med rasp på toppen. Tryk raspen lidt fast på fisken, og kom gerne lidt smeltet smør over dem.",
+    "Bag fisken i en 200 grader forvarmet airfryer i 10-12 min., til den er gylden, sprød og netop gennemstegt.",
+    "Kog fløden igennem med det sidste krydderi og bouillonen. Jævn den med en smule maizena rørt med vand, og smag til med salt, peber og det sidste sennep. Lige før servering tilsættes finthakket persille.",
+    "Som vist på billedet.",
+    "Blend evt. saucen med en stavblender og en lille klump smør, og servér retten med de kogte ris."
+   ]
   },
   {
    "expected": {
@@ -3400,7 +3455,12 @@
    "rules": [
     5
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Laksen bages med krydderiblandingen ras el hanout, som bl.a. indeholder ingefær, gurkemeje, kanel og muskat.",
+    "Bulgur: Skyl bulguren godt, og kog den i letsaltet vand i 10 minutter. Sluk, og lad den stå i 10 minutter. Rør bulguren igennem med en gaffel, og rør olie og citronsaft i. Lad den trække mindst ½ time. Skyl og hak spinaten groft, og vend den i bulguren.",
+    "Beklæd et ovnfast fad eller en lille bradepande med bage-papir. Fordel laksen i fadet med lidt afstand imellem. Gnid stykkerne godt med ras el hanout, fintrevet citronskal, salt og peber. Skyl tomaterne; fordel dem i fadet sammen med oliven, og dryp olien over. Bag laksen i ovnen ved 220° i 15-20 minutter. Servér med bulgur med spinat."
+   ]
   },
   {
    "expected": {
@@ -3837,35 +3897,6 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 45.5,
-    "i": 8,
-    "ing": "olivenolie",
-    "low_energy": false,
-    "raw": "5 dl olivenolie",
-    "rule": "deep_fry",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "deep_fry",
-   "line": {
-    "i": 8,
-    "ing": "olivenolie",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "5 dl olivenolie"
-   },
-   "meal_type": "side",
-   "recipe": "semidried-tomater-i-olivenolie",
-   "rules": [
-    11
-   ],
-   "servings": "2",
-   "yield_unit": "glas"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
     "grams": 91.0,
     "i": 12,
     "ing": "neutral olie",
@@ -3888,34 +3919,15 @@
    "rules": [
     11
    ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 91.0,
-    "i": 7,
-    "ing": "olie",
-    "low_energy": false,
-    "raw": "1 liter smagsneutral olie (til stegning)",
-    "rule": "deep_fry",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "deep_fry",
-   "line": {
-    "i": 7,
-    "ing": "olie",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 liter smagsneutral olie (til stegning)"
-   },
-   "recipe": "churros-med-softice",
-   "rules": [
-    11
-   ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Kartoffelfrit/bacon/ærter: Rist baconen sprød og gylden på en tør pande og dryp den af på køkkenrulle. Hak den afkølede bacon fint og stil den til side. Skrub 300 g kartofler og snit dem i lange tændstiktynde strimler - brug meget gerne et mandolinjern! Bred dem ud på et rent viskestykke og dup dem helt tørre. Varm solsikkeolien op ved middelhøj varme til den bobler omkring en tandstikker. Friter kartoflerne ad 2-3 omgange til de er gyldne og sprøde. Dryp af på køkkenrulle og drys med lidt salt mens de er varme. Kom ærterne i en skål og overhæld dem med kogende vand kort før anretning. Lad dem trække i 2 min. til de er gennemvarme og dryp godt af.",
+    "Velouté: Skyl persillen, fjern de groveste stilke og blancher resten i letsaltet vand i 25 sek. Kom dem direkte over i iskoldt vand og dryp dem godt af på et viskestykke. Hak persillen fint og stil den til side. Rens porrer, skalotteløg og hvidløg og snit dem i tynde skiver. Skræl 200 g kartofler og skær dem i små tern. Varm lidt olie op i en gryde og sauter porrer, skalotteløg og hvidløg ved middel varme i 5 min. uden de tager farve.",
+    "Tilsæt kartoflerne og sauter videre i 3 min. Rør fonden i, kog den op og lad det hele simre under låg i 5-10 min. til kartoflerne er møre. Hæld det hele i en blender sammen med fløde og sæt den i gang. Tilsæt persillen og kør det sammen til en helt glat og flot grøn velouté. Smag til med salt og peber, sigt igennem en fintmasket si og varm forsigtigt veloutéen igennem lige før servering.",
+    "Fisk: Krydr fileterne let med salt og peber, rul dem sammen og læg dem i et ovnfast fad. Hæld hvidvinen i, dæk fadet til med stanniol og damp fileterne i en 200 grader varm ovn i 12-15 min. til de lige netop er møre.",
+    "Fordel de dampede fiskeruller i varme dybe tallerkner og hæld veloutéen over. Drys med ærter, kartoffelfrit og bacon og server straks.",
+    "Giv en fyldig grøn salat og masser af godt brød som tilbehør."
+   ]
   },
   {
    "expected": {
@@ -3943,7 +3955,17 @@
     5,
     11
    ],
-   "servings": null
+   "servings": null,
+   "steps": [
+    "Vask kartoflerne",
+    "Skær dem i passende størrelse pommes frites og skyld dem under koldt vand indtil vandet ikke længere bliver \"farvet\" af stivelsen",
+    "Kog fritterne i vand med 1/2 dl eddike i 10-12 minutter",
+    "Lad dem efterfølgende køle i køleskabet i ca. 30 minutter",
+    "Varm olien på ca. 2/3 varme - test om olien er varm nok, ved at stikke enden af en af pommes friterne ned i olien – det skal boble stille og roligt",
+    "Lad pommes friterne stege indtil de begynder at tage farve – hemmeligheden ligger i at stege små portioner af gangen – brug evt. en stålsi",
+    "Herefter skal der køles i ca. 30 min. igen - her kan du også smide dem i fryseren indtil du skal bruge dem",
+    "Sidste omgang skal der fuld skrald på olien og pommes friterne steges indtil kulør er sprødhed er lige i øjet - hellere for meget end for lidt"
+   ]
   },
   {
    "expected": {
@@ -3970,7 +3992,83 @@
    "rules": [
     11
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Kom kyllingen i en skål med halvdelen af soyaen og fintrevet ingefær. Vend rundt, og lad det trække på køl til senere.",
+    "Rør en 1 spsk. sukker og ½ tsk. salt ud i 2 spsk. lys eddike (gerne riseddike) pr. pose ris og sæt til side.",
+    "Kom risene i en sigte, og skyl dem grundigt under rindende koldt vand i ca. 5 minutter. Kog 2 dl vand (pr. pose ris) op, og tilsæt de skyllede og drænede ris. Når vandet igen koger, røres én gang i risene, og der skrues ned, så de lige netop simrer (på varmeinterval 2-3 stykker). Kog risene under tætsluttende låg i ca. 7-8 minutter, til alt vandet er optaget i risene. Sluk, og lad risene hvile under låg i 10 minutter. Rør marinaden i, og vend rundt.",
+    "Skyl chilien. Snit rødløg så fint du kan, skær chili i lange tynde strimler og kom begge dele i en skål - hæld 1/2 dl eddike over og vend rundt - efter 5 minutter tilsættes sukker til en tilpas sur/sød smag.",
+    "Del pak choy i kvarte og blancher dem i saltet vand i 1 minut. Lad dem dampe af, krydr med lidt fint salt, vend dem i lidt kartoffelmel, maizena eller hvedemel, og friter dem i rigeligt, meget varm olie, til de er sprøde og gyldne. Dryp de friterede kål af på køkkenrulle, og drys med Shichimi tôgarashi. Nb. hvis du synes det bliver for meget med 2 friterede ting, kan kålen sagtens serveres lune uden at fritere dem.",
+    "Hæld overskydende marinade fra kyllingen, drys med rigeligt kartoffelmel og vend rundt. Har du ikke kartoffelmel, kan du bruge enten maizena eller almindelig hvedemel. Du får dog det sprødeste resultat med kartoffelmel. Varm en lille friture med neutral olie op til 185 grader, og friter kyllingestykkerne i 4-5 minutter, til de er gyldne, sprøde og gennemstegte. Kom dem på fedtsugende papir, og drys med fint salt.",
+    "Som vist på billedet med citronbåde og det sprøde skind."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 5.5,
+    "i": 10,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "fritureolie (1 liter)",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 10,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "fritureolie (1 liter)"
+   },
+   "recipe": "tatar-med-fritter-og-gr-n-salat",
+   "rules": [
+    11
+   ],
+   "servings": "4",
+   "steps": [
+    "Læg kødet i en skål. Hak estragon (gem lidt til pynt), og tilsæt de øvrige ingredienser. Rør det sammen til en ensartet konsistens. Sæt kødet på køl, til det skal bruges.",
+    "Skræl kartoflerne, og skær dem i 1 cm tykke stave. Skyl og tør dem.",
+    "Opvarm olien til 130° i en tykbundet gryde. Brug evt. et sukkertermometer til at tjekke temperaturen. Fritér kartofler lidt ad gangen i 6-7 minutter. Læg dem herefter på fedtsugende papir. Gentag, til der ikke er flere.",
+    "Lad kartoflerne hvile i 30 minutter. Opvarm herefter olien til 190°.",
+    "Fritér kartoflerne lidt ad gangen i 2-3 minutter, til de får en gylden farve og bliver sprøde. Læg dem på fedtsugende papir. Drys med salt. Sæt kaffefiltrene i glassene, og anret fritterne heri.",
+    "Skyl salaten, og dup den tør. Vend den med lidt olie og balsamico.",
+    "Læg den rørte tatar på tallerkenerne, og bank den fladt ud. Pynt med estragon, og krydr med salt og friskkværnet peber. Servér med fritter og grøn salat."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 5.5,
+    "i": 18,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "Neutral/friture olie",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry",
+   "line": {
+    "i": 18,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Neutral/friture olie"
+   },
+   "recipe": "den-vegetariske-nyt-rsmenu",
+   "rules": [
+    11
+   ],
+   "servings": "4",
+   "steps": [
+    "Klik varerne i kurven (tjek evt. om du allerede har nogle af ingredienserne derhjemme)",
+    "Følg linket til de forskellige opskrifter nedenfor"
+   ]
   },
   {
    "expected": {
@@ -4580,7 +4678,7 @@
     "ing": "palmin",
     "low_energy": false,
     "raw": "500 g. Palmin 2 pakker",
-    "rule": "deep_fry",
+    "rule": "role:frying_fat",
     "status": "grams",
     "whole": false
    },
@@ -4591,13 +4689,28 @@
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "500 g. Palmin 2 pakker"
+    "raw": "500 g. Palmin 2 pakker",
+    "role": "frying_fat",
+    "share": 0.1
    },
    "recipe": "nemme-klejner-med-citron-og-kardemomme",
    "rules": [
-    11
+    11,
+    14
    ],
    "servings": "20",
+   "steps": [
+    "Pisk sukker, blødt smør, fløde, vaniljepulver og kardemomme sammen.",
+    "Rør ægget, citronskallen og hjortetaksaltet i.",
+    "Rør melet i lidt ad gangen.",
+    "Stil dejen på køl i en time.",
+    "Rul dejen ud, så den er 3 mm tyk – ikke tyndere.",
+    "Skær den ud i rombeformede stykker med en klejnespore. Skær dem forholdsvis store, 12–15 cm lange. Så er de nemmere at håndtere.",
+    "Lav et snit i midten af hver klejne. Træk den ene ende gennem snittet, og tryk lidt på midten, så de får den rigtige form.",
+    "Stil dem eventuelt på køl, til de alle er formet. Så er de nemmere at koge.",
+    "Smelt palminen i en dyb gryde, og varm den op til 170 grader. Brug et termometer, og hold øje med, at den ikke bliver varmere.",
+    "Kog 5–7 klejner ad gangen i 2–4 minutter, til de er lysebrune og sprøde. Tag dem op med en hulske, og lad dem dryppe af på køkkenrulle."
+   ],
    "yield_unit": "stk"
   },
   {
@@ -4608,7 +4721,7 @@
     "ing": "palmin",
     "low_energy": false,
     "raw": "1 kg palmin",
-    "rule": "deep_fry",
+    "rule": "role:frying_fat",
     "status": "grams",
     "whole": false
    },
@@ -4619,13 +4732,32 @@
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "1 kg palmin"
+    "raw": "1 kg palmin",
+    "role": "frying_fat",
+    "share": 0.1
    },
    "recipe": "klejner",
    "rules": [
-    11
+    11,
+    14
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Tag smør ud af køleskabet i ca. 20 min. (koldt smør kan sagtens bruges)",
+    "Kom hvedemel i en stor røreskål. Skær smør i mindre stykker, og kom det ned i melet",
+    "Ælt smør ind i melet, til det ligner små brødkrummer - brug evt. røremaskine eller håndmixer",
+    "Rør kardemomme, sukker, revet citronskal og hjortetaksalt i dejen",
+    "Saml dejen med æg og fløde. Ælt den sammen med hænderne, til den er glat og ensartet",
+    "Pak dejen ind i husholdningsfilm eller en frysepose og læg den på køl i mindst 1 time",
+    "Kom lidt hvedemel på bordet. Ælt evt. dejen sammen en gang mere og rul den tyndt ud (ca. 2 mm.) til en firkant",
+    "Skær først dejen på langs med ca. 3-4 cm. mellemrum mellem hver (se tip!)",
+    "Skær så på skrå, så der dannes rudeformer",
+    "I rudeformen laves et lille snit på ca. 1,5 cm., hvor den ene spids på rudeformen trækkes igennem.Vrid den let",
+    "Varm olie eller palmin op i en gryde til ca. 170-175 grader - forsøg at holde den temperatur under hele kogningen",
+    "Kog dine klejner ca. 4-5 stk. ad gangen i ca. 2-4 min. Vend dem undervejs",
+    "Brug en hulske til at tage dine klejner op ad gryden med og placér dem på et stykke fedtsugende papir",
+    "Servér lune klejner"
+   ]
   },
   {
    "expected": {
@@ -4905,6 +5037,117 @@
   },
   {
    "expected": {
+    "fat_pct": null,
+    "grams": 45.5,
+    "i": 8,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "5 dl olivenolie",
+    "rule": "role:storage_fat",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "role",
+   "line": {
+    "i": 8,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 dl olivenolie",
+    "role": "storage_fat",
+    "share": 0.1
+   },
+   "meal_type": "side",
+   "recipe": "semidried-tomater-i-olivenolie",
+   "rules": [
+    14
+   ],
+   "servings": "2",
+   "steps": [
+    "Tænd ovnen på 120° varmluft. Skyl tomaterne, og skær dem over på midten.",
+    "Fordel dem på en bageplade med bagepapir med skæresiden opad, og drys med sukker og salt.",
+    "Skyl og pluk timian. Pil og hak hvidløg og løg fint. Drys løg, hvidløg og timian over tomaterne sammen med eddike og lidt olie.",
+    "Bag tomaterne i ovnen i 4-5 timer – alt efter ovn, størrelse, og hvor tørre du vil have dem. Lad tomaterne afkøle.",
+    "Fyld tomaterne på skoldede sylteglas med olie, og lad dem hvile på køl indtil servering."
+   ],
+   "yield_unit": "glas"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 91.0,
+    "i": 7,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "1 liter smagsneutral olie (til stegning)",
+    "rule": "role:frying_fat",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "role",
+   "line": {
+    "i": 7,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 liter smagsneutral olie (til stegning)",
+    "role": "frying_fat",
+    "share": 0.1
+   },
+   "recipe": "churros-med-softice",
+   "rules": [
+    14
+   ],
+   "servings": "4",
+   "steps": [
+    "Hæld vand, smør, sukker, vaniljesukker og salt i en gryde, og bring det i kog. Tilsæt hvedemel lidt ad gangen, når blandingen koger, og pisk grundigt med et piskeris, til dejen slipper gryden. Tag gryden af varmen, og afkøl dejen i 5 minutter.",
+    "Tilsæt ægget, og pisk videre, til dejen er blank og elastisk. Tilsæt evt. lidt ekstra vand, hvis dejen er for fast. Dejen skal hverken være for tyk eller for tynd. Den skal være sprøjtefast, så den holder formen, når den sprøjtes ud.",
+    "Hæld dejen over i en sprøjtepose med stjernetylle.",
+    "Hæld olien i en gryde, og varm den op til 180° (brug et sukkertermometer).",
+    "Sprøjt lange strimler af dejen (ca. 10 cm lange) direkte ned i den varme olie, og klip dejen af med en saks.",
+    "Steg churrosene i et par minutter på hver side, til de er gyldne og gennemstegte. Hold øje med, at olien ikke bliver for varm undervejs!",
+    "Læg churrosene på fedtsugende papir, og lad dem dryppe af. Fortsæt, indtil al dejen er brugt.",
+    "Rør vaniljeisen blød i en skål. Sigt lidt flormelis over churros, og servér dem lune med softice."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 45.5,
+    "i": 2,
+    "ing": "rapsolie",
+    "low_energy": false,
+    "raw": "5 dl raps- el. solsikkeolie",
+    "rule": "role:frying_fat",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "role",
+   "line": {
+    "i": 2,
+    "ing": "rapsolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 dl raps- el. solsikkeolie",
+    "role": "frying_fat",
+    "share": 0.1
+   },
+   "recipe": "r-dbede-og-pastinakchips",
+   "rules": [
+    14
+   ],
+   "servings": "4",
+   "steps": [
+    "Skær rødbederne og pastinakkerne i meget tynde skiver. Dup dem tørre med køkkenrulle eller et viskestykke.",
+    "Varm olien op i en tykbundet gryde, og steg nogle få rodfrugtskiver ad gangen, til de begynder at tage farve. Tag dem op med en hulske og lad dem dryppe af på fedtsugende papir.",
+    "Drys med salt, og server som snack."
+   ]
+  },
+  {
+   "expected": {
     "fat_pct": 10.0,
     "grams": 18.3,
     "i": 1,
@@ -4936,118 +5179,39 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 420.0,
-    "i": 10,
-    "ing": "butterbønner",
-    "low_energy": false,
-    "raw": "1 glas butterbeans af god kvalitet (700 g), skyllede og afdryppede",
-    "rule": "role:drained_tin",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "role",
-   "line": {
-    "i": 10,
-    "ing": "butterbønner",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 glas butterbeans af god kvalitet (700 g), skyllede og afdryppede",
-    "role": "drained_tin",
-    "share": 0.6
-   },
-   "recipe": "butterbeans-med-ristede-cherrytomater",
-   "rules": [
-    14
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 8.3,
-    "i": 3,
-    "ing": "rapsolie",
-    "low_energy": false,
-    "raw": "1 dl rapsolie",
-    "rule": "role:pan_fry_fat",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "role",
-   "line": {
-    "i": 3,
-    "ing": "rapsolie",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 dl rapsolie",
-    "role": "pan_fry_fat",
-    "share": 0.091
-   },
-   "recipe": "hotdogs-med-ristede-l-g",
-   "rules": [
-    14
-   ],
-   "servings": "2"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 34.2,
-    "i": 7,
-    "ing": "honning",
-    "low_energy": false,
-    "raw": "100 g honning",
-    "rule": "role:pickle_liquid",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "role",
-   "line": {
-    "i": 7,
-    "ing": "honning",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "100 g honning",
-    "role": "pickle_liquid",
-    "share": 0.342
-   },
-   "recipe": "chorizo-dogs-med-syltede-jalapenos",
-   "rules": [
-    14
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 240.0,
+    "grams": 45.5,
     "i": 6,
-    "ing": "linser",
+    "ing": "olivenolie",
     "low_energy": false,
-    "raw": "1 dåse grønne linser (400 g)",
-    "rule": "role:drained_tin",
+    "raw": "5 dl olivenolie",
+    "rule": "role:storage_fat",
     "status": "grams",
     "whole": false
    },
    "kind": "role",
    "line": {
     "i": 6,
-    "ing": "linser",
+    "ing": "olivenolie",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "1 dåse grønne linser (400 g)",
-    "role": "drained_tin",
-    "share": 0.6
+    "raw": "5 dl olivenolie",
+    "role": "storage_fat",
+    "share": 0.1
    },
-   "recipe": "salat-med-bagte-jordskokker",
+   "meal_type": "other",
+   "recipe": "henkogte-tomater",
    "rules": [
     14
    ],
-   "servings": "4"
+   "servings": "2",
+   "steps": [
+    "Skyl tomaterne, og skær større tomater i mindre stykker. Skyl chili, og hak dem groft. Fordel tomater i skoldede sylteglas sammen med chili, skyllede krydderurter, salt og pillede hvidløgsfed.",
+    "Hæld olie over tomaterne, til de er dækket.",
+    "Stil glassene i ovnen ved 110°-120°. Læg lågene løst over, og stram dem ikke til. Tomaterne er færdige, når væsken koger let. Det tager ca. 2 timer.",
+    "Luk glassene til, så snart de er kolde nok til, at du kan røre ved dem."
+   ],
+   "yield_unit": "glas"
   },
   {
    "expected": {
@@ -5454,7 +5618,15 @@
    "rules": [
     5
    ],
-   "servings": null
+   "servings": null,
+   "steps": [
+    "Skær låret af kyllingen og del det i under- og overlår. Lad brystet blive på benet, men del det i to og lad ryggen forblive i et stykke.",
+    "Brun kyllingestykkerne på alle sider i en stegegryde i lidt olie sammen med det grofthakket løg. Tilsæt 1 spiseskefuld hvedemel og rør lidt, imens det bager af i varmen. Tilsæt lidt vand ad gangen under omrøring, i alt ½-1 liter vand. Tilsæt 2 hvidløgsfed, timian, laurbærblade, citronskal, persillestilke samt salt og peber. Læg låg på og braiser kyllingen ved middel-svag varme i ca. 40 minutter.",
+    "Kog kartoflerne møre i rigeligt vand uden salt i ca. 20 minutter. Hæld vandet fra kartoflerne (gem lidt af kogevandet til mosen). Damp dem tørre, tilsæt varm mælk og evt. lidt kogevand, rør til en grov mos med et piskeris. Tilsæt rigeligt friskkværnet peber og 3 spiseskefulde smør eller olie. Til sidst krydres godt med salt.",
+    "Bland æble, bladselleri, løg og bredbladetpersille, og vend æble-bladsellerisalaten med en dressing af citronsaft, 1 presset hvidløg, evt. soja og lidt olie, samt salt og peber.",
+    "Sigt stegeskyen ved kyllingen og smag den til, hæld den over kyllingen igen og drys med hakket persille.",
+    "Servering: Servér den grydestegte kylling med stegeskyen, kartoffelmos og æble-bladsellerisalat."
+   ]
   },
   {
    "expected": {
@@ -5509,6 +5681,635 @@
     3
    ],
    "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 21,
+    "ing": "mozzarella",
+    "low_energy": false,
+    "raw": "2 stk. friske mozzarellakugler (i alt 250 g)",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_in_all",
+   "line": {
+    "i": 21,
+    "ing": "mozzarella",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. friske mozzarellakugler (i alt 250 g)"
+   },
+   "recipe": "svampebolognese-med-valn-dder-og-frisk-mozzarella",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 4,
+    "ing": "mozzarella",
+    "low_energy": false,
+    "raw": "2 kugler frisk mozzarella, i alt ca. 250 g",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_in_all",
+   "line": {
+    "i": 4,
+    "ing": "mozzarella",
+    "noise": null,
+    "nq": 2.0,
+    "nu": null,
+    "raw": "2 kugler frisk mozzarella, i alt ca. 250 g"
+   },
+   "recipe": "kyllingefad-med-tomat-og-mozzarella",
+   "rules": [
+    4,
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 800.0,
+    "i": 0,
+    "ing": "laks",
+    "low_energy": false,
+    "raw": "4 laksefileter med skindside, i alt ca. 800 g",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_in_all",
+   "line": {
+    "i": 0,
+    "ing": "laks",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 laksefileter med skindside, i alt ca. 800 g"
+   },
+   "recipe": "pesto-laks-med-mandelflager-og-fritter-af-s-de-kartofler",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 12,
+    "ing": "mozzarella",
+    "low_energy": false,
+    "raw": "2 stk. friske mozzarellakugler (i alt 250 g)",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_in_all",
+   "line": {
+    "i": 12,
+    "ing": "mozzarella",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. friske mozzarellakugler (i alt 250 g)"
+   },
+   "recipe": "kartoffelpizza-med-r-dl-g-og-k-rvelolie",
+   "rules": [
+    4
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1200.0,
+    "i": 0,
+    "ing": "svinekød",
+    "low_energy": false,
+    "raw": "2 stk. svinemørbrader (i alt ca. 1200 g)",
+    "rule": "printed_total",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_in_all",
+   "line": {
+    "i": 0,
+    "ing": "svinekød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. svinemørbrader (i alt ca. 1200 g)"
+   },
+   "recipe": "svinem-rbrad-med-parmaskinke",
+   "rules": [
+    4
+   ],
+   "servings": "8"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 8,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "smør til formene",
+    "rule": "line_default",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_default",
+   "line": {
+    "au": {
+     "none": 15.0
+    },
+    "i": 8,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "smør til formene"
+   },
+   "recipe": "citronmazarin-med-bl-b-r",
+   "rules": [
+    6
+   ],
+   "servings": "12",
+   "yield_unit": "personer"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 0,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "Lidt smør og rasp til formen",
+    "rule": "line_default",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_default",
+   "line": {
+    "au": {
+     "none": 15.0
+    },
+    "i": 0,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Lidt smør og rasp til formen"
+   },
+   "recipe": "sachertorte-med-traneb-r-og-saltede-mandler",
+   "rules": [
+    6
+   ],
+   "servings": "12",
+   "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 13,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "smør til formen",
+    "rule": "line_default",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_default",
+   "line": {
+    "au": {
+     "none": 15.0
+    },
+    "i": 13,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "smør til formen"
+   },
+   "recipe": "polentakage-med-rabarber",
+   "rules": [
+    6
+   ],
+   "servings": "8",
+   "yield_unit": "personer"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 8,
+    "ing": "smør",
+    "low_energy": false,
+    "raw": "smør til formen",
+    "rule": "line_default",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_default",
+   "line": {
+    "au": {
+     "none": 15.0
+    },
+    "i": 8,
+    "ing": "smør",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "smør til formen"
+   },
+   "recipe": "mazarin-med-rabarber-og-vaniljecreme",
+   "rules": [
+    6
+   ],
+   "servings": "10",
+   "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 13.7,
+    "i": 11,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "neutral olie , til smøring af forme",
+    "rule": "line_default",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_default",
+   "line": {
+    "au": {
+     "none": 13.7
+    },
+    "i": 11,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "neutral olie , til smøring af forme"
+   },
+   "recipe": "rugbr-dscookies-med-linser-og-m-rk-chokolade",
+   "rules": [
+    6
+   ],
+   "servings": "0",
+   "steps": [
+    "Lun vand, kærnemælk og gær i en kasserolle- det skal bare være fingervarmt.",
+    "Skyl linserne, og hak chokoladen groft.",
+    "Find en skål frem, og bland de resterende ingredienser sammen.",
+    "Tilføj væsken fra kasserollen til skålen, og rør det hele sammen med en grydeske eller dejskraber.",
+    "Fordel dejen i oliesmurte cookieforme på 8 centimeter (du kan også bruge muffinforme),\nog drys eventuelt lidt sesamfrø på toppen. Tryk frøene lidt ned i dejen med fingrene, så de bliver siddende.",
+    "Lad cookiesene hæve tildækket i 2-3 timer på køkkenbordet. Dit cue til, at de har hævet nok, er, når der pibler små huller frem i dejen.",
+    "Bag dem ved 180 grader varmluft i ovnen, gerne med lidt damp, i cirka 20 minutter,\nindtil de er gennembagte. Hvis du har et stegetermometer, så tjek at kernetemperaturen er 95 grader, så er de færdige. Tag dem ud, og lad dem køle helt af, før du spiser dem."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 0,
+    "ing": "chorizo",
+    "low_energy": false,
+    "raw": "8 stk. rå chorizopølser eller anden krydret pølse",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece",
+   "line": {
+    "au": {
+     "stk": 62.5
+    },
+    "i": 0,
+    "ing": "chorizo",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 stk. rå chorizopølser eller anden krydret pølse"
+   },
+   "recipe": "p-lser-p-grill-og-tilbeh-r",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 157.5,
+    "i": 5,
+    "ing": "chorizo",
+    "low_energy": false,
+    "raw": "4 stk. lille frisk chorizo",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece",
+   "line": {
+    "au": {
+     "stk": 62.5
+    },
+    "i": 5,
+    "ing": "chorizo",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. lille frisk chorizo"
+   },
+   "recipe": "morgenmadssandwich-med-chorizo-og-spejl-g",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 0,
+    "ing": "chorizo",
+    "low_energy": false,
+    "raw": "4 stk. frisk chorizo",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece",
+   "line": {
+    "au": {
+     "stk": 62.5
+    },
+    "i": 0,
+    "ing": "chorizo",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. frisk chorizo"
+   },
+   "recipe": "chorizo-dogs-med-syltede-jalapenos",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 500.0,
+    "i": 0,
+    "ing": "chorizo",
+    "low_energy": false,
+    "raw": "8 stk Chorizo picante",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece",
+   "line": {
+    "au": {
+     "stk": 62.5
+    },
+    "i": 0,
+    "ing": "chorizo",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 stk Chorizo picante"
+   },
+   "recipe": "p-lser-basquaise-med-oliven-majroer-og-persille",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 315.0,
+    "i": 11,
+    "ing": "chorizo",
+    "low_energy": false,
+    "raw": "8 stk. små friske chorizoer",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_piece",
+   "line": {
+    "au": {
+     "stk": 62.5
+    },
+    "i": 11,
+    "ing": "chorizo",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 stk. små friske chorizoer"
+   },
+   "recipe": "linsesalat-med-blomk-l-svampe-og-chorizo",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 45.5,
+    "i": 4,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "5 dl smagsneutral olie f.eks. vindruekerne- eller solsikkeolie",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry_steps",
+   "line": {
+    "i": 4,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 dl smagsneutral olie f.eks. vindruekerne- eller solsikkeolie"
+   },
+   "recipe": "friterede-rejer-og-gr-ntsager",
+   "rules": [
+    11
+   ],
+   "servings": "4",
+   "steps": [
+    "Bland hvedemel, bagepulver og chilipulver. Bland vand og isterninger i, og rør, til isen er smeltet og konsistensen ensartet.",
+    "Fjern den sorte tarm fra tigerrejerne, hvis ikke det allerede er gjort. Kassér den nederste del af aspargesene. Halver asparges på midten, skær peberfrugter i bjælker og del blomkål i mindre buketter.",
+    "Opvarm olie i en gryde, til det syder omkring en træpind. Vend grøntsagerne i dejen, og læg dem forsigtigt i den varme olie ad et par omgange. Steg dem sprøde i nogle minutter. Læg dem på et stykke køkkenrulle eller andet fedtsugende papir, efterhånden som de bliver færdige.",
+    "Vend rejer i dejen (hold fast i halen, og dyp resten af rejen), og steg dem i olien i ca. 5 minutter. Læg dem på et stykke køkkenrulle.",
+    "Kog nudlerne efter pakkens anvisning. Anret de friterede rejer og grøntsager ovenpå. Drys hakkede cashewnødder, fintsnittet chili og frisk koriander over. Dryp med lidt sød chilisauce, og servér det desuden som dyppelse ved siden af."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 91.0,
+    "i": 7,
+    "ing": "neutral olie",
+    "low_energy": false,
+    "raw": "1 l neutral olie",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry_steps",
+   "line": {
+    "i": 7,
+    "ing": "neutral olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 l neutral olie"
+   },
+   "recipe": "gr-nne-asparges-og-broccoli-i-tempuradej-4-pers",
+   "rules": [
+    11
+   ],
+   "servings": "4",
+   "steps": [
+    "Del broccolien i ensartede mundrette buketter på størrelse med en 20-krone. Bræk den træede ende af aspargeserne - de kasseres og del evt. toppen i 2, hvis de er meget lange. Sæt en lille gryde med olien over ved god varme. Pisk æggehvide, vand og vin sammen i en skål. Rør hvede- og rismel sammen og drys det i skålen under piskning (NB! Dejen skal bruges umiddelbart efter fremstilling). Dyp broccolibuketter og asparges i dejen en ad gangen og kom dem i den varme olie. Lad dem dybstege til de er sprøde og let gyldne. Server straks med lidt soja til dyp til fx wokretter, stegt kød eller fisk."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 45.5,
+    "i": 12,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "5 dl olie",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry_steps",
+   "line": {
+    "i": 12,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 dl olie"
+   },
+   "recipe": "adam-aamanns-opskrift-p-sm-rrebr-d-med-tatar",
+   "rules": [
+    11
+   ],
+   "servings": "4",
+   "steps": [
+    "Rør oksekødet med grov sennep og raspolie og smag til med salt og peber. Skær cornichonerne i kvarter på langs.",
+    "Skær skalotteløget i tynde ringe og prik løgringene ud af skiverne.",
+    "Kog æggene og pil blommerne ud.",
+    "Kog guleroden i vand, til den er helt mør, i ca. 20 minutter, køl af og blend til puré i en foodprocessor eller blender.",
+    "Kom puréen på et rent viskestykke, fold viskestykket omkring puréen og vrid så meget saft som muligt ud af puréen.",
+    "Kør den tørre puré, dijonsennep, æggeblommer og eddike i en foodprocessor eller blender og tilsæt olien langsomt i en tynd stråle, til al olien er emulgeret.",
+    "Fortynd med grøntfonden undervejs og smag til med salt og peber.",
+    "Skrub kartoflerne, skyl dem og skær dem i meget tynde skiver. Varm olien op og friter kartoffelskiverne i olien, kom dem i 2-3 hold ad gangen.",
+    "Tag kartoffelskiverne op med en hulske, når de er gyldne og sprøde, dryp dem af på køkkenrulle og drys med salt."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 91.0,
+    "i": 5,
+    "ing": "smagsneutral olie",
+    "low_energy": false,
+    "raw": "1 liter smagsneutral olie",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry_steps",
+   "line": {
+    "i": 5,
+    "ing": "smagsneutral olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 liter smagsneutral olie"
+   },
+   "recipe": "friterede-hyldeblomster",
+   "rules": [
+    11
+   ],
+   "servings": "12",
+   "steps": [
+    "Rør mel, majsstivelse, bagepulver og sukker sammen i en skål. Tilsæt løbende iskoldt vand, indtil dejen er flydende, men kan hænge fast på hyldeblomstbuketterne.",
+    "Del hyldeblomsterne op i 12 mindre buketter, og opvarm i en gryde den smagsneutrale olie til 180°.",
+    "Dyp nu hyldeblomsterne i dejen, og frituresteg i den varme olie, til dejen er let gylden. Lad buketterne afdryppe på et stykke køkkenrulle.",
+    "Rør yoghurt, vaniljekorn, honning og citronsaft sammen til en dressing.",
+    "Hak myntebladene fint, og vend i dressingen. Smag til med salt og peber."
+   ]
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 45.5,
+    "i": 13,
+    "ing": "rapsolie",
+    "low_energy": false,
+    "raw": "5 dl. raps- eller solsikkeolie",
+    "rule": "deep_fry",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "deep_fry_steps",
+   "line": {
+    "i": 13,
+    "ing": "rapsolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 dl. raps- eller solsikkeolie"
+   },
+   "recipe": "samosa",
+   "rules": [
+    11
+   ],
+   "servings": "15",
+   "steps": [
+    "Hak alle grøntsager meget fint.",
+    "Opvarm en pande med lidt fedtstof.",
+    "Steg alle grøntsagerne. Tilsæt paprika, spidskommen, revet ingefær og koriander.",
+    "Tilsæt vand og lad det fordampe.",
+    "Tilsæt frosne ærter. Smag det hele til med salt og peber.",
+    "Skær filodej ud. Stykkerne skal være 10 cm. i bredden og ca. 30-35 cm. lange.",
+    "Slå æg ud i en skål.",
+    "Kom en spiseskefuld fyld i hjørnet og fold over, så der dannes en trekant. Pensl med æg i siderne, så filodejen holdes sammen. Fold derefter trekanten ned mod dig selv og fold derefter alle de gange du kan. Pensl undervejs, så den lille pakke ikke går op.",
+    "Læg den på en tallerken og fortsæt indtil alt fyldet er brugt.",
+    "Opvarm en gryde med raps- eller solsikkeolie. Olien er klar, når du eksempelvis sætter en tandstik ned i den varme olie og olien bobler omkring tandstikken.",
+    "Kom dine samosa-pakker i den varme olie. Du kan nok have et par stykker af gangen. Friter dem indtil de er gyldne.",
+    "Læg dem på en tallerken med køkkenrulle, så det kan suge fedtet.",
+    "Server med det samme."
+   ]
   }
  ],
  "facts": {
@@ -5597,6 +6398,20 @@
     "grams": 9.0,
     "ingredient": "majsstivelse",
     "per_serving": false
+   }
+  ],
+  "frying_words": [
+   {
+    "stem": "dybsteg"
+   },
+   {
+    "stem": "friter"
+   },
+   {
+    "stem": "fritur"
+   },
+   {
+    "stem": "fritér"
    }
   ],
   "ingredients": [
@@ -5730,14 +6545,6 @@
    },
    {
     "category": "legume",
-    "name": "butterbønner"
-   },
-   {
-    "category": "legume",
-    "name": "linser"
-   },
-   {
-    "category": "legume",
     "name": "sojabønner"
    },
    {
@@ -5751,6 +6558,10 @@
    {
     "category": "meat",
     "name": "bøf"
+   },
+   {
+    "category": "meat",
+    "name": "chorizo"
    },
    {
     "category": "meat",
@@ -5811,6 +6622,10 @@
    {
     "category": "meat",
     "name": "pølse"
+   },
+   {
+    "category": "meat",
+    "name": "svinekød"
    },
    {
     "category": "nut",
@@ -6252,6 +7067,15 @@
     "whole_edible_pct": 85.0
    },
    {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "svinekød",
+    "kcal_100g": 114.2,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": 90.0
+   },
+   {
     "edible_pct": 100.0,
     "g_per_dl": 103.1,
     "ingredient": "sødmælk",
@@ -6506,8 +7330,8 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
-    "ingredient": "butterbønner",
-    "kcal_100g": 94.56,
+    "ingredient": "chorizo",
+    "kcal_100g": 454.7741,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -6616,15 +7440,6 @@
     "g_per_dl": null,
     "ingredient": "langefilet",
     "kcal_100g": 79.8,
-    "low_energy": false,
-    "negligible": false,
-    "whole_edible_pct": null
-   },
-   {
-    "edible_pct": 100.0,
-    "g_per_dl": null,
-    "ingredient": "linser",
-    "kcal_100g": 90.28,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -7232,10 +8047,13 @@
    {
     "buy_as": null,
     "fillet_g": null,
-    "name": "butterbønner",
-    "tin_amount": 240,
-    "tin_unit": "g",
-    "unit_g": null
+    "name": "chorizo",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "skive": 7.0,
+     "stk": 200
+    }
    },
    {
     "buy_as": null,
@@ -8189,6 +9007,11 @@
    },
    {
     "grams": 200,
+    "ingredient": "chorizo",
+    "unit": "stk"
+   },
+   {
+    "grams": 200,
     "ingredient": "feta",
     "unit": "stk"
    },
@@ -8231,11 +9054,6 @@
     "grams": 215.0,
     "ingredient": "kyllingelår",
     "unit": "stk"
-   },
-   {
-    "grams": 240,
-    "ingredient": "linser",
-    "unit": "dåse"
    },
    {
     "grams": 25,
@@ -8468,6 +9286,11 @@
     "unit": "pakke"
    },
    {
+    "grams": 7.0,
+    "ingredient": "chorizo",
+    "unit": "skive"
+   },
+   {
     "grams": 70,
     "ingredient": "kartoffel",
     "unit": "stk"
@@ -8506,11 +9329,6 @@
     "grams": 800,
     "ingredient": "savojkål",
     "unit": "stk"
-   },
-   {
-    "grams": 85,
-    "ingredient": "linser",
-    "unit": "dl"
    },
    {
     "grams": 85,

@@ -3,9 +3,9 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, persons, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = 'd2ee89a108b64445cd232d8ef056166872982842c1b4c2be316c663e7f07b72d'
+const GOLDEN_SHA256 = '7b4cb93f756dae9994d9eee62aa6aa4df79f4e4760cb8d71f62f337aa1922b37'
 
-type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; line: Line; expected: LineRow }
+type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
 
 async function sha256(text: string) {
@@ -23,12 +23,21 @@ describe('kcal line rules match model.py', () => {
   const f = new Facts(golden.facts)
   for (const c of golden.cases) {
     it(`${c.kind}: ${c.line.raw}`, () => {
-      expect(resolveLines(f, { servings: c.servings, yield_unit: c.yield_unit, servings_fixed: c.servings_fixed, meal_type: c.meal_type, lines: [c.line] })[0]).toEqual(c.expected)
+      expect(resolveLines(f, { servings: c.servings, yield_unit: c.yield_unit, servings_fixed: c.servings_fixed, meal_type: c.meal_type, steps: c.steps, lines: [c.line] })[0]).toEqual(c.expected)
     })
   }
 })
 
 describe('kcal line parsing', () => {
+  it('reads a printed total "i alt" as the line total, and "(ca. 125 g hver)" per piece', () => {
+    expect(printedGrams('2 stk. fersk laksefilet (i alt ca. 200 g)', 2)).toEqual([200, 'printed_total'])
+    expect(printedGrams('4 laksefileter med skindside, i alt ca. 800 g', 4)).toEqual([800, 'printed_total'])
+    expect(printedGrams('2 - 3 stk. Teres Major af i alt 600 – 800 g.', 2.5)).toEqual([700, 'printed_total'])
+    expect(printedGrams('2 stk. hele økologiske citroner (i alt ca.250g inden kogning)', 2)).toEqual([250, 'printed_total'])
+    expect(printedGrams('4 stk. kyllingebrystfilet (ca. 800 g)', 4)).toEqual([800, 'printed_total'])
+    expect(printedGrams('4 bøffer (ca. 125 g hver)', 4)).toEqual([500, 'printed_each'])
+  })
+
   it('reads Danish letters as word characters, as Python does', () => {
     expect(printedGrams('4 bøffer (à 200 g)', 4)).toEqual([800, 'printed_each'])
     expect(parse('2 små løg').quantity).toBe(2)
@@ -89,8 +98,9 @@ describe('kcal line parsing', () => {
 
 describe('kcal line rules', () => {
   const f = new Facts({
-    ingredients: [{ name: 'olivenolie', category: 'oil' }, { name: 'palmin', category: 'oil' }],
-    shop: [], unit_grams: [], nutrition: [], variants: [],
+    ingredients: [{ name: 'olivenolie', category: 'oil' }, { name: 'palmin', category: 'oil' }, { name: 'oksekød', category: 'meat' }, { name: 'smør', category: 'dairy' }],
+    shop: [], unit_grams: [{ ingredient: 'oksekød', unit: 'stk', grams: 200 }], nutrition: [], variants: [],
+    frying_words: ['fritur', 'friter', 'fritér', 'dybsteg'].map((stem) => ({ stem })),
   })
   const lines = (...rows: [string, string][]) => ({ servings: '4', lines: rows.map(([raw, ing], i) => ({ i, raw, ing })) })
 
@@ -107,9 +117,24 @@ describe('kcal line rules', () => {
       .toEqual(['kyllingebryst', 'kyllingepølse'])
   })
 
-  it('takes half a litre of oil, and palmin, as frying fat', () => {
-    expect(resolveLines(f, lines(['½ l olivenolie', 'olivenolie'], ['4 dl olivenolie', 'olivenolie'], ['1 kg palmin', 'palmin']))
-      .map((x) => [x.rule, x.grams])).toEqual([['deep_fry', 46], ['volume', 368], ['deep_fry', 100]])
+  it('takes half a litre of oil, and palmin, as frying fat when the steps fry', () => {
+    const r = { ...lines(['½ l olivenolie', 'olivenolie'], ['4 dl olivenolie', 'olivenolie'], ['1 kg palmin', 'palmin']), steps: ['Kartoflerne friturestegtes.'] }
+    expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([['deep_fry', 46], ['volume', 368], ['deep_fry', 100]])
+  })
+
+  it('counts half a litre that nothing fries in full, and a frying word in the line always fries', () => {
+    const r = { ...lines(['5 dl olivenolie', 'olivenolie'], ['1 l olie til fritering', 'olivenolie']), steps: ['Blend olien med kørvel.'] }
+    expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([['volume', 460], ['deep_fry', 92]])
+    expect(resolveLines(f, { ...r, steps: ['Fritér rejerne.'] })[0].rule).toBe('deep_fry')
+  })
+
+  it("takes a line's own unit weights before the ingredient's", () => {
+    const r = lines(['smør til formen', 'smør'], ['olivenolie på spray', 'olivenolie'], ['4 stk lille oksekød', 'oksekød'], ['4 stk oksekød', 'oksekød'], ['olivenolie', 'olivenolie'])
+    Object.assign(r.lines[0], { au: { none: 15 } })
+    Object.assign(r.lines[1], { au: { none: '2.5' } })
+    Object.assign(r.lines[2], { au: { stk: 62.5 } })
+    expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([
+      ['line_default', 15], ['line_default', 2.5], ['piece', 157.5], ['piece', 800], ['fat_per_serving', 55.2]])
   })
 
   it('counts the eaten share of a line the review gave a role, instead of the frying rule', () => {
@@ -117,7 +142,7 @@ describe('kcal line rules', () => {
     Object.assign(r.lines[0], { role: 'pan_fry_fat', share: 0.2 })
     Object.assign(r.lines[1], { role: 'pickle_liquid', share: '0.5' })
     Object.assign(r.lines[3], { role: 'salt_crust', share: 0 })
-    expect(resolveLines(f, r).map((x) => [x.status, x.rule, x.grams])).toEqual([
+    expect(resolveLines(f, { ...r, steps: ['Fritér klejnerne.'] }).map((x) => [x.status, x.rule, x.grams])).toEqual([
       ['grams', 'role:pan_fry_fat', 92], ['grams', 'role:pickle_liquid', 92], ['grams', 'deep_fry', 100],
       ['skip', 'role:salt_crust', null]])
   })
