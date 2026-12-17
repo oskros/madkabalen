@@ -21,7 +21,9 @@
 .page-back svg { flex: none; width: 24px; height: 24px; }
 .page-back span { display: none; }
 @media (min-width: 760px) {
-  .page-back { width: auto; margin-left: -12px; padding: 0 14px 0 10px; border-radius: var(--radius-pill); color: var(--muted); }
+  .page-head.with-back { grid-template-columns: minmax(0, 1fr); }
+  .page-head.with-back :is(.page-head-row, .page-sub) { grid-column: 1; padding-right: 0; }
+  .page-back { justify-self: start; width: auto; margin-left: -12px; padding: 0 14px 0 10px; border-radius: var(--radius-pill); color: var(--muted); }
   .page-back span { display: inline; }
 }
 @media (max-width: 759px) {

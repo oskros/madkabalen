@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 import './actionStrip.css'
 
-export function ActionStrip({ status, stacked = false, className, children }: {
+export function ActionStrip({ status, stacked = false, docked = false, className, children }: {
   status?: ReactNode
   stacked?: boolean
+  docked?: boolean
   className?: string
   children?: ReactNode
 }) {
   return (
-    <div className={`action-strip${stacked ? ' stacked' : ''}${className ? ` ${className}` : ''}`}>
+    <div className={`action-strip${stacked ? ' stacked' : ''}${docked ? ' docked' : ''}${className ? ` ${className}` : ''}`}>
       {status && <div className="action-strip-status" role="status">{status}</div>}
       {children && <div className="action-strip-actions">{children}</div>}
     </div>
