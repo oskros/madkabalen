@@ -3,9 +3,9 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '5ad991dfe936a8e526a30b83560b7e5ecb752d53df672124e90268361333073e'
+const GOLDEN_SHA256 = '031675945768078652a2707dee0faa6e62f5c29e0a0ba5e8f24b5a4ad48b76ae'
 
-type Case = { kind: string; rules: number[]; servings: string | null; line: Line; expected: LineRow }
+type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
 
 async function sha256(text: string) {
@@ -23,7 +23,7 @@ describe('kcal line rules match model.py', () => {
   const f = new Facts(golden.facts)
   for (const c of golden.cases) {
     it(`${c.kind}: ${c.line.raw}`, () => {
-      expect(resolveLines(f, { servings: c.servings, lines: [c.line] })[0]).toEqual(c.expected)
+      expect(resolveLines(f, { servings: c.servings, yield_unit: c.yield_unit, servings_fixed: c.servings_fixed, lines: [c.line] })[0]).toEqual(c.expected)
     })
   }
 })

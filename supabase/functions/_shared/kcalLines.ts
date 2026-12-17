@@ -167,6 +167,16 @@ export function servings(s: string | null | undefined): number {
   return m && parseInt(m[0], 10) > 0 ? Number(m[0]) : DEFAULT_SERVINGS
 }
 
+const PIECE_YIELDS = new Set(['stk', 'whole'])
+
+export type RecipeLines = { servings?: string | null; yield_unit?: string | null; servings_fixed?: boolean | null; lines?: Line[] | null }
+
+/** The people a recipe feeds: its servings, unless they count pieces (18 blinis are not 18 people). */
+export function persons(r: RecipeLines): number {
+  const n = servings(r.servings)
+  return PIECE_YIELDS.has(r.yield_unit ?? '') && !r.servings_fixed ? Math.min(n, DEFAULT_SERVINGS) : n
+}
+
 /** Reference data: ingredients, unit weights, shop facts, nutrition and fat variants. */
 export class Facts {
   private ing: Map<string, FactRows['ingredients'][number]>
@@ -239,7 +249,7 @@ export function lowEnergyRule(name: string, category: string | null): boolean {
   return Boolean(name) && (LOW_ENERGY_CATS.has(category ?? '') || HERB.test(name)) && !DENSE_IN_LOW_CATS.test(name)
 }
 
-function lineGrams(f: Facts, q: number | null, unit: string | null, name: string, raw: string, srv: number): [number | null, string] {
+function lineGrams(f: Facts, q: number | null, unit: string | null, name: string, raw: string, srv: number, people: number): [number | null, string] {
   if (unit !== 'g' && unit !== 'kg') {
     const p = printedGrams(raw, q)
     if (p) return p
@@ -247,8 +257,8 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   if (q === null) {
     if (FAT_NAMES.test(name)) {
       const per = f.none.get(name)
-      if (per && per[1]) return [per[0] * srv, 'fat_per_serving']
-      return [(name.includes('smør') ? BUTTER_SPSK_G : OIL_SPSK_G) * srv, 'fat_per_serving']
+      if (per && per[1]) return [per[0] * people, 'fat_per_serving']
+      return [(name.includes('smør') ? BUTTER_SPSK_G : OIL_SPSK_G) * people, 'fat_per_serving']
     }
     const none = f.none.get(name)
     if (none) return none[1] ? [none[0] * srv, 'none_per_serving'] : [none[0], 'none_per_line']
@@ -297,8 +307,9 @@ export type LineRow = {
 }
 
 /** One row per stored ingredient line: what recipe_line_grams holds. */
-export function resolveLines(f: Facts, r: { servings?: string | null; lines?: Line[] | null }): LineRow[] {
+export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
   const srv = servings(r.servings)
+  const people = persons(r)
   const out: LineRow[] = []
   for (const l of r.lines ?? []) {
     const raw = l.raw ?? ''
@@ -332,7 +343,7 @@ export function resolveLines(f: Facts, r: { servings?: string | null; lines?: Li
       Object.assign(row, { status: 'skip', rule: 'served_with' })
       continue
     }
-    let [g, rule] = lineGrams(f, q, unit, name, raw, srv)
+    let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people)
     const spice = f.spice(name)
     if ((g === null && spice) || (g !== null && spice && g < 5)) {
       Object.assign(row, { status: 'skip', rule: 'spice' })
