@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react'
+import { TOUCH_QUERY } from './media'
 
 const GAP = 8
 const MIN_DROP = 120
@@ -16,11 +17,29 @@ function scroller(el: HTMLElement): HTMLElement | null {
   return null
 }
 
+const sticky = (child: Element | null | undefined, field: HTMLElement) =>
+  child instanceof HTMLElement && !child.contains(field) && getComputedStyle(child).position === 'sticky' ? child : null
+
+/** Scrolls the field's scroll area just enough that the field and its open list sit between the area's pinned head and foot, keeping the field itself in view. */
+export function revealField(el: HTMLElement) {
+  const box = scroller(el)
+  const head = sticky(box?.firstElementChild, el)
+  const foot = sticky(box?.lastElementChild, el)
+  const floor = foot ? foot.getBoundingClientRect().top : box ? box.getBoundingClientRect().bottom : window.innerHeight
+  const ceiling = Math.max(box ? box.getBoundingClientRect().top : 0, head ? head.getBoundingClientRect().bottom : 0)
+  const { top, bottom } = el.getBoundingClientRect()
+  const by = Math.round(Math.min(bottom + GAP - floor, top - ceiling - GAP))
+  if (by < 2) return
+  const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+  if (box) box.scrollBy({ top: by, behavior })
+  else window.scrollBy({ top: by, behavior })
+}
+
 export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled: boolean | 'reveal' = true) {
   useEffect(() => {
     const el = field.current
     const vv = window.visualViewport
-    if (!enabled || !el || !vv || !window.matchMedia('(pointer: coarse)').matches) return
+    if (!enabled || !el || !vv || !window.matchMedia(TOUCH_QUERY).matches) return
     let stop: (() => void) | null = null
 
     const start = () => {
@@ -28,9 +47,8 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled: bo
       let userMoved = false
       let lastHeight = vv.height
       let timer = 0
-      const pinned = (child: Element | null | undefined) => (child instanceof HTMLElement && !child.contains(el) && getComputedStyle(child).position === 'sticky' ? child : null)
-      const head = pinned(box?.firstElementChild)
-      const foot = pinned(box?.lastElementChild)
+      const head = sticky(box?.firstElementChild, el)
+      const foot = sticky(box?.lastElementChild, el)
       const room = foot ? { el: foot, side: 'marginTop' as const } : box ? { el: box, side: 'paddingBottom' as const } : null
       const roomBefore = room ? room.el.style[room.side] : ''
       const addRoom = (px: number) => {
@@ -143,6 +161,7 @@ export function useKeyboardFit(field: RefObject<HTMLElement | null>, enabled: bo
     }
     el.addEventListener('focusin', onFocusIn)
     el.addEventListener('focusout', onFocusOut)
+    if (el.contains(document.activeElement)) onFocusIn()
     return () => {
       document.removeEventListener('click', finish, true)
       clearTimeout(ending)

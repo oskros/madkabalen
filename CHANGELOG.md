@@ -21,6 +21,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Prikken ved Nyt i version forsvinder, når nyhederne er læst.
 - På computer flugter madplanen i én kolonne, og Byt alle og Gem ligger i en bund over hele skærmen.
 - Lister og Madplan åbner ikke længere en anden kontos liste eller madplan.
+- Forslag under en ingredienssøgning vises helt, også nederst i Konfigurér madplan og under Spiser ikke.
 
 ## 0.23.0 - 2026-12-16
 

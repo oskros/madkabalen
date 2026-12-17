@@ -4,12 +4,12 @@ import * as api from './api'
 import { Close, Plus, Warning } from './icons'
 import { hold } from './addSearch'
 import { AddRow } from './AddRow'
-import { reducedMotion } from './media'
+import { reducedMotion, TOUCH_QUERY } from './media'
 import { WORD_MAX } from '../supabase/functions/_shared/planning'
 import './ingredientSearch.css'
 import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { umbrellaLabel, withUmbrellas } from './allergies'
-import { useKeyboardFit } from './useKeyboardFit'
+import { revealField, useKeyboardFit } from './useKeyboardFit'
 
 const LEAVE_MS = 160
 
@@ -114,6 +114,10 @@ export function IngredientSearch({ label, searchLabel = `Søg ingrediens til ${l
   const isOn = (v: string) => selected.includes(v) && !leaving.has(v)
   const canAsk = Boolean(onRequest) && result?.query === query && !loading && !failed && options.length === 0 && Boolean(query)
   const full = selected.length - leaving.size >= max
+  const rows = options.length + Number(canAsk)
+  useEffect(() => {
+    if (dropped && field.current && !window.matchMedia(TOUCH_QUERY).matches) revealField(field.current)
+  }, [dropped, rows, loading])
 
   const remove = (v: string) => {
     setFresh((prev) => new Set([...prev].filter((x) => x !== v)))
