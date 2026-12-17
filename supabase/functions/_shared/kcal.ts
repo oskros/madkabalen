@@ -35,10 +35,12 @@ export type KcalRow = { kcal: number | null; kcal_100g: number | null; yield_uni
 /**
  * Baking serves pieces or a whole cake or loaf, not people: per piece when its yield counts pieces and the estimate
  * divides by that count, otherwise per 100 g. A recipe that makes jars (yield_unit 'glas' outside drinks, where a glass
- * is a serving) is per 100 g. Every other recipe is per person.
+ * is a serving) is per 100 g, and so is a condiment whose source gives no number of people, such as a flavoured oil.
+ * Every other recipe is per person.
  */
 export function kcalPer(mealType?: string | null, row?: KcalRow | null): string {
   if (row?.yield_unit === 'glas' && mealType !== 'drink') return KCAL_PER_100G
+  if (mealType === 'condiment' && row && !row.servings_real && row.kcal_100g != null) return KCAL_PER_100G
   if (mealType !== 'baking' || !row) return KCAL_PER_PERSON
   return row.yield_unit === 'stk' && row.servings_real && row.kcal != null ? KCAL_PER_PIECE : KCAL_PER_100G
 }
