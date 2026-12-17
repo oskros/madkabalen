@@ -4,7 +4,7 @@
  * src/kcalLines.golden.json holds the cases both copies must give the same row for.
  */
 
-import { afterLead, NO_LEAD_WORDS, type LeadWords } from './leadWords.ts'
+import { NO_LEAD_WORDS, splitLead, type LeadWords } from './leadWords.ts'
 
 const WORD = '[\\p{L}\\p{N}_]'
 const SPACE = '[\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]'
@@ -74,13 +74,13 @@ function num(s: string): number | null {
   return t === '' || Number.isNaN(n) ? null : n
 }
 
-export type Parsed = { quantity: number | null; unit: string | null; rest: string; range: boolean }
+export type Parsed = { quantity: number | null; unit: string | null; rest: string; range: boolean; lead: string[] }
 
 /** Amount, unit and the rest of a line, read past a leading bullet, dash or lead word; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, a slice, sheet, spoon, dl or garlic clove after "stk." or a size or preparation word is the unit, and so is the clove in "fedhvidløg". */
 export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD_WORDS): Parsed {
-  const text = afterLead(strip((raw ?? '').replace(BOM, ' ').replace(SPACES, ' ')), leads)
+  const [lead, text] = splitLead(strip((raw ?? '').replace(BOM, ' ').replace(SPACES, ' ')), leads)
   const m = NUM.exec(text)
-  if (!m) return { quantity: null, unit: null, rest: text, range: false }
+  if (!m) return { quantity: null, unit: null, rest: text, range: false, lead }
   const lo = num(m[1])
   const hi = m[2] ? num(m[2]) : null
   const q = lo && hi ? (lo + hi) / 2 : lo
@@ -95,7 +95,7 @@ export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD
     if (u2 && AFTER_WORDS.has(u2)) [unit, rest] = [u2, w2![2]]
     else if (CLOVE_WORDS.has(after.split(' ', 1)[0].replace(/[.,]+$/, '').toLowerCase())) unit = 'fed'
   }
-  return { quantity: q || null, unit, rest: strip(rest), range: hi !== null }
+  return { quantity: q || null, unit, rest: strip(rest), range: hi !== null, lead }
 }
 
 const WEIGHT = '(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])'
@@ -169,7 +169,7 @@ export type FactRows = {
   defaults?: { ingredient: string; grams: Num; per_serving: boolean }[]
   nutrition: { ingredient: string; g_per_dl?: Num | null; negligible?: boolean | null; low_energy?: boolean | null }[]
   variants: { ingredient: string }[]
-  lead_words?: { word: string }[]
+  lead_words?: { word: string; optional?: boolean }[]
 }
 
 export function servings(s: string | null | undefined): number {
@@ -197,6 +197,7 @@ export class Facts {
   private nut: Map<string, FactRows['nutrition'][number]>
   readonly variants = new Set<string>()
   readonly leads: LeadWords
+  readonly optional: LeadWords
 
   constructor(rows: FactRows) {
     this.ing = new Map(rows.ingredients.map((i) => [i.name, i]))
@@ -209,6 +210,7 @@ export class Facts {
     this.nut = new Map(rows.nutrition.map((n) => [n.ingredient, n]))
     for (const v of rows.variants) this.variants.add(v.ingredient)
     this.leads = new Set((rows.lead_words ?? []).map((w) => w.word))
+    this.optional = new Set((rows.lead_words ?? []).filter((w) => w.optional).map((w) => w.word))
   }
 
   category(name: string): string | null {
@@ -348,13 +350,14 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       Object.assign(row, { status: 'skip', rule: 'negligible' })
       continue
     }
-    let { quantity: q, unit } = parse(raw, f.leads)
+    let { quantity: q, unit, lead } = parse(raw, f.leads)
+    const optional = lead.some((w) => f.optional.has(w))
     if (l.nq != null) {
       q = Number(l.nq)
       unit = l.nu ?? null
     }
     const served = SERVED_BREAD.has(name) || (SERVED_STARCH.has(name) && SERVING_WORDS.test(raw))
-    if (q === null && served && !printedGrams(raw, null)) {
+    if ((q === null || optional) && served && !printedGrams(raw, null)) {
       Object.assign(row, { status: 'skip', rule: 'served_with' })
       continue
     }

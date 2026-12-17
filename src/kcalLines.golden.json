@@ -5455,6 +5455,60 @@
     5
    ],
    "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 7,
+    "ing": "brød",
+    "low_energy": false,
+    "raw": "Evt. 1 godt brød",
+    "rule": "served_with",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "optional_served",
+   "line": {
+    "i": 7,
+    "ing": "brød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Evt. 1 godt brød"
+   },
+   "recipe": "bagte-g-med-parmesan-og-spinat",
+   "rules": [
+    3
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": null,
+    "i": 16,
+    "ing": "brød",
+    "low_energy": false,
+    "raw": "Evt. 1 godt brød",
+    "rule": "served_with",
+    "status": "skip",
+    "whole": false
+   },
+   "kind": "optional_served",
+   "line": {
+    "i": 16,
+    "ing": "brød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Evt. 1 godt brød"
+   },
+   "recipe": "grillede-asparges-med-stenbiderrogn-og-rejer",
+   "rules": [
+    3
+   ],
+   "servings": "6"
   }
  ],
  "facts": {
@@ -6005,45 +6059,59 @@
   ],
   "lead_words": [
    {
+    "optional": false,
     "word": "ca"
    },
    {
+    "optional": false,
     "word": "ca."
    },
    {
+    "optional": false,
     "word": "cirka"
    },
    {
+    "optional": true,
     "word": "eventuelt"
    },
    {
+    "optional": true,
     "word": "evt"
    },
    {
+    "optional": true,
     "word": "evt."
    },
    {
+    "optional": false,
     "word": "gerne"
    },
    {
+    "optional": false,
     "word": "godt"
    },
    {
+    "optional": false,
     "word": "knap"
    },
    {
+    "optional": false,
     "word": "maks."
    },
    {
+    "optional": false,
     "word": "min."
    },
    {
+    "optional": false,
     "word": "mindst"
    },
    {
+    "optional": false,
     "word": "minimum"
    },
    {
+    "optional": false,
     "word": "omkring"
    }
   ],

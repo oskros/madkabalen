@@ -3,7 +3,7 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, persons, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '5198a5cdf8130ef2c9b06c515dda3851309e942de22a7090cad2baffc498f6b1'
+const GOLDEN_SHA256 = 'd2ee89a108b64445cd232d8ef056166872982842c1b4c2be316c663e7f07b72d'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -52,6 +52,13 @@ describe('kcal line parsing', () => {
     expect(parse('evt. salt', leads).rest).toBe('evt. salt')
     expect(parse('12 hele hvidløgsfed (kan udelades)', leads)).toMatchObject({ quantity: 12, unit: 'fed' })
     expect(parse('3 stk. hele fed hvidløg', leads)).toMatchObject({ quantity: 3, unit: 'fed' })
+  })
+
+  it('skips optional bread served on the side even with an amount', () => {
+    const f = new Facts({ ingredients: [{ name: 'brød', category: 'grain' }], shop: [], unit_grams: [], variants: [],
+      nutrition: [{ ingredient: 'brød' }], lead_words: [{ word: 'evt.', optional: true }, { word: 'ca.', optional: false }] })
+    const lines = ['Evt. 1 godt brød', 'ca. 1 godt brød', 'godt brød'].map((raw, i) => ({ i, raw, ing: 'brød' }))
+    expect(resolveLines(f, { servings: '4', lines }).map((r) => r.rule)).toEqual(['served_with', 'no_piece_weight:stk', 'served_with'])
   })
 
   it('feeds no known number of people from jars, but a glass of a drink is a serving', () => {
