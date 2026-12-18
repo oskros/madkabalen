@@ -27,6 +27,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En opskrift, der ikke kan hentes, viser [Prøv igen] i stedet for at hente i det uendelige.
 - Indkøbslisten og kalorieskønnet læser mængden, når linjen starter med punkttegn eller "evt.".
 - Kalorieskønnet tæller en portion dressing pr. person og sprayolie, smurte forme og frisk chorizo rigtigt.
+- [I sæson] tæller retter med crisp salat, salanova, vårsalat og grønne vindruer med, når salat og vindruer er i sæson.
 - Opskrifter til fx "4-6 personer" regner med 4, og stykantal tælles ikke som personer.
 - Kalorieskønnet vejer kålblade, selleristængler, minimozzarella, cherrytomater, små chorizo og en portion pizzadej rigtigt.
 - [Vegetar] og [Vegansk] passer for retter med ponzu, engelsk sauce, fiskesennep og fettuccine.
