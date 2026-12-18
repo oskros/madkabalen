@@ -105,6 +105,7 @@ export type OwnRecipe = {
   updated_at: string
   change_request: 'edit' | 'delete' | null
   main_protein: Recipe['main_protein']
+  protein_groups?: Recipe['protein_groups']
   /** Set on the draft copy a family edits to replace a locked recipe. */
   replaces_id: string | null
   /** Why the owner sent it back after review; the family can edit and send it again. */

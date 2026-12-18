@@ -9,6 +9,12 @@ const depthOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheetDepth ??
 const sheetOf = (s: unknown) => (s as Partial<SheetState> | null)?.sheet
 const live = new Set<string>()
 const open: object[] = []
+let backPending = false
+if (typeof window !== 'undefined') {
+  window.addEventListener('popstate', () => {
+    backPending = false
+  })
+}
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
 
 export const sheetOnTop = () => live.size > 0 && depthOf(history.state) > 0
@@ -23,14 +29,24 @@ function useBackCloses(onClose: () => void) {
     mounted.current = true
     const me = id.current
     live.add(me)
-    const top = sheetOf(history.state)
-    if (top && top !== me && !live.has(top)) {
-      history.replaceState({ ...history.state, sheet: me }, '')
-    } else if (top !== me) {
-      history.pushState({ ...history.state, sheet: me, sheetDepth: depthOf(history.state) + 1 }, '')
+    let depth = 0
+    const claim = () => {
+      const top = sheetOf(history.state)
+      if (top && top !== me && !live.has(top)) {
+        history.replaceState({ ...history.state, sheet: me }, '')
+      } else if (top !== me) {
+        history.pushState({ ...history.state, sheet: me, sheetDepth: depthOf(history.state) + 1 }, '')
+      }
+      depth = depthOf(history.state)
     }
-    const depth = depthOf(history.state)
+    let waiting = backPending
+    if (!waiting) claim()
     const onPop = (e: PopStateEvent) => {
+      if (waiting) {
+        waiting = false
+        claim()
+        return
+      }
       const to = depthOf(e.state)
       if (to >= depth) return
       if (to === depth - 1) history.pushState({ ...e.state, sheet: me, sheetDepth: depth }, '')
@@ -42,7 +58,9 @@ function useBackCloses(onClose: () => void) {
       live.delete(me)
       window.removeEventListener('popstate', onPop)
       setTimeout(() => {
-        if (!mounted.current && sheetOf(history.state) === me) history.back()
+        if (mounted.current || sheetOf(history.state) !== me) return
+        backPending = true
+        history.back()
       })
     }
   }, [])

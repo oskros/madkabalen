@@ -31,6 +31,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Frisk pasta og friske lasagneplader købes friske og kan erstattes med tørrede.
 - En byttet vare får en mængde, også fra pakker og stk., og står under sin egen varegruppe.
 - Kalorieskønnet tæller kun den del af lage, marinade og stegefedt, der spises.
+- Retter får rigtigt mærke for kød eller fisk, fx er svamperisotto ikke længere fisk.
+- Ansjos eller dashi alene gør ikke en ret til en fiskeret, fx pasta puttanesca.
+- En gemt egen opskrift åbner igen hver gang.
 - Kalorieskønnet vejer hvidløgsfed, linser og bønner på dåse rigtigt og tæller ikke overskrifter med.
 - En opskrift, der ikke kan hentes, viser [Prøv igen] i stedet for at hente i det uendelige.
 - Indkøbslisten og kalorieskønnet læser mængden, når linjen starter med punkttegn eller "evt.".
