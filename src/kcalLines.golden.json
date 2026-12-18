@@ -4586,7 +4586,8 @@
    "rules": [
     5
    ],
-   "servings": "10",
+   "servings": "8",
+   "servings_fixed": true,
    "yield_unit": "stk"
   },
   {
@@ -5118,7 +5119,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 31.4,
+    "grams": 70.0,
     "i": 5,
     "ing": "citronsaft",
     "low_energy": true,
@@ -5134,9 +5135,9 @@
     "noise": null,
     "nq": null,
     "nu": null,
+    "portion": 75,
     "raw": "70 ml citronsaft",
-    "role": "kept_leftover",
-    "share": 0.4491
+    "role": "kept_leftover"
    },
    "recipe": "til-10-portioner-br-dsauce-vierge",
    "rules": [
@@ -6461,6 +6462,153 @@
     7
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 30.0,
+    "i": 15,
+    "ing": "hvidvinseddike",
+    "low_energy": false,
+    "raw": "2 spsk. hvidvinseddike",
+    "rule": "role:kept_leftover",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kept_leftover",
+   "line": {
+    "i": 15,
+    "ing": "hvidvinseddike",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "portion": 25,
+    "raw": "2 spsk. hvidvinseddike",
+    "role": "kept_leftover"
+   },
+   "recipe": "steakbowl-deluxe",
+   "rules": [
+    14
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 40.0,
+    "i": 9,
+    "ing": "koriander",
+    "low_energy": true,
+    "raw": "40 g frisk koriander",
+    "rule": "role:kept_leftover",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kept_leftover",
+   "line": {
+    "i": 9,
+    "ing": "koriander",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "portion": 75,
+    "raw": "40 g frisk koriander",
+    "role": "kept_leftover"
+   },
+   "recipe": "til-10-portioner-br-dsauce-vierge",
+   "rules": [
+    14
+   ],
+   "servings": "10",
+   "servings_fixed": true
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.8,
+    "i": 6,
+    "ing": "dijonsennep",
+    "low_energy": true,
+    "raw": "1 spsk. dijonsennep",
+    "rule": "role:kept_leftover",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kept_leftover",
+   "line": {
+    "i": 6,
+    "ing": "dijonsennep",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "portion": 25,
+    "raw": "1 spsk. dijonsennep",
+    "role": "kept_leftover"
+   },
+   "recipe": "rejesalat-med-dildmayonnaise",
+   "rules": [
+    14
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 8,
+    "ing": "æblecidereddike",
+    "low_energy": true,
+    "raw": "1 spsk. æblecidereddike",
+    "rule": "role:kept_leftover",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kept_leftover",
+   "line": {
+    "i": 8,
+    "ing": "æblecidereddike",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "portion": 25,
+    "raw": "1 spsk. æblecidereddike",
+    "role": "kept_leftover"
+   },
+   "recipe": "saltbagte-r-dbeder",
+   "rules": [
+    14
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 50.0,
+    "i": 10,
+    "ing": "persille",
+    "low_energy": true,
+    "raw": "50 g frisk persille eller basilikum",
+    "rule": "role:kept_leftover",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "kept_leftover",
+   "line": {
+    "i": 10,
+    "ing": "persille",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "portion": 75,
+    "raw": "50 g frisk persille eller basilikum",
+    "role": "kept_leftover"
+   },
+   "recipe": "til-10-portioner-br-dsauce-vierge",
+   "rules": [
+    14
+   ],
+   "servings": "10",
+   "servings_fixed": true
   }
  ],
  "facts": {
@@ -6884,11 +7032,19 @@
    },
    {
     "category": "spice",
+    "name": "dijonsennep"
+   },
+   {
+    "category": "spice",
     "name": "eddike"
    },
    {
     "category": "spice",
     "name": "grøntsagsbouillon"
+   },
+   {
+    "category": "spice",
+    "name": "hvidvinseddike"
    },
    {
     "category": "spice",
@@ -6993,6 +7149,10 @@
    {
     "category": "vegetable",
     "name": "peberfrugt"
+   },
+   {
+    "category": "vegetable",
+    "name": "persille"
    },
    {
     "category": "vegetable",
@@ -7233,6 +7393,15 @@
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": 90.0
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 100,
+    "ingredient": "hvidvinseddike",
+    "kcal_100g": 19.6,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
    },
    {
     "edible_pct": 100.0,
@@ -7501,6 +7670,15 @@
     "ingredient": "citronskal",
     "kcal_100g": 51.5,
     "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "dijonsennep",
+    "kcal_100g": 145.59,
+    "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -7816,6 +7994,15 @@
     "ingredient": "frølår",
     "kcal_100g": 69.1,
     "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 66.7368,
+    "g_per_dl": null,
+    "ingredient": "persille",
+    "kcal_100g": 48.0667,
+    "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -8269,6 +8456,16 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "dijonsennep",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 105
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "dild",
     "tin_amount": null,
     "tin_unit": null,
@@ -8455,6 +8652,16 @@
     "unit_g": {
      "dl": 100.0,
      "flaske": 750.0
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "hvidvinseddike",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 100
     }
    },
    {
@@ -8683,6 +8890,21 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "persille",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "bundt": 50,
+     "dl": 25,
+     "håndfuld": 20,
+     "potte": 25,
+     "stilk": 1,
+     "stk": 1
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "pølse",
     "tin_amount": null,
     "tin_unit": null,
@@ -8906,6 +9128,16 @@
     "unit": "stk"
    },
    {
+    "grams": 1,
+    "ingredient": "persille",
+    "unit": "stilk"
+   },
+   {
+    "grams": 1,
+    "ingredient": "persille",
+    "unit": "stk"
+   },
+   {
     "grams": 1.5,
     "ingredient": "frisk rosmarin",
     "unit": "stilk"
@@ -8982,6 +9214,11 @@
    },
    {
     "grams": 100,
+    "ingredient": "hvidvinseddike",
+    "unit": "dl"
+   },
+   {
+    "grams": 100,
     "ingredient": "kyllingeoverlår",
     "unit": "stk"
    },
@@ -9028,6 +9265,11 @@
    {
     "grams": 103,
     "ingredient": "yoghurt",
+    "unit": "dl"
+   },
+   {
+    "grams": 105,
+    "ingredient": "dijonsennep",
     "unit": "dl"
    },
    {
@@ -9196,6 +9438,11 @@
     "unit": "stk"
    },
    {
+    "grams": 20,
+    "ingredient": "persille",
+    "unit": "håndfuld"
+   },
+   {
     "grams": 200,
     "ingredient": "bagekartoffel",
     "unit": "stk"
@@ -9273,6 +9520,16 @@
    {
     "grams": 25,
     "ingredient": "koriander",
+    "unit": "potte"
+   },
+   {
+    "grams": 25,
+    "ingredient": "persille",
+    "unit": "dl"
+   },
+   {
+    "grams": 25,
+    "ingredient": "persille",
     "unit": "potte"
    },
    {
@@ -9423,6 +9680,11 @@
    {
     "grams": 50,
     "ingredient": "koriander",
+    "unit": "bundt"
+   },
+   {
+    "grams": 50,
+    "ingredient": "persille",
     "unit": "bundt"
    },
    {
