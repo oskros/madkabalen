@@ -12,7 +12,7 @@ function withCourgette(w: World) {
   laks.ingredients = [
     ...(laks.ingredients as object[]),
     { item: 'Courgetter i tynde skiver', group: 'Dressing', name_note: { at: 0, len: 10, shown: 'squash', mode: 'brackets' } },
-    { item: '1 dåse butterbeans', group: 'Dressing', name_note: { at: 7, len: 11, shown: 'Butter beans', mode: 'replace' } },
+    { item: '2 dåser bønner evt. smørbønner', group: 'Dressing', name_note: { at: 20, len: 10, shown: 'Butterbeans', mode: 'replace' } },
   ]
 }
 
@@ -31,9 +31,9 @@ test('a line naming a product by a less-known word shows the known name, first o
   const { unknown, errors, settled } = await boot(page, { tweak: withCourgette, hash: '#opskrifter' }, false)
   await openRecipe(page)
   const lines = dialog(page).locator('section.ing td.item')
-  await expect(lines.filter({ hasText: 'Worcestershiresauce (engelsk sauce), gerne Lea & Perrins' })).toHaveCount(1)
+  await expect(lines.filter({ hasText: 'worcestershiresauce (engelsk sauce), gerne Lea & Perrins' })).toHaveCount(1)
   await expect(lines.filter({ hasText: 'Squash (courgetter) i tynde skiver' })).toHaveCount(1)
-  await expect(lines.filter({ hasText: 'Butter beans' })).toHaveText(['Butter beans'])
+  await expect(lines.filter({ hasText: 'evt. butterbeans' })).toHaveCount(1)
   await settled()
   await shot(page, info, 'recipe-sheet')
   expect([...unknown], 'calls the mock does not answer').toEqual([])

@@ -66,23 +66,25 @@ describe('withKnownName', () => {
 
   it('shows the known name first and the written word in brackets', () => {
     expect(withKnownName('2 spsk engelsk sauce, gerne Lea & Perrins', { at: 7, len: 13, ...WORCESTERSHIRE }))
-      .toBe('2 spsk Worcestershiresauce (engelsk sauce), gerne Lea & Perrins')
+      .toBe('2 spsk worcestershiresauce (engelsk sauce), gerne Lea & Perrins')
   })
 
-  it('keeps the shown casing and writes the bracketed word lowercase', () => {
+  it('capitalises the known name only where the written word had a capital, and writes the bracketed word lowercase', () => {
     expect(withKnownName('Engelsk Sovs', { at: 0, len: 12, ...WORCESTERSHIRE })).toBe('Worcestershiresauce (engelsk sovs)')
     expect(withKnownName('1 Courgette', { at: 2, len: 9, shown: 'squash' })).toBe('1 Squash (courgette)')
   })
 
-  it('gives a lowercase name its sentence position', () => {
+  it('follows the written word whatever the casing of the known name', () => {
     expect(withKnownName('Courgetter i tern', { at: 0, len: 10, shown: 'squash' })).toBe('Squash (courgetter) i tern')
     expect(withKnownName('2 courgetter i tern', { at: 2, len: 10, shown: 'squash' })).toBe('2 squash (courgetter) i tern')
   })
 
   it('puts the known name in place of the written word in replace mode', () => {
-    expect(withKnownName('400 g butterbeans, drænede', { at: 6, len: 11, shown: 'Butter beans', mode: 'replace' })).toBe('400 g Butter beans, drænede')
+    expect(withKnownName('400 g butter beans, drænede', { at: 6, len: 12, shown: 'Butterbeans', mode: 'replace' })).toBe('400 g butterbeans, drænede')
+    expect(withKnownName('2 dåser bønner evt. smørbønner', { at: 20, len: 10, shown: 'Butterbeans', mode: 'replace' })).toBe('2 dåser bønner evt. butterbeans')
+    expect(withKnownName('Smørbønner, skyllede', { at: 0, len: 10, shown: 'Butterbeans', mode: 'replace' })).toBe('Butterbeans, skyllede')
     expect(withKnownName('Jordnødder, hakkede', { at: 0, len: 10, shown: 'peanuts', mode: 'replace' })).toBe('Peanuts, hakkede')
-    expect(withKnownName('2 dåser smørbønner', { at: 8, len: 10, shown: 'Butter beans', mode: 'brackets' })).toBe('2 dåser Butter beans (smørbønner)')
+    expect(withKnownName('2 dåser smørbønner', { at: 8, len: 10, shown: 'Butterbeans', mode: 'brackets' })).toBe('2 dåser butterbeans (smørbønner)')
   })
 
   it('leaves the line as written without a note or with one that does not fit', () => {
