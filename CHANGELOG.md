@@ -9,8 +9,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Alternativer til en ingrediens står under den i opskriften og folder ud til én linje pr. alternativ med noten.
 - Opskrifter, der giver et glas, og dips og saucer uden antal personer, fx krydderolie, viser kalorier pr. 100 g.
 - Antal personer, vi har skønnet ud fra stk. eller vægt, står uden rettelsesikon.
-- Ingredienser med et mindre kendt navn vises med det kendte navn, fx peanuts for jordnødder og Worcestershiresauce (engelsk sauce).
-- Trompethat hedder nu trompetsvampe, og butterbønner hedder butter beans.
+- Ingredienser med et mindre kendt navn vises med det kendte navn, fx peanuts for jordnødder og worcestershiresauce (engelsk sauce).
+- Trompethat hedder nu trompetsvampe, og butterbønner hedder butterbeans.
 - Søgning under [Opskrifter] finder også retter på det kendte navn, fx worcestershire.
 
 ### Rettet

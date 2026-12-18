@@ -139,7 +139,7 @@ describe('recipeText', () => {
       ingredients: [{ item: '1 spsk engelsk sauce', name_note: { at: 7, len: 13, shown: 'Worcestershiresauce' } }, { item: '400 g hakket oksekød', name_note: null }],
       instructions: [],
     })
-    expect(text).toContain('- 1 spsk Worcestershiresauce (engelsk sauce)\n- 400 g hakket oksekød')
+    expect(text).toContain('- 1 spsk worcestershiresauce (engelsk sauce)\n- 400 g hakket oksekød')
   })
 
   it('marks tips as tips and numbers only the steps', () => {
