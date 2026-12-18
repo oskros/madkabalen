@@ -12,9 +12,9 @@ const own = (over: Partial<OwnRecipe>): OwnRecipe => ({
 })
 
 describe('asRecipe', () => {
-  it('shows the protein the way library cards do, from main_protein or else the ingredient keys', () => {
+  it('shows the protein groups the server sends, or else main_protein', () => {
     expect(proteinsOf(asRecipe(own({ main_protein: 'pork' })))[0]).toBe('pork')
-    expect(proteinsOf(asRecipe(own({ main_protein: 'none', ingredients: [{ item: '400 g kyllingebryst', ingredient: 'kyllingebryst' }] })))[0]).toBe('poultry')
+    expect(proteinsOf(asRecipe(own({ main_protein: 'pork', protein_groups: ['pork', 'poultry'] })))).toEqual(['pork', 'poultry'])
     expect(proteinsOf(asRecipe(own({ name: '' })))[0]).toBe('other')
   })
 })

@@ -2,52 +2,32 @@ import { describe, expect, it } from 'vitest'
 import { categoryOf, dietDiffers, proteinsOf } from './category'
 import type { Recipe } from './types'
 
-function r(name: string, proteins: string[], heroes: string[] = [], veg = false): Recipe {
+function r(over: Partial<Recipe>): Recipe {
   return {
-    id: name, name, source_url: null, active_minutes: 30, passive_minutes: null, tags: [], dish_type: [],
-    needs_side: false, is_vegetarian: veg, is_vegan: false, proteins, heroes, season_hits: [], rating: null,
+    id: 'r', name: 'Ret', source_url: null, active_minutes: 30, passive_minutes: null, tags: [], dish_type: [],
+    needs_side: false, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], season_hits: [], rating: null, ...over,
   }
 }
 
-describe('categoryOf', () => {
-  it('lets the fish in the title win over bacon used for flavour', () => {
-    expect(categoryOf(r('Marineret filet royal af kuller på toast med spidskål, bønner og kørvel', ['bacon', 'kuller'], ['bønner', 'kuller', 'toastbrød']))).toBe('fish')
-  })
-
-  it('prefers the main ingredient when the title names no protein', () => {
-    expect(categoryOf(r('Pasta carbonara', ['bacon']))).toBe('pork')
-    expect(categoryOf(r('Gryderet med rodfrugter', ['bacon', 'oksekød'], ['oksekød']))).toBe('meat')
-  })
-
-  it('counts chicken wrapped in bacon as poultry', () => {
-    expect(categoryOf(r('Kyllingebryst svøbt i bacon', ['kylling', 'bacon'], ['kylling']))).toBe('poultry')
-  })
-
-  it('falls back to the title when no protein was mapped', () => {
-    expect(categoryOf(r('Stegt rødspætte med persillesovs', []))).toBe('fish')
-    expect(categoryOf(r('Gnocchi med tomat', []))).toBe('other')
-  })
-
-  it('ignores stock and fat', () => {
-    expect(categoryOf(r('Risotto med svampe', ['hønsebouillon']))).toBe('other')
-  })
-
-  it('trusts the vegetarian flag first', () => {
-    expect(categoryOf(r('Linsesuppe', [], [], true))).toBe('vegetarian')
-  })
-})
-
 describe('proteinsOf', () => {
-  it('lists every protein, main one first', () => {
-    expect(proteinsOf(r('Marineret filet royal af kuller på toast med spidskål, bønner og kørvel', ['bacon', 'kuller'], ['bønner', 'kuller', 'toastbrød']))).toEqual(['fish', 'pork'])
+  it('shows the protein groups in the order the server sends them', () => {
+    expect(proteinsOf(r({ main_protein: 'fish', protein_groups: ['fish', 'pork'] }))).toEqual(['fish', 'pork'])
+    expect(proteinsOf(r({ main_protein: 'none', protein_groups: ['red_meat', 'poultry'] }))).toEqual(['meat', 'poultry'])
   })
 
-  it('ignores stock when listing proteins', () => {
-    expect(proteinsOf(r('Risotto med svampe og kylling', ['kylling', 'hønsebouillon', 'oksefond']))).toEqual(['poultry'])
+  it('falls back to main_protein when the groups are missing', () => {
+    expect(proteinsOf(r({ main_protein: 'poultry' }))).toEqual(['poultry'])
+    expect(proteinsOf(r({ main_protein: 'plant' }))).toEqual(['other'])
+    expect(proteinsOf(r({}))).toEqual(['other'])
   })
 
-  it('gives vegetarian dishes a single category', () => {
-    expect(proteinsOf(r('Linsesuppe', [], [], true))).toEqual(['vegetarian'])
+  it('never reads ingredient or recipe names', () => {
+    expect(proteinsOf(r({ name: 'Stegt rødspætte', proteins: ['bacon'], protein_groups: [] }))).toEqual(['other'])
+  })
+
+  it('trusts the diet flags first', () => {
+    expect(proteinsOf(r({ is_vegetarian: true, protein_groups: ['fish'] }))).toEqual(['vegetarian'])
+    expect(categoryOf(r({ is_vegetarian: true, is_vegan: true }))).toBe('vegan')
   })
 })
 
