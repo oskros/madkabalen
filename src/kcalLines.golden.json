@@ -4497,7 +4497,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 46.0,
+    "grams": 75.0,
     "i": 3,
     "ing": "butterdej",
     "low_energy": false,
@@ -6494,7 +6494,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 300.0,
+    "grams": 75.0,
     "i": 0,
     "ing": "kinakål",
     "low_energy": false,
@@ -7009,6 +7009,33 @@
   {
    "expected": {
     "fat_pct": null,
+    "grams": 70.0,
+    "i": 8,
+    "ing": "citron",
+    "low_energy": true,
+    "raw": "10 citronbåde",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form",
+   "line": {
+    "i": 8,
+    "ing": "citron",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "10 citronbåde"
+   },
+   "recipe": "sm-rrebr-d-pandestegt-r-dtunge-dildnaise-og-rejer",
+   "rules": [
+    5
+   ],
+   "servings": "10"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
     "grams": 160.0,
     "i": 7,
     "ing": "kyllingebryst",
@@ -7033,6 +7060,33 @@
     8
    ],
    "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 7.0,
+    "i": 1,
+    "ing": "citron",
+    "low_energy": true,
+    "raw": "1 stk. citronbåd",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form",
+   "line": {
+    "i": 1,
+    "ing": "citron",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. citronbåd"
+   },
+   "recipe": "take-me-home",
+   "rules": [
+    5
+   ],
+   "servings": "1"
   },
   {
    "expected": {
@@ -7088,61 +7142,6 @@
     5
    ],
    "servings": "15"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 800.0,
-    "i": 3,
-    "ing": "kyllingebryst",
-    "low_energy": false,
-    "raw": "20 stk. kyllingeinderfileter",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_form",
-   "line": {
-    "i": 3,
-    "ing": "kylling",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "20 stk. kyllingeinderfileter"
-   },
-   "recipe": "3-slags-pindemadder",
-   "rules": [
-    5,
-    8
-   ],
-   "servings": "10"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 80.0,
-    "i": 15,
-    "ing": "ananas",
-    "low_energy": false,
-    "raw": "2 ringe usødet (eller frisk) ananas i terninger",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_form",
-   "line": {
-    "i": 15,
-    "ing": "ananas",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "2 ringe usødet (eller frisk) ananas i terninger"
-   },
-   "recipe": "kyllingespyd-i-krydret-marinade",
-   "rules": [
-    5
-   ],
-   "servings": "4"
   },
   {
    "expected": {
@@ -7390,33 +7389,6 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 2400.0,
-    "i": 11,
-    "ing": "hummer",
-    "low_energy": false,
-    "raw": "4 stk. hummerhale",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_unknown",
-   "line": {
-    "i": 11,
-    "ing": "hummer",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "4 stk. hummerhale"
-   },
-   "recipe": "lasagne-med-hummer-og-alfredosauce",
-   "rules": [
-    5
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
     "grams": 6.0,
     "i": 5,
     "ing": "grissini",
@@ -7436,6 +7408,33 @@
     "raw": "1 stk. grissini"
    },
    "recipe": "avocadocreme",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 200.0,
+    "i": 0,
+    "ing": "hotdogbrød",
+    "low_energy": false,
+    "raw": "4 stk brioche hotdog brød",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_unknown",
+   "line": {
+    "i": 0,
+    "ing": "hotdogbrød",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk brioche hotdog brød"
+   },
+   "recipe": "hotdog",
    "rules": [
     5
    ],
@@ -8258,1667 +8257,2396 @@
     7
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 275.0,
+    "i": 9,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 stk. ruller butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_shape",
+   "line": {
+    "i": 9,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. ruller butterdej"
+   },
+   "recipe": "dampet-laks-med-sm-tomatt-rter",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 275.0,
+    "i": 2,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 ark butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_shape",
+   "line": {
+    "i": 2,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 ark butterdej"
+   },
+   "recipe": "butterdejst-rter-med-for-rsl-g-og-pinjekerner",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 275.0,
+    "i": 7,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 stk. ruller butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_shape",
+   "line": {
+    "i": 7,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. ruller butterdej"
+   },
+   "recipe": "tarte-tatin-med-r-dbede-og-peberrod",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 825.0,
+    "i": 14,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "3 ark butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_shape",
+   "line": {
+    "i": 14,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "3 ark butterdej"
+   },
+   "recipe": "engelsk-t-rte-med-butterdej-oksegullasch-og-kartoffelmos",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 275.0,
+    "i": 0,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 stk. ruller butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_shape",
+   "line": {
+    "i": 0,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. ruller butterdej"
+   },
+   "recipe": "morgenmadst-rte-med-spinat-skinke-og-ost",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 275.0,
+    "i": 2,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 ark fersk butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_state",
+   "line": {
+    "i": 2,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 ark fersk butterdej"
+   },
+   "recipe": "t-rte-med-s-de-kartofler",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 275.0,
+    "i": 0,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 stk. fersk butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_state",
+   "line": {
+    "i": 0,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. fersk butterdej"
+   },
+   "recipe": "butterdejssnacks-med-laksedip",
+   "rules": [
+    5
+   ],
+   "servings": "8"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 275.0,
+    "i": 0,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "1 ark fersk butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_state",
+   "line": {
+    "i": 0,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": 1.0,
+    "nu": null,
+    "raw": "1 ark fersk butterdej"
+   },
+   "recipe": "butterdejst-rter-med-friske-figner",
+   "rules": [
+    5
+   ],
+   "servings": "8"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 300.0,
+    "i": 0,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "4 ark butterdej fra frost",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_state",
+   "line": {
+    "i": 0,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 ark butterdej fra frost"
+   },
+   "recipe": "napoleonskager-med-lemoncurd-og-bl-b-r",
+   "rules": [
+    5
+   ],
+   "servings": "8",
+   "yield_unit": "personer"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 300.0,
+    "i": 0,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "4 ark butterdej (fra frost)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "line_form_state",
+   "line": {
+    "i": 0,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 ark butterdej (fra frost)"
+   },
+   "recipe": "pesto-tr-er",
+   "rules": [
+    5
+   ],
+   "servings": "8"
   }
  ],
  "facts": {
   "count_words": [
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "skive",
     "word": "agurkeskive"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "skive",
     "word": "agurkeskiver"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "skive",
     "word": "agurkskive"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "skive",
     "word": "agurkskiver"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "skive",
     "word": "skive"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "skive",
     "word": "skiver"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "stk",
     "word": "agurk"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "stk",
     "word": "agurker"
    },
    {
     "ingredient": "agurk",
+    "scope": "noun",
     "unit": "stk",
     "word": "skoleagurk"
    },
    {
     "ingredient": "ananas",
+    "scope": "noun",
     "unit": "ring",
     "word": "ananasring"
    },
    {
     "ingredient": "ananas",
+    "scope": "noun",
     "unit": "ring",
     "word": "ananasringe"
    },
    {
     "ingredient": "ananas",
+    "scope": "noun",
     "unit": "ring",
     "word": "ring"
    },
    {
     "ingredient": "ananas",
+    "scope": "noun",
     "unit": "ring",
     "word": "ringe"
    },
    {
     "ingredient": "ananas",
+    "scope": "noun",
     "unit": "stk",
     "word": "ananas"
    },
    {
     "ingredient": "ananas",
+    "scope": "noun",
     "unit": "stk",
     "word": "ananasser"
    },
    {
     "ingredient": "appelsin",
+    "scope": "noun",
     "unit": "stk",
     "word": "appelsin"
    },
    {
     "ingredient": "appelsin",
+    "scope": "noun",
     "unit": "stk",
     "word": "appelsiner"
    },
    {
     "ingredient": "appelsin",
+    "scope": "noun",
     "unit": "stk",
     "word": "økoappelsin"
    },
    {
     "ingredient": "appelsinsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "appelsinsaft"
    },
    {
     "ingredient": "appelsinsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "saft"
    },
    {
     "ingredient": "appelsinsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "saften"
    },
    {
     "ingredient": "appelsinsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "skal"
    },
    {
     "ingredient": "bacon",
+    "scope": "noun",
     "unit": "stk",
     "word": "bacon"
    },
    {
     "ingredient": "bagekartoffel",
+    "scope": "noun",
     "unit": "stk",
     "word": "bagekartoffel"
    },
    {
     "ingredient": "bagekartoffel",
+    "scope": "noun",
     "unit": "stk",
     "word": "bagekartofler"
    },
    {
     "ingredient": "banan",
+    "scope": "noun",
     "unit": "stk",
     "word": "banan"
    },
    {
     "ingredient": "banan",
+    "scope": "noun",
     "unit": "stk",
     "word": "bananer"
    },
    {
     "ingredient": "banan",
+    "scope": "noun",
     "unit": "stk",
     "word": "fairtrade"
    },
    {
     "ingredient": "bananskalotteløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "bananskalotteløg"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "bladselleri"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "bladselleristilk"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "bladselleristilke"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "blegselleri"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stang"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stengel"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stengler"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stilk"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stilke"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stængel"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stænger"
    },
    {
     "ingredient": "bladselleri",
+    "scope": "noun",
     "unit": "stilk",
     "word": "stængler"
    },
    {
     "ingredient": "brød",
+    "scope": "noun",
     "unit": "stk",
     "word": "brød"
    },
    {
     "ingredient": "brød",
+    "scope": "noun",
     "unit": "stk",
     "word": "daggammel"
    },
    {
     "ingredient": "burgerbøf",
+    "scope": "noun",
     "unit": "stk",
     "word": "burgerbøf"
    },
    {
     "ingredient": "butterdej",
+    "scope": "noun",
     "unit": "stk",
     "word": "butterdej"
    },
    {
+    "ingredient": "butterdej",
+    "scope": "shape",
+    "unit": "ark",
+    "word": "ark"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "shape",
+    "unit": "ark",
+    "word": "rulle"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "shape",
+    "unit": "ark",
+    "word": "ruller"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "shape",
+    "unit": "plade",
+    "word": "butterdejsplade"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "shape",
+    "unit": "plade",
+    "word": "butterdejsplader"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "shape",
+    "unit": "plade",
+    "word": "plade"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "shape",
+    "unit": "plade",
+    "word": "plader"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "state",
+    "unit": "ark",
+    "word": "fersk"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "state",
+    "unit": "ark",
+    "word": "ferske"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "state",
+    "unit": "plade",
+    "word": "frosne"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "state",
+    "unit": "plade",
+    "word": "frossen"
+   },
+   {
+    "ingredient": "butterdej",
+    "scope": "state",
+    "unit": "plade",
+    "word": "frost"
+   },
+   {
     "ingredient": "bøf",
+    "scope": "noun",
     "unit": "stk",
     "word": "bøffer"
    },
    {
     "ingredient": "chorizo",
+    "scope": "noun",
     "unit": "mini",
     "word": "chorizobrunchpølse"
    },
    {
     "ingredient": "chorizo",
+    "scope": "noun",
     "unit": "mini",
     "word": "chorizobrunchpølser"
    },
    {
     "ingredient": "chorizo",
+    "scope": "noun",
     "unit": "mini",
     "word": "lille"
    },
    {
     "ingredient": "chorizo",
+    "scope": "noun",
     "unit": "mini",
     "word": "små"
    },
    {
     "ingredient": "chorizo",
+    "scope": "noun",
     "unit": "stk",
     "word": "chorizo"
    },
    {
     "ingredient": "chorizo",
+    "scope": "noun",
     "unit": "stk",
     "word": "chorizopølse"
    },
    {
     "ingredient": "citron",
+    "scope": "noun",
+    "unit": "båd",
+    "word": "citronbåd"
+   },
+   {
+    "ingredient": "citron",
+    "scope": "noun",
+    "unit": "båd",
+    "word": "citronbåde"
+   },
+   {
+    "ingredient": "citron",
+    "scope": "noun",
     "unit": "stk",
     "word": "citron"
    },
    {
     "ingredient": "citron",
+    "scope": "noun",
     "unit": "stk",
     "word": "citroner"
    },
    {
     "ingredient": "citron",
+    "scope": "noun",
     "unit": "stk",
     "word": "saltsyltede"
    },
    {
     "ingredient": "citron",
+    "scope": "noun",
     "unit": "stk",
     "word": "økocitron"
    },
    {
     "ingredient": "citron",
+    "scope": "noun",
     "unit": "stk",
     "word": "økocitroner"
    },
    {
     "ingredient": "citronsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "citron"
    },
    {
     "ingredient": "citronsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "citronsaft"
    },
    {
     "ingredient": "citronsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "saft"
    },
    {
     "ingredient": "citronsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "saften"
    },
    {
     "ingredient": "citronsaft",
+    "scope": "noun",
     "unit": "stk",
     "word": "skal"
    },
    {
     "ingredient": "citronskal",
+    "scope": "noun",
     "unit": "stk",
     "word": "citronskal"
    },
    {
     "ingredient": "citronskal",
+    "scope": "noun",
     "unit": "stk",
     "word": "skal"
    },
    {
     "ingredient": "citronskal",
+    "scope": "noun",
     "unit": "stk",
     "word": "skallen"
    },
    {
     "ingredient": "cocktailtomat",
+    "scope": "noun",
     "unit": "stk",
     "word": "cocktailtomater"
    },
    {
     "ingredient": "dild",
+    "scope": "noun",
     "unit": "stk",
     "word": "dild"
    },
    {
     "ingredient": "feta",
+    "scope": "noun",
     "unit": "stk",
     "word": "feta"
    },
    {
     "ingredient": "figen",
+    "scope": "noun",
     "unit": "stk",
     "word": "figen"
    },
    {
     "ingredient": "figen",
+    "scope": "noun",
     "unit": "stk",
     "word": "figner"
    },
    {
     "ingredient": "flute",
+    "scope": "noun",
     "unit": "stk",
     "word": "flute"
    },
    {
     "ingredient": "flute",
+    "scope": "noun",
     "unit": "stk",
     "word": "flutes"
    },
    {
     "ingredient": "forårsløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "forårsløg"
    },
    {
+    "ingredient": "forårsløg",
+    "scope": "noun",
+    "unit": "top",
+    "word": "forårsløgtop"
+   },
+   {
+    "ingredient": "forårsløg",
+    "scope": "noun",
+    "unit": "top",
+    "word": "forårsløgtoppe"
+   },
+   {
     "ingredient": "frillicesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "frillicesalat"
    },
    {
     "ingredient": "frillicesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "frillicesalater"
    },
    {
     "ingredient": "groft brød",
+    "scope": "noun",
     "unit": "stk",
     "word": "brød"
    },
    {
     "ingredient": "grønkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "grønkålsblade"
    },
    {
     "ingredient": "grønkål",
+    "scope": "noun",
     "unit": "stk",
     "word": "grønkål"
    },
    {
     "ingredient": "grøntsagsbouillon",
+    "scope": "noun",
     "unit": "stk",
     "word": "grøntsagsbouillon"
    },
    {
     "ingredient": "gulerod",
+    "scope": "noun",
     "unit": "mini",
     "word": "snack"
    },
    {
     "ingredient": "gulerod",
+    "scope": "noun",
     "unit": "mini",
     "word": "snackgulerod"
    },
    {
     "ingredient": "gulerod",
+    "scope": "noun",
     "unit": "mini",
     "word": "snackgulerødder"
    },
    {
     "ingredient": "gulerod",
+    "scope": "noun",
     "unit": "stk",
     "word": "gulerod"
    },
    {
     "ingredient": "gulerod",
+    "scope": "noun",
     "unit": "stk",
     "word": "gulerødder"
    },
    {
     "ingredient": "hakkede tomater",
+    "scope": "noun",
     "unit": "stk",
     "word": "tomater"
    },
    {
     "ingredient": "hjertesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "hjertesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "blade"
    },
    {
     "ingredient": "hjertesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "salatblad"
    },
    {
     "ingredient": "hjertesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "salatblade"
    },
    {
     "ingredient": "hjertesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "hjertesalat"
    },
    {
     "ingredient": "hjertesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "hjertesalater"
    },
    {
     "ingredient": "hjertesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "hoveder"
    },
    {
+    "ingredient": "hotdogbrød",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "hotdogbrød"
+   },
+   {
     "ingredient": "hovedsalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "hoved"
    },
    {
     "ingredient": "hovedsalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "hovedsalat"
    },
    {
     "ingredient": "hovedsalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "hovedsalater"
    },
    {
     "ingredient": "hovedsalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "salathoved"
    },
    {
-    "ingredient": "hummer",
-    "unit": "stk",
-    "word": "dansk"
-   },
-   {
-    "ingredient": "hummer",
-    "unit": "stk",
-    "word": "hummer"
-   },
-   {
-    "ingredient": "hummer",
-    "unit": "stk",
-    "word": "hummere"
-   },
-   {
-    "ingredient": "hummer",
-    "unit": "stk",
-    "word": "levende"
-   },
-   {
     "ingredient": "husblas",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "husblas",
+    "scope": "noun",
     "unit": "stk",
     "word": "husblas"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blade"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "hvidkålsblad"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "hvidkålsblade"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kålblad"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kålblade"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "yderblad"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "yderblade"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "stk",
     "word": "hvidkål"
    },
    {
     "ingredient": "hvidkål",
+    "scope": "noun",
     "unit": "stk",
     "word": "hvidkålshoved"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "fed",
     "word": "fed"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "fed",
     "word": "fedhvidløg"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "fed",
     "word": "hvidløgsfed"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "fed",
     "word": "hvidløgsfedd"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "hel"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "hele"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "helt"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "hoved"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "hoveder"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "hvidløg"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "knold"
    },
    {
     "ingredient": "hvidløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "knolde"
    },
    {
     "ingredient": "hvidvin",
+    "scope": "noun",
     "unit": "stk",
     "word": "hvidvin"
    },
    {
     "ingredient": "hvidvinseddike",
+    "scope": "noun",
     "unit": "stk",
     "word": "hvidvinseddike"
    },
    {
     "ingredient": "ingefær",
+    "scope": "noun",
     "unit": "stk",
     "word": "ingefær"
    },
    {
     "ingredient": "ingefær",
+    "scope": "noun",
     "unit": "stk",
     "word": "knold"
    },
    {
     "ingredient": "kalamataoliven",
+    "scope": "noun",
     "unit": "stk",
     "word": "kalamataoliven"
    },
    {
     "ingredient": "kantalupmelon",
+    "scope": "noun",
     "unit": "stk",
     "word": "cantaloupe"
    },
    {
     "ingredient": "kantalupmelon",
+    "scope": "noun",
     "unit": "stk",
     "word": "cantaloupemelon"
    },
    {
     "ingredient": "kantalupmelon",
+    "scope": "noun",
     "unit": "stk",
     "word": "cantalupmelon"
    },
    {
     "ingredient": "kantalupmelon",
+    "scope": "noun",
     "unit": "stk",
     "word": "kantalupmeloner"
    },
    {
     "ingredient": "kartoffel",
+    "scope": "noun",
     "unit": "stk",
     "word": "kartoffel"
    },
    {
     "ingredient": "kartoffel",
+    "scope": "noun",
     "unit": "stk",
     "word": "kartofler"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blade"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kinakålblad"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kinakålblade"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kinakålsblad"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kinakålsblade"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "stk",
     "word": "kinakål"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "stk",
     "word": "napa"
    },
    {
     "ingredient": "kinakål",
+    "scope": "noun",
     "unit": "stk",
     "word": "napakål"
    },
    {
     "ingredient": "kokosmælk",
+    "scope": "noun",
     "unit": "stk",
     "word": "kokosmælk"
    },
    {
     "ingredient": "koriander",
+    "scope": "noun",
     "unit": "stk",
     "word": "koriander"
    },
    {
     "ingredient": "kylling",
+    "scope": "noun",
     "unit": "stk",
     "word": "hopballe"
    },
    {
     "ingredient": "kylling",
+    "scope": "noun",
     "unit": "stk",
     "word": "kylling"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "inderfilet",
     "word": "inderfilet"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "inderfilet",
     "word": "inderfileter"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "inderfilet",
     "word": "kyllingeinderfilet"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "inderfilet",
     "word": "kyllingeinderfileter"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "inderfilet",
     "word": "kyllingeinderfiletter"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "hopballe"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "kylling"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingebryst"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingebryster"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingebrystfilet"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingebrystfileter"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingefilet"
    },
    {
     "ingredient": "kyllingebryst",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingefileter"
    },
    {
     "ingredient": "kyllingelår",
+    "scope": "noun",
     "unit": "stk",
     "word": "hopballe"
    },
    {
     "ingredient": "kyllingelår",
+    "scope": "noun",
     "unit": "stk",
     "word": "kylling"
    },
    {
     "ingredient": "kyllingelår",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingelår"
    },
    {
     "ingredient": "kyllingeoverlår",
+    "scope": "noun",
     "unit": "stk",
     "word": "hopballe"
    },
    {
     "ingredient": "kyllingeoverlår",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingelår"
    },
    {
     "ingredient": "kyllingeoverlår",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingeoverlår"
    },
    {
     "ingredient": "kyllingevinge",
+    "scope": "noun",
     "unit": "stk",
     "word": "hopballe"
    },
    {
     "ingredient": "kyllingevinge",
+    "scope": "noun",
     "unit": "stk",
     "word": "kyllingevinger"
    },
    {
     "ingredient": "lagkagebund",
+    "scope": "noun",
     "unit": "stk",
     "word": "lagkagebunde"
    },
    {
     "ingredient": "laks",
+    "scope": "noun",
+    "unit": "side",
+    "word": "lakseside"
+   },
+   {
+    "ingredient": "laks",
+    "scope": "noun",
+    "unit": "side",
+    "word": "laksesider"
+   },
+   {
+    "ingredient": "laks",
+    "scope": "noun",
     "unit": "stk",
     "word": "asc"
    },
    {
     "ingredient": "laks",
+    "scope": "noun",
     "unit": "stk",
     "word": "laks"
    },
    {
     "ingredient": "laks",
+    "scope": "noun",
     "unit": "stk",
     "word": "laksebøffer"
    },
    {
     "ingredient": "laks",
+    "scope": "noun",
     "unit": "stk",
     "word": "laksefilet"
    },
    {
     "ingredient": "laks",
+    "scope": "noun",
     "unit": "stk",
     "word": "laksefileter"
    },
    {
     "ingredient": "laks",
+    "scope": "noun",
     "unit": "stk",
     "word": "laksesteaks"
    },
    {
     "ingredient": "lam",
+    "scope": "noun",
     "unit": "stk",
     "word": "lammeculotter"
    },
    {
     "ingredient": "lam",
+    "scope": "noun",
     "unit": "stk",
     "word": "lammekotelet"
    },
    {
     "ingredient": "lam",
+    "scope": "noun",
     "unit": "stk",
     "word": "lammekølle"
    },
    {
     "ingredient": "lam",
+    "scope": "noun",
     "unit": "stk",
     "word": "lammekøller"
    },
    {
     "ingredient": "lammekølle",
+    "scope": "noun",
     "unit": "stk",
     "word": "lammekølle"
    },
    {
     "ingredient": "lammekølle",
+    "scope": "noun",
     "unit": "stk",
     "word": "lammekøller"
    },
    {
     "ingredient": "lime",
+    "scope": "noun",
     "unit": "båd",
     "word": "båd"
    },
    {
     "ingredient": "lime",
+    "scope": "noun",
     "unit": "båd",
     "word": "både"
    },
    {
     "ingredient": "lime",
+    "scope": "noun",
     "unit": "båd",
     "word": "limebåd"
    },
    {
     "ingredient": "lime",
+    "scope": "noun",
     "unit": "båd",
     "word": "limebåde"
    },
    {
     "ingredient": "lime",
+    "scope": "noun",
     "unit": "stk",
     "word": "lime"
    },
    {
     "ingredient": "lime",
+    "scope": "noun",
     "unit": "stk",
     "word": "limefrugt"
    },
    {
     "ingredient": "lime",
+    "scope": "noun",
     "unit": "stk",
     "word": "limefrugter"
    },
    {
     "ingredient": "løg",
+    "scope": "noun",
     "unit": "ring",
     "word": "løgring"
    },
    {
     "ingredient": "løg",
+    "scope": "noun",
     "unit": "ring",
     "word": "løgringe"
    },
    {
     "ingredient": "løg",
+    "scope": "noun",
     "unit": "ring",
     "word": "ring"
    },
    {
     "ingredient": "løg",
+    "scope": "noun",
     "unit": "ring",
     "word": "ringe"
    },
    {
     "ingredient": "løg",
+    "scope": "noun",
     "unit": "stk",
     "word": "løg"
    },
    {
     "ingredient": "løg",
+    "scope": "noun",
     "unit": "stk",
     "word": "nyt"
    },
    {
     "ingredient": "majs",
+    "scope": "noun",
     "unit": "stk",
     "word": "majs"
    },
    {
     "ingredient": "mandel",
+    "scope": "noun",
     "unit": "stk",
     "word": "mandler"
    },
    {
     "ingredient": "marengs",
+    "scope": "noun",
     "unit": "stk",
     "word": "marengskys"
    },
    {
     "ingredient": "mozzarella",
+    "scope": "noun",
     "unit": "mini",
     "word": "mini"
    },
    {
     "ingredient": "mozzarella",
+    "scope": "noun",
     "unit": "mini",
     "word": "minimozzarella"
    },
    {
     "ingredient": "mozzarella",
+    "scope": "noun",
     "unit": "mini",
     "word": "små"
    },
    {
     "ingredient": "mozzarella",
+    "scope": "noun",
     "unit": "mini",
     "word": "snack"
    },
    {
     "ingredient": "mozzarella",
+    "scope": "noun",
     "unit": "stk",
     "word": "mozzarella"
    },
    {
     "ingredient": "mozzarella",
+    "scope": "noun",
     "unit": "stk",
     "word": "mozzarellakugle"
    },
    {
     "ingredient": "mozzarella",
+    "scope": "noun",
     "unit": "stk",
     "word": "mozzarellakugler"
    },
    {
     "ingredient": "oksekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "bøffer"
    },
    {
     "ingredient": "oksekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "flanksteaks"
    },
    {
     "ingredient": "oksekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "oksebøffer"
    },
    {
     "ingredient": "oksekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "oksesteaks"
    },
    {
     "ingredient": "oksekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "rib"
    },
    {
     "ingredient": "oksekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "ribeye"
    },
    {
     "ingredient": "oliven",
+    "scope": "noun",
     "unit": "stk",
     "word": "oliven"
    },
    {
     "ingredient": "oliven",
+    "scope": "noun",
     "unit": "stk",
     "word": "stenfrie"
    },
    {
     "ingredient": "olivenolie",
+    "scope": "noun",
     "unit": "stk",
     "word": "olivenolie"
    },
    {
     "ingredient": "palmekål",
+    "scope": "noun",
     "unit": "stk",
     "word": "palmekål"
    },
    {
     "ingredient": "parmesan",
+    "scope": "noun",
     "unit": "stk",
     "word": "parmesan"
    },
    {
     "ingredient": "parmesan",
+    "scope": "noun",
     "unit": "stk",
     "word": "parmesanost"
    },
    {
     "ingredient": "peber",
+    "scope": "noun",
     "unit": "stk",
     "word": "friskkværnet"
    },
    {
     "ingredient": "peber",
+    "scope": "noun",
     "unit": "stk",
     "word": "peber"
    },
    {
     "ingredient": "peber",
+    "scope": "noun",
     "unit": "stk",
     "word": "snackpebre"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "mini",
     "word": "snack"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "mini",
     "word": "snackpeber"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "mini",
     "word": "snackpeberfrugt"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "mini",
     "word": "snackpeberfrugter"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "mini",
     "word": "snackpebre"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "stk",
     "word": "orange"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "stk",
     "word": "palermo"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "stk",
     "word": "peber"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "stk",
     "word": "peberfrugt"
    },
    {
     "ingredient": "peberfrugt",
+    "scope": "noun",
     "unit": "stk",
     "word": "peberfrugter"
    },
    {
     "ingredient": "persille",
+    "scope": "noun",
+    "unit": "stilk",
+    "word": "kvist"
+   },
+   {
+    "ingredient": "persille",
+    "scope": "noun",
+    "unit": "stilk",
+    "word": "kviste"
+   },
+   {
+    "ingredient": "persille",
+    "scope": "noun",
+    "unit": "stilk",
+    "word": "persillekvist"
+   },
+   {
+    "ingredient": "persille",
+    "scope": "noun",
+    "unit": "stilk",
+    "word": "persillekviste"
+   },
+   {
+    "ingredient": "persille",
+    "scope": "noun",
+    "unit": "stilk",
+    "word": "persillestilk"
+   },
+   {
+    "ingredient": "persille",
+    "scope": "noun",
+    "unit": "stilk",
+    "word": "persillestilke"
+   },
+   {
+    "ingredient": "persille",
+    "scope": "noun",
     "unit": "stk",
     "word": "persille"
    },
    {
     "ingredient": "persillerod",
+    "scope": "noun",
     "unit": "stk",
     "word": "persillerod"
    },
    {
     "ingredient": "persillerod",
+    "scope": "noun",
     "unit": "stk",
     "word": "persillerødder"
    },
    {
     "ingredient": "piskefløde",
+    "scope": "noun",
     "unit": "stk",
     "word": "piskefløde"
    },
    {
     "ingredient": "pizzadej",
+    "scope": "noun",
     "unit": "stk",
     "word": "pizzadej"
    },
    {
     "ingredient": "pølse",
+    "scope": "noun",
     "unit": "stk",
     "word": "bacongrillpølser"
    },
    {
     "ingredient": "pølse",
+    "scope": "noun",
     "unit": "stk",
     "word": "kreolske"
    },
    {
     "ingredient": "pølse",
+    "scope": "noun",
     "unit": "stk",
     "word": "pølse"
    },
    {
     "ingredient": "pølse",
+    "scope": "noun",
     "unit": "stk",
     "word": "pølser"
    },
    {
     "ingredient": "pølse",
+    "scope": "noun",
     "unit": "stk",
     "word": "ristepølser"
    },
    {
     "ingredient": "pølse",
+    "scope": "noun",
     "unit": "stk",
     "word": "snackpølser"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "blade"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "salatblad"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "blad",
     "word": "salatblade"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "mini",
     "word": "mini"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "mini",
     "word": "miniromainesalat"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "mini",
     "word": "miniromainesalater"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "romaine"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "romainesalat"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "romainesalater"
    },
    {
     "ingredient": "romainesalat",
+    "scope": "noun",
     "unit": "stk",
     "word": "romainesalathoved"
    },
    {
     "ingredient": "rucola",
+    "scope": "noun",
     "unit": "stk",
     "word": "rucola"
    },
    {
     "ingredient": "rugbrød",
+    "scope": "noun",
     "unit": "stk",
     "word": "rugbrød"
    },
    {
     "ingredient": "rød chili",
+    "scope": "noun",
     "unit": "stk",
     "word": "chili"
    },
    {
     "ingredient": "rød chili",
+    "scope": "noun",
     "unit": "stk",
     "word": "chilier"
    },
    {
     "ingredient": "rød chili",
+    "scope": "noun",
     "unit": "stk",
     "word": "chilipeber"
    },
    {
     "ingredient": "rødbede",
+    "scope": "noun",
     "unit": "stk",
     "word": "rødbede"
    },
    {
     "ingredient": "rødbede",
+    "scope": "noun",
     "unit": "stk",
     "word": "rødbeder"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blade"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kålblad"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kålblade"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "rødkålsblad"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "rødkålsblade"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "yderblad"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "yderblade"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "stk",
     "word": "rødkål"
    },
    {
     "ingredient": "rødkål",
+    "scope": "noun",
     "unit": "stk",
     "word": "rødkålshoved"
    },
    {
     "ingredient": "rødløg",
+    "scope": "noun",
     "unit": "ring",
     "word": "ring"
    },
    {
     "ingredient": "rødløg",
+    "scope": "noun",
     "unit": "ring",
     "word": "ringe"
    },
    {
     "ingredient": "rødløg",
+    "scope": "noun",
     "unit": "ring",
     "word": "rødløgsring"
    },
    {
     "ingredient": "rødløg",
+    "scope": "noun",
     "unit": "ring",
     "word": "rødløgsringe"
    },
    {
     "ingredient": "rødløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "rødløg"
    },
    {
     "ingredient": "rødvin",
+    "scope": "noun",
     "unit": "stk",
     "word": "rødvin"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "blad",
     "word": "blade"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "blad",
     "word": "salatblad"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "blad",
     "word": "salatblade"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "stk",
     "word": "frilice"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "stk",
     "word": "hoved"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "stk",
     "word": "salat"
    },
    {
     "ingredient": "salat",
+    "scope": "noun",
     "unit": "stk",
     "word": "salathoved"
    },
    {
     "ingredient": "salt",
+    "scope": "noun",
     "unit": "stk",
     "word": "salt"
    },
    {
     "ingredient": "salvie",
+    "scope": "noun",
     "unit": "stk",
     "word": "salvie"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blad"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "blade"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kålblad"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "kålblade"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "savojkålsblad"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "savojkålsblade"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "savoykålsblad"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "savoykålsblade"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "yderblad"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "blad",
     "word": "yderblade"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "stk",
     "word": "savojkål"
    },
    {
     "ingredient": "savojkål",
+    "scope": "noun",
     "unit": "stk",
     "word": "savoykål"
    },
    {
     "ingredient": "sesamfrø",
+    "scope": "noun",
     "unit": "stk",
     "word": "sesamfrø"
    },
    {
     "ingredient": "skalotteløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "bananskalotteløg"
    },
    {
     "ingredient": "skalotteløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "skalotte"
    },
    {
     "ingredient": "skalotteløg",
+    "scope": "noun",
     "unit": "stk",
     "word": "skalotteløg"
    },
    {
     "ingredient": "smør",
+    "scope": "noun",
     "unit": "stk",
     "word": "smør"
    },
    {
     "ingredient": "squash",
+    "scope": "noun",
     "unit": "stk",
     "word": "courgette"
    },
    {
     "ingredient": "squash",
+    "scope": "noun",
     "unit": "stk",
     "word": "courgetter"
    },
    {
     "ingredient": "squash",
+    "scope": "noun",
     "unit": "stk",
     "word": "squash"
    },
    {
     "ingredient": "squash",
+    "scope": "noun",
     "unit": "stk",
     "word": "zucchini"
    },
    {
     "ingredient": "sukker",
+    "scope": "noun",
     "unit": "stk",
     "word": "sukker"
    },
    {
     "ingredient": "svinekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "mørbrad"
    },
    {
     "ingredient": "svinekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "svinemørbrader"
    },
    {
     "ingredient": "svinekød",
+    "scope": "noun",
     "unit": "stk",
     "word": "svineslag"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "lille",
     "word": "lille"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "lille",
     "word": "små"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "mini",
     "word": "cherry"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "mini",
     "word": "cherrytomat"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "mini",
     "word": "cherrytomater"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "stk",
     "word": "semitørrede"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "stk",
     "word": "tomat"
    },
    {
     "ingredient": "tomat",
+    "scope": "noun",
     "unit": "stk",
     "word": "tomater"
    },
    {
     "ingredient": "torsk",
+    "scope": "noun",
     "unit": "stk",
     "word": "torskefilet"
    },
    {
     "ingredient": "torsk",
+    "scope": "noun",
     "unit": "stk",
     "word": "torskefileter"
    },
    {
     "ingredient": "torsk",
+    "scope": "noun",
     "unit": "stk",
     "word": "torskeloin"
    },
    {
     "ingredient": "æble",
+    "scope": "noun",
     "unit": "stk",
     "word": "belle"
    },
    {
     "ingredient": "æble",
+    "scope": "noun",
     "unit": "stk",
     "word": "danske"
    },
    {
     "ingredient": "æble",
+    "scope": "noun",
     "unit": "stk",
     "word": "granny"
    },
    {
     "ingredient": "æble",
+    "scope": "noun",
     "unit": "stk",
     "word": "spiseæble"
    },
    {
     "ingredient": "æble",
+    "scope": "noun",
     "unit": "stk",
     "word": "spiseæbler"
    },
    {
     "ingredient": "æble",
+    "scope": "noun",
     "unit": "stk",
     "word": "æble"
    },
    {
     "ingredient": "æble",
+    "scope": "noun",
     "unit": "stk",
     "word": "æbler"
    },
    {
     "ingredient": "æg",
+    "scope": "noun",
     "unit": "stk",
     "word": "past"
    },
    {
     "ingredient": "æg",
+    "scope": "noun",
     "unit": "stk",
     "word": "smilende"
    },
    {
     "ingredient": "æg",
+    "scope": "noun",
     "unit": "stk",
     "word": "spejlæg"
    },
    {
     "ingredient": "æg",
+    "scope": "noun",
     "unit": "stk",
     "word": "æg"
    }
@@ -10091,10 +10819,6 @@
    },
    {
     "category": "fish",
-    "name": "hummer"
-   },
-   {
-    "category": "fish",
     "name": "laks"
    },
    {
@@ -10168,6 +10892,10 @@
    {
     "category": "grain",
     "name": "groft brød"
+   },
+   {
+    "category": "grain",
+    "name": "hotdogbrød"
    },
    {
     "category": "grain",
@@ -11748,6 +12476,15 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "hotdogbrød",
+    "kcal_100g": 253.391666666667,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "hvide bønner",
     "kcal_100g": 133.8067,
     "low_energy": false,
@@ -11931,15 +12668,6 @@
     "ingredient": "brøndkarse",
     "kcal_100g": 18.5997,
     "low_energy": true,
-    "negligible": false,
-    "whole_edible_pct": null
-   },
-   {
-    "edible_pct": 28.0,
-    "g_per_dl": null,
-    "ingredient": "hummer",
-    "kcal_100g": 92.9,
-    "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -12507,7 +13235,9 @@
     "name": "laks",
     "tin_amount": null,
     "tin_unit": null,
-    "unit_g": null
+    "unit_g": {
+     "side": 2000
+    }
    },
    {
     "buy_as": null,
@@ -12524,6 +13254,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
+     "cm": 15,
      "lille": 250,
      "skive": 6,
      "stk": 300,
@@ -12629,6 +13360,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
+     "båd": 7,
      "dl": 100.0,
      "lille": 75,
      "stk": 100,
@@ -12762,7 +13494,8 @@
     "unit_g": {
      "bundt": 140,
      "lille": 11,
-     "stk": 20
+     "stk": 20,
+     "top": 12
     }
    },
    {
@@ -12854,6 +13587,16 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 140
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "hotdogbrød",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 50
     }
    },
    {
@@ -12961,7 +13704,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "blad": 60,
+     "blad": 15,
      "stk": 800
     }
    },
@@ -13685,6 +14428,11 @@
     "unit": "dl"
    },
    {
+    "grams": 12,
+    "ingredient": "forårsløg",
+    "unit": "top"
+   },
+   {
     "grams": 120,
     "ingredient": "burgerbøf",
     "unit": "stk"
@@ -13766,6 +14514,11 @@
    },
    {
     "grams": 15,
+    "ingredient": "agurk",
+    "unit": "cm"
+   },
+   {
+    "grams": 15,
     "ingredient": "dild",
     "unit": "dl"
    },
@@ -13777,6 +14530,11 @@
    {
     "grams": 15,
     "ingredient": "grønkål",
+    "unit": "blad"
+   },
+   {
+    "grams": 15,
+    "ingredient": "kinakål",
     "unit": "blad"
    },
    {
@@ -13995,6 +14753,11 @@
     "unit": "stk"
    },
    {
+    "grams": 2000,
+    "ingredient": "laks",
+    "unit": "side"
+   },
+   {
     "grams": 215.0,
     "ingredient": "kyllingelår",
     "unit": "stk"
@@ -14088,6 +14851,11 @@
     "grams": 250.0,
     "ingredient": "appelsin",
     "unit": "stk"
+   },
+   {
+    "grams": 275,
+    "ingredient": "butterdej",
+    "unit": "ark"
    },
    {
     "grams": 275,
@@ -14280,11 +15048,6 @@
     "unit": "lille"
    },
    {
-    "grams": 46,
-    "ingredient": "butterdej",
-    "unit": "ark"
-   },
-   {
     "grams": 5,
     "ingredient": "frillicesalat",
     "unit": "blad"
@@ -14333,6 +15096,11 @@
     "grams": 50,
     "ingredient": "gulerod",
     "unit": "lille"
+   },
+   {
+    "grams": 50,
+    "ingredient": "hotdogbrød",
+    "unit": "stk"
    },
    {
     "grams": 50,
@@ -14416,11 +15184,6 @@
    },
    {
     "grams": 60,
-    "ingredient": "kinakål",
-    "unit": "blad"
-   },
-   {
-    "grams": 60,
     "ingredient": "løg",
     "unit": "lille"
    },
@@ -14466,11 +15229,6 @@
    },
    {
     "grams": 600,
-    "ingredient": "hummer",
-    "unit": "stk"
-   },
-   {
-    "grams": 600,
     "ingredient": "kantalupmelon",
     "unit": "stk"
    },
@@ -14510,6 +15268,11 @@
     "unit": "lille"
    },
    {
+    "grams": 7,
+    "ingredient": "citron",
+    "unit": "båd"
+   },
+   {
     "grams": 7.0,
     "ingredient": "chorizo",
     "unit": "skive"
@@ -14533,6 +15296,11 @@
     "grams": 70,
     "ingredient": "rødløg",
     "unit": "lille"
+   },
+   {
+    "grams": 75,
+    "ingredient": "butterdej",
+    "unit": "plade"
    },
    {
     "grams": 75,

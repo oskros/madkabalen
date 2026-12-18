@@ -37,7 +37,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter til fx "4-6 personer" regner med 4, og stykantal tælles ikke som personer.
 - Kalorieskønnet vejer kålblade, selleristængler, minimozzarella, cherrytomater, små chorizo og en portion pizzadej rigtigt.
 - [Vegetar] og [Vegansk] passer for retter med ponzu, engelsk sauce, fiskesennep og fettuccine.
-- Kalorieskønnet vejer inderfileter, ananasringe, agurkeskiver, bundter og små og store løg, æbler og kartofler rigtigt.
+- Kalorieskønnet vejer butterdej, fiskefileter, hummerhaler, inderfileter, ananasringe, agurk, bundter og små og store løg, æbler og kartofler rigtigt.
 
 ## 0.24.0 - 2026-12-17
 

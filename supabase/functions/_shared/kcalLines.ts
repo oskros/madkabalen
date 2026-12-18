@@ -200,7 +200,7 @@ export type FactRows = {
   variants: { ingredient: string }[]
   lead_words?: { word: string; optional?: boolean }[]
   frying_words?: { stem: string }[]
-  count_words?: { ingredient: string; word: string; unit: string }[]
+  count_words?: { ingredient: string; word: string; unit: string; scope?: 'noun' | 'shape' | 'state' }[]
   unit_words?: UnitWordRow[]
   modifier_words?: ModifierWordRow[]
 }
@@ -255,6 +255,7 @@ export class Facts {
   readonly optional: LeadWords
   readonly frying: string[]
   private countWords = new Map<string, Map<string, string>>()
+  private lineWords = new Map<string, Map<string, [string, string]>>()
   readonly vocab: Vocab
 
   constructor(rows: FactRows) {
@@ -272,8 +273,13 @@ export class Facts {
     this.optional = new Set((rows.lead_words ?? []).filter((w) => w.optional).map((w) => w.word))
     this.frying = (rows.frying_words ?? []).map((w) => w.stem)
     for (const w of rows.count_words ?? []) {
-      if (!this.countWords.has(w.ingredient)) this.countWords.set(w.ingredient, new Map())
-      this.countWords.get(w.ingredient)!.set(w.word, w.unit)
+      if ((w.scope ?? 'noun') === 'noun') {
+        if (!this.countWords.has(w.ingredient)) this.countWords.set(w.ingredient, new Map())
+        this.countWords.get(w.ingredient)!.set(w.word, w.unit)
+      } else {
+        if (!this.lineWords.has(w.ingredient)) this.lineWords.set(w.ingredient, new Map())
+        this.lineWords.get(w.ingredient)!.set(w.word, [w.unit, w.scope!])
+      }
     }
   }
 
@@ -293,6 +299,14 @@ export class Facts {
     if ((u === undefined || u === 'stk') && after !== undefined && named.has(after)) u = named.get(after)
     if (u === undefined || u === 'stk') u = mods.map((m) => named.get(m)).find((x) => x !== undefined) ?? u
     return u ?? null
+  }
+
+  /** The form a word anywhere in the line names for an ingredient sold in more than one form (butterdej: "plade" or "fra frost" is a frozen plate, "ark" or "rulle" a fresh rolled sheet). A word naming the product's state beats one naming its shape. */
+  lineForm(name: string, text: string): string | null {
+    const named = this.lineWords.get(name)
+    if (!named) return null
+    const found = words(text).filter((w) => named.has(w)).map((w) => named.get(w)!)
+    return found.find(([, scope]) => scope === 'state')?.[0] ?? found[0]?.[0] ?? null
   }
 
   /** lille or stor when a size word comes before what a line counts and the ingredient's name has none. */
@@ -460,7 +474,9 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       unit = l.nu || (KEPT_KINDS.has(f.vocab.kinds.get(unit ?? '') ?? '') ? unit : null)
     }
     let size: string | null = null
-    if (q !== null && (unit === 'stk' || (unit === null && q < IMPLIED_G_MIN))) {
+    const form = q !== null && (unit === null || unit === 'stk' || f.vocab.kinds.get(unit) === 'form') ? f.lineForm(name, raw) : null
+    if (form) unit = form
+    else if (q !== null && (unit === 'stk' || (unit === null && q < IMPLIED_G_MIN))) {
       unit = f.countedUnit(name, counted) ?? unit
       size = f.size(name, counted)
     }
