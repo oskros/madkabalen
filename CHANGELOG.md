@@ -25,6 +25,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kalorieskønnet tæller en portion dressing pr. person og sprayolie, smurte forme og frisk chorizo rigtigt.
 - Opskrifter til fx "4-6 personer" regner med 4, og stykantal tælles ikke som personer.
 - Kalorieskønnet vejer kålblade, selleristængler, minimozzarella, cherrytomater, små chorizo og en portion pizzadej rigtigt.
+- [Vegetar] og [Vegansk] passer for retter med ponzu, engelsk sauce, fiskesennep og fettuccine.
 
 ## 0.24.0 - 2026-12-17
 
