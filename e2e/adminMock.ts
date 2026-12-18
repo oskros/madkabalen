@@ -17,7 +17,7 @@ const in4 = { family_id: 'f4', family: 'Demo', plans: 0, dinners: 0 }
 
 export const MOCK_USERS = [
   { ...USER, ...in1, email: 'anna.proeve@example.test', joined_at: '2026-12-01T10:00:00Z', last_sign_in_at: '2026-12-12T10:00:00Z', last_active_at: '2026-12-15T07:00:00Z', ratings: 12, comments: 3, chat_messages: 1240, lists: 3, items_added: 184, items_checked: 152, push_devices: 2 },
-  { ...USER, ...in1, email: 'bo@example.test', joined_at: '2026-12-01T12:00:00Z', last_sign_in_at: '2026-12-01T12:00:00Z', last_active_at: '2026-12-14T19:00:00Z', ratings: 4, chat_messages: 36, lists: 1, items_added: 22, items_checked: 61, push_devices: 1 },
+  { ...USER, ...in1, email: 'bo@example.test', joined_at: '2026-12-01T12:00:00Z', last_sign_in_at: '2026-12-16T08:00:00Z', last_active_at: '2026-12-14T19:00:00Z', ratings: 4, chat_messages: 36, lists: 1, items_added: 22, items_checked: 61, push_devices: 1 },
   { ...USER, ...in2, email: 'carla.testesen.langtnavn@example.test', joined_at: '2026-12-05T10:00:00Z', last_sign_in_at: '2026-12-05T10:00:00Z', last_active_at: '2026-12-13T18:00:00Z', ratings: 2, comments: 1, chat_messages: 88, lists: 2, items_added: 47, items_checked: 39 },
   { ...USER, ...in2, email: 'dennis@example.test', joined_at: '2026-12-06T10:00:00Z', last_sign_in_at: '2026-12-06T10:00:00Z', onboarded: false },
   { ...USER, ...in3, email: 'eva@example.test', joined_at: '2026-12-11T10:00:00Z', last_sign_in_at: '2026-12-11T10:00:00Z', last_active_at: '2026-12-11T10:00:00Z', ratings: 1, chat_messages: 5, lists: 1, items_added: 9, items_checked: 9, push_devices: 1 },

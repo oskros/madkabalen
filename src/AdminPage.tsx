@@ -48,7 +48,7 @@ export function AdminPage() {
 export function AdminView({ data, onChanged }: { data: Data; onChanged: () => void }) {
   return (
     <div className="admin">
-      <section className="settings-section admin-allow" aria-labelledby="admin-allow">
+      <section className="settings-section" aria-labelledby="admin-allow">
         <Allowlist emails={data.emails} onChanged={onChanged} />
       </section>
       {data.requests && <IngredientRequests rows={data.requests} onChanged={onChanged} />}
@@ -164,8 +164,13 @@ type Value = string | number
 const fmt = (v: Value) => (typeof v === 'number' ? v.toLocaleString('da-DK') : v)
 const classes = (...names: (string | false | undefined)[]) => names.filter(Boolean).join(' ') || undefined
 
-function Cell({ v, col }: { v: Value; col: Head }) {
-  return <td className={classes(!col.text && 'num', col.wide && 'admin-wide', (v === 0 || v === NEVER) && 'admin-quiet')}>{fmt(v)}</td>
+function Cell({ v, note, col }: { v: Value; note?: string; col: Head }) {
+  return <td className={classes(!col.text && 'num', col.wide && 'admin-wide', (v === 0 || v === NEVER) && 'admin-quiet')} title={note}>{fmt(v)}</td>
+}
+
+function Label({ label, title }: Head) {
+  if (label === title) return label
+  return <><span className="admin-short">{label}</span><span className="admin-long">{title}</span></>
 }
 
 function HeadRow({ name, columns }: { name: string; columns: Head[] }) {
@@ -173,7 +178,7 @@ function HeadRow({ name, columns }: { name: string; columns: Head[] }) {
     <tr>
       <th scope="col" className="admin-name">{name}</th>
       {columns.map((c) => (
-        <th key={c.label} scope="col" title={c.title} aria-label={c.label === c.title ? undefined : c.title} className={classes(!c.text && 'num', c.wide && 'admin-wide')}>{c.label}</th>
+        <th key={c.label} scope="col" title={c.title} aria-label={c.label === c.title ? undefined : c.title} className={classes(!c.text && 'num', c.wide && 'admin-wide')}><Label label={c.label} title={c.title} /></th>
       ))}
     </tr>
   )
@@ -190,14 +195,14 @@ function StatSheet<T>({ labelledBy, head, rows, rowKey, rowHead, rowTitle, colum
           {rows.map((r) => (
             <tr key={rowKey(r)}>
               <th scope="row" className="admin-name" title={rowTitle(r)}>{rowHead(r)}</th>
-              {columns.map((c) => <Cell key={c.label} v={c.value(r)} col={c} />)}
+              {columns.map((c) => <Cell key={c.label} v={c.value(r)} note={c.note?.value(r)} col={c} />)}
             </tr>
           ))}
         </tbody>
         <tfoot>
           <tr>
             <th scope="row" className="admin-name">I alt</th>
-            {columns.map((c) => <Cell key={c.label} v={c.total(rows)} col={c} />)}
+            {columns.map((c) => <Cell key={c.label} v={c.total(rows)} note={c.note?.total(rows)} col={c} />)}
           </tr>
         </tfoot>
       </table>

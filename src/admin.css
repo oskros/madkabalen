@@ -1,11 +1,16 @@
 .admin-page { margin-top: 12px; }
 .admin { display: grid; gap: 24px; min-width: 0; }
 .admin > .settings-section { min-width: 0; gap: 6px; }
-.admin-allow { max-width: 46rem; }
-.admin-add { display: flex; gap: 8px; margin-top: 4px; }
+.admin-add { display: flex; gap: 8px; margin-top: 4px; max-width: 46rem; }
 .admin-add .text-input { flex: 1; min-width: 0; }
 .admin-add .btn { flex: none; }
 .admin-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.admin-sheet-wrap { container-type: inline-size; }
+.admin-sheet .admin-long { display: none; }
+@container (min-width: 53rem) {
+  .admin-sheet .admin-short { display: none; }
+  .admin-sheet .admin-long { display: inline; }
+}
 
 .admin-sheet {
   --zebra: color-mix(in srgb, var(--ink) 5%, var(--e1));
