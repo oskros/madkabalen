@@ -4,7 +4,7 @@ import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1,
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = 'f3c331573a4bf358d5a283398edba9336880d464d73b6a3f9cfba4ff69910136'
+const GOLDEN_SHA256 = '3ed7416a028f9855b332dc0497ce1912a830516595cf548a3bf2465dbfaabc64'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -130,6 +130,16 @@ describe('kcal line parsing', () => {
       .toEqual([75, 300, 450, 75, 275, 275, 275])
   })
 
+  it('reads a weight after ca. inside the line as the line\'s grams, not the line\'s own amount', () => {
+    expect(printedGrams('1 stk. stor ca 1,5 kg hel kylling', 1)).toEqual([1500, 'printed_total'])
+    expect(printedGrams('1 okseculotte ca. 1-1,5 kg', 1)).toEqual([1250, 'printed_total'])
+    expect(printedGrams('2 kyllingebryst ca. 150 g pr. stk.', 2)).toEqual([300, 'printed_each'])
+    expect(printedGrams('ca. 500 g kartofler', null)).toBeNull()
+    expect(printedGrams('evt. ca. 200 g ost', null)).toBeNull()
+    expect(printedGrams('2 kg kartofler, skåret i ca 2 cm tern', 2)).toBeNull()
+    expect(printedGrams('0,5 stk. ciabattabrød (eller ca. 150 g lyst daggammelt brød)', 0.5)).toBeNull()
+    expect(printedGrams('4 stk. havkat fileter af ca. 75 – 100 g', 4)).toEqual([350, 'printed_each'])
+  })
   it('reads a weight printed after a comma as the line\'s grams', () => {
     expect(printedGrams('1 fersk lakseside, ca. 1 kg', 1)).toEqual([1000, 'printed_total'])
     expect(printedGrams('2 kyllingebryster, ca. 150 g pr. stk.', 2)).toEqual([300, 'printed_each'])

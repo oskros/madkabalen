@@ -126,11 +126,20 @@ export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD
 }
 
 const WEIGHT = '(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])'
-const PER_PIECE = py(`(?:\\b(?:à|á|a|af|hver\\s+på|på)\\s+(?:ca\\.?\\s*|cirka\\s*)?|\\bx\\s*)${WEIGHT}(?:\\s*-\\s*${WEIGHT})?\\s*(g|gram|kg)\\b`, 'i')
+const PER_PIECE = py(`(?:\\b(?:à|á|a|af|hver\\s+på|på)\\s+(?:ca\\.?\\s*|cirka\\s*)?|\\bx\\s*)${WEIGHT}(?:\\s*[-–]\\s*${WEIGHT})?\\s*(g|gram|kg)\\b`, 'i')
 const PAREN = py(`\\((?:ca\\.?\\s*|cirka\\s*|i alt\\s*)?${WEIGHT}(?:\\s*-\\s*${WEIGHT})?\\s*(g|gram|kg)\\b([^)]*)\\)`, 'i')
 const EACH_WORD = py('\\bhver\\b|\\bstk\\b|\\bpr\\.?\\s*stk', 'i')
 const TOTAL = py(`\\bi alt\\s+(?:ca\\.?\\s*|cirka\\s*)?${WEIGHT}(?:\\s*[-–]\\s*${WEIGHT})?\\s*(g|gram|kg)\\b`, 'i')
 const COMMA = py(`,\\s+(?:ca\\.?\\s*|cirka\\s*)?${WEIGHT}(?:\\s*[-–]\\s*${WEIGHT})?\\s*(g|gram|kg)\\b([^,(]*)`, 'i')
+const CIRCA = py(`(?<!\\w)(?:ca\\.?|cirka)\\s*${WEIGHT}(?:\\s*[-–]\\s*${WEIGHT})?\\s*(g|gram|kg)\\b([^,(]*)`, 'i')
+const DIGIT = /\d|[½¼¾⅓⅔]/
+const ALTERNATIVE = py('\\beller\\s*$', 'i')
+
+/** A weight after "ca." or "cirka" inside the line ("1 stk. stor ca 1,5 kg hel kylling"); not when it is the line's own amount ("ca. 500 g kartofler") or an alternative ("eller ca. 150 g brød"). */
+function circa(raw: string): RegExpExecArray | null {
+  const p = CIRCA.exec(raw)
+  return p && DIGIT.test(raw.slice(0, p.index)) && !ALTERNATIVE.test(raw.slice(0, p.index)) ? p : null
+}
 
 const grams = (n: string, unit: string) => {
   const g = num(n)!
@@ -139,7 +148,7 @@ const grams = (n: string, unit: string) => {
 
 type Grams = [number, string]
 
-/** Grams the line prints: "4 bøffer (à 200 g)" and "(ca. 125 g hver)" per piece, "1 pakke parmaskinke (70 g)", "(i alt ca. 200 g)" and "1 fersk lakseside, ca. 1 kg" in total. */
+/** Grams the line prints: "4 bøffer (à 200 g)" and "(ca. 125 g hver)" per piece, "1 pakke parmaskinke (70 g)", "(i alt ca. 200 g)", "1 fersk lakseside, ca. 1 kg" and "1 stk. stor ca 1,5 kg hel kylling" in total. */
 export function printedGrams(raw: string, q: number | null): Grams | null {
   let p = TOTAL.exec(raw)
   if (p) return [!p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2, 'printed_total']
@@ -148,7 +157,7 @@ export function printedGrams(raw: string, q: number | null): Grams | null {
     const g = !p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2
     return [(q || 1) * g, 'printed_each']
   }
-  p = PAREN.exec(raw) ?? COMMA.exec(raw)
+  p = PAREN.exec(raw) ?? COMMA.exec(raw) ?? circa(raw)
   if (p) {
     const g = !p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2
     if (EACH_WORD.test(p[4] || '')) return [(q || 1) * g, 'printed_each']

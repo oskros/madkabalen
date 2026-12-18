@@ -5000,6 +5000,34 @@
   {
    "expected": {
     "fat_pct": null,
+    "grams": 1250.0,
+    "i": 0,
+    "ing": "kalveculotte",
+    "low_energy": false,
+    "raw": "1 kalveculotte af ca. 1 – 1½ kg",
+    "rule": "printed_each",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "printed_fraction",
+   "line": {
+    "i": 0,
+    "ing": "kalveculotte",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 kalveculotte af ca. 1 – 1½ kg"
+   },
+   "recipe": "grillet-kalveculotte-madagaskarsauce",
+   "rules": [
+    4,
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
     "grams": 250.0,
     "i": 6,
     "ing": "rødkål",
@@ -5024,34 +5052,6 @@
     5
    ],
    "servings": null
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 1250.0,
-    "i": 2,
-    "ing": "kalv",
-    "low_energy": false,
-    "raw": "1 stykke kalvetykkam eller -bov, 1-1½ kg",
-    "rule": "printed_total",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "printed_fraction",
-   "line": {
-    "i": 2,
-    "ing": "kalv",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 stykke kalvetykkam eller -bov, 1-1½ kg"
-   },
-   "recipe": "kanelkrydret-kalvesteg-med-abrikoser",
-   "rules": [
-    4,
-    5
-   ],
-   "servings": "3"
   },
   {
    "expected": {
@@ -7740,61 +7740,6 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 30.0,
-    "i": 3,
-    "ing": "chili",
-    "low_energy": true,
-    "raw": "3 cm chili",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "needs_weight_counted",
-   "line": {
-    "i": 3,
-    "ing": "chili",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "3 cm chili"
-   },
-   "recipe": "thailandsk-boller-i-karry",
-   "rules": [
-    5
-   ],
-   "servings": "6",
-   "yield_unit": "personer"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 10.0,
-    "i": 11,
-    "ing": "rød chili",
-    "low_energy": true,
-    "raw": "1 cm af en rød chili",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "needs_weight_counted",
-   "line": {
-    "i": 11,
-    "ing": "rød chili",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 cm af en rød chili"
-   },
-   "recipe": "tunsteaks-med-gomadressing-og-mangosalsa",
-   "rules": [
-    5
-   ],
-   "servings": null
-  },
-  {
-   "expected": {
-    "fat_pct": null,
     "grams": 250.0,
     "i": 0,
     "ing": "mørdej",
@@ -7845,6 +7790,60 @@
     5
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 13.0,
+    "i": 16,
+    "ing": "cheddar",
+    "low_energy": false,
+    "raw": "1 god håndfuld revet cheddarost (kan undlades)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_counted",
+   "line": {
+    "i": 16,
+    "ing": "cheddar",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 god håndfuld revet cheddarost (kan undlades)"
+   },
+   "recipe": "mexicansk-gr-ntsagssuppe",
+   "rules": [
+    5
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 220.0,
+    "i": 0,
+    "ing": "pizzadej",
+    "low_energy": false,
+    "raw": "1 rulle pizzadej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_counted",
+   "line": {
+    "i": 0,
+    "ing": "pizzadej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 rulle pizzadej"
+   },
+   "recipe": "indbagt-pizza",
+   "rules": [
+    5
+   ],
+   "servings": "1"
   },
   {
    "expected": {
@@ -9147,34 +9146,10 @@
     "word": "bøffer"
    },
    {
-    "ingredient": "chili",
+    "ingredient": "cheddar",
     "scope": "noun",
     "unit": "stk",
-    "word": "birdseye"
-   },
-   {
-    "ingredient": "chili",
-    "scope": "noun",
-    "unit": "stk",
-    "word": "chili"
-   },
-   {
-    "ingredient": "chili",
-    "scope": "noun",
-    "unit": "stk",
-    "word": "chilier"
-   },
-   {
-    "ingredient": "chili",
-    "scope": "noun",
-    "unit": "stk",
-    "word": "chilli"
-   },
-   {
-    "ingredient": "chili",
-    "scope": "noun",
-    "unit": "stk",
-    "word": "peperoncino"
+    "word": "cheddar"
    },
    {
     "ingredient": "chorizo",
@@ -9693,22 +9668,16 @@
     "word": "kalamataoliven"
    },
    {
-    "ingredient": "kalv",
+    "ingredient": "kalveculotte",
     "scope": "noun",
     "unit": "stk",
-    "word": "kalvekotelet"
+    "word": "kalveculotte"
    },
    {
-    "ingredient": "kalv",
+    "ingredient": "kalveculotte",
     "scope": "noun",
     "unit": "stk",
-    "word": "kalveschnitzel"
-   },
-   {
-    "ingredient": "kalv",
-    "scope": "noun",
-    "unit": "stk",
-    "word": "kalveschnitzler"
+    "word": "kalveculotter"
    },
    {
     "ingredient": "kantalupmelon",
@@ -11127,6 +11096,10 @@
    },
    {
     "category": "cheese",
+    "name": "cheddar"
+   },
+   {
+    "category": "cheese",
     "name": "feta"
    },
    {
@@ -11319,7 +11292,7 @@
    },
    {
     "category": "meat",
-    "name": "kalv"
+    "name": "kalveculotte"
    },
    {
     "category": "meat",
@@ -11580,10 +11553,6 @@
    {
     "category": "vegetable",
     "name": "calçot"
-   },
-   {
-    "category": "vegetable",
-    "name": "chili"
    },
    {
     "category": "vegetable",
@@ -12838,6 +12807,15 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "cheddar",
+    "kcal_100g": 405.31,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "chorizo",
     "kcal_100g": 454.7741,
     "low_energy": false,
@@ -12966,6 +12944,15 @@
     "g_per_dl": null,
     "ingredient": "hvide bønner",
     "kcal_100g": 133.8067,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "kalveculotte",
+    "kcal_100g": 142.986666666667,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -13504,15 +13491,6 @@
    {
     "edible_pct": 88.1579,
     "g_per_dl": null,
-    "ingredient": "chili",
-    "kcal_100g": 44.2,
-    "low_energy": true,
-    "negligible": false,
-    "whole_edible_pct": null
-   },
-   {
-    "edible_pct": 88.1579,
-    "g_per_dl": null,
     "ingredient": "rød chili",
     "kcal_100g": 44.2,
     "low_energy": true,
@@ -13624,15 +13602,6 @@
     "ingredient": "ingefær",
     "kcal_100g": 48.92,
     "low_energy": true,
-    "negligible": false,
-    "whole_edible_pct": null
-   },
-   {
-    "edible_pct": 94.0,
-    "g_per_dl": null,
-    "ingredient": "kalv",
-    "kcal_100g": 121.2,
-    "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -13866,6 +13835,18 @@
     "unit_g": {
      "skive": 40,
      "stk": 500.0
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "cheddar",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 40,
+     "skive": 20,
+     "stk": 13.0
     }
    },
    {
@@ -14724,9 +14705,9 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "lille": 198,
+     "lille": 200,
      "stk": 300,
-     "stor": 748
+     "stor": 400
     }
    },
    {
@@ -14786,6 +14767,11 @@
   ],
   "unit_grams": [
    {
+    "grams": 0.56,
+    "ingredient": "rød chili",
+    "unit": "cm"
+   },
+   {
     "grams": 1,
     "ingredient": "dild",
     "unit": "stilk"
@@ -14838,11 +14824,6 @@
    {
     "grams": 1.5,
     "ingredient": "frisk rosmarin",
-    "unit": "stk"
-   },
-   {
-    "grams": 10,
-    "ingredient": "chili",
     "unit": "stk"
    },
    {
@@ -15031,6 +15012,11 @@
     "unit": "stk"
    },
    {
+    "grams": 1200,
+    "ingredient": "kalveculotte",
+    "unit": "stk"
+   },
+   {
     "grams": 125,
     "ingredient": "balsamico",
     "unit": "dl"
@@ -15064,6 +15050,11 @@
     "grams": 13,
     "ingredient": "salvie",
     "unit": "dl"
+   },
+   {
+    "grams": 13.0,
+    "ingredient": "cheddar",
+    "unit": "stk"
    },
    {
     "grams": 130,
@@ -15251,11 +15242,6 @@
     "unit": "stor"
    },
    {
-    "grams": 198,
-    "ingredient": "sød kartoffel",
-    "unit": "lille"
-   },
-   {
     "grams": 2,
     "ingredient": "basilikum",
     "unit": "stilk"
@@ -15289,6 +15275,11 @@
     "grams": 20,
     "ingredient": "bacon",
     "unit": "stk"
+   },
+   {
+    "grams": 20,
+    "ingredient": "cheddar",
+    "unit": "skive"
    },
    {
     "grams": 20,
@@ -15336,6 +15327,11 @@
     "unit": "stk"
    },
    {
+    "grams": 200,
+    "ingredient": "sød kartoffel",
+    "unit": "lille"
+   },
+   {
     "grams": 200.0,
     "ingredient": "bøf",
     "unit": "stk"
@@ -15343,11 +15339,6 @@
    {
     "grams": 200.0,
     "ingredient": "hovedsalat",
-    "unit": "stk"
-   },
-   {
-    "grams": 200.0,
-    "ingredient": "kalv",
     "unit": "stk"
    },
    {
@@ -15617,6 +15608,11 @@
    },
    {
     "grams": 40,
+    "ingredient": "cheddar",
+    "unit": "dl"
+   },
+   {
+    "grams": 40,
     "ingredient": "frølår",
     "unit": "stk"
    },
@@ -15659,6 +15655,11 @@
     "grams": 400,
     "ingredient": "brie",
     "unit": "stk"
+   },
+   {
+    "grams": 400,
+    "ingredient": "sød kartoffel",
+    "unit": "stor"
    },
    {
     "grams": 400.0,
@@ -15944,11 +15945,6 @@
     "grams": 70,
     "ingredient": "rødløg",
     "unit": "lille"
-   },
-   {
-    "grams": 748,
-    "ingredient": "sød kartoffel",
-    "unit": "stor"
    },
    {
     "grams": 75,
