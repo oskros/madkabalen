@@ -78,6 +78,13 @@ describe('calorie estimate', () => {
     expect(kcalText(610, false, 'other', oil)).toBe('ca. 600 kcal pr. person')
   })
 
+  it('words a side or salad per 100 g when its source gives no number of people', () => {
+    const salad = { kcal: 150, kcal_100g: 140, yield_unit: null, servings_real: false }
+    expect(kcalText(150, false, 'side', salad)).toBe('ca. 140 kcal pr. 100 g')
+    expect(kcalText(150, false, 'side', { ...salad, servings_real: true })).toBe('ca. 150 kcal pr. person')
+    expect(kcalText(150, false, 'side', { ...salad, kcal_100g: null })).toBe('ca. 150 kcal pr. person')
+  })
+
   it('keeps per person for baking when only the number is known', () => {
     expect(kcalText(240, false, 'baking')).toBe('ca. 250 kcal pr. person')
   })
