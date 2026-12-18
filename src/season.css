@@ -1,4 +1,4 @@
-.season-head { position: sticky; top: -8px; z-index: 1; margin: -8px -20px 0; padding: 8px 20px 4px; background: var(--sheet-bg); }
+.season-head { position: sticky; top: 6px; z-index: 1; margin: -8px -20px 0; padding: 8px 20px 4px; background: var(--sheet-bg); }
 .season-title { display: flex; align-items: center; gap: 8px; margin-right: -10px; }
 .season-title h2 { flex: 1; min-width: 0; margin: 0; outline: none; }
 .season-title .season-now { flex: none; margin-right: auto; }
@@ -7,38 +7,34 @@
 .season-wait { display: grid; place-items: center; min-height: 80px; margin: 0; }
 
 .season-board { container-type: inline-size; margin-top: 8px; }
-.season-tabs { margin-bottom: 14px; }
-.season-kind { display: none; }
-.season-kind.on { display: block; }
-.season-kind h3 { display: none; align-items: center; gap: 10px; margin: 0 0 10px; font-size: var(--fs-head); }
-.season-kind .cat-tile { width: 28px; height: 28px; }
-.season-kind .cat-tile svg { width: 16px; height: 16px; }
-.season-items { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.season-item {
-  width: 100%; min-height: 44px; display: flex; align-items: center; padding: 0 14px; text-align: left;
-  border-radius: var(--radius-s); border: 1px solid var(--card-edge); background: var(--raised); color: var(--ink); font-weight: 600;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: border-color var(--t-fast);
+.season-kind + .season-kind { margin-top: 20px; }
+.season-kind h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--muted); font-size: var(--fs-meta); font-weight: 650; }
+.season-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--cat); }
+.season-sub { margin: -2px 0 8px; color: var(--muted); font-size: var(--fs-meta); }
+.season-items {
+  list-style: none; margin: 0; padding: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px;
+  border-radius: var(--radius-m); border: 1px solid var(--card-edge); background: var(--raised);
 }
-.season-items.stored .season-item { background: transparent; border-color: var(--line); color: var(--muted); font-weight: 500; }
-@media (hover: hover) { .season-item:hover { border-color: var(--muted); } }
-.season-item:active { transform: var(--press); }
-.season-sub { margin: 16px 0 8px; color: var(--muted); font-size: var(--fs-meta); font-weight: 650; }
+.season-item {
+  width: 100%; min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 8px 6px 8px 12px; text-align: left;
+  border: 0; border-radius: var(--radius-s); background: none; color: var(--ink); font-size: var(--fs-body); line-height: 1.25;
+  transition: background-color var(--t-fast);
+}
+.season-item > span { flex: 1; min-width: 0; hyphens: auto; overflow-wrap: break-word; }
+.season-item svg { flex: none; width: 16px; height: 16px; color: var(--muted-quiet); }
+.season-item.stored { color: var(--muted); }
+@media (hover: hover) { .season-item:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
+.season-item:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
 @container (min-width: 640px) {
-  .season-tabs { display: none; }
-  .season-cols { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 15rem)); gap: 12px; align-items: start; }
-  .season-kind, .season-kind.on {
-    display: block; padding: 12px; border-radius: var(--radius-m);
-    background: color-mix(in srgb, var(--cat) 8%, var(--sheet-bg, var(--paper)));
-  }
+  .season-cols { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 15rem)); gap: 16px; align-items: start; }
+  .season-kind + .season-kind { margin-top: 0; }
   .season-kind.wide { grid-column: span 2; }
-  .season-kind h3 { display: flex; }
-  .season-items { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .season-items { grid-template-columns: minmax(0, 1fr); }
   .season-kind.wide .season-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .season-sub { margin-top: 14px; }
 }
 @media (pointer: fine) {
   @container (min-width: 640px) {
-    .season-item { min-height: 36px; padding-inline: 12px; }
+    .season-item { min-height: 36px; }
   }
 }

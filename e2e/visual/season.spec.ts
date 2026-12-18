@@ -23,7 +23,7 @@ const MORE = [
 const row = (month: number, category: string, fresh: boolean) => (name: string) => ({ month, name, fresh, category, varieties: [], members: [name] })
 const year: Record<number, Row[]> = {
   12: [
-    ...['endivie', 'feldsalat', 'grønkål', 'jordskok', 'julesalat', 'palmekål', 'pastinak', 'peberrod', 'persillerod', 'rosenkål', 'savojkål', 'skorzonerrod'].map(row(12, 'vegetable', true)),
+    ...['endivie', 'feldsalat', 'grønkål', 'jordskok', 'julesalat', 'palmekål', 'pastinak', 'peberrod', 'persillerod', 'rosenkål', 'savojkål', 'skorzonerrødder'].map(row(12, 'vegetable', true)),
     ...['græskar', 'hvidkål', 'kartoffel', 'kinakål', 'knoldselleri', 'rødbede', 'rødkål', 'ræddike'].map(row(12, 'vegetable', false)),
     ...['pære', 'æble'].map(row(12, 'fruit', false)),
     ...['blåmuslinger', 'sej', 'sild', 'skrubbe', 'torsk', 'østers'].map(row(12, 'fish', true)),
@@ -95,32 +95,39 @@ test('the Sæsonvarer pill sits centred on the I sæson heading and names no pro
   await shot(page, info, '1-forslag')
 })
 
-test('the season list shows the month by kind and picking one shows its recipes', async ({ page }, info) => {
+test('the season list shows the whole month in one list, stored crops last, and picking one shows its recipes', async ({ page }, info) => {
   const { pill, errors } = await open(page, info)
   await pill.click()
-  await expect(sheet(page)).toHaveAccessibleName('I sæson i december')
-  await expect(sheet(page).getByRole('heading', { name: 'December', exact: true })).toBeVisible()
-  await expect(sheet(page).locator('.season-item', { hasText: 'Grønkål' })).toBeVisible()
+  const s = sheet(page)
+  await expect(s).toHaveAccessibleName('I sæson i december')
+  await expect(s.getByRole('heading', { name: 'December', exact: true })).toBeVisible()
+  await expect(s.locator('.seg')).toHaveCount(0)
+  await expect(s.getByRole('heading', { level: 3 })).toHaveText(['Grønt', 'Frugt', 'Fisk og skaldyr', 'Kød og vildt'])
+  const fruit = s.locator('.season-kind', { has: page.getByRole('heading', { name: 'Frugt', exact: true }) })
+  await expect(fruit.locator('.season-sub')).toHaveText('Kun fra lager.')
+  await expect(fruit.getByRole('button', { name: 'Æble, fra lager', exact: true })).toBeVisible()
+  const greens = s.locator('.season-kind').first().locator('.season-item')
+  await expect(greens.first()).toHaveText('Endivie')
+  await expect(greens.last()).toHaveAccessibleName('Rødkål, fra lager')
+  const long = s.locator('.season-item', { hasText: 'Skorzonerrødder' }).locator('span')
+  expect(await long.evaluate((el) => el.scrollWidth <= el.clientWidth), 'a long name is not cut').toBe(true)
+  for (const b of await s.locator('.season-item').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(36)
   if (info.project.use.hasTouch) {
-    await expect(sheet(page).getByRole('button', { name: 'Grønt', exact: true })).toHaveAttribute('aria-pressed', 'true')
-    await expect(sheet(page).locator('.season-item', { hasText: 'Torsk' })).toBeHidden()
-    await shot(page, info, '2-sheet-groent')
-    await sheet(page).getByRole('button', { name: 'Fisk', exact: true }).click()
-    await expect(sheet(page).locator('.season-item', { hasText: 'Torsk' })).toBeVisible()
-    await expect(sheet(page).locator('.season-item', { hasText: 'Grønkål' })).toBeHidden()
-    await shot(page, info, '3-sheet-fisk')
-    await sheet(page).getByRole('button', { name: 'Frugt', exact: true }).click()
-    await expect(sheet(page).locator('.season-kind.on .season-sub')).toHaveText('Fra lager')
-    await shot(page, info, '4-sheet-frugt')
-    await sheet(page).getByRole('button', { name: 'Grønt', exact: true }).click()
+    for (const b of await s.locator('.season-item').all()) expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await shot(page, info, '2-sheet')
+    const scroller = s.locator('.sheet-scroll')
+    await scroller.evaluate((el) => el.scrollTo(0, 600))
+    const close = (await s.getByRole('button', { name: 'Luk' }).boundingBox())!
+    const box = (await s.boundingBox())!
+    expect(close.y, 'the X stays whole under the pinned month').toBeGreaterThanOrEqual(box.y + 6)
+    await shot(page, info, '3-sheet-scrolled')
+    await scroller.evaluate((el) => el.scrollTo(0, 0))
   } else {
-    await expect(sheet(page).locator('.season-tabs')).toBeHidden()
-    const tops = await sheet(page).locator('.season-kind').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
+    const tops = await s.locator('.season-kind').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)))
     expect(new Set(tops).size, 'the kinds stand side by side').toBe(1)
-    await expect(sheet(page).locator('.season-item', { hasText: 'Torsk' })).toBeVisible()
     await shot(page, info, '2-sheet-columns')
   }
-  await sheet(page).locator('.season-item', { hasText: 'Grønkål' }).click()
+  await s.locator('.season-item', { hasText: 'Grønkål' }).click()
   await expect(sheet(page)).toHaveCount(0)
   await expect(page.getByRole('tab', { name: 'Alle', exact: true })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: /^Fjern grønkål$/i })).toBeVisible()
@@ -131,9 +138,12 @@ test('the list steps to other months, back to this one, and an item there still 
   const asked: number[] = []
   const { pill, errors } = await open(page, info, asked)
   await pill.click()
+  await sheet(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)))
+  const height = (await sheet(page).boundingBox())!.height
   await sheet(page).getByRole('button', { name: 'Vis januar' }).click()
   await expect(sheet(page).getByRole('heading', { name: 'Januar', exact: true })).toBeVisible()
   await expect(sheet(page).locator('.season-item', { hasText: 'Savojkål' })).toHaveCount(0)
+  expect((await sheet(page).boundingBox())!.height, 'the sheet keeps its height across months').toBe(height)
   expect(asked).toEqual([1])
   await shot(page, info, info.project.use.hasTouch ? '5-sheet-januar' : '3-sheet-januar')
   const back = sheet(page).getByRole('button', { name: 'Til december' })
@@ -165,8 +175,6 @@ test('the plan line opens the same season list, on this month with its steps', a
   await expect(sheet(page)).toHaveAccessibleName('I sæson i december')
   await expect(sheet(page).getByRole('heading', { name: 'December', exact: true })).toBeVisible()
   await expect(sheet(page).getByRole('button', { name: 'Vis januar' })).toBeVisible()
-  if (info.project.use.hasTouch) await expect(sheet(page).getByRole('button', { name: 'Grønt', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  else await expect(sheet(page).locator('.season-tabs')).toBeHidden()
   await shot(page, info, '7-plan-sheet')
   await sheet(page).getByRole('button', { name: 'Luk' }).click()
   await expect(sheet(page)).toHaveCount(0)

@@ -25,6 +25,6 @@ describe('ingredient names', () => {
   it('show Karl Johan on the I sæson list', async () => {
     await loadIngredientNames()
     const html = renderToStaticMarkup(<SeasonView data={{ month: 9, items: [{ name: 'karl johan', fresh: true, category: 'vegetable' }] }} onPick={() => {}} onClose={() => {}} />)
-    expect(html).toContain('>Karl Johan</button>')
+    expect(html).toContain('<span>Karl Johan</span>')
   })
 })

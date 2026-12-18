@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Reac
 import { createPortal } from 'react-dom'
 import './season.css'
 import * as api from './api'
-import { Apple, Close, Fish, Left, Loader, Plate, Right, Sprout, Steak } from './icons'
+import { Close, Left, Loader, Right, Sprout } from './icons'
 import { useLoaded } from './useLoaded'
 import { FAILED_MESSAGE } from './errors'
 import { Sheet } from './Sheet'
@@ -49,48 +49,35 @@ function loadMonth(month: number) {
   return data
 }
 
-const KIND_LOOK: Record<string, { cat: string; icon: ReactNode; tab: string }> = {
-  'Grønt': { cat: 'cat-vegetarian', icon: <Sprout />, tab: 'Grønt' },
-  'Frugt': { cat: 'cat-vegetarian', icon: <Apple />, tab: 'Frugt' },
-  'Nødder': { cat: 'cat-other', icon: <Plate />, tab: 'Nødder' },
-  'Fisk og skaldyr': { cat: 'cat-fish', icon: <Fish />, tab: 'Fisk' },
-  'Kød og vildt': { cat: 'cat-meat', icon: <Steak />, tab: 'Kød' },
-  'Andet': { cat: 'cat-other', icon: <Plate />, tab: 'Andet' },
+const KIND_CAT: Record<string, string> = {
+  'Grønt': 'cat-vegetarian',
+  'Frugt': 'cat-vegetarian',
+  'Fisk og skaldyr': 'cat-fish',
+  'Kød og vildt': 'cat-meat',
 }
-const look = (kind: string) => KIND_LOOK[kind] ?? KIND_LOOK.Andet
 const WIDE_KIND = 12
 const span = (names: number) => (names > WIDE_KIND ? 2 : 1)
 
-/** The month's produce: one kind at a time where there is little room, every kind as a column where there is. */
+/** The month's produce, every kind in one list: a column each where there is room. Stored crops come last, muted. */
 function SeasonKinds({ items, onPick }: { items: api.SeasonItem[]; onPick: (name: string) => void }) {
   useIngredientNames()
   const kinds = seasonKinds(items)
-  const [chosen, setChosen] = useState('')
-  const on = kinds.some((k) => k.kind === chosen) ? chosen : kinds[0]?.kind
-  const item = (n: string) => (
-    <li key={n}><button type="button" className="season-item" onClick={() => onPick(n)}>{ingredientLabel(n)}</button></li>
+  const item = (stored: boolean) => (n: string) => (
+    <li key={n}>
+      <button type="button" className={stored ? 'season-item stored' : 'season-item'} aria-label={stored ? `${ingredientLabel(n)}, fra lager` : undefined} onClick={() => onPick(n)}>
+        <span>{ingredientLabel(n)}</span><Right />
+      </button>
+    </li>
   )
   const cols = kinds.reduce((s, k) => s + span(k.fresh.length + k.stored.length), 0)
   return (
     <div className="season-board">
-      {kinds.length > 1 && (
-        <div className="seg season-tabs">
-          {kinds.map((k) => (
-            <button key={k.kind} type="button" aria-pressed={on === k.kind} onClick={() => setChosen(k.kind)}>
-              <span className="seg-label">{look(k.kind).tab}</span>
-            </button>
-          ))}
-        </div>
-      )}
       <div className="season-cols" style={{ '--cols': cols } as CSSProperties}>
         {kinds.map((k) => (
-          <section key={k.kind} className={`season-kind ${look(k.kind).cat}${on === k.kind ? ' on' : ''}${span(k.fresh.length + k.stored.length) > 1 ? ' wide' : ''}`}>
-            <h3><span className="cat-tile">{look(k.kind).icon}</span>{k.kind}</h3>
-            {k.fresh.length > 0 && <ul className="season-items">{k.fresh.map(item)}</ul>}
-            {k.stored.length > 0 && <>
-              <p className="season-sub">Fra lager</p>
-              <ul className="season-items stored">{k.stored.map(item)}</ul>
-            </>}
+          <section key={k.kind} className={`season-kind ${KIND_CAT[k.kind] ?? 'cat-other'}${span(k.fresh.length + k.stored.length) > 1 ? ' wide' : ''}`}>
+            <h3><span className="season-dot" />{k.kind}</h3>
+            {k.fresh.length === 0 && <p className="season-sub">Kun fra lager.</p>}
+            <ul className="season-items">{k.fresh.map(item(false))}{k.stored.map(item(true))}</ul>
           </section>
         ))}
       </div>
@@ -145,7 +132,7 @@ function SeasonSheet({ onClose, onPick }: { onClose: () => void; onPick: (name: 
   }, [])
   const month = data !== null && data !== 'failed' ? data.month : 0
   return (
-    <Sheet onClose={onClose} label={seasonHeading(month || new Date().getMonth() + 1)} className="season-sheet" size="xl" page={false} closeX={false}>
+    <Sheet onClose={onClose} label={seasonHeading(month || new Date().getMonth() + 1)} className="season-sheet" size="xl" page={false} tall closeX={false}>
       <SeasonView data={data} onPick={onPick} onClose={onClose} headRef={head} />
     </Sheet>
   )

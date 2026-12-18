@@ -143,10 +143,10 @@ function useDragClose(box: RefObject<HTMLDivElement | null>, on: boolean, close:
   }
 }
 
-/** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). An edit sheet may instead put its one action, such as Gem, in the top bar (`action`), where it stays in reach above the keyboard. A `page` sheet (default for `xl` and `full`) fills a phone's screen and closes from a small X floating at its top right; other sheets close on a phone by dragging their top bar down. A `bar` holds a control that switches the whole sheet, such as Ret and Tilbehør, at the top bar's left. A sheet whose content unfolds (`grows`) keeps its top edge still on desktop. */
-export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer, closeX = true, action, bar, page = size === 'xl' || size === 'full', grows = false }: {
+/** Every sheet closes from an X in its top corner, except an edit sheet whose `footer` holds Annuller (`closeX={false}`). An edit sheet may instead put its one action, such as Gem, in the top bar (`action`), where it stays in reach above the keyboard. A `page` sheet (default for `xl` and `full`) fills a phone's screen and closes from a small X floating at its top right; other sheets close on a phone by dragging their top bar down. A `bar` holds a control that switches the whole sheet, such as Ret and Tilbehør, at the top bar's left. A sheet whose content unfolds (`grows`) keeps its top edge still on desktop. A `tall` sheet keeps its full height whatever it holds, so switching what it shows never resizes it. */
+export function Sheet({ onClose, title, label, children, className, style, size, pop = false, popWidth, popBare = false, footer, closeX = true, action, bar, page = size === 'xl' || size === 'full', grows = false, tall = false }: {
   onClose: () => void; title?: ReactNode; label?: string; children: ReactNode; className?: string; style?: CSSProperties
-  size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode; closeX?: boolean; action?: ReactNode; bar?: ReactNode; page?: boolean; grows?: boolean
+  size?: keyof typeof SIZES; pop?: boolean; popWidth?: string; popBare?: boolean; footer?: ReactNode; closeX?: boolean; action?: ReactNode; bar?: ReactNode; page?: boolean; grows?: boolean; tall?: boolean
 }) {
   useBackCloses(onClose)
   const close = useRef(onClose)
@@ -185,7 +185,7 @@ export function Sheet({ onClose, title, label, children, className, style, size,
         onClose()
         if (pop) clickThrough(e.clientX, e.clientY)
       }} />
-      <div ref={box} tabIndex={-1} onKeyDown={trapTab} className={['sheet', size && SIZES[size], page && 'sheet-page', grows && 'sheet-grows', pop && 'pop', pop && popBare && 'pop-bare', className].filter(Boolean).join(' ')} style={popWidth ? { ...style, '--pop-w': popWidth } as CSSProperties : style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
+      <div ref={box} tabIndex={-1} onKeyDown={trapTab} className={['sheet', size && SIZES[size], page && 'sheet-page', grows && 'sheet-grows', tall && 'sheet-tall', pop && 'pop', pop && popBare && 'pop-bare', className].filter(Boolean).join(' ')} style={popWidth ? { ...style, '--pop-w': popWidth } as CSSProperties : style} role="dialog" aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId}>
         {page && <button type="button" className="sheet-float-x" aria-label="Luk" onClick={onClose}><span><Close /></span></button>}
         <div className={footer ? 'sheet-scroll with-footer' : 'sheet-scroll'}>
           <div className={title ? 'sheet-top' : 'sheet-top bare'} {...dragProps}>

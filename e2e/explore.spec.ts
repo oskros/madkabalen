@@ -83,7 +83,7 @@ test('I sæson sheet: every item once by kind, and an item shows its recipes', a
   await expect(season).toBeVisible({ timeout: 20_000 })
   await season.getByRole('button', { name: 'Sæsonvarer' }).click()
   const sheet = page.getByRole('dialog', { name: /^I sæson i / })
-  await expect(sheet.locator('.season-kind.on .season-item').first()).toBeVisible()
+  await expect(sheet.locator('.season-item').first()).toBeVisible()
   await expect(sheet.getByRole('button', { name: /Høstet nu|Fra lager/ })).toHaveCount(0)
   await shot('sæson-ark')
   const chips = await sheet.locator('.season-item').allTextContents()
