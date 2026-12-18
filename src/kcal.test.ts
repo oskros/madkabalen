@@ -64,12 +64,25 @@ describe('calorie estimate', () => {
     expect(kcalText(240, false, 'drink', { ...jar, kcal: 240 })).toBe('ca. 250 kcal pr. person')
   })
 
+  it('words a recipe whose yield is a volume per 100 g, drinks too', () => {
+    const lemonade = { kcal: 554, kcal_100g: 177, yield_unit: 'volume', servings_real: false }
+    expect(kcalText(554, false, 'drink', lemonade)).toBe('ca. 180 kcal pr. 100 g')
+    expect(kcalText(554, false, 'drink', { ...lemonade, yield_unit: null })).toBe('ca. 550 kcal pr. person')
+  })
+
   it('words a condiment per 100 g when its source gives no number of people', () => {
     const oil = { kcal: 610, kcal_100g: 870, yield_unit: null, servings_real: false }
     expect(kcalText(610, false, 'condiment', oil)).toBe('ca. 870 kcal pr. 100 g')
     expect(kcalText(150, false, 'condiment', { ...oil, kcal: 150, servings_real: true })).toBe('ca. 150 kcal pr. person')
     expect(kcalText(150, false, 'condiment', { ...oil, kcal: 150, kcal_100g: null })).toBe('ca. 150 kcal pr. person')
     expect(kcalText(610, false, 'other', oil)).toBe('ca. 600 kcal pr. person')
+  })
+
+  it('words a side or salad per 100 g when its source gives no number of people', () => {
+    const salad = { kcal: 150, kcal_100g: 140, yield_unit: null, servings_real: false }
+    expect(kcalText(150, false, 'side', salad)).toBe('ca. 140 kcal pr. 100 g')
+    expect(kcalText(150, false, 'side', { ...salad, servings_real: true })).toBe('ca. 150 kcal pr. person')
+    expect(kcalText(150, false, 'side', { ...salad, kcal_100g: null })).toBe('ca. 150 kcal pr. person')
   })
 
   it('keeps per person for baking when only the number is known', () => {

@@ -130,6 +130,7 @@ const PER_PIECE = py(`(?:\\b(?:à|á|a|af|hver\\s+på|på)\\s+(?:ca\\.?\\s*|cirk
 const PAREN = py(`\\((?:ca\\.?\\s*|cirka\\s*|i alt\\s*)?${WEIGHT}(?:\\s*-\\s*${WEIGHT})?\\s*(g|gram|kg)\\b([^)]*)\\)`, 'i')
 const EACH_WORD = py('\\bhver\\b|\\bstk\\b|\\bpr\\.?\\s*stk', 'i')
 const TOTAL = py(`\\bi alt\\s+(?:ca\\.?\\s*|cirka\\s*)?${WEIGHT}(?:\\s*[-–]\\s*${WEIGHT})?\\s*(g|gram|kg)\\b`, 'i')
+const COMMA = py(`,\\s+(?:ca\\.?\\s*|cirka\\s*)?${WEIGHT}(?:\\s*[-–]\\s*${WEIGHT})?\\s*(g|gram|kg)\\b([^,(]*)`, 'i')
 
 const grams = (n: string, unit: string) => {
   const g = num(n)!
@@ -138,7 +139,7 @@ const grams = (n: string, unit: string) => {
 
 type Grams = [number, string]
 
-/** Grams the line prints: "4 bøffer (à 200 g)" and "(ca. 125 g hver)" per piece, "1 pakke parmaskinke (70 g)" and "(i alt ca. 200 g)" in total. */
+/** Grams the line prints: "4 bøffer (à 200 g)" and "(ca. 125 g hver)" per piece, "1 pakke parmaskinke (70 g)", "(i alt ca. 200 g)" and "1 fersk lakseside, ca. 1 kg" in total. */
 export function printedGrams(raw: string, q: number | null): Grams | null {
   let p = TOTAL.exec(raw)
   if (p) return [!p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2, 'printed_total']
@@ -147,7 +148,7 @@ export function printedGrams(raw: string, q: number | null): Grams | null {
     const g = !p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2
     return [(q || 1) * g, 'printed_each']
   }
-  p = PAREN.exec(raw)
+  p = PAREN.exec(raw) ?? COMMA.exec(raw)
   if (p) {
     const g = !p[2] ? grams(p[1], p[3]) : (grams(p[1], p[3]) + grams(p[2], p[3])) / 2
     if (EACH_WORD.test(p[4] || '')) return [(q || 1) * g, 'printed_each']
@@ -301,7 +302,7 @@ export class Facts {
     return u ?? null
   }
 
-  /** The form a word anywhere in the line names for an ingredient sold in more than one form (butterdej: "plade" or "fra frost" is a frozen plate, "ark" or "rulle" a fresh rolled sheet). A word naming the product's state beats one naming its shape. */
+  /** The form a word anywhere in the line names for an ingredient sold in more than one form (butterdej: "plade" or "fra frost" is a frozen plate, "fersk" or "rulle" a fresh rolled sheet). A word naming the product's state beats one naming its shape. */
   lineForm(name: string, text: string): string | null {
     const named = this.lineWords.get(name)
     if (!named) return null
@@ -461,10 +462,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       name = BIRD_PARTS.find(([rx]) => rx.test(raw))?.[1] ?? name
       row.ing = name
     }
-    if (f.negligible(name)) {
-      Object.assign(row, { status: 'skip', rule: 'negligible' })
-      continue
-    }
+    const negligible = f.negligible(name)
     let { quantity: q, unit, rest, lead, plain } = parse(raw, f.leads, f.vocab)
     const optional = lead.some((w) => f.optional.has(w))
     if (plain && !f.weighs(name, unit, l.au)) [unit, rest] = plain
@@ -486,6 +484,11 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       continue
     }
     let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people, l.au, size)
+    if (negligible) {
+      if (g !== null && l.role != null && l.share != null) g *= Number(l.share)
+      Object.assign(row, { status: 'skip', rule: 'negligible', grams: g !== null && round1(g) > 0 ? round1(g) : null })
+      continue
+    }
     const spice = f.spice(name)
     if ((g === null && spice) || (g !== null && spice && g < 5)) {
       Object.assign(row, { status: 'skip', rule: 'spice' })

@@ -4,7 +4,7 @@ import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1,
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '295fb65e46a944b612d252e6918d3bd806181cade95ae5d1bdef6ffa14be9dcc'
+const GOLDEN_SHA256 = 'd39f90c4a28495bf0a6d725328ba07c70151973a4fa4ff5c01298e986071fb99'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -119,15 +119,21 @@ describe('kcal line parsing', () => {
     const f = new Facts({
       ...WORDS,
       ingredients: [{ name: 'butterdej', category: 'grain' }], shop: [], nutrition: [], variants: [],
-      unit_grams: [['stk', 275], ['ark', 275], ['plade', 46], ['pakke', 275]].map(([unit, grams]) => ({ ingredient: 'butterdej', unit: String(unit), grams })),
+      unit_grams: [['stk', 275], ['ark', 75], ['plade', 75], ['rulle', 275], ['pakke', 275]].map(([unit, grams]) => ({ ingredient: 'butterdej', unit: String(unit), grams })),
       count_words: [
-        ...[['plade', 'plade'], ['plader', 'plade'], ['ark', 'ark'], ['rulle', 'ark']].map(([word, unit]) => ({ ingredient: 'butterdej', word, unit, scope: 'shape' as const })),
-        ...[['frossen', 'plade'], ['frost', 'plade'], ['fersk', 'ark']].map(([word, unit]) => ({ ingredient: 'butterdej', word, unit, scope: 'state' as const })),
+        ...[['plade', 'plade'], ['plader', 'plade']].map(([word, unit]) => ({ ingredient: 'butterdej', word, unit, scope: 'shape' as const })),
+        ...[['frossen', 'plade'], ['frost', 'plade'], ['fersk', 'rulle'], ['rulle', 'rulle']].map(([word, unit]) => ({ ingredient: 'butterdej', word, unit, scope: 'state' as const })),
       ],
     })
     const grams = (raw: string) => resolveLines(f, { servings: '4', lines: [{ i: 0, raw, ing: 'butterdej' }] })[0].grams
-    expect(['1 ark butterdej', '4 stk. plader butterdej', '6 ark butterdej (fra frost)', '1 stk. frossen butterdej', '1 plade butterdej, fersk', '1 pakke butterdej'].map(grams))
-      .toEqual([275, 184, 276, 46, 275, 275])
+    expect(['1 ark butterdej', '4 stk. plader butterdej', '6 ark butterdej (fra frost)', '1 stk. frossen butterdej', '1 plade butterdej, fersk', '1 ark butterdej (i rulle)', '1 pakke butterdej'].map(grams))
+      .toEqual([75, 300, 450, 75, 275, 275, 275])
+  })
+
+  it('reads a weight printed after a comma as the line\'s grams', () => {
+    expect(printedGrams('1 fersk lakseside, ca. 1 kg', 1)).toEqual([1000, 'printed_total'])
+    expect(printedGrams('2 kyllingebryster, ca. 150 g pr. stk.', 2)).toEqual([300, 'printed_each'])
+    expect(printedGrams('1 stk. 1,5 kg kylling', 1)).toBeNull()
   })
 
   it('keeps the unit of a range with a fraction in its upper bound', () => {
