@@ -65,8 +65,11 @@ const FISH = [
   ['lange', 'Fast, hvidt kød; samme brug som torsk.'],
   ['lyssej', 'Lyst, fast kød og mild smag; god i fiskefrikadeller.'],
   ['mørksej', 'Mørkere og blødere kød med mere smag.'],
+  ['hvilling', 'Mild; små, tynde fileter, kortere tid.'],
+  ['brosme', 'Fast, hvidt kød; mild smag.'],
 ] as const
-const THYME_NOTE = 'Brug en tredjedel af mængden.'
+const THYME_NOTE = 'Brug en tredjedel; tilsæt tidligt i retter der simrer.'
+const FRESH_NOTE = 'Brug 3 gange så meget.'
 
 function withLines(w: World) {
   const laks = w.tables.recipes.find((r) => r.id === 'laks-citron')!
@@ -109,8 +112,8 @@ test('a line with many substitutes names two, and opens one row per alternative 
   const ing = sheet.locator('section.ing')
   const line = (text: string) => ing.locator('tbody > tr').filter({ hasText: text }).first()
   const fish = line('Torskefilet')
-  const fishSwap = fish.getByRole('button', { name: 'eller kuller, kulmule, lange, lyssej, mørksej' })
-  await expect(fishSwap).toHaveText('eller kuller, kulmule +3')
+  const fishSwap = fish.getByRole('button', { name: 'eller kuller, kulmule, lange, lyssej, mørksej, hvilling, brosme' })
+  await expect(fishSwap).toHaveText('eller kuller, kulmule +5')
   await expect(fish.getByRole('button', { name: 'Rettet. Vis kildens tekst' })).toBeVisible()
   await expect(line('timian').getByRole('button', { name: 'eller tørret timian' })).toHaveText('eller tørret timian')
   await expect(line('Creme fraiche').getByRole('button', { name: 'eller skyr, græsk yoghurt' })).toBeVisible()
@@ -129,12 +132,53 @@ test('a line with many substitutes names two, and opens one row per alternative 
   await expect(rows).toHaveText(FISH.map(([name, note]) => `${name[0].toUpperCase()}${name.slice(1)} ${note}`))
   await expect(fish).toContainText('Kilden: 6 kg torskefilet')
   await lineShot(page, info, 'final-open-five', fish)
+  await sheetShot(page, info, 'family-fish', fish)
 
   await line('timian').getByRole('button', { name: 'eller tørret timian' }).click()
   await expect(sheet.getByText(THYME_NOTE)).toBeVisible()
   await expect(rows).toHaveCount(0)
   await line('Creme fraiche').getByRole('button', { name: 'eller skyr, græsk yoghurt' }).click()
   await expect(line('Creme fraiche').locator('.ing-swap-list li')).toHaveText(['Skyr Syrligere; koges ikke.', 'Græsk yoghurt'])
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+function withDriedHerb(w: World) {
+  const laks = w.tables.recipes.find((r) => r.id === 'laks-citron')!
+  const ingredients = structuredClone(laks.ingredients) as { item: string }[]
+  ingredients[2].item = '2 tsk tørret dild'
+  laks.ingredients = ingredients
+  w.rpc.recipe_substitutes = [
+    { idx: 0, ingredient: 'laks', substitute: 'ørred', name: 'ørred', note: 'Mildere, lysere og lidt mindre fed; mindre fileter, kortere tid.' },
+    { idx: 0, ingredient: 'laks', substitute: 'havørred', name: 'havørred', note: 'Vild ørred; mildere end laks.' },
+    { idx: 2, ingredient: 'tørret dild', substitute: 'dild', name: 'dild', note: FRESH_NOTE },
+  ]
+}
+
+/** The whole phone screen with the line in view. */
+async function sheetShot(page: Page, info: TestInfo, name: string, line: Locator) {
+  if (!SHOTS || !info.project.name.startsWith('phone')) return
+  mkdirSync(SHOTS, { recursive: true })
+  await line.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  const dark = info.project.use.colorScheme === 'dark' ? 'dark' : 'light'
+  await page.screenshot({ path: join(SHOTS, `${name}-412-${dark}.png`), animations: 'disabled', caret: 'hide' })
+}
+
+test('a dried herb offers the fresh herb, and a family adds its other members', async ({ page }, info) => {
+  await phone(page, info)
+  const { unknown, errors, settled } = await boot(page, { tweak: withDriedHerb, hash: '#opskrifter' }, false)
+  await openRecipe(page)
+  const ing = dialog(page).locator('section.ing')
+  const line = (text: string) => ing.locator('tbody > tr').filter({ hasText: text }).first()
+  await expect(line('laksefilet').getByRole('button', { name: 'eller ørred, havørred' })).toBeVisible()
+  const herb = line('tørret dild')
+  const swap = herb.getByRole('button', { name: 'eller dild' })
+  await swap.click()
+  await expect(herb.locator('.ing-swap-list li')).toHaveText([`Dild ${FRESH_NOTE}`])
+  await settled()
+  await sheetShot(page, info, 'family-herb', herb)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
