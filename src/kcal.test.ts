@@ -64,6 +64,12 @@ describe('calorie estimate', () => {
     expect(kcalText(240, false, 'drink', { ...jar, kcal: 240 })).toBe('ca. 250 kcal pr. person')
   })
 
+  it('words a recipe whose yield is a volume per 100 g, drinks too', () => {
+    const lemonade = { kcal: 554, kcal_100g: 177, yield_unit: 'volume', servings_real: false }
+    expect(kcalText(554, false, 'drink', lemonade)).toBe('ca. 180 kcal pr. 100 g')
+    expect(kcalText(554, false, 'drink', { ...lemonade, yield_unit: null })).toBe('ca. 550 kcal pr. person')
+  })
+
   it('words a condiment per 100 g when its source gives no number of people', () => {
     const oil = { kcal: 610, kcal_100g: 870, yield_unit: null, servings_real: false }
     expect(kcalText(610, false, 'condiment', oil)).toBe('ca. 870 kcal pr. 100 g')
