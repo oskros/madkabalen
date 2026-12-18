@@ -2386,34 +2386,6 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 90.0,
-    "i": 4,
-    "ing": "æg",
-    "low_energy": false,
-    "raw": "2 små æggeblommer",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "size_small",
-   "line": {
-    "i": 4,
-    "ing": "æg",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "2 små æggeblommer"
-   },
-   "recipe": "blet-rte-snitter",
-   "rules": [
-    5,
-    7
-   ],
-   "servings": null
-  },
-  {
-   "expected": {
-    "fat_pct": null,
     "grams": 70.0,
     "i": 5,
     "ing": "rødløg",
@@ -2519,6 +2491,33 @@
    "recipe": "r-dsp-tte-med-asparges-stenbiderrogn",
    "rules": [
     5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 120.0,
+    "i": 2,
+    "ing": "æble",
+    "low_energy": true,
+    "raw": "2 stk. små, syrlige æbler",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 2,
+    "ing": "æble",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. små, syrlige æbler"
+   },
+   "recipe": "rugbr-d-med-blefl-sk",
+   "rules": [
     7
    ],
    "servings": "4"
@@ -2861,7 +2860,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 1400.0,
+    "grams": 1754.0,
     "i": 19,
     "ing": "kylling",
     "low_energy": false,
@@ -14362,7 +14361,8 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "mini": 7.5,
+     "lille": 8,
+     "mini": 8,
      "pakke": 125.0,
      "stk": 125
     }
@@ -14702,7 +14702,9 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 300
+     "lille": 118,
+     "stk": 300,
+     "stor": 323
     }
    },
    {
@@ -14722,7 +14724,9 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 300
+     "lille": 198,
+     "stk": 300,
+     "stor": 748
     }
    },
    {
@@ -14977,6 +14981,11 @@
     "unit": "dl"
    },
    {
+    "grams": 1083,
+    "ingredient": "kylling",
+    "unit": "lille"
+   },
+   {
     "grams": 11,
     "ingredient": "frisk rosmarin",
     "unit": "dl"
@@ -15000,6 +15009,11 @@
     "grams": 115,
     "ingredient": "ketchup",
     "unit": "dl"
+   },
+   {
+    "grams": 118,
+    "ingredient": "squash",
+    "unit": "lille"
    },
    {
     "grams": 120,
@@ -15217,6 +15231,11 @@
     "unit": "stor"
    },
    {
+    "grams": 1754,
+    "ingredient": "kylling",
+    "unit": "stor"
+   },
+   {
     "grams": 18,
     "ingredient": "basilikum",
     "unit": "dl"
@@ -15230,6 +15249,11 @@
     "grams": 185,
     "ingredient": "æble",
     "unit": "stor"
+   },
+   {
+    "grams": 198,
+    "ingredient": "sød kartoffel",
+    "unit": "lille"
    },
    {
     "grams": 2,
@@ -15550,6 +15574,11 @@
     "grams": 300.0,
     "ingredient": "romainesalat",
     "unit": "stk"
+   },
+   {
+    "grams": 323,
+    "ingredient": "squash",
+    "unit": "stor"
    },
    {
     "grams": 340.0,
@@ -15902,11 +15931,6 @@
     "unit": "skive"
    },
    {
-    "grams": 7.5,
-    "ingredient": "mozzarella",
-    "unit": "mini"
-   },
-   {
     "grams": 70,
     "ingredient": "kartoffel",
     "unit": "stk"
@@ -15920,6 +15944,11 @@
     "grams": 70,
     "ingredient": "rødløg",
     "unit": "lille"
+   },
+   {
+    "grams": 748,
+    "ingredient": "sød kartoffel",
+    "unit": "stor"
    },
    {
     "grams": 75,
@@ -15960,6 +15989,16 @@
     "grams": 750.0,
     "ingredient": "rødvin",
     "unit": "flaske"
+   },
+   {
+    "grams": 8,
+    "ingredient": "mozzarella",
+    "unit": "lille"
+   },
+   {
+    "grams": 8,
+    "ingredient": "mozzarella",
+    "unit": "mini"
    },
    {
     "grams": 8.0,

@@ -22,6 +22,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retter med tomat foreslås oftere i juli, august og september.
 
 ### Rettet
+- Kalorieskønnet vejer æggeblommer, æggehvider, empanadas, minimozzarella og små og store squash, søde kartofler, kyllinger og vandmeloner rigtigt.
 - Grøn citron står som grøn citron på indkøbslisten, ikke som lime.
 - Fejl i opskrifter er rettet; tryk på ikonet for at se kildens tekst.
 - Mængder med komma står samlet, fx 1,5 dl, i opskrifter og på indkøbslisten.
