@@ -393,10 +393,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       name = BIRD_PARTS.find(([rx]) => rx.test(raw))?.[1] ?? name
       row.ing = name
     }
-    if (f.negligible(name)) {
-      Object.assign(row, { status: 'skip', rule: 'negligible' })
-      continue
-    }
+    const negligible = f.negligible(name)
     let { quantity: q, unit, rest, lead } = parse(raw, f.leads)
     const counted = unit === null || unit === 'stk' ? rest : `${unit} ${rest}`
     const optional = lead.some((w) => f.optional.has(w))
@@ -411,6 +408,11 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       continue
     }
     let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people, l.au)
+    if (negligible) {
+      if (g !== null && l.role != null && l.share != null) g *= Number(l.share)
+      Object.assign(row, { status: 'skip', rule: 'negligible', grams: g !== null && round1(g) > 0 ? round1(g) : null })
+      continue
+    }
     const spice = f.spice(name)
     if ((g === null && spice) || (g !== null && spice && g < 5)) {
       Object.assign(row, { status: 'skip', rule: 'spice' })
