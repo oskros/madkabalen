@@ -36,25 +36,11 @@ const EDGE_SPACES = new RegExp(`^${SPACE}+|${SPACE}+$`, 'gu')
 const strip = (s: string) => s.replace(EDGE_SPACES, '')
 
 const FR = new Map([['½', 0.5], ['¼', 0.25], ['¾', 0.75], ['⅓', 1 / 3], ['⅔', 2 / 3]])
-const UNIT_WORDS = new Map(Object.entries({
-  g: 'g', gr: 'g', gram: 'g', kg: 'kg', ml: 'ml', cl: 'cl', dl: 'dl', l: 'l', liter: 'l',
-  stk: 'stk', stykker: 'stk', spsk: 'spsk', tsk: 'tsk', fed: 'fed', bundt: 'bundt', bdt: 'bundt',
-  dåse: 'dåse', dåser: 'dåse', ds: 'dåse', pakke: 'pakke', pakker: 'pakke', pk: 'pakke',
-  håndfuld: 'håndfuld', håndfulde: 'håndfuld', skive: 'skive', skiver: 'skive', stilk: 'stilk',
-  stilke: 'stilk', stængel: 'stilk', stængler: 'stilk', knivspids: 'knivspids', knivspidser: 'knivspids',
-  knsp: 'knivspids', nip: 'nip', potte: 'potte', potter: 'potte', bakke: 'bakke', bakker: 'bakke',
-  pose: 'pose', poser: 'pose', glas: 'glas', flaske: 'flaske', flasker: 'flaske', fl: 'flaske',
-  tube: 'tube', tuber: 'tube', ark: 'ark', plade: 'ark', plader: 'ark', bæger: 'bæger', bægre: 'bæger',
-  brik: 'brik', brikker: 'brik', kugle: 'kugle', kugler: 'kugle', blad: 'blad', blade: 'blad',
-}))
 const SPOON = py('^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfyldte|knap|knappe|godt|gode|rundet)\\s+', 'i')
-const NUM = py('^((?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?)(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\\s*[-–]\\s*((?:\\d+(?:[.,]\\d+)?)))?\\s*(.*)$')
-const SIZED_UNITS = new Set(['skive', 'ark', 'spsk', 'tsk', 'dl'])
-const SIZE_WORDS = py('^(?:(?:store|stor|små|lille|tynde|tynd|tykke|tyk|pæne|pæn|gode|god|hele|hel|friske|frisk|'
-  + 'revet|revne|hakket|hakkede|finthakket|finthakkede|grofthakket|grofthakkede|presset|pressede|'
-  + 'knust|knuste|pillet|pillede)\\s+)+', 'i')
-const AFTER_WORDS = new Set([...SIZED_UNITS, 'fed'])
+const AMOUNT = '(?:\\d+\\s+\\d+/\\d+|\\d+/\\d+|\\d+(?:[.,]\\d+)?)(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔]'
+const NUM = py(`^(${AMOUNT})(?:\\s*[-–]\\s*(${AMOUNT}))?\\s*(.*)$`)
 const UNIT_WORD = py('^([a-zæøå]+)\\s*\\.?(?:\\s*,\\s*|\\s+)(.*)$', 'i')
+const LEADING_WORD = py('^([a-zæøå]+)\\s+(.*)$', 'i')
 const NUM_FRACTION = py('^(\\d+)\\s*([½¼¾⅓⅔])$')
 const NUM_MIXED = py('^(\\d+)\\s+(\\d+)/(\\d+)$')
 const NUM_RATIO = py('^(\\d+)/(\\d+)$')
@@ -73,27 +59,70 @@ function num(s: string): number | null {
   return t === '' || Number.isNaN(n) ? null : n
 }
 
-export type Parsed = { quantity: number | null; unit: string | null; rest: string; range: boolean; lead: string[] }
+export type NeedsWeight = 'always' | 'after_modifier'
+export type UnitWordRow = { word: string; unit: string; kind: string; needs_weight?: NeedsWeight | null }
+export type ModifierWordRow = { word: string; size?: string | null }
 
-/** Amount, unit and the rest of a line, read past a leading bullet, dash or lead word; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, and a slice, sheet, spoon, dl or garlic clove after "stk." or a size or preparation word is the unit. */
-export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD_WORDS): Parsed {
+/** The unit words of a line, with their kind (count, measure, container, form, length) and where a word is a unit only
+ * when the ingredient has a weight for it (needs_weight), and the modifier words, with the size a size word names. */
+export class Vocab {
+  readonly units = new Map<string, [string, string, NeedsWeight | null]>()
+  readonly mods = new Map<string, string | null>()
+  readonly kinds = new Map<string, string>()
+
+  constructor(unitWords: readonly UnitWordRow[] = [], modifierWords: readonly ModifierWordRow[] = []) {
+    for (const w of unitWords) this.units.set(w.word, [w.unit, w.kind, w.needs_weight || null])
+    for (const w of modifierWords) this.mods.set(w.word, w.size || null)
+    for (const [u, k] of this.units.values()) this.kinds.set(u, k)
+  }
+
+  unit(word: string | undefined): [string, string, NeedsWeight | null] | undefined {
+    return this.units.get((word ?? '').toLowerCase())
+  }
+
+  skipMods(text: string): string {
+    for (;;) {
+      const m = LEADING_WORD.exec(text)
+      if (!m || !this.mods.has(m[1].toLowerCase())) return text
+      text = m[2]
+    }
+  }
+}
+
+export const NO_VOCAB = new Vocab()
+
+/** plain: the unit and rest as the line reads when its unit word is not taken as a unit, for a word that is a unit only where the ingredient has a weight for it (needs_weight). */
+export type Parsed = {
+  quantity: number | null; unit: string | null; rest: string; range: boolean; lead: string[]; plain: [string | null, string] | null
+}
+
+/** Amount, unit and the rest of a line, read past a leading bullet, dash or lead word; a range (also with an en dash and a fraction in either bound) gives its midpoint, "1 1/2" reads as 1.5, and a unit word (unit_words) is read right after the amount or after "stk." and modifier words. */
+export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD_WORDS, vocab: Vocab = NO_VOCAB): Parsed {
   const [lead, text] = splitLead(strip((raw ?? '').replace(BOM, ' ').replace(SPACES, ' ')), leads)
   const m = NUM.exec(text)
-  if (!m) return { quantity: null, unit: null, rest: text, range: false, lead }
+  if (!m) return { quantity: null, unit: null, rest: text, range: false, lead, plain: null }
   const lo = num(m[1])
   const hi = m[2] ? num(m[2]) : null
   const q = lo && hi ? (lo + hi) / 2 : lo
   let rest = m[3].replace(SPOON, '')
+  let plain: [string | null, string] | null = null
   const w = UNIT_WORD.exec(rest)
-  let unit = w ? UNIT_WORDS.get(w[1].toLowerCase()) ?? null : null
-  if (unit) rest = w![2]
-  if (unit === null || unit === 'stk') {
-    const after = rest.replace(SIZE_WORDS, '')
-    const w2 = unit || after !== rest ? UNIT_WORD.exec(after) : null
-    const u2 = w2 ? UNIT_WORDS.get(w2[1].toLowerCase()) : undefined
-    if (u2 && AFTER_WORDS.has(u2)) [unit, rest] = [u2, w2![2]]
+  const u = w ? vocab.unit(w[1]) : undefined
+  let unit = u ? u[0] : null
+  if (u) {
+    if (u[2] === 'always') plain = [null, rest]
+    rest = w![2]
   }
-  return { quantity: q || null, unit, rest: strip(rest), range: hi !== null, lead }
+  if (unit === null || unit === 'stk') {
+    const after = vocab.skipMods(rest)
+    const w2 = unit || after !== rest ? UNIT_WORD.exec(after) : null
+    const u2 = w2 ? vocab.unit(w2[1]) : undefined
+    if (u2 && u2[1] !== 'count') {
+      plain = u2[2] ? [unit, rest] : null
+      ;[unit, rest] = [u2[0], w2![2]]
+    }
+  }
+  return { quantity: q || null, unit, rest: strip(rest), range: hi !== null, lead, plain }
 }
 
 const WEIGHT = '(\\d+(?:[.,]\\d+)?(?:\\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])'
@@ -132,7 +161,6 @@ const LIQ = py('vand|bouillon|fond|vin\\b|vin$|juice|saft|eddike|balsamico|mælk
 const OILS = py('olie')
 const FAT_NAMES = py('olie|smør|margarine|fedt\\b|ghee')
 const HERB = py('persille|koriander|basilikum|dild|timian|mynte|purløg|rosmarin|salvie|estragon|kørvel|oregano|laurbær|citronmelisse|chili|hvidløg|ingefær|skal\\b|limeblad|citrongræs|karse|merian|kvist|safran|vanilje|peber|salt|krydderi|spidskommen|kanel|muskat|nellike|kardemomme|paprika|gurkemeje|karry|stjerneanis|fennikelfrø|sennepsfrø|enebær|allehånde')
-const SIZE = py('\\b(små|lille|mini)\\b|\\b(store|stor)\\b', 'i')
 const WITH_WASTE = py('\\bhel\\b|\\bhele\\b|med ben|med skal|i skal', 'i')
 const FAT_PCT = py('(\\d+(?:[.,]\\d+)?)(?:\\s*-\\s*\\d+(?:[.,]\\d+)?)?\\s*%')
 const LOW_ENERGY_CATS = new Set(['vegetable', 'fruit', 'spice'])
@@ -150,7 +178,6 @@ export const BIRD_PARTS: readonly [RegExp, string][] = [
 ]
 const CATEGORY_G_PER_DL = new Map(Object.entries({ grain: 75, legume: 80, spice: 45, cheese: 40, preserved: 105, dairy: 100, other: 100, nut: 60 }))
 const LIQUID_G_PER_DL = 100
-const [SMALL, LARGE] = [0.63, 1.45]
 const OIL_G_PER_DL = 92
 const OIL_SPSK_G = 13.8
 const BUTTER_SPSK_G = 15
@@ -174,6 +201,8 @@ export type FactRows = {
   lead_words?: { word: string; optional?: boolean }[]
   frying_words?: { stem: string }[]
   count_words?: { ingredient: string; word: string; unit: string }[]
+  unit_words?: UnitWordRow[]
+  modifier_words?: ModifierWordRow[]
 }
 
 export function servings(s: string | null | undefined): number {
@@ -183,6 +212,7 @@ export function servings(s: string | null | undefined): number {
 
 const PIECE_YIELDS = new Set(['stk', 'whole', 'glas'])
 const LEFTOVER = 'kept_leftover'
+const KEPT_KINDS = new Set(['container', 'measure', 'length'])
 
 export type RecipeLines = {
   servings?: string | null; yield_unit?: string | null; servings_fixed?: boolean | null; meal_type?: string | null
@@ -196,9 +226,9 @@ export function words(text: string | null | undefined): string[] {
   return (text ?? '').toLowerCase().replace(NOT_LETTERS, ' ').split(' ').filter(Boolean)
 }
 
-/** The unit a count word names in what a line counts (the line after its amount and unit): the first count word among
- * its first words before a comma, bracket or number, or a count word right after it, which names what is counted
- * ("12 hele hvidløgsfed"). Shared with the shopping list. */
+/** The shopping list's reading of a count word in what a line counts (the line after its amount and unit): the first
+ * count word among its first words before a comma, bracket or number, or a count word right after it, which names what
+ * is counted ("12 hele hvidløgsfed"). The kcal rules read the counted noun instead (Facts.countedUnit). */
 export function countWordUnit(rest: string, named: (word: string) => string | undefined): string | null {
   const ws = words(rest.split(COUNTED_END, 1)[0])
   const at = ws.slice(0, COUNTED_WORDS).findIndex((w) => named(w) !== undefined)
@@ -225,8 +255,10 @@ export class Facts {
   readonly optional: LeadWords
   readonly frying: string[]
   private countWords = new Map<string, Map<string, string>>()
+  readonly vocab: Vocab
 
   constructor(rows: FactRows) {
+    this.vocab = new Vocab(rows.unit_words ?? [], rows.modifier_words ?? [])
     this.ing = new Map(rows.ingredients.map((i) => [i.name, i]))
     this.shop = new Map(rows.shop.map((s) => [s.name, s]))
     for (const r of rows.unit_grams) {
@@ -245,9 +277,34 @@ export class Facts {
     }
   }
 
+  /** The modifier words before what a line counts, the counted noun and the word after it, up to a comma, bracket or number. */
+  head(rest: string): [string[], string | undefined, string | undefined] {
+    const ws = words(rest.split(COUNTED_END, 1)[0])
+    let k = 0
+    while (k < ws.length && this.vocab.mods.has(ws[k])) k++
+    return [ws.slice(0, k), ws[k], ws[k + 1]]
+  }
+
+  /** The unit the counted noun names through the ingredient's count words: the whole item (stk) or a form. A whole item followed by a form word counts the form ("savojkål blade"), and a modifier that is a count word refines a whole item ("små tomater"). Null when the noun is not a count word of the ingredient. */
   countedUnit(name: string, rest: string): string | null {
-    const named = this.countWords.get(name)
-    return named ? countWordUnit(rest, (w) => named.get(w)) : null
+    const named = this.countWords.get(name) ?? new Map<string, string>()
+    const [mods, noun, after] = this.head(rest)
+    let u = noun === undefined ? undefined : named.get(noun)
+    if ((u === undefined || u === 'stk') && after !== undefined && named.has(after)) u = named.get(after)
+    if (u === undefined || u === 'stk') u = mods.map((m) => named.get(m)).find((x) => x !== undefined) ?? u
+    return u ?? null
+  }
+
+  /** lille or stor when a size word comes before what a line counts and the ingredient's name has none. */
+  size(name: string, rest: string): string | null {
+    if (words(name).some((w) => this.vocab.mods.get(w))) return null
+    return this.head(rest)[0].map((m) => this.vocab.mods.get(m)).find((x) => x) ?? null
+  }
+
+  /** Whether a unit has a weight for the ingredient: its own, the line's own, a volume or g. */
+  weighs(name: string, unit: string | null, own: Record<string, Num> | null | undefined): boolean {
+    if (unit === null || unit === 'stk' || unit === 'g' || unit === 'kg' || DL.has(unit)) return true
+    return Object.hasOwn(own ?? {}, unit) || this.unitG(name).has(unit)
   }
 
   fries(text: string | null | undefined): boolean {
@@ -304,7 +361,7 @@ export function lowEnergyRule(name: string, category: string | null): boolean {
 }
 
 /** own: the unit weights of the line's text (alias_unit_grams); 'none' is the amount of a line without one. */
-function lineGrams(f: Facts, q: number | null, unit: string | null, name: string, raw: string, srv: number, people: number, own: Record<string, Num> | null | undefined): [number | null, string] {
+function lineGrams(f: Facts, q: number | null, unit: string | null, name: string, raw: string, srv: number, people: number, own: Record<string, Num> | null | undefined, size: string | null): [number | null, string] {
   if (unit !== 'g' && unit !== 'kg') {
     const p = printedGrams(raw, q)
     if (p) return p
@@ -333,10 +390,7 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   if (u === 'stk' && ug.get('skive') && LOAF.test(name) && (q >= 2 || !(ug.get('stk') || ug.get('antal')))) return [q * ug.get('skive')!, 'slice']
   let g = ug.get(u) || (u === 'stk' ? ug.get('antal') : undefined)
   if (g == null) return [null, `no_piece_weight:${u}`]
-  if (u === 'stk' && !(own?.[u] != null || (own?.antal != null && !ug.get(u)))) {
-    const s = SIZE.exec(raw)
-    if (s && !SIZE.test(name)) g *= s[1] ? SMALL : LARGE
-  }
+  if (u === 'stk' && size && ug.get(size) && !(own?.[u] != null || (own?.antal != null && !ug.get(u)))) g = ug.get(size)!
   return [q * g, 'piece']
 }
 
@@ -397,20 +451,25 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       Object.assign(row, { status: 'skip', rule: 'negligible' })
       continue
     }
-    let { quantity: q, unit, rest, lead } = parse(raw, f.leads)
-    const counted = unit === null || unit === 'stk' ? rest : `${unit} ${rest}`
+    let { quantity: q, unit, rest, lead, plain } = parse(raw, f.leads, f.vocab)
     const optional = lead.some((w) => f.optional.has(w))
+    if (plain && !f.weighs(name, unit, l.au)) [unit, rest] = plain
+    const counted = unit === null || unit === 'stk' ? rest : `${unit} ${rest}`
     if (l.nq != null) {
       q = Number(l.nq)
-      unit = l.nu ?? null
+      unit = l.nu || (KEPT_KINDS.has(f.vocab.kinds.get(unit ?? '') ?? '') ? unit : null)
     }
-    if (q !== null && (unit === 'stk' || (unit === null && q < IMPLIED_G_MIN))) unit = f.countedUnit(name, counted) ?? unit
+    let size: string | null = null
+    if (q !== null && (unit === 'stk' || (unit === null && q < IMPLIED_G_MIN))) {
+      unit = f.countedUnit(name, counted) ?? unit
+      size = f.size(name, counted)
+    }
     const served = SERVED_BREAD.has(name) || (SERVED_STARCH.has(name) && SERVING_WORDS.test(raw))
     if ((q === null || optional) && served && !printedGrams(raw, null)) {
       Object.assign(row, { status: 'skip', rule: 'served_with' })
       continue
     }
-    let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people, l.au)
+    let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people, l.au, size)
     const spice = f.spice(name)
     if ((g === null && spice) || (g !== null && spice && g < 5)) {
       Object.assign(row, { status: 'skip', rule: 'spice' })
