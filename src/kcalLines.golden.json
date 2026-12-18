@@ -591,7 +591,8 @@
    },
    "recipe": "dessertpizza-med-marcipan-rabarber-og-bl-b-r",
    "rules": [
-    4
+    4,
+    5
    ],
    "servings": "6"
   },
@@ -600,7 +601,7 @@
     "fat_pct": null,
     "grams": 500.0,
     "i": 0,
-    "ing": "langefilet",
+    "ing": "lange",
     "low_energy": false,
     "raw": "1 stk. langefilet eller anden hvid fisk på ca. 500 g",
     "rule": "printed_each",
@@ -610,7 +611,7 @@
    "kind": "printed_each",
    "line": {
     "i": 0,
-    "ing": "langefilet",
+    "ing": "lange",
     "noise": null,
     "nq": null,
     "nu": null,
@@ -2385,79 +2386,25 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 252.0,
-    "i": 3,
-    "ing": "salatløg",
-    "low_energy": true,
-    "raw": "2 stk. små salatløg",
+    "grams": 90.0,
+    "i": 4,
+    "ing": "æg",
+    "low_energy": false,
+    "raw": "2 små æggeblommer",
     "rule": "piece",
     "status": "grams",
     "whole": false
    },
    "kind": "size_small",
    "line": {
-    "i": 3,
-    "ing": "salatløg",
+    "i": 4,
+    "ing": "æg",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "2 stk. små salatløg"
+    "raw": "2 små æggeblommer"
    },
-   "recipe": "hotdogs-med-kylling-kimchi-og-grillede-l-g",
-   "rules": [
-    7
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 69.3,
-    "i": 2,
-    "ing": "løg",
-    "low_energy": true,
-    "raw": "1 lille løg",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "size_small",
-   "line": {
-    "i": 2,
-    "ing": "løg",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 lille løg"
-   },
-   "recipe": "stegt-lammesalat-med-asiatisk-waldorf",
-   "rules": [
-    7
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 95.0,
-    "i": 7,
-    "ing": "romainesalat",
-    "low_energy": true,
-    "raw": "1 mini-romainesalat",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "size_small",
-   "line": {
-    "i": 7,
-    "ing": "romainesalat",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 mini-romainesalat"
-   },
-   "recipe": "avocado-sandwich-med-r-get-laks-og-hytteost",
+   "recipe": "blet-rte-snitter",
    "rules": [
     5,
     7
@@ -2467,11 +2414,95 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 126.0,
-    "i": 3,
+    "grams": 70.0,
+    "i": 5,
+    "ing": "rødløg",
+    "low_energy": true,
+    "raw": "1 lille smule hakket rødløg til hver, ca. 1/4 rødløg i alt",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 5,
+    "ing": "rødløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille smule hakket rødløg til hver, ca. 1/4 rødløg i alt"
+   },
+   "recipe": "blinis-med-laks",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 75.0,
+    "i": 7,
     "ing": "citron",
     "low_energy": true,
-    "raw": "2 små økocitroner (riv skallen til dressingen)",
+    "raw": "1 lille økologisk eller sprøjtefri citron (skallen)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 7,
+    "ing": "citron",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille økologisk eller sprøjtefri citron (skallen)"
+   },
+   "recipe": "snoet-ostebr-d",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "1",
+   "yield_unit": "personer"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 270.0,
+    "i": 5,
+    "ing": "banan",
+    "low_energy": false,
+    "raw": "2 stk. små, modne bananer",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_small",
+   "line": {
+    "i": 5,
+    "ing": "banan",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. små, modne bananer"
+   },
+   "recipe": "banankage-med-fransk-chokoladecreme",
+   "rules": [
+    7
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 40.0,
+    "i": 3,
+    "ing": "kartoffel",
+    "low_energy": false,
+    "raw": "1 lille bakke små kartofler (gerne ny opgravede)",
     "rule": "piece",
     "status": "grams",
     "whole": false
@@ -2479,13 +2510,41 @@
    "kind": "size_small",
    "line": {
     "i": 3,
-    "ing": "citron",
+    "ing": "kartoffel",
     "noise": null,
-    "nq": 2.0,
+    "nq": null,
     "nu": null,
-    "raw": "2 små økocitroner (riv skallen til dressingen)"
+    "raw": "1 lille bakke små kartofler (gerne ny opgravede)"
    },
-   "recipe": "bulgur-med-citron-b-nner-og-skvalderk-l",
+   "recipe": "r-dsp-tte-med-asparges-stenbiderrogn",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 230.0,
+    "i": 4,
+    "ing": "rødløg",
+    "low_energy": true,
+    "raw": "1 stort rød løg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 4,
+    "ing": "rødløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stort rød løg"
+   },
+   "recipe": "man-vs-food-the-cricket-burger",
    "rules": [
     5,
     7
@@ -2495,167 +2554,113 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 320.0,
-    "i": 3,
-    "ing": "tomat",
+    "grams": 225.0,
+    "i": 6,
+    "ing": "persillerod",
     "low_energy": true,
-    "raw": "8 stk små tomater på stilk",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "size_small",
-   "line": {
-    "i": 3,
-    "ing": "tomat",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "8 stk små tomater på stilk"
-   },
-   "recipe": "grillstegt-tun-i-wrap-med-fyld-af-h-rdkogt-g-oliven-tomater-og-gr-nne-b-nner",
-   "rules": [
-    7
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 14.5,
-    "i": 2,
-    "ing": "chili",
-    "low_energy": true,
-    "raw": "1 stk stor tørret chili (mild og sødlig type)",
+    "raw": "1 stor persille rod",
     "rule": "piece",
     "status": "grams",
     "whole": false
    },
    "kind": "size_large",
    "line": {
-    "i": 2,
-    "ing": "chili",
+    "i": 6,
+    "ing": "persillerod",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "1 stk stor tørret chili (mild og sødlig type)"
+    "raw": "1 stor persille rod"
    },
-   "recipe": "ristet-savojk-l-og-bler-med-indiske-krydderier-og-kokos-6-pers",
-   "rules": [
-    7
-   ],
-   "servings": "6",
-   "yield_unit": "personer"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 290.0,
-    "i": 10,
-    "ing": "peberfrugt",
-    "low_energy": true,
-    "raw": "1 stor rød peberfrugt",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "size_large",
-   "line": {
-    "i": 10,
-    "ing": "peberfrugt",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 stor rød peberfrugt"
-   },
-   "recipe": "krydrede-k-dboller-i-chili-tomat-sauce",
-   "rules": [
-    7
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 362.5,
-    "i": 3,
-    "ing": "pastinak",
-    "low_energy": true,
-    "raw": "2 store pastinakker",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "size_large",
-   "line": {
-    "i": 3,
-    "ing": "pastinak",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "2 store pastinakker"
-   },
-   "recipe": "fiskepakker-med-gr-ntsager-og-pasta-med-pesto",
-   "rules": [
-    7
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 217.5,
-    "i": 12,
-    "ing": "tomat",
-    "low_energy": true,
-    "raw": "2 store tomater",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "size_large",
-   "line": {
-    "i": 12,
-    "ing": "tomat",
-    "noise": null,
-    "nq": 2.0,
-    "nu": null,
-    "raw": "2 store tomater"
-   },
-   "recipe": "burger-med-oksek-d",
+   "recipe": "p-skemad-kanin-og-cremede-b-nner",
    "rules": [
     5,
     7
    ],
-   "servings": "6",
-   "yield_unit": "stk"
+   "servings": "2"
   },
   {
    "expected": {
     "fat_pct": null,
-    "grams": 1160.0,
-    "i": 1,
-    "ing": "peberfrugt",
+    "grams": 170.0,
+    "i": 15,
+    "ing": "gulerod",
     "low_energy": true,
-    "raw": "4 stk. Rød peberfrugt, store",
+    "raw": "1 stor håndfuld små gulerødder",
     "rule": "piece",
     "status": "grams",
     "whole": false
    },
    "kind": "size_large",
    "line": {
-    "i": 1,
-    "ing": "peberfrugt",
+    "i": 15,
+    "ing": "gulerod",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "4 stk. Rød peberfrugt, store"
+    "raw": "1 stor håndfuld små gulerødder"
    },
-   "recipe": "fyldte-peberfrugter-med-ricotta",
+   "recipe": "italienskglaseret-lam-asparges-sm-guler-dder-og-pastinakcreme",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 230.0,
+    "i": 0,
+    "ing": "rødløg",
+    "low_energy": true,
+    "raw": "1 stk. stort (eller 2 små) rødløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 0,
+    "ing": "rødløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. stort (eller 2 små) rødløg"
+   },
+   "recipe": "pitabr-d-med-hytteostsalat",
    "rules": [
     7
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 295.0,
+    "i": 2,
+    "ing": "appelsinsaft",
+    "low_energy": false,
+    "raw": "1 stort squiz frisk appelsin saft eller skallen af en halv øko appelsin",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_large",
+   "line": {
+    "i": 2,
+    "ing": "appelsinsaft",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stort squiz frisk appelsin saft eller skallen af en halv øko appelsin"
+   },
+   "recipe": "wednesday-whisky-old-fashioned-ole-smoky-moonshine",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "1"
   },
   {
    "expected": {
@@ -2856,7 +2861,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 2030.0,
+    "grams": 1400.0,
     "i": 19,
     "ing": "kylling",
     "low_energy": false,
@@ -2876,7 +2881,7 @@
    },
    "recipe": "chicken-gumbo-med-krydret-p-lse",
    "rules": [
-    7,
+    5,
     8
    ],
    "servings": "6"
@@ -4457,29 +4462,37 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 120.0,
-    "i": 10,
-    "ing": "lime",
-    "low_energy": true,
-    "raw": "1 – 2 lime",
-    "rule": "piece",
+    "grams": 204.8,
+    "i": 4,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "2 – 2½ dl. olivenolie",
+    "rule": "volume",
     "status": "grams",
     "whole": false
    },
    "kind": "dash_range",
    "line": {
-    "i": 10,
-    "ing": "lime",
+    "i": 4,
+    "ing": "olivenolie",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "1 – 2 lime"
+    "raw": "2 – 2½ dl. olivenolie"
    },
-   "recipe": "grillet-entrecote",
+   "recipe": "persille-pesto",
    "rules": [
     5
    ],
-   "servings": "4"
+   "servings": null,
+   "steps": [
+    "Start med, at skylle persillen grundigt, og tør den dernæst i et viskestykke eller salatslynge.",
+    "Kom persille, mandler, ost, hvidløg og 1½ dl. oliven olie i en blender.",
+    "Blend det hele og tilsæt evt. mere olivenolie for en tyndere konsistens.",
+    "Smag til med salt, peber og citronsaft.",
+    "Hæld pestoen på skoldede glas. Hæld lidt olie i hvert glas så pestoen dækkes, dette præserverer pestoen.",
+    "Sæt glassene på køl."
+   ]
   },
   {
    "expected": {
@@ -6066,8 +6079,7 @@
    },
    "recipe": "salat-med-blommer-linser-og-myntecreme",
    "rules": [
-    5,
-    7
+    5
    ],
    "servings": "2"
   },
@@ -6271,75 +6283,38 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 45.5,
-    "i": 13,
-    "ing": "rapsolie",
+    "grams": 92.4,
+    "i": 6,
+    "ing": "majsolie",
     "low_energy": false,
-    "raw": "5 dl. raps- eller solsikkeolie",
+    "raw": "1 stk liter majsolie",
     "rule": "deep_fry",
     "status": "grams",
     "whole": false
    },
    "kind": "deep_fry_steps",
    "line": {
-    "i": 13,
-    "ing": "rapsolie",
+    "i": 6,
+    "ing": "majsolie",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "5 dl. raps- eller solsikkeolie"
+    "raw": "1 stk liter majsolie"
    },
-   "recipe": "samosa",
+   "recipe": "bagt-sk-rising-med-m-sli-og-variationer-af-gulerod",
    "rules": [
     11
    ],
-   "servings": "15",
+   "servings": "4",
    "steps": [
-    "Hak alle grøntsager meget fint.",
-    "Opvarm en pande med lidt fedtstof.",
-    "Steg alle grøntsagerne. Tilsæt paprika, spidskommen, revet ingefær og koriander.",
-    "Tilsæt vand og lad det fordampe.",
-    "Tilsæt frosne ærter. Smag det hele til med salt og peber.",
-    "Skær filodej ud. Stykkerne skal være 10 cm. i bredden og ca. 30-35 cm. lange.",
-    "Slå æg ud i en skål.",
-    "Kom en spiseskefuld fyld i hjørnet og fold over, så der dannes en trekant. Pensl med æg i siderne, så filodejen holdes sammen. Fold derefter trekanten ned mod dig selv og fold derefter alle de gange du kan. Pensl undervejs, så den lille pakke ikke går op.",
-    "Læg den på en tallerken og fortsæt indtil alt fyldet er brugt.",
-    "Opvarm en gryde med raps- eller solsikkeolie. Olien er klar, når du eksempelvis sætter en tandstik ned i den varme olie og olien bobler omkring tandstikken.",
-    "Kom dine samosa-pakker i den varme olie. Du kan nok have et par stykker af gangen. Friter dem indtil de er gyldne.",
-    "Læg dem på en tallerken med køkkenrulle, så det kan suge fedtet.",
-    "Server med det samme."
+    "Rå gulerodsstrimler: Udvælg 2 pæne gulerødder, skræl dem og skær dem i tynde strimler. Læg dem i iskoldt vand (så de forbliver sprøde).",
+    "Gulerodspuré: Tag halvdelen af de øvrige gulerødder, skræl dem og skær dem i mindre stykker. Læg dem i en gryde, hæld saften fra 1 appelsin i gryden og spæd med vand, så gulerødderne lige er dækket. Når gulerødderne er kogt møre, hældes væden fra og gulerødderne blendes til en puré. Smag til med appelsinsaft, salt og peber.",
+    "Gulerodstern i appelsinsauce: Skræl resten af gulerødderne og skær dem i tern på 1 cm. Sauter dem i lidt olie på en pande og en lille smule vand til de er \"al dente\". Tilsæt saften fra 1 appelsin og lad saften reducere til det halve. Tilsæt lige inden servering en (god) smørklat.",
+    "Müsli af skinke, purløg og kartoffel: Skræl bagekartoflen og skær den i meget små tern på 2 mm. Hæld majsolie i en lille høj gryde til der er ca. 2 cm olie i gryden. Når olien er varm tilsættes kartoffelternene, som frituresteges til de er gyldne og sprøde. Skær skinken i mindre stykker og sauter dem på en pande i lidt olie til de bliver sprøde. Bland skinke, kartoffeltern, klippet purløg og revet skal fra ½ appelsin til en slags müsli og smag til med salt.",
+    "Fisk: Krydr fileterne med lidt salt og peber. Fold dem på langs og placer dem i et smurt ovnfast fad. Overdæk med stanniol og bag dem i 190 grader varm ovn (ved varmluft) i ca. 10-15 min.",
+    "Anret fisken med topping af müsli og server variationerne af gulerødder til.",
+    "Kokken anbefaler små smørstegte kartofler som tilbehør."
    ]
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 180.0,
-    "i": 4,
-    "ing": "tomat",
-    "low_energy": true,
-    "raw": "12 stk. søde modne tomater små (f.eks. cherry)",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "line_piece_sized",
-   "line": {
-    "au": {
-     "stk": 15.0
-    },
-    "i": 4,
-    "ing": "tomat",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "12 stk. søde modne tomater små (f.eks. cherry)"
-   },
-   "recipe": "sommersuppe-med-kylling-gr-nt-og-citron",
-   "rules": [
-    5,
-    7
-   ],
-   "servings": "4"
   },
   {
    "expected": {
@@ -6491,6 +6466,34 @@
   {
    "expected": {
     "fat_pct": null,
+    "grams": 6.0,
+    "i": 5,
+    "ing": "husblas",
+    "low_energy": false,
+    "raw": "3 blad husblas",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_leaf",
+   "line": {
+    "i": 5,
+    "ing": "husblas",
+    "noise": null,
+    "nq": 3.0,
+    "nu": null,
+    "raw": "3 blad husblas"
+   },
+   "recipe": "cheesecake-med-havtorn",
+   "rules": [
+    5
+   ],
+   "servings": "8",
+   "yield_unit": "personer"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
     "grams": 300.0,
     "i": 0,
     "ing": "kinakål",
@@ -6514,6 +6517,34 @@
     5
    ],
    "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 2.5,
+    "i": 12,
+    "ing": "husblas",
+    "low_energy": false,
+    "raw": "1,25 blad husblas",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_leaf",
+   "line": {
+    "i": 12,
+    "ing": "husblas",
+    "noise": null,
+    "nq": 1.25000000000004,
+    "nu": null,
+    "raw": "1,25 blad husblas"
+   },
+   "recipe": "brownie-med-lakrids-og-hindb-rcreme",
+   "rules": [
+    5
+   ],
+   "servings": "12",
+   "yield_unit": "personer"
   },
   {
    "expected": {
@@ -6545,106 +6576,25 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 360.0,
-    "i": 1,
-    "ing": "savojkål",
+    "grams": 30.0,
+    "i": 6,
+    "ing": "salat",
     "low_energy": true,
-    "raw": "4 - 8 savoykål blade",
+    "raw": "6 stk. sprøde grønne salatblade",
     "rule": "piece",
     "status": "grams",
     "whole": false
    },
    "kind": "count_leaf",
    "line": {
-    "i": 1,
-    "ing": "savojkål",
+    "i": 6,
+    "ing": "salat",
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "4 - 8 savoykål blade"
+    "raw": "6 stk. sprøde grønne salatblade"
    },
-   "recipe": "kulmule-i-savoyk-l",
-   "rules": [
-    5
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 20.0,
-    "i": 3,
-    "ing": "hjertesalat",
-    "low_energy": true,
-    "raw": "4 stykker salatblade jeg bruger hjertesalat",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_leaf",
-   "line": {
-    "i": 3,
-    "ing": "hjertesalat",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "4 stykker salatblade jeg bruger hjertesalat"
-   },
-   "recipe": "bagels-med-kylling-bacon-samt-karrydressing",
-   "rules": [
-    5
-   ],
-   "servings": "2"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 240.0,
-    "i": 10,
-    "ing": "savojkål",
-    "low_energy": true,
-    "raw": "4 stk savoykålsblade",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_leaf",
-   "line": {
-    "i": 10,
-    "ing": "savojkål",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "4 stk savoykålsblade"
-   },
-   "recipe": "svineslips-med-k-l-jordskokker-hasseln-d-og-caviar",
-   "rules": [
-    5
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 60.0,
-    "i": 11,
-    "ing": "bladselleri",
-    "low_energy": true,
-    "raw": "2 stk stængler bladselleri",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_stalk",
-   "line": {
-    "i": 11,
-    "ing": "bladselleri",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "2 stk stængler bladselleri"
-   },
-   "recipe": "k-dboller-som-p-sardinien-med-st-rk-tomatsauce",
+   "recipe": "panerede-svinekoteletter-med-grillet-fennikel-og-appelsinsalat-med-k-rnem-lksdressing",
    "rules": [
     5
    ],
@@ -6677,33 +6627,6 @@
    ],
    "servings": "6",
    "yield_unit": "personer"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 60.0,
-    "i": 2,
-    "ing": "bladselleri",
-    "low_energy": true,
-    "raw": "2 stk. stængler bladselleri",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_stalk",
-   "line": {
-    "i": 2,
-    "ing": "bladselleri",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "2 stk. stængler bladselleri"
-   },
-   "recipe": "orzo-med-hokkaido",
-   "rules": [
-    5
-   ],
-   "servings": "4"
   },
   {
    "expected": {
@@ -6754,6 +6677,87 @@
     "raw": "2 stænger bladselleri"
    },
    "recipe": "boller-i-selleri-tr-ffelstyle",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 30.0,
+    "i": 15,
+    "ing": "bladselleri",
+    "low_energy": true,
+    "raw": "1 bladselleri (hakket)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_stalk",
+   "line": {
+    "i": 15,
+    "ing": "bladselleri",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 bladselleri (hakket)"
+   },
+   "recipe": "ovnbraiseret-lammenakke",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 90.0,
+    "i": 4,
+    "ing": "bladselleri",
+    "low_energy": true,
+    "raw": "3 stængler bladselleri, i tern",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_stalk",
+   "line": {
+    "i": 4,
+    "ing": "bladselleri",
+    "noise": null,
+    "nq": 3.0,
+    "nu": null,
+    "raw": "3 stængler bladselleri, i tern"
+   },
+   "recipe": "caponata",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 95.0,
+    "i": 7,
+    "ing": "romainesalat",
+    "low_energy": true,
+    "raw": "1 mini-romainesalat",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_mini",
+   "line": {
+    "i": 7,
+    "ing": "romainesalat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 mini-romainesalat"
+   },
+   "recipe": "avocado-sandwich-med-r-get-laks-og-hytteost",
    "rules": [
     5
    ],
@@ -6836,8 +6840,7 @@
    },
    "recipe": "fladbr-d-med-krydret-kylling-r-dbeder-og-feta",
    "rules": [
-    5,
-    7
+    5
    ],
    "servings": "4"
   },
@@ -6863,34 +6866,6 @@
     "raw": "4 stk. lille frisk chorizo"
    },
    "recipe": "morgenmadssandwich-med-chorizo-og-spejl-g",
-   "rules": [
-    5,
-    7
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 95.0,
-    "i": 11,
-    "ing": "romainesalat",
-    "low_energy": true,
-    "raw": "1 stk. miniromainesalater",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_mini",
-   "line": {
-    "i": 11,
-    "ing": "romainesalat",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "1 stk. miniromainesalater"
-   },
-   "recipe": "parmapizza-med-c-sarsalat",
    "rules": [
     5
    ],
@@ -6980,33 +6955,6 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 7.0,
-    "i": 14,
-    "ing": "hvidløg",
-    "low_energy": true,
-    "raw": "2 fintsnittet fed hvidløg",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "count_clove",
-   "line": {
-    "i": 14,
-    "ing": "hvidløg",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "2 fintsnittet fed hvidløg"
-   },
-   "recipe": "samosas-med-s-de-kartofler-og-pralb-nner-og-salat-af-spidsk-l-og-tomatsalsa",
-   "rules": [
-    5
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
     "grams": 21.0,
     "i": 1,
     "ing": "hvidløg",
@@ -7030,10 +6978,1435 @@
     5
    ],
    "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 17.5,
+    "i": 3,
+    "ing": "hvidløg",
+    "low_energy": true,
+    "raw": "5 hvidløgsfed",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_clove",
+   "line": {
+    "i": 3,
+    "ing": "hvidløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 hvidløgsfed"
+   },
+   "recipe": "madras-curry-traditionel-opskrift",
+   "rules": [
+    5
+   ],
+   "servings": "1"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 160.0,
+    "i": 7,
+    "ing": "kyllingebryst",
+    "low_energy": false,
+    "raw": "4 stk. kyllingeinderfileter på spyd",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form",
+   "line": {
+    "i": 7,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. kyllingeinderfileter på spyd"
+   },
+   "recipe": "rtehummus-kyllingespyd-og-rugbr-dsstave",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 480.0,
+    "i": 0,
+    "ing": "kyllingebryst",
+    "low_energy": false,
+    "raw": "12 stk. kyllingeinderfileter",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "12 stk. kyllingeinderfileter"
+   },
+   "recipe": "kyllingesliders-syltede-r-dl-g-og-estragonmayonnaise",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 175.0,
+    "i": 10,
+    "ing": "lime",
+    "low_energy": true,
+    "raw": "15-20 limebåde",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form",
+   "line": {
+    "i": 10,
+    "ing": "lime",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "15-20 limebåde"
+   },
+   "recipe": "urtegravet-laks-med-limecreme",
+   "rules": [
+    5
+   ],
+   "servings": "15"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 800.0,
+    "i": 3,
+    "ing": "kyllingebryst",
+    "low_energy": false,
+    "raw": "20 stk. kyllingeinderfileter",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form",
+   "line": {
+    "i": 3,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "20 stk. kyllingeinderfileter"
+   },
+   "recipe": "3-slags-pindemadder",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "10"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 80.0,
+    "i": 15,
+    "ing": "ananas",
+    "low_energy": false,
+    "raw": "2 ringe usødet (eller frisk) ananas i terninger",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form",
+   "line": {
+    "i": 15,
+    "ing": "ananas",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 ringe usødet (eller frisk) ananas i terninger"
+   },
+   "recipe": "kyllingespyd-i-krydret-marinade",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 600.0,
+    "i": 0,
+    "ing": "kantalupmelon",
+    "low_energy": false,
+    "raw": "1 stk cantalupmelon",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_whole",
+   "line": {
+    "i": 0,
+    "ing": "kantalupmelon",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk cantalupmelon"
+   },
+   "recipe": "kantalupmelon-med-haricot-verts-rucola-feta-og-valn-dder-4-pers",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 120.0,
+    "i": 6,
+    "ing": "bananskalotteløg",
+    "low_energy": false,
+    "raw": "2 stk. bananskalotteløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_whole",
+   "line": {
+    "i": 6,
+    "ing": "bananskalotteløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. bananskalotteløg"
+   },
+   "recipe": "grillet-tun-med-smilende-g-og-b-nner",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 7,
+    "ing": "skalotteløg",
+    "low_energy": true,
+    "raw": "1 stk. skalotteløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_whole",
+   "line": {
+    "i": 7,
+    "ing": "skalotteløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. skalotteløg"
+   },
+   "recipe": "chilib-f-med-stegte-b-nner-og-ris-med-majs",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 150.0,
+    "i": 3,
+    "ing": "rødløg",
+    "low_energy": true,
+    "raw": "1 stk. rødløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_whole",
+   "line": {
+    "i": 3,
+    "ing": "rødløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. rødløg"
+   },
+   "recipe": "vegetarburger-med-persille-og-hvidl-g",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 300.0,
+    "i": 15,
+    "ing": "hjertesalat",
+    "low_energy": true,
+    "raw": "2 stk. hjertesalater",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_whole",
+   "line": {
+    "i": 15,
+    "ing": "hjertesalat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. hjertesalater"
+   },
+   "recipe": "b-nneb-ffer-med-s-de-kartofler-og-hjertesalat",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 2,
+    "ing": "agurk",
+    "low_energy": true,
+    "raw": "10 stk tynde agurk skiver",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_form_after_whole",
+   "line": {
+    "i": 2,
+    "ing": "agurk",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "10 stk tynde agurk skiver"
+   },
+   "recipe": "peanutbutter-pita-med-eller-uden-peanutbutter",
+   "rules": [
+    5
+   ],
+   "servings": "1"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 40.0,
+    "i": 1,
+    "ing": "ingefær",
+    "low_energy": true,
+    "raw": "2 cm frisk ingefær",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_unknown",
+   "line": {
+    "i": 1,
+    "ing": "ingefær",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 cm frisk ingefær"
+   },
+   "recipe": "ramen-med-svampe-og-pocherede-g",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 40.0,
+    "i": 7,
+    "ing": "ingefær",
+    "low_energy": true,
+    "raw": "2 cm frisk ingefær",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_unknown",
+   "line": {
+    "i": 7,
+    "ing": "ingefær",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 cm frisk ingefær"
+   },
+   "recipe": "butter-chicken-med-blomk-l-og-kik-rter",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 400.0,
+    "i": 0,
+    "ing": "kyllingeoverlår",
+    "low_energy": false,
+    "raw": "4 stk udbenet kyllingelårsteaks",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_unknown",
+   "line": {
+    "i": 0,
+    "ing": "kyllingeoverlår",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk udbenet kyllingelårsteaks"
+   },
+   "recipe": "kyllingel-r-med-bagt-hokkaido-og-chimichurri",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 2400.0,
+    "i": 11,
+    "ing": "hummer",
+    "low_energy": false,
+    "raw": "4 stk. hummerhale",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_unknown",
+   "line": {
+    "i": 11,
+    "ing": "hummer",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "4 stk. hummerhale"
+   },
+   "recipe": "lasagne-med-hummer-og-alfredosauce",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 6.0,
+    "i": 5,
+    "ing": "grissini",
+    "low_energy": false,
+    "raw": "1 stk. grissini",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "count_unknown",
+   "line": {
+    "i": 5,
+    "ing": "grissini",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stk. grissini"
+   },
+   "recipe": "avocadocreme",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 50.0,
+    "i": 16,
+    "ing": "persille",
+    "low_energy": true,
+    "raw": "1 lille bundt persille",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "unit_after_modifier",
+   "line": {
+    "i": 16,
+    "ing": "persille",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille bundt persille"
+   },
+   "recipe": "shortribs-hotdogs-med-coleslaw-og-cholula",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 25.0,
+    "i": 1,
+    "ing": "salvie",
+    "low_energy": true,
+    "raw": "1 lille bdt. salvie",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "unit_after_modifier",
+   "line": {
+    "i": 1,
+    "ing": "salvie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille bdt. salvie"
+   },
+   "recipe": "lammek-lle-med-hvidl-g-og-salvie",
+   "rules": [
+    5
+   ],
+   "servings": "6",
+   "yield_unit": "personer"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 15.0,
+    "i": 4,
+    "ing": "dild",
+    "low_energy": true,
+    "raw": "1 lille håndfuld frisk dild",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "unit_after_modifier",
+   "line": {
+    "i": 4,
+    "ing": "dild",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille håndfuld frisk dild"
+   },
+   "recipe": "k-lsalat-og-bagt-laks",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 5.0,
+    "i": 14,
+    "ing": "oliven",
+    "low_energy": false,
+    "raw": "1 god håndfuld oliven",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "unit_after_modifier",
+   "line": {
+    "i": 14,
+    "ing": "oliven",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 god håndfuld oliven"
+   },
+   "recipe": "den-perfekte-salat-til-buffet",
+   "rules": [
+    5
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 50.0,
+    "i": 21,
+    "ing": "persille",
+    "low_energy": true,
+    "raw": "1 lille bundt bredbladet persille",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "unit_after_modifier",
+   "line": {
+    "i": 21,
+    "ing": "persille",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille bundt bredbladet persille"
+   },
+   "recipe": "r-buk-med-cremede-b-nner",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 8,
+    "ing": "koriander",
+    "low_energy": true,
+    "raw": "2 bundter koriander",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_unit",
+   "line": {
+    "i": 8,
+    "ing": "koriander",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 bundter koriander"
+   },
+   "recipe": "kedgree",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 21,
+    "ing": "dild",
+    "low_energy": true,
+    "raw": "2 bundter dild",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_unit",
+   "line": {
+    "i": 21,
+    "ing": "dild",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 bundter dild"
+   },
+   "recipe": "grillet-dorade-med-dild-hollandaise-nye-danske-kartofler-frisk-og-krydret-sommersalat-med-bl-b-r-paraguayos-sriracha-og-quinoa-samt-hvidl-gsbr-d",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 11,
+    "ing": "bladselleri",
+    "low_energy": true,
+    "raw": "2 stk stængler bladselleri",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_unit",
+   "line": {
+    "i": 11,
+    "ing": "bladselleri",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk stængler bladselleri"
+   },
+   "recipe": "k-dboller-som-p-sardinien-med-st-rk-tomatsauce",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 280.0,
+    "i": 2,
+    "ing": "forårsløg",
+    "low_energy": true,
+    "raw": "2 bundter forårsløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_unit",
+   "line": {
+    "i": 2,
+    "ing": "forårsløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 bundter forårsløg"
+   },
+   "recipe": "karrysuppe",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 2,
+    "ing": "bladselleri",
+    "low_energy": true,
+    "raw": "2 stk. stængler bladselleri",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_unit",
+   "line": {
+    "i": 2,
+    "ing": "bladselleri",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 stk. stængler bladselleri"
+   },
+   "recipe": "orzo-med-hokkaido",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 70.0,
+    "i": 5,
+    "ing": "ingefær",
+    "low_energy": true,
+    "raw": "3-4 cm ingefær",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_counted",
+   "line": {
+    "i": 5,
+    "ing": "ingefær",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "3-4 cm ingefær"
+   },
+   "recipe": "knoldselleri-med-soja-ingef-r-estragon-hasseln-d-og-brunet-sm-r",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 40.0,
+    "i": 2,
+    "ing": "ingefær",
+    "low_energy": true,
+    "raw": "2 cm frisk ingefær",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_counted",
+   "line": {
+    "i": 2,
+    "ing": "ingefær",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 cm frisk ingefær"
+   },
+   "recipe": "hvid-gl-gg-med-hyldeblomst-og-appelsinskal",
+   "rules": [
+    5
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 60.0,
+    "i": 6,
+    "ing": "ingefær",
+    "low_energy": true,
+    "raw": "3 cm frisk ingefær",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_counted",
+   "line": {
+    "i": 6,
+    "ing": "ingefær",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "3 cm frisk ingefær"
+   },
+   "recipe": "wok-med-nudler-og-oksek-d",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 100.0,
+    "i": 4,
+    "ing": "ingefær",
+    "low_energy": true,
+    "raw": "5 cm frisk ingefær",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_counted",
+   "line": {
+    "i": 4,
+    "ing": "ingefær",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "5 cm frisk ingefær"
+   },
+   "recipe": "gulerodssuppe-med-spr-d-chorizo",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 550.0,
+    "i": 0,
+    "ing": "butterdej",
+    "low_energy": false,
+    "raw": "2 ruller butterdej",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "needs_weight_counted",
+   "line": {
+    "i": 0,
+    "ing": "butterdej",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 ruller butterdej"
+   },
+   "recipe": "vegetariske-butterdejspakker",
+   "rules": [
+    5
+   ],
+   "servings": "15",
+   "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 240.0,
+    "i": 1,
+    "ing": "hvide bønner",
+    "low_energy": false,
+    "raw": "1 dåse hvide bønner (lille)",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized_container",
+   "line": {
+    "i": 1,
+    "ing": "hvide bønner",
+    "noise": null,
+    "nq": 1.0,
+    "nu": null,
+    "raw": "1 dåse hvide bønner (lille)"
+   },
+   "recipe": "b-nne-ratatouille-med-urter",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 285.0,
+    "i": 15,
+    "ing": "majs",
+    "low_energy": false,
+    "raw": "1 dåse majs fra dåse",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized_container",
+   "line": {
+    "i": 15,
+    "ing": "majs",
+    "noise": null,
+    "nq": 1.0,
+    "nu": null,
+    "raw": "1 dåse majs fra dåse"
+   },
+   "recipe": "chili-sin-carne-med-plantefars",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 30.0,
+    "i": 9,
+    "ing": "creme fraiche",
+    "low_energy": false,
+    "raw": "2 store spsk. creme fraiche",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized_container",
+   "line": {
+    "i": 9,
+    "ing": "creme fraiche",
+    "noise": null,
+    "nq": 2.0,
+    "nu": null,
+    "raw": "2 store spsk. creme fraiche"
+   },
+   "recipe": "broccolivafler-med-laksecreme",
+   "rules": [
+    5
+   ],
+   "servings": "4",
+   "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 400.0,
+    "i": 9,
+    "ing": "hakkede tomater",
+    "low_energy": false,
+    "raw": "1 dåse hakkede tomater",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized_container",
+   "line": {
+    "i": 9,
+    "ing": "hakkede tomater",
+    "noise": null,
+    "nq": 1.0,
+    "nu": null,
+    "raw": "1 dåse hakkede tomater"
+   },
+   "recipe": "chili-con-carne-med-fyldte-bagekartofler",
+   "rules": [
+    5
+   ],
+   "servings": "1"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 5,
+    "ing": "mozzarella",
+    "low_energy": false,
+    "raw": "2 pk. frisk mozzarella",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "normalized_container",
+   "line": {
+    "i": 5,
+    "ing": "mozzarella",
+    "noise": null,
+    "nq": 2.0,
+    "nu": null,
+    "raw": "2 pk. frisk mozzarella"
+   },
+   "recipe": "calzone-med-skinke-og-champignon",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 187.5,
+    "i": 1,
+    "ing": "rødløg",
+    "low_energy": true,
+    "raw": "1-1½ rødløg",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range_fraction",
+   "line": {
+    "i": 1,
+    "ing": "rødløg",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1-1½ rødløg"
+   },
+   "recipe": "rosenk-l-med-bacon-r-dl-g-og-merian",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 225.0,
+    "i": 10,
+    "ing": "gulerod",
+    "low_energy": true,
+    "raw": "1/4-½ bundt (med top) gulerødder",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range_fraction",
+   "line": {
+    "i": 10,
+    "ing": "gulerod",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1/4-½ bundt (med top) gulerødder"
+   },
+   "recipe": "tandoori-kyllingevinger-med-stegte-gr-ntsager-ris-lime-og-agurk",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 112.5,
+    "i": 13,
+    "ing": "agurk",
+    "low_energy": true,
+    "raw": "¼-½ agurk",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range_fraction",
+   "line": {
+    "i": 13,
+    "ing": "agurk",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "¼-½ agurk"
+   },
+   "recipe": "pizza-med-kartofler-og-mozzarella",
+   "rules": [
+    5
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 128.8,
+    "i": 7,
+    "ing": "mælk",
+    "low_energy": false,
+    "raw": "1-1½ dl mælk eller vand",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range_fraction",
+   "line": {
+    "i": 7,
+    "ing": "mælk",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1-1½ dl mælk eller vand"
+   },
+   "recipe": "kartoffel-ggekage-med-bacon-rugbr-d-og-spidsk-l-og-blesalat",
+   "rules": [
+    5
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 225.0,
+    "i": 5,
+    "ing": "piskefløde",
+    "low_energy": false,
+    "raw": "2-2½ dl piskefløde",
+    "rule": "volume",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "range_fraction",
+   "line": {
+    "i": 5,
+    "ing": "piskefløde",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2-2½ dl piskefløde"
+   },
+   "recipe": "jomfruelig-vichyssoise",
+   "rules": [
+    5
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 2,
+    "ing": "crisp salat",
+    "low_energy": false,
+    "raw": "1 lille crispsalat",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_unweighed",
+   "line": {
+    "i": 2,
+    "ing": "crisp salat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 lille crispsalat"
+   },
+   "recipe": "salat-med-figner",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 600.0,
+    "i": 15,
+    "ing": "cocktailtomat",
+    "low_energy": false,
+    "raw": "20 små blomme- eller cocktailtomater",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_unweighed",
+   "line": {
+    "i": 15,
+    "ing": "cocktailtomat",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "20 små blomme- eller cocktailtomater"
+   },
+   "recipe": "ovnstegte-poussiner",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1200.0,
+    "i": 5,
+    "ing": "tærtebund",
+    "low_energy": false,
+    "raw": "8 små tærtebunde på 6 cm eller 1 stor på 24 cm",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_unweighed",
+   "line": {
+    "i": 5,
+    "ing": "tærtebund",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 små tærtebunde på 6 cm eller 1 stor på 24 cm"
+   },
+   "recipe": "sm-hindb-rt-rter",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 24.0,
+    "i": 3,
+    "ing": "marengs",
+    "low_energy": false,
+    "raw": "8 små marengsky",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_unweighed",
+   "line": {
+    "i": 3,
+    "ing": "marengs",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "8 små marengsky"
+   },
+   "recipe": "klassiske-kr-mmerhuse-med-fl-deskum-og-jordb-r",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": null
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 300.0,
+    "i": 12,
+    "ing": "flute",
+    "low_energy": false,
+    "raw": "1 stort grovflute",
+    "rule": "piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "size_unweighed",
+   "line": {
+    "i": 12,
+    "ing": "flute",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "1 stort grovflute"
+   },
+   "recipe": "sandwich-med-b-f-og-salat",
+   "rules": [
+    5,
+    7
+   ],
+   "servings": "4"
   }
  ],
  "facts": {
   "count_words": [
+   {
+    "ingredient": "agurk",
+    "unit": "skive",
+    "word": "agurkeskive"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "skive",
+    "word": "agurkeskiver"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "skive",
+    "word": "agurkskive"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "skive",
+    "word": "agurkskiver"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "skive",
+    "word": "skive"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "skive",
+    "word": "skiver"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "stk",
+    "word": "agurk"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "stk",
+    "word": "agurker"
+   },
+   {
+    "ingredient": "agurk",
+    "unit": "stk",
+    "word": "skoleagurk"
+   },
+   {
+    "ingredient": "ananas",
+    "unit": "ring",
+    "word": "ananasring"
+   },
+   {
+    "ingredient": "ananas",
+    "unit": "ring",
+    "word": "ananasringe"
+   },
+   {
+    "ingredient": "ananas",
+    "unit": "ring",
+    "word": "ring"
+   },
+   {
+    "ingredient": "ananas",
+    "unit": "ring",
+    "word": "ringe"
+   },
+   {
+    "ingredient": "ananas",
+    "unit": "stk",
+    "word": "ananas"
+   },
+   {
+    "ingredient": "ananas",
+    "unit": "stk",
+    "word": "ananasser"
+   },
+   {
+    "ingredient": "appelsin",
+    "unit": "stk",
+    "word": "appelsin"
+   },
+   {
+    "ingredient": "appelsin",
+    "unit": "stk",
+    "word": "appelsiner"
+   },
+   {
+    "ingredient": "appelsin",
+    "unit": "stk",
+    "word": "økoappelsin"
+   },
+   {
+    "ingredient": "appelsinsaft",
+    "unit": "stk",
+    "word": "appelsinsaft"
+   },
+   {
+    "ingredient": "appelsinsaft",
+    "unit": "stk",
+    "word": "saft"
+   },
+   {
+    "ingredient": "appelsinsaft",
+    "unit": "stk",
+    "word": "saften"
+   },
+   {
+    "ingredient": "appelsinsaft",
+    "unit": "stk",
+    "word": "skal"
+   },
+   {
+    "ingredient": "bacon",
+    "unit": "stk",
+    "word": "bacon"
+   },
+   {
+    "ingredient": "bagekartoffel",
+    "unit": "stk",
+    "word": "bagekartoffel"
+   },
+   {
+    "ingredient": "bagekartoffel",
+    "unit": "stk",
+    "word": "bagekartofler"
+   },
+   {
+    "ingredient": "banan",
+    "unit": "stk",
+    "word": "banan"
+   },
+   {
+    "ingredient": "banan",
+    "unit": "stk",
+    "word": "bananer"
+   },
+   {
+    "ingredient": "banan",
+    "unit": "stk",
+    "word": "fairtrade"
+   },
+   {
+    "ingredient": "bananskalotteløg",
+    "unit": "stk",
+    "word": "bananskalotteløg"
+   },
    {
     "ingredient": "bladselleri",
     "unit": "stilk",
@@ -7042,7 +8415,22 @@
    {
     "ingredient": "bladselleri",
     "unit": "stilk",
+    "word": "bladselleristilk"
+   },
+   {
+    "ingredient": "bladselleri",
+    "unit": "stilk",
+    "word": "bladselleristilke"
+   },
+   {
+    "ingredient": "bladselleri",
+    "unit": "stilk",
     "word": "blegselleri"
+   },
+   {
+    "ingredient": "bladselleri",
+    "unit": "stilk",
+    "word": "stang"
    },
    {
     "ingredient": "bladselleri",
@@ -7072,7 +8460,37 @@
    {
     "ingredient": "bladselleri",
     "unit": "stilk",
+    "word": "stænger"
+   },
+   {
+    "ingredient": "bladselleri",
+    "unit": "stilk",
     "word": "stængler"
+   },
+   {
+    "ingredient": "brød",
+    "unit": "stk",
+    "word": "brød"
+   },
+   {
+    "ingredient": "brød",
+    "unit": "stk",
+    "word": "daggammel"
+   },
+   {
+    "ingredient": "burgerbøf",
+    "unit": "stk",
+    "word": "burgerbøf"
+   },
+   {
+    "ingredient": "butterdej",
+    "unit": "stk",
+    "word": "butterdej"
+   },
+   {
+    "ingredient": "bøf",
+    "unit": "stk",
+    "word": "bøffer"
    },
    {
     "ingredient": "chorizo",
@@ -7095,6 +8513,181 @@
     "word": "små"
    },
    {
+    "ingredient": "chorizo",
+    "unit": "stk",
+    "word": "chorizo"
+   },
+   {
+    "ingredient": "chorizo",
+    "unit": "stk",
+    "word": "chorizopølse"
+   },
+   {
+    "ingredient": "citron",
+    "unit": "stk",
+    "word": "citron"
+   },
+   {
+    "ingredient": "citron",
+    "unit": "stk",
+    "word": "citroner"
+   },
+   {
+    "ingredient": "citron",
+    "unit": "stk",
+    "word": "saltsyltede"
+   },
+   {
+    "ingredient": "citron",
+    "unit": "stk",
+    "word": "økocitron"
+   },
+   {
+    "ingredient": "citron",
+    "unit": "stk",
+    "word": "økocitroner"
+   },
+   {
+    "ingredient": "citronsaft",
+    "unit": "stk",
+    "word": "citron"
+   },
+   {
+    "ingredient": "citronsaft",
+    "unit": "stk",
+    "word": "citronsaft"
+   },
+   {
+    "ingredient": "citronsaft",
+    "unit": "stk",
+    "word": "saft"
+   },
+   {
+    "ingredient": "citronsaft",
+    "unit": "stk",
+    "word": "saften"
+   },
+   {
+    "ingredient": "citronsaft",
+    "unit": "stk",
+    "word": "skal"
+   },
+   {
+    "ingredient": "citronskal",
+    "unit": "stk",
+    "word": "citronskal"
+   },
+   {
+    "ingredient": "citronskal",
+    "unit": "stk",
+    "word": "skal"
+   },
+   {
+    "ingredient": "citronskal",
+    "unit": "stk",
+    "word": "skallen"
+   },
+   {
+    "ingredient": "cocktailtomat",
+    "unit": "stk",
+    "word": "cocktailtomater"
+   },
+   {
+    "ingredient": "dild",
+    "unit": "stk",
+    "word": "dild"
+   },
+   {
+    "ingredient": "feta",
+    "unit": "stk",
+    "word": "feta"
+   },
+   {
+    "ingredient": "figen",
+    "unit": "stk",
+    "word": "figen"
+   },
+   {
+    "ingredient": "figen",
+    "unit": "stk",
+    "word": "figner"
+   },
+   {
+    "ingredient": "flute",
+    "unit": "stk",
+    "word": "flute"
+   },
+   {
+    "ingredient": "flute",
+    "unit": "stk",
+    "word": "flutes"
+   },
+   {
+    "ingredient": "forårsløg",
+    "unit": "stk",
+    "word": "forårsløg"
+   },
+   {
+    "ingredient": "frillicesalat",
+    "unit": "stk",
+    "word": "frillicesalat"
+   },
+   {
+    "ingredient": "frillicesalat",
+    "unit": "stk",
+    "word": "frillicesalater"
+   },
+   {
+    "ingredient": "groft brød",
+    "unit": "stk",
+    "word": "brød"
+   },
+   {
+    "ingredient": "grønkål",
+    "unit": "blad",
+    "word": "grønkålsblade"
+   },
+   {
+    "ingredient": "grønkål",
+    "unit": "stk",
+    "word": "grønkål"
+   },
+   {
+    "ingredient": "grøntsagsbouillon",
+    "unit": "stk",
+    "word": "grøntsagsbouillon"
+   },
+   {
+    "ingredient": "gulerod",
+    "unit": "mini",
+    "word": "snack"
+   },
+   {
+    "ingredient": "gulerod",
+    "unit": "mini",
+    "word": "snackgulerod"
+   },
+   {
+    "ingredient": "gulerod",
+    "unit": "mini",
+    "word": "snackgulerødder"
+   },
+   {
+    "ingredient": "gulerod",
+    "unit": "stk",
+    "word": "gulerod"
+   },
+   {
+    "ingredient": "gulerod",
+    "unit": "stk",
+    "word": "gulerødder"
+   },
+   {
+    "ingredient": "hakkede tomater",
+    "unit": "stk",
+    "word": "tomater"
+   },
+   {
     "ingredient": "hjertesalat",
     "unit": "blad",
     "word": "blad"
@@ -7113,6 +8706,71 @@
     "ingredient": "hjertesalat",
     "unit": "blad",
     "word": "salatblade"
+   },
+   {
+    "ingredient": "hjertesalat",
+    "unit": "stk",
+    "word": "hjertesalat"
+   },
+   {
+    "ingredient": "hjertesalat",
+    "unit": "stk",
+    "word": "hjertesalater"
+   },
+   {
+    "ingredient": "hjertesalat",
+    "unit": "stk",
+    "word": "hoveder"
+   },
+   {
+    "ingredient": "hovedsalat",
+    "unit": "stk",
+    "word": "hoved"
+   },
+   {
+    "ingredient": "hovedsalat",
+    "unit": "stk",
+    "word": "hovedsalat"
+   },
+   {
+    "ingredient": "hovedsalat",
+    "unit": "stk",
+    "word": "hovedsalater"
+   },
+   {
+    "ingredient": "hovedsalat",
+    "unit": "stk",
+    "word": "salathoved"
+   },
+   {
+    "ingredient": "hummer",
+    "unit": "stk",
+    "word": "dansk"
+   },
+   {
+    "ingredient": "hummer",
+    "unit": "stk",
+    "word": "hummer"
+   },
+   {
+    "ingredient": "hummer",
+    "unit": "stk",
+    "word": "hummere"
+   },
+   {
+    "ingredient": "hummer",
+    "unit": "stk",
+    "word": "levende"
+   },
+   {
+    "ingredient": "husblas",
+    "unit": "blad",
+    "word": "blad"
+   },
+   {
+    "ingredient": "husblas",
+    "unit": "stk",
+    "word": "husblas"
    },
    {
     "ingredient": "hvidkål",
@@ -7153,6 +8811,16 @@
     "ingredient": "hvidkål",
     "unit": "blad",
     "word": "yderblade"
+   },
+   {
+    "ingredient": "hvidkål",
+    "unit": "stk",
+    "word": "hvidkål"
+   },
+   {
+    "ingredient": "hvidkål",
+    "unit": "stk",
+    "word": "hvidkålshoved"
    },
    {
     "ingredient": "hvidløg",
@@ -7202,12 +8870,72 @@
    {
     "ingredient": "hvidløg",
     "unit": "stk",
+    "word": "hvidløg"
+   },
+   {
+    "ingredient": "hvidløg",
+    "unit": "stk",
     "word": "knold"
    },
    {
     "ingredient": "hvidløg",
     "unit": "stk",
     "word": "knolde"
+   },
+   {
+    "ingredient": "hvidvin",
+    "unit": "stk",
+    "word": "hvidvin"
+   },
+   {
+    "ingredient": "hvidvinseddike",
+    "unit": "stk",
+    "word": "hvidvinseddike"
+   },
+   {
+    "ingredient": "ingefær",
+    "unit": "stk",
+    "word": "ingefær"
+   },
+   {
+    "ingredient": "ingefær",
+    "unit": "stk",
+    "word": "knold"
+   },
+   {
+    "ingredient": "kalamataoliven",
+    "unit": "stk",
+    "word": "kalamataoliven"
+   },
+   {
+    "ingredient": "kantalupmelon",
+    "unit": "stk",
+    "word": "cantaloupe"
+   },
+   {
+    "ingredient": "kantalupmelon",
+    "unit": "stk",
+    "word": "cantaloupemelon"
+   },
+   {
+    "ingredient": "kantalupmelon",
+    "unit": "stk",
+    "word": "cantalupmelon"
+   },
+   {
+    "ingredient": "kantalupmelon",
+    "unit": "stk",
+    "word": "kantalupmeloner"
+   },
+   {
+    "ingredient": "kartoffel",
+    "unit": "stk",
+    "word": "kartoffel"
+   },
+   {
+    "ingredient": "kartoffel",
+    "unit": "stk",
+    "word": "kartofler"
    },
    {
     "ingredient": "kinakål",
@@ -7240,6 +8968,291 @@
     "word": "kinakålsblade"
    },
    {
+    "ingredient": "kinakål",
+    "unit": "stk",
+    "word": "kinakål"
+   },
+   {
+    "ingredient": "kinakål",
+    "unit": "stk",
+    "word": "napa"
+   },
+   {
+    "ingredient": "kinakål",
+    "unit": "stk",
+    "word": "napakål"
+   },
+   {
+    "ingredient": "kokosmælk",
+    "unit": "stk",
+    "word": "kokosmælk"
+   },
+   {
+    "ingredient": "koriander",
+    "unit": "stk",
+    "word": "koriander"
+   },
+   {
+    "ingredient": "kylling",
+    "unit": "stk",
+    "word": "hopballe"
+   },
+   {
+    "ingredient": "kylling",
+    "unit": "stk",
+    "word": "kylling"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "inderfilet",
+    "word": "inderfilet"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "inderfilet",
+    "word": "inderfileter"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "inderfilet",
+    "word": "kyllingeinderfilet"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "inderfilet",
+    "word": "kyllingeinderfileter"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "inderfilet",
+    "word": "kyllingeinderfiletter"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "hopballe"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "kylling"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "kyllingebryst"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "kyllingebryster"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "kyllingebrystfilet"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "kyllingebrystfileter"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "kyllingefilet"
+   },
+   {
+    "ingredient": "kyllingebryst",
+    "unit": "stk",
+    "word": "kyllingefileter"
+   },
+   {
+    "ingredient": "kyllingelår",
+    "unit": "stk",
+    "word": "hopballe"
+   },
+   {
+    "ingredient": "kyllingelår",
+    "unit": "stk",
+    "word": "kylling"
+   },
+   {
+    "ingredient": "kyllingelår",
+    "unit": "stk",
+    "word": "kyllingelår"
+   },
+   {
+    "ingredient": "kyllingeoverlår",
+    "unit": "stk",
+    "word": "hopballe"
+   },
+   {
+    "ingredient": "kyllingeoverlår",
+    "unit": "stk",
+    "word": "kyllingelår"
+   },
+   {
+    "ingredient": "kyllingeoverlår",
+    "unit": "stk",
+    "word": "kyllingeoverlår"
+   },
+   {
+    "ingredient": "kyllingevinge",
+    "unit": "stk",
+    "word": "hopballe"
+   },
+   {
+    "ingredient": "kyllingevinge",
+    "unit": "stk",
+    "word": "kyllingevinger"
+   },
+   {
+    "ingredient": "lagkagebund",
+    "unit": "stk",
+    "word": "lagkagebunde"
+   },
+   {
+    "ingredient": "laks",
+    "unit": "stk",
+    "word": "asc"
+   },
+   {
+    "ingredient": "laks",
+    "unit": "stk",
+    "word": "laks"
+   },
+   {
+    "ingredient": "laks",
+    "unit": "stk",
+    "word": "laksebøffer"
+   },
+   {
+    "ingredient": "laks",
+    "unit": "stk",
+    "word": "laksefilet"
+   },
+   {
+    "ingredient": "laks",
+    "unit": "stk",
+    "word": "laksefileter"
+   },
+   {
+    "ingredient": "laks",
+    "unit": "stk",
+    "word": "laksesteaks"
+   },
+   {
+    "ingredient": "lam",
+    "unit": "stk",
+    "word": "lammeculotter"
+   },
+   {
+    "ingredient": "lam",
+    "unit": "stk",
+    "word": "lammekotelet"
+   },
+   {
+    "ingredient": "lam",
+    "unit": "stk",
+    "word": "lammekølle"
+   },
+   {
+    "ingredient": "lam",
+    "unit": "stk",
+    "word": "lammekøller"
+   },
+   {
+    "ingredient": "lammekølle",
+    "unit": "stk",
+    "word": "lammekølle"
+   },
+   {
+    "ingredient": "lammekølle",
+    "unit": "stk",
+    "word": "lammekøller"
+   },
+   {
+    "ingredient": "lime",
+    "unit": "båd",
+    "word": "båd"
+   },
+   {
+    "ingredient": "lime",
+    "unit": "båd",
+    "word": "både"
+   },
+   {
+    "ingredient": "lime",
+    "unit": "båd",
+    "word": "limebåd"
+   },
+   {
+    "ingredient": "lime",
+    "unit": "båd",
+    "word": "limebåde"
+   },
+   {
+    "ingredient": "lime",
+    "unit": "stk",
+    "word": "lime"
+   },
+   {
+    "ingredient": "lime",
+    "unit": "stk",
+    "word": "limefrugt"
+   },
+   {
+    "ingredient": "lime",
+    "unit": "stk",
+    "word": "limefrugter"
+   },
+   {
+    "ingredient": "løg",
+    "unit": "ring",
+    "word": "løgring"
+   },
+   {
+    "ingredient": "løg",
+    "unit": "ring",
+    "word": "løgringe"
+   },
+   {
+    "ingredient": "løg",
+    "unit": "ring",
+    "word": "ring"
+   },
+   {
+    "ingredient": "løg",
+    "unit": "ring",
+    "word": "ringe"
+   },
+   {
+    "ingredient": "løg",
+    "unit": "stk",
+    "word": "løg"
+   },
+   {
+    "ingredient": "løg",
+    "unit": "stk",
+    "word": "nyt"
+   },
+   {
+    "ingredient": "majs",
+    "unit": "stk",
+    "word": "majs"
+   },
+   {
+    "ingredient": "mandel",
+    "unit": "stk",
+    "word": "mandler"
+   },
+   {
+    "ingredient": "marengs",
+    "unit": "stk",
+    "word": "marengskys"
+   },
+   {
     "ingredient": "mozzarella",
     "unit": "mini",
     "word": "mini"
@@ -7258,6 +9271,96 @@
     "ingredient": "mozzarella",
     "unit": "mini",
     "word": "snack"
+   },
+   {
+    "ingredient": "mozzarella",
+    "unit": "stk",
+    "word": "mozzarella"
+   },
+   {
+    "ingredient": "mozzarella",
+    "unit": "stk",
+    "word": "mozzarellakugle"
+   },
+   {
+    "ingredient": "mozzarella",
+    "unit": "stk",
+    "word": "mozzarellakugler"
+   },
+   {
+    "ingredient": "oksekød",
+    "unit": "stk",
+    "word": "bøffer"
+   },
+   {
+    "ingredient": "oksekød",
+    "unit": "stk",
+    "word": "flanksteaks"
+   },
+   {
+    "ingredient": "oksekød",
+    "unit": "stk",
+    "word": "oksebøffer"
+   },
+   {
+    "ingredient": "oksekød",
+    "unit": "stk",
+    "word": "oksesteaks"
+   },
+   {
+    "ingredient": "oksekød",
+    "unit": "stk",
+    "word": "rib"
+   },
+   {
+    "ingredient": "oksekød",
+    "unit": "stk",
+    "word": "ribeye"
+   },
+   {
+    "ingredient": "oliven",
+    "unit": "stk",
+    "word": "oliven"
+   },
+   {
+    "ingredient": "oliven",
+    "unit": "stk",
+    "word": "stenfrie"
+   },
+   {
+    "ingredient": "olivenolie",
+    "unit": "stk",
+    "word": "olivenolie"
+   },
+   {
+    "ingredient": "palmekål",
+    "unit": "stk",
+    "word": "palmekål"
+   },
+   {
+    "ingredient": "parmesan",
+    "unit": "stk",
+    "word": "parmesan"
+   },
+   {
+    "ingredient": "parmesan",
+    "unit": "stk",
+    "word": "parmesanost"
+   },
+   {
+    "ingredient": "peber",
+    "unit": "stk",
+    "word": "friskkværnet"
+   },
+   {
+    "ingredient": "peber",
+    "unit": "stk",
+    "word": "peber"
+   },
+   {
+    "ingredient": "peber",
+    "unit": "stk",
+    "word": "snackpebre"
    },
    {
     "ingredient": "peberfrugt",
@@ -7283,6 +9386,86 @@
     "ingredient": "peberfrugt",
     "unit": "mini",
     "word": "snackpebre"
+   },
+   {
+    "ingredient": "peberfrugt",
+    "unit": "stk",
+    "word": "orange"
+   },
+   {
+    "ingredient": "peberfrugt",
+    "unit": "stk",
+    "word": "palermo"
+   },
+   {
+    "ingredient": "peberfrugt",
+    "unit": "stk",
+    "word": "peber"
+   },
+   {
+    "ingredient": "peberfrugt",
+    "unit": "stk",
+    "word": "peberfrugt"
+   },
+   {
+    "ingredient": "peberfrugt",
+    "unit": "stk",
+    "word": "peberfrugter"
+   },
+   {
+    "ingredient": "persille",
+    "unit": "stk",
+    "word": "persille"
+   },
+   {
+    "ingredient": "persillerod",
+    "unit": "stk",
+    "word": "persillerod"
+   },
+   {
+    "ingredient": "persillerod",
+    "unit": "stk",
+    "word": "persillerødder"
+   },
+   {
+    "ingredient": "piskefløde",
+    "unit": "stk",
+    "word": "piskefløde"
+   },
+   {
+    "ingredient": "pizzadej",
+    "unit": "stk",
+    "word": "pizzadej"
+   },
+   {
+    "ingredient": "pølse",
+    "unit": "stk",
+    "word": "bacongrillpølser"
+   },
+   {
+    "ingredient": "pølse",
+    "unit": "stk",
+    "word": "kreolske"
+   },
+   {
+    "ingredient": "pølse",
+    "unit": "stk",
+    "word": "pølse"
+   },
+   {
+    "ingredient": "pølse",
+    "unit": "stk",
+    "word": "pølser"
+   },
+   {
+    "ingredient": "pølse",
+    "unit": "stk",
+    "word": "ristepølser"
+   },
+   {
+    "ingredient": "pølse",
+    "unit": "stk",
+    "word": "snackpølser"
    },
    {
     "ingredient": "romainesalat",
@@ -7318,6 +9501,61 @@
     "ingredient": "romainesalat",
     "unit": "mini",
     "word": "miniromainesalater"
+   },
+   {
+    "ingredient": "romainesalat",
+    "unit": "stk",
+    "word": "romaine"
+   },
+   {
+    "ingredient": "romainesalat",
+    "unit": "stk",
+    "word": "romainesalat"
+   },
+   {
+    "ingredient": "romainesalat",
+    "unit": "stk",
+    "word": "romainesalater"
+   },
+   {
+    "ingredient": "romainesalat",
+    "unit": "stk",
+    "word": "romainesalathoved"
+   },
+   {
+    "ingredient": "rucola",
+    "unit": "stk",
+    "word": "rucola"
+   },
+   {
+    "ingredient": "rugbrød",
+    "unit": "stk",
+    "word": "rugbrød"
+   },
+   {
+    "ingredient": "rød chili",
+    "unit": "stk",
+    "word": "chili"
+   },
+   {
+    "ingredient": "rød chili",
+    "unit": "stk",
+    "word": "chilier"
+   },
+   {
+    "ingredient": "rød chili",
+    "unit": "stk",
+    "word": "chilipeber"
+   },
+   {
+    "ingredient": "rødbede",
+    "unit": "stk",
+    "word": "rødbede"
+   },
+   {
+    "ingredient": "rødbede",
+    "unit": "stk",
+    "word": "rødbeder"
    },
    {
     "ingredient": "rødkål",
@@ -7360,6 +9598,46 @@
     "word": "yderblade"
    },
    {
+    "ingredient": "rødkål",
+    "unit": "stk",
+    "word": "rødkål"
+   },
+   {
+    "ingredient": "rødkål",
+    "unit": "stk",
+    "word": "rødkålshoved"
+   },
+   {
+    "ingredient": "rødløg",
+    "unit": "ring",
+    "word": "ring"
+   },
+   {
+    "ingredient": "rødløg",
+    "unit": "ring",
+    "word": "ringe"
+   },
+   {
+    "ingredient": "rødløg",
+    "unit": "ring",
+    "word": "rødløgsring"
+   },
+   {
+    "ingredient": "rødløg",
+    "unit": "ring",
+    "word": "rødløgsringe"
+   },
+   {
+    "ingredient": "rødløg",
+    "unit": "stk",
+    "word": "rødløg"
+   },
+   {
+    "ingredient": "rødvin",
+    "unit": "stk",
+    "word": "rødvin"
+   },
+   {
     "ingredient": "salat",
     "unit": "blad",
     "word": "blad"
@@ -7378,6 +9656,36 @@
     "ingredient": "salat",
     "unit": "blad",
     "word": "salatblade"
+   },
+   {
+    "ingredient": "salat",
+    "unit": "stk",
+    "word": "frilice"
+   },
+   {
+    "ingredient": "salat",
+    "unit": "stk",
+    "word": "hoved"
+   },
+   {
+    "ingredient": "salat",
+    "unit": "stk",
+    "word": "salat"
+   },
+   {
+    "ingredient": "salat",
+    "unit": "stk",
+    "word": "salathoved"
+   },
+   {
+    "ingredient": "salt",
+    "unit": "stk",
+    "word": "salt"
+   },
+   {
+    "ingredient": "salvie",
+    "unit": "stk",
+    "word": "salvie"
    },
    {
     "ingredient": "savojkål",
@@ -7430,6 +9738,81 @@
     "word": "yderblade"
    },
    {
+    "ingredient": "savojkål",
+    "unit": "stk",
+    "word": "savojkål"
+   },
+   {
+    "ingredient": "savojkål",
+    "unit": "stk",
+    "word": "savoykål"
+   },
+   {
+    "ingredient": "sesamfrø",
+    "unit": "stk",
+    "word": "sesamfrø"
+   },
+   {
+    "ingredient": "skalotteløg",
+    "unit": "stk",
+    "word": "bananskalotteløg"
+   },
+   {
+    "ingredient": "skalotteløg",
+    "unit": "stk",
+    "word": "skalotte"
+   },
+   {
+    "ingredient": "skalotteløg",
+    "unit": "stk",
+    "word": "skalotteløg"
+   },
+   {
+    "ingredient": "smør",
+    "unit": "stk",
+    "word": "smør"
+   },
+   {
+    "ingredient": "squash",
+    "unit": "stk",
+    "word": "courgette"
+   },
+   {
+    "ingredient": "squash",
+    "unit": "stk",
+    "word": "courgetter"
+   },
+   {
+    "ingredient": "squash",
+    "unit": "stk",
+    "word": "squash"
+   },
+   {
+    "ingredient": "squash",
+    "unit": "stk",
+    "word": "zucchini"
+   },
+   {
+    "ingredient": "sukker",
+    "unit": "stk",
+    "word": "sukker"
+   },
+   {
+    "ingredient": "svinekød",
+    "unit": "stk",
+    "word": "mørbrad"
+   },
+   {
+    "ingredient": "svinekød",
+    "unit": "stk",
+    "word": "svinemørbrader"
+   },
+   {
+    "ingredient": "svinekød",
+    "unit": "stk",
+    "word": "svineslag"
+   },
+   {
     "ingredient": "tomat",
     "unit": "lille",
     "word": "lille"
@@ -7453,6 +9836,91 @@
     "ingredient": "tomat",
     "unit": "mini",
     "word": "cherrytomater"
+   },
+   {
+    "ingredient": "tomat",
+    "unit": "stk",
+    "word": "semitørrede"
+   },
+   {
+    "ingredient": "tomat",
+    "unit": "stk",
+    "word": "tomat"
+   },
+   {
+    "ingredient": "tomat",
+    "unit": "stk",
+    "word": "tomater"
+   },
+   {
+    "ingredient": "torsk",
+    "unit": "stk",
+    "word": "torskefilet"
+   },
+   {
+    "ingredient": "torsk",
+    "unit": "stk",
+    "word": "torskefileter"
+   },
+   {
+    "ingredient": "torsk",
+    "unit": "stk",
+    "word": "torskeloin"
+   },
+   {
+    "ingredient": "æble",
+    "unit": "stk",
+    "word": "belle"
+   },
+   {
+    "ingredient": "æble",
+    "unit": "stk",
+    "word": "danske"
+   },
+   {
+    "ingredient": "æble",
+    "unit": "stk",
+    "word": "granny"
+   },
+   {
+    "ingredient": "æble",
+    "unit": "stk",
+    "word": "spiseæble"
+   },
+   {
+    "ingredient": "æble",
+    "unit": "stk",
+    "word": "spiseæbler"
+   },
+   {
+    "ingredient": "æble",
+    "unit": "stk",
+    "word": "æble"
+   },
+   {
+    "ingredient": "æble",
+    "unit": "stk",
+    "word": "æbler"
+   },
+   {
+    "ingredient": "æg",
+    "unit": "stk",
+    "word": "past"
+   },
+   {
+    "ingredient": "æg",
+    "unit": "stk",
+    "word": "smilende"
+   },
+   {
+    "ingredient": "æg",
+    "unit": "stk",
+    "word": "spejlæg"
+   },
+   {
+    "ingredient": "æg",
+    "unit": "stk",
+    "word": "æg"
    }
   ],
   "defaults": [
@@ -7623,11 +10091,15 @@
    },
    {
     "category": "fish",
+    "name": "hummer"
+   },
+   {
+    "category": "fish",
     "name": "laks"
    },
    {
     "category": "fish",
-    "name": "langefilet"
+    "name": "lange"
    },
    {
     "category": "fish",
@@ -7640,6 +10112,14 @@
    {
     "category": "fruit",
     "name": "ananas"
+   },
+   {
+    "category": "fruit",
+    "name": "appelsin"
+   },
+   {
+    "category": "fruit",
+    "name": "banan"
    },
    {
     "category": "fruit",
@@ -7656,6 +10136,10 @@
    {
     "category": "fruit",
     "name": "figen"
+   },
+   {
+    "category": "fruit",
+    "name": "kantalupmelon"
    },
    {
     "category": "fruit",
@@ -7679,6 +10163,10 @@
    },
    {
     "category": "grain",
+    "name": "grissini"
+   },
+   {
+    "category": "grain",
     "name": "groft brød"
    },
    {
@@ -7688,6 +10176,14 @@
    {
     "category": "grain",
     "name": "rugbrød"
+   },
+   {
+    "category": "grain",
+    "name": "tærtebund"
+   },
+   {
+    "category": "legume",
+    "name": "hvide bønner"
    },
    {
     "category": "legume",
@@ -7783,6 +10279,10 @@
    },
    {
     "category": "oil",
+    "name": "majsolie"
+   },
+   {
+    "category": "oil",
     "name": "neutral olie"
    },
    {
@@ -7839,6 +10339,10 @@
    },
    {
     "category": "other",
+    "name": "marengs"
+   },
+   {
+    "category": "other",
     "name": "mørk rom"
    },
    {
@@ -7855,6 +10359,14 @@
    },
    {
     "category": "preserved",
+    "name": "appelsinsaft"
+   },
+   {
+    "category": "preserved",
+    "name": "hakkede tomater"
+   },
+   {
+    "category": "preserved",
     "name": "kalamataoliven"
    },
    {
@@ -7863,7 +10375,15 @@
    },
    {
     "category": "preserved",
+    "name": "majs"
+   },
+   {
+    "category": "preserved",
     "name": "marmelade"
+   },
+   {
+    "category": "preserved",
+    "name": "oliven"
    },
    {
     "category": "spice",
@@ -7915,7 +10435,15 @@
    },
    {
     "category": "vegetable",
+    "name": "agurk"
+   },
+   {
+    "category": "vegetable",
     "name": "bagekartoffel"
+   },
+   {
+    "category": "vegetable",
+    "name": "bananskalotteløg"
    },
    {
     "category": "vegetable",
@@ -7931,7 +10459,11 @@
    },
    {
     "category": "vegetable",
-    "name": "chili"
+    "name": "cocktailtomat"
+   },
+   {
+    "category": "vegetable",
+    "name": "crisp salat"
    },
    {
     "category": "vegetable",
@@ -7940,6 +10472,10 @@
    {
     "category": "vegetable",
     "name": "flasketomat"
+   },
+   {
+    "category": "vegetable",
+    "name": "forårsløg"
    },
    {
     "category": "vegetable",
@@ -7959,6 +10495,10 @@
    },
    {
     "category": "vegetable",
+    "name": "gulerod"
+   },
+   {
+    "category": "vegetable",
     "name": "hjertesalat"
    },
    {
@@ -7972,6 +10512,10 @@
    {
     "category": "vegetable",
     "name": "hvidløg"
+   },
+   {
+    "category": "vegetable",
+    "name": "ingefær"
    },
    {
     "category": "vegetable",
@@ -7995,15 +10539,15 @@
    },
    {
     "category": "vegetable",
-    "name": "pastinak"
-   },
-   {
-    "category": "vegetable",
     "name": "peberfrugt"
    },
    {
     "category": "vegetable",
     "name": "persille"
+   },
+   {
+    "category": "vegetable",
+    "name": "persillerod"
    },
    {
     "category": "vegetable",
@@ -8027,15 +10571,23 @@
    },
    {
     "category": "vegetable",
+    "name": "rødløg"
+   },
+   {
+    "category": "vegetable",
     "name": "salat"
    },
    {
     "category": "vegetable",
-    "name": "salatløg"
+    "name": "salvie"
    },
    {
     "category": "vegetable",
     "name": "savojkål"
+   },
+   {
+    "category": "vegetable",
+    "name": "skalotteløg"
    },
    {
     "category": "vegetable",
@@ -8102,6 +10654,536 @@
    {
     "optional": false,
     "word": "omkring"
+   }
+  ],
+  "modifier_words": [
+   {
+    "size": null,
+    "word": "afpudsede"
+   },
+   {
+    "size": null,
+    "word": "afpudset"
+   },
+   {
+    "size": null,
+    "word": "blå"
+   },
+   {
+    "size": null,
+    "word": "blød"
+   },
+   {
+    "size": null,
+    "word": "bløde"
+   },
+   {
+    "size": null,
+    "word": "blødkogte"
+   },
+   {
+    "size": null,
+    "word": "brun"
+   },
+   {
+    "size": null,
+    "word": "brune"
+   },
+   {
+    "size": null,
+    "word": "confiterede"
+   },
+   {
+    "size": null,
+    "word": "fast"
+   },
+   {
+    "size": null,
+    "word": "faste"
+   },
+   {
+    "size": null,
+    "word": "fersk"
+   },
+   {
+    "size": null,
+    "word": "ferske"
+   },
+   {
+    "size": null,
+    "word": "fint"
+   },
+   {
+    "size": null,
+    "word": "finthakkede"
+   },
+   {
+    "size": null,
+    "word": "finthakket"
+   },
+   {
+    "size": null,
+    "word": "fintrevet"
+   },
+   {
+    "size": null,
+    "word": "fintsnittede"
+   },
+   {
+    "size": null,
+    "word": "fintsnittet"
+   },
+   {
+    "size": null,
+    "word": "flåede"
+   },
+   {
+    "size": null,
+    "word": "flækket"
+   },
+   {
+    "size": null,
+    "word": "frisk"
+   },
+   {
+    "size": null,
+    "word": "friske"
+   },
+   {
+    "size": null,
+    "word": "friskt"
+   },
+   {
+    "size": null,
+    "word": "frosne"
+   },
+   {
+    "size": null,
+    "word": "frossen"
+   },
+   {
+    "size": null,
+    "word": "frosset"
+   },
+   {
+    "size": null,
+    "word": "god"
+   },
+   {
+    "size": null,
+    "word": "gode"
+   },
+   {
+    "size": null,
+    "word": "godt"
+   },
+   {
+    "size": null,
+    "word": "grillede"
+   },
+   {
+    "size": null,
+    "word": "groft"
+   },
+   {
+    "size": null,
+    "word": "grofthakkede"
+   },
+   {
+    "size": null,
+    "word": "grofthakket"
+   },
+   {
+    "size": null,
+    "word": "grove"
+   },
+   {
+    "size": null,
+    "word": "grøn"
+   },
+   {
+    "size": null,
+    "word": "grønne"
+   },
+   {
+    "size": null,
+    "word": "grønt"
+   },
+   {
+    "size": null,
+    "word": "gul"
+   },
+   {
+    "size": null,
+    "word": "gule"
+   },
+   {
+    "size": null,
+    "word": "gult"
+   },
+   {
+    "size": null,
+    "word": "hakkede"
+   },
+   {
+    "size": null,
+    "word": "hakket"
+   },
+   {
+    "size": null,
+    "word": "halverede"
+   },
+   {
+    "size": null,
+    "word": "hel"
+   },
+   {
+    "size": null,
+    "word": "hele"
+   },
+   {
+    "size": null,
+    "word": "helt"
+   },
+   {
+    "size": null,
+    "word": "hvid"
+   },
+   {
+    "size": null,
+    "word": "hvide"
+   },
+   {
+    "size": null,
+    "word": "hvidt"
+   },
+   {
+    "size": null,
+    "word": "hårdkogt"
+   },
+   {
+    "size": null,
+    "word": "hårdkogte"
+   },
+   {
+    "size": null,
+    "word": "knust"
+   },
+   {
+    "size": null,
+    "word": "knuste"
+   },
+   {
+    "size": null,
+    "word": "kogt"
+   },
+   {
+    "size": null,
+    "word": "kogte"
+   },
+   {
+    "size": null,
+    "word": "kolde"
+   },
+   {
+    "size": null,
+    "word": "lilla"
+   },
+   {
+    "size": "lille",
+    "word": "lille"
+   },
+   {
+    "size": null,
+    "word": "marinerede"
+   },
+   {
+    "size": null,
+    "word": "marineret"
+   },
+   {
+    "size": null,
+    "word": "meget"
+   },
+   {
+    "size": null,
+    "word": "mellemstor"
+   },
+   {
+    "size": null,
+    "word": "mellemstore"
+   },
+   {
+    "size": null,
+    "word": "mellemstort"
+   },
+   {
+    "size": null,
+    "word": "mild"
+   },
+   {
+    "size": null,
+    "word": "milde"
+   },
+   {
+    "size": "lille",
+    "word": "mini"
+   },
+   {
+    "size": null,
+    "word": "moden"
+   },
+   {
+    "size": null,
+    "word": "modent"
+   },
+   {
+    "size": null,
+    "word": "modne"
+   },
+   {
+    "size": null,
+    "word": "møre"
+   },
+   {
+    "size": null,
+    "word": "ny"
+   },
+   {
+    "size": null,
+    "word": "nye"
+   },
+   {
+    "size": null,
+    "word": "optøede"
+   },
+   {
+    "size": null,
+    "word": "pasteuriserede"
+   },
+   {
+    "size": null,
+    "word": "pasteuriseret"
+   },
+   {
+    "size": null,
+    "word": "pillede"
+   },
+   {
+    "size": null,
+    "word": "pillet"
+   },
+   {
+    "size": null,
+    "word": "pressede"
+   },
+   {
+    "size": null,
+    "word": "presset"
+   },
+   {
+    "size": null,
+    "word": "pæn"
+   },
+   {
+    "size": null,
+    "word": "pæne"
+   },
+   {
+    "size": null,
+    "word": "rensede"
+   },
+   {
+    "size": null,
+    "word": "renset"
+   },
+   {
+    "size": null,
+    "word": "reven"
+   },
+   {
+    "size": null,
+    "word": "revet"
+   },
+   {
+    "size": null,
+    "word": "revne"
+   },
+   {
+    "size": null,
+    "word": "ristede"
+   },
+   {
+    "size": null,
+    "word": "rød"
+   },
+   {
+    "size": null,
+    "word": "røde"
+   },
+   {
+    "size": null,
+    "word": "rødt"
+   },
+   {
+    "size": null,
+    "word": "røgede"
+   },
+   {
+    "size": null,
+    "word": "røget"
+   },
+   {
+    "size": null,
+    "word": "saltede"
+   },
+   {
+    "size": null,
+    "word": "sammenpiskede"
+   },
+   {
+    "size": null,
+    "word": "sammenpisket"
+   },
+   {
+    "size": null,
+    "word": "skrællede"
+   },
+   {
+    "size": null,
+    "word": "skrællet"
+   },
+   {
+    "size": "lille",
+    "word": "små"
+   },
+   {
+    "size": null,
+    "word": "snittede"
+   },
+   {
+    "size": null,
+    "word": "snittet"
+   },
+   {
+    "size": null,
+    "word": "soltørrede"
+   },
+   {
+    "size": null,
+    "word": "sort"
+   },
+   {
+    "size": null,
+    "word": "sorte"
+   },
+   {
+    "size": null,
+    "word": "sprød"
+   },
+   {
+    "size": null,
+    "word": "sprøde"
+   },
+   {
+    "size": "stor",
+    "word": "stor"
+   },
+   {
+    "size": "stor",
+    "word": "store"
+   },
+   {
+    "size": "stor",
+    "word": "stort"
+   },
+   {
+    "size": null,
+    "word": "stødt"
+   },
+   {
+    "size": null,
+    "word": "syltede"
+   },
+   {
+    "size": null,
+    "word": "syltet"
+   },
+   {
+    "size": null,
+    "word": "syrlige"
+   },
+   {
+    "size": null,
+    "word": "syrligt"
+   },
+   {
+    "size": null,
+    "word": "sød"
+   },
+   {
+    "size": null,
+    "word": "søde"
+   },
+   {
+    "size": null,
+    "word": "tyk"
+   },
+   {
+    "size": null,
+    "word": "tykke"
+   },
+   {
+    "size": null,
+    "word": "tynd"
+   },
+   {
+    "size": null,
+    "word": "tynde"
+   },
+   {
+    "size": null,
+    "word": "tørrede"
+   },
+   {
+    "size": null,
+    "word": "tørret"
+   },
+   {
+    "size": null,
+    "word": "udbenede"
+   },
+   {
+    "size": null,
+    "word": "udbenet"
+   },
+   {
+    "size": null,
+    "word": "udstenede"
+   },
+   {
+    "size": null,
+    "word": "udstenet"
+   },
+   {
+    "size": null,
+    "word": "usprøjtede"
+   },
+   {
+    "size": null,
+    "word": "usprøjtet"
+   },
+   {
+    "size": null,
+    "word": "øko"
+   },
+   {
+    "size": null,
+    "word": "økologisk"
+   },
+   {
+    "size": null,
+    "word": "økologiske"
    }
   ],
   "nutrition": [
@@ -8225,6 +11307,15 @@
    {
     "edible_pct": 100,
     "g_per_dl": null,
+    "ingredient": "marengs",
+    "kcal_100g": 380,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
     "ingredient": "mørksej",
     "kcal_100g": 78.5883,
     "low_energy": false,
@@ -8323,6 +11414,15 @@
    },
    {
     "edible_pct": 100.0,
+    "g_per_dl": 104.0719,
+    "ingredient": "appelsinsaft",
+    "kcal_100g": 42.734,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
     "g_per_dl": 121.7,
     "ingredient": "salt",
     "kcal_100g": 0.0,
@@ -8362,6 +11462,15 @@
     "g_per_dl": 67.0,
     "ingredient": "hvedemel",
     "kcal_100g": 343.2892,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 67.0,
+    "ingredient": "tærtebund",
+    "kcal_100g": 343.289166666667,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -8433,6 +11542,15 @@
     "edible_pct": 100.0,
     "g_per_dl": 92.0,
     "ingredient": "smagsneutral olie",
+    "kcal_100g": 900.0,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": 92.4,
+    "ingredient": "majsolie",
     "kcal_100g": 900.0,
     "low_energy": false,
     "negligible": false,
@@ -8585,6 +11703,15 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "grissini",
+    "kcal_100g": 374.8,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "groft brød",
     "kcal_100g": 256.3689,
     "low_energy": false,
@@ -8603,8 +11730,26 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
+    "ingredient": "hakkede tomater",
+    "kcal_100g": 21.3,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
     "ingredient": "honning",
     "kcal_100g": 327.2,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "hvide bønner",
+    "kcal_100g": 133.8067,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -8639,7 +11784,7 @@
    {
     "edible_pct": 100.0,
     "g_per_dl": null,
-    "ingredient": "langefilet",
+    "ingredient": "lange",
     "kcal_100g": 79.8,
     "low_energy": false,
     "negligible": false,
@@ -8790,6 +11935,24 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 28.0,
+    "g_per_dl": null,
+    "ingredient": "hummer",
+    "kcal_100g": 92.9,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 45.0,
+    "g_per_dl": null,
+    "ingredient": "oliven",
+    "kcal_100g": 171.2,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 48.625,
     "g_per_dl": null,
     "ingredient": "ananas",
@@ -8826,10 +11989,28 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 55.7368421052632,
+    "g_per_dl": null,
+    "ingredient": "kantalupmelon",
+    "kcal_100g": 35.95,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 59.1578947368421,
     "g_per_dl": 65,
     "ingredient": "kalamataoliven",
     "kcal_100g": 134.1,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 59.28,
+    "g_per_dl": null,
+    "ingredient": "banan",
+    "kcal_100g": 93.4754660894661,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -8862,6 +12043,15 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 66.2105,
+    "g_per_dl": null,
+    "ingredient": "persillerod",
+    "kcal_100g": 55.2,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 66.7368,
     "g_per_dl": null,
     "ingredient": "persille",
@@ -8884,6 +12074,15 @@
     "g_per_dl": null,
     "ingredient": "kylling",
     "kcal_100g": 174.0975,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 71.8434782608696,
+    "g_per_dl": null,
+    "ingredient": "appelsin",
+    "kcal_100g": 48.5601555837646,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -8999,15 +12198,6 @@
    {
     "edible_pct": 80.0,
     "g_per_dl": null,
-    "ingredient": "pastinak",
-    "kcal_100g": 62.7,
-    "low_energy": true,
-    "negligible": false,
-    "whole_edible_pct": null
-   },
-   {
-    "edible_pct": 80.0,
-    "g_per_dl": null,
     "ingredient": "savojkål",
     "kcal_100g": 27.0999,
     "low_energy": true,
@@ -9051,6 +12241,15 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 84.3636,
+    "g_per_dl": null,
+    "ingredient": "gulerod",
+    "kcal_100g": 36.1258,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 84.6556,
     "g_per_dl": null,
     "ingredient": "peberfrugt",
@@ -9060,11 +12259,11 @@
     "whole_edible_pct": null
    },
    {
-    "edible_pct": 88.1579,
+    "edible_pct": 84.8421,
     "g_per_dl": null,
-    "ingredient": "chili",
-    "kcal_100g": 44.2,
-    "low_energy": true,
+    "ingredient": "majs",
+    "kcal_100g": 101.3,
+    "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
    },
@@ -9080,6 +12279,15 @@
    {
     "edible_pct": 88.464,
     "g_per_dl": null,
+    "ingredient": "bananskalotteløg",
+    "kcal_100g": 43.1930094466937,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 88.464,
+    "g_per_dl": null,
     "ingredient": "løg",
     "kcal_100g": 43.193,
     "low_energy": true,
@@ -9089,7 +12297,16 @@
    {
     "edible_pct": 88.464,
     "g_per_dl": null,
-    "ingredient": "salatløg",
+    "ingredient": "rødløg",
+    "kcal_100g": 43.193,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 88.464,
+    "g_per_dl": null,
+    "ingredient": "skalotteløg",
     "kcal_100g": 43.193,
     "low_energy": true,
     "negligible": false,
@@ -9123,6 +12340,15 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 91.25,
+    "g_per_dl": null,
+    "ingredient": "crisp salat",
+    "kcal_100g": 15.8337876470588,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 91.63636363636364,
     "g_per_dl": null,
     "ingredient": "rødkål",
@@ -9150,10 +12376,28 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 93.0,
+    "g_per_dl": null,
+    "ingredient": "ingefær",
+    "kcal_100g": 48.92,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 95.0,
     "g_per_dl": null,
     "ingredient": "rucola",
     "kcal_100g": 21.355,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 96.0,
+    "g_per_dl": null,
+    "ingredient": "forårsløg",
+    "kcal_100g": 33.19,
     "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
@@ -9168,10 +12412,28 @@
     "whole_edible_pct": null
    },
    {
+    "edible_pct": 96.6421,
+    "g_per_dl": null,
+    "ingredient": "agurk",
+    "kcal_100g": 11.853,
+    "low_energy": true,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
     "edible_pct": 98.0,
     "g_per_dl": null,
     "ingredient": "bøf",
     "kcal_100g": 151.8,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 98.7,
+    "g_per_dl": null,
+    "ingredient": "cocktailtomat",
+    "kcal_100g": 20.6611503770095,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -9196,6 +12458,14 @@
    }
   ],
   "shop": [
+   {
+    "buy_as": "appelsin",
+    "fillet_g": null,
+    "name": "appelsinsaft",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
    {
     "buy_as": "citron",
     "fillet_g": null,
@@ -9250,6 +12520,31 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "agurk",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "lille": 250,
+     "skive": 6,
+     "stk": 300,
+     "stor": 500
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "appelsin",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "lille": 170,
+     "stk": 250.0,
+     "stor": 295
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "bacon",
     "tin_amount": null,
     "tin_unit": null,
@@ -9266,7 +12561,9 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 200
+     "lille": 175,
+     "stk": 200,
+     "stor": 300
     }
    },
    {
@@ -9277,6 +12574,16 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 125
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "bananskalotteløg",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 60
     }
    },
    {
@@ -9323,7 +12630,19 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 100.0,
-     "stk": 100
+     "lille": 75,
+     "stk": 100,
+     "stor": 130
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "cocktailtomat",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 30
     }
    },
    {
@@ -9437,6 +12756,18 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "forårsløg",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "bundt": 140,
+     "lille": 11,
+     "stk": 20
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "frisk rosmarin",
     "tin_amount": null,
     "tin_unit": null,
@@ -9485,6 +12816,28 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "gulerod",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "bundt": 600,
+     "lille": 50,
+     "mini": 25,
+     "stk": 75,
+     "stor": 170
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "hakkede tomater",
+    "tin_amount": 400,
+    "tin_unit": "g",
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "hjertesalat",
     "tin_amount": null,
     "tin_unit": null,
@@ -9516,11 +12869,20 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "hvide bønner",
+    "tin_amount": 240,
+    "tin_unit": "g",
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "hvidkål",
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
      "blad": 60,
+     "lille": 750,
      "stk": 2000
     }
    },
@@ -9561,11 +12923,25 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "ingefær",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 40,
+     "skive": 3,
+     "stk": 20
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "kartoffel",
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 70
+     "lille": 40,
+     "stk": 70,
+     "stor": 135
     }
    },
    {
@@ -9622,6 +12998,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
+     "inderfilet": 40,
      "stk": 170
     }
    },
@@ -9652,6 +13029,7 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
+     "båd": 10,
      "stk": 80
     }
    },
@@ -9663,8 +13041,19 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 65,
-     "stk": 110
+     "lille": 60,
+     "ring": 10,
+     "stk": 110,
+     "stor": 230
     }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "majs",
+    "tin_amount": 285,
+    "tin_unit": "g",
+    "unit_g": null
    },
    {
     "buy_as": null,
@@ -9768,16 +13157,6 @@
    {
     "buy_as": null,
     "fillet_g": null,
-    "name": "pastinak",
-    "tin_amount": null,
-    "tin_unit": null,
-    "unit_g": {
-     "stk": 125
-    }
-   },
-   {
-    "buy_as": null,
-    "fillet_g": null,
     "name": "peber",
     "tin_amount": null,
     "tin_unit": null,
@@ -9790,8 +13169,10 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
+     "lille": 125,
      "mini": 65,
-     "stk": 200
+     "stk": 200,
+     "stor": 300
     }
    },
    {
@@ -9807,6 +13188,18 @@
      "potte": 25,
      "stilk": 1,
      "stk": 1
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "persillerod",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "lille": 50,
+     "stk": 100,
+     "stor": 225
     }
    },
    {
@@ -9869,7 +13262,9 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 160
+     "lille": 45,
+     "stk": 160,
+     "stor": 285
     }
    },
    {
@@ -9880,7 +13275,22 @@
     "tin_unit": null,
     "unit_g": {
      "blad": 60,
+     "lille": 650,
      "stk": 1500
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "rødløg",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "dl": 65,
+     "lille": 70,
+     "ring": 10,
+     "stk": 150,
+     "stor": 230
     }
    },
    {
@@ -9909,20 +13319,25 @@
    {
     "buy_as": null,
     "fillet_g": null,
-    "name": "salatløg",
-    "tin_amount": null,
-    "tin_unit": null,
-    "unit_g": {
-     "stk": 200
-    }
-   },
-   {
-    "buy_as": null,
-    "fillet_g": null,
     "name": "salt",
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "salvie",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "bundt": 25,
+     "dl": 13,
+     "håndfuld": 10,
+     "potte": 25,
+     "stilk": 1,
+     "stk": 1
+    }
    },
    {
     "buy_as": null,
@@ -9943,6 +13358,16 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 60
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "skalotteløg",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 15
     }
    },
    {
@@ -10011,7 +13436,8 @@
      "bakke": 400.0,
      "lille": 40,
      "mini": 15,
-     "stk": 75
+     "stk": 75,
+     "stor": 125
     }
    },
    {
@@ -10031,7 +13457,9 @@
     "tin_amount": null,
     "tin_unit": null,
     "unit_g": {
-     "stk": 125
+     "lille": 60,
+     "stk": 125,
+     "stor": 185
     }
    },
    {
@@ -10082,6 +13510,16 @@
     "unit": "stk"
    },
    {
+    "grams": 1,
+    "ingredient": "salvie",
+    "unit": "stilk"
+   },
+   {
+    "grams": 1,
+    "ingredient": "salvie",
+    "unit": "stk"
+   },
+   {
     "grams": 1.5,
     "ingredient": "frisk rosmarin",
     "unit": "stilk"
@@ -10089,11 +13527,6 @@
    {
     "grams": 1.5,
     "ingredient": "frisk rosmarin",
-    "unit": "stk"
-   },
-   {
-    "grams": 10,
-    "ingredient": "chili",
     "unit": "stk"
    },
    {
@@ -10108,8 +13541,28 @@
    },
    {
     "grams": 10,
+    "ingredient": "lime",
+    "unit": "båd"
+   },
+   {
+    "grams": 10,
+    "ingredient": "løg",
+    "unit": "ring"
+   },
+   {
+    "grams": 10,
     "ingredient": "rød chili",
     "unit": "stk"
+   },
+   {
+    "grams": 10,
+    "ingredient": "rødløg",
+    "unit": "ring"
+   },
+   {
+    "grams": 10,
+    "ingredient": "salvie",
+    "unit": "håndfuld"
    },
    {
     "grams": 10.0,
@@ -10149,6 +13602,11 @@
    {
     "grams": 100,
     "ingredient": "kyllingeoverlår",
+    "unit": "stk"
+   },
+   {
+    "grams": 100,
+    "ingredient": "persillerod",
     "unit": "stk"
    },
    {
@@ -10208,6 +13666,11 @@
    },
    {
     "grams": 11,
+    "ingredient": "forårsløg",
+    "unit": "lille"
+   },
+   {
+    "grams": 11,
     "ingredient": "frisk rosmarin",
     "unit": "dl"
    },
@@ -10243,8 +13706,13 @@
    },
    {
     "grams": 125,
-    "ingredient": "pastinak",
-    "unit": "stk"
+    "ingredient": "peberfrugt",
+    "unit": "lille"
+   },
+   {
+    "grams": 125,
+    "ingredient": "tomat",
+    "unit": "stor"
    },
    {
     "grams": 125,
@@ -10257,9 +13725,34 @@
     "unit": "pakke"
    },
    {
+    "grams": 13,
+    "ingredient": "salvie",
+    "unit": "dl"
+   },
+   {
+    "grams": 130,
+    "ingredient": "citron",
+    "unit": "stor"
+   },
+   {
     "grams": 1300,
     "ingredient": "ananas",
     "unit": "stk"
+   },
+   {
+    "grams": 135,
+    "ingredient": "banan",
+    "unit": "lille"
+   },
+   {
+    "grams": 135,
+    "ingredient": "kartoffel",
+    "unit": "stor"
+   },
+   {
+    "grams": 140,
+    "ingredient": "forårsløg",
+    "unit": "bundt"
    },
    {
     "grams": 140,
@@ -10303,6 +13796,11 @@
    },
    {
     "grams": 15,
+    "ingredient": "skalotteløg",
+    "unit": "stk"
+   },
+   {
+    "grams": 15,
     "ingredient": "tomat",
     "unit": "mini"
    },
@@ -10312,9 +13810,34 @@
     "unit": "pakke"
    },
    {
+    "grams": 150,
+    "ingredient": "rødløg",
+    "unit": "stk"
+   },
+   {
+    "grams": 150,
+    "ingredient": "tærtebund",
+    "unit": "stk"
+   },
+   {
     "grams": 150.0,
     "ingredient": "hjertesalat",
     "unit": "stk"
+   },
+   {
+    "grams": 150.0,
+    "ingredient": "oliven",
+    "unit": "glas"
+   },
+   {
+    "grams": 150.0,
+    "ingredient": "oliven",
+    "unit": "pose"
+   },
+   {
+    "grams": 1500,
+    "ingredient": "ananas",
+    "unit": "stor"
    },
    {
     "grams": 1500,
@@ -10333,8 +13856,33 @@
    },
    {
     "grams": 170,
+    "ingredient": "appelsin",
+    "unit": "lille"
+   },
+   {
+    "grams": 170,
+    "ingredient": "gulerod",
+    "unit": "stor"
+   },
+   {
+    "grams": 170,
     "ingredient": "kyllingebryst",
     "unit": "stk"
+   },
+   {
+    "grams": 175,
+    "ingredient": "bagekartoffel",
+    "unit": "lille"
+   },
+   {
+    "grams": 180.0,
+    "ingredient": "banan",
+    "unit": "stk"
+   },
+   {
+    "grams": 185,
+    "ingredient": "æble",
+    "unit": "stor"
    },
    {
     "grams": 1900,
@@ -10373,6 +13921,16 @@
    },
    {
     "grams": 20,
+    "ingredient": "forårsløg",
+    "unit": "stk"
+   },
+   {
+    "grams": 20,
+    "ingredient": "ingefær",
+    "unit": "stk"
+   },
+   {
+    "grams": 20,
     "ingredient": "persille",
     "unit": "håndfuld"
    },
@@ -10385,6 +13943,11 @@
     "grams": 200,
     "ingredient": "bagekartoffel",
     "unit": "stk"
+   },
+   {
+    "grams": 200,
+    "ingredient": "banan",
+    "unit": "stor"
    },
    {
     "grams": 200,
@@ -10404,11 +13967,6 @@
    {
     "grams": 200,
     "ingredient": "peberfrugt",
-    "unit": "stk"
-   },
-   {
-    "grams": 200,
-    "ingredient": "salatløg",
     "unit": "stk"
    },
    {
@@ -10447,6 +14005,21 @@
     "unit": "stk"
    },
    {
+    "grams": 225,
+    "ingredient": "persillerod",
+    "unit": "stor"
+   },
+   {
+    "grams": 230,
+    "ingredient": "løg",
+    "unit": "stor"
+   },
+   {
+    "grams": 230,
+    "ingredient": "rødløg",
+    "unit": "stor"
+   },
+   {
     "grams": 25,
     "ingredient": "dild",
     "unit": "potte"
@@ -10468,6 +14041,11 @@
    },
    {
     "grams": 25,
+    "ingredient": "gulerod",
+    "unit": "mini"
+   },
+   {
+    "grams": 25,
     "ingredient": "koriander",
     "unit": "potte"
    },
@@ -10482,11 +14060,36 @@
     "unit": "potte"
    },
    {
+    "grams": 25,
+    "ingredient": "salvie",
+    "unit": "bundt"
+   },
+   {
+    "grams": 25,
+    "ingredient": "salvie",
+    "unit": "potte"
+   },
+   {
+    "grams": 250,
+    "ingredient": "agurk",
+    "unit": "lille"
+   },
+   {
+    "grams": 250,
+    "ingredient": "crisp salat",
+    "unit": "stk"
+   },
+   {
     "grams": 250,
     "ingredient": "frisk båndpasta",
     "unit": "pakke"
    },
    {
+    "grams": 250.0,
+    "ingredient": "appelsin",
+    "unit": "stk"
+   },
+   {
     "grams": 275,
     "ingredient": "butterdej",
     "unit": "pakke"
@@ -10494,6 +14097,26 @@
    {
     "grams": 275,
     "ingredient": "butterdej",
+    "unit": "stk"
+   },
+   {
+    "grams": 285,
+    "ingredient": "rødbede",
+    "unit": "stor"
+   },
+   {
+    "grams": 295,
+    "ingredient": "appelsin",
+    "unit": "stor"
+   },
+   {
+    "grams": 3,
+    "ingredient": "ingefær",
+    "unit": "skive"
+   },
+   {
+    "grams": 3,
+    "ingredient": "marengs",
     "unit": "stk"
    },
    {
@@ -10523,8 +14146,28 @@
    },
    {
     "grams": 30,
+    "ingredient": "cocktailtomat",
+    "unit": "stk"
+   },
+   {
+    "grams": 30,
     "ingredient": "feta",
     "unit": "håndfuld"
+   },
+   {
+    "grams": 300,
+    "ingredient": "agurk",
+    "unit": "stk"
+   },
+   {
+    "grams": 300,
+    "ingredient": "bagekartoffel",
+    "unit": "stor"
+   },
+   {
+    "grams": 300,
+    "ingredient": "peberfrugt",
+    "unit": "stor"
    },
    {
     "grams": 300,
@@ -10568,6 +14211,11 @@
    },
    {
     "grams": 40,
+    "ingredient": "ananas",
+    "unit": "ring"
+   },
+   {
+    "grams": 40,
     "ingredient": "brød",
     "unit": "skive"
    },
@@ -10575,6 +14223,21 @@
     "grams": 40,
     "ingredient": "frølår",
     "unit": "stk"
+   },
+   {
+    "grams": 40,
+    "ingredient": "ingefær",
+    "unit": "dl"
+   },
+   {
+    "grams": 40,
+    "ingredient": "kartoffel",
+    "unit": "lille"
+   },
+   {
+    "grams": 40,
+    "ingredient": "kyllingebryst",
+    "unit": "inderfilet"
    },
    {
     "grams": 40,
@@ -10607,6 +14270,16 @@
     "unit": "bakke"
    },
    {
+    "grams": 45,
+    "ingredient": "rødbede",
+    "unit": "lille"
+   },
+   {
+    "grams": 45,
+    "ingredient": "æg",
+    "unit": "lille"
+   },
+   {
     "grams": 46,
     "ingredient": "butterdej",
     "unit": "ark"
@@ -10637,6 +14310,11 @@
     "unit": "blad"
    },
    {
+    "grams": 5.0,
+    "ingredient": "oliven",
+    "unit": "stk"
+   },
+   {
     "grams": 50,
     "ingredient": "ananas",
     "unit": "skive"
@@ -10653,6 +14331,11 @@
    },
    {
     "grams": 50,
+    "ingredient": "gulerod",
+    "unit": "lille"
+   },
+   {
+    "grams": 50,
     "ingredient": "koriander",
     "unit": "bundt"
    },
@@ -10662,9 +14345,19 @@
     "unit": "bundt"
    },
    {
+    "grams": 50,
+    "ingredient": "persillerod",
+    "unit": "lille"
+   },
+   {
     "grams": 50.0,
     "ingredient": "figen",
     "unit": "stk"
+   },
+   {
+    "grams": 500,
+    "ingredient": "agurk",
+    "unit": "stor"
    },
    {
     "grams": 500,
@@ -10697,6 +14390,21 @@
     "unit": "dl"
    },
    {
+    "grams": 6,
+    "ingredient": "agurk",
+    "unit": "skive"
+   },
+   {
+    "grams": 6,
+    "ingredient": "grissini",
+    "unit": "stk"
+   },
+   {
+    "grams": 60,
+    "ingredient": "bananskalotteløg",
+    "unit": "stk"
+   },
+   {
     "grams": 60,
     "ingredient": "hvedemel",
     "unit": "dl"
@@ -10710,6 +14418,11 @@
     "grams": 60,
     "ingredient": "kinakål",
     "unit": "blad"
+   },
+   {
+    "grams": 60,
+    "ingredient": "løg",
+    "unit": "lille"
    },
    {
     "grams": 60,
@@ -10733,6 +14446,11 @@
    },
    {
     "grams": 60,
+    "ingredient": "æble",
+    "unit": "lille"
+   },
+   {
+    "grams": 60,
     "ingredient": "æg",
     "unit": "stk"
    },
@@ -10740,6 +14458,21 @@
     "grams": 60.0,
     "ingredient": "rugbrød",
     "unit": "skive"
+   },
+   {
+    "grams": 600,
+    "ingredient": "gulerod",
+    "unit": "bundt"
+   },
+   {
+    "grams": 600,
+    "ingredient": "hummer",
+    "unit": "stk"
+   },
+   {
+    "grams": 600,
+    "ingredient": "kantalupmelon",
+    "unit": "stk"
    },
    {
     "grams": 65,
@@ -10752,6 +14485,16 @@
     "unit": "mini"
    },
    {
+    "grams": 65,
+    "ingredient": "rødløg",
+    "unit": "dl"
+   },
+   {
+    "grams": 65,
+    "ingredient": "æg",
+    "unit": "stor"
+   },
+   {
     "grams": 65.0,
     "ingredient": "pølse",
     "unit": "stk"
@@ -10760,6 +14503,11 @@
     "grams": 65.0,
     "ingredient": "rucola",
     "unit": "pakke"
+   },
+   {
+    "grams": 650,
+    "ingredient": "rødkål",
+    "unit": "lille"
    },
    {
     "grams": 7.0,
@@ -10782,9 +14530,29 @@
     "unit": "stk"
    },
    {
+    "grams": 70,
+    "ingredient": "rødløg",
+    "unit": "lille"
+   },
+   {
+    "grams": 75,
+    "ingredient": "citron",
+    "unit": "lille"
+   },
+   {
+    "grams": 75,
+    "ingredient": "gulerod",
+    "unit": "stk"
+   },
+   {
     "grams": 75,
     "ingredient": "tomat",
     "unit": "stk"
+   },
+   {
+    "grams": 750,
+    "ingredient": "hvidkål",
+    "unit": "lille"
    },
    {
     "grams": 750.0,
@@ -10827,6 +14595,11 @@
     "unit": "stk"
    },
    {
+    "grams": 900,
+    "ingredient": "ananas",
+    "unit": "lille"
+   },
+   {
     "grams": 91,
     "ingredient": "neutral olie",
     "unit": "dl"
@@ -10860,6 +14633,464 @@
     "grams": 95,
     "ingredient": "romainesalat",
     "unit": "mini"
+   }
+  ],
+  "unit_words": [
+   {
+    "kind": "form",
+    "needs_weight": null,
+    "unit": "ark",
+    "word": "ark"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "bakke",
+    "word": "bakke"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "bakke",
+    "word": "bakker"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "bundt",
+    "word": "bdt"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "blad",
+    "word": "blad"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "blad",
+    "word": "blade"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "boks",
+    "word": "boks"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "boks",
+    "word": "bokse"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "brik",
+    "word": "brik"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "brik",
+    "word": "brikker"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "bundt",
+    "word": "bundt"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "bundt",
+    "word": "bundter"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "bæger",
+    "word": "bæger"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "bæger",
+    "word": "bægre"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "bøtte",
+    "word": "bøtte"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "bøtte",
+    "word": "bøtter"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "cl",
+    "word": "cl"
+   },
+   {
+    "kind": "length",
+    "needs_weight": "always",
+    "unit": "cm",
+    "word": "cm"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "dl",
+    "word": "deciliter"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "dl",
+    "word": "dl"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "always",
+    "unit": "dråbe",
+    "word": "dråbe"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "always",
+    "unit": "dråbe",
+    "word": "dråber"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "dåse",
+    "word": "ds"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "dåse",
+    "word": "dåse"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "dåse",
+    "word": "dåser"
+   },
+   {
+    "kind": "form",
+    "needs_weight": null,
+    "unit": "fed",
+    "word": "fed"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "flaske",
+    "word": "fl"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "flaske",
+    "word": "flaske"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "flaske",
+    "word": "flasker"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "g",
+    "word": "g"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "glas",
+    "word": "glas"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "g",
+    "word": "gr"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "g",
+    "word": "gram"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "after_modifier",
+    "unit": "håndfuld",
+    "word": "håndfuld"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "after_modifier",
+    "unit": "håndfuld",
+    "word": "håndfulde"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "kg",
+    "word": "kg"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "after_modifier",
+    "unit": "knivspids",
+    "word": "knivspids"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "after_modifier",
+    "unit": "knivspids",
+    "word": "knivspidser"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "after_modifier",
+    "unit": "knivspids",
+    "word": "knsp"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "kugle",
+    "word": "kugle"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "kugle",
+    "word": "kugler"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "l",
+    "word": "l"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "l",
+    "word": "liter"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "ml",
+    "word": "ml"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "net",
+    "word": "net"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": "after_modifier",
+    "unit": "nip",
+    "word": "nip"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "pakke",
+    "word": "pakke"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "pakke",
+    "word": "pakker"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "pakke",
+    "word": "pk"
+   },
+   {
+    "kind": "form",
+    "needs_weight": null,
+    "unit": "ark",
+    "word": "plade"
+   },
+   {
+    "kind": "form",
+    "needs_weight": null,
+    "unit": "ark",
+    "word": "plader"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "portion",
+    "word": "portion"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "portion",
+    "word": "portioner"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "pose",
+    "word": "pose"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "pose",
+    "word": "poser"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "potte",
+    "word": "potte"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "potte",
+    "word": "potter"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "rulle",
+    "word": "rulle"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "always",
+    "unit": "rulle",
+    "word": "ruller"
+   },
+   {
+    "kind": "form",
+    "needs_weight": null,
+    "unit": "skive",
+    "word": "skive"
+   },
+   {
+    "kind": "form",
+    "needs_weight": null,
+    "unit": "skive",
+    "word": "skiver"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "spsk",
+    "word": "spiseskefuld"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "spsk",
+    "word": "spiseskefulde"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "spsk",
+    "word": "spsk"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "stilk",
+    "word": "stilk"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "stilk",
+    "word": "stilke"
+   },
+   {
+    "kind": "count",
+    "needs_weight": null,
+    "unit": "stk",
+    "word": "stk"
+   },
+   {
+    "kind": "count",
+    "needs_weight": null,
+    "unit": "stk",
+    "word": "stykke"
+   },
+   {
+    "kind": "count",
+    "needs_weight": null,
+    "unit": "stk",
+    "word": "stykker"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "stilk",
+    "word": "stængel"
+   },
+   {
+    "kind": "form",
+    "needs_weight": "after_modifier",
+    "unit": "stilk",
+    "word": "stængler"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "tsk",
+    "word": "teskefuld"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "tsk",
+    "word": "teskefulde"
+   },
+   {
+    "kind": "measure",
+    "needs_weight": null,
+    "unit": "tsk",
+    "word": "tsk"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "tube",
+    "word": "tube"
+   },
+   {
+    "kind": "container",
+    "needs_weight": "after_modifier",
+    "unit": "tube",
+    "word": "tuber"
    }
   ],
   "variants": [

@@ -83,6 +83,8 @@ type Call = { fn: string; args?: Record<string, unknown> }
 const KCAL_FACTS = {
   ingredients: [{ name: 'kyllingebryst', category: 'meat' }, { name: 'olivenolie', category: 'oil' }, { name: 'grøn pesto', category: 'other' }],
   shop: [], unit_grams: [], nutrition: [], variants: [],
+  unit_words: [{ word: 'g', unit: 'g', kind: 'measure' }, { word: 'glas', unit: 'glas', kind: 'container', needs_weight: 'after_modifier' as const }],
+  modifier_words: [],
 }
 
 const kcalInputs = (ids: string[]) => ({

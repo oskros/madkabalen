@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import goldenText from './kcalLines.golden.json?raw'
-import { Facts, parse, persons, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
+import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1, Vocab, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
+import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '4123746ffa5f8b556c466138ea19c752a517b926478ca7b7c5200db889ec5773'
+const GOLDEN_SHA256 = '1e108666996fa2eb096638ff2e9ca50a4b218fcbbbf7efc6cdf7bfd073d3918a'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
+/** The stored unit and modifier words, which golden.json carries whole. */
+const WORDS = { unit_words: golden.facts.unit_words, modifier_words: golden.facts.modifier_words }
+const VOCAB = new Vocab(WORDS.unit_words, WORDS.modifier_words)
+const parse = (raw: string, leads?: LeadWords) => parseLine(raw, leads, VOCAB)
 
 async function sha256(text: string) {
   const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
@@ -52,6 +57,7 @@ describe('kcal line parsing', () => {
 
   it('counts the form a count word of the ingredient names, in the first words before a comma or number', () => {
     const f = new Facts({
+      ...WORDS,
       ingredients: [{ name: 'savojkål', category: 'vegetable' }, { name: 'bladselleri', category: 'vegetable' }], shop: [], variants: [], nutrition: [],
       unit_grams: [{ ingredient: 'savojkål', unit: 'stk', grams: 800 }, { ingredient: 'savojkål', unit: 'blad', grams: 60 }, { ingredient: 'bladselleri', unit: 'stilk', grams: 30 }],
       count_words: [{ ingredient: 'savojkål', word: 'blade', unit: 'blad' }, { ingredient: 'savojkål', word: 'savojkålsblade', unit: 'blad' },
@@ -80,7 +86,7 @@ describe('kcal line parsing', () => {
   })
 
   it('skips optional bread served on the side even with an amount', () => {
-    const f = new Facts({ ingredients: [{ name: 'brød', category: 'grain' }], shop: [], unit_grams: [], variants: [],
+    const f = new Facts({ ...WORDS, ingredients: [{ name: 'brød', category: 'grain' }], shop: [], unit_grams: [], variants: [],
       nutrition: [{ ingredient: 'brød' }], lead_words: [{ word: 'evt.', optional: true }, { word: 'ca.', optional: false }] })
     const lines = ['Evt. 1 godt brød', 'ca. 1 godt brød', 'godt brød'].map((raw, i) => ({ i, raw, ing: 'brød' }))
     expect(resolveLines(f, { servings: '4', lines }).map((r) => r.rule)).toEqual(['served_with', 'no_piece_weight:stk', 'served_with'])
@@ -99,12 +105,35 @@ describe('kcal line parsing', () => {
     expect(parse('3 –4 store spsk. lun rødkål')).toMatchObject({ quantity: 3.5, unit: 'spsk', rest: 'lun rødkål', range: true })
   })
 
-  it('takes a slice, sheet, spoon or dl after "stk." or a size word as the unit', () => {
+  it('takes a unit word after "stk." or modifier words as the unit', () => {
     expect(parse('12 stk. skiver rå oksefilet')).toMatchObject({ quantity: 12, unit: 'skive' })
     expect(parse('15 tynde store skiver chorizo')).toMatchObject({ quantity: 15, unit: 'skive', rest: 'chorizo' })
     expect(parse('4 stk. plader butterdej').unit).toBe('ark')
-    expect(parse('2 store håndfulde ost').unit).toBeNull()
-    expect(parse('1 lille ds. kokosmælk (165 ml)').unit).toBeNull()
+    expect(parse('2 store håndfulde ost').unit).toBe('håndfuld')
+    expect(parse('1 lille bakke små gode tomater')).toMatchObject({ quantity: 1, unit: 'bakke', rest: 'små gode tomater' })
+    expect(parse('2 stk. Pakker bacon i skiver').unit).toBe('pakke')
+    expect(parse('2 bundter gulerødder med top')).toMatchObject({ unit: 'bundt', plain: [null, 'bundter gulerødder med top'] })
+  })
+
+  it('keeps the unit of a range with a fraction in its upper bound', () => {
+    expect(parse('1-1¼ kg oksetykkam')).toMatchObject({ quantity: 1.125, unit: 'kg' })
+    expect(parse('1- 1½ kg kartofler')).toMatchObject({ quantity: 1.25, unit: 'kg' })
+  })
+
+  it('counts the noun after the modifier words, as a form or by a sourced size', () => {
+    const f = new Facts({
+      ...WORDS,
+      ingredients: [{ name: 'kyllingebryst', category: 'meat' }, { name: 'løg', category: 'vegetable' }, { name: 'agurk', category: 'vegetable' }],
+      shop: [], nutrition: [], variants: [],
+      unit_grams: [['kyllingebryst', 'stk', 170], ['kyllingebryst', 'inderfilet', 40], ['løg', 'stk', 110], ['løg', 'lille', 60], ['løg', 'stor', 230], ['agurk', 'stk', 300]]
+        .map(([ingredient, unit, grams]) => ({ ingredient: String(ingredient), unit: String(unit), grams })),
+      count_words: [['kyllingebryst', 'kyllingeinderfileter', 'inderfilet'], ['løg', 'løg', 'stk']].map(([ingredient, word, unit]) => ({ ingredient, word, unit })),
+    })
+    const grams = (raw: string, ing: string) => resolveLines(f, { servings: '4', lines: [{ i: 0, raw, ing }] })[0].grams
+    expect(grams('12 stk. kyllingeinderfileter', 'kyllingebryst')).toBe(480)
+    expect(grams('2 store røde løg', 'løg')).toBe(460)
+    expect(grams('2 løg, store', 'løg')).toBe(220)
+    expect(grams('6 cm agurk', 'agurk')).toBe(1800)
   })
 
   it('rounds half to even like Python', () => {
@@ -114,6 +143,7 @@ describe('kcal line parsing', () => {
 
 describe('kcal line rules', () => {
   const f = new Facts({
+    ...WORDS,
     ingredients: [{ name: 'olivenolie', category: 'oil' }, { name: 'palmin', category: 'oil' }, { name: 'oksekød', category: 'meat' }, { name: 'smør', category: 'dairy' }],
     shop: [], unit_grams: [{ ingredient: 'oksekød', unit: 'stk', grams: 200 }], nutrition: [], variants: [],
     frying_words: ['fritur', 'friter', 'fritér', 'dybsteg'].map((stem) => ({ stem })),
@@ -121,7 +151,7 @@ describe('kcal line rules', () => {
   const lines = (...rows: [string, string][]) => ({ servings: '4', lines: rows.map(([raw, ing], i) => ({ i, raw, ing })) })
 
   it('weighs a leaf per leaf and never as a whole head', () => {
-    const rows = (ug: FactRows['unit_grams']) => resolveLines(new Facts({ ingredients: [{ name: 'hvidkål', category: 'vegetable' }], shop: [], unit_grams: ug, nutrition: [], variants: [] }),
+    const rows = (ug: FactRows['unit_grams']) => resolveLines(new Facts({ ...WORDS, ingredients: [{ name: 'hvidkål', category: 'vegetable' }], shop: [], unit_grams: ug, nutrition: [], variants: [] }),
       lines(['6 blad hvidkål', 'hvidkål']))[0]
     const head = { ingredient: 'hvidkål', unit: 'stk', grams: 1200 }
     expect(rows([head])).toMatchObject({ status: 'unresolved', rule: 'no_piece_weight:blad' })
@@ -144,13 +174,13 @@ describe('kcal line rules', () => {
     expect(resolveLines(f, { ...r, steps: ['Fritér rejerne.'] })[0].rule).toBe('deep_fry')
   })
 
-  it("takes a line's own unit weights before the ingredient's, size words included", () => {
+  it("takes a line's own unit weights before the ingredient's; a size word without a stored size keeps the medium weight", () => {
     const r = lines(['smør til formen', 'smør'], ['olivenolie på spray', 'olivenolie'], ['4 stk lille oksekød', 'oksekød'], ['4 stk oksekød', 'oksekød'], ['olivenolie', 'olivenolie'], ['4 stk lille oksekød', 'oksekød'])
     Object.assign(r.lines[0], { au: { none: 15 } })
     Object.assign(r.lines[1], { au: { none: '2.5' } })
     Object.assign(r.lines[2], { au: { stk: 62.5 } })
     expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([
-      ['line_default', 15], ['line_default', 2.5], ['piece', 250], ['piece', 800], ['fat_per_serving', 55.2], ['piece', 504]])
+      ['line_default', 15], ['line_default', 2.5], ['piece', 250], ['piece', 800], ['fat_per_serving', 55.2], ['piece', 800]])
   })
 
   it('counts the eaten share of a line the review gave a role, instead of the frying rule', () => {
