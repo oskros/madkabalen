@@ -16,6 +16,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ingredienser med et mindre kendt navn vises med det kendte navn, fx peanuts for jordnødder og worcestershiresauce (engelsk sauce).
 - Trompethat hedder nu trompetsvampe, og butterbønner hedder butterbeans.
 - Søgning under [Opskrifter] finder også retter på det kendte navn, fx worcestershire.
+- Retter med tomat foreslås oftere i juli, august og september.
 
 ### Rettet
 - Grøn citron står som grøn citron på indkøbslisten, ikke som lime.
