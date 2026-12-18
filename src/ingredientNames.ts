@@ -5,7 +5,7 @@ let shown: ReadonlyMap<string, string> = new Map()
 let loading: Promise<void> | null = null
 const listeners = new Set<() => void>()
 
-/** Fetches the ingredients whose name keeps capitals beyond the first letter, once per session. */
+/** Fetches the ingredients shown under another name or casing than their key, once per session. */
 export function loadIngredientNames(): Promise<void> {
   loading ??= import('./api').then((api) => api.ingredientDisplayNames()).then(
     (rows) => {
@@ -27,7 +27,7 @@ function subscribe(listener: () => void): () => void {
 
 const current = () => shown
 
-/** An ingredient as written inside a sentence: "karl johan" is "Karl Johan". */
+/** An ingredient as written inside a sentence: "karl johan" is "Karl Johan", "butterbønner" is "Butter beans". */
 export const ingredientName = (name: string): string => shown.get(name) ?? name
 
 /** An ingredient as a label: "kantarel" is "Kantarel". */

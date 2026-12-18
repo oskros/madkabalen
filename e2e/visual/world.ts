@@ -83,6 +83,7 @@ const DETAIL = {
     { item: '600 g laksefilet', group: 'Laks' }, { item: '1 økologisk citron', group: 'Laks' }, { item: '1 bundt dild', group: 'Laks' },
     { item: '2 spsk olivenolie', group: 'Laks' }, { item: 'salt og peber', group: 'Laks' },
     { item: '2 dl creme fraiche', group: 'Dressing' }, { item: '1 fed hvidløg', group: 'Dressing' },
+    { item: '2 spsk engelsk sauce, gerne Lea & Perrins', group: 'Dressing', name_note: { at: 7, len: 13, shown: 'Worcestershiresauce', mode: 'brackets' } },
   ],
   instructions: [
     'Tænd ovnen på 200 grader.',

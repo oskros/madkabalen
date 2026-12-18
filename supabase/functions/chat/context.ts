@@ -1,7 +1,7 @@
 import { ALLERGY_ORDER, allergyText, isAllergy, type Allergy } from './allergies.ts'
 import { FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, orderedGroups, PRESET_GROUPS, presetOf, PRESET_WORDS, type Preset } from '../_shared/diet.ts'
 import { listKeyOf, type Facts } from '../_shared/listKey.ts'
-import { methodSteps, stepHeadings, type StepKind } from '../_shared/text.ts'
+import { methodSteps, stepHeadings, withKnownName, type NameNote, type StepKind } from '../_shared/text.ts'
 
 export type Tab = 'madplan' | 'lister' | 'opskrifter' | 'indstillinger'
 export const TABS: Tab[] = ['madplan', 'lister', 'opskrifter', 'indstillinger']
@@ -321,7 +321,7 @@ export type RecipeCorrection = { target: 'line' | 'step' | 'servings'; idx: numb
 
 export type RecipeDetailRow = {
   id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null
-  ingredients: { item: string; group?: string }[] | null; instructions: string[] | null; step_groups?: (string | null)[] | null; step_kinds?: StepKind[] | null
+  ingredients: { item: string; group?: string; name_note?: NameNote | null }[] | null; instructions: string[] | null; step_groups?: (string | null)[] | null; step_kinds?: StepKind[] | null
   source_url?: string | null; corrections?: RecipeCorrection[] | null
 }
 
@@ -330,7 +330,7 @@ export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
   let group = ''
   const ings = (r.ingredients ?? []).map((i) => {
     const head = i.group && i.group !== group ? `${oneLine((group = i.group), 100)}:\n` : ''
-    return `${head}- ${oneLine(String(i.item), 300)}`
+    return `${head}- ${oneLine(withKnownName(String(i.item), i.name_note), 300)}`
   })
   const method = methodSteps((r.instructions ?? []).map(String), r.step_groups, r.step_kinds)
   const heads = stepHeadings(method.map((s) => s.group), method.length)

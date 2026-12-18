@@ -21,7 +21,7 @@ import type { Recipe } from './types'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { ingredientName, useIngredientNames } from './ingredientNames'
 import { useOwnPhotoUrl } from './OwnPhoto'
-import { capitalise } from './text'
+import { capitalise, withKnownName } from './text'
 import { useKcal } from './kcal'
 import { KcalNote } from './KcalNote'
 import { isSchemaMismatch, timeLimit } from './errors'
@@ -190,7 +190,7 @@ export function RecipeSheet(props: {
   const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(i.item), group: i.group, idx })), props.household.servings, leads).filter((l) => !isMetaLine(l.raw)) : []
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx })), props.household.servings, leads).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
   const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
