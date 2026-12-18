@@ -181,6 +181,7 @@ export function servings(s: string | null | undefined): number {
 }
 
 const PIECE_YIELDS = new Set(['stk', 'whole', 'glas'])
+const LEFTOVER = 'kept_leftover'
 
 export type RecipeLines = {
   servings?: string | null; yield_unit?: string | null; servings_fixed?: boolean | null; meal_type?: string | null
@@ -334,10 +335,12 @@ export function round1(x: number): number {
   return Number(x.toFixed(1))
 }
 
-/** role and share: rule 14, the eaten share of a line the review gave a role (recipe_line_role). */
+/** role and share: rule 14, the eaten share of a line the review gave a role (recipe_line_role). A kept leftover has a
+ * portion instead: its line keeps its whole grams, and recompute_recipe_kcal eats the batch at
+ * min(1, servings x portion / the batch's grams). */
 export type Line = {
   i: number; raw: string | null; ing: string | null; noise?: string | null; nq?: Num | null; nu?: string | null
-  role?: string | null; share?: Num | null; au?: Record<string, Num> | null
+  role?: string | null; share?: Num | null; portion?: Num | null; au?: Record<string, Num> | null
 }
 export type LineStatus = 'noise' | 'skip' | 'grams' | 'unresolved'
 export type LineRow = {
@@ -393,6 +396,10 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
     Object.assign(row, { fat_pct: fatPct(f, name, raw), whole: WITH_WASTE.test(raw), low_energy: f.lowEnergy(name) })
     if (g === null) {
       row.rule = rule
+      continue
+    }
+    if (l.role === LEFTOVER && l.portion != null) {
+      Object.assign(row, { status: 'grams', grams: round1(g), rule: `role:${LEFTOVER}` })
       continue
     }
     if (l.role != null && Number(l.share) === 0) {
