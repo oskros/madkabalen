@@ -22,7 +22,7 @@ export function asRecipe(r: OwnRecipe): Recipe {
     id: r.id, name: r.name || OWN_NAMELESS, source_url: null, active_minutes: r.active_minutes, passive_minutes: r.passive_minutes,
     tags: [], dish_type: [], needs_side: false, is_vegetarian: false, is_vegan: false, heroes: [], season_hits: [],
     rating: null, meal_type: r.meal_type ?? undefined, pre_prep_minutes: r.pre_prep_minutes,
-    main_protein: r.main_protein, proteins: r.ingredients.flatMap((l) => (l.ingredient ? [l.ingredient] : [])),
+    main_protein: r.main_protein, protein_groups: r.protein_groups, proteins: r.ingredients.flatMap((l) => (l.ingredient ? [l.ingredient] : [])),
   }
 }
 

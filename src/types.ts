@@ -20,6 +20,8 @@ export type Recipe = {
   is_pescetarian?: boolean
   main_protein?: Protein | 'none' | null
   proteins: string[]
+  /** The meat and fish groups the badge shows, main protein first. */
+  protein_groups?: Protein[]
   heroes: string[]
   season_hits: string[]
   rating: number | null

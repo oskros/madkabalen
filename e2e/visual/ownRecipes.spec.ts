@@ -398,9 +398,11 @@ test('the form fills the screen, keeps step widths and shows the ingredient resu
   await search.fill('l')
   const option = form.getByRole('button', { name: /^Tilføj røde linser$/i })
   await expect(option).toBeInViewport()
-  const foot = (await form.locator('.sheet-footer').boundingBox())!
-  const hit = (await option.boundingBox())!
-  expect(hit.y + hit.height).toBeLessThanOrEqual(foot.y + 1)
+  await expect.poll(async () => {
+    const foot = (await form.locator('.sheet-footer').boundingBox())!
+    const hit = (await option.boundingBox())!
+    return hit.y + hit.height - foot.y
+  }).toBeLessThanOrEqual(1)
   await shot(page, '14-search-keyboard', dark)
 })
 
