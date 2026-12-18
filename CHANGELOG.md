@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - [Sæsonvarer] viser hele måneden i én liste.
 - [Nyheder] viser knapper og indstillinger med fed, fx [Indstillinger › Appen › Vis kalorier].
+- Drikke målt i liter viser kalorier pr. 100 g.
 - Alternativer til en ingrediens står under den i opskriften og folder ud til én linje pr. alternativ med noten.
 - Opskrifter, der giver et glas, og dips og saucer uden antal personer, fx krydderolie, viser kalorier pr. 100 g.
 - Antal personer, vi har skønnet ud fra stk. eller vægt, står uden rettelsesikon.
