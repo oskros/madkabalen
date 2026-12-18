@@ -133,6 +133,15 @@ describe('recipeText', () => {
     expect(single.split('Fremgangsmåde:\n')[1]).toBe('1. A.\n2. B.')
   })
 
+  it('names a product by its known name first, as the recipe sheet does', () => {
+    const text = recipeText({
+      id: 'p', name: 'Pariserbøf', servings: '4', prep_minutes: null, cook_minutes: null, passive_minutes: null,
+      ingredients: [{ item: '1 spsk engelsk sauce', name_note: { at: 7, len: 13, shown: 'Worcestershiresauce' } }, { item: '400 g hakket oksekød', name_note: null }],
+      instructions: [],
+    })
+    expect(text).toContain('- 1 spsk Worcestershiresauce (engelsk sauce)\n- 400 g hakket oksekød')
+  })
+
   it('marks tips as tips and numbers only the steps', () => {
     const base = { id: 'k', name: 'Kylling på spyd', servings: null, prep_minutes: null, cook_minutes: null, passive_minutes: null, ingredients: [] }
     const text = recipeText({ ...base, instructions: ['Tip: Læg få spyd i ad gangen.', 'Skær kyllingen.', 'TIP:', 'Brug bacon.', 'Steg.'], step_kinds: ['tip', null, 'tip_label', 'tip', null] })

@@ -2,6 +2,22 @@ export function capitalise(s: string): string {
   return s ? s[0].toLocaleUpperCase('da-DK') + s.slice(1) : s
 }
 
+/**
+ * Where a recipe line writes a less-known word for its product (`at`, `len` in the line) and the known name to show.
+ * `replace`: the known name stands alone; otherwise the line's own word follows it in brackets.
+ */
+export type NameNote = { at: number; len: number; shown: string; mode?: 'brackets' | 'replace' }
+
+/** "2 spsk engelsk sauce" reads "2 spsk Worcestershiresauce (engelsk sauce)"; "1 dåse butterbeans" reads "1 dåse Butter beans". */
+export function withKnownName(item: string, note: NameNote | null | undefined): string {
+  if (!note || note.at < 0 || note.len <= 0 || note.at + note.len > item.length) return item
+  const written = item.slice(note.at, note.at + note.len)
+  const capital = written[0] !== written[0].toLocaleLowerCase('da-DK')
+  const shown = capital ? capitalise(note.shown) : note.shown
+  const known = note.mode === 'replace' ? shown : `${shown} (${written.toLocaleLowerCase('da-DK')})`
+  return `${item.slice(0, note.at)}${known}${item.slice(note.at + note.len)}`
+}
+
 /** List items are written lowercase like the suggestions; capitals inside a name ("Earl Grey", "PH") mark a proper name or an abbreviation and stay. */
 export function itemName(s: string): string {
   const rest = s.slice(1)

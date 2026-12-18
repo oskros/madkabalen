@@ -9,8 +9,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Alternativer til en ingrediens står under den i opskriften og folder ud til én linje pr. alternativ med noten.
 - Opskrifter, der giver et glas, og dips og saucer uden antal personer, fx krydderolie, viser kalorier pr. 100 g.
 - Antal personer, vi har skønnet ud fra stk. eller vægt, står uden rettelsesikon.
+- Ingredienser med et mindre kendt navn vises med det kendte navn, fx peanuts for jordnødder og Worcestershiresauce (engelsk sauce).
+- Trompethat hedder nu trompetsvampe, og butterbønner hedder butter beans.
+- Søgning under [Opskrifter] finder også retter på det kendte navn, fx worcestershire.
 
 ### Rettet
+- Grøn citron står som grøn citron på indkøbslisten, ikke som lime.
 - Fejl i opskrifter er rettet; tryk på ikonet for at se kildens tekst.
 - Mængder med komma står samlet, fx 1,5 dl, i opskrifter og på indkøbslisten.
 - Kalorieskønnet vejer lammekølle, fasanbryst og vægte som 2½ kg rigtigt.

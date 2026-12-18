@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capitalise, formatAmount, itemName, listText } from './text'
+import { capitalise, formatAmount, itemName, listText, withKnownName } from './text'
 
 describe('capitalise', () => {
   it('uppercases the first letter only', () => {
@@ -58,5 +58,37 @@ describe('formatAmount units', () => {
     expect(formatAmount(0.5, 'skive')).toBe('½ skive')
     expect(formatAmount(3, 'fed')).toBe('3 fed')
     expect(formatAmount(500, 'g')).toBe('500 g')
+  })
+})
+
+describe('withKnownName', () => {
+  const WORCESTERSHIRE = { shown: 'Worcestershiresauce' }
+
+  it('shows the known name first and the written word in brackets', () => {
+    expect(withKnownName('2 spsk engelsk sauce, gerne Lea & Perrins', { at: 7, len: 13, ...WORCESTERSHIRE }))
+      .toBe('2 spsk Worcestershiresauce (engelsk sauce), gerne Lea & Perrins')
+  })
+
+  it('keeps the shown casing and writes the bracketed word lowercase', () => {
+    expect(withKnownName('Engelsk Sovs', { at: 0, len: 12, ...WORCESTERSHIRE })).toBe('Worcestershiresauce (engelsk sovs)')
+    expect(withKnownName('1 Courgette', { at: 2, len: 9, shown: 'squash' })).toBe('1 Squash (courgette)')
+  })
+
+  it('gives a lowercase name its sentence position', () => {
+    expect(withKnownName('Courgetter i tern', { at: 0, len: 10, shown: 'squash' })).toBe('Squash (courgetter) i tern')
+    expect(withKnownName('2 courgetter i tern', { at: 2, len: 10, shown: 'squash' })).toBe('2 squash (courgetter) i tern')
+  })
+
+  it('puts the known name in place of the written word in replace mode', () => {
+    expect(withKnownName('400 g butterbeans, drænede', { at: 6, len: 11, shown: 'Butter beans', mode: 'replace' })).toBe('400 g Butter beans, drænede')
+    expect(withKnownName('Jordnødder, hakkede', { at: 0, len: 10, shown: 'peanuts', mode: 'replace' })).toBe('Peanuts, hakkede')
+    expect(withKnownName('2 dåser smørbønner', { at: 8, len: 10, shown: 'Butter beans', mode: 'brackets' })).toBe('2 dåser Butter beans (smørbønner)')
+  })
+
+  it('leaves the line as written without a note or with one that does not fit', () => {
+    expect(withKnownName('2 spsk engelsk sauce', null)).toBe('2 spsk engelsk sauce')
+    expect(withKnownName('2 spsk engelsk sauce', undefined)).toBe('2 spsk engelsk sauce')
+    expect(withKnownName('kort', { at: 2, len: 13, ...WORCESTERSHIRE })).toBe('kort')
+    expect(withKnownName('kort', { at: -1, len: 2, ...WORCESTERSHIRE })).toBe('kort')
   })
 })
