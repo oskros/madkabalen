@@ -301,7 +301,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": null,
+    "grams": 2.5,
     "i": 3,
     "ing": "frisk rosmarin",
     "low_energy": false,
@@ -328,7 +328,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": null,
+    "grams": 12.0,
     "i": 5,
     "ing": "krydderiblanding",
     "low_energy": false,
@@ -355,7 +355,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": null,
+    "grams": 8.0,
     "i": 6,
     "ing": "chiliflager",
     "low_energy": false,
