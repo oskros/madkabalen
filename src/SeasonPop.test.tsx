@@ -51,21 +51,14 @@ describe('SeasonView', () => {
     expect(html).toContain('aria-label="Luk"')
   })
 
-  it('tabs one kind at a time, the first shown, stored crops under Fra lager', () => {
+  it('lists every kind with its heading, stored crops last and muted, and no tabs', () => {
     const html = view(DECEMBER)
-    expect(html.match(/<button type="button" aria-pressed="(true|false)"><span class="seg-label">([^<]+)</g)).toEqual([
-      '<button type="button" aria-pressed="true"><span class="seg-label">Grønt<',
-      '<button type="button" aria-pressed="false"><span class="seg-label">Frugt<',
-      '<button type="button" aria-pressed="false"><span class="seg-label">Fisk<',
-    ])
-    expect(html).toContain('class="season-kind cat-vegetarian on"><h3>')
-    expect(html).toContain('Grønt</h3><ul class="season-items"><li><button type="button" class="season-item">Beder</button></li><li><button type="button" class="season-item">Grønkål</button></li></ul></section>')
-    expect(html).toContain('Frugt</h3><p class="season-sub">Fra lager</p><ul class="season-items stored"><li><button type="button" class="season-item">Æble</button></li></ul>')
+    expect(html).not.toContain('aria-pressed')
+    expect(html.match(/<h3><span class="season-dot"><\/span>([^<]+)<\/h3>/g)?.map((h) => h.replace(/<[^>]+>/g, ''))).toEqual(['Grønt', 'Frugt', 'Fisk og skaldyr'])
+    expect(html).toContain('class="season-kind cat-vegetarian"><h3>')
+    expect(html).toMatch(/Grønt<\/h3><ul class="season-items"><li><button type="button" class="season-item"><span>Beder<\/span><svg[^]*?<\/svg><\/button><\/li><li><button type="button" class="season-item"><span>Grønkål<\/span>/)
+    expect(html).toContain('Frugt</h3><p class="season-sub">Kun fra lager.</p><ul class="season-items"><li><button type="button" class="season-item stored" aria-label="Æble, fra lager"><span>Æble</span>')
     expect(html).toContain('class="season-kind cat-fish">')
-  })
-
-  it('leaves out the tabs when one kind is in season', () => {
-    expect(view({ month: 6, items: [{ name: 'torsk', fresh: true, category: 'fish' }] })).not.toContain('season-tabs')
   })
 
   it('waits and reports a failure', () => {
