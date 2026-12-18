@@ -122,9 +122,8 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
 }
 
 .sheet.recipe-sheet { height: 88dvh; }
-.sheet.sheet-tall { height: calc(var(--sheet-vvh, 100dvh) - 12dvh); }
-@media (min-width: 760px) {
-  .sheet.sheet-tall { height: min(86dvh, calc(var(--sheet-vvh, 100dvh) - 16px)); }
+@media (max-width: 759px) {
+  .sheet.sheet-tall { height: calc(var(--sheet-vvh, 100dvh) - 12dvh); }
 }
 .sheet.sheet-tall .sheet-scroll { flex: 1 1 auto; }
 .sheet.sheet-full { height: calc(var(--sheet-vvh, 100dvh) - env(safe-area-inset-top)); max-height: none; }

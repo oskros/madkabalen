@@ -8,7 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter foreslår flere alternativer, fx anden hvid fisk eller friske krydderurter.
 
 ### Ændret
-- [Sæsonvarer] viser hele måneden i én liste med fast højde.
+- [Sæsonvarer] viser hele måneden i én liste.
 - [Nyheder] viser knapper og indstillinger med fed, fx [Indstillinger › Appen › Vis kalorier].
 - Alternativer til en ingrediens står under den i opskriften og folder ud til én linje pr. alternativ med noten.
 - Opskrifter, der giver et glas, og dips og saucer uden antal personer, fx krydderolie, viser kalorier pr. 100 g.

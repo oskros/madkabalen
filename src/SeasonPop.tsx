@@ -65,7 +65,7 @@ function SeasonKinds({ items, onPick }: { items: api.SeasonItem[]; onPick: (name
   const item = (stored: boolean) => (n: string) => (
     <li key={n}>
       <button type="button" className={stored ? 'season-item stored' : 'season-item'} aria-label={stored ? `${ingredientLabel(n)}, fra lager` : undefined} onClick={() => onPick(n)}>
-        <span>{ingredientLabel(n)}</span><Right />
+        <span>{ingredientLabel(n)}{stored && <span className="season-lager" aria-hidden="true"> · lager</span>}</span><Right />
       </button>
     </li>
   )

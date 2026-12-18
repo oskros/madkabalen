@@ -106,6 +106,7 @@ test('the season list shows the whole month in one list, stored crops last, and 
   const fruit = s.locator('.season-kind', { has: page.getByRole('heading', { name: 'Frugt', exact: true }) })
   await expect(fruit.locator('.season-sub')).toHaveText('Kun fra lager.')
   await expect(fruit.getByRole('button', { name: 'Æble, fra lager', exact: true })).toBeVisible()
+  await expect(fruit.getByRole('button', { name: 'Æble, fra lager', exact: true })).toHaveText('Æble · lager')
   const greens = s.locator('.season-kind').first().locator('.season-item')
   await expect(greens.first()).toHaveText('Endivie')
   await expect(greens.last()).toHaveAccessibleName('Rødkål, fra lager')
@@ -142,8 +143,14 @@ test('the list steps to other months, back to this one, and an item there still 
   const height = (await sheet(page).boundingBox())!.height
   await sheet(page).getByRole('button', { name: 'Vis januar' }).click()
   await expect(sheet(page).getByRole('heading', { name: 'Januar', exact: true })).toBeVisible()
+  await expect(sheet(page).locator('.season-item', { hasText: 'Rosenkål' })).toBeVisible()
   await expect(sheet(page).locator('.season-item', { hasText: 'Savojkål' })).toHaveCount(0)
-  expect((await sheet(page).boundingBox())!.height, 'the sheet keeps its height across months').toBe(height)
+  if (info.project.use.hasTouch) expect((await sheet(page).boundingBox())!.height, 'the sheet keeps its height across months on a phone').toBe(height)
+  else {
+    const scroller = sheet(page).locator('.sheet-scroll')
+    expect(await scroller.evaluate((el) => el.scrollHeight <= el.clientHeight + 1), 'on desktop the sheet fits its content').toBe(true)
+    expect(height, 'December is taller than January on desktop').toBeGreaterThan((await sheet(page).boundingBox())!.height)
+  }
   expect(asked).toEqual([1])
   await shot(page, info, info.project.use.hasTouch ? '5-sheet-januar' : '3-sheet-januar')
   const back = sheet(page).getByRole('button', { name: 'Til december' })

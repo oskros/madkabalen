@@ -57,7 +57,7 @@ describe('SeasonView', () => {
     expect(html.match(/<h3><span class="season-dot"><\/span>([^<]+)<\/h3>/g)?.map((h) => h.replace(/<[^>]+>/g, ''))).toEqual(['Grønt', 'Frugt', 'Fisk og skaldyr'])
     expect(html).toContain('class="season-kind cat-vegetarian"><h3>')
     expect(html).toMatch(/Grønt<\/h3><ul class="season-items"><li><button type="button" class="season-item"><span>Beder<\/span><svg[^]*?<\/svg><\/button><\/li><li><button type="button" class="season-item"><span>Grønkål<\/span>/)
-    expect(html).toContain('Frugt</h3><p class="season-sub">Kun fra lager.</p><ul class="season-items"><li><button type="button" class="season-item stored" aria-label="Æble, fra lager"><span>Æble</span>')
+    expect(html).toContain('Frugt</h3><p class="season-sub">Kun fra lager.</p><ul class="season-items"><li><button type="button" class="season-item stored" aria-label="Æble, fra lager"><span>Æble<span class="season-lager" aria-hidden="true"> · lager</span></span>')
     expect(html).toContain('class="season-kind cat-fish">')
   })
 
