@@ -17,8 +17,8 @@ const DATA = {
   ],
   users: [
     USER,
-    { ...USER, email: 'bo@example.test', onboarded: false, ratings: 2, chat_messages: 34, last_active_at: '2026-12-12T10:00:00Z' },
-    { ...USER, email: 'solo@example.test', family_id: null, family: null, plans: 0, dinners: 0, ratings: 0 },
+    { ...USER, email: 'bo@example.test', onboarded: false, ratings: 2, comments: 2, chat_messages: 34, last_active_at: '2026-12-12T10:00:00Z' },
+    { ...USER, email: 'solo@example.test', family_id: null, family: null, plans: 0, dinners: 0, ratings: 0, last_active_at: '2026-12-05T10:00:00Z' },
   ],
   families: [FAMILY, { ...FAMILY, id: 'f2', name: 'Larsen', members: 1, onboarded: 1, plans: 2, dinners: 5 }],
 }
@@ -41,33 +41,51 @@ describe('AdminPage', () => {
     expect(h).toContain('aria-label="Fjern bo@example.test"')
   })
 
-  it('shows users by their local part, with short labels naming their column in full', () => {
+  it('shows users by their local part, with short labels for phones and full names for wide screens', () => {
     const h = sheet(html(), 'admin-users')
-    expect(h).toContain('<th scope="col" title="Sous-beskeder" aria-label="Sous-beskeder" class="num">Sous</th>')
-    expect(h).toContain('<th scope="col" title="Push-enheder" aria-label="Push-enheder" class="num admin-wide">Push</th>')
+    expect(h).toContain('<th scope="col" title="Sous-beskeder" aria-label="Sous-beskeder" class="num"><span class="admin-short">Sous</span><span class="admin-long">Sous-beskeder</span></th>')
+    expect(h).toContain('<th scope="col" title="Push-enheder" aria-label="Push-enheder" class="num admin-wide"><span class="admin-short">Push</span><span class="admin-long">Push-enheder</span></th>')
+    expect(h).toContain('<th scope="col" title="Familie" class="admin-wide">Familie</th>')
     expect(rowOf(h, 'anna')).toContain('<th scope="row" class="admin-name" title="anna@example.test">anna</th>')
     expect(rowOf(h, 'anna')).toContain('<td class="num">1.200</td>')
     expect(h).not.toContain('Sous-kald')
   })
 
+  it('drops the onboarded, sign-in and review columns from users', () => {
+    const head = sheet(html(), 'admin-users').split('</thead>')[0]
+    for (const gone of ['Sat op', 'Logget ind', 'Anmeldelser']) expect(head).not.toContain(gone)
+  })
+
+  it('shows the later of sign-in and last activity as Aktiv', () => {
+    const h = sheet(html(), 'admin-users')
+    expect(rowOf(h, 'anna')).toContain('<td class="num">1/12</td><td class="num">10/12</td><td class="num" title="1 anmeldelse">3</td>')
+    expect(rowOf(h, 'bo')).toContain('<td class="num">1/12</td><td class="num">12/12</td>')
+    expect(rowOf(h, 'solo')).toContain('<td class="num">1/12</td><td class="num">10/12</td>')
+  })
+
+  it('counts ratings in the cell and reviews only in its title', () => {
+    const h = sheet(html(), 'admin-users')
+    expect(rowOf(h, 'bo')).toContain('<td class="num" title="2 anmeldelser">2</td>')
+    expect(rowOf(h, 'solo')).toContain('<td class="num admin-quiet" title="1 anmeldelse">0</td>')
+  })
+
   it('marks never and zero as quiet', () => {
     const solo = rowOf(sheet(html(), 'admin-users'), 'solo')
-    expect(solo).toContain('<td class="num">1/12</td><td class="num">10/12</td><td class="num admin-quiet">–</td>')
-    expect(solo).toContain('<td class="num admin-quiet">0</td>')
+    expect(solo).toContain('<td class="admin-wide admin-quiet">–</td>')
+    expect(solo).toContain('<td class="num admin-quiet" title="1 anmeldelse">0</td>')
   })
 
-  it('totals the users: sums, onboarded out of all, newest dates', () => {
+  it('totals the users: sums, newest dates, all reviews in the ratings title', () => {
     const total = rowOf(sheet(html(), 'admin-users'), 'I alt')
-    expect(total).toContain('<td class="num">1/12</td><td class="num">10/12</td><td class="num">12/12</td><td class="num">2/3</td><td class="num">5</td>')
-    expect(total).toContain('<td class="num">2.434</td>')
+    expect(total).toContain('<td class="num">1/12</td><td class="num">12/12</td><td class="num" title="4 anmeldelser">5</td><td class="num">3</td><td class="num">2.434</td>')
   })
 
-  it('puts the families in their own sheet with members and a totals row', () => {
+  it('puts the families in their own sheet with members, plans and dinners and a totals row', () => {
     const h = sheet(html(), 'admin-families')
-    expect(h).toContain('<th scope="col" title="Medlemmer" aria-label="Medlemmer" class="num">Medl</th>')
-    expect(rowOf(h, 'Larsen')).toContain('<td class="num">1/12</td><td class="num">1</td><td class="num">1</td><td class="num">2</td>')
-    expect(rowOf(h, 'I alt')).toContain('<td class="num">3</td><td class="num">2</td><td class="num">6</td>')
-    expect(rowOf(h, 'I alt')).toContain('<td class="num">26</td><td class="num">4</td></tr>')
+    expect(h).toContain('<th scope="col" title="Medlemmer" aria-label="Medlemmer" class="num"><span class="admin-short">Medl</span><span class="admin-long">Medlemmer</span></th>')
+    for (const gone of ['Sat op', 'Gemte madplaner', 'Slettede madplaner', 'Skjulte retter']) expect(h).not.toContain(gone)
+    expect(rowOf(h, 'Larsen')).toContain('<td class="num">1/12</td><td class="num">1</td><td class="num">2</td><td class="num">5</td></tr>')
+    expect(rowOf(h, 'I alt')).toContain('<td class="num">1/12</td><td class="num">3</td><td class="num">6</td><td class="num">26</td></tr>')
   })
 
   it('lists each family with its month of Sous cost and a labelled switch', () => {

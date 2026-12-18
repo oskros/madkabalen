@@ -25,7 +25,9 @@ export const localPart = (email: string) => email.slice(0, email.indexOf('@'))
 
 type Value = string | number
 
-export type Column<T> = { label: string; title: string; value: (row: T) => Value; total: (rows: T[]) => Value; wide?: boolean; text?: boolean }
+type Note<T> = { value: (row: T) => string; total: (rows: T[]) => string }
+
+export type Column<T> = { label: string; title: string; value: (row: T) => Value; total: (rows: T[]) => Value; note?: Note<T>; wide?: boolean; text?: boolean }
 
 type NumKey<T> = { [K in keyof T]: T[K] extends number ? K : never }[keyof T]
 
@@ -36,16 +38,17 @@ const latest = (dates: (string | null)[]) => dates.reduce<string | null>((a, b) 
 const date = <T>(label: string, title: string, pick: (row: T) => string | null, wide?: boolean): Column<T> =>
   ({ label, title, value: (r) => compactDate(pick(r)), total: (rows) => compactDate(latest(rows.map(pick))), wide })
 
-const onboarded: Column<UserStats> = { label: 'Op', title: 'Sat op', value: (r) => (r.onboarded ? '✓' : NEVER), total: (rows) => `${rows.filter((r) => r.onboarded).length}/${rows.length}` }
+const reviews = (n: number) => `${n.toLocaleString('da-DK')} ${n === 1 ? 'anmeldelse' : 'anmeldelser'}`
+const ratings: Column<UserStats> = {
+  ...count('Bed', 'Bedømmelser', 'ratings'),
+  note: { value: (r) => reviews(r.comments), total: (rows) => reviews(sum(rows, 'comments')) },
+}
 
 export const USER_COLUMNS: Column<UserStats>[] = [
   { label: 'Familie', title: 'Familie', value: (r) => r.family ?? NEVER, total: (rows) => new Set(rows.map((r) => r.family_id).filter(Boolean)).size, wide: true, text: true },
   date('Start', 'Tilmeldt', (r) => r.joined_at),
-  date('Ind', 'Logget ind', (r) => r.last_sign_in_at),
-  date('Aktiv', 'Sidst aktiv', (r) => r.last_active_at),
-  onboarded,
-  count('Bed', 'Bedømmelser', 'ratings'),
-  count('Anm', 'Anmeldelser', 'comments'),
+  date('Aktiv', 'Sidst aktiv', (r) => latest([r.last_sign_in_at, r.last_active_at])),
+  ratings,
   count('Lis', 'Lister', 'lists'),
   count('Sous', 'Sous-beskeder', 'chat_messages'),
   count('Varer', 'Varer tilføjet', 'items_added'),
@@ -56,10 +59,6 @@ export const USER_COLUMNS: Column<UserStats>[] = [
 export const FAMILY_COLUMNS: Column<FamilyStats>[] = [
   date('Start', 'Oprettet', (r) => r.created_at),
   count('Medl', 'Medlemmer', 'members'),
-  count('Op', 'Sat op', 'onboarded'),
   count('Plan', 'Madplaner', 'plans'),
-  count('Gemt', 'Gemte madplaner', 'saved_plans'),
-  count('Slet', 'Slettede madplaner', 'trashed_plans'),
   count('Midd', 'Middage', 'dinners'),
-  count('Skjul', 'Skjulte retter', 'hidden_recipes'),
 ]
