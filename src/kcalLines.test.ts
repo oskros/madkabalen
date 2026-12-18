@@ -3,7 +3,7 @@ import goldenText from './kcalLines.golden.json?raw'
 import { Facts, parse, persons, printedGrams, resolveLines, round1, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '703f21219d7bd873a0a0f1174169bf47f274734fa0a01a20e5b10bc5c18819ff'
+const GOLDEN_SHA256 = '4123746ffa5f8b556c466138ea19c752a517b926478ca7b7c5200db889ec5773'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -43,11 +43,27 @@ describe('kcal line parsing', () => {
     expect(parse('2 små løg').quantity).toBe(2)
   })
 
-  it('reads a clove after preparation words and in compounds', () => {
-    for (const raw of ['5 revet fed hvidløg', '6 store fed hvidløg', '4 stk. fed hvidløg', '6 fedhvidløg', '5 hvidløgsfed']) {
+  it('reads a clove after preparation words', () => {
+    for (const raw of ['5 revet fed hvidløg', '6 store fed hvidløg', '4 stk. fed hvidløg']) {
       expect(parse(raw).unit, raw).toBe('fed')
     }
     expect(parse('2 hakkede løg').unit).toBeNull()
+  })
+
+  it('counts the form a count word of the ingredient names, in the first words before a comma or number', () => {
+    const f = new Facts({
+      ingredients: [{ name: 'savojkål', category: 'vegetable' }, { name: 'bladselleri', category: 'vegetable' }], shop: [], variants: [], nutrition: [],
+      unit_grams: [{ ingredient: 'savojkål', unit: 'stk', grams: 800 }, { ingredient: 'savojkål', unit: 'blad', grams: 60 }, { ingredient: 'bladselleri', unit: 'stilk', grams: 30 }],
+      count_words: [{ ingredient: 'savojkål', word: 'blade', unit: 'blad' }, { ingredient: 'savojkål', word: 'savojkålsblade', unit: 'blad' },
+        { ingredient: 'bladselleri', word: 'bladselleri', unit: 'stilk' }],
+    })
+    const grams = (raw: string, ing: string) => resolveLines(f, { servings: '4', lines: [{ i: 0, raw, ing }] })[0].grams
+    expect(grams('6-8 savojkålsblade', 'savojkål')).toBe(420)
+    expect(grams('6 savoykåls blade', 'savojkål')).toBe(360)
+    expect(grams('4 stk bladselleri', 'bladselleri')).toBe(120)
+    expect(grams('1 stk. savojkål , 12 blade', 'savojkål')).toBe(800)
+    expect(grams('1 savojkål delt i blade', 'savojkål')).toBe(800)
+    expect(grams('175 bladselleri', 'bladselleri')).toBe(175)
   })
 
   it('reads the amount past a leading bullet, dash or lead word', () => {
@@ -59,7 +75,7 @@ describe('kcal line parsing', () => {
     expect(parse('evt. 1-2 dl fløde', leads)).toMatchObject({ quantity: 1.5, unit: 'dl', range: true })
     expect(parse('evt. 3 fed hvidløg').quantity).toBeNull()
     expect(parse('evt. salt', leads).rest).toBe('evt. salt')
-    expect(parse('12 hele hvidløgsfed (kan udelades)', leads)).toMatchObject({ quantity: 12, unit: 'fed' })
+    expect(parse('12 hele hvidløgsfed (kan udelades)', leads)).toMatchObject({ quantity: 12 })
     expect(parse('3 stk. hele fed hvidløg', leads)).toMatchObject({ quantity: 3, unit: 'fed' })
   })
 

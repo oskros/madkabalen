@@ -1,5 +1,6 @@
 import { afterLead, NO_LEAD_WORDS, type LeadWords } from '../supabase/functions/_shared/leadWords'
 import { listKeyOf, type CitrusPart, type Facts, type ShopFacts } from '../supabase/functions/_shared/listKey'
+import { countWordUnit } from '../supabase/functions/_shared/kcalLines'
 
 export type Line = {
   recipe_id: string
@@ -284,18 +285,17 @@ function citrusFruits(y: ShopFacts, part: CitrusPart, a: Amount): number | null 
 
 const isPieces = (a: Amount) => a.qty !== null && (a.unit === null || a.unit === 'stk')
 
-/** The unit the first count word of a line names; a count word right after it names what is counted ("hele fed"). */
-function namedUnit(item: string, words: Record<string, string>): string | undefined {
-  const ws = item.toLowerCase().split(/[^\p{L}]+/u)
-  const at = ws.findIndex((w) => words[w])
-  return at < 0 ? undefined : words[ws[at + 1]] ?? words[ws[at]]
+/** The unit a count word of the ingredient names in what a line counts: "6 savojkålsblade" are leaves. */
+function namedUnit(p: Parsed, shop: Facts): string | null {
+  const words = shop?.count_words
+  if (p.qty === null || (p.unit !== null && p.unit !== 'stk') || !words) return null
+  return countWordUnit(p.item, (w) => (Object.hasOwn(words, w) ? words[w] : undefined))
 }
 
 /** The unit a count on a recipe line is in, where a word on the line or the size of the count says more than the unit written. */
 function countedUnit(p: Parsed, shop: Facts): string | null {
   if (p.qty === null || (p.unit !== null && p.unit !== 'stk') || !shop) return p.unit
-  const words = shop.count_words
-  const named = words && namedUnit(p.item, words)
+  const named = namedUnit(p, shop)
   if (named) return named
   if (p.unit === 'stk' && shop.stk_head_max != null && p.qty > shop.stk_head_max) return null
   return p.unit
@@ -344,7 +344,8 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
         itemText = l.parsed_item ?? ''
       } else if (l.parsed_item && !variant) {
         const q = l.parsed_quantity === null || Number(l.parsed_quantity) === 0 ? null : Number(l.parsed_quantity)
-        amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: l.parsed_unit ? UNIT_WORDS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null }
+        const unit = l.parsed_unit ? UNIT_WORDS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null
+        amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: namedUnit({ qty: q, unit, item: l.parsed_item }, l.shop) ?? unit }
         itemText = l.parsed_item
       } else {
         const p = parseLine(l.raw, leads)

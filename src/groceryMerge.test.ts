@@ -78,6 +78,14 @@ describe('piece counts', () => {
     expect(amounts([line('a', 0, '6 fedhvidløg', 'hvidløg')])).toBe('6 fed')
     expect(amounts([line('a', 0, '5 revet fed hvidløg', 'hvidløg'), line('b', 0, '1 stk hvidløg', 'hvidløg')])).toBe('15 fed')
   })
+  it('counts the form a count word names, in the first words before a comma or number', () => {
+    const shop = { ...factsFor('spidskål')!, count_words: { blad: 'blad', blade: 'blad', spidskålsblade: 'blad' } }
+    const leaf = (raw: string) => baseLine('a', 0, raw, { name: 'spidskål', category: 'vegetable', shop })
+    expect(amounts([leaf('6 spidskålsblade')])).toBe('6 blad')
+    expect(amounts([leaf('1 spidskål, 2 blade pr. person')])).toBe('1')
+    const stored = { ...leaf('4 blad spidskål'), parsed_item: 'blad spidskål', parsed_quantity: 4, parsed_unit: null, quantity_basis: 'total' }
+    expect(amounts([stored])).toBe('4 blad')
+  })
   it('reads the size of a stk count on the line before scaling it to the household', () => {
     const lines = [{ ...line('a', 0, '1 stk hvidløg', 'hvidløg'), recipe_servings: '2' }]
     expect(formatAmounts(list(lines)[0].amounts)).toBe('2 stk')

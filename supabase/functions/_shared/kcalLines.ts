@@ -54,7 +54,6 @@ const SIZE_WORDS = py('^(?:(?:store|stor|små|lille|tynde|tynd|tykke|tyk|pæne|p
   + 'revet|revne|hakket|hakkede|finthakket|finthakkede|grofthakket|grofthakkede|presset|pressede|'
   + 'knust|knuste|pillet|pillede)\\s+)+', 'i')
 const AFTER_WORDS = new Set([...SIZED_UNITS, 'fed'])
-const CLOVE_WORDS = new Set(['fedhvidløg', 'hvidløgsfed', 'hvidløgsfedd'])
 const UNIT_WORD = py('^([a-zæøå]+)\\s*\\.?(?:\\s*,\\s*|\\s+)(.*)$', 'i')
 const NUM_FRACTION = py('^(\\d+)\\s*([½¼¾⅓⅔])$')
 const NUM_MIXED = py('^(\\d+)\\s+(\\d+)/(\\d+)$')
@@ -76,7 +75,7 @@ function num(s: string): number | null {
 
 export type Parsed = { quantity: number | null; unit: string | null; rest: string; range: boolean; lead: string[] }
 
-/** Amount, unit and the rest of a line, read past a leading bullet, dash or lead word; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, a slice, sheet, spoon, dl or garlic clove after "stk." or a size or preparation word is the unit, and so is the clove in "fedhvidløg". */
+/** Amount, unit and the rest of a line, read past a leading bullet, dash or lead word; a range (also with an en dash) gives its midpoint, "1 1/2" reads as 1.5, and a slice, sheet, spoon, dl or garlic clove after "stk." or a size or preparation word is the unit. */
 export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD_WORDS): Parsed {
   const [lead, text] = splitLead(strip((raw ?? '').replace(BOM, ' ').replace(SPACES, ' ')), leads)
   const m = NUM.exec(text)
@@ -93,7 +92,6 @@ export function parse(raw: string | null | undefined, leads: LeadWords = NO_LEAD
     const w2 = unit || after !== rest ? UNIT_WORD.exec(after) : null
     const u2 = w2 ? UNIT_WORDS.get(w2[1].toLowerCase()) : undefined
     if (u2 && AFTER_WORDS.has(u2)) [unit, rest] = [u2, w2![2]]
-    else if (CLOVE_WORDS.has(after.split(' ', 1)[0].replace(/[.,]+$/, '').toLowerCase())) unit = 'fed'
   }
   return { quantity: q || null, unit, rest: strip(rest), range: hi !== null, lead }
 }
@@ -162,6 +160,8 @@ const DEEP_FRY_MIN_G = 450
 const DEEP_FRY_EATEN = 0.1
 const IMPLIED_G_MIN = 50
 const LOAF = py('brød|flute|baguette|ciabatta|focaccia|bolle')
+const COUNTED_WORDS = 2
+const COUNTED_END = /[,(\d]/
 
 type Num = number | string
 export type FactRows = {
@@ -173,6 +173,7 @@ export type FactRows = {
   variants: { ingredient: string }[]
   lead_words?: { word: string; optional?: boolean }[]
   frying_words?: { stem: string }[]
+  count_words?: { ingredient: string; word: string; unit: string }[]
 }
 
 export function servings(s: string | null | undefined): number {
@@ -195,6 +196,16 @@ export function words(text: string | null | undefined): string[] {
   return (text ?? '').toLowerCase().replace(NOT_LETTERS, ' ').split(' ').filter(Boolean)
 }
 
+/** The unit a count word names in what a line counts (the line after its amount and unit): the first count word among
+ * its first words before a comma, bracket or number, or a count word right after it, which names what is counted
+ * ("12 hele hvidløgsfed"). Shared with the shopping list. */
+export function countWordUnit(rest: string, named: (word: string) => string | undefined): string | null {
+  const ws = words(rest.split(COUNTED_END, 1)[0])
+  const at = ws.slice(0, COUNTED_WORDS).findIndex((w) => named(w) !== undefined)
+  if (at < 0) return null
+  return named(ws[at + 1]) ?? named(ws[at])!
+}
+
 /** The people a recipe feeds: its servings, unless they count pieces or jars (18 blinis are not 18 people); a glass of a drink is a serving. */
 export function persons(r: RecipeLines): number {
   const n = servings(r.servings)
@@ -213,6 +224,7 @@ export class Facts {
   readonly leads: LeadWords
   readonly optional: LeadWords
   readonly frying: string[]
+  private countWords = new Map<string, Map<string, string>>()
 
   constructor(rows: FactRows) {
     this.ing = new Map(rows.ingredients.map((i) => [i.name, i]))
@@ -227,6 +239,15 @@ export class Facts {
     this.leads = new Set((rows.lead_words ?? []).map((w) => w.word))
     this.optional = new Set((rows.lead_words ?? []).filter((w) => w.optional).map((w) => w.word))
     this.frying = (rows.frying_words ?? []).map((w) => w.stem)
+    for (const w of rows.count_words ?? []) {
+      if (!this.countWords.has(w.ingredient)) this.countWords.set(w.ingredient, new Map())
+      this.countWords.get(w.ingredient)!.set(w.word, w.unit)
+    }
+  }
+
+  countedUnit(name: string, rest: string): string | null {
+    const named = this.countWords.get(name)
+    return named ? countWordUnit(rest, (w) => named.get(w)) : null
   }
 
   fries(text: string | null | undefined): boolean {
@@ -376,12 +397,14 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       Object.assign(row, { status: 'skip', rule: 'negligible' })
       continue
     }
-    let { quantity: q, unit, lead } = parse(raw, f.leads)
+    let { quantity: q, unit, rest, lead } = parse(raw, f.leads)
+    const counted = unit === null || unit === 'stk' ? rest : `${unit} ${rest}`
     const optional = lead.some((w) => f.optional.has(w))
     if (l.nq != null) {
       q = Number(l.nq)
       unit = l.nu ?? null
     }
+    if (q !== null && (unit === 'stk' || (unit === null && q < IMPLIED_G_MIN))) unit = f.countedUnit(name, counted) ?? unit
     const served = SERVED_BREAD.has(name) || (SERVED_STARCH.has(name) && SERVING_WORDS.test(raw))
     if ((q === null || optional) && served && !printedGrams(raw, null)) {
       Object.assign(row, { status: 'skip', rule: 'served_with' })
