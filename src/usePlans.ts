@@ -141,7 +141,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     checkedRules.current = avoidKey
     api.clearStapleKits()
     const today = todayIn()
-    for (const plan of plansRef.current.filter((p) => p.id && p.dinners.some((s) => s.staple && s.date >= today))) {
+    for (const plan of plansRef.current.filter((p) => p.id && p.dinners.some((s) => (s.staple || s.topping) && s.date >= today))) {
       run(async () => {
         const kit = await api.stapleKit(plan.settings.avoid)
         const now = latest(plan)
@@ -318,12 +318,12 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
         true,
       )
       if (dinners === plan.dinners) throw new Error(hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
-      const { side, staple } = dinners.find((s) => s.day === day)!
+      const { side, staple, topping } = dinners.find((s) => s.day === day)!
       const now = latest(plan)
       if (now.dinners.find((s) => s.day === day)?.main?.id !== mainId) return false
       remember(dinners)
       markSwapped([day])
-      await persist({ ...now, dinners: now.dinners.map((s) => (s.day === day ? { ...s, side, staple } : s)) })
+      await persist({ ...now, dinners: now.dinners.map((s) => (s.day === day ? { ...s, side, staple, topping } : s)) })
       markSide(day, false)
       return true
     } catch (e) {
@@ -373,6 +373,11 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   const removeStaple = (day: number) => {
     const plan = planOf(day)
     return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, staple: null } : s)) }))
+  }
+
+  const removeTopping = (day: number) => {
+    const plan = planOf(day)
+    return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, topping: null } : s)) }))
   }
 
   const removeSide = (day: number) => {
@@ -454,7 +459,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   const setMain = (day: number, recipe: Recipe) => {
     const plan = planOf(day)
     return plan && run(async () => {
-      const dinners = plan.dinners.map((s) => (s.day === day ? { ...s, main: recipe, side: null, staple: null } : s))
+      const dinners = plan.dinners.map((s) => (s.day === day ? { ...s, main: recipe, side: null, staple: null, topping: null } : s))
       Object.assign(dinners.find((s) => s.day === day)!, await plateFor(plan, dinners, day, recipe))
       remember(dinners)
       markSwapped([day])
@@ -586,7 +591,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return plan && run(async () => {
       const recipe = (await api.recipeCards([recipeId])).get(recipeId)
       if (!recipe) throw new Error('Fandt ikke den gamle ret.')
-      const dinners = plan.dinners.map((s) => (s.day === day ? { ...s, [part]: recipe, ...(part === 'main' ? { staple: null } : {}) } : s))
+      const dinners = plan.dinners.map((s) => (s.day === day ? { ...s, [part]: recipe, ...(part === 'main' ? { staple: null, topping: null } : {}) } : s))
       if (part === 'main') Object.assign(dinners.find((s) => s.day === day)!, await plateFor(plan, dinners, day, recipe))
       remember(dinners)
       markSwapped([day])
@@ -596,7 +601,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped, stage, redoing, addingSides, sideErrors,
-    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, undoSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeTopping, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, undoSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

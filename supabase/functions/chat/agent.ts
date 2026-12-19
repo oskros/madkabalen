@@ -564,7 +564,7 @@ export async function persist(db: Db, planId: string, dinners: Dinner[], changes
   let failed: unknown = null
   for (const c of changes) {
     const d = dinners.find((x) => x.date === c.date)!
-    const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, staple_id: null, locked: false } : { side_id: c.recipe_id, locked: false }
+    const patch = c.part === 'main' ? { main_id: d.main?.id ?? null, side_id: d.side?.id ?? null, staple_id: null, topping_id: null, locked: false } : { side_id: c.recipe_id, locked: false }
     const { error } = await db.from('plan_slots').update(patch).eq('plan_id', planId).eq('date', c.date)
     if (error) {
       failed = error

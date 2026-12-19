@@ -326,3 +326,93 @@ describe('Sous plan summary', () => {
     expect(text).toContain('| Med agurkesalat | Tilbehør: jasminris (basisvare)')
   })
 })
+
+describe('soup toppings', () => {
+  const BACON = staple('bacon', { name: 'sprøde baconterninger', kind: 'topping', starch_kind: null, ingredient: 'bacon', per_person: 25, alternatives: ['graeskarkerner'], is_vegetarian: false, is_vegan: false })
+  const SEEDS = staple('graeskarkerner', { name: 'ristede græskarkerner', kind: 'topping', starch_kind: null, ingredient: 'græskarkerner', per_person: 10 })
+  const TOPPINGS = [
+    { cuisine: 'nordisk', staple_id: 'bacon', rank: 1 }, { cuisine: 'nordisk', staple_id: 'graeskarkerner', rank: 2 },
+    { cuisine: 'asiatisk', staple_id: 'graeskarkerner', rank: 1 },
+  ]
+  const toppingKit = (out: string[] = []): StapleKit => ({ staples: [...STAPLES, BACON, SEEDS].map((s) => ({ ...s, allowed: !out.includes(s.id) })), ranks: RANKS, toppings: TOPPINGS })
+  const soupPlate = (m: Recipe, diet?: 'vegan' | 'veg', out: string[] = []) => pickPlate({ mains: [], veg: [], sides: SIDES, staples: toppingKit(out) }, 1, [], m, new Set(), diet)
+  const vegSoup = (p: Partial<Pairing> = {}) => main({ soup: true, stivelse: 'none', groent: 'full', protein: 'none', ...p })
+
+  it('gives a vegetable soup without protein bread and crisp bacon', () => {
+    const p = soupPlate(vegSoup())
+    expect([p.staple?.id, p.topping?.id]).toEqual(['groft-broed', 'bacon'])
+  })
+
+  it('gives a potato soup that lacks nothing bacon all the same', () => {
+    expect(soupPlate(vegSoup({ stivelse: 'full', starch_kind: 'potato' })).topping?.id).toBe('bacon')
+  })
+
+  it('serves pumpkin seeds on a vegetarian or vegan evening and to a household that eats no pork', () => {
+    expect(soupPlate(vegSoup(), 'veg').topping?.id).toBe('graeskarkerner')
+    expect(soupPlate(vegSoup(), 'vegan').topping?.id).toBe('graeskarkerner')
+    expect(soupPlate(vegSoup(), undefined, ['bacon']).topping?.id).toBe('graeskarkerner')
+  })
+
+  it('serves nothing when the evening can have neither', () => {
+    expect(soupPlate(vegSoup(), undefined, ['bacon', 'graeskarkerner']).topping).toBeNull()
+  })
+
+  it('uses the cuisine ranking: no bacon on an Asian soup', () => {
+    expect(soupPlate(vegSoup({ cuisine: 'asiatisk' })).topping?.id).toBe('graeskarkerner')
+  })
+
+  it('leaves soups with protein, soups without vegetables and other dishes without a topping', () => {
+    expect(soupPlate(vegSoup({ protein: 'some' })).topping).toBeNull()
+    expect(soupPlate(vegSoup({ groent: 'none' })).topping).toBeNull()
+    expect(soupPlate(main({ stivelse: 'none', protein: 'none', groent: 'full' })).topping).toBeNull()
+    expect(soupPlate(vegSoup({ cuisine: 'latin' })).topping).toBeNull()
+  })
+
+  it('swaps bacon for its stand-in when the household stops eating pork', () => {
+    const d: Dinner[] = [{ day: 3, date: fromDayNo(3), main: vegSoup(), side: null, staple: null, topping: BACON, kept: false }]
+    const { dinners } = recheckStaples(d, toppingKit(['bacon']), SETTINGS, fromDayNo(2))
+    expect(dinners[0].topping?.id).toBe('graeskarkerner')
+  })
+})
+
+describe('mains that want a side', () => {
+  const FITS = [
+    { dish_type: 'burger', priority: 1, side_family: 'pommes_frites', starch_kinds: ['potato', 'other'] },
+    { dish_type: 'sandwich', priority: 2, side_family: 'groen_salat', starch_kinds: null },
+    { dish_type: 'sandwich', priority: 2, side_family: 'majskolber', starch_kinds: null },
+    { dish_type: 'sandwich', priority: 2, side_family: 'pommes_frites', starch_kinds: ['potato', 'other'] },
+    { dish_type: 'sandwich', priority: 2, side_family: 'raakost_kaalsalat', starch_kinds: null },
+  ]
+  const fam = (id: string, side_family: string, p: Partial<Pairing> = {}) => recipe({ id, pairing: pairing({ role: 'side', stivelse: 'none', groent: 'none', protein: 'none', friskhed: 'none', side_family, ...p }) })
+  const fries = fam('pommes-frites', 'pommes_frites', { stivelse: 'full', starch_kind: 'potato' })
+  const fritters = fam('blomkaalsfritter', 'pommes_frites', { stivelse: 'full', starch_kind: 'bread', groent: 'full' })
+  const corn = fam('grillede-majskolber', 'majskolber', { groent: 'full' })
+  const slaw = fam('coleslaw', 'raakost_kaalsalat', { groent: 'full', friskhed: 'full' })
+  const artichoke = fam('artiskok', 'varme_groentsager', { groent: 'full' })
+  const complete = { stivelse: 'full' as const, starch_kind: 'bread' as const, groent: 'full' as const, protein: 'full' as const, friskhed: 'full' as const, tyngde: 'heavy' as const, cuisine: 'amerikansk' }
+  const burger = main({ ...complete, wants_side: true }, [], { dish_type: ['burger', 'sandwich'] })
+  const hotdog = main({ ...complete, wants_side: true }, [], { dish_type: ['sandwich'] })
+  const fitPools = (sides: Recipe[]): Pools => ({ mains: [], veg: [], sides, staples: { ...kit(), fits: FITS } })
+  const plateOf = (m: Recipe, sides: Recipe[], asked = false) => pickPlate(fitPools(sides), 1, [], m, new Set(), undefined, undefined, asked)
+
+  it('gives a burger fries, never vegetable fritters or warm vegetables', () => {
+    expect(plateOf(burger, [artichoke, fritters, slaw, fries]).side?.id).toBe('pommes-frites')
+    expect(plateOf(burger, [artichoke, fritters, slaw]).side).toBeNull()
+  })
+
+  it('gives a hotdog salad, corn, fries or coleslaw though it has bread and something fresh', () => {
+    expect(plateOf(hotdog, [artichoke, fritters, corn]).side?.id).toBe('grillede-majskolber')
+    expect(plateOf(hotdog, [artichoke, slaw]).side?.id).toBe('coleslaw')
+  })
+
+  it('uses the same list for + Tilbehør and for Byt', () => {
+    expect(plateOf(hotdog, [artichoke, corn], true).side?.id).toBe('grillede-majskolber')
+    const d: Dinner[] = [{ day: 1, date: fromDayNo(1), main: hotdog, side: corn, staple: null, kept: false }]
+    expect(reshufflePart(d, 1, 'side', fitPools([artichoke, corn, slaw]), SETTINGS, new Set())[0].side?.id).toBe('coleslaw')
+  })
+
+  it('gives a complete main without the flag nothing, as before', () => {
+    const taco = main(complete, [], { dish_type: ['sandwich'] })
+    expect(plateOf(taco, [fries, corn, slaw]).side).toBeNull()
+  })
+})

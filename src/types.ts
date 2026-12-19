@@ -48,6 +48,8 @@ export type Dinner = {
   side: Recipe | null
   /** A plain staple served with the dinner ("+ ris"). Stored as `plan_slots.staple_id`. */
   staple?: Staple | null
+  /** A soup's topping ("+ sprøde baconterninger"), a staple of kind topping. Stored as `plan_slots.topping_id`. */
+  topping?: Staple | null
   /** Behold: new suggestions leave this dinner alone. Stored as `plan_slots.locked`. */
   kept: boolean
 }

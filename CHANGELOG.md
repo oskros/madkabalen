@@ -6,8 +6,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Opskrifter foreslår flere alternativer, fx anden hvid fisk eller friske krydderurter.
+- Grøntsagssupper uden kød får sprøde baconterninger på, eller ristede græskarkerner på vegetardage og uden svinekød.
+- Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.
 
 ### Ændret
+- Forretter som klar suppe og miso foreslås ikke længere som aftensmad.
 - [Sæsonvarer] viser hele måneden i én liste.
 - [Nyheder] viser knapper og indstillinger med fed, fx [Indstillinger › Appen › Vis kalorier].
 - Drikke målt i liter viser kalorier pr. 100 g.

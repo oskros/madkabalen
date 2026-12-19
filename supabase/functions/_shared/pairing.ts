@@ -31,6 +31,8 @@ export type Pairing = Record<PairingDim, PairingLevel> & {
   side_family?: string | null
   /** Only a sure family lets a sauce be suggested. */
   family_sure?: boolean
+  /** A complete burger, hotdog or sandwich still gets a side, from the families its dish type takes. */
+  wants_side?: boolean
 }
 
 /** A source's tip: `staple` is the plain staple that covers it; `sides` are side recipes that match a salad or prepared side. */
@@ -69,7 +71,7 @@ const servesStarch = (main: Pairing, side: Pairing) => !side.starch_cuisines || 
 /** A starch side only goes with a main whose cuisine serves that starch, whatever the side's own cuisine. */
 const starchFits = (main: Pairing, side: Pairing) => side.stivelse !== 'full' || servesStarch(main, side)
 
-const sharesFamily = (main: Pairing, side: Pairing) => (side.families ?? []).some((f) => (main.families ?? []).includes(f))
+export const sharesFamily = (main: Pairing, side: Pairing) => (side.families ?? []).some((f) => (main.families ?? []).includes(f))
 
 /**
  * Only cuisines that share a table, and a starch the main's cuisine serves. A soup takes bread or nothing; bread goes
@@ -107,4 +109,4 @@ export const pairs = (main: Paired, side: Paired) => !main.pairing || !side.pair
 
 export const sideSuits = (main: Paired, side: Paired) => inSidePool(side) && pairs(main, side)
 
-export const needsSide = (main: Paired & { needs_side: boolean }) => (main.pairing ? gaps(main.pairing).length > 0 : main.needs_side)
+export const needsSide = (main: Paired & { needs_side: boolean }) => (main.pairing ? gaps(main.pairing).length > 0 || Boolean(main.pairing.wants_side) : main.needs_side)
