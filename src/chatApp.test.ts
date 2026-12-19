@@ -147,6 +147,13 @@ describe('recipeText', () => {
     const text = recipeText({ ...base, instructions: ['Tip: Læg få spyd i ad gangen.', 'Skær kyllingen.', 'TIP:', 'Brug bacon.', 'Steg.'], step_kinds: ['tip', null, 'tip_label', 'tip', null] })
     expect(text.split('Fremgangsmåde:\n')[1]).toBe('Tip, ikke et trin: Tip: Læg få spyd i ad gangen.\n1. Skær kyllingen.\nTip, ikke et trin: TIP: Brug bacon.\n2. Steg.')
   })
+
+  it("lists the source's tips after the method", () => {
+    const base = { id: 'p', name: 'Poke bowl med rå laks', servings: '4', prep_minutes: null, cook_minutes: null, passive_minutes: null, ingredients: [] }
+    const text = recipeText({ ...base, instructions: ['Fordel risene.'], tips: ['Vælg altid helt frisk fisk til rå serveringer og frys det gerne ned i 48 timer inden servering.'] })
+    expect(text.split('Fremgangsmåde:\n')[1]).toBe('1. Fordel risene.\nTips fra kilden:\n- Vælg altid helt frisk fisk til rå serveringer og frys det gerne ned i 48 timer inden servering.')
+    expect(recipeText({ ...base, instructions: ['Fordel risene.'], tips: null })).not.toContain('Tips fra kilden')
+  })
 })
 
 describe('history across tabs', () => {

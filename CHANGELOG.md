@@ -6,6 +6,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Nyt
 - Opskrifter foreslår flere alternativer, fx anden hvid fisk eller friske krydderurter.
+- Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 
 ### Ændret
 - [Sæsonvarer] viser hele måneden i én liste.
