@@ -4,7 +4,7 @@ import { favouritesVersion } from './favourites'
 import { today } from './dates'
 import { QUICK_MINUTES } from './exploreFilters'
 import { totalMinutes } from './recipeText'
-import type { Recipe } from './types'
+import type { Recipe, Waits } from './types'
 import { readJson } from './listSync'
 
 export type Shelf = { key: 'quick' | 'season' | 'favourites'; title: string; note?: string; recipes: Recipe[] }
@@ -22,7 +22,7 @@ export function buildShelves(candidates: Recipe[], favourites: Recipe[], quickCa
     return picked
   }
   const fav = take(favourites)
-  const quick = take(quickCandidates.filter((r) => r.active_minutes >= 1 && totalMinutes(r) <= QUICK_MINUTES && !r.pre_prep_minutes))
+  const quick = take(quickCandidates.filter((r) => r.active_minutes >= 1 && totalMinutes(r) <= QUICK_MINUTES && !r.pre_prep_minutes && !r.post_prep_minutes))
   const season = take(
     candidates
       .map((r, i) => ({ r, i, n: seasonHeroes(r).length }))
@@ -55,8 +55,8 @@ async function fetchShelves(): Promise<Shelf[]> {
     favouriteRecipes().catch(() => []),
   ])
   const ids = new Set([...candidates, ...quick, ...favourites].map((r) => r.id))
-  const prep = await api.prePrep([...ids]).catch(() => ({} as Record<string, number>))
-  const withPrep = (rs: Recipe[]) => rs.map((r) => ({ ...r, pre_prep_minutes: prep[r.id] ?? null }))
+  const prep = await api.prePrep([...ids]).catch(() => ({} as Record<string, Waits>))
+  const withPrep = (rs: Recipe[]) => rs.map((r) => ({ ...r, pre_prep_minutes: prep[r.id]?.pre ?? null, post_prep_minutes: prep[r.id]?.post ?? null }))
   return buildShelves(withPrep(candidates), withPrep(favourites), withPrep(quick))
 }
 

@@ -7,7 +7,7 @@ import { Explore } from './Explore'
 import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
 import { dayTitle, dayWhen, pastDays, tonightState } from './tonight'
-import { displayName, host, minutes } from './recipeText'
+import { displayName, host, minutes, totalMinutes } from './recipeText'
 import { PrepChips, type Prep } from './PrepChip'
 import { cookMinutes, prepChips } from './prepTime'
 import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from './retired'
@@ -36,7 +36,7 @@ import { DinnerCards } from './DinnerCards'
 import { RateSheet } from './RateSheet'
 import { SettingsLine, SettingsSheet } from './PlanSettings'
 import { ActionStrip, StripStatus } from './ActionStrip'
-import { type DayLimit, type Recipe, type Dinner } from './types'
+import { type DayLimit, type Recipe, type Dinner, type Waits } from './types'
 import { planPendingCount, type ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
 import { addDays, dayHeading, dayNo, dayOfMonth, rangeLabel, shortDate, today as todayIn, weekdayNo } from './dates'
@@ -741,7 +741,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   today: string
   eaten: boolean
   thaw: Map<string, string[]>
-  prePrep: Record<string, number>
+  prePrep: Record<string, Waits>
   flash: number | null
   closed: boolean
   onSheet: (s: SheetState) => void
@@ -1058,7 +1058,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   diet: Diet | undefined
   limit: DayLimit
   over: DayLimit
-  prePrep: Record<string, number>
+  prePrep: Record<string, Waits>
   thaw: Map<string, string[]>
   swapped: boolean
   redoing: boolean
@@ -1083,7 +1083,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   const editable = draft && !past
   const cats = plateProteins(s)
   const when = dayWhen(s.date, now)
-  const tonight = when === 'I aften' ? tonightState(s, now, dinnerTime) : null
+  const tonight = when === 'I aften' ? tonightState(s, now, dinnerTime, prePrep) : null
   const label = shortDate(s.date)
   const prepOf = (r: Recipe) => dishPreps(s, r, past, now, dinnerTime, prePrep, thaw)
   const drags = movable && !past
@@ -1251,8 +1251,9 @@ function DishMeta({ recipe, prep, limit = null }: { recipe: Recipe; prep: Prep[]
   )
 }
 
-function dishPreps(d: Dinner, r: Recipe, past: boolean, now: Date, dinnerTime: string, prePrep: Record<string, number>, thaw: Map<string, string[]>): Prep[] {
-  return prepChips({ date: d.date, dinnerTime, now, cook: cookMinutes(d), prePrep: prePrep[r.id], thaw: past || r.hidden ? null : thaw.get(r.id) })
+function dishPreps(d: Dinner, r: Recipe, past: boolean, now: Date, dinnerTime: string, prePrep: Record<string, Waits>, thaw: Map<string, string[]>): Prep[] {
+  const w = prePrep[r.id]
+  return prepChips({ date: d.date, dinnerTime, now, cook: cookMinutes(d, prePrep), own: r.active_minutes ? totalMinutes(r) : 0, prePrep: w?.pre, postPrep: w?.post, thaw: past || r.hidden ? null : thaw.get(r.id) })
 }
 
 
@@ -1261,8 +1262,8 @@ function useSauces(avoid: string[]): SauceKit {
   return useLoaded<SauceKit>(() => api.sauces(key ? key.split('|') : []), [key], NO_SAUCES)
 }
 
-export function usePrePrep(ids: string[]): Record<string, number> {
+export function usePrePrep(ids: string[]): Record<string, Waits> {
   const key = [...new Set(ids)].sort().join(',')
-  return useLoaded<Record<string, number>>(() => api.prePrep(key ? key.split(',') : []), [key], {})
+  return useLoaded<Record<string, Waits>>(() => api.prePrep(key ? key.split(',') : []), [key], {})
 }
 

@@ -2,7 +2,7 @@ import { supabase } from './supabase'
 import { DbError, isTimeout, userMessage } from './errors'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
-import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner } from './types'
+import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner, Waits } from './types'
 import type { SideFit, Staple, StapleKit, StapleRank, ToppingRank } from '../supabase/functions/_shared/staples'
 import type { KcalRow } from '../supabase/functions/_shared/kcal'
 import { DEFAULT_PLAN_SETTINGS } from './types'
@@ -30,7 +30,14 @@ export type PlanStatus = 'draft' | 'locked'
 /** `freezer` holds the ingredient keys of the meat and fish the household takes from its own freezer for this plan. */
 /** `savedOnce`: the plan has been saved at least once, so it goes to the trash instead of being discarded. */
 export type Plan = { id: string | null; status: PlanStatus; settings: PlanSettings; dinners: Dinner[]; freezer?: string[]; savedOnce?: boolean; createdOn?: string }
-export type RecipeDetail = RecipeDetailRow & { source_url: string | null; image_url: string | null; pre_prep_minutes: number | null; pre_prep_note: string | null }
+export type RecipeDetail = RecipeDetailRow & {
+  source_url: string | null
+  image_url: string | null
+  pre_prep_minutes: number | null
+  pre_prep_note: string | null
+  post_prep_minutes?: number | null
+  post_prep_note?: string | null
+}
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 import type { ShopItem } from './addSearch'
@@ -430,11 +437,13 @@ export async function prefetchImages(ids: string[]) {
 
 const PRE_PREP_CHUNK = 80
 
-export async function prePrep(ids: string[]): Promise<Record<string, number>> {
+/** The waits of the recipes that have any, before and after their cooking. */
+export async function prePrep(ids: string[]): Promise<Record<string, Waits>> {
   const chunks = Array.from({ length: Math.ceil(ids.length / PRE_PREP_CHUNK) }, (_, i) => ids.slice(i * PRE_PREP_CHUNK, (i + 1) * PRE_PREP_CHUNK))
   const results = await Promise.all(chunks.map(async (chunk) =>
-    check(await supabase.from('recipes').select('id, pre_prep_minutes').in('id', chunk).gt('pre_prep_minutes', 0)) as { id: string; pre_prep_minutes: number }[]))
-  return Object.fromEntries(results.flat().map((r) => [r.id, r.pre_prep_minutes]))
+    check(await supabase.from('recipes').select('id, pre_prep_minutes, post_prep_minutes').in('id', chunk).or('pre_prep_minutes.gt.0,post_prep_minutes.gt.0')) as
+      { id: string; pre_prep_minutes: number | null; post_prep_minutes: number | null }[]))
+  return Object.fromEntries(results.flat().map((r) => [r.id, { pre: r.pre_prep_minutes ?? 0, post: r.post_prep_minutes ?? 0 }]))
 }
 
 export async function groceryLines(planId: string): Promise<GroceryLine[]> {

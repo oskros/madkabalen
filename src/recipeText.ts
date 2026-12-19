@@ -48,20 +48,32 @@ function duration(m: number) {
   return `${String(h).replace('.', ',')} ${h === 1 ? 'time' : 'timer'}`
 }
 
-export function ahead(m: number) {
-  if (m === 720) return 'Natten over'
-  if (m >= MINUTES_PER_DAY) {
-    const d = Math.round(m / MINUTES_PER_DAY)
+/**
+ * How long before dinner to start: the wait plus the cooking it comes before or after. Half a day or more is named by
+ * the day, as the reminder then goes out the evening before; a dish made ahead is made the day before, not left overnight.
+ */
+export function ahead(wait: number, cook = 0, made = false) {
+  if (wait >= MINUTES_PER_DAY) {
+    const d = Math.round(wait / MINUTES_PER_DAY)
     return d === 1 ? 'Dagen før' : `${d} dage før`
   }
-  return `${duration(m)} før`
+  if (wait >= 720) return made ? 'Dagen før' : 'Natten over'
+  return `${duration(Math.ceil((wait + cook) / 30) * 30)} før`
 }
 
-export function startWhen(m: number) {
-  const a = ahead(m)
+export function startWhen(wait: number, cook = 0, made = false) {
+  const a = ahead(wait, cook, made)
   return a.charAt(0).toLowerCase() + a.slice(1)
 }
 
-export function prePrepText(m: number | null | undefined) {
-  return m && m > 0 ? `Start ${startWhen(m)}` : null
+/** A recipe's waits before and after its cooking, and the cooking itself, as one lead time for its card. */
+export function leadOf(r: { pre_prep_minutes?: number | null; post_prep_minutes?: number | null; cook: number }) {
+  const pre = r.pre_prep_minutes ?? 0
+  const post = r.post_prep_minutes ?? 0
+  if (pre <= 0 && post <= 0) return null
+  return { wait: pre + post, cook: r.cook, made: post > 0 }
+}
+
+export function prePrepText(lead: { wait: number; cook: number; made: boolean } | null) {
+  return lead ? `Start ${startWhen(lead.wait, lead.cook, lead.made)}` : null
 }

@@ -7,7 +7,7 @@ import { DEFAULT_OFF, disablePush, enablePush, isIphone, mutedReminders, pushSta
 
 export const REMINDER_ROWS: { kind: ReminderKind; title: string; info: string }[] = [
   { kind: 'thaw', title: 'Tø op', info: `Fisk fra frost og det, I tager fra fryseren, aftenen før kl. ${THAW_AT / 60}.` },
-  { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, hæve eller marinere.' },
+  { kind: 'prep', title: 'Forberedelse', info: 'Når en ret skal i blød, marinere eller laves i forvejen.' },
   { kind: 'cook', title: 'Start madlavningen', info: 'Ud fra rettens tid og Vi spiser kl.' },
   { kind: 'start', title: 'Madplanen starter', info: `Dagen før kl. ${START_AT / 60}, hvis intet er købt.` },
   { kind: 'plan', title: 'Ændret madplan', info: 'Når en anden gør en madplan klar.' },

@@ -16,6 +16,12 @@ describe('start time', () => {
   it('rounds down to five minutes, like the cook reminder', () => {
     expect(startTime(dinner('2026-12-09', null, { main: timed('a', 33) }), '18:30')).toBe('17.55')
   })
+  it('leaves out a dish made ahead, as only a side is cooked at dinner time', () => {
+    const made = { a: { pre: 0, post: 180 } }
+    expect(startTime(dinner('2026-12-09', null, { main: timed('a', 55, 20) }), '18:00', made)).toBeNull()
+    expect(startTime(dinner('2026-12-09', null, { main: timed('a', 55, 20), side: timed('b', 5, 20) }), '18:00', made)).toBe('17.35')
+    expect(startTime(dinner('2026-12-09', null, { main: timed('b', 30), side: timed('a', 55, 20) }), '18:00', made)).toBe('17.30')
+  })
   it('says nothing without a time on the main dish', () => {
     expect(startTime(dinner('2026-12-09', null, { main: timed('a', 0, 30) }), '18:00')).toBeNull()
     expect(startTime(dinner('2026-12-09', null), '18:00')).toBeNull()

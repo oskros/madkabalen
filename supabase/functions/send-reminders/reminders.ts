@@ -16,6 +16,8 @@ export type Dish = {
   side: boolean
   pre_prep_minutes: number | null
   pre_prep_note: string | null
+  post_prep_minutes?: number | null
+  post_prep_note?: string | null
   prep_minutes?: number | null
   cook_minutes?: number | null
   passive_minutes?: number | null
@@ -69,15 +71,40 @@ const whenLabel = (date: string, said: string) => (daysBetween(said, date) <= 0 
 
 const dayOf = (minute: number) => fromDayNo(Math.floor(minute / day))
 
-/** Minutes from starting to cook until the dish is on the table, pre-prep not included. */
+/** Minutes of cooking, from start until the dish is done; the waits before and after it are not included. */
 export const totalMinutes = (x: Dish) => (x.prep_minutes ?? 0) + (x.cook_minutes ?? 0) + (x.passive_minutes ?? 0)
 
-/** The side is cooked alongside the main, so the longer of the two sets the time. Null when the main has no time. */
+/** A dish with a wait after its cooking is made ahead: at dinner time it is only reheated or plated. */
+export const madeAhead = (x: Pick<Dish, 'post_prep_minutes'>) => (x.post_prep_minutes ?? 0) > 0
+
+/**
+ * Minutes of cooking at dinner time. The side is cooked alongside the main, so the longer of the two sets the time.
+ * A made-ahead dish is not cooked then. Null when the main has no time, or nothing is cooked at dinner time.
+ */
 export function cookMinutes(dishes: Dish[]): number | null {
   const main = dishes.find((x) => !x.side)
+  const sides = dishes.filter((x) => x.side && !madeAhead(x)).map(totalMinutes)
+  if (main && madeAhead(main)) {
+    const side = Math.max(0, ...sides)
+    return side > 0 ? side : null
+  }
   const total = main ? totalMinutes(main) : 0
   if (total <= 0) return null
-  return Math.max(total, ...dishes.filter((x) => x.side).map(totalMinutes))
+  return Math.max(total, ...sides)
+}
+
+/**
+ * When to remind about a dish's waits, as minutes before dinner counted the way `prepAt` takes them. The wait before
+ * the cooking ends when the cooking starts: with the dinner's cooking, or for a made-ahead dish its own cooking before
+ * the wait after it. That wait starts when the dish is done.
+ */
+export function dishWaits(x: { pre_prep_minutes?: number | null; post_prep_minutes?: number | null; total: number }, cook: number) {
+  const pre = x.pre_prep_minutes ?? 0
+  const post = x.post_prep_minutes ?? 0
+  return {
+    pre: pre > 0 ? { minutes: pre + post, cook: post > 0 ? x.total : cook } : null,
+    post: post > 0 ? { minutes: post, cook: x.total } : null,
+  }
 }
 
 /** When to start cooking: counted back from dinner time and rounded down to `COOK_STEP` minutes. */
@@ -136,18 +163,25 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
       const dinnerAt = at(d.date, minutesOf(p.dinner_time))
       if (d.status === 'locked' && on('prep')) {
         for (const x of d.dishes) {
-          if (!x.pre_prep_minutes || x.pre_prep_minutes <= 0) continue
-          const when = prepAt(d.date, x.pre_prep_minutes, p.dinner_time, cook ?? 0)
-          if (!due(when, t, dinnerAt)) continue
-          out.push({
-            user_id: p.user_id,
-            kind: 'prep',
-            ref: `${d.date}/${x.id}`,
-            title: `${whenLabel(d.date, dayOf(when))}: ${x.name}`,
-            body: x.pre_prep_note?.trim() || 'Kræver forberedelse.',
-            url: dayHash({ date: d.date, recipe: x.id }),
-            tag: `prep-${d.date}-${x.id}`,
-          })
+          const waits = dishWaits({ ...x, total: totalMinutes(x) }, cook ?? 0)
+          const asked = [
+            { at: waits.pre, note: x.pre_prep_note, fallback: 'Kræver forberedelse.', ref: '', tag: 'prep' },
+            { at: waits.post, note: x.post_prep_note, fallback: 'Laves i forvejen.', ref: '/made', tag: 'made' },
+          ]
+          for (const w of asked) {
+            if (!w.at) continue
+            const when = prepAt(d.date, w.at.minutes, p.dinner_time, w.at.cook)
+            if (!due(when, t, dinnerAt)) continue
+            out.push({
+              user_id: p.user_id,
+              kind: 'prep',
+              ref: `${d.date}/${x.id}${w.ref}`,
+              title: `${whenLabel(d.date, dayOf(when))}: ${x.name}`,
+              body: w.note?.trim() || w.fallback,
+              url: dayHash({ date: d.date, recipe: x.id }),
+              tag: `${w.tag}-${d.date}-${x.id}`,
+            })
+          }
         }
       }
       if (d.status === 'locked' && on('cook') && cook && due(cookAt(d.date, cook, p.dinner_time), t, dinnerAt)) {

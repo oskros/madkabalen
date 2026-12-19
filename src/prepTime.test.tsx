@@ -118,3 +118,23 @@ describe('a dish that needs thawing and pre-prep', () => {
     expect(prepChips({ date: TODAY, dinnerTime: '18:00', now: NOW, cook: 0 })).toEqual([])
   })
 })
+
+describe('a dish made ahead', () => {
+  it('says when to make it, its cooking ending as its wait begins', () => {
+    const [chip] = prepChips({ date: TODAY, dinnerTime: '18:00', now: cph('2026-12-09T09:00'), cook: 0, own: 75, postPrep: 180 })
+    expect(chip).toMatchObject({ kind: 'made', label: 'Kl. 13.30', text: 'Lav retten fra kl. 13.30' })
+    expect(renderToStaticMarkup(<PrepChips preps={[chip]} />)).toContain('Lav kl. 13.30')
+  })
+
+  it('puts a wait before the cooking ahead of the cooking', () => {
+    const chips = prepChips({ date: TODAY, dinnerTime: '18:00', now: cph('2026-12-09T09:00'), cook: 0, own: 75, prePrep: 60, postPrep: 180 })
+    expect(chips.map((c) => [c.kind, c.label])).toEqual([['prep', 'Kl. 12.30'], ['made', 'Kl. 13.30']])
+  })
+
+  it('heads the recipe with how far ahead of dinner to start, cooking included', () => {
+    const detail = { pre_prep_minutes: null, pre_prep_note: null, post_prep_minutes: 180, post_prep_note: 'Steg kødet, og stil det tildækket på køl.', prep_minutes: 55, passive_minutes: 20 }
+    expect(prepRows(detail)).toEqual([{ kind: 'made', heading: '4,5 timer før', note: 'Steg kødet, og stil det tildækket på køl.' }])
+    expect(prepRows({ ...detail, post_prep_minutes: 720, post_prep_note: null })).toEqual([{ kind: 'made', heading: 'Dagen før', note: 'Laves i forvejen.' }])
+    expect(prepRows({ pre_prep_minutes: 60, pre_prep_note: 'Mariner kyllingen.', prep_minutes: 40 })[0].heading).toBe('2 timer før')
+  })
+})
