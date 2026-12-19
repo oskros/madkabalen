@@ -295,7 +295,7 @@ export async function dishesByDate(page: Page): Promise<Record<string, string | 
 /** The Madplan tab's h1: Madplan or Madplaner, or a plan's dates such as "7.-13. dec.". */
 export const PLAN_HEADING = /^Madplan(er)?$|^\d+\.( \p{L}+\.)?(-\d+\. \p{L}+\.)?$/u
 
-export const tab = (page: Page, name: 'Madplan' | 'Lister' | 'Opskrifter' | 'Indstillinger') =>
+export const tab = (page: Page, name: 'Madplan' | 'Lister' | 'Opskrifter') =>
   page.locator('nav.tabs').getByRole('link', { name })
 
 /** Loads the app again, so the plans come from the server and not from memory. */

@@ -16,13 +16,13 @@ const [LATEST] = parseChangelog(CHANGELOG)
 const VERSION = LATEST.version
 const UNRELEASED = CHANGELOG.slice(CHANGELOG.indexOf('## Næste version'), RELEASE.index).split('\n').filter((l) => l.startsWith('- ')).map((l) => l.slice(2))
 
-const bell = (page: Page) => page.getByRole('button', { name: /^Notifikationer/ })
-const notifs = (page: Page) => page.getByRole('dialog', { name: 'Notifikationer' })
+const bell = (page: Page) => page.getByRole('button', { name: /^Profil/ })
+const notifs = (page: Page) => page.getByRole('dialog', { name: 'Profil' })
 const news = (page: Page) => page.getByRole('dialog', { name: 'Nyheder' })
 
-test('a new release shows under the bell, opens Nyheder and can be removed', async ({ page, openApp, shot }) => {
+test('a new release shows under the avatar, opens Nyheder and can be removed', async ({ page, openApp, shot }) => {
   await openApp()
-  await expect(bell(page)).toHaveAccessibleName('Notifikationer, 1 nye')
+  await expect(bell(page)).toHaveAccessibleName('Profil, 1 nye')
   await shot('klokke med 1 ny')
   await bell(page).click()
   const entry = notifs(page).locator('.notif.news')
@@ -32,7 +32,7 @@ test('a new release shows under the bell, opens Nyheder and can be removed', asy
   await shot('notifikationer med nyhed')
   await page.keyboard.press('Escape')
   await expect(notifs(page)).toBeHidden()
-  await expect(bell(page)).toHaveAccessibleName('Notifikationer')
+  await expect(bell(page)).toHaveAccessibleName('Profil')
 
   await bell(page).click()
   await expect(entry).toHaveClass(/\bread\b/)

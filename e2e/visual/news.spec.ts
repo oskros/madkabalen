@@ -88,10 +88,10 @@ test('a release without changes listed shows its highlights and no line to them'
   await expect(empty.locator('.news-more')).toHaveCount(0)
 })
 
-test('the bell shows the release as one entry with its highlight headlines', async ({ page }, info) => {
+test('the avatar menu shows the release as one entry with its highlight headlines', async ({ page }, info) => {
   await start(page, info)
-  await page.getByRole('button', { name: /^Notifikationer/ }).click()
-  const entry = page.getByRole('dialog', { name: 'Notifikationer' }).locator('.notif.news')
+  await page.getByRole('button', { name: /^Profil/ }).click()
+  const entry = page.getByRole('dialog', { name: 'Profil' }).locator('.notif.news')
   await expect(entry).toHaveCount(1)
   await expect(entry.locator('.notif-open')).toHaveText(`Nyt i version ${LATEST.version}${headlines(LATEST)}`)
   await expect(entry).not.toContainText('[')

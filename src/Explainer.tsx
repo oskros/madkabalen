@@ -19,7 +19,7 @@ function adopt(frame: HTMLIFrameElement, onClose: () => void) {
   doc.addEventListener('keydown', (e) => e.key === 'Escape' && onClose())
 }
 
-export function Explainer({ onClose }: { onClose: () => void }) {
+export function Explainer({ back, onClose }: { back: string; onClose: () => void }) {
   const frame = useRef<HTMLIFrameElement>(null)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -34,7 +34,7 @@ export function Explainer({ onClose }: { onClose: () => void }) {
     <div className="explainer" role="dialog" aria-modal="true" aria-label={EXPLAINER_TITLE}>
       <BackCloses onClose={onClose} />
       <div className="explainer-bar">
-        <BackButton label="Indstillinger" name="Tilbage til Indstillinger" onClick={onClose} autoFocus />
+        <BackButton label={back} name={`Tilbage til ${back}`} onClick={onClose} autoFocus />
         <h1 className="explainer-title">{EXPLAINER_TITLE}</h1>
       </div>
       <iframe

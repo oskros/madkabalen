@@ -21,6 +21,21 @@ export function leaveAdmin() {
   adminFromSettings = false
 }
 
+/** Settings is a page, not a tab: its back button returns to the tab it was opened from, or Madplan after a deep link. */
+let settingsFrom: Tab | null = null
+export const markSettingsFrom = (tab: Tab) => {
+  settingsFrom = tab === 'indstillinger' ? settingsFrom : tab
+}
+export const forgetSettingsFrom = () => {
+  settingsFrom = null
+}
+export const settingsReturn = (): Tab => settingsFrom ?? 'madplan'
+export function leaveSettings() {
+  if (settingsFrom) history.back()
+  else location.replace('#madplan')
+  settingsFrom = null
+}
+
 export const PLAN_LIST = 'indkob'
 export const ALL_LISTS = 'alle'
 export const listHash = (id: string) => `#lister/${id}`

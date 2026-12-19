@@ -43,10 +43,10 @@ for (const width of WIDTHS) {
       const edge = right(head)
       const title = await box(page.locator('.page-title'))
       const back = await box(page.locator('.page-back'))
-      const bell = await box(page.locator('.bell'))
+      const avatar = await box(page.locator('.avatar-btn'))
       expect(Math.abs(title.x - left), 'title on the left edge').toBeLessThanOrEqual(PX)
       expect(back.y + back.height, 'back link above the title').toBeLessThanOrEqual(title.y + PX)
-      expect(Math.abs(right(bell) - edge), 'bell on the right edge').toBeLessThanOrEqual(PX)
+      expect(Math.abs(right(avatar) - edge), 'avatar on the right edge').toBeLessThanOrEqual(PX)
 
       const rules = await box(page.locator('.draft-tools .plan-setting').first())
       expect(Math.abs(rules.x - left), 'Konfigurér left').toBeLessThanOrEqual(PX)

@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect } from './fixtures'
 import { findSelf, openCards, openCreate, removeSides } from './plans'
+import { openSettings } from './nav'
 
 /**
  * Three dinners with known ingredients (4 servings each) so the grocery lines are predictable for the 2-person test household:
@@ -13,6 +14,7 @@ const DISH_SOURCES: Record<string, string> = { 'Chili con carne': 'skagenfood.dk
 export const tabs = (page: Page) => page.locator('nav.tabs')
 
 export async function goTab(page: Page, name: 'Madplan' | 'Lister' | 'Opskrifter' | 'Indstillinger') {
+  if (name === 'Indstillinger') return openSettings(page)
   await tabs(page).getByRole('link', { name }).click()
   await expect(tabs(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
 }

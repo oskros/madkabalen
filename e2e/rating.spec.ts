@@ -12,8 +12,8 @@ test.use({ storageState: async ({}, use) => use(await farExpirySession('e2e-1'))
 
 let dinnerDate = ''
 
-const bell = (page: Page) => page.getByRole('button', { name: /^Notifikationer/ })
-const notifs = (page: Page) => page.getByRole('dialog', { name: 'Notifikationer' })
+const bell = (page: Page) => page.getByRole('button', { name: /^Profil/ })
+const notifs = (page: Page) => page.getByRole('dialog', { name: 'Profil' })
 const rateSheet = (page: Page) => page.getByRole('dialog', { name: 'Bedøm aftensmaden' })
 const ratingEntry = (page: Page) => notifs(page).locator('li.rate-day')
 const openDish = (page: Page) => ratingEntry(page).getByRole('button', { name: OBSCURE, exact: true })
@@ -50,7 +50,7 @@ test('a ready plan with tonight\'s dinner asks for a rating once the evening is 
   await expect(page.getByRole('button', { name: 'Bedøm', exact: true })).toBeVisible({ timeout: 15_000 })
   await shot('bedøm på kortet')
 
-  await expect(bell(page)).toHaveAccessibleName(/Notifikationer, [12] nye/)
+  await expect(bell(page)).toHaveAccessibleName(/Profil, [12] nye/)
   await bell(page).click()
   await expect(notifs(page)).toBeVisible()
   await expect(ratingEntry(page)).toHaveCount(1)
@@ -85,7 +85,7 @@ test('the other member skips the prompt only for themselves', async ({ browser, 
   const other = await secondUser(browser, info, at)
   try {
     await other.shot('anden bruger')
-    await expect(bell(other.page)).toHaveAccessibleName('Notifikationer, 2 nye', { timeout: 15_000 })
+    await expect(bell(other.page)).toHaveAccessibleName('Profil, 2 nye', { timeout: 15_000 })
     await bell(other.page).click()
     await other.shot('anden brugers klokke')
     await expect(ratingEntry(other.page)).toHaveCount(1)

@@ -1,6 +1,6 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import * as api from './api'
-import { Bell, Check, Close } from './icons'
+import { Check, Close, Gear, News, Person } from './icons'
 import { Sheet } from './Sheet'
 import { popAnchor } from './media'
 import { headlines, type Release } from './changelog'
@@ -12,21 +12,30 @@ import { categoryOf } from './category'
 import { COMMENT_MAX } from './reviewRules'
 import { failed, openNote, pickStars, QUICK_START, retry, saveNote, stored, syncReview, undo, type QuickRate, type Review, type ReviewWriter } from './quickRate'
 import { count } from './text'
+import { settingsHash } from './route'
 import type { Recipe } from './types'
-import './bell.css'
+import { NavRows } from './NavMenu'
+import './avatar.css'
 
-export function BellButton({ count, onClick }: { count: number; onClick: () => void }) {
+export const PROFILE_LABEL = 'Profil'
+export const NEWS_LABEL = 'Nyheder'
+export const SETTINGS_LABEL = 'Indstillinger'
+
+export const initialOf = (name: string | null | undefined) => name?.trim().charAt(0).toLocaleUpperCase('da-DK') || null
+
+export function AvatarButton({ name, count, open, onClick }: { name: string | null; count: number; open: boolean; onClick: () => void }) {
+  const initial = initialOf(name)
   return (
-    <button className="bell" onClick={onClick} aria-label={count ? `Notifikationer, ${count} nye` : 'Notifikationer'}>
-      <Bell />
+    <button type="button" className="avatar-btn" onClick={onClick} aria-haspopup="dialog" aria-expanded={open} aria-label={count ? `${PROFILE_LABEL}, ${count} nye` : PROFILE_LABEL}>
+      {initial ? <span aria-hidden="true">{initial}</span> : <Person />}
       {count > 0 && <span className="dot" aria-hidden>{count > 9 ? '9+' : count}</span>}
     </button>
   )
 }
 
-function bellAnchor(): CSSProperties | undefined {
-  const bell = document.querySelector('.bell')
-  return bell ? popAnchor(bell, 8) : undefined
+function avatarAnchor(): CSSProperties | undefined {
+  const avatar = document.querySelector('.avatar-btn')
+  return avatar ? popAnchor(avatar, 8) : undefined
 }
 
 export const NEWS_KEY = 'news'
@@ -167,12 +176,14 @@ function QuickRateRow({ recipe, side, onOpen, onTouch, onStored }: { recipe: Rec
   return <RateRow recipe={recipe} side={side} state={q.state} onOpen={onOpen} onPick={pick} onNote={q.note} onSaveNote={q.saveNote} onUndo={q.undo} onRetry={q.retry} />
 }
 
-export function NotificationsSheet({ news, ratings, unread, today, onNews, onRate, onDismissNews, onDismiss, onClose }: {
+export function NotificationsSheet({ name, news, ratings, unread, today, onNews, onSettings, onRate, onDismissNews, onDismiss, onClose }: {
+  name: string | null
   news: Release | null
   ratings: RatingEntry[]
   unread: Set<string>
   today: string
   onNews: () => void
+  onSettings: () => void
   onRate: (entry: RatingEntry) => void
   onDismissNews: () => void
   onDismiss: (dates: string[]) => void
@@ -194,8 +205,12 @@ export function NotificationsSheet({ news, ratings, unread, today, onNews, onRat
     onDismiss(dinners.map((d) => d.date))
   }
   return (
-    <Sheet onClose={onClose} title="Notifikationer" className="notif-sheet" pop style={bellAnchor()}>
-      {!news && dinners.length === 0 && <p className="hint">Intet nyt.</p>}
+    <Sheet onClose={onClose} title={name?.trim() || PROFILE_LABEL} label={PROFILE_LABEL} className="notif-sheet" pop style={avatarAnchor()}>
+      <NavRows label={PROFILE_LABEL} className="avatar-nav" rows={[
+        { id: 'news', label: NEWS_LABEL, Icon: News, onClick: onNews },
+        { id: 'settings', label: SETTINGS_LABEL, Icon: Gear, href: settingsHash(), onClick: onSettings },
+      ]} />
+      {!news && dinners.length === 0 && <p className="hint notif-none">Intet nyt.</p>}
       {news && (
         <section className="notif-group" aria-label="Nyt">
           <h3 className="notif-head">Nyt</h3>

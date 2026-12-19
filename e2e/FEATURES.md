@@ -204,7 +204,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| J1 | Bell | Top right | Count of new items; opens "Notifikationer" (sheet on phone, pop-up under the bell on desktop) with "Intet nyt." when empty | rating prompts, news | | yes |
+| J1 | Avatar | Top right, the user's initial | Count of new items; opens "Profil" (sheet on phone, pop-up under the avatar on desktop): Nyheder and Indstillinger rows, then notifications, "Intet nyt." when empty. Indstillinger opens as a page whose back button returns to the tab it came from (Madplan after a deep link) | rating prompts, news | | yes |
 | J2 | Notification list | Bell | News first, then dinners to rate with weekday and date; read ones greyed; "Fjern", "Ryd alle" | `rating_prompt_seen` | | yes |
 | J3 | Påmindelser switches | Indstillinger, Påmindelser | "Påmindelser på denne enhed" master switch; 7 kinds (Tø op, Forberedelse, Start madlavningen, Madplanen starter, Ændret madplan, Bedøm aftensmad, Nye varer) locked when off; notes for install, unsupported, blocked | `push_prefs`, `save_push_subscription` | | partly: permission can be granted in Chromium, but the subscription goes to a real push service |
 | J4 | Kinds saved | Toggle a kind | Survives reload and switching the device off | `push_prefs.off` | | yes |
@@ -242,7 +242,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 
 | # | Feature | Reach | Works when | Data | Risks | e2e |
 | --- | --- | --- | --- | --- | --- | --- |
-| M1 | Tab bar | Bottom (phone, tablet) or left rail (from 1024px) | Four tabs, current marked, Sous in the middle when on (an X labelled "Luk" while the chat is open); the rail has the logo and the tab names; from 1024px Sous is a round "Spørg Sous" button bottom-right | `TabBar.tsx`, `SousFab.tsx` | | yes (smoke) |
+| M1 | Tab bar | Bottom (phone, tablet) or left rail (from 1024px) | Madplan, Lister, Opskrifter and Menu (☰: Sæsonvarer, Sådan virker Madkabalen; Escape closes), current marked, Sous in the middle when on (an X labelled "Luk" while the chat is open); the rail has the logo and the tab names; from 1024px Sous is a round "Spørg Sous" button bottom-right | `TabBar.tsx`, `SousFab.tsx` | | yes (smoke) |
 | M2 | Last page per tab | Open a list or plan, switch tab, come back | Lister and Madplan reopen the last page, or their start when it is gone; tapping the open tab goes to its start; sign-out forgets it | `madplan-last-page:*` | | yes |
 | M3 | Back button | Browser back with a sheet or chat open | Closes it instead of leaving | `BackCloses`, `Sheet` | | yes (`page.goBack`) |
 | M4 | Offline shell | Offline after first load | App opens from the service worker | `sw.ts` | | partly: the preview build registers the worker; reload offline in the same context |

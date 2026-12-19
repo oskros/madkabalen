@@ -4,6 +4,7 @@ import { ORIGIN, type TestUser } from './env'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { findSelf, openCards, openCreate, removeSides } from './plans'
+import { openSettings } from './nav'
 
 export async function farExpirySession(user: TestUser) {
   const { storage } = await signIn(user)
@@ -29,6 +30,7 @@ export const REVIEW_TEXT = 'Testanmeldelse'
 export const tabs = (page: Page) => page.locator('nav.tabs')
 
 export async function goTab(page: Page, name: Tab) {
+  if (name === 'Indstillinger') return openSettings(page)
   await tabs(page).getByRole('link', { name }).click()
   await expect(tabs(page).getByRole('link', { name })).toHaveAttribute('aria-current', 'page')
 }

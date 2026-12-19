@@ -465,7 +465,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   ].filter(Boolean).join(', ')
   const context = [
     `Samtale indtil nu:\n${historyText(ctx.history) || '(ingen)'}`,
-    `Brugeren er på fanen ${TAB_NAMES[tab]}${open ? `, ${open}` : ''}.`,
+    `Brugeren er på ${tab === 'indstillinger' ? 'siden' : 'fanen'} ${TAB_NAMES[tab]}${open ? `, ${open}` : ''}.`,
     ...(where ? [`Familiens indstillinger: ${settingsText(where.household, settings.offSources)}.`] : []),
     ...planLines,
     ...(where?.recipe ? [`Den åbne opskrift:\n${asData(recipeText(where.recipe))}`] : []),

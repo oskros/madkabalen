@@ -10,7 +10,13 @@ import { clearJoinCode, pendingJoinCode } from './invite'
 import { supabase } from './supabase'
 import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
-import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
+import { AvatarButton, NotificationsSheet, NEWS_KEY } from './Notifications'
+import { NavMenu, type MenuItem } from './NavMenu'
+import { SeasonSheet } from './SeasonPop'
+import { Explainer } from './Explainer'
+import { showInExplore } from './exploreLink'
+import { createPortal } from 'react-dom'
+import { TAB_NAMES } from '../supabase/functions/chat/context'
 import { NewsSheet, useNews } from './News'
 import { Madplan, type ChatPlanReport, type MarkSous, type ShowDay } from './Madplan'
 import { Chat } from './Chat'
@@ -28,7 +34,7 @@ import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { firstDate, isOpenPlan, isReady } from './plans'
 import { dayNo, today as todayIn } from './dates'
-import { listHash, parseHash, PLAN_LIST, rememberPage, settingsHash, settleRecall, type Route } from './route'
+import { forgetSettingsFrom, listHash, markSettingsFrom, parseHash, PLAN_LIST, rememberPage, settingsHash, settleRecall, type Route } from './route'
 import { settingSection } from './settingsSummary'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
@@ -174,7 +180,15 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const [reviewAsked, setReviewAsked] = useState(false)
   useEffect(() => {
     if (tab !== 'lister') setReviewAsked(false)
+    if (tab !== 'indstillinger') forgetSettingsFrom()
   }, [tab])
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [menuItem, setMenuItem] = useState<MenuItem | null>(null)
+  const pickMenu = (item: MenuItem) => {
+    setMenuOpen(false)
+    setMenuItem(item)
+  }
+  const closeMenuItem = useCallback(() => setMenuItem(null), [])
   const [thawByPlan, setThawByPlan] = useState<Record<string, ThawEntries>>({})
   const openPlans = state.plans.filter((p) => isOpenPlan(p, today))
   const openIds = openPlans.map((p) => p.id).join(',')
@@ -246,7 +260,12 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const sous = household.llm_enabled && !chatOff
   const openSous = () => {
     setShowNotifs(false)
+    setMenuOpen(false)
     askClaude()
+  }
+  const openSettings = () => {
+    setShowNotifs(false)
+    markSettingsFrom(tab)
   }
   const sousOpen = useSousOpen()
   useEffect(() => {
@@ -265,9 +284,9 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   return (
     <DraftScope.Provider value={draftScope}>
     <main className="app">
-      <TabBar current={tab} onSous={sous ? openSous : undefined} sousOpen={sousOpen} />
+      <TabBar current={tab} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
-      <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
+      <AvatarButton name={lists.names[userId] ?? null} count={(unreadNews ? 1 : 0) + unreadDates.length} open={showNotifs} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
       {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} onReview={() => {
         setReviewAsked(true)
@@ -279,11 +298,13 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       {tab === 'indstillinger' && route.admin && <Suspense fallback={null}><AdminPage /></Suspense>}
       {showNotifs && (
         <NotificationsSheet
+          name={lists.names[userId] ?? null}
           news={news.notice?.release ?? null}
           ratings={ratings.entries}
           unread={unreadAtOpen}
           today={ratings.today}
           onNews={openNews}
+          onSettings={openSettings}
           onRate={openRating}
           onDismissNews={news.dismiss}
           onDismiss={ratings.dismiss}
@@ -302,6 +323,12 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
         />
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
+      {menuOpen && <NavMenu onPick={pickMenu} onClose={() => setMenuOpen(false)} />}
+      {menuItem === 'saeson' && createPortal(<SeasonSheet onClose={closeMenuItem} onPick={(name) => {
+        setMenuItem(null)
+        showInExplore(name)
+      }} />, document.body)}
+      {menuItem === 'explainer' && createPortal(<Explainer back={TAB_NAMES[tab]} onClose={closeMenuItem} />, document.body)}
       {sous && (
         <Chat
           place={{
@@ -347,6 +374,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
             location.hash = listHash(id)
           }}
           onShowSettings={(change) => {
+            markSettingsFrom(tab)
             location.hash = settingsHash(settingSection(change.field))
           }}
           onOpenRecipe={(card) => {
