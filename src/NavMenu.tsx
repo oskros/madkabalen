@@ -1,9 +1,10 @@
 import { useState, type ComponentType, type CSSProperties } from 'react'
-import { Info, Right, Sprout } from './icons'
+import { Gear, Info, Right, Sprout } from './icons'
 import { Sheet } from './Sheet'
 import { useRail } from './media'
 import { EXPLAINER_TITLE } from './Explainer'
 import { MENU_LABEL } from './TabBar'
+import { settingsHash } from './route'
 import './navMenu.css'
 
 export type NavRow = { id: string; label: string; Icon: ComponentType; href?: string; onClick: () => void }
@@ -27,9 +28,10 @@ export function NavRows({ label, rows, className }: { label: string; rows: NavRo
   )
 }
 
-export type MenuItem = 'saeson' | 'explainer'
+export type MenuItem = 'indstillinger' | 'saeson' | 'explainer'
 
-export const MENU_ITEMS: { id: MenuItem; label: string; Icon: ComponentType }[] = [
+export const MENU_ITEMS: { id: MenuItem; label: string; Icon: ComponentType; href?: string }[] = [
+  { id: 'indstillinger', label: 'Indstillinger', Icon: Gear, href: settingsHash() },
   { id: 'saeson', label: 'Sæsonvarer', Icon: Sprout },
   { id: 'explainer', label: EXPLAINER_TITLE, Icon: Info },
 ]

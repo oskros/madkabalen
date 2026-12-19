@@ -10,7 +10,7 @@ import { clearJoinCode, pendingJoinCode } from './invite'
 import { supabase } from './supabase'
 import { usePlans } from './usePlans'
 import { weightsKey } from './sources'
-import { AvatarButton, NotificationsSheet, NEWS_KEY } from './Notifications'
+import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NavMenu, type MenuItem } from './NavMenu'
 import { SeasonSheet } from './SeasonPop'
 import { Explainer } from './Explainer'
@@ -186,7 +186,8 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const [menuItem, setMenuItem] = useState<MenuItem | null>(null)
   const pickMenu = (item: MenuItem) => {
     setMenuOpen(false)
-    setMenuItem(item)
+    if (item === 'indstillinger') markSettingsFrom(tab)
+    else setMenuItem(item)
   }
   const closeMenuItem = useCallback(() => setMenuItem(null), [])
   const [thawByPlan, setThawByPlan] = useState<Record<string, ThawEntries>>({})
@@ -263,10 +264,6 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     setMenuOpen(false)
     askClaude()
   }
-  const openSettings = () => {
-    setShowNotifs(false)
-    markSettingsFrom(tab)
-  }
   const sousOpen = useSousOpen()
   useEffect(() => {
     if (!sous) closeSous()
@@ -286,7 +283,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     <main className="app">
       <TabBar current={tab} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
-      <AvatarButton name={lists.names[userId] ?? null} count={(unreadNews ? 1 : 0) + unreadDates.length} open={showNotifs} onClick={openNotifs} />
+      <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
       {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} onReview={() => {
         setReviewAsked(true)
@@ -298,13 +295,11 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       {tab === 'indstillinger' && route.admin && <Suspense fallback={null}><AdminPage /></Suspense>}
       {showNotifs && (
         <NotificationsSheet
-          name={lists.names[userId] ?? null}
           news={news.notice?.release ?? null}
           ratings={ratings.entries}
           unread={unreadAtOpen}
           today={ratings.today}
           onNews={openNews}
-          onSettings={openSettings}
           onRate={openRating}
           onDismissNews={news.dismiss}
           onDismiss={ratings.dismiss}

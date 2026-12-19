@@ -422,7 +422,6 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
 .notif-open { flex: 1; min-width: 0; display: grid; gap: 2px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .notif-open:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: var(--radius-xs); }
 .notif .hint { margin: 0; }
-.notif-none { margin: 14px 2px 0; }
 .sheet .notif-remove.icon-btn { flex: none; color: var(--muted); }
 .notif-remove svg { width: 16px; height: 16px; }
 .rate-card { padding: 12px 6px 4px 14px; }

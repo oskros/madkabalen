@@ -5,7 +5,7 @@ const CODE = import.meta.glob<string>(['./**/*.{ts,tsx}', '!./**/*.test.{ts,tsx}
 
 /** Shared components and the stylesheet that owns their look. Add a shared component here when it gets its own sheet. */
 const OWNED: [RegExp, string[]][] = [
-  [/^avatar-btn$/, ['avatar.css']],
+  [/^bell$/, ['bell.css']],
   [/^nav-rows?(-label)?$/, ['navMenu.css']],
   [/^page-(head|head-row|title|sub|back|lead)$/, ['pageHeader.css']],
   [/^(btn|icon-btn|chip|link-btn|seg|field-btn)$/, ['primitives.css']],
@@ -22,12 +22,12 @@ const OWNED: [RegExp, string[]][] = [
 ]
 
 /** The module that imports each owned sheet, and is the only one that does. */
-const IMPORTER: Record<string, string> = { 'avatar.css': 'Notifications.tsx', 'navMenu.css': 'NavMenu.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx', 'collapse.css': 'Collapse.tsx', 'actionStrip.css': 'ActionStrip.tsx', 'pullIndicator.css': 'PullIndicator.tsx', 'ownPhoto.css': 'OwnPhoto.tsx', 'dishThumb.css': 'DishThumb.tsx', 'kcalNote.css': 'KcalNote.tsx', 'dinnerSwitch.css': 'DinnerSwitch.tsx' }
+const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'navMenu.css': 'NavMenu.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx', 'collapse.css': 'Collapse.tsx', 'actionStrip.css': 'ActionStrip.tsx', 'pullIndicator.css': 'PullIndicator.tsx', 'ownPhoto.css': 'OwnPhoto.tsx', 'dishThumb.css': 'DishThumb.tsx', 'kcalNote.css': 'KcalNote.tsx', 'dinnerSwitch.css': 'DinnerSwitch.tsx' }
 
 const LAYOUT = /^(position|z-index|margin(-[a-z-]+)?|flex(-[a-z]+)?|order|grid-(area|column|row)(-[a-z]+)?|align-self|justify-self|max-width|min-width)$/
 
 /** Sheets that lay out the whole app and may key on what it shows. */
-const APP_LAYOUT = new Set(['styles.css', 'avatar.css'])
+const APP_LAYOUT = new Set(['styles.css', 'bell.css'])
 
 /** Classes the code builds from a prefix and a value. */
 const DYNAMIC = /^(cat|tone|level|sync|accent|slide)-/
