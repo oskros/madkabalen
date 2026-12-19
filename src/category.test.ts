@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryOf, dietDiffers, proteinsOf } from './category'
+import { categoryOf, dietDiffers, plateProteins, proteinsOf } from './category'
 import type { Recipe } from './types'
 
 function r(over: Partial<Recipe>): Recipe {
@@ -33,17 +33,49 @@ describe('proteinsOf', () => {
 
 describe('dietDiffers', () => {
   it('is quiet when the dish matches the day rule or there is no rule', () => {
-    expect(dietDiffers('veg', 'vegetarian')).toBe(false)
-    expect(dietDiffers('vegan', 'vegan')).toBe(false)
-    expect(dietDiffers('pesc', 'fish')).toBe(false)
-    expect(dietDiffers('veg', 'vegan')).toBe(false)
-    for (const c of ['pork', 'meat', 'poultry', 'fish', 'vegetarian', 'vegan', 'other'] as const) expect(dietDiffers(undefined, c)).toBe(false)
+    expect(dietDiffers('veg', ['vegetarian'])).toBe(false)
+    expect(dietDiffers('vegan', ['vegan'])).toBe(false)
+    expect(dietDiffers('pesc', ['fish'])).toBe(false)
+    expect(dietDiffers('veg', ['vegan'])).toBe(false)
+    for (const c of ['pork', 'meat', 'poultry', 'fish', 'vegetarian', 'vegan', 'other'] as const) expect(dietDiffers(undefined, [c])).toBe(false)
   })
 
   it('flags a dish whose tag is not the day rule', () => {
-    expect(dietDiffers('pesc', 'vegetarian')).toBe(true)
-    expect(dietDiffers('pesc', 'vegan')).toBe(true)
-    expect(dietDiffers('vegan', 'vegetarian')).toBe(true)
-    expect(dietDiffers('veg', 'fish')).toBe(true)
+    expect(dietDiffers('pesc', ['vegetarian'])).toBe(true)
+    expect(dietDiffers('pesc', ['vegan'])).toBe(true)
+    expect(dietDiffers('vegan', ['vegetarian'])).toBe(true)
+    expect(dietDiffers('veg', ['fish'])).toBe(true)
+  })
+})
+
+describe('plateProteins', () => {
+  const soup = r({ is_vegetarian: true })
+  const bacon = { is_vegetarian: false, is_vegan: false, protein_groups: ['pork' as const] }
+  const seeds = { is_vegetarian: true, is_vegan: true, protein_groups: [] }
+  const bread = { is_vegetarian: true, is_vegan: false, protein_groups: [] }
+
+  it('shows a vegetable soup with bacon on top as pork, and as vegetarian without it', () => {
+    expect(plateProteins({ main: soup, staple: bread, topping: bacon })).toEqual(['pork'])
+    expect(plateProteins({ main: soup, staple: bread, topping: seeds })).toEqual(['vegetarian'])
+    expect(plateProteins({ main: soup, staple: bread })).toEqual(['vegetarian'])
+  })
+
+  it('adds the meat or fish a side brings after the main own', () => {
+    const side = r({ protein_groups: ['fish'] })
+    expect(plateProteins({ main: r({ main_protein: 'poultry' }), side })).toEqual(['poultry', 'fish'])
+    expect(plateProteins({ main: r({ main_protein: 'poultry' }), side: r({ protein_groups: ['poultry'] }) })).toEqual(['poultry'])
+    expect(plateProteins({ main: r({}), side })).toEqual(['fish'])
+  })
+
+  it('makes a vegan main with a vegetarian staple vegetarian, and ignores parts with no meat data', () => {
+    expect(plateProteins({ main: r({ is_vegan: true, is_vegetarian: true }), staple: bread })).toEqual(['vegetarian'])
+    expect(plateProteins({ main: r({ is_vegan: true, is_vegetarian: true }), staple: seeds })).toEqual(['vegan'])
+    expect(plateProteins({ main: soup, side: r({}) })).toEqual(['vegetarian'])
+  })
+
+  it('warns on a fish day when the topping is bacon', () => {
+    expect(dietDiffers('pesc', plateProteins({ main: r({ main_protein: 'fish', is_pescetarian: true }), topping: bacon }))).toBe(true)
+    expect(dietDiffers('veg', plateProteins({ main: soup, topping: bacon }))).toBe(true)
+    expect(dietDiffers('veg', plateProteins({ main: soup, topping: seeds }))).toBe(false)
   })
 })

@@ -22,7 +22,11 @@ const GROUP_CATEGORY: Record<NonNullable<Recipe['main_protein']>, Category | und
   none: undefined,
 }
 
-export function proteinsOf(r: Recipe): Category[] {
+type Part = Pick<Recipe, 'is_vegan' | 'is_vegetarian' | 'protein_groups' | 'main_protein'>
+
+const MEAT_OR_FISH: Category[] = ['pork', 'meat', 'poultry', 'fish']
+
+export function proteinsOf(r: Part): Category[] {
   if (r.is_vegan) return ['vegan']
   if (r.is_vegetarian) return ['vegetarian']
   const groups = r.protein_groups ?? (r.main_protein ? [r.main_protein] : [])
@@ -34,8 +38,27 @@ export function categoryOf(r: Recipe): Category {
   return proteinsOf(r)[0]
 }
 
+type Plate = { main: Recipe | null; side?: Part | null; staple?: Part | null; topping?: Part | null }
+
+/**
+ * The badge describes the whole plate: meat or fish a side, staple or topping brings joins the main's, ahead of a
+ * vegetarian or unknown main; a vegan main with a vegetarian side, staple or topping is vegetarian.
+ */
+export function plateProteins(d: Plate): Category[] {
+  if (!d.main) return ['other']
+  const main = proteinsOf(d.main)
+  const extras = [d.side, d.staple, d.topping].filter((p): p is Part => Boolean(p))
+  const brought = extras.flatMap((p) => (p.is_vegetarian || p.is_vegan ? [] : proteinsOf(p).filter((c) => MEAT_OR_FISH.includes(c))))
+  if (brought.length) return [...new Set([...main.filter((c) => MEAT_OR_FISH.includes(c)), ...brought])]
+  if (main[0] === 'vegan' && extras.some((p) => p.is_vegetarian && !p.is_vegan)) return ['vegetarian']
+  return main
+}
+
+export const plateCategory = (d: Plate): Category => plateProteins(d)[0]
+
 const DIET_CATEGORIES: Record<Diet, Category[]> = { veg: ['vegetarian', 'vegan'], vegan: ['vegan'], pesc: ['fish'] }
 
-export function dietDiffers(diet: Diet | undefined, category: Category): boolean {
-  return diet !== undefined && !DIET_CATEGORIES[diet].includes(category)
+/** The plate has something the evening's diet does not allow. */
+export function dietDiffers(diet: Diet | undefined, categories: Category[]): boolean {
+  return diet !== undefined && categories.some((c) => !DIET_CATEGORIES[diet].includes(c))
 }

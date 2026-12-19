@@ -180,7 +180,7 @@ export const STAPLES: Row[] = [
   staple('ovnkartofler', 'ovnkartofler', 'kartofler', 'potato', 225, 'vegetable', 'Bag i ovnen ved 200 grader, ca. 40 min.', { ingredient: 'kartoffel' }),
   staple('groft-broed', 'groft brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { is_vegan: true }),
   staple('broed', 'brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.'),
-  staple('bacon', 'sprøde baconterninger', 'topping', null, 25, 'meat', 'Steg sprøde på en tør pande.', { ingredient: 'bacon', alternatives: ['graeskarkerner'], is_vegetarian: false, is_vegan: false }),
+  staple('bacon', 'sprøde baconterninger', 'topping', null, 25, 'meat', 'Steg sprøde på en tør pande.', { ingredient: 'bacon', alternatives: ['graeskarkerner'], is_vegetarian: false, is_vegan: false, protein_groups: ['pork'] }),
   staple('graeskarkerner', 'ristede græskarkerner', 'topping', null, 10, 'preserved', 'Rist på en tør pande.', { ingredient: 'græskarkerner' }),
 ]
 

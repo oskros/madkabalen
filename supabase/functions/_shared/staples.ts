@@ -22,6 +22,8 @@ export type Staple = {
   alternatives: string[]
   is_vegetarian: boolean
   is_vegan: boolean
+  /** Meat and fish groups of its ingredient, for the plate's badge. */
+  protein_groups?: ('pork' | 'red_meat' | 'poultry' | 'fish')[]
   allowed: boolean
 }
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
-import { categoryOf, dietDiffers } from './category'
+import { dietDiffers, plateCategory, plateProteins } from './category'
 import { Explore } from './Explore'
 import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
@@ -835,7 +835,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
     <section className={`past-days${pastOpen ? ' open' : ''}`} aria-label="Tidligere dage">
       <button className="past-days-head" aria-expanded={pastOpen} aria-controls="past-days-list" onClick={() => setPastOpen(!pastOpen)}>
         <span className="past-tiles">
-          {past.rows.map((r) => <CategoryTile key={r.date} cat={r.dinner.main ? categoryOf(r.dinner.main) : 'other'} />)}
+          {past.rows.map((r) => <CategoryTile key={r.date} cat={plateCategory(r.dinner)} />)}
         </span>
         <span className="past-label">
           <strong>{past.label}</strong> · spist
@@ -1081,7 +1081,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
 }) {
   const past = s.date < today || (s.date === today && eaten)
   const editable = draft && !past
-  const cat = s.main ? categoryOf(s.main) : 'other'
+  const cats = plateProteins(s)
   const when = dayWhen(s.date, now)
   const tonight = when === 'I aften' ? tonightState(s, now, dinnerTime) : null
   const label = shortDate(s.date)
@@ -1093,7 +1093,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
       data-date={s.date}
       data-drag={drags ? s.date : undefined}
       aria-busy={redoing || undefined}
-      className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cat}${swapped ? ' swapped' : ''}${redoing ? ' redoing' : ''}${tonight ? ' tonight' : ''}${when === 'I morgen' ? ' tomorrow' : ''}${drags ? ' movable' : ''}${dragClass}`}
+      className={`day${flash ? ' flash' : ''}${s.main ? ' clickable' : ''} cat-${cats[0]}${swapped ? ' swapped' : ''}${redoing ? ' redoing' : ''}${tonight ? ' tonight' : ''}${when === 'I morgen' ? ' tomorrow' : ''}${drags ? ' movable' : ''}${dragClass}`}
     >
       <div className="day-top">
         <DayLead date={s.date} when={when} />
@@ -1101,8 +1101,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
         {when && <span className="sr-only">{dayHeading(s.date)}</span>}
         {tonight?.start && <span className="start-at">Start kl. {tonight.start}</span>}
         {diet && !past && <span className="diet-day">{DIET_DAY_WORDS[diet].day}</span>}
-        {s.main && <CategoryBadge recipe={s.main} />}
-        {s.main && diet && !past && dietDiffers(diet, cat) && <span className="diet-note">({DIET_DAY_WORDS[diet].day.toLowerCase()})</span>}
+        {s.main && <CategoryBadge recipe={s.main} cats={cats} />}
+        {s.main && diet && !past && dietDiffers(diet, cats) && <span className="diet-note">({DIET_DAY_WORDS[diet].day.toLowerCase()})</span>}
         {editable && (
           <span className="day-actions">
             <button className="btn tiny swap-btn" aria-label={`Byt ${label}`} disabled={busy} onClick={onSwap}>
@@ -1202,7 +1202,7 @@ export function PastDay({ date, dinner: d, flash, onSheet }: { date: string; din
   const stars = (r: Recipe | null) => r?.rating != null && <StarsShown value={r.rating} />
   return (
     <li data-day={d.day} data-date={date} className={`past-day${rate ? ' asking' : ''}${flash ? ' flash' : ''}`}>
-      <CategoryTile cat={d.main ? categoryOf(d.main) : 'other'} />
+      <CategoryTile cat={plateCategory(d)} />
       <span className="past-day-text">
         <span className="past-day-when">{dayHeading(date)}</span>
         {d.main ? (
