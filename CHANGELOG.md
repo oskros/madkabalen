@@ -11,8 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 
 ### Ændret
-- Bjælken har [Menu] med [Sæsonvarer] og [Sådan virker Madkabalen] i stedet for [Indstillinger].
-- Dit forbogstav øverst til højre erstatter klokken og samler notifikationer, [Nyheder] og [Indstillinger].
+- [Indstillinger] er flyttet fra bjælken ind under ☰, sammen med [Sæsonvarer] og [Sådan virker Madkabalen].
 - Retter, der laves i forvejen og skal køle, fx vitello tonnato, får en påmindelse om at lave dem og ingen [Start madlavningen].
 - Timeglasset på en opskrift, fx "Start 2 timer før", regner fra spisetid og tæller tilberedningen med.
 - Forretter som klar suppe og miso foreslås ikke længere som aftensmad.

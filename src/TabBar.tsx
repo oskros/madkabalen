@@ -57,7 +57,6 @@ export function TabBar({ current, onSous, sousOpen = false, onMenu, menuOpen = f
           onMenu()
         }}>
           <Burger />
-          <span className="tab-label" aria-hidden="true">{MENU_LABEL}</span>
         </button>
       </nav>
       <div className="bar-brand" role="img" aria-label="Madkabalen">

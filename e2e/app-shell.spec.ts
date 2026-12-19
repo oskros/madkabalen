@@ -266,12 +266,13 @@ test('browser back closes a sheet or Sous before leaving the page', async ({ pag
   await shot('back to previous tab')
 })
 
-test('the menu opens Sæsonvarer and Sådan virker Madkabalen, and closes with Escape', async ({ page, openApp, shot }) => {
+test('☰ lists Indstillinger, Sæsonvarer and Sådan virker Madkabalen, opens them and closes with Escape', async ({ page, openApp, shot }) => {
   await openApp()
   await tab(page, 'Lister').click()
   await burger(page).click()
   await expect(burgerMenu(page)).toBeVisible()
   await expect(burger(page)).toHaveAttribute('aria-expanded', 'true')
+  await expect(burgerMenu(page).locator('.nav-row')).toHaveText(['Indstillinger', 'Sæsonvarer', 'Sådan virker Madkabalen'])
   await shot('menu')
   await page.keyboard.press('Escape')
   await expect(burgerMenu(page)).toBeHidden()

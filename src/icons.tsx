@@ -144,10 +144,6 @@ export const Garden = () => (
   <svg {...BASE}><path d="M4 20.5h16M12 20.5V11" /><path d="M12 11C12 7.7 9.3 5 6 5c0 3.3 2.7 6 6 6Z" /><path d="M12 13.5c0-2.8 2.2-5 5-5 0 2.8-2.2 5-5 5Z" /></svg>
 )
 export const Burger = () => <svg {...BASE}><path d="M4 6h16M4 12h16M4 18h16" /></svg>
-export const Person = () => <svg {...BASE}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
-export const News = () => (
-  <svg {...BASE}><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" /><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z" /></svg>
-)
 export const ListLines = () => (
   <svg {...BASE}><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>
 )
