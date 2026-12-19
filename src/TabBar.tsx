@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react'
 import { Logo } from './Logo'
-import { Book, Calendar, ChefHat, Checklist, Close, Gear } from './icons'
+import { Book, Burger, Calendar, ChefHat, Checklist, Close } from './icons'
 import { lastPage, markRecalled, tabHref, type Tab } from './route'
 import { TAB_NAMES } from '../supabase/functions/chat/context'
 import { closeSous } from './chatBus'
@@ -10,8 +10,9 @@ const TABS = [
   { id: 'madplan', label: TAB_NAMES.madplan, Icon: Calendar },
   { id: 'lister', label: TAB_NAMES.lister, Icon: Checklist },
   { id: 'opskrifter', label: TAB_NAMES.opskrifter, Icon: Book },
-  { id: 'indstillinger', label: TAB_NAMES.indstillinger, Icon: Gear },
 ] as const
+
+export const MENU_LABEL = 'Menu'
 
 export function leaveSous(e: MouseEvent<HTMLAnchorElement>) {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -20,7 +21,7 @@ export function leaveSous(e: MouseEvent<HTMLAnchorElement>) {
   location.replace(e.currentTarget.href)
 }
 
-export function TabBar({ current, onSous, sousOpen = false }: { current: Tab; onSous?: () => void; sousOpen?: boolean }) {
+export function TabBar({ current, onSous, sousOpen = false, onMenu, menuOpen = false }: { current: Tab; onSous?: () => void; sousOpen?: boolean; onMenu: () => void; menuOpen?: boolean }) {
   const rail = useRail()
   const onTab = sousOpen && !rail ? leaveSous : undefined
   const links = TABS.map(({ id, label, Icon }) => {
@@ -51,6 +52,13 @@ export function TabBar({ current, onSous, sousOpen = false }: { current: Tab; on
           </button>
         )}
         {links.slice(2)}
+        <button type="button" className="tab menu-tab" aria-label={MENU_LABEL} title={MENU_LABEL} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => {
+          if (sousOpen && !rail) closeSous()
+          onMenu()
+        }}>
+          <Burger />
+          <span className="tab-label" aria-hidden="true">{MENU_LABEL}</span>
+        </button>
       </nav>
       <div className="bar-brand" role="img" aria-label="Madkabalen">
         <Logo />

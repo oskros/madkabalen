@@ -93,7 +93,14 @@ export const SCREENS: Screen[] = [
   {
     name: 'madplan-notifications', hash: '#madplan/p-uge50',
     act: async ({ page }) => {
-      await page.locator('.bell').click()
+      await page.locator('.avatar-btn').click()
+      await expect(dialog(page)).toBeVisible()
+    },
+  },
+  {
+    name: 'nav-menu', hash: '#lister/alle',
+    act: async ({ page }) => {
+      await page.locator('.menu-tab').click()
       await expect(dialog(page)).toBeVisible()
     },
   },
@@ -115,7 +122,7 @@ export const SCREENS: Screen[] = [
   {
     name: 'lister-notifications', hash: '#lister/alle',
     act: async ({ page }) => {
-      await page.locator('.bell').click()
+      await page.locator('.avatar-btn').click()
       await expect(dialog(page)).toBeVisible()
     },
   },
@@ -270,8 +277,8 @@ export const SCREENS: Screen[] = [
   { name: 'press-btn', hash: '#madplan/p-uge51', pose: ({ page }) => press(page, '.day-actions .swap-btn') },
   { name: 'hover-icon-btn', hash: '#madplan/p-uge51', pose: ({ page }) => hover(page, '.day-more') },
   { name: 'press-icon-btn', hash: '#madplan/p-uge51', pose: ({ page }) => press(page, '.day-more') },
-  { name: 'hover-bell', hash: '#madplan', pose: ({ page }) => hover(page, '.bell') },
-  { name: 'press-bell', hash: '#madplan', pose: ({ page }) => press(page, '.bell') },
+  { name: 'hover-avatar', hash: '#madplan', pose: ({ page }) => hover(page, '.avatar-btn') },
+  { name: 'press-avatar', hash: '#madplan', pose: ({ page }) => press(page, '.avatar-btn') },
   { name: 'hover-chip', hash: '#opskrifter', act: openFilters, pose: ({ page }) => hover(page, '.chip:not(.on)') },
   { name: 'press-chip', hash: '#opskrifter', act: openFilters, pose: ({ page }) => press(page, '.chip:not(.on)') },
   { name: 'hover-quiet', hash: '#lister/alle', pose: ({ page }) => hover(page, '.list-card-more') },

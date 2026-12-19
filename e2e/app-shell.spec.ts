@@ -4,6 +4,7 @@ import { wipe } from './accounts'
 import { observe } from './observe'
 import { createSheet, PLAN_HEADING, toOverview } from './plans'
 import { settingsSection } from './recipeFlow'
+import { burger, burgerMenu, openSettings } from './nav'
 
 test.beforeAll(wipe)
 
@@ -21,6 +22,7 @@ function consoleErrors(page: Page) {
 const tabs = (page: Page) => page.locator('nav.tabs')
 const tab = (page: Page, name: string) => tabs(page).getByRole('link', { name, exact: true })
 const heading = (page: Page, name: string | RegExp) => page.getByRole('heading', { level: 1, name })
+const go = (page: Page, name: string) => (name === 'Indstillinger' ? openSettings(page) : tab(page, name).click())
 
 async function openList(page: Page, name: string) {
   await tab(page, 'Lister').click()
@@ -83,7 +85,7 @@ test('no page is wider than the screen, so the bottom bar sits at the bottom on 
   await openApp()
   const vp = page.viewportSize()!
   for (const [name, title] of [['Lister', /.+/], ['Opskrifter', 'Opskrifter'], ['Madplan', /.+/], ['Indstillinger', 'Indstillinger']] as const) {
-    await tab(page, name).click()
+    await go(page, name)
     await expect(heading(page, title).first()).toBeVisible()
     const fit = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, innerWidth, barBottom: document.querySelector('.bar')!.getBoundingClientRect().bottom, innerHeight }))
     observe(`fit ${name}`, [fit])
@@ -169,13 +171,14 @@ test('tapping the open tab on a plan or a settings page goes to the overview', a
   await shot('plan overview by tab')
 
   if (info.project.name.startsWith('desktop')) return
-  await tab(page, 'Indstillinger').click()
+  await openSettings(page)
   await page.getByRole('navigation', { name: 'Afsnit' }).getByRole('link', { name: /^Familie/ }).click()
-  await expect(page.getByRole('button', { name: 'Tilbage til Indstillinger', exact: true })).toBeVisible()
-  await tab(page, 'Indstillinger').click()
+  await page.getByRole('button', { name: 'Tilbage til Indstillinger', exact: true }).click()
   await expect(heading(page, 'Indstillinger')).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Afsnit' })).toBeVisible()
-  await shot('settings overview by tab')
+  await page.getByRole('button', { name: 'Tilbage til Madplan', exact: true }).click()
+  await expect(heading(page, 'Madplaner')).toBeVisible()
+  await shot('settings back to Madplan')
 })
 
 test('reload on a plan keeps the plan header while the plans load', async ({ page, openApp, shot }) => {
@@ -261,6 +264,41 @@ test('browser back closes a sheet or Sous before leaving the page', async ({ pag
   await expect(heading(page, PLAN_HEADING)).toBeVisible()
   await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
   await shot('back to previous tab')
+})
+
+test('the menu opens Sæsonvarer and Sådan virker Madkabalen, and closes with Escape', async ({ page, openApp, shot }) => {
+  await openApp()
+  await tab(page, 'Lister').click()
+  await burger(page).click()
+  await expect(burgerMenu(page)).toBeVisible()
+  await expect(burger(page)).toHaveAttribute('aria-expanded', 'true')
+  await shot('menu')
+  await page.keyboard.press('Escape')
+  await expect(burgerMenu(page)).toBeHidden()
+  await expect(burger(page)).toBeFocused()
+
+  await burger(page).click()
+  await burgerMenu(page).getByRole('button', { name: 'Sæsonvarer' }).click()
+  await expect(burgerMenu(page)).toBeHidden()
+  await expect(page.locator('.season-sheet')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.season-sheet')).toBeHidden()
+
+  await burger(page).click()
+  await burgerMenu(page).getByRole('button', { name: 'Sådan virker Madkabalen' }).click()
+  const explainer = page.getByRole('dialog', { name: 'Sådan virker Madkabalen' })
+  await expect(explainer).toBeVisible()
+  await explainer.getByRole('button', { name: 'Tilbage til Lister' }).click()
+  await expect(explainer).toBeHidden()
+  await expect(tab(page, 'Lister')).toHaveAttribute('aria-current', 'page')
+})
+
+test('a deep link to Indstillinger goes back to Madplan', async ({ page, openApp }) => {
+  await openApp()
+  await page.goto('./#indstillinger')
+  await expect(heading(page, 'Indstillinger')).toBeVisible()
+  await page.getByRole('button', { name: 'Tilbage til Madplan', exact: true }).click()
+  await expect(heading(page, PLAN_HEADING)).toBeVisible()
 })
 
 test('back from Sådan virker Madkabalen returns to Indstillinger, Appen', async ({ page, openApp, shot }) => {
@@ -450,8 +488,8 @@ test('a walk through every tab, sheet and Sous logs no console errors', async ({
   const errors = consoleErrors(page)
   await openApp()
   for (const name of ['Lister', 'Opskrifter', 'Indstillinger', 'Madplan']) {
-    await tab(page, name).click()
-    await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
+    await go(page, name)
+    if (name !== 'Indstillinger') await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
   }
   await page.getByRole('button', { name: 'Spørg Sous' }).click()
   await expect(page.getByText('Hej, jeg er Sous, din souschef.')).toBeVisible()

@@ -124,7 +124,7 @@ export function SeasonView({ data, onPick, onClose, headRef }: {
   )
 }
 
-function SeasonSheet({ onClose, onPick }: { onClose: () => void; onPick: (name: string) => void }) {
+export function SeasonSheet({ onClose, onPick }: { onClose: () => void; onPick: (name: string) => void }) {
   const data = useLoaded<Loaded>(() => loadInSeason(), [], null, () => 'failed')
   const head = useRef<HTMLHeadingElement>(null)
   useEffect(() => {

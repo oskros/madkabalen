@@ -2,6 +2,7 @@ import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
 import { addDays, cardOn, findSelf, createPlan, createSheet, dateLabel, dayHeading, dishesByDate, fillSettings, includeIngredient, noonToday, observedRows, holdSession, openCreate, openSettings, pickDates, readCards, setLimit, recordRecipes, reloadPlans, settled, shortDate, stripDay, tab, waitForDinners, copenhagenAt, toOverview } from './plans'
+import { openSettings as openSettingsPage } from './nav'
 
 test.beforeAll(wipe)
 test.beforeEach(wipe)
@@ -57,8 +58,11 @@ test('B17 Madplan names the household under the heading while empty, as a draft 
   await shot('oversigt')
 
   for (const name of ['Lister', 'Opskrifter', 'Indstillinger'] as const) {
-    await tab(page, name).click()
-    await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
+    if (name === 'Indstillinger') await openSettingsPage(page)
+    else {
+      await tab(page, name).click()
+      await expect(tab(page, name)).toHaveAttribute('aria-current', 'page')
+    }
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
     await expect(page.locator('.page-sub').filter({ hasText: LONG_FAMILY })).toHaveCount(0)
   }

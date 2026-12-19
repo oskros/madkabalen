@@ -1,17 +1,19 @@
-.bell {
+.avatar-btn {
   position: absolute; top: calc(env(safe-area-inset-top) + 20px); right: var(--edge); z-index: 5; width: 48px; height: 48px;
   display: grid; place-items: center; border-radius: 50%; color: var(--ink);
   border: 1px solid var(--control-edge); background: var(--control-bg);
+  font: inherit; font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1;
   transition: background-color var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
 }
-.bell:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-.bell:active { transform: var(--press); background: color-mix(in srgb, var(--ink) 12%, var(--control-bg)); }
+.avatar-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.avatar-btn:active { transform: var(--press); background: color-mix(in srgb, var(--ink) 12%, var(--control-bg)); }
 @media (hover: hover) {
-  .bell:not(:disabled):hover { border-color: var(--check-edge); background: color-mix(in srgb, var(--ink) 8%, var(--control-bg)); }
+  .avatar-btn:not(:disabled):hover { border-color: var(--check-edge); background: color-mix(in srgb, var(--ink) 8%, var(--control-bg)); }
 }
-.bell svg { width: 22px; height: 22px; }
-.bell .dot {
+.avatar-btn svg { width: 22px; height: 22px; }
+.avatar-btn .dot {
   position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--radius-pill);
   background: var(--badge); color: var(--on-badge); font-size: var(--fs-tag); font-weight: var(--fw-tag); line-height: 20px; text-align: center;
   box-shadow: var(--ring-2) var(--paper);
 }
+.avatar-nav { margin-top: 4px; }

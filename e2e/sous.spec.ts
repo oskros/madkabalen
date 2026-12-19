@@ -5,6 +5,7 @@ import { reload, trackWrites } from './network'
 import { observe } from './observe'
 import { copenhagenToday } from './plans'
 import { settingsSection } from './recipeFlow'
+import { openSettings } from './nav'
 
 test.beforeAll(wipe)
 test.beforeEach(({}, info) => {
@@ -82,9 +83,9 @@ const done = (reply: string, changes: unknown[] = []) => (route: Route) =>
 
 test('on desktop Sous pops up from the round button, leaves the page usable and closes with the button or Escape', async ({ page, openApp, shot }) => {
   await openApp()
-  await tab(page, 'Indstillinger').click()
+  await openSettings(page)
   const button = sousButton(page)
-  await expect(page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button')).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Hovedmenu' }).getByRole('button', { name: 'Spørg Sous' })).toHaveCount(0)
   await expect(button).toHaveAttribute('aria-expanded', 'false')
 
   await openSous(page)
@@ -240,7 +241,7 @@ test('on a saved plan Sous only proposes; Byt swaps the dinner, keeps the plan s
 
 test('Sous refuses to rename the family; the conversation follows across tabs and stays private', async ({ page, second, openApp, shot, shotSecond }) => {
   await openApp()
-  await tab(page, 'Indstillinger').click()
+  await openSettings(page)
   await openSous(page)
   await expect(sous(page)).toHaveAttribute('data-scope', 'Indstillinger')
   const reply = await ask(page, 'Skift familienavnet til Pizzabanden.')
@@ -368,7 +369,7 @@ test('Chat med Sous off hides the button on every tab for this person only', asy
   await expect(toggle).not.toBeChecked()
   expect(res.ok()).toBe(true)
   for (const name of ['Madplan', 'Lister', 'Opskrifter', 'Indstillinger']) {
-    await tab(page, name).click()
+    await (name === 'Indstillinger' ? openSettings(page) : tab(page, name).click())
     await expect(sousButton(page)).toHaveCount(0)
   }
   await shot('Sous off')

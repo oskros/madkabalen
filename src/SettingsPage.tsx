@@ -30,7 +30,8 @@ import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
 import { OWN_SOURCE, sourceShares } from '../supabase/functions/_shared/planning'
 import { useWide } from './media'
-import { ADMIN_HASH, markAdminFromSettings, settingsHash, type SettingsSection } from './route'
+import { ADMIN_HASH, leaveSettings, markAdminFromSettings, settingsHash, settingsReturn, type SettingsSection } from './route'
+import { TAB_NAMES } from '../supabase/functions/chat/context'
 import { useOverviewBack } from './useOverviewBack'
 import { familySummary, madplanSummary, remindersSummary } from './settingsSummary'
 import { setTheme, useTheme, type ThemeChoice } from './theme'
@@ -272,7 +273,7 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
         <span>{EXPLAINER_TITLE}</span>
         <span aria-hidden="true">›</span>
       </button>
-      {explainer && createPortal(<Explainer onClose={() => setExplainer(false)} />, document.body)}
+      {explainer && createPortal(<Explainer back="Indstillinger" onClose={() => setExplainer(false)} />, document.body)}
       {appAdmin && (
         <a className="row row-link" href={ADMIN_HASH} onClick={markAdminFromSettings}>
           <span>Admin</span>
@@ -321,6 +322,8 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
     { id: 'appen', label: 'Appen', summary: `Version ${__APP_VERSION__}`, content: appen },
   ]
   const note = msg && <p className="group-note" role="status">{msg}</p>
+  const from = TAB_NAMES[settingsReturn()]
+  const back = { label: from, name: `Tilbage til ${from}`, onClick: leaveSettings }
 
   if (!wide) {
     const shown = sections.find((x) => x.id === section)
@@ -337,7 +340,7 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
     }
     return (
       <>
-        <PageHeader title="Indstillinger" />
+        <PageHeader back={back} title="Indstillinger" />
         <button type="button" className={`news-pill${newsUnread ? ' unread' : ''}`} onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
         <nav className="group settings-index" aria-label="Afsnit">
           {sections.map((x) => (
@@ -353,7 +356,7 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
 
   return (
     <>
-      <PageHeader title="Indstillinger" />
+      <PageHeader back={back} title="Indstillinger" />
       <button type="button" className={`news-pill${newsUnread ? ' unread' : ''}`} onClick={onNews}>Nyt i version {__APP_VERSION__}</button>
 
       <div className="settings">

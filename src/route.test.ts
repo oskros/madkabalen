@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { isRecalled, markRecalled, parseHash, settleRecall, tabHref } from './route'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { forgetSettingsFrom, isRecalled, leaveSettings, markRecalled, markSettingsFrom, parseHash, settingsReturn, settleRecall, tabHref } from './route'
 
 describe('route', () => {
   it('reads an open list from the hash', () => {
@@ -88,5 +88,44 @@ describe('hostile hashes', () => {
     markRecalled('#lister/alle', '#lister/gone')
     expect(isRecalled('#lister/gone')).toBe(false)
     expect(isRecalled('#madplan/gone')).toBe(false)
+  })
+})
+
+describe('leaving Indstillinger', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    forgetSettingsFrom()
+  })
+
+  const stub = () => {
+    const back = vi.fn()
+    const replace = vi.fn()
+    vi.stubGlobal('history', { back })
+    vi.stubGlobal('location', { replace })
+    return { back, replace }
+  }
+
+  it('goes back to the tab it was opened from', () => {
+    const { back, replace } = stub()
+    markSettingsFrom('lister')
+    expect(settingsReturn()).toBe('lister')
+    leaveSettings()
+    expect(back).toHaveBeenCalledOnce()
+    expect(replace).not.toHaveBeenCalled()
+    expect(settingsReturn()).toBe('madplan')
+  })
+
+  it('opened from a deep link, goes to Madplan', () => {
+    const { back, replace } = stub()
+    expect(settingsReturn()).toBe('madplan')
+    leaveSettings()
+    expect(back).not.toHaveBeenCalled()
+    expect(replace).toHaveBeenCalledWith('#madplan')
+  })
+
+  it('keeps the first tab when opened again from Indstillinger itself', () => {
+    markSettingsFrom('opskrifter')
+    markSettingsFrom('indstillinger')
+    expect(settingsReturn()).toBe('opskrifter')
   })
 })
