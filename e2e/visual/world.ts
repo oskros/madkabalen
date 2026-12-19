@@ -169,7 +169,7 @@ function groceryRecipeLines(ids: Set<unknown>): Row[] {
   })))
 }
 
-const staple = (id: string, name: string, kind: string, starch_kind: string, per_person: number, category: string, note: string, over: Row = {}): Row => ({
+const staple = (id: string, name: string, kind: string, starch_kind: string | null, per_person: number, category: string, note: string, over: Row = {}): Row => ({
   id, name, kind, starch_kind, ingredient: name, per_person, unit: 'g', note, sort: 0, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true, category, ...over,
 })
 
@@ -180,6 +180,19 @@ export const STAPLES: Row[] = [
   staple('ovnkartofler', 'ovnkartofler', 'kartofler', 'potato', 225, 'vegetable', 'Bag i ovnen ved 200 grader, ca. 40 min.', { ingredient: 'kartoffel' }),
   staple('groft-broed', 'groft brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { is_vegan: true }),
   staple('broed', 'brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.'),
+  staple('bacon', 'sprøde baconterninger', 'topping', null, 25, 'meat', 'Steg sprøde på en tør pande.', { ingredient: 'bacon', alternatives: ['graeskarkerner'], is_vegetarian: false, is_vegan: false }),
+  staple('graeskarkerner', 'ristede græskarkerner', 'topping', null, 10, 'preserved', 'Rist på en tør pande.', { ingredient: 'græskarkerner' }),
+]
+
+const SOUP_TOPPINGS: Row[] = [
+  { cuisine: 'nordisk', staple_id: 'bacon', rank: 1 }, { cuisine: 'nordisk', staple_id: 'graeskarkerner', rank: 2 },
+  { cuisine: 'asiatisk', staple_id: 'graeskarkerner', rank: 1 },
+]
+
+const SIDE_FITS: Row[] = [
+  { dish_type: 'burger', priority: 1, side_family: 'pommes_frites', starch_kinds: ['potato', 'other'] },
+  ...['groen_salat', 'majskolber', 'raakost_kaalsalat'].map((side_family) => ({ dish_type: 'sandwich', priority: 2, side_family, starch_kinds: null })),
+  { dish_type: 'sandwich', priority: 2, side_family: 'pommes_frites', starch_kinds: ['potato', 'other'] },
 ]
 
 const rank = (cuisine: string, ids: string[], soup = false) => ids.map((staple_id, i) => ({ cuisine, staple_id, rank: i + 1, soup }))
@@ -189,15 +202,16 @@ const STAPLE_CUISINES: Row[] = [
   ...rank('middelhav', ['ovnkartofler', 'ris']), ...rank('middelhav', ['broed'], true),
 ]
 
-/** The staple's line on the shopping list, as grocery_items gives it: per person, under the main of its evening. */
+/** The staple's and the topping's lines on the shopping list, as grocery_items gives them: per person, under the main of its evening. */
 function stapleLines(slots: Row[]): Row[] {
-  return slots.filter((s) => s.staple_id && s.main_id).map((s) => {
-    const st = STAPLES.find((x) => x.id === s.staple_id)!
+  return slots.filter((s) => s.main_id).flatMap((s) => [s.staple_id, s.topping_id].filter(Boolean).map((id) => {
+    const st = STAPLES.find((x) => x.id === id)!
+    const topping = st.kind === 'topping'
     return {
-      recipe_id: s.main_id, ingredient_index: 1000, raw: `${st.per_person} g ${st.name}`, name: st.ingredient, category: st.category, parsed_item: st.name,
-      parsed_quantity: st.per_person, parsed_unit: 'g', quantity_basis: 'per_serving', recipe_servings: '4', list_name: st.name, staple: true, shop: null, buy: null,
+      recipe_id: s.main_id, ingredient_index: topping ? 1001 : 1000, raw: `${st.per_person} g ${st.name}`, name: st.ingredient, category: st.category, parsed_item: st.name,
+      parsed_quantity: st.per_person, parsed_unit: 'g', quantity_basis: 'per_serving', recipe_servings: '4', list_name: topping ? st.ingredient : st.name, staple: true, shop: null, buy: null,
     }
-  })
+  }))
 }
 
 const cards = (args: Row) => {
@@ -249,6 +263,8 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     shop_facts: [],
     line_lead_words: LEAD_WORDS,
     staple_cuisines: STAPLE_CUISINES,
+    soup_toppings: SOUP_TOPPINGS,
+    side_fits: SIDE_FITS,
     store_chains: STORE_CHAINS,
   }
   const rpc: Record<string, Rpc> = {

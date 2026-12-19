@@ -1,7 +1,7 @@
 import { fitsDiet, type Diet, type DishDiet } from './diet.ts'
 import type { Pairing, ServedTip, StarchKind } from './pairing.ts'
 
-export type StapleKind = 'ris' | 'kartofler' | 'brød' | 'pasta' | 'nudler' | 'bulgur' | 'couscous' | 'quinoa'
+export type StapleKind = 'ris' | 'kartofler' | 'brød' | 'pasta' | 'nudler' | 'bulgur' | 'couscous' | 'quinoa' | 'topping'
 
 /**
  * A plain single-ingredient starch a dinner can carry next to its side recipe ("+ ris"), as household_staples() gives
@@ -12,7 +12,8 @@ export type Staple = {
   id: string
   name: string
   kind: StapleKind
-  starch_kind: Exclude<StarchKind, 'other' | 'none'>
+  /** Null on a topping, which brings no starch. */
+  starch_kind: Exclude<StarchKind, 'other' | 'none'> | null
   ingredient: string
   per_person: number
   unit: 'g' | 'stk'
@@ -27,9 +28,15 @@ export type Staple = {
 /** A cuisine's staples, best first; soup rows rank the bread a soup takes. */
 export type StapleRank = { cuisine: string; staple_id: string; rank: number; soup: boolean }
 
-export type StapleKit = { staples: Staple[]; ranks: StapleRank[] }
+/** A cuisine's soup toppings, best first. */
+export type ToppingRank = { cuisine: string; staple_id: string; rank: number }
 
-type Main = { pairing?: Pairing | null }
+/** The side families a main that wants a side takes, by its dish type; the main takes the rows of its lowest priority. */
+export type SideFit = { dish_type: string; priority: number; side_family: string; starch_kinds: string[] | null }
+
+export type StapleKit = { staples: Staple[]; ranks: StapleRank[]; toppings?: ToppingRank[]; fits?: SideFit[] }
+
+type Main = { pairing?: Pairing | null; dish_type?: string[] | null }
 
 /** The starch each kind of source tip brings. */
 export const KIND_STARCH: Record<string, StarchKind> = {
@@ -107,8 +114,40 @@ export function nextStaple(main: Main, current: string | null, kit: StapleKit, d
 
 /** The main as a side recipe sees it once a staple is on the plate: it has its starch, so no starchy side goes on top. */
 export function withStaple(p: Pairing, staple: Pick<Staple, 'starch_kind'> | null): Pairing {
-  return staple ? { ...p, stivelse: 'full', starch_kind: staple.starch_kind } : p
+  return staple?.starch_kind ? { ...p, stivelse: 'full', starch_kind: staple.starch_kind } : p
 }
+
+/** A vegetable soup without protein takes a topping: crisp bacon, or its stand-in on an evening that cannot have it. */
+export const takesTopping = (main: Main) => {
+  const p = main.pairing
+  return Boolean(p?.soup && p.protein === 'none' && p.groent !== 'none')
+}
+
+/** The soup's topping: the cuisine's first that the evening can have, as itself or a stand-in; none for other dishes. */
+export function soupTopping(main: Main, kit: StapleKit, diet: Diet | undefined): Staple | null {
+  if (!takesTopping(main)) return null
+  const ranked = (kit.toppings ?? []).filter((r) => r.cuisine === main.pairing!.cuisine).sort((a, b) => a.rank - b.rank)
+  for (const r of ranked) {
+    const s = servable(kit, r.staple_id, diet)
+    if (s) return s
+  }
+  return null
+}
+
+/** The side families a main that wants a side takes, from the rows of its dish type; none when it does not want one. */
+export function wantedFits(main: Main, kit: StapleKit | undefined): SideFit[] {
+  if (!main.pairing?.wants_side || !kit?.fits) return []
+  const rows = kit.fits.filter((f) => (main.dish_type ?? []).includes(f.dish_type))
+  const first = Math.min(...rows.map((f) => f.priority))
+  return rows.filter((f) => f.priority === first)
+}
+
+/** The side is one of the families the main takes; fries count only with full starch of a listed kind, so vegetable or polenta fritters do not. */
+export const fitsWanted = (fits: SideFit[], side: { pairing?: Pairing | null }) =>
+  fits.some((f) => {
+    const p = side.pairing
+    return p?.side_family === f.side_family && (!f.starch_kinds || (p.stivelse === 'full' && f.starch_kinds.includes(p.starch_kind ?? 'none')))
+  })
 
 /** The source names a side that is no plain staple: a salad, a starch salad or a prepared side. */
 export const hasSideTip = (main: Main) => tipsOf(main).some((t) => !t.staple)

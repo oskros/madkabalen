@@ -261,15 +261,15 @@
  },
  "quote": {
   "requests": 23,
-  "input_tokens": 73028,
+  "input_tokens": 73783,
   "measured": false,
   "messages": [
-   0.017887,
-   0.274352875
+   0.017962500000000003,
+   0.27444725
   ],
   "batch": [
-   0.0089435,
-   0.1371764375
+   0.008981250000000001,
+   0.137223625
   ]
  },
  "runs": {
@@ -395,7 +395,7 @@
      "system": [
       {
        "type": "text",
-       "text": "69ab10118d098504",
+       "text": "a66e095a03cde5ee",
        "cache_control": {
         "type": "ephemeral"
        }
@@ -708,7 +708,7 @@
      "tyngde": "heavy",
      "cuisine": "indian",
      "needs_condiment": true,
-     "tag_version": 1
+     "tag_version": 2
     },
     "family": {
      "family": "indisk_karry",
@@ -844,7 +844,7 @@
      "system": [
       {
        "type": "text",
-       "text": "69ab10118d098504",
+       "text": "a66e095a03cde5ee",
        "cache_control": {
         "type": "ephemeral"
        }
@@ -965,7 +965,7 @@
      "system": [
       {
        "type": "text",
-       "text": "93c4e27bda91d69e",
+       "text": "3b19f786afe9df9e",
        "cache_control": {
         "type": "ephemeral"
        }
@@ -998,6 +998,7 @@
            "groen_salat",
            "raakost_kaalsalat",
            "varme_groentsager",
+           "majskolber",
            "andet_tilbehoer"
           ]
          },
@@ -1065,7 +1066,7 @@
      "tyngde": "heavy",
      "cuisine": "danish",
      "needs_condiment": false,
-     "tag_version": 1
+     "tag_version": 2
     },
     "family": {
      "family": "kartoffelsalat",
@@ -1201,7 +1202,7 @@
      "system": [
       {
        "type": "text",
-       "text": "69ab10118d098504",
+       "text": "a66e095a03cde5ee",
        "cache_control": {
         "type": "ephemeral"
        }
@@ -1530,7 +1531,7 @@
      "tyngde": "heavy",
      "cuisine": "nordic",
      "needs_condiment": false,
-     "tag_version": 1
+     "tag_version": 2
     },
     "family": {
      "family": "flodesovs",
@@ -1808,7 +1809,7 @@
      "system": [
       {
        "type": "text",
-       "text": "69ab10118d098504",
+       "text": "a66e095a03cde5ee",
        "cache_control": {
         "type": "ephemeral"
        }
@@ -2019,7 +2020,7 @@
      "tyngde": "heavy",
      "cuisine": "nordic",
      "needs_condiment": false,
-     "tag_version": 1
+     "tag_version": 2
     },
     "family": null,
     "goes_with": null,

@@ -205,3 +205,54 @@ test('the shopping list buys the staple under its own name, and Har allerede ask
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
 })
+
+function withTopping(w: World) {
+  withStaples(w)
+  for (const s of w.tables.plan_slots) if (s.main_id === 'tomatsuppe') s.topping_id = 'bacon'
+}
+
+test('a vegetable soup shows its topping beside the bread, in its own sheet', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled, tables } = await boot(page, { tweak: withTopping, hash: '#madplan/p-uge51' }, false)
+  const evening = card(page, '2026-12-16')
+  await expect(evening.locator('.staple-line')).toHaveText(['+ groft brød', '+ sprøde baconterninger'])
+  await expect(evening.locator('.side-head')).toHaveCount(1)
+  await shot(page, 'topping-card', dark, evening)
+
+  await evening.locator('.staple-line').nth(1).click()
+  const sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { name: 'Topping' })).toBeVisible()
+  await expect(sheet.locator('.staple-head')).toContainText('Sprøde baconterninger')
+  await expect(sheet.locator('.staple-amount')).toHaveText('100 g')
+  await expect(sheet.getByText('Steg sprøde på en tør pande.')).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Byt tilbehør' })).toHaveCount(0)
+  await shot(page, 'topping-sheet', dark)
+  await sheet.getByRole('button', { name: 'Fjern' }).click()
+  await expect(evening.locator('.staple-line')).toHaveText(['+ groft brød'])
+  await settled()
+  expect(tables.plan_slots.find((s) => s.date === '2026-12-16')?.topping_id).toBeNull()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('the shopping list buys the topping as its ingredient, under the soup', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, tables } = await boot(page, { tweak: withTopping, hash: '#lister/l-indkob' }, false)
+  const fed = () => tables.list_items.filter((i) => i.plan_id === 'p-uge50' && i.name === 'bacon').map((i) => [i.name, i.qty, i.unit, i.plan_date])
+  await expect.poll(fed, { timeout: 15_000, message: errors.join('\n') }).toEqual([['bacon', 100, 'g', '2026-12-10']])
+  const notice = page.getByRole('status').filter({ hasText: /fra madplanen/ })
+  await notice.getByRole('button', { name: 'Tjek hvad I har' }).click()
+  while (await page.getByRole('button', { name: /^Næste: / }).count()) await page.getByRole('button', { name: /^Næste: / }).click()
+  await page.getByRole('button', { name: /^Tilføj \d+ til listen$/ }).click()
+  await page.getByRole('button', { name: 'Færdig' }).click()
+
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name: 'bacon', exact: true }) })
+  await expect(row).toContainText('100 g')
+  await expect(row.getByRole('button')).toHaveAccessibleName('bacon tor 10.: Tomatsuppe med basilikum')
+  await row.scrollIntoViewIfNeeded()
+  await shot(page, 'topping-list', dark)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})

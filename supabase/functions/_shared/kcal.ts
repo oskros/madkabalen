@@ -9,10 +9,10 @@ export type KcalTable = ReadonlyMap<string, number>
 type Part = { id: string } | null | undefined
 type Dish = { pairing?: Pairing | null; meal_type?: string | null; needs_side: boolean }
 
-/** The whole plate per person: the main plus its planned side recipe and staple. Unknown when any part served lacks an estimate. */
-export function dinnerKcal(d: { main: Part; side?: Part; staple?: Part }, recipes: KcalTable, staples: KcalTable): number | null {
+/** The whole plate per person: the main plus its planned side recipe, staple and topping. Unknown when any part served lacks an estimate. */
+export function dinnerKcal(d: { main: Part; side?: Part; staple?: Part; topping?: Part }, recipes: KcalTable, staples: KcalTable): number | null {
   if (!d.main) return null
-  const parts = [recipes.get(d.main.id), d.side ? recipes.get(d.side.id) : 0, d.staple ? staples.get(d.staple.id) : 0]
+  const parts = [recipes.get(d.main.id), d.side ? recipes.get(d.side.id) : 0, d.staple ? staples.get(d.staple.id) : 0, d.topping ? staples.get(d.topping.id) : 0]
   if (parts.some((k) => k == null)) return null
   return parts.reduce<number>((sum, k) => sum + k!, 0)
 }

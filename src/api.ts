@@ -3,7 +3,7 @@ import { DbError, isTimeout, userMessage } from './errors'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
 import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner } from './types'
-import type { Staple, StapleKit, StapleRank } from '../supabase/functions/_shared/staples'
+import type { SideFit, Staple, StapleKit, StapleRank, ToppingRank } from '../supabase/functions/_shared/staples'
 import type { KcalRow } from '../supabase/functions/_shared/kcal'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { limitsFor } from './planner'
@@ -140,7 +140,7 @@ function withDefaults(saved: SavedSettings | null | undefined, dates: string[] =
   return { ...s, limits, days: dates.length || DEFAULT_PLAN_SETTINGS.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
-type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean; staple_id?: string | null }
+type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean; staple_id?: string | null; topping_id?: string | null }
 type PlanRow = { id: string; status: PlanStatus; settings: SavedSettings | null; freezer: string[] | null; saved_once: boolean; created_at: string }
 
 const kits = new Map<string, Promise<StapleKit>>()
@@ -149,7 +149,7 @@ supabase.auth.onAuthStateChange(() => kits.clear())
 /** Forgets the staples as judged by the household's old rules. */
 export const clearStapleKits = () => kits.clear()
 
-/** Every staple with the household's rules and these avoided ingredients applied, and the cuisines' rankings. */
+/** Every staple and topping with the household's rules and these avoided ingredients applied, the cuisines' rankings, and the side families a dish that wants a side takes. */
 export function stapleKit(avoid: string[] = []): Promise<StapleKit> {
   const key = [...avoid].sort().join('|')
   const known = kits.get(key)
@@ -157,9 +157,13 @@ export function stapleKit(avoid: string[] = []): Promise<StapleKit> {
   const loading = Promise.all([
     supabase.rpc('household_staples', { p_avoid: avoid.length ? avoid : null }),
     supabase.from('staple_cuisines').select('cuisine, staple_id, rank, soup'),
-  ]).then(([staples, ranks]) => ({
+    supabase.from('soup_toppings').select('cuisine, staple_id, rank'),
+    supabase.from('side_fits').select('dish_type, priority, side_family, starch_kinds'),
+  ]).then(([staples, ranks, toppings, fits]) => ({
     staples: (check(staples) as Staple[]).map((s) => ({ ...s, per_person: Number(s.per_person) })),
     ranks: check(ranks) as StapleRank[],
+    toppings: check(toppings) as ToppingRank[],
+    fits: check(fits) as SideFit[],
   }))
   kits.set(key, loading)
   loading.catch(() => kits.delete(key))
@@ -169,7 +173,7 @@ export function stapleKit(avoid: string[] = []): Promise<StapleKit> {
 async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<Plan[]> {
   const [cards, kit] = await Promise.all([
     recipeCards([...new Set(rowIds(dinnerRows))]),
-    dinnerRows.some((s) => s.staple_id) ? stapleKit() : null,
+    dinnerRows.some((s) => s.staple_id || s.topping_id) ? stapleKit() : null,
   ])
   const staple = (id: string | null | undefined) => (id && kit?.staples.find((s) => s.id === id)) || null
   return planRows
@@ -188,6 +192,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
           main: s.main_id ? cards.get(s.main_id) ?? null : null,
           side: s.side_id ? cards.get(s.side_id) ?? null : null,
           staple: staple(s.staple_id),
+          topping: staple(s.topping_id),
           kept: s.locked && p.status !== 'draft',
         })),
       }
@@ -195,7 +200,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
     .filter((p) => p.dinners.length > 0)
 }
 
-const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked, staple_id'
+const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked, staple_id, topping_id'
 
 async function plansById(ids: string[]): Promise<Plan[]> {
   if (!ids.length) return []
@@ -265,7 +270,7 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
     p_plan: plan.id,
     p_status: plan.status,
     p_settings: settings,
-    p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, staple_id: s.main ? s.staple?.id ?? null : null, locked: s.kept })),
+    p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, staple_id: s.main ? s.staple?.id ?? null : null, topping_id: s.main ? s.topping?.id ?? null : null, locked: s.kept })),
     p_replace: replace,
   })
   const known = res.error && PLAN_ERRORS[res.error.code]

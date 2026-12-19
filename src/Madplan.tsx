@@ -62,7 +62,7 @@ import { fromSource, stapleLabel } from '../supabase/functions/_shared/staples'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
-type SheetState = null | { staple: number } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
+type SheetState = null | { staple: number; topping?: boolean } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
@@ -474,24 +474,26 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       })()}
       {sheet && 'staple' in sheet && (() => {
         const hit = find(sheet.staple)
-        const staple = hit?.dinner.staple
+        const topping = Boolean(sheet.topping)
+        const staple = topping ? hit?.dinner.topping : hit?.dinner.staple
         if (!hit?.dinner.main || !staple) return null
         const { plan, dinner } = hit
         const editable = plan.status === 'draft' && dinner.date >= today
-        const source = fromSource(dinner.main, staple) && host(dinner.main!.source_url)
+        const source = !topping && fromSource(dinner.main, staple) && host(dinner.main!.source_url)
         return (
-          <Sheet onClose={() => setSheet(null)} title="Tilbehør" size="s" footer={editable && (
+          <Sheet onClose={() => setSheet(null)} title={topping ? 'Topping' : 'Tilbehør'} size="s" footer={editable && (
             <div className="staple-actions">
-              <button className="btn" disabled={busy} onClick={() => state.shuffleStaple(dinner.day)}><Shuffle />Byt tilbehør</button>
+              {!topping && <button className="btn" disabled={busy} onClick={() => state.shuffleStaple(dinner.day)}><Shuffle />Byt tilbehør</button>}
               <button className="link-btn with-icon danger" disabled={busy} onClick={() => {
                 setSheet(null)
-                state.removeStaple(dinner.day)
+                if (topping) state.removeTopping(dinner.day)
+                else state.removeStaple(dinner.day)
               }}><Trash />Fjern</button>
             </div>
           )}>
             <div className="staple-sheet">
               <p className="staple-head">
-                <strong>{capitalise(stapleLabel(dinner.main, staple))}</strong>
+                <strong>{capitalise(topping ? staple.name : stapleLabel(dinner.main, staple))}</strong>
                 <span className="staple-amount">{stapleAmount(staple, household.servings, household.adults + household.child_ages.length)}</span>
               </p>
               <p className="staple-note">{staple.note}</p>
@@ -771,7 +773,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const diets = planDiets(plan.dinners, plan.settings)
   const sauces = useSauces(plan.settings.avoid)
   const sauceFor = (d: Dinner) => (d.main ? pickSauce(sauces, d, dishDiet(d.main), diets.get(d.day)) : null)
-  const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple))
+  const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple || d.topping))
   const kcalFor = (d: Dinner) => {
     if (!kcal || !d.main) return null
     const value = dinnerKcal(d, kcal.recipes, kcal.staples)
@@ -1118,18 +1120,15 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
             {tonight?.start && <p className="tonight-start start-at">Start kl. {tonight.start}</p>}
             {(s.main.pairing?.included_sides ?? []).length > 0 && <p className="included-sides">Med {listText(s.main.pairing!.included_sides!)}</p>}
-            {s.side || s.staple ? (
+            {s.side || s.staple || s.topping ? (
               <div className="side-row" aria-busy={addingSide || undefined}>
-                {s.staple && (
-                  <>
-                    <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>
-                    <button className="staple-line" onClick={() => onSheet({ staple: s.day })}>+ {stapleLabel(s.main, s.staple)}</button>
-                  </>
-                )}
+                {(s.staple || s.topping) && <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>}
+                {s.staple && <button className="staple-line" onClick={() => onSheet({ staple: s.day })}>+ {stapleLabel(s.main, s.staple)}</button>}
+                {s.topping && <button className="staple-line" onClick={() => onSheet({ staple: s.day, topping: true })}>+ {s.topping.name}</button>}
                 {s.side && (
                   <>
                     <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
-                      {!s.staple && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
+                      {!s.staple && !s.topping && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
                     </button>
                     {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
                     <DishMeta recipe={s.side} prep={prepOf(s.side)} />
@@ -1211,6 +1210,7 @@ export function PastDay({ date, dinner: d, flash, onSheet }: { date: string; din
         ) : <span className="empty-day">Ingen ret</span>}
         {stars(d.main)}
         {d.staple && d.main && <span className="past-staple">+ {stapleLabel(d.main, d.staple)}</span>}
+        {d.topping && d.main && <span className="past-staple">+ {d.topping.name}</span>}
         {d.side && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'side' })}>+ {displayName(d.side.name)}</button>}
         {stars(d.side)}
       </span>
