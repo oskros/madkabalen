@@ -11,6 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Forretter som klar suppe og miso foreslås ikke længere som aftensmad.
+- Mærket på en dag i madplanen tæller tilbehør og topping med, fx [Gris] for suppe med bacon.
 - [Sæsonvarer] viser hele måneden i én liste.
 - [Nyheder] viser knapper og indstillinger med fed, fx [Indstillinger › Appen › Vis kalorier].
 - Drikke målt i liter viser kalorier pr. 100 g.

@@ -211,12 +211,28 @@ function withTopping(w: World) {
   for (const s of w.tables.plan_slots) if (s.main_id === 'tomatsuppe') s.topping_id = 'bacon'
 }
 
+function withToppingNoDietDays(w: World) {
+  withTopping(w)
+  for (const p of w.tables.plans) if (p.id === 'p-uge51') p.settings = { ...(p.settings as Row), vegDays: 0, veganDays: 0 }
+}
+
+test('the badge counts the bacon on a soup, and a vegetarian day warns about it', async ({ page }) => {
+  const { unknown, errors } = await boot(page, { tweak: withTopping, hash: '#madplan/p-uge51' }, false)
+  const evening = card(page, '2026-12-16')
+  await expect(evening.locator('.cat-badge')).toHaveText('Gris')
+  await expect(evening.locator('.diet-note')).toHaveText('(vegetardag)')
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
 test('a vegetable soup shows its topping beside the bread, in its own sheet', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
-  const { unknown, errors, settled, tables } = await boot(page, { tweak: withTopping, hash: '#madplan/p-uge51' }, false)
+  const { unknown, errors, settled, tables } = await boot(page, { tweak: withToppingNoDietDays, hash: '#madplan/p-uge51' }, false)
   const evening = card(page, '2026-12-16')
   await expect(evening.locator('.staple-line')).toHaveText(['+ groft brød', '+ sprøde baconterninger'])
   await expect(evening.locator('.side-head')).toHaveCount(1)
+  await expect(evening.locator('.cat-badge')).toHaveText('Gris')
+  await expect(evening.locator('.diet-note')).toHaveCount(0)
   await shot(page, 'topping-card', dark, evening)
 
   await evening.locator('.staple-line').nth(1).click()
@@ -229,6 +245,9 @@ test('a vegetable soup shows its topping beside the bread, in its own sheet', as
   await shot(page, 'topping-sheet', dark)
   await sheet.getByRole('button', { name: 'Fjern' }).click()
   await expect(evening.locator('.staple-line')).toHaveText(['+ groft brød'])
+  await expect(evening.locator('.cat-badge')).toHaveText('Vegetar')
+  await page.keyboard.press('Escape')
+  await shot(page, 'topping-card-without', dark, evening)
   await settled()
   expect(tables.plan_slots.find((s) => s.date === '2026-12-16')?.topping_id).toBeNull()
 

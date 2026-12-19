@@ -12,8 +12,9 @@ export function CategoryTile({ cat, className = '' }: { cat: Category; className
   return <span className={`cat-tile cat-${cat}${className ? ` ${className}` : ''}`} aria-hidden="true"><Icon /></span>
 }
 
-export function CategoryBadge({ recipe, extrasOnly = false }: { recipe: Recipe; extrasOnly?: boolean }) {
-  const [c, ...others] = proteinsOf(recipe)
+/** `cats` overrides the recipe's own categories, as for a whole plate. */
+export function CategoryBadge({ recipe, cats, extrasOnly = false }: { recipe: Recipe; cats?: Category[]; extrasOnly?: boolean }) {
+  const [c, ...others] = cats ?? proteinsOf(recipe)
   const Icon = CATEGORY_ICON[c]
   if (extrasOnly && others.length === 0) return null
   return (
