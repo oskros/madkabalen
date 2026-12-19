@@ -147,6 +147,13 @@ describe('recipeText', () => {
     const text = recipeText({ ...base, instructions: ['Tip: Læg få spyd i ad gangen.', 'Skær kyllingen.', 'TIP:', 'Brug bacon.', 'Steg.'], step_kinds: ['tip', null, 'tip_label', 'tip', null] })
     expect(text.split('Fremgangsmåde:\n')[1]).toBe('Tip, ikke et trin: Tip: Læg få spyd i ad gangen.\n1. Skær kyllingen.\nTip, ikke et trin: TIP: Brug bacon.\n2. Steg.')
   })
+
+  it("lists the source's tips after the method", () => {
+    const base = { id: 'p', name: '[fjernet]', servings: '4', prep_minutes: null, cook_minutes: null, passive_minutes: null, ingredients: [] }
+    const text = recipeText({ ...base, instructions: ['Fordel risene.'], tips: ['[fjernet]'] })
+    expect(text.split('Fremgangsmåde:\n')[1]).toBe('1. Fordel risene.\nTips fra kilden:\n- [fjernet]')
+    expect(recipeText({ ...base, instructions: ['Fordel risene.'], tips: null })).not.toContain('Tips fra kilden')
+  })
 })
 
 describe('history across tabs', () => {
