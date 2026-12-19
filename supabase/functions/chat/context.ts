@@ -322,7 +322,7 @@ export type RecipeCorrection = { target: 'line' | 'step' | 'servings'; idx: numb
 export type RecipeDetailRow = {
   id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null
   ingredients: { item: string; group?: string; name_note?: NameNote | null }[] | null; instructions: string[] | null; step_groups?: (string | null)[] | null; step_kinds?: StepKind[] | null
-  source_url?: string | null; corrections?: RecipeCorrection[] | null
+  tips?: string[] | null; source_url?: string | null; corrections?: RecipeCorrection[] | null
 }
 
 export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
@@ -342,6 +342,7 @@ export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
   const text = [
     `${oneLine(r.name)} (id ${r.id})${r.servings ? `, ${r.servings} personer` : ''}${time ? `, ${time}` : ''}`,
     'Ingredienser:', ...ings, 'Fremgangsmåde:', ...steps,
+    ...(r.tips?.length ? ['Tips fra kilden:', ...r.tips.map((t) => `- ${oneLine(t, maxChars)}`)] : []),
   ].join('\n')
   return text.length > maxChars ? `${text.slice(0, maxChars)}…` : text
 }

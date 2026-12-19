@@ -317,6 +317,16 @@ export function RecipeSheet(props: {
                       </ol>
                     </Fragment>
                   ))}
+                  {detail.tips && detail.tips.length > 0 && (
+                    <>
+                      <h4 className="step-group">{detail.tips.length > 1 ? 'Tips' : 'Tip'}</h4>
+                      <ul className="steps source-tips">
+                        {detail.tips.map((tip, i) => (
+                          <li key={i} className="step-tip"><p>{fixSpelling(tip)}</p></li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
                   {props.footer}
                 </section>
               )}
