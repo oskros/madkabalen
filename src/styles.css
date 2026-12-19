@@ -519,6 +519,8 @@ button.source-mark[aria-expanded='true'] { color: var(--link); }
 .steps .step-tip p { padding: 8px 12px; border-radius: var(--radius-s); background: var(--paper); font-size: var(--fs-meta); line-height: 1.45; }
 .step-group { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: var(--fs-meta); font-weight: 700; }
 .steps + .step-group { margin-top: 22px; }
+.source-tips li { grid-template-columns: 1fr; }
+.source-tips li::before { content: none; }
 @media (min-width: 760px) {
   .recipe-body { grid-template-columns: minmax(16rem, 20rem) 1fr; gap: 32px; }
   .recipe-body .ing { position: sticky; top: 0; align-self: start; }

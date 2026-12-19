@@ -8,6 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter foreslår flere alternativer, fx anden hvid fisk eller friske krydderurter.
 - Grøntsagssupper uden kød får sprøde baconterninger på, eller ristede græskarkerner på vegetardage og uden svinekød.
 - Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.
+- Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 
 ### Ændret
 - Forretter som klar suppe og miso foreslås ikke længere som aftensmad.
