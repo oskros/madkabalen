@@ -260,7 +260,23 @@ describe('soups', () => {
   it('never puts bread with an Asian soup', () => {
     const ramen = main({ soup: true, cuisine: 'asiatisk' })
     expect(plate(ramen, { asked: true }).staple).toBeNull()
-    expect(plate(main({ soup: true, stivelse: 'none', cuisine: 'asiatisk' })).staple).toBeNull()
+    expect(plate(main({ soup: true, stivelse: 'none', cuisine: 'asiatisk' })).staple?.starch_kind).not.toBe('bread')
+  })
+
+  it('gives an Asian soup without starch the cuisine staple, also on a vegan day', () => {
+    const kokosLime = main(
+      { soup: true, stivelse: 'none', groent: 'none', protein: 'none', friskhed: 'some', cuisine: 'asiatisk', role_confidence: 'unsure' },
+      [],
+      { id: 'kokos-lime-suppe', is_vegan: true },
+    )
+    const tomKha = main({ soup: true, stivelse: 'none', groent: 'some', protein: 'full', friskhed: 'some', cuisine: 'asiatisk' }, [], { is_vegan: false, is_vegetarian: false })
+    expect(ids(plate(kokosLime, { diet: 'vegan' }))).toEqual({ staple: 'jasminris', side: null })
+    expect(ids(plate(tomKha))).toEqual({ staple: 'jasminris', side: null })
+  })
+
+  it('offers an Asian soup the cuisine staples on Byt', () => {
+    const soup = main({ soup: true, stivelse: 'none', cuisine: 'asiatisk' })
+    expect(stapleCycle(soup, kit(), undefined).map((s) => s.id)).toEqual(['jasminris'])
   })
 })
 
