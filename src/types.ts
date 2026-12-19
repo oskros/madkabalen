@@ -30,6 +30,7 @@ export type Recipe = {
   ingredient_names?: string[]
   meal_type?: string
   pre_prep_minutes?: number | null
+  post_prep_minutes?: number | null
   hidden?: boolean
   /** `draft`, `deleted` and `replaced` are a household's own recipe being written, soft-deleted or rewritten as a copy: it stays on plans and lists as it is. */
   hidden_reason?: 'source_gone' | 'meal_kit' | 'incomplete' | 'no_steps' | 'duplicate' | 'not_a_recipe' | 'draft' | 'deleted' | 'replaced' | null
@@ -86,3 +87,6 @@ export type Pools = {
 }
 
 export const DEFAULT_PLAN_SETTINGS: PlanSettings = { days: 5, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, favDays: 0, avoid: [], include: [] }
+
+/** A recipe's waits in minutes: before its cooking, and after it for a dish made ahead. */
+export type Waits = { pre: number; post: number }

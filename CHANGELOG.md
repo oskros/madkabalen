@@ -11,6 +11,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 
 ### Ændret
+- Retter, der laves i forvejen og skal køle, fx vitello tonnato, får en påmindelse om at lave dem og ingen [Start madlavningen].
+- Timeglasset på en opskrift, fx "Start 2 timer før", regner fra spisetid og tæller tilberedningen med.
 - Forretter som klar suppe og miso foreslås ikke længere som aftensmad.
 - Mærket på en dag i madplanen tæller tilbehør og topping med, fx [Gris] for suppe med bacon.
 - [Sæsonvarer] viser hele måneden i én liste.

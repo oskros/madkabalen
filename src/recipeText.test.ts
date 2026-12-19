@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ahead, cardTime, displayName, host, minutes, minutesText, prePrepText, startWhen, timeText } from './recipeText'
+import { ahead, cardTime, displayName, host, leadOf, minutes, minutesText, prePrepText, startWhen, timeText } from './recipeText'
 import type { Recipe } from './types'
 
 describe('recipe text', () => {
@@ -25,12 +25,22 @@ describe('recipe text', () => {
     expect(startWhen(720)).toBe('natten over')
   })
 
-  it('labels a card that needs preparing ahead, and stays quiet otherwise', () => {
-    expect(prePrepText(1440)).toBe('Start dagen før')
-    expect(prePrepText(60)).toBe('Start 1 time før')
-    expect(prePrepText(0)).toBeNull()
-    expect(prePrepText(null)).toBeNull()
-    expect(prePrepText(undefined)).toBeNull()
+  it('counts the cooking into a lead under half a day, and names longer ones by the day', () => {
+    expect(ahead(60, 40)).toBe('2 timer før')
+    expect(ahead(180, 75, true)).toBe('4,5 timer før')
+    expect(ahead(720, 75)).toBe('Natten over')
+    expect(ahead(720, 160, true)).toBe('Dagen før')
+    expect(ahead(1080, 30)).toBe('Natten over')
+    expect(ahead(2880, 45, true)).toBe('2 dage før')
+  })
+
+  it('labels a card that needs starting ahead, and stays quiet otherwise', () => {
+    expect(prePrepText(leadOf({ pre_prep_minutes: 1440, cook: 30 }))).toBe('Start dagen før')
+    expect(prePrepText(leadOf({ pre_prep_minutes: 60, cook: 40 }))).toBe('Start 2 timer før')
+    expect(prePrepText(leadOf({ post_prep_minutes: 180, cook: 75 }))).toBe('Start 4,5 timer før')
+    expect(prePrepText(leadOf({ pre_prep_minutes: 0, cook: 30 }))).toBeNull()
+    expect(prePrepText(leadOf({ pre_prep_minutes: null, post_prep_minutes: null, cook: 30 }))).toBeNull()
+    expect(leadOf({ pre_prep_minutes: 60, post_prep_minutes: 720, cook: 30 })).toEqual({ wait: 780, cook: 30, made: true })
   })
 
   it('counts passive time into the total', () => {

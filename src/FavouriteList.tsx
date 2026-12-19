@@ -6,7 +6,7 @@ import { favouritesVersion, heartSetHere, setFavourite } from './favourites'
 import { Heart, Loader } from './icons'
 import { RecipeCard } from './RecipeCard'
 import { Toast, useTimedValue } from './Toast'
-import type { Recipe } from './types'
+import type { Recipe, Waits } from './types'
 
 const UNDO_MS = 5000
 
@@ -15,10 +15,10 @@ let cache: { household: string; version: number; recipes: Recipe[] } | null = nu
 async function fetchFavourites(): Promise<Recipe[]> {
   const ids = await api.favouriteAll()
   if (!ids.length) return []
-  const [cards, prep] = await Promise.all([api.recipeCards(ids), api.prePrep(ids).catch(() => ({} as Record<string, number>))])
+  const [cards, prep] = await Promise.all([api.recipeCards(ids), api.prePrep(ids).catch(() => ({} as Record<string, Waits>))])
   return ids.flatMap((id) => {
     const r = cards.get(id)
-    return r && !r.hidden ? [{ ...r, pre_prep_minutes: prep[id] ?? null }] : []
+    return r && !r.hidden ? [{ ...r, pre_prep_minutes: prep[id]?.pre ?? null, post_prep_minutes: prep[id]?.post ?? null }] : []
   })
 }
 

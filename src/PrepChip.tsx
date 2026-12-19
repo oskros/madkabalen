@@ -5,7 +5,7 @@ export type { Prep }
 
 export const PrepIcon = ({ kind }: Pick<Prep, 'kind'>) => (kind === 'thaw' ? <Snowflake /> : <Hourglass />)
 
-const VERB: Record<Prep['kind'], string> = { thaw: 'Tø op', prep: 'Forbered' }
+const VERB: Record<Prep['kind'], string> = { thaw: 'Tø op', prep: 'Forbered', made: 'Lav' }
 
 /** `at`: the label is a moment, so the chip says what to do then. */
 export function PrepChip({ prep, at = false }: { prep: Prep; at?: boolean }) {

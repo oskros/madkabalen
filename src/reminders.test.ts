@@ -175,6 +175,47 @@ describe('prep', () => {
   })
 })
 
+describe('made ahead', () => {
+  const vitello: Dish = { id: 'r4', name: 'Vitello tonnato', side: false, pre_prep_minutes: null, pre_prep_note: null, post_prep_minutes: 180, post_prep_note: 'Steg kødet, og stil det tildækket på køl.', prep_minutes: 55, passive_minutes: 20 }
+  const pozole: Dish = { id: 'r5', name: 'Pozole', side: false, pre_prep_minutes: null, pre_prep_note: null, post_prep_minutes: 720, post_prep_note: 'Lav gryderetten, og stil den på køl.', prep_minutes: 60, passive_minutes: 100 }
+  const kartofler: Dish = { id: 's1', name: 'Kartofler', side: true, pre_prep_minutes: null, pre_prep_note: null, prep_minutes: 5, passive_minutes: 20 }
+  const cooks = { ...signe, off: [] }
+  it('reminds when to cook it: its cooking ends as its wait begins', () => {
+    const i = input({ people: [cooks], dinners: [{ ...laks, dishes: [vitello] }] })
+    expect(kinds(i, '2026-12-09T13:25')).toEqual([])
+    const [r] = dueReminders(i, cph('2026-12-09T13:30'))
+    expect(r).toMatchObject({ kind: 'prep', ref: '2026-12-09/r4/made', title: 'I aften: Vitello tonnato', body: 'Steg kødet, og stil det tildækket på køl.', tag: 'made-2026-12-09-r4' })
+  })
+  it('never says to start cooking a dish that is already made', () => {
+    const i = input({ people: [cooks], dinners: [{ ...laks, dishes: [vitello] }] })
+    for (const at of ['16:40', '16:45', '17:00', '17:55']) expect(kinds(i, `2026-12-09T${at}`)).toEqual([])
+  })
+  it('makes an overnight dish the evening before, and leaves dinner day quiet', () => {
+    const i = input({ people: [cooks], dinners: [{ ...laks, dishes: [pozole] }] })
+    expect(dueReminders(i, cph('2026-12-08T20:00'))[0]).toMatchObject({ title: 'I morgen: Pozole', body: 'Lav gryderetten, og stil den på køl.' })
+    expect(kinds(i, '2026-12-09T15:20')).toEqual([])
+  })
+  it('lets a side cooked at dinner set the cooking start', () => {
+    const i = input({ people: [cooks], dinners: [{ ...laks, dishes: [vitello, kartofler] }] })
+    expect(dueReminders(i, cph('2026-12-09T17:35')).find((r) => r.kind === 'cook')).toMatchObject({ body: 'Vitello tonnato og Kartofler, klar kl. 18.00' })
+  })
+  it('falls back to a plain body without a note', () => {
+    const [r] = dueReminders(input({ dinners: [{ ...laks, dishes: [{ ...vitello, post_prep_note: null }] }] }), cph('2026-12-09T13:30'))
+    expect(r.body).toBe('Laves i forvejen.')
+  })
+  it('reminds of a wait before the cooking ahead of the cooking itself', () => {
+    const both: Dish = { ...vitello, pre_prep_minutes: 60, pre_prep_note: 'Mariner kødet.' }
+    const i = input({ dinners: [{ ...laks, dishes: [both] }] })
+    expect(dueReminders(i, cph('2026-12-09T12:30')).map((r) => [r.ref, r.body])).toEqual([['2026-12-09/r4', 'Mariner kødet.']])
+    expect(kinds(i, '2026-12-09T13:30')).toEqual(['prep:2026-12-09/r4', 'prep:2026-12-09/r4/made'])
+  })
+  it('counts no cooking at dinner time for it', () => {
+    expect(cookMinutes([vitello])).toBeNull()
+    expect(cookMinutes([vitello, kartofler])).toBe(25)
+    expect(cookMinutes([{ ...kartofler, side: false, prep_minutes: 30, passive_minutes: 0 }, { ...vitello, side: true }])).toBe(30)
+  })
+})
+
 describe('rating', () => {
   const dinner = { ...laks, dishes: [...laks.dishes, { id: 's1', name: 'Kartofler', side: true, pre_prep_minutes: null, pre_prep_note: null }] }
   it('asks each person two hours after dinner time', () => {

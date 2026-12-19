@@ -1,17 +1,18 @@
 import { copenhagenNow, daysBetween, dayHeading, shortDate, weekdayName } from './dates'
 import type { PlanRow } from './plans'
 import { isDue, needsRating } from './ratingPrompt'
-import { cookMinutes } from './prepTime'
+import { cookMinutes, type Waits } from './prepTime'
 import { capitalise } from './text'
 import type { Dinner } from './types'
 import { COOK_STEP, minutesOf } from '../supabase/functions/send-reminders/reminders'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** When to start cooking, as the cook reminder says it. */
-export function startTime(dinner: Dinner, dinnerTime: string): string | null {
-  if (!dinner.main?.active_minutes) return null
-  const at = Math.floor((minutesOf(dinnerTime) - cookMinutes(dinner)) / COOK_STEP) * COOK_STEP
+/** When to start cooking, as the cook reminder says it; null when nothing is cooked at dinner time. */
+export function startTime(dinner: Dinner, dinnerTime: string, waits: Record<string, Waits> = {}): string | null {
+  const cook = cookMinutes(dinner, waits)
+  if (!cook) return null
+  const at = Math.floor((minutesOf(dinnerTime) - cook) / COOK_STEP) * COOK_STEP
   if (at < 0) return null
   return `${pad(Math.floor(at / 60))}.${pad(at % 60)}`
 }
@@ -26,10 +27,10 @@ export function dayWhen(date: string, now: Date): 'I aften' | 'I morgen' | null 
 export const dayTitle = (date: string, now: Date) => dayWhen(date, now) ?? dayHeading(date)
 
 /** Before dinner, tonight says when to start; once the evening is over, it asks for a rating. */
-export function tonightState(dinner: Dinner, now: Date, dinnerTime: string): { start: string | null; rate: boolean } {
+export function tonightState(dinner: Dinner, now: Date, dinnerTime: string, waits: Record<string, Waits> = {}): { start: string | null; rate: boolean } {
   const { minutes } = copenhagenNow(now)
   return {
-    start: minutes < minutesOf(dinnerTime) ? startTime(dinner, dinnerTime) : null,
+    start: minutes < minutesOf(dinnerTime) ? startTime(dinner, dinnerTime, waits) : null,
     rate: isDue(dinner.date, now, dinnerTime) && needsRating(dinner),
   }
 }

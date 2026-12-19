@@ -92,7 +92,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | C13 | Recipe sheet from a plan | Tap the dish name or "Tilbehør ..." | Tabs "Ret" and "Tilbehør"; draft adds Ny ret and a "Mere" menu with Søg, Spørg Sous, Flyt, Skub en dag and Fjern middagen; the Tilbehør tab has Nyt tilbehør and a "Mere" menu with Søg, Spørg Sous and Fjern tilbehør (Escape closes it, focus back on "Mere"); "Tilbehør: <navn>" link at the end | `recipeDetail` | | yes |
 | C14 | Refusals | Moves into taken or ready days | Toast: "En af dagene er optaget." and the like | MP409, MP422, MP423 | | yes |
 | C15 | Tonight and past days | Today's card | "I aften", stronger frame; greyed two hours after "Vi spiser kl."; past days dimmed and read-only | `households.dinner_time` | Copenhagen time; the suite sets `timezoneId` | yes, using a dinner time set in Indstillinger |
-| C16 | Hourglass and thaw marks | Card with a pre-prep or frozen dish | Hourglass by the dish, text in the tooltip | `recipes.pre_prep_minutes`, `plans.freezer` | B12: 78 dishes ask for more than 3 days | yes |
+| C16 | Hourglass and thaw marks | Card with a pre-prep or frozen dish | Hourglass by the dish, text in the tooltip | `recipes.pre_prep_minutes`, `recipes.post_prep_minutes`, `plans.freezer` | B12: 78 dishes ask for more than 3 days | yes |
 | C17 | Retired dish | A plan dish later hidden | Note with "Ny ret"/"Nyt tilbehør"; banner "N retter ..." with "Nyt forslag" | `recipes.hidden, hidden_reason` | | partly: needs a recipe hidden after planning, which the suite must not do to live recipes; mock with `page.route` |
 | C18 | Live plan sync | e2e-2 has the plan open, e2e-1 edits | e2e-2 sees the change without reloading | `user:<uid>:plans` broadcast | | yes (two contexts) |
 
@@ -159,7 +159,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | G1 | Photo | Open a recipe | Image loads; small images shown sharp on a blurred fill; tall images beside the text on desktop | `recipes.image_url` | Broken image URLs are hidden | partly: third-party images may be slow or gone |
 | G2 | Meta line | Same | "N min arbejdstid, M min i alt", hourglass ahead time, "Til N personer", site link (plain text when `source_dead`), "... i sæson" | `recipes` | B01 impossible times; B10 dead links | yes |
 | G3 | Ingredients | Same | Grouped with headings, amounts in their own column, the serving variant that fits the family, spelling fixed | `recipes.ingredients`, `grocery.ts` | B05, B06; group headings ending in ":" | yes; data review reads them |
-| G4 | Method | Same | Numbered steps; pre-prep box first; "Natten over" thaw box when chosen | `instructions`, `pre_prep_note` | B12 notes without minutes | yes |
+| G4 | Method | Same | Numbered steps; pre-prep box first; "Natten over" thaw box when chosen | `instructions`, `pre_prep_note`, `post_prep_note` | B12 notes without minutes | yes |
 | G5 | Hold skærmen tændt | Same, switch | Switch stays on for the session | Wake Lock API | | partly: headless Chromium may refuse the lock; only the switch state is checked |
 | G6 | Spørg Sous | Same, "Spørg Sous" | Chat opens with the recipe as context | | | yes |
 | G7 | Reviews board | Same, "Anmeldelser" | Average, everyone's stars and text newest first, "Vis flere" | `recipe_ratings_for` | Reviews are global: test reviews show to real families until the wipe | yes; review a rarely seen recipe and keep the text short |
