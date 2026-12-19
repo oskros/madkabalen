@@ -63,12 +63,17 @@ export function sourceStaple(main: Main, kit: StapleKit, diet: Diet | undefined)
   return tip ? servable(kit, tip.staple!, diet) : null
 }
 
-/** The staples the main's cuisine serves, best first: a soup takes bread from the soup ranking or nothing. */
+/**
+ * The staples the main's cuisine serves, best first. A soup takes bread from the soup ranking; a soup without starch
+ * from a cuisine that serves no bread with soup takes the cuisine's usual staple, as tom kha takes rice.
+ */
 export function cuisineStaples(main: Main, kit: StapleKit): string[] {
   const p = main.pairing
   if (!p) return []
-  const soup = Boolean(p.soup)
-  return kit.ranks.filter((r) => r.cuisine === p.cuisine && r.soup === soup).sort((a, b) => a.rank - b.rank).map((r) => r.staple_id)
+  const ranked = (soup: boolean) => kit.ranks.filter((r) => r.cuisine === p.cuisine && r.soup === soup).sort((a, b) => a.rank - b.rank).map((r) => r.staple_id)
+  if (!p.soup) return ranked(false)
+  const bread = ranked(true)
+  return bread.length || p.stivelse !== 'none' ? bread : ranked(false)
 }
 
 /**
