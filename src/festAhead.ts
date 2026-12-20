@@ -1,4 +1,4 @@
-import { dayNo, MINUTES_PER_DAY } from './dates'
+import { dayNo, fromDayNo, MINUTES_PER_DAY } from './dates'
 import { dishWaits, prepAt } from '../supabase/functions/send-reminders/reminders'
 
 export type AheadDish = {
@@ -12,14 +12,23 @@ export type AheadDish = {
   total: number
 }
 
-export type AheadGroup = 'dage' | 'dagen' | 'morgen' | 'senere'
-export type AheadStep = { group: AheadGroup; moment: number; when: string; dish: string; course: string; text: string; kind: 'prep' | 'made' }
+/** `day`: the date to do it on, `before`: how many days before the meal, `time`: a clock time on the day before and the day itself. */
+export type AheadStep = { day: string; before: number; moment: number; time: string | null; dish: string; course: string; text: string; kind: 'prep' | 'made' }
 
-export const AHEAD_HEADINGS: Record<AheadGroup, string> = { dage: 'Dage før', dagen: 'Dagen før', morgen: 'Om morgenen', senere: 'Senere på dagen' }
-
-const NOON = 12 * 60
+export const beforeLabel = (before: number) => (before === 0 ? 'Samme dag' : before === 1 ? 'Dagen før' : `${before} dage før`)
 
 const clock = (m: number) => `Kl. ${Math.floor(m / 60)}${m % 60 ? `.${String(m % 60).padStart(2, '0')}` : ''}`
+
+/** The steps by the day they fall on, earliest first. */
+export function aheadDays(steps: AheadStep[]): { day: string; before: number; steps: AheadStep[] }[] {
+  const days: { day: string; before: number; steps: AheadStep[] }[] = []
+  for (const s of steps) {
+    const last = days.at(-1)
+    if (last?.day === s.day) last.steps.push(s)
+    else days.push({ day: s.day, before: s.before, steps: [s] })
+  }
+  return days
+}
 
 /**
  * What to do ahead of the meal, earliest first: the waits before and after each dish's cooking, timed as the plan's
@@ -35,9 +44,7 @@ export function doAhead(date: string, serveAt: string, dishes: AheadDish[]): Ahe
       const day = Math.floor(moment / MINUTES_PER_DAY)
       const time = moment - day * MINUTES_PER_DAY
       const before = serveDay - day
-      const group: AheadGroup = before >= 2 ? 'dage' : before === 1 ? 'dagen' : time < NOON ? 'morgen' : 'senere'
-      const when = before >= 2 ? `${before} dage før` : clock(time)
-      steps.push({ group, moment, when, dish: d.name, course: d.course, text: note?.trim() || (kind === 'made' ? 'Lav retten.' : 'Forbered.'), kind })
+      steps.push({ day: fromDayNo(day), before, moment, time: before >= 2 ? null : clock(time), dish: d.name, course: d.course, text: note?.trim() || (kind === 'made' ? 'Lav retten.' : 'Forbered.'), kind })
     }
     if (waits.pre) add('prep', waits.pre.minutes, waits.pre.cook, d.pre_prep_note)
     if (waits.post) add('made', waits.post.minutes, waits.post.cook, d.post_prep_note)

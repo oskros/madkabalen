@@ -3,7 +3,7 @@ import { FROZEN_SUFFIX, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { factsOf, type ShopFacts } from './shopFacts'
 import { count, formatAmount, listText } from './text'
-import { dayHeading, shortDate } from './dates'
+import { dateLabel, dayHeading, shortDate, today as todayIn } from './dates'
 import { UNITS } from '../supabase/functions/chat/context'
 import { AMOUNT_TEXT_MAX, ITEM_NAME_MAX, NAME_MAX } from './limits'
 import { ALL_LISTS } from './route'
@@ -340,7 +340,7 @@ export function rowTotal(row: Row): string {
   return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
-export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string> }
+export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string>; day?: string }
 
 // Outside groceries the default category means nobody filed it, so it is not a pantry staple either.
 export const zoneOf = (category: string, grocery = true) => groupOf(!grocery && category === 'other' ? UNFILED : category, grocery)
@@ -419,15 +419,17 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = [], order: S
 
 export const BUY_ON_DAY = 'paa-dagen'
 
-export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = [], order: StoreOrder = {}): Section[] {
-  if (grouping === 'opskrift') return dinnerSections(rows, listItems, order)
-  // A festmenu's fish, herbs and produce that do not keep are bought on the day, so they come first.
-  const onDay = (r: Row) => !r.checked && r.parts.some((p) => p.buy_on)
-  const day = rows.filter(onDay)
-  const first: Section[] = day.length ? [{ id: BUY_ON_DAY, label: 'Køb på dagen', rows: day.sort(byShelf) }] : []
-  const rest = day.length ? rows.filter((r) => !onDay(r)) : rows
-  if (grouping === 'varegruppe') return [...first, ...sections(rest, grocery, order)]
-  return [...first, ...[{ id: 'all', label: '', rows: rest.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)]
+/** `day`: the date a section's lines are bought on. */
+export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = [], order: StoreOrder = {}, today = todayIn()): Section[] {
+  // A festmenu's fish, herbs and produce that do not keep are bought on the day: last until then, first on the day.
+  const dayOf = (r: Row) => (r.checked ? null : r.parts.find((p) => p.buy_on)?.buy_on ?? null)
+  const days = [...new Set(rows.map(dayOf).filter((d): d is string => d !== null))].sort()
+  const onDay: Section[] = days.map((day) => ({ id: `${BUY_ON_DAY}-${day}`, label: `Køb ${dateLabel(day)}`, day, rows: rows.filter((r) => dayOf(r) === day).sort(byShelf) }))
+  const rest = days.length ? rows.filter((r) => dayOf(r) === null) : rows
+  const place = (main: Section[]) => [...onDay.filter((s) => s.day! <= today), ...main, ...onDay.filter((s) => s.day! > today)]
+  if (grouping === 'opskrift') return place(dinnerSections(rest, listItems, order))
+  if (grouping === 'varegruppe') return place(sections(rest, grocery, order))
+  return place([{ id: 'all', label: '', rows: rest.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0))
 }
 
 export function checkedRows(rows: Row[]): Row[] {

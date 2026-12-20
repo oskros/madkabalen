@@ -21,7 +21,8 @@ export function leaveSous(e: MouseEvent<HTMLAnchorElement>) {
   location.replace(e.currentTarget.href)
 }
 
-export function TabBar({ current, onSous, sousOpen = false, onMenu, menuOpen = false }: { current: Tab; onSous?: () => void; sousOpen?: boolean; onMenu: () => void; menuOpen?: boolean }) {
+/** `current` null: a page of the ☰ menu is open, so the ☰ tab is the current one. */
+export function TabBar({ current, onSous, sousOpen = false, onMenu, menuOpen = false }: { current: Tab | null; onSous?: () => void; sousOpen?: boolean; onMenu: () => void; menuOpen?: boolean }) {
   const rail = useRail()
   const onTab = sousOpen && !rail ? leaveSous : undefined
   const links = TABS.map(({ id, label, Icon }) => {
@@ -52,7 +53,7 @@ export function TabBar({ current, onSous, sousOpen = false, onMenu, menuOpen = f
           </button>
         )}
         {links.slice(2)}
-        <button type="button" className="tab menu-tab" aria-label={MENU_LABEL} title={MENU_LABEL} aria-haspopup="dialog" aria-expanded={menuOpen} onClick={() => {
+        <button type="button" className="tab menu-tab" aria-label={MENU_LABEL} title={MENU_LABEL} aria-haspopup="dialog" aria-expanded={menuOpen} aria-current={current === null ? 'page' : undefined} onClick={() => {
           if (sousOpen && !rail) closeSous()
           onMenu()
         }}>

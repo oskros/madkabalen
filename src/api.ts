@@ -480,6 +480,10 @@ supabase.auth.onAuthStateChange(() => {
   admin = null
 })
 
+export async function isAdminOrThrow(): Promise<boolean> {
+  return Boolean(check(await supabase.rpc('is_admin')))
+}
+
 export function isAdmin(): Promise<boolean> {
   admin ??= Promise.resolve(supabase.rpc('is_admin')).then((res) => Boolean(check(res)), () => {
     admin = null

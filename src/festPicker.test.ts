@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_COURSES } from './festModel'
 import type { Candidate, CourseType, Focus } from './festModel'
-import { bends, pickMenu, swap, type Ctx } from './festPicker'
+import { bends, bytNext, fillMenu, pickMenu, repeatOf, swap, type Ctx, type Placed } from './festPicker'
 
 const TYPES: CourseType[] = [
   { course: 'snacks', position: 1, label: 'Snacks', focus_applies: false, kitchen_applies: true, heavy: 'never', max_count: 3 },
@@ -77,6 +77,37 @@ describe('festmenu picker', () => {
     expect(forret.recipe?.id).toBe('a')
     expect(placed.find((p) => p.course === 'hovedret')?.recipe?.id).toBe('b')
     expect(swap(forret, placed, c, new Set())?.id).toBe('c')
+  })
+
+  it('Byt goes through the whole pool, then round again in the same order', () => {
+    const c = ctx({ forret: [dish('h'), dish('l'), dish('r')] })
+    let placed = pickMenu({ forret: 1 }, c)
+    let seen = new Set<string>()
+    const shown = [placed[0].recipe!.id]
+    for (let i = 0; i < 6; i++) {
+      const step = bytNext(placed[0], placed, c, seen)
+      seen = step.seen
+      placed = [{ ...placed[0], recipe: step.next }]
+      shown.push(step.next!.id)
+    }
+    expect(shown).toEqual(['h', 'l', 'r', 'h', 'l', 'r', 'h'])
+  })
+
+  it('keeps the dishes it is told to and picks the new places around them', () => {
+    const c = ctx({ forret: [dish('a'), dish('b')], hovedret: [dish('h1'), dish('h2')] })
+    const kept: Placed[] = [{ course: 'hovedret', slot: 1, recipe: dish('h2') }, { course: 'forret', slot: 2, recipe: dish('a') }]
+    const placed = fillMenu({ forret: 1, hovedret: 1 }, c, kept)
+    expect(placed.map((p) => `${p.course}${p.slot}:${p.recipe?.id}`)).toEqual(['hovedret1:h2', 'forret1:a'])
+  })
+
+  it('names what a dish repeats, on the later of the two only, and lets the focus protein repeat', () => {
+    const torsk = (id: string) => dish(id, { heroes: ['torsk'], proteins: ['torsk'], main_protein: 'fish' })
+    const placed: Placed[] = [{ course: 'forret', slot: 1, recipe: torsk('suppe') }, { course: 'hovedret', slot: 1, recipe: torsk('ovn') }]
+    expect(repeatOf(placed[0], placed, ctx({}))).toBeNull()
+    expect(repeatOf(placed[1], placed, ctx({}))).toEqual({ key: 'torsk' })
+    expect(repeatOf(placed[1], placed, ctx({}, FISK))).toBeNull()
+    const laks = dish('laks', { heroes: ['laks'], proteins: ['laks'], main_protein: 'fish' })
+    expect(repeatOf({ course: 'hovedret', slot: 1, recipe: laks }, [placed[0], { course: 'hovedret', slot: 1, recipe: laks }], ctx({}))).toEqual({ protein: 'fish' })
   })
 
   it('leaves a place empty when its pool is', () => {

@@ -140,6 +140,10 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
     border-radius: 0; animation: page-in 200ms cubic-bezier(.2, .8, .2, 1);
   }
   .sheet-page .sheet-scroll { flex: 1 1 auto; padding-top: calc(env(safe-area-inset-top) + 8px); }
+  .sheet-page .sheet-scroll.with-footer { display: flex; flex-direction: column; }
+  .sheet-page .sheet-scroll.with-footer > * { flex: none; }
+  .sheet-page .sheet-scroll.with-footer::after { content: ''; order: 1; flex: 1 0 24px; }
+  .sheet-page .sheet-scroll.with-footer > .sheet-footer { order: 2; margin-top: 0; }
   .sheet-page .sheet-top { position: static; padding-right: 72px; }
   .sheet-page .sheet-bar { flex: 1; }
   .sheet-page .sheet-top.bare:not(:has(.sheet-action, .sheet-bar)) { display: none; }
@@ -157,6 +161,7 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
   .sheet-float-x:focus-visible { outline: none; }
   .sheet-float-x:focus-visible > span { outline: 2px solid var(--focus); outline-offset: 2px; }
   .sheet-float-x:active > span { background: color-mix(in srgb, var(--ink) 10%, var(--sheet-card)); }
+  .sheet-page .recipe-main:not(:has(> .dish-photo)) .sheet-head > :is(.sheet-badges, h2) { padding-right: 52px; }
 }
 @keyframes page-in { from { transform: translateX(32px); opacity: 0; } }
 .recipe-skel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
