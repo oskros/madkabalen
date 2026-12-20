@@ -57,6 +57,9 @@ const OLD = {
   shelfFish: /^tun|sardiner|ansjos|tørrede|shrimp paste|dashi/,
 }
 
+/** Facts the owner set after the name rules: a whole chicken is bought whole, like a roast (oar_configs c4f2a8d61e93). */
+const SINCE: Record<string, Partial<ShopFacts>> = { kylling: { whole_joint: true } }
+
 const PERISHABLE = new Set(['vegetable', 'fruit', 'dairy', 'egg', 'cheese', 'chilled', 'meat', 'fish'])
 const oldGroup = (n: string) => Object.keys(OLD.substitutes).find((k) => OLD.substitutes[k].includes(n))
 const oldListKey = (n: string) => OLD.citrus[oldGroup(n) ?? n]?.[0] ?? oldGroup(n) ?? n
@@ -113,13 +116,13 @@ const fixture = new Map(SHOP_FACTS.map(({ name, ...f }) => [name, f]))
 describe('ingredient_shopping holds what the name rules decided', () => {
   it('covers the ingredient snapshot', () => {
     expect(INGREDIENTS).toHaveLength(3763)
-    expect(SHOP_FACTS).toHaveLength(524)
+    expect(SHOP_FACTS).toHaveLength(525)
     expect([...fixture.keys()].filter((n) => !INGREDIENTS.some((i) => i.name === n))).toEqual([])
   })
 
   it('gives every ingredient the facts the old rules gave it, in its own category', () => {
     const differ = INGREDIENTS.filter(({ name, category }) => {
-      const want = oldFacts(name, category)
+      const want = { ...oldFacts(name, category), ...SINCE[name] }
       const { buy_unit: _, unit_g: __, piece_g: ___, pack_margin: ____, count_words: _____, stk_head_max: ______, ...got } = fixture.get(name) ?? NO_FACTS
       return JSON.stringify({ ...want, piece_g: null }) !== JSON.stringify({ ...NO_FACTS, ...got, piece_g: null })
     })

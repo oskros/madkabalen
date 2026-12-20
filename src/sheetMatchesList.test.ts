@@ -4,6 +4,9 @@ import { LEAD_WORDS, line } from './testFixtures'
 
 const LINES: [string, Partial<Line>][] = [
   ['1 hel kylling', { name: 'kylling' }],
+  ['500 g kylling', { name: 'kylling' }],
+  ['4 stk kyllingelår', { name: 'kyllingelår' }],
+  ['12 stk hopballe mølle kylling, vinger', { name: 'kyllingevinge' }],
   ['1 flæskesteg', { name: 'flæskesteg' }],
   ['1 and', { name: 'and' }],
   ['2 kg kalkun', { name: 'kalkun' }],
@@ -69,10 +72,19 @@ describe('the recipe sheet and the shopping list count the same amount for a lin
     expect(sheetAmount(buns.raw, buns, 3, 4, undefined, LEAD_WORDS)?.amount).toBe('3 stk')
   })
 
-  it('makes a whole chicken two for six, as the list does, since chicken is not bought as one roast', () => {
+  it('keeps one whole chicken for a bigger table, while grams of chicken and chicken parts scale', () => {
     const chicken = line('r', 0, '1 hel kylling', { name: 'kylling' })
-    expect(sheetAmount(chicken.raw, chicken, 6, 4, 6, LEAD_WORDS)?.amount).toBe('2')
-    expect(buildList([chicken], 6, new Map(), 6, LEAD_WORDS)[0].amounts[0].qty).toBe(2)
+    expect(chicken.shop?.whole_joint).toBe(true)
+    expect(sheetAmount(chicken.raw, chicken, 6, 4, 6, LEAD_WORDS)?.amount).toBe('1')
+    expect(buildList([chicken], 6, new Map(), 6, LEAD_WORDS)[0].amounts[0].qty).toBe(1)
+    const grams = line('r', 0, '500 g kylling', { name: 'kylling' })
+    expect(sheetAmount(grams.raw, grams, 6, 4, 6, LEAD_WORDS)?.amount).toBe('750 g')
+    expect(buildList([grams], 6, new Map(), 6, LEAD_WORDS)[0].amounts[0]).toEqual({ qty: 750, unit: 'g' })
+    const thighs = line('r', 0, '4 stk kyllingelår', { name: 'kyllingelår' })
+    expect(sheetAmount(thighs.raw, thighs, 6, 4, 6, LEAD_WORDS)?.amount).toBe('6 stk')
+    expect(buildList([thighs], 6, new Map(), 6, LEAD_WORDS)[0].amounts[0].qty).toBe(6)
+    const wings = line('r', 0, '12 stk hopballe mølle kylling, vinger', { name: 'kyllingevinge' })
+    expect(sheetAmount(wings.raw, wings, 6, 4, 6, LEAD_WORDS)?.amount).toBe('18 stk')
   })
 
   it('scales a per-person line by the people it is for', () => {
