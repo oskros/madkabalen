@@ -31,3 +31,23 @@
   .page-head.with-back .page-title { font-size: var(--fs-title); font-weight: var(--fw-title); letter-spacing: -0.01em; }
   .page-head.with-back .page-sub { margin: -8px 0 0; }
 }
+
+.page-head.clamp .page-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+.page-head.clamp.with-back { align-items: start; }
+.page-head.clamp .page-head-row { align-items: start; }
+
+/* trail-top: on a phone the trail ends the title row; on a wide screen it sits in the back row, left of the bell */
+.page-head.trail-top.with-back { grid-template-columns: auto minmax(0, 1fr) auto; }
+.page-head.trail-top .page-head-row { padding-right: 0; }
+.page-trail { grid-row: 1; grid-column: 3; display: flex; align-items: center; gap: 8px; min-height: 48px; margin-right: 56px; }
+@media (max-width: 759px) {
+  .page-head.clamp.with-back .page-title { margin-block: calc((48px - 1.1em) / 2); }
+  .page-head.trail-top.with-back .page-sub { grid-column: 2 / -1; padding-right: 0; }
+  .page-head.clamp.with-back .page-sub { margin: 0; }
+}
+@media (min-width: 760px) {
+  .page-head.trail-top.with-back { grid-template-columns: minmax(0, 1fr) auto; }
+  .page-head.trail-top.with-back .page-back { grid-row: 1; grid-column: 1; }
+  .page-head.trail-top.with-back .page-trail { grid-column: 2; }
+  .page-head.trail-top.with-back :is(.page-head-row, .page-sub) { grid-column: 1 / -1; }
+}

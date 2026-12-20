@@ -15,7 +15,7 @@ const dish = (pairing: Partial<Candidate['pairing']>) => ({ pairing: { course_fi
 
 describe('festmenu portions', () => {
   it('makes a dish of its own course for everyone', () => {
-    expect(portionText(portionOf(dish({}), 'hovedret', { hovedret: 1 }, 8, RULES))).toBe('til 8')
+    expect(portionText(portionOf(dish({}), 'hovedret', { hovedret: 1 }, 8, RULES))).toBe('8 portioner')
   })
 
   it('splits a course over its dishes, rounding up', () => {
@@ -31,6 +31,6 @@ describe('festmenu portions', () => {
   it('counts snacks in pieces per guest across the snacks', () => {
     const p = portionOf(dish({ yield_unit: 'stk' }), 'snacks', { snacks: 2 }, 8, RULES)
     expect(portionText(p)).toBe('20 stk.')
-    expect(portionText(portionOf(dish({ yield_unit: 'personer' }), 'snacks', { snacks: 2 }, 8, RULES))).toBe('til 4')
+    expect(portionText(portionOf(dish({ yield_unit: 'personer' }), 'snacks', { snacks: 2 }, 8, RULES))).toBe('4 portioner')
   })
 })

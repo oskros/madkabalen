@@ -12,6 +12,13 @@ export function placeNear(button: HTMLElement, maxWidth = WIDTH): CSSProperties 
   return below ? { left, width, top: r.bottom + 6, maxHeight: room } : { left, width, bottom: window.innerHeight - r.top + 6, maxHeight: room }
 }
 
+/** Like placeNear, but the popover ends at the button's right edge. */
+export function placeEnd(button: HTMLElement, maxWidth = WIDTH): CSSProperties {
+  const at = placeNear(button, maxWidth)
+  const width = at.width as number
+  return { ...at, left: Math.max(EDGE, button.getBoundingClientRect().right - width) }
+}
+
 /** Closes an open popover on a tap outside it or its button, Escape (focus back on the button), page scroll or resize. With `follow`, a page scroll moves it along with its button instead, and closes it only once the button leaves the window. */
 export function useDismiss(open: boolean, button: RefObject<HTMLElement | null>, pop: RefObject<HTMLElement | null>, close: () => void, follow?: (button: HTMLElement) => void) {
   useEffect(() => {
