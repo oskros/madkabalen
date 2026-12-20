@@ -154,7 +154,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
         if (replate.length) {
           const dates = dinners.filter((s) => replate.includes(s.day)).map((s) => s.date)
           const mains = dinners.filter((s) => replate.includes(s.day)).map((s) => s.main!)
-          const pools = await api.withTipSides(await getPools(now.settings, dates), mains, now.settings, seasonMonth(dates))
+          const pools = await api.withExtraSides(await getPools(now.settings, dates), mains, now.settings, seasonMonth(dates))
           const diets = planDiets(dinners, now.settings)
           const all = [...dinners, ...around(now)]
           for (const s of dinners) {
@@ -458,7 +458,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   const plateFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe): Promise<Plate> =>
-    pickPlate(await api.withTipSides(await getPools(plan.settings, [fromDayNo(day)]), [recipe], plan.settings, seasonMonth([fromDayNo(day)])), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day))
+    pickPlate(await api.withExtraSides(await getPools(plan.settings, [fromDayNo(day)]), [recipe], plan.settings, seasonMonth([fromDayNo(day)])), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day))
 
   const setMain = (day: number, recipe: Recipe) => {
     const plan = planOf(day)
@@ -577,7 +577,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const needsSide = loaded.dinners.filter((s) => days.includes(s.day) && s.main && !s.side && !s.staple)
     if (needsSide.length > 0) {
       const dates = needsSide.map((s) => s.date)
-      const p = await api.withTipSides(await getPools(loaded.settings, dates), needsSide.map((s) => s.main!), loaded.settings, seasonMonth(dates))
+      const p = await api.withExtraSides(await getPools(loaded.settings, dates), needsSide.map((s) => s.main!), loaded.settings, seasonMonth(dates))
       const dinners = loaded.dinners.map((s) => ({ ...s }))
       const diets = planDiets(dinners, loaded.settings)
       const all = [...dinners, ...around(loaded)]
