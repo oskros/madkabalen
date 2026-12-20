@@ -54,8 +54,8 @@
 .recipe-card .cat-tile svg { width: 21px; height: 21px; }
 :where([data-theme='dark']) .recipe-card .cat-tile { background: color-mix(in srgb, var(--cat) 22%, var(--raised)); }
 .recipe-card-name {
-  font-size: var(--fs-head); font-weight: var(--fw-head); letter-spacing: -0.012em; line-height: 1.28; text-wrap: pretty;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  font-size: var(--fs-body); font-weight: var(--fw-head); letter-spacing: -0.012em; line-height: 1.28; text-wrap: pretty;
+  display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
 }
 .recipe-card-meta, .recipe-card-facts { display: flex; flex-wrap: wrap; align-items: center; row-gap: 2px; min-width: 0; }
 .recipe-card-meta {
