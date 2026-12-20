@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Grøntsagssupper uden kød får sprøde baconterninger på, eller ristede græskarkerner på vegetardage og uden svinekød.
 - Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
+- Opskrifter viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
 
 ### Ændret
 - Importeret frugt i sæson, fx klementiner, tæller med som sæsonvare og er mærket importeret i [Sæsonvarer].

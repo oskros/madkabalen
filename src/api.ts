@@ -37,6 +37,7 @@ export type RecipeDetail = RecipeDetailRow & {
   pre_prep_note: string | null
   post_prep_minutes?: number | null
   post_prep_note?: string | null
+  meal_type?: string | null
 }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
@@ -450,6 +451,11 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   const lines = check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
   if (lines.some((l) => l.shop === undefined)) throw new Error('grocery_items has no shopping facts')
   return lines
+}
+
+/** A recipe's lines as the shopping list reads them, with their shopping facts. */
+export async function recipeShopLines(id: string): Promise<GroceryLine[]> {
+  return check(await supabase.rpc('recipe_shop_lines', { p_id: id })) as GroceryLine[]
 }
 
 export async function leadWords(): Promise<string[]> {
