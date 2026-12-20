@@ -11,6 +11,7 @@ const SHOTS = process.env.SCALE_SHOTS
 
 const DINNER = 'Kyllingegryde med kikærter'
 const BAKING = 'Kanelsnegle med vaniljecreme'
+const VARIANT = 'Pandekager efter antal'
 
 const INGREDIENTS = [
   '500 g kyllingeoverlår', '1 dåse kikærter', '2 dåser hakkede tomater', '½ citron', '2-3 gulerødder', '3 fed hvidløg',
@@ -18,6 +19,8 @@ const INGREDIENTS = [
 ].map((item) => ({ item }))
 
 const BREAD = { per_person: true, whole_joint: false }
+
+const VARIANT_INGREDIENTS = ['1 æg', '2 æg', '3 æg', '4 æg', '1 dl mælk', '1 spsk sukker'].map((item) => ({ item }))
 
 const BAKING_INGREDIENTS = ['500 g hvedemel', '50 g gær', '5 dl mælk', '2 æg', '150 g smør', '1 tsk kardemomme'].map((item) => ({ item }))
 
@@ -30,6 +33,7 @@ const MORE: Row[] = [
   extra('kanelsnegle', BAKING, {
     source_url: 'https://www.valdemarsro.dk/kanelsnegle/', meal_type: 'baking', main_protein: null, is_vegetarian: true, needs_side: false,
   }),
+  extra('pandekager', VARIANT, { source_url: 'https://www.valdemarsro.dk/pandekager/', main_protein: null, is_vegetarian: true, needs_side: false }),
 ]
 
 function withScaling(w: World) {
@@ -38,6 +42,7 @@ function withScaling(w: World) {
   w.tables.recipes.push(
     { ...detail, ...MORE[0], servings: '4', ingredients: INGREDIENTS, instructions: ['Brun kyllingen i olien.', 'Tilsæt resten og lad det simre i 30 minutter.'], step_groups: null },
     { ...detail, ...MORE[1], servings: '12', ingredients: BAKING_INGREDIENTS, instructions: ['Ælt dejen og lad den hæve.', 'Bag sneglene i 12 minutter.'], step_groups: null },
+    { ...detail, ...MORE[2], servings: '2', ingredients: VARIANT_INGREDIENTS, instructions: ['Pisk dejen sammen.', 'Bag pandekagerne.'], step_groups: null },
   )
   w.rpc.recipe_shop_lines = (args: Row) => args.p_id === 'kyllingegryde'
     ? [{ recipe_id: 'kyllingegryde', ingredient_index: 10, raw: '4 stk. pitabrød', name: 'pitabrød', category: 'grain', parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4', list_name: 'pitabrød', extra: false, shop: BREAD, buy: null, staple: false }]
@@ -126,6 +131,17 @@ test('opened from Opskrifter the recipe sheet shows the source amounts with no t
   await expect(amounts(page).last()).toHaveText('4 stkpitabrød')
   await settled()
   await shot(page, `library-${tag}`)
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+
+  await page.locator('.recipe-card', { hasText: VARIANT }).first().click()
+  await expect(dialog(page).getByRole('heading', { name: VARIANT })).toBeVisible()
+  await expect(amounts(page).first(), "the recipe's own head count, not the household's").toHaveText('2æg')
+  await expect(amounts(page)).toHaveCount(3)
+  await expect(dialog(page).locator('.recipe-meta')).toContainText('Til 2 personer')
+  await expect(dialog(page).getByRole('group', { name: 'Mængder' })).toHaveCount(0)
+  await settled()
+  await shot(page, `library-variant-${tag}`)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
