@@ -10,7 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Grøntsagssupper uden kød får sprøde baconterninger på, eller ristede græskarkerner på vegetardage og uden svinekød.
 - Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
-- Opskrifter viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
+- Opskrifter åbnet fra madplanen viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
 
 ### Ændret
 - Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.

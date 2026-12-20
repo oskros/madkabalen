@@ -503,7 +503,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         )
       })()}
       {sheet && 'sauce' in sheet && find(sheet.sauce) && (
-        <RecipeSheet recipe={sheet.recipe} household={household} browse onClose={() => setSheet(null)} />
+        <RecipeSheet recipe={sheet.recipe} household={household} servings={household.servings} browse onClose={() => setSheet(null)} />
       )}
       {sheet && 'rate' in sheet && (() => {
         const dinner = find(sheet.rate)?.dinner
@@ -553,6 +553,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               </>
             )}
             household={household}
+            servings={household.servings}
             thaw={past ? undefined : thaw.get(recipe.id)}
             preps={dishPreps(dinner, recipe, past, now, household.dinner_time, prePrep, thaw)}
             ready={isReady(plan) || past}
