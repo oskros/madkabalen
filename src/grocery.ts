@@ -71,13 +71,41 @@ export function parseLine(raw: string, leads: LeadWords = NO_LEAD_WORDS): Parsed
   return { qty: n ? n : null, unit, item: rest.trim() }
 }
 
-export function splitAmount(raw: string): { amount: string; item: string } {
+const SHOWN_AMOUNT = /^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*(\d+(?:[.,]\d+)?))?(?=\s)/
+
+function readAmount(raw: string) {
   const text = raw.trim().replace(/\s+/g, ' ').replace(APPROXIMATELY, '')
-  const m = text.match(/^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼¾⅓⅔])(?:\s*-\s*\d+(?:[.,]\d+)?)?(?=\s)/)
-  if (!m) return { amount: '', item: text }
+  const m = text.match(SHOWN_AMOUNT)
+  if (!m) return { text, m: null, unit: null, rest: text }
+  return { text, m, ...takeUnit(text.slice(m[0].length).trim()) }
+}
+
+export function splitAmount(raw: string): { amount: string; item: string } {
+  const { m, unit, rest } = readAmount(raw)
+  if (!m) return { amount: '', item: rest }
   const amount = m[0].replace(/(\d)\.(\d)/g, '$1,$2')
-  const { unit, rest } = takeUnit(text.slice(m[0].length).trim())
   return { amount: unit ? `${amount} ${unit}` : amount, item: rest }
+}
+
+// A pinch stays a pinch for any number of people.
+const UNSCALED_UNITS = new Set(['knivspids', 'nip'])
+const THOUSANDS = /^\d{1,3}\.\d{3}$/
+
+/**
+ * A line's amount for `factor` times the recipe, rounded as the shopping list rounds; null when the line has no amount
+ * that scales. Counts the source gives in halves keep halves ("½ citron"); whole counts stay whole.
+ */
+export function scaleAmount(raw: string, factor: number): { amount: string; item: string } | null {
+  const { m, unit, rest } = readAmount(raw)
+  if (!m || (unit && UNSCALED_UNITS.has(unit)) || THOUSANDS.test(m[1]) || (m[2] && THOUSANDS.test(m[2]))) return null
+  const from = [m[1], m[2]].filter((x): x is string => !!x).map(parseNumber)
+  if (from.some((q) => !q)) return null
+  const scaled = from.map((q) => roundQty(q! * factor, unit, !Number.isInteger(q!)))
+  if (scaled.some((q) => q <= 0)) return null
+  const shown = scaled[1] !== undefined && scaled[1] !== scaled[0] ? scaled : [scaled[0]]
+  const amount = shown.map(formatQty).join('-')
+  const last = shown[shown.length - 1]
+  return { amount: unit ? `${amount} ${unitFor(last, unit)}` : amount, item: rest }
 }
 
 export function sentenceCase(heading: string): string {
@@ -127,7 +155,8 @@ function ceilTo(v: number, step: number) {
   return Math.ceil(v / step - 1e-9) * step
 }
 
-export function roundQty(qty: number, unit: string | null): number {
+/** `halves`: a count that may be half a piece, as a recipe's "½ løg". */
+export function roundQty(qty: number, unit: string | null, halves = false): number {
   if (unit === 'g' || unit === 'ml') {
     if (qty < 10) return Math.round(qty * 10) / 10
     if (qty < 50) return ceilTo(qty, 5)
@@ -136,7 +165,7 @@ export function roundQty(qty: number, unit: string | null): number {
   }
   if (unit === 'kg' || unit === 'l') return ceilTo(qty, 0.25)
   if (unit === 'spsk' || unit === 'tsk' || unit === 'dl' || unit === 'bundt' || unit === 'håndfuld' || unit === 'stilk' || unit === 'cl') return ceilTo(qty, 0.5)
-  return Math.ceil(qty - 1e-9)
+  return halves ? ceilTo(qty, 0.5) : Math.ceil(qty - 1e-9)
 }
 
 export function formatQty(qty: number): string {

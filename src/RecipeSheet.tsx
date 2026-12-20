@@ -12,7 +12,9 @@ import { displayName, safeUrl, timeText } from './recipeText'
 import { PrepIcon, type Prep } from './PrepChip'
 import { prepRows, type PrepRow } from './prepTime'
 import { RecipeReviews } from './RecipeReviews'
-import { isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, splitAmount } from './grocery'
+import { formatQty, isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, scaleAmount, sentenceCase, splitAmount } from './grocery'
+import { Segmented } from './Controls'
+import { useAmountsShown } from './amountsShown'
 import { useLeadWords } from './leadWords'
 import { Sheet } from './Sheet'
 import { fillsSharply, isPortrait, photoFrame, sizedImage } from './image'
@@ -117,6 +119,8 @@ function FavouriteToggle({ recipeId }: { recipeId: string }) {
 export function RecipeSheet(props: {
   recipe: Recipe
   household: Pick<Household, 'servings'>
+  /** How many the recipe is made for here, in its own unit; the household's servings when left out. */
+  servings?: number
   load?: (id: string) => Promise<RecipeDetail>
   readOnly?: boolean
   thaw?: string[]
@@ -190,20 +194,27 @@ export function RecipeSheet(props: {
   const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx })), props.household.servings, leads).filter((l) => !isMetaLine(l.raw)) : []
+  const want = props.servings ?? props.household.servings
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx })), want, leads).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
   const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
   const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
-  const servings = detail ? (detail.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item })), leads) ? Math.ceil(props.household.servings) : recipeServings(detail.servings)) : null
+  const variant = !!detail?.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item })), leads)
+  const own = detail ? (variant ? Math.ceil(want) : recipeServings(detail.servings)) : null
+  const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && own !== want
+  const baked = (detail?.meal_type ?? recipe.meal_type) === 'baking'
+  const [amounts, setAmounts] = useAmountsShown(recipe.id, baked)
+  const scaled = scalable && amounts === 'scaled'
+  const factor = scaled ? want / own! : 1
   const sources = new Map((detail?.corrections ?? []).map((c) => [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, c.source]))
   const sourceMark = (key: string) => sources.has(key) && (
     <SourceMark open={sourceOpen === key} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
   )
   const sourceNote = (key: string) => sourceOpen === key && sources.has(key) && `Kilden: ${sources.get(key) ?? 'intet antal'}`
   const stepsCorrected = new Set((detail?.corrections ?? []).flatMap((c) => (c.target === 'step' && c.idx !== null ? [c.idx] : [])))
-  const servingsCorrected = servings !== null && !isVariantRecipe((detail?.ingredients ?? []).map((i) => ({ raw: i.item })), leads)
+  const servingsCorrected = own !== null && !variant
   const badge = <CategoryBadge recipe={recipe} />
   const shuffle = !props.onUse && props.editable
   const kcal = useKcal(readOnly ? [] : [recipe.id])
@@ -227,13 +238,13 @@ export function RecipeSheet(props: {
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
-              {servings && <span><Plate />Til {servings} personer{servingsCorrected && sourceMark('servings')}</span>}
+              {own !== null && !scalable && <span><Plate />Til {own} personer{servingsCorrected && sourceMark('servings')}</span>}
               {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} row={kcal.rows.get(recipe.id)} />}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
             </div>
-            {servingsCorrected && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
+            {servingsCorrected && !scalable && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
             {props.notice}
             {(!readOnly || shuffle || props.actions) && (
               <div className="recipe-actions">
@@ -264,14 +275,24 @@ export function RecipeSheet(props: {
               <PrepBanner rows={prepRows(detail, props.thaw, props.preps)} />
               {lines.length > 0 && (
                 <section className="ing">
-                  <h3>Ingredienser</h3>
+                  <div className="ing-head">
+                    <h3>Ingredienser</h3>
+                    {scalable && (
+                      <Segmented className="fit" label="Mængder" value={amounts} onChange={setAmounts} options={[
+                        { value: 'scaled', label: `Til ${formatQty(want)}` },
+                        { value: 'original', label: `Original (${own})` },
+                      ]} />
+                    )}
+                    {scalable && servingsCorrected && sourceMark('servings')}
+                  </div>
+                  {scalable && servingsCorrected && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
                   {recipe.amounts_missing && <p className="retired-note sheet-note"><span>Mangler mængder.</span></p>}
                   <table className={hasAmounts ? undefined : 'no-amounts'}>
                     <tbody>
                       {lines.map((l, n) => {
                         const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
                         if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
-                        const { amount, item } = splitAmount(l.raw)
+                        const { amount, item } = (scaled && scaleAmount(l.raw, factor)) || splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)
@@ -340,6 +361,8 @@ export function RecipeSheet(props: {
 }
 
 export const DETAIL_TIME_LIMIT_MS = 15_000
+
+const statesServings = (s: string | null) => Number(s?.match(/\d+/)?.[0] ?? 0) > 0
 
 /** `update`: a newer app version is out, so retrying the running one would not help. */
 export type DetailFailure = 'retry' | 'update'
