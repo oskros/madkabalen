@@ -14,6 +14,7 @@ import type { OwnRecipe, OwnTag } from './ownRecipe'
 import type { Match, Reading } from './fromPhoto'
 import type { ReviewRow } from './reviewRules'
 import { sauceKit, type SauceKit } from '../supabase/functions/_shared/sauces'
+import { thinProtein } from '../supabase/functions/_shared/pairing'
 import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
@@ -339,9 +340,30 @@ const missingTipSides = (mains: Recipe[], sides: Recipe[]) => {
   return [...new Set(mains.flatMap((m) => (m.pairing?.served_with ?? []).flatMap((t) => t.sides ?? [])))].filter((id) => !have.has(id))
 }
 
-/** The pools with every side recipe these mains' sources suggest added, as far as the household's filters let them through. */
-export async function withTipSides(pools: Pools, mains: Recipe[], settings: Pick<PlanSettings, 'avoid'>, month: number): Promise<Pools> {
-  const ids = missingTipSides(mains, pools.sides)
+let proteinSideIds: Promise<string[]> | null = null
+supabase.auth.onAuthStateChange(() => (proteinSideIds = null))
+
+/** The side recipes full of protein: so few that a random pool seldom holds one. */
+function proteinSides(): Promise<string[]> {
+  if (!proteinSideIds) {
+    const loading = Promise.resolve(supabase.from('recipe_pairing').select('recipe_id').eq('role', 'side').eq('protein', 'full')).then((res) =>
+      (check(res) as { recipe_id: string }[]).map((r) => r.recipe_id),
+    )
+    loading.catch(() => (proteinSideIds = null))
+    proteinSideIds = loading
+  }
+  return proteinSideIds
+}
+
+/**
+ * The pools with every side recipe these mains' sources suggest added, and every side full of protein when a main has
+ * only some protein, as far as the household's filters let them through.
+ */
+export async function withExtraSides(pools: Pools, mains: Recipe[], settings: Pick<PlanSettings, 'avoid'>, month: number): Promise<Pools> {
+  const tips = missingTipSides(mains, pools.sides)
+  const have = new Set([...pools.sides.map((r) => r.id), ...tips])
+  const protein = mains.some((m) => m.pairing && thinProtein(m.pairing)) ? (await proteinSides()).filter((id) => !have.has(id)) : []
+  const ids = [...tips, ...protein]
   if (!ids.length) return pools
   const found = await candidates({ avoid: settings.avoid, month, mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, ids, limit: CANDIDATE_LIMITS.rows })
   return found.length ? { ...pools, sides: [...pools.sides, ...found] } : pools
@@ -370,7 +392,7 @@ export async function loadPools(settings: PlanSettings, exclude: string[], month
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[i], sides: sidePools.include?.[name]?.sides ?? [] }]))
   const pools = { mains, veg, vegan, pesc, sides: sidePools.sides, staples: sidePools.staples, include: byIngredient, favourites: favourites.recipes, favouriteIds: favourites.ids }
-  return withTipSides(pools, [...mains, ...veg, ...vegan, ...pesc, ...favourites.recipes, ...required.flat()], settings, month)
+  return withExtraSides(pools, [...mains, ...veg, ...vegan, ...pesc, ...favourites.recipes, ...required.flat()], settings, month)
 }
 
 /** Only the sides, for adding or swapping one side: the mains pools stay empty. */
@@ -383,7 +405,7 @@ export async function loadSidePools(settings: PlanSettings, exclude: string[], m
     ...include.map((name) => candidates({ ...sides, require: name, limit: POOL_LIMITS.includeSides })),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: [], sides: required[i] }]))
-  return withTipSides({ mains: [], veg: [], vegan: [], pesc: [], sides: sidePool, staples: kit, include: byIngredient }, mains, settings, month)
+  return withExtraSides({ mains: [], veg: [], vegan: [], pesc: [], sides: sidePool, staples: kit, include: byIngredient }, mains, settings, month)
 }
 
 export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes, month: seasonMonth([today()]) })
