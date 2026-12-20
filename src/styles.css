@@ -69,6 +69,7 @@
 .stepper { display: flex; align-items: center; gap: 16px; }
 .stepper.invalid output { color: var(--danger); }
 .stepper output { font-size: var(--fs-title); font-weight: var(--fw-title); min-width: 2ch; text-align: center; font-variant-numeric: tabular-nums; }
+.stepper output.unset { color: var(--muted); font-size: var(--fs-meta); font-weight: var(--fw-meta); }
 .hint { color: var(--muted); font-size: var(--fs-meta); margin: 6px 0 0; }
 
 .text-input, textarea {

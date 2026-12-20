@@ -14,7 +14,7 @@ import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NavMenu, type MenuItem } from './NavMenu'
 import { SeasonSheet } from './SeasonPop'
 import { Explainer } from './Explainer'
-import { FestMenus } from './FestMenus'
+import { FestPage } from './FestMenus'
 import { showInExplore } from './exploreLink'
 import { createPortal } from 'react-dom'
 import { TAB_NAMES } from '../supabase/functions/chat/context'
@@ -41,7 +41,7 @@ import { Lists } from './Lists'
 import { TabBar } from './TabBar'
 import { useLists } from './useLists'
 import { useChatOff } from './chatPref'
-import { cachedOrFetch, householdKey } from './offlineStart'
+import { adminKey, cachedOrFetch, householdKey } from './offlineStart'
 import { Setup } from './Setup'
 import { pendingSetup, type SetupRole } from './onboarding'
 
@@ -51,7 +51,7 @@ function applyHash(): Route {
   const r = parseHash(location.hash)
   if (r.replace) history.replaceState(null, '', r.replace)
   settleRecall(location.hash)
-  if (!r.day) rememberPage(r.tab, r.replace ?? (location.hash || `#${r.tab}`))
+  if (!r.day && r.fest === undefined) rememberPage(r.tab, r.replace ?? (location.hash || `#${r.tab}`))
   return r
 }
 
@@ -185,10 +185,19 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   }, [tab])
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuItem, setMenuItem] = useState<MenuItem | null>(null)
+  const [admin, setAdmin] = useState<boolean | null>(null)
+  useEffect(() => {
+    let live = true
+    cachedOrFetch(adminKey(userId), api.isAdminOrThrow).then((a) => live && setAdmin(a), () => live && setAdmin(false))
+    return () => {
+      live = false
+    }
+  }, [userId])
+  const fest = route.fest
   const pickMenu = (item: MenuItem) => {
     setMenuOpen(false)
     if (item === 'indstillinger') markSettingsFrom(tab)
-    else setMenuItem(item)
+    else if (item !== 'festmenuer') setMenuItem(item)
   }
   const closeMenuItem = useCallback(() => setMenuItem(null), [])
   const [thawByPlan, setThawByPlan] = useState<Record<string, ThawEntries>>({})
@@ -282,11 +291,15 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   return (
     <DraftScope.Provider value={draftScope}>
     <main className="app">
-      <TabBar current={tab} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
+      <TabBar current={fest === undefined ? tab : null} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
-      {tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} onReview={() => {
+      {fest !== undefined && <FestPage household={household} id={fest} admin={admin} onOpenList={async (id) => {
+        await lists.reload()
+        location.hash = listHash(id)
+      }} />}
+      {fest === undefined && tab === 'madplan' && <Madplan state={state} household={household} open={openPlan} shopping={lists.items.filter((i) => i.list_id === lists.lists.find((l) => l.is_default)?.id)} unratedDinners={ratings.entries.map((e) => e.dinner).filter(needsRating)} thaw={thaw} onFreezer={changeFreezer} openDinner={openDinner} onOpened={dinnerOpened} onChatPlan={onChatPlan} onReview={() => {
         setReviewAsked(true)
         location.hash = listHash(PLAN_LIST)
       }} />}
@@ -319,17 +332,12 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
         />
       )}
       {showNews && <NewsSheet onClose={() => setShowNews(false)} />}
-      {menuOpen && <NavMenu onPick={pickMenu} onClose={() => setMenuOpen(false)} />}
+      {menuOpen && <NavMenu admin={admin === true} onPick={pickMenu} onClose={() => setMenuOpen(false)} />}
       {menuItem === 'saeson' && createPortal(<SeasonSheet onClose={closeMenuItem} onPick={(name) => {
         setMenuItem(null)
         showInExplore(name)
       }} />, document.body)}
       {menuItem === 'explainer' && createPortal(<Explainer back={TAB_NAMES[tab]} onClose={closeMenuItem} />, document.body)}
-      {menuItem === 'festmenuer' && createPortal(<FestMenus household={household} onClose={closeMenuItem} onOpenList={async (id) => {
-        await lists.reload()
-        setMenuItem(null)
-        location.hash = listHash(id)
-      }} />, document.body)}
       {sous && (
         <Chat
           place={{

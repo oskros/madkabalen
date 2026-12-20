@@ -103,7 +103,7 @@ export function hasUnsent(storage: Keys & Pick<Storage, 'getItem'> = localStorag
 }
 
 export function forgetLists(storage: Keys & Pick<Storage, 'removeItem'> = localStorage) {
-  keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft|recipe-form|household|plans|bought-open|shelves|browse|last-page):/).forEach((k) => storage.removeItem(k))
+  keysMatching(storage, /^madplan-(lists|people|list-queue|review-draft|recipe-form|household|plans|admin|menus|bought-open|shelves|browse|last-page):/).forEach((k) => storage.removeItem(k))
   storage.removeItem(SOURCES_KEY)
   storage.removeItem(RECIPES_TAB_KEY)
 }

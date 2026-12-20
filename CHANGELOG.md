@@ -32,6 +32,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retter med tomat foreslås oftere i juli, august og september.
 
 ### Rettet
+- Navnet på en opskrift uden billede går ikke længere ind under krydset.
 - Opskrifter foreslår ikke et alternativ, som linjen selv nævner, fx "frisk eller tørret timian".
 - Asiatiske supper uden stivelse får ris til.
 - Kalorieskønnet vejer æggeblommer, æggehvider, empanadas, minimozzarella, chili i cm og små og store squash, søde kartofler, kyllinger og vandmeloner rigtigt og bruger en vægt med "ca." i linjen.
