@@ -91,7 +91,6 @@
 .fest-board { color: var(--muted); font-weight: 400; }
 .fest-none { color: var(--muted); }
 .fest-dish-sub { color: var(--muted); font-size: var(--fs-meta); }
-.fest-portion { display: inline-flex; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--tonal); color: var(--on-tonal); font-size: var(--fs-meta); font-weight: 650; }
 .fest-nothing { margin-top: 12px; }
 @media (min-width: 760px) {
   .fest-course-name { padding-top: 16px; font-size: var(--fs-meta); }

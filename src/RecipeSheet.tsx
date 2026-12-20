@@ -121,6 +121,8 @@ export function RecipeSheet(props: {
   household: Pick<Household, 'servings'> & Partial<Pick<Household, 'adults' | 'child_ages'>>
   /** How many the recipe is made for here, in its own unit; the household's servings when left out. */
   servings?: number
+  /** `servings` counts pieces, such as snacks for a festmenu. */
+  pieces?: boolean
   load?: (id: string) => Promise<RecipeDetail>
   readOnly?: boolean
   thaw?: string[]
@@ -244,7 +246,7 @@ export function RecipeSheet(props: {
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
-              {own !== null && !scalable && <span><Plate />Til {own} personer{servingsCorrected && sourceMark('servings')}</span>}
+              {own !== null && !scalable && <span><Plate />{props.pieces ? `${own} stk.` : `Til ${own} personer`}{servingsCorrected && sourceMark('servings')}</span>}
               {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} row={kcal.rows.get(recipe.id)} />}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
@@ -285,8 +287,8 @@ export function RecipeSheet(props: {
                     <h3>Ingredienser</h3>
                     {scalable && (
                       <Segmented className="fit" label="Mængder" value={amounts} onChange={setAmounts} options={[
-                        { value: 'scaled', label: `Til ${formatQty(want)}` },
-                        { value: 'original', label: `Original (${own})` },
+                        { value: 'scaled', label: props.pieces ? `${formatQty(want)} stk.` : `Til ${formatQty(want)}` },
+                        { value: 'original', label: `Original (${own}${props.pieces ? ' stk.' : ''})` },
                       ]} />
                     )}
                     {scalable && servingsCorrected && sourceMark('servings')}
