@@ -95,6 +95,22 @@ export function covered(main: Pairing, side: Pairing): PairingDim[] {
 /** Stivelse, groent and protein are what a dinner must have; friskhed is only nice to have. */
 export const musts = (got: PairingDim[]) => got.filter((d) => GAP_DIMS.includes(d))
 
+const LEVEL: Record<PairingLevel, number> = { none: 0, some: 1, full: 2 }
+
+/** A main with only some protein, as a tart with a few eggs in the dough; a soup is eaten as it is. */
+export const thinProtein = (main: Pairing) => main.protein === 'some' && !main.soup
+
+/**
+ * Beside a main thin on protein, how much a side adds: its protein first (full 4, some 2), then 1 more for full
+ * vegetables beside a main with only some, and 1 less for a side of only vegetables beside a main full of them.
+ * 0 beside any other main.
+ */
+export function proteinLift(main: Pairing, side: Pairing): number {
+  if (!thinProtein(main)) return 0
+  const greens = side.groent === 'full' ? (main.groent === 'some' ? 1 : main.groent === 'full' && side.protein === 'none' && side.stivelse === 'none' ? -1 : 0) : 0
+  return 2 * LEVEL[side.protein] + greens
+}
+
 /** How well a side fills the main's must-haves: 2 when it brings the missing starch, 1 when it brings another missing must-have, else 0. */
 export const mustTier = (got: PairingDim[]) => (got.includes('stivelse') ? 2 : musts(got).length ? 1 : 0)
 

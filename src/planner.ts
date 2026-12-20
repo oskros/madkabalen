@@ -4,7 +4,7 @@ import { retiredParts } from './retired'
 import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
-import { covered, gaps, inSidePool, musts, mustTier, needsSide, sharesFamily, sideSuits, type PairingDim } from '../supabase/functions/_shared/pairing'
+import { covered, gaps, inSidePool, musts, mustTier, needsSide, proteinLift, sharesFamily, sideSuits, type PairingDim } from '../supabase/functions/_shared/pairing'
 import { canServe, fallbackStaple, fitsWanted, hasSideTip, nextStaple, servable, sidePreference, soupTopping, sourceStaple, wantedFits, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { dinnerKeys, firstByTier, keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
@@ -91,7 +91,8 @@ type SideRank = { prefer?: (r: Recipe) => number; only?: (got: PairingDim[], pre
 
 /**
  * When the main lacks a must-have, only sides that bring the most important one any fitting side can bring: the
- * missing starch first, else another missing must-have. Among those, the side the source suggests, then the most
+ * missing starch first, else another missing must-have. Among those, beside a main thin on protein the side that adds
+ * the most protein (`proteinLift`), then the side the source suggests, then the most
  * must-haves, then something fresh, then the least key-ingredient overlap; ties go to the first in the pool, which
  * arrives in random order. A dish in `skip` comes back only when no other side reaches that level; `keep` is never
  * picked. With no side bringing a must-have, the best by `mode` as below. Every side keeps the pairing rules.
@@ -108,10 +109,11 @@ function pickSideFrom(sides: Recipe[], day: number, dinners: Dinner[], main: Rec
     .filter((r) => keyOverlap(r, taken) <= 1)
     .map((r) => {
       const got = r.pairing ? covered(m, r.pairing) : []
-      return { r, got, tier: mustTier(got), pref: rank.prefer?.(r) ?? 0, n: musts(got).length, fresh: got.includes('friskhed'), o: keyOverlap(r, taken) }
+      const lift = r.pairing ? proteinLift(m, r.pairing) : 0
+      return { r, got, tier: mustTier(got), lift, pref: rank.prefer?.(r) ?? 0, n: musts(got).length, fresh: got.includes('friskhed'), o: keyOverlap(r, taken) }
     })
     .filter((x) => !rank.only || rank.only(x.got, x.pref))
-    .sort((a, b) => b.tier - a.tier || b.pref - a.pref || b.n - a.n || Number(b.fresh) - Number(a.fresh) || a.o - b.o)
+    .sort((a, b) => b.tier - a.tier || b.lift - a.lift || b.pref - a.pref || b.n - a.n || Number(b.fresh) - Number(a.fresh) || a.o - b.o)
   const top = ranked[0]?.tier ?? 0
   if (top > 0) {
     const best = ranked.filter((x) => x.tier === top)

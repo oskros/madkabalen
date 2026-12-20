@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compatible, covered, covers, gaps, goesWith, inSidePool, needsSide } from '../supabase/functions/_shared/pairing'
+import { compatible, covered, covers, gaps, goesWith, inSidePool, needsSide, proteinLift } from '../supabase/functions/_shared/pairing'
 import { fillPlan, pickSide, reshufflePart } from './planner'
 import { dish } from './testFixtures'
 import { DEFAULT_PLAN_SETTINGS, type Dinner, type Pairing, type PairingLevel, type Pools, type Recipe, type StarchKind } from './types'
@@ -374,5 +374,42 @@ describe('any mode keeps the rules', () => {
     ]
     expect(pick(heavy, sides, asked)).toBeNull()
     expect(pick(heavy, [...sides, side('dampede-groentsager', ['none', 'full', 'none', 'none'], 'light')], asked)?.id).toBe('dampede-groentsager')
+  })
+})
+
+describe('a main thin on protein', () => {
+  const tart = main('ratatouille-t-rte', ['full', 'full', 'some', 'some'], 'light', 'middelhav')
+  const carrots = side('glaserede-guler-dder', ['none', 'full', 'none', 'some'], 'light')
+  const beans = side('boennesalat', ['none', 'full', 'full', 'some'], 'light')
+  const feta = side('fetasalat', ['none', 'full', 'some', 'some'], 'light')
+
+  it('lacks nothing outright, so it gets no side unless asked', () => {
+    expect(gaps(tart.pairing!)).toEqual([])
+    expect(pick(tart, [carrots, beans])).toBeNull()
+  })
+
+  it('ranks a side by the protein it adds, and only vegetables lowest beside a main full of them', () => {
+    expect(proteinLift(tart.pairing!, beans.pairing!)).toBe(4)
+    expect(proteinLift(tart.pairing!, feta.pairing!)).toBe(2)
+    expect(proteinLift(tart.pairing!, carrots.pairing!)).toBe(-1)
+    expect(proteinLift({ ...tart.pairing!, groent: 'some' }, carrots.pairing!)).toBe(1)
+  })
+
+  it('takes the side with the most protein when one is asked for', () => {
+    expect(pick(tart, [carrots, feta, beans], true)?.id).toBe('boennesalat')
+    expect(pick(tart, [carrots, feta], true)?.id).toBe('fetasalat')
+  })
+
+  it('leaves a main with full protein and a soup as they were', () => {
+    const full = main('quiche', ['full', 'full', 'full', 'some'], 'light', 'middelhav')
+    expect(proteinLift(full.pairing!, beans.pairing!)).toBe(0)
+    expect(proteinLift({ ...tart.pairing!, soup: true }, beans.pairing!)).toBe(0)
+    expect(pick(full, [carrots, beans], true)?.id).toBe('glaserede-guler-dder')
+  })
+
+  it('still fills a missing must-have first', () => {
+    const noStarch = main('selleribof', ['none', 'full', 'some', 'some'], 'light', 'nordisk')
+    const potatoes = side('kartofler', ['full', 'none', 'none', 'none'], 'light')
+    expect(pick(noStarch, [beans, potatoes], true)?.id).toBe('kartofler')
   })
 })
