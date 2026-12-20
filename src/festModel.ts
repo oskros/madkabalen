@@ -1,0 +1,78 @@
+import type { Recipe } from './types'
+
+export type CourseKey = 'snacks' | 'forret' | 'mellemret' | 'hovedret' | 'ost' | 'dessert' | 'petit_four'
+
+/** A row of menu_course_types: the course's place in the meal and the flow rules it keeps. */
+export type CourseType = {
+  course: CourseKey
+  position: number
+  label: string
+  focus_applies: boolean
+  kitchen_applies: boolean
+  heavy: 'never' | 'always' | 'light_main'
+  max_count: number
+}
+
+/** A row of menu_focuses. */
+export type Focus = { focus: string; position: number; label: string; main_proteins: string[] | null; vegetarian: boolean }
+
+/** A row of course_portion_rules. */
+export type PortionRule = { course: CourseKey; kind: 'soup' | 'pasta' | 'shellfish' | 'fish' | 'split' | 'snack_pieces'; factor: number | null; per_guest: number | null }
+
+export type CourseCounts = Partial<Record<CourseKey, number>>
+
+export type Menu = {
+  id: string
+  name: string
+  date: string
+  serve_at: string
+  people: number
+  focus: string
+  cuisine: string | null
+  courses: CourseCounts
+  avoid_groups: string[]
+  allergies: string[]
+  avoid: string[]
+  list_id: string | null
+}
+
+export type MenuCourse = { menu_id: string; course: CourseKey; slot: number; recipe_id: string | null }
+
+/** What plan_candidates adds to a dish's pairing when it is drawn for a course. */
+export type CourseTags = {
+  course_fit: 'classic' | 'possible'
+  menu_match: boolean
+  tyngde?: 'heavy' | 'light' | null
+  friskhed?: string | null
+  cuisine?: string | null
+  meal_type?: string | null
+  yield_unit?: string | null
+  portion_kind?: 'soup' | 'pasta' | 'shellfish' | 'fish' | null
+}
+
+export type Candidate = Omit<Recipe, 'pairing'> & { pairing: CourseTags }
+
+/** The cuisine families of recipe_pairing.cuisine a menu can keep to; Middelhav covers Italian. */
+export const KITCHENS: { value: string; label: string }[] = [
+  { value: 'nordisk', label: 'Nordisk' },
+  { value: 'middelhav', label: 'Middelhav' },
+  { value: 'fransk', label: 'Fransk' },
+  { value: 'asiatisk', label: 'Asiatisk' },
+  { value: 'indisk', label: 'Indisk' },
+  { value: 'mellemoestlig', label: 'Mellemøstlig' },
+  { value: 'latin', label: 'Latinamerikansk' },
+  { value: 'amerikansk', label: 'Amerikansk' },
+]
+
+export const MENU_PEOPLE_MAX = 40
+export const MENU_NAME_MAX = 60
+/** How many dishes of a course the picker draws from. */
+export const COURSE_POOL = 60
+
+export const DEFAULT_COURSES: CourseCounts = { forret: 1, hovedret: 1, dessert: 1 }
+
+/** The courses of a menu in serving order, with their counts. */
+export const menuCourses = (types: CourseType[], counts: CourseCounts) =>
+  [...types].sort((a, b) => a.position - b.position).filter((t) => (counts[t.course] ?? 0) > 0)
+
+export const dishCount = (counts: CourseCounts) => Object.values(counts).reduce((n, c) => n + (c ?? 0), 0)

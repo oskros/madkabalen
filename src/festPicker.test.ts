@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest'
+import type { Candidate, CourseType, Focus } from './festModel'
+import { bends, pickMenu, swap, type Ctx } from './festPicker'
+
+const TYPES: CourseType[] = [
+  { course: 'snacks', position: 1, label: 'Snacks', focus_applies: false, kitchen_applies: true, heavy: 'never', max_count: 3 },
+  { course: 'forret', position: 2, label: 'Forret', focus_applies: true, kitchen_applies: true, heavy: 'never', max_count: 3 },
+  { course: 'hovedret', position: 4, label: 'Hovedret', focus_applies: true, kitchen_applies: true, heavy: 'always', max_count: 3 },
+  { course: 'dessert', position: 6, label: 'Dessert', focus_applies: false, kitchen_applies: true, heavy: 'light_main', max_count: 3 },
+  { course: 'petit_four', position: 7, label: 'Petit four', focus_applies: false, kitchen_applies: false, heavy: 'always', max_count: 3 },
+]
+const BLANDET: Focus = { focus: 'blandet', position: 1, label: 'Blandet', main_proteins: null, vegetarian: false }
+const FISK: Focus = { focus: 'fisk', position: 2, label: 'Fisk og skaldyr', main_proteins: ['fish'], vegetarian: false }
+
+function dish(id: string, over: Partial<Candidate> & { tyngde?: 'heavy' | 'light'; fit?: 'classic' | 'possible'; match?: boolean } = {}): Candidate {
+  const { tyngde = 'light', fit = 'classic', match = true, ...rest } = over
+  return {
+    id, name: id, source_url: null, active_minutes: 20, passive_minutes: 0, tags: [], dish_type: [], needs_side: false, is_vegetarian: false, is_vegan: false,
+    proteins: [], heroes: [], season_hits: [], rating: null, main_protein: 'none', off_season: 0,
+    pairing: { course_fit: fit, menu_match: match, tyngde },
+    ...rest,
+  }
+}
+
+const ctx = (pools: Ctx['pools'], focus: Focus = BLANDET): Ctx => ({ types: TYPES, pools, focus })
+
+describe('festmenu picker', () => {
+  it('fills every place, the hovedret first, in pool order', () => {
+    const placed = pickMenu({ forret: 1, hovedret: 1, dessert: 2 }, ctx({
+      forret: [dish('rejer')], hovedret: [dish('torsk')], dessert: [dish('is'), dish('sorbet')],
+    }))
+    expect(placed.map((p) => `${p.course}${p.slot}:${p.recipe?.id}`)).toEqual(['hovedret1:torsk', 'forret1:rejer', 'dessert1:is', 'dessert2:sorbet'])
+  })
+
+  it('keeps the meal light, heavy, light: a rich dessert only after a light hovedret, a rich petit four always', () => {
+    const pools = { dessert: [dish('mousse', { tyngde: 'heavy' }), dish('sorbet')], petit_four: [dish('trøffel', { tyngde: 'heavy' })] }
+    const afterHeavy = pickMenu({ hovedret: 1, dessert: 1, petit_four: 1 }, ctx({ ...pools, hovedret: [dish('flæsk', { tyngde: 'heavy' })] }))
+    expect(afterHeavy.find((p) => p.course === 'dessert')?.recipe?.id).toBe('sorbet')
+    expect(afterHeavy.find((p) => p.course === 'petit_four')?.recipe?.id).toBe('trøffel')
+    const afterLight = pickMenu({ hovedret: 1, dessert: 1 }, ctx({ ...pools, hovedret: [dish('torsk')] }))
+    expect(afterLight.find((p) => p.course === 'dessert')?.recipe?.id).toBe('mousse')
+  })
+
+  it('takes a classic dish of the course first and a possible one only to fill the gap', () => {
+    const placed = pickMenu({ forret: 2 }, ctx({ forret: [dish('tærte', { fit: 'possible' }), dish('carpaccio')] }))
+    expect(placed.map((p) => p.recipe?.id)).toEqual(['carpaccio', 'tærte'])
+  })
+
+  it('keeps to the theme until nothing in it fits, and says so on the card', () => {
+    const c = ctx({ forret: [dish('nachos', { match: false }), dish('rejer')], hovedret: [dish('torsk')] })
+    const placed = pickMenu({ forret: 1, hovedret: 1 }, c)
+    expect(placed.find((p) => p.course === 'forret')?.recipe?.id).toBe('rejer')
+    const only = ctx({ forret: [dish('nachos', { match: false })] })
+    const off = pickMenu({ forret: 1 }, only)
+    expect(off[0].recipe?.id).toBe('nachos')
+    expect(bends(off[0], off, only)).toEqual(['theme'])
+  })
+
+  it('repeats no hero and no meat or fish, unless the focus is that fish', () => {
+    const laks = (id: string) => dish(id, { heroes: ['laks'], proteins: ['laks'], main_protein: 'fish' })
+    const torsk = dish('torsk', { heroes: ['torsk'], proteins: ['torsk'], main_protein: 'fish' })
+    const pools = { forret: [laks('gravad'), torsk, dish('salat')], hovedret: [laks('laks-ovn')] }
+    expect(pickMenu({ forret: 1, hovedret: 1 }, ctx(pools)).find((p) => p.course === 'forret')?.recipe?.id).toBe('salat')
+    expect(pickMenu({ forret: 1, hovedret: 1 }, ctx(pools, FISK)).find((p) => p.course === 'forret')?.recipe?.id).toBe('torsk')
+  })
+
+  it('prefers what is in season', () => {
+    const placed = pickMenu({ dessert: 1 }, ctx({ dessert: [dish('jordbær', { off_season: 5 }), dish('æblekage')] }))
+    expect(placed[0].recipe?.id).toBe('æblekage')
+  })
+
+  it('Byt gives the next dish not shown yet, never one served in another course', () => {
+    const c = ctx({ forret: [dish('a'), dish('b'), dish('c')], hovedret: [dish('b'), dish('h')] })
+    const placed = pickMenu({ forret: 1, hovedret: 1 }, c)
+    const forret = placed.find((p) => p.course === 'forret')!
+    expect(forret.recipe?.id).toBe('a')
+    expect(placed.find((p) => p.course === 'hovedret')?.recipe?.id).toBe('b')
+    expect(swap(forret, placed, c, new Set())?.id).toBe('c')
+  })
+
+  it('leaves a place empty when its pool is', () => {
+    expect(pickMenu({ snacks: 1 }, ctx({}))[0].recipe).toBeNull()
+  })
+})

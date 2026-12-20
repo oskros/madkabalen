@@ -313,7 +313,8 @@ export function addAmount(amounts: Amount[], amount: Amount, facts: Facts = null
   if (amount.unit === 'stk') same.unit = 'stk'
 }
 
-export function buildList(lines: Line[], servings: number, dayOf: Map<string, number>, people?: number, leads: LeadWords = NO_LEAD_WORDS): Item[] {
+/** A festmenu scales each course on its own: `servingsOf` gives those recipes' servings, the rest get `defaultServings`. */
+export function buildList(lines: Line[], defaultServings: number, dayOf: Map<string, number>, people?: number, leads: LeadWords = NO_LEAD_WORDS, servingsOf?: Map<string, number>): Item[] {
   const byRecipe = new Map<string, Line[]>()
   for (const l of lines) {
     if (!l.raw?.trim() || JUNK.test(l.raw.trim()) || isMetaLine(l.raw)) continue
@@ -327,6 +328,7 @@ export function buildList(lines: Line[], servings: number, dayOf: Map<string, nu
   const groupBuys = new Map<string, { rank: number; buys: string }>()
   const labels = new Map<string, string>()
   for (const [recipeId, recipeLines] of byRecipe) {
+    const servings = servingsOf?.get(recipeId) ?? defaultServings
     const sorted = [...recipeLines].filter((l) => !l.extra && !l.staple).sort((a, b) => a.ingredient_index - b.ingredient_index)
     const variant = isVariantRecipe(sorted, leads)
     const picked = variant ? pickServingVariants(sorted, servings, leads) : sorted

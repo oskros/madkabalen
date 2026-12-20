@@ -5,6 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
+<!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
 - Opskrifter foreslår flere alternativer, fx anden hvid fisk eller friske krydderurter.
 - Grøntsagssupper uden kød får sprøde baconterninger på, eller ristede græskarkerner på vegetardage og uden svinekød.
 - Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.

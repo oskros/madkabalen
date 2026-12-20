@@ -45,6 +45,10 @@ export type ListItem = {
   merged_into_key: string | null
   merged_into_name: string | null
   kept_apart: boolean
+  /** The festmenu the line is bought for. */
+  menu_id?: string | null
+  /** Bought on this day, the festmenu's date, as it does not keep. */
+  buy_on?: string | null
 }
 
 const UNIT_PART = `(${UNITS.join('|')})\\.?`
@@ -413,10 +417,17 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = [], order: S
   return out
 }
 
+export const BUY_ON_DAY = 'paa-dagen'
+
 export function openSections(rows: Row[], grouping: GroupBy, grocery: boolean, listItems: ListItem[] = [], order: StoreOrder = {}): Section[] {
   if (grouping === 'opskrift') return dinnerSections(rows, listItems, order)
-  if (grouping === 'varegruppe') return sections(rows, grocery, order)
-  return [{ id: 'all', label: '', rows: rows.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)
+  // A festmenu's fish, herbs and produce that do not keep are bought on the day, so they come first.
+  const onDay = (r: Row) => !r.checked && r.parts.some((p) => p.buy_on)
+  const day = rows.filter(onDay)
+  const first: Section[] = day.length ? [{ id: BUY_ON_DAY, label: 'Køb på dagen', rows: day.sort(byShelf) }] : []
+  const rest = day.length ? rows.filter((r) => !onDay(r)) : rows
+  if (grouping === 'varegruppe') return [...first, ...sections(rest, grocery, order)]
+  return [...first, ...[{ id: 'all', label: '', rows: rest.filter((r) => !r.checked) }].filter((s) => s.rows.length > 0)]
 }
 
 export function checkedRows(rows: Row[]): Row[] {
@@ -482,30 +493,61 @@ function dinnerFor(uses: Use[], dateOf: Map<number, string>, today: string): Use
 
 /** `days` in the items, `dishOf` and `dateOf` are keyed by the dinner's day number. */
 /** `frozen` holds fish to buy frozen, marked on its line and filed under Frost. */
+/** The name and amount of a list line for an item, as both a plan and a festmenu write it. */
+function lineFields(i: Item, frozen: Set<string>) {
+  const suffix = frozen.has(i.key) ? FROZEN_SUFFIX : ''
+  const name = `${i.name.slice(0, ITEM_NAME_MAX - suffix.length)}${suffix}`
+  const amounts = i.amounts.filter((a) => a.qty !== null)
+  const text = describeAmounts(amounts, i.facts)
+  const single = amounts.length === 1 ? amounts[0] : null
+  const plain = single && text === formatAmount(single.qty, single.unit)
+  // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
+  const words = i.facts?.vague ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
+  const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
+  return {
+    key: i.key,
+    name,
+    category: frozen.has(i.key) ? 'frozen' : i.category,
+    qty: plain ? single.qty : null,
+    unit: plain ? single.unit : null,
+    amount_text: optional ? OPTIONAL_AMOUNT : plain || !text ? null : text.slice(0, AMOUNT_TEXT_MAX),
+    words,
+  }
+}
+
+/** `days` in the items, `dishOf` and `dateOf` are keyed by the dinner's day number. */
+/** `frozen` holds fish to buy frozen, marked on its line and filed under Frost. */
 export function planLines(planId: string, items: Item[], dishOf: Map<number, string>, dateOf: Map<number, string>, today: string, frozen: Set<string> = new Set()): PlanLine[] {
   return items.map((i) => {
     const dinner = dinnerFor(i.uses, dateOf, today)
-    const suffix = frozen.has(i.key) ? FROZEN_SUFFIX : ''
-    const name = `${i.name.slice(0, ITEM_NAME_MAX - suffix.length)}${suffix}`
-    const amounts = i.amounts.filter((a) => a.qty !== null)
-    const text = describeAmounts(amounts, i.facts)
-    const single = amounts.length === 1 ? amounts[0] : null
-    const plain = single && text === formatAmount(single.qty, single.unit)
-    // Recipes sometimes leave the exact kind open ("krydderurter efter eget valg"); the recipe's own words let the shopper choose.
-    const words = i.facts?.vague ? [...new Set(i.lines.map((l) => l.trim()))].join(' · ') : ''
+    const { words, ...fields } = lineFields(i, frozen)
     const note = [dayLabel(i.days, dishOf, dateOf), words].filter(Boolean).join(' · ')
-    const optional = !text && i.lines.length > 0 && i.lines.every(isOptionalLine)
     return {
       plan_id: planId,
       plan_date: dinner ? dateOf.get(dinner.day) ?? null : null,
       recipe_id: dinner?.recipe ?? null,
-      key: i.key,
-      name,
-      category: frozen.has(i.key) ? 'frozen' : i.category,
-      qty: plain ? single.qty : null,
-      unit: plain ? single.unit : null,
-      amount_text: optional ? OPTIONAL_AMOUNT : plain || !text ? null : text.slice(0, AMOUNT_TEXT_MAX),
+      ...fields,
       note: note ? note.slice(0, 300) : null,
+    }
+  })
+}
+
+export type MenuLine = Omit<PlanLine, 'plan_id'> & { plan_id: null; menu_id: string; buy_on: string | null }
+
+/** A festmenu's lines: each names the dishes that need it, and what does not keep is bought on `date`. */
+export function menuLines(menuId: string, date: string, items: Item[], dishOf: Map<string, string>, fresh: Set<string>): MenuLine[] {
+  return items.map((i) => {
+    const { words, ...fields } = lineFields(i, new Set())
+    const dishes = [...new Set(i.uses.map((u) => dishOf.get(u.recipe)).filter((x): x is string => Boolean(x)))]
+    const note = [dishes.join(', '), words].filter(Boolean).join(' · ')
+    return {
+      plan_id: null,
+      plan_date: null,
+      menu_id: menuId,
+      recipe_id: i.uses[0]?.recipe ?? null,
+      ...fields,
+      note: note ? note.slice(0, 300) : null,
+      buy_on: fresh.has(i.key) ? date : null,
     }
   })
 }
@@ -519,19 +561,27 @@ function sumAmounts(amounts: Amount[], facts: ShopFacts | null): Amount[] {
 // Basics nearly every kitchen keeps start as had, like the kitchen tools; unticking puts one on the list.
 const startsAsHave = (l: { key: string; category: string }, staples: Set<string>) => l.category === 'equipment' || staples.has(l.key)
 
-export type Reconcile = {
-  insert: (PlanLine & { have: boolean })[]
+export type Reconcile<L extends PlanLine | MenuLine = PlanLine> = {
+  insert: (L & { have: boolean })[]
   update: { id: string; patch: Partial<ListItem> }[]
   remove: string[]
 }
 
 /** `staples` holds the keys of the plan's pantry staples. */
 export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem[], staples: Set<string> = new Set()): Reconcile {
-  const mine = existing.filter((i) => i.plan_id === planId && i.cleared_at === null)
+  return reconcileOwned((i) => i.plan_id === planId, wanted, existing, staples)
+}
+
+export function reconcileMenu(menuId: string, wanted: MenuLine[], existing: ListItem[], staples: Set<string> = new Set()): Reconcile<MenuLine> {
+  return reconcileOwned((i) => i.menu_id === menuId, wanted, existing, staples)
+}
+
+function reconcileOwned<L extends PlanLine | MenuLine>(owned: (i: ListItem) => boolean, wanted: L[], existing: ListItem[], staples: Set<string>): Reconcile<L> {
+  const mine = existing.filter((i) => owned(i) && i.cleared_at === null)
   const have = new Map(mine.map((i) => [i.key, i]))
   const want = new Map(wanted.map((l) => [l.key, l]))
-  const cleared = new Set(existing.filter((i) => i.plan_id === planId && i.cleared_at !== null).map((i) => i.key))
-  const out: Reconcile = { insert: [], update: [], remove: [] }
+  const cleared = new Set(existing.filter((i) => owned(i) && i.cleared_at !== null).map((i) => i.key))
+  const out: Reconcile<L> = { insert: [], update: [], remove: [] }
   for (const [k, item] of have) {
     if (want.has(k)) continue
     // Bought for a dinner that has left the plan: it stays bought, but no longer names that dinner.
@@ -548,6 +598,7 @@ export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem
     if (item.plan_date !== line.plan_date || item.recipe_id !== line.recipe_id || item.note !== line.note) {
       Object.assign(patch, { plan_date: line.plan_date, recipe_id: line.recipe_id, note: line.note })
     }
+    if ('buy_on' in line && (item.buy_on ?? null) !== line.buy_on) patch.buy_on = line.buy_on
     // What was bought keeps its amount and name; only the dinner it is for follows the plan.
     if (item.checked_at === null) {
       if (item.qty !== line.qty || item.unit !== line.unit || item.amount_text !== line.amount_text) {
