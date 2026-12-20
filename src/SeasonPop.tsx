@@ -67,7 +67,7 @@ function SeasonKinds({ items, onPick }: { items: api.SeasonItem[]; onPick: (name
   const item = (mark?: keyof typeof MARK) => (n: string) => (
     <li key={n}>
       <button type="button" className={mark === 'lager' ? 'season-item stored' : 'season-item'} aria-label={mark ? `${ingredientLabel(n)}, ${MARK[mark]}` : undefined} onClick={() => onPick(n)}>
-        <span>{ingredientLabel(n)}{mark === 'lager' && <span className="season-mark" aria-hidden="true"> · lager</span>}{mark === 'importeret' && <span className="season-mark below" aria-hidden="true">importeret</span>}</span><Right />
+        <span>{ingredientLabel(n)}{mark === 'lager' && <span className="season-mark" aria-hidden="true"> · lager</span>}{mark === 'importeret' && <span className="season-import" aria-hidden="true">importeret</span>}</span><Right />
       </button>
     </li>
   )
