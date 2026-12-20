@@ -19,4 +19,4 @@ export function portionOf(r: Candidate, course: CourseKey, counts: CourseCounts,
   return { servings: Math.ceil((people * (kind?.factor ?? 1)) / split - 1e-9), pieces: false }
 }
 
-export const portionText = (p: Portion) => (p.pieces ? `${p.servings} stk.` : `til ${p.servings}`)
+export const portionText = (p: Portion) => (p.pieces ? `${p.servings} stk.` : `${p.servings} ${p.servings === 1 ? 'portion' : 'portioner'}`)

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Household } from './api'
 import { ActionStrip } from './ActionStrip'
@@ -36,8 +36,15 @@ const whenLabel = (m: Pick<Menu, 'date' | 'serve_at'>) => `${capitalise(dateLabe
 const retter = (n: number) => `${n} ${n === 1 ? 'ret' : 'retter'}`
 const gaester = (n: number) => `${n} ${n === 1 ? 'gæst' : 'gæster'}`
 
-/** "Æblechutney" after "Ostebord med" reads as "æblechutney"; a name that starts with an abbreviation keeps it. */
-const midSentence = (name: string) => (/^\p{Lu}\p{Ll}/u.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name)
+function DishName({ id, name }: { id: string; name: string }) {
+  const cut = name.lastIndexOf(' ') + 1
+  return (
+    <span id={id} className="fest-dish-name">
+      {name.slice(0, cut)}
+      <span className="fest-dish-end">{name.slice(cut)}<span className="fest-dish-go" aria-hidden="true"><Right /></span></span>
+    </span>
+  )
+}
 
 const SOON_DAYS = 14
 function countdown(date: string, today: string): string | null {
@@ -161,13 +168,17 @@ function MenuList({ menus, failed, offline, ready, onRetry, onNew }: { menus: Me
         <div className="fest-empty">
           <span className="fest-empty-tile" aria-hidden="true"><Party /></span>
           <p>Ingen menuer.</p>
+          <p>Retter, indkøbsliste og forberedelse.</p>
+          <button type="button" className="btn primary" disabled={offline} onClick={onNew}><Plus />Ny menu</button>
         </div>
       )}
       {ready && coming.length > 0 && <MenuGroup title="Kommende" menus={coming} today={today} />}
       {ready && past.length > 0 && <MenuGroup title="Tidligere" menus={past} today={today} />}
-      <ActionStrip docked>
-        <button type="button" className="btn primary" disabled={!ready || offline} onClick={onNew}><Plus />Ny menu</button>
-      </ActionStrip>
+      {!(ready && menus!.length === 0) && (
+        <ActionStrip docked>
+          <button type="button" className="btn primary" disabled={!ready || offline} onClick={onNew}><Plus />Ny menu</button>
+        </ActionStrip>
+      )}
     </>
   )
 }
@@ -208,7 +219,7 @@ function MenuGroup({ title, menus, today }: { title: string; menus: Menu[]; toda
 
 function MenuHeader({ title, sub, trail }: { title: string; sub?: ReactNode; trail?: ReactNode }) {
   return (
-    <PageHeader className="fest-head" title={title} sub={sub} trail={trail}
+    <PageHeader className="fest-head" title={title} sub={sub} trail={trail} clamp trailTop
       back={{ label: 'Festmenuer', name: 'Tilbage til Festmenuer', onClick: () => {
         if (fromList) history.back()
         else location.replace(festHash())
@@ -495,8 +506,8 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
   const kitchen = KITCHENS.find((k) => k.value === menu.cuisine)
   const meta = (
     <>
-      <span className="fest-meta-when">{whenLabel(menu)}</span>
-      {[gaester(menu.people), focus && focus.focus !== 'blandet' ? focus.label : null, kitchen?.label].filter(Boolean).map((t) => ` · ${t}`).join('')}
+      <span className="fest-meta-part fest-meta-when">{whenLabel(menu)}</span>
+      {[gaester(menu.people), focus && focus.focus !== 'blandet' ? focus.label : null, kitchen?.label].filter(Boolean).map((t) => <Fragment key={t}> <span className="fest-meta-part">· {t}</span></Fragment>)}
       {offline && <> <OfflineChip /></>}
     </>
   )
@@ -593,22 +604,18 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
                 <li key={key} className="fest-dish">
                   <div className="fest-dish-text">
                     {p.recipe ? (
-                      <>
-                        <p className="fest-dish-line">
-                          {board && <span className="fest-board">Ostebord med </span>}
-                          <button type="button" className="fest-dish-name" onClick={() => setRecipe(p)}>{board ? midSentence(p.recipe.name) : p.recipe.name}</button>
-                        </p>
-                        <small className="fest-dish-sub">
-                          <span>{portionText(portion(p))}</span>
-                          {again && <span className="fest-again">{again}</span>}
-                          {notes.map((n) => <span key={n}>{n}</span>)}
-                        </small>
-                      </>
+                      <button type="button" className="fest-dish-open" aria-labelledby={`${key}-name`} aria-describedby={`${key}-sub`} onClick={() => setRecipe(p)}>
+                        <span className="fest-dish-line">
+                          {board && <span className="fest-board">Ostebord · </span>}
+                          <DishName id={`${key}-name`} name={p.recipe.name} />
+                        </span>
+                        <span id={`${key}-sub`} className="fest-dish-sub">{[portionText(portion(p)), again, ...notes].filter(Boolean).join(' · ')}</span>
+                      </button>
                     ) : board ? <p className="fest-dish-line fest-board">Ostebord</p> : <p className="fest-dish-line fest-none">Ingen ret passer.</p>}
                     {bytFailed === key && <small className="fest-error" role="alert">Kunne ikke bytte.</small>}
                   </div>
                   {canByt && p.recipe && (
-                    <button type="button" className="icon-btn fest-byt" aria-label="Byt" title="Byt" disabled={busy !== null} onClick={() => byt(p)}>
+                    <button type="button" className="icon-btn fest-byt" aria-label={board ? 'Byt tilbehør' : 'Byt'} title={board ? 'Byt tilbehør' : 'Byt'} disabled={busy !== null} onClick={() => byt(p)}>
                       {busy === key ? <Loader /> : <Shuffle />}
                     </button>
                   )}
@@ -624,13 +631,14 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
   return (
     <>
       <MenuHeader title={menu.name} sub={meta} trail={(
-        <MoreMenu label="Mere" className="fest-more">
+        <MoreMenu label="Mere" raised>
           {!past && <MenuItem icon={<Pencil />} disabled={!data || offline} onClick={() => setEditing(true)}>Redigér</MenuItem>}
           <MenuItem icon={<Trash />} danger disabled={offline} onClick={() => setAsking(true)}>Slet</MenuItem>
         </MoreMenu>
       )} />
       <div className="fest-layout">
         <div className="fest-main">
+          {wide && <h2 className="fest-col-head">Menu</h2>}
           {failed && <Failed text={navigator.onLine ? 'Kunne ikke hente menuen.' : 'Ingen forbindelse.'} onRetry={() => setAttempt((n) => n + 1)} />}
           {!failed && !data && <CardSkeleton />}
           {card}
@@ -645,7 +653,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
         </div>
         {wide && data && (
           <aside className="fest-aside" aria-labelledby="fest-ahead-head">
-            <h2 id="fest-ahead-head" className="fest-aside-head">Forbered</h2>
+            <h2 id="fest-ahead-head" className="fest-col-head">Forbered</h2>
             <AheadList ahead={ahead} />
           </aside>
         )}
