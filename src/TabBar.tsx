@@ -58,7 +58,7 @@ export function TabBar({ current, page, onSous, sousOpen = false, onMenu, menuOp
           onMenu()
         }}>
           <Burger />
-          {current === null && page && <span className="tab-label" aria-hidden="true">{page}</span>}
+          {current === null && page && <span className="tab-label tab-page" aria-hidden="true">{page}</span>}
         </button>
       </nav>
       <div className="bar-brand" role="img" aria-label="Madkabalen">
