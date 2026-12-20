@@ -280,6 +280,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     },
     trashed_plans: empty ? [] : [{ id: 'p-trash', deleted_at: '2026-12-06T12:00:00Z', status: 'draft', first: '2026-11-23', last: '2026-11-27', dinners: 5 }],
     grocery_items: groceryItems,
+    recipe_shop_lines: [],
     plan_candidates: RECIPES,
     browse_recipes: browse,
     recipe_sources: [{ host: 'valdemarsro.dk', recipes: 812 }, { host: 'arla.dk', recipes: 640 }, { host: 'dr.dk', recipes: 233 }],

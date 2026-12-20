@@ -14,8 +14,10 @@ const BAKING = 'Kanelsnegle med vaniljecreme'
 
 const INGREDIENTS = [
   '500 g kyllingeoverlår', '1 dåse kikærter', '2 dåser hakkede tomater', '½ citron', '2-3 gulerødder', '3 fed hvidløg',
-  '1 spsk olivenolie', '2 tsk spidskommen', '1 knivspids kanel', 'Salt og peber',
+  '1 spsk olivenolie', '2 tsk spidskommen', '1 knivspids kanel', 'Salt og peber', '4 stk. pitabrød',
 ].map((item) => ({ item }))
+
+const BREAD = { per_person: true, whole_joint: false }
 
 const BAKING_INGREDIENTS = ['500 g hvedemel', '50 g gær', '5 dl mælk', '2 æg', '150 g smør', '1 tsk kardemomme'].map((item) => ({ item }))
 
@@ -37,6 +39,9 @@ function withScaling(w: World) {
     { ...detail, ...MORE[0], servings: '4', ingredients: INGREDIENTS, instructions: ['Brun kyllingen i olien.', 'Tilsæt resten og lad det simre i 30 minutter.'], step_groups: null },
     { ...detail, ...MORE[1], servings: '12', ingredients: BAKING_INGREDIENTS, instructions: ['Ælt dejen og lad den hæve.', 'Bag sneglene i 12 minutter.'], step_groups: null },
   )
+  w.rpc.recipe_shop_lines = (args: Row) => args.p_id === 'kyllingegryde'
+    ? [{ recipe_id: 'kyllingegryde', ingredient_index: 10, raw: '4 stk. pitabrød', name: 'pitabrød', category: 'grain', parsed_item: null, parsed_quantity: null, parsed_unit: null, quantity_basis: null, recipe_servings: '4', list_name: 'pitabrød', extra: false, shop: BREAD, buy: null, staple: false }]
+    : []
   const all = [...RECIPES, ...MORE]
   w.rpc.recipe_cards = (args: Row) => all.filter((r) => (args.p_ids as string[]).includes(r.id as string))
   w.tables.plan_slots = [
@@ -72,8 +77,8 @@ test('the recipe sheet scales amounts to the household, Original shows the sourc
   await expect(toggle.getByRole('button', { name: 'Original (4)' })).toHaveAttribute('aria-pressed', 'false')
   await expect(dialog(page).locator('.recipe-meta')).not.toContainText('personer')
   await expect(amounts(page)).toHaveText([
-    '400 gkyllingeoverlår', '1 dåsekikærter', '2 dåserhakkede tomater', '½citron', '2-3gulerødder', '3 fedhvidløg',
-    '1 spskolivenolie', '1½ tskspidskommen', '1 knivspidskanel', 'Salt og peber',
+    '400 gkyllingeoverlår', '1 dåsekikærter', '2 dåserhakkede tomater', '1citron', '2-3gulerødder', '3 fedhvidløg',
+    '1 spskolivenolie', '1½ tskspidskommen', '1 knivspidskanel', 'Salt og peber', '4 stkpitabrød',
   ])
   await settled()
   await shot(page, `scaled-${tag}`)

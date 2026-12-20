@@ -453,6 +453,11 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return lines
 }
 
+/** A recipe's lines as the shopping list reads them, with their shopping facts. */
+export async function recipeShopLines(id: string): Promise<GroceryLine[]> {
+  return check(await supabase.rpc('recipe_shop_lines', { p_id: id })) as GroceryLine[]
+}
+
 export async function leadWords(): Promise<string[]> {
   return (check(await supabase.from('line_lead_words').select('word')) as { word: string }[]).map((r) => r.word)
 }
