@@ -57,8 +57,18 @@ describe('SeasonView', () => {
     expect(html.match(/<h3><span class="season-dot"><\/span>([^<]+)<\/h3>/g)?.map((h) => h.replace(/<[^>]+>/g, ''))).toEqual(['Grønt', 'Frugt', 'Fisk og skaldyr'])
     expect(html).toContain('class="season-kind cat-vegetarian"><h3>')
     expect(html).toMatch(/Grønt<\/h3><ul class="season-items"><li><button type="button" class="season-item"><span>Beder<\/span><svg[^]*?<\/svg><\/button><\/li><li><button type="button" class="season-item"><span>Grønkål<\/span>/)
-    expect(html).toContain('Frugt</h3><p class="season-sub">Kun fra lager.</p><ul class="season-items"><li><button type="button" class="season-item stored" aria-label="Æble, fra lager"><span>Æble<span class="season-lager" aria-hidden="true"> · lager</span></span>')
+    expect(html).toContain('Frugt</h3><p class="season-sub">Kun fra lager.</p><ul class="season-items"><li><button type="button" class="season-item stored" aria-label="Æble, fra lager"><span>Æble<span class="season-mark" aria-hidden="true"> · lager</span></span>')
     expect(html).toContain('class="season-kind cat-fish">')
+  })
+
+  it('marks imported produce after the Danish harvest, before stored crops', () => {
+    const html = view({ month: 12, items: [
+      { name: 'æble', fresh: false, category: 'fruit' },
+      { name: 'clementin', fresh: true, category: 'fruit', imported: true },
+      { name: 'aronia', fresh: true, category: 'fruit' },
+    ] })
+    expect(html).not.toContain('Kun fra lager.')
+    expect(html).toMatch(/<span>Aronia<\/span>.*<button type="button" class="season-item" aria-label="Clementin, importeret"><span>Clementin<span class="season-mark below" aria-hidden="true">importeret<\/span><\/span>.*class="season-item stored" aria-label="Æble, fra lager"/)
   })
 
   it('waits and reports a failure', () => {

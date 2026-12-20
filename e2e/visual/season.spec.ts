@@ -20,11 +20,12 @@ const MORE = [
   recipe('pastinaksuppe', 'Pastinaksuppe med hasselnødder', { passive_minutes: 25, heroes: ['pastinak'], season_hits: ['pastinak'] }),
 ]
 
-const row = (month: number, category: string, fresh: boolean) => (name: string) => ({ month, name, fresh, category, varieties: [], members: [name] })
+const row = (month: number, category: string, fresh: boolean, imported = false) => (name: string) => ({ month, name, fresh, category, varieties: [], members: [name], imported })
 const year: Record<number, Row[]> = {
   12: [
     ...['endivie', 'feldsalat', 'grønkål', 'jordskok', 'julesalat', 'palmekål', 'pastinak', 'peberrod', 'persillerod', 'rosenkål', 'savojkål', 'skorzonerrødder'].map(row(12, 'vegetable', true)),
     ...['græskar', 'hvidkål', 'kartoffel', 'kinakål', 'knoldselleri', 'rødbede', 'rødkål', 'ræddike'].map(row(12, 'vegetable', false)),
+    ...['appelsin', 'bergamotte', 'blodappelsin', 'clementin', 'granatæble', 'kaki', 'mandarin', 'pomelo', 'tranebær'].map(row(12, 'fruit', true, true)),
     ...['pære', 'æble'].map(row(12, 'fruit', false)),
     ...['blåmuslinger', 'sej', 'sild', 'skrubbe', 'torsk', 'østers'].map(row(12, 'fish', true)),
     ...['dådyr', 'fasan', 'gråand', 'hjort', 'vildsvin'].map(row(12, 'meat', true)),
@@ -95,7 +96,7 @@ test('the Sæsonvarer pill sits centred on the I sæson heading and names no pro
   await shot(page, info, '1-forslag')
 })
 
-test('the season list shows the whole month in one list, stored crops last, and picking one shows its recipes', async ({ page }, info) => {
+test('the season list shows the whole month in one list, imported produce marked, stored crops last, and picking one shows its recipes', async ({ page }, info) => {
   const { pill, errors } = await open(page, info)
   await pill.click()
   const s = sheet(page)
@@ -104,7 +105,10 @@ test('the season list shows the whole month in one list, stored crops last, and 
   await expect(s.locator('.seg')).toHaveCount(0)
   await expect(s.getByRole('heading', { level: 3 })).toHaveText(['Grønt', 'Frugt', 'Fisk og skaldyr', 'Kød og vildt'])
   const fruit = s.locator('.season-kind', { has: page.getByRole('heading', { name: 'Frugt', exact: true }) })
-  await expect(fruit.locator('.season-sub')).toHaveText('Kun fra lager.')
+  await expect(fruit.locator('.season-sub')).toHaveCount(0)
+  await expect(fruit.getByRole('button', { name: 'Clementin, importeret', exact: true })).toHaveText('Clementinimporteret')
+  await expect(fruit.locator('.season-item').first()).toHaveAccessibleName('Appelsin, importeret')
+  await expect(fruit.locator('.season-item').last()).toHaveAccessibleName('Æble, fra lager')
   await expect(fruit.getByRole('button', { name: 'Æble, fra lager', exact: true })).toBeVisible()
   await expect(fruit.getByRole('button', { name: 'Æble, fra lager', exact: true })).toHaveText('Æble · lager')
   const greens = s.locator('.season-kind').first().locator('.season-item')

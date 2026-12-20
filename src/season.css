@@ -23,7 +23,8 @@
 .season-item > span { flex: 1; min-width: 0; hyphens: auto; overflow-wrap: break-word; }
 .season-item svg { flex: none; width: 16px; height: 16px; color: var(--muted-quiet); }
 .season-item.stored { color: var(--muted); }
-.season-lager { font-size: var(--fs-meta); white-space: nowrap; }
+.season-mark { font-size: var(--fs-meta); white-space: nowrap; }
+.season-mark.below { display: block; color: var(--muted); }
 @media (hover: hover) { .season-item:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } }
 .season-item:active { background: color-mix(in srgb, var(--ink) 10%, transparent); }
 
