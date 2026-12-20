@@ -37,6 +37,7 @@ export type RecipeDetail = RecipeDetailRow & {
   pre_prep_note: string | null
   post_prep_minutes?: number | null
   post_prep_note?: string | null
+  meal_type?: string | null
 }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
