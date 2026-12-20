@@ -36,13 +36,17 @@ describe('festmenu shopping list', () => {
     expect(lines.find((l) => l.key === CHEESE_BOARD_KEY)?.name).toBe('Oste til ostebordet')
   })
 
-  it('lists what is bought on the day first', () => {
+  it('lists what is bought on the day under its date: last until the day, first on the day, in every grouping', () => {
     const items = lines.map((l, i) => listItem({ ...l, id: `i${i}`, plan_id: null }))
-    const sections = openSections(buildRows(items, true), 'varegruppe', true)
-    expect(sections[0].id).toBe(BUY_ON_DAY)
-    expect(sections[0].label).toBe('Køb på dagen')
-    expect(sections[0].rows.map((r) => r.parts[0].key).sort()).toEqual(['dild', 'torsk'])
-    expect(sections.slice(1).flatMap((s) => s.rows).some((r) => r.parts[0].key === 'torsk')).toBe(false)
+    const rows = buildRows(items, true)
+    const before = openSections(rows, 'varegruppe', true, items, {}, '2026-12-29')
+    const onDay = before.at(-1)!
+    expect([onDay.id, onDay.label, onDay.day]).toEqual([`${BUY_ON_DAY}-2026-12-31`, 'Køb tor 31. dec', '2026-12-31'])
+    expect(onDay.rows.map((r) => r.parts[0].key).sort()).toEqual(['dild', 'torsk'])
+    expect(before.slice(0, -1).flatMap((s) => s.rows).some((r) => r.parts[0].key === 'torsk')).toBe(false)
+    expect(openSections(rows, 'varegruppe', true, items, {}, '2026-12-31')[0].day).toBe('2026-12-31')
+    expect(openSections(rows, 'opskrift', true, items, {}, '2026-12-31')[0].day).toBe('2026-12-31')
+    expect(openSections(rows, 'ingen', true, items, {}, '2026-12-29').at(-1)!.day).toBe('2026-12-31')
   })
 
   it('keeps what was bought when a dish is swapped, and takes back the rest', () => {

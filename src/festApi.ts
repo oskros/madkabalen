@@ -4,6 +4,8 @@ import type { GroceryLine } from './api'
 import { candidateArgs } from '../supabase/functions/_shared/planning'
 import type { ListItem } from './shoppingLists'
 import { reconcileMenu, type MenuLine } from './shoppingLists'
+import { cachedOrOffline, menusKey } from './offlineStart'
+import { readJson } from './listSync'
 import { COURSE_POOL, type Candidate, type CourseKey, type CourseType, type Focus, type Menu, type MenuCourse, type PortionRule } from './festModel'
 
 /** Live changes to a household's menus, as the plans channel announces them. */
@@ -32,8 +34,14 @@ export function menuRules(): Promise<MenuRules> {
   return rules
 }
 
-export async function loadMenus(): Promise<Menu[]> {
+async function fetchMenus(): Promise<Menu[]> {
   return check(await supabase.from('menus').select(MENU_COLS).order('date')) as Menu[]
+}
+
+/** The household's menus and the menu rules; offline, the last ones fetched. */
+export async function loadMenus(householdId: string): Promise<{ menus: Menu[]; rules: MenuRules; offline: boolean }> {
+  const [m, r] = await Promise.all([cachedOrOffline(menusKey(householdId, 'all'), fetchMenus), cachedOrOffline(menusKey(householdId, 'rules'), menuRules)])
+  return { menus: m.value, rules: r.value, offline: m.offline || r.offline }
 }
 
 export async function menuCourses(menuId: string): Promise<MenuCourse[]> {
@@ -47,8 +55,13 @@ export async function createMenu(menu: NewMenu): Promise<Menu> {
   return rows[0]
 }
 
-export async function updateMenu(id: string, patch: Partial<NewMenu & { list_id: string | null }>) {
-  check(await supabase.from('menus').update(patch).eq('id', id))
+export async function updateMenu(id: string, patch: Partial<NewMenu & { list_id: string | null }>): Promise<Menu> {
+  const rows = check(await supabase.from('menus').update(patch).eq('id', id).select(MENU_COLS)) as Menu[]
+  return rows[0]
+}
+
+export async function renameList(listId: string, name: string) {
+  check(await supabase.from('shopping_lists').update({ name }).eq('id', listId))
 }
 
 export async function deleteMenu(id: string) {
@@ -105,4 +118,10 @@ export async function feedMenuList(menuId: string, listId: string, wanted: MenuL
     const now = new Date().toISOString()
     check(await supabase.from('list_items').insert(r.insert.map(({ have, ...l }) => ({ ...l, list_id: listId, pending: false, have_at: have ? now : null, checked_at: null, cleared_at: null }))))
   }
+}
+
+/** A menu's name as last fetched on this device. */
+export function cachedMenuName(householdId: string, menuId: string): string | null {
+  const menus = readJson<Menu[] | null>(localStorage, menusKey(householdId, 'all'), null)
+  return (Array.isArray(menus) && menus.find((m) => m.id === menuId)?.name) || null
 }

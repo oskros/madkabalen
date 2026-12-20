@@ -4,7 +4,8 @@ import { OVERVIEW_HASH } from './planView'
 
 export type { Tab }
 
-export type Route = { tab: Tab; list?: string; plan?: string; recipe?: string; section?: SettingsSection; admin?: boolean; day?: DayLink; replace?: string }
+/** `fest`: the Festmenuer page, '' for the list of menus or a menu's id. */
+export type Route = { tab: Tab; list?: string; plan?: string; recipe?: string; section?: SettingsSection; admin?: boolean; day?: DayLink; fest?: string; replace?: string }
 
 export const SETTINGS_SECTIONS = ['familie', 'madplan', 'lister', 'paamindelser', 'appen'] as const
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
@@ -39,11 +40,14 @@ export function leaveSettings() {
 export const PLAN_LIST = 'indkob'
 export const ALL_LISTS = 'alle'
 export const listHash = (id: string) => `#lister/${id}`
+export const festHash = (id?: string) => (id ? `#festmenuer/${id}` : '#festmenuer')
 
 export function parseHash(hash: string): Route {
   const h = hash.replace(/^#/, '')
   const open = h.match(/^lister(?:\/([\w-]*))?$/)
   if (open) return open[1] ? { tab: 'lister', list: open[1] } : { tab: 'lister' }
+  const fest = h.match(/^festmenuer(?:\/([\w-]*))?$/)
+  if (fest) return { tab: 'madplan', fest: fest[1] ?? '' }
   const day = parseDayHash(`#${h}`)
   if (day) return { tab: 'madplan', day }
   const plan = h.match(/^madplan(?:\/([\w-]*))?$/)
@@ -62,7 +66,7 @@ const lastKey = (tab: Tab) => `madplan-last-page:${tab}`
 const OVERVIEW: Record<Tab, string> = { madplan: OVERVIEW_HASH, lister: listHash(ALL_LISTS), opskrifter: '#opskrifter', indstillinger: settingsHash() }
 
 /** Switching to a tab lands on the page last viewed there; tapping the tab already open goes to its overview. */
-export function tabHref(tab: Tab, current: Tab, last: string | null): string {
+export function tabHref(tab: Tab, current: Tab | null, last: string | null): string {
   if (tab === current) return OVERVIEW[tab]
   if (!REMEMBERED.includes(tab) || !last?.startsWith('#')) return `#${tab}`
   const r = parseHash(last)
