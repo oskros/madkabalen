@@ -32,6 +32,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Trompethat hedder nu trompetsvampe, og butterbønner hedder butterbeans.
 - Søgning under [Opskrifter] finder også retter på det kendte navn, fx worcestershire.
 - Retter med tomat foreslås oftere i juli, august og september.
+- Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
 - Navnet på en opskrift uden billede går ikke længere ind under krydset.
