@@ -669,8 +669,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
         </ActionStrip>
       )}
       {recipe?.recipe && (
-        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={{ servings: portion(recipe).servings }} browse onClose={() => setRecipe(null)}
-          status={<span className="fest-portion">Menuen: {portionText(portion(recipe))}</span>} />
+        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={household} servings={portion(recipe).servings} pieces={portion(recipe).pieces} browse onClose={() => setRecipe(null)} />
       )}
       {aheadOpen && createPortal(
         <Sheet onClose={() => setAheadOpen(false)} title="Forbered" size="l" page className="fest-ahead-sheet">
