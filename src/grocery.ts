@@ -93,14 +93,14 @@ const THOUSANDS = /^\d{1,3}\.\d{3}$/
 
 /**
  * A line's amount for `factor` times the recipe, rounded as the shopping list rounds; null when the line has no amount
- * that scales. Counts the source gives in halves keep halves ("½ citron"); whole counts stay whole.
+ * that scales.
  */
 export function scaleAmount(raw: string, factor: number): { amount: string; item: string } | null {
   const { m, unit, rest } = readAmount(raw)
   if (!m || (unit && UNSCALED_UNITS.has(unit)) || THOUSANDS.test(m[1]) || (m[2] && THOUSANDS.test(m[2]))) return null
   const from = [m[1], m[2]].filter((x): x is string => !!x).map(parseNumber)
   if (from.some((q) => !q)) return null
-  const scaled = from.map((q) => roundQty(q! * factor, unit, !Number.isInteger(q!)))
+  const scaled = from.map((q) => roundQty(q! * factor, unit))
   if (scaled.some((q) => q <= 0)) return null
   const shown = scaled[1] !== undefined && scaled[1] !== scaled[0] ? scaled : [scaled[0]]
   const amount = shown.map(formatQty).join('-')
@@ -155,8 +155,7 @@ function ceilTo(v: number, step: number) {
   return Math.ceil(v / step - 1e-9) * step
 }
 
-/** `halves`: a count that may be half a piece, as a recipe's "½ løg". */
-export function roundQty(qty: number, unit: string | null, halves = false): number {
+export function roundQty(qty: number, unit: string | null): number {
   if (unit === 'g' || unit === 'ml') {
     if (qty < 10) return Math.round(qty * 10) / 10
     if (qty < 50) return ceilTo(qty, 5)
@@ -165,7 +164,7 @@ export function roundQty(qty: number, unit: string | null, halves = false): numb
   }
   if (unit === 'kg' || unit === 'l') return ceilTo(qty, 0.25)
   if (unit === 'spsk' || unit === 'tsk' || unit === 'dl' || unit === 'bundt' || unit === 'håndfuld' || unit === 'stilk' || unit === 'cl') return ceilTo(qty, 0.5)
-  return halves ? ceilTo(qty, 0.5) : Math.ceil(qty - 1e-9)
+  return Math.ceil(qty - 1e-9)
 }
 
 export function formatQty(qty: number): string {
@@ -342,6 +341,61 @@ export function addAmount(amounts: Amount[], amount: Amount, facts: Facts = null
   if (amount.unit === 'stk') same.unit = 'stk'
 }
 
+/** The amount the list counts for one recipe line made for `servings` (`factor` times the recipe), before it adds and rounds. */
+export function lineAmount(l: Line, servings: number, factor: number, variant: boolean, people?: number, leads: LeadWords = NO_LEAD_WORDS): { amount: Amount; itemText: string } {
+  let amount: Amount
+  let itemText: string
+  if (l.staple) {
+    amount = { qty: Number(l.parsed_quantity) * servings, unit: l.parsed_unit }
+    itemText = l.parsed_item ?? ''
+  } else if (l.extra) {
+    amount = { qty: null, unit: null }
+    itemText = l.parsed_item ?? ''
+  } else if (l.parsed_item && !variant) {
+    const q = sourceQty(l, leads)
+    const unit = l.parsed_unit ? UNIT_WORDS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null
+    amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: namedUnit({ qty: q, unit, item: l.parsed_item }, l.shop) ?? unit }
+    itemText = l.parsed_item
+  } else {
+    const p = parseLine(l.raw, leads)
+    amount = { qty: p.qty === null ? null : p.qty * factor, unit: countedUnit(p, l.shop) }
+    itemText = p.item
+  }
+  const shop = l.shop ?? null
+  // A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
+  if (shop?.whole_joint && isPieces(amount) && factor > 1) {
+    amount.qty = Math.max(amount.qty! / factor, Math.floor(amount.qty!))
+  }
+  // Everyone at the table gets a whole bun or wrap, children included, so bread follows the number of people rather than portions.
+  if (people && (!variant || l.staple) && shop?.per_person && isPieces(amount)) {
+    amount.qty = Math.ceil(amount.qty! * people / servings - 1e-9)
+  }
+  return { amount, itemText }
+}
+
+/** The amount a recipe line gives for the recipe's own servings, as the list reads it. */
+function sourceQty(l: Line, leads: LeadWords): number | null {
+  if (!l.parsed_item) return parseLine(l.raw, leads).qty
+  return l.parsed_quantity === null || Number(l.parsed_quantity) === 0 ? null : Number(l.parsed_quantity)
+}
+
+const unitWord = (u: string | null) => (u ? UNIT_WORDS[u.toLowerCase()] ?? u : null)
+
+/**
+ * A recipe line as the sheet shows it for `servings`: the amount the shopping list counts for the line, in the line's own
+ * words. Null when the line has no amount that scales, or the list reads another amount or unit from it than its text says.
+ */
+export function sheetAmount(raw: string, line: Line | undefined, servings: number, ownServings: number, people?: number, leads: LeadWords = NO_LEAD_WORDS): { amount: string; item: string } | null {
+  if (!line) return scaleAmount(raw, servings / ownServings)
+  const factor = servings / recipeServings(line.recipe_servings)
+  const listed = lineAmount({ ...line }, servings, factor, false, people, leads).amount.qty
+  const from = sourceQty(line, leads)
+  const text = parseLine(raw, leads)
+  if (listed === null || from === null || text.qty !== from) return null
+  if (line.parsed_item && unitWord(line.parsed_unit) !== text.unit) return null
+  return scaleAmount(raw, listed / from)
+}
+
 /** A festmenu scales each course on its own: `servingsOf` gives those recipes' servings, the rest get `defaultServings`. */
 export function buildList(lines: Line[], defaultServings: number, dayOf: Map<string, number>, people?: number, leads: LeadWords = NO_LEAD_WORDS, servingsOf?: Map<string, number>): Item[] {
   const byRecipe = new Map<string, Line[]>()
@@ -365,24 +419,7 @@ export function buildList(lines: Line[], defaultServings: number, dayOf: Map<str
     const kept = [...picked, ...recipeLines.filter((l) => (l.extra && keptIndex.has(l.ingredient_index)) || l.staple)]
     const factor = variant ? 1 : servings / recipeServings(sorted[0]?.recipe_servings ?? null)
     for (const l of kept) {
-      let amount: Amount
-      let itemText: string
-      if (l.staple) {
-        amount = { qty: Number(l.parsed_quantity) * servings, unit: l.parsed_unit }
-        itemText = l.parsed_item ?? ''
-      } else if (l.extra) {
-        amount = { qty: null, unit: null }
-        itemText = l.parsed_item ?? ''
-      } else if (l.parsed_item && !variant) {
-        const q = l.parsed_quantity === null || Number(l.parsed_quantity) === 0 ? null : Number(l.parsed_quantity)
-        const unit = l.parsed_unit ? UNIT_WORDS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null
-        amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: namedUnit({ qty: q, unit, item: l.parsed_item }, l.shop) ?? unit }
-        itemText = l.parsed_item
-      } else {
-        const p = parseLine(l.raw, leads)
-        amount = { qty: p.qty === null ? null : p.qty * factor, unit: countedUnit(p, l.shop) }
-        itemText = p.item
-      }
+      const { amount, itemText } = lineAmount(l, servings, factor, variant, people, leads)
       const shop = l.shop ?? null
       const named = l.name ?? itemText.split(',')[0].trim().toLowerCase()
       // Danish tap water is drinkable, so water is never bought.
@@ -396,14 +433,6 @@ export function buildList(lines: Line[], defaultServings: number, dayOf: Map<str
         continue
       }
       if (l.list_name && !labels.has(named)) labels.set(named, l.list_name)
-      // A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
-      if (shop?.whole_joint && isPieces(amount) && factor > 1) {
-        amount.qty = Math.max(amount.qty! / factor, Math.floor(amount.qty!))
-      }
-      // Everyone at the table gets a whole bun or wrap, children included, so bread follows the number of people rather than portions.
-      if (people && (!variant || l.staple) && shop?.per_person && isPieces(amount)) {
-        amount.qty = Math.ceil(amount.qty! * people / servings - 1e-9)
-      }
       const day = dayOf.get(recipeId)
       const part = shop?.citrus_part
       const fruitFacts = part ? (l.buy ?? shop)! : null

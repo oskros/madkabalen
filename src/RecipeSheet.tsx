@@ -12,7 +12,7 @@ import { displayName, safeUrl, timeText } from './recipeText'
 import { PrepIcon, type Prep } from './PrepChip'
 import { prepRows, type PrepRow } from './prepTime'
 import { RecipeReviews } from './RecipeReviews'
-import { formatQty, isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, scaleAmount, sentenceCase, splitAmount } from './grocery'
+import { formatQty, isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, sheetAmount, splitAmount, type Line as ShopLine } from './grocery'
 import { Segmented } from './Controls'
 import { useAmountsShown } from './amountsShown'
 import { useLeadWords } from './leadWords'
@@ -118,7 +118,7 @@ function FavouriteToggle({ recipeId }: { recipeId: string }) {
 
 export function RecipeSheet(props: {
   recipe: Recipe
-  household: Pick<Household, 'servings'>
+  household: Pick<Household, 'servings'> & Partial<Pick<Household, 'adults' | 'child_ages'>>
   /** How many the recipe is made for here, in its own unit; the household's servings when left out. */
   servings?: number
   load?: (id: string) => Promise<RecipeDetail>
@@ -147,6 +147,7 @@ export function RecipeSheet(props: {
   const { recipe, readOnly } = props
   const load = props.load ?? api.recipeDetail
   const [detail, setDetail] = useState<RecipeDetail | null>(null)
+  const [shop, setShop] = useState<Map<number, ShopLine>>(() => new Map())
   const [failed, setFailed] = useState<DetailFailure | null>(null)
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
@@ -154,7 +155,12 @@ export function RecipeSheet(props: {
     setFailed(null)
     let live = true
     document.querySelector('.recipe-sheet .sheet-scroll')?.scrollTo({ top: 0 })
-    timeLimit(load(recipe.id), DETAIL_TIME_LIMIT_MS).then((d) => live && setDetail(d), (e: unknown) => {
+    const shopLines = readOnly ? Promise.resolve(null) : api.recipeShopLines(recipe.id).catch(() => null)
+    timeLimit(Promise.all([load(recipe.id), shopLines]), DETAIL_TIME_LIMIT_MS).then(([d, s]) => {
+      if (!live) return
+      setShop(s ? new Map(s.filter((l) => !l.extra && !l.staple).map((l) => [l.ingredient_index, l])) : new Map())
+      setDetail(d)
+    }, (e: unknown) => {
       if (!live) return
       setFailed(hasNewVersion() ? 'update' : 'retry')
       if (isSchemaMismatch(e)) void checkNewVersion().then((newer) => live && newer && setFailed('update'))
@@ -207,7 +213,7 @@ export function RecipeSheet(props: {
   const baked = (detail?.meal_type ?? recipe.meal_type) === 'baking'
   const [amounts, setAmounts] = useAmountsShown(recipe.id, baked)
   const scaled = scalable && amounts === 'scaled'
-  const factor = scaled ? want / own! : 1
+  const people = props.servings === undefined && props.household.adults !== undefined ? props.household.adults + (props.household.child_ages?.length ?? 0) : undefined
   const sources = new Map((detail?.corrections ?? []).map((c) => [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, c.source]))
   const sourceMark = (key: string) => sources.has(key) && (
     <SourceMark open={sourceOpen === key} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
@@ -292,7 +298,7 @@ export function RecipeSheet(props: {
                       {lines.map((l, n) => {
                         const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
                         if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
-                        const { amount, item } = (scaled && scaleAmount(l.raw, factor)) || splitAmount(l.raw)
+                        const { amount, item } = (scaled && sheetAmount(l.raw, shop.get(l.idx), want, own!, people, leads)) || splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)

@@ -20,10 +20,10 @@ describe('scaleAmount', () => {
     expect(at('2 stk. peberfrugter', 1.5)).toEqual({ amount: '3 stk', item: 'peberfrugter' })
   })
 
-  it('keeps a half the source gives as a half', () => {
-    expect(at('½ citron', 0.75)).toEqual({ amount: '½', item: 'citron' })
+  it('rounds pieces up to whole, as the list does', () => {
+    expect(at('½ citron', 0.75)).toEqual({ amount: '1', item: 'citron' })
     expect(at('0,5 løg', 1.5)).toEqual({ amount: '1', item: 'løg' })
-    expect(at('1½ løg', 1.5)).toEqual({ amount: '2½', item: 'løg' })
+    expect(at('1½ løg', 1.5)).toEqual({ amount: '3', item: 'løg' })
   })
 
   it('reads fractions and decimals', () => {
