@@ -17,12 +17,12 @@ describe('seasonKinds', () => {
       { name: 'kastanje', fresh: true, category: 'nut' },
       { name: 'trompethat', fresh: true, category: null },
     ])).toEqual([
-      { kind: 'Grønt', fresh: ['grønkål', 'hestebønner'], stored: ['rødkål'] },
-      { kind: 'Frugt', fresh: ['aronia', 'åkande'], stored: ['æble'] },
-      { kind: 'Nødder', fresh: ['kastanje'], stored: [] },
-      { kind: 'Fisk og skaldyr', fresh: ['torsk', 'østers'], stored: [] },
-      { kind: 'Kød og vildt', fresh: ['fasan'], stored: [] },
-      { kind: 'Andet', fresh: ['trompethat', 'ærter'], stored: [] },
+      { kind: 'Grønt', fresh: ['grønkål', 'hestebønner'], imported: [], stored: ['rødkål'] },
+      { kind: 'Frugt', fresh: ['aronia', 'åkande'], imported: [], stored: ['æble'] },
+      { kind: 'Nødder', fresh: ['kastanje'], imported: [], stored: [] },
+      { kind: 'Fisk og skaldyr', fresh: ['torsk', 'østers'], imported: [], stored: [] },
+      { kind: 'Kød og vildt', fresh: ['fasan'], imported: [], stored: [] },
+      { kind: 'Andet', fresh: ['trompethat', 'ærter'], imported: [], stored: [] },
     ])
   })
 
@@ -32,13 +32,21 @@ describe('seasonKinds', () => {
       { name: 'kartoffel', fresh: false, category: 'vegetable', members: ['blå kartoffel', 'vildmosekartoffel'] },
       { name: 'beder', fresh: true, category: 'vegetable', members: ['beder', 'rødbede'] },
     ])).toEqual([
-      { kind: 'Grønt', fresh: ['beder'], stored: ['kartoffel'] },
-      { kind: 'Frugt', fresh: [], stored: ['æble'] },
+      { kind: 'Grønt', fresh: ['beder'], imported: [], stored: ['kartoffel'] },
+      { kind: 'Frugt', fresh: [], imported: [], stored: ['æble'] },
     ])
   })
 
+  it('lists imported produce in season apart from the Danish harvest', () => {
+    expect(seasonKinds([
+      { name: 'clementin', fresh: true, category: 'fruit', imported: true },
+      { name: 'æble', fresh: false, category: 'fruit' },
+      { name: 'aronia', fresh: true, category: 'fruit' },
+    ])).toEqual([{ kind: 'Frugt', fresh: ['aronia'], imported: ['clementin'], stored: ['æble'] }])
+  })
+
   it('counts rows without fresh as harvested and leaves out empty kinds', () => {
-    expect(seasonKinds([{ name: 'grønkål' }])).toEqual([{ kind: 'Andet', fresh: ['grønkål'], stored: [] }])
+    expect(seasonKinds([{ name: 'grønkål' }])).toEqual([{ kind: 'Andet', fresh: ['grønkål'], imported: [], stored: [] }])
     expect(seasonKinds([])).toEqual([])
   })
 })

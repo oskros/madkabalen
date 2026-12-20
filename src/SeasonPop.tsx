@@ -6,7 +6,7 @@ import { Close, Left, Loader, Right, Sprout } from './icons'
 import { useLoaded } from './useLoaded'
 import { FAILED_MESSAGE } from './errors'
 import { Sheet } from './Sheet'
-import { seasonKinds } from './seasonGroups'
+import { seasonKinds, type SeasonKind } from './seasonGroups'
 import { showInExplore } from './exploreLink'
 import { ingredientLabel, useIngredientNames } from './ingredientNames'
 import { capitalise } from './text'
@@ -58,26 +58,29 @@ const KIND_CAT: Record<string, string> = {
 const WIDE_KIND = 12
 const span = (names: number) => (names > WIDE_KIND ? 2 : 1)
 
-/** The month's produce, every kind in one list: a column each where there is room. Stored crops come last, muted. */
+const MARK = { lager: 'fra lager', importeret: 'importeret' } as const
+
+/** The month's produce, every kind in one list: a column each where there is room. Imported produce follows the Danish harvest, marked; stored crops come last, muted. */
 function SeasonKinds({ items, onPick }: { items: api.SeasonItem[]; onPick: (name: string) => void }) {
   useIngredientNames()
   const kinds = seasonKinds(items)
-  const item = (stored: boolean) => (n: string) => (
+  const item = (mark?: keyof typeof MARK) => (n: string) => (
     <li key={n}>
-      <button type="button" className={stored ? 'season-item stored' : 'season-item'} aria-label={stored ? `${ingredientLabel(n)}, fra lager` : undefined} onClick={() => onPick(n)}>
-        <span>{ingredientLabel(n)}{stored && <span className="season-lager" aria-hidden="true"> · lager</span>}</span><Right />
+      <button type="button" className={mark === 'lager' ? 'season-item stored' : 'season-item'} aria-label={mark ? `${ingredientLabel(n)}, ${MARK[mark]}` : undefined} onClick={() => onPick(n)}>
+        <span>{ingredientLabel(n)}{mark === 'lager' && <span className="season-mark" aria-hidden="true"> · lager</span>}{mark === 'importeret' && <span className="season-mark below" aria-hidden="true">importeret</span>}</span><Right />
       </button>
     </li>
   )
-  const cols = kinds.reduce((s, k) => s + span(k.fresh.length + k.stored.length), 0)
+  const size = (k: SeasonKind) => k.fresh.length + k.imported.length + k.stored.length
+  const cols = kinds.reduce((s, k) => s + span(size(k)), 0)
   return (
     <div className="season-board">
       <div className="season-cols" style={{ '--cols': cols } as CSSProperties}>
         {kinds.map((k) => (
-          <section key={k.kind} className={`season-kind ${KIND_CAT[k.kind] ?? 'cat-other'}${span(k.fresh.length + k.stored.length) > 1 ? ' wide' : ''}`}>
+          <section key={k.kind} className={`season-kind ${KIND_CAT[k.kind] ?? 'cat-other'}${span(size(k)) > 1 ? ' wide' : ''}`}>
             <h3><span className="season-dot" />{k.kind}</h3>
-            {k.fresh.length === 0 && <p className="season-sub">Kun fra lager.</p>}
-            <ul className="season-items">{k.fresh.map(item(false))}{k.stored.map(item(true))}</ul>
+            {k.fresh.length + k.imported.length === 0 && <p className="season-sub">Kun fra lager.</p>}
+            <ul className="season-items">{k.fresh.map(item())}{k.imported.map(item('importeret'))}{k.stored.map(item('lager'))}</ul>
           </section>
         ))}
       </div>

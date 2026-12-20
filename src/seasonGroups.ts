@@ -1,6 +1,6 @@
 import type { SeasonItem } from './api'
 
-export type SeasonKind = { kind: string; fresh: string[]; stored: string[] }
+export type SeasonKind = { kind: string; fresh: string[]; imported: string[]; stored: string[] }
 
 const KINDS = ['Grønt', 'Frugt', 'Nødder', 'Fisk og skaldyr', 'Kød og vildt', 'Andet'] as const
 const KIND_OF: Record<string, (typeof KINDS)[number]> = {
@@ -13,13 +13,19 @@ const KIND_OF: Record<string, (typeof KINDS)[number]> = {
 }
 const DA = new Intl.Collator('da-DK')
 
-/** The month's produce by kind, harvested and stored crops side by side; a row without `fresh` counts as harvested. */
+/** The month's produce by kind: Danish harvest, then imported produce in season, then stored crops. A row without `fresh` counts as harvested. */
 export function seasonKinds(items: SeasonItem[]): SeasonKind[] {
   const sorted = [...items].sort((a, b) => DA.compare(a.name, b.name))
   return KINDS.map((kind) => {
     const mine = sorted.filter((i) => (KIND_OF[i.category ?? ''] ?? 'Andet') === kind)
-    return { kind, fresh: mine.filter((i) => i.fresh !== false).map((i) => i.name), stored: mine.filter((i) => i.fresh === false).map((i) => i.name) }
-  }).filter((k) => k.fresh.length + k.stored.length > 0)
+    const harvest = mine.filter((i) => i.fresh !== false)
+    return {
+      kind,
+      fresh: harvest.filter((i) => !i.imported).map((i) => i.name),
+      imported: harvest.filter((i) => i.imported).map((i) => i.name),
+      stored: mine.filter((i) => i.fresh === false).map((i) => i.name),
+    }
+  }).filter((k) => k.fresh.length + k.imported.length + k.stored.length > 0)
 }
 
 /** The name the "I sæson" list shows a season ingredient under: a variety under its produce, an umbrella name nowhere. */

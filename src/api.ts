@@ -743,12 +743,12 @@ export function recipeSources(): Promise<RecipeSource[]> {
   return cachedSources(() => againOnTimeout(async () => check(await supabase.rpc('recipe_sources')) as RecipeSource[]))
 }
 
-export type SeasonItem = { name: string; fresh?: boolean; category?: string | null; members?: string[] }
+export type SeasonItem = { name: string; fresh?: boolean; category?: string | null; members?: string[]; imported?: boolean }
 
 type SeasonRow = { month: number } & SeasonItem
 const seasonOf = (rows: SeasonRow[]) => ({
   month: rows[0]?.month ?? 0,
-  items: rows.map(({ name, fresh, category, members }) => ({ name, fresh, category, members })),
+  items: rows.map(({ name, fresh, category, members, imported }) => ({ name, fresh, category, members, imported })),
 })
 
 export async function inSeasonNow(): Promise<{ month: number; items: SeasonItem[] }> {
