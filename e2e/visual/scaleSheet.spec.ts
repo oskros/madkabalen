@@ -44,6 +44,11 @@ function withScaling(w: World) {
     : []
   const all = [...RECIPES, ...MORE]
   w.rpc.recipe_cards = (args: Row) => all.filter((r) => (args.p_ids as string[]).includes(r.id as string))
+  const browse = w.rpc.browse_recipes as (args: Row, tables: Record<string, Row[]>) => Row[]
+  w.rpc.browse_recipes = (args: Row, tables: Record<string, Row[]>) => {
+    const rows = [...MORE.filter((r) => !args.p_meal_type || r.meal_type === args.p_meal_type), ...browse(args, tables)]
+    return rows.map((r) => ({ ...r, total: rows.length }))
+  }
   w.tables.plan_slots = [
     ...w.tables.plan_slots.filter((s) => s.plan_id !== 'p-uge51'),
     { plan_id: 'p-uge51', date: '2026-12-14', main_id: 'kyllingegryde', side_id: null, staple_id: null, locked: false },
@@ -104,6 +109,23 @@ test('the recipe sheet scales amounts to the household, Original shows the sourc
   await dialog(page).getByRole('button', { name: 'Til 3' }).click()
   await expect(amounts(page).first()).toHaveText('125 ghvedemel')
   await expect(amounts(page).nth(3)).toHaveText('1æg')
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('opened from Opskrifter the recipe sheet shows the source amounts with no toggle', async ({ page, isMobile }, info) => {
+  const tag = `${isMobile ? 'phone' : 'pc'}-${info.project.use.colorScheme}`
+  const { unknown, errors, settled } = await boot(page, { tweak: withScaling, hash: '#opskrifter' }, !isMobile)
+
+  await page.locator('.recipe-card', { hasText: DINNER }).first().click()
+  await expect(dialog(page).getByRole('heading', { name: DINNER })).toBeVisible()
+  await expect(amounts(page).first()).toHaveText('500 gkyllingeoverlår')
+  await expect(dialog(page).getByRole('group', { name: 'Mængder' })).toHaveCount(0)
+  await expect(dialog(page).locator('.recipe-meta')).toContainText('Til 4 personer')
+  await expect(amounts(page).last()).toHaveText('4 stkpitabrød')
+  await settled()
+  await shot(page, `library-${tag}`)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

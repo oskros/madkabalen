@@ -116,10 +116,22 @@ function FavouriteToggle({ recipeId }: { recipeId: string }) {
   return <button type="button" className="btn tiny" aria-pressed={on} onClick={toggle}><Heart on={on} />Favorit</button>
 }
 
+type SheetHousehold = Pick<Household, 'servings'> & Partial<Pick<Household, 'adults' | 'child_ages'>>
+
+/** A dinner in the plan or a festmenu course scales to who eats it; a recipe met anywhere else shows the source's amounts. */
+export function sheetServings({ household, servings, pieces }: { household: SheetHousehold; servings?: number; pieces?: boolean }): { want: number; scales: boolean; people?: number } {
+  const forHousehold = servings !== undefined && servings === household.servings && !pieces
+  return {
+    want: servings ?? household.servings,
+    scales: servings !== undefined,
+    people: forHousehold && household.adults !== undefined ? household.adults + (household.child_ages?.length ?? 0) : undefined,
+  }
+}
+
 export function RecipeSheet(props: {
   recipe: Recipe
-  household: Pick<Household, 'servings'> & Partial<Pick<Household, 'adults' | 'child_ages'>>
-  /** How many the recipe is made for here, in its own unit; the household's servings when left out. */
+  household: SheetHousehold
+  /** How many the recipe is made for here, in its own unit. Amounts scale to it only when given; left out, the sheet shows the source's amounts. */
   servings?: number
   /** `servings` counts pieces, such as snacks for a festmenu. */
   pieces?: boolean
@@ -202,7 +214,7 @@ export function RecipeSheet(props: {
   const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
-  const want = props.servings ?? props.household.servings
+  const { want, scales, people } = sheetServings(props)
   const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx })), want, leads).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
@@ -211,11 +223,10 @@ export function RecipeSheet(props: {
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
   const variant = !!detail?.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item })), leads)
   const own = detail ? (variant ? Math.ceil(want) : recipeServings(detail.servings)) : null
-  const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && own !== want
+  const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && scales && own !== want
   const baked = (detail?.meal_type ?? recipe.meal_type) === 'baking'
   const [amounts, setAmounts] = useAmountsShown(recipe.id, baked)
   const scaled = scalable && amounts === 'scaled'
-  const people = props.servings === undefined && props.household.adults !== undefined ? props.household.adults + (props.household.child_ages?.length ?? 0) : undefined
   const sources = new Map((detail?.corrections ?? []).map((c) => [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, c.source]))
   const sourceMark = (key: string) => sources.has(key) && (
     <SourceMark open={sourceOpen === key} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
