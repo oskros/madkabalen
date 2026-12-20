@@ -127,7 +127,7 @@ export function recipeServings(s: string | null): number {
   return n > 0 ? n : 4
 }
 
-export function pickServingVariants<T extends { raw: string }>(lines: T[], servings: number, leads: LeadWords = NO_LEAD_WORDS): T[] {
+function servingVariants(lines: { raw: string }[], leads: LeadWords): number[][] {
   const groups = new Map<string, number[]>()
   lines.forEach((l, i) => {
     const p = parseLine(l.raw, leads)
@@ -135,20 +135,29 @@ export function pickServingVariants<T extends { raw: string }>(lines: T[], servi
     const key = `${p.item.toLowerCase()}|${p.unit ?? ''}`
     groups.set(key, [...(groups.get(key) ?? []), i])
   })
-  const drop = new Set<number>()
-  for (const idx of groups.values()) {
-    if (idx.length < 3) continue
+  return [...groups.values()].filter((idx) => {
+    if (idx.length < 3) return false
     const qtys = idx.map((i) => parseLine(lines[i].raw, leads).qty!)
-    const ascending = qtys.every((q, i) => i === 0 || q > qtys[i - 1])
-    if (!ascending) continue
+    return qtys.every((q, i) => i === 0 || q > qtys[i - 1])
+  })
+}
+
+export function pickServingVariants<T extends { raw: string }>(lines: T[], servings: number, leads: LeadWords = NO_LEAD_WORDS): T[] {
+  const drop = new Set<number>()
+  for (const idx of servingVariants(lines, leads)) {
     const keep = idx[Math.min(Math.max(1, Math.ceil(servings)), idx.length) - 1]
     for (const i of idx) if (i !== keep) drop.add(i)
   }
   return lines.filter((_, i) => !drop.has(i))
 }
 
+/** How many head counts a recipe with one line per head count covers; 0 for an ordinary recipe. */
+export function variantCount(lines: { raw: string }[], leads: LeadWords = NO_LEAD_WORDS): number {
+  return Math.max(0, ...servingVariants(lines, leads).map((idx) => idx.length))
+}
+
 export function isVariantRecipe(lines: { raw: string }[], leads: LeadWords = NO_LEAD_WORDS): boolean {
-  return pickServingVariants(lines, 1, leads).length < lines.length
+  return variantCount(lines, leads) > 0
 }
 
 function ceilTo(v: number, step: number) {

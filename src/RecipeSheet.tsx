@@ -12,7 +12,7 @@ import { displayName, safeUrl, timeText } from './recipeText'
 import { PrepIcon, type Prep } from './PrepChip'
 import { prepRows, type PrepRow } from './prepTime'
 import { RecipeReviews } from './RecipeReviews'
-import { formatQty, isMetaLine, isVariantRecipe, pickServingVariants, recipeServings, sentenceCase, sheetAmount, splitAmount, type Line as ShopLine } from './grocery'
+import { formatQty, isMetaLine, pickServingVariants, recipeServings, sentenceCase, variantCount, sheetAmount, splitAmount, type Line as ShopLine } from './grocery'
 import { Segmented } from './Controls'
 import { useAmountsShown } from './amountsShown'
 import { useLeadWords } from './leadWords'
@@ -119,13 +119,17 @@ function FavouriteToggle({ recipeId }: { recipeId: string }) {
 type SheetHousehold = Pick<Household, 'servings'> & Partial<Pick<Household, 'adults' | 'child_ages'>>
 
 /** A dinner in the plan or a festmenu course scales to who eats it; a recipe met anywhere else shows the source's amounts. */
-export function sheetServings({ household, servings, pieces }: { household: SheetHousehold; servings?: number; pieces?: boolean }): { want: number; scales: boolean; people?: number } {
+export function sheetServings({ household, servings, pieces }: { household: SheetHousehold; servings?: number; pieces?: boolean }): { want: number | null; people?: number } {
   const forHousehold = servings !== undefined && servings === household.servings && !pieces
   return {
-    want: servings ?? household.servings,
-    scales: servings !== undefined,
+    want: servings ?? null,
     people: forHousehold && household.adults !== undefined ? household.adults + (household.child_ages?.length ?? 0) : undefined,
   }
+}
+
+/** Browsing a recipe with one line per head count shows the line for the source's own count, the nearest one it has, or the first when it states none. */
+export function browseVariant(stated: string | null, variants: number): number {
+  return Math.min(statesServings(stated) ? recipeServings(stated) : 1, variants)
 }
 
 export function RecipeSheet(props: {
@@ -214,16 +218,18 @@ export function RecipeSheet(props: {
   const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
-  const { want, scales, people } = sheetServings(props)
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx })), want, leads).filter((l) => !isMetaLine(l.raw)) : []
+  const { want, people } = sheetServings(props)
+  const variants = detail?.ingredients ? variantCount(detail.ingredients.map((i) => ({ raw: i.item })), leads) : 0
+  const variant = variants > 0
+  const pick = want ?? (detail && variant ? browseVariant(detail.servings, variants) : 1)
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx })), pick, leads).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
   const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
   const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
-  const variant = !!detail?.ingredients && isVariantRecipe(detail.ingredients.map((i) => ({ raw: i.item })), leads)
-  const own = detail ? (variant ? Math.ceil(want) : recipeServings(detail.servings)) : null
-  const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && scales && own !== want
+  const own = detail ? (variant ? Math.ceil(pick) : recipeServings(detail.servings)) : null
+  const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && want !== null && own !== want
   const baked = (detail?.meal_type ?? recipe.meal_type) === 'baking'
   const [amounts, setAmounts] = useAmountsShown(recipe.id, baked)
   const scaled = scalable && amounts === 'scaled'
@@ -257,7 +263,7 @@ export function RecipeSheet(props: {
             <h2>{displayName(recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
-              {own !== null && !scalable && <span><Plate />{props.pieces ? `${own} stk.` : `Til ${own} personer`}{servingsCorrected && sourceMark('servings')}</span>}
+              {own !== null && !scalable && <span><Plate />{props.pieces ? `${own} stk.` : `Til ${own} ${own === 1 ? 'person' : 'personer'}`}{servingsCorrected && sourceMark('servings')}</span>}
               {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} row={kcal.rows.get(recipe.id)} />}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
@@ -298,7 +304,7 @@ export function RecipeSheet(props: {
                     <h3>Ingredienser</h3>
                     {scalable && (
                       <Segmented className="fit" label="Mængder" value={amounts} onChange={setAmounts} options={[
-                        { value: 'scaled', label: props.pieces ? `${formatQty(want)} stk.` : `Til ${formatQty(want)}` },
+                        { value: 'scaled', label: props.pieces ? `${formatQty(pick)} stk.` : `Til ${formatQty(pick)}` },
                         { value: 'original', label: `Original (${own}${props.pieces ? ' stk.' : ''})` },
                       ]} />
                     )}
@@ -311,7 +317,7 @@ export function RecipeSheet(props: {
                       {lines.map((l, n) => {
                         const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
                         if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
-                        const { amount, item } = (scaled && sheetAmount(l.raw, shop.get(l.idx), want, own!, people, leads)) || splitAmount(l.raw)
+                        const { amount, item } = (scaled && sheetAmount(l.raw, shop.get(l.idx), pick, own!, people, leads)) || splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)
