@@ -184,6 +184,41 @@ test('a dried herb offers the fresh herb, and a family adds its other members', 
   expect(errors, 'page errors').toEqual([])
 })
 
+/** Ratatouille-tærte (spisbedre.dk) as stored, with the substitutes recipe_substitutes returns for it. */
+const RATATOUILLE = [
+  ['1 stk. løg', 'Tomatsauce'], ['2 fed hvidløg', 'Tomatsauce'], ['1 spsk. olivenolie til stegning', 'Tomatsauce'],
+  ['1 dåse hakkede tomater', 'Tomatsauce'], ['140 g koncentreret tomatpuré', 'Tomatsauce'],
+  ['0,5 spsk. frisk eller tørret timian', 'Tomatsauce'], ['0,5 tsk. frisk eller tørret rosmarin', 'Tomatsauce'],
+  ['salt og peber', 'Tomatsauce'], ['250 g havregryn', 'Tærtebund'], ['1 tsk. salt', 'Tærtebund'],
+  ['1 tsk. bagepulver', 'Tærtebund'], ['1 stk. æg', 'Tærtebund'], ['1 stk. æggehvider', 'Tærtebund'],
+  ['0,5 dl olivenolie', 'Tærtebund'], ['0,5 dl vand', 'Tærtebund'], ['1 stk. æggeblommer til pensling', 'Tærtebund'],
+  ['1 stk. squash', 'Fyld'], ['1 stk. auberginer', 'Fyld'], ['1 stk. rød peberfrugter', 'Fyld'], ['1 spsk. olivenolie', 'Fyld'],
+  ['salt og peber', 'Fyld'], ['1 håndfuld frisk timian', 'Til servering'], ['0,5 dl havregryn', 'Til servering'],
+] as const
+
+function withOwnOption(w: World) {
+  const laks = w.tables.recipes.find((r) => r.id === 'laks-citron')!
+  laks.ingredients = RATATOUILLE.map(([item, group]) => ({ item, group, unit: null, quantity: null }))
+  w.rpc.recipe_substitutes = [{ idx: 21, ingredient: 'frisk timian', substitute: 'timian', name: 'tørret timian', note: THYME_NOTE }]
+}
+
+test('a line that already offers the dried herb gets no alternative row', async ({ page }, info) => {
+  await phone(page, info)
+  const { unknown, errors, settled } = await boot(page, { tweak: withOwnOption, hash: '#opskrifter' }, false)
+  await openRecipe(page)
+  const ing = dialog(page).locator('section.ing')
+  const line = (text: string) => ing.locator('tbody > tr').filter({ hasText: text }).first()
+  await expect(line('frisk eller tørret timian').locator('.ing-swap')).toHaveCount(0)
+  await expect(line('frisk eller tørret rosmarin').locator('.ing-swap')).toHaveCount(0)
+  await expect(line('håndfuld').getByRole('button', { name: 'eller tørret timian' })).toBeVisible()
+  await expect(ing.locator('.ing-swap')).toHaveCount(1)
+  await settled()
+  await sheetShot(page, info, 'own-option', line('frisk eller tørret rosmarin'))
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
 test('a list line with a substitute is marked, and Ret vare swaps it and back', async ({ page }, info) => {
   await phone(page, info)
   const { unknown, errors, tables, settled } = await boot(page, { tweak: withSubstitutes, hash: '#lister/l-indkob' }, false)
