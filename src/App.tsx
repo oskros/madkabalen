@@ -14,6 +14,7 @@ import { BellButton, NotificationsSheet, NEWS_KEY } from './Notifications'
 import { NavMenu, type MenuItem } from './NavMenu'
 import { SeasonSheet } from './SeasonPop'
 import { Explainer } from './Explainer'
+import { FestMenus } from './FestMenus'
 import { showInExplore } from './exploreLink'
 import { createPortal } from 'react-dom'
 import { TAB_NAMES } from '../supabase/functions/chat/context'
@@ -324,6 +325,11 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
         showInExplore(name)
       }} />, document.body)}
       {menuItem === 'explainer' && createPortal(<Explainer back={TAB_NAMES[tab]} onClose={closeMenuItem} />, document.body)}
+      {menuItem === 'festmenuer' && createPortal(<FestMenus household={household} onClose={closeMenuItem} onOpenList={async (id) => {
+        await lists.reload()
+        setMenuItem(null)
+        location.hash = listHash(id)
+      }} />, document.body)}
       {sous && (
         <Chat
           place={{

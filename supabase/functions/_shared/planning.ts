@@ -75,6 +75,9 @@ export type CandidateQuery = {
   limit?: number
   /** Only these recipes, still through every household filter. */
   ids?: string[]
+  /** A festmenu's course pool: the menu's own diet, ranked by its focus and kitchen. */
+  menu?: string
+  course?: string
 }
 
 /** The plan_candidates arguments for a pool, the same for the planner and for Sous. */
@@ -94,5 +97,6 @@ export function candidateArgs(q: CandidateQuery) {
     p_limit: q.limit ?? POOL_LIMITS.mains,
     p_require: q.require ?? null,
     ...(q.ids?.length ? { p_ids: q.ids.slice(0, CANDIDATE_LIMITS.rows) } : {}),
+    ...(q.menu && q.course ? { p_menu: q.menu, p_course: q.course } : {}),
   }
 }

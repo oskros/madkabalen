@@ -1,0 +1,31 @@
+.fest-wait { display: flex; justify-content: center; padding: 24px 0; color: var(--muted); }
+.fest-group + .fest-group { margin-top: 12px; }
+.fest-menu-row { width: 100%; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; }
+.fest-menu-name { font-weight: 650; }
+
+.fest-form { display: grid; gap: 4px; padding-bottom: 8px; }
+.group .fest-field { flex-wrap: nowrap; gap: 12px; min-height: 56px; }
+.fest-field > span:first-child { flex: 0 0 auto; }
+.fest-field > .text-input { flex: 1 1 auto; max-width: 220px; margin-left: auto; }
+.fest-field .stepper { margin-left: auto; }
+.fest-theme, .fest-diet { display: grid; gap: 12px; }
+.fest-kitchen { display: flex; align-items: center; gap: 12px; }
+.fest-kitchen > .text-input { flex: 1 1 auto; }
+.fest-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.fest-meta { margin: 0 4px 8px; color: var(--muted); font-size: var(--fs-meta); }
+.fest-course + .fest-course { margin-top: 8px; }
+.group .fest-dish { flex-wrap: nowrap; gap: 12px; min-height: 60px; }
+.fest-dish > span:first-child { flex: 1 1 0; min-width: 0; }
+.fest-dish > .btn { flex: 0 0 auto; }
+.fest-dish-name { display: block; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+button.fest-dish-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fest-delete { margin: 16px 4px 0; }
+
+.fest-ahead + .fest-ahead { margin-top: 8px; }
+.fest-steps { list-style: none; margin: 0; padding: 0 4px; }
+.fest-step { display: grid; grid-template-columns: 6.5em 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.fest-step:first-child { border-top: 0; }
+.fest-step-when { color: var(--now); font-weight: 600; }
+.fest-step-dish { display: block; font-weight: 600; }
+.fest-step-text { display: block; color: var(--muted); }

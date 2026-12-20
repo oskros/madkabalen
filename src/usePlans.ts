@@ -8,6 +8,7 @@ import { addSides, fillPlan, pickPlate, planDiets, recheckStaples, replaceRetire
 import { retiredParts } from './retired'
 import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
+import { MENUS_CHANGED } from './festApi'
 import { changedDays, contextFor, draftDinners, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
 import { CONTEXT_DAYS, dinnerRecipeIds, seasonMonth } from '../supabase/functions/_shared/planning'
 import { supabase } from './supabase'
@@ -81,7 +82,10 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     let missed = false
     const channel = supabase
       .channel(`user:${userId}:plans`, { config: { private: true } })
-      .on('broadcast', { event: 'change' }, reloadIfRemote)
+      .on('broadcast', { event: 'change' }, ({ payload }) => {
+        if (String(payload?.table ?? '').startsWith('menu')) window.dispatchEvent(new Event(MENUS_CHANGED))
+        else reloadIfRemote()
+      })
     supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe((status) => {
       if (status !== 'SUBSCRIBED') missed = true
       else if (missed) {

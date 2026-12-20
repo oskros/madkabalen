@@ -71,17 +71,17 @@ export function Stepper({ value, min, max, onChange, less, more, label, zero, sm
   if (value === null) {
     return (
       <div className={`stepper${invalid ? ' invalid' : ''}`}>
-        <button className={btn} aria-label={less} disabled>−</button>
+        <button type="button" className={btn} aria-label={less} disabled>−</button>
         <output aria-label={label ? `${label}: ikke valgt` : undefined}>–</output>
-        <button className={btn} aria-label={more} onClick={() => onChange(start)}>+</button>
+        <button type="button" className={btn} aria-label={more} onClick={() => onChange(start)}>+</button>
       </div>
     )
   }
   return (
     <div className="stepper">
-      <button className={btn} aria-label={less} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
+      <button type="button" className={btn} aria-label={less} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}>−</button>
       <output aria-label={unset && label ? `${label}: ${zero}` : label}>{value}</output>
-      <button className={btn} aria-label={more} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
+      <button type="button" className={btn} aria-label={more} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}>+</button>
     </div>
   )
 }
