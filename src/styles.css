@@ -46,6 +46,7 @@
 .tab-label { height: 16px; font-size: var(--fs-tag); line-height: 16px; font-weight: var(--fw-tag); opacity: 0; transform: translateY(-3px); transition: opacity 160ms, transform 160ms; }
 .tab[aria-current='page'] { color: var(--bar-active); }
 .tab[aria-current='page'] .tab-label, .sous-tab .tab-label { opacity: 1; transform: none; }
+@media (max-width: 759px) { .tab-page { align-self: flex-end; } }
 .sous-disc {
   display: grid; place-items: center; width: 44px; height: 44px; margin: -16px 0 -4px; border-radius: 50%;
   background: var(--sous); color: var(--on-sous); box-shadow: var(--ring-3) var(--bar), var(--shadow-fab);

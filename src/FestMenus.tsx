@@ -506,8 +506,12 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
   const kitchen = KITCHENS.find((k) => k.value === menu.cuisine)
   const meta = (
     <>
-      <span className="fest-meta-part fest-meta-when">{whenLabel(menu)}</span>
-      {[gaester(menu.people), focus && focus.focus !== 'blandet' ? focus.label : null, kitchen?.label].filter(Boolean).map((t) => <Fragment key={t}> <span className="fest-meta-part">· {t}</span></Fragment>)}
+      {[whenLabel(menu), gaester(menu.people), focus && focus.focus !== 'blandet' ? focus.label : null, kitchen?.label].filter((t): t is string => !!t).map((t, i, all) => (
+        <Fragment key={t}>
+          {i > 0 && ' '}
+          <span className={i === 0 ? 'fest-meta-part fest-meta-when' : 'fest-meta-part'}>{t}{i < all.length - 1 && <span className="fest-meta-dot"> ·</span>}</span>
+        </Fragment>
+      ))}
       {offline && <> <OfflineChip /></>}
     </>
   )
