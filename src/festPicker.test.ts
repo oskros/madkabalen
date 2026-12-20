@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_COURSES } from './festModel'
 import type { Candidate, CourseType, Focus } from './festModel'
 import { bends, pickMenu, swap, type Ctx } from './festPicker'
 
@@ -80,5 +81,11 @@ describe('festmenu picker', () => {
 
   it('leaves a place empty when its pool is', () => {
     expect(pickMenu({ snacks: 1 }, ctx({}))[0].recipe).toBeNull()
+  })
+})
+
+describe('a new festmenu', () => {
+  it('starts with a forret, a hovedret and a dessert, and no snacks, mellemret, ost or petit four', () => {
+    expect(DEFAULT_COURSES).toEqual({ forret: 1, hovedret: 1, dessert: 1 })
   })
 })
