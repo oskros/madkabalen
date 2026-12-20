@@ -68,7 +68,7 @@ describe('SeasonView', () => {
       { name: 'aronia', fresh: true, category: 'fruit' },
     ] })
     expect(html).not.toContain('Kun fra lager.')
-    expect(html).toMatch(/<span>Aronia<\/span>.*<button type="button" class="season-item" aria-label="Clementin, importeret"><span>Clementin<span class="season-mark below" aria-hidden="true">importeret<\/span><\/span>.*class="season-item stored" aria-label="Æble, fra lager"/)
+    expect(html).toMatch(/<span>Aronia<\/span>.*<button type="button" class="season-item" aria-label="Clementin, importeret"><span>Clementin<span class="season-import" aria-hidden="true">importeret<\/span><\/span>.*class="season-item stored" aria-label="Æble, fra lager"/)
   })
 
   it('waits and reports a failure', () => {
