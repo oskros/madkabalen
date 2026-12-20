@@ -10,9 +10,10 @@ import {
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
-import { rangeLabel } from './dates'
+import { dateLabel, rangeLabel } from './dates'
 import { PageHeader } from './PageHeader'
-import { ALL_LISTS, isRecalled, leaveRecalled, listHash, PLAN_LIST } from './route'
+import { ALL_LISTS, festHash, isRecalled, leaveRecalled, listHash, PLAN_LIST } from './route'
+import { cachedMenuName } from './festApi'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
@@ -179,6 +180,10 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
     }}>{syncText}</button>
   ) : pullNote && <span className={`sync-line${pullNote.ok ? ' sync-done' : ' sync-failed'}`}>{pullNote.text}</span>
   const statusSub = statusLine ? <span className="sync-status" role="status">{statusLine}</span> : undefined
+  const menuId = mine.find((i) => i.menu_id)?.menu_id
+  const menuLink = menuId && list && (
+    <a className="link-btn small list-menu-link" href={festHash(menuId)}>Festmenu: {cachedMenuName(state.householdId, menuId) ?? list.name}</a>
+  )
   const pendingNotice = pendingCount > 0 && planTarget && (
     <div className="plan-news" role="status">
       <span className="plan-news-icon" aria-hidden><Calendar /></span>
@@ -205,7 +210,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           lead={<span className="list-tile" aria-hidden><KindIcon kind={kind} /></span>}
           title={list.name}
           trail={!inPendingStep && <button type="button" className="icon-btn quiet" aria-label="Ret listen" title="Ret listen" onClick={() => setSheet({ edit: list })}><More /></button>}
-          sub={statusSub}
+          sub={menuLink && !inPendingStep ? <>{menuLink}{statusSub}</> : statusSub}
         />
       ) : view.kind === 'missing' || (view.kind === 'loading' && open && open !== ALL_LISTS && open !== PLAN_LIST) ? (
         <PageHeader className="lists-head" compact truncate back={{ label: 'Alle lister', name: 'Tilbage til alle lister', onClick: goBack }} title={view.kind === 'loading' ? '\u00a0' : 'Lister'} />
@@ -288,7 +293,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           <div className={`grocery-grid lists-grid${plain ? ' plain' : ''}`}>
             {groups.map((s) => (
               <section key={s.id} className={`section-card${s.tone ? ` tone-${s.tone}` : ''}${plain ? ` plain ${tone}` : ''}`}>
-                {s.label && <h2><span>{s.label}</span><span className="section-count">{s.rows.length}</span></h2>}
+                {s.label && <h2><span>{s.day ? <>Køb <time className="buy-day" dateTime={s.day}>{dateLabel(s.day)}</time></> : s.label}</span><span className="section-count">{s.rows.length}</span></h2>}
                 {plain && <div className="card-head"><span>Mangler</span><span className="section-count">{s.rows.length}</span></div>}
                 <ul className="rows">
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'

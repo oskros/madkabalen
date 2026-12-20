@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cachedOrFetch } from './offlineStart'
+import { cachedOrFetch, cachedOrOffline } from './offlineStart'
 
 function memory(entries: [string, string][] = []) {
   const data = new Map(entries)
@@ -34,5 +34,20 @@ describe('cachedOrFetch', () => {
     const storage = memory([['k', JSON.stringify(home)]])
     expect(await cachedOrFetch('k', async () => null, storage, () => true)).toBeNull()
     expect(storage.data.has('k')).toBe(false)
+  })
+})
+
+describe('cachedOrOffline', () => {
+  it('says when the value is the kept one, and does not wait for a network it does not have', async () => {
+    const storage = memory([['k', JSON.stringify(home)]])
+    let asked = false
+    expect(await cachedOrOffline('k', async () => {
+      asked = true
+      return home
+    }, storage, () => false)).toEqual({ value: home, offline: true })
+    expect(asked).toBe(false)
+    expect(await cachedOrOffline('k', offline, storage, () => true)).toEqual({ value: home, offline: true })
+    expect(await cachedOrOffline('k', async () => home, storage, () => true)).toEqual({ value: home, offline: false })
+    await expect(cachedOrOffline('k', offline, memory(), () => false)).rejects.toThrow('Failed to fetch')
   })
 })

@@ -52,7 +52,8 @@ export function LockedValue({ value }: { value: string }) {
 }
 
 /** `value` null shows a stepper nobody has set yet: + starts it at `start`. */
-export function Stepper({ value, min, max, onChange, less, more, label, zero, small = false, step = 1, start = min, invalid = false }: {
+/** `unset`: what an unset value shows. */
+export function Stepper({ value, min, max, onChange, less, more, label, zero, small = false, step = 1, start = min, invalid = false, unset: unsetText }: {
   value: number | null
   min: number
   max: number
@@ -65,6 +66,7 @@ export function Stepper({ value, min, max, onChange, less, more, label, zero, sm
   step?: number
   start?: number
   invalid?: boolean
+  unset?: string
 }) {
   const unset = value === 0 && zero !== undefined
   const btn = small ? 'icon-btn small' : 'icon-btn'
@@ -72,7 +74,7 @@ export function Stepper({ value, min, max, onChange, less, more, label, zero, sm
     return (
       <div className={`stepper${invalid ? ' invalid' : ''}`}>
         <button type="button" className={btn} aria-label={less} disabled>−</button>
-        <output aria-label={label ? `${label}: ikke valgt` : undefined}>–</output>
+        <output className={unsetText ? 'unset' : undefined} aria-label={label ? `${label}: ikke valgt` : undefined}>{unsetText ?? '–'}</output>
         <button type="button" className={btn} aria-label={more} onClick={() => onChange(start)}>+</button>
       </div>
     )

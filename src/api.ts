@@ -37,6 +37,7 @@ export type RecipeDetail = RecipeDetailRow & {
   pre_prep_note: string | null
   post_prep_minutes?: number | null
   post_prep_note?: string | null
+  meal_type?: string | null
 }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
@@ -452,6 +453,11 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   return lines
 }
 
+/** A recipe's lines as the shopping list reads them, with their shopping facts. */
+export async function recipeShopLines(id: string): Promise<GroceryLine[]> {
+  return check(await supabase.rpc('recipe_shop_lines', { p_id: id })) as GroceryLine[]
+}
+
 export async function leadWords(): Promise<string[]> {
   return (check(await supabase.from('line_lead_words').select('word')) as { word: string }[]).map((r) => r.word)
 }
@@ -479,6 +485,10 @@ let admin: Promise<boolean> | null = null
 supabase.auth.onAuthStateChange(() => {
   admin = null
 })
+
+export async function isAdminOrThrow(): Promise<boolean> {
+  return Boolean(check(await supabase.rpc('is_admin')))
+}
 
 export function isAdmin(): Promise<boolean> {
   admin ??= Promise.resolve(supabase.rpc('is_admin')).then((res) => Boolean(check(res)), () => {

@@ -1,6 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react'
 import { Grip, More } from './icons'
-import { placeNear, useDismiss } from './popover'
+import { placeEnd, placeNear, useDismiss } from './popover'
 
 export function MenuItem({ icon, danger, disabled, hint, onClick, children }: { icon: ReactNode; danger?: boolean; disabled?: boolean; hint?: string; onClick: () => void; children: string }) {
   const hintId = useId()
@@ -17,14 +17,16 @@ export function MenuItem({ icon, danger, disabled, hint, onClick, children }: { 
  * `label` names both the ⋮ and its menu, so a list of cards can say which card each belongs to. A `grip` menu shows a
  * grip instead, for a row that is also dragged by it (see useRowDrag).
  */
-export function MoreMenu({ children, label = 'Mere', className, disabled, onOpen, grip = false }: { children: ReactNode; label?: string; className?: string; disabled?: boolean; onOpen?: () => void; grip?: boolean }) {
+/** `raised`: a circled button the size of the bell, for a page header. The menu then ends at the button's right edge. */
+export function MoreMenu({ children, label = 'Mere', className, disabled, onOpen, grip = false, raised = false }: { children: ReactNode; label?: string; className?: string; disabled?: boolean; onOpen?: () => void; grip?: boolean; raised?: boolean }) {
   const [place, setPlace] = useState<CSSProperties | null>(null)
   const button = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const id = useId()
   const open = place !== null
   const close = () => setPlace(null)
-  useDismiss(open, button, pop, close, (b) => setPlace(placeNear(b, 260)))
+  const placeAt = (b: HTMLElement) => (raised ? placeEnd(b, 260) : placeNear(b, 260))
+  useDismiss(open, button, pop, close, (b) => setPlace(placeAt(b)))
 
   const items = () => [...(pop.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)') ?? [])]
   useLayoutEffect(() => {
@@ -47,10 +49,10 @@ export function MoreMenu({ children, label = 'Mere', className, disabled, onOpen
 
   return (
     <>
-      <button ref={button} type="button" className={['icon-btn quiet small more-btn', grip && 'grip', className].filter(Boolean).join(' ')} aria-label={label} title={grip ? 'Træk for at flytte' : 'Mere'} data-grip={grip || undefined} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
+      <button ref={button} type="button" className={[raised ? 'icon-btn large more-btn' : 'icon-btn quiet small more-btn', grip && 'grip', className].filter(Boolean).join(' ')} aria-label={label} title={grip ? 'Træk for at flytte' : 'Mere'} data-grip={grip || undefined} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined}
         disabled={disabled} onClick={() => {
           if (!open) onOpen?.()
-          setPlace(open || !button.current ? null : placeNear(button.current, 260))
+          setPlace(open || !button.current ? null : placeAt(button.current))
         }}>
         {grip ? <Grip /> : <More />}
       </button>

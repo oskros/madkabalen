@@ -318,3 +318,5 @@ span.sync-line { cursor: default; }
 .row-swaps li { display: flex; align-items: center; gap: 12px; }
 .row-swap-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .row-swap-text small { color: var(--muted); font-size: var(--fs-meta); line-height: 1.35; }
+.buy-day { color: var(--now); }
+.list-menu-link { margin-right: 12px; }

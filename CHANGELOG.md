@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Grøntsagssupper uden kød får sprøde baconterninger på, eller ristede græskarkerner på vegetardage og uden svinekød.
 - Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
+- Opskrifter viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
 
 ### Ændret
 - Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.
@@ -33,6 +34,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retter med tomat foreslås oftere i juli, august og september.
 
 ### Rettet
+- Navnet på en opskrift uden billede går ikke længere ind under krydset.
+- En hel kylling er én kylling på indkøbslisten, også til flere personer, og kyllingelår og -vinger tælles hver for sig.
 - Opskrifter foreslår ikke et alternativ, som linjen selv nævner, fx "frisk eller tørret timian".
 - Asiatiske supper uden stivelse får ris til.
 - Kalorieskønnet vejer æggeblommer, æggehvider, empanadas, minimozzarella, chili i cm og små og store squash, søde kartofler, kyllinger og vandmeloner rigtigt og bruger en vægt med "ca." i linjen.

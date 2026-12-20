@@ -1,4 +1,4 @@
-import { keyOverlap } from '../supabase/functions/_shared/variety'
+import { keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
 import type { Candidate, CourseCounts, CourseKey, CourseType, Focus } from './festModel'
 
 export type Placed = { course: CourseKey; slot: number; recipe: Candidate | null }
@@ -69,22 +69,50 @@ export function pickFor(at: Placed, placed: Placed[], ctx: Ctx, skip: Set<string
   return null
 }
 
-/** Every place of the menu filled, the hovedret first. */
-export function pickMenu(counts: CourseCounts, ctx: Ctx): Placed[] {
-  const placed: Placed[] = []
+/** Every place of the menu filled, the hovedret first; the `kept` dishes stay where they are and the rest are picked around them. */
+export function fillMenu(counts: CourseCounts, ctx: Ctx, kept: Placed[] = []): Placed[] {
+  const placed = kept.filter((p) => p.slot <= (counts[p.course] ?? 0))
   for (const course of FILL_ORDER) {
     for (let slot = 1; slot <= (counts[course] ?? 0); slot++) {
+      if (placed.some((p) => p.course === course && p.slot === slot)) continue
       const at: Placed = { course, slot, recipe: null }
       at.recipe = pickFor(at, placed, ctx)
       placed.push(at)
     }
   }
-  return placed
+  const order = (p: Placed) => FILL_ORDER.indexOf(p.course) * 10 + p.slot
+  return placed.sort((a, b) => order(a) - order(b))
 }
+
+export const pickMenu = (counts: CourseCounts, ctx: Ctx): Placed[] => fillMenu(counts, ctx)
 
 /** Byt: the next dish for one place that was not shown there yet. */
 export function swap(at: Placed, placed: Placed[], ctx: Ctx, seen: Set<string>): Candidate | null {
   return pickFor(at, placed, ctx, new Set([...seen, ...(at.recipe ? [at.recipe.id] : [])]))
+}
+
+/** Byt through the whole pool before any dish comes back, then round again in the same order. */
+export function bytNext(at: Placed, placed: Placed[], ctx: Ctx, seen: Set<string>): { next: Candidate | null; seen: Set<string> } {
+  const next = swap(at, placed, ctx, seen)
+  if (next) return { next, seen: new Set([...seen, ...(at.recipe ? [at.recipe.id] : [])]) }
+  return { next: seen.size ? swap(at, placed, ctx, new Set()) : null, seen: new Set() }
+}
+
+const servedAt = (ctx: Ctx, p: Placed) => (ctx.types.find((t) => t.course === p.course)?.position ?? 0) * 10 + p.slot
+
+/** What a dish repeats from a dish served before it: a shared ingredient, or else the same meat or fish. The focus's own protein may repeat. */
+export function repeatOf(at: Placed, placed: Placed[], ctx: Ctx): { key: string } | { protein: string } | null {
+  const r = at.recipe
+  if (!r) return null
+  const before = placed.filter((p) => p !== at && p.recipe && servedAt(ctx, p) < servedAt(ctx, at)).map((p) => p.recipe!)
+  const keys = keysOf(before)
+  const focusProtein = !!proteinOf(r) && !!ctx.focus?.main_proteins?.includes(proteinOf(r)!)
+  const proteins = new Set(r.proteins ?? [])
+  const shared = [...new Set(keyIngredients(r))].filter((k) => keys.has(k) && !(focusProtein && proteins.has(k)))
+  const weight = shared.reduce((n, k) => n + (proteins.has(k) ? 2 : 1), 0)
+  if (weight > 1) return { key: shared.find((k) => proteins.has(k)) ?? shared[0] }
+  if (!proteinOnce(r, before, ctx.focus)) return { protein: proteinOf(r)! }
+  return null
 }
 
 /** What a placed dish bends, for a quiet note on its card. */
@@ -92,12 +120,11 @@ export function bends(at: Placed, placed: Placed[], ctx: Ctx): Bend[] {
   const r = at.recipe
   const type = ctx.types.find((t) => t.course === at.course)
   if (!r || !type) return []
-  const others = dishesOf(placed, at)
   const out: Bend[] = []
   if (!r.pairing.menu_match) out.push('theme')
   if (!flowFits(r, type, mainsOf(placed, at))) out.push('flow')
-  if (!proteinOnce(r, others, ctx.focus) || keyOverlap(r, keysOf(others)) > 1) out.push('repeat')
+  if (repeatOf(at, placed, ctx)) out.push('repeat')
   return out
 }
 
-export const BEND_TEXT: Record<Bend, string> = { theme: 'Uden for temaet', flow: 'Tung ret', repeat: 'Gentager en råvare' }
+export const BEND_TEXT: Record<Exclude<Bend, 'repeat'>, string> = { theme: 'Uden for temaet', flow: 'Tung ret' }
