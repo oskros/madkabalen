@@ -1,0 +1,175 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { boot, dialog } from './harness'
+import { GROCERY, RECIPES, type World } from './world'
+
+type Row = Record<string, unknown>
+
+/** Where the screenshots of a run go, when asked for; the assertions run either way. */
+const SHOTS = process.env.ADDON_SHOTS
+
+const pairing = (over: Row): Row => ({
+  role: 'main', role_confidence: 'sure', stivelse: 'full', groent: 'some', protein: 'some', friskhed: 'some', tyngde: 'light', cuisine: 'nordisk',
+  needs_condiment: false, starch_kind: 'none', soup: false, served_with: [], included_sides: [], ...over,
+})
+const recipe = (id: string, name: string, over: Row): Row => ({
+  id, name, source_url: `https://www.valdemarsro.dk/${id}/`, active_minutes: 30, passive_minutes: null, tags: [], dish_type: [], needs_side: false,
+  is_vegetarian: true, is_vegan: false, is_pescetarian: false, main_protein: 'plant', proteins: [], heroes: [id], season_hits: [], rating: null,
+  meal_type: 'main', pre_prep_minutes: null, hidden: false, hidden_reason: null, off_season: null, image_url: null, ...over,
+})
+const detail = (lines: string[], steps: string[]) => ({ servings: '4', ingredients: lines.map((item) => ({ item })), instructions: steps, step_groups: null, step_kinds: null })
+
+const EXTRA: Row[] = [
+  recipe('panang-rejer', 'Panang med rejer og nudler', {
+    is_vegetarian: false, is_pescetarian: true, main_protein: 'fish', proteins: ['rejer'], dish_type: ['karry'], pairing: pairing({ cuisine: 'asiatisk' }),
+    ...detail(['250 g risnudler', '300 g rejer', '1 dåse kokosmælk', '2 spsk panang karrypasta'], ['Kog nudlerne.', 'Steg karrypastaen, tilsæt kokosmælk og rejer.']),
+  }),
+  recipe('pesto-salvie', 'Pasta pesto med salvie', {
+    dish_type: ['pasta'], pairing: pairing({ cuisine: 'middelhav' }),
+    ...detail(['400 g pasta', '1 bundt salvie', '50 g parmesan', '1 dl olivenolie'], ['Kog pastaen.', 'Blend salvie, parmesan og olie.', 'Vend pastaen i pestoen.']),
+  }),
+  recipe('shakshuka', 'Shakshuka med brød', {
+    dish_type: ['gryderet'], pairing: pairing({ cuisine: 'mellemoestlig' }),
+    ...detail(['2 dåser hakkede tomater', '1 rød peberfrugt', '6 æg', '1 tsk spidskommen'], ['Simr tomater og peberfrugt.', 'Slå æggene ud i saucen og lad dem stivne.']),
+  }),
+]
+
+const addon = (id: string, ingredient: string, kind: string, per_person: number, unit: string, protein: number, over: Row = {}): Row => ({
+  id, ingredient, name: ingredient, kind, per_person, unit, protein, is_vegetarian: true, is_vegan: false, allowed: true, ...over,
+})
+
+const KIT = {
+  addons: [
+    addon('aeg_spejl', 'æg', 'egg', 1, 'stk', 6.6),
+    addon('pancetta', 'pancetta', 'pork', 50, 'g', 7.5, { is_vegetarian: false }),
+    addon('parmesan', 'parmesan', 'cheese', 20, 'g', 6.7),
+    addon('feta', 'feta', 'cheese', 40, 'g', 7.1),
+    addon('hvide_boenner', 'hvide bønner', 'legume', 80, 'g', 8.3, { is_vegan: true }),
+    addon('peanuts', 'peanuts', 'nut', 25, 'g', 6.1, { is_vegan: true }),
+  ],
+  staples: {},
+}
+
+const facts = (recipe_id: string, protein: number, picks: [string, string][], over: Row = {}): Row => ({
+  recipe_id, protein, egg_g: 0, cheese_g: 0, plant_g: 0, pork_g: 0, fish_g: 0, has_addons: [], picks: picks.map(([addon_id, tip]) => ({ addon_id, tip })), ...over,
+})
+
+const FACTS: Row[] = [
+  facts('panang-rejer', 14.1, [['peanuts', 'ristede jordnødder over']], { fish_g: 0 }),
+  facts('pesto-salvie', 15.5, [['hvide_boenner', 'hvide bønner i pastaen'], ['parmesan', 'revet parmesan over'], ['pancetta', 'sprød pancetta over']], { cheese_g: 12 }),
+  facts('shakshuka', 16.2, [['feta', 'smuldret feta over']], { egg_g: 81 }),
+]
+
+const slot = (plan_id: string, date: string, main_id: string, addon_id: string | null = null, addon_added = false): Row =>
+  ({ plan_id, date, main_id, side_id: null, staple_id: null, topping_id: null, addon_id, addon_added, locked: false })
+
+/** The added tip's line on the shopping list, as grocery_items gives it: per person, under the main of its evening. */
+function addonLines(slots: Row[]): Row[] {
+  return slots.filter((s) => s.main_id && s.addon_added).map((s) => {
+    const a = KIT.addons.find((x) => x.id === s.addon_id)!
+    return {
+      recipe_id: s.main_id, ingredient_index: 1002, raw: `${a.per_person} ${a.unit} ${a.ingredient}`, name: a.ingredient, category: 'dairy', parsed_item: a.ingredient,
+      parsed_quantity: a.per_person, parsed_unit: a.unit, quantity_basis: 'per_serving', recipe_servings: '4', list_name: a.ingredient, staple: true, shop: null, buy: null,
+    }
+  })
+}
+
+function withTips(w: World) {
+  for (const r of EXTRA) if (!RECIPES.some((x) => x.id === r.id)) RECIPES.push(r)
+  GROCERY['shakshuka'] = [['2 dåser hakkede tomater', 'hakkede tomater', 'preserved'], ['6 æg', 'æg', 'egg']]
+  w.tables.recipes.push(...EXTRA)
+  w.defaults = { list_items: { cleared_at: null, checked_at: null, checked_by: null, note: null, family: null, merged_into_key: null, merged_into_name: null, kept_apart: false, position: 500 } }
+  const keep = w.tables.plan_slots.filter((s) => s.plan_id === 'p-uge49' || (s.plan_id === 'p-uge50' && String(s.date) < '2026-12-10'))
+  w.tables.plan_slots = [
+    ...keep,
+    slot('p-uge50', '2026-12-10', 'shakshuka', 'feta', true),
+    slot('p-uge51', '2026-12-14', 'panang-rejer'),
+    slot('p-uge51', '2026-12-15', 'pesto-salvie'),
+    slot('p-uge51', '2026-12-16', 'shakshuka'),
+  ]
+  w.rpc.addon_kit = KIT
+  w.rpc.recipe_addon_facts = (args: Row) => FACTS.filter((f) => (args.p_ids as string[]).includes(f.recipe_id as string))
+  const items = w.rpc.grocery_items as (args: Row, tables: Record<string, Row[]>) => Row[]
+  w.rpc.grocery_items = (args: Row, tables: Record<string, Row[]>) => [...items(args, tables), ...addonLines(tables.plan_slots.filter((s) => s.plan_id === args.p_plan_id))]
+  w.rpc.save_plan_dinners = (args: Row, tables: Record<string, Row[]>) => {
+    const id = args.p_plan as string
+    tables.plan_slots = [...tables.plan_slots.filter((s) => s.plan_id !== id), ...(args.p_slots as Row[]).map((s) => ({ plan_id: id, ...s }))]
+    return id
+  }
+}
+
+const card = (page: Page, date: string) => page.locator(`li.day[data-date="${date}"]`)
+
+async function shot(page: Page, name: string, dark: boolean, element?: Locator) {
+  if (!SHOTS) return
+  mkdirSync(SHOTS, { recursive: true })
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  await (element ?? page).screenshot({ path: join(SHOTS, `${name}-${dark ? 'dark' : 'light'}.png`), animations: 'disabled', caret: 'hide' })
+}
+
+test.use({ viewport: { width: 412, height: 915 } })
+test.skip(({ isMobile }) => !isMobile, 'phone only')
+
+test('a dinner low on protein shows a tip; Byt tip rotates it and Tilføj adds it under Tilbehør', async ({ page, }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled, tables } = await boot(page, { tweak: withTips, hash: '#madplan/p-uge51' }, false)
+  const panang = card(page, '2026-12-14')
+  const pesto = card(page, '2026-12-15')
+  await expect(panang.locator('.addon-tip')).toHaveText('Tipristede jordnødder over')
+  await expect(pesto.locator('.addon-tip')).toHaveText('Tiphvide bønner i pastaen')
+  await expect(card(page, '2026-12-16').locator('.addon-tip')).toHaveText('Tipsmuldret feta over')
+  await shot(page, '1-plan', dark)
+  await shot(page, '2-card', dark, panang)
+
+  await pesto.locator('.addon-tip').click()
+  const sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { name: 'Tip' })).toBeVisible()
+  await expect(sheet.locator('.staple-head')).toContainText('Hvide bønner i pastaen')
+  await expect(sheet.locator('.staple-amount')).toHaveText('350 g hvide bønner')
+  await shot(page, '3-tip-sheet', dark)
+  await sheet.getByRole('button', { name: 'Byt tip' }).click()
+  await expect(sheet.locator('.staple-head')).toContainText('Sprød pancetta over')
+  await expect(pesto.locator('.addon-tip')).toHaveText('Tipsprød pancetta over')
+  await shot(page, '4-rotated', dark)
+  await sheet.getByRole('button', { name: 'Byt tip' }).click()
+  await expect(sheet.locator('.staple-head')).toContainText('Hvide bønner i pastaen')
+  await page.keyboard.press('Escape')
+
+  await panang.locator('.addon-tip').click()
+  await dialog(page).getByRole('button', { name: 'Tilføj' }).click()
+  await expect(panang.locator('.staple-line')).toHaveText('+ ristede jordnødder over')
+  await expect(panang.locator('.addon-tip')).toHaveCount(0)
+  await shot(page, '5-added', dark, panang)
+  await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(true)
+
+  await panang.locator('.dish').click()
+  await expect(dialog(page).locator('.addon-ing')).toContainText('Ristede jordnødder over')
+  await expect(dialog(page).locator('.addon-ing .amt')).toHaveText('100 g')
+  await dialog(page).locator('.addon-ing').scrollIntoViewIfNeeded()
+  await shot(page, '6-recipe-sheet', dark)
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('an added tip lands on the shopping list under its dinner', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, tables } = await boot(page, { tweak: withTips, hash: '#lister/l-indkob' }, false)
+  const fed = () => tables.list_items.filter((i) => i.plan_id === 'p-uge50' && i.name === 'feta').map((i) => [i.name, i.qty, i.unit])
+  await expect.poll(fed, { timeout: 15_000, message: errors.join('\n') }).toEqual([['feta', 175, 'g']])
+  const notice = page.getByRole('status').filter({ hasText: /fra madplanen/ })
+  await notice.getByRole('button', { name: 'Tjek hvad I har' }).click()
+  while (await page.getByRole('button', { name: /^Næste: / }).count()) await page.getByRole('button', { name: /^Næste: / }).click()
+  await page.getByRole('button', { name: /^Tilføj \d+ til listen$/ }).click()
+  await page.getByRole('button', { name: 'Færdig' }).click()
+  const row = page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name: 'feta', exact: true }) })
+  await row.scrollIntoViewIfNeeded()
+  await expect(row).toContainText('Shakshuka')
+  await shot(page, '7-list', dark)
+  await shot(page, '8-list-row', dark, row)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})

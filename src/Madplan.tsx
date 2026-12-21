@@ -28,6 +28,9 @@ import { SeasonLine } from './SeasonLine'
 import { DIET_DAY_WORDS, type Diet } from '../supabase/functions/_shared/diet'
 import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { capitalise, count, listText } from './text'
+import { useAddonTips, type DinnerTips } from './addonTips'
+import { AddedTip } from './AddedTip'
+import { nextTip, shownTip, type AddonTip } from '../supabase/functions/_shared/addons'
 import { BackCloses, ConfirmSheet, Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
@@ -62,7 +65,7 @@ import { fromSource, stapleLabel } from '../supabase/functions/_shared/staples'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
-type SheetState = null | { staple: number; topping?: boolean } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
+type SheetState = null | { addon: number; tips: AddonTip[]; added: AddonTip | null } | { staple: number; topping?: boolean } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
@@ -502,6 +505,43 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           </Sheet>
         )
       })()}
+      {sheet && 'addon' in sheet && (() => {
+        const hit = find(sheet.addon)
+        if (!hit?.dinner.main) return null
+        const { plan, dinner } = hit
+        const added = dinner.addonAdded ? sheet.added : null
+        const tip = added ?? shownTip(sheet.tips, dinner.addonId)
+        if (!tip) return null
+        const next = added ? null : nextTip(sheet.tips, dinner.addonId)
+        const editable = plan.status === 'draft' && dinner.date >= today
+        return (
+          <Sheet onClose={() => setSheet(null)} title="Tip" size="s" footer={editable && (
+            <div className="staple-actions">
+              {added ? (
+                <button className="link-btn with-icon danger" disabled={busy} onClick={() => {
+                  setSheet(null)
+                  state.setAddon(dinner.day, tip.addon.id, false)
+                }}><Trash />Fjern</button>
+              ) : (
+                <>
+                  <button className="btn primary" disabled={busy} onClick={() => {
+                    setSheet(null)
+                    state.setAddon(dinner.day, tip.addon.id, true)
+                  }}><Plus />Tilføj</button>
+                  {next && <button className="btn" disabled={busy} onClick={() => state.setAddon(dinner.day, next.addon.id, false)}><Shuffle />Byt tip</button>}
+                </>
+              )}
+            </div>
+          )}>
+            <div className="staple-sheet">
+              <p className="staple-head">
+                <strong>{capitalise(tip.tip)}</strong>
+                <span className="staple-amount">{stapleAmount(tip.addon, household.servings, household.adults + household.child_ages.length)} {tip.addon.name}</span>
+              </p>
+            </div>
+          </Sheet>
+        )
+      })()}
       {sheet && 'sauce' in sheet && find(sheet.sauce) && (
         <RecipeSheet recipe={sheet.recipe} household={household} servings={household.servings} browse onClose={() => setSheet(null)} />
       )}
@@ -523,6 +563,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         return (
           <RecipeSheet
             recipe={recipe}
+            addon={!isSide && dinner.addonAdded ? <AddedTip dinner={dinner} servings={household.servings} people={household.adults + household.child_ages.length} /> : undefined}
             bar={dinner.main && (dinner.side || staple) ? (
               <>
                 <DinnerSwitch main={dinner.main} side={dinner.side ?? null} staple={staple} tab={isSide ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} onStaple={() => setSheet({ staple: sheet.day })} />
@@ -772,6 +813,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const leading = closed ? [] : leadingRows(state.plans, plan, today, eaten)
   const rows = [...leading, ...planRows(plan)]
   const diets = planDiets(plan.dinners, plan.settings)
+  const tipsOf = useAddonTips(plan, diets)
   const sauces = useSauces(plan.settings.avoid)
   const sauceFor = (d: Dinner) => (d.main ? pickSauce(sauces, d, dishDiet(d.main), diets.get(d.day)) : null)
   const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple || d.topping))
@@ -942,6 +984,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
                 dragClass={dragClass(row.date)}
                 sauce={sauceFor(row.dinner)}
                 kcal={kcalFor(row.dinner)}
+                tips={tipsOf(row.dinner)}
                 onSauce={(x) => openSauce(day, x)}
                 onSwap={() => {
                   clearStuck()
@@ -1046,7 +1089,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauce, kcal, onSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauce, kcal, tips, onSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -1068,6 +1111,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   dragClass: string
   sauce: Sauce | null
   kcal: React.ReactNode
+  tips: DinnerTips
   onSauce: (s: Sauce) => void
   onSwap: () => void
   onLoosen?: () => void
@@ -1088,6 +1132,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   const label = shortDate(s.date)
   const prepOf = (r: Recipe) => dishPreps(s, r, past, now, dinnerTime, prePrep, thaw)
   const drags = movable && !past
+  const added = s.addonAdded ? tips.shown : null
+  const openTip = () => onSheet({ addon: s.day, tips: tips.tips, added })
   return (
     <li
       data-day={s.day}
@@ -1121,15 +1167,16 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
             {tonight?.start && <p className="tonight-start start-at">Start kl. {tonight.start}</p>}
             {(s.main.pairing?.included_sides ?? []).length > 0 && <p className="included-sides">Med {listText(s.main.pairing!.included_sides!)}</p>}
-            {s.side || s.staple || s.topping ? (
+            {s.side || s.staple || s.topping || added ? (
               <div className="side-row" aria-busy={addingSide || undefined}>
-                {(s.staple || s.topping) && <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>}
+                {(s.staple || s.topping || added) && <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>}
                 {s.staple && <button className="staple-line" onClick={() => onSheet({ staple: s.day })}>+ {stapleLabel(s.main, s.staple)}</button>}
                 {s.topping && <button className="staple-line" onClick={() => onSheet({ staple: s.day, topping: true })}>+ {s.topping.name}</button>}
+                {added && <button className="staple-line" onClick={openTip}>+ {added.tip}</button>}
                 {s.side && (
                   <>
                     <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
-                      {!s.staple && !s.topping && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
+                      {!s.staple && !s.topping && !added && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
                     </button>
                     {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
                     <DishMeta recipe={s.side} prep={prepOf(s.side)} />
@@ -1144,6 +1191,11 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             ) : editable && (
               <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
                 {addingSide ? <Loader /> : <Plus />}Tilbehør
+              </button>
+            )}
+            {editable && !added && tips.shown && (
+              <button className="pairs-with addon-tip" onClick={openTip}>
+                <span className="side-label">Tip</span>{tips.shown.tip}
               </button>
             )}
             {kcal && <p className="dinner-kcal">{kcal}</p>}

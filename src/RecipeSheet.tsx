@@ -153,6 +153,8 @@ export function RecipeSheet(props: {
   onUse?: () => void
   useLabel?: string
   bar?: ReactNode
+  /** The plan's protein tip the family added, listed after the ingredients. */
+  addon?: ReactNode
   footer?: ReactNode
   status?: ReactNode
   notice?: ReactNode
@@ -337,6 +339,7 @@ export function RecipeSheet(props: {
                       })}
                     </tbody>
                   </table>
+                  {props.addon}
                 </section>
               )}
               {detail.instructions && detail.instructions.length > 0 && (

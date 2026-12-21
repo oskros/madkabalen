@@ -11,6 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 - Opskrifter åbnet fra madplanen viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
+- Middage med lidt protein får et tip i madplanen, fx ristede jordnødder over; [Tilføj] sætter det på indkøbslisten, og [Byt tip] viser et andet.
 
 ### Ændret
 - Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.
@@ -35,6 +36,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Kalorier og protein i retter med andebryst, kammuslinger og Spicy Duck Dog er rettet.
 - Kcal og indkøb passer for linser, nudler, retter i stykker, mængder "pr. person" og dele, opskriften selv laver.
 - Navnet på en opskrift uden billede går ikke længere ind under krydset.
 - En hel kylling er én kylling på indkøbslisten, også til flere personer, og kyllingelår og -vinger tælles hver for sig.
