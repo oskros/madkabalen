@@ -367,7 +367,7 @@ export function lineAmount(l: Line, servings: number, factor: number, variant: b
     itemText = l.parsed_item
   } else {
     const p = parseLine(l.raw, leads)
-    amount = { qty: p.qty === null ? null : p.qty * factor, unit: countedUnit(p, l.shop) }
+    amount = { qty: p.qty === null ? null : l.quantity_basis === 'per_serving' ? p.qty * servings : p.qty * factor, unit: countedUnit(p, l.shop) }
     itemText = p.item
   }
   const shop = l.shop ?? null

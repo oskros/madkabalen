@@ -2664,34 +2664,6 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 2580.0,
-    "i": 0,
-    "ing": "kyllingelår",
-    "low_energy": false,
-    "raw": "12 stk. kyllingelår",
-    "rule": "piece",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "bird_part",
-   "line": {
-    "i": 0,
-    "ing": "kylling",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "12 stk. kyllingelår"
-   },
-   "recipe": "kyllingel-r-p-grill-opskrift-p-l-kre-grillede-underl-r",
-   "rules": [
-    5,
-    8
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
     "grams": 1000.0,
     "i": 0,
     "ing": "kyllingelår",
@@ -2776,12 +2748,12 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 860.0,
+    "grams": 760.0,
     "i": 0,
     "ing": "kyllingelår",
     "low_energy": false,
-    "raw": "4 stk kyllingelår",
-    "rule": "piece",
+    "raw": "760 g kyllingelår",
+    "rule": "g",
     "status": "grams",
     "whole": false
    },
@@ -2792,9 +2764,37 @@
     "noise": null,
     "nq": null,
     "nu": null,
-    "raw": "4 stk kyllingelår"
+    "raw": "760 g kyllingelår"
    },
-   "recipe": "kylling-i-gr-n-karry-med-ris-og-syrlig-gr-nt",
+   "recipe": "indisk-kylling-i-tomatsovs",
+   "rules": [
+    5,
+    8
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 560.0,
+    "i": 0,
+    "ing": "kyllingelår",
+    "low_energy": false,
+    "raw": "560 g Hopballe Mølle kylling, helt lår",
+    "rule": "g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "bird_part",
+   "line": {
+    "i": 0,
+    "ing": "kylling",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "560 g Hopballe Mølle kylling, helt lår"
+   },
+   "recipe": "hopballekylling-med-tortillas-og-mexikansk-esquites-salat",
    "rules": [
     5,
     8
@@ -6141,7 +6141,8 @@
    "rules": [
     5
    ],
-   "servings": "4"
+   "servings": "4",
+   "yield_unit": "stk"
   },
   {
    "expected": {
@@ -7047,7 +7048,7 @@
    "kind": "count_form",
    "line": {
     "i": 7,
-    "ing": "kylling",
+    "ing": "kyllingebryst",
     "noise": null,
     "nq": null,
     "nu": null,
@@ -7055,8 +7056,7 @@
    },
    "recipe": "rtehummus-kyllingespyd-og-rugbr-dsstave",
    "rules": [
-    5,
-    8
+    5
    ],
    "servings": "2"
   },
@@ -7102,7 +7102,7 @@
    "kind": "count_form",
    "line": {
     "i": 0,
-    "ing": "kylling",
+    "ing": "kyllingebryst",
     "noise": null,
     "nq": null,
     "nu": null,
@@ -7110,8 +7110,7 @@
    },
    "recipe": "kyllingesliders-syltede-r-dl-g-og-estragonmayonnaise",
    "rules": [
-    5,
-    8
+    5
    ],
    "servings": "4"
   },
@@ -7843,7 +7842,8 @@
    "rules": [
     5
    ],
-   "servings": "1"
+   "servings": "1",
+   "yield_unit": "whole"
   },
   {
    "expected": {
@@ -8798,6 +8798,147 @@
     2
    ],
    "servings": "100",
+   "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 320.0,
+    "i": 0,
+    "ing": "østers",
+    "low_energy": false,
+    "raw": "2 østers pr. person",
+    "rule": "per_serving:piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "per_serving",
+   "line": {
+    "i": 0,
+    "ing": "østers",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 østers pr. person"
+   },
+   "recipe": "sters-stenbiderrogn",
+   "rules": [
+    5,
+    15
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 1200.0,
+    "i": 0,
+    "ing": "lam",
+    "low_energy": false,
+    "raw": "200 g lammeryg (lammekrone) pr. person",
+    "rule": "per_serving:g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "per_serving",
+   "line": {
+    "i": 0,
+    "ing": "lam",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "200 g lammeryg (lammekrone) pr. person"
+   },
+   "recipe": "lammekrone-med-pistacien-dder-og-ratatouille",
+   "rules": [
+    5,
+    15
+   ],
+   "servings": "6"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 250.0,
+    "i": 23,
+    "ing": "rødspætte",
+    "low_energy": false,
+    "raw": "½ rødspætte pr. person",
+    "rule": "per_serving:piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "per_serving",
+   "line": {
+    "i": 23,
+    "ing": "rødspætte",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "½ rødspætte pr. person"
+   },
+   "recipe": "r-dsp-tter-med-tre-slags-l-g-og-bakskuld",
+   "rules": [
+    5,
+    15
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 260.0,
+    "i": 0,
+    "ing": "pølse",
+    "low_energy": false,
+    "raw": "2 af dine favorit pølser pr. mand",
+    "rule": "per_serving:piece",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "per_serving",
+   "line": {
+    "i": 0,
+    "ing": "pølse",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "2 af dine favorit pølser pr. mand"
+   },
+   "recipe": "tnt-superdog",
+   "rules": [
+    5,
+    15
+   ],
+   "servings": "2"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
+    "grams": 300.0,
+    "i": 3,
+    "ing": "røget laks",
+    "low_energy": false,
+    "raw": "50-100 g røget laks til hver",
+    "rule": "per_serving:g",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "per_serving",
+   "line": {
+    "i": 3,
+    "ing": "røget laks",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "50-100 g røget laks til hver"
+   },
+   "recipe": "pitapizza-med-laks",
+   "rules": [
+    5,
+    15
+   ],
+   "servings": "4",
    "yield_unit": "stk"
   }
  ],
@@ -10628,10 +10769,40 @@
     "word": "rødløg"
    },
    {
+    "ingredient": "rødspætte",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "rødspætte"
+   },
+   {
+    "ingredient": "rødspætte",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "rødspættefilet"
+   },
+   {
+    "ingredient": "rødspætte",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "rødspættefileter"
+   },
+   {
+    "ingredient": "rødspætte",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "rødspætter"
+   },
+   {
     "ingredient": "rødvin",
     "scope": "noun",
     "unit": "stk",
     "word": "rødvin"
+   },
+   {
+    "ingredient": "røget laks",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "varmrøget"
    },
    {
     "ingredient": "salat",
@@ -10986,6 +11157,18 @@
     "scope": "noun",
     "unit": "stk",
     "word": "æg"
+   },
+   {
+    "ingredient": "østers",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "limfjordsøsters"
+   },
+   {
+    "ingredient": "østers",
+    "scope": "noun",
+    "unit": "stk",
+    "word": "østers"
    }
   ],
   "defaults": [
@@ -11176,7 +11359,19 @@
    },
    {
     "category": "fish",
+    "name": "rødspætte"
+   },
+   {
+    "category": "fish",
+    "name": "røget laks"
+   },
+   {
+    "category": "fish",
     "name": "torsk"
+   },
+   {
+    "category": "fish",
+    "name": "østers"
    },
    {
     "category": "fruit",
@@ -11771,535 +11966,721 @@
   ],
   "modifier_words": [
    {
+    "kind": "prep",
     "size": null,
     "word": "afpudsede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "afpudset"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "blå"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "blød"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "bløde"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "blødkogte"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "brun"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "brune"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "confiterede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "fast"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "faste"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "fersk"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "ferske"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "fint"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "finthakkede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "finthakket"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "fintrevet"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "fintsnittede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "fintsnittet"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "flåede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "flækket"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "frisk"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "friske"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "friskt"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "frosne"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "frossen"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "frosset"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "god"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "gode"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "godt"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "grillede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "groft"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "grofthakkede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "grofthakket"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "grove"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "grøn"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "grønne"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "grønt"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "gul"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "gule"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "gult"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "hakkede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "hakket"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "halverede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "hel"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "hele"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "helt"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "hvid"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "hvide"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "hvidt"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "hårdkogt"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "hårdkogte"
    },
    {
+    "kind": "total",
+    "size": null,
+    "word": "i alt"
+   },
+   {
+    "kind": "prep",
     "size": null,
     "word": "knust"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "knuste"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "kogt"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "kogte"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "kolde"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "lilla"
    },
    {
+    "kind": "size",
     "size": "lille",
     "word": "lille"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "marinerede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "marineret"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "meget"
    },
    {
+    "kind": "size",
     "size": null,
     "word": "mellemstor"
    },
    {
+    "kind": "size",
     "size": null,
     "word": "mellemstore"
    },
    {
+    "kind": "size",
     "size": null,
     "word": "mellemstort"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "mild"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "milde"
    },
    {
+    "kind": "size",
     "size": "lille",
     "word": "mini"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "moden"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "modent"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "modne"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "møre"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "ny"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "nye"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "optøede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "pasteuriserede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "pasteuriseret"
    },
    {
+    "kind": "per_serving",
+    "size": null,
+    "word": "per mand"
+   },
+   {
+    "kind": "per_serving",
+    "size": null,
+    "word": "per person"
+   },
+   {
+    "kind": "per_serving",
+    "size": null,
+    "word": "per portion"
+   },
+   {
+    "kind": "prep",
     "size": null,
     "word": "pillede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "pillet"
    },
    {
+    "kind": "per_serving",
+    "size": null,
+    "word": "pr mand"
+   },
+   {
+    "kind": "per_serving",
+    "size": null,
+    "word": "pr pers"
+   },
+   {
+    "kind": "per_serving",
+    "size": null,
+    "word": "pr person"
+   },
+   {
+    "kind": "per_serving",
+    "size": null,
+    "word": "pr portion"
+   },
+   {
+    "kind": "prep",
     "size": null,
     "word": "pressede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "presset"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "pæn"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "pæne"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "rensede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "renset"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "reven"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "revet"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "revne"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "ristede"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "rød"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "røde"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "rødt"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "røgede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "røget"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "saltede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "sammenpiskede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "sammenpisket"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "skrællede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "skrællet"
    },
    {
+    "kind": "size",
     "size": "lille",
     "word": "små"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "snittede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "snittet"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "soltørrede"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "sort"
    },
    {
+    "kind": "colour",
     "size": null,
     "word": "sorte"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "sprød"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "sprøde"
    },
    {
+    "kind": "size",
     "size": "stor",
     "word": "stor"
    },
    {
+    "kind": "size",
     "size": "stor",
     "word": "store"
    },
    {
+    "kind": "size",
     "size": "stor",
     "word": "stort"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "stødt"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "syltede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "syltet"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "syrlige"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "syrligt"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "sød"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "søde"
    },
    {
+    "kind": "per_serving",
+    "size": null,
+    "word": "til hver"
+   },
+   {
+    "kind": "state",
     "size": null,
     "word": "tyk"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "tykke"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "tynd"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "tynde"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "tørrede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "tørret"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "udbenede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "udbenet"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "udstenede"
    },
    {
+    "kind": "prep",
     "size": null,
     "word": "udstenet"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "usprøjtede"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "usprøjtet"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "øko"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "økologisk"
    },
    {
+    "kind": "state",
     "size": null,
     "word": "økologiske"
    }
   ],
   "nutrition": [
+   {
+    "edible_pct": 10.0,
+    "g_per_dl": null,
+    "ingredient": "østers",
+    "kcal_100g": 61.1,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
    {
     "edible_pct": 100,
     "g_per_dl": 100,
@@ -12479,6 +12860,15 @@
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100,
+    "g_per_dl": null,
+    "ingredient": "rødspætte",
+    "kcal_100g": 85.4005,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": 33.0
    },
    {
     "edible_pct": 100,
@@ -13097,6 +13487,15 @@
     "g_per_dl": null,
     "ingredient": "rugbrød",
     "kcal_100g": 198.1473,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
+    "g_per_dl": null,
+    "ingredient": "røget laks",
+    "kcal_100g": 169.8754,
     "low_energy": false,
     "negligible": false,
     "whole_edible_pct": null
@@ -13735,6 +14134,14 @@
    {
     "buy_as": null,
     "fillet_g": 125,
+    "name": "rødspætte",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": null
+   },
+   {
+    "buy_as": null,
+    "fillet_g": 125,
     "name": "torsk",
     "tin_amount": null,
     "tin_unit": null,
@@ -14263,6 +14670,18 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "kylling",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "lille": 1083,
+     "stk": 1400,
+     "stor": 1754
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "kyllingebryst",
     "tin_amount": null,
     "tin_unit": null,
@@ -14577,6 +14996,16 @@
    {
     "buy_as": null,
     "fillet_g": null,
+    "name": "røget laks",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "skive": 25
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
     "name": "salat",
     "tin_amount": null,
     "tin_unit": null,
@@ -14762,6 +15191,16 @@
     "tin_unit": null,
     "unit_g": {
      "dl": 100
+    }
+   },
+   {
+    "buy_as": null,
+    "fillet_g": null,
+    "name": "østers",
+    "tin_amount": null,
+    "tin_unit": null,
+    "unit_g": {
+     "stk": 80
     }
    }
   ],
@@ -15428,6 +15867,11 @@
    },
    {
     "grams": 25,
+    "ingredient": "røget laks",
+    "unit": "skive"
+   },
+   {
+    "grams": 25,
     "ingredient": "salvie",
     "unit": "bundt"
    },
@@ -16009,6 +16453,11 @@
    {
     "grams": 80,
     "ingredient": "lime",
+    "unit": "stk"
+   },
+   {
+    "grams": 80,
+    "ingredient": "østers",
     "unit": "stk"
    },
    {

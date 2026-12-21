@@ -61,7 +61,7 @@ function num(s: string): number | null {
 
 export type NeedsWeight = 'always' | 'after_modifier'
 export type UnitWordRow = { word: string; unit: string; kind: string; needs_weight?: NeedsWeight | null }
-export type ModifierWordRow = { word: string; size?: string | null }
+export type ModifierWordRow = { word: string; kind?: string | null; size?: string | null }
 
 /** The unit words of a line, with their kind (count, measure, container, form, length) and where a word is a unit only
  * when the ingredient has a weight for it (needs_weight), and the modifier words, with the size a size word names. */
@@ -221,6 +221,10 @@ export function servings(s: string | null | undefined): number {
 }
 
 const PIECE_YIELDS = new Set(['stk', 'whole', 'glas'])
+const AMOUNT_KINDS = ['per_serving', 'total'] as const
+type AmountKind = (typeof AMOUNT_KINDS)[number]
+const BRACKETS = /\(([^)]*)\)/g
+export const PER_SERVING = 'per_serving:'
 const LEFTOVER = 'kept_leftover'
 const KEPT_KINDS = new Set(['container', 'measure', 'length'])
 
@@ -267,9 +271,13 @@ export class Facts {
   private countWords = new Map<string, Map<string, string>>()
   private lineWords = new Map<string, Map<string, [string, string]>>()
   readonly vocab: Vocab
+  private amountWords: Record<AmountKind, string[][]>
 
   constructor(rows: FactRows) {
-    this.vocab = new Vocab(rows.unit_words ?? [], rows.modifier_words ?? [])
+    const amount = (w: ModifierWordRow) => (AMOUNT_KINDS as readonly (string | null | undefined)[]).includes(w.kind)
+    this.vocab = new Vocab(rows.unit_words ?? [], (rows.modifier_words ?? []).filter((w) => !amount(w)))
+    this.amountWords = { per_serving: [], total: [] }
+    for (const w of (rows.modifier_words ?? []).filter(amount)) this.amountWords[w.kind as AmountKind].push(w.word.split(' '))
     this.ing = new Map(rows.ingredients.map((i) => [i.name, i]))
     this.shop = new Map(rows.shop.map((s) => [s.name, s]))
     for (const r of rows.unit_grams) {
@@ -291,6 +299,20 @@ export class Facts {
         this.lineWords.get(w.ingredient)!.set(w.word, [w.unit, w.scope!])
       }
     }
+  }
+
+  /** Whether the words of a text hold one of the stored phrases of an amount kind (per_serving, total). */
+  says(kind: AmountKind, text: string): boolean {
+    const ws = words(text)
+    return this.amountWords[kind].some((p) => ws.some((_, i) => p.every((w, j) => ws[i + j] === w)))
+  }
+
+  /** Rule 15: whether a line's amount is for each person. */
+  perServing(raw: string, q: number | null, rest: string): boolean {
+    if (!this.amountWords.per_serving.length || this.says('total', raw)) return false
+    if (q === null) return [...raw.matchAll(BRACKETS)].some((b) => DIGIT.test(b[1]) && this.says('per_serving', b[1]))
+    const clause = (rest ?? '').replace(BRACKETS, ' ').split(',', 1)[0]
+    return !DIGIT.test(clause) && this.says('per_serving', clause)
   }
 
   /** The modifier words before what a line counts, the counted noun and the word after it, up to a comma, bracket or number. */
@@ -462,6 +484,10 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       row.status = 'noise'
       continue
     }
+    if (l.role != null && l.share != null && Number(l.share) === 0) {
+      Object.assign(row, { status: 'skip', rule: `role:${l.role}` })
+      continue
+    }
     if (!name) {
       if (IGNORABLE_TEXT.test(strip(raw)) || !strip(raw)) Object.assign(row, { status: 'skip', rule: 'ignorable' })
       else row.rule = 'no_ingredient'
@@ -493,6 +519,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       continue
     }
     let [g, rule] = lineGrams(f, q, unit, name, raw, srv, people, l.au, size)
+    if (g !== null && rule !== 'fat_per_serving' && rule !== 'none_per_serving' && f.perServing(raw, q, rest)) [g, rule] = [g * people, PER_SERVING + rule]
     if (negligible) {
       if (g !== null && l.role != null && l.share != null) g *= Number(l.share)
       Object.assign(row, { status: 'skip', rule: 'negligible', grams: g !== null && round1(g) > 0 ? round1(g) : null })

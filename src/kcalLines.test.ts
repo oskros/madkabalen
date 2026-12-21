@@ -4,7 +4,7 @@ import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1,
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '3ed7416a028f9855b332dc0497ce1912a830516595cf548a3bf2465dbfaabc64'
+const GOLDEN_SHA256 = '812d4ef952d42c95022f4348eeacc27af7ff72088750c5ebce8f0fcba545cd59'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -22,7 +22,7 @@ describe('kcal line rules match model.py', () => {
   it('reads the same golden file as oar_configs', async () => {
     expect(await sha256(goldenText)).toBe(GOLDEN_SHA256)
     expect(golden.cases.length).toBeGreaterThanOrEqual(60)
-    expect(new Set(golden.cases.flatMap((c) => c.rules))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]))
+    expect(new Set(golden.cases.flatMap((c) => c.rules))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]))
   })
 
   const f = new Facts(golden.facts)

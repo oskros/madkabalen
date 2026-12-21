@@ -261,3 +261,12 @@ describe('lines naming two ingredients', () => {
     ])
   })
 })
+
+describe('amounts for each person', () => {
+  it('buys a line read per person for every serving cooked, also without a parsed amount', () => {
+    const each = baseLine('a', 0, '200 g laks pr. person', { name: 'laks', category: 'fish', quantity_basis: 'per_serving', recipe_servings: '4' })
+    const total = baseLine('b', 0, '200 g laks', { name: 'laks', category: 'fish', recipe_servings: '4' })
+    expect(formatAmounts(buildList([each], 2, new Map([['a', 1]]))[0].amounts)).toBe('400 g')
+    expect(formatAmounts(buildList([total], 2, new Map([['b', 1]]))[0].amounts)).toBe('100 g')
+  })
+})
