@@ -5,6 +5,7 @@ import type { Allergy } from './allergies'
 import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner, Waits } from './types'
 import type { SideFit, Staple, StapleKit, StapleRank, ToppingRank } from '../supabase/functions/_shared/staples'
 import type { KcalRow } from '../supabase/functions/_shared/kcal'
+import type { AddonFacts, AddonKit } from '../supabase/functions/_shared/addons'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { limitsFor } from './planner'
 import { splitEvents } from './chatStream'
@@ -149,7 +150,7 @@ function withDefaults(saved: SavedSettings | null | undefined, dates: string[] =
   return { ...s, limits, days: dates.length || DEFAULT_PLAN_SETTINGS.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
-type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean; staple_id?: string | null; topping_id?: string | null }
+type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean; staple_id?: string | null; topping_id?: string | null; addon_id?: string | null; addon_added?: boolean }
 type PlanRow = { id: string; status: PlanStatus; settings: SavedSettings | null; freezer: string[] | null; saved_once: boolean; created_at: string }
 
 const kits = new Map<string, Promise<StapleKit>>()
@@ -179,6 +180,45 @@ export function stapleKit(avoid: string[] = []): Promise<StapleKit> {
   return loading
 }
 
+const addonKits = new Map<string, Promise<AddonKit>>()
+supabase.auth.onAuthStateChange(() => addonKits.clear())
+
+/** The protein add-ons with the household's rules and these avoided ingredients applied, and each staple's protein per person. */
+export function addonKit(avoid: string[] = []): Promise<AddonKit> {
+  const key = [...avoid].sort().join('|')
+  const known = addonKits.get(key)
+  if (known) return known
+  const loading = Promise.resolve(supabase.rpc('addon_kit', { p_avoid: avoid.length ? avoid : null })).then((res) => {
+    const kit = (check(res) as AddonKit | null) ?? { addons: [], staples: {} }
+    return { addons: kit.addons.map((a) => ({ ...a, per_person: Number(a.per_person), protein: Number(a.protein) })), staples: kit.staples }
+  })
+  addonKits.set(key, loading)
+  loading.catch(() => addonKits.delete(key))
+  return loading
+}
+
+const addonFactsCache = new Map<string, Promise<AddonFacts | null>>()
+supabase.auth.onAuthStateChange(() => addonFactsCache.clear())
+
+/** Protein per portion, the guards' facts and the ranked tips of these recipes; a recipe with no measured lines is absent. */
+export async function addonFacts(ids: string[]): Promise<AddonFacts[]> {
+  const missing = ids.filter((id) => !addonFactsCache.has(id))
+  if (missing.length) {
+    const loading = Promise.resolve(supabase.rpc('recipe_addon_facts', { p_ids: missing })).then((res) => {
+      const num = (x: unknown) => Number(x ?? 0)
+      const rows = (check(res) as AddonFacts[]).map((r) => ({ ...r, protein: r.protein == null ? null : Number(r.protein), egg_g: num(r.egg_g), cheese_g: num(r.cheese_g), plant_g: num(r.plant_g), pork_g: num(r.pork_g), fish_g: num(r.fish_g) }))
+      return new Map(rows.map((r) => [r.recipe_id, r]))
+    })
+    for (const id of missing) {
+      const one = loading.then((m) => m.get(id) ?? null)
+      addonFactsCache.set(id, one)
+      one.catch(() => addonFactsCache.delete(id))
+    }
+  }
+  const rows = await Promise.all(ids.map((id) => addonFactsCache.get(id)!))
+  return rows.filter((r): r is AddonFacts => r !== null)
+}
+
 async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<Plan[]> {
   const [cards, kit] = await Promise.all([
     recipeCards([...new Set(rowIds(dinnerRows))]),
@@ -202,6 +242,8 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
           side: s.side_id ? cards.get(s.side_id) ?? null : null,
           staple: staple(s.staple_id),
           topping: staple(s.topping_id),
+          addonId: s.addon_id ?? null,
+          addonAdded: Boolean(s.addon_added),
           kept: s.locked && p.status !== 'draft',
         })),
       }
@@ -209,7 +251,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
     .filter((p) => p.dinners.length > 0)
 }
 
-const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked, staple_id, topping_id'
+const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked, staple_id, topping_id, addon_id, addon_added'
 
 async function plansById(ids: string[]): Promise<Plan[]> {
   if (!ids.length) return []
@@ -279,7 +321,7 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
     p_plan: plan.id,
     p_status: plan.status,
     p_settings: settings,
-    p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, staple_id: s.main ? s.staple?.id ?? null : null, topping_id: s.main ? s.topping?.id ?? null : null, locked: s.kept })),
+    p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, staple_id: s.main ? s.staple?.id ?? null : null, topping_id: s.main ? s.topping?.id ?? null : null, addon_id: s.main ? s.addonId ?? null : null, addon_added: Boolean(s.main && s.addonId && s.addonAdded), locked: s.kept })),
     p_replace: replace,
   })
   const known = res.error && PLAN_ERRORS[res.error.code]

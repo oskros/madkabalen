@@ -12,6 +12,7 @@ import { MENUS_CHANGED } from './festApi'
 import { changedDays, contextFor, draftDinners, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
 import { CONTEXT_DAYS, dinnerRecipeIds, seasonMonth } from '../supabase/functions/_shared/planning'
 import { supabase } from './supabase'
+import { addonFollowsMain } from '../supabase/functions/_shared/addons'
 import { cachedOrFetch, plansKey } from './offlineStart'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 import { favouritesVersion } from './favourites'
@@ -104,7 +105,8 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }, [userId, load])
 
   const persist = useCallback(async (next: Plan, replace: string[] = []) => {
-    const dinners = sortDinners(draftDinners(next))
+    const before = plansRef.current.find((p) => p.id && p.id === next.id)?.dinners ?? []
+    const dinners = sortDinners(addonFollowsMain(before, draftDinners(next)))
     next = markSaved({ ...next, dinners, settings: { ...next.settings, days: dinners.length } })
     const optimistic = next.id ? plansRef.current.map((p) => (p.id === next.id ? next : p)) : [...plansRef.current, next]
     plansRef.current = sortPlans(optimistic)
@@ -379,6 +381,12 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, staple: null } : s)) }))
   }
 
+  /** The tip shown on the dinner (Byt tip), or put on the shopping list (Tilføj) or taken off it (Fjern). */
+  const setAddon = (day: number, addonId: string | null, added: boolean) => {
+    const plan = planOf(day)
+    return plan && !isPastDay(day) && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, addonId, addonAdded: added } : s)) }))
+  }
+
   const removeTopping = (day: number) => {
     const plan = planOf(day)
     return plan && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, topping: null } : s)) }))
@@ -605,7 +613,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped, stage, redoing, addingSides, sideErrors,
-    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeTopping, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, undoSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeTopping, setAddon, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, undoSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }

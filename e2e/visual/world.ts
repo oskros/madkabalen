@@ -302,6 +302,8 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     mark_list_seen: null,
     household_staples: STAPLES.map(({ category: _, ...s }) => s),
     sauce_kit: { condiments: [], pairs: [], staples: {} },
+    addon_kit: { addons: [], staples: {} },
+    recipe_addon_facts: [],
     recipe_substitutes: [],
     substitute_options: [],
   }

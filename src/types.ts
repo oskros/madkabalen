@@ -51,6 +51,10 @@ export type Dinner = {
   staple?: Staple | null
   /** A soup's topping ("+ sprøde baconterninger"), a staple of kind topping. Stored as `plan_slots.topping_id`. */
   topping?: Staple | null
+  /** The protein tip the family rotated to (null: the first that fits). Stored as `plan_slots.addon_id`. */
+  addonId?: string | null
+  /** The tip is on the shopping list, bought per person as a line of the main. Stored as `plan_slots.addon_added`. */
+  addonAdded?: boolean
   /** Behold: new suggestions leave this dinner alone. Stored as `plan_slots.locked`. */
   kept: boolean
 }

@@ -14,7 +14,7 @@ const cache = createGroceryCache(async (planId) => (await Promise.all([api.groce
 
 export function useGrocery(plan: Plan, servings: number, people: number, frozenFish: boolean) {
   const planId = plan.id ?? null
-  const dinnersKey = plan.dinners.map((s) => `${s.main?.id}/${s.side?.id}/${s.staple?.id}/${s.topping?.id}`).join(',')
+  const dinnersKey = plan.dinners.map((s) => `${s.main?.id}/${s.side?.id}/${s.staple?.id}/${s.topping?.id}/${s.addonAdded ? s.addonId : ''}`).join(',')
   const [, rerender] = useReducer((n: number) => n + 1, 0)
   const leads = useLeadWords()
 
