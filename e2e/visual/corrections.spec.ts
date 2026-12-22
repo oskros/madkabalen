@@ -67,7 +67,7 @@ test('a corrected line, step and servings show the corrected value and the sourc
   expect(errors, 'page errors').toEqual([])
 })
 
-const CITED = 'Forfatteren i en kommentar: »Til fire personer kan du nøjes med 800 – 1000 g.«'
+const CITED = 'Ikke i kildens liste. Forfatteren i en kommentar: »Til fire personer kan du nøjes med 800 – 1000 g.«'
 
 function withAddedLine(w: World) {
   const laks = w.tables.recipes.find((r) => r.id === 'laks-citron')!
@@ -89,7 +89,7 @@ test('a line we added shows the mark and where the source gives it on tap', asyn
   await expect(sheet.getByText(CITED, { exact: false })).toHaveCount(0)
   await settled()
   await mark.click()
-  await expect(ing.getByText(`Ikke i kildens liste. ${CITED}`)).toBeVisible()
+  await expect(ing.getByText(CITED)).toBeVisible()
   await expect(ing.getByRole('button', { name: 'Skjul kilden' })).toHaveAttribute('aria-expanded', 'true')
   await shot(page, info, 'added-open', ing)
   expect([...unknown], 'calls the mock does not answer').toEqual([])

@@ -236,7 +236,7 @@ export function RecipeSheet(props: {
   const [amounts, setAmounts] = useAmountsShown(recipe.id, baked)
   const scaled = scalable && amounts === 'scaled'
   const sources = new Map((detail?.corrections ?? []).map((c) => c.target === 'add_line'
-    ? [`line:${c.idx}`, { added: true, note: `Ikke i kildens liste. ${c.cited ?? ''}`.trim() }]
+    ? [`line:${c.idx}`, { added: true, note: c.cited ?? 'Tilføjet af os.' }]
     : [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, { added: false, note: `Kilden: ${c.source ?? 'intet antal'}` }]))
   const sourceMark = (key: string) => sources.has(key) && (
     <SourceMark open={sourceOpen === key} added={sources.get(key)!.added} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
