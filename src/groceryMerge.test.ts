@@ -227,6 +227,7 @@ describe('fresh herbs', () => {
   })
   it('buys counted stems as a bundle', () => {
     expect(amountOf([line('a', 0, '4 stilke dild', 'dild')], 'dild')).toBe('1 bundt')
+    expect(amountOf([line('a', 0, '3 strimler forårsløg', 'forårsløg')], 'forårsløg')).toBe('1 bundt')
   })
   it('leaves handfuls of other things alone', () => {
     expect(combineMeasures([{ qty: 1, unit: 'håndfuld' }], factsFor('spinat'))).toEqual([{ qty: 1, unit: 'håndfuld' }])

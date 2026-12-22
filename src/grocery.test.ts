@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, formatAmounts, formatQty, parseLine, pickServingVariants, roundQty } from './grocery'
-import { isMetaLine, sentenceCase, splitAmount } from './grocery'
+import { isMetaLine, scaleAmount, sentenceCase, splitAmount } from './grocery'
 import { LEAD_WORDS, line } from './testFixtures'
 
 describe('sentenceCase', () => {
@@ -19,6 +19,9 @@ describe('parseLine', () => {
     expect(parseLine('½ citron')).toEqual({ qty: 0.5, unit: null, item: 'citron' })
     expect(parseLine('2-3 gulerødder')).toEqual({ qty: 3, unit: null, item: 'gulerødder' })
     expect(parseLine('Salt og peber')).toEqual({ qty: null, unit: null, item: 'Salt og peber' })
+    expect(parseLine('2 strimler forårsløg')).toEqual({ qty: 2, unit: 'strimmel', item: 'forårsløg' })
+    expect(scaleAmount('2 strimler forårsløg', 0.5)).toEqual({ amount: '1 strimmel', item: 'forårsløg' })
+    expect(scaleAmount('1 strimmel citronskal', 2)).toEqual({ amount: '2 strimler', item: 'citronskal' })
   })
 
   it('keeps the unit when it has a dot or comma after it', () => {
