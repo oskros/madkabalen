@@ -40,6 +40,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Rettet
 - Retter med ferskner på dåse, syltetøj eller tørrede bær tæller ikke længere som friske råvarer uden for sæson.
+- Retter med vinrabarber eller grønne stikkelsbær følger sæsonen, og tørrede solbær har tørret frugts kalorier.
 - Asiatiske svinekæber, Glaseret kylling, Nyretapper, Røget makrel og Torsk på cremede korn har fået kødet eller fisken på ingredienslisten og indkøbslisten.
 - Ti retter, hvor kilden ikke angiver mængden af kødet eller fisken, fx bouillabaisse, er fjernet fra [Opskrifter] og forslagene.
 - Kalorier og protein i oksegryder med stroganoff-kød er rettet.
