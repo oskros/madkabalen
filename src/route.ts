@@ -12,14 +12,19 @@ export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]
 export const settingsHash = (section?: SettingsSection) => (section ? `#indstillinger/${section}` : '#indstillinger')
 export const ADMIN_HASH = '#indstillinger/admin'
 
-let adminFromSettings = false
-export const markAdminFromSettings = () => {
-  adminFromSettings = true
+/** Admin opens from the menu: its back button returns to the tab it was opened from, or Madplan after a deep link. */
+let adminFrom: Tab | null = null
+export const markAdminFrom = (tab: Tab) => {
+  adminFrom = tab
 }
+export const forgetAdminFrom = () => {
+  adminFrom = null
+}
+export const adminReturn = (): Tab => adminFrom ?? 'madplan'
 export function leaveAdmin() {
-  if (adminFromSettings) history.back()
-  else location.replace(settingsHash('appen'))
-  adminFromSettings = false
+  if (adminFrom) history.back()
+  else location.replace('#madplan')
+  adminFrom = null
 }
 
 /** Settings is a page, not a tab: its back button returns to the tab it was opened from, or Madplan after a deep link. */
