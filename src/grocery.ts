@@ -38,7 +38,7 @@ export const UNIT_WORDS: Record<string, string> = {
   stk: 'stk', 'stk.': 'stk', spsk: 'spsk', 'spsk.': 'spsk', tsk: 'tsk', 'tsk.': 'tsk',
   fed: 'fed', bundt: 'bundt', bdt: 'bundt', 'bdt.': 'bundt', dåse: 'dåse', dåser: 'dåse', ds: 'dåse', 'ds.': 'dåse',
   pakke: 'pakke', pakker: 'pakke', pk: 'pakke', 'pk.': 'pakke', håndfuld: 'håndfuld', håndfulde: 'håndfuld',
-  skive: 'skive', skiver: 'skive', stilk: 'stilk', stilke: 'stilk', knivspids: 'knivspids', knivspidser: 'knivspids',
+  skive: 'skive', skiver: 'skive', stilk: 'stilk', stilke: 'stilk', strimmel: 'strimmel', strimler: 'strimmel', knivspids: 'knivspids', knivspidser: 'knivspids',
   knsp: 'knivspids', nip: 'nip', nævefuld: 'håndfuld', nævefulde: 'håndfuld', deciliter: 'dl',
   spiseskefuld: 'spsk', spiseskefulde: 'spsk', teskefuld: 'tsk', teskefulde: 'tsk',
   potte: 'potte', potter: 'potte', bakke: 'bakke', bakker: 'bakke', pose: 'pose', poser: 'pose', glas: 'glas',
@@ -595,7 +595,7 @@ export function describeAmounts(amounts: Amount[], facts: Facts): string {
 
 const UNIT_PLURAL: Record<string, string> = {
   dåse: 'dåser', pakke: 'pakker', pose: 'poser', flaske: 'flasker', bakke: 'bakker', tube: 'tuber', potte: 'potter',
-  skive: 'skiver', stilk: 'stilke', håndfuld: 'håndfulde', bundt: 'bundter', knivspids: 'knivspidser', rulle: 'ruller', kasse: 'kasser',
+  skive: 'skiver', stilk: 'stilke', strimmel: 'strimler', håndfuld: 'håndfulde', bundt: 'bundter', knivspids: 'knivspidser', rulle: 'ruller', kasse: 'kasser',
 }
 
 /** A unit as it reads after its amount: "1 skive", "4 skiver". */
