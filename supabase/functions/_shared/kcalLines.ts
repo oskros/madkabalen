@@ -170,7 +170,6 @@ const IGNORABLE_TEXT = py('^(salt|peber|salt og peber|vand|isterninger|is|friskk
 const LIQ = py('vand|bouillon|fond|vin\\b|vin$|juice|saft|eddike|balsamico|mælk|fløde|sherry|sauce|soja|tamari|øl|cider|kokosmælk|yoghurt|skyr|kefir|ymer|tomater|passata|pure|puré')
 const OILS = py('olie')
 const FAT_NAMES = py('olie|smør|margarine|fedt\\b|ghee')
-const HERB = py('persille|koriander|basilikum|dild|timian|mynte|purløg|rosmarin|salvie|estragon|kørvel|oregano|laurbær|citronmelisse|chili|hvidløg|ingefær|skal\\b|limeblad|citrongræs|karse|merian|kvist|safran|vanilje|peber|salt|krydderi|spidskommen|kanel|muskat|nellike|kardemomme|paprika|gurkemeje|karry|stjerneanis|fennikelfrø|sennepsfrø|enebær|allehånde')
 const WITH_WASTE = py('\\bhel\\b|\\bhele\\b|med ben|med skal|i skal', 'i')
 const FAT_PCT = py('(\\d+(?:[.,]\\d+)?)(?:\\s*-\\s*\\d+(?:[.,]\\d+)?)?\\s*%')
 const LOW_ENERGY_CATS = new Set(['vegetable', 'fruit', 'spice'])
@@ -202,7 +201,7 @@ const COUNTED_END = /[,(\d]/
 
 type Num = number | string
 export type FactRows = {
-  ingredients: { name: string; category: string | null }[]
+  ingredients: { name: string; category: string | null; seasoning?: boolean }[]
   shop: { name: string; buy_as: string | null; unit_g: Record<string, Num> | null; fillet_g: Num | null; tin_amount: Num | null; tin_unit: string | null }[]
   unit_grams: { ingredient: string; unit: string; grams: Num }[]
   defaults?: { ingredient: string; grams: Num; per_serving: boolean }[]
@@ -390,11 +389,15 @@ export class Facts {
   lowEnergy(name: string): boolean {
     const n = this.nut.get(name)
     if (n && n.low_energy != null) return Boolean(n.low_energy)
-    return lowEnergyRule(name, this.category(name))
+    return lowEnergyRule(name, this.category(name), this.seasoning(name))
   }
 
   spice(name: string): boolean {
-    return this.category(name) === 'spice' || HERB.test(name)
+    return this.category(name) === 'spice' || this.seasoning(name)
+  }
+
+  seasoning(name: string): boolean {
+    return Boolean(this.ing.get(name)?.seasoning)
   }
 
   negligible(name: string): boolean {
@@ -402,8 +405,8 @@ export class Facts {
   }
 }
 
-export function lowEnergyRule(name: string, category: string | null): boolean {
-  return Boolean(name) && (LOW_ENERGY_CATS.has(category ?? '') || HERB.test(name)) && !DENSE_IN_LOW_CATS.test(name)
+export function lowEnergyRule(name: string, category: string | null, seasoning = false): boolean {
+  return Boolean(name) && (LOW_ENERGY_CATS.has(category ?? '') || seasoning) && !DENSE_IN_LOW_CATS.test(name)
 }
 
 /** own: the unit weights of the line's text (alias_unit_grams); 'none' is the amount of a line without one. */

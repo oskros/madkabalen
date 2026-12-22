@@ -4,7 +4,7 @@ import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1,
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '812d4ef952d42c95022f4348eeacc27af7ff72088750c5ebce8f0fcba545cd59'
+const GOLDEN_SHA256 = '253a8f8b5e4c436dc1afd6d3373e657b070555f7c062c836900c5a86cc91f69a'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
