@@ -23,6 +23,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Importeret frugt i sæson, fx klementiner, tæller med som sæsonvare og er mærket importeret i [Sæsonvarer].
 - [Indstillinger] er flyttet fra bjælken ind under ☰, sammen med [Sæsonvarer] og [Sådan virker Madkabalen].
 - Retter, der laves i forvejen og skal køle, fx vitello tonnato, får en påmindelse om at lave dem og ingen [Start madlavningen].
+- Håndfulde vises i gram, når en opskrift er regnet om til jeres portioner, også på indkøbslisten.
+- Lange mængder, fx "2 små dåser", brydes over to linjer, så ingredienslisten bliver smallere.
 - Timeglasset på en opskrift, fx "Start 2 timer før", regner fra spisetid og tæller tilberedningen med.
 - Forretter som klar suppe og miso foreslås ikke længere som aftensmad.
 - Mærket på en dag i madplanen tæller tilbehør og topping med, fx [Gris] for suppe med bacon.
