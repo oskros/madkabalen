@@ -34,6 +34,5 @@ export function useAddonTips(plan: Plan, diets: ReadonlyMap<number, Diet>): (d: 
 /** An added tip stays shown as added, even when the plan around it changed. */
 function addedTip(d: Dinner, data: Loaded): AddonTip | null {
   const addon = data.kit.addons.find((a) => a.id === d.addonId)
-  const pick = data.facts.get(d.main!.id)?.picks.find((p) => p.addon_id === d.addonId)
-  return addon && pick ? { addon, tip: pick.tip, gain: addon.protein } : null
+  return addon ? { addon, tip: addon.name, gain: addon.protein } : null
 }

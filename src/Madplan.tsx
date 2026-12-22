@@ -30,7 +30,7 @@ import { dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { capitalise, count, listText } from './text'
 import { useAddonTips, type DinnerTips } from './addonTips'
 import { AddedTip } from './AddedTip'
-import { nextTip, shownTip, type AddonTip } from '../supabase/functions/_shared/addons'
+import { nextTip } from '../supabase/functions/_shared/addons'
 import { BackCloses, ConfirmSheet, Sheet, sheetOnTop } from './Sheet'
 import { PageHeader } from './PageHeader'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
@@ -65,7 +65,7 @@ import { fromSource, stapleLabel } from '../supabase/functions/_shared/staples'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
-type SheetState = null | { addon: number; tips: AddonTip[]; added: AddonTip | null } | { staple: number; topping?: boolean } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
+type SheetState = null | { staple: number; topping?: boolean } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
@@ -501,43 +501,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
               </p>
               <p className="staple-note">{staple.note}</p>
               {source && <p className="staple-source">Foreslået af {source}</p>}
-            </div>
-          </Sheet>
-        )
-      })()}
-      {sheet && 'addon' in sheet && (() => {
-        const hit = find(sheet.addon)
-        if (!hit?.dinner.main) return null
-        const { plan, dinner } = hit
-        const added = dinner.addonAdded ? sheet.added : null
-        const tip = added ?? shownTip(sheet.tips, dinner.addonId)
-        if (!tip) return null
-        const next = added ? null : nextTip(sheet.tips, dinner.addonId)
-        const editable = plan.status === 'draft' && dinner.date >= today
-        return (
-          <Sheet onClose={() => setSheet(null)} title="Tip" size="s" footer={editable && (
-            <div className="staple-actions">
-              {added ? (
-                <button className="link-btn with-icon danger" disabled={busy} onClick={() => {
-                  setSheet(null)
-                  state.setAddon(dinner.day, tip.addon.id, false)
-                }}><Trash />Fjern</button>
-              ) : (
-                <>
-                  <button className="btn primary" disabled={busy} onClick={() => {
-                    setSheet(null)
-                    state.setAddon(dinner.day, tip.addon.id, true)
-                  }}><Plus />Tilføj</button>
-                  {next && <button className="btn" disabled={busy} onClick={() => state.setAddon(dinner.day, next.addon.id, false)}><Shuffle />Byt tip</button>}
-                </>
-              )}
-            </div>
-          )}>
-            <div className="staple-sheet">
-              <p className="staple-head">
-                <strong>{capitalise(tip.tip)}</strong>
-                <span className="staple-amount">{stapleAmount(tip.addon, household.servings, household.adults + household.child_ages.length)} {tip.addon.name}</span>
-              </p>
             </div>
           </Sheet>
         )
@@ -1133,7 +1096,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   const prepOf = (r: Recipe) => dishPreps(s, r, past, now, dinnerTime, prePrep, thaw)
   const drags = movable && !past
   const added = s.addonAdded ? tips.shown : null
-  const openTip = () => onSheet({ addon: s.day, tips: tips.tips, added })
+  const next = added ? null : nextTip(tips.tips, s.addonId)
   return (
     <li
       data-day={s.day}
@@ -1167,16 +1130,15 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
             {tonight?.start && <p className="tonight-start start-at">Start kl. {tonight.start}</p>}
             {(s.main.pairing?.included_sides ?? []).length > 0 && <p className="included-sides">Med {listText(s.main.pairing!.included_sides!)}</p>}
-            {s.side || s.staple || s.topping || added ? (
+            {s.side || s.staple || s.topping ? (
               <div className="side-row" aria-busy={addingSide || undefined}>
-                {(s.staple || s.topping || added) && <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>}
+                {(s.staple || s.topping) && <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>}
                 {s.staple && <button className="staple-line" onClick={() => onSheet({ staple: s.day })}>+ {stapleLabel(s.main, s.staple)}</button>}
                 {s.topping && <button className="staple-line" onClick={() => onSheet({ staple: s.day, topping: true })}>+ {s.topping.name}</button>}
-                {added && <button className="staple-line" onClick={openTip}>+ {added.tip}</button>}
                 {s.side && (
                   <>
                     <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
-                      {!s.staple && !s.topping && !added && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
+                      {!s.staple && !s.topping && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
                     </button>
                     {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
                     <DishMeta recipe={s.side} prep={prepOf(s.side)} />
@@ -1193,10 +1155,16 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
                 {addingSide ? <Loader /> : <Plus />}Tilbehør
               </button>
             )}
-            {editable && !added && tips.shown && (
-              <button className="pairs-with addon-tip" onClick={openTip}>
-                <span className="side-label">Tip</span>{tips.shown.tip}
-              </button>
+            {added ? (
+              <p className="addon-row added">
+                <Check /><span>{capitalise(added.addon.name)} tilføjet</span>
+                {editable && <button className="add-side" disabled={busy} onClick={() => state.setAddon(s.day, added.addon.id, false)}>Fjern</button>}
+              </p>
+            ) : editable && tips.shown && (
+              <p className="addon-row">
+                <button className="add-side" disabled={busy} onClick={() => state.setAddon(s.day, tips.shown!.addon.id, true)}><Plus />Tilføj {tips.shown.addon.name}</button>
+                {next && <button className="add-side addon-swap" aria-label="Byt tip" title="Byt tip" disabled={busy} onClick={() => state.setAddon(s.day, next.addon.id, false)}><Shuffle /></button>}
+              </p>
             )}
             {kcal && <p className="dinner-kcal">{kcal}</p>}
             {sauce && !past && (
