@@ -17,7 +17,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En opskrift, der henviser til en anden, fx bearnaise, viser dens ingredienser og fremgangsmåde. Tid, indkøbsliste, kalorier og allergener tæller den med.
 
 ### Ændret
-- Forslag springer råvarer over, der er to måneder eller mere fra sæson og ikke fås i butikkerne, fx ferskner i december. Importerede blommer og jordbær foreslås stadig, men sjældnere.
+- Forslag springer råvarer over, der er to måneder eller mere fra sæson og ikke fås i butikkerne, fx ferskner og jordbær i december. Importerede blommer foreslås stadig, men sjældnere.
+- Fladferskner er i sæson til og med oktober.
 - Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.
 - Importeret frugt i sæson, fx klementiner, tæller med som sæsonvare og er mærket importeret i [Sæsonvarer].
 - [Indstillinger] er flyttet fra bjælken ind under ☰, sammen med [Sæsonvarer] og [Sådan virker Madkabalen].
