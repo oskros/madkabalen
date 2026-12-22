@@ -40,6 +40,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Asiatiske svinekæber, Glaseret kylling, Nyretapper, Røget makrel og Torsk på cremede korn har fået kødet eller fisken på ingredienslisten og indkøbslisten.
 - Ti retter, hvor kilden ikke angiver mængden af kødet eller fisken, fx bouillabaisse, er fjernet fra [Opskrifter] og forslagene.
 - Kalorier og protein i oksegryder med stroganoff-kød er rettet.
+- Retter med nyretapper (onglet) tæller som oksekød, ikke gris, og deres kalorier og protein er rettet.
+- Syv opskrifter fra femina, fx Laks i rød karry og Svinekoteletter med lun rødkålssalat, har fået de ingredienser, vi manglede.
 - Kalorier og protein i retter med andebryst, kammuslinger og Spicy Duck Dog er rettet, og Pizza på pitabrød og Fiskefrikadeller med sommersalat er til 2 og 1 person.
 - Kcal og indkøb passer for linser, nudler, retter i stykker, mængder "pr. person" og dele, opskriften selv laver.
 - Navnet på en opskrift uden billede går ikke længere ind under krydset.
