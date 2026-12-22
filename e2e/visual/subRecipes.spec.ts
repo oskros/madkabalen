@@ -14,6 +14,7 @@ function withComponent(w: World) {
   const ingredients = structuredClone(laks.ingredients) as { item: string }[]
   ingredients.push({ item: POINTER })
   laks.ingredients = ingredients
+  w.tables.recipes = w.tables.recipes.filter((r) => r.id !== 'bearnaise')
   w.tables.recipes.push({
     id: 'bearnaise', name: 'Hjemmelavet bearnaise sauce', servings: '4', meal_type: 'side', source_url: null, image_url: null,
     prep_minutes: 25, cook_minutes: null, passive_minutes: 15, pre_prep_minutes: null, pre_prep_note: null,
