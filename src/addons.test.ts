@@ -14,6 +14,7 @@ const KIT: AddonKit = {
     addon('hvide_boenner', 'legume', 8.3, { ingredient: 'hvide bønner', is_vegan: true, per_person: 80 }),
     addon('graeskarkerner', 'seed', 4.6, { is_vegan: true, per_person: 15 }),
     addon('peanuts', 'nut', 6.1, { is_vegan: true, per_person: 25 }),
+    addon('tofu', 'soy', 13.3, { is_vegan: true, per_person: 100 }),
   ],
   staples: { ris: 3, brod: 4.5 },
 }
@@ -39,10 +40,10 @@ describe('dinnerProtein', () => {
 })
 
 describe('addonTips', () => {
-  it('shows tips only on dinners from 12 to 18 g', () => {
+  it('shows tips only on dinners from 10 to 18 g', () => {
     const at = (g: number) => ids(addonTips({ main: { id: 'm' } }, table(facts('m', g, { picks: picks('peanuts') })), KIT, undefined))
-    expect(at(11.9)).toEqual([])
-    expect(at(12)).toEqual(['peanuts'])
+    expect(at(9.9)).toEqual([])
+    expect(at(10)).toEqual(['peanuts'])
     expect(at(18)).toEqual(['peanuts'])
     expect(at(18.1)).toEqual([])
   })
@@ -84,6 +85,8 @@ describe('whyNot', () => {
   it('counts falafel, lentils and other plant protein as pulses carrying the dish', () => {
     expect(whyNot(by('hvide_boenner'), d, table(facts('m', 14, { plant_g: 45 }), facts('s', 1)), undefined)).toBe('pulses carry the dish')
     expect(whyNot(by('hvide_boenner'), d, table(facts('m', 14, { plant_g: 10 }), facts('s', 1)), undefined)).toBeNull()
+    expect(whyNot(by('tofu'), d, table(facts('m', 14, { plant_g: 45 }), facts('s', 1)), undefined)).toBe('pulses carry the dish')
+    expect(whyNot(by('tofu'), d, table(facts('m', 14), facts('s', 1)), 'vegan')).toBeNull()
   })
 
   it('never adds pork beside pork, fish or a bacon topping', () => {
