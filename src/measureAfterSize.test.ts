@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { buildList, formatAmounts, parseLine, scaleAmount, setModifierWords, splitAmount } from './grocery'
+import { buildList, formatAmounts, parseLine, scaleAmount, setModifierWords, sheetAmount, splitAmount } from './grocery'
 import { line, MODIFIER_WORDS } from './testFixtures'
 
 describe('a unit after a size word', () => {
@@ -34,5 +34,24 @@ describe('a unit after a size word', () => {
     expect(formatAmounts(garlic.amounts)).toBe('1 fed')
     const [potatoes] = buildList([line('a', 0, '2 store håndfulde små kartoflerne', { name: 'små kartoffel', category: 'vegetable', recipe_servings: '2' })], 3, new Map())
     expect(formatAmounts(potatoes.amounts)).toBe('3 håndfulde')
+  })
+
+  const potatoes = (over = {}) => line('a', 0, '2 store håndfulde små kartoflerne', { name: 'små kartoffel', category: 'vegetable', recipe_servings: '2', grams: 320, ...over })
+
+  it('shows a scaled handful as its stored weight, and keeps the words without one', () => {
+    expect(sheetAmount('2 store håndfulde små kartoflerne', potatoes(), 3, 2)).toEqual({ amount: '480 g', item: 'små kartoflerne' })
+    expect(sheetAmount('2 store håndfulde små kartoflerne', potatoes({ grams: null }), 3, 2)).toEqual({ amount: '3 store håndfulde', item: 'små kartoflerne' })
+    const chervil = line('a', 10705, '1 Lille håndfuld kørvel', { name: 'kørvel', category: 'vegetable', recipe_servings: '2', grams: 15, scale: 2 / 3 })
+    expect(sheetAmount('1 Lille håndfuld kørvel', chervil, 3, 2)?.amount).toBe('15 g')
+  })
+
+  it('keeps precise measures in their own words when the line has a weight', () => {
+    const oil = line('a', 1, '2 spsk olivenolie', { name: 'olivenolie', category: 'pantry', recipe_servings: '2', grams: 28 })
+    expect(sheetAmount('2 spsk olivenolie', oil, 3, 2)?.amount).toBe('3 spsk')
+  })
+
+  it('lists a weighed handful in grams', () => {
+    const [item] = buildList([potatoes()], 3, new Map())
+    expect(formatAmounts(item.amounts)).toBe('500 g')
   })
 })

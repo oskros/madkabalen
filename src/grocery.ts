@@ -24,6 +24,8 @@ export type Line = {
   staple?: boolean
   /** The share of another recipe the dish uses, for the lines that recipe brings (½ pizzadej); 1 for the dish's own lines. */
   scale?: number | null
+  /** The line's weight for its recipe's own servings (recipe_line_grams), before `scale`. */
+  grams?: number | null
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }
@@ -37,7 +39,8 @@ export const UNIT_WORDS: Record<string, string> = {
   fed: 'fed', bundt: 'bundt', bdt: 'bundt', 'bdt.': 'bundt', dåse: 'dåse', dåser: 'dåse', ds: 'dåse', 'ds.': 'dåse',
   pakke: 'pakke', pakker: 'pakke', pk: 'pakke', 'pk.': 'pakke', håndfuld: 'håndfuld', håndfulde: 'håndfuld',
   skive: 'skive', skiver: 'skive', stilk: 'stilk', stilke: 'stilk', knivspids: 'knivspids', knivspidser: 'knivspids',
-  knsp: 'knivspids', nip: 'nip', nævefuld: 'håndfuld', nævefulde: 'håndfuld',
+  knsp: 'knivspids', nip: 'nip', nævefuld: 'håndfuld', nævefulde: 'håndfuld', deciliter: 'dl',
+  spiseskefuld: 'spsk', spiseskefulde: 'spsk', teskefuld: 'tsk', teskefulde: 'tsk',
   potte: 'potte', potter: 'potte', bakke: 'bakke', bakker: 'bakke', pose: 'pose', poser: 'pose', glas: 'glas',
   flaske: 'flaske', flasker: 'flaske', tube: 'tube', tuber: 'tube',
 }
@@ -112,6 +115,8 @@ export function splitAmount(raw: string): { amount: string; item: string } {
 
 // A pinch stays a pinch for any number of people.
 const UNSCALED_UNITS = new Set(['knivspids', 'nip'])
+// A handful differs from hand to hand, so a scaled amount shows its weight.
+const WEIGHED_UNITS = new Set(['håndfuld'])
 const THOUSANDS = /^\d{1,3}\.\d{3}$/
 
 /**
@@ -183,8 +188,11 @@ export function isVariantRecipe(lines: { raw: string }[], leads: LeadWords = NO_
   return variantCount(lines, leads) > 0
 }
 
+// Shares are stored to four decimals (⅔ as 0.6667), so an amount a hair over a step is that step.
+const CEIL_SLACK = 1e-3
+
 function ceilTo(v: number, step: number) {
-  return Math.ceil(v / step - 1e-9) * step
+  return Math.ceil(v / step - CEIL_SLACK) * step
 }
 
 export function roundQty(qty: number, unit: string | null): number {
@@ -196,7 +204,7 @@ export function roundQty(qty: number, unit: string | null): number {
   }
   if (unit === 'kg' || unit === 'l') return ceilTo(qty, 0.25)
   if (unit === 'spsk' || unit === 'tsk' || unit === 'dl' || unit === 'bundt' || unit === 'håndfuld' || unit === 'stilk' || unit === 'cl') return ceilTo(qty, 0.5)
-  return Math.ceil(qty - 1e-9)
+  return ceilTo(qty, 1)
 }
 
 export function formatQty(qty: number): string {
@@ -394,6 +402,7 @@ export function lineAmount(l: Line, servings: number, factor: number, variant: b
     amount = { qty: p.qty === null ? null : l.quantity_basis === 'per_serving' ? p.qty * servings : p.qty * share, unit: countedUnit(p, l.shop) }
     itemText = p.item
   }
+  if (!variant && weighed(l, amount)) amount = { qty: Number(l.grams) * share, unit: 'g' }
   const shop = l.shop ?? null
   // A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
   if (shop?.whole_joint && isPieces(amount) && factor > 1) {
@@ -405,6 +414,9 @@ export function lineAmount(l: Line, servings: number, factor: number, variant: b
   }
   return { amount, itemText }
 }
+
+const weighed = (l: Line, a: Amount) =>
+  !l.staple && !l.extra && Number(l.grams) > 0 && l.quantity_basis !== 'per_serving' && a.qty !== null && !!a.unit && WEIGHED_UNITS.has(a.unit)
 
 /** The amount a recipe line gives for the recipe's own servings, as the list reads it. */
 function sourceQty(l: Line, leads: LeadWords): number | null {
@@ -421,12 +433,19 @@ const unitWord = (u: string | null) => (u ? UNIT_WORDS[u.toLowerCase()] ?? u : n
 export function sheetAmount(raw: string, line: Line | undefined, servings: number, ownServings: number, people?: number, leads: LeadWords = NO_LEAD_WORDS): { amount: string; item: string } | null {
   if (!line) return scaleAmount(raw, servings / ownServings)
   const factor = servings / recipeServings(line.recipe_servings)
-  const listed = lineAmount({ ...line }, servings, factor, false, people, leads).amount.qty
+  const listed = lineAmount({ ...line }, servings, factor, false, people, leads).amount
   const from = sourceQty(line, leads)
   const text = parseLine(raw, leads)
-  if (listed === null || from === null || text.qty !== from) return null
+  if (listed.qty === null || from === null || text.qty !== from) return null
   if (line.parsed_item && unitWord(line.parsed_unit) !== text.unit) return null
-  return scaleAmount(raw, listed / from)
+  if (listed.unit === 'g' && text.unit && WEIGHED_UNITS.has(text.unit)) return { amount: gramsText(listed.qty), item: splitAmount(raw).item }
+  return scaleAmount(raw, listed.qty / from)
+}
+
+function gramsText(g: number): string {
+  if (g >= 1000) return `${formatQty(Math.round(g / 100) / 10)} kg`
+  const step = g < 50 ? 5 : g < 500 ? 10 : 50
+  return `${Math.max(step, Math.round(g / step) * step)} g`
 }
 
 /** A festmenu scales each course on its own: `servingsOf` gives those recipes' servings, the rest get `defaultServings`. */

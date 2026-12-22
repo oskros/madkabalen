@@ -348,7 +348,7 @@ export function RecipeSheet(props: {
                                   : share && scaleAmount(c.raw, part.factor)) || splitAmount(c.raw)
                                 return (
                                   <tr key={c.j}>
-                                    {hasAmounts && <td className="amt">{amount}</td>}
+                                    {hasAmounts && <td className="amt"><AmountText text={amount} /></td>}
                                     <td className="item">{hasAmounts ? item : c.raw.trim()}</td>
                                   </tr>
                                 )
@@ -364,7 +364,7 @@ export function RecipeSheet(props: {
                           <Fragment key={n}>
                             {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
                             <tr>
-                              {hasAmounts && <td className="amt">{amount}</td>}
+                              {hasAmounts && <td className="amt"><AmountText text={amount} /></td>}
                               <td className="item">
                                 {hasAmounts ? item : l.raw.trim()}{sourceMark(key)}
                                 {note && <span className="source-note">{note}</span>}
@@ -434,6 +434,12 @@ export function RecipeSheet(props: {
       </div>
     </Sheet>
   )
+}
+
+/** An amount breaks only after its number and the word that follows, so "3 store håndfulde" fits a narrow column. */
+function AmountText({ text }: { text: string }) {
+  const words = text.split(' ')
+  return <><span className="amt-lead">{words.slice(0, 2).join(' ')}</span>{words.length > 2 && ` ${words.slice(2).join(' ')}`}</>
 }
 
 export const DETAIL_TIME_LIMIT_MS = 15_000

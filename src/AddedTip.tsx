@@ -24,7 +24,7 @@ export function AddedTip({ dinner, servings, people }: { dinner: Dinner; serving
       <tbody>
         <tr className="ing-group"><th colSpan={2}>Tilføjet</th></tr>
         <tr>
-          <td className="amt">{stapleAmount(addon, servings, people)}</td>
+          <td className="amt"><span className="amt-lead">{stapleAmount(addon, servings, people)}</span></td>
           <td className="item">{capitalise(addon.name)}</td>
         </tr>
       </tbody>
