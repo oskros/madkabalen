@@ -35,7 +35,7 @@ export const UNIT_WORDS: Record<string, string> = {
   fed: 'fed', bundt: 'bundt', bdt: 'bundt', 'bdt.': 'bundt', dåse: 'dåse', dåser: 'dåse', ds: 'dåse', 'ds.': 'dåse',
   pakke: 'pakke', pakker: 'pakke', pk: 'pakke', 'pk.': 'pakke', håndfuld: 'håndfuld', håndfulde: 'håndfuld',
   skive: 'skive', skiver: 'skive', stilk: 'stilk', stilke: 'stilk', knivspids: 'knivspids', knivspidser: 'knivspids',
-  knsp: 'knivspids', nip: 'nip',
+  knsp: 'knivspids', nip: 'nip', nævefuld: 'håndfuld', nævefulde: 'håndfuld',
   potte: 'potte', potter: 'potte', bakke: 'bakke', bakker: 'bakke', pose: 'pose', poser: 'pose', glas: 'glas',
   flaske: 'flaske', flasker: 'flaske', tube: 'tube', tuber: 'tube',
 }
@@ -54,11 +54,32 @@ export function parseNumber(s: string): number | null {
 const APPROXIMATELY = /^(?:ca\.?|cirka|omkring|godt|knap)\s+(?=[\d½¼¾⅓⅔])/i
 const SPOON_SIZE = /^(?:strøgen|strøget|strøgne|toppet|toppede|topfyldt|topfyldte|knap|knappe|godt|gode|rundet)\s+/i
 
-function takeUnit(rest: string): { unit: string | null; rest: string } {
-  rest = rest.replace(SPOON_SIZE, '')
-  const word = rest.match(/^([a-zæøå]+)\s*\.?(?:\s*,\s*|\s+)(.*)$/i)
+let modifierWords: ReadonlySet<string> = new Set()
+
+/** The words that may stand between an amount and its unit ("2 store håndfulde"): line_modifier_words. */
+export function setModifierWords(words: Iterable<string>) {
+  modifierWords = new Set([...words].map((w) => w.toLowerCase()))
+}
+
+function unitAt(text: string): { unit: string; rest: string } | null {
+  const word = text.match(/^([a-zæøå]+)\s*\.?(?:\s*,\s*|\s+)(.*)$/i)
   const unit = word && UNIT_WORDS[word[1].toLowerCase()]
-  return unit ? { unit, rest: word[2] } : { unit: null, rest }
+  return unit ? { unit, rest: word[2] } : null
+}
+
+/** The unit right after the amount, or after modifier words, which then stay with the amount ("2 store håndfulde"). */
+function takeUnit(rest: string): { unit: string | null; rest: string; mods: string } {
+  rest = rest.replace(SPOON_SIZE, '')
+  const direct = unitAt(rest)
+  if (direct) return { ...direct, mods: '' }
+  const mods: string[] = []
+  let after = rest
+  for (let cut = after.indexOf(' '); cut > 0 && modifierWords.has(after.slice(0, cut).toLowerCase()); cut = after.indexOf(' ')) {
+    mods.push(after.slice(0, cut))
+    after = after.slice(cut + 1)
+  }
+  const unit = mods.length ? unitAt(after) : null
+  return unit ? { ...unit, mods: mods.join(' ') } : { unit: null, rest, mods: '' }
 }
 
 /** Amount, unit and item of a line, the amount read past a leading bullet, dash or lead word ("evt. 2 fed hvidløg"). */
@@ -76,15 +97,15 @@ const SHOWN_AMOUNT = /^((?:\d+\/\d+|\d+(?:[.,]\d+)?)(?:\s*[½¼¾⅓⅔])?|[½¼
 function readAmount(raw: string) {
   const text = raw.trim().replace(/\s+/g, ' ').replace(APPROXIMATELY, '')
   const m = text.match(SHOWN_AMOUNT)
-  if (!m) return { text, m: null, unit: null, rest: text }
+  if (!m) return { text, m: null, unit: null, rest: text, mods: '' }
   return { text, m, ...takeUnit(text.slice(m[0].length).trim()) }
 }
 
 export function splitAmount(raw: string): { amount: string; item: string } {
-  const { m, unit, rest } = readAmount(raw)
+  const { m, unit, rest, mods } = readAmount(raw)
   if (!m) return { amount: '', item: rest }
   const amount = m[0].replace(/(\d)\.(\d)/g, '$1,$2')
-  return { amount: unit ? `${amount} ${unit}` : amount, item: rest }
+  return { amount: unit ? [amount, mods, unitFor(parseNumber(m[2] ?? m[1]) ?? 1, unit)].filter(Boolean).join(' ') : amount, item: rest }
 }
 
 // A pinch stays a pinch for any number of people.
@@ -96,7 +117,7 @@ const THOUSANDS = /^\d{1,3}\.\d{3}$/
  * that scales.
  */
 export function scaleAmount(raw: string, factor: number): { amount: string; item: string } | null {
-  const { m, unit, rest } = readAmount(raw)
+  const { m, unit, rest, mods } = readAmount(raw)
   if (!m || (unit && UNSCALED_UNITS.has(unit)) || THOUSANDS.test(m[1]) || (m[2] && THOUSANDS.test(m[2]))) return null
   const from = [m[1], m[2]].filter((x): x is string => !!x).map(parseNumber)
   if (from.some((q) => !q)) return null
@@ -105,7 +126,7 @@ export function scaleAmount(raw: string, factor: number): { amount: string; item
   const shown = scaled[1] !== undefined && scaled[1] !== scaled[0] ? scaled : [scaled[0]]
   const amount = shown.map(formatQty).join('-')
   const last = shown[shown.length - 1]
-  return { amount: unit ? `${amount} ${unitFor(last, unit)}` : amount, item: rest }
+  return { amount: unit ? [amount, mods, unitFor(last, unit)].filter(Boolean).join(' ') : amount, item: rest }
 }
 
 export function sentenceCase(heading: string): string {

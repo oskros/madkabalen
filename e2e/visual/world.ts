@@ -35,6 +35,11 @@ const LEAD_WORDS = readFileSync(fileURLToPath(new URL('../../src/fixtures/line_l
   .trim().split('\n').slice(1).map((r) => r.split(','))
   .map(([word, optional]) => ({ word, optional: optional === 'true' }))
 
+/** The line_modifier_words rows, from the app's snapshot. */
+const MODIFIER_WORDS = readFileSync(fileURLToPath(new URL('../../src/fixtures/line_modifier_words.csv', import.meta.url)), 'utf8')
+  .trim().split('\n').slice(1).map((r) => r.split(','))
+  .map(([word, kind]) => ({ word, kind }))
+
 const HOUSEHOLD = {
   id: 'h-visual', name: 'Familien Visuel', servings: 4, adults: 2, child_ages: [6, 9], avoid_groups: [], avoid: ['koriander'], allergies: [],
   source_weights: {}, invite_code: 'KAB123', invite_expires_at: LATER, llm_enabled: true, frozen_fish: false, dinner_time: '17:30:00',
@@ -263,6 +268,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     push_subscriptions: [],
     shop_facts: [],
     line_lead_words: LEAD_WORDS,
+    line_modifier_words: MODIFIER_WORDS,
     staple_cuisines: STAPLE_CUISINES,
     soup_toppings: SOUP_TOPPINGS,
     side_fits: SIDE_FITS,
