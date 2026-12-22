@@ -320,10 +320,28 @@ export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: nu
 /** `add_line`: a line our copy of the source's list lacks; `cited` is the note shown on it, quoting where the source gives it. */
 export type RecipeCorrection = { target: 'line' | 'step' | 'servings' | 'add_line'; idx: number | null; source: string | null; cited?: string | null }
 
+/** Another recipe a line of the dish defers to ("Se opskriften via linket" for a bearnaise), and the share of it the dish uses. */
+export type RecipeComponent = {
+  idx: number; id: string; name: string; factor: number; servings: string | null; active_minutes: number; passive_minutes: number | null
+  ingredients: { item: string; group?: string | null }[]
+}
+
 export type RecipeDetailRow = {
   id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null
   ingredients: { item: string; group?: string; name_note?: NameNote | null }[] | null; instructions: string[] | null; step_groups?: (string | null)[] | null; step_kinds?: StepKind[] | null
-  tips?: string[] | null; source_url?: string | null; corrections?: RecipeCorrection[] | null
+  tips?: string[] | null; source_url?: string | null; corrections?: RecipeCorrection[] | null; components?: RecipeComponent[] | null
+}
+
+const SHARE_FRACTIONS: [number, string][] = [[1 / 4, '¼'], [1 / 3, '⅓'], [1 / 2, '½'], [2 / 3, '⅔'], [3 / 4, '¾']]
+
+/** "⅔ af opskriften": how much of a component the dish uses; null for all of it. */
+export function componentShare(factor: number): string | null {
+  if (Math.abs(factor - 1) < 0.01) return null
+  const whole = Math.floor(factor + 0.01)
+  const rest = factor - whole
+  const frac = SHARE_FRACTIONS.find(([v]) => Math.abs(v - rest) < 0.01)?.[1]
+  const qty = frac ? `${whole || ''}${frac}` : rest < 0.01 ? String(whole) : String(Math.round(factor * 10) / 10).replace('.', ',')
+  return `${qty} af opskriften`
 }
 
 export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
@@ -333,6 +351,10 @@ export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
     const head = i.group && i.group !== group ? `${oneLine((group = i.group), 100)}:\n` : ''
     return `${head}- ${oneLine(withKnownName(String(i.item), i.name_note), 300)}`
   })
+  const parts = (r.components ?? []).flatMap((c) => [
+    `${oneLine(c.name, 100)} (opskrift id ${c.id}${componentShare(c.factor) ? `, ${componentShare(c.factor)}` : ''}, i stedet for linje ${c.idx + 1}):`,
+    ...c.ingredients.map((i) => `- ${oneLine(String(i.item), 300)}`),
+  ])
   const method = methodSteps((r.instructions ?? []).map(String), r.step_groups, r.step_kinds)
   const heads = stepHeadings(method.map((s) => s.group), method.length)
   let num = 0
@@ -342,7 +364,7 @@ export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
   ])
   const text = [
     `${oneLine(r.name)} (id ${r.id})${r.servings ? `, ${r.servings} personer` : ''}${time ? `, ${time}` : ''}`,
-    'Ingredienser:', ...ings, 'Fremgangsmåde:', ...steps,
+    'Ingredienser:', ...ings, ...parts, 'Fremgangsmåde:', ...steps,
     ...(r.tips?.length ? ['Tips fra kilden:', ...r.tips.map((t) => `- ${oneLine(t, maxChars)}`)] : []),
   ].join('\n')
   return text.length > maxChars ? `${text.slice(0, maxChars)}…` : text

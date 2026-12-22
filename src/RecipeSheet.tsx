@@ -12,7 +12,8 @@ import { displayName, safeUrl, timeText } from './recipeText'
 import { PrepIcon, type Prep } from './PrepChip'
 import { prepRows, type PrepRow } from './prepTime'
 import { RecipeReviews } from './RecipeReviews'
-import { formatQty, isMetaLine, pickServingVariants, recipeServings, sentenceCase, variantCount, sheetAmount, splitAmount, type Line as ShopLine } from './grocery'
+import { formatQty, isMetaLine, pickServingVariants, recipeServings, scaleAmount, sentenceCase, variantCount, sheetAmount, splitAmount, type Line as ShopLine } from './grocery'
+import { componentShare } from '../supabase/functions/chat/context'
 import { Segmented } from './Controls'
 import { useAmountsShown } from './amountsShown'
 import { useLeadWords } from './leadWords'
@@ -189,6 +190,19 @@ export function RecipeSheet(props: {
       live = false
     }
   }, [recipe.id, attempt])
+  const [componentSteps, setComponentSteps] = useState<Map<string, RecipeDetail>>(() => new Map())
+  useEffect(() => {
+    setComponentSteps(new Map())
+    const ids = [...new Set((detail?.components ?? []).map((c) => c.id))]
+    if (!ids.length) return
+    let live = true
+    Promise.all(ids.map((id) => load(id).catch(() => null))).then((rows) => {
+      if (live) setComponentSteps(new Map(rows.flatMap((r) => (r ? [[r.id, r] as const] : []))))
+    })
+    return () => {
+      live = false
+    }
+  }, [detail])
   const [sourceOpen, setSourceOpen] = useState<string | null>(null)
   useEffect(() => setSourceOpen(null), [recipe.id])
   const [swaps, setSwaps] = useState<Map<number, api.LineSubstitute[]>>(() => new Map())
@@ -229,7 +243,8 @@ export function RecipeSheet(props: {
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
   const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
   const showHeadings = !(headingAt.length === 1 && headingAt[0] === 0)
-  const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount)
+  const components = new Map((detail?.components ?? []).map((c) => [c.idx, { ...c, lines: c.ingredients.map((i, j) => ({ raw: fixSpelling(i.item), j })).filter((i) => !isMetaLine(i.raw) && !isHeading(i.raw)) }]))
+  const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount) || [...components.values()].some((c) => c.lines.some((l) => splitAmount(l.raw).amount))
   const own = detail ? (variant ? Math.ceil(pick) : recipeServings(detail.servings)) : null
   const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && want !== null && own !== want
   const baked = (detail?.meal_type ?? recipe.meal_type) === 'baking'
@@ -321,6 +336,26 @@ export function RecipeSheet(props: {
                       {lines.map((l, n) => {
                         const heading = (text: string) => <tr className="ing-group"><th colSpan={hasAmounts ? 2 : 1}>{text}</th></tr>
                         if (isHeading(l.raw)) return showHeadings ? <Fragment key={n}>{heading(sentenceCase(l.raw.replace(/:\s*$/, '')))}</Fragment> : null
+                        const part = components.get(l.idx)
+                        if (part) {
+                          const share = componentShare(part.factor)
+                          return (
+                            <Fragment key={n}>
+                              <tr className="ing-group ing-part"><th colSpan={hasAmounts ? 2 : 1}>{displayName(part.name)}{share && <span className="ing-share">{share}</span>}</th></tr>
+                              {part.lines.map((c) => {
+                                const { amount, item } = (scaled
+                                  ? sheetAmount(c.raw, shop.get(COMPONENT_LINE_BASE + part.idx * 100 + c.j), pick, own!, people, leads) ?? scaleAmount(c.raw, part.factor * pick / own!)
+                                  : share && scaleAmount(c.raw, part.factor)) || splitAmount(c.raw)
+                                return (
+                                  <tr key={c.j}>
+                                    {hasAmounts && <td className="amt">{amount}</td>}
+                                    <td className="item">{hasAmounts ? item : c.raw.trim()}</td>
+                                  </tr>
+                                )
+                              })}
+                            </Fragment>
+                          )
+                        }
                         const { amount, item } = (scaled && sheetAmount(l.raw, shop.get(l.idx), pick, own!, people, leads)) || splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
@@ -368,6 +403,17 @@ export function RecipeSheet(props: {
                       </ol>
                     </Fragment>
                   ))}
+                  {(detail.components ?? []).map((c) => {
+                    const steps = componentSteps.get(c.id)?.instructions
+                    return steps && steps.length > 0 && (
+                      <Fragment key={c.idx}>
+                        <h4 className="step-group">{displayName(c.name)}</h4>
+                        <ol className="steps">
+                          {steps.map((step, i) => <li key={i} value={i + 1}><span className="step-num">{i + 1}</span><p>{fixSpelling(step)}</p></li>)}
+                        </ol>
+                      </Fragment>
+                    )
+                  })}
                   {detail.tips && detail.tips.length > 0 && (
                     <>
                       <h4 className="step-group">{detail.tips.length > 1 ? 'Tips' : 'Tip'}</h4>
@@ -391,6 +437,9 @@ export function RecipeSheet(props: {
 }
 
 export const DETAIL_TIME_LIMIT_MS = 15_000
+
+/** The shopping list numbers a component's lines from here, 100 per line of the dish that defers to it. */
+const COMPONENT_LINE_BASE = 10_000
 
 const statesServings = (s: string | null) => Number(s?.match(/\d+/)?.[0] ?? 0) > 0
 

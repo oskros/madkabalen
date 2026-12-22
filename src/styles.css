@@ -513,6 +513,7 @@ button.source-mark[aria-expanded='true'] { color: var(--link); }
 .ing tr:first-child.ing-group th { padding-top: 0; }
 .ing .addon-ing tr:first-child.ing-group th { padding-top: 22px; }
 .ing-group + tr td { padding-top: 10px; }
+.ing-group .ing-share { margin-left: 8px; font-weight: 400; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .steps li { position: relative; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start; margin: 0; line-height: 1.55; }
 .steps li:not(:last-child)::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: -8px; width: 2px; background: var(--line); }
