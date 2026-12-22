@@ -67,6 +67,35 @@ test('a corrected line, step and servings show the corrected value and the sourc
   expect(errors, 'page errors').toEqual([])
 })
 
+const CITED = 'Forfatteren i en kommentar: »Til fire personer kan du nøjes med 800 – 1000 g.«'
+
+function withAddedLine(w: World) {
+  const laks = w.tables.recipes.find((r) => r.id === 'laks-citron')!
+  const ingredients = structuredClone(laks.ingredients) as { item: string; ingredient?: string }[]
+  ingredients.push({ item: '900 g laksefilet', ingredient: 'laks' })
+  laks.ingredients = ingredients
+  laks.corrections = [{ target: 'add_line', idx: ingredients.length - 1, source: null, cited: CITED }]
+}
+
+test('a line we added shows the mark and where the source gives it on tap', async ({ page }, info) => {
+  await phone(page, info)
+  const { unknown, errors, settled } = await boot(page, { tweak: withAddedLine, hash: '#opskrifter' }, false)
+  await openRecipe(page)
+  const sheet = dialog(page)
+  const ing = sheet.locator('section.ing')
+  await expect(ing).toContainText('900 g')
+  const mark = ing.getByRole('button', { name: 'Tilføjet. Vis kilden' })
+  await expect(mark).toHaveCount(1)
+  await expect(sheet.getByText(CITED, { exact: false })).toHaveCount(0)
+  await settled()
+  await mark.click()
+  await expect(ing.getByText(`Ikke i kildens liste. ${CITED}`)).toBeVisible()
+  await expect(ing.getByRole('button', { name: 'Skjul kilden' })).toHaveAttribute('aria-expanded', 'true')
+  await shot(page, info, 'added-open', ing)
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
 test('a recipe without corrections shows no mark', async ({ page }, info) => {
   await phone(page, info)
   const { unknown, errors } = await boot(page, { hash: '#opskrifter' }, false)

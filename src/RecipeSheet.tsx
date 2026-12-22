@@ -235,11 +235,13 @@ export function RecipeSheet(props: {
   const baked = (detail?.meal_type ?? recipe.meal_type) === 'baking'
   const [amounts, setAmounts] = useAmountsShown(recipe.id, baked)
   const scaled = scalable && amounts === 'scaled'
-  const sources = new Map((detail?.corrections ?? []).map((c) => [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, c.source]))
+  const sources = new Map((detail?.corrections ?? []).map((c) => c.target === 'add_line'
+    ? [`line:${c.idx}`, { added: true, note: `Ikke i kildens liste. ${c.cited ?? ''}`.trim() }]
+    : [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, { added: false, note: `Kilden: ${c.source ?? 'intet antal'}` }]))
   const sourceMark = (key: string) => sources.has(key) && (
-    <SourceMark open={sourceOpen === key} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
+    <SourceMark open={sourceOpen === key} added={sources.get(key)!.added} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
   )
-  const sourceNote = (key: string) => sourceOpen === key && sources.has(key) && `Kilden: ${sources.get(key) ?? 'intet antal'}`
+  const sourceNote = (key: string) => sourceOpen === key && sources.get(key)?.note
   const stepsCorrected = new Set((detail?.corrections ?? []).flatMap((c) => (c.target === 'step' && c.idx !== null ? [c.idx] : [])))
   const servingsCorrected = own !== null && !variant
   const badge = <CategoryBadge recipe={recipe} />
@@ -405,10 +407,11 @@ export function DetailFailed({ failure, onRetry, onUpdate }: { failure: DetailFa
   )
 }
 
-/** A small mark on a value we corrected; it opens what the source says. */
-function SourceMark({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+/** A small mark on a value we corrected or a line we added; it opens what the source says. */
+function SourceMark({ open, added, onToggle }: { open: boolean; added: boolean; onToggle: () => void }) {
+  const label = open ? (added ? 'Skjul kilden' : 'Skjul kildens tekst') : (added ? 'Tilføjet. Vis kilden' : 'Rettet. Vis kildens tekst')
   return (
-    <button type="button" className="source-mark" aria-label={open ? 'Skjul kildens tekst' : 'Rettet. Vis kildens tekst'} aria-expanded={open} onClick={onToggle}>
+    <button type="button" className="source-mark" aria-label={label} aria-expanded={open} onClick={onToggle}>
       <Info />
     </button>
   )

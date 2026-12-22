@@ -12,6 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 - Opskrifter åbnet fra madplanen viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
 - Middage med lidt protein foreslår en tilføjelse, fx [Tilføj peanuts], der sættes på indkøbslisten.
+- Opskrifter viser en ingrediens, kilden har glemt, med et ikon, der viser kildens ord.
 
 ### Ændret
 - Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.
@@ -36,6 +37,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Asiatiske svinekæber har fået svinekæberne på ingredienslisten og indkøbslisten.
 - Kalorier og protein i retter med andebryst, kammuslinger og Spicy Duck Dog er rettet, og Pizza på pitabrød og Fiskefrikadeller med sommersalat er til 2 og 1 person.
 - Kcal og indkøb passer for linser, nudler, retter i stykker, mængder "pr. person" og dele, opskriften selv laver.
 - Navnet på en opskrift uden billede går ikke længere ind under krydset.
