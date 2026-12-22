@@ -43,6 +43,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Kalorier tæller is, chilisauce og lignende med i stedet for at springe dem over som krydderier. Mangler mængden, vises ingen kalorier.
 - Strimler i opskrifter, fx 2 strimler forårsløg, regnes og skaleres rigtigt.
 - Wienerschnitzel sovs foreslås ikke længere som aftensmad.
 - En vare valgt i [Sæsonvarer] under [Opskrifter] nulstiller søgning og filtre og viser varens opskrifter.
