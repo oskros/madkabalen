@@ -43,6 +43,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retter med nyretapper (onglet) tæller som oksekød, ikke gris, og deres kalorier og protein er rettet.
 - 13 opskrifter fra femina, fx Laks i rød karry og Roulade med hindbær, har fået de ingredienser, vi manglede.
 - 22 opskrifter fra femina, vi ikke kan læse helt, fx Cupcakes, er fjernet fra [Opskrifter] og forslagene.
+- "2 store håndfulde kartofler" er to håndfulde, ikke to kartofler, også på indkøbslisten og i kalorierne, og "1 lille fed" er et fed.
+- Noter fra gastromand står i én parentes, fx "Peber (rigeligt)".
 - Kalorier og protein i retter med andebryst, kammuslinger og Spicy Duck Dog er rettet, og Pizza på pitabrød og Fiskefrikadeller med sommersalat er til 2 og 1 person.
 - Kcal og indkøb passer for linser, nudler, retter i stykker, mængder "pr. person" og dele, opskriften selv laver.
 - Navnet på en opskrift uden billede går ikke længere ind under krydset.

@@ -5,6 +5,7 @@ import type { ListItem } from './shoppingLists'
 import type { ShopFacts, ShopFactsRow } from './shopFacts'
 import shopCsv from './fixtures/ingredient_shopping.csv?raw'
 import leadCsv from './fixtures/line_lead_words.csv?raw'
+import modifierCsv from './fixtures/line_modifier_words.csv?raw'
 import { DEFAULT_PLAN_SETTINGS, type Recipe, type Dinner } from './types'
 
 export const dish = (id: string, over: Partial<Recipe> = {}) =>
@@ -43,6 +44,9 @@ export const SHOP_FACTS = parseShopFacts(shopCsv)
 
 /** Snapshot of the line_lead_words rows the migration loads (oar_configs alembic/data/line_lead_words). */
 export const LEAD_WORDS: ReadonlySet<string> = new Set(leadCsv.trim().split('\n').slice(1).map((r) => r.split(',')[0]))
+/** Snapshot of the line_modifier_words rows the amount parser reads (api.modifierWords). */
+export const MODIFIER_WORDS: string[] = modifierCsv.trim().split('\n').slice(1).map((r) => r.split(','))
+  .filter(([, kind]) => ['size', 'state', 'colour', 'prep'].includes(kind)).map(([word]) => word)
 const SHOP_BY_NAME = new Map(SHOP_FACTS.map((r) => [r.name, r]))
 export const factsFor = (name: string | null | undefined): ShopFacts | null => (name && SHOP_BY_NAME.get(name)) || null
 

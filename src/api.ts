@@ -526,6 +526,12 @@ export async function leadWords(): Promise<string[]> {
   return (check(await supabase.from('line_lead_words').select('word')) as { word: string }[]).map((r) => r.word)
 }
 
+/** The modifier words that may stand between an amount and its unit; not the phrases that say how the amount counts (per person, in total). */
+export async function modifierWords(): Promise<string[]> {
+  const rows = check(await supabase.from('line_modifier_words').select('word').in('kind', ['size', 'state', 'colour', 'prep'])) as { word: string }[]
+  return rows.map((r) => r.word)
+}
+
 export async function shopFacts(): Promise<ShopFactsRow[]> {
   return check(await supabase.from('shop_facts').select('*')) as ShopFactsRow[]
 }
