@@ -112,6 +112,7 @@ export const Grip = () => (
   <svg {...BASE}><circle cx="9" cy="6" r="1" /><circle cx="15" cy="6" r="1" /><circle cx="9" cy="12" r="1" /><circle cx="15" cy="12" r="1" /><circle cx="9" cy="18" r="1" /><circle cx="15" cy="18" r="1" /></svg>
 )
 export const More = () => <svg {...BASE}><circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /></svg>
+export const Shield = () => <svg {...BASE}><path d="M12 3 5 6v5c0 4.4 3 8.4 7 10 4-1.6 7-5.6 7-10V6Z" /></svg>
 export const Lock = () => <svg {...BASE}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
 export const Down = () => <svg {...BASE}><path d="m6 9 6 6 6-6" /></svg>
 export const Up = () => <svg {...BASE}><path d="m6 15 6-6 6 6" /></svg>

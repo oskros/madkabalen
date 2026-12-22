@@ -35,7 +35,7 @@ import { freezerHave, type Freezable, type FreezableByPlan } from './haveStages'
 import { PlanFeeds, type ThawEntries } from './PlanFeeds'
 import { firstDate, isOpenPlan, isReady } from './plans'
 import { dayNo, today as todayIn } from './dates'
-import { forgetSettingsFrom, listHash, markSettingsFrom, parseHash, PLAN_LIST, rememberPage, settingsHash, settleRecall, type Route } from './route'
+import { forgetAdminFrom, forgetSettingsFrom, listHash, markAdminFrom, markSettingsFrom, parseHash, PLAN_LIST, rememberPage, settingsHash, settleRecall, type Route } from './route'
 import { settingSection } from './settingsSummary'
 import { Lists } from './Lists'
 import { TabBar } from './TabBar'
@@ -183,6 +183,9 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     if (tab !== 'lister') setReviewAsked(false)
     if (tab !== 'indstillinger') forgetSettingsFrom()
   }, [tab])
+  useEffect(() => {
+    if (!route.admin) forgetAdminFrom()
+  }, [route.admin])
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuItem, setMenuItem] = useState<MenuItem | null>(null)
   const [admin, setAdmin] = useState<boolean | null>(null)
@@ -197,6 +200,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   const pickMenu = (item: MenuItem) => {
     setMenuOpen(false)
     if (item === 'indstillinger') markSettingsFrom(tab)
+    else if (item === 'admin') markAdminFrom(tab)
     else if (item !== 'festmenuer') setMenuItem(item)
   }
   const closeMenuItem = useCallback(() => setMenuItem(null), [])

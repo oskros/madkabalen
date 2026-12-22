@@ -7,7 +7,8 @@ import { PageHeader } from './PageHeader'
 import { ConfirmSheet } from './Sheet'
 import { Check, Trash } from './icons'
 import { userMessage } from './errors'
-import { leaveAdmin } from './route'
+import { adminReturn, leaveAdmin } from './route'
+import { TAB_NAMES } from '../supabase/functions/chat/context'
 import { compactDate, emailProblem, FAMILY_COLUMNS, localPart, NEVER, normalizeEmail, USER_COLUMNS, type Column } from './admin'
 import './admin.css'
 
@@ -35,7 +36,7 @@ export function AdminPage() {
 
   return (
     <>
-      <PageHeader back={{ label: 'Indstillinger', name: 'Tilbage til Indstillinger', onClick: leaveAdmin }} title="Admin" />
+      <PageHeader back={{ label: TAB_NAMES[adminReturn()], name: `Tilbage til ${TAB_NAMES[adminReturn()]}`, onClick: leaveAdmin }} title="Admin" />
       <div className="admin-page">
         {admin === false && <p className="group-note">Ingen adgang.</p>}
         {failed && <p className="group-note" role="alert">Det gik ikke. Prøv igen.</p>}

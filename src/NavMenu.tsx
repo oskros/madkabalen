@@ -1,10 +1,10 @@
 import { useState, type ComponentType, type CSSProperties } from 'react'
-import { Gear, Info, Party, Right, Sprout } from './icons'
+import { Gear, Info, Party, Right, Shield, Sprout } from './icons'
 import { Sheet } from './Sheet'
 import { useRail } from './media'
 import { EXPLAINER_TITLE } from './Explainer'
 import { MENU_LABEL } from './TabBar'
-import { festHash, settingsHash } from './route'
+import { ADMIN_HASH, festHash, settingsHash } from './route'
 import './navMenu.css'
 
 export type NavRow = { id: string; label: string; Icon: ComponentType; href?: string; onClick: () => void }
@@ -28,14 +28,15 @@ export function NavRows({ label, rows, className }: { label: string; rows: NavRo
   )
 }
 
-export type MenuItem = 'festmenuer' | 'indstillinger' | 'saeson' | 'explainer'
+export type MenuItem = 'festmenuer' | 'indstillinger' | 'saeson' | 'explainer' | 'admin'
 
-/** `admin` items are shown only to admins until they launch. */
+/** `admin` items are shown only to admins: Admin itself, and features until they launch. */
 export const MENU_ITEMS: { id: MenuItem; label: string; Icon: ComponentType; href?: string; admin?: boolean }[] = [
   { id: 'festmenuer', label: 'Festmenuer', Icon: Party, href: festHash(), admin: true },
   { id: 'indstillinger', label: 'Indstillinger', Icon: Gear, href: settingsHash() },
   { id: 'saeson', label: 'Sæsonvarer', Icon: Sprout },
   { id: 'explainer', label: EXPLAINER_TITLE, Icon: Info },
+  { id: 'admin', label: 'Admin', Icon: Shield, href: ADMIN_HASH, admin: true },
 ]
 
 const POP_W = 320

@@ -30,7 +30,7 @@ import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
 import { OWN_SOURCE, sourceShares } from '../supabase/functions/_shared/planning'
 import { useWide } from './media'
-import { ADMIN_HASH, leaveSettings, markAdminFromSettings, settingsHash, settingsReturn, type SettingsSection } from './route'
+import { leaveSettings, settingsHash, settingsReturn, type SettingsSection } from './route'
 import { TAB_NAMES } from '../supabase/functions/chat/context'
 import { useOverviewBack } from './useOverviewBack'
 import { familySummary, madplanSummary, remindersSummary } from './settingsSummary'
@@ -75,7 +75,6 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [confirmSignOut, setConfirmSignOut] = useState(false)
   const [explainer, setExplainer] = useState(false)
-  const [appAdmin, setAppAdmin] = useState(false)
   const [typed, setTyped] = useState('')
   const [adults, setAdults] = useSynced(household.adults)
   const [ages, setAges] = useSynced<number[]>(household.child_ages)
@@ -91,10 +90,6 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
   useEffect(() => {
     loadMembers()
   }, [household.id])
-
-  useEffect(() => {
-    api.isAdmin().then(setAppAdmin)
-  }, [])
 
   useEffect(() => {
     if (pushConfigured()) pushState().then(setPush).catch(() => {})
@@ -274,12 +269,6 @@ export function SettingsPage({ household, section, onChange, onNews, newsUnread 
         <span aria-hidden="true">›</span>
       </button>
       {explainer && createPortal(<Explainer back="Indstillinger" onClose={() => setExplainer(false)} />, document.body)}
-      {appAdmin && (
-        <a className="row row-link" href={ADMIN_HASH} onClick={markAdminFromSettings}>
-          <span>Admin</span>
-          <span aria-hidden="true">›</span>
-        </a>
-      )}
       <button className="row row-link" onClick={() => (hasUnsent() ? setConfirmSignOut(true) : signOut())}>
         <span>Log ud</span>
         <LogOut />

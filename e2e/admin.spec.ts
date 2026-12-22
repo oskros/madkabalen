@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { settingsSection } from './recipeFlow'
+import { burger, burgerMenu } from './nav'
+import { tab } from './plans'
 import { MOCK } from './adminMock'
 
 const STATS_USER = {
@@ -46,14 +47,20 @@ async function mockAdmin(page: Page, admin: boolean): Promise<Mock> {
   return mock
 }
 
-const adminLink = (page: Page) => page.getByRole('link', { name: 'Admin', exact: true })
+const adminLink = (page: Page) => burgerMenu(page).getByRole('link', { name: 'Admin', exact: true })
+
+async function openAdmin(page: Page) {
+  await burger(page).click()
+  await adminLink(page).click()
+}
 
 test('a non-admin sees no Admin link, and the admin page shows nothing', async ({ page, openApp, shot }) => {
   await mockAdmin(page, false)
   await openApp()
-  await settingsSection(page, 'Appen')
-  await expect(page.getByRole('button', { name: 'Sådan virker Madkabalen' })).toBeVisible()
+  await burger(page).click()
+  await expect(burgerMenu(page).getByRole('button', { name: 'Sådan virker Madkabalen' })).toBeVisible()
   await expect(adminLink(page)).toHaveCount(0)
+  await page.keyboard.press('Escape')
   await page.evaluate(() => { location.hash = '#indstillinger/admin' })
   await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
   await expect(page.getByText('Ingen adgang.')).toBeVisible()
@@ -65,8 +72,7 @@ test('a non-admin sees no Admin link, and the admin page shows nothing', async (
 test('an admin manages the allowlist and reads the counts', async ({ page, openApp, shot }) => {
   const mock = await mockAdmin(page, true)
   await openApp()
-  await settingsSection(page, 'Appen')
-  await adminLink(page).click()
+  await openAdmin(page)
   await expect(page.getByRole('heading', { level: 1, name: 'Admin' })).toBeVisible()
 
   const list = page.getByRole('table', { name: 'Tilladte e-mails' }).locator('tbody tr')
@@ -132,8 +138,8 @@ test('an admin manages the allowlist and reads the counts', async ({ page, openA
   await users.scrollIntoViewIfNeeded()
   await shot('brug')
 
-  await page.getByRole('button', { name: 'Tilbage til Indstillinger' }).click()
-  await expect(adminLink(page)).toBeVisible()
+  await page.getByRole('button', { name: 'Tilbage til Madplan' }).click()
+  await expect(tab(page, 'Madplan')).toHaveAttribute('aria-current', 'page')
 })
 
 test('a full overview fits the screen without sideways scrolling', async ({ page, openApp, shot }) => {
@@ -141,8 +147,7 @@ test('a full overview fits the screen without sideways scrolling', async ({ page
   for (const [rpc, body] of [['admin_allowlist', MOCK.emails], ['admin_user_stats', MOCK.users], ['admin_family_stats', MOCK.families]] as const)
     await page.route(`**/rest/v1/rpc/${rpc}`, (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(body) }))
   await openApp()
-  await settingsSection(page, 'Appen')
-  await adminLink(page).click()
+  await openAdmin(page)
   const users = page.getByRole('table', { name: 'Brugere' })
   await expect(users.getByRole('row')).toHaveCount(MOCK.users.length + 2)
   await expect(page.getByRole('table', { name: 'Familier' }).getByRole('columnheader', { name: 'Medlemmer' })).toBeVisible()
