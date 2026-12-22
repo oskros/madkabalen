@@ -14,6 +14,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter åbnet fra madplanen viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
 - Middage med lidt protein foreslår en tilføjelse, fx [Tilføj peanuts], der sættes på indkøbslisten.
 - Opskrifter viser en ingrediens, kilden har glemt, med et ikon, der viser kildens ord.
+- En opskrift, der henviser til en anden, fx bearnaise, viser dens ingredienser og fremgangsmåde. Tid, indkøbsliste, kalorier og allergener tæller den med.
 
 ### Ændret
 - Forslag springer råvarer over, der er to måneder eller mere fra sæson og ikke fås i butikkerne, fx ferskner i december. Importerede blommer og jordbær foreslås stadig, men sjældnere.

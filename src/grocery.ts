@@ -22,6 +22,8 @@ export type Line = {
   buy?: ShopFacts | null
   /** The dinner's staple ("+ ris"), listed with its main: an amount per person, whatever the main's servings. */
   staple?: boolean
+  /** The share of another recipe the dish uses, for the lines that recipe brings (½ pizzadej); 1 for the dish's own lines. */
+  scale?: number | null
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }
@@ -375,6 +377,7 @@ export function addAmount(amounts: Amount[], amount: Amount, facts: Facts = null
 export function lineAmount(l: Line, servings: number, factor: number, variant: boolean, people?: number, leads: LeadWords = NO_LEAD_WORDS): { amount: Amount; itemText: string } {
   let amount: Amount
   let itemText: string
+  const share = factor * Number(l.scale ?? 1)
   if (l.staple) {
     amount = { qty: Number(l.parsed_quantity) * servings, unit: l.parsed_unit }
     itemText = l.parsed_item ?? ''
@@ -384,11 +387,11 @@ export function lineAmount(l: Line, servings: number, factor: number, variant: b
   } else if (l.parsed_item && !variant) {
     const q = sourceQty(l, leads)
     const unit = l.parsed_unit ? UNIT_WORDS[l.parsed_unit.toLowerCase()] ?? l.parsed_unit : null
-    amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * factor, unit: namedUnit({ qty: q, unit, item: l.parsed_item }, l.shop) ?? unit }
+    amount = { qty: q === null ? null : l.quantity_basis === 'per_serving' ? q * servings : q * share, unit: namedUnit({ qty: q, unit, item: l.parsed_item }, l.shop) ?? unit }
     itemText = l.parsed_item
   } else {
     const p = parseLine(l.raw, leads)
-    amount = { qty: p.qty === null ? null : l.quantity_basis === 'per_serving' ? p.qty * servings : p.qty * factor, unit: countedUnit(p, l.shop) }
+    amount = { qty: p.qty === null ? null : l.quantity_basis === 'per_serving' ? p.qty * servings : p.qty * share, unit: countedUnit(p, l.shop) }
     itemText = p.item
   }
   const shop = l.shop ?? null
