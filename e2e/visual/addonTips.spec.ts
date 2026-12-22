@@ -46,7 +46,7 @@ const KIT = {
     addon('parmesan', 'parmesan', 'parmesan', 'cheese', 20, 'g', 6.7),
     addon('feta', 'feta', 'feta', 'cheese', 40, 'g', 7.1),
     addon('hvide_boenner', 'hvide bønner', 'hvide bønner', 'legume', 80, 'g', 8.3, { is_vegan: true }),
-    addon('peanuts', 'peanuts', 'jordnødder', 'nut', 25, 'g', 6.1, { is_vegan: true }),
+    addon('peanuts', 'peanuts', 'peanuts', 'nut', 25, 'g', 6.1, { is_vegan: true }),
   ],
   staples: {},
 }
@@ -69,8 +69,8 @@ function addonLines(slots: Row[]): Row[] {
   return slots.filter((s) => s.main_id && s.addon_added).map((s) => {
     const a = KIT.addons.find((x) => x.id === s.addon_id)!
     return {
-      recipe_id: s.main_id, ingredient_index: 1002, raw: `${a.per_person} ${a.unit} ${a.name}`, name: a.ingredient, category: 'dairy', parsed_item: a.ingredient,
-      parsed_quantity: a.per_person, parsed_unit: a.unit, quantity_basis: 'per_serving', recipe_servings: '4', list_name: a.name, staple: true, shop: null, buy: null,
+      recipe_id: s.main_id, ingredient_index: 1002, raw: `${a.per_person} ${a.unit} ${a.ingredient}`, name: a.ingredient, category: 'dairy', parsed_item: a.ingredient,
+      parsed_quantity: a.per_person, parsed_unit: a.unit, quantity_basis: 'per_serving', recipe_servings: '4', list_name: a.ingredient, staple: true, shop: null, buy: null,
     }
   })
 }
@@ -117,7 +117,7 @@ test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj 
   const panang = card(page, '2026-12-14')
   const pesto = card(page, '2026-12-15')
   const tip = (c: Locator) => c.locator('.addon-row')
-  await expect(tip(panang)).toHaveText('Tilføj jordnødder')
+  await expect(tip(panang)).toHaveText('Tilføj peanuts')
   await expect(tip(pesto)).toHaveText('Tilføj hvide bønner')
   await expect(tip(card(page, '2026-12-16'))).toHaveText('Tilføj feta')
   await expect(tip(panang).getByRole('button', { name: 'Byt tip' })).toHaveCount(0)
@@ -130,8 +130,8 @@ test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj 
   await tip(pesto).getByRole('button', { name: 'Byt tip' }).click()
   await expect(tip(pesto)).toHaveText('Tilføj hvide bønner')
 
-  await tip(panang).getByRole('button', { name: 'Tilføj jordnødder' }).click()
-  await expect(tip(panang)).toHaveText('Jordnødder tilføjetFjern')
+  await tip(panang).getByRole('button', { name: 'Tilføj peanuts' }).click()
+  await expect(tip(panang)).toHaveText('Peanuts tilføjetFjern')
   await expect(panang.locator('.side-head')).toHaveCount(0)
   await expect(panang.locator('.add-side', { hasText: 'Tilbehør' })).toHaveCount(1)
   await shot(page, '4-added', dark, panang)
@@ -139,14 +139,14 @@ test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj 
 
   await panang.locator('.dish').click()
   await expect(dialog(page).locator('.addon-ing')).toContainText('Tilføjet')
-  await expect(dialog(page).locator('.addon-ing .item')).toHaveText('Jordnødder')
+  await expect(dialog(page).locator('.addon-ing .item')).toHaveText('Peanuts')
   await expect(dialog(page).locator('.addon-ing .amt')).toHaveText('100 g')
   await dialog(page).locator('.addon-ing').scrollIntoViewIfNeeded()
   await shot(page, '5-recipe-sheet', dark)
   await page.keyboard.press('Escape')
 
   await tip(panang).getByRole('button', { name: 'Fjern' }).click()
-  await expect(tip(panang)).toHaveText('Tilføj jordnødder')
+  await expect(tip(panang)).toHaveText('Tilføj peanuts')
   await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(false)
   await settled()
 

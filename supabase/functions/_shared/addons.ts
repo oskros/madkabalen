@@ -1,7 +1,7 @@
 import type { Diet } from './diet.ts'
 
 /** Dinners measuring this many grams of protein per person, side and staple included, get a tip. Below it the dinner needs a real protein side; above it a tip is noise. */
-export const TIP_BAND = { low: 12, high: 18 } as const
+export const TIP_BAND = { low: 10, high: 18 } as const
 
 /** A tip must add at least this much protein per person at its realistic amount. */
 export const MIN_GAIN = 5
@@ -12,7 +12,7 @@ export const EGG_MAIN_G = 40
 /** Grams per portion from which pulses or other plant protein carry the dish. */
 export const PLANT_MAIN_G = 30
 
-export type AddonKind = 'egg' | 'pork' | 'cheese' | 'legume' | 'seed' | 'nut'
+export type AddonKind = 'egg' | 'pork' | 'cheese' | 'legume' | 'soy' | 'seed' | 'nut'
 
 /** One add-on of `protein_addons`, as `addon_kit` gives it: `protein` per person at `per_person`, `allowed` by the household's diet, allergies and avoided ingredients. */
 export type Addon = {
@@ -85,6 +85,7 @@ export function whyNot(a: Addon, d: AddonDinner, facts: ReadonlyMap<string, Addo
       if (pork || dishes.some((x) => x.pork_g > 0)) return 'pork already in the dinner'
       return dishes.some((x) => x.fish_g > 0) ? 'pork beside fish' : null
     case 'legume':
+    case 'soy':
       return dishes.some((x) => x.plant_g >= PLANT_MAIN_G) ? 'pulses carry the dish' : null
     default:
       return null
