@@ -15,7 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser en ingrediens, kilden har glemt, med et ikon, der viser kildens ord.
 
 ### Ændret
-- Forslag springer råvarer over, der er to måneder eller mere fra sæson, fx ferskner i december.
+- Forslag springer råvarer over, der er to måneder eller mere fra sæson og ikke fås i butikkerne, fx ferskner i december. Importerede blommer og jordbær foreslås stadig, men sjældnere.
 - Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.
 - Importeret frugt i sæson, fx klementiner, tæller med som sæsonvare og er mærket importeret i [Sæsonvarer].
 - [Indstillinger] er flyttet fra bjælken ind under ☰, sammen med [Sæsonvarer] og [Sådan virker Madkabalen].
@@ -38,6 +38,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Retter med ferskner på dåse, syltetøj eller tørrede bær tæller ikke længere som friske råvarer uden for sæson.
 - Asiatiske svinekæber, Glaseret kylling, Nyretapper, Røget makrel og Torsk på cremede korn har fået kødet eller fisken på ingredienslisten og indkøbslisten.
 - Ti retter, hvor kilden ikke angiver mængden af kødet eller fisken, fx bouillabaisse, er fjernet fra [Opskrifter] og forslagene.
 - Kalorier og protein i oksegryder med stroganoff-kød er rettet.
