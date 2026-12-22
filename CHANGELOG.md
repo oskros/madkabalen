@@ -11,7 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Burgere får pommes frites eller kartoffelbåde til, og hotdogs og sandwiches salat, majskolber, pommes frites eller coleslaw.
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 - Opskrifter åbnet fra madplanen viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
-- Middage med lidt protein får et tip i madplanen, fx ristede jordnødder over; [Tilføj] sætter det på indkøbslisten, og [Byt tip] viser et andet.
+- Middage med lidt protein foreslår en tilføjelse, fx [Tilføj jordnødder], der sættes på indkøbslisten.
 
 ### Ændret
 - Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.

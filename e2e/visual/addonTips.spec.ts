@@ -35,18 +35,18 @@ const EXTRA: Row[] = [
   }),
 ]
 
-const addon = (id: string, ingredient: string, kind: string, per_person: number, unit: string, protein: number, over: Row = {}): Row => ({
-  id, ingredient, name: ingredient, kind, per_person, unit, protein, is_vegetarian: true, is_vegan: false, allowed: true, ...over,
+const addon = (id: string, ingredient: string, name: string, kind: string, per_person: number, unit: string, protein: number, over: Row = {}): Row => ({
+  id, ingredient, name, kind, per_person, unit, protein, is_vegetarian: true, is_vegan: false, allowed: true, ...over,
 })
 
 const KIT = {
   addons: [
-    addon('aeg_spejl', 'æg', 'egg', 1, 'stk', 6.6),
-    addon('pancetta', 'pancetta', 'pork', 50, 'g', 7.5, { is_vegetarian: false }),
-    addon('parmesan', 'parmesan', 'cheese', 20, 'g', 6.7),
-    addon('feta', 'feta', 'cheese', 40, 'g', 7.1),
-    addon('hvide_boenner', 'hvide bønner', 'legume', 80, 'g', 8.3, { is_vegan: true }),
-    addon('peanuts', 'peanuts', 'nut', 25, 'g', 6.1, { is_vegan: true }),
+    addon('aeg_spejl', 'æg', 'spejlæg', 'egg', 1, 'stk', 6.6),
+    addon('pancetta', 'pancetta', 'sprød pancetta', 'pork', 50, 'g', 7.5, { is_vegetarian: false }),
+    addon('parmesan', 'parmesan', 'parmesan', 'cheese', 20, 'g', 6.7),
+    addon('feta', 'feta', 'feta', 'cheese', 40, 'g', 7.1),
+    addon('hvide_boenner', 'hvide bønner', 'hvide bønner', 'legume', 80, 'g', 8.3, { is_vegan: true }),
+    addon('peanuts', 'peanuts', 'jordnødder', 'nut', 25, 'g', 6.1, { is_vegan: true }),
   ],
   staples: {},
 }
@@ -69,8 +69,8 @@ function addonLines(slots: Row[]): Row[] {
   return slots.filter((s) => s.main_id && s.addon_added).map((s) => {
     const a = KIT.addons.find((x) => x.id === s.addon_id)!
     return {
-      recipe_id: s.main_id, ingredient_index: 1002, raw: `${a.per_person} ${a.unit} ${a.ingredient}`, name: a.ingredient, category: 'dairy', parsed_item: a.ingredient,
-      parsed_quantity: a.per_person, parsed_unit: a.unit, quantity_basis: 'per_serving', recipe_servings: '4', list_name: a.ingredient, staple: true, shop: null, buy: null,
+      recipe_id: s.main_id, ingredient_index: 1002, raw: `${a.per_person} ${a.unit} ${a.name}`, name: a.ingredient, category: 'dairy', parsed_item: a.ingredient,
+      parsed_quantity: a.per_person, parsed_unit: a.unit, quantity_basis: 'per_serving', recipe_servings: '4', list_name: a.name, staple: true, shop: null, buy: null,
     }
   })
 }
@@ -111,43 +111,43 @@ async function shot(page: Page, name: string, dark: boolean, element?: Locator) 
 test.use({ viewport: { width: 412, height: 915 } })
 test.skip(({ isMobile }) => !isMobile, 'phone only')
 
-test('a dinner low on protein shows a tip; Byt tip rotates it and Tilføj adds it under Tilbehør', async ({ page, }, info) => {
+test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj adds it and Fjern takes it back', async ({ page, }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled, tables } = await boot(page, { tweak: withTips, hash: '#madplan/p-uge51' }, false)
   const panang = card(page, '2026-12-14')
   const pesto = card(page, '2026-12-15')
-  await expect(panang.locator('.addon-tip')).toHaveText('Tipristede jordnødder over')
-  await expect(pesto.locator('.addon-tip')).toHaveText('Tiphvide bønner i pastaen')
-  await expect(card(page, '2026-12-16').locator('.addon-tip')).toHaveText('Tipsmuldret feta over')
+  const tip = (c: Locator) => c.locator('.addon-row')
+  await expect(tip(panang)).toHaveText('Tilføj jordnødder')
+  await expect(tip(pesto)).toHaveText('Tilføj hvide bønner')
+  await expect(tip(card(page, '2026-12-16'))).toHaveText('Tilføj feta')
+  await expect(tip(panang).getByRole('button', { name: 'Byt tip' })).toHaveCount(0)
   await shot(page, '1-plan', dark)
   await shot(page, '2-card', dark, panang)
 
-  await pesto.locator('.addon-tip').click()
-  const sheet = dialog(page)
-  await expect(sheet.getByRole('heading', { name: 'Tip' })).toBeVisible()
-  await expect(sheet.locator('.staple-head')).toContainText('Hvide bønner i pastaen')
-  await expect(sheet.locator('.staple-amount')).toHaveText('350 g hvide bønner')
-  await shot(page, '3-tip-sheet', dark)
-  await sheet.getByRole('button', { name: 'Byt tip' }).click()
-  await expect(sheet.locator('.staple-head')).toContainText('Sprød pancetta over')
-  await expect(pesto.locator('.addon-tip')).toHaveText('Tipsprød pancetta over')
-  await shot(page, '4-rotated', dark)
-  await sheet.getByRole('button', { name: 'Byt tip' }).click()
-  await expect(sheet.locator('.staple-head')).toContainText('Hvide bønner i pastaen')
-  await page.keyboard.press('Escape')
+  await tip(pesto).getByRole('button', { name: 'Byt tip' }).click()
+  await expect(tip(pesto)).toHaveText('Tilføj sprød pancetta')
+  await shot(page, '3-rotated', dark, pesto)
+  await tip(pesto).getByRole('button', { name: 'Byt tip' }).click()
+  await expect(tip(pesto)).toHaveText('Tilføj hvide bønner')
 
-  await panang.locator('.addon-tip').click()
-  await dialog(page).getByRole('button', { name: 'Tilføj' }).click()
-  await expect(panang.locator('.staple-line')).toHaveText('+ ristede jordnødder over')
-  await expect(panang.locator('.addon-tip')).toHaveCount(0)
-  await shot(page, '5-added', dark, panang)
+  await tip(panang).getByRole('button', { name: 'Tilføj jordnødder' }).click()
+  await expect(tip(panang)).toHaveText('Jordnødder tilføjetFjern')
+  await expect(panang.locator('.side-head')).toHaveCount(0)
+  await expect(panang.locator('.add-side', { hasText: 'Tilbehør' })).toHaveCount(1)
+  await shot(page, '4-added', dark, panang)
   await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(true)
 
   await panang.locator('.dish').click()
-  await expect(dialog(page).locator('.addon-ing')).toContainText('Ristede jordnødder over')
+  await expect(dialog(page).locator('.addon-ing')).toContainText('Tilføjet')
+  await expect(dialog(page).locator('.addon-ing .item')).toHaveText('Jordnødder')
   await expect(dialog(page).locator('.addon-ing .amt')).toHaveText('100 g')
   await dialog(page).locator('.addon-ing').scrollIntoViewIfNeeded()
-  await shot(page, '6-recipe-sheet', dark)
+  await shot(page, '5-recipe-sheet', dark)
+  await page.keyboard.press('Escape')
+
+  await tip(panang).getByRole('button', { name: 'Fjern' }).click()
+  await expect(tip(panang)).toHaveText('Tilføj jordnødder')
+  await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(false)
   await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
@@ -167,8 +167,8 @@ test('an added tip lands on the shopping list under its dinner', async ({ page }
   const row = page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name: 'feta', exact: true }) })
   await row.scrollIntoViewIfNeeded()
   await expect(row).toContainText('Shakshuka')
-  await shot(page, '7-list', dark)
-  await shot(page, '8-list-row', dark, row)
+  await shot(page, '6-list', dark)
+  await shot(page, '7-list-row', dark, row)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
