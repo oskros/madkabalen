@@ -257,6 +257,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     recipe_ratings: [],
     household_hidden_recipes: [],
     household_favourites: [],
+    recipe_pairing: [],
     chat_messages: [],
     push_prefs: [],
     push_subscriptions: [],
