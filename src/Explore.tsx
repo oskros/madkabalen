@@ -21,7 +21,7 @@ import { BROWSE_MAX } from '../supabase/functions/chat/logic'
 import { RecipeSheet, usePrefetchImages } from './RecipeSheet'
 import { QUERY_MAX } from './limits'
 import { useRail } from './media'
-import { clearPendingIngredient, keepRecipesTab, lastRecipesTab, pendingIngredient, type RecipesTab } from './exploreLink'
+import { clearPendingIngredient, keepRecipesTab, lastRecipesTab, onShowInExplore, pendingIngredient, type RecipesTab } from './exploreLink'
 import { asRecipe, OwnList, ownSheetParts, pickable, useOwnRecipes } from './OwnRecipes'
 import { RecipeForm, type Discard, type FormSeed } from './RecipeForm'
 import { Toast, useTimedValue } from './Toast'
@@ -340,6 +340,15 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
     setApplied((f) => ({ ...(pick ? f : resetFilters(f, defaultType)), ingredients: [name] }))
     toLibrary()
   }
+  const shownIngredient = useRef(showIngredient)
+  shownIngredient.current = showIngredient
+  useEffect(() => {
+    if (pick) return
+    return onShowInExplore((name) => {
+      clearPendingIngredient()
+      shownIngredient.current(name)
+    })
+  }, [pick])
   const pickTab = (t: RecipesTab) => {
     setTab(t)
     toTop()

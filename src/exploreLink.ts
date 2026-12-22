@@ -1,9 +1,18 @@
 let pending: string | null = null
+const listeners = new Set<(ingredient: string) => void>()
 
-/** Opens Opskrifter filtered on one ingredient, from another tab. */
+/** Opens Opskrifter filtered on one ingredient, from another tab or over Opskrifter itself. */
 export function showInExplore(ingredient: string) {
   pending = ingredient
+  listeners.forEach((l) => l(ingredient))
   location.hash = '#opskrifter'
+}
+
+export function onShowInExplore(listener: (ingredient: string) => void) {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 export const pendingIngredient = () => pending

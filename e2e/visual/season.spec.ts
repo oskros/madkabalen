@@ -196,3 +196,24 @@ test('the plan line opens the same season list, on this month with its steps', a
   await expect(page.getByRole('list', { name: 'Valgte filtre' }).getByRole('button', { name: /^Fjern grønkål$/i })).toBeVisible()
   expect(errors).toEqual([])
 })
+
+test('picking from the season list clears the search and every filter, then filters on that one ingredient', async ({ page }, info) => {
+  const wide = !info.project.use.hasTouch
+  const { errors } = await boot(page, { hash: '#opskrifter', tweak: (w) => world(w, []) }, wide)
+  await page.getByRole('searchbox').fill('suppe')
+  const filters = wide ? page.getByRole('complementary', { name: 'Filtre' }) : (await page.locator('.filter-btn').click(), dialog(page))
+  await filters.getByLabel('Kost', { exact: true }).selectOption('vegetar')
+  await filters.getByLabel('Tid', { exact: true }).selectOption('30')
+  await filters.getByRole('group', { name: 'Kategori' }).getByRole('button', { name: 'Tilbehør', exact: true }).click()
+  if (!wide) await filters.getByRole('button', { name: /^Vis / }).click()
+  const chosen = page.getByRole('list', { name: 'Valgte filtre' })
+  await expect(chosen.getByRole('button', { name: /^Fjern / })).toHaveCount(3)
+
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await dialog(page).getByRole('button', { name: 'Sæsonvarer' }).click()
+  await dialog(page).locator('.season-item', { hasText: 'Grønkål' }).click()
+  await expect(dialog(page)).toHaveCount(0)
+  await expect(chosen.getByRole('button', { name: /^Fjern / })).toHaveText([/grønkål/i])
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  expect(errors).toEqual([])
+})
