@@ -334,15 +334,17 @@ export type RecipeDetailRow = {
 
 const SHARE_FRACTIONS: [number, string][] = [[1 / 4, '¼'], [1 / 3, '⅓'], [1 / 2, '½'], [2 / 3, '⅔'], [3 / 4, '¾']]
 
-/** "⅔ af opskriften": how much of a component the dish uses; null for all of it. */
+/** "⅔ af opskriften" or "2 gange opskriften": how much of a component the dish uses; null for all of it. */
 export function componentShare(factor: number): string | null {
   if (Math.abs(factor - 1) < 0.01) return null
   const whole = Math.floor(factor + 0.01)
   const rest = factor - whole
   const frac = SHARE_FRACTIONS.find(([v]) => Math.abs(v - rest) < 0.01)?.[1]
   const qty = frac ? `${whole || ''}${frac}` : rest < 0.01 ? String(whole) : String(Math.round(factor * 10) / 10).replace('.', ',')
-  return `${qty} af opskriften`
+  return factor > 1 ? `${qty} gange opskriften` : `${qty} af opskriften`
 }
+
+export const componentShareLabel = (factor: number) => componentShare(factor) ?? 'hele opskriften'
 
 export function recipeText(r: RecipeDetailRow, maxChars = 5000): string {
   const time = [r.prep_minutes || r.cook_minutes ? `${(r.prep_minutes ?? 0) + (r.cook_minutes ?? 0)} min arbejde` : null, r.passive_minutes ? `${r.passive_minutes} min ventetid` : null].filter(Boolean).join(', ')

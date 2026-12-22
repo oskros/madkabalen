@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, formatAmounts } from './grocery'
-import { componentShare, recipeText } from '../supabase/functions/chat/context'
+import { componentShare, componentShareLabel, recipeText } from '../supabase/functions/chat/context'
 import { line } from './testFixtures'
 
 describe('a dish that uses part of another recipe', () => {
@@ -18,7 +18,9 @@ describe('a dish that uses part of another recipe', () => {
     expect(componentShare(1)).toBeNull()
     expect(componentShare(0.6667)).toBe('⅔ af opskriften')
     expect(componentShare(0.5)).toBe('½ af opskriften')
-    expect(componentShare(1.5)).toBe('1½ af opskriften')
+    expect(componentShare(1.5)).toBe('1½ gange opskriften')
+    expect(componentShare(2.0001)).toBe('2 gange opskriften')
+    expect(componentShareLabel(0.6667 * 3 / 2)).toBe('hele opskriften')
     expect(componentShare(0.25)).toBe('¼ af opskriften')
   })
 

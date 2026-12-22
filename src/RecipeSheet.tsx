@@ -13,7 +13,7 @@ import { PrepIcon, type Prep } from './PrepChip'
 import { prepRows, type PrepRow } from './prepTime'
 import { RecipeReviews } from './RecipeReviews'
 import { formatQty, isMetaLine, pickServingVariants, recipeServings, scaleAmount, sentenceCase, variantCount, sheetAmount, splitAmount, type Line as ShopLine } from './grocery'
-import { componentShare } from '../supabase/functions/chat/context'
+import { componentShare, componentShareLabel } from '../supabase/functions/chat/context'
 import { Segmented } from './Controls'
 import { useAmountsShown } from './amountsShown'
 import { useLeadWords } from './leadWords'
@@ -341,7 +341,7 @@ export function RecipeSheet(props: {
                           const share = componentShare(part.factor)
                           return (
                             <Fragment key={n}>
-                              <tr className="ing-group ing-part"><th colSpan={hasAmounts ? 2 : 1}>{displayName(part.name)}{share && <span className="ing-share">{share}</span>}</th></tr>
+                              <tr className="ing-group ing-part"><th colSpan={hasAmounts ? 2 : 1}>{displayName(part.name)}<span className="ing-share">{componentShareLabel(scaled ? part.factor * pick / own! : part.factor)}</span></th></tr>
                               {part.lines.map((c) => {
                                 const { amount, item } = (scaled
                                   ? sheetAmount(c.raw, shop.get(COMPONENT_LINE_BASE + part.idx * 100 + c.j), pick, own!, people, leads) ?? scaleAmount(c.raw, part.factor * pick / own!)
