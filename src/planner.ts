@@ -9,6 +9,7 @@ import { canServe, fallbackStaple, fitsWanted, hasSideTip, nextStaple, servable,
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { dinnerKeys, firstByTier, keyIngredients, keyOverlap } from '../supabase/functions/_shared/variety'
 import { favouriteCount, favouritesShort } from '../supabase/functions/_shared/favourites'
+import { composePlate, type Composed } from '../supabase/functions/_shared/composer'
 
 export function dishDiet(r: Pick<Recipe, 'is_vegan' | 'is_vegetarian' | 'is_pescetarian'>) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -401,6 +402,33 @@ export function fillPlan(dinners: Dinner[], pools: Pools, settings: PlanSettings
     Object.assign(dinner, main ? pickPlate(pools, dinner.day, all, main, skip, diet) : { side: null, staple: null, topping: null })
   }
   placeIncludeSides(next, all, pools, settings, diets, skip)
+  return next
+}
+
+/** The plan's mains alone, by every rule fillPlan keeps; the plates come from the composer once the mains are known. */
+export function fillMains(dinners: Dinner[], pools: Pools, settings: PlanSettings, skip = new Set<string>(), context: Dinner[] = []): Dinner[] {
+  const next: Dinner[] = [...dinners].sort((a, b) => a.day - b.day).map((s) => (s.kept ? s : { ...s, main: null, side: null, staple: null, topping: null }))
+  const all = [...next, ...context]
+  const diets = planDiets(next, settings)
+  placeIncludes(next, all, pools, settings, diets, skip)
+  placeFavourites(next, all, pools, settings, diets, skip)
+  for (const dinner of next) {
+    if (dinner.kept || dinner.main) continue
+    dinner.main = pickMain(pools, dinner.day, all, diets.get(dinner.day), skip, limitOn(settings, dinner.date))
+  }
+  return next
+}
+
+/** Each open evening's staple, side and topping from the composer's ranking for its main, in date order so each side sees the ones before it. */
+export function plateMains(dinners: Dinner[], composed: ReadonlyMap<string, Composed>, pools: Pools, settings: PlanSettings, skip = new Set<string>(), context: Dinner[] = []): Dinner[] {
+  const next = dinners.map((s) => ({ ...s }))
+  const diets = planDiets(next, settings)
+  for (const dinner of next) {
+    const c = dinner.main && composed.get(dinner.main.id)
+    if (dinner.kept || !dinner.main || !c) continue
+    const plate = composePlate(dinner.main, c, pools.staples, { day: dinner.day, dinners: [...next, ...context], skip, diet: diets.get(dinner.day) })
+    Object.assign(dinner, { staple: plate.staple, topping: plate.topping, side: plate.side as unknown as Recipe | null })
+  }
   return next
 }
 
