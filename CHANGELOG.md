@@ -41,6 +41,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- En vare valgt i [Sæsonvarer] under [Opskrifter] nulstiller søgning og filtre og viser varens opskrifter.
 - Retter med ferskner på dåse, syltetøj eller tørrede bær tæller ikke længere som friske råvarer uden for sæson.
 - Retter med vinrabarber eller grønne stikkelsbær følger sæsonen, og tørrede solbær har tørret frugts kalorier.
 - Retter med asparges uden farve tæller som grønne asparges, så søgning på grønne asparges finder dem.
