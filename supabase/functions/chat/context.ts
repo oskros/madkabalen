@@ -317,7 +317,8 @@ export type ListChange = { kind: 'list'; op: ListOp; list_id: string; list: stri
 export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: number | null; active?: number; host: string | null; part?: 'main' | 'side' }
 
 /** A value we corrected where the source is wrong; `source` is what the source says, `idx` the line or step. */
-export type RecipeCorrection = { target: 'line' | 'step' | 'servings'; idx: number | null; source: string | null }
+/** `add_line`: a line the source's list leaves out; `cited` says where the source gives it. */
+export type RecipeCorrection = { target: 'line' | 'step' | 'servings' | 'add_line'; idx: number | null; source: string | null; cited?: string | null }
 
 export type RecipeDetailRow = {
   id: string; name: string; servings: string | null; prep_minutes: number | null; cook_minutes: number | null; passive_minutes: number | null
