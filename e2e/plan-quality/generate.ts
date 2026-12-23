@@ -6,7 +6,6 @@ import { OUTPUT_DIR } from '../env'
 import { cases, FIRST_DATE, type Case } from './matrix'
 import { KNOWN_LABEL_BUG, planStats, summaryMarkdown, violations, type Dish, type PlanRecord } from './stats'
 import type { Dinner, Pools, Recipe } from '../../src/types'
-import { needsSide } from '../../supabase/functions/_shared/pairing'
 import { seasonMonth } from '../../supabase/functions/_shared/planning'
 
 vi.mock('../../src/supabase', async () => {
@@ -15,8 +14,8 @@ vi.mock('../../src/supabase', async () => {
   return { supabase: client, isLocal: false }
 })
 
-const { loadPools, myHousehold } = await import('../../src/api')
-const { fillPlan, planDiets, setDates } = await import('../../src/planner')
+const { compose, loadPools, myHousehold } = await import('../../src/api')
+const { addSides, fillPlan, planDiets, setDates } = await import('../../src/planner')
 const { supabase } = await import('../../src/supabase')
 const { dayNo, addDays } = await import('../../src/dates')
 
@@ -33,20 +32,32 @@ async function generate(c: Case): Promise<{ dinners: Dinner[]; pools: Pools; ret
   const kept = setDates([], dates.map(dayNo))
   const poolFile = join(POOLS_DIR, `${c.id}.json`)
   if (REPLAY) {
-    const saved = JSON.parse(readFileSync(poolFile, 'utf8')) as { pools: Pools[] }
-    const first = fillPlan(kept, saved.pools[0], c.settings, new Set())
-    if (!first.some((s) => !s.main) || !saved.pools[1]) return { dinners: first, pools: saved.pools[0], retried: false }
-    return { dinners: fillPlan(kept, saved.pools[1], c.settings, new Set()), pools: saved.pools[1], retried: true }
+    const saved = (JSON.parse(readFileSync(poolFile, 'utf8')) as { pools: SavedPools[] }).pools.map(revive)
+    const first = plate(fillPlan(kept, saved[0], c.settings, new Set()), saved[0], c)
+    if (!first.some((s) => !s.main) || !saved[1]) return { dinners: first, pools: saved[0], retried: false }
+    return { dinners: plate(fillPlan(kept, saved[1], c.settings, new Set()), saved[1], c), pools: saved[1], retried: true }
   }
   const month = seasonMonth(dates)
-  const all: Pools[] = [await loadPools(c.settings, [], month)]
-  let dinners = fillPlan(kept, all[0], c.settings, new Set())
+  const all: Pools[] = [await loadPools(c.settings, [], month, dates)]
+  let dinners = await composed(fillPlan(kept, all[0], c.settings, new Set()), all[0], c)
   if (dinners.some((s) => !s.main)) {
-    all.push(await loadPools(c.settings, [], month))
-    dinners = fillPlan(kept, all[1], c.settings, new Set())
+    all.push(await loadPools(c.settings, [], month, dates))
+    dinners = await composed(fillPlan(kept, all[1], c.settings, new Set()), all[1], c)
   }
-  writeFileSync(poolFile, JSON.stringify({ pools: all }))
+  writeFileSync(poolFile, JSON.stringify({ pools: all.map(saved) }))
   return { dinners, pools: all[all.length - 1], retried: all.length > 1 }
+}
+
+type SavedPools = Omit<Pools, 'composed' | 'sideCards'> & { composed: [string, NonNullable<Pools['composed']> extends Map<string, infer V> ? V : never][]; sideCards: [string, Recipe][] }
+const saved = (p: Pools): SavedPools => ({ ...p, composed: [...(p.composed ?? [])], sideCards: [...(p.sideCards ?? [])] })
+const revive = (p: SavedPools): Pools => ({ ...p, composed: new Map(p.composed), sideCards: new Map(p.sideCards) })
+
+/** As usePlans: the plan's mains first, then their plates from the composer's ranking. */
+const plate = (dinners: Dinner[], p: Pools, c: Case) => addSides(dinners, dinners.map((s) => s.day), p, c.settings, new Set())
+async function composed(dinners: Dinner[], p: Pools, c: Case): Promise<Dinner[]> {
+  const diets = planDiets(dinners, c.settings)
+  await compose(p, c.settings, dinners.filter((s) => s.main).map((s) => ({ main: s.main!, diet: diets.get(s.day) })))
+  return plate(dinners, p, c)
 }
 
 async function facts(ids: string[]): Promise<Map<string, Facts>> {
@@ -65,7 +76,7 @@ function dish(r: Recipe | null, f: Map<string, Facts>): Dish | null {
   return {
     id: r.id, name: r.name, source_url: r.source_url, source_host: x?.source_host ?? null,
     active_minutes: r.active_minutes, passive_minutes: r.passive_minutes, total_minutes: r.active_minutes + (r.passive_minutes ?? 0),
-    pre_prep_minutes: x?.pre_prep_minutes ?? null, meal_type: x?.meal_type ?? null, needs_side: needsSide(r),
+    pre_prep_minutes: x?.pre_prep_minutes ?? null, meal_type: x?.meal_type ?? null, needs_side: r.needs_side,
     main_protein: x?.main_protein ?? r.main_protein ?? null, proteins: r.proteins, heroes: r.heroes,
     is_vegetarian: r.is_vegetarian, is_vegan: r.is_vegan, is_pescetarian: Boolean(r.is_pescetarian),
     dish_type: r.dish_type ?? [], tags: r.tags ?? [], season_hits: r.season_hits, rating: r.rating,
@@ -73,7 +84,7 @@ function dish(r: Recipe | null, f: Map<string, Facts>): Dish | null {
   }
 }
 
-const poolSizes = (p: Pools) => ({ mains: p.mains.length, veg: p.veg.length, vegan: p.vegan?.length ?? 0, pesc: p.pesc?.length ?? 0, sides: p.sides.length })
+const poolSizes = (p: Pools) => ({ mains: p.mains.length, veg: p.veg.length, vegan: p.vegan?.length ?? 0, pesc: p.pesc?.length ?? 0, sides: p.sideCards?.size ?? 0 })
 
 test('generate plans', { timeout: 30 * 60_000 }, async () => {
   if (!REPLAY) rmSync(PLANS_DIR, { recursive: true, force: true })

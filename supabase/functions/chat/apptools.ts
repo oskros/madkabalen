@@ -4,16 +4,16 @@ import {
   type SettingChange, type SlotRow,
 } from './context.ts'
 import {
-  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, dishDiet, hostOf, LIST_VERB, MEAL_TYPE_WORD, recipeLine, toDish,
+  BROWSE_MAX, cleanHost, cleanMaxMinutes, cleanWords, dateLabel, hostOf, LIST_VERB, MEAL_TYPE_WORD, recipeLine, toDish,
   type Dish, type Found, type Part, type RecipeRow,
 } from './logic.ts'
 import { ALLERGY_LABELS, ALLERGY_ORDER, isAllergy } from './allergies.ts'
-import { SIDE_MAX_MINUTES, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
+import { seasonMonth, WORD_MAX, WORD_MIN } from '../_shared/planning.ts'
+import { COMPOSE_LIMITS, composeArgs, SIDE_MAX_MINUTES, type Composed } from '../_shared/composer.ts'
 import { capitalise, itemName } from '../_shared/text.ts'
 import { today as todayOf } from '../_shared/dates.ts'
 import { listKeyOf } from '../_shared/listKey.ts'
-import { sideSuits } from '../_shared/pairing.ts'
-import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, sideFits, type Diet } from '../_shared/diet.ts'
+import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, isFoodGroup, PRESET_GROUPS, type Diet } from '../_shared/diet.ts'
 
 type Res = { data: unknown; error: { message: string; code?: string } | null }
 
@@ -215,17 +215,15 @@ type BrowseRow = RecipeRow & { meal_type: string | null }
 
 type DietRow = Pick<RecipeRow, 'id' | 'is_vegetarian' | 'is_vegan' | 'is_pescetarian'> & { meal_type?: string | null }
 
-const rowDiet = (r: DietRow) => dishDiet({ vegan: Boolean(r.is_vegan), vegetarian: Boolean(r.is_vegetarian), pescetarian: Boolean(r.is_pescetarian) })
 
-/** The sides that go with the main, judged on their stored pairing and the evening's diet day. */
-export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, rows: T[], diet?: Diet): Promise<T[]> {
+/** The sides the composer ranks for the main on the evening's diet, best first: the same guards and order as the planner's. */
+export async function pairedWith<T extends DietRow>(db: Db, main: Dish | null, rows: T[], diet?: Diet, month = new Date().getMonth() + 1): Promise<T[]> {
   if (!main || !rows.length) return rows
-  const fit = rows.filter((r) => sideFits(dishDiet(main), rowDiet(r), diet))
-  if (!fit.length) return fit
-  const { data, error } = await db.rpc('recipe_cards', { p_ids: fit.map((r) => r.id) })
+  const { data, error } = await db.rpc('compose_plates', composeArgs({ mains: [{ id: main.id, diet }], month, seed: '', limit: COMPOSE_LIMITS.sides, only: rows.map((r) => r.id) }))
   if (error) throw dbError(error)
-  const pairing = new Map(((data ?? []) as RecipeRow[]).map((c) => [c.id, c.pairing ?? null]))
-  return fit.filter((r) => sideSuits(main, { pairing: pairing.get(r.id) ?? null, meal_type: r.meal_type }))
+  const ranked = ((data ?? []) as Composed[])[0]?.sides.map((x) => x.id) ?? []
+  const byId = new Map(rows.map((r) => [r.id, r]))
+  return ranked.flatMap((id) => byId.get(id) ?? [])
 }
 
 /** The family's hidden recipes, read once per chat turn. */
@@ -303,7 +301,7 @@ export function appTools(env: AppEnv) {
     const blocked = new Set(pool.length ? await must<string[]>(db.rpc('avoid_hits', { p_ids: pool.map((r) => r.id), p_avoid: null })) : [])
     const kept = pool.filter((r) => !blocked.has(r.id)).filter((r) => input.pescetarian !== true || r.is_pescetarian)
     const diet = main ? env.sideDietOn?.(input.date as string) : undefined
-    const hits = (await pairedWith(db, main, kept, diet)).slice(0, FOUND)
+    const hits = (await pairedWith(db, main, kept, diet, typeof input.date === 'string' ? seasonMonth([input.date]) : undefined)).slice(0, FOUND)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv et andet eller færre ord, eller løsn et krav.'
     return hits.map((r) => {
       const dish = { ...toDish(r), pescetarian: !r.is_vegetarian && Boolean(r.is_pescetarian) }

@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { gaps, type Pairing } from '../../supabase/functions/_shared/pairing'
+import { sideFits, type Diet } from '../../supabase/functions/_shared/diet'
 
 export const MOCK_URL = 'https://visual-mock.supabase.co'
 export const MOCK_KEY = 'sb_publishable_visual_mock'
@@ -194,11 +196,31 @@ const SOUP_TOPPINGS: Row[] = [
   { cuisine: 'asiatisk', staple_id: 'graeskarkerner', rank: 1 },
 ]
 
-const SIDE_FITS: Row[] = [
-  { dish_type: 'burger', priority: 1, side_family: 'pommes_frites', starch_kinds: ['potato', 'other'] },
-  ...['groen_salat', 'majskolber', 'raakost_kaalsalat'].map((side_family) => ({ dish_type: 'sandwich', priority: 2, side_family, starch_kinds: null })),
-  { dish_type: 'sandwich', priority: 2, side_family: 'pommes_frites', starch_kinds: ['potato', 'other'] },
-]
+/**
+ * The composer as the visual world needs it: each main ranks the side recipes its evening's diet allows, in fixture
+ * order, and lacks what its pairing tags lack (untagged: a side when `needs_side` is set).
+ */
+export function composePlates(args: Row, tables: Record<string, Row[]>) {
+  const diets = args.p_diets as string[]
+  const only = args.p_sides as string[] | undefined
+  return (args.p_mains as string[]).flatMap((id, i) => {
+    const main = tables.recipes.find((r) => r.id === id)
+    if (!main) return []
+    const lacks = main.pairing ? gaps(main.pairing as Pairing) : []
+    const sides = tables.recipes
+      .filter((r) => r.meal_type === 'side' && r.id !== id && (!only || only.includes(r.id as string)))
+      .filter((r) => sideFits({ vegan: Boolean(main.is_vegan), vegetarian: Boolean(main.is_vegetarian), pescetarian: Boolean(main.is_pescetarian) }, { vegan: Boolean(r.is_vegan), vegetarian: Boolean(r.is_vegetarian), pescetarian: Boolean(r.is_pescetarian) }, (diets[i] || undefined) as Diet | undefined))
+      .map((r, n, all) => ({ id: r.id, score: all.length - n, protein_g: 0, heroes: r.heroes ?? [], proteins: r.proteins ?? [], active_minutes: r.active_minutes ?? 0, fills: [], includes: [] }))
+    return [{
+      main_id: id,
+      needs: {
+        starch_gap: lacks.includes('stivelse'), staple: null, starch_open: false, veg_gap: lacks.includes('groent'), fresh_gap: lacks.includes('friskhed'), protein_need: 'ok', protein_g: null, dinner_protein: 25,
+        needs_side: main.pairing ? lacks.some((d) => d !== 'stivelse') || Boolean((main.pairing as Pairing).wants_side) : Boolean(main.needs_side), wants_side: false,
+      },
+      sides: sides.slice(0, Number(args.p_limit ?? 10)),
+    }]
+  })
+}
 
 const rank = (cuisine: string, ids: string[], soup = false) => ids.map((staple_id, i) => ({ cuisine, staple_id, rank: i + 1, soup }))
 const STAPLE_CUISINES: Row[] = [
@@ -271,7 +293,6 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     line_modifier_words: MODIFIER_WORDS,
     staple_cuisines: STAPLE_CUISINES,
     soup_toppings: SOUP_TOPPINGS,
-    side_fits: SIDE_FITS,
     store_chains: STORE_CHAINS,
   }
   const rpc: Record<string, Rpc> = {
@@ -289,6 +310,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     grocery_items: groceryItems,
     recipe_shop_lines: [],
     plan_candidates: RECIPES,
+    compose_plates: composePlates,
     browse_recipes: browse,
     recipe_sources: [{ host: 'valdemarsro.dk', recipes: 812 }, { host: 'arla.dk', recipes: 640 }, { host: 'dr.dk', recipes: 233 }],
     household_recipe_ratings: [{ recipe_id: 'laks-citron', meal_type: 'main', rating: 4, updated_at: '2026-11-20T19:00:00Z' }],

@@ -6,7 +6,10 @@ import type { ShopFacts, ShopFactsRow } from './shopFacts'
 import shopCsv from './fixtures/ingredient_shopping.csv?raw'
 import leadCsv from './fixtures/line_lead_words.csv?raw'
 import modifierCsv from './fixtures/line_modifier_words.csv?raw'
-import { DEFAULT_PLAN_SETTINGS, type Recipe, type Dinner } from './types'
+import { DEFAULT_PLAN_SETTINGS, type Recipe, type Dinner, type Pools } from './types'
+import { composeKey, type Composed, type ComposerNeeds } from '../supabase/functions/_shared/composer'
+import { sideFits, type Diet } from '../supabase/functions/_shared/diet'
+import { gaps } from '../supabase/functions/_shared/pairing'
 
 export const dish = (id: string, over: Partial<Recipe> = {}) =>
   ({ id, name: id, rating: null, is_vegetarian: false, is_vegan: false, proteins: [], heroes: [], ...over }) as Recipe
@@ -58,4 +61,37 @@ export const line = (recipe_id: string, i: number, raw: string, over: Partial<Li
   }
   const shop = 'shop' in over ? over.shop ?? null : factsFor(base.name)
   return { ...base, shop, buy: 'buy' in over ? over.buy ?? null : factsFor(shop?.buy_as) }
+}
+
+type PoolsWithSides = Omit<Pools, 'composed' | 'sideCards'> & { sides?: Recipe[]; needs?: (main: Recipe) => Partial<ComposerNeeds>; plated?: Recipe[] }
+
+const DIETS: (Diet | undefined)[] = [undefined, 'veg', 'vegan', 'pesc']
+const sideFitsDiet = (m: Recipe, s: Recipe, diet: Diet | undefined) => sideFits(dishDietOf(m), dishDietOf(s), diet)
+const dishDietOf = (r: Recipe) => ({ vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) })
+
+/**
+ * Pools as the composer would fill them: every main ranks `sides` in their order for each evening diet they fit, and
+ * lacks what its pairing tags lack (or, untagged, a side when `needs_side` is set), unless `needs` says otherwise.
+ * `plated` are mains already on the plan, composed but never drawn.
+ */
+export function composedPools(p: PoolsWithSides, include: string[] = []): Pools & { sides: Recipe[] } {
+  const sides = p.sides ?? []
+  const mains = [...(p.plated ?? []), ...p.mains, ...p.veg, ...(p.vegan ?? []), ...(p.pesc ?? []), ...(p.favourites ?? []), ...Object.values(p.include ?? {}).flatMap((x) => x.mains)]
+  const composed = new Map<string, Composed>()
+  for (const m of mains) {
+    for (const diet of DIETS) {
+      const lacks = m.pairing ? gaps(m.pairing) : []
+      const needs: ComposerNeeds = {
+        starch_gap: lacks.includes('stivelse'), staple: null, starch_open: false, veg_gap: lacks.includes('groent'), fresh_gap: lacks.includes('friskhed'),
+        protein_need: 'ok', protein_g: null, dinner_protein: 20, needs_side: m.pairing ? lacks.some((d) => d !== 'stivelse') || Boolean(m.pairing.wants_side) : m.needs_side, wants_side: Boolean(m.pairing?.wants_side), ...p.needs?.(m),
+      }
+      const ranked = sides.filter((s) => s.id !== m.id && sideFitsDiet(m, s, diet)).map((s, i) => ({
+        id: s.id, score: sides.length - i, protein_g: 0, heroes: s.heroes, proteins: s.proteins, active_minutes: s.active_minutes, fills: [],
+        includes: include.filter((x) => s.ingredient_names?.includes(x)),
+      }))
+      composed.set(composeKey(m.id, diet), { main_id: m.id, needs, sides: ranked })
+    }
+  }
+  const { needs: _needs, plated: _plated, ...rest } = p
+  return { ...rest, sides, composed, sideCards: new Map(sides.map((s) => [s.id, s])) }
 }

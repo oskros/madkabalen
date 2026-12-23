@@ -18,10 +18,15 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En opskrift, der henviser til en anden, fx bearnaise, viser dens ingredienser og fremgangsmåde. Tid, indkøbsliste, kalorier og allergener tæller den med.
 
 ### Ændret
+- Tilbehør vælges blandt alt tilbehør efter, hvad én portion af retten mangler.
+- En middag med under 15 g protein får kun tilbehør med protein, når det passer til retten; ellers et tip.
+- En let, frisk ret, fx en salat, får ikke mættende tilbehør.
+- Festmad, fx kanapéer og buffetretter, foreslås ikke i ugeplaner.
+- Juleretter foreslås kun 15.-26. december, nytårsretter 29. december-1. januar, påskeretter fra palmesøndag til 2. påskedag, halloweenretter 25.-31. oktober og mortensretter 8.-11. november.
+- Sous foreslår tilbehør efter samme regler som madplanen.
 - Retter med grønne asparges foreslås oftere i april, maj og juni.
 - Forslag springer råvarer over, der er to måneder eller mere fra sæson og ikke fås i butikkerne, fx ferskner og jordbær i december. Importerede blommer foreslås stadig, men sjældnere.
 - Fladferskner er i sæson til og med oktober.
-- Tilbehør til en ret med lidt protein, fx en grøntsagstærte, vælges med protein, fx en bønnesalat.
 - Importeret frugt i sæson, fx klementiner, tæller med som sæsonvare og er mærket importeret i [Sæsonvarer].
 - [Indstillinger] er flyttet fra bjælken ind under ☰, sammen med [Sæsonvarer] og [Sådan virker Madkabalen].
 - Retter, der laves i forvejen og skal køle, fx vitello tonnato, får en påmindelse om at lave dem og ingen [Start madlavningen].

@@ -66,18 +66,18 @@ describe('plan_candidates', () => {
     db.errors = [TIMEOUT]
     const pools = await loadPools(DEFAULT_PLAN_SETTINGS, [], 12)
     expect(pools.mains.map((r) => r.id)).toEqual(['r1'])
-    expect(db.names).toEqual(['plan_candidates', 'plan_candidates', 'plan_candidates'])
+    expect(db.names).toEqual(['plan_candidates', 'plan_candidates'])
   })
   it('shows the timeout after a second one', async () => {
-    db.errors = [TIMEOUT, null, TIMEOUT]
+    db.errors = [TIMEOUT, TIMEOUT]
     const failed = await loadPools(DEFAULT_PLAN_SETTINGS, [], 12).catch((e: unknown) => e)
     expect(userMessage(failed, true)).toBe(TIMEOUT_MESSAGE)
-    expect(db.calls).toBe(3)
+    expect(db.calls).toBe(2)
   })
   it('does not retry other errors', async () => {
     db.errors = [{ message: 'too many avoided ingredients', code: 'MP413' }]
     await expect(loadPools(DEFAULT_PLAN_SETTINGS, [], 12)).rejects.toThrow('too many avoided')
-    expect(db.calls).toBe(2)
+    expect(db.calls).toBe(1)
   })
 })
 

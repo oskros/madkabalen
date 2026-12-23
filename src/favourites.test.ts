@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { dropsFavouriteDay, favouriteCount, favouriteIds, favouritesShort, type FavouriteHeart } from '../supabase/functions/_shared/favourites'
 import { emptyDinners, fillPlan, reshufflePart, settingsRepairs } from './planner'
 import type { Dinner, PlanSettings, Pools, Recipe } from './types'
+import { composedPools } from './testFixtures'
 
 const heart = (recipe_id: string, created_at = '2026-12-01', meal_type: string | null = 'main'): FavouriteHeart => ({ recipe_id, created_at, meal_type })
 
@@ -48,7 +49,7 @@ const settings = (over: Partial<PlanSettings> = {}): PlanSettings =>
   ({ days: 5, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, favDays: 0, avoid: [], include: [], ...over })
 
 const pools = (mains: Recipe[], favourites: Recipe[], ids = favourites.map((f) => f.id)): Pools =>
-  ({ mains, veg: [], sides: [], favourites, favouriteIds: ids })
+  (composedPools({ mains, veg: [], sides: [], favourites, favouriteIds: ids }))
 
 const mainIds = (dinners: Dinner[]) => dinners.map((d) => d.main?.id)
 const favs = (dinners: Dinner[], p: Pools) => favouriteCount(dinners, new Set(p.favouriteIds))

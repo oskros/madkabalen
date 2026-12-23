@@ -10,7 +10,8 @@ import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSn
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { MENUS_CHANGED } from './festApi'
 import { changedDays, contextFor, draftDinners, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
-import { CONTEXT_DAYS, dinnerRecipeIds, seasonMonth } from '../supabase/functions/_shared/planning'
+import { CONTEXT_DAYS, dinnerRecipeIds } from '../supabase/functions/_shared/planning'
+import { COMPOSE_LIMITS } from '../supabase/functions/_shared/composer'
 import { supabase } from './supabase'
 import { addonFollowsMain } from '../supabase/functions/_shared/addons'
 import { cachedOrFetch, plansKey } from './offlineStart'
@@ -49,6 +50,13 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   const retryFresh = (settings: PlanSettings, dates: string[], attempt: (p: Pools, prev?: Dinner[]) => Dinner[], misses: (dinners: Dinner[]) => number, redraw = false, report?: Report) =>
     drawDinners((draw) => getPools(settings, dates, draw), attempt, misses, redraw, report)
+
+  /** The composer's ranking for these evenings' mains, then their plates from it. */
+  const plated = async (p: Pools, settings: PlanSettings, dinners: Dinner[], days: number[], context: Dinner[], fixed?: (day: number) => boolean) => {
+    const diets = planDiets(dinners, settings)
+    await api.compose(p, settings, dinners.filter((s) => days.includes(s.day) && s.main && !fixed?.(s.day)).map((s) => ({ main: s.main!, diet: diets.get(s.day) })))
+    return addSides(dinners, days, p, settings, seen.current, context, fixed)
+  }
 
   const remember = (dinners: Dinner[]) => {
     for (const id of dinnerRecipeIds(dinners)) seen.current.add(id)
@@ -151,18 +159,11 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       run(async () => {
         const kit = await api.stapleKit(plan.settings.avoid)
         const now = latest(plan)
-        const { dinners, replate } = recheckStaples(now.dinners, kit, now.settings, today)
-        if (dinners === now.dinners) return
-        if (replate.length) {
-          const dates = dinners.filter((s) => replate.includes(s.day)).map((s) => s.date)
-          const mains = dinners.filter((s) => replate.includes(s.day)).map((s) => s.main!)
-          const pools = await api.withExtraSides(await getPools(now.settings, dates), mains, now.settings, seasonMonth(dates))
-          const diets = planDiets(dinners, now.settings)
-          const all = [...dinners, ...around(now)]
-          for (const s of dinners) {
-            if (replate.includes(s.day)) Object.assign(s, { ...s, ...pickPlate(pools, s.day, all, s.main!, seen.current, diets.get(s.day)) })
-          }
-        }
+        const checked = recheckStaples(now.dinners, kit, now.settings, today)
+        if (checked.dinners === now.dinners) return
+        const { replate } = checked
+        const dates = checked.dinners.filter((s) => replate.includes(s.day)).map((s) => s.date)
+        const dinners = replate.length ? await plated(await getPools(now.settings, dates), now.settings, checked.dinners, replate, around(now)) : checked.dinners
         await persist({ ...latest(plan), dinners })
       })
     }
@@ -210,7 +211,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       track.redoing?.(redone)
       const { pools: p, out } = await retryFresh(settings, open, (p) => fillPlan(kept, p, settings, skip, context), (dinners) => dinners.filter((s) => !s.main).length, redraw, track.report)
       await track.report?.('sides')
-      let dinners = addSides(out, repairs?.sides ?? [], p, settings, skip, context, isPastDay)
+      let dinners = await plated(p, settings, out, redone, context, isPastDay)
       remember(dinners)
       if (!track.redoing) markSwapped(redone)
       dinners = dinners.map((s, i) => ({ ...s, kept: sorted[i].kept }))
@@ -265,11 +266,12 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return redo(async (redoing) => {
       redoing([day])
       const context = around(plan)
-      const { out: dinners } = await retryFresh(plan.settings, [fromDayNo(day)], (p) => reshuffleDay(plan.dinners, day, p, plan.settings, seen.current, context), (dinners) => Number(!dinners.find((s) => s.day === day)?.main), true)
-      if (plan.dinners.find((s) => s.day === day)?.main && !dinners.find((s) => s.day === day)?.main) {
+      const { pools: p, out } = await retryFresh(plan.settings, [fromDayNo(day)], (p) => reshuffleDay(plan.dinners, day, p, plan.settings, seen.current, context), (dinners) => Number(!dinners.find((s) => s.day === day)?.main), true)
+      if (plan.dinners.find((s) => s.day === day)?.main && !out.find((s) => s.day === day)?.main) {
         stuck = true
         return
       }
+      const dinners = await plated(p, plan.settings, out, [day], context)
       remember(dinners)
       await persist({ ...latest(plan), dinners })
     }).then((ok) => (ok && stuck ? 'stuck' : ok))
@@ -280,8 +282,9 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const plan = planOf(day)
     return plan && !isPastDay(day) && run(async () => {
       const context = around(plan)
-      const { out: dinners } = await retryFresh(plan.settings, [fromDayNo(day)], (p) => reshufflePart(plan.dinners, day, part, p, plan.settings, seen.current, context), (dinners) => Number(dinners === plan.dinners), true)
-      if (dinners === plan.dinners) throw new Error('Fandt ikke en anden ret.')
+      const { pools: p, out } = await retryFresh(plan.settings, [fromDayNo(day)], (p) => reshufflePart(plan.dinners, day, part, p, plan.settings, seen.current, context), (dinners) => Number(dinners === plan.dinners), true)
+      if (out === plan.dinners) throw new Error('Fandt ikke en anden ret.')
+      const dinners = await plated(p, plan.settings, out, [day], context)
       remember(dinners)
       markSwapped([day])
       await persist({ ...latest(plan), dinners })
@@ -316,13 +319,10 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     markSide(day, true)
     try {
       const context = around(plan)
-      const month = seasonMonth([fromDayNo(day)])
-      const { out: dinners } = await drawDinners(
-        (draw) => api.loadSidePools(plan.settings, draw === 'fresh' ? [...seen.current] : [], month, main ? [main] : []),
-        (p) => reshufflePart(plan.dinners, day, 'side', p, plan.settings, seen.current, context),
-        (dinners) => Number(dinners === plan.dinners),
-        true,
-      )
+      const p = await getPools(plan.settings, [fromDayNo(day)])
+      const diet = planDiets(plan.dinners.map((s) => (s.day === day ? { ...s, side: null } : s)), plan.settings).get(day)
+      if (main) await api.compose(p, plan.settings, [{ main, diet }], { seed: crypto.randomUUID(), limit: COMPOSE_LIMITS.sides })
+      const dinners = reshufflePart(plan.dinners, day, 'side', p, plan.settings, seen.current, context)
       if (dinners === plan.dinners) throw new Error(hadSide ? 'Fandt ikke noget andet tilbehør.' : 'Fandt ikke noget tilbehør.')
       const { side, staple, topping } = dinners.find((s) => s.day === day)!
       const now = latest(plan)
@@ -352,13 +352,17 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       const upcoming = (s: Dinner[]) => retiredParts(s).filter((h) => !isPastDay(h.day))
       const open = plan.dinners.filter((s) => !isPastDay(s.day))
       const done = plan.dinners.filter((s) => isPastDay(s.day))
-      const { out: dinners } = await retryFresh(
+      const diets = planDiets(plan.dinners, plan.settings)
+      await api.compose(await getPools(plan.settings, only ? [fromDayNo(only.day)] : open.map((s) => s.date)), plan.settings, open.filter((s) => s.main).map((s) => ({ main: s.main!, diet: diets.get(s.day) })))
+      const { pools: p, out } = await retryFresh(
         plan.settings,
         only ? [fromDayNo(only.day)] : open.map((s) => s.date),
         (p, prev = open) => replaceRetired(prev, p, plan.settings, seen.current, only, [...done, ...context]),
         (dinners) => Number(dinners === open || (!only && upcoming(dinners).length > 0)),
       )
-      if (dinners === open) throw new Error('Fandt ikke en anden ret.')
+      if (out === open) throw new Error('Fandt ikke en anden ret.')
+      const newMains = out.filter((s) => s.main && s.main.id !== open.find((o) => o.day === s.day)?.main?.id).map((s) => s.day)
+      const dinners = await plated(p, plan.settings, out, newMains, [...done, ...context])
       remember(dinners)
       markSwapped(only ? [only.day] : upcoming(plan.dinners).map((h) => h.day))
       await persist({ ...plan, dinners: [...done, ...dinners] })
@@ -465,8 +469,12 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return applyAdjusted(plan, adjust.addDayBefore(plansRef.current, plan, todayIn()))
   }
 
-  const plateFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe): Promise<Plate> =>
-    pickPlate(await api.withExtraSides(await getPools(plan.settings, [fromDayNo(day)]), [recipe], plan.settings, seasonMonth([fromDayNo(day)])), day, [...dinners, ...around(plan)], recipe, seen.current, planDiets(dinners, plan.settings).get(day))
+  const plateFor = async (plan: Plan, dinners: Dinner[], day: number, recipe: Recipe): Promise<Plate> => {
+    const p = await getPools(plan.settings, [fromDayNo(day)])
+    const diet = planDiets(dinners, plan.settings).get(day)
+    await api.compose(p, plan.settings, [{ main: recipe, diet }])
+    return pickPlate(p, day, [...dinners, ...around(plan)], recipe, seen.current, diet)
+  }
 
   const setMain = (day: number, recipe: Recipe) => {
     const plan = planOf(day)
@@ -585,13 +593,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const needsSide = loaded.dinners.filter((s) => days.includes(s.day) && s.main && !s.side && !s.staple)
     if (needsSide.length > 0) {
       const dates = needsSide.map((s) => s.date)
-      const p = await api.withExtraSides(await getPools(loaded.settings, dates), needsSide.map((s) => s.main!), loaded.settings, seasonMonth(dates))
-      const dinners = loaded.dinners.map((s) => ({ ...s }))
-      const diets = planDiets(dinners, loaded.settings)
-      const all = [...dinners, ...around(loaded)]
-      for (const s of dinners) {
-        if (needsSide.some((n) => n.day === s.day)) Object.assign(s, pickPlate(p, s.day, all, s.main!, seen.current, diets.get(s.day)))
-      }
+      const dinners = await plated(await getPools(loaded.settings, dates), loaded.settings, loaded.dinners, needsSide.map((s) => s.day), around(loaded))
       remember(dinners)
       await persist({ ...loaded, dinners })
     }

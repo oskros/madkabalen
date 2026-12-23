@@ -2,8 +2,6 @@
 export const NEIGHBOUR_DAYS = 7
 /** A dish cooked this many days back is held back from new suggestions until nothing else fits. */
 export const CONTEXT_DAYS = 28
-/** A side dish cooks while the main does, so it may take as long as a quick main. */
-export const SIDE_MAX_MINUTES = 45
 
 /** What plan_candidates refuses or clamps; the database holds the same numbers. */
 export const CANDIDATE_LIMITS = { exclude: 200, rows: 300, avoid: 20, include: 20, keywords: 15 } as const
@@ -35,7 +33,7 @@ export function sourceShares(sources: readonly { host: string; recipes: number }
 }
 
 /** How many dishes each pool draws: the planner's pools by evening diet, and Sous's search. */
-export const POOL_LIMITS = { mains: 150, veg: 80, vegan: 60, pesc: 60, sides: 100, includeMains: 40, includeSides: 20, search: 80 } as const
+export const POOL_LIMITS = { mains: 150, veg: 80, vegan: 60, pesc: 60, includeMains: 40, search: 80 } as const
 
 /** Season follows the evenings being planned: the month most of them fall in, the earlier one on a tie. */
 export function seasonMonth(dates: string[]): number {
@@ -78,6 +76,9 @@ export type CandidateQuery = {
   /** A festmenu's course pool: the menu's own diet, ranked by its focus and kitchen. */
   menu?: string
   course?: string
+  /** The plan's first and last date: a main made for an occasion is suggested only when they touch its window. */
+  from?: string
+  to?: string
 }
 
 /** The plan_candidates arguments for a pool, the same for the planner and for Sous. */
@@ -98,5 +99,6 @@ export function candidateArgs(q: CandidateQuery) {
     p_require: q.require ?? null,
     ...(q.ids?.length ? { p_ids: q.ids.slice(0, CANDIDATE_LIMITS.rows) } : {}),
     ...(q.menu && q.course ? { p_menu: q.menu, p_course: q.course } : {}),
+    ...(q.from ? { p_from: q.from, p_to: q.to ?? q.from } : {}),
   }
 }

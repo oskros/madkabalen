@@ -3,7 +3,7 @@ import { DbError, isTimeout, userMessage } from './errors'
 import type { FoodGroup } from './diet'
 import type { Allergy } from './allergies'
 import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner, Waits } from './types'
-import type { SideFit, Staple, StapleKit, StapleRank, ToppingRank } from '../supabase/functions/_shared/staples'
+import type { Staple, StapleKit, StapleRank, ToppingRank } from '../supabase/functions/_shared/staples'
 import type { KcalRow } from '../supabase/functions/_shared/kcal'
 import type { AddonFacts, AddonKit } from '../supabase/functions/_shared/addons'
 import { DEFAULT_PLAN_SETTINGS } from './types'
@@ -15,13 +15,14 @@ import type { OwnRecipe, OwnTag } from './ownRecipe'
 import type { Match, Reading } from './fromPhoto'
 import type { ReviewRow } from './reviewRules'
 import { sauceKit, type SauceKit } from '../supabase/functions/_shared/sauces'
-import { thinProtein } from '../supabase/functions/_shared/pairing'
+import { COMPOSE_LIMITS, composeArgs, composeKey, type Composed } from '../supabase/functions/_shared/composer'
+import type { Diet } from '../supabase/functions/_shared/diet'
 import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
 import { currentConversation, isPlanChange, isProposal, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
 import { favouriteIds, type FavouriteHeart } from '../supabase/functions/_shared/favourites'
-import { CANDIDATE_LIMITS, candidateArgs, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
+import { CANDIDATE_LIMITS, candidateArgs, POOL_LIMITS, seasonMonth, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
 
 export type { Budget }
 export { isPlanChange, isProposal }
@@ -168,12 +169,10 @@ export function stapleKit(avoid: string[] = []): Promise<StapleKit> {
     supabase.rpc('household_staples', { p_avoid: avoid.length ? avoid : null }),
     supabase.from('staple_cuisines').select('cuisine, staple_id, rank, soup'),
     supabase.from('soup_toppings').select('cuisine, staple_id, rank'),
-    supabase.from('side_fits').select('dish_type, priority, side_family, starch_kinds'),
-  ]).then(([staples, ranks, toppings, fits]) => ({
+  ]).then(([staples, ranks, toppings]) => ({
     staples: (check(staples) as Staple[]).map((s) => ({ ...s, per_person: Number(s.per_person) })),
     ranks: check(ranks) as StapleRank[],
     toppings: check(toppings) as ToppingRank[],
-    fits: check(fits) as SideFit[],
   }))
   kits.set(key, loading)
   loading.catch(() => kits.delete(key))
@@ -376,43 +375,37 @@ async function candidates(q: CandidateQuery): Promise<Recipe[]> {
   return againOnTimeout(async () => check(await supabase.rpc('plan_candidates', candidateArgs(q))) as Recipe[])
 }
 
-/** The side recipes the mains' sources suggest that the pool does not hold yet. */
-const missingTipSides = (mains: Recipe[], sides: Recipe[]) => {
-  const have = new Set(sides.map((r) => r.id))
-  return [...new Set(mains.flatMap((m) => (m.pairing?.served_with ?? []).flatMap((t) => t.sides ?? [])))].filter((id) => !have.has(id))
-}
-
-let proteinSideIds: Promise<string[]> | null = null
-supabase.auth.onAuthStateChange(() => (proteinSideIds = null))
-
-/** The side recipes full of protein: so few that a random pool seldom holds one. */
-function proteinSides(): Promise<string[]> {
-  if (!proteinSideIds) {
-    const loading = Promise.resolve(supabase.from('recipe_pairing').select('recipe_id').eq('role', 'side').eq('protein', 'full')).then((res) =>
-      (check(res) as { recipe_id: string }[]).map((r) => r.recipe_id),
-    )
-    loading.catch(() => (proteinSideIds = null))
-    proteinSideIds = loading
-  }
-  return proteinSideIds
-}
+const CARDS_MAX = 1000
+const NOTHING_COMPOSED = (main_id: string): Composed => ({
+  main_id,
+  needs: { starch_gap: false, staple: null, starch_open: false, veg_gap: false, fresh_gap: false, protein_need: 'ok', protein_g: null, dinner_protein: 0, needs_side: false, wants_side: false },
+  sides: [],
+})
 
 /**
- * The pools with every side recipe these mains' sources suggest added, and every side full of protein when a main has
- * only some protein, as far as the household's filters let them through.
+ * The composer's ranking for each main on its evening's diet that the pools do not hold yet, and the cards of the sides
+ * it ranks, kept on the pools. `fresh` asks again with a new seed and its own number of sides, as Byt on a side does.
  */
-export async function withExtraSides(pools: Pools, mains: Recipe[], settings: Pick<PlanSettings, 'avoid'>, month: number): Promise<Pools> {
-  const tips = missingTipSides(mains, pools.sides)
-  const have = new Set([...pools.sides.map((r) => r.id), ...tips])
-  const protein = mains.some((m) => m.pairing && thinProtein(m.pairing)) ? (await proteinSides()).filter((id) => !have.has(id)) : []
-  const ids = [...tips, ...protein]
-  if (!ids.length) return pools
-  const found = await candidates({ avoid: settings.avoid, month, mealType: 'side', maxMinutes: SIDE_MAX_MINUTES, ids, limit: CANDIDATE_LIMITS.rows })
-  return found.length ? { ...pools, sides: [...pools.sides, ...found] } : pools
+export async function compose(pools: Pools, settings: Pick<PlanSettings, 'avoid' | 'include'>, mains: { main: { id: string }; diet?: Diet }[], fresh?: { seed: string; limit: number }): Promise<void> {
+  const composed = (pools.composed ??= new Map())
+  const cards = (pools.sideCards ??= new Map())
+  const want = new Map<string, { id: string; diet?: Diet }>()
+  for (const { main, diet } of mains) if (fresh || !composed.has(composeKey(main.id, diet))) want.set(composeKey(main.id, diet), { id: main.id, diet })
+  const byDiet = new Map<string, { id: string; diet?: Diet }[]>()
+  for (const m of want.values()) byDiet.set(m.diet ?? '', [...(byDiet.get(m.diet ?? '') ?? []), m])
+  const calls = [...byDiet.values()].flatMap((group) => Array.from({ length: Math.ceil(group.length / COMPOSE_LIMITS.mains) }, (_, i) => group.slice(i * COMPOSE_LIMITS.mains, (i + 1) * COMPOSE_LIMITS.mains)))
+  const month = pools.month ?? seasonMonth([today()])
+  await Promise.all(calls.map(async (group) => {
+    const rows = check(await againOnTimeout(async () => supabase.rpc('compose_plates', composeArgs({ mains: group, month, avoid: settings.avoid, include: settings.include, seed: fresh?.seed ?? pools.seed ?? '', limit: fresh?.limit })))) as Composed[]
+    const got = new Map(rows.map((r) => [r.main_id, r]))
+    for (const m of group) composed.set(composeKey(m.id, m.diet), got.get(m.id) ?? NOTHING_COMPOSED(m.id))
+  }))
+  const missing = [...new Set([...want.keys()].flatMap((k) => composed.get(k)!.sides.map((x: { id: string }) => x.id)))].filter((id) => !cards.has(id))
+  for (let i = 0; i < missing.length; i += CARDS_MAX) for (const [id, card] of await recipeCards(missing.slice(i, i + CARDS_MAX))) cards.set(id, card)
 }
 
-/** Every main any evening may take. */
-export async function loadPools(settings: PlanSettings, exclude: string[], month: number): Promise<Pools> {
+/** Every main any evening may take, the staples, and the seed the composer ranks sides with. */
+export async function loadPools(settings: PlanSettings, exclude: string[], month: number, dates: string[] = []): Promise<Pools> {
   const { avoid, include, days, vegDays, veganDays, pescDays, favDays = 0 } = settings
   const set = Object.values(settings.limits ?? {})
   const maxMinutes = set.length > 0 && set.length >= days ? Math.max(...set) : null
@@ -421,33 +414,20 @@ export async function loadPools(settings: PlanSettings, exclude: string[], month
     vegetarian: vegDays + veganDays >= days,
     pescetarian: pescDays >= days,
   }
-  const base = { avoid, exclude, month }
+  const sorted = [...dates].sort()
+  const base = { avoid, exclude, month, ...(sorted.length ? { from: sorted[0], to: sorted[sorted.length - 1] } : {}) }
   const none = Promise.resolve([] as Recipe[])
-  const [mains, veg, vegan, pesc, sidePools, favourites, ...required] = await Promise.all([
+  const [mains, veg, vegan, pesc, staples, favourites, ...required] = await Promise.all([
     candidates({ ...base, maxMinutes, include }),
     vegDays > 0 ? candidates({ ...base, maxMinutes, include, vegetarian: true, limit: POOL_LIMITS.veg }) : none,
     veganDays > 0 ? candidates({ ...base, maxMinutes, include, vegan: true, limit: POOL_LIMITS.vegan }) : none,
     pescDays > 0 ? candidates({ ...base, maxMinutes, include, pescetarian: true, limit: POOL_LIMITS.pesc }) : none,
-    loadSidePools(settings, exclude, month),
-    (favDays > 0 ? favouriteMains() : Promise.resolve([])).then(async (ids) => ({ ids, recipes: ids.length ? await candidates({ avoid, month, maxMinutes, ids, limit: CANDIDATE_LIMITS.rows }) : [] })),
+    stapleKit(avoid),
+    (favDays > 0 ? favouriteMains() : Promise.resolve([])).then(async (ids) => ({ ids, recipes: ids.length ? await candidates({ ...base, exclude: [], maxMinutes, ids, limit: CANDIDATE_LIMITS.rows }) : [] })),
     ...include.map((name) => candidates({ ...base, maxMinutes, ...allDiet, require: name, limit: POOL_LIMITS.includeMains })),
   ])
-  const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[i], sides: sidePools.include?.[name]?.sides ?? [] }]))
-  const pools = { mains, veg, vegan, pesc, sides: sidePools.sides, staples: sidePools.staples, include: byIngredient, favourites: favourites.recipes, favouriteIds: favourites.ids }
-  return withExtraSides(pools, [...mains, ...veg, ...vegan, ...pesc, ...favourites.recipes, ...required.flat()], settings, month)
-}
-
-/** Only the sides, for adding or swapping one side: the mains pools stay empty. */
-export async function loadSidePools(settings: PlanSettings, exclude: string[], month: number, mains: Recipe[] = []): Promise<Pools> {
-  const { avoid, include } = settings
-  const sides = { avoid, exclude, month, mealType: 'side' as const, maxMinutes: SIDE_MAX_MINUTES }
-  const [kit, sidePool, ...required] = await Promise.all([
-    stapleKit(avoid),
-    candidates({ ...sides, include, limit: POOL_LIMITS.sides }),
-    ...include.map((name) => candidates({ ...sides, require: name, limit: POOL_LIMITS.includeSides })),
-  ])
-  const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: [], sides: required[i] }]))
-  return withExtraSides({ mains: [], veg: [], vegan: [], pesc: [], sides: sidePool, staples: kit, include: byIngredient }, mains, settings, month)
+  const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[i] }]))
+  return { mains, veg, vegan, pesc, staples, include: byIngredient, favourites: favourites.recipes, favouriteIds: favourites.ids, seed: crypto.randomUUID(), month, composed: new Map(), sideCards: new Map() }
 }
 
 export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes, month: seasonMonth([today()]) })

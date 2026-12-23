@@ -6,9 +6,9 @@ import {
 import { allergyText } from './allergies.ts'
 import { avoidsAll, clampDiet, PRESET_GROUPS, rulesText } from '../_shared/diet.ts'
 import { APP_TOOLS, appTools, hiddenLoader, pairedWith, type Db, type Extra } from './apptools.ts'
-import { inSidePool } from '../_shared/pairing.ts'
 import { pickSauce, sauceKit } from '../_shared/sauces.ts'
-import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, SIDE_MAX_MINUTES, suggestable } from '../_shared/planning.ts'
+import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, suggestable } from '../_shared/planning.ts'
+import { SIDE_MAX_MINUTES } from '../_shared/composer.ts'
 import { dropsFavouriteDay, favouriteIds, favouritesShort, type FavouriteHeart } from '../_shared/favourites.ts'
 import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
@@ -314,6 +314,12 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     return [head, ...lines, count].filter(Boolean).join('\n')
   }
 
+  /** The dates a search suggests for: one evening, else the plan's; an occasion dish only fits when they touch its window. */
+  const planSpan = (date: string | null) => {
+    const dates = date ? [date] : dinners.map((d) => d.date).sort()
+    return dates.length ? { from: dates[0], to: dates[dates.length - 1] } : {}
+  }
+
   const search = async (input: Record<string, unknown>): Promise<string> => {
     const part: Part = input.part === 'side' ? 'side' : 'main'
     const words = cleanWords(input.words, 8)
@@ -345,19 +351,18 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     } else {
       const { data, error } = await db.rpc('plan_candidates', candidateArgs({
         month, mealType: part, maxMinutes, vegetarian: input.vegetarian === true, vegan: input.vegan === true, pescetarian: input.pescetarian === true,
-        avoid, include: settings.include, keywords: words, exclude: [...onPlan], limit: POOL_LIMITS.search,
+        avoid, include: settings.include, keywords: words, exclude: [...onPlan], limit: POOL_LIMITS.search, ...planSpan(date),
       }))
       if (error) throw error
       rows = (data ?? []) as Row[]
     }
     const kept = rows
       .filter((r) => !onPlan.has(r.id) && !exclude.has(hostOf(r.source_url)))
-      .filter((r) => part !== 'side' || inSidePool(r))
       .filter((r) => !asked || (r.active_minutes ?? 0) > 0)
       .filter((r) => input.pescetarian !== true || r.is_pescetarian)
     const evening = part === 'side' && typeof input.date === 'string' ? dinners.find((d) => d.date === input.date) : undefined
     const main = evening ? plateMain(evening) : null
-    const paired = (await pairedWith(db, main, kept, main ? sideDietOn(input.date as string) : undefined)).map(toDish)
+    const paired = (await pairedWith(db, main, kept, main ? sideDietOn(input.date as string) : undefined, month)).map(toDish)
     const evenings = part === 'side' ? [] : date && dinners.some((d) => d.date === date) ? [date] : dinners.filter((d) => !d.past).map((d) => d.date)
     const hits = byVariety(paired, dinners, near, evenings, need).slice(0, RESULTS)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
