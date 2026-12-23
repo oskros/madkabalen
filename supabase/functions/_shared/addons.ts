@@ -1,7 +1,7 @@
 import type { Diet } from './diet.ts'
 
-/** Dinners measuring this many grams of protein per person, side and staple included, get a tip. Below it the dinner needs a real protein side; above it a tip is noise. */
-export const TIP_BAND = { low: 10, high: 18 } as const
+/** Dinners measuring up to this many grams of protein per person, side and staple included, get a tip; above it a tip is noise. */
+export const TIP_MAX = 18
 
 /** A tip must add at least this much protein per person at its realistic amount. */
 export const MIN_GAIN = 5
@@ -92,10 +92,10 @@ export function whyNot(a: Addon, d: AddonDinner, facts: ReadonlyMap<string, Addo
   }
 }
 
-/** The main's ranked picks that fit this dinner, for a dinner in the tip band; empty otherwise. */
+/** The main's ranked picks that fit this dinner, for a dinner at or under `TIP_MAX`; empty otherwise. */
 export function addonTips(d: AddonDinner, facts: ReadonlyMap<string, AddonFacts>, kit: AddonKit, diet: Diet | undefined): AddonTip[] {
   const total = dinnerProtein(d, facts, kit)
-  if (total == null || total < TIP_BAND.low || total > TIP_BAND.high) return []
+  if (total == null || total > TIP_MAX) return []
   const byId = new Map(kit.addons.map((a) => [a.id, a]))
   return facts.get(d.main!.id)!.picks.flatMap((p) => {
     const addon = byId.get(p.addon_id)

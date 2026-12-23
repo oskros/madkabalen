@@ -40,9 +40,9 @@ describe('dinnerProtein', () => {
 })
 
 describe('addonTips', () => {
-  it('shows tips only on dinners from 10 to 18 g', () => {
+  it('shows tips only on dinners up to 18 g', () => {
     const at = (g: number) => ids(addonTips({ main: { id: 'm' } }, table(facts('m', g, { picks: picks('peanuts') })), KIT, undefined))
-    expect(at(9.9)).toEqual([])
+    expect(at(3)).toEqual(['peanuts'])
     expect(at(10)).toEqual(['peanuts'])
     expect(at(18)).toEqual(['peanuts'])
     expect(at(18.1)).toEqual([])
