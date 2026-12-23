@@ -1,4 +1,4 @@
-import { needsSide, type Pairing } from './pairing.ts'
+import type { Pairing } from './pairing.ts'
 
 /** The estimate is shown to the nearest 50 kcal, so it never reads more precise than it is. */
 export const KCAL_STEP = 50
@@ -18,7 +18,7 @@ export function dinnerKcal(d: { main: Part; side?: Part; staple?: Part; topping?
 }
 
 /** A main normally served with a side, shown with neither a side recipe nor a staple, leaves the side out of its estimate. */
-export const withoutSide = (dish: Dish, side?: Part, staple?: Part) => !side && !staple && dish.meal_type !== 'side' && needsSide(dish)
+export const withoutSide = (dish: Dish, side?: Part, staple?: Part) => !side && !staple && dish.meal_type !== 'side' && dish.needs_side
 
 export const roundKcal = (kcal: number, step = KCAL_STEP) => Math.max(step, Math.round(kcal / step) * step)
 

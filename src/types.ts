@@ -1,3 +1,4 @@
+import type { Composed } from '../supabase/functions/_shared/composer'
 import type { Pairing } from '../supabase/functions/_shared/pairing'
 import type { Staple, StapleKit } from '../supabase/functions/_shared/staples'
 export type { Pairing, PairingDim, PairingLevel, StarchKind } from '../supabase/functions/_shared/pairing'
@@ -81,10 +82,15 @@ export type Pools = {
   veg: Recipe[]
   vegan?: Recipe[]
   pesc?: Recipe[]
-  sides: Recipe[]
   /** Every staple with the household's rules applied, and the cuisines' rankings. */
   staples?: StapleKit
-  include?: Record<string, { mains: Recipe[]; sides: Recipe[] }>
+  include?: Record<string, { mains: Recipe[] }>
+  /** The composer's ranking per main and evening diet (`composeKey`), filled as mains are picked, and the ranked sides' cards. */
+  composed?: Map<string, Composed>
+  sideCards?: Map<string, Recipe>
+  /** The draw's seed: the same pools rank the same sides. */
+  seed?: string
+  month?: number
   /** The favourites that pass the household's filters, and every favourite's id. */
   favourites?: Recipe[]
   favouriteIds?: string[]

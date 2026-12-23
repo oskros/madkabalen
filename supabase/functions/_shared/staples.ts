@@ -33,17 +33,9 @@ export type StapleRank = { cuisine: string; staple_id: string; rank: number; sou
 /** A cuisine's soup toppings, best first. */
 export type ToppingRank = { cuisine: string; staple_id: string; rank: number }
 
-/** The side families a main that wants a side takes, by its dish type; the main takes the rows of its lowest priority. */
-export type SideFit = { dish_type: string; priority: number; side_family: string; starch_kinds: string[] | null }
-
-export type StapleKit = { staples: Staple[]; ranks: StapleRank[]; toppings?: ToppingRank[]; fits?: SideFit[] }
+export type StapleKit = { staples: Staple[]; ranks: StapleRank[]; toppings?: ToppingRank[] }
 
 type Main = { pairing?: Pairing | null; dish_type?: string[] | null }
-
-/** The starch each kind of source tip brings. */
-export const KIND_STARCH: Record<string, StarchKind> = {
-  ris: 'rice', kartofler: 'potato', brød: 'bread', pasta: 'pasta', nudler: 'pasta', bulgur: 'grain', couscous: 'grain', quinoa: 'grain',
-}
 
 export const stapleDiet = (s: Pick<Staple, 'is_vegetarian' | 'is_vegan'>): DishDiet => ({ vegan: s.is_vegan, vegetarian: s.is_vegetarian, pescetarian: s.is_vegetarian })
 
@@ -134,41 +126,6 @@ export function soupTopping(main: Main, kit: StapleKit, diet: Diet | undefined):
     if (s) return s
   }
   return null
-}
-
-/** The side families a main that wants a side takes, from the rows of its dish type; none when it does not want one. */
-export function wantedFits(main: Main, kit: StapleKit | undefined): SideFit[] {
-  if (!main.pairing?.wants_side || !kit?.fits) return []
-  const rows = kit.fits.filter((f) => (main.dish_type ?? []).includes(f.dish_type))
-  const first = Math.min(...rows.map((f) => f.priority))
-  return rows.filter((f) => f.priority === first)
-}
-
-/** The side is one of the families the main takes; fries count only with full starch of a listed kind, so vegetable or polenta fritters do not. */
-export const fitsWanted = (fits: SideFit[], side: { pairing?: Pairing | null }) =>
-  fits.some((f) => {
-    const p = side.pairing
-    return p?.side_family === f.side_family && (!f.starch_kinds || (p.stivelse === 'full' && f.starch_kinds.includes(p.starch_kind ?? 'none')))
-  })
-
-/** The source names a side that is no plain staple: a salad, a starch salad or a prepared side. */
-export const hasSideTip = (main: Main) => tipsOf(main).some((t) => !t.staple)
-
-/**
- * How well a side recipe matches what the source serves the dish with: 2 when the tip lists it, 1 when it is the
- * tip's kind (a salad for a salad, vegetables for vegetables, the same starch for a starch salad), else 0.
- */
-export function sidePreference(main: Main, side: { id: string; pairing?: Pairing | null }): number {
-  const tips = tipsOf(main).filter((t) => !t.staple)
-  if (tips.some((t) => t.sides?.includes(side.id))) return 2
-  const p = side.pairing
-  if (!p) return 0
-  const fits = (t: ServedTip) =>
-    t.kind === 'salat' ? p.friskhed === 'full' && p.stivelse !== 'full'
-      : t.kind === 'grøntsager' ? p.groent === 'full'
-      : KIND_STARCH[t.kind] ? p.stivelse === 'full' && p.starch_kind === KIND_STARCH[t.kind]
-      : false
-  return tips.some(fits) ? 1 : 0
 }
 
 /** The staple's name on the plan: the source's own words when it suggested this staple ("groft brød"), else the staple's. */

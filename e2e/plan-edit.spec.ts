@@ -1,7 +1,6 @@
 import { wipe } from './accounts'
 import { expect, test } from './fixtures'
 import { observe } from './observe'
-import { sideSuits } from '../supabase/functions/_shared/pairing'
 import { settingsSection } from './recipeFlow'
 import { addDays, cardOn, removeSides, copenhagenAt, dayMenu, displayName, findSelf, holdSession, openCreate, createPlan, dishName, dishesByDate, noonToday, observedRows, readCards, recordRecipes, refusal, reloadPlans, setLimit, settled, shortDate, stripDay, tab, waitForDinners, dayHeading, dateLabel, toOverview } from './plans'
 
@@ -216,13 +215,11 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
   await openApp()
   const dates = [today, addDays(today, 1), addDays(today, 2)]
   await createPlan(page, { dates, vegDays: 3 })
-  const sides = () => [...seen.values()].filter((r) => r.pairing?.role === 'side' && r.is_vegetarian)
-  const takesSide = (name: string) => sides().some((s) => sideSuits(seen.get(name) ?? {}, s))
   let cards = await readCards(page)
   observe('veg plan', observedRows(cards, seen))
   for (const c of cards) if (c.side) expect(seen.get(c.side)?.is_vegetarian, `side ${c.side} to a vegetarian main is vegetarian`).toBe(true)
 
-  for (let tries = 0; tries < 5 && (!takesSide(cards[0].dish!) || seen.get(cards[0].dish!)?.pairing?.soup); tries++) {
+  for (let tries = 0; tries < 5 && seen.get(cards[0].dish!)?.pairing?.soup; tries++) {
     observe('main without a side recipe', [{ main: cards[0].dish, staple: cards[0].staple, pairing: seen.get(cards[0].dish!)?.pairing }])
     const before = cards[0].dish
     await cardOn(page, today).getByRole('button', { name: `Byt ${shortDate(today)}`, exact: true }).click()
@@ -305,7 +302,6 @@ test('C9 C13 sides and the recipe sheet from a plan', async ({ page, openApp, sh
     observe('new main without a side recipe', [{ main: drawn, staple: card.staple, pairing: seen.get(drawn)?.pairing }])
   }
   const after = (await readCards(page))[0]
-  expect(takesSide(after.dish!), `${after.dish} is a main some vegetarian side goes with`).toBe(true)
   expect(after.side, `${after.dish} gets a side picked for it`).toBeTruthy()
   expect(seen.get(after.side!)?.is_vegetarian, `side ${after.side} to the new main is vegetarian`).toBe(true)
   await shot('ny ret med nyt tilbehoer')

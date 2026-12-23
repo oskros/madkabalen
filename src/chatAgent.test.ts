@@ -237,18 +237,18 @@ describe('converse on Madplan', () => {
     expect(out.extras).toEqual([])
   })
 
-  it('never offers a sauce or dip as a side', async () => {
-    const card = (id: string, name: string, role?: string) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 10, proteins: [], is_vegetarian: true, is_vegan: false, pairing: role ? { role } : null })
-    const { db } = fakeDb({ household_hidden_recipes: [] }, {
+  it('searches sides by their role, which leaves sauces and dips out', async () => {
+    const card = (id: string, name: string) => ({ id, name, source_url: 'https://nemlig.com/x', active_minutes: 10, proteins: [], is_vegetarian: true, is_vegan: false, pairing: null })
+    const { db, calls } = fakeDb({ household_hidden_recipes: [] }, {
       recipe_cards: () => [card('a', 'Ret a')],
-      plan_candidates: () => [card('aioli', 'Aioli', 'condiment'), card('salat', 'Grøn salat', 'side'), card('ny', 'Nyt tilbehør')],
+      plan_candidates: () => [card('salat', 'Grøn salat'), card('ny', 'Nyt tilbehør')],
     })
     const { client, params } = fakeClient([[tool('search_recipes', { part: 'side' })], [text('Svar.')]])
     await converse({ ...base(db, client, where({ tab: 'madplan', planId: 'p1' }), 'Andet tilbehør'), planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'a', side_id: null, locked: false }] })
+    expect(calls.find((c) => c.table === 'rpc:plan_candidates')!.payload).toMatchObject({ p_meal_type: 'side' })
     const sent = JSON.stringify(params)
     expect(sent).toContain('salat | Grøn salat')
     expect(sent).toContain('ny | Nyt tilbehør')
-    expect(sent).not.toContain('aioli | Aioli')
   })
 
   it('tells Sous the time limit of each evening counts total time and shows it per recipe', async () => {
@@ -535,18 +535,17 @@ describe('Sous keeps the plan\'s Favoritdage', () => {
   })
 })
 
-describe('Sous pairs sides by the madplan rules', () => {
-  type Has = [string, string, string, string]
-  const tags = (role: string, [stivelse, groent, protein, friskhed]: Has, cuisine: string, over: Row = {}) =>
-    ({ role, role_confidence: 'sure', stivelse, groent, protein, friskhed, tyngde: 'light', cuisine, needs_condiment: false, ...over })
+describe('Sous pairs sides through the composer', () => {
   const card = (id: string, extra: Row = {}) =>
     ({ id, name: id, source_url: 'https://nemlig.com/x', active_minutes: 15, proteins: [], heroes: [], is_vegetarian: false, is_vegan: false, meal_type: 'side', ...extra })
-  const setup = (mainCard: Row, pool: Row[], rpc: 'plan_candidates' | 'browse_recipes') => {
+  /** `ranked`: the sides compose_plates keeps for the evening's main, best first. */
+  const setup = (mainCard: Row, pool: Row[], rpc: 'plan_candidates' | 'browse_recipes', ranked: string[]) => {
     const all = [mainCard, ...pool]
     return fakeDb({ household_hidden_recipes: [] }, {
       recipe_cards: (a) => all.filter((c) => (a.p_ids as string[]).includes(c.id as string)),
-      [rpc]: () => pool.map(({ pairing: _p, ...rest }) => (rpc === 'plan_candidates' ? { ...rest, pairing: _p } : rest)),
+      [rpc]: () => pool,
       avoid_hits: () => [],
+      compose_plates: (a) => [{ main_id: (a.p_mains as string[])[0], needs: {}, sides: ranked.filter((id) => (a.p_sides as string[]).includes(id)).map((id) => ({ id })) }],
     })
   }
   const ask = async (db: Db, call: Block, days: Partial<Converse['settings']> = {}) => {
@@ -555,14 +554,14 @@ describe('Sous pairs sides by the madplan rules', () => {
     await converse({ ...b, settings: { ...b.settings, ...days }, planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'm', side_id: null, locked: false }] })
     return JSON.stringify((params[1].messages as unknown[]).at(-1))
   }
+  const main = card('m', { meal_type: 'main' })
 
   it('finds sauces by search without pairing them to the evening\'s dish', async () => {
-    const veg = card('m', { meal_type: 'main', main_protein: 'none', is_vegetarian: true, pairing: tags('main', ['full', 'full', 'full', 'none'], 'nordisk') })
-    const sauce = (id: string, goes: string[] | null, cuisine = 'fransk') => card(id, { meal_type: 'condiment', pairing: tags('condiment', ['none', 'none', 'none', 'none'], cuisine, { goes_with: goes }) })
-    const pool = [sauce('remoulade', ['fish']), sauce('bearnaise', ['meat']), sauce('chiliolie', null, 'asiatisk'), card('baconsauce', { meal_type: 'condiment' })]
-    const { db } = setup(veg, pool, 'browse_recipes')
-    const out = await ask(db, tool('find_recipes', { meal_type: 'condiment', date: '2026-12-09' }), { vegDays: 1 })
-    for (const id of ['remoulade', 'bearnaise', 'chiliolie', 'baconsauce']) expect(out).toContain(`${id} |`)
+    const pool = ['remoulade', 'bearnaise', 'chiliolie'].map((id) => card(id, { meal_type: 'condiment' }))
+    const { db, calls } = setup(main, pool, 'browse_recipes', [])
+    const out = await ask(db, tool('find_recipes', { meal_type: 'condiment', date: '2026-12-09' }))
+    for (const id of ['remoulade', 'bearnaise', 'chiliolie']) expect(out).toContain(`${id} |`)
+    expect(calls.some((c) => c.table === 'rpc:compose_plates')).toBe(false)
   })
 
   it('offers no sauce for an evening\'s dinner', () => {
@@ -571,46 +570,29 @@ describe('Sous pairs sides by the madplan rules', () => {
     expect(date?.description).not.toMatch(/sauce/i)
   })
 
-  describe('keeps the evening\'s diet day', () => {
-    const VEG = { is_vegetarian: true, is_vegan: false }
-    const VEGAN = { is_vegetarian: true, is_vegan: true }
-    const main = (diet: Row) => card('m', { meal_type: 'main', pairing: tags('main', ['full', 'full', 'full', 'none'], 'neutral'), ...diet })
-
-    const side = (id: string, diet: Row) => card(id, { pairing: tags('side', ['none', 'full', 'none', 'none'], 'neutral'), ...diet })
-
-    it('searches a vegan evening only vegan sides', async () => {
-      const { db } = setup(main(VEGAN), [side('raita', VEG), side('salat', VEGAN)], 'plan_candidates')
-      const out = await ask(db, tool('search_recipes', { part: 'side', date: '2026-12-09' }), { veganDays: 1 })
-      expect(out).not.toContain('raita')
-      expect(out).toContain('salat |')
-    })
-
-    it('finds a vegan evening only vegan sides', async () => {
-      const { db } = setup(main(VEGAN), [side('raita', VEG), side('salat', VEGAN)], 'browse_recipes')
-      const out = await ask(db, tool('find_recipes', { meal_type: 'side', date: '2026-12-09' }), { veganDays: 1 })
-      expect(out).not.toContain('raita')
-      expect(out).toContain('salat |')
-    })
+  it('keeps only the sides the composer ranks for the evening\'s main, in its order', async () => {
+    const pool = [card('kartofler'), card('salat'), card('brød')]
+    for (const [rpc, call] of [
+      ['plan_candidates', tool('search_recipes', { part: 'side', date: '2026-12-09' })],
+      ['browse_recipes', tool('find_recipes', { meal_type: 'side', date: '2026-12-09' })],
+    ] as const) {
+      const { db, calls } = setup(main, pool, rpc, ['brød', 'salat'])
+      const out = await ask(db, call)
+      expect(out.indexOf('brød |')).toBeLessThan(out.indexOf('salat |'))
+      expect(out).not.toContain('kartofler')
+      expect(calls.find((c) => c.table === 'rpc:compose_plates')!.payload).toMatchObject({ p_mains: ['m'], p_month: 12 })
+    }
   })
 
-  it('gives a soup bread or nothing', async () => {
-    const soup = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'none'], 'nordisk', { soup: true }) })
-    const bread = card('brød', { pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'bread' }) })
-    const potatoes = card('kartofler', { pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'potato' }) })
-    const salad = card('salat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
-    const { db } = setup(soup, [bread, potatoes, salad], 'plan_candidates')
-    const out = await ask(db, tool('search_recipes', { part: 'side', date: '2026-12-09' }))
-    expect(out).toContain('brød |')
-    expect(out).not.toContain('kartofler')
-    expect(out).not.toContain('salat')
+  it('asks the composer for the evening\'s diet day', async () => {
+    const { db, calls } = setup(card('m', { meal_type: 'main', is_vegetarian: true, is_vegan: true }), [card('salat', { is_vegetarian: true, is_vegan: true })], 'plan_candidates', ['salat'])
+    await ask(db, tool('search_recipes', { part: 'side', date: '2026-12-09' }), { veganDays: 1 })
+    expect(calls.find((c) => c.table === 'rpc:compose_plates')!.payload).toMatchObject({ p_diets: ['vegan'] })
   })
 
-  it('finds a soup a bread typed Bagværk and places it as the side, but no cake', async () => {
-    const soup = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'none'], 'nordisk', { soup: true }) })
-    const focaccia = card('focaccia', { meal_type: 'baking', pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'bread' }) })
-    const kanelsnegle = card('kanelsnegle', { meal_type: 'baking', pairing: tags('other', ['full', 'none', 'none', 'none'], 'nordisk', { starch_kind: 'bread' }) })
-    const kage = card('kage', { meal_type: 'baking' })
-    const { db } = setup(soup, [focaccia, kanelsnegle, kage], 'browse_recipes')
+  it('places a bread the composer ranks for a soup as the side', async () => {
+    const focaccia = card('focaccia', { meal_type: 'baking' })
+    const { db } = setup(main, [focaccia, card('kage', { meal_type: 'baking' })], 'browse_recipes', ['focaccia'])
     const { client, params } = fakeClient([
       [tool('find_recipes', { meal_type: 'side', date: '2026-12-09' }, 'f')],
       [tool('replace_dish', { date: '2026-12-09', part: 'side', recipe_id: 'focaccia' }, 'r')],
@@ -620,33 +602,17 @@ describe('Sous pairs sides by the madplan rules', () => {
     const out = await converse({ ...b, planId: 'p1', slots: [{ date: '2026-12-09', main_id: 'm', side_id: null, locked: false }] })
     const found = JSON.stringify((params[1].messages as unknown[]).at(-1))
     expect(found).toContain('focaccia |')
-    expect(found).not.toContain('kanelsnegle')
     expect(found).not.toContain('kage')
     expect(out.changes.map((c) => `${c.part} ${c.recipe_id}`)).toEqual(['side focaccia'])
   })
 
   it('suggests no side from a source that lacks amounts, yet finds it by search', async () => {
-    const main = card('m', { meal_type: 'main', pairing: tags('main', ['full', 'none', 'full', 'none'], 'neutral') })
-    const bare = card('agurkesalat', { amounts_missing: true, pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
-    const full = card('tomatsalat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
-    const { db } = setup(main, [bare, full], 'browse_recipes')
+    const { db } = setup(main, [card('agurkesalat', { amounts_missing: true }), card('tomatsalat')], 'browse_recipes', ['agurkesalat', 'tomatsalat'])
     const suggested = await ask(db, tool('search_recipes', { part: 'side', date: '2026-12-09', source: 'nemlig.com' }))
     expect(suggested).toContain('tomatsalat |')
     expect(suggested).not.toContain('agurkesalat')
     const found = await ask(db, tool('find_recipes', { meal_type: 'side', date: '2026-12-09' }))
     expect(found).toContain('agurkesalat |')
-  })
-
-  it('finds no second salad for a dinner that has one', async () => {
-    const fresh = card('m', { meal_type: 'main', pairing: tags('main', ['none', 'full', 'full', 'full'], 'nordisk') })
-    const salad = card('salat', { pairing: tags('side', ['none', 'full', 'none', 'full'], 'neutral') })
-    const rice = card('ris', { pairing: tags('side', ['full', 'none', 'none', 'none'], 'neutral', { starch_kind: 'rice' }) })
-    for (const rpc of ['plan_candidates', 'browse_recipes'] as const) {
-      const { db } = setup(fresh, [salad, rice], rpc)
-      const out = await ask(db, rpc === 'plan_candidates' ? tool('search_recipes', { part: 'side', date: '2026-12-09' }) : tool('search_recipes', { part: 'side', date: '2026-12-09', source: 'nemlig.com' }))
-      expect(out).toContain('ris |')
-      expect(out).not.toContain('salat')
-    }
   })
 })
 
