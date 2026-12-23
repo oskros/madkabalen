@@ -13,6 +13,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskrifter viser kildens tips under fremgangsmåden, og Sous kender dem.
 - Opskrifter åbnet fra madplanen viser mængderne til jeres antal portioner; [Original] viser kildens. Bagværk starter med kildens mængder.
 - Middage med lidt protein foreslår en tilføjelse, fx [Tilføj peanuts], der sættes på indkøbslisten.
+- Også supper med meget lidt protein foreslår en tilføjelse, fx græskarkerner.
 - Opskrifter viser en ingrediens, kilden har glemt, med et ikon, der viser kildens ord.
 - En opskrift, der henviser til en anden, fx bearnaise, viser dens ingredienser og fremgangsmåde. Tid, indkøbsliste, kalorier og allergener tæller den med.
 
