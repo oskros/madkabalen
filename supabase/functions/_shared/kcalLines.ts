@@ -167,41 +167,32 @@ export function printedGrams(raw: string, q: number | null): Grams | null {
 }
 
 const IGNORABLE_TEXT = py('^(salt|peber|salt og peber|vand|isterninger|is|friskkværnet peber|groft salt|flagesalt|havsalt)\\b', 'i')
-const LIQ = py('vand|bouillon|fond|vin\\b|vin$|juice|saft|eddike|balsamico|mælk|fløde|sherry|sauce|soja|tamari|øl|cider|kokosmælk|yoghurt|skyr|kefir|ymer|tomater|passata|pure|puré')
-const OILS = py('olie')
-const FAT_NAMES = py('olie|smør|margarine|fedt\\b|ghee')
 const WITH_WASTE = py('\\bhel\\b|\\bhele\\b|med ben|med skal|i skal', 'i')
 const FAT_PCT = py('(\\d+(?:[.,]\\d+)?)(?:\\s*-\\s*\\d+(?:[.,]\\d+)?)?\\s*%')
 const LOW_ENERGY_CATS = new Set(['vegetable', 'fruit', 'spice'])
-const DENSE_IN_LOW_CATS = py('kartof|avocado|oliven|kokos|tørre|rosin|dadel|figen|majs|bønne|ærter|kastanje|banan')
 const SERVED_BREAD = new Set(['brød', 'groft brød', 'naan', 'flute', 'fladbrød', 'surdejsbrød', 'rugbrød', 'pita', 'pitabrød', 'baguette',
   'hvidt brød', 'landbrød', 'ciabattabrød', 'franskbrød'])
 const SERVED_STARCH = new Set(['ris', 'kartoffel', 'nye kartofler', 'basmatiris', 'jasminris', 'pasta', 'nudler', 'couscous', 'bulgur'])
 const SERVING_WORDS = py('servering|server|\\btil\\b|\\bevt|kogte|kogt\\b|\\beller\\b|\\bsom tilbehør', 'i')
-export const BIRD_PARTS: readonly [RegExp, string][] = [
-  [py('udbenet\\s+(\\w+\\s+)?overlår|overlårsfilet|lårfilet', 'i'), 'kyllingeoverlår'],
-  [py('bryst|filet', 'i'), 'kyllingebryst'],
-  [py('pølse', 'i'), 'kyllingepølse'],
-  [py('lår|overlår|underlår|ben\\b', 'i'), 'kyllingelår'],
-  [py('vinge', 'i'), 'kyllingevinge'],
-]
 const CATEGORY_G_PER_DL = new Map(Object.entries({ grain: 75, legume: 80, spice: 45, cheese: 40, preserved: 105, dairy: 100, other: 100, nut: 60 }))
 const LIQUID_G_PER_DL = 100
 const OIL_G_PER_DL = 92
 const OIL_SPSK_G = 13.8
 const BUTTER_SPSK_G = 15
 const DEFAULT_SERVINGS = 4
-const FRYING_FAT = py('olie|fedt\\b|ghee|palmin')
+const FRYING_FATS = new Set(['oil', 'fat'])
 const DEEP_FRY_MIN_G = 450
 const DEEP_FRY_EATEN = 0.1
 const IMPLIED_G_MIN = 50
-const LOAF = py('brød|flute|baguette|ciabatta|focaccia|bolle')
 const COUNTED_WORDS = 2
 const COUNTED_END = /[,(\d]/
 
 type Num = number | string
 export type FactRows = {
-  ingredients: { name: string; category: string | null; seasoning?: boolean }[]
+  ingredients: {
+    name: string; category: string | null; seasoning?: boolean; liquid?: boolean; fat_kind?: FatKind | null; energy_dense?: boolean
+    loaf?: boolean
+  }[]
   shop: { name: string; buy_as: string | null; unit_g: Record<string, Num> | null; fillet_g: Num | null; tin_amount: Num | null; tin_unit: string | null }[]
   unit_grams: { ingredient: string; unit: string; grams: Num }[]
   defaults?: { ingredient: string; grams: Num; per_serving: boolean }[]
@@ -212,7 +203,11 @@ export type FactRows = {
   count_words?: { ingredient: string; word: string; unit: string; scope?: 'noun' | 'shape' | 'state' }[]
   unit_words?: UnitWordRow[]
   modifier_words?: ModifierWordRow[]
+  part_words?: PartWordRow[]
 }
+type FatKind = 'oil' | 'butter' | 'fat'
+type FlagKey = 'seasoning' | 'liquid' | 'energy_dense' | 'loaf'
+export type PartWordRow = { ingredient: string; word: string; part: string; rank: number; match: 'contains' | 'suffix' | 'whole'; requires?: string | null }
 
 export function servings(s: string | null | undefined): number {
   const m = /\d+/.exec(s ?? '')
@@ -271,6 +266,7 @@ export class Facts {
   private lineWords = new Map<string, Map<string, [string, string]>>()
   readonly vocab: Vocab
   private amountWords: Record<AmountKind, string[][]>
+  readonly parts = new Map<string, PartWordRow[]>()
 
   constructor(rows: FactRows) {
     const amount = (w: ModifierWordRow) => (AMOUNT_KINDS as readonly (string | null | undefined)[]).includes(w.kind)
@@ -289,6 +285,11 @@ export class Facts {
     this.leads = new Set((rows.lead_words ?? []).map((w) => w.word))
     this.optional = new Set((rows.lead_words ?? []).filter((w) => w.optional).map((w) => w.word))
     this.frying = (rows.frying_words ?? []).map((w) => w.stem)
+    const byRank = [...(rows.part_words ?? [])].sort((a, b) => a.rank - b.rank || (a.word < b.word ? -1 : a.word > b.word ? 1 : 0))
+    for (const w of byRank) {
+      if (!this.parts.has(w.ingredient)) this.parts.set(w.ingredient, [])
+      this.parts.get(w.ingredient)!.push(w)
+    }
     for (const w of rows.count_words ?? []) {
       if ((w.scope ?? 'noun') === 'noun') {
         if (!this.countWords.has(w.ingredient)) this.countWords.set(w.ingredient, new Map())
@@ -380,16 +381,16 @@ export class Facts {
     if (ug.get('dl')) return ug.get('dl')!
     const n = this.nut.get(name)
     if (n?.g_per_dl) return Number(n.g_per_dl)
-    if (OILS.test(name)) return OIL_G_PER_DL
+    if (this.fatKind(name) === 'oil') return OIL_G_PER_DL
     const cat = this.category(name)
-    if (LIQ.test(name) || cat === 'dairy') return LIQUID_G_PER_DL
+    if (this.flag(name, 'liquid') || cat === 'dairy') return LIQUID_G_PER_DL
     return CATEGORY_G_PER_DL.get(cat ?? '') ?? null
   }
 
   lowEnergy(name: string): boolean {
     const n = this.nut.get(name)
     if (n && n.low_energy != null) return Boolean(n.low_energy)
-    return lowEnergyRule(name, this.category(name), this.seasoning(name))
+    return lowEnergyRule(this.category(name), this.seasoning(name), this.flag(name, 'energy_dense'))
   }
 
   spice(name: string): boolean {
@@ -397,7 +398,29 @@ export class Facts {
   }
 
   seasoning(name: string): boolean {
-    return Boolean(this.ing.get(name)?.seasoning)
+    return this.flag(name, 'seasoning')
+  }
+
+  flag(name: string, key: FlagKey): boolean {
+    return Boolean(this.ing.get(name)?.[key])
+  }
+
+  fatKind(name: string | null | undefined): FatKind | null {
+    return this.ing.get(name ?? '')?.fat_kind ?? null
+  }
+
+  /** Rule 8: the part of a whole ingredient (the bird) a line names, or the ingredient itself. */
+  part(name: string, raw: string, q: number | null, unit: string | null, rest: string): string {
+    const rows = this.parts.get(name) ?? []
+    const [mods, noun] = this.head(rest)
+    if (noun === name && ((q !== null && (unit === null || unit === 'stk')) || rows.some((w) => w.match === 'whole' && mods.includes(w.word)))) return name
+    const ws = words(raw)
+    for (const w of rows) {
+      if (w.match === 'whole') continue
+      const hit = ws.some((x) => (w.match === 'suffix' ? x.endsWith(w.word) : x.includes(w.word)))
+      if (hit && (!w.requires || ws.includes(w.requires))) return w.part
+    }
+    return name
   }
 
   negligible(name: string): boolean {
@@ -405,8 +428,8 @@ export class Facts {
   }
 }
 
-export function lowEnergyRule(name: string, category: string | null, seasoning = false): boolean {
-  return Boolean(name) && (LOW_ENERGY_CATS.has(category ?? '') || seasoning) && !DENSE_IN_LOW_CATS.test(name)
+export function lowEnergyRule(category: string | null, seasoning = false, energyDense = false): boolean {
+  return (LOW_ENERGY_CATS.has(category ?? '') || seasoning) && !energyDense
 }
 
 /** own: the unit weights of the line's text (alias_unit_grams); 'none' is the amount of a line without one. */
@@ -417,10 +440,11 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   }
   if (q === null && own?.none != null) return [Number(own.none), 'line_default']
   if (q === null) {
-    if (FAT_NAMES.test(name)) {
+    const fat = f.fatKind(name)
+    if (fat) {
       const per = f.none.get(name)
       if (per && per[1]) return [per[0] * people, 'fat_per_serving']
-      return [(name.includes('smør') ? BUTTER_SPSK_G : OIL_SPSK_G) * people, 'fat_per_serving']
+      return [(fat === 'butter' ? BUTTER_SPSK_G : OIL_SPSK_G) * people, 'fat_per_serving']
     }
     const none = f.none.get(name)
     if (none) return none[1] ? [none[0] * srv, 'none_per_serving'] : [none[0], 'none_per_line']
@@ -436,7 +460,7 @@ function lineGrams(f: Facts, q: number | null, unit: string | null, name: string
   const u = unit || 'stk'
   const ug = f.unitG(name)
   for (const [k, v] of Object.entries(own ?? {})) if (k !== 'none') ug.set(k, Number(v))
-  if (u === 'stk' && ug.get('skive') && LOAF.test(name) && (q >= 2 || !(ug.get('stk') || ug.get('antal')))) return [q * ug.get('skive')!, 'slice']
+  if (u === 'stk' && ug.get('skive') && f.flag(name, 'loaf') && (q >= 2 || !(ug.get('stk') || ug.get('antal')))) return [q * ug.get('skive')!, 'slice']
   let g = ug.get(u) || (u === 'stk' ? ug.get('antal') : undefined)
   if (g == null) return [null, `no_piece_weight:${u}`]
   if (u === 'stk' && size && ug.get(size) && !(own?.[u] != null || (own?.antal != null && !ug.get(u)))) g = ug.get(size)!
@@ -496,12 +520,12 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       else row.rule = 'no_ingredient'
       continue
     }
-    if (name === 'kylling') {
-      name = BIRD_PARTS.find(([rx]) => rx.test(raw))?.[1] ?? name
+    let { quantity: q, unit, rest, lead, plain } = parse(raw, f.leads, f.vocab)
+    if (f.parts.has(name)) {
+      name = f.part(name, raw, q, unit, rest)
       row.ing = name
     }
     const negligible = f.negligible(name)
-    let { quantity: q, unit, rest, lead, plain } = parse(raw, f.leads, f.vocab)
     const optional = lead.some((w) => f.optional.has(w))
     if (plain && !f.weighs(name, unit, l.au)) [unit, rest] = plain
     const counted = unit === null || unit === 'stk' ? rest : `${unit} ${rest}`
@@ -547,7 +571,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       continue
     }
     if (l.role != null) [g, rule] = [g * Number(l.share), `role:${l.role}`]
-    else if (FRYING_FAT.test(name) && (f.fries(raw) || (g >= DEEP_FRY_MIN_G && stepsFry))) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
+    else if (FRYING_FATS.has(f.fatKind(name) ?? '') && (f.fries(raw) || (g >= DEEP_FRY_MIN_G && stepsFry))) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
     Object.assign(row, { status: 'grams', grams: round1(g), rule })
   }
   return out

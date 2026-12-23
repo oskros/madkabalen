@@ -4,7 +4,7 @@ import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1,
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '253a8f8b5e4c436dc1afd6d3373e657b070555f7c062c836900c5a86cc91f69a'
+const GOLDEN_SHA256 = 'e11b4a86895c40b7b3fb039a0658d215090220bb419315d1460b13242df0ff28'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -175,9 +175,11 @@ describe('kcal line parsing', () => {
 describe('kcal line rules', () => {
   const f = new Facts({
     ...WORDS,
-    ingredients: [{ name: 'olivenolie', category: 'oil' }, { name: 'palmin', category: 'oil' }, { name: 'oksekød', category: 'meat' }, { name: 'smør', category: 'dairy' }],
+    ingredients: [{ name: 'olivenolie', category: 'oil', fat_kind: 'oil' }, { name: 'palmin', category: 'oil', fat_kind: 'fat' }, { name: 'oksekød', category: 'meat' },
+      { name: 'smør', category: 'dairy', fat_kind: 'butter' }, { name: 'kylling', category: 'meat' }],
     shop: [], unit_grams: [{ ingredient: 'oksekød', unit: 'stk', grams: 200 }], nutrition: [], variants: [],
     frying_words: ['fritur', 'friter', 'fritér', 'dybsteg'].map((stem) => ({ stem })),
+    part_words: golden.facts.part_words,
   })
   const lines = (...rows: [string, string][]) => ({ servings: '4', lines: rows.map(([raw, ing], i) => ({ i, raw, ing })) })
 
@@ -192,6 +194,12 @@ describe('kcal line rules', () => {
   it('costs a chicken fillet or sausage as that part, not the whole bird', () => {
     expect(resolveLines(f, lines(['2 kyllingefileter', 'kylling'], ['8 kyllingepølser', 'kylling'])).map((x) => x.ing))
       .toEqual(['kyllingebryst', 'kyllingepølse'])
+  })
+
+  it('keeps a line that counts the bird, or calls it whole, as the whole bird', () => {
+    expect(resolveLines(f, lines(['1 stk. hel kylling (eller kyllingelår)', 'kylling'], ['1 kg hel kylling parteret i fx underlår og bryststykker', 'kylling'],
+      ['4 stk. helt kyllingelår', 'kylling'], ['600 g udbenet kyllingeoverlår', 'kylling'])).map((x) => x.ing))
+      .toEqual(['kylling', 'kylling', 'kyllingelår', 'kyllingeoverlår'])
   })
 
   it('takes half a litre of oil, and palmin, as frying fat when the steps fry', () => {

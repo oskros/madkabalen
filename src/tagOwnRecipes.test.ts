@@ -81,10 +81,11 @@ describe('price estimate', () => {
 type Call = { fn: string; args?: Record<string, unknown> }
 
 const KCAL_FACTS = {
-  ingredients: [{ name: 'kyllingebryst', category: 'meat' }, { name: 'olivenolie', category: 'oil' }, { name: 'grøn pesto', category: 'other' }],
+  ingredients: [{ name: 'kyllingebryst', category: 'meat' }, { name: 'olivenolie', category: 'oil', fat_kind: 'oil' as const }, { name: 'grøn pesto', category: 'other' }],
   shop: [], unit_grams: [], nutrition: [], variants: [],
   unit_words: [{ word: 'g', unit: 'g', kind: 'measure' }, { word: 'glas', unit: 'glas', kind: 'container', needs_weight: 'after_modifier' as const }],
   modifier_words: [],
+  part_words: [{ ingredient: 'kylling', word: 'bryst', part: 'kyllingebryst', rank: 2, match: 'contains' as const }],
 }
 
 const kcalInputs = (ids: string[]) => ({
@@ -215,7 +216,7 @@ describe('tag-own-recipes edge function', () => {
     const s = setup({ picked: recipes.slice(0, 2), replaced: { 'own-side': 'own-original' } })
     await s.call({ mode: 'run', ids: ['own-main', 'own-side'] })
     const inputs = s.calls.filter((c) => c.fn === 'kcal_inputs')
-    expect(inputs.map((c) => c.args)).toEqual([{ p_ids: ['own-main', 'own-side'], p_extra: ['kyllingeoverlår', 'kyllingebryst', 'kyllingepølse', 'kyllingelår', 'kyllingevinge'] }])
+    expect(inputs.map((c) => c.args)).toEqual([{ p_ids: ['own-main', 'own-side'] }])
     const writes = s.calls.filter((c) => c.fn === 'kcal_write')
     expect(writes.map((c) => c.args!.p_id)).toEqual(['own-main', 'own-original'])
     expect(writes[0].args!.p_lines).toEqual([
