@@ -27,6 +27,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Festmad, fx kanapéer og buffetretter, foreslås ikke i ugeplaner.
 - Juleretter foreslås kun 15.-26. december, nytårsretter 29. december-1. januar, påskeretter fra palmesøndag til 2. påskedag, halloweenretter 25.-31. oktober og mortensretter 8.-11. november.
 - Sous foreslår tilbehør efter samme regler som madplanen.
+- Jeres egne tilbehørsretter kan foreslås til aftensmaden.
 - Retter med grønne asparges foreslås oftere i april, maj og juni.
 - Forslag springer råvarer over, der er to måneder eller mere fra sæson og ikke fås i butikkerne, fx ferskner og jordbær i december. Importerede blommer foreslås stadig, men sjældnere.
 - Fladferskner er i sæson til og med oktober.
