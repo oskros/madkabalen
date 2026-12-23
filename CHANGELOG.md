@@ -30,6 +30,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Retter med grønne asparges foreslås oftere i april, maj og juni.
 - Forslag springer råvarer over, der er to måneder eller mere fra sæson og ikke fås i butikkerne, fx ferskner og jordbær i december. Importerede blommer foreslås stadig, men sjældnere.
 - Fladferskner er i sæson til og med oktober.
+- Grønne bønner er i sæson fra juni.
 - Importeret frugt i sæson, fx klementiner, tæller med som sæsonvare og er mærket importeret i [Sæsonvarer].
 - [Indstillinger] er flyttet fra bjælken ind under ☰, sammen med [Sæsonvarer] og [Sådan virker Madkabalen].
 - Retter, der laves i forvejen og skal køle, fx vitello tonnato, får en påmindelse om at lave dem og ingen [Start madlavningen].
