@@ -20,7 +20,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Ændret
 - Tilbehør vælges blandt alt tilbehør efter, hvad én portion af retten mangler.
 - En middag med under 15 g protein får kun tilbehør med protein, når det passer til retten; ellers et tip.
-- En let, frisk ret, fx en salat, får ikke mættende tilbehør.
+- Tilbehør, der mest er frugt eller sødt, foreslås ikke, og sødlige salater foreslås sjældnere.
+- Tilbehør med grønt uden for dansk sæson foreslås sjældnere.
+- Kartoffelmos, rodfrugtmos og ovnbagte rodfrugter tæller som stivelse og kommer ikke ved siden af kartofler.
+- En let ret med egen stivelse, grønt og protein, fx stegte ris, får ikke tilbehør.
 - Festmad, fx kanapéer og buffetretter, foreslås ikke i ugeplaner.
 - Juleretter foreslås kun 15.-26. december, nytårsretter 29. december-1. januar, påskeretter fra palmesøndag til 2. påskedag, halloweenretter 25.-31. oktober og mortensretter 8.-11. november.
 - Sous foreslår tilbehør efter samme regler som madplanen.
