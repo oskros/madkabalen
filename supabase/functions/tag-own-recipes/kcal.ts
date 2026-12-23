@@ -1,4 +1,4 @@
-import { BIRD_PARTS, Facts, resolveLines, type FactRows, type Line, type LineRow } from '../_shared/kcalLines.ts'
+import { Facts, resolveLines, type FactRows, type Line, type LineRow } from '../_shared/kcalLines.ts'
 import type { ModelLine } from './grams.ts'
 import type { Db, Deps } from './handler.ts'
 
@@ -9,7 +9,7 @@ export async function ruleLines(ids: string[], adminDb: Db, logError: Deps['logE
   const out = new Map<string, LineRow[]>()
   if (!ids.length) return out
   try {
-    const { data, error } = await adminDb.rpc('kcal_inputs', { p_ids: ids, p_extra: BIRD_PARTS.map(([, part]) => part) })
+    const { data, error } = await adminDb.rpc('kcal_inputs', { p_ids: ids })
     if (error) throw error
     const { recipes, facts } = data as Inputs
     const f = new Facts(facts)

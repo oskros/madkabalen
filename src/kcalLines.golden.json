@@ -1877,6 +1877,33 @@
   {
    "expected": {
     "fat_pct": null,
+    "grams": 300.0,
+    "i": 2,
+    "ing": "vaniljeis",
+    "low_energy": false,
+    "raw": "vaniljeis",
+    "rule": "none_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_serving",
+   "line": {
+    "i": 2,
+    "ing": "vaniljeis",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "vaniljeis"
+   },
+   "recipe": "milkshake",
+   "rules": [
+    6
+   ],
+   "servings": "4"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
     "grams": 24.0,
     "i": 6,
     "ing": "parmesan",
@@ -1904,6 +1931,34 @@
   {
    "expected": {
     "fat_pct": null,
+    "grams": 750.0,
+    "i": 16,
+    "ing": "vaniljeis",
+    "low_energy": false,
+    "raw": "Evt. vaniljeis",
+    "rule": "none_per_serving",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "none_per_serving",
+   "line": {
+    "i": 16,
+    "ing": "vaniljeis",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "Evt. vaniljeis"
+   },
+   "recipe": "brownie-med-nougat-traneb-r-og-pistacien-dder",
+   "rules": [
+    6
+   ],
+   "servings": "10",
+   "yield_unit": "personer"
+  },
+  {
+   "expected": {
+    "fat_pct": null,
     "grams": 24.0,
     "i": 3,
     "ing": "parmesan",
@@ -1925,61 +1980,6 @@
    "recipe": "gnocchi-med-parmesan-og-tomatsovs",
    "rules": [
     6
-   ],
-   "servings": "4"
-  },
-  {
-   "expected": {
-    "fat_pct": null,
-    "grams": 24.0,
-    "i": 4,
-    "ing": "parmesan",
-    "low_energy": false,
-    "raw": "Parmesan",
-    "rule": "none_per_serving",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "none_per_serving",
-   "line": {
-    "i": 4,
-    "ing": "parmesan",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "Parmesan"
-   },
-   "recipe": "pizza-quattro-formaggi-2",
-   "rules": [
-    6
-   ],
-   "servings": null
-  },
-  {
-   "expected": {
-    "fat_pct": 38.0,
-    "grams": 72.0,
-    "i": 3,
-    "ing": "creme fraiche",
-    "low_energy": false,
-    "raw": "creme fraiche 38%",
-    "rule": "none_per_serving",
-    "status": "grams",
-    "whole": false
-   },
-   "kind": "none_per_serving",
-   "line": {
-    "i": 3,
-    "ing": "creme fraiche",
-    "noise": null,
-    "nq": null,
-    "nu": null,
-    "raw": "creme fraiche 38%"
-   },
-   "recipe": "oksesteak-med-spidsk-l-slaw-og-stegte-tomater",
-   "rules": [
-    6,
-    9
    ],
    "servings": "4"
   },
@@ -11241,6 +11241,11 @@
     "per_serving": false
    },
    {
+    "grams": 200,
+    "ingredient": "peberfrugt",
+    "per_serving": false
+   },
+   {
     "grams": 25,
     "ingredient": "piskefløde",
     "per_serving": true
@@ -11276,6 +11281,11 @@
     "per_serving": false
    },
    {
+    "grams": 75,
+    "ingredient": "vaniljeis",
+    "per_serving": true
+   },
+   {
     "grams": 9,
     "ingredient": "hvedemel",
     "per_serving": false
@@ -11303,777 +11313,1406 @@
   "ingredients": [
    {
     "category": "cheese",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "brie",
     "seasoning": false
    },
    {
     "category": "cheese",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "feta",
     "seasoning": false
    },
    {
     "category": "cheese",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "mozzarella",
     "seasoning": false
    },
    {
     "category": "cheese",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "parmesan",
     "seasoning": false
    },
    {
     "category": "chilled",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "butterdej",
     "seasoning": false
    },
    {
     "category": "chilled",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "frisk båndpasta",
     "seasoning": false
    },
    {
     "category": "chilled",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kimchi",
     "seasoning": false
    },
    {
     "category": "chilled",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "pizzadej",
     "seasoning": false
    },
    {
     "category": "dairy",
-    "name": "creme fraiche",
-    "seasoning": false
-   },
-   {
-    "category": "dairy",
-    "name": "fløde",
-    "seasoning": false
-   },
-   {
-    "category": "dairy",
-    "name": "græsk yoghurt",
-    "seasoning": false
-   },
-   {
-    "category": "dairy",
-    "name": "mælk",
-    "seasoning": false
-   },
-   {
-    "category": "dairy",
-    "name": "piskefløde",
-    "seasoning": false
-   },
-   {
-    "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": "butter",
+    "liquid": false,
+    "loaf": false,
     "name": "smør",
     "seasoning": false
    },
    {
     "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
+    "name": "creme fraiche",
+    "seasoning": false
+   },
+   {
+    "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "fløde",
+    "seasoning": false
+   },
+   {
+    "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "græsk yoghurt",
+    "seasoning": false
+   },
+   {
+    "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "mælk",
+    "seasoning": false
+   },
+   {
+    "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "piskefløde",
+    "seasoning": false
+   },
+   {
+    "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
     "name": "sødmælk",
     "seasoning": false
    },
    {
     "category": "dairy",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
     "name": "yoghurt",
     "seasoning": false
    },
    {
     "category": "egg",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "æg",
     "seasoning": false
    },
    {
     "category": "fish",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "laks",
     "seasoning": false
    },
    {
     "category": "fish",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "lange",
     "seasoning": false
    },
    {
     "category": "fish",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "mørksej",
     "seasoning": false
    },
    {
     "category": "fish",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rødspætte",
     "seasoning": false
    },
    {
     "category": "fish",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "røget laks",
     "seasoning": false
    },
    {
     "category": "fish",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "torsk",
     "seasoning": false
    },
    {
     "category": "fish",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "østers",
     "seasoning": false
    },
    {
     "category": "frozen",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "filodej",
     "seasoning": false
    },
    {
+    "category": "frozen",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
+    "name": "vaniljeis",
+    "seasoning": false
+   },
+   {
     "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "ananas",
     "seasoning": false
    },
    {
     "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "appelsin",
     "seasoning": false
    },
    {
     "category": "fruit",
-    "name": "banan",
-    "seasoning": false
-   },
-   {
-    "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "citron",
     "seasoning": false
    },
    {
     "category": "fruit",
-    "name": "citronsaft",
-    "seasoning": false
-   },
-   {
-    "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "citronskal",
     "seasoning": true
    },
    {
     "category": "fruit",
-    "name": "figen",
-    "seasoning": false
-   },
-   {
-    "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kantalupmelon",
     "seasoning": false
    },
    {
     "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "lime",
     "seasoning": false
    },
    {
     "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "æble",
     "seasoning": false
    },
    {
-    "category": "grain",
-    "name": "brød",
+    "category": "fruit",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "citronsaft",
+    "seasoning": false
+   },
+   {
+    "category": "fruit",
+    "energy_dense": true,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
+    "name": "banan",
+    "seasoning": false
+   },
+   {
+    "category": "fruit",
+    "energy_dense": true,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
+    "name": "figen",
     "seasoning": false
    },
    {
     "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "engelsk muffin",
     "seasoning": false
    },
    {
     "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "fettuccine",
     "seasoning": false
    },
    {
     "category": "grain",
-    "name": "flute",
-    "seasoning": false
-   },
-   {
-    "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "grissini",
     "seasoning": false
    },
    {
     "category": "grain",
-    "name": "groft brød",
-    "seasoning": false
-   },
-   {
-    "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "hotdogbrød",
     "seasoning": false
    },
    {
     "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "hvedemel",
     "seasoning": false
    },
    {
     "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "mørdej",
     "seasoning": false
    },
    {
     "category": "grain",
-    "name": "rugbrød",
-    "seasoning": false
-   },
-   {
-    "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "tærtebund",
     "seasoning": false
    },
    {
+    "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": true,
+    "name": "brød",
+    "seasoning": false
+   },
+   {
+    "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": true,
+    "name": "flute",
+    "seasoning": false
+   },
+   {
+    "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": true,
+    "name": "groft brød",
+    "seasoning": false
+   },
+   {
+    "category": "grain",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": true,
+    "name": "rugbrød",
+    "seasoning": false
+   },
+   {
     "category": "legume",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "hvide bønner",
     "seasoning": false
    },
    {
     "category": "legume",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "sojabønner",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "bacon",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "burgerbøf",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "bøf",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "chorizo",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "frølår",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kalveculotte",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "krondyr",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kylling",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kyllingebryst",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kyllingelår",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kyllingeoverlår",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kyllingepølse",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kyllingevinge",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "lam",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "nakkekam",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "oksebryst",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "oksekød",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "parmaskinke",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "pølse",
     "seasoning": false
    },
    {
     "category": "meat",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "svinekød",
     "seasoning": false
    },
    {
     "category": "nut",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "mandel",
     "seasoning": false
    },
    {
     "category": "nut",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "sesamfrø",
     "seasoning": false
    },
    {
     "category": "oil",
-    "name": "kokosolie",
-    "seasoning": false
-   },
-   {
-    "category": "oil",
-    "name": "neutral olie",
-    "seasoning": false
-   },
-   {
-    "category": "oil",
-    "name": "olie",
-    "seasoning": false
-   },
-   {
-    "category": "oil",
-    "name": "olivenolie",
-    "seasoning": false
-   },
-   {
-    "category": "oil",
+    "energy_dense": false,
+    "fat_kind": "fat",
+    "liquid": false,
+    "loaf": false,
     "name": "palmin",
     "seasoning": false
    },
    {
     "category": "oil",
+    "energy_dense": false,
+    "fat_kind": "oil",
+    "liquid": false,
+    "loaf": false,
+    "name": "kokosolie",
+    "seasoning": false
+   },
+   {
+    "category": "oil",
+    "energy_dense": false,
+    "fat_kind": "oil",
+    "liquid": false,
+    "loaf": false,
+    "name": "neutral olie",
+    "seasoning": false
+   },
+   {
+    "category": "oil",
+    "energy_dense": false,
+    "fat_kind": "oil",
+    "liquid": false,
+    "loaf": false,
+    "name": "olie",
+    "seasoning": false
+   },
+   {
+    "category": "oil",
+    "energy_dense": false,
+    "fat_kind": "oil",
+    "liquid": false,
+    "loaf": false,
+    "name": "olivenolie",
+    "seasoning": false
+   },
+   {
+    "category": "oil",
+    "energy_dense": false,
+    "fat_kind": "oil",
+    "liquid": false,
+    "loaf": false,
     "name": "rapsolie",
     "seasoning": false
    },
    {
     "category": "oil",
+    "energy_dense": false,
+    "fat_kind": "oil",
+    "liquid": false,
+    "loaf": false,
     "name": "smagsneutral olie",
     "seasoning": false
    },
    {
     "category": "other",
-    "name": "fiskesauce",
-    "seasoning": false
-   },
-   {
-    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "flormelis",
     "seasoning": false
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "fondant",
     "seasoning": false
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "honning",
     "seasoning": false
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "husblas",
     "seasoning": false
    },
    {
     "category": "other",
-    "name": "hvidvin",
-    "seasoning": false
-   },
-   {
-    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "ketchup",
     "seasoning": false
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "lagkagebund",
     "seasoning": false
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "majsstivelse",
     "seasoning": false
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "marengs",
     "seasoning": false
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "mørk rom",
     "seasoning": false
    },
    {
     "category": "other",
-    "name": "rødvin",
-    "seasoning": false
-   },
-   {
-    "category": "other",
-    "name": "sodavand",
-    "seasoning": false
-   },
-   {
-    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "sukker",
     "seasoning": false
    },
    {
     "category": "other",
-    "name": "vand",
-    "seasoning": false
-   },
-   {
-    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "vaniljeessens",
     "seasoning": true
    },
    {
     "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "vaniljesukker",
     "seasoning": true
    },
    {
-    "category": "preserved",
-    "name": "appelsinsaft",
+    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "fiskesauce",
+    "seasoning": false
+   },
+   {
+    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "hvidvin",
+    "seasoning": false
+   },
+   {
+    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "rødvin",
+    "seasoning": false
+   },
+   {
+    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "sodavand",
+    "seasoning": false
+   },
+   {
+    "category": "other",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "vand",
     "seasoning": false
    },
    {
     "category": "preserved",
-    "name": "hakkede tomater",
-    "seasoning": false
-   },
-   {
-    "category": "preserved",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kalamataoliven",
     "seasoning": false
    },
    {
     "category": "preserved",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "majs",
     "seasoning": false
    },
    {
     "category": "preserved",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "oliven",
     "seasoning": false
    },
    {
-    "category": "spice",
-    "name": "balsamico",
+    "category": "preserved",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "appelsinsaft",
+    "seasoning": false
+   },
+   {
+    "category": "preserved",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "hakkede tomater",
     "seasoning": false
    },
    {
     "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "chiliflager",
     "seasoning": false
    },
    {
     "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "chilipulver",
     "seasoning": false
    },
    {
     "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "dijonsennep",
     "seasoning": false
    },
    {
     "category": "spice",
-    "name": "eddike",
-    "seasoning": false
-   },
-   {
-    "category": "spice",
-    "name": "grøntsagsbouillon",
-    "seasoning": false
-   },
-   {
-    "category": "spice",
-    "name": "hvidvinseddike",
-    "seasoning": false
-   },
-   {
-    "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kofta kebab krydderi",
     "seasoning": false
    },
    {
     "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "krydderiblanding",
     "seasoning": false
    },
    {
     "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "madras karry",
     "seasoning": false
    },
    {
     "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "salt",
     "seasoning": false
    },
    {
     "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "balsamico",
+    "seasoning": false
+   },
+   {
+    "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "eddike",
+    "seasoning": false
+   },
+   {
+    "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "grøntsagsbouillon",
+    "seasoning": false
+   },
+   {
+    "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
+    "name": "hvidvinseddike",
+    "seasoning": false
+   },
+   {
+    "category": "spice",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": true,
+    "loaf": false,
     "name": "æblecidereddike",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "agurk",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "bananskalotteløg",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "basilikum",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "bladselleri",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "brøndkarse",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "calçot",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "cocktailtomat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "crisp salat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "dild",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "flasketomat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "frillicesalat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "frisk rosmarin",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "grønkål",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "grønne bønner",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "gulerod",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "hjertesalat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "hokkaido",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "hvidkål",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "hvidløg",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "ingefær",
     "seasoning": true
    },
    {
     "category": "vegetable",
-    "name": "kartoffel",
-    "seasoning": false
-   },
-   {
-    "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "kinakål",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "koriander",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "krølsalat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "løg",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "palmekål",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "peberfrugt",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "persille",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "persillerod",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rabarber",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rodfrugt",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "romainesalat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rucola",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rød chili",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rødbede",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rødkål",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "rødløg",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "salat",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "salvie",
     "seasoning": true
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "savojkål",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "skalotteløg",
     "seasoning": false
    },
    {
     "category": "vegetable",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
     "name": "squash",
     "seasoning": false
    },
    {
     "category": "vegetable",
-    "name": "sød kartoffel",
+    "energy_dense": false,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
+    "name": "tomat",
     "seasoning": false
    },
    {
     "category": "vegetable",
-    "name": "tomat",
+    "energy_dense": true,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
+    "name": "kartoffel",
+    "seasoning": false
+   },
+   {
+    "category": "vegetable",
+    "energy_dense": true,
+    "fat_kind": null,
+    "liquid": false,
+    "loaf": false,
+    "name": "sød kartoffel",
     "seasoning": false
    }
   ],
@@ -13160,6 +13799,15 @@
    },
    {
     "edible_pct": 100.0,
+    "g_per_dl": 55.8,
+    "ingredient": "vaniljeis",
+    "kcal_100g": 190.28,
+    "low_energy": false,
+    "negligible": false,
+    "whole_edible_pct": null
+   },
+   {
+    "edible_pct": 100.0,
     "g_per_dl": 60,
     "ingredient": "flormelis",
     "kcal_100g": 399.52,
@@ -14219,6 +14867,104 @@
     "low_energy": true,
     "negligible": false,
     "whole_edible_pct": null
+   }
+  ],
+  "part_words": [
+   {
+    "ingredient": "kylling",
+    "match": "whole",
+    "part": "kylling",
+    "rank": 0,
+    "requires": null,
+    "word": "hel"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "whole",
+    "part": "kylling",
+    "rank": 0,
+    "requires": null,
+    "word": "hele"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "whole",
+    "part": "kylling",
+    "rank": 0,
+    "requires": null,
+    "word": "helt"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingeoverlår",
+    "rank": 1,
+    "requires": null,
+    "word": "lårfilet"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingeoverlår",
+    "rank": 1,
+    "requires": "udbenet",
+    "word": "overlår"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingeoverlår",
+    "rank": 1,
+    "requires": null,
+    "word": "overlårsfilet"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingebryst",
+    "rank": 2,
+    "requires": null,
+    "word": "bryst"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingebryst",
+    "rank": 2,
+    "requires": null,
+    "word": "filet"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingepølse",
+    "rank": 3,
+    "requires": null,
+    "word": "pølse"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "suffix",
+    "part": "kyllingelår",
+    "rank": 4,
+    "requires": null,
+    "word": "ben"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingelår",
+    "rank": 4,
+    "requires": null,
+    "word": "lår"
+   },
+   {
+    "ingredient": "kylling",
+    "match": "contains",
+    "part": "kyllingevinge",
+    "rank": 5,
+    "requires": null,
+    "word": "vinge"
    }
   ],
   "shop": [
@@ -16333,6 +17079,11 @@
     "grams": 50,
     "ingredient": "rabarber",
     "unit": "lille"
+   },
+   {
+    "grams": 50,
+    "ingredient": "vaniljeis",
+    "unit": "kugle"
    },
    {
     "grams": 50.0,
