@@ -44,6 +44,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Forretter som Rødfisk med pebersauce og Kammuslinger med hindbær foreslås ikke længere som aftensmad.
+- Forårsruller, deller og wraps, hvor kilden angiver antal stykker, er regnet om til personer, og 18 fiskeretter fra Skagenfood er til 1 person.
+- Kalorier og protein i fiskefileter og pillede rejer er rettet, og tastefejl som "8 g æg" og "6 g torskefilet" er rettet.
 - Kalorier tæller is, chilisauce og lignende med i stedet for at springe dem over som krydderier. Mangler mængden, regnes en almindelig portion, hvor den kendes.
 - Strimler i opskrifter, fx 2 strimler forårsløg, regnes og skaleres rigtigt.
 - Wienerschnitzel sovs foreslås ikke længere som aftensmad.
