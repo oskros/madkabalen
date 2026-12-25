@@ -185,7 +185,6 @@ const FRACTIONS = new Map([['½', 0.5], ['¼', 0.25], ['¾', 0.75]])
 const DEFAULT_SERVINGS = 4
 const FRYING_FATS = new Set(['oil', 'fat'])
 const DEEP_FRY_MIN_G = 450
-const DEEP_FRY_EATEN = 0.1
 const IMPLIED_G_MIN = 50
 const COUNTED_WORDS = 2
 const COUNTED_END = /[,(\d]/
@@ -577,7 +576,7 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
       continue
     }
     if (l.role != null) [g, rule] = [g * Number(l.share), `role:${l.role}`]
-    else if (FRYING_FATS.has(f.fatKind(name) ?? '') && (f.fries(raw) || (g >= DEEP_FRY_MIN_G && stepsFry))) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
+    else if (FRYING_FATS.has(f.fatKind(name) ?? '') && (f.fries(raw) || (g >= DEEP_FRY_MIN_G && stepsFry))) rule = 'deep_fry'
     Object.assign(row, { status: 'grams', grams: round1(g), rule })
   }
   stepsFatPerPerson(f, r, out, people)

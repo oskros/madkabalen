@@ -4,7 +4,7 @@ import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1,
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = 'c8ce3d12efc75acce4f14f793de047cdec44e11d80f2347a0e4ceaa5a0d47267'
+const GOLDEN_SHA256 = '6d7e80258b30d1d55f4f79d8040c51805b457a37d4ca3c05ad962ef4b075475c'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -217,12 +217,12 @@ describe('kcal line rules', () => {
 
   it('takes half a litre of oil, and palmin, as frying fat when the steps fry', () => {
     const r = { ...lines(['½ l olivenolie', 'olivenolie'], ['4 dl olivenolie', 'olivenolie'], ['1 kg palmin', 'palmin']), steps: ['Kartoflerne friturestegtes.'] }
-    expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([['deep_fry', 46], ['volume', 368], ['deep_fry', 100]])
+    expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([['deep_fry', 460], ['volume', 368], ['deep_fry', 1000]])
   })
 
   it('counts half a litre that nothing fries in full, and a frying word in the line always fries', () => {
     const r = { ...lines(['5 dl olivenolie', 'olivenolie'], ['1 l olie til fritering', 'olivenolie']), steps: ['Blend olien med kørvel.'] }
-    expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([['volume', 460], ['deep_fry', 92]])
+    expect(resolveLines(f, r).map((x) => [x.rule, x.grams])).toEqual([['volume', 460], ['deep_fry', 920]])
     expect(resolveLines(f, { ...r, steps: ['Fritér rejerne.'] })[0].rule).toBe('deep_fry')
   })
 
@@ -241,7 +241,7 @@ describe('kcal line rules', () => {
     Object.assign(r.lines[1], { role: 'pickle_liquid', share: '0.5' })
     Object.assign(r.lines[3], { role: 'salt_crust', share: 0 })
     expect(resolveLines(f, { ...r, steps: ['Fritér klejnerne.'] }).map((x) => [x.status, x.rule, x.grams])).toEqual([
-      ['grams', 'role:pan_fry_fat', 92], ['grams', 'role:pickle_liquid', 92], ['grams', 'deep_fry', 100],
+      ['grams', 'role:pan_fry_fat', 92], ['grams', 'role:pickle_liquid', 92], ['grams', 'deep_fry', 1000],
       ['skip', 'role:salt_crust', null]])
   })
 })

@@ -3932,7 +3932,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 91.0,
+    "grams": 910.0,
     "i": 12,
     "ing": "neutral olie",
     "low_energy": false,
@@ -3967,7 +3967,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 182.0,
+    "grams": 1820.0,
     "i": 1,
     "ing": "rapsolie",
     "low_energy": false,
@@ -4005,7 +4005,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 5.5,
+    "grams": 55.2,
     "i": 9,
     "ing": "olie",
     "low_energy": false,
@@ -4041,7 +4041,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 5.5,
+    "grams": 55.2,
     "i": 10,
     "ing": "olie",
     "low_energy": false,
@@ -4077,7 +4077,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 5.5,
+    "grams": 55.2,
     "i": 18,
     "ing": "olie",
     "low_energy": false,
@@ -4726,7 +4726,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 50.0,
+    "grams": 500.0,
     "i": 9,
     "ing": "palmin",
     "low_energy": false,
@@ -4744,7 +4744,7 @@
     "nu": null,
     "raw": "500 g. Palmin 2 pakker",
     "role": "frying_fat",
-    "share": 0.1
+    "share": 1
    },
    "recipe": "nemme-klejner-med-citron-og-kardemomme",
    "rules": [
@@ -4769,7 +4769,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 75.0,
+    "grams": 750.0,
     "i": 10,
     "ing": "palmin",
     "low_energy": false,
@@ -4808,7 +4808,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 100.0,
+    "grams": 1000.0,
     "i": 8,
     "ing": "palmin",
     "low_energy": false,
@@ -4826,7 +4826,7 @@
     "nu": null,
     "raw": "1 kg palmin",
     "role": "frying_fat",
-    "share": 0.1
+    "share": 1
    },
    "recipe": "klejner",
    "rules": [
@@ -5171,7 +5171,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 91.0,
+    "grams": 910.0,
     "i": 7,
     "ing": "olie",
     "low_energy": false,
@@ -5189,7 +5189,7 @@
     "nu": null,
     "raw": "1 liter smagsneutral olie (til stegning)",
     "role": "frying_fat",
-    "share": 0.1
+    "share": 1
    },
    "recipe": "churros-med-softice",
    "rules": [
@@ -5240,7 +5240,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 45.5,
+    "grams": 455.0,
     "i": 2,
     "ing": "rapsolie",
     "low_energy": false,
@@ -5258,7 +5258,7 @@
     "nu": null,
     "raw": "5 dl raps- el. solsikkeolie",
     "role": "frying_fat",
-    "share": 0.1
+    "share": 1
    },
    "recipe": "r-dbede-og-pastinakchips",
    "rules": [
@@ -6258,7 +6258,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 45.5,
+    "grams": 455.0,
     "i": 4,
     "ing": "olie",
     "low_energy": false,
@@ -6292,7 +6292,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 91.0,
+    "grams": 910.0,
     "i": 7,
     "ing": "neutral olie",
     "low_energy": false,
@@ -6322,7 +6322,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 45.5,
+    "grams": 455.0,
     "i": 12,
     "ing": "olie",
     "low_energy": false,
@@ -6360,7 +6360,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 91.0,
+    "grams": 910.0,
     "i": 10,
     "ing": "rapsolie",
     "low_energy": false,
@@ -6400,7 +6400,7 @@
   {
    "expected": {
     "fat_pct": null,
-    "grams": 91.0,
+    "grams": 910.0,
     "i": 5,
     "ing": "smagsneutral olie",
     "low_energy": false,
