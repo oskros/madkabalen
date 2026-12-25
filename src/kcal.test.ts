@@ -85,6 +85,14 @@ describe('calorie estimate', () => {
     expect(kcalText(150, false, 'side', { ...salad, kcal_100g: null })).toBe('ca. 150 kcal pr. person')
   })
 
+  it('words any recipe without an estimate per serving per 100 g when it has that figure', () => {
+    const oneServing = { kcal: null, kcal_100g: 230, yield_unit: null, servings_real: true }
+    for (const mealType of ['main', 'dessert', 'drink', 'condiment', 'side', 'baking']) {
+      expect(kcalText(null, false, mealType, oneServing)).toBe('ca. 230 kcal pr. 100 g')
+    }
+    expect(kcalText(null, false, 'main', { ...oneServing, kcal_100g: null })).toBeNull()
+  })
+
   it('keeps per person for baking when only the number is known', () => {
     expect(kcalText(240, false, 'baking')).toBe('ca. 250 kcal pr. person')
   })
