@@ -19,6 +19,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Kalorier for olie uden mængde følger opskriftens egen mængde pr. person, når fremgangsmåden nævner den.
+- Kalorier tæller kun den del af friturefedt, marinade, sauce og tilbehør, der spises.
 - Tilbehør vælges blandt alt tilbehør efter, hvad én portion af retten mangler.
 - En middag med under 15 g protein får kun tilbehør med protein, når det passer til retten; ellers et tip.
 - Tilbehør, der mest er frugt eller sødt, foreslås ikke, og sødlige salater foreslås sjældnere.
