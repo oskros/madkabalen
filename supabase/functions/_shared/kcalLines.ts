@@ -179,6 +179,9 @@ const LIQUID_G_PER_DL = 100
 const OIL_G_PER_DL = 92
 const OIL_SPSK_G = 13.8
 const BUTTER_SPSK_G = 15
+const SPOON_PER_TSK = 1 / 3
+const STEP_FAT = py('(\\d+(?:[.,]\\d+)?|½|¼|¾|\\d/\\d)\\s*(spsk|tsk|ss|ts)\\.?\\s+((?:[a-zæøå/-]+\\s+){0,3}?)(?:pr\\.?|per)\\s*(?:person|pers\\b|kuvert)', 'gi')
+const FRACTIONS = new Map([['½', 0.5], ['¼', 0.25], ['¾', 0.75]])
 const DEFAULT_SERVINGS = 4
 const FRYING_FATS = new Set(['oil', 'fat'])
 const DEEP_FRY_MIN_G = 450
@@ -204,6 +207,7 @@ export type FactRows = {
   unit_words?: UnitWordRow[]
   modifier_words?: ModifierWordRow[]
   part_words?: PartWordRow[]
+  step_fat_words?: { word: string; fat_kind: FatKind }[]
 }
 type FatKind = 'oil' | 'butter' | 'fat'
 type FlagKey = 'seasoning' | 'liquid' | 'energy_dense' | 'loaf'
@@ -262,6 +266,7 @@ export class Facts {
   readonly leads: LeadWords
   readonly optional: LeadWords
   readonly frying: string[]
+  readonly stepFat: Map<string, FatKind>
   private countWords = new Map<string, Map<string, string>>()
   private lineWords = new Map<string, Map<string, [string, string]>>()
   readonly vocab: Vocab
@@ -285,6 +290,7 @@ export class Facts {
     this.leads = new Set((rows.lead_words ?? []).map((w) => w.word))
     this.optional = new Set((rows.lead_words ?? []).filter((w) => w.optional).map((w) => w.word))
     this.frying = (rows.frying_words ?? []).map((w) => w.stem)
+    this.stepFat = new Map((rows.step_fat_words ?? []).map((w) => [w.word, w.fat_kind]))
     const byRank = [...(rows.part_words ?? [])].sort((a, b) => a.rank - b.rank || (a.word < b.word ? -1 : a.word > b.word ? 1 : 0))
     for (const w of byRank) {
       if (!this.parts.has(w.ingredient)) this.parts.set(w.ingredient, [])
@@ -493,7 +499,7 @@ export type Line = {
 export type LineStatus = 'noise' | 'skip' | 'grams' | 'unresolved'
 export type LineRow = {
   i: number; raw: string; ing: string | null; grams: number | null; status: LineStatus; rule: string | null
-  fat_pct: number | null; whole: boolean; low_energy: boolean
+  fat_pct: number | null; whole: boolean; low_energy: boolean; evidence?: string
 }
 
 /** One row per stored ingredient line: what recipe_line_grams holds. */
@@ -574,5 +580,38 @@ export function resolveLines(f: Facts, r: RecipeLines): LineRow[] {
     else if (FRYING_FATS.has(f.fatKind(name) ?? '') && (f.fries(raw) || (g >= DEEP_FRY_MIN_G && stepsFry))) [g, rule] = [g * DEEP_FRY_EATEN, 'deep_fry']
     Object.assign(row, { status: 'grams', grams: round1(g), rule })
   }
+  stepsFatPerPerson(f, r, out, people)
   return out
+}
+
+function spoons(q: string): number {
+  if (FRACTIONS.has(q)) return FRACTIONS.get(q)!
+  if (q.includes('/')) {
+    const [a, b] = q.split('/')
+    return Number(a) / Number(b)
+  }
+  return Number(q.replace(',', '.'))
+}
+
+/** Rule 6: a fat line without an amount takes the fat per person its recipe's steps state ("1/2 spsk. olie pr. person",
+ * the fat kind named by kcal_step_fat_words), shared among the bare fat lines of that kind, unless a line of that kind has its own amount. */
+function stepsFatPerPerson(f: Facts, r: RecipeLines, out: LineRow[], people: number): void {
+  const bare = out.filter((x) => x.rule === 'fat_per_serving')
+  if (!bare.length || !f.stepFat.size) return
+  const amounted = new Set(out.filter((x) => x.status === 'grams' && x.rule !== 'fat_per_serving').map((x) => f.fatKind(x.ing)))
+  const text = (r.steps ?? []).filter((s): s is string => typeof s === 'string').join(' ')
+  const shares = new Map<LineRow, [number, string][]>(bare.map((x) => [x, []]))
+  for (const m of text.matchAll(STEP_FAT)) {
+    const kinds = new Set(words(m[3]).filter((w) => f.stepFat.has(w)).map((w) => f.stepFat.get(w)!))
+    if (kinds.size !== 1 || [...kinds].some((k) => amounted.has(k))) continue
+    const named = bare.filter((x) => kinds.has(f.fatKind(x.ing) as FatKind))
+    const tsk = ['tsk', 'ts'].includes(m[2].toLowerCase()) ? SPOON_PER_TSK : 1
+    for (const x of named) shares.get(x)!.push([(spoons(m[1]) * tsk) / named.length, m[0]])
+  }
+  for (const x of bare) {
+    const s = shares.get(x)!
+    if (!s.length) continue
+    const spoon = f.fatKind(x.ing) === 'butter' ? BUTTER_SPSK_G : OIL_SPSK_G
+    Object.assign(x, { grams: round1(s.reduce((t, [v]) => t + v, 0) * spoon * people), rule: 'fat_steps_per_person', evidence: s.map(([, e]) => e).join('; ') })
+  }
 }

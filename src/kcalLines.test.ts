@@ -4,7 +4,7 @@ import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1,
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = 'e11b4a86895c40b7b3fb039a0658d215090220bb419315d1460b13242df0ff28'
+const GOLDEN_SHA256 = 'c8ce3d12efc75acce4f14f793de047cdec44e11d80f2347a0e4ceaa5a0d47267'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
@@ -182,6 +182,19 @@ describe('kcal line rules', () => {
     part_words: golden.facts.part_words,
   })
   const lines = (...rows: [string, string][]) => ({ servings: '4', lines: rows.map(([raw, ing], i) => ({ i, raw, ing })) })
+
+  it('gives a bare fat line the fat per person its steps state, unless a line of that fat has an amount', () => {
+    const g = new Facts({ ...WORDS, ingredients: [{ name: 'olivenolie', category: 'oil', fat_kind: 'oil' }, { name: 'smør', category: 'dairy', fat_kind: 'butter' }],
+      shop: [], unit_grams: [], nutrition: [], variants: [], step_fat_words: golden.facts.step_fat_words })
+    const withSteps = (steps: string[], ...rows: [string, string][]) => resolveLines(g, { ...lines(...rows), steps })
+    const [oil, butter] = withSteps(['Steg løgene i 1/2 spsk. olie pr. person.', 'Vend kartoflerne med 1 tsk. olivenolie pr. person.'],
+      ['olivenolie, EVOO', 'olivenolie'], ['smør', 'smør'])
+    expect(oil).toMatchObject({ rule: 'fat_steps_per_person', evidence: '1/2 spsk. olie pr. person; 1 tsk. olivenolie pr. person' })
+    expect(oil.grams).toBeCloseTo((0.5 + 1 / 3) * 13.8 * 4, 1)
+    expect(butter).toMatchObject({ rule: 'fat_per_serving', grams: 60 })
+    expect(withSteps(['Pisk dressingen med 1/2 spsk. olie pr. person.'], ['2 spsk. olivenolie', 'olivenolie'], ['olivenolie til stegning', 'olivenolie'])
+      .map((x) => x.rule)).toEqual(['volume', 'fat_per_serving'])
+  })
 
   it('weighs a leaf per leaf and never as a whole head', () => {
     const rows = (ug: FactRows['unit_grams']) => resolveLines(new Facts({ ...WORDS, ingredients: [{ name: 'hvidkål', category: 'vegetable' }], shop: [], unit_grams: ug, nutrition: [], variants: [] }),
