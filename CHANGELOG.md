@@ -18,6 +18,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En opskrift, der henviser til en anden, fx bearnaise, viser dens ingredienser og fremgangsmåde. Tid, indkøbsliste, kalorier og allergener tæller den med.
 
 ### Ændret
+- Kalorier for olie uden mængde følger opskriftens egen mængde pr. person, når fremgangsmåden nævner den.
 - Tilbehør vælges blandt alt tilbehør efter, hvad én portion af retten mangler.
 - En middag med under 15 g protein får kun tilbehør med protein, når det passer til retten; ellers et tip.
 - Tilbehør, der mest er frugt eller sødt, foreslås ikke, og sødlige salater foreslås sjældnere.

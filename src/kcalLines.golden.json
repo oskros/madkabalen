@@ -1737,7 +1737,13 @@
    "rules": [
     6
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Hak torskefileten fint i en kødhakker eller en foodprocessor. Rør torskekødet sammen med æg, mel, mælk, salt og peber. Sæt fiskefarsen i køleskabet.",
+    "BULGURSALAT: Skyl bulguren i en sigte, og kog den efter anvisningen på pakken. Skyl den kogte bulgur i koldt vand, så den hurtigt køler af, og kom den i en skål. Tilsæt olie, citronsaft og citronskal, salt og peber samt finthakket dild og mynte. Rens og snit forårsløg. Skær bolsjebeder og radiser i papirtynde skiver. Bland det i salaten. Knæk bunden af aspargesene, og læg aspargesene i en ren køkkenvask. Hæld kogende vand over, så de blancheres. Hæld derefter koldt vandt over, og skær dem i skiver. Bland aspargesskiver og feta i mundrette bidder i salaten.",
+    "URTEDRESSING: Rør cremefraiche sammen med citronskal og finthakket dild og mynte. Smag til med citronsaft, salt og peber.",
+    "Form frikadeller af fiskefarsen, og steg dem i smør og/eller olie på en pande. Lad dem blive flot gyldne, før de vendes. Servér sammen med bulgursalat og urtedressing."
+   ]
   },
   {
    "expected": {
@@ -1845,7 +1851,23 @@
    "rules": [
     6
    ],
-   "servings": "4"
+   "servings": "4",
+   "steps": [
+    "Skyl grønt, frugt og krydderurter. Vask hænder og redskaber efter håndtering af fisk, kød og grøntsager. Find alle ingredienser og redskaber frem.",
+    "Tænd ovnen på 185 grader, hvis du vil varme tortillas i ovnen.",
+    "Soignér majskolberne ved at fjerne blade og fimrehår (eller bind dem op som på billedet, hvis du vil være lidt fancy!). Skyl majskolberne i koldt vand.",
+    "Snit salaten, så fint du kan, og sæt den til side til senere.",
+    "Pluk og hak oreganobladene. Gem stilkene til fisken.",
+    "Smuldr osten.",
+    "Riv skallen af limefrugten, og skær den derefter i både.",
+    "Steg tortillas på en varm pande uden fedtstof. De må gerne blive sprøde, men de må ikke brænde på. Vend dem flere gange. Pensl dem med lidt god olie eller smeltet smør efter stegning.",
+    "Nb. Mexicanerne pensler dem med svinefedt! Så har du lige en skål baconfedt stående, så er det bare frem med den.",
+    "Alternativt: Bag tortillas i ovnen ved 185 grader på bageplader dækket med bagepapir, indtil de er gennembagte og sprøde. Det tager 10-12 min. Vend evt. et par gange undervejs.",
+    "Majskolberne pensles med olivenolie eller smeltet smør, og de grilles/steges under jævnlig vending ved hård varme i ca. 10 min. Krydr med salt. Kolberne skal blive en smule brændte, det giver god smag. Så snart kolberne er færdige, tages de af varmen, og dryppes med limesaft.",
+    "Pensl majskolberne med lidt af mayonnaisen, inden du drysser med 1/3 af krydderiblandingen samt lidt ekstra salt og hakket oregano.",
+    "Del fisken i mindre stykker - gerne 9 stykker pr. pers.- så er der 3 pr. tortilla. Steg fiskekødet lynhurtigt på en meget varm pande i lidt god olivenolie. Tilsæt resten af krydderiblandingen, og krydr med salt samt lidt limeskal. Rist igennem et par minutter sammen med oreganostilkene. Tilsæt chili-beans, og kog igennem uden at røre i det. Smag til med salt og peber. Fjern og kassér oreganostilkene.",
+    "Som vist på billedet. Fordel salat, fisk og smuldret ost på de stegte tortillas, og servér med elote og limebåde."
+   ]
   },
   {
    "expected": {
@@ -5911,6 +5933,15 @@
     6
    ],
    "servings": "12",
+   "steps": [
+    "Riv skallen, og pres saften af citronen – gem saften til senere. Rør eller pisk smør, rørsukker og citronskal lyst og let.",
+    "Riv marcipanen, og rør den i. Del æggene i blommer og hvider. Tag halvdelen af hviderne fra, og pisk dem helt stive.",
+    "Pisk blommerne og resten af hviderne i smør-sukker-blandingen lidt ad gangen. Det gøres bedst med en elpisker.",
+    "Bland mel, vaniljesukker og bagepulver, og vend det i dejen med lette tag. Vend til sidst citronsaft og de piskede hvider i.",
+    "Hæld dejen i smurte forme, så den går knap til kanten.",
+    "Bag kagerne på midterste rille i ca. 40 minutter ved 180° (mærk med en nål, at dejen ikke hænger ved). Lad dem køle helt af i formen.",
+    "Pisk smør og flormelis med citronsaft til en blød smørcreme. Fordel den på kagerne, og drys blåbær over."
+   ],
    "yield_unit": "personer"
   },
   {
@@ -5942,6 +5973,14 @@
     6
    ],
    "servings": "12",
+   "steps": [
+    "Tænd ovnen på 180°. Smør springformen, og drys med rasp.",
+    "Del æggene i blommer og hvider. Hak chokoladen groft, og smelt den over vandbad. Pisk smør, flormelis og vaniljekorn fra den halve vaniljestang sammen, til det er luftigt. Rør ­æggeblommerne i smørmassen.",
+    "Pisk æggehviderne stive med salt i en ren skål med en elpisker, og tilsæt sukkeret lidt ad gangen.",
+    "Rør den smeltede chokolade ind i ægge-smør-massen. Vend mel, hakkede tranebær, 40 g hakkede saltede mandler og de stiftpiskede æggehvider i dejen. Fordel dejen i springformen, og bag kagen i ovnen i 50-60 minutter. Lad den afkøle i formen på en rist i ca. 30 minutter.",
+    "Varm marmeladen op, og rør den glat. Skær kagen igennem med et vandret snit, smør den nederste kagebund med marmelade, læg den øverste bund ovenpå, og smør kagen på siderne og på overfladen med den resterende marmelade.",
+    "Hak chokoladen groft. Kog vand og sukker op, lad det småkoge i nogle minutter, og afkøl, til sukkerlagen blot er lun. Opløs den hakkede chokolade i sukkerlagen. Hæld hurtigt glasuren over kagen, og fordel den straks med en stor, bred kniv. Pynt med de resterende saltede mandler."
+   ],
    "yield_unit": "stk"
   },
   {
@@ -5973,6 +6012,14 @@
     6
    ],
    "servings": "8",
+   "steps": [
+    "Tænd ovnen på 175° varmluft. Flæk vaniljestangen med en skarp kniv, og skrab kornene ud. Pisk dem sammen med sukker og æg med en elpisker i en skål, til det er lyst og luftigt. Smelt smørret, og pisk det i æggesnapsen.",
+    "Bland mel, polenta, salt, bagepulver og natron sammen i en skål, og sigt melblandingen i æggesnapsen.",
+    "Vend cremefraiche i dejen sammen med fintrevet citronskal og citronsaft.",
+    "Skyl rabarberne, skær dem i mindre stykker, og vend dem med 2 spsk. sukker i en skål. Hæld dejen i en smurt tærteform, og fordel rabarberstykkerne i dejen.",
+    "Bag kagen i ovnen i 55-60 minutter, eller til den er gennembagt. Dæk den evt. med alufolie undervejs, hvis den tager for meget farve. Afkøl på en bagerist.",
+    "Servér kagen lun eller ved stuetemperatur, evt. med flødeskum eller vaniljeis."
+   ],
    "yield_unit": "personer"
   },
   {
@@ -6004,6 +6051,15 @@
     6
    ],
    "servings": "10",
+   "steps": [
+    "Pisk smør og sukker luftigt. Riv marcipanen på den grove side af et rivejern. Pisk marcipanen i smørblandingen.",
+    "Tilsæt æggene ét ad gangen under fortsat piskning. Tilsæt mel, og fyld massen i smurte forme.",
+    "Tænd ovnen på 175°. Flæk vaniljestangen, og skrab kornene ud. Rens rabarberne, skær dem i skiver, og vend dem med rørsukker og vaniljekorn.",
+    "Læg rabarberne oven i kagerne, og bag kagerne i ovnen i ca. 20 minutter, afhængigt af størrelsen.",
+    "Tag kagerne ud af ovnen, og lad dem køle en smule. Tag dem ud af formen, og lad dem køle helt af på en rist. Drys kagerne med en smule flormelis inden servering.",
+    "Skrab kornene ud af vaniljestangen. Pisk fløden blød, og vend den med vanilje, flormelis og ymer.",
+    "Servér mazarinerne kolde eller ved stuetemperatur, og giv vaniljecreme til."
+   ],
    "yield_unit": "stk"
   },
   {
@@ -9010,6 +9066,204 @@
    ],
    "servings": "4",
    "yield_unit": "stk"
+  },
+  {
+   "expected": {
+    "evidence": "1/2 spsk. olie pr. person; 1/2 spsk. olie pr. person",
+    "fat_pct": null,
+    "grams": 55.2,
+    "i": 7,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "olivenolie, EVOO",
+    "rule": "fat_steps_per_person",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_steps_per_person",
+   "line": {
+    "i": 7,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olivenolie, EVOO"
+   },
+   "recipe": "spaghetti-med-spr-ngt-okse-fennikel-og-for-rsl-g",
+   "rules": [
+    6
+   ],
+   "servings": "4",
+   "steps": [
+    "Forvarm ovnen til 200 grader.",
+    "Pil det yderste lag af forårsløget, skræl persilleroden, og skyl begge dele grundigt sammen med fenniklen.",
+    "Hak det hele i små stykker, og krydr med salt og 1/2 spsk. olie pr. person. Spred det hele ud på en bageplade dækket med bagepapir, og bag i ca. 10 min., til grøntsagerne har fået en mørk overflade og er bløde hele vejen igennem.",
+    "Sæt saltet vand over at koge til pasta.",
+    "Tag kødet ud af posen, kom skyen fra posen ned i en kasserolle sammen med passataen, og varm det stille og roligt op.",
+    "Varm en pande op ved høj varme.",
+    "Pil kødet i mindre stykker, og steg det i 1/2 spsk. olie pr. person, indtil det får en flot stegeskorpe på begge sider. Steg ca. 30 sek. på hver side.",
+    "Kog pastaen som angivet på pakken.",
+    "Smag sovsen til med salt, peber og citronsaft.",
+    "Kom pastaen, grøntsagerne og kødet op i et fad, vend det hele godt sammen med saucen, og servér straks."
+   ]
+  },
+  {
+   "expected": {
+    "evidence": "1 spsk. olie pr. person; 1 spsk. olie pr. person",
+    "fat_pct": null,
+    "grams": 110.4,
+    "i": 9,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "olivenolie, EVOO",
+    "rule": "fat_steps_per_person",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_steps_per_person",
+   "line": {
+    "i": 9,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olivenolie, EVOO"
+   },
+   "recipe": "harissab-nner-med-broccolini-og-pecorino",
+   "rules": [
+    6
+   ],
+   "servings": "4",
+   "steps": [
+    "Pil løget og hvidløget og hak det fint.",
+    "Skyl broccoli og persille grundigt og afdryp for vand.",
+    "Pluk bladene fra stilken på persillen. Hak stilken så fint som muligt og lad bladene være hele.",
+    "Varm en gryde op ved middelhøj varme.",
+    "Steg løg og hvidløg i 1 spsk. olie pr. person i ca. 5 min. under omrøring, indtil de bliver gyldne.",
+    "Tilsæt bønnerne, tomatpastaen og harissa og steg yderligere 2 min. under omrøring.",
+    "Hæld 1 dl. vand i gryden pr. person og tilsæt bouillonpulveret. Lad det simre i ca. 15 min. Kom de hakkede persillestilke i og smag til med salt og peber.",
+    "Varm en pande op ved høj varme. Steg broccolinien i 1 spsk. olie pr. person i ca. 5 min, indtil de har fået godt med farve og er blevet møre. Overfør kålen til en dyb tallerken og vend med 1/2 spsk. eddike pr. person (eller citronsaft, hvis du har), lidt olivenolie, salt, peber og riv osten henover.",
+    "Fordel bønnerne i dybe tallerkener, anret broccolinien henover og top med persilleblade, peber og olivenolie."
+   ]
+  },
+  {
+   "expected": {
+    "evidence": "1/2 spsk. olie pr. person; 1/2 spsk. olie pr. person; 1 tsk. olie pr. person",
+    "fat_pct": null,
+    "grams": 73.6,
+    "i": 7,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "olivenolie, EVOO",
+    "rule": "fat_steps_per_person",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_steps_per_person",
+   "line": {
+    "i": 7,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olivenolie, EVOO"
+   },
+   "recipe": "pocheret-kullerfilet-med-gr-nne-asparges-og-parmesan",
+   "rules": [
+    6
+   ],
+   "servings": "4",
+   "steps": [
+    "Skyl alle grøntsager samt eventuelle krydderurter og frugter. Husk at vaske dine hænder og køkkenredskaber umiddelbart efter håndtering af rå fisk, råt kød og grøntsager med jord.",
+    "Find alle de køkkenredskaber frem, du skal bruge til retten.",
+    "Forvarm ovnen ved 180 grader varmluft. Dæk en bradepande med bagepapir.",
+    "Skær fenniklen og porren i mundrette stykker og spred ud på bagepladen. Vend med 1/2 spsk. olie pr. person og krydr med salt og peber.",
+    "Bag grøntsagerne i ca. 15 min., indtil de er møre.",
+    "Dæk en ny bradepande med bagepapir.",
+    "Skær brødet i grove stykker og spred ud på bagepladen. Vend med 1/2 spsk. olie pr. person og krydr med salt og peber.",
+    "Rist brødet i ca. 15 min., indtil det får farve og bliver lidt sprødt. Rør lidt rundt undervejs.",
+    "Hæld creme frisken i en lille skål og tilsæt revet parmesan. Smag dressingen til med salt og peber.",
+    "Hæld vand i en pande, indtil det lige dækker bunden. Krydr fisken godt med salt.",
+    "Når vandet i panden koger, skrues der lidt ned, så det kun lige simrer. Læg fisken på panden med skindsiden opad, og lad den pochere i ca. 4-5 min., indtil den begynder at flage og man nemt kan pille skindet af fisken. Overfør fisken til et fad.",
+    "Varm en pande op ved høj varme.",
+    "Knæk den nederste del af aspargesene af og kasser dem.",
+    "Steg aspargesene i 1 tsk. olie pr. person, indtil de får godt med farve. Krydr med salt og peber.",
+    "Anret de bagte grøntsager, aspargesene og brødcroutonerne på et fad og top med dressingen. Servér fisken til."
+   ]
+  },
+  {
+   "expected": {
+    "evidence": "1/2 tsk. olie pr. person",
+    "fat_pct": null,
+    "grams": 9.2,
+    "i": 13,
+    "ing": "olie",
+    "low_energy": false,
+    "raw": "olie til stegning",
+    "rule": "fat_steps_per_person",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_steps_per_person",
+   "line": {
+    "i": 13,
+    "ing": "olie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olie til stegning"
+   },
+   "recipe": "burger-salat",
+   "rules": [
+    6
+   ],
+   "servings": "4",
+   "steps": [
+    "De syltede rødløg må meget gerne laves dagen før, men de skal mindst laves 30 min. før spisning. Skær 1/2 rødløg pr. person i tynde ringe. Kom ringene i en bøtte, og hæld 3/4 dl. lys eddike (gerne æblecidereddike) pr. person og 1/4 spsk. flydende honning pr. person over. Kom låg på, og ryst det hele godt sammen. Stil bøtten på køl, gerne i 1/2 døgn. De syltede rødløg kan holde sig på køl i op til 14 dage.",
+    "Form 1 bøf pr. person, og krydr dem med salt og peber. Lad dem trække i 5 min., og steg dem så i 1/2 tsk. olie pr. person på en pande i 3-4 min. på hver side.",
+    "Snit spidskål og romainesalat fint. Skær agurk og tomat i mindre stykker. Bland alle grøntsagerne sammen i en skål.",
+    "Blend mayonnaise, græsk yoghurt, tomatpuré, hvidløg, paprika og følgende pr. person sammen til en dressing: 1/4 tsk. salt, et nip peber og 1/2 tsk. flydende honning.",
+    "Du kan blende dressingen helt fin i konsistensen eller lade den være lidt grovere.",
+    "Skær hakkebøfferne i mindre stykker.",
+    "Spis salaten toppet med stykker af hakkebøf, syltede rødløg og med dressing hældt henover."
+   ]
+  },
+  {
+   "expected": {
+    "evidence": "1/2 spsk. olie pr. person",
+    "fat_pct": null,
+    "grams": 27.6,
+    "i": 9,
+    "ing": "olivenolie",
+    "low_energy": false,
+    "raw": "olivenolie, EVOO",
+    "rule": "fat_steps_per_person",
+    "status": "grams",
+    "whole": false
+   },
+   "kind": "fat_steps_per_person",
+   "line": {
+    "i": 9,
+    "ing": "olivenolie",
+    "noise": null,
+    "nq": null,
+    "nu": null,
+    "raw": "olivenolie, EVOO"
+   },
+   "recipe": "pasta-i-chili-con-carne-sovs-med-creme-frisk",
+   "rules": [
+    6
+   ],
+   "servings": "4",
+   "steps": [
+    "Hak grøntsagerne groft (pas på med mængden af chili - den er stærk).",
+    "Varm en gryde op ved høj varme. Steg kødet i 1/2 spsk. olie pr. person i ca. 5 min. uden at røre for meget rundt, så det kan få godt med farve.",
+    "Tilsæt grøntsagerne, og steg i yderligere 5 min. under omrøring, indtil grøntsagerne bliver bløde.",
+    "Hæld krydderiblandingen og de flåede tomater i, og lad det simre i 5 min.",
+    "Smag til med salt og peber.",
+    "Kog pastaen som angivet på pakken.",
+    "Fordel pastaen i skåle, anret kødsovsen henover, og top med creme frisk."
+   ]
   }
  ],
  "facts": {
@@ -16052,6 +16306,20 @@
     "unit_g": {
      "stk": 80
     }
+   }
+  ],
+  "step_fat_words": [
+   {
+    "fat_kind": "oil",
+    "word": "olie"
+   },
+   {
+    "fat_kind": "oil",
+    "word": "olivenolie"
+   },
+   {
+    "fat_kind": "butter",
+    "word": "smør"
    }
   ],
   "unit_grams": [
