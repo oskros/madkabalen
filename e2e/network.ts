@@ -4,7 +4,7 @@ import { expect } from './fixtures'
 /** Starts counting the page's writes to Supabase; the returned function waits until none is in flight. */
 export function trackWrites(page: Page) {
   const pending = new Set<Request>()
-  const isWrite = (r: Request) => r.method() !== 'GET' && r.url().includes('.supabase.co/rest/')
+  const isWrite = (r: Request) => r.method() !== 'GET' && r.url().includes('/rest/v1/')
   page.on('request', (r) => { if (isWrite(r)) pending.add(r) })
   page.on('requestfinished', (r) => pending.delete(r))
   page.on('requestfailed', (r) => pending.delete(r))

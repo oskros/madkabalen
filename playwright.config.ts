@@ -1,5 +1,5 @@
 import { defineConfig, type PlaywrightTestConfig } from '@playwright/test'
-import { authFile, BASE_URL, ORIGIN, OUTPUT_DIR, PORT, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL, VAPID_PUBLIC_KEY } from './e2e/env'
+import { API_URL, authFile, BASE_URL, LOCAL, LOCAL_API_PORT, ORIGIN, OUTPUT_DIR, PORT, SUPABASE_PUBLISHABLE_KEY, VAPID_PUBLIC_KEY } from './e2e/env'
 
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 }
 const DESKTOP = { viewport: { width: 1280, height: 800 }, isMobile: false, hasTouch: false, deviceScaleFactor: 1 }
@@ -35,16 +35,16 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects,
-  webServer: {
+  webServer: [...(LOCAL ? [{ command: `node e2e/perf/proxy.mjs ${LOCAL_API_PORT} 54430`, port: LOCAL_API_PORT, reuseExistingServer: false }] : []), {
     command: `npx vite build --outDir ${DIST} --emptyOutDir && npx vite preview --outDir ${DIST} --port ${PORT} --strictPort`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 180_000,
     env: {
-      VITE_SUPABASE_URL: SUPABASE_URL,
+      VITE_SUPABASE_URL: API_URL,
       VITE_SUPABASE_PUBLISHABLE_KEY: SUPABASE_PUBLISHABLE_KEY,
       VITE_VAPID_PUBLIC_KEY: VAPID_PUBLIC_KEY,
       VITE_APP_ORIGIN: ORIGIN,
     },
-  },
+  }],
 })

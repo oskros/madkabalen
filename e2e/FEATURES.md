@@ -72,6 +72,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | B14b | Kassér forslaget | Draft never saved (`plans.saved_once` false), bottom, "Kassér forslaget", confirm "Kassér forslaget?" | Plan leaves for good: no entry under "Slettede madplaner"; toast "Forslaget er kasseret." without Fortryd | `discard_draft`, `plans.saved_once` | Refused for once-saved, trashed and other households' plans and drafts with list items; a saved plan being edited shows Slet madplanen on every device | yes |
 | B15 | Madplaner overview | Two or more plans, or a past plan: "Alle madplaner" | Cards with range, Klar or Forslag, notes (missing items, waiting ratings), dinner strip with "I aften"; whole card opens the plan | `overviewRows` | | yes |
 | B16 | Tidligere madplaner | Overview, "Tidligere madplaner" | Folded by default; "Vis flere", then "Vis ældre"; past plans open and can be rated | `pastPlans` | | yes: make a plan, then move the browser clock past it with `page.clock` |
+| B18 | Saving a new plan | Ny madplan › Lav madplan | The proposal shows from the save: no reload of every plan, cards only for the picked sides, no reads beside the save; a failed save leaves no plan and names the error; a failed card fetch still shows the saved plan | `persist`, `withSideCards` | | yes: fail `save_plan_dinners` or `recipe_cards` with `page.route` |
 
 ## C. Plan editing, drag, locking
 

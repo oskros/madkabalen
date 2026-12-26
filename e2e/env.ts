@@ -6,6 +6,14 @@ export const SUPABASE_URL = 'https://mckplqjcyebhvztwxccp.supabase.co'
 export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_9kPUgMPDWHU0xKqYTRXcMg__3wBH1bT'
 export const VAPID_PUBLIC_KEY = 'BG38mS6wwn-qngjizKYVtQxmfd-6fWYDBTF82YzLU7Qz9OHdcSfrB-ywcN7WLk6fsKo4w_Ajpy7UhPclDCAjqgw'
 
+/**
+ * E2E_TARGET=local runs the suite against the plan timing harness's private copy of live (e2e/perf/local-db.sh) through
+ * its proxy, with sessions signed by the copy's own secret: no live writes, but no realtime either.
+ */
+export const LOCAL = process.env.E2E_TARGET === 'local'
+export const LOCAL_API_PORT = 54440
+export const API_URL = LOCAL ? `http://127.0.0.1:${LOCAL_API_PORT}` : SUPABASE_URL
+
 export const PORT = 4173
 export const ORIGIN = `http://localhost:${PORT}`
 export const BASE_URL = `${ORIGIN}/madkabalen/`

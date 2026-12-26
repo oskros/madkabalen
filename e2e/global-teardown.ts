@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { signIn, spentMicroUsd, wipe } from './accounts'
-import { AUTH_DIR, USERS } from './env'
+import { AUTH_DIR, LOCAL, USERS } from './env'
 
 async function sousCost() {
   const file = join(AUTH_DIR, 'spent-before.json')
@@ -14,7 +14,7 @@ async function sousCost() {
 
 export default async function globalTeardown() {
   try {
-    await sousCost()
+    if (!LOCAL) await sousCost()
   } finally {
     wipe()
   }
