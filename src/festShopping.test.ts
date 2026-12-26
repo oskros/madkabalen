@@ -64,4 +64,11 @@ describe('festmenu shopping list', () => {
     const out = menuShopping(MENU, { ost: 1 }, [{ course: 'ost', slot: 1, recipe: dish('chutney') }], [chutney], RULES, NO_LEAD_WORDS)
     expect([out.find((l) => l.key === 'rødløg')?.qty, out.find((l) => l.key === 'rødløg')?.unit]).toEqual([1, 'kg'])
   })
+
+  it('buys a cake once per batch the guests need', () => {
+    const cake = fresh(line('kage', 0, '200 g smør', { name: 'smør', category: 'dairy', parsed_item: 'smør', parsed_quantity: 200, parsed_unit: 'g', recipe_servings: '8' }), false)
+    const kage = { ...dish('kage'), pairing: { ...dish('kage').pairing, batch: true, batch_servings: 8 } }
+    const out = menuShopping({ ...MENU, people: 20 }, { dessert: 1 }, [{ course: 'dessert', slot: 1, recipe: kage }], [cake], RULES, NO_LEAD_WORDS)
+    expect([out.find((l) => l.key === 'smør')?.qty, out.find((l) => l.key === 'smør')?.unit]).toEqual([600, 'g'])
+  })
 })

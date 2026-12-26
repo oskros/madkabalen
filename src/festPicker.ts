@@ -17,8 +17,8 @@ export const RUNGS: readonly Rung[] = [
   { possible: true, overlap: 0, protein: true, season: false, flow: true, theme: true },
   { possible: true, overlap: 1, protein: true, season: false, flow: true, theme: true },
   { possible: true, overlap: 3, protein: false, season: false, flow: true, theme: true },
-  { possible: true, overlap: 3, protein: false, season: false, flow: false, theme: true },
   { possible: true, overlap: 3, protein: false, season: false, flow: true, theme: false },
+  { possible: true, overlap: 3, protein: false, season: false, flow: false, theme: true },
   { possible: true, overlap: Infinity, protein: false, season: false, flow: false, theme: false },
 ]
 

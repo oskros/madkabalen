@@ -40,6 +40,14 @@ describe('festmenu portions', () => {
     expect(portionText(portionOf(dish({ yield_unit: 'stk' }), 'dessert', { dessert: 1 }, 8, RULES))).toBe('8 stk.')
   })
 
+  it('makes a cake as many times as its stated servings need, once when it states none', () => {
+    expect(portionText(portionOf(dish({ batch: true, batch_servings: 8 }), 'dessert', { dessert: 1 }, 20, RULES))).toBe('3 opskrifter')
+    expect(portionText(portionOf(dish({ batch: true, batch_servings: 8 }), 'dessert', { dessert: 2 }, 20, RULES))).toBe('2 opskrifter')
+    expect(portionText(portionOf(dish({ batch: true, batch_servings: 12 }), 'dessert', { dessert: 1 }, 6, RULES))).toBe('1 opskrift')
+    expect(portionText(portionOf(dish({ batch: true }), 'dessert', { dessert: 1 }, 20, RULES))).toBe('1 opskrift')
+    expect(portionText(portionOf(dish({ batch: true, batch_servings: 4 }), 'ost', { ost: 1 }, 20, RULES))).toBe('1 opskrift')
+  })
+
   it('makes accompaniments and one-thing yields once for the menu, but never a hovedret', () => {
     expect(portionOf(dish({}), 'ost', { ost: 1 }, 20, RULES)).toEqual({ servings: 1, pieces: false, batch: true })
     expect(portionText(portionOf(dish({ batch: true }), 'petit_four', { petit_four: 1 }, 8, RULES))).toBe('1 opskrift')

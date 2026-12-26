@@ -50,6 +50,8 @@ export type CourseTags = {
   portion_kind?: 'soup' | 'pasta' | 'shellfish' | 'fish' | null
   /** Made once for the whole menu: a yield of one, a whole cake or jars. */
   batch?: boolean
+  /** The people a one-batch recipe serves, when the recipe or a checked portion states it. */
+  batch_servings?: number | null
   pre_prep_minutes?: number | null
   post_prep_minutes?: number | null
 }

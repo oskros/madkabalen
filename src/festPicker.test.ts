@@ -65,6 +65,13 @@ describe('festmenu picker', () => {
     expect(pickMenu({ hovedret: 1, forret: 1 }, c).find((p) => p.course === 'forret')?.recipe?.id).toBe('rødbede')
   })
 
+  it('keeps the flow over the theme when the only dish in theme is rich', () => {
+    const c: Ctx = { ...ctx({ hovedret: [dish('flæsk', { tyngde: 'heavy' })], forret: [dish('vafler', { tyngde: 'heavy' }), dish('salat', { match: false })] }) }
+    const placed = pickMenu({ hovedret: 1, forret: 1 }, c)
+    expect(placed.find((p) => p.course === 'forret')?.recipe?.id).toBe('salat')
+    expect(bytNext(placed.find((p) => p.course === 'forret')!, placed, c, new Set()).next?.id).toBe('vafler')
+  })
+
   it('leaves out a dish whose do-ahead cannot start in time', () => {
     const c: Ctx = { ...ctx({ dessert: [dish('romtopf'), dish('is')] }), inTime: (r) => r.id !== 'romtopf' }
     expect(pickMenu({ dessert: 1 }, c)[0].recipe?.id).toBe('is')
