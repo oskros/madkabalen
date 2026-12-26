@@ -4,7 +4,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Ændret
+- Flere tilbehør bliver foreslået.
+- Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.
+
 ### Rettet
+- Flere vegetarretter bliver fundet.
 - Kalorier for brød, der bliver til croutoner eller rasp, tæller ikke en ekstra portion brød.
 - Kalorier for sød chilisauce uden mængde tæller en portion pr. person.
 - Bagværk, hvor opskriften ikke siger hvor mange stykker, viser kalorier pr. 100 g.
