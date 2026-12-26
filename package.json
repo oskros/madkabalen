@@ -11,7 +11,8 @@
     "e2e": "tsc -p e2e && playwright test",
     "plan-quality": "vitest run --config e2e/plan-quality/vitest.config.ts",
     "visual": "tsc -p e2e && playwright test -c playwright.visual.config.ts",
-    "visual:compare": "node e2e/visual/compare.mjs"
+    "visual:compare": "node e2e/visual/compare.mjs",
+    "perf": "bash e2e/perf/round.sh"
   },
   "dependencies": {
     "@fontsource-variable/schibsted-grotesk": "^5.3.1",
