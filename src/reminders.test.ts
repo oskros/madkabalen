@@ -69,6 +69,12 @@ describe('thaw', () => {
     expect(kinds(input({ dinners: [laks], lines, people: [{ ...signe, off: ['thaw'] }] }), '2026-12-08T20:05')).toEqual([])
     expect(kinds(input({ dinners: [{ ...laks, status: 'draft' }], lines }), '2026-12-08T20:05')).toEqual([])
   })
+  it('thaws what the recipe wants thawed for every household, once', () => {
+    const rejer: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', dish: 'Ovnbagt laks', raw: '400 g rejer fra frost, optøede', name: 'reje', label: 'rejer', sold_frozen: true, thaw: true }]
+    const fresh = input({ dinners: [laks], lines: rejer, people: [{ ...signe, frozen_fish: false }] })
+    expect(dueReminders(fresh, cph('2026-12-08T20:00')).map((r) => r.body)).toEqual(['Tø rejer op.'])
+    expect(dueReminders(input({ dinners: [laks], lines: rejer }), cph('2026-12-08T20:00')).map((r) => r.body)).toEqual(['Tø rejer op.'])
+  })
   it('skips fish the recipe wants fresh', () => {
     const smoked = [{ ...lines[0], raw: '200 g røget laks' }]
     expect(kinds(input({ dinners: [laks], lines: smoked }), '2026-12-08T20:05')).toEqual([])

@@ -26,6 +26,8 @@ export type Line = {
   scale?: number | null
   /** The line's weight for its recipe's own servings (recipe_line_grams), before `scale`. */
   grams?: number | null
+  /** The recipe wants the line's meat or fish frozen and thawed. */
+  thaw?: boolean
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }

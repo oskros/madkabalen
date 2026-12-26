@@ -12,6 +12,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Forberedelse på lidt over et døgn mindes to aftener før, så der er tid nok.
 - Favoritter sat på en anden telefon i husstanden vises uden at genindlæse appen.
 - Retter med udblødte kikærter eller bønner minder om at sætte dem i blød.
+- Retter med frosne rejer eller kød, der skal tøs op, minder om det aftenen før.
+- Stegte ris, der skal laves af kogte ris fra dagen før, minder om at koge risene.
+- Kalorier og indkøbsliste for udblødte kikærter regner med tørre kikærter.
+- Bønner til blindbagning tæller ikke i kalorier og kommer ikke på indkøbslisten.
 
 <!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
 
