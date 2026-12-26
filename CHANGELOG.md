@@ -11,6 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Surdej viser ikke kalorier.
 - Forberedelse på lidt over et døgn mindes to aftener før, så der er tid nok.
 - Favoritter sat på en anden telefon i husstanden vises uden at genindlæse appen.
+- Retter med udblødte kikærter eller bønner minder om at sætte dem i blød.
 
 <!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
 
