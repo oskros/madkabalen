@@ -67,6 +67,11 @@ describe('prep and thaw chips follow the reminders', () => {
     expect(chip.label).toBe('Kl. 16')
   })
 
+  it('starts a 10-hour soak the same morning, cooking counted', () => {
+    const [chip] = prepChips({ date: '2026-12-10', dinnerTime: '18:00', now: NOW, cook: 30, prePrep: 600 })
+    expect(chip.text).toBe('Forbered fra kl. 7.30')
+  })
+
   it('says the full sentence the reminder says', () => {
     const [thaw, prep] = prepChips({ date: TODAY, dinnerTime: '18:00', now: NOW, cook: 0, prePrep: 60, thaw: ['laks'] })
     expect(thaw.text).toBe('Tø laks op fra i går kl. 20')
