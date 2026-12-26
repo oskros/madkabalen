@@ -4,8 +4,16 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
-### Nyt
 <!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
+
+## 0.25.0 - 2026-12-26
+
+### Højdepunkter
+- **3.000 nye opskrifter:** Fra Mummum og Julie Bruun, bl.a. tapas og smørrebrød.
+- **Smartere tilbehør:** Tilbehør vælges efter, hvad retten mangler, og følger sæsonen.
+- **Mere præcise kalorier:** Kalorier tæller kun det, der spises, fx af friturefedt og marinade.
+
+### Nyt
 - Over 3.000 nye opskrifter fra Mummum og Julie Bruun, bl.a. tapas og smørrebrød.
 - Opskrifter foreslår flere alternativer, fx anden hvid fisk eller friske krydderurter.
 - Grøntsagssupper uden kød får sprøde baconterninger på, eller ristede græskarkerner på vegetardage og uden svinekød.
