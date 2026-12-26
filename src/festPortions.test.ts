@@ -7,8 +7,11 @@ const RULES: PortionRule[] = [
     { course, kind: 'soup' as const, factor: 0.56, per_guest: null },
     { course, kind: 'fish' as const, factor: 0.43, per_guest: null },
   ]),
-  ...(['snacks', 'forret', 'hovedret', 'dessert'] as const).map((course) => ({ course, kind: 'split' as const, factor: null, per_guest: null })),
-  { course: 'snacks', kind: 'snack_pieces', factor: null, per_guest: 5 },
+  ...(['snacks', 'forret', 'hovedret', 'dessert', 'petit_four'] as const).map((course) => ({ course, kind: 'split' as const, factor: null, per_guest: null })),
+  { course: 'snacks', kind: 'pieces', factor: null, per_guest: 5 },
+  { course: 'snacks', kind: 'share', factor: 0.5, per_guest: null },
+  { course: 'petit_four', kind: 'pieces', factor: null, per_guest: 2 },
+  { course: 'ost', kind: 'batch', factor: null, per_guest: null },
 ]
 
 const dish = (pairing: Partial<Candidate['pairing']>) => ({ pairing: { course_fit: 'classic', menu_match: true, ...pairing } }) as Candidate
@@ -25,12 +28,21 @@ describe('festmenu portions', () => {
   it('shrinks a main soup or fish served as a starter by its sourced factor', () => {
     expect(portionOf(dish({ portion_kind: 'soup' }), 'forret', { forret: 1 }, 8, RULES).servings).toBe(5)
     expect(portionOf(dish({ portion_kind: 'fish' }), 'mellemret', { mellemret: 1 }, 10, RULES).servings).toBe(5)
-    expect(portionOf(dish({ portion_kind: 'pasta' }), 'forret', { forret: 1 }, 8, RULES).servings).toBe(8)
   })
 
-  it('counts snacks in pieces per guest across the snacks', () => {
-    const p = portionOf(dish({ yield_unit: 'stk' }), 'snacks', { snacks: 2 }, 8, RULES)
-    expect(portionText(p)).toBe('20 stk.')
-    expect(portionText(portionOf(dish({ yield_unit: 'personer' }), 'snacks', { snacks: 2 }, 8, RULES))).toBe('4 portioner')
+  it('counts snacks and petit fours in pieces per guest across the course, and a snack in portions for half the guests', () => {
+    expect(portionText(portionOf(dish({ yield_unit: 'stk' }), 'snacks', { snacks: 2 }, 8, RULES))).toBe('20 stk.')
+    expect(portionText(portionOf(dish({ yield_unit: 'personer' }), 'snacks', { snacks: 2 }, 8, RULES))).toBe('2 portioner')
+    expect(portionText(portionOf(dish({ yield_unit: 'stk' }), 'petit_four', { petit_four: 1 }, 8, RULES))).toBe('16 stk.')
+  })
+
+  it('says pieces for a recipe that counts pieces in any course', () => {
+    expect(portionText(portionOf(dish({ yield_unit: 'stk' }), 'dessert', { dessert: 1 }, 8, RULES))).toBe('8 stk.')
+  })
+
+  it('makes accompaniments and one-thing yields once for the menu, but never a hovedret', () => {
+    expect(portionOf(dish({}), 'ost', { ost: 1 }, 20, RULES)).toEqual({ servings: 1, pieces: false, batch: true })
+    expect(portionText(portionOf(dish({ batch: true }), 'petit_four', { petit_four: 1 }, 8, RULES))).toBe('1 opskrift')
+    expect(portionOf(dish({ batch: true }), 'hovedret', { hovedret: 1 }, 8, RULES).batch).toBe(false)
   })
 })

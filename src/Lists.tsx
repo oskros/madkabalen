@@ -46,7 +46,7 @@ type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem
 type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
 
 /** `reviewAsked`: Gennemgå after saving a plan, so the review of the plan's new items starts as soon as they are on the list. */
-export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, onReviewTaken }: { state: ListsState; open?: string; freezer: FreezerChoice; storeOrder: StoreOrder; reviewAsked?: boolean; onReviewTaken?: () => void }) {
+export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, onReviewTaken, festmenus = false }: { state: ListsState; open?: string; freezer: FreezerChoice; storeOrder: StoreOrder; reviewAsked?: boolean; onReviewTaken?: () => void; festmenus?: boolean }) {
   const { lists, items, actions, loaded, error, sync, unsent } = state
   const [browsing, setBrowsing] = useState(false)
   const view = listView(lists, open, loaded, PLAN_LIST, !browsing)
@@ -181,7 +181,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
   ) : pullNote && <span className={`sync-line${pullNote.ok ? ' sync-done' : ' sync-failed'}`}>{pullNote.text}</span>
   const statusSub = statusLine ? <span className="sync-status" role="status">{statusLine}</span> : undefined
   const menuId = mine.find((i) => i.menu_id)?.menu_id
-  const menuLink = menuId && list && (
+  const menuLink = festmenus && menuId && list && (
     <a className="link-btn small list-menu-link" href={festHash(menuId)}>Festmenu: {cachedMenuName(state.householdId, menuId) ?? list.name}</a>
   )
   const pendingNotice = pendingCount > 0 && planTarget && (

@@ -112,11 +112,11 @@ export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(
 
 /**
  * When to remind about a recipe's pre-prep: 12 hours or more ahead means the evening before at 20:00,
- * whole days ahead mean 20:00 that many days before, and anything shorter is the same day, counted back
+ * a day or more means 20:00 that many days before, a part day counting as a whole one, and anything shorter is the same day, counted back
  * from when cooking starts and rounded down to the half hour.
  */
 export function prepAt(date: string, minutes: number, dinnerTime: string, cook = 0): number {
-  if (minutes >= day) return at(addDays(date, -Math.max(1, Math.round(minutes / day))), THAW_AT)
+  if (minutes >= day) return at(addDays(date, -Math.ceil(minutes / day)), THAW_AT)
   if (minutes >= 720) return at(addDays(date, -1), THAW_AT)
   return at(date, Math.floor((minutesOf(dinnerTime) - cook - minutes) / 30) * 30)
 }

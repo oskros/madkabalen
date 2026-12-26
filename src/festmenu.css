@@ -123,6 +123,7 @@
 .fest-step-when { color: var(--now); font-weight: 600; }
 .fest-step-dish { display: block; font-weight: 600; }
 .fest-step-text { display: block; color: var(--muted); }
+.fest-step-late { display: block; font-size: var(--fs-meta); }
 
 /* the form's title bar stays put, so no field scrolls under the X */
 .sheet-page.fest-form-sheet .sheet-top { position: sticky; }

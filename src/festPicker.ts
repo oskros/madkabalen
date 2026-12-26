@@ -14,9 +14,11 @@ type Rung = { possible: boolean; overlap: number; protein: boolean; season: bool
 export const RUNGS: readonly Rung[] = [
   { possible: false, overlap: 0, protein: true, season: true, flow: true, theme: true },
   { possible: false, overlap: 0, protein: true, season: false, flow: true, theme: true },
+  { possible: true, overlap: 0, protein: true, season: false, flow: true, theme: true },
   { possible: true, overlap: 1, protein: true, season: false, flow: true, theme: true },
   { possible: true, overlap: 3, protein: false, season: false, flow: true, theme: true },
   { possible: true, overlap: 3, protein: false, season: false, flow: false, theme: true },
+  { possible: true, overlap: 3, protein: false, season: false, flow: true, theme: false },
   { possible: true, overlap: Infinity, protein: false, season: false, flow: false, theme: false },
 ]
 
@@ -25,14 +27,14 @@ const proteinOf = (r: Candidate) => (r.main_protein && r.main_protein !== 'none'
 const heavy = (r: Candidate) => r.pairing.tyngde === 'heavy'
 
 /**
- * Light, heavy at the hovedret, light again: a rich dessert only after a light hovedret, a rich petit four always. A rich
- * hovedret does not come before a rich dessert or ost already on the menu.
+ * Light, heavy at the hovedret, light again: a rich dessert or ost only after a light hovedret and never both, a rich
+ * petit four always. A rich hovedret does not come before a rich dessert or ost already on the menu.
  */
 export function flowFits(r: Candidate, type: CourseType, mains: Candidate[], after: { type: CourseType; dish: Candidate }[] = []): boolean {
   if (!heavy(r)) return true
   if (type.course === 'hovedret') return !after.some((a) => a.type.heavy === 'light_main' && heavy(a.dish))
   if (type.heavy === 'always') return true
-  if (type.heavy === 'light_main') return !mains.some(heavy)
+  if (type.heavy === 'light_main') return !mains.some(heavy) && !after.some((a) => a.type.heavy === 'light_main' && a.type.course !== type.course && heavy(a.dish))
   return false
 }
 
@@ -56,7 +58,8 @@ function fits(r: Candidate, rung: Rung, { type, others, mains, after }: Placing,
   return keyOverlap(r, keysOf(others)) <= rung.overlap
 }
 
-export type Ctx = { types: CourseType[]; pools: Partial<Record<CourseKey, Candidate[]>>; focus: Focus | undefined }
+/** `inTime`: whether a dish's do-ahead can still start on time; a dish that cannot is not offered. */
+export type Ctx = { types: CourseType[]; pools: Partial<Record<CourseKey, Candidate[]>>; focus: Focus | undefined; inTime?: (r: Candidate) => boolean }
 
 const dishesOf = (placed: Placed[], except?: Placed) => placed.filter((p) => p !== except && p.recipe).map((p) => p.recipe!)
 const mainsOf = (placed: Placed[], except?: Placed) => placed.filter((p) => p !== except && p.course === 'hovedret' && p.recipe).map((p) => p.recipe!)
@@ -71,7 +74,7 @@ export function pickFor(at: Placed, placed: Placed[], ctx: Ctx, skip: Set<string
   if (!type) return null
   const others = dishesOf(placed, at)
   const taken = new Set(others.map((d) => d.id))
-  const open = (ctx.pools[at.course] ?? []).filter((r) => !taken.has(r.id) && !skip.has(r.id))
+  const open = (ctx.pools[at.course] ?? []).filter((r) => !taken.has(r.id) && !skip.has(r.id) && (ctx.inTime?.(r) ?? true))
   const placing: Placing = { type, others, mains: mainsOf(placed, at), after: placedWith(placed, ctx.types, at) }
   for (const rung of RUNGS) {
     const hit = open.find((r) => fits(r, rung, placing, ctx.focus))
@@ -133,7 +136,7 @@ export function bends(at: Placed, placed: Placed[], ctx: Ctx): Bend[] {
   if (!r || !type) return []
   const out: Bend[] = []
   if (!r.pairing.menu_match) out.push('theme')
-  if (!flowFits(r, type, mainsOf(placed, at))) out.push('flow')
+  if (!flowFits(r, type, mainsOf(placed, at), type.heavy === 'light_main' ? placedWith(placed, ctx.types, at) : [])) out.push('flow')
   if (repeatOf(at, placed, ctx)) out.push('repeat')
   return out
 }

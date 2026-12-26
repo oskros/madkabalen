@@ -89,6 +89,10 @@ describe('prepAt', () => {
     expect(local(prepAt('2026-12-09', 2880, '18:00'))).toBe('2026-12-07 20:00')
     expect(local(prepAt('2026-12-09', 3 * 1440, '18:00'))).toBe('2026-12-06 20:00')
   })
+  it('gives a wait of a day and some hours the whole next day', () => {
+    expect(local(prepAt('2026-12-09', 1620, '18:00'))).toBe('2026-12-07 20:00')
+    expect(local(prepAt('2026-12-09', 2160, '18:00'))).toBe('2026-12-07 20:00')
+  })
   it('counts back from dinner time and rounds down to the half hour', () => {
     expect(local(prepAt('2026-12-09', 60, '18:00'))).toBe('2026-12-09 17:00')
     expect(local(prepAt('2026-12-09', 45, '18:00'))).toBe('2026-12-09 17:00')

@@ -4,7 +4,7 @@ import type { Household } from './api'
 import { ActionStrip } from './ActionStrip'
 import { ALLERGIES, toggleAllergy, umbrellaLabel } from './allergies'
 import { Chip, Segmented, Stepper } from './Controls'
-import { dateLabel, daysBetween, MONTHS_SHORT, today as todayIn } from './dates'
+import { addDays, dateLabel, daysBetween, MONTHS_SHORT, today as todayIn } from './dates'
 import { coveredBy, dietBase, FOOD_GROUPS, presets, withDiet, type FoodGroup, type Preset } from './diet'
 import { GROUP_WORDS } from '../supabase/functions/_shared/diet'
 import { AVOID_MAX } from '../supabase/functions/chat/context'
@@ -23,7 +23,7 @@ import { aheadDays, beforeLabel, doAhead, type AheadStep } from './festAhead'
 import * as menuApi from './festApi'
 import { MENUS_CHANGED, type MenuRules } from './festApi'
 import { editDishes, forgetDishes, loadMenu, rememberDishes, syncList, type Loaded } from './festMenu'
-import { DEFAULT_COURSES, dishCount, KITCHENS, MENU_NAME_MAX, MENU_PEOPLE_MAX, menuCourses, type CourseCounts, type Menu } from './festModel'
+import { DEFAULT_COURSES, dishCount, KITCHENS, MENU_DAYS_AHEAD, MENU_NAME_MAX, MENU_PEOPLE_MAX, menuCourses, type CourseCounts, type Menu } from './festModel'
 import { BEND_TEXT, bends, bytNext, repeatOf, type Placed } from './festPicker'
 import { portionOf, portionText } from './festPortions'
 import './festmenu.css'
@@ -286,7 +286,9 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
   const others = FOOD_GROUPS.filter((g) => !coveredBy(base, g.value))
   const missing = [!name.trim() && 'navn', !date && 'dato', people === null && 'gæster'].filter((x): x is string => !!x)
   const noCourses = dishCount(counts) < 1
+  const lastDate = addDays(todayIn(), MENU_DAYS_AHEAD)
   const pastDate = !!date && date < todayIn() && date !== menu?.date
+  const farDate = !!date && date > lastDate && date !== menu?.date
   const fields = (): Fields => ({
     name: name.trim(), date, serve_at: time, people: people!, focus, cuisine: kitchen || null,
     courses: Object.fromEntries(Object.entries(counts).filter(([, n]) => (n ?? 0) > 0)), avoid_groups: groups, allergies, avoid,
@@ -302,8 +304,8 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
     e.preventDefault()
     setTried(true)
     if (saving) return
-    if (missing.length || noCourses || pastDate) {
-      const first = !name.trim() ? nameRef.current : !date || pastDate ? dateRef.current : people === null ? peopleRef.current?.querySelector('button:not(:disabled)') : coursesRef.current?.querySelector('button:not(:disabled)')
+    if (missing.length || noCourses || pastDate || farDate) {
+      const first = !name.trim() ? nameRef.current : !date || pastDate || farDate ? dateRef.current : people === null ? peopleRef.current?.querySelector('button:not(:disabled)') : coursesRef.current?.querySelector('button:not(:disabled)')
       ;(first as HTMLElement | null | undefined)?.focus()
       return
     }
@@ -330,7 +332,7 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
             <div className="row fest-field">
               <span id="fest-when">Hvornår</span>
               <span className="fest-when">
-                <input ref={dateRef} type="date" className="text-input" aria-label="Dato" value={date} min={menu && menu.date < todayIn() ? menu.date : todayIn()} onChange={(e) => setDate(e.target.value)} aria-invalid={tried && (!date || pastDate)} />
+                <input ref={dateRef} type="date" className="text-input" aria-label="Dato" value={date} min={menu && menu.date < todayIn() ? menu.date : todayIn()} max={lastDate} onChange={(e) => setDate(e.target.value)} aria-invalid={tried && (!date || pastDate || farDate)} />
                 <select className="text-input" aria-label="Kl." value={time} onChange={(e) => setTime(e.target.value)}>
                   {(TIMES.includes(time) ? TIMES : [...TIMES, time].sort()).map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
                 </select>
@@ -390,6 +392,7 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
           </div>
           {tried && missing.length > 0 && <p className="group-note" role="alert">Udfyld {missing.length > 1 ? `${missing.slice(0, -1).join(', ')} og ${missing.at(-1)}` : missing[0]}.</p>}
           {tried && pastDate && <p className="group-note" role="alert">Vælg en dato fra i dag.</p>}
+          {tried && farDate && <p className="group-note" role="alert">Vælg en dato inden for et år.</p>}
           {tried && noCourses && <p className="group-note" role="alert">Vælg mindst én ret.</p>}
           {error && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
         </form>
@@ -451,6 +454,7 @@ function AheadList({ ahead }: { ahead: ReturnType<typeof useAhead> }) {
   if (ahead.failed) return <Failed text="Kunne ikke hente opskrifterne." onRetry={ahead.retry} />
   if (!ahead.steps) return <p className="hint fest-loading"><Loader />Henter…</p>
   if (ahead.steps.length === 0) return <p className="hint">Intet at forberede.</p>
+  const today = todayIn()
   return (
     <div className="fest-ahead">
       {aheadDays(ahead.steps).map((d) => (
@@ -463,6 +467,7 @@ function AheadList({ ahead }: { ahead: ReturnType<typeof useAhead> }) {
                 <span className="fest-step-what">
                   <span className="fest-step-dish">{s.dish}</span>
                   <span className="fest-step-text">{s.text}</span>
+                  {s.day < today && <span className="fest-soon fest-step-late">For sent</span>}
                 </span>
               </li>
             ))}
@@ -671,7 +676,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
         </ActionStrip>
       )}
       {recipe?.recipe && (
-        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={household} servings={portion(recipe).servings} pieces={portion(recipe).pieces} browse onClose={() => setRecipe(null)} />
+        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={household} servings={portion(recipe).batch ? undefined : portion(recipe).servings} pieces={portion(recipe).pieces} browse onClose={() => setRecipe(null)} />
       )}
       {aheadOpen && createPortal(
         <Sheet onClose={() => setAheadOpen(false)} title="Forbered" size="l" page className="fest-ahead-sheet">
