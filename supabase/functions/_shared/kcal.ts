@@ -28,6 +28,8 @@ export const KCAL_PIECE_STEP = 10
 export const KCAL_PER_PERSON = 'pr. person'
 export const KCAL_PER_PIECE = 'pr. stk.'
 export const KCAL_PER_100G = 'pr. 100 g'
+export const KCAL_PER_SLICE = 'pr. stykke'
+export const KCAL_PER_TWO_SLICES = 'pr. 2 skiver'
 
 /** A recipe's stored estimate: kcal per serving, kcal per 100 g, what its servings count and whether kcal divides by that count. */
 export type KcalRow = { kcal: number | null; kcal_100g: number | null; yield_unit: string | null; servings_real: boolean }
@@ -38,6 +40,7 @@ export type KcalRow = { kcal: number | null; kcal_100g: number | null; yield_uni
  * is a serving) or a volume (yield_unit 'volume': litres of lemonade) is per 100 g, and so is a condiment whose source
  * gives no number of people, such as a flavoured oil, and a side or salad whose source gives none. A recipe with no
  * estimate per serving, such as one serving holding a whole cake, is per 100 g when it has that figure.
+ * A whole cake or loaf counted in portions of its kind is per slice, or per two slices of bread.
  * Every other recipe is per person.
  */
 export function kcalPer(mealType?: string | null, row?: KcalRow | null): string {
@@ -46,6 +49,8 @@ export function kcalPer(mealType?: string | null, row?: KcalRow | null): string 
   if (row && row.kcal == null && row.kcal_100g != null) return KCAL_PER_100G
   if ((mealType === 'condiment' || mealType === 'side') && row && !row.servings_real && row.kcal_100g != null) return KCAL_PER_100G
   if (mealType !== 'baking' || !row) return KCAL_PER_PERSON
+  if (row.yield_unit === 'slice' && row.kcal != null) return KCAL_PER_SLICE
+  if (row.yield_unit === 'two_slices' && row.kcal != null) return KCAL_PER_TWO_SLICES
   return row.yield_unit === 'stk' && row.servings_real && row.kcal != null ? KCAL_PER_PIECE : KCAL_PER_100G
 }
 
@@ -53,7 +58,7 @@ export type KcalParts = { amount: string; per: string; side: string }
 
 export function kcalParts(kcal: number | null, noSide: boolean, mealType?: string | null, row?: KcalRow | null): KcalParts | null {
   const per = kcalPer(mealType, row)
-  const value = per === KCAL_PER_100G ? row!.kcal_100g : per === KCAL_PER_PIECE ? row!.kcal : kcal
+  const value = per === KCAL_PER_100G ? row!.kcal_100g : per === KCAL_PER_PERSON ? kcal : row!.kcal
   if (value == null) return null
   const step = per === KCAL_PER_PERSON ? KCAL_STEP : KCAL_PIECE_STEP
   return { amount: `ca. ${roundKcal(value, step).toLocaleString('da-DK')} kcal`, per, side: per === KCAL_PER_PERSON && noSide ? ', uden tilbehør' : '' }
