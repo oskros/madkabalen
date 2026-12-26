@@ -63,6 +63,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Indkøbslisten tager kun mængderne til opskriftens antal personer, når den lister dem til flere, fx Grillet Limousine-højreb.
 - Kalorier tæller kun den del, opskriften selv siger, retten bruger, fx kyllingens bryst eller halvdelen af mørdejen.
 - Kalorier i retter med oksemørbrad er rettet.
 - Bearnaise, dressinger, dip og andre underopskrifter tæller én portion pr. person i kalorier og protein, ligesom kalkunen i Kalkun med stuffing.
