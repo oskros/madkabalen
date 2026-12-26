@@ -12,6 +12,7 @@ import { addDays, copenhagenToday, openCreate, pickDates } from '../plans'
 import { analyse, type Marks, type Run, type Wire } from './analyse'
 import { apiUrl, appUrl, localSession, origin, storageKey, target } from './target'
 
+const THINK_MS = Number(process.env.PERF_THINK_MS ?? 0)
 const TARGET = target()
 const RUNS = Number(process.env.PERF_RUNS ?? 5)
 const DAYS = Number(process.env.PERF_DAYS ?? 7)
@@ -216,6 +217,7 @@ async function oneRun(browser: Browser, session: string, profile: Profile, n: nu
   try {
     const sheet = await openCreate(page)
     await pickDates(sheet, dates)
+    if (THINK_MS) await page.waitForTimeout(THINK_MS)
     await sheet.getByRole('button', { name: 'Lav madplan' }).click()
     await expect(page.locator('.making')).toBeVisible({ timeout: 10_000 }).catch(() => {})
     await expect(page.locator('.making')).toHaveCount(0, { timeout: 120_000 })
