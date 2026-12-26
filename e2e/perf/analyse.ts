@@ -47,6 +47,7 @@ export type Raw = {
   longtasks: { start: number; duration: number }[]
   wire: Wire[]
   dishes: string[]
+  dinnerText?: string[]
   toast: string[]
   /** The app's error line when generation ended without a proposal, e.g. its timeout message. */
   failure: string | null

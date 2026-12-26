@@ -236,6 +236,7 @@ async function oneRun(browser: Browser, session: string, profile: Profile, n: nu
           .map((e) => ({ name: e.name, startTime: e.startTime, responseEnd: e.responseEnd, requestStart: e.requestStart, responseStart: e.responseStart, nextHopProtocol: e.nextHopProtocol })),
       }), apiUrl(TARGET))),
       dishes: (await page.locator('section.plan-group .days > li[data-date] button.dish').allTextContents()).map((d) => d.trim()),
+      dinnerText: (await page.locator('section.plan-group .days > li[data-date]').allInnerTexts()).map((d) => d.replace(/\s+/g, ' ').trim()),
       toast: await page.locator('.toast').allTextContents(),
       failure,
     }
