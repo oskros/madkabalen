@@ -54,6 +54,7 @@ import { useDinnerDrag } from './useDinnerDrag'
 import { FreezerLine, FreezerSheet, useFreezable } from './Freezer'
 import { freezerChosen } from './haveStages'
 import { useLoaded } from './useLoaded'
+import { useHeld } from './useHeld'
 import { useOverviewBack } from './useOverviewBack'
 import { PlanTrash, TRASH_DAYS } from './PlanTrash'
 import { MenuItem, MoreMenu } from './MoreMenu'
@@ -92,7 +93,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const today = todayIn(now)
   const eaten = isDue(today, now, household.dinner_time)
   const open = plans.filter((p) => isOpenPlan(p, today))
-  const version = plans.map((p) => `${p.id}:${p.status}:${p.dinners.length}`).join()
+  const settled = useHeld(plans, Boolean(stage))
+  const version = settled.map((p) => `${p.id}:${p.status}:${p.dinners.length}`).join()
   const [pastTick, setPastTick] = useState(0)
   const pastKey = `${version}|${pastTick}`
   const past = usePastPlans(today, pastKey)
@@ -206,7 +208,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     })
   }
   const [flash, setFlash] = useState<number | null>(null)
-  const dishIds = open.flatMap((p) => dinnerRecipeIds(p.dinners))
+  const dishIds = settled.filter((p) => isOpenPlan(p, today)).flatMap((p) => dinnerRecipeIds(p.dinners))
   const prePrep = usePrePrep(dishIds)
   usePrefetchImages(dishIds)
   const showDay = (day: number, thenOpen?: () => void, peek = false) => {

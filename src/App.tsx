@@ -27,6 +27,7 @@ import { RecipeSheet } from './RecipeSheet'
 import { dayTarget, planHash, type DinnerRequest } from './planView'
 import type { Recipe } from './types'
 import { useRatingPrompts } from './useRatingPrompts'
+import { useHeld } from './useHeld'
 import { needsRating } from './ratingPrompt'
 import { RateSheet } from './RateSheet'
 import { DraftScope } from './Reviews'
@@ -225,7 +226,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     setShowNews(true)
     news.markSeen()
   }
-  const ratings = useRatingPrompts(household.dinner_time, state.plans)
+  const ratings = useRatingPrompts(household.dinner_time, useHeld(state.plans, state.stage !== null))
   const [openDinner, setOpenDinner] = useState<DinnerRequest | null>(null)
   const landing = route.day && state.loaded ? dayTarget(state.plans, route.day) : null
   const openPlan = route.day ? landing?.plan : route.plan
