@@ -8,7 +8,7 @@ import { canServe, nextStaple, servable, type Staple, type StapleKit } from '../
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { firstByTier } from '../supabase/functions/_shared/variety'
 import { favouriteCount, favouritesShort } from '../supabase/functions/_shared/favourites'
-import { composeKey, composePlate, type PlateContext } from '../supabase/functions/_shared/composer'
+import { composeKey, composePlate, type ComposedSide, type PlateContext } from '../supabase/functions/_shared/composer'
 
 export function dishDiet(r: Pick<Recipe, 'is_vegan' | 'is_vegetarian' | 'is_pescetarian'>) {
   return { vegan: r.is_vegan, vegetarian: r.is_vegetarian, pescetarian: Boolean(r.is_pescetarian) }
@@ -82,6 +82,9 @@ function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | und
 /** What goes with an evening's main: at most one plain staple, a side recipe, and a soup's topping. */
 export type Plate = { staple: Staple | null; side: Recipe | null; topping: Staple | null }
 
+/** A picked side waiting for its card: the composer's own facts, enough for the picks that follow. */
+const sideStub = (side: ComposedSide) => ({ ...side, name: '' }) as unknown as Recipe
+
 const composedFor = (pools: Pools, main: Recipe, diet: Diet | undefined) => pools.composed?.get(composeKey(main.id, diet)) ?? null
 
 /** Whether the composer found the dinner short of something a side brings. */
@@ -95,9 +98,9 @@ export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Re
   const composed = composedFor(pools, main, diet)
   if (!composed) return { staple: null, side: null, topping: null }
   const ctx: PlateContext = { day, dinners, skip, diet, asked, keep, want }
-  const sides = composed.sides.filter((x) => pools.sideCards?.has(x.id))
+  const sides = composed.sides.filter((x) => pools.sideCards?.has(x.id) || pools.uncarded?.has(x.id))
   const plate = composePlate(main, { ...composed, sides }, pools.staples, ctx)
-  return { staple: plate.staple, topping: plate.topping, side: plate.side ? pools.sideCards!.get(plate.side.id)! : null }
+  return { staple: plate.staple, topping: plate.topping, side: plate.side ? pools.sideCards?.get(plate.side.id) ?? sideStub(plate.side) : null }
 }
 
 /** Byt on the staple: the next in its cycle, or the same dinners when there is no other. */

@@ -385,10 +385,12 @@ const NOTHING_COMPOSED = (main_id: string): Composed => ({
 /**
  * The composer's ranking for each main on its evening's diet that the pools do not hold yet, and the cards of the sides
  * it ranks, kept on the pools. `fresh` asks again with a new seed and its own number of sides, as Byt on a side does.
+ * `cardsLater` leaves the ranked sides' cards to `withSideCards`, once the plan has picked its sides.
  */
-export async function compose(pools: Pools, settings: Pick<PlanSettings, 'avoid' | 'include'>, mains: { main: { id: string }; diet?: Diet }[], fresh?: { seed: string; limit: number }): Promise<void> {
+export async function compose(pools: Pools, settings: Pick<PlanSettings, 'avoid' | 'include'>, mains: { main: { id: string }; diet?: Diet }[], fresh?: { seed: string; limit: number }, cardsLater = false): Promise<void> {
   const composed = (pools.composed ??= new Map())
   const cards = (pools.sideCards ??= new Map())
+  const uncarded = (pools.uncarded ??= new Set())
   const want = new Map<string, { id: string; diet?: Diet }>()
   for (const { main, diet } of mains) if (fresh || !composed.has(composeKey(main.id, diet))) want.set(composeKey(main.id, diet), { id: main.id, diet })
   const byDiet = new Map<string, { id: string; diet?: Diet }[]>()
@@ -400,8 +402,31 @@ export async function compose(pools: Pools, settings: Pick<PlanSettings, 'avoid'
     const got = new Map(rows.map((r) => [r.main_id, r]))
     for (const m of group) composed.set(composeKey(m.id, m.diet), got.get(m.id) ?? NOTHING_COMPOSED(m.id))
   }))
-  const missing = [...new Set([...want.keys()].flatMap((k) => composed.get(k)!.sides.map((x: { id: string }) => x.id)))].filter((id) => !cards.has(id))
-  for (let i = 0; i < missing.length; i += CARDS_MAX) for (const [id, card] of await recipeCards(missing.slice(i, i + CARDS_MAX))) cards.set(id, card)
+  const ranked = (keys: Iterable<string>) => [...keys].flatMap((k) => composed.get(k)?.sides.map((x: { id: string }) => x.id) ?? [])
+  const fetched = ranked(want.keys()).filter((id) => !cards.has(id))
+  if (cardsLater) {
+    for (const id of fetched) uncarded.add(id)
+    return
+  }
+  const missing = [...new Set([...fetched, ...ranked(mains.map(({ main, diet }) => composeKey(main.id, diet))).filter((id) => uncarded.has(id))])]
+  for (let i = 0; i < missing.length; i += CARDS_MAX) for (const [id, card] of await recipeCards(missing.slice(i, i + CARDS_MAX))) {
+    cards.set(id, card)
+    uncarded.delete(id)
+  }
+}
+
+/** The dinners with the cards of the sides they picked from a ranking composed with `cardsLater`. */
+export async function withSideCards(pools: Pools, dinners: Dinner[]): Promise<Dinner[]> {
+  const ids = [...new Set(dinners.flatMap((s) => (s.side && pools.uncarded?.has(s.side.id) ? [s.side.id] : [])))]
+  if (!ids.length) return dinners
+  const got = await recipeCards(ids)
+  const lost = ids.filter((id) => !got.has(id))
+  if (lost.length) throw new Error(`No card for ${lost.join(', ')}`)
+  for (const [id, card] of got) {
+    pools.sideCards!.set(id, card)
+    pools.uncarded!.delete(id)
+  }
+  return dinners.map((s) => (s.side && got.has(s.side.id) ? { ...s, side: got.get(s.side.id)! } : s))
 }
 
 /** Every main any evening may take, the staples, and the seed the composer ranks sides with. */

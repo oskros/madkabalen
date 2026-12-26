@@ -52,9 +52,9 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     drawDinners((draw) => getPools(settings, dates, draw), attempt, misses, redraw, report)
 
   /** The composer's ranking for these evenings' mains, then their plates from it. */
-  const plated = async (p: Pools, settings: PlanSettings, dinners: Dinner[], days: number[], context: Dinner[], fixed?: (day: number) => boolean) => {
+  const plated = async (p: Pools, settings: PlanSettings, dinners: Dinner[], days: number[], context: Dinner[], fixed?: (day: number) => boolean, cardsLater = false) => {
     const diets = planDiets(dinners, settings)
-    await api.compose(p, settings, dinners.filter((s) => days.includes(s.day) && s.main && !fixed?.(s.day)).map((s) => ({ main: s.main!, diet: diets.get(s.day) })))
+    await api.compose(p, settings, dinners.filter((s) => days.includes(s.day) && s.main && !fixed?.(s.day)).map((s) => ({ main: s.main!, diet: diets.get(s.day) })), undefined, cardsLater)
     return addSides(dinners, days, p, settings, seen.current, context, fixed)
   }
 
@@ -126,22 +126,35 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     rememberOffline(plansKey(userId), plansRef.current)
   }
 
-  const persist = useCallback(async (next: Plan, replace: string[] = []) => {
+  /** `cards` fills in the sides' cards while the save runs; without them the saved plan is shown by a reload. */
+  const persist = useCallback(async (next: Plan, replace: string[] = [], cards?: (dinners: Dinner[]) => Promise<Dinner[]>) => {
     const before = plansRef.current.find((p) => p.id && p.id === next.id)?.dinners ?? []
     const dinners = sortDinners(addonFollowsMain(before, draftDinners(next)))
     next = markSaved({ ...next, dinners, settings: { ...next.settings, days: dinners.length } })
-    const optimistic = next.id ? plansRef.current.map((p) => (p.id === next.id ? next : p)) : [...plansRef.current, next]
-    plansRef.current = sortPlans(optimistic)
-    setPlans(plansRef.current)
     lastSave.current = Date.now()
     loads.saveStarted()
+    const saving = api.savePlan(next, replace)
+    saving.catch(() => {})
+    const carded = cards ? await cards(next.dinners).then((d) => ({ ...next, dinners: d }), () => null) : next
+    if (carded) {
+      next = carded
+      const optimistic = next.id ? plansRef.current.map((p) => (p.id === next.id ? next : p)) : [...plansRef.current, next]
+      plansRef.current = sortPlans(optimistic)
+      setPlans(plansRef.current)
+    }
     let id: string | null
     try {
-      id = await api.savePlan(next, replace)
+      id = await saving
     } catch (e) {
       loads.saveEnded()
       await load().catch(() => {})
       throw e
+    }
+    if (!carded) {
+      lastSave.current = Date.now()
+      loads.saveEnded()
+      await load()
+      return
     }
     lastSave.current = Date.now()
     const due = loads.saveEnded()
@@ -230,12 +243,12 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       track.redoing?.(redone)
       const { pools: p, out } = await retryFresh(settings, open, (p) => fillPlan(kept, p, settings, skip, context), (dinners) => dinners.filter((s) => !s.main).length, redraw, track.report)
       await track.report?.('sides')
-      let dinners = await plated(p, settings, out, redone, context, isPastDay)
+      let dinners = await plated(p, settings, out, redone, context, isPastDay, true)
       remember(dinners)
       if (!track.redoing) markSwapped(redone)
       dinners = dinners.map((s, i) => ({ ...s, kept: sorted[i].kept }))
       await track.report?.('save')
-      await persist({ ...base, settings, dinners }, replace)
+      await persist({ ...base, settings, dinners }, replace, (d) => api.withSideCards(p, d))
     },
     [getPools, persist],
   )

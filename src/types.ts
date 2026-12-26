@@ -88,6 +88,8 @@ export type Pools = {
   /** The composer's ranking per main and evening diet (`composeKey`), filled as mains are picked, and the ranked sides' cards. */
   composed?: Map<string, Composed>
   sideCards?: Map<string, Recipe>
+  /** Ranked sides whose cards are fetched only for the ones a new plan picks. */
+  uncarded?: Set<string>
   /** The draw's seed: the same pools rank the same sides. */
   seed?: string
   month?: number
