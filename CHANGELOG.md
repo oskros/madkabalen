@@ -63,6 +63,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Kalorier tæller kun den del, opskriften selv siger, retten bruger, fx kyllingens bryst eller halvdelen af mørdejen.
+- Kalorier i retter med oksemørbrad er rettet.
 - Bearnaise, dressinger, dip og andre underopskrifter tæller én portion pr. person i kalorier og protein, ligesom kalkunen i Kalkun med stuffing.
 - Maki med pankostegt kylling er til 4 personer, ikke 24.
 - Peberbøffer, rød peber, is og syltet appelsinskal tæller med i kalorier og protein i stedet for at blive læst som krydderier.
