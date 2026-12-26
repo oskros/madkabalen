@@ -111,6 +111,7 @@ function recordWire(page: Page, api: string) {
       bytes: 0,
       decoded: 0,
       failed: null,
+      error: null,
     }
     pending.set(r, w)
     wire.push(w)
@@ -126,7 +127,9 @@ function recordWire(page: Page, api: string) {
     w.status = res?.status() ?? 0
     const sizes = await r.sizes().catch(() => null)
     w.bytes = sizes ? sizes.responseBodySize + sizes.responseHeadersSize : 0
-    w.decoded = await res?.body().then((b) => b.length).catch(() => 0) ?? 0
+    const body = await res?.body().catch(() => null)
+    w.decoded = body?.length ?? 0
+    if (w.status >= 400 && body) w.error = new TextDecoder().decode(body).slice(0, 300)
     w.open = false
   })
   page.on('requestfailed', (r) => {
@@ -216,8 +219,13 @@ async function oneRun(browser: Browser, session: string, profile: Profile, n: nu
     await sheet.getByRole('button', { name: 'Lav madplan' }).click()
     await expect(page.locator('.making')).toBeVisible({ timeout: 10_000 }).catch(() => {})
     await expect(page.locator('.making')).toHaveCount(0, { timeout: 120_000 })
-    await expect(page.locator('.plan-status')).toHaveText('Forslag', { timeout: 30_000 })
-    await expect(page.locator('section.plan-group .days > li[data-date] button.dish')).toHaveCount(DAYS, { timeout: 30_000 })
+    const error = page.locator('p.error')
+    await expect(page.locator('.plan-status').or(error).first()).toBeVisible({ timeout: 30_000 })
+    const failure = (await error.isVisible()) ? ((await error.textContent()) ?? '').trim() : null
+    if (!failure) {
+      await expect(page.locator('.plan-status')).toHaveText('Forslag', { timeout: 30_000 })
+      await expect(page.locator('section.plan-group .days > li[data-date] button.dish')).toHaveCount(DAYS, { timeout: 30_000 })
+    }
     await quiet(inFlight)
     await idle()
     measured = {
@@ -229,6 +237,7 @@ async function oneRun(browser: Browser, session: string, profile: Profile, n: nu
       }), apiUrl(TARGET))),
       dishes: (await page.locator('section.plan-group .days > li[data-date] button.dish').allTextContents()).map((d) => d.trim()),
       toast: await page.locator('.toast').allTextContents(),
+      failure,
     }
   } finally {
     await discard(page, inFlight)
@@ -275,7 +284,7 @@ test(`plan timing on ${TARGET}`, async ({ browser }) => {
       const run = await oneRun(browser, session, profile, n, cold)
       const file = join(OUT, `${ROUND}-${TARGET}-${profile}-${n}.json`)
       writeFileSync(file, JSON.stringify(run, null, 2))
-      console.log(`${TARGET} ${profile} #${n}${cold ? ' (cold)' : ''}: ${run.derived.totalMs} ms, network ${run.derived.networkMs} ms, ${run.derived.requests} requests`)
+      console.log(`${TARGET} ${profile} #${n}${cold ? ' (cold)' : ''}: ${run.failure ? `FAILED "${run.failure}" after ` : ''}${run.derived.totalMs} ms, network ${run.derived.networkMs} ms, ${run.derived.requests} requests`)
     }
   }
 })

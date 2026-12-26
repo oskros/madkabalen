@@ -23,8 +23,9 @@ const spread = (xs: number[]) => `${ms(median(xs))} (${ms(Math.min(...xs))}-${ms
 const table = (head: string[], rows: (string | number)[][]) =>
   [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
 
+const ok = (r: Run) => !r.failure
 const temp = (r: Run) => (r.cold ? (r.target === 'live' ? 'first' : 'cold') : 'warm')
-const groupKey = (r: Run) => `${r.target} · ${r.profile === 'none' ? 'no throttling' : 'Fast 4G'} · ${temp(r)}`
+const groupKey = (r: Run) => `${r.target} · ${r.profile === 'none' ? 'no throttling' : 'Fast 4G'} · ${temp(r)}${ok(r) ? '' : ` · FAILED: ${r.failure}`}`
 const groups = new Map<string, Run[]>()
 for (const r of runs.sort((a, b) => a.target.localeCompare(b.target) || b.profile.localeCompare(a.profile) || Number(b.cold) - Number(a.cold) || a.run - b.run)) {
   groups.set(groupKey(r), [...(groups.get(groupKey(r)) ?? []), r])
@@ -34,10 +35,10 @@ const out: string[] = []
 out.push(`Rounds: ${rounds.join(', ')}. ${runs.length} runs. Times in ms, median (min-max).`, '')
 
 out.push('### Total: tap on Lav madplan to finished proposal', '')
-out.push(table(['group', 'n', 'total', 'network busy', 'client, no request in flight', 'of which long tasks', 'requests', 'max parallel', 'failed', 'runs at (UTC) and notes'],
+out.push(table(['group', 'n', 'total', 'network busy', 'client, no request in flight', 'of which long tasks', 'requests', 'max parallel', 'failed requests', 'runs at (UTC) and notes'],
   [...groups].map(([k, rs]) => [k, rs.length, spread(rs.map((r) => r.derived.totalMs)), spread(rs.map((r) => r.derived.networkMs)), spread(rs.map((r) => r.derived.clientMs)),
     ms(median(rs.map((r) => r.derived.longTaskOffNetworkMs))), ms(median(rs.map((r) => r.derived.requests))), ms(median(rs.map((r) => r.derived.maxConcurrency))), rs.reduce((n, r) => n + r.derived.failed, 0),
-    rs.map((r) => `${r.at.slice(11, 16)}${r.note ? ` ${r.note}` : ''}`).join(', ')])))
+    [rs.map((r) => r.at.slice(11, 16)).join(', '), ...new Set(rs.map((r) => r.note).filter(Boolean))].join('; ')])))
 out.push('')
 
 const stageNames = [...new Set(runs.flatMap((r) => r.derived.stages.map((s) => s.stage)))]
