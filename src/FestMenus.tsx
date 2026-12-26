@@ -286,6 +286,7 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
   const others = FOOD_GROUPS.filter((g) => !coveredBy(base, g.value))
   const missing = [!name.trim() && 'navn', !date && 'dato', people === null && 'gæster'].filter((x): x is string => !!x)
   const noCourses = dishCount(counts) < 1
+  const pastDate = !!date && date < todayIn() && date !== menu?.date
   const fields = (): Fields => ({
     name: name.trim(), date, serve_at: time, people: people!, focus, cuisine: kitchen || null,
     courses: Object.fromEntries(Object.entries(counts).filter(([, n]) => (n ?? 0) > 0)), avoid_groups: groups, allergies, avoid,
@@ -301,8 +302,8 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
     e.preventDefault()
     setTried(true)
     if (saving) return
-    if (missing.length || noCourses) {
-      const first = !name.trim() ? nameRef.current : !date ? dateRef.current : people === null ? peopleRef.current?.querySelector('button:not(:disabled)') : coursesRef.current?.querySelector('button:not(:disabled)')
+    if (missing.length || noCourses || pastDate) {
+      const first = !name.trim() ? nameRef.current : !date || pastDate ? dateRef.current : people === null ? peopleRef.current?.querySelector('button:not(:disabled)') : coursesRef.current?.querySelector('button:not(:disabled)')
       ;(first as HTMLElement | null | undefined)?.focus()
       return
     }
@@ -329,7 +330,7 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
             <div className="row fest-field">
               <span id="fest-when">Hvornår</span>
               <span className="fest-when">
-                <input ref={dateRef} type="date" className="text-input" aria-label="Dato" value={date} min={menu && menu.date < todayIn() ? menu.date : todayIn()} onChange={(e) => setDate(e.target.value)} aria-invalid={tried && !date} />
+                <input ref={dateRef} type="date" className="text-input" aria-label="Dato" value={date} min={menu && menu.date < todayIn() ? menu.date : todayIn()} onChange={(e) => setDate(e.target.value)} aria-invalid={tried && (!date || pastDate)} />
                 <select className="text-input" aria-label="Kl." value={time} onChange={(e) => setTime(e.target.value)}>
                   {(TIMES.includes(time) ? TIMES : [...TIMES, time].sort()).map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
                 </select>
@@ -388,6 +389,7 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
             </div>
           </div>
           {tried && missing.length > 0 && <p className="group-note" role="alert">Udfyld {missing.length > 1 ? `${missing.slice(0, -1).join(', ')} og ${missing.at(-1)}` : missing[0]}.</p>}
+          {tried && pastDate && <p className="group-note" role="alert">Vælg en dato fra i dag.</p>}
           {tried && noCourses && <p className="group-note" role="alert">Vælg mindst én ret.</p>}
           {error && <p className="group-note" role="alert">Kunne ikke gemme. Prøv igen.</p>}
         </form>
@@ -618,7 +620,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
                     ) : board ? <p className="fest-dish-line fest-board">Ostebord</p> : <p className="fest-dish-line fest-none">Ingen ret passer.</p>}
                     {bytFailed === key && <small className="fest-error" role="alert">Kunne ikke bytte.</small>}
                   </div>
-                  {canByt && p.recipe && (
+                  {canByt && (p.recipe || (data.ctx.pools[p.course]?.length ?? 0) > 0) && (
                     <button type="button" className="icon-btn fest-byt" aria-label={board ? 'Byt tilbehør' : 'Byt'} title={board ? 'Byt tilbehør' : 'Byt'} disabled={busy !== null} onClick={() => byt(p)}>
                       {busy === key ? <Loader /> : <Shuffle />}
                     </button>

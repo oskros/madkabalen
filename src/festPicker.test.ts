@@ -42,6 +42,14 @@ describe('festmenu picker', () => {
     expect(afterLight.find((p) => p.course === 'dessert')?.recipe?.id).toBe('mousse')
   })
 
+  it('Byt on the hovedret keeps a rich dessert already on the menu after a light hovedret', () => {
+    const c = ctx({ hovedret: [dish('torsk'), dish('flæsk', { tyngde: 'heavy' }), dish('kylling')], dessert: [dish('mousse', { tyngde: 'heavy' })] })
+    const placed = pickMenu({ hovedret: 1, dessert: 1 }, c)
+    expect(placed.map((p) => p.recipe?.id)).toEqual(['torsk', 'mousse'])
+    const step = bytNext(placed[0], placed, c, new Set())
+    expect(step.next?.id).toBe('kylling')
+  })
+
   it('takes a classic dish of the course first and a possible one only to fill the gap', () => {
     const placed = pickMenu({ forret: 2 }, ctx({ forret: [dish('tærte', { fit: 'possible' }), dish('carpaccio')] }))
     expect(placed.map((p) => p.recipe?.id)).toEqual(['carpaccio', 'tærte'])
