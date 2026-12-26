@@ -24,6 +24,8 @@ export type Wire = {
   bytes: number
   decoded: number
   failed: string | null
+  /** Response body of a 4xx/5xx, cut to 300 characters. */
+  error: string | null
 }
 
 export type Raw = {
@@ -46,6 +48,8 @@ export type Raw = {
   wire: Wire[]
   dishes: string[]
   toast: string[]
+  /** The app's error line when generation ended without a proposal, e.g. its timeout message. */
+  failure: string | null
   errors: string[]
 }
 
@@ -61,6 +65,7 @@ export type Call = {
   bytes: number
   decoded: number
   failed: string | null
+  error: string | null
 }
 
 export type Wave = { startMs: number; endMs: number; ms: number; gapBeforeMs: number; calls: string[]; longest: string }
@@ -138,7 +143,7 @@ export function analyse(raw: Raw): Run {
   if (marks.tapMake === undefined) throw new Error('no Lav madplan tap recorded')
   const t0 = epoch(marks.tapMake)
   const endMark = Math.max(marks.makingGone ?? 0, marks.dishes ?? 0)
-  if (!endMark) throw new Error('the proposal never finished')
+  if (!endMark) throw new Error('the making screen never closed')
   const done = epoch(endMark)
   const rel = (t: number) => r(t - t0)
 
@@ -160,6 +165,7 @@ export function analyse(raw: Raw): Run {
     bytes: w.bytes,
     decoded: w.decoded,
     failed: w.failed,
+    error: w.error ?? null,
   })
 
   const sheetFrom = marks.tapNew !== undefined ? epoch(marks.tapNew) : t0

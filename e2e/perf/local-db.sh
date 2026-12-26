@@ -103,9 +103,12 @@ restore() {
   at="$(sql -c "select version_num from alembic_version")"
   echo "dump head $at, live head $head"
   if [[ "$at" != "$head" ]]; then
-    local dir="${at}..${head}"
-    (cd "$ALEMBIC_DIR" && DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:$DB_PORT/postgres" "$PY" -m alembic downgrade "$head" 2>&1 | tail -5) \
-      || { echo "alembic $dir failed" >&2; exit 1; }
+    local url="postgresql://postgres:postgres@127.0.0.1:$DB_PORT/postgres"
+    if (cd "$ALEMBIC_DIR" && "$PY" -m alembic history -r "$at:$head" 2>/dev/null | grep -q "$head"); then
+      (cd "$ALEMBIC_DIR" && DATABASE_URL="$url" "$PY" -m alembic upgrade "$head" 2>&1 | tail -5)
+    else
+      (cd "$ALEMBIC_DIR" && DATABASE_URL="$url" "$PY" -m alembic downgrade "$head" 2>&1 | tail -5)
+    fi
     at="$(sql -c "select version_num from alembic_version")"
     [[ "$at" == "$head" ]] || { echo "database is at $at, not $head" >&2; exit 1; }
   fi
