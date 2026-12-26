@@ -1,0 +1,196 @@
+import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import { mkdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { boot, dialog } from './harness'
+import { festWorld, POOLS, type Dish, type Row } from './festWorld'
+
+const SHOTS = process.env.FEST_SHOTS
+const COURSES = ['snacks', 'forret', 'mellemret', 'hovedret', 'ost', 'dessert', 'petit_four']
+const LABELS = ['Snacks', 'Forret', 'Mellemret', 'Hovedret', 'Ost', 'Dessert', 'Petit four']
+
+const LONG: Record<string, Dish[]> = Object.fromEntries(COURSES.map((c, ci) => [c, Array.from({ length: 5 }, (_, i): Dish => ({
+  id: `${c}-${i}`,
+  name: `${['Langtidsbagt', 'Sprødstegt', 'Hjemmelavet', 'Krydderristet', 'Lynmarineret'][i]} ${LABELS[ci].toLowerCase()} med rødbedespirer, peberrodsflødeskum og karamelliserede skalotteløg nr. ${i + 1}`,
+  heroes: [`${c}-hero-${i}`], yield: c === 'snacks' ? 'stk' : undefined, meal: c === 'hovedret' ? 'main' : undefined,
+}))]))
+
+const FEW: Record<string, Dish[]> = { ...POOLS, forret: [], mellemret: [] }
+
+const menu = (over: Row): Row => ({ id: 'm', name: 'Menu', date: '2026-12-31', serve_at: '19:00:00', people: 8, focus: 'blandet', cuisine: null, courses: { forret: 1, hovedret: 1, dessert: 1 }, avoid_groups: [], allergies: [], avoid: [], list_id: null, ...over })
+
+async function shot(page: Page, info: TestInfo, name: string) {
+  if (!SHOTS) return
+  mkdirSync(SHOTS, { recursive: true })
+  const w = page.viewportSize()!.width
+  await page.screenshot({ path: join(SHOTS, `${name}-${info.project.name}-${w}.png`), fullPage: true, animations: 'disabled', caret: 'hide' })
+}
+
+async function noOverflow(page: Page, where: string) {
+  const over = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth
+    const bad: string[] = []
+    if (document.documentElement.scrollWidth > vw) bad.push(`page scrollWidth ${document.documentElement.scrollWidth} > ${vw}`)
+    for (const el of document.querySelectorAll<HTMLElement>('.fest-page *, [role="dialog"] *')) {
+      const r = el.getBoundingClientRect()
+      if (r.width > 0 && (r.right > vw + 1 || r.left < -1) && getComputedStyle(el).position !== 'fixed') bad.push(`${el.tagName}.${el.className} ${Math.round(r.left)}-${Math.round(r.right)}`)
+    }
+    return bad.slice(0, 5)
+  })
+  expect(over, `horizontal overflow on ${where}`).toEqual([])
+}
+
+async function noEmDash(page: Page, where: string) {
+  const text = await page.evaluate(() => {
+    const clone = document.body.cloneNode(true) as HTMLElement
+    clone.querySelectorAll('.fest-dish-name, .fest-step-dish, .fest-row-name').forEach((e) => e.remove())
+    return clone.innerText
+  })
+  expect(text.includes('\u2014'), `em dash in UI copy on ${where}`).toBe(false)
+}
+
+const widths = (info: TestInfo) => (info.project.name.startsWith('phone') ? [Number(process.env.FEST_W ?? 360)] : [1280])
+
+test('Festmenuer edge: empty list', async ({ page }, info) => {
+  for (const w of widths(info)) {
+    await page.setViewportSize({ width: w, height: 800 })
+    const { settled } = await boot(page, { tweak: (wd) => festWorld(wd, POOLS, []), hash: '#festmenuer' }, w > 900)
+    await expect(page.getByText('Ingen menuer.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Ny menu' })).toHaveCount(1)
+    await settled()
+    await noOverflow(page, `empty ${w}`)
+    await noEmDash(page, 'empty')
+    await shot(page, info, 'edge-empty')
+  }
+})
+
+test('Festmenuer edge: a long menu, 3 dishes per course, 20 guests, long names', async ({ page }, info) => {
+  for (const w of widths(info)) {
+    await page.setViewportSize({ width: w, height: 900 })
+    const courses = Object.fromEntries(COURSES.map((c) => [c, 3]))
+    const { settled, tables, errors } = await boot(page, { tweak: (wd) => festWorld(wd, LONG, [menu({ id: 'long', name: 'Sølvbryllup hos mormor og morfar i sommerhuset ved Vesterhavet', people: 20, courses })]), hash: '#festmenuer/long' }, w > 900)
+    await expect(page.getByRole('region', { name: 'Petit four' })).toBeVisible()
+    await expect.poll(() => tables.menu_courses.length).toBe(21)
+    for (const l of LABELS) await expect(page.getByRole('region', { name: l }).getByRole('listitem')).toHaveCount(3)
+    const sn = await page.getByRole('region', { name: 'Snacks' }).locator('.fest-dish-sub').first().innerText()
+    expect(sn).toContain('34 stk.')
+    const hv = await page.getByRole('region', { name: 'Hovedret' }).locator('.fest-dish-sub').first().innerText()
+    expect(hv).toContain('7 portioner')
+    await settled()
+    await noOverflow(page, `long ${w}`)
+    await noEmDash(page, 'long')
+    await shot(page, info, 'edge-long')
+    expect(errors).toEqual([])
+  }
+})
+
+test('Festmenuer edge: a diet with few dishes leaves courses empty, with no way to fill them', async ({ page }, info) => {
+  for (const w of widths(info)) {
+    await page.setViewportSize({ width: w, height: 900 })
+    const { settled } = await boot(page, { tweak: (wd) => festWorld(wd, FEW, [menu({ id: 'few', name: 'Vegansk nytår', courses: { forret: 1, mellemret: 1, hovedret: 1 } })]), hash: '#festmenuer/few' }, w > 900)
+    const forret = page.getByRole('region', { name: 'Forret' })
+    await expect(forret.getByText('Ingen ret passer.')).toBeVisible()
+    await expect(forret.getByRole('button', { name: 'Byt' })).toHaveCount(0)
+    await settled()
+    await noOverflow(page, `few ${w}`)
+    await shot(page, info, 'edge-few')
+  }
+})
+
+test('Festmenuer edge: form limits, no courses, 1 guest, a past date, two menus on one day', async ({ page }, info) => {
+  const { settled, tables } = await boot(page, { tweak: (wd) => festWorld(wd, POOLS, [menu({ id: 'a', name: 'Frokost', date: '2026-12-24', serve_at: '12:00:00' })]), hash: '#festmenuer' }, !info.project.name.startsWith('phone'))
+  await page.getByRole('button', { name: 'Ny menu' }).click()
+  const form = dialog(page)
+  for (const c of ['Forret', 'Hovedret', 'Dessert']) await form.getByRole('button', { name: `Færre: ${c}` }).click()
+  await form.getByLabel('Navn').fill('Aften')
+  await form.getByLabel('Dato').fill('2026-12-24')
+  await form.getByRole('button', { name: 'Flere gæster' }).click()
+  await form.getByRole('button', { name: 'Lav menu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Vælg mindst én ret.')
+  await form.getByRole('button', { name: 'Flere: Hovedret' }).click()
+  for (let i = 0; i < 3; i++) await form.getByRole('button', { name: 'Færre gæster' }).click()
+  await expect(form.locator('output[aria-label="Gæster"]')).toHaveText('1')
+  await expect(form.getByRole('button', { name: 'Færre gæster' })).toBeDisabled()
+  await noOverflow(page, 'form')
+  await noEmDash(page, 'form')
+  await shot(page, info, 'edge-form')
+  await form.getByRole('button', { name: 'Lav menu' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Aften' })).toBeVisible()
+  await expect(page.getByText('1 gæst').first()).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Hovedret' }).getByText('1 portion', { exact: false })).toBeVisible()
+  await page.goBack()
+  await expect(page.getByRole('region', { name: 'Kommende' }).getByRole('link')).toHaveCount(2)
+  await settled()
+  await shot(page, info, 'edge-two-same-day')
+
+  await page.getByRole('button', { name: 'Ny menu' }).click()
+  const f2 = dialog(page)
+  expect(await f2.getByLabel('Dato').getAttribute('min')).toBe('2026-12-09')
+  await f2.getByLabel('Navn').fill('Fortid')
+  await f2.getByLabel('Dato').fill('2026-12-01')
+  await f2.getByRole('button', { name: 'Flere gæster' }).click()
+  await f2.getByRole('button', { name: 'Lav menu' }).click()
+  await expect(f2.getByRole('alert')).toHaveText('Vælg en dato fra i dag.')
+  await expect(f2.getByLabel('Dato')).toBeFocused()
+  expect(tables.menus.some((m) => m.name === 'Fortid')).toBe(false)
+})
+
+test('Festmenuer edge: a dish gone from the pool leaves a place Byt can fill', async ({ page }, info) => {
+  const { tables } = await boot(page, { tweak: (wd) => {
+    festWorld(wd, POOLS, [menu({ id: 'gone', name: 'Væk' })])
+    wd.tables.menu_courses = [
+      { menu_id: 'gone', course: 'forret', slot: 1, recipe_id: 'skjult-ret' },
+      { menu_id: 'gone', course: 'hovedret', slot: 1, recipe_id: 'helstegt-torsk' },
+      { menu_id: 'gone', course: 'dessert', slot: 1, recipe_id: 'citron-fromage' },
+    ]
+  }, hash: '#festmenuer/gone' }, !info.project.name.startsWith('phone'))
+  const forret = page.getByRole('region', { name: 'Forret' })
+  await expect(forret.getByText('Ingen ret passer.')).toBeVisible()
+  await forret.getByRole('button', { name: 'Byt' }).click()
+  await expect(forret.getByText('Ingen ret passer.')).toHaveCount(0)
+  await expect.poll(() => tables.menu_courses.find((c) => c.menu_id === 'gone' && c.course === 'forret')?.recipe_id).not.toBe('skjult-ret')
+})
+
+test('Festmenuer edge: 40 guests split a course and count snacks in pieces', async ({ page }, info) => {
+  await boot(page, { tweak: (wd) => festWorld(wd, POOLS, [menu({ id: 'big', name: 'Stort', people: 40, courses: { snacks: 2, hovedret: 1, dessert: 2 } })]), hash: '#festmenuer/big' }, !info.project.name.startsWith('phone'))
+  await expect(page.getByRole('region', { name: 'Snacks' }).getByText('100 stk.')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Snacks' }).getByText('20 portioner')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Hovedret' }).getByText('40 portioner')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Dessert' }).getByText('20 portioner')).toHaveCount(2)
+})
+
+test('Festmenuer edge: a member who is not admin sees no Festmenuer', async ({ page }, info) => {
+  await boot(page, { tweak: (wd) => {
+    festWorld(wd, POOLS, [menu({ id: 'm1', name: 'Nytår' })])
+    wd.rpc.is_admin = false
+  }, hash: '#madplan' }, !info.project.name.startsWith('phone'))
+  await page.locator('.menu-tab').click()
+  await expect(dialog(page).getByRole('link', { name: 'Indstillinger' }).or(dialog(page).getByRole('link').first())).toBeVisible()
+  await expect(dialog(page).getByRole('link', { name: 'Festmenuer' })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => {
+    location.hash = '#festmenuer/m1'
+  })
+  await expect(page).toHaveURL(/#madplan/)
+})
+
+test('Festmenuer edge: a recipe opened from a menu shows the course portion', async ({ page }, info) => {
+  const pools: Record<string, Dish[]> = { hovedret: [{ id: 'laks-citron', name: 'Ovnbagt laks med citron og dild', heroes: ['laks'], protein: 'fish', meal: 'main' }], mellemret: [{ id: 'linsedal', name: 'Rød linsedal med kokosmælk', heroes: ['linser'], kind: 'soup', meal: 'main' }] }
+  const { settled } = await boot(page, { tweak: (wd) => {
+    const keep = wd.tables.recipes.filter((r) => ['laks-citron', 'linsedal'].includes(String(r.id)))
+    festWorld(wd, pools, [menu({ id: 'p', name: 'Portion', people: 9, courses: { mellemret: 1, hovedret: 1 } })])
+    wd.tables.recipes = [...keep, ...wd.tables.recipes.filter((r) => !['laks-citron', 'linsedal'].includes(String(r.id)))]
+  }, hash: '#festmenuer/p' }, !info.project.name.startsWith('phone'))
+  const want: Record<string, string> = { Mellemret: 'Til 6', Hovedret: 'Til 9' }
+  for (const course of ['Mellemret', 'Hovedret']) {
+    const region = page.getByRole('region', { name: course })
+    const sub = (await region.locator('.fest-dish-sub').first().innerText()).split(' · ')[0]
+    await region.locator('.fest-dish-open').first().click()
+    const sheet = dialog(page)
+    await expect(sheet.getByText('laksefilet', { exact: false }).or(sheet.getByText('Ingredienser')).first()).toBeVisible()
+    await settled()
+    expect(sub).toBe(`${want[course].slice(4)} portioner`)
+    await expect(sheet.getByText(want[course], { exact: true })).toBeVisible()
+    await shot(page, info, `edge-portion-${course}`)
+    await sheet.getByRole('button', { name: 'Luk' }).first().click()
+  }
+})
