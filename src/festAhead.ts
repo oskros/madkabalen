@@ -51,3 +51,8 @@ export function doAhead(date: string, serveAt: string, dishes: AheadDish[]): Ahe
   }
   return steps.sort((a, b) => a.moment - b.moment)
 }
+
+/** Whether every do-ahead step of a dish falls on or after `today`. */
+export function aheadInTime(date: string, serveAt: string, dish: Omit<AheadDish, 'name' | 'course'>, today: string): boolean {
+  return doAhead(date, serveAt, [{ ...dish, name: '', course: '' }]).every((s) => s.day >= today)
+}

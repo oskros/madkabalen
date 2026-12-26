@@ -7,6 +7,7 @@ const TYPES: CourseType[] = [
   { course: 'snacks', position: 1, label: 'Snacks', focus_applies: false, kitchen_applies: true, heavy: 'never', max_count: 3 },
   { course: 'forret', position: 2, label: 'Forret', focus_applies: true, kitchen_applies: true, heavy: 'never', max_count: 3 },
   { course: 'hovedret', position: 4, label: 'Hovedret', focus_applies: true, kitchen_applies: true, heavy: 'always', max_count: 3 },
+  { course: 'ost', position: 5, label: 'Ost', focus_applies: false, kitchen_applies: false, heavy: 'light_main', max_count: 3 },
   { course: 'dessert', position: 6, label: 'Dessert', focus_applies: false, kitchen_applies: true, heavy: 'light_main', max_count: 3 },
   { course: 'petit_four', position: 7, label: 'Petit four', focus_applies: false, kitchen_applies: false, heavy: 'always', max_count: 3 },
 ]
@@ -48,6 +49,25 @@ describe('festmenu picker', () => {
     expect(placed.map((p) => p.recipe?.id)).toEqual(['torsk', 'mousse'])
     const step = bytNext(placed[0], placed, c, new Set())
     expect(step.next?.id).toBe('kylling')
+  })
+
+  it('gives ost and dessert at most one rich dish between them', () => {
+    const c = ctx({ hovedret: [dish('torsk')], ost: [dish('brie', { tyngde: 'heavy' })], dessert: [dish('mousse', { tyngde: 'heavy' }), dish('sorbet')] })
+    const placed = pickMenu({ hovedret: 1, ost: 1, dessert: 1 }, c)
+    expect(placed.map((p) => `${p.course}:${p.recipe?.id}`)).toEqual(['hovedret:torsk', 'dessert:mousse', 'ost:brie'])
+    expect(bends(placed.find((p) => p.course === 'ost')!, placed, c)).toEqual(['flow'])
+    const swapped = bytNext(placed.find((p) => p.course === 'dessert')!, placed, c, new Set())
+    expect(swapped.next?.id).toBe('sorbet')
+  })
+
+  it('takes a possible dish sharing nothing before one sharing an ingredient', () => {
+    const c = ctx({ hovedret: [dish('laks', { heroes: ['dild'] })], forret: [dish('agurk', { fit: 'possible', heroes: ['dild'] }), dish('rødbede', { fit: 'possible', heroes: ['rødbede'] })] })
+    expect(pickMenu({ hovedret: 1, forret: 1 }, c).find((p) => p.course === 'forret')?.recipe?.id).toBe('rødbede')
+  })
+
+  it('leaves out a dish whose do-ahead cannot start in time', () => {
+    const c: Ctx = { ...ctx({ dessert: [dish('romtopf'), dish('is')] }), inTime: (r) => r.id !== 'romtopf' }
+    expect(pickMenu({ dessert: 1 }, c)[0].recipe?.id).toBe('is')
   })
 
   it('takes a classic dish of the course first and a possible one only to fill the gap', () => {

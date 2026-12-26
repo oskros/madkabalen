@@ -23,19 +23,19 @@ const CASES: Case[] = [
   { what: 240, days: 0, label: 'Kl. 14', late: false },
   { what: 600, days: 0, label: 'Kl. 8', late: true },
   { what: 1200, days: 0, label: 'I går kl. 20', late: true },
-  { what: 1800, days: 0, label: 'I går kl. 20', late: true },
+  { what: 1800, days: 0, label: 'Man 7. kl. 20', late: true },
   { what: 'thaw', days: 1, label: 'I aften kl. 20', late: false },
   { what: 60, days: 1, label: 'Kl. 17', late: false },
   { what: 240, days: 1, label: 'Kl. 14', late: false },
   { what: 600, days: 1, label: 'Kl. 8', late: false },
   { what: 1200, days: 1, label: 'I aften kl. 20', late: false },
-  { what: 1800, days: 1, label: 'I aften kl. 20', late: false },
+  { what: 1800, days: 1, label: 'I går kl. 20', late: true },
   { what: 'thaw', days: 3, label: 'Fre 11. kl. 20', late: false },
   { what: 60, days: 3, label: 'Kl. 17', late: false },
   { what: 240, days: 3, label: 'Kl. 14', late: false },
   { what: 600, days: 3, label: 'Kl. 8', late: false },
   { what: 1200, days: 3, label: 'Fre 11. kl. 20', late: false },
-  { what: 1800, days: 3, label: 'Fre 11. kl. 20', late: false },
+  { what: 1800, days: 3, label: 'I morgen kl. 20', late: false },
 ]
 
 const person: Person = { user_id: 'u1', household_id: 'h1', name: 'Signe', off: [], dinner_time: '18:00', frozen_fish: true }

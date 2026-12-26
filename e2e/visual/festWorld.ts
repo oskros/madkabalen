@@ -18,7 +18,10 @@ export const FOCUSES: Row[] = [
 export const PORTIONS: Row[] = [
   ...['forret', 'mellemret'].flatMap((course) => [['soup', 0.56], ['pasta', 0.8], ['shellfish', 0.5], ['fish', 0.43]].map(([kind, factor]) => ({ course, kind, factor, per_guest: null }))),
   ...TYPES.map((t) => ({ course: t.course, kind: 'split', factor: null, per_guest: null })),
-  { course: 'snacks', kind: 'snack_pieces', factor: null, per_guest: 5 },
+  { course: 'snacks', kind: 'pieces', factor: null, per_guest: 5 },
+  { course: 'snacks', kind: 'share', factor: 0.5, per_guest: null },
+  { course: 'petit_four', kind: 'pieces', factor: null, per_guest: 2 },
+  { course: 'ost', kind: 'batch', factor: null, per_guest: null },
 ]
 
 export type Dish = { id: string; name: string; heroes: string[]; protein?: string; tyngde?: 'heavy' | 'light'; yield?: string; kind?: string; meal?: string; minutes?: number }

@@ -17,7 +17,7 @@ export type CourseType = {
 export type Focus = { focus: string; position: number; label: string; main_proteins: string[] | null; vegetarian: boolean }
 
 /** A row of course_portion_rules. */
-export type PortionRule = { course: CourseKey; kind: 'soup' | 'pasta' | 'shellfish' | 'fish' | 'split' | 'snack_pieces'; factor: number | null; per_guest: number | null }
+export type PortionRule = { course: CourseKey; kind: 'soup' | 'pasta' | 'shellfish' | 'fish' | 'split' | 'pieces' | 'share' | 'batch'; factor: number | null; per_guest: number | null }
 
 export type CourseCounts = Partial<Record<CourseKey, number>>
 
@@ -48,6 +48,10 @@ export type CourseTags = {
   meal_type?: string | null
   yield_unit?: string | null
   portion_kind?: 'soup' | 'pasta' | 'shellfish' | 'fish' | null
+  /** Made once for the whole menu: a yield of one, a whole cake or jars. */
+  batch?: boolean
+  pre_prep_minutes?: number | null
+  post_prep_minutes?: number | null
 }
 
 export type Candidate = Omit<Recipe, 'pairing'> & { pairing: CourseTags }
@@ -66,6 +70,8 @@ export const KITCHENS: { value: string; label: string }[] = [
 
 export const MENU_PEOPLE_MAX = 40
 export const MENU_NAME_MAX = 60
+/** cap_menus takes a new date up to this many days ahead. */
+export const MENU_DAYS_AHEAD = 366
 /** How many dishes of a course the picker draws from. */
 export const COURSE_POOL = 60
 

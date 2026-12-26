@@ -7,7 +7,7 @@ import { buildRows, BUY_ON_DAY, openSections, reconcileMenu } from './shoppingLi
 import { line, listItem } from './testFixtures'
 import { NO_LEAD_WORDS } from '../supabase/functions/_shared/leadWords'
 
-const RULES: PortionRule[] = [{ course: 'forret', kind: 'fish', factor: 0.5, per_guest: null }]
+const RULES: PortionRule[] = [{ course: 'forret', kind: 'fish', factor: 0.5, per_guest: null }, { course: 'ost', kind: 'batch', factor: null, per_guest: null }]
 const dish = (id: string, pairing: Partial<Candidate['pairing']> = {}) => ({ id, name: id === 'torsk' ? 'Torsk med dild' : 'Æblekage', pairing: { course_fit: 'classic', menu_match: true, ...pairing } }) as Candidate
 const fresh = (l: ReturnType<typeof line>, f: boolean): MenuGroceryLine => ({ ...l, fresh: f })
 
@@ -57,5 +57,11 @@ describe('festmenu shopping list', () => {
     expect(r.remove).toEqual(['o'])
     expect(r.update).toEqual([{ id: 'b', patch: { plan_date: null, recipe_id: null, note: null } }])
     expect(r.insert.map((l) => l.key)).toEqual(['æble'])
+  })
+
+  it('buys an accompaniment once, as the recipe is written', () => {
+    const chutney = fresh(line('chutney', 0, '1 kg rødløg', { name: 'rødløg', category: 'vegetable', parsed_item: 'rødløg', parsed_quantity: 1, parsed_unit: 'kg', recipe_servings: '0' }), false)
+    const out = menuShopping(MENU, { ost: 1 }, [{ course: 'ost', slot: 1, recipe: dish('chutney') }], [chutney], RULES, NO_LEAD_WORDS)
+    expect([out.find((l) => l.key === 'rødløg')?.qty, out.find((l) => l.key === 'rødløg')?.unit]).toEqual([1, 'kg'])
   })
 })

@@ -307,7 +307,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
         setReviewAsked(true)
         location.hash = listHash(PLAN_LIST)
       }} />}
-      {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} storeOrder={household.store_order} reviewAsked={reviewAsked} onReviewTaken={() => setReviewAsked(false)} />}
+      {tab === 'lister' && <Lists state={lists} open={openList} freezer={{ plans: openPlans, freezable, setFreezer: state.setFreezer }} storeOrder={household.store_order} reviewAsked={reviewAsked} onReviewTaken={() => setReviewAsked(false)} festmenus={admin === true} />}
       {tab === 'opskrifter' && <Explore household={household} openRecipe={route.recipe} />}
       {tab === 'indstillinger' && !route.admin && <SettingsPage household={household} section={route.section} onChange={reload} onNews={openNews} newsUnread={unreadNews} />}
       {tab === 'indstillinger' && route.admin && <Suspense fallback={null}><AdminPage /></Suspense>}

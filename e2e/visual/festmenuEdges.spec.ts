@@ -75,6 +75,7 @@ test('Festmenuer edge: a long menu, 3 dishes per course, 20 guests, long names',
     expect(sn).toContain('34 stk.')
     const hv = await page.getByRole('region', { name: 'Hovedret' }).locator('.fest-dish-sub').first().innerText()
     expect(hv).toContain('7 portioner')
+    expect(await page.getByRole('region', { name: 'Ost' }).locator('.fest-dish-sub').first().innerText()).toContain('1 opskrift')
     await settled()
     await noOverflow(page, `long ${w}`)
     await noEmDash(page, 'long')
@@ -131,7 +132,27 @@ test('Festmenuer edge: form limits, no courses, 1 guest, a past date, two menus 
   await f2.getByRole('button', { name: 'Lav menu' }).click()
   await expect(f2.getByRole('alert')).toHaveText('Vælg en dato fra i dag.')
   await expect(f2.getByLabel('Dato')).toBeFocused()
+  expect(await f2.getByLabel('Dato').getAttribute('max')).toBe('2027-12-10')
+  await f2.getByLabel('Dato').fill('2027-12-11')
+  await f2.getByRole('button', { name: 'Lav menu' }).click()
+  await expect(f2.getByRole('alert')).toHaveText('Vælg en dato inden for et år.')
   expect(tables.menus.some((m) => m.name === 'Fortid')).toBe(false)
+})
+
+test('Festmenuer edge: a dish already on the menu whose do-ahead is past says For sent', async ({ page }, info) => {
+  await boot(page, { tweak: (wd) => {
+    festWorld(wd, POOLS, [menu({ id: 'late', name: 'Snart', date: '2026-12-10', courses: { hovedret: 1, petit_four: 1 } })])
+    wd.tables.menu_courses = [
+      { menu_id: 'late', course: 'hovedret', slot: 1, recipe_id: 'helstegt-torsk' },
+      { menu_id: 'late', course: 'petit_four', slot: 1, recipe_id: 'romkugler' },
+    ]
+  }, hash: '#festmenuer/late' }, !info.project.name.startsWith('phone'))
+  const phone = info.project.name.startsWith('phone')
+  if (phone) await page.getByRole('button', { name: 'Forbered' }).click()
+  const ahead = phone ? dialog(page) : page.getByRole('complementary', { name: 'Forbered' })
+  await expect(ahead.getByText('For sent')).toHaveCount(1)
+  await expect(ahead.locator('.fest-step', { hasText: 'Romkugler' }).getByText('For sent')).toBeVisible()
+  await shot(page, info, 'edge-late')
 })
 
 test('Festmenuer edge: a dish gone from the pool leaves a place Byt can fill', async ({ page }, info) => {
@@ -153,7 +174,7 @@ test('Festmenuer edge: a dish gone from the pool leaves a place Byt can fill', a
 test('Festmenuer edge: 40 guests split a course and count snacks in pieces', async ({ page }, info) => {
   await boot(page, { tweak: (wd) => festWorld(wd, POOLS, [menu({ id: 'big', name: 'Stort', people: 40, courses: { snacks: 2, hovedret: 1, dessert: 2 } })]), hash: '#festmenuer/big' }, !info.project.name.startsWith('phone'))
   await expect(page.getByRole('region', { name: 'Snacks' }).getByText('100 stk.')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Snacks' }).getByText('20 portioner')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Snacks' }).getByText('10 portioner')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Hovedret' }).getByText('40 portioner')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Dessert' }).getByText('20 portioner')).toHaveCount(2)
 })
@@ -171,6 +192,18 @@ test('Festmenuer edge: a member who is not admin sees no Festmenuer', async ({ p
     location.hash = '#festmenuer/m1'
   })
   await expect(page).toHaveURL(/#madplan/)
+})
+
+test('Festmenuer edge: a non-admin sees no Festmenu link on the menu\'s list', async ({ page }, info) => {
+  const { settled } = await boot(page, { tweak: (wd) => {
+    festWorld(wd, POOLS, [menu({ id: 'm1', name: 'Nytår', list_id: 'L' })])
+    wd.rpc.is_admin = false
+    wd.tables.shopping_lists.push({ ...wd.tables.shopping_lists[0], id: 'L', name: 'Nytår', kind: 'dagligvarer', group_by: 'varegruppe', private: false, is_default: false })
+    wd.tables.list_items.push({ ...wd.tables.list_items[0], id: 'li1', list_id: 'L', menu_id: 'm1', plan_id: null, plan_date: null, key: 'torsk', name: 'torsk', checked_at: null, cleared_at: null, have_at: null, buy_on: '2026-12-31' })
+  }, hash: '#lister/L' }, !info.project.name.startsWith('phone'))
+  await settled()
+  await expect(page.getByText('torsk', { exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: /Festmenu:/ })).toHaveCount(0)
 })
 
 test('Festmenuer edge: a recipe opened from a menu shows the course portion', async ({ page }, info) => {

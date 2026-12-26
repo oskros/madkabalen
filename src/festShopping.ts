@@ -1,4 +1,4 @@
-import { buildList } from './grocery'
+import { buildList, recipeServings } from './grocery'
 import { menuLines, type MenuLine } from './shoppingLists'
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 import type { MenuGroceryLine } from './festApi'
@@ -11,7 +11,11 @@ export const CHEESE_BOARD_KEY = 'ostebord'
 /** The menu's shopping lines: each dish scaled to its portion, fresh lines bought on the day, the cheese board as one line. */
 export function menuShopping(menu: Pick<Menu, 'id' | 'date' | 'people'>, counts: CourseCounts, placed: Placed[], lines: MenuGroceryLine[], rules: PortionRule[], leads: LeadWords): MenuLine[] {
   const dishes = placed.filter((p) => p.recipe)
-  const servingsOf = new Map(dishes.map((p) => [p.recipe!.id, portionOf(p.recipe!, p.course, counts, menu.people, rules).servings]))
+  const ownServings = (id: string) => recipeServings(lines.find((l) => l.recipe_id === id)?.recipe_servings ?? null)
+  const servingsOf = new Map(dishes.map((p) => {
+    const portion = portionOf(p.recipe!, p.course, counts, menu.people, rules)
+    return [p.recipe!.id, portion.batch ? ownServings(p.recipe!.id) : portion.servings]
+  }))
   const dayOf = new Map(dishes.map((p) => [p.recipe!.id, 1]))
   const items = buildList(lines, menu.people, dayOf, undefined, leads, servingsOf)
   const fresh = new Set(lines.filter((l) => l.fresh && l.name).map((l) => l.name!))
