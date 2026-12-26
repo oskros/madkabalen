@@ -16,7 +16,7 @@ import { supabase } from './supabase'
 import { addonFollowsMain } from '../supabase/functions/_shared/addons'
 import { cachedOrFetch, plansKey } from './offlineStart'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
-import { favouritesVersion } from './favourites'
+import { favouritesVersion, heartsChanged } from './favourites'
 import { poolCache, type Draw } from './poolCache'
 import { planLoads } from './planLoads'
 import { drawDinners, heldFor, MIN_SHOWN_MS, nextPaint, runStaged, type Report, type Stage } from './progress'
@@ -86,27 +86,33 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const reloadIfRemote = () => {
       if (Date.now() - lastSave.current > 2000) load().catch(() => {})
     }
-    const seen = () => document.visibilityState === 'visible' && reloadIfRemote()
+    const caughtUp = () => {
+      reloadIfRemote()
+      heartsChanged()
+    }
+    const seen = () => document.visibilityState === 'visible' && caughtUp()
     let live = true
     let missed = false
     const channel = supabase
       .channel(`user:${userId}:plans`, { config: { private: true } })
       .on('broadcast', { event: 'change' }, ({ payload }) => {
-        if (String(payload?.table ?? '').startsWith('menu')) window.dispatchEvent(new Event(MENUS_CHANGED))
+        const table = String(payload?.table ?? '')
+        if (table.startsWith('menu')) window.dispatchEvent(new Event(MENUS_CHANGED))
+        else if (table === 'household_favourites') heartsChanged()
         else reloadIfRemote()
       })
     supabase.realtime.setAuth().catch(() => {}).then(() => live && channel.subscribe((status) => {
       if (status !== 'SUBSCRIBED') missed = true
       else if (missed) {
         missed = false
-        reloadIfRemote()
+        caughtUp()
       }
     }))
-    window.addEventListener('online', reloadIfRemote)
+    window.addEventListener('online', caughtUp)
     document.addEventListener('visibilitychange', seen)
     return () => {
       live = false
-      window.removeEventListener('online', reloadIfRemote)
+      window.removeEventListener('online', caughtUp)
       document.removeEventListener('visibilitychange', seen)
       supabase.removeChannel(channel)
     }

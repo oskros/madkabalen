@@ -5,7 +5,7 @@ import { CategoryBadge } from './CategoryBadge'
 import { stepSections } from './steps'
 import { fixSpelling } from './spelling'
 import { Bulb, Clock, External, Heart, Info, Phone, Plate, Right, Search, Shuffle, Calendar } from './icons'
-import { setFavourite } from './favourites'
+import { setFavourite, useFavouritesVersion } from './favourites'
 import { useKeepScreenOn, wakeLockSupported } from './wakeLock'
 import { clearOpenRecipe, setOpenRecipe } from './chatBus'
 import { displayName, safeUrl, timeText } from './recipeText'
@@ -100,15 +100,17 @@ function PrepBanner({ rows }: { rows: PrepRow[] }) {
 
 /** One heart per household: any member sets or clears it. */
 function FavouriteToggle({ recipeId }: { recipeId: string }) {
-  const [on, setOn] = useState(false)
+  const [heart, setHeart] = useState({ recipeId, on: false })
+  const on = heart.recipeId === recipeId && heart.on
+  const setOn = (v: boolean) => setHeart({ recipeId, on: v })
+  const version = useFavouritesVersion()
   useEffect(() => {
-    setOn(false)
     let live = true
-    api.isFavourite(recipeId).then((v) => live && setOn(v)).catch(() => {})
+    api.isFavourite(recipeId).then((v) => live && setHeart({ recipeId, on: v })).catch(() => {})
     return () => {
       live = false
     }
-  }, [recipeId])
+  }, [recipeId, version])
   const toggle = () => {
     const next = !on
     setOn(next)
