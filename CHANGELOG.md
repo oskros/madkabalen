@@ -7,6 +7,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Rettet
 - Kalorier for brød, der bliver til croutoner eller rasp, tæller ikke en ekstra portion brød.
 - Kalorier for sød chilisauce uden mængde tæller en portion pr. person.
+- Bagværk, hvor opskriften ikke siger hvor mange stykker, viser kalorier pr. 100 g.
+- Surdej viser ikke kalorier.
 
 <!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
 
