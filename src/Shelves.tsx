@@ -4,6 +4,7 @@ import { Left, Right } from './icons'
 import { RecipeCard } from './RecipeCard'
 import { SeasonPop } from './SeasonPop'
 import { loadShelves, shelvesNow, type Shelf } from './shelfPicks'
+import { useFavouritesVersion } from './favourites'
 import type { Recipe } from './types'
 import { reducedMotion } from './media'
 
@@ -64,13 +65,14 @@ export function Shelves({ household, onOpen, onAll, onIngredient, later = false,
   favourites?: boolean
 }) {
   const [loaded, setLoaded] = useState<Shelf[] | null>(() => shelvesNow(household))
+  const hearts = useFavouritesVersion()
   useEffect(() => {
     let live = true
     loadShelves(household).then((v) => live && setLoaded(v), () => live && setLoaded((prev) => prev ?? []))
     return () => {
       live = false
     }
-  }, [household, refreshed])
+  }, [household, refreshed, hearts])
   const kept = loaded && !favourites ? loaded.filter((s) => s.key !== 'favourites') : loaded
   const shelves = kept && fits ? kept.map((s) => ({ ...s, recipes: s.recipes.filter(fits) })).filter((s) => s.recipes.length > 0) : kept
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import './favouriteList.css'
 import * as api from './api'
 import { userMessage } from './errors'
-import { favouritesVersion, heartSetHere, setFavourite } from './favourites'
+import { favouritesVersion, heartSetHere, setFavourite, useFavouritesVersion } from './favourites'
 import { Heart, Loader } from './icons'
 import { RecipeCard } from './RecipeCard'
 import { Toast, useTimedValue } from './Toast'
@@ -33,7 +33,7 @@ export function FavouriteList({ householdId, openId, onOpen, refreshed }: { hous
   shown.current = recipes
   const lastOpen = useRef<string | null>(null)
   const seenRefresh = useRef(refreshed)
-  const version = favouritesVersion()
+  const version = useFavouritesVersion()
   const sheetOpen = openId !== null
 
   const keep = (next: Recipe[]) => {

@@ -29,6 +29,7 @@ import type { OwnRecipe } from './ownRecipe'
 import { OWN_SOURCE } from '../supabase/functions/_shared/planning'
 import { useIngredientNames } from './ingredientNames'
 import { browsedNow, keepBrowsed } from './browseCache'
+import { useFavouritesVersion } from './favourites'
 import { loadShelves } from './shelfPicks'
 import { usePullToRefresh } from './usePull'
 import { PullIndicator } from './PullIndicator'
@@ -226,6 +227,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
   }, [pick])
 
   const q: BrowseQuery = toQuery(applied, query, diet && byDiet)
+  const hearts = useFavouritesVersion()
   const key = JSON.stringify(q)
   const firstKey = useRef(key)
   const persist = !pick && key === firstKey.current
@@ -250,7 +252,7 @@ export function Explore({ household, pick, openRecipe }: { household: Household;
     fetchPage(id)
       .catch((e) => id === latest.current && !cached && setError(userMessage(e)))
       .finally(() => id === latest.current && setSearching(false))
-  }, [key])
+  }, [key, q.favourites ? hearts : 0])
 
   const [pullFailed, showPullFailed, clearPullFailed] = useTimedValue<true>(UNDO_MS)
   const refresh = async () => {

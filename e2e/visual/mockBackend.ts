@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test'
+import type { Page, Route, WebSocketRoute } from '@playwright/test'
 import { MOCK_URL, NOW, USER, type World } from './world'
 
 type Row = Record<string, unknown>
@@ -85,7 +85,7 @@ function uploadedFile(body: Uint8Array, contentType: string): StoredFile {
 }
 
 /** Answers every Supabase call of the app from `world`, so the app runs with no network and no live database. */
-export async function mockBackend(page: Page, world: World): Promise<{ unknown: Set<string>; tables: Record<string, Row[]>; files: Map<string, StoredFile> }> {
+export async function mockBackend(page: Page, world: World): Promise<{ unknown: Set<string>; tables: Record<string, Row[]>; files: Map<string, StoredFile>; broadcast: (topic: string, event: string, payload: Row) => boolean }> {
   const unknown = new Set<string>()
   const files = new Map<string, StoredFile>(Object.entries(world.files ?? {}).map(([k, v]) => [k, { body: Buffer.from(v.body), type: v.type }]))
   let signed = 0
@@ -189,19 +189,31 @@ export async function mockBackend(page: Page, world: World): Promise<{ unknown: 
     return json(route, {}, 404)
   })
 
+  const joined: { ws: WebSocketRoute; topic: string; joinRef: string | null; array: boolean }[] = []
   await page.routeWebSocket(/\/realtime\/v1\//, (ws) => {
     ws.onMessage((message) => {
       const msg = JSON.parse(String(message))
       if (Array.isArray(msg)) {
         const [joinRef, ref, topic, event] = msg
+        if (event === 'phx_join') joined.push({ ws, topic, joinRef, array: true })
         if (event === 'phx_join' || event === 'heartbeat' || event === 'access_token') ws.send(JSON.stringify([joinRef, ref, topic, 'phx_reply', { status: 'ok', response: {} }]))
       } else if (msg.event === 'phx_join' || msg.event === 'heartbeat' || msg.event === 'access_token') {
+        if (msg.event === 'phx_join') joined.push({ ws, topic: msg.topic, joinRef: msg.join_ref, array: false })
         ws.send(JSON.stringify({ topic: msg.topic, event: 'phx_reply', ref: msg.ref, join_ref: msg.join_ref, payload: { status: 'ok', response: {} } }))
       }
     })
   })
 
+  /** Sends a Broadcast `event` to every channel the page joined on `topic`, as the database triggers do. */
+  const broadcast = (topic: string, event: string, payload: Row) => {
+    const body = { type: 'broadcast', event, payload }
+    for (const j of joined.filter((x) => x.topic === `realtime:${topic}`)) {
+      j.ws.send(JSON.stringify(j.array ? [j.joinRef, null, j.topic, 'broadcast', body] : { topic: j.topic, event: 'broadcast', ref: null, join_ref: j.joinRef, payload: body }))
+    }
+    return joined.some((x) => x.topic === `realtime:${topic}`)
+  }
+
   await page.route(/^https:\/\/img\.visual\.test\//, (route) => route.fulfill({ status: 200, contentType: 'image/svg+xml', body: world.image(new URL(route.request().url()).pathname) }))
 
-  return { unknown, tables, files }
+  return { unknown, tables, files, broadcast }
 }
