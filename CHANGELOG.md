@@ -4,6 +4,10 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Rettet
+- Kalorier for brød, der bliver til croutoner eller rasp, tæller ikke en ekstra portion brød.
+- Kalorier for sød chilisauce uden mængde tæller en portion pr. person.
+
 <!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
 
 ## 0.25.0 - 2026-12-26
