@@ -14,7 +14,7 @@ export function menuShopping(menu: Pick<Menu, 'id' | 'date' | 'people'>, counts:
   const ownServings = (id: string) => recipeServings(lines.find((l) => l.recipe_id === id)?.recipe_servings ?? null)
   const servingsOf = new Map(dishes.map((p) => {
     const portion = portionOf(p.recipe!, p.course, counts, menu.people, rules)
-    return [p.recipe!.id, portion.batch ? ownServings(p.recipe!.id) : portion.servings]
+    return [p.recipe!.id, portion.batch ? portion.servings * ownServings(p.recipe!.id) : portion.servings]
   }))
   const dayOf = new Map(dishes.map((p) => [p.recipe!.id, 1]))
   const items = buildList(lines, menu.people, dayOf, undefined, leads, servingsOf)

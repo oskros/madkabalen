@@ -600,6 +600,11 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
   }
 
   const portion = (p: Placed) => portionOf(p.recipe!, p.course, menu.courses, menu.people, rules.portions)
+  const sheetServingsOf = (p: Placed) => {
+    const at = portion(p)
+    if (!at.batch) return at.servings
+    return at.servings > 1 && p.recipe!.pairing.batch_servings ? at.servings * p.recipe!.pairing.batch_servings : undefined
+  }
   const card = data && (
     <div className="fest-card">
       {menuCourses(rules.types, menu.courses).map((t) => (
@@ -676,7 +681,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
         </ActionStrip>
       )}
       {recipe?.recipe && (
-        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={household} servings={portion(recipe).batch ? undefined : portion(recipe).servings} pieces={portion(recipe).pieces} browse onClose={() => setRecipe(null)} />
+        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={household} servings={sheetServingsOf(recipe)} pieces={portion(recipe).pieces} browse onClose={() => setRecipe(null)} />
       )}
       {aheadOpen && createPortal(
         <Sheet onClose={() => setAheadOpen(false)} title="Forbered" size="l" page className="fest-ahead-sheet">
