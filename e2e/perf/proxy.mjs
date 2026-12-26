@@ -3,6 +3,9 @@
  * only "who am I" from the token, realtime is refused. Run: node e2e/perf/proxy.mjs LISTEN_PORT POSTGREST_PORT
  */
 import { createServer, request, Agent } from 'node:http'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import * as Readable_ from 'node:stream'
 
 const [LOCAL_API_PORT, LOCAL_REST_PORT] = process.argv.slice(2).map(Number)
@@ -30,7 +33,27 @@ const delayFor = (path) => {
   return hit ? DELAYS[hit] : DELAYS['*'] ?? 0
 }
 
-function forward(req, res, url) {
+/**
+ * PERF_FIXED_DRAW: a directory. The first plan_candidates answer for each request body is kept there and replayed
+ * after, so two app builds draw from the same pools.
+ */
+const FIXED_DRAW = process.env.PERF_FIXED_DRAW || ''
+if (FIXED_DRAW) mkdirSync(FIXED_DRAW, { recursive: true })
+const fixedFile = (url, body) => (FIXED_DRAW && url.startsWith('/rest/v1/rpc/plan_candidates') ? join(FIXED_DRAW, `${createHash('sha1').update(url).update(Buffer.concat(body)).digest('hex')}.json`) : null)
+
+function replayOrForward(req, res, url, body) {
+  const file = fixedFile(url, body)
+  if (file && existsSync(file)) {
+    cors(req, res)
+    res.writeHead(200, { 'content-type': 'application/json; charset=utf-8' })
+    return void res.end(readFileSync(file))
+  }
+  const { Readable } = Readable_
+  const r = Object.assign(Readable.from(body), { method: req.method, headers: req.headers })
+  forward(r, res, url, file)
+}
+
+function forward(req, res, url, keep = null) {
   const upstream = request({
     host: '127.0.0.1',
     port: LOCAL_REST_PORT,
@@ -40,6 +63,11 @@ function forward(req, res, url) {
     agent,
   }, (up) => {
     res.writeHead(up.statusCode ?? 502, up.headers)
+    if (keep && up.statusCode === 200 && !up.headers['content-encoding']) {
+      const got = []
+      up.on('data', (c) => got.push(c))
+      up.on('end', () => writeFileSync(keep, Buffer.concat(got)))
+    }
     up.pipe(res)
   })
   upstream.on('error', (e) => {
@@ -53,14 +81,10 @@ const server = createServer((req, res) => {
   const url = req.url ?? '/'
   if (url.startsWith('/rest/v1/')) {
     const wait = req.method === 'OPTIONS' ? 0 : delayFor(url.slice('/rest/v1/'.length))
-    if (!wait) return void forward(req, res, url)
+    if (!wait && !FIXED_DRAW) return void forward(req, res, url)
     const body = []
     req.on('data', (c) => body.push(c))
-    req.on('end', () => setTimeout(() => {
-      const { Readable } = Readable_
-      const r = Object.assign(Readable.from(body), { method: req.method, headers: req.headers })
-      forward(r, res, url)
-    }, wait))
+    req.on('end', () => setTimeout(() => replayOrForward(req, res, url, body), wait))
     return
   }
   cors(req, res)

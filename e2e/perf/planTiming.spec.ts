@@ -196,6 +196,9 @@ async function oneRun(browser: Browser, session: string, profile: Profile, n: nu
   if (profile === 'fast4g') await cdp.send('Network.emulateNetworkConditions', FAST_4G)
   if (CPU_SLOWDOWN > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN })
   await page.addInitScript(instrument)
+  if (process.env.PERF_FIXED_DRAW) await page.addInitScript(() => {
+    crypto.randomUUID = () => '00000000-0000-4000-8000-000000000000'
+  })
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
