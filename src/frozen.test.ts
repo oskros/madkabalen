@@ -163,6 +163,11 @@ describe('thawNames', () => {
   it('names fish bought frozen and meat from the freezer per dish, by list label', () => {
     expect([...thawNames(lines, dish, true, new Set(['hakket oksekød', 'kotelet']))]).toEqual([['a', ['laks']], ['b', ['hakket oksekød', 'koteletter']]])
   })
+  it('names a line the recipe wants thawed whoever buys it, once per label', () => {
+    const rejer = { ...line('a', '400 g rejer fra frost, optøede', 'reje'), label: 'rejer', thaw: true }
+    expect([...thawNames([rejer], dish, false, new Set())]).toEqual([['a', ['rejer']]])
+    expect([...thawNames([rejer, { ...rejer, thaw: false }], dish, true, new Set())]).toEqual([['a', ['rejer']]])
+  })
   it('leaves fish out when the household buys it fresh, and meat nobody took from the freezer', () => {
     expect([...thawNames(lines, dish, false, new Set(['kotelet']))]).toEqual([['b', ['koteletter']]])
   })

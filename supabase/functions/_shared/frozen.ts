@@ -44,14 +44,15 @@ export const isFreezable = (facts: Facts, category: string) => {
   return (kind === 'meat' || kind === 'fish') && !facts?.keeps_chilled
 }
 
-export type ThawSource = FishLine & { label?: string | null }
+/** `thaw`: the recipe asks for the line's meat or fish frozen and thawed (recipe_line_thaw), whoever buys it. */
+export type ThawSource = FishLine & { label?: string | null; thaw?: boolean }
 
-/** What each recipe needs thawed, by its list label: fish the household buys frozen, and meat and fish it takes from its own freezer. */
+/** What each recipe needs thawed, by its list label: what the recipe itself wants thawed, fish the household buys frozen, and meat and fish it takes from its own freezer. */
 export function thawNames(lines: ThawSource[], dishOf: (recipeId: string) => string, fish: boolean, freezer: Set<string>): Map<string, string[]> {
   const fishKeys = fish ? frozenKeys(lines, dishOf) : new Set<string>()
   const out = new Map<string, string[]>()
   for (const l of lines) {
-    if (!l.name || !(fishKeys.has(l.name) || freezer.has(l.name))) continue
+    if (!l.name || !(l.thaw || fishKeys.has(l.name) || freezer.has(l.name))) continue
     const label = (l.label ?? l.name).toLowerCase()
     const seen = out.get(l.recipe_id) ?? []
     if (!seen.includes(label)) out.set(l.recipe_id, [...seen, label])
