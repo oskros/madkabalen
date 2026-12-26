@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dinnerKcal, kcalParts, kcalText, roundKcal, withoutSide } from '../supabase/functions/_shared/kcal'
+import { dinnerKcal, KCAL_PER_100G, KCAL_PER_SLICE, KCAL_PER_TWO_SLICES, kcalParts, kcalText, roundKcal, withoutSide } from '../supabase/functions/_shared/kcal'
 
 const recipes = new Map([['laks', 420], ['salat', 90], ['agurk', 30]])
 const staples = new Map([['ris', 260]])
@@ -55,6 +55,14 @@ describe('calorie estimate', () => {
     expect(kcalText(900, true, 'baking', { ...cookies, yield_unit: 'whole' })).toBe('ca. 480 kcal pr. 100 g')
     expect(kcalText(900, false, 'baking', { ...cookies, yield_unit: 'personer', kcal_100g: null })).toBeNull()
     expect(kcalText(4, false, 'baking', { ...cookies, kcal: 4 })).toBe('ca. 10 kcal pr. stk.')
+  })
+
+  it('words a whole cake per slice and a loaf per two slices when counted in portions of its kind', () => {
+    const cake = { kcal: 223, kcal_100g: 371, yield_unit: 'slice', servings_real: false }
+    expect(kcalParts(null, false, 'baking', cake)).toMatchObject({ per: KCAL_PER_SLICE })
+    expect(kcalParts(null, false, 'baking', cake)?.amount).toContain('220')
+    expect(kcalParts(null, false, 'baking', { ...cake, yield_unit: 'two_slices' })).toMatchObject({ per: KCAL_PER_TWO_SLICES })
+    expect(kcalParts(null, false, 'baking', { ...cake, kcal: null })).toMatchObject({ per: KCAL_PER_100G })
   })
 
   it('words a recipe that makes jars per 100 g, and a drink by the glass per person', () => {

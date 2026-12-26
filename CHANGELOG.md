@@ -24,6 +24,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En ret uden kalorier pr. person viser kalorier pr. 100 g.
 - Kalorier for friturestegning tæller det fedt, maden optager, i alle opskrifter.
 - Kalorier for marinade, der hældes fra, tæller kun det, der hænger ved maden.
+- Hele kager og brød uden antal portioner viser kalorier pr. stykke eller pr. 2 skiver.
 - Tilbehør vælges blandt alt tilbehør efter, hvad én portion af retten mangler.
 - En middag med under 15 g protein får kun tilbehør med protein, når det passer til retten; ellers et tip.
 - Tilbehør, der mest er frugt eller sødt, foreslås ikke, og sødlige salater foreslås sjældnere.
