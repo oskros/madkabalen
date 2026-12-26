@@ -63,6 +63,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Opskriftsnavne under [Opskrifter] vises over op til tre linjer.
 
 ### Rettet
+- Kalorier for and trækker det fedt fra, opskriften hælder fra; hele ænder, der før manglede kalorier, viser dem nu.
 - Indkøbslisten tager kun mængderne til opskriftens antal personer, når den lister dem til flere, fx Grillet Limousine-højreb.
 - Kalorier tæller kun den del, opskriften selv siger, retten bruger, fx kyllingens bryst eller halvdelen af mørdejen.
 - Kalorier i retter med oksemørbrad er rettet.
