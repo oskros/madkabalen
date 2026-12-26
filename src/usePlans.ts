@@ -4,7 +4,7 @@ import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { addSides, fillPlan, pickPlate, planDiets, recheckStaples, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, swapStaple, type Plate, type Repairs } from './planner'
+import { addSides, fillPlan, limitsFor, pickPlate, planDiets, recheckStaples, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, swapStaple, type Plate, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
@@ -14,7 +14,7 @@ import { CONTEXT_DAYS, dinnerRecipeIds } from '../supabase/functions/_shared/pla
 import { COMPOSE_LIMITS } from '../supabase/functions/_shared/composer'
 import { supabase } from './supabase'
 import { addonFollowsMain } from '../supabase/functions/_shared/addons'
-import { cachedOrFetch, plansKey } from './offlineStart'
+import { cachedOrFetch, plansKey, remember as rememberOffline } from './offlineStart'
 import type { Pools, Recipe, PlanSettings, Dinner } from './types'
 import { favouritesVersion, heartsChanged } from './favourites'
 import { poolCache, type Draw } from './poolCache'
@@ -118,6 +118,14 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     }
   }, [userId, load])
 
+  /** A new plan takes the id the save gave it, as a reload would show it, without reloading every plan. */
+  const adopt = (plan: Plan, id: string) => {
+    const settings = { ...plan.settings, limits: limitsFor(plan.dinners, plan.settings.limits ?? {}) }
+    plansRef.current = plansRef.current.map((p) => (p === plan ? { ...plan, id, settings, freezer: [], createdOn: todayIn() } : p))
+    setPlans(plansRef.current)
+    rememberOffline(plansKey(userId), plansRef.current)
+  }
+
   const persist = useCallback(async (next: Plan, replace: string[] = []) => {
     const before = plansRef.current.find((p) => p.id && p.id === next.id)?.dinners ?? []
     const dinners = sortDinners(addonFollowsMain(before, draftDinners(next)))
@@ -136,7 +144,12 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
       throw e
     }
     lastSave.current = Date.now()
-    if (loads.saveEnded() || replace.length || !id || !next.id) await load()
+    const due = loads.saveEnded()
+    if (!due && !replace.length && id && !next.id && plansRef.current.includes(next)) {
+      adopt(next, id)
+      return
+    }
+    if (due || replace.length || !id || !next.id) await load()
   }, [load])
 
   const running = useRef(0)
