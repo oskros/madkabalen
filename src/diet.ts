@@ -7,6 +7,9 @@ export const presets: { value: Preset; label: string }[] = (Object.keys(PRESET_W
 
 export const FOOD_GROUPS: { value: FoodGroup; label: string }[] = FOOD_GROUP_ORDER.map((value) => ({ value, label: capitalise(GROUP_WORDS[value]) }))
 
+/** Where a long group name breaks in the checkbox grid, for display only. */
+export const GROUP_BREAKS: Partial<Record<FoodGroup, string>> = { dairy: 'Mælke\u00ADprodukter' }
+
 export const presetChoice = (preset: Preset): FoodGroup[] => [...PRESET_GROUPS[preset]]
 
 export type DietDays = 'vegDays' | 'veganDays' | 'pescDays'

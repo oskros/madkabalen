@@ -104,7 +104,7 @@ a.row-link { text-decoration: none; }
 .zone-moves { gap: 8px; }
 .zone-up svg { rotate: 180deg; }
 @media (prefers-reduced-motion: reduce) { .zone-order.dragging .zone-row { transition: none; } }
-.diet-fold { cursor: pointer; flex-wrap: nowrap; }
+.group .diet-fold { cursor: pointer; flex-wrap: nowrap; }
 .diet-fold > span:first-child { flex: none; }
 .diet-fold .row-end { min-width: 0; }
 .diet-value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
@@ -115,7 +115,7 @@ a.row-link { text-decoration: none; }
 .diet-options { display: grid; border: 1px solid var(--line); border-radius: var(--radius-s); overflow: hidden; }
 .diet-option, .diet-check { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 12px; cursor: pointer; }
 .diet-option + .diet-option { border-top: 1px solid var(--line); }
-.diet-option > span, .diet-check > span { display: grid; min-width: 0; }
+.diet-option > span, .diet-check > span { display: grid; min-width: 0; hyphens: auto; overflow-wrap: anywhere; }
 .diet-input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
 .diet-box {
   flex: none; display: grid; place-items: center; width: 22px; height: 22px;

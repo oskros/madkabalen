@@ -58,10 +58,17 @@ test('section nav scrolls to each section', async ({ page, openApp, shot }, info
   }
 })
 
-test('Madplan has one info box, Maks tid, which opens by tap or hover and closes with Esc', async ({ page, openApp, shot }, info) => {
+test('Madplan has two info boxes, Maks tid and Køb fisk på frost, which open by tap or hover and close with Esc', async ({ page, openApp, shot }, info) => {
   await openApp()
   await settingsSection(page, 'Madplan')
-  await expect(page.locator('.info-btn')).toHaveCount(1)
+  await expect(page.locator('.info-btn')).toHaveCount(2)
+  const fish = page.getByRole('switch', { name: 'Køb fisk på frost' })
+  const fishOn = await fish.isChecked()
+  await page.getByRole('button', { name: 'Om køb fisk på frost' }).click()
+  await expect(page.getByRole('note')).toContainText('kommer på listen som frost')
+  await expect(fish).toBeChecked({ checked: fishOn })
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('note')).toHaveCount(0)
   const button = page.getByRole('button', { name: 'Om maks tid' })
   await button.scrollIntoViewIfNeeded()
   await button.click()

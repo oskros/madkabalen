@@ -236,7 +236,7 @@ Every message calls the real model (`claude-haiku-5-5`) and counts toward the fa
 | L7 | Opskriftskilder | Per site: Aldrig, Mindre, Normal, Mere | Aldrig removes the site from suggestions, Mindre 0.4x, Mere 2x; each site shows its share live, "ca. 38 % af forslagene" or "ingen forslag", from `sourceShares` | `households.source_weights` | | yes for Aldrig; weights are statistical |
 | L8 | Skjulte retter | After G10 | Hidden dishes listed with "Vis igen" | `household_hidden_recipes` | | yes |
 | L9 | Chat med Sous | Appen | See I12 | `person_prefs` | | yes |
-| L10 | Info boxes | Info icons (in Madplan only Maks tid) | Open on tap (phone) or hover (desktop), cream coloured | `InfoTitle.tsx` | | yes |
+| L10 | Info boxes | Info icons (in Madplan Maks tid and Køb fisk på frost) | Open on tap (phone) or hover (desktop), cream coloured | `InfoTitle.tsx` | | yes |
 | L11 | Save errors | Any setting while offline | Error message, value goes back | `SaveError` | | yes (offline) |
 | L12 | Sådan virker Madkabalen | Appen | `madmatik.html` in a full-screen view inside the app; back, Tilbage or Escape return to Appen | `Explainer.tsx`, CSP `frame-src` | In-page links in the frame must not add history entries | yes |
 

@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type Pointer
 import * as api from './api'
 import type { Household, Member } from './api'
 import { ALLERGIES, toggleAllergy, umbrellaLabel } from './allergies'
-import { coveredBy, dietBase, FOOD_GROUPS, PRESET_NOTE, presets, toggleGroup, withDiet } from './diet'
+import { coveredBy, dietBase, FOOD_GROUPS, GROUP_BREAKS, PRESET_NOTE, presets, toggleGroup, withDiet } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
@@ -50,7 +50,7 @@ async function signOut() {
 /** Invite codes expire after a week, as invite_expires_at does in the database. */
 const INVITE_DAYS = 7
 
-const FROZEN_FISH = 'Laks, torsk, sej, rejer'
+const FROZEN_FISH = 'Fisk, der fås på frost, kommer på listen som frost, og madplanen minder om at tø den op. Gælder hvid fisk, laks, rejer og kammuslinger, men ikke røget, hel eller rå fisk, dåsefisk eller fisk med skind.'
 
 export function SettingsPage({ household, section, onChange, onNews, newsUnread = false }: { household: Household; section?: SettingsSection; onChange: () => void; onNews: () => void; newsUnread?: boolean }) {
   useIngredientNames()
@@ -442,7 +442,11 @@ function DietCheck({ label, on, onToggle, coveredBy }: { label: string; on: bool
   )
 }
 
-const listText = (labels: string[], none: string) => labels.join(', ') || none
+/** More picks than this show as a count, so the summary stays on the row's line. */
+const SUMMARY_NAMES_MAX = 2
+
+const pickedText = (labels: string[], none: string) =>
+  !labels.length ? none : labels.length > SUMMARY_NAMES_MAX ? `${labels.length} valgt` : labels.join(', ')
 
 export function DietSettings({ household, onChange, unfolded }: FieldProps & { unfolded?: boolean }) {
   const [groups, saveGroups, groupsFailed] = useHouseholdField(household, 'avoid_groups', onChange)
@@ -466,10 +470,10 @@ export function DietSettings({ household, onChange, unfolded }: FieldProps & { u
             ))}
           </div>
         </Fold>
-        <Fold id="diet-skip" label="Spiser ikke" value={listText(extras, 'Intet ekstra')} unfolded={unfolded}>
+        <Fold id="diet-skip" label="Spiser ikke" value={pickedText(extras, 'Intet ekstra')} unfolded={unfolded}>
           <div className="diet-checks">
             {FOOD_GROUPS.map((g) => (
-              <DietCheck key={g.value} label={g.label} on={groups.includes(g.value)} onToggle={() => saveGroups(toggleGroup(groups, g.value))}
+              <DietCheck key={g.value} label={GROUP_BREAKS[g.value] ?? g.label} on={groups.includes(g.value)} onToggle={() => saveGroups(toggleGroup(groups, g.value))}
                 coveredBy={coveredBy(base, g.value) ? baseLabel : undefined} />
             ))}
           </div>
@@ -500,7 +504,7 @@ export function Allergies({ household, onChange, unfolded }: FieldProps & { unfo
   return (
     <>
       <div className={`group diet${unfolded ? ' group-pad' : ''}`}>
-        <Fold id="diet-allergies" label="Allergier" value={listText(ALLERGIES.filter((a) => list.includes(a.value)).map((a) => a.label), 'Ingen')} unfolded={unfolded}>
+        <Fold id="diet-allergies" label="Allergier" value={pickedText(ALLERGIES.filter((a) => list.includes(a.value)).map((a) => a.label), 'Ingen')} unfolded={unfolded}>
           <div className="diet-checks">
             {ALLERGIES.map((a) => (
               <DietCheck key={a.value} label={a.label} on={list.includes(a.value)} onToggle={() => save(toggleAllergy(list, a.value))} />
@@ -552,10 +556,9 @@ function FrozenFish({ household, onChange }: { household: Household; onChange: (
       <div className="group">
         <div className="row switch-line">
           <span>
-            <span id="frozen-title">Køb fisk på frost</span>
-            <small id="frozen-fish" className="row-sub">{FROZEN_FISH}</small>
+            <InfoTitle id="frozen" title="Køb fisk på frost" info={FROZEN_FISH} />
           </span>
-          <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby="frozen-title" aria-describedby="frozen-fish" checked={on} onChange={(e) => save(e.target.checked)} />
+          <input id="frozen-switch" type="checkbox" role="switch" className="switch" aria-labelledby={infoTitleId('frozen')} checked={on} onChange={(e) => save(e.target.checked)} />
         </div>
       </div>
       {failed && <SaveError />}

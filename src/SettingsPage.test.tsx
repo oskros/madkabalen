@@ -32,8 +32,14 @@ describe('Spiser ikke', () => {
     const household = { id: 'H', avoid_groups: ['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'egg'], avoid: ['koriander', 'svampe'] } as unknown as Household
     const html = renderToStaticMarkup(<DietSettings household={household} onChange={() => {}} />)
     const rows = [...html.matchAll(/<button[^>]*aria-expanded="false"[^>]*>(.*?)<\/button>/g)].map((m) => m[1].replace(/<[^>]+>/g, '|').split('|').filter(Boolean))
-    expect(rows).toEqual([['Kost', 'Vegetar'], ['Spiser ikke', 'Æg, Koriander, Svampe (alle slags)']])
+    expect(rows).toEqual([['Kost', 'Vegetar'], ['Spiser ikke', '3 valgt']])
     expect(html).not.toContain('role="combobox"')
+  })
+
+  it('names up to two picks in the folded row', () => {
+    const household = { id: 'H', avoid_groups: ['egg'], avoid: ['koriander'] } as unknown as Household
+    const html = renderToStaticMarkup(<DietSettings household={household} onChange={() => {}} />)
+    expect(html).toContain('<span class="diet-value">Æg, Koriander</span>')
   })
 
   it('unfolded for setup, the diet the groups cover is picked, its groups locked as covered, and extras excluded', () => {
@@ -41,6 +47,6 @@ describe('Spiser ikke', () => {
     const html = renderToStaticMarkup(<DietSettings household={household} onChange={() => {}} unfolded />)
     expect(html).toMatch(/<label class="diet-option on"><input type="radio" class="diet-input" name="diet-kost" checked=""\/>.*?<span>Pescetar/)
     expect(html).toMatch(/<label class="diet-check covered"><input type="checkbox" class="diet-input" disabled="" checked=""\/>.*?<span>Svinekød<small class="row-sub"><span class="diet-sr">Dækket af <\/span>Pescetar<\/small>/)
-    expect(html).toMatch(/<label class="diet-check on"><input type="checkbox" class="diet-input" checked=""\/>.*?<span>Mælkeprodukter<\/span>/)
+    expect(html).toMatch(/<label class="diet-check on"><input type="checkbox" class="diet-input" checked=""\/>.*?<span>Mælke\u00ADprodukter<\/span>/)
   })
 })

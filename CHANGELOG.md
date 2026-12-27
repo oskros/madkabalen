@@ -13,9 +13,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Lang udblødning påmindes aftenen før.
 - En glemt middag kan skubbes til i dag.
 - Slettede madplaner fylder mindre.
+- [Allergier] og [Spiser ikke] viser antal, når mere end to er valgt.
+- [Køb fisk på frost] har en forklaring bag ⓘ.
 
 ### Rettet
 - Datofeltet i [Ny menu] klippes ikke længere.
+- Lange valg deles inden for boksen.
 - Proteintips under retterne vises igen.
 - Flere vegetarretter bliver fundet.
 - Kalorier for brød, der bliver til croutoner eller rasp, tæller ikke en ekstra portion brød.
