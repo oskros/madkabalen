@@ -611,10 +611,13 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     setPlans(plansRef.current)
     lastSave.current = Date.now()
     const save = (freezerSaves.current.get(planId) ?? Promise.resolve()).then(async () => {
+      loads.saveStarted()
       try {
         await api.saveFreezer(planId, keys)
         lastSave.current = Date.now()
+        if (loads.saveEnded()) await load().catch(() => {})
       } catch (e) {
+        loads.saveEnded()
         setError(userMessage(e))
         await load().catch(() => {})
       }

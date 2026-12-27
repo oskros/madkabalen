@@ -94,7 +94,7 @@ function sideStub(side: ComposedSide): Recipe {
   return stub
 }
 
-export const isSideStub = (r: Recipe | null | undefined) => Boolean(r && stubs.has(r))
+export const isSideStub = (r: Recipe | null | undefined) => Boolean(r && (stubs.has(r) || r.name === ''))
 
 const composedFor = (pools: Pools, main: Recipe, diet: Diet | undefined) => pools.composed?.get(composeKey(main.id, diet)) ?? null
 
