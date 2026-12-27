@@ -19,10 +19,11 @@ const OWNED: [RegExp, string[]][] = [
   [/^dish-thumb$/, ['dishThumb.css']],
   [/^kcal-note(-quiet)?$/, ['kcalNote.css']],
   [/^(dinner-switch|dish-tabs?|staple-link(-text)?)$/, ['dinnerSwitch.css']],
+  [/^diet-(fold|fixed|value|panel|options|option|check|checks|chips|input|box|sr)$/, ['dietFields.css']],
 ]
 
 /** The module that imports each owned sheet, and is the only one that does. */
-const IMPORTER: Record<string, string> = { 'bell.css': 'Notifications.tsx', 'navMenu.css': 'NavMenu.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx', 'collapse.css': 'Collapse.tsx', 'actionStrip.css': 'ActionStrip.tsx', 'pullIndicator.css': 'PullIndicator.tsx', 'ownPhoto.css': 'OwnPhoto.tsx', 'dishThumb.css': 'DishThumb.tsx', 'kcalNote.css': 'KcalNote.tsx', 'dinnerSwitch.css': 'DinnerSwitch.tsx' }
+const IMPORTER: Record<string, string> = { 'dietFields.css': 'DietFields.tsx', 'bell.css': 'Notifications.tsx', 'navMenu.css': 'NavMenu.tsx', 'pageHeader.css': 'PageHeader.tsx', 'sheet.css': 'Sheet.tsx', 'stars.css': 'Stars.tsx', 'primitives.css': 'main.tsx', 'collapse.css': 'Collapse.tsx', 'actionStrip.css': 'ActionStrip.tsx', 'pullIndicator.css': 'PullIndicator.tsx', 'ownPhoto.css': 'OwnPhoto.tsx', 'dishThumb.css': 'DishThumb.tsx', 'kcalNote.css': 'KcalNote.tsx', 'dinnerSwitch.css': 'DinnerSwitch.tsx' }
 
 const LAYOUT = /^(position|z-index|margin(-[a-z-]+)?|flex(-[a-z]+)?|order|grid-(area|column|row)(-[a-z]+)?|align-self|justify-self|max-width|min-width)$/
 

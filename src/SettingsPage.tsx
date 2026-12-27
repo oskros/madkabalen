@@ -1,15 +1,12 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
-import { ALLERGIES, toggleAllergy, umbrellaLabel } from './allergies'
-import { coveredBy, dietBase, FOOD_GROUPS, GROUP_BREAKS, isExtra, optionalIn, PRESET_NOTE, presets, toggleGroup, withDiet } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
-import { toggled } from './exploreFilters'
-import { IngredientSearch } from './IngredientSearch'
-import { Chip, SaveError, Segmented, Stepper } from './Controls'
+import { SaveError, Segmented, Stepper } from './Controls'
 import { DAY_LIMITS, type DayLimit } from './types'
 import './household.css'
-import { Check, Close, Down, Lock, LogOut, Plus, Right } from './icons'
+import { AllergyPicker, DietPicker } from './DietFields'
+import { LogOut } from './icons'
 import { createPortal } from 'react-dom'
 import { Explainer, EXPLAINER_TITLE } from './Explainer'
 import { InfoTitle, infoTitleId } from './InfoTitle'
@@ -25,7 +22,7 @@ import { resetChatPref, setChatOff, useChatOff } from './chatPref'
 import { resetKcalPref, setShowKcal, useShowKcal } from './kcal'
 import { forgetLists, hasUnsent } from './listSync'
 import { inviteLink } from './invite'
-import { ADULTS_MAX, AVOID_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from '../supabase/functions/chat/context'
+import { ADULTS_MAX, CHILD_AGE_MAX, CHILDREN_MAX, DINNER_TIMES } from '../supabase/functions/chat/context'
 import { NAME_MAX } from './limits'
 import { DAY_MS } from './dates'
 import { OWN_SOURCE, sourceShares } from '../supabase/functions/_shared/planning'
@@ -418,83 +415,12 @@ function useHouseholdField<K extends Saved>(household: Household, key: K, onChan
 
 type FieldProps = { household: Household; onChange: () => void; head?: boolean }
 
-function Fold({ id, label, value, unfolded, children }: { id: string; label: string; value: string; unfolded?: boolean; children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  if (unfolded) return <div className="diet-panel" role="group" aria-label={label}>{children}</div>
-  return (
-    <>
-      <button type="button" className="row row-link diet-fold" aria-expanded={open} aria-controls={`${id}-panel`} onClick={() => setOpen((o) => !o)}>
-        <span>{label}</span>
-        <span className="row-end"><span className="diet-value">{value}</span>{open ? <Down /> : <Right />}</span>
-      </button>
-      {open && <div className="diet-panel" id={`${id}-panel`} role="group" aria-label={label}>{children}</div>}
-    </>
-  )
-}
-
-function DietCheck({ label, on, onToggle, coveredBy, defaultOf }: { label: string; on: boolean; onToggle: () => void; coveredBy?: string; defaultOf?: string }) {
-  const note = coveredBy ?? defaultOf
-  return (
-    <label className={`diet-check${coveredBy ? ' covered' : defaultOf ? ' preset' : ''}${!coveredBy && on ? ' on' : ''}`}>
-      <input type="checkbox" className="diet-input" checked={on} disabled={!!coveredBy} onChange={onToggle} />
-      <span className="diet-box" aria-hidden="true">{coveredBy ? <Lock /> : on && <Close />}</span>
-      <span>{label}{note && <small className="row-sub"><span className="diet-sr">{coveredBy ? 'Dækket af ' : 'Valgfri i '}</span>{note}</small>}</span>
-    </label>
-  )
-}
-
-/** More picks than this show as a count, so the summary stays on the row's line. */
-const SUMMARY_NAMES_MAX = 2
-
-const pickedText = (labels: string[], none: string) =>
-  !labels.length ? none : labels.length > SUMMARY_NAMES_MAX ? `${labels.length} valgt` : labels.join(', ')
-
 export function DietSettings({ household, onChange, unfolded }: FieldProps & { unfolded?: boolean }) {
   const [groups, saveGroups, groupsFailed] = useHouseholdField(household, 'avoid_groups', onChange)
   const [avoid, saveAvoid, avoidFailed] = useHouseholdField(household, 'avoid', onChange)
-  const [searching, setSearching] = useState(false)
-  const base = dietBase(groups)
-  const toggleAvoid = (v: string) => saveAvoid(toggled(avoid, v, AVOID_MAX))
-  const baseLabel = presets.find((p) => p.value === base)!.label
-  const extras = [...FOOD_GROUPS.filter((g) => isExtra(groups, base, g.value)).map((g) => g.label), ...avoid.map(umbrellaLabel)]
   return (
     <>
-      <div className={`group group-search diet${unfolded ? ' group-pad' : ''}`}>
-        <Fold id="diet-kost" label="Kost" value={baseLabel} unfolded={unfolded}>
-          <div className="diet-options">
-            {presets.map((p) => (
-              <label key={p.value} className={`diet-option${base === p.value ? ' on' : ''}`}>
-                <input type="radio" className="diet-input" name="diet-kost" checked={base === p.value} onChange={() => saveGroups(withDiet(groups, p.value))} />
-                <span className="diet-box" aria-hidden="true">{base === p.value && <Check />}</span>
-                <span>{p.label}{PRESET_NOTE[p.value] && <small className="row-sub">{PRESET_NOTE[p.value]}</small>}</span>
-              </label>
-            ))}
-          </div>
-        </Fold>
-        <Fold id="diet-skip" label="Spiser ikke" value={pickedText(extras, 'Intet ekstra')} unfolded={unfolded}>
-          <div className="diet-checks">
-            {FOOD_GROUPS.map((g) => (
-              <DietCheck key={g.value} label={GROUP_BREAKS[g.value] ?? g.label} on={groups.includes(g.value)} onToggle={() => saveGroups(toggleGroup(groups, g.value))}
-                coveredBy={coveredBy(base, g.value) ? baseLabel : undefined} defaultOf={optionalIn(base, g.value) ? baseLabel : undefined} />
-            ))}
-          </div>
-          <div className="diet-chips">
-            {avoid.map((v) => (
-              <Chip key={v} className="exclude small" on onClick={() => toggleAvoid(v)}>{umbrellaLabel(v)}</Chip>
-            ))}
-            {!searching && (
-              <button type="button" className="chip small with-icon" onClick={() => setSearching(true)} disabled={avoid.length >= AVOID_MAX}>
-                <Plus />
-                Ingrediens
-              </button>
-            )}
-          </div>
-          {searching && (
-            <IngredientSearch label="Spiser ikke" searchLabel="Søg ingrediens, I ikke spiser" selected={avoid} onToggle={toggleAvoid} max={AVOID_MAX}
-              umbrellas fitKeyboard exclude chips={false} autoFocus onClose={() => setSearching(false)} />
-          )}
-        </Fold>
-      </div>
+      <DietPicker groups={groups} avoid={avoid} onGroups={saveGroups} onAvoid={saveAvoid} searchLabel="Søg ingrediens, I ikke spiser" unfolded={unfolded} />
       {(groupsFailed || avoidFailed) && <SaveError />}
     </>
   )
@@ -504,15 +430,7 @@ export function Allergies({ household, onChange, unfolded }: FieldProps & { unfo
   const [list, save, failed] = useHouseholdField(household, 'allergies', onChange)
   return (
     <>
-      <div className={`group diet${unfolded ? ' group-pad' : ''}`}>
-        <Fold id="diet-allergies" label="Allergier" value={pickedText(ALLERGIES.filter((a) => list.includes(a.value)).map((a) => a.label), 'Ingen')} unfolded={unfolded}>
-          <div className="diet-checks">
-            {ALLERGIES.map((a) => (
-              <DietCheck key={a.value} label={a.label} on={list.includes(a.value)} onToggle={() => save(toggleAllergy(list, a.value))} />
-            ))}
-          </div>
-        </Fold>
-      </div>
+      <AllergyPicker allergies={list} onChange={save} unfolded={unfolded} />
       <p className="group-note">Tjek altid varedeklarationen.</p>
       {failed && <SaveError />}
     </>
