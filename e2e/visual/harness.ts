@@ -51,6 +51,13 @@ export const SCREENS: Screen[] = [
   { name: 'madplan-current', hash: '#madplan', ready: ({ page }) => expect(page.locator('.dish').first()).toBeVisible() },
   { name: 'madplan-overview', hash: '#madplan/planer', ready: ({ page }) => expect(heading(page, 'Madplaner')).toBeVisible() },
   {
+    name: 'madplan-trash-open', hash: '#madplan/planer',
+    act: async ({ page }) => {
+      await page.getByRole('button', { name: /^Slettede madplaner/ }).click()
+      await expect(page.getByRole('button', { name: /^Gendan/ })).toBeVisible()
+    },
+  },
+  {
     name: 'madplan-draft', hash: '#madplan/p-uge51',
     ready: async ({ page }) => {
       await expect(page.locator('.draft-actions')).toBeVisible()

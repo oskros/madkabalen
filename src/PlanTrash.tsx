@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { TrashedPlan } from './api'
 import { rangeLabel } from './dates'
-import { Right } from './icons'
+import { Trash } from './icons'
 import { Collapse } from './Collapse'
 import { dinnersText } from './plans'
 
@@ -11,12 +11,10 @@ export function PlanTrash({ plans, busy, onRestore }: { plans: TrashedPlan[]; bu
   const [open, setOpen] = useState(false)
   if (!plans.length) return null
   return (
-    <section className="past-plans trash-plans" aria-labelledby="trash-plans-title">
-      <h2 className="past-title">
-        <button id="trash-plans-title" className="past-toggle" aria-expanded={open} aria-controls="trash-plans-list" onClick={() => setOpen(!open)}>
-          Slettede madplaner<Right />
-        </button>
-      </h2>
+    <section className="trash-plans" aria-label="Slettede madplaner">
+      <button className="link-btn with-icon small" aria-expanded={open} aria-controls="trash-plans-list" onClick={() => setOpen(!open)}>
+        <Trash />Slettede madplaner ({plans.length})
+      </button>
       <Collapse open={open}><TrashList plans={plans} busy={busy} onRestore={onRestore} /></Collapse>
     </section>
   )

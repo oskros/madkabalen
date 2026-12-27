@@ -222,7 +222,8 @@
 .past-toggle svg { flex: none; width: 18px; height: 18px; margin-left: auto; transition: transform var(--t-fast); }
 .past-toggle[aria-expanded='true'] svg { transform: rotate(90deg); }
 @media (hover: hover) { .past-toggle:hover { border-color: var(--check-edge); } }
-.past-plans + .trash-plans { margin-top: 12px; }
+.trash-plans { margin-top: 28px; padding-bottom: 88px; }
+.past-plans + .trash-plans { margin-top: 8px; }
 .past-plans .ov-cards { margin-top: 10px; }
 .past-more { margin-top: 12px; }
 .past-plans:has(+ .trash-plans) { padding-bottom: 0; }
@@ -230,7 +231,7 @@
 .trash-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: var(--raised); border: 1px solid var(--card-edge); border-radius: var(--radius-m); }
 .trash-text { flex: 1; min-width: 0; display: grid; }
 .trash-text small { font-size: var(--fs-meta); color: var(--muted); }
-@media (min-width: 760px) { .past-plans { padding-bottom: 24px; } }
+@media (min-width: 760px) { .past-plans, .trash-plans { padding-bottom: 24px; } }
 .remove-dinner { margin-top: 12px; }
 .days.dated .day-num { font-variant-numeric: normal; }
 

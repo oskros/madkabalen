@@ -70,7 +70,7 @@ describe('PlanTrash', () => {
 
   it('starts as a closed entry', () => {
     const html = renderToStaticMarkup(<PlanTrash plans={TRASHED} busy={false} onRestore={() => {}} />)
-    expect(html).toContain('Slettede madplaner')
+    expect(html).toContain('Slettede madplaner (2)')
     expect(html).toContain('aria-expanded="false"')
     expect(html).toMatch(/<div class="collapse" inert="">[\s\S]*Gendan/)
   })
