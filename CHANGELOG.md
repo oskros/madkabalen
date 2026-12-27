@@ -12,7 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vælg antal personer i opskrifter.
 - Lang udblødning påmindes aftenen før.
 - En glemt middag kan skubbes til i dag.
-- [Slettede madplaner] er et lille link under [Tidligere madplaner].
+- Slettede madplaner fylder mindre.
 
 ### Rettet
 - Proteintips under retterne vises igen.
