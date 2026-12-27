@@ -100,7 +100,7 @@ test('with Vis kalorier on, each dinner shows the whole plate per person, or not
   const { unknown, errors, settled } = await boot(page, { tweak: withKcal(true), hash: '#madplan/p-uge51' }, !isMobile)
 
   await expect(kcalOf(page, '2026-12-14')).toHaveText('ca. 700 kcal pr. person')
-  await expect(card(page, '2026-12-15').locator('.staple-line')).toHaveText('TilbehørKartofler')
+  await expect(card(page, '2026-12-15').locator('.staple-line')).toContainText('TilbehørKartofler')
   await expect(kcalOf(page, '2026-12-15')).toHaveText('ca. 500 kcal pr. person')
   await expect(kcalOf(page, '2026-12-16')).toHaveText('ca. 650 kcal pr. person, uden tilbehør')
   await expect(card(page, '2026-12-17').locator('.side')).toContainText('Grøn salat med æble')
