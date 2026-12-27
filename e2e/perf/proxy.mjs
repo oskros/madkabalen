@@ -34,12 +34,13 @@ const delayFor = (path) => {
 }
 
 /**
- * PERF_FIXED_DRAW: a directory. The first plan_candidates answer for each request body is kept there and replayed
- * after, so two app builds draw from the same pools.
+ * PERF_FIXED_DRAW: a directory. The first plan_candidates answer for each draw (POST /perf/draw/N) and request body is
+ * kept there and replayed after, so two app builds draw from the same pools.
  */
 const FIXED_DRAW = process.env.PERF_FIXED_DRAW || ''
 if (FIXED_DRAW) mkdirSync(FIXED_DRAW, { recursive: true })
-const fixedFile = (url, body) => (FIXED_DRAW && url.startsWith('/rest/v1/rpc/plan_candidates') ? join(FIXED_DRAW, `${createHash('sha1').update(url).update(Buffer.concat(body)).digest('hex')}.json`) : null)
+let draw = '0'
+const fixedFile = (url, body) => (FIXED_DRAW && url.startsWith('/rest/v1/rpc/plan_candidates') ? join(FIXED_DRAW, `${createHash('sha1').update(draw).update(url).update(Buffer.concat(body)).digest('hex')}.json`) : null)
 
 function replayOrForward(req, res, url, body) {
   const file = fixedFile(url, body)
@@ -66,7 +67,10 @@ function forward(req, res, url, keep = null) {
     if (keep && up.statusCode === 200 && !up.headers['content-encoding']) {
       const got = []
       up.on('data', (c) => got.push(c))
-      up.on('end', () => writeFileSync(keep, Buffer.concat(got)))
+      up.on('end', () => {
+        const body = Buffer.concat(got)
+        if (body.length) writeFileSync(keep, body)
+      })
     }
     up.pipe(res)
   })
@@ -89,6 +93,10 @@ const server = createServer((req, res) => {
   }
   cors(req, res)
   if (req.method === 'OPTIONS') return void res.writeHead(204).end()
+  if (url.startsWith('/perf/draw/')) {
+    draw = url.slice('/perf/draw/'.length)
+    return void res.writeHead(204).end()
+  }
   if (url.startsWith('/auth/v1/user')) {
     res.writeHead(200, { 'content-type': 'application/json' })
     return void res.end(JSON.stringify(userFromToken(req.headers.authorization)))

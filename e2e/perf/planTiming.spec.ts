@@ -8,11 +8,21 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { accounts, signIn } from '../accounts'
-import { addDays, copenhagenToday, openCreate, pickDates } from '../plans'
+import { addDays, copenhagenToday, fillSettings, openCreate, openSettings, pickDates, setLimit, type NewPlan } from '../plans'
 import { analyse, type Marks, type Run, type Wire } from './analyse'
 import { apiUrl, appUrl, localSession, origin, storageKey, target } from './target'
 
 const THINK_MS = Number(process.env.PERF_THINK_MS ?? 0)
+const FIXED_DRAW = Boolean(process.env.PERF_FIXED_DRAW)
+/** PERF_VARY=1: run N fills the sheet with VARIANTS[(N - 1) % length] instead of the defaults. */
+const VARY = process.env.PERF_VARY === '1'
+const VARIANTS: Omit<NewPlan, 'dates' | 'shot'>[] = [
+  {},
+  { vegDays: 2, pescDays: 1 },
+  { include: ['squash'] },
+  { include: ['kikærter'], maxMinutes: 30 },
+  { veganDays: 1, include: ['spinat'] },
+]
 const TARGET = target()
 const RUNS = Number(process.env.PERF_RUNS ?? 5)
 const DAYS = Number(process.env.PERF_DAYS ?? 7)
@@ -196,9 +206,12 @@ async function oneRun(browser: Browser, session: string, profile: Profile, n: nu
   if (profile === 'fast4g') await cdp.send('Network.emulateNetworkConditions', FAST_4G)
   if (CPU_SLOWDOWN > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU_SLOWDOWN })
   await page.addInitScript(instrument)
-  if (process.env.PERF_FIXED_DRAW) await page.addInitScript(() => {
-    crypto.randomUUID = () => '00000000-0000-4000-8000-000000000000'
-  })
+  if (FIXED_DRAW) {
+    await fetch(`${apiUrl(TARGET)}/perf/draw/${n}`, { method: 'POST' })
+    await page.addInitScript((seed) => {
+      crypto.randomUUID = () => seed as `${string}-${string}-${string}-${string}-${string}`
+    }, `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`)
+  }
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
@@ -220,6 +233,13 @@ async function oneRun(browser: Browser, session: string, profile: Profile, n: nu
   try {
     const sheet = await openCreate(page)
     await pickDates(sheet, dates)
+    const variant = VARY ? VARIANTS[(n - 1) % VARIANTS.length] : {}
+    const { maxMinutes, ...settings } = variant
+    if (maxMinutes !== undefined) for (const d of dates) await setLimit(sheet, d, maxMinutes)
+    if (Object.keys(settings).length) {
+      await openSettings(sheet)
+      await fillSettings(sheet, settings)
+    }
     if (THINK_MS) await page.waitForTimeout(THINK_MS)
     await sheet.getByRole('button', { name: 'Lav madplan' }).click()
     await expect(page.locator('.making')).toBeVisible({ timeout: 10_000 }).catch(() => {})
