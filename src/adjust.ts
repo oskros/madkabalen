@@ -1,8 +1,9 @@
 import type { Plan } from './api'
-import { addDays, dayHeading, dayNo, shortDate, weekdayName } from './dates'
+import { addDays, dayHeading, dayNo, daysBetween, shortDate, weekdayName } from './dates'
 import { dinnerOn, firstDate, lastDate, skippedByOther, sortDinners } from './plans'
 import { emptyDinner } from './planner'
-import type { Dinner } from './types'
+import { PROMPT_DAYS } from './ratingPrompt'
+import type { Dinner, Recipe } from './types'
 
 export type Adjusted = { dinners: Dinner[]; moved: number[] } | { refused: string }
 
@@ -102,6 +103,77 @@ export function pushDinners(plans: Plan[], plan: Plan, from: string, today: stri
   const dates = dinners.map((s) => s.date)
   const next = dinners.map((s, j) => (j < i ? s : at(s, dates[j + 1] ?? after)))
   return { dinners: next, moved: next.slice(i).map((s) => s.day) }
+}
+
+/** When this person last rated each dish, as a Copenhagen date. */
+export type RatedOn = ReadonlyMap<string, string>
+
+/** A dish counts as eaten at a dinner when it was rated on or after that dinner's date; a rating with no known date counts too. */
+const ratedSince = (r: Recipe | null, date: string, ratedOn: RatedOn) => {
+  if (!r || (r.rating == null && !r.review_deleted)) return false
+  const on = ratedOn.get(r.id)
+  return on === undefined || on >= date
+}
+
+const inMissedWindow = (date: string, today: string) => date < today && daysBetween(date, today) <= PROMPT_DAYS
+
+/** A dinner of the past week with no dish rated since: the family may not have made it. */
+export const isMissed = (dinner: Dinner, today: string, ratedOn: RatedOn) =>
+  inMissedWindow(dinner.date, today) && Boolean(dinner.main) && !ratedSince(dinner.main, dinner.date, ratedOn) && !ratedSince(dinner.side, dinner.date, ratedOn)
+
+export type Pushed = { changes: { plan: Plan; dinners: Dinner[] }[]; moves: [string, string][] } | { refused: string }
+
+/**
+ * Moves every dinner of `plan` from `date` on to its next dinner day; the last one takes the day after the plan.
+ * When a draft plan starts that day, it is shifted the same way first; a ready one refuses.
+ */
+function shiftFrom(plans: Plan[], plan: Plan, date: string, out: Map<Plan, Dinner[]>, moves: [string, string][]): string | null {
+  const dinners = sortDinners(plan.dinners)
+  const i = dinners.findIndex((s) => s.date === date)
+  const after = addDays(lastDate(plan), 1)
+  const hit = dinnerOn(plans, after)
+  if (hit && hit.plan.id !== plan.id) {
+    if (hit.plan.status !== 'draft') return `${dayHeading(after)} er i en låst madplan.`
+    const refused = shiftFrom(plans, hit.plan, after, out, moves)
+    if (refused) return refused
+  } else if (skippedByOther(plans, plan, after)) return `${dayHeading(after)} er i næste madplan.`
+  const dates = dinners.map((s) => s.date)
+  dates.slice(i).forEach((d, k) => moves.push([d, dates[i + k + 1] ?? after]))
+  out.set(plan, dinners.map((s, j) => (j < i ? s : at(s, dates[j + 1] ?? after))))
+  return null
+}
+
+/**
+ * Skub en dag on a missed dinner: it lands on `start` (today, or tomorrow once tonight is eaten), and the dinner
+ * there and every later one go to the next dinner day, on into following draft plans. Past dinners in between stay.
+ * The changes come latest plan first, the order that never puts two dinners on one date while saving.
+ */
+export function pushMissed(plans: Plan[], plan: Plan, from: string, start: string, today: string): Pushed {
+  const dinner = plan.dinners.find((s) => s.date === from)
+  if (!dinner?.main || !inMissedWindow(from, today) || start < today) return { refused: 'Kan ikke skubbes.' }
+  if (plan.status !== 'draft') return { refused: 'Redigér madplanen først.' }
+  const out = new Map<Plan, Dinner[]>()
+  const moves: [string, string][] = [[from, start]]
+  const hit = dinnerOn(plans, start)
+  if (hit) {
+    const holder = hit.plan.id === plan.id ? plan : hit.plan
+    if (holder.status !== 'draft') return { refused: `${dayHeading(start)} er i en låst madplan.` }
+    const refused = shiftFrom(plans, holder, start, out, moves)
+    if (refused) return { refused }
+  } else if (skippedByOther(plans, plan, start)) return { refused: `${dayHeading(start)} er i en anden madplan.` }
+  out.set(plan, (out.get(plan) ?? plan.dinners).map((s) => (s === dinner ? at(s, start) : s)))
+  const changes = [...out].map(([p, dinners]) => ({ plan: p, dinners: sortDinners(dinners) })).sort((a, b) => firstDate(b.plan).localeCompare(firstDate(a.plan)))
+  return { changes, moves }
+}
+
+/** The dinners a missed dinner's Skub en dag moves, before and after: "ons-tor → i dag-fre". */
+export function missedHint(r: Pushed, today: string): string | undefined {
+  if ('refused' in r) return undefined
+  const [[from, start], ...rest] = r.moves
+  const name = (d: string) => (d === today ? 'i dag' : d === addDays(today, 1) ? 'i morgen' : weekdayName(d))
+  const span = (a: string, b?: string) => (!b || a === b ? name(a) : `${name(a)}-${daysBetween(a, b) >= 7 ? shortDate(b) : name(b)}`)
+  const last = [...rest].sort((a, b) => a[0].localeCompare(b[0])).at(-1)
+  return `${span(from, last?.[0])} → ${span(start, last?.[1])}`
 }
 
 /** The plan a dinner on a free date joins: the one whose span holds it, or else the nearest earlier one. */

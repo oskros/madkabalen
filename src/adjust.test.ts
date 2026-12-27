@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDates, closeGap, freeDayBefore, addDayBefore, addDaysAfter, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDinners, pushHint, pushTarget, removeDinner, type Adjusted } from './adjust'
+import { addDates, closeGap, freeDayBefore, addDayBefore, addDaysAfter, reorderDinners, reorderMoves, moveChoices, moveDinner, planForDate, pushDinners, pushHint, pushMissed, isMissed, missedHint, type Pushed, pushTarget, removeDinner, type Adjusted } from './adjust'
 import { dayNo } from './dates'
 import { overLimit, planDiets } from './planner'
 import type { Dinner } from './types'
@@ -93,6 +93,85 @@ describe('pushDinners', () => {
   it('refuses past dinners and ready plans', () => {
     expect(pushDinners([a], a, '2026-12-07', '2026-12-08')).toHaveProperty('refused')
     expect(pushDinners([next], next, '2026-12-14', today)).toHaveProperty('refused')
+  })
+})
+
+describe('pushMissed', () => {
+  // Sat 5 never made, Sun 6 rated that evening, then Mon 7 (today) to Thu 11 with Wednesday 9 free
+  const rated = dinner('2026-12-06', 'U', { main: dish('U', { rating: 4 }) })
+  const m = plan('m', [dinnerAt('2026-12-05', 'S'), rated, dinnerAt('2026-12-07', 'M'), dinnerAt('2026-12-08', 'T'), dinnerAt('2026-12-10', 'W')])
+  const none = new Map<string, string>()
+  const pushed = (r: Pushed) => {
+    if ('refused' in r) throw new Error(r.refused)
+    return r
+  }
+  const shapes = (r: Pushed) => pushed(r).changes.map((c) => `${c.plan.id} ${shape(c.dinners).join(' ')}`)
+
+  it('lands a dinner missed two days ago on today and pushes today and later along, keeping free days free', () => {
+    const r = pushMissed([m], m, '2026-12-05', today, today)
+    expect(shapes(r)).toEqual(['m 06:U 07:S 08:M 10:T 11:W'])
+    expect(pushed(r).changes[0].dinners.every((s) => s.day === dayNo(s.date))).toBe(true)
+    expect(missedHint(r, today)).toBe('lør-tor → i dag-fre')
+  })
+  it('lands yesterday\'s missed dinner on today', () => {
+    const y = plan('y', [dinnerAt('2026-12-06', 'U'), dinnerAt('2026-12-07', 'M'), dinnerAt('2026-12-08', 'T')])
+    expect(shapes(pushMissed([y], y, '2026-12-06', today, today))).toEqual(['y 07:U 08:M 09:T'])
+  })
+  it('lands on tomorrow once tonight is eaten, leaving tonight alone', () => {
+    const r = pushMissed([m], m, '2026-12-05', '2026-12-08', today)
+    expect(shapes(r)).toEqual(['m 06:U 07:M 08:S 10:T 11:W'])
+    expect(missedHint(r, today)).toBe('lør-tor → i morgen-fre')
+  })
+  it('fills a free start day without moving the others', () => {
+    const r = pushMissed([m], m, '2026-12-05', '2026-12-09', today)
+    expect(shapes(r)).toEqual(['m 06:U 07:M 08:T 09:S 10:W'])
+    expect(missedHint(r, today)).toBe('lør → ons')
+  })
+  it('locks a dinner only by a rating given since its date', () => {
+    expect(isMissed(rated, today, none)).toBe(false)
+    expect(isMissed(rated, today, new Map([['U', '2026-12-06']]))).toBe(false)
+    expect(isMissed(rated, today, new Map([['U', '2026-11-20']]))).toBe(true)
+    const side = dinner('2026-12-06', 'U', { side: dish('V', { rating: 3 }) })
+    expect(isMissed(side, today, new Map([['V', '2026-12-07']]))).toBe(false)
+    expect(isMissed(dinnerAt('2026-11-29', 'O'), today, none)).toBe(false)
+    const old = plan('o', [dinnerAt('2026-11-29', 'O'), dinnerAt('2026-12-07', 'M')])
+    expect(pushMissed([old], old, '2026-11-29', today, today)).toEqual({ refused: 'Kan ikke skubbes.' })
+  })
+  it('asks for Redigér first on a ready plan', () => {
+    const locked = { ...m, status: 'locked' as const }
+    expect(pushMissed([locked], locked, '2026-12-05', today, today)).toEqual({ refused: 'Redigér madplanen først.' })
+  })
+  it('refuses when the plan would grow into a ready plan', () => {
+    const tight = plan('t', [dinnerAt('2026-12-06', 'S'), dinnerAt('2026-12-07', 'M'), dinnerAt('2026-12-13', 'Q')])
+    expect(pushMissed([tight, next], tight, '2026-12-06', today, today)).toEqual({ refused: 'Man 14. er i en låst madplan.' })
+  })
+  it('pushes on into a following draft plan, later plan first, and through a third', () => {
+    // the owner's case: tonkatsu Wed 23 missed, 24-26 free, today Sun 27, a draft from Tue 29 and another from Sun 3
+    const day = '2026-12-27'
+    const a = plan('a', [dinnerAt('2026-12-22', 'H'), dinnerAt('2026-12-23', 'Tonkatsu'), dinnerAt('2026-12-27', 'Kikaerter'), dinnerAt('2026-12-28', 'Citron')], 'draft')
+    const b = plan('b', [dinnerAt('2026-12-29', 'Filo'), dinnerAt('2026-12-30', 'Moules'), dinnerAt('2027-01-01', 'Nudler'), dinnerAt('2027-01-02', 'Pita')])
+    const c = plan('c', [dinnerAt('2027-01-03', 'X'), dinnerAt('2027-01-04', 'Y')])
+    const r = pushMissed([a, b, c], a, '2026-12-23', day, day)
+    expect(shapes(r)).toEqual([
+      'c 04:X 05:Y',
+      'b 30:Filo 01:Moules 02:Nudler 03:Pita',
+      'a 22:H 27:Tonkatsu 28:Kikaerter 29:Citron',
+    ])
+    expect(missedHint(r, day)).toBe('ons-man 4. → i dag-tir 5.')
+    const all = pushed(r).changes.flatMap((x) => x.dinners)
+    expect(oneDinnerPerDate(all)).toBe(true)
+  })
+  it('stops at a ready plan further along the chain', () => {
+    const day = '2026-12-27'
+    const a = plan('a', [dinnerAt('2026-12-23', 'Tonkatsu'), dinnerAt('2026-12-27', 'K')])
+    const b = plan('b', [dinnerAt('2026-12-28', 'F')])
+    const c = plan('c', [dinnerAt('2026-12-29', 'X')], 'locked')
+    expect(pushMissed([a, b, c], a, '2026-12-23', day, day)).toEqual({ refused: 'Tir 29. er i en låst madplan.' })
+  })
+  it('refuses a start day in a ready plan', () => {
+    const ended = plan('e', [dinnerAt('2026-12-05', 'S'), dinnerAt('2026-12-06', 'U')])
+    const now = plan('n2', [dinnerAt('2026-12-07', 'M')], 'locked')
+    expect(pushMissed([ended, now], ended, '2026-12-05', today, today)).toEqual({ refused: 'Man 7. er i en låst madplan.' })
   })
 })
 

@@ -96,6 +96,7 @@ Totals: 150 features in 14 areas. 123 are fully testable, 19 partly, 8 not at al
 | C16 | Hourglass and thaw marks | Card with a pre-prep or frozen dish | Hourglass by the dish, text in the tooltip | `recipes.pre_prep_minutes`, `recipes.post_prep_minutes`, `plans.freezer` | B12: 78 dishes ask for more than 3 days | yes |
 | C17 | Retired dish | A plan dish later hidden | Note with "Ny ret"/"Nyt tilbehør"; banner "N retter ..." with "Nyt forslag" | `recipes.hidden, hidden_reason` | | partly: needs a recipe hidden after planning, which the suite must not do to live recipes; mock with `page.route` |
 | C18 | Live plan sync | e2e-2 has the plan open, e2e-1 edits | e2e-2 sees the change without reloading | `user:<uid>:plans` broadcast | | yes (two contexts) |
+| C19 | Skub en dag on a missed dinner | Recipe sheet "Mere" of a past day (not its row in Tidligere dage), for a dinner of the last 7 days with no dish rated since its date, in an open plan | Lands today (tomorrow once tonight is eaten); the dinner there and every later one go to the next dinner day, on into following draft plans; past dinners in between stay; hint "tir-tor → i dag-fre"; toast "Tir → i dag." with Fortryd restoring every plan | `pushMissed`, `missedHint`, `isMissed`, `recipe_ratings.updated_at` | A ready plan: "Redigér madplanen først."; a ready plan further on: "<dag> er i en låst madplan."; saves go latest plan first, Fortryd earliest first | yes (visual `pushMissed.spec.ts`, mocked) |
 
 ## D. Har allerede review
 

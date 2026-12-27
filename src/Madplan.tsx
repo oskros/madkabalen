@@ -14,7 +14,7 @@ import { retiredCountText, retiredDismissKey, retiredParts, retiredText } from '
 import { Toast, useTimedValue } from './Toast'
 import { MoveSheet } from './MoveSheet'
 import { StarsShown } from './Stars'
-import { isDue, needsRating } from './ratingPrompt'
+import { isDue, needsRating, PROMPT_DAYS } from './ratingPrompt'
 import { dishDiet, limitOn, missingIncludes, overLimit, overTime, planDiets } from './planner'
 import { useFavouriteIds } from './favourites'
 import { favouriteCount } from '../supabase/functions/_shared/favourites'
@@ -42,13 +42,13 @@ import { ActionStrip, StripStatus } from './ActionStrip'
 import { type DayLimit, type Recipe, type Dinner, type Waits } from './types'
 import { planPendingCount, type ListItem } from './shoppingLists'
 import type { PlansState } from './usePlans'
-import { addDays, dayHeading, dayNo, dayOfMonth, rangeLabel, shortDate, today as todayIn, weekdayNo } from './dates'
+import { addDays, dayHeading, dayNo, dayOfMonth, rangeLabel, shortDate, today as todayIn, weekdayName, weekdayNo } from './dates'
 import { useMinute } from './useRatingPrompts'
 import { defaultStart, dinnersText, firstDate, isDiscardable, isOpenPlan, isReady, lastDate, leadingRows, planRows } from './plans'
 import { CreateSheet } from './CreateSheet'
 import { OVERVIEW_HASH, OVERVIEW_PARAM, overviewRows, planHash, planView, type DinnerRequest, type PlanView, type OverviewRow } from './planView'
 import { isRecalled, leaveRecalled } from './route'
-import { freeDayBefore, pushHint, reorderMoves } from './adjust'
+import { freeDayBefore, isMissed, missedHint, pushHint, pushMissed as pushMissedPlan, reorderMoves } from './adjust'
 import { dropDates, dropText } from './dinnerDrag'
 import { useDinnerDrag } from './useDinnerDrag'
 import { FreezerLine, FreezerSheet, useFreezable } from './Freezer'
@@ -197,6 +197,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   const [deleted, showDeleted, hideDeleted] = useTimedValue<string>(8000)
   const [discarded, showDiscarded] = useTimedValue<true>()
   const [swaps, showSwaps, hideSwaps] = useTimedValue<{ before: Plan; n: number }>(8000)
+  const [pushed, showPushed, hidePushed] = useTimedValue<{ before: Plan[]; text: string }>(8000)
   const [trashTick, setTrashTick] = useState(0)
   const listsTrash = view.kind === 'overview' || view.kind === 'empty'
   const trash = useLoaded<api.TrashedPlan[]>(() => (listsTrash ? api.trashedPlans() : null), [listsTrash, version, trashTick], [])
@@ -293,6 +294,30 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       if (dinner) return { plan, dinner }
     }
     return null
+  }
+  const missedStart = eaten ? addDays(today, 1) : today
+  const recentRated = [...new Set(plans.flatMap((p) => p.dinners)
+    .filter((s) => s.date < today && s.date >= addDays(today, -PROMPT_DAYS))
+    .flatMap((s) => [s.main, s.side])
+    .filter((r): r is Recipe => Boolean(r && (r.rating != null || r.review_deleted)))
+    .map((r) => r.id))].sort()
+  const ratedOn = useRatedOn(recentRated)
+  /** A missed dinner's Skub en dag lands it on today; other dinners keep the usual one. */
+  const missedMenu = (plan: Plan, dinner: Dinner) => {
+    if (!isOpenPlan(plan, today) || !isMissed(dinner, today, ratedOn)) return null
+    const r = pushMissedPlan(plans, plan, dinner.date, missedStart, today)
+    return (
+      <MoreMenu disabled={busy}>
+        <MenuItem icon={<ChevronsRight />} disabled={busy} hint={missedHint(r, today)} onClick={() => {
+          setSheet(null)
+          const done = state.pushMissed(dinner.day, missedStart)
+          if (!done) return
+          if ('refused' in done) return tell(done.refused)
+          showPushed({ before: done.before, text: `${capitalise(weekdayName(dinner.date))} → ${missedStart === today ? 'i dag' : 'i morgen'}.` })
+          showDay(dayNo(missedStart))
+        }}>Skub en dag</MenuItem>
+      </MoreMenu>
+    )
   }
   const removeDinner = (day: number) => {
     const hit = find(day)
@@ -567,6 +592,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             kcalNoSide={!isSide && withoutSide(dinner.main!, dinner.side, dinner.staple)}
             onClose={() => setSheet(null)}
             dayActions={editable && (isSide ? sideActions(dinner.day) : dayActions(dinner.day))}
+            actions={!isSide && missedMenu(plan, dinner)}
             notice={retiredText(recipe) && (
               <p className="retired-note sheet-note">
                 <span>{retiredText(recipe)}</span>
@@ -607,6 +633,10 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         hideSwaps()
         state.undoSettings(swaps.before)
       }} />}
+      {pushed && !refusal && !deleted && <Toast className="plan-pushed" text={pushed.text} onAction={() => {
+        hidePushed()
+        state.undoPush(pushed.before)
+      }} />}
       {picking !== null && (() => {
         const { day, part } = picking
         const hit = find(day)
@@ -646,6 +676,17 @@ const FILTER_DIET = { vegan: 'vegansk', veg: 'vegetar', pesc: 'pescetar' } as co
 const NO_MARKS: SousMark[] = []
 
 const isClosed = (plan: Plan, today: string) => plan.dinners.length > 0 && lastDate(plan) < today
+
+/** When this person rated these dishes, reloaded whenever a rating changes. */
+function useRatedOn(ids: string[]): Map<string, string> {
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    const changed = () => setTick((t) => t + 1)
+    window.addEventListener(api.REVIEW_CHANGED_EVENT, changed)
+    return () => window.removeEventListener(api.REVIEW_CHANGED_EVENT, changed)
+  }, [])
+  return useLoaded(() => api.ratedOn(ids), [ids.join(), tick], new Map<string, string>())
+}
 
 function usePastPlans(today: string, key: string) {
   const [count, setCount] = useState(PAST_PAGE)

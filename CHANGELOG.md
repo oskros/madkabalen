@@ -11,6 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tilbehør og sovs vises ens på madplanen.
 - Vælg antal personer i opskrifter.
 - Lang udblødning påmindes aftenen før.
+- En glemt middag kan skubbes til i dag.
 
 ### Rettet
 - Proteintips under retterne vises igen.

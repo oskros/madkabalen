@@ -361,6 +361,13 @@ export async function ratingDinners(through: string): Promise<{ dinners: Dinner[
   return { dinners, dismissed, seen }
 }
 
+/** When this person last rated each of these dishes, as a Copenhagen date. */
+export async function ratedOn(ids: string[]): Promise<Map<string, string>> {
+  if (!ids.length) return new Map()
+  const rows = check(await supabase.from('recipe_ratings').select('recipe_id, updated_at').in('recipe_id', ids)) as { recipe_id: string; updated_at: string }[]
+  return new Map(rows.map((r) => [r.recipe_id, today(new Date(r.updated_at))]))
+}
+
 export async function dismissRatings(dates: string[]) {
   if (!dates.length) return
   check(await supabase.from('rating_prompt_skips').upsert(dates.map((date) => ({ date })), { onConflict: 'user_id,household_id,date', ignoreDuplicates: true }))

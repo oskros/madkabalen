@@ -111,6 +111,17 @@ describe('the list follows plan changes', () => {
     expect(items.find((i) => i.key === 'dild')!.checked_at).toBe(BOUGHT)
   })
 
+  it('moves bought items along when a missed dinner is pushed to today', () => {
+    const { items } = change(shopped(), (p) => {
+      const r = adjust.pushMissed([p], p, '2026-12-08', '2026-12-09', '2026-12-09')
+      return 'refused' in r ? r : r.changes[0].dinners
+    })
+    expect(link(items, 'laks')).toMatchObject({ plan_date: '2026-12-09', recipe_id: 'laks' })
+    expect(link(items, 'babyspinat')).toMatchObject({ plan_date: '2026-12-09', recipe_id: 'babyspinat' })
+    expect(link(items, 'dild')).toMatchObject({ plan_date: '2026-12-10', recipe_id: 'burger' })
+    expect(items.find((i) => i.key === 'laks')!.checked_at).toBe(BOUGHT)
+  })
+
   it('moves bought items along when a dinner moves to a free day', () => {
     const { items } = change(shopped(), (p) => adjust.moveDinner([p], p, '2026-12-09', '2026-12-12', TODAY))
     expect(link(items, 'dild')).toMatchObject({ plan_date: '2026-12-12', recipe_id: 'burger', note: 'lør 12.: Burger med gedeost og ærtepesto' })

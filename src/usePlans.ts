@@ -9,7 +9,7 @@ import { retiredParts } from './retired'
 import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
 import { MENUS_CHANGED } from './festApi'
-import { changedDays, contextFor, draftDinners, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
+import { changedDays, contextFor, draftDinners, firstDate, isDiscardable, markSaved, sortPlans, sortDinners } from './plans'
 import { CONTEXT_DAYS, dinnerRecipeIds } from '../supabase/functions/_shared/planning'
 import { COMPOSE_LIMITS } from '../supabase/functions/_shared/composer'
 import { supabase } from './supabase'
@@ -487,6 +487,33 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return applyAdjusted(plan, adjust.pushDinners(plansRef.current, plan, fromDayNo(day), todayIn()))
   }
 
+  /** Saves each changed plan in turn, in the order given, so no save puts a dinner on a date another plan still holds. */
+  const persistAll = (changes: { plan: Plan; dinners: Dinner[] }[], moved: number[]) =>
+    run(async () => {
+      markSwapped(moved)
+      for (const c of changes) await persist({ ...latest(c.plan), dinners: c.dinners })
+    })
+
+  /** Skub en dag on a missed dinner; returns the plans as they were, for Fortryd, or the refusal. */
+  const pushMissed = (day: number, start: string): { before: Plan[] } | { refused: string } | null => {
+    const plan = planOf(day)
+    if (!plan) return null
+    const r = adjust.pushMissed(plansRef.current, plan, fromDayNo(day), start, todayIn())
+    if ('refused' in r) return r
+    persistAll(r.changes, r.moves.map(([, to]) => dayNo(to)))
+    return { before: r.changes.map((c) => c.plan) }
+  }
+
+  /** Puts back the plans a missed dinner's push changed, earliest first, as that frees the dates the later ones take back. */
+  const undoPush = (before: Plan[]) => {
+    const order = [...before].sort((a, b) => firstDate(a).localeCompare(firstDate(b)))
+    const changes = order.flatMap((b) => {
+      const now = b.id ? byId(b.id) : null
+      return now ? [{ plan: now, dinners: b.dinners }] : []
+    })
+    return persistAll(changes, changes.flatMap((c) => changedDays(c.plan.dinners, c.dinners)))
+  }
+
   const closeGap = (planId: string, date: string) => {
     const plan = byId(planId)
     if (!plan) return null
@@ -660,7 +687,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
 
   return {
     plans, loaded, busy, error, swapped, stage, redoing, addingSides, sideErrors,
-    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeTopping, setAddon, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, undoSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
+    create, shuffle, shuffleRest, setMain, shufflePart, shuffleStaple, removeStaple, removeTopping, setAddon, removeSide, setSide, removeDinner, moveDinner, reorderDinner, pushDinners, pushMissed, undoPush, closeGap, addDinner, addDayAfter, addDayBefore, swapRetired, remove, discard, restore, changeSettings, undoSettings, setStatus, startEdit, saveEdit, editOf, editChanged, revertEdit, leaveEdit, setFreezer, afterChat, putBack,
     reload: () => run(load),
   }
 }
