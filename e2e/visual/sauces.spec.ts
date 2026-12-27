@@ -72,12 +72,12 @@ test('the plan card suggests a sauce from the dish or its side, and opens it', a
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled } = await boot(page, { tweak: withSauces, hash: '#madplan/p-uge51' }, false)
   const steak = card(page, '2026-12-14')
-  await expect(steak.locator('.staple-line')).toHaveText('+ ovnkartofler')
+  await expect(steak.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
   await expect(steak.locator('.pairs-with')).toHaveText('Passer medBearnaisesauce')
   const fries = card(page, '2026-12-15')
   await expect(fries.locator('.side')).toContainText('Hjemmelavede pommes frites')
   await expect(fries.locator('.pairs-with')).toHaveText('Passer medHjemmelavet remoulade')
-  await expect(card(page, '2026-12-16').locator('.staple-line')).toHaveText('+ kartofler')
+  await expect(card(page, '2026-12-16').locator('.staple-line')).toHaveText('TilbehørKartofler')
   await expect(card(page, '2026-12-16').locator('.pairs-with')).toHaveCount(0)
   await shot(page, 'passer-med-plan', dark)
   await shot(page, 'passer-med-steak', dark, steak)
@@ -87,6 +87,37 @@ test('the plan card suggests a sauce from the dish or its side, and opens it', a
   await expect(dialog(page).getByRole('heading', { name: 'Hjemmelavet remoulade' })).toBeVisible()
   await page.keyboard.press('Escape')
   await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('a staple and a sauce look like a side recipe on the card', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const wide = info.project.name.startsWith('desktop')
+  await page.setViewportSize(wide ? { width: 1280, height: 800 } : { width: 390, height: 844 })
+  const { unknown, errors } = await boot(page, { tweak: withSauces, hash: '#madplan/p-uge51' }, false)
+  const steak = card(page, '2026-12-14')
+  const fries = card(page, '2026-12-15')
+  await expect(fries.locator('.side')).toContainText('Hjemmelavede pommes frites')
+  await expect(steak.locator('.pairs-with')).toBeVisible()
+  const size = wide ? 'desktop' : 'phone'
+  await shot(page, `look-plan-${size}`, dark)
+  await shot(page, `look-steak-${size}`, dark, steak)
+  await shot(page, `look-fries-${size}`, dark, fries)
+
+  const look = (l: Locator) => l.evaluate((e) => {
+    const s = getComputedStyle(e)
+    return [s.fontSize, s.fontWeight, s.lineHeight, s.color].join(' ')
+  })
+  const side = await look(fries.locator('.side'))
+  const label = await look(fries.locator('.side .side-label'))
+  await expect(steak.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
+  await expect(steak.locator('.side-amount')).toHaveText(/^\d+ (g|kg|stk)$/)
+  for (const part of [steak.locator('.staple-line'), steak.locator('.pairs-with'), fries.locator('.pairs-with')]) {
+    expect(await look(part)).toBe(side)
+    expect(await look(part.locator('.side-label'))).toBe(label)
+  }
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

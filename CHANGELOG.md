@@ -8,6 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - En ny madplan er hurtigere klar.
 - Flere tilbehør bliver foreslået.
 - Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.
+- Tilbehør og sovs vises ens på madplanen.
 
 ### Rettet
 - Proteintips under retterne vises igen.

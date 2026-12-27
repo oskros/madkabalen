@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
@@ -62,7 +62,7 @@ import { SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
 import { stapleAmount } from './staples'
-import { fromSource, stapleLabel } from '../supabase/functions/_shared/staples'
+import { fromSource, stapleLabel, type Staple } from '../supabase/functions/_shared/staples'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
@@ -964,6 +964,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
                 onSheet={sheet}
                 sousMark={sousMark}
                 onSousUndo={sousMark && (() => onSousUndo(sousMark))}
+                amountOf={(x) => stapleAmount(x, household.servings, household.adults + household.child_ages.length)}
               />
             )
           })}
@@ -1054,7 +1055,7 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
-function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauce, kcal, tips, onSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
+function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauce, kcal, tips, onSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo, amountOf }: {
   dinner: Dinner
   now: Date
   dinnerTime: string
@@ -1088,6 +1089,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   onSheet: (s: SheetState) => void
   sousMark?: SousMark
   onSousUndo?: () => void
+  amountOf: (s: Staple) => string
 }) {
   const past = s.date < today || (s.date === today && eaten)
   const editable = draft && !past
@@ -1099,6 +1101,11 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   const drags = movable && !past
   const added = s.addonAdded ? tips.shown : null
   const next = added ? null : nextTip(tips.tips, s.addonId)
+  const sideLabel = <span className="side-label">{addingSide && <Loader />}Tilbehør</span>
+  const plain = s.main ? [
+    s.staple && { key: 'staple', name: capitalise(stapleLabel(s.main, s.staple)), amount: amountOf(s.staple), open: () => onSheet({ staple: s.day }) },
+    s.topping && { key: 'topping', name: capitalise(s.topping.name), amount: amountOf(s.topping), open: () => onSheet({ staple: s.day, topping: true }) },
+  ].filter((p) => p != null) : []
   return (
     <li
       data-day={s.day}
@@ -1134,13 +1141,16 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             {(s.main.pairing?.included_sides ?? []).length > 0 && <p className="included-sides">Med {listText(s.main.pairing!.included_sides!)}</p>}
             {s.side || s.staple || s.topping ? (
               <div className="side-row" aria-busy={addingSide || undefined}>
-                {(s.staple || s.topping) && <span className="side-label side-head">{addingSide && <Loader />}Tilbehør</span>}
-                {s.staple && <button className="staple-line" onClick={() => onSheet({ staple: s.day })}>+ {stapleLabel(s.main, s.staple)}</button>}
-                {s.topping && <button className="staple-line" onClick={() => onSheet({ staple: s.day, topping: true })}>+ {s.topping.name}</button>}
+                {plain.map((p, i) => (
+                  <Fragment key={p.key}>
+                    <button className="staple-line" onClick={p.open}>{i === 0 && sideLabel}{p.name}</button>
+                    <span className="meta side-amount">{p.amount}</span>
+                  </Fragment>
+                ))}
                 {s.side && (
                   <>
                     <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
-                      {!s.staple && !s.topping && <span className="side-label">{addingSide && <Loader />}Tilbehør</span>}{displayName(s.side.name)}
+                      {!plain.length && sideLabel}{displayName(s.side.name)}
                     </button>
                     {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
                     <DishMeta recipe={s.side} prep={prepOf(s.side)} />
@@ -1170,9 +1180,11 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             )}
             {kcal && <p className="dinner-kcal">{kcal}</p>}
             {sauce && !past && (
-              <button className="pairs-with" onClick={() => onSauce(sauce)}>
-                <span className="side-label">Passer med</span>{displayName(sauce.name)}
-              </button>
+              <div className="side-row">
+                <button className="pairs-with" onClick={() => onSauce(sauce)}>
+                  <span className="side-label">Passer med</span>{displayName(sauce.name)}
+                </button>
+              </div>
             )}
             {sideError && editable && <p className="side-error" role="alert">{sideError}</p>}
             {editable && over && (

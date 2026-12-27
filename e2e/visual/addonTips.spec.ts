@@ -132,7 +132,7 @@ test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj 
 
   await tip(panang).getByRole('button', { name: 'Tilføj peanuts' }).click()
   await expect(tip(panang)).toHaveText('Peanuts tilføjetFjern')
-  await expect(panang.locator('.side-head')).toHaveCount(0)
+  await expect(panang.locator('.staple-line')).toHaveCount(0)
   await expect(panang.locator('.add-side', { hasText: 'Tilbehør' })).toHaveCount(1)
   await shot(page, '4-added', dark, panang)
   await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(true)
