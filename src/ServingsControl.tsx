@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Minus, Plus } from './icons'
 import './servings.css'
 
 const COUNT_MAX = 12
 
 /** The count the ingredient amounts are shown for, with a quiet way to the recipe's own count and back to the household's. */
-export function ServingsControl({ value, own, home, pieces, onChange }: {
+export function ServingsControl({ heading, value, own, home, pieces, onChange }: {
+  heading: ReactNode
   value: number
   own: number
   home: number
@@ -20,29 +21,35 @@ export function ServingsControl({ value, own, home, pieces, onChange }: {
     if (Number.isFinite(n)) onChange(Math.min(max, Math.max(1, n)))
     setDraft(null)
   }
+  const link = value !== own
+    ? <button type="button" className="link-btn small" onClick={() => onChange(own)}>Vis original ({own})</button>
+    : <button type="button" className="link-btn small" onClick={() => onChange(home)}>Til {home} {unitOf(home)}</button>
   return (
     <div className="servings">
-      <div className="servings-row">
-        <button type="button" className="icon-btn small" aria-label={pieces ? 'Færre' : 'Færre personer'} disabled={value <= 1} onClick={() => onChange(value - 1)}><Minus /></button>
-        <input
-          className="servings-count" type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} enterKeyHint="done"
-          aria-label={pieces ? 'Antal' : 'Personer'} value={draft ?? String(value)}
-          onFocus={(e) => e.currentTarget.select()}
-          onChange={(e) => {
-            const text = e.target.value.replace(/\D/g, '')
-            setDraft(text)
-            const n = Number.parseInt(text, 10)
-            if (n >= 1 && n <= max) onChange(n)
-          }}
-          onBlur={(e) => commit(e.currentTarget.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
-        />
-        <span className="servings-unit" aria-hidden="true">{unitOf(value)}</span>
-        <button type="button" className="icon-btn small" aria-label={pieces ? 'Flere' : 'Flere personer'} disabled={value >= max} onClick={() => onChange(value + 1)}><Plus /></button>
+      <div className="servings-title">
+        {heading}
+        {link}
       </div>
-      {value !== own
-        ? <button type="button" className="link-btn small" onClick={() => onChange(own)}>Vis original ({own})</button>
-        : <button type="button" className="link-btn small" onClick={() => onChange(home)}>Til {home} {unitOf(home)}</button>}
+      <div className="servings-row">
+        <button type="button" className="icon-btn mini" aria-label={pieces ? 'Færre' : 'Færre personer'} disabled={value <= 1} onClick={() => onChange(value - 1)}><Minus /></button>
+        <label className="servings-count">
+          <input
+            type="text" inputMode="numeric" pattern="[0-9]*" maxLength={2} enterKeyHint="done"
+            aria-label={pieces ? 'Antal' : 'Personer'} value={draft ?? String(value)}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => {
+              const text = e.target.value.replace(/\D/g, '')
+              setDraft(text)
+              const n = Number.parseInt(text, 10)
+              if (n >= 1 && n <= max) onChange(n)
+            }}
+            onBlur={(e) => commit(e.currentTarget.value)}
+            onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          />
+        </label>
+        <span className={pieces ? 'servings-unit' : 'servings-unit people'} aria-hidden="true">{unitOf(value)}</span>
+        <button type="button" className="icon-btn mini" aria-label={pieces ? 'Flere' : 'Flere personer'} disabled={value >= max} onClick={() => onChange(value + 1)}><Plus /></button>
+      </div>
     </div>
   )
 }

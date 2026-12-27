@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { ServingsControl } from './ServingsControl'
 
 const render = (value: number, own: number, home: number, pieces = false) =>
-  renderToStaticMarkup(<ServingsControl value={value} own={own} home={home} pieces={pieces} onChange={() => {}} />)
+  renderToStaticMarkup(<ServingsControl heading={<h3>Ingredienser</h3>} value={value} own={own} home={home} pieces={pieces} onChange={() => {}} />)
 
 describe('ServingsControl', () => {
   it('offers the recipe’s own count while scaled', () => {

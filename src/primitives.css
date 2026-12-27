@@ -10,7 +10,7 @@
 .btn:not(:disabled):active::after, .icon-btn:not(:disabled):active::after, .chip:not(:disabled):active::after { opacity: 0.12; }
 
 /* a compact face keeps a 48 px hit area */
-.btn.small::before, .btn.tiny::before, .icon-btn.small::before, .icon-btn.tiny::before, .chip::before, .link-btn::before {
+.btn.small::before, .btn.tiny::before, .icon-btn.small::before, .icon-btn.tiny::before, .icon-btn.mini::before, .chip::before, .link-btn::before {
   content: ''; position: absolute; inset: min(0px, calc(50% - 24px));
 }
 .link-btn { position: relative; }
@@ -28,6 +28,8 @@
 .icon-btn.large { width: 48px; height: 48px; }
 .icon-btn.large svg { width: 22px; height: 22px; }
 .icon-btn.tiny svg { width: 18px; height: 18px; }
+.icon-btn.mini { width: 32px; height: 32px; }
+.icon-btn.mini svg { width: 16px; height: 16px; }
 .icon-btn.on-color { color: inherit; }
 .icon-btn.on-color:focus-visible { outline-color: var(--on-color-focus, currentColor); }
 .icon-btn:disabled { opacity: 0.4; cursor: default; }

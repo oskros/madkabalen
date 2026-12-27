@@ -328,12 +328,10 @@ export function RecipeSheet(props: {
               <PrepBanner rows={prepRows(detail, props.thaw, props.preps)} />
               {lines.length > 0 && (
                 <section className="ing">
-                  <div className="ing-head">
-                    <h3>Ingredienser</h3>
-                    {scalable && servingsCorrected && sourceMark('servings')}
-                  </div>
+                  {scalable
+                    ? <ServingsControl heading={<h3>Ingredienser{servingsCorrected && sourceMark('servings')}</h3>} value={servingsNow} own={own!} home={want!} pieces={props.pieces} onChange={chooseServings} />
+                    : <div className="ing-head"><h3>Ingredienser</h3></div>}
                   {scalable && servingsCorrected && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
-                  {scalable && <ServingsControl value={servingsNow} own={own!} home={want!} pieces={props.pieces} onChange={chooseServings} />}
                   {recipe.amounts_missing && <p className="retired-note sheet-note"><span>Mangler mængder.</span></p>}
                   <table className={hasAmounts ? undefined : 'no-amounts'}>
                     <tbody>
