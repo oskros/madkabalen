@@ -48,6 +48,8 @@ export const GRACE = 180
 export const QUIET = 10
 export const THAW_AT = 20 * 60
 export const START_AT = 18 * 60
+/** A wait this long, such as a soak, is started the evening before rather than the same morning. */
+export const OVERNIGHT_FROM = 8 * 60
 export const RATING_DELAY = 120
 export const COOK_STEP = 5
 
@@ -111,13 +113,13 @@ export function dishWaits(x: { pre_prep_minutes?: number | null; post_prep_minut
 export const cookAt = (date: string, minutes: number, dinnerTime: string) => at(date, Math.floor((minutesOf(dinnerTime) - minutes) / COOK_STEP) * COOK_STEP)
 
 /**
- * When to remind about a recipe's pre-prep: 12 hours or more ahead means the evening before at 20:00,
+ * When to remind about a recipe's pre-prep: `OVERNIGHT_FROM` or more ahead means the evening before at 20:00,
  * a day or more means 20:00 that many days before, a part day counting as a whole one, and anything shorter is the same day, counted back
  * from when cooking starts and rounded down to the half hour.
  */
 export function prepAt(date: string, minutes: number, dinnerTime: string, cook = 0): number {
   if (minutes >= day) return at(addDays(date, -Math.ceil(minutes / day)), THAW_AT)
-  if (minutes >= 720) return at(addDays(date, -1), THAW_AT)
+  if (minutes >= OVERNIGHT_FROM) return at(addDays(date, -1), THAW_AT)
   return at(date, Math.floor((minutesOf(dinnerTime) - cook - minutes) / 30) * 30)
 }
 

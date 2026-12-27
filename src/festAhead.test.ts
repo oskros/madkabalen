@@ -17,9 +17,9 @@ describe('festmenu do-ahead list', () => {
     expect(steps.map((s) => [s.day, s.before, s.time, s.dish, s.text])).toEqual([
       ['2026-12-29', 2, null, 'Sild', 'Lad sildene trække.'],
       ['2026-12-30', 1, 'Kl. 20', 'Risalamande', 'Kog grøden, og køl den.'],
-      ['2026-12-31', 0, 'Kl. 8.30', 'Kartoffelsalat', 'Lav retten.'],
+      ['2026-12-30', 1, 'Kl. 20', 'Kartoffelsalat', 'Lav retten.'],
       ['2026-12-31', 0, 'Kl. 14.30', 'Gravad laks', 'Rim laksen.'],
     ])
-    expect(aheadDays(steps).map((d) => [d.day, d.steps.length])).toEqual([['2026-12-29', 1], ['2026-12-30', 1], ['2026-12-31', 2]])
+    expect(aheadDays(steps).map((d) => [d.day, d.steps.length])).toEqual([['2026-12-29', 1], ['2026-12-30', 2], ['2026-12-31', 1]])
   })
 })

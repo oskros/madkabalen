@@ -21,19 +21,25 @@ const CASES: Case[] = [
   { what: 'thaw', days: 0, label: 'I går kl. 20', late: true },
   { what: 60, days: 0, label: 'Kl. 17', late: false },
   { what: 240, days: 0, label: 'Kl. 14', late: false },
-  { what: 600, days: 0, label: 'Kl. 8', late: true },
+  { what: 479, days: 0, label: 'Kl. 10', late: true },
+  { what: 480, days: 0, label: 'I går kl. 20', late: true },
+  { what: 600, days: 0, label: 'I går kl. 20', late: true },
   { what: 1200, days: 0, label: 'I går kl. 20', late: true },
   { what: 1800, days: 0, label: 'Man 7. kl. 20', late: true },
   { what: 'thaw', days: 1, label: 'I aften kl. 20', late: false },
   { what: 60, days: 1, label: 'Kl. 17', late: false },
   { what: 240, days: 1, label: 'Kl. 14', late: false },
-  { what: 600, days: 1, label: 'Kl. 8', late: false },
+  { what: 479, days: 1, label: 'Kl. 10', late: false },
+  { what: 480, days: 1, label: 'I aften kl. 20', late: false },
+  { what: 600, days: 1, label: 'I aften kl. 20', late: false },
   { what: 1200, days: 1, label: 'I aften kl. 20', late: false },
   { what: 1800, days: 1, label: 'I går kl. 20', late: true },
   { what: 'thaw', days: 3, label: 'Fre 11. kl. 20', late: false },
   { what: 60, days: 3, label: 'Kl. 17', late: false },
   { what: 240, days: 3, label: 'Kl. 14', late: false },
-  { what: 600, days: 3, label: 'Kl. 8', late: false },
+  { what: 479, days: 3, label: 'Kl. 10', late: false },
+  { what: 480, days: 3, label: 'Fre 11. kl. 20', late: false },
+  { what: 600, days: 3, label: 'Fre 11. kl. 20', late: false },
   { what: 1200, days: 3, label: 'Fre 11. kl. 20', late: false },
   { what: 1800, days: 3, label: 'I morgen kl. 20', late: false },
 ]
@@ -67,9 +73,14 @@ describe('prep and thaw chips follow the reminders', () => {
     expect(chip.label).toBe('Kl. 16')
   })
 
-  it('starts a 10-hour soak the same morning, cooking counted', () => {
+  it('starts a 10-hour soak the evening before', () => {
     const [chip] = prepChips({ date: '2026-12-10', dinnerTime: '18:00', now: NOW, cook: 30, prePrep: 600 })
-    expect(chip.text).toBe('Forbered fra kl. 7.30')
+    expect(chip.text).toBe('Forbered fra i aften kl. 20')
+  })
+
+  it('starts a wait just under 8 hours the same day, cooking counted', () => {
+    const [chip] = prepChips({ date: '2026-12-10', dinnerTime: '18:00', now: NOW, cook: 30, prePrep: 479 })
+    expect(chip.text).toBe('Forbered fra kl. 9.30')
   })
 
   it('says the full sentence the reminder says', () => {
