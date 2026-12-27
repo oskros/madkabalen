@@ -19,9 +19,11 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - [Allergier] og [Spiser ikke] viser antal, når mere end to er valgt.
 - [Køb fisk på frost] har en forklaring bag ⓘ.
 - Veganere kan vælge honning til.
+- Kost, allergier og tema i [Ny menu] vælges som i [Indstillinger].
 
 ### Rettet
 - Datofeltet i [Ny menu] klippes ikke længere.
+- En festmenu uden fisk og skaldyr gemmes ikke længere med temaet [Fisk og skaldyr].
 - Lange valg deles inden for boksen.
 - Proteintips under retterne vises igen.
 - Flere vegetarretter bliver fundet.

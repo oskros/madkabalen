@@ -1,3 +1,4 @@
+import type { FoodGroup } from './diet'
 import type { Recipe } from './types'
 
 export type CourseKey = 'snacks' | 'forret' | 'mellemret' | 'hovedret' | 'ost' | 'dessert' | 'petit_four'
@@ -84,3 +85,15 @@ export const menuCourses = (types: CourseType[], counts: CourseCounts) =>
   [...types].sort((a, b) => a.position - b.position).filter((t) => (counts[t.course] ?? 0) > 0)
 
 export const dishCount = (counts: CourseCounts) => Object.values(counts).reduce((n, c) => n + (c ?? 0), 0)
+
+/** The focus choices a diet leaves: a vegetarian menu has no fish or meat focus, a pescetarian one no meat. The diet, not the focus, makes a menu vegetarian. */
+export function focusAllowed(focus: Focus, groups: readonly FoodGroup[]): boolean {
+  if (focus.vegetarian) return false
+  if (!focus.main_proteins) return true
+  const need: Record<string, FoodGroup[]> = { fish: ['fish', 'shellfish'], red_meat: ['red_meat'], poultry: ['poultry'], pork: ['pork'] }
+  return focus.main_proteins.some((p) => (need[p] ?? []).some((g) => !groups.includes(g)))
+}
+
+/** A focus the diet no longer allows falls back to Blandet. */
+export const focusFor = (focuses: Focus[], focus: string, groups: readonly FoodGroup[]): string =>
+  focuses.some((f) => f.focus === focus && focusAllowed(f, groups)) ? focus : 'blandet'

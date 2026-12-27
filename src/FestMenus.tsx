@@ -2,14 +2,12 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormE
 import { createPortal } from 'react-dom'
 import type { Household } from './api'
 import { ActionStrip } from './ActionStrip'
-import { ALLERGIES, toggleAllergy, umbrellaLabel } from './allergies'
-import { Chip, Segmented, Stepper } from './Controls'
+import { Stepper } from './Controls'
 import { addDays, dateLabel, daysBetween, MONTHS_SHORT, today as todayIn } from './dates'
-import { coveredBy, dietBase, FOOD_GROUPS, presets, withDiet, type FoodGroup, type Preset } from './diet'
+import { withDiet, type FoodGroup } from './diet'
+import { AllergyPicker, DietPicker, Fold, RadioList } from './DietFields'
 import { GROUP_WORDS } from '../supabase/functions/_shared/diet'
-import { AVOID_MAX } from '../supabase/functions/chat/context'
 import { Calendar, Loader, Party, Pencil, Plus, Right, Shuffle, Trash } from './icons'
-import { IngredientSearch } from './IngredientSearch'
 import { ingredientLabel } from './ingredientNames'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PageHeader } from './PageHeader'
@@ -23,7 +21,7 @@ import { aheadDays, beforeLabel, doAhead, type AheadStep } from './festAhead'
 import * as menuApi from './festApi'
 import { MENUS_CHANGED, type MenuRules } from './festApi'
 import { editDishes, forgetDishes, loadMenu, rememberDishes, syncList, type Loaded } from './festMenu'
-import { DEFAULT_COURSES, dishCount, KITCHENS, MENU_DAYS_AHEAD, MENU_NAME_MAX, MENU_PEOPLE_MAX, menuCourses, type CourseCounts, type Menu } from './festModel'
+import { DEFAULT_COURSES, dishCount, focusAllowed, focusFor, KITCHENS, MENU_DAYS_AHEAD, MENU_NAME_MAX, MENU_PEOPLE_MAX, menuCourses, type CourseCounts, type Menu } from './festModel'
 import { BEND_TEXT, bends, bytNext, repeatOf, type Placed } from './festPicker'
 import { portionOf, portionText } from './festPortions'
 import './festmenu.css'
@@ -230,14 +228,6 @@ function MenuHeader({ title, sub, trail }: { title: string; sub?: ReactNode; tra
 
 const ALL_KITCHENS = ''
 
-/** The focus choices a diet leaves: a vegetarian menu has no fish or meat focus, a pescetarian one no meat. The diet, not the focus, makes a menu vegetarian. */
-function focusAllowed(focus: MenuRules['focuses'][number], groups: FoodGroup[]) {
-  if (focus.vegetarian) return false
-  if (!focus.main_proteins) return true
-  const need: Record<string, FoodGroup[]> = { fish: ['fish', 'shellfish'], red_meat: ['red_meat'], poultry: ['poultry'], pork: ['pork'] }
-  return focus.main_proteins.some((p) => (need[p] ?? []).some((g) => !groups.includes(g)))
-}
-
 const TIMES = Array.from({ length: (24 - 6) * 4 }, (_, i) => `${String(6 + Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`)
 
 type Fields = menuApi.NewMenu
@@ -266,7 +256,6 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
   const [groups, setGroups] = useState<FoodGroup[]>(start.avoid_groups as FoodGroup[])
   const [allergies, setAllergies] = useState(start.allergies as Household['allergies'])
   const [avoid, setAvoid] = useState(start.avoid)
-  const [searching, setSearching] = useState(false)
   const [tried, setTried] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(false)
@@ -276,15 +265,11 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
   const pickerRef = useRef<HTMLInputElement>(null)
   const peopleRef = useRef<HTMLDivElement>(null)
   const coursesRef = useRef<HTMLDivElement>(null)
-  const base = dietBase(groups)
   const focuses = rules.focuses.filter((f) => focusAllowed(f, groups))
-  const pickDiet = (p: Preset) => {
-    const next = withDiet(groups, p)
+  const pickGroups = (next: FoodGroup[]) => {
     setGroups(next)
-    if (!rules.focuses.filter((f) => focusAllowed(f, next)).some((f) => f.focus === focus)) setFocus('blandet')
+    setFocus((f) => focusFor(rules.focuses, f, next))
   }
-  const toggleGroup = (g: FoodGroup) => setGroups((gs) => (gs.includes(g) ? gs.filter((x) => x !== g) : [...gs, g]))
-  const others = FOOD_GROUPS.filter((g) => !coveredBy(base, g.value))
   const missing = [!name.trim() && 'navn', !date && 'dato', people === null && 'gæster'].filter((x): x is string => !!x)
   const noCourses = dishCount(counts) < 1
   const lastDate = addDays(todayIn(), MENU_DAYS_AHEAD)
@@ -294,8 +279,9 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
     name: name.trim(), date, serve_at: time, people: people!, focus, cuisine: kitchen || null,
     courses: Object.fromEntries(Object.entries(counts).filter(([, n]) => (n ?? 0) > 0)), avoid_groups: groups, allergies, avoid,
   })
-  const dirty = JSON.stringify({ name, date, time, people, counts, focus, kitchen, groups, allergies, avoid }) !== JSON.stringify({
-    name: start.name, date: start.date, time: start.serve_at, people: start.people, counts: start.courses, focus: start.focus, kitchen: start.cuisine ?? ALL_KITCHENS, groups: start.avoid_groups, allergies: start.allergies, avoid: start.avoid,
+  const asSet = (xs: readonly string[]) => [...xs].sort()
+  const dirty = JSON.stringify({ name, date, time, people, counts, focus, kitchen, groups: asSet(groups), allergies: asSet(allergies), avoid: asSet(avoid) }) !== JSON.stringify({
+    name: start.name, date: start.date, time: start.serve_at, people: start.people, counts: start.courses, focus: start.focus, kitchen: start.cuisine ?? ALL_KITCHENS, groups: asSet(start.avoid_groups), allergies: asSet(start.allergies), avoid: asSet(start.avoid),
   })
   const close = () => {
     if (dirty && !saving) setLeaving(true)
@@ -362,40 +348,22 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
             ))}
           </div>
 
+          <h3 className="fest-form-head">Kost og allergier</h3>
+          <DietPicker id="fest" groups={groups} avoid={avoid} onGroups={pickGroups} onAvoid={setAvoid} searchLabel="Søg ingrediens, gæsterne ikke spiser" />
+          <AllergyPicker id="fest" allergies={allergies} onChange={setAllergies} />
+
           <h3 className="fest-form-head">Tema</h3>
-          <div className="group group-pad fest-theme">
-            {focuses.length > 1 && <div className="fest-chips" role="group" aria-label="Tema">
-              {focuses.map((f) => <Chip type="button" key={f.focus} on={focus === f.focus} onClick={() => setFocus(f.focus)}>{f.label}</Chip>)}
-            </div>}
-            <label className="fest-field fest-kitchen">
+          <div className="group diet">
+            <Fold id="fest-focus" label="Tema" value={focuses.find((f) => f.focus === focus)?.label ?? 'Blandet'} fixed={focuses.length < 2}>
+              <RadioList name="fest-focus" value={focus} onChange={setFocus} options={focuses.map((f) => ({ value: f.focus, label: f.label }))} />
+            </Fold>
+            <label className="row switch-line">
               <span>Køkken</span>
-              <select className="text-input" value={kitchen} onChange={(e) => setKitchen(e.target.value)}>
+              <select className="text-input fest-kitchen" value={kitchen} onChange={(e) => setKitchen(e.target.value)}>
                 <option value={ALL_KITCHENS}>Alle køkkener</option>
                 {KITCHENS.map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
               </select>
             </label>
-          </div>
-
-          <h3 className="fest-form-head">Kost</h3>
-          <div className="group group-pad fest-diet">
-            <Segmented className="wrap" label="Kost" value={base} onChange={pickDiet} options={presets.map((p) => ({ value: p.value, label: p.label }))} />
-            <h4 className="fest-sub" id="fest-skip">Spiser ikke</h4>
-            <div className="fest-chips" role="group" aria-labelledby="fest-skip">
-              {others.map((g) => <Chip type="button" key={g.value} className="exclude small" on={groups.includes(g.value)} onClick={() => toggleGroup(g.value)}>{g.label}</Chip>)}
-              {avoid.map((v) => <Chip type="button" key={v} className="exclude small" on onClick={() => setAvoid((a) => a.filter((x) => x !== v))}>{umbrellaLabel(v)}</Chip>)}
-              {!searching && (
-                <button type="button" className="chip small with-icon" onClick={() => setSearching(true)} disabled={avoid.length >= AVOID_MAX}><Plus />Ingrediens</button>
-              )}
-            </div>
-            {searching && (
-              <IngredientSearch label="Spiser ikke" searchLabel="Søg ingrediens, gæsterne ikke spiser" selected={avoid} max={AVOID_MAX}
-                onToggle={(v) => setAvoid((a) => (a.includes(v) ? a.filter((x) => x !== v) : [...a, v].slice(0, AVOID_MAX)))}
-                umbrellas fitKeyboard exclude chips={false} autoFocus onClose={() => setSearching(false)} />
-            )}
-            <h4 className="fest-sub" id="fest-allergies">Allergier</h4>
-            <div className="fest-chips" role="group" aria-labelledby="fest-allergies">
-              {ALLERGIES.map((a) => <Chip type="button" key={a.value} className="small" on={allergies.includes(a.value)} onClick={() => setAllergies((l) => toggleAllergy(l, a.value))}>{a.label}</Chip>)}
-            </div>
           </div>
           {tried && missing.length > 0 && <p className="group-note" role="alert">Udfyld {missing.length > 1 ? `${missing.slice(0, -1).join(', ')} og ${missing.at(-1)}` : missing[0]}.</p>}
           {tried && pastDate && <p className="group-note" role="alert">Vælg en dato fra i dag.</p>}

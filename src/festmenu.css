@@ -114,10 +114,7 @@
 .fest-date-btn.unset span { color: var(--muted); }
 .fest-date-btn svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
 .fest-date-input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
-.fest-theme, .fest-diet { display: grid; gap: 12px; }
-.fest-kitchen { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: 12px; }
-.fest-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.fest-sub { margin: 4px 0 -4px; font-size: var(--fs-meta); font-weight: 650; }
+.fest-kitchen { flex: none; width: auto; max-width: 60%; }
 
 /* Forbered: a heading per day with its date, the steps under it */
 .fest-day + .fest-day { border-top: 1px solid var(--line); }
