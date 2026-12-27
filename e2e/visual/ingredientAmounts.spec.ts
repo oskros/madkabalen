@@ -71,11 +71,11 @@ test('a sub-recipe shows its share and steps, and a scaled handful shows grams',
     await expect(sheet.locator('section.method').getByRole('heading', { name: 'Hjemmelavet Bearnaise Sauce' })).toBeVisible()
     await settled()
     await shot(page, info, 'herregaard-scaled')
-    await sheet.getByRole('group', { name: 'Mængder' }).getByRole('button', { name: 'Original (2)' }).click()
+    await sheet.getByRole('button', { name: 'Vis original (2)' }).click()
     await expect(row('små kartoflerne')).toHaveText('2 store håndfulde')
     await expect(ing.locator('tr.ing-part th')).toHaveText('Hjemmelavet Bearnaise Sauce⅔ af opskriften')
     await shot(page, info, 'herregaard-original')
-    await sheet.getByRole('group', { name: 'Mængder' }).getByRole('button', { name: 'Til 3' }).click()
+    await sheet.getByRole('button', { name: 'Til 3 personer' }).click()
     await page.keyboard.press('Escape')
     await expect(sheet).toBeHidden()
   }

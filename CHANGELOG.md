@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Flere tilbehør bliver foreslået.
 - Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.
 - Tilbehør og sovs vises ens på madplanen.
+- Vælg antal personer i opskrifter.
 
 ### Rettet
 - Proteintips under retterne vises igen.

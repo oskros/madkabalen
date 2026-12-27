@@ -77,14 +77,14 @@ async function open(page: Page, date: string, name: string) {
 
 const amounts = (page: Page) => dialog(page).locator('.ing tr:not(.ing-group)')
 
-test('the recipe sheet scales amounts to the household, Original shows the source, and baked goods start as the source', async ({ page, isMobile }, info) => {
+test('the recipe sheet scales amounts to any count, Vis original shows the source, and baked goods start as the source', async ({ page, isMobile }, info) => {
   const tag = `${isMobile ? 'phone' : 'pc'}-${info.project.use.colorScheme}`
   const { unknown, errors, settled } = await boot(page, { tweak: withScaling, hash: '#madplan/p-uge51' }, !isMobile)
 
   await open(page, '2026-12-14', DINNER)
-  const toggle = dialog(page).getByRole('group', { name: 'Mængder' })
-  await expect(toggle.getByRole('button', { name: 'Til 3' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(toggle.getByRole('button', { name: 'Original (4)' })).toHaveAttribute('aria-pressed', 'false')
+  const count = dialog(page).getByRole('textbox', { name: 'Personer' })
+  await expect(count).toHaveValue('3')
+  await expect(dialog(page).getByRole('button', { name: 'Vis original (4)' })).toBeVisible()
   await expect(dialog(page).locator('.recipe-meta')).not.toContainText('personer')
   await expect(amounts(page)).toHaveText([
     '400 gkyllingeoverlår', '1 dåsekikærter', '2 dåserhakkede tomater', '1citron', '2-3gulerødder', '3 fedhvidløg',
@@ -93,25 +93,43 @@ test('the recipe sheet scales amounts to the household, Original shows the sourc
   await settled()
   await shot(page, `scaled-${tag}`)
 
-  await toggle.getByRole('button', { name: 'Original (4)' }).click()
+  await dialog(page).getByRole('button', { name: 'Vis original (4)' }).click()
+  await expect(count).toHaveValue('4')
   await expect(amounts(page).first()).toHaveText('500 gkyllingeoverlår')
-  await expect(amounts(page).nth(1)).toHaveText('1 dåsekikærter')
+  await expect(amounts(page).nth(3)).toHaveText('½citron')
   await expect(amounts(page).nth(4)).toHaveText('2-3gulerødder')
+  await expect(dialog(page).getByRole('button', { name: 'Til 3 personer' }), 'the way back to the household').toBeVisible()
   await shot(page, `original-${tag}`)
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await open(page, '2026-12-14', DINNER)
-  await expect(dialog(page).getByRole('button', { name: 'Original (4)' }), 'Original sticks on the device').toHaveAttribute('aria-pressed', 'true')
-  await dialog(page).getByRole('button', { name: 'Til 3' }).click()
+  await expect(count, 'Original sticks on the device').toHaveValue('4')
+  await dialog(page).getByRole('button', { name: 'Flere personer' }).click()
+  await expect(count).toHaveValue('5')
+  await expect(amounts(page).first()).toHaveText('650 gkyllingeoverlår')
+  await dialog(page).getByRole('button', { name: 'Færre personer' }).click()
+  await dialog(page).getByRole('button', { name: 'Færre personer' }).click()
+  await expect(count).toHaveValue('3')
+  await expect(amounts(page).first()).toHaveText('400 gkyllingeoverlår')
+  await count.fill('8')
+  await expect(amounts(page).first()).toHaveText('1000 gkyllingeoverlår')
+  await count.fill('99')
+  await count.blur()
+  await expect(count, 'typed counts stay within the cap').toHaveValue('12')
+  await count.fill('')
+  await count.blur()
+  await expect(count, 'an empty field keeps the last count').toHaveValue('12')
+  await count.fill('3')
   await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await open(page, '2026-12-15', BAKING)
-  await expect(dialog(page).getByRole('button', { name: 'Original (12)' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(count).toHaveValue('12')
   await expect(amounts(page).first()).toHaveText('500 ghvedemel')
   await settled()
   await shot(page, `baked-${tag}`)
-  await dialog(page).getByRole('button', { name: 'Til 3' }).click()
+  await dialog(page).getByRole('button', { name: 'Til 3 personer' }).click()
   await expect(amounts(page).first()).toHaveText('125 ghvedemel')
   await expect(amounts(page).nth(3)).toHaveText('1æg')
 
@@ -126,7 +144,7 @@ test('opened from Opskrifter the recipe sheet shows the source amounts with no t
   await page.locator('.recipe-card', { hasText: DINNER }).first().click()
   await expect(dialog(page).getByRole('heading', { name: DINNER })).toBeVisible()
   await expect(amounts(page).first()).toHaveText('500 gkyllingeoverlår')
-  await expect(dialog(page).getByRole('group', { name: 'Mængder' })).toHaveCount(0)
+  await expect(dialog(page).getByRole('textbox', { name: 'Personer' })).toHaveCount(0)
   await expect(dialog(page).locator('.recipe-meta')).toContainText('Til 4 personer')
   await expect(amounts(page).last()).toHaveText('4 stkpitabrød')
   await settled()
@@ -139,7 +157,7 @@ test('opened from Opskrifter the recipe sheet shows the source amounts with no t
   await expect(amounts(page).first(), "the recipe's own head count, not the household's").toHaveText('2æg')
   await expect(amounts(page)).toHaveCount(3)
   await expect(dialog(page).locator('.recipe-meta')).toContainText('Til 2 personer')
-  await expect(dialog(page).getByRole('group', { name: 'Mængder' })).toHaveCount(0)
+  await expect(dialog(page).getByRole('textbox', { name: 'Personer' })).toHaveCount(0)
   await settled()
   await shot(page, `library-variant-${tag}`)
 

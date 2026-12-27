@@ -1,0 +1,9 @@
+.servings { display: grid; justify-items: start; gap: 2px; margin-bottom: 4px; }
+.servings-row { display: flex; align-items: center; gap: 8px; }
+.servings-count {
+  width: 3.2ch; box-sizing: content-box; height: 40px; padding: 0 8px;
+  border: 1px solid var(--field-edge); border-radius: var(--radius-s); background: var(--field); color: var(--ink);
+  font: inherit; font-size: var(--fs-body); font-weight: 650; font-variant-numeric: tabular-nums; text-align: center;
+}
+.servings-count:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.servings-unit { min-width: 7.5ch; color: var(--ink); font-size: var(--fs-body); }

@@ -222,7 +222,7 @@ test('Festmenuer edge: a recipe opened from a menu shows the course portion', as
     await expect(sheet.getByText('laksefilet', { exact: false }).or(sheet.getByText('Ingredienser')).first()).toBeVisible()
     await settled()
     expect(sub).toBe(`${want[course].slice(4)} portioner`)
-    await expect(sheet.getByText(want[course], { exact: true })).toBeVisible()
+    await expect(sheet.getByRole('textbox', { name: 'Personer' })).toHaveValue(want[course].slice(4))
     await shot(page, info, `edge-portion-${course}`)
     await sheet.getByRole('button', { name: 'Luk' }).first().click()
   }
