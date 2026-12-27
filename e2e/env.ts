@@ -29,7 +29,9 @@ export const authFile = (user: TestUser) => join(AUTH_DIR, `${user}.json`)
 const privateRepo = process.env.MADPLAN_PRIVATE_REPO ?? join(homedir(), 'code', 'oar_configs')
 export const USERS_FILE = process.env.E2E_USERS_FILE ?? join(privateRepo, '.private', 'madplan-e2e-users.json')
 
-export const WIPE_COMMAND = process.env.E2E_WIPE_CMD?.split(' ') ?? [
+export const LOCAL_WIPE = join(ROOT, 'e2e', 'perf', 'wipe-local.sh')
+const LIVE_WIPE = [
   join(privateRepo, '.venv', 'bin', 'python'),
   join(privateRepo, 'scripts', 'meal-plans', 'e2e', 'wipe.py'),
 ]
+export const WIPE_COMMAND = LOCAL ? [LOCAL_WIPE] : process.env.E2E_WIPE_CMD?.split(' ') ?? LIVE_WIPE
