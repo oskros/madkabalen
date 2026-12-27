@@ -28,6 +28,10 @@ export type Line = {
   grams?: number | null
   /** The recipe wants the line's meat or fish frozen and thawed. */
   thaw?: boolean
+  /** The recipe asks for the line's fish in a form bought chilled: smoked, cured, tinned, in brine, whole, with skin or fresh. */
+  chilled?: boolean
+  /** The line's dish eats its fish raw or cured raw. */
+  raw_dish?: boolean
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }

@@ -10,63 +10,30 @@ const line = (recipe_id: string, raw: string, name: string, category = 'fish'): 
 })
 
 describe('frozenLine', () => {
-  const ok = (raw: string, name: string, dish = 'Ovnbagt fisk') => frozenLine({ raw, name, sold_frozen: factsFor(name)?.sold_frozen }, dish)
+  const ok = (name: string, flags: { chilled?: boolean; raw_dish?: boolean } = {}) => frozenLine({ name, sold_frozen: factsFor(name)?.sold_frozen, ...flags })
   it('takes fillet fish and prawns sold frozen', () => {
-    expect(ok('4 laksefileter', 'laks')).toBe(true)
-    expect(ok('600 g ferske laksefileter uden skind', 'laks')).toBe(true)
-    expect(ok('500 g torskefilet', 'torsk')).toBe(true)
-    expect(ok('400 g mørksej', 'mørksej')).toBe(true)
-    expect(ok('4 rødspættefileter', 'rødspætte')).toBe(true)
-    expect(ok('300 g pillede rejer', 'reje')).toBe(true)
-    expect(ok('250 g rå tigerrejer', 'tigerreje')).toBe(true)
-    expect(ok('200 g pangasius', 'pangasius')).toBe(true)
+    for (const name of ['laks', 'torsk', 'mørksej', 'rødspætte', 'reje', 'tigerreje', 'pangasius']) expect(ok(name), name).toBe(true)
   })
-  it('leaves smoked, cured and tinned fish', () => {
-    expect(ok('200 g røget laks', 'laks')).toBe(false)
-    expect(ok('150 g varmrøget laks', 'laks')).toBe(false)
-    expect(ok('175 g gravad laks', 'laks')).toBe(false)
-    expect(ok('250 g saltet torsk', 'torsk')).toBe(false)
-    expect(ok('200 g rejer i lage', 'reje')).toBe(false)
-    expect(ok('2 glas håndpillede rejer', 'reje')).toBe(false)
-    expect(ok('1 dåse tun', 'tun')).toBe(false)
-  })
-  it('leaves whole fish, and fish wanted fresh or with skin', () => {
-    expect(ok('4 hele rødspætter', 'rødspætte')).toBe(false)
-    expect(ok('1 hel torsk', 'torsk')).toBe(false)
-    expect(ok('600 g kullerfilet med skind', 'kuller')).toBe(false)
-    expect(ok('300 g friskpillede rejer', 'reje')).toBe(false)
-    expect(ok('6 rødspættefileter (friske)', 'rødspætte')).toBe(false)
-  })
-  it('takes a line that offers frozen itself', () => {
-    expect(ok('400 g rejer i lage eller fra frost', 'reje')).toBe(true)
+  it('leaves a line the recipe wants bought chilled', () => {
+    expect(ok('laks', { chilled: true })).toBe(false)
   })
   it('leaves fish in a dish eaten raw', () => {
-    expect(ok('300 g laksefilet', 'laks', 'Laksetatar med urter')).toBe(false)
-    expect(ok('300 g laks', 'laks', 'Tatar af laks')).toBe(false)
-    expect(ok('300 g laks', 'laks', 'Poke bowl med laks')).toBe(false)
-    expect(ok('200 g torsk', 'torsk', 'Ceviche af torsk')).toBe(false)
-    expect(ok('4 laksefileter', 'laks', 'Laksecarpaccio')).toBe(false)
-    expect(ok('300 g laks', 'laks', 'Hjemmelavet sushi')).toBe(false)
-  })
-  it('does not mistake tartar sauce for raw fish', () => {
-    expect(ok('4 rødspættefileter', 'rødspætte', 'Rødspættefilet med sauce tatare')).toBe(true)
-    expect(ok('800 g torskefileter', 'torsk', 'Fiskefilet med tatarsauce')).toBe(true)
+    expect(ok('laks', { raw_dish: true })).toBe(false)
   })
   it('leaves fish not commonly sold frozen', () => {
-    expect(ok('1 kg blåmuslinger', 'blåmuslinger')).toBe(false)
-    expect(ok('2 makrelfileter', 'makrel')).toBe(false)
+    expect(ok('blåmuslinger')).toBe(false)
+    expect(ok('makrel')).toBe(false)
   })
 })
 
 describe('frozenKeys', () => {
-  const dish = (id: string) => ({ a: 'Ovnbagt laks', b: 'Smørrebrød', c: 'Laksetatar' })[id] ?? ''
   it('buys a fish frozen when every recipe can use frozen', () => {
-    const lines = [line('a', '4 laksefileter', 'laks'), line('b', '200 g rejer i lage', 'reje')]
-    expect([...frozenKeys(lines, dish)]).toEqual(['laks'])
+    const lines = [line('a', '4 laksefileter', 'laks'), { ...line('b', '200 g rejer i lage', 'reje'), chilled: true }]
+    expect([...frozenKeys(lines)]).toEqual(['laks'])
   })
   it('keeps a fish fresh when one recipe in the week needs it fresh', () => {
-    expect(frozenKeys([line('a', '4 laksefileter', 'laks'), line('c', '300 g laks', 'laks')], dish).size).toBe(0)
-    expect(frozenKeys([line('a', '4 laksefileter', 'laks'), line('b', '100 g røget laks', 'laks')], dish).size).toBe(0)
+    expect(frozenKeys([line('a', '4 laksefileter', 'laks'), { ...line('c', '300 g laks', 'laks'), raw_dish: true }]).size).toBe(0)
+    expect(frozenKeys([line('a', '4 laksefileter', 'laks'), { ...line('b', '100 g røget laks', 'laks'), chilled: true }]).size).toBe(0)
   })
 })
 
@@ -154,29 +121,27 @@ describe('isFreezable', () => {
 })
 
 describe('thawNames', () => {
-  const dish = (id: string) => ({ a: 'Ovnbagt laks', b: 'Bolognese' })[id] ?? ''
   const lines = [
     { ...line('a', '4 laksefileter', 'laks'), label: null },
     { ...line('b', '500 g hakket oksekød', 'hakket oksekød', 'meat'), label: null },
     { ...line('b', '2 koteletter', 'kotelet', 'meat'), label: 'koteletter' },
   ]
   it('names fish bought frozen and meat from the freezer per dish, by list label', () => {
-    expect([...thawNames(lines, dish, true, new Set(['hakket oksekød', 'kotelet']))]).toEqual([['a', ['laks']], ['b', ['hakket oksekød', 'koteletter']]])
+    expect([...thawNames(lines, true, new Set(['hakket oksekød', 'kotelet']))]).toEqual([['a', ['laks']], ['b', ['hakket oksekød', 'koteletter']]])
   })
   it('names a line the recipe wants thawed whoever buys it, once per label', () => {
     const rejer = { ...line('a', '400 g rejer fra frost, optøede', 'reje'), label: 'rejer', thaw: true }
-    expect([...thawNames([rejer], dish, false, new Set())]).toEqual([['a', ['rejer']]])
-    expect([...thawNames([rejer, { ...rejer, thaw: false }], dish, true, new Set())]).toEqual([['a', ['rejer']]])
+    expect([...thawNames([rejer], false, new Set())]).toEqual([['a', ['rejer']]])
+    expect([...thawNames([rejer, { ...rejer, thaw: false }], true, new Set())]).toEqual([['a', ['rejer']]])
   })
   it('leaves fish out when the household buys it fresh, and meat nobody took from the freezer', () => {
-    expect([...thawNames(lines, dish, false, new Set(['kotelet']))]).toEqual([['b', ['koteletter']]])
+    expect([...thawNames(lines, false, new Set(['kotelet']))]).toEqual([['b', ['koteletter']]])
   })
 })
 
 describe('fish from the freezer', () => {
   const lines = [line('a', '4 laksefileter', 'laks')]
   it('names fish from the freezer for thawing without the frozen-fish setting', () => {
-    const dish = () => 'Ovnbagt laks'
-    expect([...thawNames([{ ...lines[0], label: null }], dish, false, new Set(['laks']))]).toEqual([['a', ['laks']]])
+    expect([...thawNames([{ ...lines[0], label: null }], false, new Set(['laks']))]).toEqual([['a', ['laks']]])
   })
 })

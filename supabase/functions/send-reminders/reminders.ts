@@ -30,7 +30,7 @@ export type PlanInfo = { plan_id: string; household_id: string; first: string; l
 export type PlanChange = { user_id: string; plan_id: string; first: string; last: string; dinners: number; updated_at: string; by: string; told: boolean }
 /** Items others added to a shared list after the person last heard about that list. */
 export type ListChange = { user_id: string; list_id: string; list_name: string; n: number; last_at: string; adders: string[]; items: string[] }
-export type ThawLine = FishLine & { plan_id: string; dish: string; label: string | null; thaw?: boolean }
+export type ThawLine = FishLine & { plan_id: string; label: string | null; thaw?: boolean }
 
 export type Input = {
   people: Person[]
@@ -137,8 +137,7 @@ function byPlan(lines: ThawLine[]): Map<string, ThawLine[]> {
 }
 
 function thawFor(d: Dinner, lines: ThawLine[], fish: boolean): string[] {
-  const dish = new Map(lines.map((l) => [l.recipe_id, l.dish]))
-  const thaw = thawNames(lines, (id) => dish.get(id) ?? '', fish, new Set(d.freezer ?? []))
+  const thaw = thawNames(lines, fish, new Set(d.freezer ?? []))
   return [...new Set(d.dishes.flatMap((x) => thaw.get(x.id) ?? []))]
 }
 

@@ -526,9 +526,19 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   if (lines.some((l) => l.shop === undefined)) throw new Error('grocery_items has no shopping facts')
   const ids = [...new Set(lines.map((l) => l.recipe_id))]
   if (!ids.length) return lines
-  const thaw = check(await supabase.rpc('recipe_thaw_lines', { p_ids: ids })) as { recipe_id: string; original: string }[]
-  const keys = new Set(thaw.map((t) => `${t.recipe_id}\n${t.original}`))
-  return keys.size ? lines.map((l) => (keys.has(`${l.recipe_id}\n${l.raw}`) ? { ...l, thaw: true } : l)) : lines
+  const [thawRows, fishRows] = await Promise.all([supabase.rpc('recipe_thaw_lines', { p_ids: ids }), supabase.rpc('recipe_fish_flags', { p_ids: ids })])
+  const thaw = check(thawRows) as { recipe_id: string; original: string }[]
+  const fish = check(fishRows) as { recipe_id: string; original: string | null; kind: 'chilled' | 'raw' }[]
+  const key = (recipeId: string, text: string) => `${recipeId}\n${text}`
+  const thawed = new Set(thaw.map((t) => key(t.recipe_id, t.original)))
+  const chilled = new Set(fish.filter((f) => f.kind === 'chilled' && f.original !== null).map((f) => key(f.recipe_id, f.original!)))
+  const raw = new Set(fish.filter((f) => f.kind === 'raw').map((f) => f.recipe_id))
+  if (!thawed.size && !chilled.size && !raw.size) return lines
+  return lines.map((l) => {
+    const k = key(l.recipe_id, l.raw)
+    const flags = { ...(thawed.has(k) && { thaw: true }), ...(chilled.has(k) && { chilled: true }), ...(raw.has(l.recipe_id) && { raw_dish: true }) }
+    return Object.keys(flags).length ? { ...l, ...flags } : l
+  })
 }
 
 /** A recipe's lines as the shopping list reads them, with their shopping facts. */

@@ -13,7 +13,7 @@ const laks: Dinner = {
   dishes: [{ id: 'r1', name: 'Ovnbagt laks', side: false, pre_prep_minutes: null, pre_prep_note: null }],
   done: [],
 }
-const lines: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', dish: 'Ovnbagt laks', raw: '4 laksefileter', name: 'laks', label: 'laks', sold_frozen: true }]
+const lines: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', raw: '4 laksefileter', name: 'laks', label: 'laks', sold_frozen: true }]
 
 const input = (over: Partial<Input> = {}): Input => ({ people: [signe], subscriptions: [], dinners: [], plans: [], plan_changes: [], list_changes: [], lines: [], ...over })
 // December is UTC+1 in Copenhagen.
@@ -22,7 +22,7 @@ const kinds = (i: Input, at: string) => dueReminders(i, cph(at)).map((r) => `${r
 
 describe('thaw meat from the freezer', () => {
   const bolognese: Dinner = { ...laks, dishes: [{ id: 'r2', name: 'Bolognese', side: false, pre_prep_minutes: null, pre_prep_note: null }], freezer: ['hakket oksekød'] }
-  const meat: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r2', dish: 'Bolognese', raw: '500 g hakket oksekød', name: 'hakket oksekød', label: 'hakket oksekød' }]
+  const meat: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r2', raw: '500 g hakket oksekød', name: 'hakket oksekød', label: 'hakket oksekød' }]
   it('reminds at 20:00 the evening before, also without Fisk fra frost', () => {
     const i = input({ dinners: [bolognese], lines: meat, people: [{ ...signe, frozen_fish: false }] })
     expect(kinds(i, '2026-12-08T19:55')).toEqual([])
@@ -70,14 +70,16 @@ describe('thaw', () => {
     expect(kinds(input({ dinners: [{ ...laks, status: 'draft' }], lines }), '2026-12-08T20:05')).toEqual([])
   })
   it('thaws what the recipe wants thawed for every household, once', () => {
-    const rejer: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', dish: 'Ovnbagt laks', raw: '400 g rejer fra frost, optøede', name: 'reje', label: 'rejer', sold_frozen: true, thaw: true }]
+    const rejer: ThawLine[] = [{ plan_id: 'p1', recipe_id: 'r1', raw: '400 g rejer fra frost, optøede', name: 'reje', label: 'rejer', sold_frozen: true, thaw: true }]
     const fresh = input({ dinners: [laks], lines: rejer, people: [{ ...signe, frozen_fish: false }] })
     expect(dueReminders(fresh, cph('2026-12-08T20:00')).map((r) => r.body)).toEqual(['Tø rejer op.'])
     expect(dueReminders(input({ dinners: [laks], lines: rejer }), cph('2026-12-08T20:00')).map((r) => r.body)).toEqual(['Tø rejer op.'])
   })
   it('skips fish the recipe wants fresh', () => {
-    const smoked = [{ ...lines[0], raw: '200 g røget laks' }]
+    const smoked = [{ ...lines[0], raw: '200 g røget laks', chilled: true }]
     expect(kinds(input({ dinners: [laks], lines: smoked }), '2026-12-08T20:05')).toEqual([])
+    const sushi = [{ ...lines[0], raw_dish: true }]
+    expect(kinds(input({ dinners: [laks], lines: sushi }), '2026-12-08T20:05')).toEqual([])
   })
 })
 
@@ -313,7 +315,7 @@ describe('bundle', () => {
 
 describe('dueReminders on many lines', () => {
   it('groups ingredient lines by plan in linear time', () => {
-    const lines = Array.from({ length: 60_000 }, (_, i) => ({ plan_id: 'p', recipe_id: 'r', dish: 'x', raw: `ing${i % 15}`, name: `ing${i % 15}`, label: null })) as unknown as ThawLine[]
+    const lines = Array.from({ length: 60_000 }, (_, i) => ({ plan_id: 'p', recipe_id: 'r', raw: `ing${i % 15}`, name: `ing${i % 15}`, label: null })) as unknown as ThawLine[]
     const input = { people: [], subscriptions: [], dinners: [], plans: [], plan_changes: [], list_changes: [], lines } as unknown as Input
     const t = performance.now()
     dueReminders(input, new Date())

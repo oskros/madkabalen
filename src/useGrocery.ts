@@ -42,12 +42,10 @@ export function useGrocery(plan: Plan, servings: number, people: number, frozenF
 
   const frozen = useMemo(() => {
     if (!lines) return { keys: new Set<string>(), thaw: new Map<string, string[]>() }
-    const names = new Map(plan.dinners.flatMap((s) => [s.main, s.side]).filter((r): r is Recipe => r !== null).map((r) => [r.id, r.name]))
-    const dish = (id: string) => names.get(id) ?? ''
     const fish = lines.map((l) => ({ ...l, sold_frozen: l.shop?.sold_frozen, label: l.list_name }))
-    const keys = frozenFish ? frozenKeys(fish, dish) : new Set<string>()
-    return { keys, thaw: thawNames(fish, dish, frozenFish, freezer) }
-  }, [frozenFish, lines, plan, freezer])
+    const keys = frozenFish ? frozenKeys(fish) : new Set<string>()
+    return { keys, thaw: thawNames(fish, frozenFish, freezer) }
+  }, [frozenFish, lines, freezer])
 
   return { loaded: lines !== null, current, items, dishOf, frozen: frozen.keys, thaw: frozen.thaw, freezable, freezer }
 }
