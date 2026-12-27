@@ -685,6 +685,25 @@ html { scrollbar-gutter: stable; }
   animation: spin 0.9s linear infinite;
 }
 .chat-mic:focus-visible, .chat-voice-cancel:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.chat-listen {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; margin: 0 4px; height: 44px;
+  color: var(--muted); font-size: var(--fs-meta); font-variant-numeric: tabular-nums;
+}
+.chat-wave { flex: 1; min-width: 0; height: 28px; display: flex; align-items: center; justify-content: space-between; gap: 2px; overflow: hidden; }
+.chat-wave > span {
+  flex: 0 0 3px; height: calc(3px + var(--level, 0) * 25px); border-radius: var(--radius-pill); background: var(--ink);
+  opacity: calc(0.35 + var(--level, 0) * 0.65); transition: height 0.08s linear;
+}
+@media (prefers-reduced-motion: reduce) { .chat-wave > span { transition: none; } }
+.chat-countdown { flex: none; color: var(--now); font-weight: var(--fw-tag); }
+.chat-stop {
+  flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center;
+  background: var(--raised); color: var(--ink);
+}
+.chat-stop svg { width: 15px; height: 15px; }
+.chat-stop:disabled { border-style: dashed; color: var(--muted); }
+.chat-stop:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.chat-field textarea[readonly] { cursor: default; }
 @keyframes mic-pulse {
   from { box-shadow: var(--ring) color-mix(in srgb, var(--danger) 50%, transparent); }
   to { box-shadow: var(--ring-pulse) color-mix(in srgb, var(--danger) 0%, transparent); }

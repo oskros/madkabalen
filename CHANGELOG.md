@@ -13,6 +13,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Lang udblødning påmindes aftenen før.
 - En glemt middag kan skubbes til i dag.
 - Slettede madplaner fylder mindre.
+- Ordene kommer frem, mens du taler til Sous, og [Send til Sous] virker under optagelsen.
+- Sous lytter videre ved en pause, indtil du trykker [Stop] eller [Send til Sous].
+- Sous' daglige kvote er tre gange så stor.
 - [Allergier] og [Spiser ikke] viser antal, når mere end to er valgt.
 - [Køb fisk på frost] har en forklaring bag ⓘ.
 - Veganere kan vælge honning til.

@@ -4,8 +4,7 @@ import { Refused, TooLong } from './agent.ts'
 import { MAX_BODY } from './context.ts'
 import { handle, type Cors, type Deps, type Reply, type UserDb } from './handler.ts'
 import { handleVoice, isVoicePath } from './voice.ts'
-
-const ORIGINS = ['https://oskros.github.io', 'http://localhost:5173', 'http://localhost:5180', 'http://localhost:4173']
+import { ORIGINS } from '../_shared/origins.ts'
 
 function corsFor(req: Request): Cors {
   const origin = req.headers.get('Origin') ?? ''
@@ -25,7 +24,7 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (isVoicePath(req.url)) {
     try {
-      return await handleVoice(req, json, { ...deps, openaiKey: Deno.env.get('OPENAI_API_KEY'), fetch })
+      return await handleVoice(req, json, { ...deps, openaiKey: Deno.env.get('OPENAI_API_KEY'), live: Deno.env.get('VOICE_LIVE') !== 'off', fetch })
     } catch (e) {
       logError('transcription failed', e)
       return json(500, { error: 'Det gik galt. Prøv igen.' })

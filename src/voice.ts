@@ -70,7 +70,7 @@ export class SilenceDetector {
   private lastSpeech: number | null = null
   private live = false
 
-  constructor(private startedAt: number) {}
+  constructor(private startedAt: number, private silenceMs = VAD_SILENCE_MS) {}
 
   get threshold() {
     return Math.max(VAD_MIN_LEVEL, (Number.isFinite(this.floor) ? this.floor : 0) * VAD_MARGIN)
@@ -78,6 +78,10 @@ export class SilenceDetector {
 
   get heard() {
     return this.lastSpeech !== null
+  }
+
+  get lastSpeechAt() {
+    return this.lastSpeech
   }
 
   push(level: number, t: number, dt = VAD_TICK_MS): SilenceVerdict {
@@ -94,7 +98,7 @@ export class SilenceDetector {
       this.loudSince = null
       this.floor = level < this.floor ? level : this.floor + (level - this.floor) * Math.min(1, dt / VAD_FLOOR_RISE_MS)
     }
-    if (this.lastSpeech !== null) return !loud && t - this.lastSpeech >= VAD_SILENCE_MS ? 'stop' : null
+    if (this.lastSpeech !== null) return !loud && t - this.lastSpeech >= this.silenceMs ? 'stop' : null
     return this.live && t - this.startedAt >= VAD_NO_SPEECH_MS ? 'nothing' : null
   }
 }

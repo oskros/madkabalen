@@ -19,6 +19,7 @@ import { COMPOSE_LIMITS, composeArgs, composeKey, type Composed } from '../supab
 import type { Diet } from '../supabase/functions/_shared/diet'
 import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
+import { LISTEN_PROTOCOL } from '../supabase/functions/listen/relay'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
 import { currentConversation, isPlanChange, isProposal, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
 import { favouriteIds, type FavouriteHeart } from '../supabase/functions/_shared/favourites'
@@ -766,16 +767,33 @@ async function functionHeaders() {
   return { apikey: key, Authorization: `Bearer ${session?.access_token ?? key}` }
 }
 
-let voiceCheck: Promise<boolean> | null = null
-export function voiceAvailable(): Promise<boolean> {
+export type VoiceSupport = { voice: boolean; live: boolean }
+const NO_VOICE: VoiceSupport = { voice: false, live: false }
+let voiceCheck: Promise<VoiceSupport> | null = null
+export function voiceAvailable(): Promise<VoiceSupport> {
   voiceCheck ??= functionHeaders()
     .then((headers) => fetch(voiceUrl(), { headers }))
-    .then((res) => res.ok)
+    .then(async (res) => {
+      if (!res.ok) return NO_VOICE
+      const body = await res.json().catch(() => null) as { live?: unknown } | null
+      return { voice: true, live: body?.live === true }
+    })
     .catch(() => {
       voiceCheck = null
-      return false
+      return NO_VOICE
     })
   return voiceCheck
+}
+
+const listenUrl = () =>
+  `${(import.meta.env.VITE_SUPABASE_URL as string).replace(/^http/, 'ws')}/functions/v1/listen?apikey=${encodeURIComponent(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string)}`
+
+export async function openListen(): Promise<WebSocket> {
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) throw new ChatError('Log ind igen.', null)
+  const socket = new WebSocket(listenUrl(), [LISTEN_PROTOCOL, `jwt-${session.access_token}`])
+  socket.binaryType = 'arraybuffer'
+  return socket
 }
 
 export async function transcribe(audio: Blob, seconds: number): Promise<{ text: string; budget: Budget | null }> {

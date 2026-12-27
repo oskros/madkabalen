@@ -24,7 +24,7 @@ function query(result: { data: unknown; error: unknown }, log: string[], table: 
   return q
 }
 
-function setup(opts: { started?: number; key?: string | null; openai?: Response | Error; household?: string | null; tables?: Tables } = {}) {
+function setup(opts: { started?: number; key?: string | null; live?: boolean; openai?: Response | Error; household?: string | null; tables?: Tables } = {}) {
   const calls: Call[] = []
   const reads: string[] = []
   const sent: { url: string; form: FormData; auth: string }[] = []
@@ -48,6 +48,7 @@ function setup(opts: { started?: number; key?: string | null; openai?: Response 
   const deps: VoiceDeps = {
     clients: () => ({ userDb, adminDb: { from: adminFrom, rpc } }),
     openaiKey: opts.key === null ? undefined : (opts.key ?? 'sk-test'),
+    live: opts.live ?? true,
     fetch: async (url, init) => {
       sent.push({ url: String(url), form: init?.body as FormData, auth: new Headers(init?.headers).get('Authorization') ?? '' })
       if (opts.openai instanceof Error) throw opts.openai
@@ -75,7 +76,11 @@ describe('voice route', () => {
   })
 
   it('tells the app whether voice is set up', async () => {
-    expect((await handleVoice(new Request('http://x/chat/transcribe'), json, setup().deps)).status).toBe(200)
+    const on = await handleVoice(new Request('http://x/chat/transcribe'), json, setup().deps)
+    expect(on.status).toBe(200)
+    expect(await on.json()).toEqual({ voice: true, live: true })
+    const upload = await handleVoice(new Request('http://x/chat/transcribe'), json, setup({ live: false }).deps)
+    expect(await upload.json()).toEqual({ voice: true, live: false })
     const off = await handleVoice(new Request('http://x/chat/transcribe'), json, setup({ key: null }).deps)
     expect(off.status).toBe(503)
   })
@@ -87,7 +92,7 @@ describe('voice route', () => {
     expect(await res.json()).toEqual({ text: 'To løg og en pakke fløde.', budget: { spent: 600, budget: 100000 } })
     expect(s.fns()).toEqual(['my_household', 'begin_llm_request', 'record_llm_usage', 'my_llm_budget', 'end_llm_request'])
     expect(s.calls.find((c) => c.fn === 'record_llm_usage')?.args).toEqual({
-      p_user: 'u1', p_household: 'h1', p_input: 0, p_output: 0, p_cache_read: 0, p_cache_write: 0, p_cost: 375,
+      p_user: 'u1', p_household: 'h1', p_input: 0, p_output: 0, p_cache_read: 0, p_cache_write: 0, p_cost: 375, p_voice_seconds: 5,
     })
     const [call] = s.sent
     expect(call.url).toBe(TRANSCRIBE_URL)

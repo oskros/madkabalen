@@ -21,6 +21,23 @@ import { dayTitle } from './tonight'
 import type { ListItem } from './shoppingLists'
 import type { Dinner } from './types'
 const LEAVE_MS = 180
+const COUNTDOWN_MS = 10_000
+const WAVE_BARS = 24
+
+function Waveform({ levels }: { levels: (push: ((level: number) => void) | null) => void }) {
+  const box = useRef<HTMLSpanElement>(null)
+  useEffect(() => {
+    const bars = [...(box.current?.children ?? [])] as HTMLElement[]
+    const values: number[] = new Array(bars.length).fill(0)
+    levels((level) => {
+      values.shift()
+      values.push(level)
+      bars.forEach((bar, i) => bar.style.setProperty('--level', values[i].toFixed(2)))
+    })
+    return () => levels(null)
+  }, [levels])
+  return <span className="chat-wave" aria-hidden="true" ref={box}>{Array.from({ length: WAVE_BARS }, (_, i) => <span key={i} />)}</span>
+}
 const STARTERS = 2
 
 const contextLabelOf = (p: ChatPlace) => (p.recipeId && p.recipeName ? displayName(p.recipeName) : p.tab === 'lister' && p.listName ? p.listName : TAB_NAMES[p.tab])
@@ -194,6 +211,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
   const [typing, setTyping] = useState(false)
   const [declined, setDeclined] = useState<Set<string>>(() => new Set())
   const field = useRef<HTMLTextAreaElement>(null)
+  const spoken = useRef('')
   const list = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const atBottom = useRef(true)
@@ -288,11 +306,15 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
       setText((t) => appendTranscript(t, said).slice(0, MAX_TEXT))
       if (window.matchMedia('(hover: hover)').matches) field.current?.focus()
     },
+    onLive: (said) => setText(appendTranscript(spoken.current, said).slice(0, MAX_TEXT)),
     onError: setError,
     onNothing: () => setUnheard(true),
     onBudget: setBudget,
   })
   const listening = voice.state.kind !== 'idle'
+  const liveNow = voice.live && listening
+  const recording = voice.state.kind === 'recording'
+  const leftMs = VOICE_MAX_MS - voice.elapsed
   const compact = !typing && !text && !listening
 
   useLayoutEffect(() => {
@@ -305,8 +327,27 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
     log?.scrollTo({ top: atBottom.current ? log.scrollHeight : top })
   }, [text, open, compact])
 
-  const send = async () => {
-    const message = text.trim()
+  const startVoice = () => {
+    setError(null)
+    setUnheard(false)
+    if (voice.live) {
+      spoken.current = text
+      void voice.liveInput.start()
+    } else {
+      voice.input.start()
+    }
+  }
+
+  const finishVoice = async (andSend: boolean) => {
+    const said = await voice.liveInput.finish()
+    if (said === null) return
+    const message = appendTranscript(spoken.current, said).slice(0, MAX_TEXT)
+    setText(message)
+    if (andSend) await send(message)
+  }
+
+  const send = async (spokenMessage?: string) => {
+    const message = (spokenMessage ?? text).trim()
     if (!message || sending || spent) return
     sends.current++
     setSending(true)
@@ -476,6 +517,10 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         className={`chat-field${compact ? ' compact' : ''}`}
         onSubmit={(e) => {
           e.preventDefault()
+          if (liveNow) {
+            if (recording) void finishVoice(true)
+            return
+          }
           send()
         }}
       >
@@ -484,7 +529,8 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
           rows={1}
           value={text}
           maxLength={MAX_TEXT}
-          hidden={listening}
+          hidden={listening && !voice.live}
+          readOnly={liveNow}
           disabled={sending || spent}
           aria-label="Besked til Sous"
           placeholder={spent ? 'Prøv igen i morgen' : placeholderFor(place)}
@@ -501,7 +547,7 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
             }
           }}
         />
-        {listening && (
+        {listening && !voice.live && (
           <p className="chat-voice" role="status">
             {voice.state.kind === 'recording'
               ? <><span className="chat-rec" aria-hidden="true" ref={voice.levelDot} />{elapsedText(voice.elapsed)}<span className="chat-voice-max">/ {elapsedText(VOICE_MAX_MS)}</span></>
@@ -510,11 +556,23 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
         )}
         <div className="chat-actions" onMouseDown={(e) => e.preventDefault()}>
           {listening && (
-            <button type="button" className="chat-voice-cancel" aria-label="Annullér" onClick={() => voice.input.cancel()}>
+            <button type="button" className="chat-voice-cancel" aria-label="Annullér" onClick={() => (voice.live ? voice.liveInput.cancel() : voice.input.cancel())}>
               <Close />
             </button>
           )}
-          {voice.available && (
+          {liveNow && (
+            <p className="chat-listen" role="status">
+              {recording
+                ? <><Waveform levels={voice.levels} /><span className="sr-only">Optager</span>{leftMs <= COUNTDOWN_MS && <span className="chat-countdown">{elapsedText(leftMs)}</span>}</>
+                : <><span className="chat-pulse" aria-hidden="true" />{voice.state.kind === 'opening' ? 'Starter…' : 'Skriver…'}</>}
+            </p>
+          )}
+          {liveNow && (
+            <button type="button" className="chat-stop" aria-label="Stop" disabled={!recording} onClick={() => void finishVoice(false)}>
+              <Stop />
+            </button>
+          )}
+          {voice.available && !liveNow && (
             <button
               type="button"
               className={`chat-mic${voice.state.kind === 'recording' ? ' on' : voice.state.kind === 'opening' ? ' starting' : ''}`}
@@ -530,16 +588,14 @@ export function Chat({ place, dinners, items, household, busy, onChanged, onUndo
                   voice.input.cancel()
                   return
                 }
-                setError(null)
-                setUnheard(false)
-                voice.input.start()
+                startVoice()
               }}
             >
               {voice.state.kind === 'recording' ? <Stop /> : <Mic />}
             </button>
           )}
-          {!listening && (
-            <button type="submit" className="chat-send" aria-label="Send til Sous" disabled={!text.trim() || sending || spent}>
+          {(!listening || liveNow) && (
+            <button type="submit" className="chat-send" aria-label="Send til Sous" aria-busy={(liveNow && !recording) || undefined} disabled={!text.trim() || sending || spent || (liveNow && !recording)}>
               <Send />
             </button>
           )}

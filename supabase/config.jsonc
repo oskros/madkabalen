@@ -452,6 +452,9 @@
   "functions": {
     "send-reminders": {
       "verify_jwt": false
+    },
+    "listen": {
+      "verify_jwt": false
     }
   },
 
