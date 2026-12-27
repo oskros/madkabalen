@@ -106,7 +106,14 @@
 .group .row.fest-field { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 12px; min-height: 56px; }
 .fest-field > .stepper { justify-self: end; }
 .fest-field > .text-input, .fest-when { min-width: 0; }
-.fest-when { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 6.5rem); gap: 8px; }
+.fest-when { display: flex; flex-wrap: wrap; gap: 8px; }
+.fest-when > select { flex: 1 0 auto; width: auto; }
+.fest-date { position: relative; flex: 999 0 auto; display: flex; }
+.fest-date-btn { display: flex; align-items: center; gap: 8px; color: var(--ink); text-align: left; }
+.fest-date-btn span { white-space: nowrap; line-height: 1.2; }
+.fest-date-btn.unset span { color: var(--muted); }
+.fest-date-btn svg { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.fest-date-input { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
 .fest-theme, .fest-diet { display: grid; gap: 12px; }
 .fest-kitchen { display: grid; grid-template-columns: 5rem minmax(0, 1fr); align-items: center; gap: 12px; }
 .fest-chips { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -15,6 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slettede madplaner fylder mindre.
 
 ### Rettet
+- Datofeltet i [Ny menu] klippes ikke længere.
 - Proteintips under retterne vises igen.
 - Flere vegetarretter bliver fundet.
 - Kalorier for brød, der bliver til croutoner eller rasp, tæller ikke en ekstra portion brød.

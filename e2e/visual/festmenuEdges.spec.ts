@@ -103,7 +103,7 @@ test('Festmenuer edge: form limits, no courses, 1 guest, a past date, two menus 
   const form = dialog(page)
   for (const c of ['Forret', 'Hovedret', 'Dessert']) await form.getByRole('button', { name: `Færre: ${c}` }).click()
   await form.getByLabel('Navn').fill('Aften')
-  await form.getByLabel('Dato').fill('2026-12-24')
+  await form.locator('input[type="date"]').fill('2026-12-24')
   await form.getByRole('button', { name: 'Flere gæster' }).click()
   await form.getByRole('button', { name: 'Lav menu' }).click()
   await expect(form.getByRole('alert')).toHaveText('Vælg mindst én ret.')
@@ -125,15 +125,15 @@ test('Festmenuer edge: form limits, no courses, 1 guest, a past date, two menus 
 
   await page.getByRole('button', { name: 'Ny menu' }).click()
   const f2 = dialog(page)
-  expect(await f2.getByLabel('Dato').getAttribute('min')).toBe('2026-12-09')
+  expect(await f2.locator('input[type="date"]').getAttribute('min')).toBe('2026-12-09')
   await f2.getByLabel('Navn').fill('Fortid')
-  await f2.getByLabel('Dato').fill('2026-12-01')
+  await f2.locator('input[type="date"]').fill('2026-12-01')
   await f2.getByRole('button', { name: 'Flere gæster' }).click()
   await f2.getByRole('button', { name: 'Lav menu' }).click()
   await expect(f2.getByRole('alert')).toHaveText('Vælg en dato fra i dag.')
-  await expect(f2.getByLabel('Dato')).toBeFocused()
-  expect(await f2.getByLabel('Dato').getAttribute('max')).toBe('2027-12-10')
-  await f2.getByLabel('Dato').fill('2027-12-11')
+  await expect(f2.getByRole('button', { name: /^Dato/ })).toBeFocused()
+  expect(await f2.locator('input[type="date"]').getAttribute('max')).toBe('2027-12-10')
+  await f2.locator('input[type="date"]').fill('2027-12-11')
   await f2.getByRole('button', { name: 'Lav menu' }).click()
   await expect(f2.getByRole('alert')).toHaveText('Vælg en dato inden for et år.')
   expect(tables.menus.some((m) => m.name === 'Fortid')).toBe(false)
@@ -225,5 +225,43 @@ test('Festmenuer edge: a recipe opened from a menu shows the course portion', as
     await expect(sheet.getByRole('textbox', { name: 'Personer' })).toHaveValue(want[course].slice(4))
     await shot(page, info, `edge-portion-${course}`)
     await sheet.getByRole('button', { name: 'Luk' }).first().click()
+  }
+})
+
+test('Festmenuer edge: the date field reads Vælg dato, then the picked date, and fits beside Kl. at 130% text', async ({ page }, info) => {
+  await boot(page, { tweak: (wd) => festWorld(wd, POOLS, []), hash: '#festmenuer' }, !info.project.name.startsWith('phone'))
+  await page.getByRole('button', { name: 'Ny menu' }).click()
+  const form = dialog(page)
+  const field = form.getByRole('button', { name: /^Dato/ })
+  await expect(field).toHaveText('Vælg dato')
+  await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== 'running'))
+  await expect(field).toHaveAccessibleName('Dato')
+  const box = (await field.boundingBox())!
+  expect(box.height).toBeGreaterThanOrEqual(44)
+  await noOverflow(page, 'date empty')
+  await shot(page, info, 'date-empty')
+  await field.evaluate((el) => {
+    const input = el.parentElement!.querySelector('input')!
+    input.showPicker = () => { input.dataset.opened = String(Number(input.dataset.opened ?? 0) + 1) }
+  })
+  await field.focus()
+  await page.keyboard.press('Enter')
+  await expect(form.locator('input[type="date"]')).toHaveAttribute('data-opened', '1')
+  await form.locator('input[type="date"]').fill('2026-12-31')
+  await expect(field).toHaveText('Tor 31. dec')
+  await expect(field).toHaveAccessibleName('Dato: Tor 31. dec')
+  await noOverflow(page, 'date picked')
+  await shot(page, info, 'date-picked')
+  for (const scale of [1, 1.3]) {
+    await page.evaluate((s) => { document.documentElement.style.fontSize = `${s * 100}%` }, scale)
+    const fit = await field.evaluate((el) => {
+      const text = el.querySelector('span')!
+      const select = el.closest('.fest-when')!.querySelector('select')!
+      const b = el.getBoundingClientRect(), s = select.getBoundingClientRect()
+      return { oneLine: text.getBoundingClientRect().height < parseFloat(getComputedStyle(text).lineHeight) * 1.5, inside: text.getBoundingClientRect().right <= b.right + 0.5, apart: b.right <= s.left + 0.5 || b.bottom <= s.top + 0.5 }
+    })
+    expect(fit, `date field at ${scale * 100}%`).toEqual({ oneLine: true, inside: true, apart: true })
+    await noOverflow(page, `date at ${scale * 100}%`)
+    if (scale > 1) await shot(page, info, 'date-picked-130')
   }
 })

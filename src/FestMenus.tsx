@@ -8,7 +8,7 @@ import { addDays, dateLabel, daysBetween, MONTHS_SHORT, today as todayIn } from 
 import { coveredBy, dietBase, FOOD_GROUPS, presets, withDiet, type FoodGroup, type Preset } from './diet'
 import { GROUP_WORDS } from '../supabase/functions/_shared/diet'
 import { AVOID_MAX } from '../supabase/functions/chat/context'
-import { Loader, Party, Pencil, Plus, Right, Shuffle, Trash } from './icons'
+import { Calendar, Loader, Party, Pencil, Plus, Right, Shuffle, Trash } from './icons'
 import { IngredientSearch } from './IngredientSearch'
 import { ingredientLabel } from './ingredientNames'
 import { MenuItem, MoreMenu } from './MoreMenu'
@@ -272,7 +272,8 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
   const [error, setError] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const nameRef = useRef<HTMLInputElement>(null)
-  const dateRef = useRef<HTMLInputElement>(null)
+  const dateRef = useRef<HTMLButtonElement>(null)
+  const pickerRef = useRef<HTMLInputElement>(null)
   const peopleRef = useRef<HTMLDivElement>(null)
   const coursesRef = useRef<HTMLDivElement>(null)
   const base = dietBase(groups)
@@ -332,7 +333,13 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
             <div className="row fest-field">
               <span id="fest-when">Hvornår</span>
               <span className="fest-when">
-                <input ref={dateRef} type="date" className="text-input" aria-label="Dato" value={date} min={menu && menu.date < todayIn() ? menu.date : todayIn()} max={lastDate} onChange={(e) => setDate(e.target.value)} aria-invalid={tried && (!date || pastDate || farDate)} />
+                <span className="fest-date">
+                  <button ref={dateRef} type="button" className={`text-input fest-date-btn${date ? '' : ' unset'}`} aria-label={date ? `Dato: ${capitalise(dateLabel(date))}` : 'Dato'}
+                    aria-invalid={tried && (!date || pastDate || farDate)} onClick={() => openPicker(pickerRef.current)}>
+                    <Calendar /><span>{date ? capitalise(dateLabel(date)) : 'Vælg dato'}</span>
+                  </button>
+                  <input ref={pickerRef} type="date" className="fest-date-input" tabIndex={-1} aria-hidden value={date} min={menu && menu.date < todayIn() ? menu.date : todayIn()} max={lastDate} onChange={(e) => setDate(e.target.value)} />
+                </span>
                 <select className="text-input" aria-label="Kl." value={time} onChange={(e) => setTime(e.target.value)}>
                   {(TIMES.includes(time) ? TIMES : [...TIMES, time].sort()).map((t) => <option key={t} value={t}>{t.replace(':', '.')}</option>)}
                 </select>
@@ -714,4 +721,14 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
       )}
     </>
   )
+}
+
+function openPicker(input: HTMLInputElement | null) {
+  if (!input) return
+  try {
+    input.showPicker()
+  } catch {
+    input.focus()
+    input.click()
+  }
 }

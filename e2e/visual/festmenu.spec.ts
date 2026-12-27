@@ -47,7 +47,7 @@ test('Festmenuer: a seven-course menu from Ny menu, Byt, the do-ahead list and i
   await expect(form.getByRole('alert')).toHaveText('Udfyld navn, dato og gæster.')
   await expect(form.getByLabel('Navn')).toBeFocused()
   await form.getByLabel('Navn').fill('Nytår')
-  await form.getByLabel('Dato').fill('2026-12-31')
+  await form.locator('input[type="date"]').fill('2026-12-31')
   await form.getByLabel('Kl.').selectOption('19:00')
   for (let i = 0; i < 5; i++) await form.getByRole('button', { name: 'Flere gæster' }).click()
   await form.getByRole('group', { name: 'Tema' }).getByRole('button', { name: 'Fisk og skaldyr' }).click()
