@@ -26,11 +26,9 @@ export function ServingsControl({ heading, value, own, home, pieces, onChange }:
     : <button type="button" className="link-btn small" onClick={() => onChange(home)}>Til {home} {unitOf(home)}</button>
   return (
     <div className="servings">
-      <div className="servings-title">
-        {heading}
-        {link}
-      </div>
-      <div className="servings-row">
+      <div className="servings-title">{heading}</div>
+      <div className="servings-pick">
+        <div className="servings-row">
         <button type="button" className="icon-btn mini" aria-label={pieces ? 'Færre' : 'Færre personer'} disabled={value <= 1} onClick={() => onChange(value - 1)}><Minus /></button>
         <label className="servings-count">
           <input
@@ -49,6 +47,8 @@ export function ServingsControl({ heading, value, own, home, pieces, onChange }:
         </label>
         <span className={pieces ? 'servings-unit' : 'servings-unit people'} aria-hidden="true">{unitOf(value)}</span>
         <button type="button" className="icon-btn mini" aria-label={pieces ? 'Flere' : 'Flere personer'} disabled={value >= max} onClick={() => onChange(value + 1)}><Plus /></button>
+        </div>
+        {link}
       </div>
     </div>
   )

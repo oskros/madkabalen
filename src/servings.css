@@ -1,10 +1,11 @@
-.servings { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; }
-.servings-title { display: grid; justify-items: start; }
+.servings { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0 12px; margin-bottom: 8px; }
+.servings-title { display: flex; align-items: center; min-height: 44px; }
 .servings-title h3 { margin: 0; }
+.servings-pick { display: grid; justify-items: end; }
 .servings-row { display: flex; align-items: center; gap: 6px; }
-.servings-count { display: block; padding-block: 6px; cursor: text; }
+.servings-count { display: block; box-sizing: border-box; min-height: 44px; padding-block: 6px; cursor: text; }
 .servings-count input {
-  display: block; width: 2.6ch; box-sizing: content-box; height: 30px; padding: 0 6px;
+  display: block; box-sizing: border-box; width: calc(2.6ch + 14px); height: 32px; padding: 0 6px;
   border: 1px solid var(--field-edge); border-radius: var(--radius-xs); background: var(--field); color: var(--ink);
   font: inherit; font-size: var(--fs-meta); font-weight: 650; font-variant-numeric: tabular-nums; text-align: center;
 }
