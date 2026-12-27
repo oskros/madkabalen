@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dietBase, dietDayKeys, FOOD_GROUPS, forDiet, presetChoice, presetOf, presets, toggleGroup, withDiet, type FoodGroup } from './diet'
+import { coveredBy, dietBase, dietDayKeys, FOOD_GROUPS, forDiet, isExtra, presetChoice, presetOf, presets, toggleGroup, withDiet, type FoodGroup } from './diet'
 import { toggled } from './exploreFilters'
 import { rulesText, sideFits } from '../supabase/functions/_shared/diet'
 
@@ -18,16 +18,26 @@ describe('household diet', () => {
     expect(presetOf(['pork', 'red_meat', 'poultry'])).toBe('pescetarian')
     expect(presetOf(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])).toBe('vegetarian')
     expect(presetOf([...all8].reverse())).toBe('vegan')
-    expect(presetOf(all8.filter((g) => g !== 'honey'))).toBeNull()
+    expect(presetOf(all8.filter((g) => g !== 'honey'))).toBe('vegan')
+    expect(presetOf(all8.filter((g) => g !== 'egg'))).toBeNull()
     expect(presetOf(['pork'])).toBeNull()
     expect(presetOf(['red_meat', 'poultry', 'pork', 'dairy'])).toBeNull()
   })
 
-  it('a chip tap after a preset changes only that chip', () => {
-    const veganNoHoney = toggleGroup(presetChoice('vegan'), 'honey')
-    expect(veganNoHoney).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg'])
-    expect(presetOf(veganNoHoney)).toBeNull()
-    expect(presetOf(toggleGroup(veganNoHoney, 'honey'))).toBe('vegan')
+  it('a chip tap after a preset changes only that chip, and a vegan who eats honey stays vegan', () => {
+    const veganWithHoney = toggleGroup(presetChoice('vegan'), 'honey')
+    expect(veganWithHoney).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'dairy', 'egg'])
+    expect(presetOf(veganWithHoney)).toBe('vegan')
+    expect(dietBase(veganWithHoney)).toBe('vegan')
+    expect(presetOf(toggleGroup(veganWithHoney, 'honey'))).toBe('vegan')
+    expect(presetOf(toggleGroup(presetChoice('vegetarian'), 'honey'))).toBeNull()
+  })
+
+  it('Vegansk locks every animal group but honey, which it only ticks', () => {
+    expect(FOOD_GROUPS.filter((g) => coveredBy('vegan', g.value)).map((g) => g.value)).toEqual(all8.filter((g) => g !== 'honey'))
+    expect(coveredBy('vegetarian', 'honey')).toBe(false)
+    expect(isExtra([...all8], 'vegan', 'honey')).toBe(false)
+    expect(isExtra(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'honey'], 'vegetarian', 'honey')).toBe(true)
   })
 
   it('toggles a food group and keeps the on-screen order', () => {
@@ -52,6 +62,7 @@ describe('household diet', () => {
     expect(rulesText(['pork', 'poultry', 'red_meat'], ['koriander'])).toBe('kost: pescetar; spiser ikke: rødt kød, fjerkræ, svinekød; undgår: koriander')
     expect(rulesText(['honey', 'dairy'], [])).toBe('spiser ikke: mælkeprodukter, honning; undgår: intet')
     expect(rulesText([...all8], [])).toBe('kost: vegansk; spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg, honning; undgår: intet')
+    expect(rulesText(all8.filter((g) => g !== 'honey'), [])).toBe('kost: vegansk; spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød, mælkeprodukter, æg; undgår: intet')
   })
 })
 
@@ -87,7 +98,8 @@ describe('diet with extras', () => {
     expect(dietBase([])).toBe('all')
     expect(dietBase(['pork'])).toBe('all')
     expect(dietBase(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'egg'])).toBe('vegetarian')
-    expect(dietBase(all8.filter((g) => g !== 'honey'))).toBe('vegetarian')
+    expect(dietBase(all8.filter((g) => g !== 'honey'))).toBe('vegan')
+    expect(dietBase(all8.filter((g) => g !== 'egg'))).toBe('vegetarian')
     expect(dietBase([...all8])).toBe('vegan')
   })
 
@@ -97,5 +109,8 @@ describe('diet with extras', () => {
     expect(withDiet(vegEgg, 'all')).toEqual(['egg'])
     expect(withDiet(['pork'], 'vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
     expect(withDiet([...all8], 'vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
+    expect(withDiet(all8.filter((g) => g !== 'honey'), 'vegetarian')).toEqual(['fish', 'shellfish', 'red_meat', 'poultry', 'pork'])
+    expect(withDiet(['pork'], 'vegan')).toEqual([...all8])
+    expect(withDiet(['fish', 'shellfish', 'red_meat', 'poultry', 'pork', 'honey'], 'pescetarian')).toEqual(['red_meat', 'poultry', 'pork', 'honey'])
   })
 })

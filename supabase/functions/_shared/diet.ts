@@ -21,6 +21,8 @@ export const PRESET_GROUPS: Record<Preset, FoodGroup[]> = {
   vegetarian: ['fish', 'shellfish', ...MEAT],
   vegan: [...FOOD_GROUP_ORDER],
 }
+/** The groups a diet never allows. Some vegans eat honey, so for them honey is only ticked by default. */
+export const PRESET_CORE: Record<Preset, FoodGroup[]> = { ...PRESET_GROUPS, vegan: FOOD_GROUP_ORDER.filter((g) => g !== 'honey') }
 export const PRESET_WORDS: Record<Preset, string> = { all: 'alt', pescetarian: 'pescetar', vegetarian: 'vegetar', vegan: 'vegansk' }
 export const GROUP_WORDS: Record<FoodGroup, string> = {
   fish: 'fisk', shellfish: 'skaldyr', red_meat: 'rødt kød', poultry: 'fjerkræ', pork: 'svinekød', dairy: 'mælkeprodukter', egg: 'æg', honey: 'honning',
@@ -33,13 +35,13 @@ export function orderedGroups(groups: readonly unknown[]): FoodGroup[] {
   return FOOD_GROUP_ORDER.filter((g) => groups.includes(g))
 }
 
-/** The preset whose groups are exactly these, or null for a custom choice. */
+export const avoidsAll = (groups: readonly unknown[], wanted: readonly FoodGroup[]) => wanted.every((g) => groups.includes(g))
+
+/** The preset these groups are, with or without its optional groups, or null for a custom choice. */
 export function presetOf(groups: readonly unknown[]): Preset | null {
   const set = orderedGroups(groups)
-  return (Object.keys(PRESET_GROUPS) as Preset[]).find((p) => PRESET_GROUPS[p].length === set.length && PRESET_GROUPS[p].every((g) => set.includes(g))) ?? null
+  return (Object.keys(PRESET_GROUPS) as Preset[]).find((p) => avoidsAll(set, PRESET_CORE[p]) && avoidsAll(PRESET_GROUPS[p], set)) ?? null
 }
-
-export const avoidsAll = (groups: readonly unknown[], wanted: readonly FoodGroup[]) => wanted.every((g) => groups.includes(g))
 
 /** The family's standing diet as text for the model, e.g. "kost: vegetar; spiser ikke: fisk, skaldyr, rødt kød, fjerkræ, svinekød; undgår: koriander". */
 export function rulesText(groups: readonly unknown[] = [], avoid: string[] = []): string {

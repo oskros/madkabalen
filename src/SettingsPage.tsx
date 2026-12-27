@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type Pointer
 import * as api from './api'
 import type { Household, Member } from './api'
 import { ALLERGIES, toggleAllergy, umbrellaLabel } from './allergies'
-import { coveredBy, dietBase, FOOD_GROUPS, GROUP_BREAKS, PRESET_NOTE, presets, toggleGroup, withDiet } from './diet'
+import { coveredBy, dietBase, FOOD_GROUPS, GROUP_BREAKS, isExtra, optionalIn, PRESET_NOTE, presets, toggleGroup, withDiet } from './diet'
 import { childPortion, formatQty, portions } from './grocery'
 import { toggled } from './exploreFilters'
 import { IngredientSearch } from './IngredientSearch'
@@ -432,12 +432,13 @@ function Fold({ id, label, value, unfolded, children }: { id: string; label: str
   )
 }
 
-function DietCheck({ label, on, onToggle, coveredBy }: { label: string; on: boolean; onToggle: () => void; coveredBy?: string }) {
+function DietCheck({ label, on, onToggle, coveredBy, defaultOf }: { label: string; on: boolean; onToggle: () => void; coveredBy?: string; defaultOf?: string }) {
+  const note = coveredBy ?? defaultOf
   return (
-    <label className={`diet-check${coveredBy ? ' covered' : on ? ' on' : ''}`}>
+    <label className={`diet-check${coveredBy ? ' covered' : defaultOf ? ' preset' : ''}${!coveredBy && on ? ' on' : ''}`}>
       <input type="checkbox" className="diet-input" checked={on} disabled={!!coveredBy} onChange={onToggle} />
       <span className="diet-box" aria-hidden="true">{coveredBy ? <Lock /> : on && <Close />}</span>
-      <span>{label}{coveredBy && <small className="row-sub"><span className="diet-sr">Dækket af </span>{coveredBy}</small>}</span>
+      <span>{label}{note && <small className="row-sub"><span className="diet-sr">{coveredBy ? 'Dækket af ' : 'Valgfri i '}</span>{note}</small>}</span>
     </label>
   )
 }
@@ -455,7 +456,7 @@ export function DietSettings({ household, onChange, unfolded }: FieldProps & { u
   const base = dietBase(groups)
   const toggleAvoid = (v: string) => saveAvoid(toggled(avoid, v, AVOID_MAX))
   const baseLabel = presets.find((p) => p.value === base)!.label
-  const extras = [...FOOD_GROUPS.filter((g) => groups.includes(g.value) && !coveredBy(base, g.value)).map((g) => g.label), ...avoid.map(umbrellaLabel)]
+  const extras = [...FOOD_GROUPS.filter((g) => isExtra(groups, base, g.value)).map((g) => g.label), ...avoid.map(umbrellaLabel)]
   return (
     <>
       <div className={`group group-search diet${unfolded ? ' group-pad' : ''}`}>
@@ -474,7 +475,7 @@ export function DietSettings({ household, onChange, unfolded }: FieldProps & { u
           <div className="diet-checks">
             {FOOD_GROUPS.map((g) => (
               <DietCheck key={g.value} label={GROUP_BREAKS[g.value] ?? g.label} on={groups.includes(g.value)} onToggle={() => saveGroups(toggleGroup(groups, g.value))}
-                coveredBy={coveredBy(base, g.value) ? baseLabel : undefined} />
+                coveredBy={coveredBy(base, g.value) ? baseLabel : undefined} defaultOf={optionalIn(base, g.value) ? baseLabel : undefined} />
             ))}
           </div>
           <div className="diet-chips">

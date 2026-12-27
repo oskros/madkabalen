@@ -339,7 +339,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
         p_query: words[0] ?? null, p_source: source, p_meal_type: part, p_max_minutes: maxMinutes,
         p_vegetarian: input.vegetarian === true || avoidsAll(settings.avoidGroups ?? [], PRESET_GROUPS.vegetarian),
         p_vegan: input.vegan === true || avoidsAll(settings.avoidGroups ?? [], PRESET_GROUPS.vegan),
-        p_sort: 'suggested', p_limit: BROWSE_MAX,
+        p_household: true, p_sort: 'suggested', p_limit: BROWSE_MAX,
       })
       if (error) throw error
       const hidden = await hiddenIds()

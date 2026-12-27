@@ -147,7 +147,7 @@ describe('converse on Opskrifter', () => {
       [text('Her er et bud.')],
     ])
     const out = await converse(base(db, client, where({ tab: 'opskrifter' }), 'Noget med laks'))
-    expect(calls.find((c) => c.table === 'rpc:browse_recipes')!.payload).toMatchObject({ p_query: 'laks', p_max_minutes: 30, p_meal_type: null })
+    expect(calls.find((c) => c.table === 'rpc:browse_recipes')!.payload).toMatchObject({ p_query: 'laks', p_max_minutes: 30, p_meal_type: null, p_household: true })
     const found = JSON.stringify(params[1].messages)
     expect(found).toContain('laks-i-ovn | Laks i ovn | valdemarsro.dk | 20 min arbejde, 45 min i alt | fisk')
     expect(found).not.toContain('svampe-risotto')

@@ -135,4 +135,6 @@ a.row-link { text-decoration: none; }
 @media (min-width: 600px) { .diet-checks { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); } }
 .diet-check { position: relative; padding-inline: 8px; border-radius: var(--radius-s); }
 .diet-check.covered { cursor: default; color: var(--muted); }
+.diet-check.preset.on { background: none; color: inherit; }
+.diet-check.preset.on .diet-box { color: var(--exclude-ink); }
 .diet-chips { display: flex; flex-wrap: wrap; gap: 6px; }

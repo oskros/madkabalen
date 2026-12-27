@@ -15,6 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Slettede madplaner fylder mindre.
 - [Allergier] og [Spiser ikke] viser antal, når mere end to er valgt.
 - [Køb fisk på frost] har en forklaring bag ⓘ.
+- Veganere kan vælge honning til.
 
 ### Rettet
 - Datofeltet i [Ny menu] klippes ikke længere.

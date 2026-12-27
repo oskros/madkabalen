@@ -126,7 +126,10 @@ test('Kost covers its groups, and an extra group stays when the diet changes', a
   await expect(box(page, 'Spiser ikke', 'Æg')).toBeChecked()
 
   await diet(page, 'Vegansk').check()
-  for (const g of ['Fisk', 'Mælkeprodukter', 'Æg', 'Honning']) await expect(box(page, 'Spiser ikke', g)).toBeDisabled()
+  for (const g of ['Fisk', 'Mælkeprodukter', 'Æg']) await expect(box(page, 'Spiser ikke', g)).toBeDisabled()
+  await expect(box(page, 'Spiser ikke', 'Honning')).toHaveAccessibleName('Honning Valgfri i Vegansk')
+  await expect(box(page, 'Spiser ikke', 'Honning')).toBeEnabled()
+  await expect(box(page, 'Spiser ikke', 'Honning')).toBeChecked()
   await diet(page, 'Alt').check()
   for (const g of ['Fisk', 'Svinekød', 'Æg', 'Honning']) await expect(box(page, 'Spiser ikke', g)).not.toBeChecked()
 })

@@ -293,7 +293,7 @@ export function appTools(env: AppEnv) {
     const rows = await must<BrowseRow[]>(db.rpc('browse_recipes', {
       p_query: query, p_ingredients: ingredients.length ? ingredients : null, p_source: source, p_meal_type: mealType, p_max_minutes: maxMinutes,
       p_vegetarian: input.vegetarian === true || avoidsAll(env.household.avoid_groups, PRESET_GROUPS.vegetarian),
-      p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, PRESET_GROUPS.vegan), p_sort: 'suggested', p_limit: BROWSE_MAX,
+      p_vegan: input.vegan === true || avoidsAll(env.household.avoid_groups, PRESET_GROUPS.vegan), p_household: true, p_sort: 'suggested', p_limit: BROWSE_MAX,
     }))
     const skip = await env.hiddenIds()
     const off = new Set(env.offSources)

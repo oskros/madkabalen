@@ -1,4 +1,4 @@
-import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, PRESET_GROUPS, PRESET_WORDS, type FoodGroup, type Preset } from '../supabase/functions/_shared/diet'
+import { avoidsAll, FOOD_GROUP_ORDER, GROUP_WORDS, PRESET_CORE, PRESET_GROUPS, PRESET_WORDS, type FoodGroup, type Preset } from '../supabase/functions/_shared/diet'
 import { capitalise } from './text'
 
 export { presetOf, type FoodGroup, type Preset } from '../supabase/functions/_shared/diet'
@@ -14,14 +14,11 @@ export const presetChoice = (preset: Preset): FoodGroup[] => [...PRESET_GROUPS[p
 
 export type DietDays = 'vegDays' | 'veganDays' | 'pescDays'
 
-/** Honey alone does not make a vegan evening worth planning for. */
-const VEGAN_DAY_GROUPS = PRESET_GROUPS.vegan.filter((g) => g !== 'honey')
-
 /** The per-plan diet counters that still mean something for a household that never eats these groups. */
 export function dietDayKeys(groups: readonly FoodGroup[]): DietDays[] {
   return [
     ...(avoidsAll(groups, PRESET_GROUPS.vegetarian) ? [] : ['vegDays' as const]),
-    ...(avoidsAll(groups, VEGAN_DAY_GROUPS) ? [] : ['veganDays' as const]),
+    ...(avoidsAll(groups, PRESET_CORE.vegan) ? [] : ['veganDays' as const]),
     ...(avoidsAll(groups, PRESET_GROUPS.pescetarian) || avoidsAll(groups, ['fish', 'shellfish']) ? [] : ['pescDays' as const]),
   ]
 }
@@ -39,15 +36,22 @@ export function toggleGroup(groups: readonly FoodGroup[], group: FoodGroup): Foo
 
 /** The diet a household's groups start from: the strictest one they leave out entirely. Any other group is an extra. */
 export function dietBase(groups: readonly FoodGroup[]): Preset {
-  return presets.reduce<Preset>((best, p) => (avoidsAll(groups, PRESET_GROUPS[p.value]) && PRESET_GROUPS[p.value].length > PRESET_GROUPS[best].length ? p.value : best), 'all')
+  return presets.reduce<Preset>((best, p) => (avoidsAll(groups, PRESET_CORE[p.value]) && PRESET_CORE[p.value].length > PRESET_CORE[best].length ? p.value : best), 'all')
 }
 
-export const coveredBy = (preset: Preset, group: FoodGroup): boolean => PRESET_GROUPS[preset].includes(group)
+/** The groups the diet locks; a group it only ticks by default stays the household's choice. */
+export const coveredBy = (preset: Preset, group: FoodGroup): boolean => PRESET_CORE[preset].includes(group)
 
-/** Switching diet keeps the extras the new diet does not already cover. */
+/** A group the diet ticks by default but leaves to the household, such as honey for vegans. */
+export const optionalIn = (preset: Preset, group: FoodGroup): boolean => PRESET_GROUPS[preset].includes(group) && !coveredBy(preset, group)
+
+/** Groups the diet ticks, locked or by default, are not extras. */
+export const isExtra = (groups: readonly FoodGroup[], base: Preset, group: FoodGroup): boolean => groups.includes(group) && !PRESET_GROUPS[base].includes(group)
+
+/** Switching diet ticks the new diet's groups and keeps the extras. */
 export function withDiet(groups: readonly FoodGroup[], preset: Preset): FoodGroup[] {
   const base = dietBase(groups)
-  return FOOD_GROUP_ORDER.filter((g) => coveredBy(preset, g) || (groups.includes(g) && !coveredBy(base, g)))
+  return FOOD_GROUP_ORDER.filter((g) => PRESET_GROUPS[preset].includes(g) || isExtra(groups, base, g))
 }
 
 export const PRESET_NOTE: Record<Preset, string | null> = { all: null, pescetarian: 'Uden kød', vegetarian: 'Uden kød, fisk og skaldyr', vegan: 'Intet fra dyr' }
