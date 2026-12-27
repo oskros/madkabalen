@@ -1,5 +1,6 @@
 import type { Recipe } from './types'
 import { MINUTES_PER_DAY } from './dates'
+import { OVERNIGHT_FROM } from '../supabase/functions/send-reminders/reminders'
 
 export function displayName(name: string) {
   return name.replace(/\s*\(\d+(?:\s*-\s*\d+)?\s*pers\.?\)\s*$/i, '')
@@ -49,7 +50,7 @@ function duration(m: number) {
 }
 
 /**
- * How long before dinner to start: the wait plus the cooking it comes before or after. Half a day or more is named by
+ * How long before dinner to start: the wait plus the cooking it comes before or after. A wait of 8 hours or more is named by
  * the day, as the reminder then goes out the evening before; a dish made ahead is made the day before, not left overnight.
  */
 export function ahead(wait: number, cook = 0, made = false) {
@@ -57,7 +58,7 @@ export function ahead(wait: number, cook = 0, made = false) {
     const d = Math.round(wait / MINUTES_PER_DAY)
     return d === 1 ? 'Dagen før' : `${d} dage før`
   }
-  if (wait >= 720) return made ? 'Dagen før' : 'Natten over'
+  if (wait >= OVERNIGHT_FROM) return made ? 'Dagen før' : 'Natten over'
   return `${duration(Math.ceil((wait + cook) / 30) * 30)} før`
 }
 

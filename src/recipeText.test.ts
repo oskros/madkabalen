@@ -23,9 +23,13 @@ describe('recipe text', () => {
     expect(ahead(1440)).toBe('Dagen før')
     expect(ahead(2880)).toBe('2 dage før')
     expect(startWhen(720)).toBe('natten over')
+    expect(ahead(479)).toBe('8 timer før')
+    expect(ahead(480)).toBe('Natten over')
+    expect(ahead(600)).toBe('Natten over')
+    expect(ahead(480, 30, true)).toBe('Dagen før')
   })
 
-  it('counts the cooking into a lead under half a day, and names longer ones by the day', () => {
+  it('counts the cooking into a lead under 8 hours, and names longer ones by the day', () => {
     expect(ahead(60, 40)).toBe('2 timer før')
     expect(ahead(180, 75, true)).toBe('4,5 timer før')
     expect(ahead(720, 75)).toBe('Natten over')
