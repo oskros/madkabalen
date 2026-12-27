@@ -147,7 +147,7 @@ export async function readCards(page: Page): Promise<Card[]> {
       dietDay: text('.diet-day'),
       dietNote: text('.diet-note'),
       side: sideName ? (sideName.textContent ?? '').replace(/^Tilbehør/, '').trim() : null,
-      staple: text('button.staple-line')?.replace(/ [\d,]+ (g|kg|stk)$/, '').replace(/^Tilbehør(.)/, (_, c: string) => c.toLowerCase()) ?? null,
+      staple: text('button.staple-line')?.replace(/^Tilbehør(.)/, (_, c: string) => c.toLowerCase()) ?? null,
       sideMinutes: mins('.side-row .dish-meta .time'),
       tonight: el.classList.contains('tonight'),
       prep: el.querySelector('.prep-chip')?.getAttribute('aria-label') ?? null,

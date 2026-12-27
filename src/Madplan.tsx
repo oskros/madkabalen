@@ -1143,7 +1143,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
               <div className="side-row" aria-busy={addingSide || undefined}>
                 {plain.map((p, i) => (
                   <Fragment key={p.key}>
-                    <button className="staple-line" onClick={p.open}>{i === 0 && sideLabel}{p.name} <span className="side-amount">{p.amount}</span></button>
+                    <button className="staple-line" onClick={p.open}>{i === 0 && sideLabel}{p.name}</button>
+                    <span className="meta side-amount">{p.amount}</span>
                   </Fragment>
                 ))}
                 {s.side && (
