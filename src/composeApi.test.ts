@@ -16,7 +16,7 @@ vi.mock('./supabase', () => ({
     },
   },
 }))
-import { compose, withSideCards } from './api'
+import { compose, withCards } from './api'
 import { pickPlate } from './planner'
 import { composeKey } from '../supabase/functions/_shared/composer'
 import type { Pools } from './types'
@@ -68,10 +68,9 @@ describe('sides ranked for a new plan', () => {
     expect(calls.filter((c) => c.name === 'recipe_cards')).toEqual([])
     const plate = pickPlate(p, 1, [], main('a'), new Set(), undefined)
     expect(plate.side?.id).toBe('a-side')
-    const [filled] = await withSideCards(p, [{ ...dinner('a'), side: plate.side }])
+    const [filled] = await withCards([{ ...dinner('a'), side: plate.side }])
     expect(calls.filter((c) => c.name === 'recipe_cards').map((c) => c.args.p_ids)).toEqual([['a-side']])
     expect(filled.side).toEqual({ id: 'a-side', name: 'a-side' })
-    expect(p.sideCards!.has('a-side')).toBe(true)
   })
 
   it('picks from the same ranking with and without the cards', async () => {
@@ -82,14 +81,14 @@ describe('sides ranked for a new plan', () => {
     expect(pickPlate(later, 1, [], main('a'), new Set(), undefined).side?.id).toBe(pickPlate(now, 1, [], main('a'), new Set(), undefined).side?.id)
   })
 
-  it('fails when a picked side\'s card does not come, so the plan is shown from the save', async () => {
+  it('fails when a picked side\'s card does not come', async () => {
     const p = pools()
     await compose(p, settings, [{ main: { id: 'hidden' } }], undefined, true)
     const side = pickPlate(p, 1, [], main('hidden'), new Set(), undefined).side
-    await expect(withSideCards(p, [{ ...dinner('hidden'), side }])).rejects.toThrow()
+    await expect(withCards([{ ...dinner('hidden'), side }])).rejects.toThrow()
     failCards = true
     await compose(p, settings, [{ main: { id: 'a' } }], undefined, true)
-    await expect(withSideCards(p, [{ ...dinner('a'), side: pickPlate(p, 1, [], main('a'), new Set(), undefined).side }])).rejects.toThrow()
+    await expect(withCards([{ ...dinner('a'), side: pickPlate(p, 1, [], main('a'), new Set(), undefined).side }])).rejects.toThrow()
   })
 
   it('fetches the waiting cards when Byt later asks for the same main', async () => {
@@ -99,5 +98,20 @@ describe('sides ranked for a new plan', () => {
     expect(calls.filter((c) => c.name === 'compose_plates')).toHaveLength(1)
     expect(p.sideCards!.get('a-side')).toEqual({ id: 'a-side', name: 'a-side' })
     expect(p.uncarded!.size).toBe(0)
+  })
+  it('fetches every dish\'s card for a new plan, as a reload shows it', async () => {
+    const p = pools()
+    await compose(p, settings, [{ main: { id: 'a' } }], undefined, true)
+    const side = pickPlate(p, 1, [], main('a'), new Set(), undefined).side
+    const [filled] = await withCards([{ ...dinner('a'), side }], true)
+    expect(calls.filter((c) => c.name === 'recipe_cards').map((c) => (c.args.p_ids as string[]).sort())).toEqual([['a', 'a-side']])
+    expect(filled.main).toEqual({ id: 'a', name: 'a' })
+    expect(filled.side).toEqual({ id: 'a-side', name: 'a-side' })
+  })
+
+  it('asks for nothing when no side waits for its card', async () => {
+    const d = [{ ...dinner('a'), side: { id: 'x', name: 'x' } as never }]
+    expect(await withCards(d)).toBe(d)
+    expect(calls).toEqual([])
   })
 })

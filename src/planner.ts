@@ -82,8 +82,19 @@ function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | und
 /** What goes with an evening's main: at most one plain staple, a side recipe, and a soup's topping. */
 export type Plate = { staple: Staple | null; side: Recipe | null; topping: Staple | null }
 
-/** A picked side waiting for its card: the composer's own facts, enough for the picks that follow. */
-const sideStub = (side: ComposedSide) => ({ ...side, name: '' }) as unknown as Recipe
+const stubs = new WeakSet<Recipe>()
+
+/**
+ * A picked side waiting for its card: the composer's own facts, enough for the picks that follow. The composer's
+ * `includes` are exactly the wanted ingredients the side uses, all `uses` is asked while sides are placed.
+ */
+function sideStub(side: ComposedSide): Recipe {
+  const stub = { ...side, name: '', ingredient_names: side.includes ?? [] } as unknown as Recipe
+  stubs.add(stub)
+  return stub
+}
+
+export const isSideStub = (r: Recipe | null | undefined) => Boolean(r && stubs.has(r))
 
 const composedFor = (pools: Pools, main: Recipe, diet: Diet | undefined) => pools.composed?.get(composeKey(main.id, diet)) ?? null
 

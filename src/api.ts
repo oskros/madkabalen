@@ -7,7 +7,7 @@ import type { Staple, StapleKit, StapleRank, ToppingRank } from '../supabase/fun
 import type { KcalRow } from '../supabase/functions/_shared/kcal'
 import type { AddonFacts, AddonKit } from '../supabase/functions/_shared/addons'
 import { DEFAULT_PLAN_SETTINGS } from './types'
-import { limitsFor } from './planner'
+import { isSideStub, limitsFor } from './planner'
 import { splitEvents } from './chatStream'
 import { cleanWeights, type SourceWeights } from './sources'
 import { cachedSources, SOURCES_KEY, type RecipeSource } from './sourceCache'
@@ -385,7 +385,7 @@ const NOTHING_COMPOSED = (main_id: string): Composed => ({
 /**
  * The composer's ranking for each main on its evening's diet that the pools do not hold yet, and the cards of the sides
  * it ranks, kept on the pools. `fresh` asks again with a new seed and its own number of sides, as Byt on a side does.
- * `cardsLater` leaves the ranked sides' cards to `withSideCards`, once the plan has picked its sides.
+ * `cardsLater` leaves the ranked sides' cards until the plan has picked its sides (`withCards`).
  */
 export async function compose(pools: Pools, settings: Pick<PlanSettings, 'avoid' | 'include'>, mains: { main: { id: string }; diet?: Diet }[], fresh?: { seed: string; limit: number }, cardsLater = false): Promise<void> {
   const composed = (pools.composed ??= new Map())
@@ -415,18 +415,16 @@ export async function compose(pools: Pools, settings: Pick<PlanSettings, 'avoid'
   }
 }
 
-/** The dinners with the cards of the sides they picked from a ranking composed with `cardsLater`. */
-export async function withSideCards(pools: Pools, dinners: Dinner[]): Promise<Dinner[]> {
-  const ids = [...new Set(dinners.flatMap((s) => (s.side && pools.uncarded?.has(s.side.id) ? [s.side.id] : [])))]
+/** The dinners with cards for every side still waiting for one, or for all their dishes, as a reload shows them. */
+export async function withCards(dinners: Dinner[], all = false): Promise<Dinner[]> {
+  const wanted = (r: Recipe | null | undefined): r is Recipe => Boolean(r && (all || isSideStub(r)))
+  const ids = [...new Set(dinners.flatMap((s) => [s.main, s.side].filter(wanted).map((r) => r.id)))]
   if (!ids.length) return dinners
   const got = await recipeCards(ids)
   const lost = ids.filter((id) => !got.has(id))
   if (lost.length) throw new Error(`No card for ${lost.join(', ')}`)
-  for (const [id, card] of got) {
-    pools.sideCards!.set(id, card)
-    pools.uncarded!.delete(id)
-  }
-  return dinners.map((s) => (s.side && got.has(s.side.id) ? { ...s, side: got.get(s.side.id)! } : s))
+  const card = (r: Recipe | null) => (wanted(r) ? got.get(r.id)! : r)
+  return dinners.map((s) => ({ ...s, main: card(s.main), side: card(s.side) }))
 }
 
 /** Every main any evening may take, the staples, and the seed the composer ranks sides with. */
