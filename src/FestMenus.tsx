@@ -5,7 +5,7 @@ import { ActionStrip } from './ActionStrip'
 import { Stepper } from './Controls'
 import { addDays, dateLabel, daysBetween, MONTHS_SHORT, today as todayIn } from './dates'
 import { withDiet, type FoodGroup } from './diet'
-import { AllergyPicker, DietPicker, Fold, RadioList } from './DietFields'
+import { AllergyFold, DietPicker, Fold, RadioList } from './DietFields'
 import { GROUP_WORDS } from '../supabase/functions/_shared/diet'
 import { Calendar, Loader, Party, Pencil, Plus, Right, Shuffle, Trash } from './icons'
 import { ingredientLabel } from './ingredientNames'
@@ -349,8 +349,9 @@ function MenuForm({ household, rules, menu, onClose, onSave }: { household: Hous
           </div>
 
           <h3 className="fest-form-head">Kost og allergier</h3>
-          <DietPicker id="fest" groups={groups} avoid={avoid} onGroups={pickGroups} onAvoid={setAvoid} searchLabel="Søg ingrediens, gæsterne ikke spiser" />
-          <AllergyPicker id="fest" allergies={allergies} onChange={setAllergies} />
+          <DietPicker id="fest" groups={groups} avoid={avoid} onGroups={pickGroups} onAvoid={setAvoid} searchLabel="Søg ingrediens, gæsterne ikke spiser">
+            <AllergyFold id="fest" allergies={allergies} onChange={setAllergies} />
+          </DietPicker>
 
           <h3 className="fest-form-head">Tema</h3>
           <div className="group diet">

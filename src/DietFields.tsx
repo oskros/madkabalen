@@ -63,8 +63,9 @@ const pickedText = (labels: string[], none: string) =>
   !labels.length ? none : labels.length > SUMMARY_NAMES_MAX ? `${labels.length} valgt` : labels.join(', ')
 
 /** Kost and Spiser ikke in one card: the diet's food groups and the words to leave out. */
-export function DietPicker({ id = 'diet', groups, avoid, onGroups, onAvoid, searchLabel, unfolded }: {
+export function DietPicker({ id = 'diet', groups, avoid, onGroups, onAvoid, searchLabel, unfolded, children }: {
   id?: string
+  children?: ReactNode
   groups: FoodGroup[]
   avoid: string[]
   onGroups: (groups: FoodGroup[]) => unknown
@@ -106,20 +107,27 @@ export function DietPicker({ id = 'diet', groups, avoid, onGroups, onAvoid, sear
             umbrellas fitKeyboard exclude chips={false} autoFocus onClose={() => setSearching(false)} />
         )}
       </Fold>
+      {children}
     </div>
+  )
+}
+
+export function AllergyFold({ id = 'diet', allergies, onChange, unfolded }: { id?: string; allergies: Allergy[]; onChange: (allergies: Allergy[]) => unknown; unfolded?: boolean }) {
+  return (
+    <Fold id={`${id}-allergies`} label="Allergier" value={pickedText(ALLERGIES.filter((a) => allergies.includes(a.value)).map((a) => a.label), 'Ingen')} unfolded={unfolded}>
+      <div className="diet-checks">
+        {ALLERGIES.map((a) => (
+          <DietCheck key={a.value} label={a.label} on={allergies.includes(a.value)} onToggle={() => onChange(toggleAllergy(allergies, a.value))} />
+        ))}
+      </div>
+    </Fold>
   )
 }
 
 export function AllergyPicker({ id = 'diet', allergies, onChange, unfolded }: { id?: string; allergies: Allergy[]; onChange: (allergies: Allergy[]) => unknown; unfolded?: boolean }) {
   return (
     <div className={`group diet${unfolded ? ' group-pad' : ''}`}>
-      <Fold id={`${id}-allergies`} label="Allergier" value={pickedText(ALLERGIES.filter((a) => allergies.includes(a.value)).map((a) => a.label), 'Ingen')} unfolded={unfolded}>
-        <div className="diet-checks">
-          {ALLERGIES.map((a) => (
-            <DietCheck key={a.value} label={a.label} on={allergies.includes(a.value)} onToggle={() => onChange(toggleAllergy(allergies, a.value))} />
-          ))}
-        </div>
-      </Fold>
+      <AllergyFold id={id} allergies={allergies} onChange={onChange} unfolded={unfolded} />
     </div>
   )
 }
