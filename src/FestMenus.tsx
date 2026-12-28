@@ -1,14 +1,14 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import type { Household } from './api'
 import { ActionStrip } from './ActionStrip'
-import { CategoryBadge } from './CategoryBadge'
+import { CategoryBadge, KindBadge } from './CategoryBadge'
 import { Stepper } from './Controls'
 import { addDays, dateLabel, daysBetween, MONTHS_SHORT, today as todayIn } from './dates'
 import { withDiet, type FoodGroup } from './diet'
 import { AllergyFold, DietPicker, Fold, RadioList } from './DietFields'
 import { GROUP_WORDS } from '../supabase/functions/_shared/diet'
-import { Calendar, Loader, Party, Pencil, Plus, Right, Shuffle, Trash } from './icons'
+import { Calendar, Cheese, Cupcake, Loader, Party, Pencil, Plus, Right, Shuffle, Trash } from './icons'
 import { ingredientLabel } from './ingredientNames'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { PageHeader } from './PageHeader'
@@ -22,7 +22,7 @@ import { aheadDays, beforeLabel, doAhead, type AheadStep } from './festAhead'
 import * as menuApi from './festApi'
 import { MENUS_CHANGED, type MenuRules } from './festApi'
 import { editDishes, forgetDishes, loadMenu, rememberDishes, syncList, type Loaded } from './festMenu'
-import { DEFAULT_COURSES, dishCount, focusAllowed, focusFor, KITCHENS, MENU_DAYS_AHEAD, MENU_NAME_MAX, MENU_PEOPLE_MAX, menuCourses, type CourseCounts, type Menu } from './festModel'
+import { DEFAULT_COURSES, dishCount, focusAllowed, focusFor, KITCHENS, MENU_DAYS_AHEAD, MENU_NAME_MAX, MENU_PEOPLE_MAX, menuCourses, type CourseCounts, type CourseKey, type Menu } from './festModel'
 import { BEND_TEXT, bends, bytNext, repeatOf, type Placed } from './festPicker'
 import { portionOf, portionText } from './festPortions'
 import './festmenu.css'
@@ -34,6 +34,13 @@ function timeLabel(t: string) {
 const whenLabel = (m: Pick<Menu, 'date' | 'serve_at'>) => `${capitalise(dateLabel(m.date))} ${timeLabel(m.serve_at)}`
 const retter = (n: number) => `${n} ${n === 1 ? 'ret' : 'retter'}`
 const gaester = (n: number) => `${n} ${n === 1 ? 'gæst' : 'gæster'}`
+
+/** Courses whose dishes are told apart by the course, not by protein. */
+const COURSE_KIND: Partial<Record<CourseKey, { icon: ComponentType; label: string }>> = {
+  ost: { icon: Cheese, label: 'Ost' },
+  dessert: { icon: Cupcake, label: 'Dessert' },
+  petit_four: { icon: Cupcake, label: 'Dessert' },
+}
 
 function DishName({ id, name }: { id: string; name: string }) {
   const cut = name.lastIndexOf(' ') + 1
@@ -582,11 +589,19 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
     if (!at.batch) return at.servings
     return at.servings > 1 && p.recipe!.pairing.batch_servings ? at.servings * p.recipe!.pairing.batch_servings : undefined
   }
+  const kindOf = (c: CourseKey) => {
+    const k = COURSE_KIND[c]
+    return k && <KindBadge icon={k.icon} label={k.label} />
+  }
+  const dishBadge = (p: Placed | undefined) => p?.recipe && <CategoryBadge recipe={p.recipe} />
   const card = data && (
     <div className="fest-card">
       {menuCourses(rules.types, menu.courses).map((t) => (
         <section key={t.course} className="fest-course" aria-label={t.label}>
-          <h3 className="fest-course-name">{t.label}</h3>
+          <div className="fest-course-head">
+            <h3 className="fest-course-name">{t.label}</h3>
+            {kindOf(t.course) ?? dishBadge(data.placed.find((p) => p.course === t.course && p.slot === 1))}
+          </div>
           <ul className="fest-dishes">
             {data.placed.filter((p) => p.course === t.course).map((p) => {
               const key = `${p.course}:${p.slot}`
@@ -595,8 +610,8 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
               const notes = bends(p, data.placed, data.ctx).filter((b) => b !== 'repeat').map((b) => BEND_TEXT[b as keyof typeof BEND_TEXT])
               return (
                 <li key={key} className="fest-dish">
+                  {p.slot > 1 && !COURSE_KIND[p.course] && p.recipe && <div className="fest-dish-type">{dishBadge(p)}</div>}
                   <div className="fest-dish-text">
-                    {p.recipe && <div className="fest-dish-type"><CategoryBadge recipe={p.recipe} /></div>}
                     {p.recipe ? (
                       <button type="button" className="fest-dish-open" aria-labelledby={`${key}-name`} aria-describedby={`${key}-sub`} onClick={() => setRecipe(p)}>
                         <span className="fest-dish-line">

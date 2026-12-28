@@ -769,6 +769,8 @@ body:has(.picker-layer) .chat-panel { display: none; }
 .cat-badges { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
 .cat-badge.cat-extra { padding: 3px; }
 .cat-badge.cat-extra svg { width: 13px; height: 13px; }
+.cat-badge.cat-kind { padding: 2px 8px; }
+.cat-badge.cat-kind::after { content: "\200b"; margin-left: -5px; }
 
 /* clickable day cards */
 .day.clickable .dish::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }

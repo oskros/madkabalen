@@ -27,3 +27,8 @@ export function CategoryBadge({ recipe, cats, extrasOnly = false }: { recipe: Pa
     </span>
   )
 }
+
+/** A badge for a kind of dish that is not about protein, as a course on a festmenu. */
+export function KindBadge({ icon: Icon, label }: { icon: ComponentType; label: string }) {
+  return <span className="cat-badges"><span className="cat-badge cat-kind cat-other" role="img" aria-label={label} title={label}><Icon /></span></span>
+}

@@ -69,16 +69,18 @@
 .fest-card[role='status'] { grid-template-columns: 5rem minmax(0, 1fr); }
 .fest-card[role='status'] .fest-course { align-items: center; min-height: 56px; }
 .fest-course-name { max-width: 5.5rem; margin: 0; padding-top: 15px; color: var(--muted); font-size: var(--fs-tag); font-weight: 650; line-height: 1.3; }
-@media (max-width: 379px) {
+.fest-course-head { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+@media (max-width: 759px) {
   .fest-card { grid-template-columns: minmax(0, 1fr); }
-  .fest-course-name { max-width: none; padding-top: 10px; }
+  .fest-course-head { flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; }
+  .fest-course-name { max-width: none; padding-top: 0; }
 }
 .fest-dishes { list-style: none; margin: 0; padding: 0; }
 .fest-dish { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 56px; padding: 4px 0; }
 .fest-dish + .fest-dish { border-top: 1px dashed var(--line); }
 .fest-dish-text { min-width: 0; }
-.fest-dish-type { padding-top: 12px; line-height: 1; }
-@media (max-width: 379px) { .fest-dish-type { padding-top: 2px; } }
+.fest-dish-type { grid-column: 1 / -1; padding-top: 8px; line-height: 1; }
+@media (max-width: 759px) { .fest-dish-type { display: flex; justify-content: flex-end; } }
 .fest-dish-open {
   display: grid; gap: 2px; width: 100%; min-height: 48px; margin: 0; padding: 4px 0; border: 0; border-radius: var(--radius-s);
   background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;

@@ -116,10 +116,18 @@ test('Festmenuer: a seven-course menu from Ny menu, Byt, the do-ahead list and i
   await expect(page.getByRole('region', { name: 'Hovedret' }).getByText('Helstegt torsk med sennepssauce')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Dessert' }).getByText('Risalamande med kirsebærsauce')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Mellemret' }).getByText('9 portioner')).toHaveCount(0)
-  await expect(forret.locator('.fest-dish .cat-badge.cat-fish'), 'the dish type badge as on the madplan').toHaveText('Fisk')
+  await expect(forret.locator('.fest-course-head .cat-badge.cat-fish'), 'the dish type badge as on the madplan, on the course line').toHaveText('Fisk')
   await expect(forret.locator('.cat-badge svg')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Dessert' }).locator('.cat-badge')).toHaveText('Vegetar')
-  await expect(page.locator('.fest-dish .cat-badge'), 'one badge per dish').toHaveCount(await page.locator('.fest-dish-open').count())
+  await expect(page.getByRole('region', { name: 'Dessert' }).getByRole('img', { name: 'Dessert' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Petit four' }).getByRole('img', { name: 'Dessert' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Ost' }).getByRole('img', { name: 'Ost' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Dessert' }).getByText('Vegetar')).toHaveCount(0)
+  await expect(page.locator('.fest-course-head .cat-badges'), 'one badge per course').toHaveCount(7)
+  if (phone) {
+    const head = (await forret.locator('.fest-course-name').boundingBox())!
+    const badge = (await forret.locator('.fest-course-head .cat-badge').boundingBox())!
+    expect(Math.abs(head.y + head.height / 2 - (badge.y + badge.height / 2)), 'badge on the course line').toBeLessThan(3)
+  }
   expect(tables.menu_courses.length).toBe(7)
   await tall(page, info, 2000)
   await settled()
