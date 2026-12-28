@@ -29,6 +29,7 @@ import { useKcal } from './kcal'
 import { KcalNote } from './KcalNote'
 import { isSchemaMismatch, timeLimit } from './errors'
 import { checkNewVersion, hasNewVersion } from './swReload'
+import { driedText, soakNote, type SoakLine } from '../supabase/functions/_shared/soak'
 
 export function usePrefetchImages(ids: string[]) {
   const key = [...ids].sort().join(',')
@@ -192,6 +193,14 @@ export function RecipeSheet(props: {
       live = false
     }
   }, [recipe.id, attempt])
+  const [soak, setSoak] = useState<{ id: string; lines: SoakLine[] } | null>(null)
+  useEffect(() => {
+    let live = true
+    api.recipeSoakLines(recipe.id).then((lines) => live && setSoak({ id: recipe.id, lines }), () => {})
+    return () => {
+      live = false
+    }
+  }, [recipe.id])
   const [componentSteps, setComponentSteps] = useState<Map<string, RecipeDetail>>(() => new Map())
   useEffect(() => {
     setComponentSteps(new Map())
@@ -258,6 +267,9 @@ export function RecipeSheet(props: {
     setAmounts(n === own ? 'original' : 'scaled')
   }
   const scaled = scalable && servingsNow !== own
+  const soakLines = soak?.id === recipe.id ? soak.lines : []
+  const soakFactor = scaled ? servingsNow / own! : 1
+  const soakNoteNow = soakNote(soakLines, soakFactor)
   const peopleNow = servingsNow === want ? people : undefined
   const sources = new Map((detail?.corrections ?? []).map((c) => c.target === 'add_line'
     ? [`line:${c.idx}`, { added: true, note: c.cited ?? 'Tilføjet af os.' }]
@@ -325,7 +337,7 @@ export function RecipeSheet(props: {
           )}
           {detail && (
             <div className="recipe-body">
-              <PrepBanner rows={prepRows(detail, props.thaw, props.preps)} />
+              <PrepBanner rows={prepRows(soakNoteNow ? { ...detail, pre_prep_note: soakNoteNow } : detail, props.thaw, props.preps)} />
               {lines.length > 0 && (
                 <section className="ing">
                   {scalable
@@ -362,13 +374,15 @@ export function RecipeSheet(props: {
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)
+                        const soaked = soakLines.find((x) => x.line_index === l.idx)
+                        const dried = soaked && driedText(soaked, soakFactor)
                         return (
                           <Fragment key={n}>
                             {showHeadings && startsGroup(n) && heading(sentenceCase(l.group!))}
                             <tr>
                               {hasAmounts && <td className="amt"><AmountText text={amount} /></td>}
                               <td className="item">
-                                {hasAmounts ? item : l.raw.trim()}{sourceMark(key)}
+                                {hasAmounts ? item : l.raw.trim()}{dried && <span className="ing-dried"> ({dried})</span>}{sourceMark(key)}
                                 {note && <span className="source-note">{note}</span>}
                                 {subs && <Swaps subs={subs} open={swapOpen === n} onToggle={() => setSwapOpen(swapOpen === n ? null : n)} />}
                               </td>

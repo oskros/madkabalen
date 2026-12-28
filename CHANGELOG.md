@@ -21,6 +21,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Veganere kan vælge honning til.
 - Kost, allergier og tema i [Ny menu] vælges som i [Indstillinger].
 - [Festmenuer] viser retternes type som på madplanen.
+- Udblødte kikærter og bønner viser den tørrede mængde, også i påmindelsen.
 
 ### Rettet
 - Datofeltet i [Ny menu] klippes ikke længere.

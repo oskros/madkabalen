@@ -185,6 +185,14 @@ describe('prep', () => {
     const two: Dinner = { ...beans, dishes: [{ ...beans.dishes[0], pre_prep_minutes: 2880 }] }
     expect(dueReminders(input({ dinners: [two] }), cph('2026-12-07T20:10'))[0].title).toBe('Ons 9.: Chana masala')
   })
+  it('names the dried weight to soak for the household', () => {
+    const note = 'Udblød ca. {g} tørrede kikærter i køleskabet i 10-12 timer.'
+    const soak = [{ line_index: 1, soaked: true, dried_grams: 100, note }]
+    const burger: Dinner = { ...beans, servings: 3, dishes: [{ ...beans.dishes[0], servings: '2', soak }] }
+    expect(dueReminders(input({ dinners: [burger] }), cph('2026-12-08T20:10'))[0].body).toBe('Udblød ca. 150 g tørrede kikærter i køleskabet i 10-12 timer.')
+    const unweighed: Dinner = { ...burger, dishes: [{ ...burger.dishes[0], soak: [{ ...soak[0], dried_grams: null }] }] }
+    expect(dueReminders(input({ dinners: [unweighed] }), cph('2026-12-08T20:10'))[0].body).toBe('Udblød kikærterne.')
+  })
 })
 
 describe('made ahead', () => {

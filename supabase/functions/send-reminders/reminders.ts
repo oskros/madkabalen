@@ -2,6 +2,7 @@ import { thawNames, type FishLine } from '../_shared/frozen.ts'
 import { addDays, copenhagenNow, daysBetween, dayNo, fromDayNo, MINUTES_PER_DAY as day, rangeLabel, relativeHeading } from '../_shared/dates.ts'
 import { count, listText } from '../_shared/text.ts'
 import { dayHash } from '../_shared/links.ts'
+import { servingsFactor, soakNote, type SoakLine } from '../_shared/soak.ts'
 
 export const KINDS = ['thaw', 'prep', 'cook', 'start', 'plan', 'rating', 'list', 'owner', 'recipe'] as const
 export type ReminderKind = (typeof KINDS)[number]
@@ -21,9 +22,16 @@ export type Dish = {
   prep_minutes?: number | null
   cook_minutes?: number | null
   passive_minutes?: number | null
+  /** The servings the recipe states, which its amounts are for. */
+  servings?: string | null
+  /** The lines of legumes it soaks, when its soak note came from the catalogue. */
+  soak?: SoakLine[] | null
 }
-/** `done` holds the people who rated every dish of the dinner or skipped rating it; `freezer` the meat and fish the household takes from its own freezer for the plan. */
-export type Dinner = { household_id: string; plan_id: string; status: 'draft' | 'locked'; date: string; dishes: Dish[]; done: string[]; freezer?: string[] }
+/**
+ * `done` holds the people who rated every dish of the dinner or skipped rating it; `freezer` the meat and fish the household takes from its own freezer for the plan;
+ * `servings` the household's portions, which the plan's amounts are for.
+ */
+export type Dinner = { household_id: string; plan_id: string; status: 'draft' | 'locked'; date: string; dishes: Dish[]; done: string[]; freezer?: string[]; servings?: number }
 /** `rows` counts the plan's list rows still to buy; `checked` is true once any of them is bought. */
 export type PlanInfo = { plan_id: string; household_id: string; first: string; last: string; dinners: number; rows: number; checked: boolean }
 /** A ready plan someone else changed after the person last heard about it; `told` is true when the person already got a push about this plan. */
@@ -166,7 +174,7 @@ export function dueReminders(input: Input, now: Date): Reminder[] {
         for (const x of d.dishes) {
           const waits = dishWaits({ ...x, total: totalMinutes(x) }, cook ?? 0)
           const asked = [
-            { at: waits.pre, note: x.pre_prep_note, fallback: 'Kræver forberedelse.', ref: '', tag: 'prep' },
+            { at: waits.pre, note: (d.servings && x.soak && soakNote(x.soak, servingsFactor(x.servings ?? null, d.servings))) || x.pre_prep_note, fallback: 'Kræver forberedelse.', ref: '', tag: 'prep' },
             { at: waits.post, note: x.post_prep_note, fallback: 'Laves i forvejen.', ref: '/made', tag: 'made' },
           ]
           for (const w of asked) {

@@ -6,6 +6,7 @@ import type { DayLimit, Pools, Protein, Recipe, PlanSettings, Dinner, Waits } fr
 import type { Staple, StapleKit, StapleRank, ToppingRank } from '../supabase/functions/_shared/staples'
 import type { KcalRow } from '../supabase/functions/_shared/kcal'
 import type { AddonFacts, AddonKit } from '../supabase/functions/_shared/addons'
+import type { SoakLine } from '../supabase/functions/_shared/soak'
 import { DEFAULT_PLAN_SETTINGS } from './types'
 import { isSideStub, limitsFor } from './planner'
 import { splitEvents } from './chatStream'
@@ -545,6 +546,11 @@ export async function groceryLines(planId: string): Promise<GroceryLine[]> {
 /** A recipe's lines as the shopping list reads them, with their shopping facts. */
 export async function recipeShopLines(id: string): Promise<GroceryLine[]> {
   return check(await supabase.rpc('recipe_shop_lines', { p_id: id })) as GroceryLine[]
+}
+
+/** The recipe's lines of legumes that must soak. */
+export async function recipeSoakLines(id: string): Promise<SoakLine[]> {
+  return check(await supabase.rpc('recipe_soak_lines', { p_ids: [id] })) as SoakLine[]
 }
 
 export async function leadWords(): Promise<string[]> {
