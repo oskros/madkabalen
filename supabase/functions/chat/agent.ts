@@ -575,6 +575,12 @@ export async function persist(db: Db, planId: string, dinners: Dinner[], changes
       failed = error
       break
     }
+    // a side recipe takes the place of the evening's plain salad or vegetable sticks
+    if (c.part === 'side' && c.recipe_id) {
+      const { data: greens } = await db.from('staples').select('id').eq('kind', 'grønt')
+      const ids = ((greens ?? []) as { id: string }[]).map((g) => g.id)
+      if (ids.length) await db.from('plan_slots').update({ topping_id: null }).eq('plan_id', planId).eq('date', c.date).in('topping_id', ids)
+    }
     if (c.part === 'main') savedMains.add(c.date)
     saved.push(c)
   }

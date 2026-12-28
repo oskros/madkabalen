@@ -852,21 +852,48 @@ describe('persist', () => {
       { date: '2026-12-08', part: 'side' as const, recipe_id: 'a-side', from: null, from_id: null, to: 'a-side' },
       { date: '2026-12-09', part: 'main' as const, recipe_id: 'b', from: 'y', from_id: 'y', to: 'b' },
     ]
-    let n = 0
-    const db = {
-      from: () => {
-        const chain: Record<string, unknown> = {}
-        const ret = () => chain
-        Object.assign(chain, { update: ret, eq: ret, then: (res: (v: unknown) => unknown) => Promise.resolve(++n === 3 ? { data: null, error: { message: 'nope' } } : { data: null, error: null }).then(res) })
-        return chain
-      },
-      rpc: async () => ({ data: null, error: null }),
-    } as unknown as Db
+    const { db, writes } = slotDb(3)
     const out = await persist(db, 'p1', dinners, changes)
     expect(out.error).toEqual({ message: 'nope' })
     expect(out.changes.map((c) => `${c.date} ${c.part}`)).toEqual(['2026-12-08 main', '2026-12-08 side'])
+    expect(writes).toContainEqual({ patch: { topping_id: null }, eq: ['p1', '2026-12-08'], in: ['groentsagsstave', 'simpel-salat'] })
+  })
+
+  it('clears only a plain salad or vegetable sticks when Sous sets a side', async () => {
+    const dish = (id: string) => ({ id, name: id, host: null, minutes: 20, proteins: [], vegetarian: false, vegan: false })
+    const { db, writes } = slotDb(0)
+    await persist(db, 'p1', [{ date: '2026-12-08', main: dish('a'), side: dish('s') }],
+      [{ date: '2026-12-08', part: 'main' as const, recipe_id: 'a', from: 'x', from_id: 'x', to: 'a' }])
+    expect(writes.filter((w) => 'in' in w)).toEqual([])
   })
 })
+
+/** plan_slots writes as Sous makes them; the `fail`th slot write errors. */
+function slotDb(fail: number) {
+  const writes: Record<string, unknown>[] = []
+  let n = 0
+  const db = {
+    from: (table: string) => {
+      const w: Record<string, unknown> = { eq: [] }
+      const chain: Record<string, unknown> = {}
+      Object.assign(chain, {
+        select: () => chain,
+        update: (patch: unknown) => ((w.patch = patch), chain),
+        eq: (_: string, v: unknown) => ((w.eq as unknown[]).push(v), chain),
+        in: (_: string, v: unknown) => ((w.in = v), chain),
+        then: (res: (v: unknown) => unknown) => {
+          if (table === 'staples') return Promise.resolve({ data: [{ id: 'groentsagsstave' }, { id: 'simpel-salat' }], error: null }).then(res)
+          if (table === 'plan_slots') writes.push(w)
+          const slotWrite = table === 'plan_slots' && !('in' in w)
+          return Promise.resolve(slotWrite && ++n === fail ? { data: null, error: { message: 'nope' } } : { data: null, error: null }).then(res)
+        },
+      })
+      return chain
+    },
+    rpc: async () => ({ data: null, error: null }),
+  } as unknown as Db
+  return { db, writes }
+}
 
 describe('tool failures', () => {
   const timeout = { message: 'canceling statement due to statement timeout', code: '57014' }

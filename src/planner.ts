@@ -4,7 +4,7 @@ import { retiredParts } from './retired'
 import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
-import { canServe, isFresh, nextStaple, servable, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
+import { canServe, isFresh, nextGreen, nextStaple, servable, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { firstByTier } from '../supabase/functions/_shared/variety'
 import { favouriteCount, favouritesShort } from '../supabase/functions/_shared/favourites'
@@ -114,11 +114,15 @@ export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Re
   return { staple: plate.staple, topping: plate.topping, side: plate.side ? pools.sideCards?.get(plate.side.id) ?? sideStub(plate.side) : null }
 }
 
-/** Byt on the staple: the next in its cycle, or the same dinners when there is no other. */
-export function swapStaple(dinners: Dinner[], day: number, pools: Pools, settings: PlanSettings): Dinner[] {
+/** Byt on the staple, or on a plain salad or vegetable sticks: the next in its cycle, or the same dinners when there is no other. */
+export function swapStaple(dinners: Dinner[], day: number, pools: Pools, settings: PlanSettings, part: 'staple' | 'topping' = 'staple'): Dinner[] {
   const current = dinners.find((s) => s.day === day)
   if (!current?.main || !pools.staples) return dinners
   const diet = planDiets(dinners, settings).get(day)
+  if (part === 'topping') {
+    const green = isFresh(current.topping) ? nextGreen(current.topping!.id, pools.staples, diet) : null
+    return green ? dinners.map((s) => (s.day === day ? { ...s, topping: green } : s)) : dinners
+  }
   const next = nextStaple(current.main, current.staple?.id ?? null, pools.staples, diet)
   return next ? dinners.map((s) => (s.day === day ? { ...s, staple: next } : s)) : dinners
 }
@@ -242,7 +246,7 @@ function placeIncludeSides(dinners: Dinner[], all: Dinner[], pools: Pools, setti
         const { side } = pickPlate(pools, dinner.day, all.map((s) => (s === dinner ? { ...s, side: null } : s)), dinner.main!, avoid, diets.get(dinner.day), undefined, true, ingredient)
         if (side) {
           dinner.side = side
-          if (isFresh(dinner.staple)) dinner.staple = null
+          if (isFresh(dinner.topping)) dinner.topping = null
           break placing
         }
       }
@@ -377,8 +381,8 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
     const plate = (lost.length ? pick(skip, lost[0]).side && pick(skip, lost[0]) : null) ?? pick(skip)
     if (!plate.side && !(plate.staple && !current.staple)) return dinners
     const fresh = !current.side && !current.staple
-    const sticksGo = plate.side && isFresh(current.staple)
-    return others.map((s) => (s.day === day ? { ...s, side: plate.side ?? s.side, ...(fresh ? { staple: plate.staple, topping: plate.topping ?? s.topping } : {}), ...(sticksGo ? { staple: null } : {}) } : s))
+    const greenGoes = plate.side && isFresh(current.topping)
+    return others.map((s) => (s.day === day ? { ...s, side: plate.side ?? s.side, ...(fresh ? { staple: plate.staple, topping: plate.topping ?? s.topping } : {}), ...(greenGoes ? { topping: null } : {}) } : s))
   }
   const others = dinners.map((s) => (s.day === day ? { ...s, main: null, side: null, staple: null, topping: null } : s))
   const all = [...others, ...context]

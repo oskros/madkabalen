@@ -62,7 +62,7 @@ import { SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
 import { stapleAmount } from './staples'
-import { fromSource, stapleLabel, type Staple } from '../supabase/functions/_shared/staples'
+import { fromSource, isFresh, stapleLabel, type Staple } from '../supabase/functions/_shared/staples'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
@@ -507,13 +507,14 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const topping = Boolean(sheet.topping)
         const staple = topping ? hit?.dinner.topping : hit?.dinner.staple
         if (!hit?.dinner.main || !staple) return null
+        const green = isFresh(staple)
         const { plan, dinner } = hit
         const editable = plan.status === 'draft' && dinner.date >= today
         const source = !topping && fromSource(dinner.main, staple) && host(dinner.main!.source_url)
         return (
-          <Sheet onClose={() => setSheet(null)} title={topping ? 'Topping' : 'Tilbehør'} size="s" footer={editable && (
+          <Sheet onClose={() => setSheet(null)} title={topping && !green ? 'Topping' : 'Tilbehør'} size="s" footer={editable && (
             <div className="staple-actions">
-              {!topping && <button className="btn" disabled={busy} onClick={() => state.shuffleStaple(dinner.day)}><Shuffle />Byt tilbehør</button>}
+              {(!topping || green) && <button className="btn" disabled={busy} onClick={() => state.shuffleStaple(dinner.day, topping ? 'topping' : 'staple')}><Shuffle />Byt tilbehør</button>}
               <button className="link-btn with-icon danger" disabled={busy} onClick={() => {
                 setSheet(null)
                 if (topping) state.removeTopping(dinner.day)

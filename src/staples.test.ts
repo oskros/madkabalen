@@ -3,7 +3,7 @@ import { emptyDinners, fillPlan, pickPlate, recheckStaples, reshufflePart, swapS
 import { buildList } from './grocery'
 import { stapleAmount } from './staples'
 import { planSummary, plateMain } from '../supabase/functions/chat/logic'
-import { fallbackStaple, freshStaple, nextStaple, sourceStaple, stapleCycle, stapleLabel, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
+import { fallbackStaple, nextGreen, nextStaple, pickGreen, sourceStaple, stapleCycle, stapleLabel, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import type { Pairing, ServedTip } from '../supabase/functions/_shared/pairing'
 import type { Dinner, PlanSettings, Pools, Recipe } from './types'
 import { fromDayNo } from './dates'
@@ -330,22 +330,25 @@ describe('mains that want a side', () => {
   })
 })
 
-describe('vegetable sticks', () => {
-  const sticks = (id: string, sort: number, allowed = true): Staple =>
+describe('plain salad and vegetable sticks', () => {
+  const green = (id: string, sort: number, allowed = true): Staple =>
     ({ id, name: id, kind: 'grønt', starch_kind: null, ingredient: id, per_person: 80, unit: 'g', note: '', sort, alternatives: [], is_vegetarian: true, is_vegan: true, allowed })
   const kitOf = (...s: Staple[]): StapleKit => ({ staples: s, ranks: [] })
-  const m = { pairing: null }
 
-  it('turns Byt on sticks to the next sticks the evening can have, and never to a starch', () => {
-    const k = kitOf(sticks('gulerodsstave', 30), sticks('agurkestave', 31, false), sticks('peberfrugtstave', 32))
-    expect(nextStaple(m, 'gulerodsstave', k, undefined)?.id).toBe('peberfrugtstave')
-    expect(nextStaple(m, 'peberfrugtstave', k, undefined)?.id).toBe('gulerodsstave')
+  it('takes the least used green the composer offers, never the one served the evening before or after, at most twice a plan', () => {
+    const k = kitOf(green('groentsagsstave', 30), green('simpel-salat', 31))
+    const offer = ['groentsagsstave', 'simpel-salat']
+    expect(pickGreen(k, undefined, offer, [], [])?.id).toBe('groentsagsstave')
+    expect(pickGreen(k, undefined, offer, ['groentsagsstave'], [])?.id).toBe('simpel-salat')
+    expect(pickGreen(k, undefined, offer, [], ['groentsagsstave'])?.id).toBe('simpel-salat')
+    expect(pickGreen(k, undefined, ['simpel-salat'], ['simpel-salat', 'simpel-salat'], [])).toBeNull()
+    expect(pickGreen(kitOf(green('simpel-salat', 31, false)), undefined, ['simpel-salat'], [], [])).toBeNull()
   })
 
-  it('takes sticks no other dinner has, else ones not served the evening before or after', () => {
-    const k = kitOf(sticks('gulerodsstave', 30), sticks('agurkestave', 31))
-    expect(freshStaple(k, undefined, ['gulerodsstave'], [])?.id).toBe('agurkestave')
-    expect(freshStaple(k, undefined, ['gulerodsstave', 'agurkestave'], ['gulerodsstave'])?.id).toBe('agurkestave')
-    expect(freshStaple(kitOf(), undefined, [], [])).toBeNull()
+  it('turns Byt on a green to the next green the evening can have', () => {
+    const k = kitOf(green('groentsagsstave', 30), green('simpel-salat', 31))
+    expect(nextGreen('groentsagsstave', k, undefined)?.id).toBe('simpel-salat')
+    expect(nextGreen('simpel-salat', k, undefined)?.id).toBe('groentsagsstave')
+    expect(nextGreen('simpel-salat', kitOf(green('simpel-salat', 31)), undefined)).toBeNull()
   })
 })

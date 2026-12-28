@@ -5,8 +5,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Ændret
-- En ret, der er et helt måltid, får grøntsagsstave i stedet for en salat.
-- Tilbehøret passer bedre til, hvor mættende hovedretten er.
+- Hele måltider og gryderetter får grøntsagsstave eller simpel salat i stedet for en tilbehørsret.
+- Sandwich, wraps og retter med eget tilbehør får intet ekstra tilbehør.
+- Asiatiske, mellemøstlige, latinamerikanske og indiske retter får kun tilbehør fra samme køkken.
 - En ny madplan er hurtigere klar.
 - Flere tilbehør bliver foreslået.
 - Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.
