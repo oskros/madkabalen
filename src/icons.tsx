@@ -55,7 +55,7 @@ export const Apple = () => (
   <svg {...BASE}><path d="M12 7.5c-1.6-1.2-4.6-1.5-6.3.6C3.4 11 5 16.6 7.6 19.2c1.3 1.3 2.7 1.3 4.4.6 1.7.7 3.1.7 4.4-.6 2.6-2.6 4.2-8.2 1.9-11.1-1.7-2.1-4.7-1.8-6.3-.6Z" /><path d="M12 7.5c0-2 .8-3.5 2.5-4.5" /></svg>
 )
 export const Cheese = () => (
-  <svg {...BASE}><path d="M3 12.5 16 6.5l5 6v6.5H3Z" /><path d="M3 12.5h18" /><circle cx="8.5" cy="16" r="1.5" /><circle cx="15.5" cy="16.2" r="1" /></svg>
+  <svg {...BASE}><path d="M3 19h18V5.5Z" fill="currentColor" fillOpacity=".22" /><circle cx="16" cy="15" r="2" /><circle cx="18.6" cy="10.4" r="1" /><circle cx="10.5" cy="16.8" r="1" /></svg>
 )
 export const Cupcake = () => (
   <svg {...BASE}><path d="M6 13.5h12l-1.5 7h-9Z" /><path d="M5.2 13.5C4 11 5.8 8.5 8.3 8.7 9 6.8 10.4 6 12 6s3 .8 3.7 2.7c2.5-.2 4.3 2.3 3.1 4.8Z" /><circle cx="12" cy="3.5" r="1.2" /></svg>

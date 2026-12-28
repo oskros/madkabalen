@@ -233,7 +233,8 @@ describe('grocery tones and dish categories', () => {
   })
   it.each(THEMES)('%s %s category labels and icons read on their tile', (_, theme, t) => {
     const found = cats(theme === 'dark')
-    expect(found).toHaveLength(4)
+    expect(found).toHaveLength(6)
+    expect(found.map(([n]) => n)).toEqual(expect.arrayContaining(['cheese', 'dessert']))
     for (const [, cat, ink] of found) {
       const soft = mix(cat, t.raised, theme === 'dark' ? 0.13 : 0.11)
       for (const bg of [soft, t.raised, t.paper, t.e4]) expect(ratio(ink, bg)).toBeGreaterThanOrEqual(TEXT)

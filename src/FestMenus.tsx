@@ -36,10 +36,10 @@ const retter = (n: number) => `${n} ${n === 1 ? 'ret' : 'retter'}`
 const gaester = (n: number) => `${n} ${n === 1 ? 'gæst' : 'gæster'}`
 
 /** Courses whose dishes are told apart by the course, not by protein. */
-const COURSE_KIND: Partial<Record<CourseKey, { icon: ComponentType; label: string }>> = {
-  ost: { icon: Cheese, label: 'Ost' },
-  dessert: { icon: Cupcake, label: 'Dessert' },
-  petit_four: { icon: Cupcake, label: 'Dessert' },
+const COURSE_KIND: Partial<Record<CourseKey, { kind: 'cheese' | 'dessert'; icon: ComponentType; label: string }>> = {
+  ost: { kind: 'cheese', icon: Cheese, label: 'Ost' },
+  dessert: { kind: 'dessert', icon: Cupcake, label: 'Dessert' },
+  petit_four: { kind: 'dessert', icon: Cupcake, label: 'Dessert' },
 }
 
 function DishName({ id, name }: { id: string; name: string }) {
@@ -591,7 +591,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
   }
   const kindOf = (c: CourseKey) => {
     const k = COURSE_KIND[c]
-    return k && <KindBadge icon={k.icon} label={k.label} />
+    return k && <KindBadge {...k} />
   }
   const dishBadge = (p: Placed | undefined) => p?.recipe && <CategoryBadge recipe={p.recipe} />
   const card = data && (

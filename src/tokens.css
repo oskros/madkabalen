@@ -163,13 +163,18 @@
 .cat-fish { --cat: #2b8a8f; --cat-ink: #17666e; }
 .cat-meat, .cat-pork, .cat-poultry { --cat: #8a7264; --cat-ink: #5e4a3e; }
 .cat-other { --cat: #6f7c76; --cat-ink: #4f5c56; }
-:is(.cat-vegan, .cat-vegetarian, .cat-fish, .cat-meat, .cat-pork, .cat-poultry, .cat-other) {
+/* festmenu course badges: the course, not the protein */
+.cat-cheese { --cat: #9c7a12; --cat-ink: #6b5208; }
+.cat-dessert { --cat: #9a4d8c; --cat-ink: #763568; }
+:is(.cat-vegan, .cat-vegetarian, .cat-fish, .cat-meat, .cat-pork, .cat-poultry, .cat-other, .cat-cheese, .cat-dessert) {
   --cat-soft: color-mix(in srgb, var(--cat) 11%, var(--raised)); --cat-edge: color-mix(in srgb, var(--cat) 70%, var(--raised));
 }
 :where([data-theme='dark']) :is(.cat-vegan, .cat-vegetarian) { --cat: #74bd82; --cat-ink: #abdcb5; }
 :where([data-theme='dark']) .cat-fish { --cat: #6cc0c2; --cat-ink: #8fd0cf; }
 :where([data-theme='dark']) :is(.cat-meat, .cat-pork, .cat-poultry) { --cat: #b39d8f; --cat-ink: #d6c8be; }
 :where([data-theme='dark']) .cat-other { --cat: #93a59c; --cat-ink: #c3d0c9; }
-:where([data-theme='dark']) :is(.cat-vegan, .cat-vegetarian, .cat-fish, .cat-meat, .cat-pork, .cat-poultry, .cat-other) {
+:where([data-theme='dark']) .cat-cheese { --cat: #d8b44c; --cat-ink: #ecd38c; }
+:where([data-theme='dark']) .cat-dessert { --cat: #d49ac6; --cat-ink: #ecc4e2; }
+:where([data-theme='dark']) :is(.cat-vegan, .cat-vegetarian, .cat-fish, .cat-meat, .cat-pork, .cat-poultry, .cat-other, .cat-cheese, .cat-dessert) {
   --cat-soft: color-mix(in srgb, var(--cat) 13%, var(--raised)); --cat-edge: color-mix(in srgb, var(--cat) 65%, var(--raised));
 }
