@@ -310,6 +310,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     grocery_items: groceryItems,
     recipe_shop_lines: [],
     recipe_thaw_lines: [],
+    recipe_fish_flags: [],
     plan_candidates: RECIPES,
     compose_plates: composePlates,
     browse_recipes: browse,
