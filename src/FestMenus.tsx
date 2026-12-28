@@ -2,6 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type FormE
 import { createPortal } from 'react-dom'
 import type { Household } from './api'
 import { ActionStrip } from './ActionStrip'
+import { CategoryBadge } from './CategoryBadge'
 import { Stepper } from './Controls'
 import { addDays, dateLabel, daysBetween, MONTHS_SHORT, today as todayIn } from './dates'
 import { withDiet, type FoodGroup } from './diet'
@@ -595,6 +596,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
               return (
                 <li key={key} className="fest-dish">
                   <div className="fest-dish-text">
+                    {p.recipe && <div className="fest-dish-type"><CategoryBadge recipe={p.recipe} /></div>}
                     {p.recipe ? (
                       <button type="button" className="fest-dish-open" aria-labelledby={`${key}-name`} aria-describedby={`${key}-sub`} onClick={() => setRecipe(p)}>
                         <span className="fest-dish-line">

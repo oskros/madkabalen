@@ -1,7 +1,6 @@
 import type { ComponentType } from 'react'
 import { CATEGORY_LABEL, proteinsOf, type Category } from './category'
 import { Drumstick, Fish, Leaf, Pig, Plate, Sprout, Steak } from './icons'
-import type { Recipe } from './types'
 
 export const CATEGORY_ICON: Record<Category, ComponentType> = {
   pork: Pig, meat: Steak, poultry: Drumstick, fish: Fish, vegetarian: Sprout, vegan: Leaf, other: Plate,
@@ -13,7 +12,7 @@ export function CategoryTile({ cat, className = '' }: { cat: Category; className
 }
 
 /** `cats` overrides the recipe's own categories, as for a whole plate. */
-export function CategoryBadge({ recipe, cats, extrasOnly = false }: { recipe: Recipe; cats?: Category[]; extrasOnly?: boolean }) {
+export function CategoryBadge({ recipe, cats, extrasOnly = false }: { recipe: Parameters<typeof proteinsOf>[0]; cats?: Category[]; extrasOnly?: boolean }) {
   const [c, ...others] = cats ?? proteinsOf(recipe)
   const Icon = CATEGORY_ICON[c]
   if (extrasOnly && others.length === 0) return null

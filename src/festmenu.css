@@ -77,6 +77,8 @@
 .fest-dish { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-height: 56px; padding: 4px 0; }
 .fest-dish + .fest-dish { border-top: 1px dashed var(--line); }
 .fest-dish-text { min-width: 0; }
+.fest-dish-type { padding-top: 12px; line-height: 1; }
+@media (max-width: 379px) { .fest-dish-type { padding-top: 2px; } }
 .fest-dish-open {
   display: grid; gap: 2px; width: 100%; min-height: 48px; margin: 0; padding: 4px 0; border: 0; border-radius: var(--radius-s);
   background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer;

@@ -20,6 +20,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - [Køb fisk på frost] har en forklaring bag ⓘ.
 - Veganere kan vælge honning til.
 - Kost, allergier og tema i [Ny menu] vælges som i [Indstillinger].
+- [Festmenuer] viser retternes type som på madplanen.
 
 ### Rettet
 - Datofeltet i [Ny menu] klippes ikke længere.
