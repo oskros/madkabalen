@@ -3,7 +3,7 @@ import { emptyDinners, fillPlan, pickPlate, recheckStaples, reshufflePart, swapS
 import { buildList } from './grocery'
 import { stapleAmount } from './staples'
 import { planSummary, plateMain } from '../supabase/functions/chat/logic'
-import { fallbackStaple, nextStaple, sourceStaple, stapleCycle, stapleLabel, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
+import { fallbackStaple, freshStaple, nextStaple, sourceStaple, stapleCycle, stapleLabel, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import type { Pairing, ServedTip } from '../supabase/functions/_shared/pairing'
 import type { Dinner, PlanSettings, Pools, Recipe } from './types'
 import { fromDayNo } from './dates'
@@ -327,5 +327,25 @@ describe('mains that want a side', () => {
   it('gives a burger the composer ranks a side for one, though it lacks nothing', () => {
     const burger = main({ stivelse: 'full', starch_kind: 'bread', tyngde: 'heavy', cuisine: 'amerikansk', wants_side: true }, [], { dish_type: ['burger'] })
     expect(plate(burger, { sides: [plainPotato, cucumber] }).side?.id).toBe('hasselback')
+  })
+})
+
+describe('vegetable sticks', () => {
+  const sticks = (id: string, sort: number, allowed = true): Staple =>
+    ({ id, name: id, kind: 'grønt', starch_kind: null, ingredient: id, per_person: 80, unit: 'g', note: '', sort, alternatives: [], is_vegetarian: true, is_vegan: true, allowed })
+  const kitOf = (...s: Staple[]): StapleKit => ({ staples: s, ranks: [] })
+  const m = { pairing: null }
+
+  it('turns Byt on sticks to the next sticks the evening can have, and never to a starch', () => {
+    const k = kitOf(sticks('gulerodsstave', 30), sticks('agurkestave', 31, false), sticks('peberfrugtstave', 32))
+    expect(nextStaple(m, 'gulerodsstave', k, undefined)?.id).toBe('peberfrugtstave')
+    expect(nextStaple(m, 'peberfrugtstave', k, undefined)?.id).toBe('gulerodsstave')
+  })
+
+  it('takes sticks no other dinner has, else ones not served the evening before or after', () => {
+    const k = kitOf(sticks('gulerodsstave', 30), sticks('agurkestave', 31))
+    expect(freshStaple(k, undefined, ['gulerodsstave'], [])?.id).toBe('agurkestave')
+    expect(freshStaple(k, undefined, ['gulerodsstave', 'agurkestave'], ['gulerodsstave'])?.id).toBe('agurkestave')
+    expect(freshStaple(kitOf(), undefined, [], [])).toBeNull()
   })
 })

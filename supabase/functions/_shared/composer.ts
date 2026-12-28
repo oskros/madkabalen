@@ -1,5 +1,5 @@
 import type { Diet } from './diet.ts'
-import { fallbackStaple, soupTopping, sourceStaple, type Staple, type StapleKit } from './staples.ts'
+import { fallbackStaple, freshStaple, soupTopping, sourceStaple, type Staple, type StapleKit } from './staples.ts'
 import { keyOverlap, type VarietyDinner, dinnerKeys } from './variety.ts'
 import type { Pairing } from './pairing.ts'
 
@@ -23,6 +23,8 @@ export type ComposerNeeds = {
   dinner_protein: number
   needs_side: boolean
   wants_side: boolean
+  /** A whole meal that lacks only something fresh: vegetable sticks instead of a side recipe. */
+  fresh_staple?: boolean
 }
 
 /** One side of the household's whole side pool that passed the pairing guards, best first. */
@@ -106,7 +108,7 @@ export function pickComposedSide<S extends ComposedSide>(main: Main, sides: read
  * The evening's plate from the composer's ranking: the staple for a missing starch (the source's, else the cuisine's,
  * turning past a staple served the evening before or after), a soup's topping, and the side `pickComposedSide` finds
  * when the dinner needs one, no staple filled its missing starch, or the family asked. A soup the family asks a side
- * for takes the cuisine's bread when it has one.
+ * for takes the cuisine's bread when it has one. A whole meal that lacks only freshness takes vegetable sticks.
  */
 export function composePlate(main: Main, composed: Composed, kit: StapleKit | undefined, ctx: PlateContext): ComposedPlate {
   const { needs, sides } = composed
@@ -116,6 +118,11 @@ export function composePlate(main: Main, composed: Composed, kit: StapleKit | un
   if (ctx.asked && main.pairing?.soup && !staple && kit) {
     const bread = fallbackStaple(main, kit, ctx.diet, near)
     if (bread) return { staple: bread, side: null, topping }
+  }
+  if (needs.fresh_staple && !ctx.asked && kit) {
+    const used = ctx.dinners.filter((d) => d.day !== ctx.day && d.staple).map((d) => d.staple!.id)
+    const sticks = freshStaple(kit, ctx.diet, used, near)
+    if (sticks) return { staple: sticks, side: null, topping }
   }
   const starchOpen = needs.starch_gap && !staple
   if (!needs.needs_side && !starchOpen && !ctx.asked) return { staple, side: null, topping }

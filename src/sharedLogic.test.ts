@@ -16,7 +16,7 @@ const SHARED_RULES = [
   'seasonMonth', 'fitsTime', 'suggestable', 'dinnerRecipeIds', 'candidateArgs', 'NEIGHBOUR_DAYS', 'CONTEXT_DAYS', 'EXCLUDE_MAX', 'SIDE_MAX_MINUTES',
   'POOL_LIMITS', 'CANDIDATE_LIMITS', 'SOURCE_FACTORS', 'SOURCE_COUNT_POWER', 'sourceShares', 'WORD_MIN', 'WORD_MAX', 'fitsDiet', 'sideFits', 'dinnerDiet', 'dietDays', 'DIET_DAY_WORDS', 'spreadDays', 'clampDiet',
   'composeArgs', 'composeKey', 'composePlate', 'pickComposedSide', 'COMPOSE_LIMITS', 'COMPOSE_SIDES',
-  'canServe', 'servable', 'sourceStaple', 'cuisineStaples', 'fallbackStaple', 'stapleCycle', 'nextStaple', 'withStaple', 'stapleLabel', 'fromSource',
+  'canServe', 'servable', 'sourceStaple', 'cuisineStaples', 'fallbackStaple', 'stapleCycle', 'nextStaple', 'withStaple', 'stapleLabel', 'fromSource', 'isFresh', 'freshStaple',
   'sauceKit', 'sauceFamilies', 'pickSauce', 'favouriteIds', 'favouriteCount', 'favouritesShort', 'dropsFavouriteDay',
   'dinnerKcal', 'withoutSide', 'roundKcal', 'kcalText', 'kcalParts', 'kcalPer', 'KCAL_PER_PERSON', 'KCAL_PER_PIECE', 'KCAL_PER_100G', 'KCAL_STEP', 'KCAL_PIECE_STEP',
   'TIP_MAX', 'MIN_GAIN', 'EGG_MAIN_G', 'PLANT_MAIN_G', 'dinnerProtein', 'whyNot', 'addonTips', 'shownTip', 'nextTip', 'addonFollowsMain',

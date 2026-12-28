@@ -95,6 +95,15 @@ describe('composePlate', () => {
     expect(plate.side?.id).toBe('kartoffelsalat')
   })
 
+  it('gives a whole meal that lacks only freshness vegetable sticks, one no other dinner has', () => {
+    const kit: StapleKit = { ...KIT, staples: [...KIT.staples, { ...staple('gulerodsstave', 'grønt', null), sort: 30 }, { ...staple('agurkestave', 'grønt', null), sort: 31 }] }
+    const fresh = composed([side('a')], { fresh_gap: true, fresh_staple: true })
+    expect(composePlate(main, fresh, kit, ctx())).toEqual({ staple: expect.objectContaining({ id: 'gulerodsstave' }), side: null, topping: null })
+    expect(composePlate(main, fresh, kit, ctx({ dinners: [dinner(5, ['x'], undefined, 'gulerodsstave')] })).staple?.id).toBe('agurkestave')
+    expect(composePlate(main, fresh, kit, ctx({ asked: true }))).toMatchObject({ staple: null, side: { id: 'a' } })
+    expect(composePlate(main, fresh, KIT, ctx())).toMatchObject({ staple: null, side: { id: 'a' } })
+  })
+
   it('gives a soup the family asks a side for the cuisine bread', () => {
     const soup = { ...main, pairing: pairing({ soup: true }) }
     expect(composePlate(soup, composed([side('a')], { needs_side: false }), KIT, ctx({ asked: true }))).toMatchObject({ staple: { id: 'broed' }, side: null })

@@ -4,7 +4,7 @@ import { retiredParts } from './retired'
 import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
-import { canServe, nextStaple, servable, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
+import { canServe, isFresh, nextStaple, servable, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { firstByTier } from '../supabase/functions/_shared/variety'
 import { favouriteCount, favouritesShort } from '../supabase/functions/_shared/favourites'
@@ -242,6 +242,7 @@ function placeIncludeSides(dinners: Dinner[], all: Dinner[], pools: Pools, setti
         const { side } = pickPlate(pools, dinner.day, all.map((s) => (s === dinner ? { ...s, side: null } : s)), dinner.main!, avoid, diets.get(dinner.day), undefined, true, ingredient)
         if (side) {
           dinner.side = side
+          if (isFresh(dinner.staple)) dinner.staple = null
           break placing
         }
       }
@@ -376,7 +377,8 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
     const plate = (lost.length ? pick(skip, lost[0]).side && pick(skip, lost[0]) : null) ?? pick(skip)
     if (!plate.side && !(plate.staple && !current.staple)) return dinners
     const fresh = !current.side && !current.staple
-    return others.map((s) => (s.day === day ? { ...s, side: plate.side ?? s.side, ...(fresh ? { staple: plate.staple, topping: plate.topping ?? s.topping } : {}) } : s))
+    const sticksGo = plate.side && isFresh(current.staple)
+    return others.map((s) => (s.day === day ? { ...s, side: plate.side ?? s.side, ...(fresh ? { staple: plate.staple, topping: plate.topping ?? s.topping } : {}), ...(sticksGo ? { staple: null } : {}) } : s))
   }
   const others = dinners.map((s) => (s.day === day ? { ...s, main: null, side: null, staple: null, topping: null } : s))
   const all = [...others, ...context]

@@ -5,6 +5,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Ændret
+- En ret, der er et helt måltid, får grøntsagsstave i stedet for en salat.
+- Tilbehøret passer bedre til, hvor mættende hovedretten er.
 - En ny madplan er hurtigere klar.
 - Flere tilbehør bliver foreslået.
 - Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.

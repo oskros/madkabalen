@@ -1,7 +1,7 @@
 import { fitsDiet, type Diet, type DishDiet } from './diet.ts'
 import type { Pairing, ServedTip, StarchKind } from './pairing.ts'
 
-export type StapleKind = 'ris' | 'kartofler' | 'brød' | 'pasta' | 'nudler' | 'bulgur' | 'couscous' | 'quinoa' | 'topping'
+export type StapleKind = 'ris' | 'kartofler' | 'brød' | 'pasta' | 'nudler' | 'bulgur' | 'couscous' | 'quinoa' | 'topping' | 'grønt'
 
 /**
  * A plain single-ingredient starch a dinner can carry next to its side recipe ("+ ris"), as household_staples() gives
@@ -12,7 +12,7 @@ export type Staple = {
   id: string
   name: string
   kind: StapleKind
-  /** Null on a topping, which brings no starch. */
+  /** Null on a topping or a grønt staple, which bring no starch. */
   starch_kind: Exclude<StarchKind, 'other' | 'none'> | null
   ingredient: string
   per_person: number
@@ -88,8 +88,21 @@ export function fallbackStaple(main: Main, kit: StapleKit, diet: Diet | undefine
   return pick ? servable(kit, pick, diet) : null
 }
 
-/** Byt on a staple: the source's staple first, then the cuisine's ranking, each as the evening can have it. */
-export function stapleCycle(main: Main, kit: StapleKit, diet: Diet | undefined): Staple[] {
+/** Raw vegetables cut in sticks, the light side of a main that is a whole meal and wants only something fresh. */
+export const isFresh = (s: Pick<Staple, 'kind'> | null | undefined) => s?.kind === 'grønt'
+
+const freshCycle = (kit: StapleKit, diet: Diet | undefined) =>
+  kit.staples.filter((s) => isFresh(s) && canServe(s, diet)).sort((a, b) => a.sort - b.sort)
+
+/** The evening's vegetable sticks: one no other dinner of the plan has, else one not served the evening before or after. */
+export function freshStaple(kit: StapleKit, diet: Diet | undefined, used: readonly string[], near: readonly string[]): Staple | null {
+  const cycle = freshCycle(kit, diet)
+  return cycle.find((s) => !used.includes(s.id)) ?? cycle.find((s) => !near.includes(s.id)) ?? cycle[0] ?? null
+}
+
+/** Byt on a staple: the source's staple first, then the cuisine's ranking, each as the evening can have it; vegetable sticks turn to the next sticks. */
+export function stapleCycle(main: Main, kit: StapleKit, diet: Diet | undefined, current?: string | null): Staple[] {
+  if (current && isFresh(byId(kit, current))) return freshCycle(kit, diet)
   const tip = tipsOf(main).find((t) => t.staple)?.staple
   const out: Staple[] = []
   for (const id of [...(tip ? [tip] : []), ...cuisineStaples(main, kit)]) {
@@ -101,7 +114,7 @@ export function stapleCycle(main: Main, kit: StapleKit, diet: Diet | undefined):
 
 /** The staple after `current` in the cycle, back to the start after the last; null when there is no other. */
 export function nextStaple(main: Main, current: string | null, kit: StapleKit, diet: Diet | undefined): Staple | null {
-  const cycle = stapleCycle(main, kit, diet)
+  const cycle = stapleCycle(main, kit, diet, current)
   const next = cycle[(cycle.findIndex((s) => s.id === current) + 1) % Math.max(cycle.length, 1)]
   return next && next.id !== current ? next : null
 }
