@@ -15,6 +15,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Store retter får en enkel salat, der er klar på få minutter.
 - Hurtigt syltede grøntsager foreslås til fede retter.
 - Ovnretter uden stivelse får brød.
+- Retter med egne kartofler, ris eller pasta får ikke mere stivelse.
+- Lette retter med lidt kartofler får brød til.
 - Rå løgsalater foreslås ikke længere som tilbehør.
 - Pico de gallo foreslås til latinamerikanske retter.
 - En ny madplan er hurtigere klar.
