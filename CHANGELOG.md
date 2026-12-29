@@ -6,8 +6,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Hele måltider og gryderetter får grøntsagsstave eller simpel salat i stedet for en tilbehørsret.
-- Sandwich, wraps og retter med eget tilbehør får intet ekstra tilbehør.
-- Asiatiske, mellemøstlige, latinamerikanske og indiske retter får kun tilbehør fra samme køkken.
+- Sandwich, wraps og retter med egne grøntsager som tilbehør får intet ekstra tilbehør.
+- Asiatiske, mellemøstlige, latinamerikanske og indiske retter får en frisk salat fra samme køkken.
+- Vildt og and får en salat med frugt.
 - En ny madplan er hurtigere klar.
 - Flere tilbehør bliver foreslået.
 - Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.
