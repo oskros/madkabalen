@@ -9,6 +9,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Sandwich, wraps og retter med egne grøntsager som tilbehør får intet ekstra tilbehør.
 - Asiatiske, mellemøstlige, latinamerikanske og indiske retter får en frisk salat fra samme køkken.
 - Vildt og and får en salat med frugt.
+- Retter uden stivelse får altid ris, kartofler eller brød.
+- Retter med hakkede tomater kan få en frisk tomatsalat.
 - En ny madplan er hurtigere klar.
 - Flere tilbehør bliver foreslået.
 - Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.
