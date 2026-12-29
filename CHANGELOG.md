@@ -11,6 +11,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Vildt og and får en salat med frugt.
 - Retter uden stivelse får altid ris, kartofler eller brød.
 - Retter med hakkede tomater kan få en frisk tomatsalat.
+- Gryderetter og karryretter kan få en frisk salat med de samme grøntsager.
+- Store retter får en enkel salat, der er klar på få minutter.
+- Hurtigt syltede grøntsager foreslås til fede retter.
+- Ovnretter uden stivelse får brød.
+- Rå løgsalater foreslås ikke længere som tilbehør.
+- Pico de gallo foreslås til latinamerikanske retter.
 - En ny madplan er hurtigere klar.
 - Flere tilbehør bliver foreslået.
 - Flere jule-, nytårs- og påskeretter foreslås kun i deres sæson.
