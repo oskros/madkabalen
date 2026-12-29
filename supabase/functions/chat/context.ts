@@ -317,8 +317,9 @@ export type ListChange = { kind: 'list'; op: ListOp; list_id: string; list: stri
 export type RecipeCard = { kind: 'recipe'; id: string; name: string; minutes: number | null; active?: number; host: string | null; part?: 'main' | 'side' }
 
 /** A value we corrected where the source is wrong; `source` is what the source says, `idx` the line or step. */
-/** `add_line`: a line our copy of the source's list lacks; `cited` is the note shown on it, quoting where the source gives it. */
-export type RecipeCorrection = { target: 'line' | 'step' | 'servings' | 'add_line'; idx: number | null; source: string | null; cited?: string | null }
+/** `add_line`: a line our copy of the source's list lacks; `cited` is the note shown on it, quoting where the source gives it.
+ *  `translation`: the source is right but in English; `source` is its own words. */
+export type RecipeCorrection = { target: 'line' | 'step' | 'servings' | 'add_line' | 'name'; idx: number | null; source: string | null; cited?: string | null; kind?: 'fix' | 'translation' }
 
 /** Another recipe a line of the dish defers to ("Se opskriften via linket" for a bearnaise), and the share of it the dish uses. */
 export type RecipeComponent = {

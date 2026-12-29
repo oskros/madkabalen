@@ -8,8 +8,8 @@ type Tables = Record<string, { data: unknown; error: unknown }>
 const TABLES: Tables = {
   list_items: { data: [{ name: 'Pebernødder' }, { name: 'løg' }, { name: ' pebernødder ' }, { name: null }], error: null },
   plan_slots: { data: [{ main_id: 'r1', side_id: 'r2' }, { main_id: 'r1', side_id: null }], error: null },
-  recipes: { data: [{ name: 'Tærte med porrer' }, { name: 'Rødkålssalat' }], error: null },
 }
+const CARDS = [{ id: 'r1', name: 'Tærte med porrer' }, { id: 'r2', name: 'Rødkålssalat' }]
 
 function query(result: { data: unknown; error: unknown }, log: string[], table: string) {
   const q: Record<string, unknown> = {
@@ -33,6 +33,7 @@ function setup(opts: { started?: number; key?: string | null; live?: boolean; op
     if (fn === 'my_household') return { data: opts.household === undefined ? 'h1' : opts.household, error: null }
     if (fn === 'begin_llm_request') return { data: opts.started ?? 0, error: null }
     if (fn === 'my_llm_budget') return { data: [{ spent_micro_usd: 600, budget_micro_usd: 100000 }], error: null }
+    if (fn === 'recipe_cards') return { data: CARDS, error: null }
     return { data: null, error: null }
   }
   const tables = { ...TABLES, ...opts.tables }
@@ -90,7 +91,7 @@ describe('voice route', () => {
     const res = await handleVoice(post(), json, s.deps)
     expect(res.status).toBe(200)
     expect(await res.json()).toEqual({ text: 'To løg og en pakke fløde.', budget: { spent: 600, budget: 100000 } })
-    expect(s.fns()).toEqual(['my_household', 'begin_llm_request', 'record_llm_usage', 'my_llm_budget', 'end_llm_request'])
+    expect(s.fns()).toEqual(['my_household', 'begin_llm_request', 'recipe_cards', 'record_llm_usage', 'my_llm_budget', 'end_llm_request'])
     expect(s.calls.find((c) => c.fn === 'record_llm_usage')?.args).toEqual({
       p_user: 'u1', p_household: 'h1', p_input: 0, p_output: 0, p_cache_read: 0, p_cache_write: 0, p_cost: 375, p_voice_seconds: 5,
     })
@@ -114,7 +115,7 @@ describe('voice route', () => {
     await handleVoice(post(), json, s.deps)
     const order = s.calls.map((c) => c.fn)
     expect(order.indexOf('from:list_items')).toBeGreaterThan(order.indexOf('begin_llm_request'))
-    expect(s.reads).toContain('recipes.in(["id",["r1","r2"]])')
+    expect(s.calls.find((c) => c.fn === 'recipe_cards')?.args).toEqual({ p_ids: ['r1', 'r2'] })
     const words = s.sent[0].form.getAll('keywords[]')
     expect(words.filter((w) => String(w).toLowerCase() === 'kanelstænger')).toEqual(['Kanelstænger'])
     expect(words.filter((w) => String(w).toLowerCase() === 'løg')).toEqual(['løg'])

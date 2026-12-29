@@ -1,4 +1,4 @@
-type HintDb = { from(table: string): any }
+type HintDb = { from(table: string): any; rpc(fn: string, args?: Record<string, unknown>): PromiseLike<{ data: unknown; error: unknown }> }
 
 export const TRANSCRIBE_CONTEXT = 'Madplan og indkøbsliste på dansk.'
 export const BASE_KEYWORDS = [
@@ -48,9 +48,9 @@ export async function householdKeywords(db: HintDb): Promise<string[]> {
   const ids = [...new Set(((slots.data ?? []) as SlotIds[]).flatMap((s) => [s.main_id, s.side_id]).filter((id): id is string => typeof id === 'string'))]
   let recipes: Named[] = []
   if (ids.length) {
-    const { data, error } = await db.from('recipes').select('name').in('id', ids)
+    const { data, error } = await db.rpc('recipe_cards', { p_ids: ids })
     if (error) throw error
-    recipes = data ?? []
+    recipes = (data as Named[] | null) ?? []
   }
   return keywords(recipes.map((r) => r.name), ((items.data ?? []) as Named[]).map((i) => i.name))
 }

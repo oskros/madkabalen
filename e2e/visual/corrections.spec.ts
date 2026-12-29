@@ -104,3 +104,45 @@ test('a recipe without corrections shows no mark', async ({ page }, info) => {
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
 })
+
+const SOURCE_NAME = 'Oven-Baked Salmon with Lemon and Dill'
+
+function withTranslation(w: World) {
+  const laks = w.tables.recipes.find((r) => r.id === 'laks-citron')!
+  laks.corrections = [
+    { target: 'line', idx: 0, source: '1.3 lb salmon fillet', kind: 'translation' },
+    { target: 'line', idx: 2, source: '1 bunch dill', kind: 'translation' },
+    { target: 'name', idx: null, source: SOURCE_NAME, kind: 'translation' },
+    { target: 'step', idx: 0, source: 'Preheat the oven to 400°F.', kind: 'translation' },
+    { target: 'step', idx: 3, source: 'Bake the salmon for 15 minutes, until just cooked through.', kind: 'translation' },
+  ]
+}
+
+test('a translated recipe shows one note instead of a mark per line, and the source\'s own words on tap', async ({ page }, info) => {
+  await phone(page, info)
+  const { unknown, errors, settled } = await boot(page, { tweak: withTranslation, hash: '#opskrifter' }, false)
+  await openRecipe(page)
+  const sheet = dialog(page)
+  await expect(sheet.locator('.source-mark')).toHaveCount(0)
+  await expect(sheet.getByText('Oversat fra engelsk.')).toHaveCount(1)
+  const toggle = sheet.getByRole('button', { name: 'Vis original' })
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+  await expect(sheet.locator('h2')).toHaveText('Ovnbagt laks med citron og dild')
+  await settled()
+  await shot(page, info, 'translated', sheet.locator('.recipe-text'))
+
+  await toggle.click()
+  await expect(sheet.locator('h2')).toHaveText(SOURCE_NAME)
+  await expect(sheet.locator('section.ing')).toContainText('salmon fillet')
+  await expect(sheet.locator('section.ing')).toContainText('bunch')
+  await expect(sheet.locator('section.ing')).toContainText('økologisk citron')
+  await expect(sheet.getByText('Preheat the oven to 400°F.')).toBeVisible()
+  await expect(sheet.getByText('Læg laksen i et ovnfast fad, dryp med olie og krydr med salt og peber.')).toBeVisible()
+  await expect(sheet.getByRole('button', { name: 'Vis oversættelse' })).toHaveAttribute('aria-pressed', 'true')
+  await shot(page, info, 'translated-original', sheet.locator('.recipe-text'))
+
+  await sheet.getByRole('button', { name: 'Vis oversættelse' }).click()
+  await expect(sheet.getByText('Tænd ovnen på 200 grader.')).toBeVisible()
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})

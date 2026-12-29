@@ -36,6 +36,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kost, allergier og tema i [Ny menu] vælges som i [Indstillinger].
 - [Festmenuer] viser retternes type som på madplanen.
 - Udblødte kikærter og bønner viser den tørrede mængde, også i påmindelsen.
+- Oversatte opskrifter kan vises på engelsk.
 
 ### Rettet
 - Datofeltet i [Ny menu] klippes ikke længere.

@@ -216,6 +216,8 @@ export function RecipeSheet(props: {
   }, [detail])
   const [sourceOpen, setSourceOpen] = useState<string | null>(null)
   useEffect(() => setSourceOpen(null), [recipe.id])
+  const [original, setOriginal] = useState(false)
+  useEffect(() => setOriginal(false), [recipe.id])
   const [swaps, setSwaps] = useState<Map<number, api.LineSubstitute[]>>(() => new Map())
   const [swapOpen, setSwapOpen] = useState<number | null>(null)
   useEffect(() => {
@@ -249,7 +251,14 @@ export function RecipeSheet(props: {
   const variants = detail?.ingredients ? variantCount(detail.ingredients.map((i) => ({ raw: i.item })), leads) : 0
   const variant = variants > 0
   const pick = want ?? (detail && variant ? browseVariant(detail.servings, variants) : 1)
-  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => ({ raw: fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx })), pick, leads).filter((l) => !isMetaLine(l.raw)) : []
+  const corrections = detail?.corrections ?? []
+  const fixes = corrections.filter((c) => c.kind !== 'translation' && c.target !== 'name')
+  const translation = corrections.filter((c) => c.kind === 'translation')
+  const sourceText = (target: 'name' | 'line' | 'step', idx: number | null) => (original && translation.find((c) => c.target === target && c.idx === idx)?.source) || null
+  const lines = detail?.ingredients ? pickServingVariants(detail.ingredients.map((i, idx) => {
+    const source = sourceText('line', idx)
+    return { raw: source ?? fixSpelling(withKnownName(i.item, i.name_note)), group: i.group, idx, source: source !== null }
+  }), pick, leads).filter((l) => !isMetaLine(l.raw)) : []
   const isHeading = (raw: string) => /:\s*$/.test(raw) && !/^\d/.test(raw)
   const startsGroup = (n: number) => !!lines[n].group && lines[n].group !== lines[n - 1]?.group
   const headingAt = lines.flatMap((l, n) => (isHeading(l.raw) || startsGroup(n) ? [n] : []))
@@ -271,14 +280,14 @@ export function RecipeSheet(props: {
   const soakFactor = scaled ? servingsNow / own! : 1
   const soakNoteNow = soakNote(soakLines, soakFactor)
   const peopleNow = servingsNow === want ? people : undefined
-  const sources = new Map((detail?.corrections ?? []).map((c) => c.target === 'add_line'
+  const sources = new Map(fixes.map((c) => c.target === 'add_line'
     ? [`line:${c.idx}`, { added: true, note: c.cited ?? 'Tilføjet af os.' }]
     : [c.target === 'servings' ? c.target : `${c.target}:${c.idx}`, { added: false, note: `Kilden: ${c.source ?? 'intet antal'}` }]))
   const sourceMark = (key: string) => sources.has(key) && (
     <SourceMark open={sourceOpen === key} added={sources.get(key)!.added} onToggle={() => setSourceOpen(sourceOpen === key ? null : key)} />
   )
   const sourceNote = (key: string) => sourceOpen === key && sources.get(key)?.note
-  const stepsCorrected = new Set((detail?.corrections ?? []).flatMap((c) => (c.target === 'step' && c.idx !== null ? [c.idx] : [])))
+  const stepsCorrected = new Set(fixes.flatMap((c) => (c.target === 'step' && c.idx !== null ? [c.idx] : [])))
   const servingsCorrected = own !== null && !variant
   const badge = <CategoryBadge recipe={recipe} />
   const shuffle = !props.onUse && props.editable
@@ -300,7 +309,7 @@ export function RecipeSheet(props: {
                 {seasonal && <span className="season-badge"><Calendar />I sæson: {recipe.season_hits.map(ingredientName).join(', ')}</span>}
               </div>
             )}
-            <h2>{displayName(recipe.name)}</h2>
+            <h2>{displayName(sourceText('name', null) ?? recipe.name)}</h2>
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {own !== null && !scalable && <span><Plate />{props.pieces ? `${own} stk.` : `Til ${own} ${own === 1 ? 'person' : 'personer'}`}{servingsCorrected && sourceMark('servings')}</span>}
@@ -310,6 +319,12 @@ export function RecipeSheet(props: {
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
             </div>
             {servingsCorrected && !scalable && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
+            {translation.length > 0 && (
+              <p className="retired-note sheet-note">
+                <span>Oversat fra engelsk.</span>
+                <button type="button" className="link-btn" aria-pressed={original} onClick={() => setOriginal(!original)}>{original ? 'Vis oversættelse' : 'Vis original'}</button>
+              </p>
+            )}
             {props.notice}
             {(!readOnly || shuffle || props.actions) && (
               <div className="recipe-actions">
@@ -370,7 +385,7 @@ export function RecipeSheet(props: {
                             </Fragment>
                           )
                         }
-                        const { amount, item } = (scaled && sheetAmount(l.raw, shop.get(l.idx), servingsNow, own!, peopleNow, leads)) || splitAmount(l.raw)
+                        const { amount, item } = (scaled && !l.source && sheetAmount(l.raw, shop.get(l.idx), servingsNow, own!, peopleNow, leads)) || splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)
@@ -405,7 +420,7 @@ export function RecipeSheet(props: {
                       <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
                     </label>
                   )}
-                  {stepSections((detail.instructions ?? []).map(fixSpelling), detail.step_groups, detail.step_kinds, stepsCorrected).map((section, s) => (
+                  {stepSections((detail.instructions ?? []).map((step, i) => sourceText('step', i) ?? fixSpelling(step)), detail.step_groups, detail.step_kinds, stepsCorrected).map((section, s) => (
                     <Fragment key={s}>
                       {section.heading && <h4 className="step-group">{sentenceCase(section.heading)}</h4>}
                       <ol className="steps">
