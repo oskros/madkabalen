@@ -14,17 +14,20 @@ const TABS = [
 
 export const MENU_LABEL = 'Menu'
 
-export function leaveSous(e: MouseEvent<HTMLAnchorElement>) {
+/** A tab tapped while Sous or the menu is open closes it and takes its place in history, so back does not reopen it. */
+export const leaveWith = (close: () => void) => (e: MouseEvent<HTMLAnchorElement>) => {
   if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
   e.preventDefault()
-  closeSous()
+  close()
   location.replace(e.currentTarget.href)
 }
 
-/** `current` null: a page of the ☰ menu is open, so the ☰ tab is the current one and carries `page` as its label. */
+export const leaveSous = leaveWith(() => closeSous())
+
+/** `current` null: a page of the ☰ menu is open, so the ☰ tab is the current one and carries `page` as its label. ☰ both opens and closes the menu. */
 export function TabBar({ current, page, onSous, sousOpen = false, onMenu, menuOpen = false }: { current: Tab | null; page?: string; onSous?: () => void; sousOpen?: boolean; onMenu: () => void; menuOpen?: boolean }) {
   const rail = useRail()
-  const onTab = sousOpen && !rail ? leaveSous : undefined
+  const onTab = menuOpen ? leaveWith(onMenu) : sousOpen && !rail ? leaveSous : undefined
   const links = TABS.map(({ id, label, Icon }) => {
     const last = lastPage(id)
     const href = tabHref(id, current, last)
@@ -40,7 +43,7 @@ export function TabBar({ current, page, onSous, sousOpen = false, onMenu, menuOp
     )
   })
   return (
-    <div className="bar">
+    <div className={menuOpen ? 'bar menu-open' : 'bar'}>
       <nav className="tabs" aria-label="Hovedmenu">
         {links.slice(0, 2)}
         {onSous && (

@@ -298,7 +298,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
     <DraftScope.Provider value={draftScope}>
     <ListsContext.Provider value={{ state: lists, frozenFish: household.frozen_fish }}>
     <main className="app">
-      <TabBar current={fest === undefined ? tab : null} page={fest === undefined ? undefined : 'Festmenuer'} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
+      <TabBar current={fest === undefined ? tab : null} page={fest === undefined ? undefined : 'Festmenuer'} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />

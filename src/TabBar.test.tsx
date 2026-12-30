@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { closeSous } from './chatBus'
-import { leaveSous, TabBar } from './TabBar'
+import { leaveSous, leaveWith, TabBar } from './TabBar'
 
 vi.mock('./media', () => ({ useRail: () => false }))
 vi.mock('./chatBus', () => ({ closeSous: vi.fn() }))
@@ -60,5 +60,27 @@ describe('another tab while Sous is open', () => {
     expect(closeSous).not.toHaveBeenCalled()
     expect(preventDefault).not.toHaveBeenCalled()
     expect(replace).not.toHaveBeenCalled()
+  })
+})
+
+describe('another tab while the menu is open', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('closes the menu and replaces its history step with the tab', () => {
+    const replace = vi.fn()
+    vi.stubGlobal('location', { replace })
+    const close = vi.fn()
+    const preventDefault = vi.fn()
+    const e = { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, preventDefault, currentTarget: { href: 'https://x.dk/madplan/#opskrifter' } }
+    leaveWith(close)(e as unknown as MouseEvent<HTMLAnchorElement>)
+    expect(close).toHaveBeenCalledOnce()
+    expect(preventDefault).toHaveBeenCalled()
+    expect(replace).toHaveBeenCalledWith('https://x.dk/madplan/#opskrifter')
+  })
+
+  it('marks ☰ as expanded and lifts the bar above the menu', () => {
+    const html = renderToStaticMarkup(<TabBar current="madplan" onMenu={() => {}} menuOpen />)
+    expect(html).toContain('class="bar menu-open"')
+    expect(html).toMatch(/class="tab menu-tab"[^>]*aria-expanded="true"/)
   })
 })

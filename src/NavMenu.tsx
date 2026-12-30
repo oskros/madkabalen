@@ -53,7 +53,7 @@ export function NavMenu({ admin, onPick, onClose }: { admin: boolean; onPick: (i
   const [anchor] = useState(() => (rail ? railAnchor() : undefined))
   const items = MENU_ITEMS.filter((item) => admin || !item.admin)
   return (
-    <Sheet title={MENU_LABEL} onClose={onClose} className="nav-menu" pop={rail} popWidth={rail ? `${POP_W}px` : undefined} style={anchor}>
+    <Sheet title={MENU_LABEL} onClose={onClose} className="nav-menu" aboveBar pop={rail} popWidth={rail ? `${POP_W}px` : undefined} style={anchor}>
       <NavRows label={MENU_LABEL} rows={items.map(({ admin: _admin, ...item }) => ({ ...item, onClick: () => onPick(item.id) }))} />
     </Sheet>
   )
