@@ -1,0 +1,406 @@
+{
+ "source": "made-up reading in the shape of a recipe-from-photo answer; dish_photos boxes placed by hand",
+ "reading": {
+  "name": "Tomatsnegle med skinke",
+  "name_confidence": "high",
+  "name_doubts": [],
+  "servings": null,
+  "meal_type": "main",
+  "times": {
+   "active_minutes": null,
+   "passive_minutes": 50,
+   "pre_prep": "none"
+  },
+  "ingredients": [
+   {
+    "group": "DEJ",
+    "quantity": "25",
+    "unit": "g",
+    "item": "gær",
+    "name": "gær",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "3",
+    "unit": "dl",
+    "item": "lunkent vand",
+    "name": "lunkent vand",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "1",
+    "unit": "tsk",
+    "item": "salt",
+    "name": "salt",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "3",
+    "unit": "spsk",
+    "item": "olivenolie",
+    "name": "olivenolie",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "quantity": "450",
+    "unit": "g",
+    "item": "hvedemel",
+    "name": "hvedemel",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "1",
+    "unit": "ds.",
+    "item": "tomatpuré (ca. 70g)",
+    "name": "tomatpuré (ca. 70g)",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "1/2",
+    "unit": "tsk",
+    "item": "tørret timian",
+    "name": "tørret timian",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "",
+    "unit": "",
+    "item": "sort peber",
+    "name": "sort peber",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "125",
+    "unit": "g",
+    "item": "røget skinke i tern",
+    "name": "røget skinke i tern",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "75",
+    "unit": "g",
+    "item": "pepperoni i tynde skiver",
+    "name": "pepperoni i tynde skiver",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "1",
+    "unit": "",
+    "item": "gul peberfrugt",
+    "name": "gul peberfrugt",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "1",
+    "unit": "",
+    "item": "rødløg",
+    "name": "rødløg",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "125",
+    "unit": "g",
+    "item": "revet mozzarella",
+    "name": "revet mozzarella",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "quantity": "",
+    "unit": "",
+    "item": "oregano",
+    "name": "oregano",
+    "note": "",
+    "confidence": "high",
+    "doubts": []
+   }
+  ],
+  "steps": [
+   {
+    "group": "DEJ",
+    "text": "Rør gæren ud i vandet i en stor skål.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Vent et par minutter, til gæren er helt opløst.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Kom salt og olivenolie i.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Tilsæt melet lidt ad gangen, og rør med en grydeske.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Slå dejen ud på bordet og ælt den i 5 minutter.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Den er klar, når den er glat og ikke klistrer.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "DEJ",
+    "text": "Dæk skålen til, og lad dejen hæve et lunt sted.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "text": "Rør tomatpuré, timian, salt og peber sammen til en tyk pasta.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "FYLD",
+    "text": "Skær efterføgende pepperoni, peberfrugt og rødløg i små tern, og vend dem med skinken og halvdelen af osten.",
+    "confidence": "medium",
+    "doubts": [
+     {
+      "word": "efterføgende",
+      "alternative": "efterfølgende"
+     }
+    ]
+   },
+   {
+    "group": "",
+    "text": "Tryk luften ud af dejen efter ca. 40 min, og rul den ud til en firkant på et meldrysset bord.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Smør tomatpastaen ud over hele dejen, og fordel fyldet ovenpå.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Rul dejen stramt sammen fra den lange side.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Skær rullen i skiver på 2-3 cm, og læg dem med snitfladen opad på en bageplade med bagepapir.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Drys resten af osten over.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Bag sneglene midt i ovnen ved 210°C i 15-18 min.",
+    "confidence": "high",
+    "doubts": []
+   },
+   {
+    "group": "",
+    "text": "Drys med oregano, når de kommer ud.",
+    "confidence": "high",
+    "doubts": []
+   }
+  ],
+  "other_text": [],
+  "dish_photos": [
+   {
+    "x": 132,
+    "y": 50,
+    "width": 868,
+    "height": 668,
+    "shows": "cooking"
+   },
+   {
+    "x": 140,
+    "y": 752,
+    "width": 868,
+    "height": 676,
+    "shows": "finished_dish"
+   }
+  ],
+  "dish_photo_pick": 1
+ },
+ "lookups": [
+  [
+   "gær",
+   "25 g gær"
+  ],
+  [
+   "lunkent vand",
+   "3 dl lunkent vand"
+  ],
+  [
+   "salt",
+   "1 tsk salt"
+  ],
+  [
+   "olivenolie",
+   "3 spsk olivenolie"
+  ],
+  [
+   "hvedemel",
+   "450 g hvedemel"
+  ],
+  [
+   "tomatpuré (ca. 70g)",
+   "1 ds. tomatpuré (ca. 70g)"
+  ],
+  [
+   "tørret timian",
+   "1/2 tsk tørret timian"
+  ],
+  [
+   "sort peber"
+  ],
+  [
+   "røget skinke i tern",
+   "125 g røget skinke i tern"
+  ],
+  [
+   "pepperoni i tynde skiver",
+   "75 g pepperoni i tynde skiver"
+  ],
+  [
+   "gul peberfrugt",
+   "1 gul peberfrugt"
+  ],
+  [
+   "rødløg",
+   "1 rødløg"
+  ],
+  [
+   "revet mozzarella",
+   "125 g revet mozzarella"
+  ],
+  [
+   "oregano"
+  ]
+ ],
+ "matches": [
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "gær"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "vand"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "salt"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "olivenolie"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "hvedemel"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": null
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "timian"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "peber"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "skinke"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": null
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "gul peberfrugt"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "rødløg"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "mozzarella"
+  },
+  {
+   "noise": null,
+   "extras": [],
+   "ingredient": "oregano"
+  }
+ ]
+}

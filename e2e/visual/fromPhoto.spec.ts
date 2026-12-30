@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { boot, dialog, recipesTab } from './harness'
 import { fileURLToPath } from 'node:url'
@@ -10,15 +10,13 @@ type Fixture = { reading: Row & { ingredients: Row[] }; lookups: string[][]; mat
 type Row = Record<string, unknown>
 
 const SHOTS = process.env.FROM_PHOTO_SHOTS
-const PILOT = process.env.FROM_PHOTO_PILOT ?? '/home/oar/madplan-handoff/import-pilot/photos'
 const GPS = 'GPSLatitude 55.6761 GPSLongitude 12.5683'
-const NAMES = ['tomatpuré', 'pepperoni', 'pizzaost', 'gær']
-const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/pizzasnegle.json', import.meta.url)), 'utf8')) as Fixture
+const NAMES = ['tomatpuré', 'pepperoni', 'mozzarella', 'gær']
+const fixture = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/own-snegle.json', import.meta.url)), 'utf8')) as Fixture
 
-/** A page photo: the pilot's own photo of the page when it is on this machine, else a drawn stand-in, both with GPS in EXIF. */
-async function pagePhoto(page: Page, file: string, text: string[]): Promise<Uint8Array> {
-  const real = join(PILOT, file)
-  const jpeg = existsSync(real) ? readFileSync(real) : Buffer.from(await page.evaluate((lines) => {
+/** A drawn stand-in for a page photo, with GPS in EXIF. */
+async function pagePhoto(page: Page, text: string[]): Promise<Uint8Array> {
+  const jpeg = Buffer.from(await page.evaluate((lines) => {
     const c = document.createElement('canvas')
     c.width = 1659
     c.height = 2212
@@ -91,7 +89,7 @@ async function shot(page: Page, name: string, dark: boolean) {
 
 test.use({ viewport: { width: 412, height: 915 } })
 
-test('Fra billede reads Pizzasnegle from a page photo into a draft to check, with sections and the dish photo', async ({ page }, info) => {
+test('Fra billede reads Tomatsnegle from a page photo into a draft to check, with sections and the dish photo', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   let sent!: ReturnType<typeof withImport>
   const { errors, files } = await boot(page, { tweak: (w) => { sent = withImport(w) }, hash: '#opskrifter' }, false)
@@ -112,8 +110,8 @@ test('Fra billede reads Pizzasnegle from a page photo into a draft to check, wit
   await expect(sheet.getByRole('button', { name: 'Læs opskrift' })).toBeDisabled()
   await shot(page, '02-capture-empty', dark)
 
-  const recipePage = await pagePhoto(page, '14.jpg', ['Pizzasnegle', 'DEJ', '50 g gær', '3 dl lunkent vand'])
-  const dishPage = await pagePhoto(page, '13.jpg', ['(billeder)'])
+  const recipePage = await pagePhoto(page, ['Tomatsnegle med skinke', 'DEJ', '25 g gær', '3 dl lunkent vand'])
+  const dishPage = await pagePhoto(page, ['(billeder)'])
   await sheet.getByLabel('Opskriften').setInputFiles({ name: 'IMG_0014.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(recipePage) as never })
   await sheet.getByLabel('Billede af retten').setInputFiles({ name: 'IMG_0013.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(dishPage) as never })
   await expect(sheet.locator('.photo-slot-shot img')).toHaveCount(2)
@@ -135,9 +133,9 @@ test('Fra billede reads Pizzasnegle from a page photo into a draft to check, wit
   expect(sent.matches[0]).toEqual(fixture.lookups)
 
   const draft = sent.saves[0]
-  expect(draft).toMatchObject({ name: 'Pizzasnegle', servings: null, ready: false })
-  expect((draft.lines as Row[])[0]).toEqual({ quantity: 50, unit: 'g', group: 'DEJ', ingredient: 'gær' })
-  expect((draft.lines as Row[])[5]).toEqual({ quantity: 1, unit: 'dåse', group: 'FYLD', written: 'tomatpuré (ca. 140g)' })
+  expect(draft).toMatchObject({ name: 'Tomatsnegle med skinke', servings: null, ready: false })
+  expect((draft.lines as Row[])[0]).toEqual({ quantity: 25, unit: 'g', group: 'DEJ', ingredient: 'gær' })
+  expect((draft.lines as Row[])[5]).toEqual({ quantity: 1, unit: 'dåse', group: 'FYLD', written: 'tomatpuré (ca. 70g)' })
   expect((draft.step_groups as (string | null)[]).slice(0, 2)).toEqual(['DEJ', 'DEJ'])
   expect(sent.photos).toEqual([{ p_recipe: 'u-photo', p_on: true }])
   const crop = files.get('recipe-photos/h-visual/u-photo')!
@@ -146,7 +144,7 @@ test('Fra billede reads Pizzasnegle from a page photo into a draft to check, wit
   await expect(form.getByRole('figure', { name: 'Siden' })).toBeVisible()
   await expect(form.getByRole('radio', { name: 'Billede 2' })).toHaveAttribute('aria-checked', 'true')
   await expect(form.getByRole('radio', { name: 'Ingen billede' })).toHaveAttribute('aria-checked', 'false')
-  await expect(form.getByLabel('Navn')).toHaveValue('Pizzasnegle')
+  await expect(form.getByLabel('Navn')).toHaveValue('Tomatsnegle med skinke')
   await expect(form.locator('.own-guess')).toHaveCount(4)
   await shot(page, '04-check', dark)
 
@@ -158,12 +156,12 @@ test('Fra billede reads Pizzasnegle from a page photo into a draft to check, wit
   await form.getByLabel('Afsnit', { exact: true }).nth(1).scrollIntoViewIfNeeded()
   await shot(page, '06-sections', dark)
 
-  const doubt = form.getByRole('button', { name: 'Ret derneæst til dernæst' })
+  const doubt = form.getByRole('button', { name: 'Ret efterføgende til efterfølgende' })
   await doubt.scrollIntoViewIfNeeded()
-  await expect(form.locator('.own-doubt mark')).toHaveText(['derneæst'])
+  await expect(form.locator('.own-doubt mark')).toHaveText(['efterføgende'])
   await shot(page, '07-doubt', dark)
   await doubt.click()
-  await expect(form.getByRole('textbox', { name: 'Trin 9' })).toHaveValue(/^[fjernet]/)
+  await expect(form.getByRole('textbox', { name: 'Trin 9' })).toHaveValue(/^Skær efterfølgende pepperoni/)
   await expect(form.locator('.own-doubt')).toHaveCount(0)
 
   await form.getByRole('button', { name: 'Gem' }).click()
@@ -190,7 +188,7 @@ test('Fra billede reads Pizzasnegle from a page photo into a draft to check, wit
 
   const saved = dialog(page)
   await expect(page.getByRole('dialog', { name: 'Redigér opskrift' })).toHaveCount(0)
-  await expect(saved.getByRole('heading', { name: 'Pizzasnegle' })).toBeVisible()
+  await expect(saved.getByRole('heading', { name: 'Tomatsnegle med skinke' })).toBeVisible()
   await expect(saved.locator('.ing-group').first()).toHaveText('Dej')
   await expect(saved.locator('h4.step-group').first()).toHaveText('Dej')
   await shot(page, '08-saved', dark)

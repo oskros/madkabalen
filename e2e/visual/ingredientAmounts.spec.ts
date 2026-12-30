@@ -10,8 +10,8 @@ type Row = Record<string, unknown>
 /** Where the screenshots of a run go, when asked for; the assertions run either way. */
 const SHOTS = process.env.AMOUNT_SHOTS
 
-/** Herregårdsbøffer (gastromand.dk) and its bearnaise as recipe_detail and recipe_grocery_lines gave them on 2026-12-22. */
-const LIVE = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/herregaardsboeffer.json', import.meta.url)), 'utf8')) as { dish: Row; component: Row; shopLines: Row[] }
+/** A made-up dish with a sauce sub-recipe, in the shape recipe_detail and recipe_grocery_lines give. */
+const LIVE = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/own-boeffer.json', import.meta.url)), 'utf8')) as { dish: Row; component: Row; shopLines: Row[] }
 
 const LAKS = 'laks-citron'
 const DAY = '2026-12-14'
@@ -62,19 +62,19 @@ test('a sub-recipe shows its share and steps, and a scaled handful shows grams',
     await openLaks(page, true)
     const sheet = dialog(page)
     const ing = sheet.locator('section.ing')
-    await expect(ing.locator('tr.ing-part th')).toHaveText('Hjemmelavet Bearnaise Saucehele opskriften')
-    await expect(ing).not.toContainText('Se opskriften via linket.')
+    await expect(ing.locator('tr.ing-part th')).toHaveText('Estragonsaucehele opskriften')
+    await expect(ing).not.toContainText('Sauce: se opskriften herunder.')
     const row = (text: string) => ing.locator('tr', { hasText: text }).locator('td.amt')
-    await expect(row('små kartoflerne')).toHaveText('480 g')
+    await expect(row('nye kartofler')).toHaveText('480 g')
     await expect(row('kørvel')).toHaveText('15 g')
-    await expect(row('god hvidvinseddike')).toHaveText('3-4 spsk')
-    await expect(sheet.locator('section.method').getByRole('heading', { name: 'Hjemmelavet Bearnaise Sauce' })).toBeVisible()
+    await expect(row('mild hvidvinseddike')).toHaveText('3-4 spsk')
+    await expect(sheet.locator('section.method').getByRole('heading', { name: 'Estragonsauce' })).toBeVisible()
     await settled()
-    await shot(page, info, 'herregaard-scaled')
+    await shot(page, info, 'boeffer-scaled')
     await sheet.getByRole('button', { name: 'Vis original (2)' }).click()
-    await expect(row('små kartoflerne')).toHaveText('2 store håndfulde')
-    await expect(ing.locator('tr.ing-part th')).toHaveText('Hjemmelavet Bearnaise Sauce⅔ af opskriften')
-    await shot(page, info, 'herregaard-original')
+    await expect(row('nye kartofler')).toHaveText('2 store håndfulde')
+    await expect(ing.locator('tr.ing-part th')).toHaveText('Estragonsauce⅔ af opskriften')
+    await shot(page, info, 'boeffer-original')
     await sheet.getByRole('button', { name: 'Til 3 personer' }).click()
     await page.keyboard.press('Escape')
     await expect(sheet).toBeHidden()
@@ -110,10 +110,10 @@ test('a sub-recipe made more than once says how many times', async ({ page }, in
   const { unknown, errors, settled } = await boot(page, { tweak: (w) => { withLiveDish(w); w.tables.households[0].servings = 6 }, hash: '#madplan/p-uge51' }, !info.project.name.startsWith('phone'))
   await openLaks(page, true)
   const ing = dialog(page).locator('section.ing')
-  await expect(ing.locator('tr.ing-part th')).toHaveText('Hjemmelavet Bearnaise Sauce2 gange opskriften')
-  await expect(ing.locator('tr', { hasText: 'Smør (Jo bedre' }).locator('td.amt')).toHaveText('500 g')
+  await expect(ing.locator('tr.ing-part th')).toHaveText('Estragonsauce2 gange opskriften')
+  await expect(ing.locator('tr', { hasText: 'Smør (gerne usaltet' }).locator('td.amt')).toHaveText('500 g')
   await settled()
-  await shot(page, info, 'herregaard-til-6')
+  await shot(page, info, 'boeffer-til-6')
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
 })
