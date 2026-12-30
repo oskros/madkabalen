@@ -20,7 +20,7 @@ const STAPLES: Staple[] = [
   staple('basmatiris'),
   staple('kartofler', { kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 225 }),
   staple('ovnkartofler', { kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 225 }),
-  staple('ovnfritter', { name: 'sprøde ovnfritter', kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 300, variant_of: 'ovnkartofler' }),
+  staple('ovnfritter', { name: 'sprøde ovnfritter', kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 450, variant_of: 'ovnkartofler' }),
   staple('pasta', { kind: 'pasta', starch_kind: 'pasta', per_person: 80, alternatives: ['glutenfri-pasta'] }),
   staple('glutenfri-pasta', { kind: 'pasta', starch_kind: 'pasta', per_person: 80 }),
   staple('couscous', { kind: 'couscous', starch_kind: 'grain', alternatives: ['quinoa'] }),
