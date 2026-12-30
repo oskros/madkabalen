@@ -105,7 +105,23 @@ test('a recipe without corrections shows no mark', async ({ page }, info) => {
   expect(errors, 'page errors').toEqual([])
 })
 
-const SOURCE_NAME = 'Oven-Baked Salmon with Lemon and Dill'
+const SOURCE_NAME = 'Oven-Baked Salmon with Lemon, Fresh Dill and a Creamy Garlic Dressing Recipe'
+
+/** On a phone the close button floats over the page, so the title scrolled to the top keeps clear of it. */
+async function titleClear(sheet: Locator) {
+  const close = sheet.page().locator('.sheet-float-x:visible')
+  if (!(await close.count())) return
+  const title = sheet.locator('h2')
+  await title.evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  const [t, x] = [await title.boundingBox(), await close.boundingBox()]
+  const text = await title.evaluate((e) => {
+    const r = document.createRange()
+    r.selectNodeContents(e)
+    return Math.max(...[...r.getClientRects()].map((c) => c.right))
+  })
+  const overlapsRows = t && x && x.y < t.y + t.height && x.y + x.height > t.y
+  if (overlapsRows) expect(text, 'title text runs under the close button').toBeLessThanOrEqual(x!.x)
+}
 
 function withTranslation(w: World) {
   const laks = w.tables.recipes.find((r) => r.id === 'laks-citron')!
@@ -129,7 +145,8 @@ test('a translated recipe shows one note instead of a mark per line, and the sou
   await expect(toggle).toHaveAttribute('aria-pressed', 'false')
   await expect(sheet.locator('h2')).toHaveText('Ovnbagt laks med citron og dild')
   await settled()
-  await shot(page, info, 'translated', sheet.locator('.recipe-text'))
+  await titleClear(sheet)
+  await shot(page, info, 'translated')
 
   await toggle.click()
   await expect(sheet.locator('h2')).toHaveText(SOURCE_NAME)
@@ -139,7 +156,8 @@ test('a translated recipe shows one note instead of a mark per line, and the sou
   await expect(sheet.getByText('Preheat the oven to 400°F.')).toBeVisible()
   await expect(sheet.getByText('Læg laksen i et ovnfast fad, dryp med olie og krydr med salt og peber.')).toBeVisible()
   await expect(sheet.getByRole('button', { name: 'Vis oversættelse' })).toHaveAttribute('aria-pressed', 'true')
-  await shot(page, info, 'translated-original', sheet.locator('.recipe-text'))
+  await titleClear(sheet)
+  await shot(page, info, 'translated-original')
 
   await sheet.getByRole('button', { name: 'Vis oversættelse' }).click()
   await expect(sheet.getByText('Tænd ovnen på 200 grader.')).toBeVisible()

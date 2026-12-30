@@ -161,7 +161,7 @@ a.photo-credit:focus-visible { outline: 2px solid var(--on-photo); outline-offse
   .sheet-float-x:focus-visible { outline: none; }
   .sheet-float-x:focus-visible > span { outline: 2px solid var(--focus); outline-offset: 2px; }
   .sheet-float-x:active > span { background: color-mix(in srgb, var(--ink) 10%, var(--sheet-card)); }
-  .sheet-page .recipe-main:not(:has(> .dish-photo)) .sheet-head > :is(.sheet-badges, h2) { padding-right: 52px; }
+  .sheet-page .sheet-head > :is(.sheet-badges, h2) { padding-right: 52px; }
 }
 @keyframes page-in { from { transform: translateX(32px); opacity: 0; } }
 .recipe-skel { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); display: grid; gap: 14px; }
