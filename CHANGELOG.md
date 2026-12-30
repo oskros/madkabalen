@@ -5,7 +5,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ## Næste version
 
 ### Nyt
-- Læg en opskrift på indkøbslisten med [Til listen], og fjern den igen.
+- Læg en opskrifts varer på indkøbslisten med [Tilføj varer], og fjern dem igen.
 
 ### Ændret
 - Hele måltider og gryderetter får grøntsagsstave eller simpel salat i stedet for en tilbehørsret.

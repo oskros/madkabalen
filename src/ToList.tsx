@@ -6,7 +6,7 @@ import { buildList } from './grocery'
 import { frozenKeys } from './frozen'
 import { useLeadWords } from './leadWords'
 import { displayName } from './recipeText'
-import { Checklist, Warning } from './icons'
+import { Cart, Warning } from './icons'
 import { Sheet } from './Sheet'
 import { RadioList } from './DietFields'
 import { Toast, useTimedValue } from './Toast'
@@ -70,7 +70,7 @@ export function ToList({ recipe, servings, people }: { recipe: Recipe; servings:
   return (
     <>
       <div className="to-list-row">
-        <button type="button" className="btn small" disabled={servings === null || busy || lists.length === 0} onClick={open}><Checklist />Til listen</button>
+        <button type="button" className="btn small" disabled={servings === null || busy || lists.length === 0} onClick={open}><Cart />Tilføj varer</button>
       </div>
       {picking && createPortal(<Picker lists={lists} onList={onList} servings={servings} busy={busy} onAdd={add} onRemove={remove} onClose={() => setPicking(false)} />, document.body)}
       {note && createPortal(<Toast className="over-sheet" text={note.text} action={note.action} onAction={() => {
@@ -95,7 +95,7 @@ function Picker({ lists, onList, servings, busy, onAdd, onRemove, onClose }: {
   const here = onList(list)
   const from = here.from && FROM_TEXT[here.from]
   return (
-    <Sheet onClose={onClose} title="Til listen" label="Til listen" size="s" closeX={false} className="confirm-sheet to-list" footer={<>
+    <Sheet onClose={onClose} title="Tilføj varer" label="Tilføj varer" size="s" closeX={false} className="confirm-sheet to-list" footer={<>
       <button type="button" className="btn" onClick={onClose}>Annuller</button>
       <button type="button" className="btn primary" disabled={busy} onClick={() => onAdd(list)}>{here.from ? 'Tilføj igen' : 'Tilføj'}</button>
     </>}>
