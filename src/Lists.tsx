@@ -6,7 +6,7 @@ import { checkCatalog } from './catalog'
 import { useShopFacts } from './shopFacts'
 import { Calendar, Check, Down, Lock, More, Plus } from './icons'
 import {
-  isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, revertPatches, rowAvatar,
+  isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, recipeOnList, revertPatches, rowAvatar,
   type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
@@ -293,7 +293,13 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
           <div className={`grocery-grid lists-grid${plain ? ' plain' : ''}`}>
             {groups.map((s) => (
               <section key={s.id} className={`section-card${s.tone ? ` tone-${s.tone}` : ''}${plain ? ` plain ${tone}` : ''}`}>
-                {s.label && <h2><span>{s.day ? <>Køb <time className="buy-day" dateTime={s.day}>{dateLabel(s.day)}</time></> : s.label}</span><span className="section-count">{s.rows.length}</span></h2>}
+                {s.label && <h2><span>{s.day ? <>Køb <time className="buy-day" dateTime={s.day}>{dateLabel(s.day)}</time></> : s.label}</span><span className="section-count">{s.rows.length}</span>{s.recipe && list && (
+                  <button type="button" className="link-btn small" aria-label={`Fjern ${s.label} fra listen`} onClick={() => {
+                    const added = recipeOnList(items, list.id, s.recipe!).added
+                    actions.drop(added.map((i) => i.id))
+                    showToast({ text: `${s.label} fjernet.`, undo: () => actions.insert(added), names: [], parts: [] })
+                  }}>Fjern</button>
+                )}</h2>}
                 {plain && <div className="card-head"><span>Mangler</span><span className="section-count">{s.rows.length}</span></div>}
                 <ul className="rows">
                   {(grouping === 'varegruppe' ? blocks(s.rows) : s.rows.map((row): Block => ({ kind: 'row', row }))).map((b) => b.kind === 'row'

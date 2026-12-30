@@ -4,6 +4,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ## Næste version
 
+### Nyt
+- Læg en opskrift på indkøbslisten med [Til listen], og fjern den igen.
+
 ### Ændret
 - Hele måltider og gryderetter får grøntsagsstave eller simpel salat i stedet for en tilbehørsret.
 - Sandwich, wraps og retter med egne grøntsager som tilbehør får intet ekstra tilbehør.
