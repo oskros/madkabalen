@@ -76,6 +76,8 @@ export type CandidateQuery = {
   /** A festmenu's course pool: the menu's own diet, ranked by its focus and kitchen. */
   menu?: string
   course?: string
+  /** The kitchen a menu without one of its own keeps to: its hovedret's. */
+  cuisine?: string | null
   /** The plan's first and last date: a main made for an occasion is suggested only when they touch its window. */
   from?: string
   to?: string
@@ -99,6 +101,7 @@ export function candidateArgs(q: CandidateQuery) {
     p_require: q.require ?? null,
     ...(q.ids?.length ? { p_ids: q.ids.slice(0, CANDIDATE_LIMITS.rows) } : {}),
     ...(q.menu && q.course ? { p_menu: q.menu, p_course: q.course } : {}),
+    ...(q.menu && q.course && q.cuisine ? { p_cuisine: q.cuisine } : {}),
     ...(q.from ? { p_from: q.from, p_to: q.to ?? q.from } : {}),
   }
 }

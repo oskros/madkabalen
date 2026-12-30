@@ -1,7 +1,10 @@
 import type { Candidate, CourseCounts, CourseKey, PortionRule } from './festModel'
 
-/** How much of a recipe to make for its place on the menu: `servings` in the recipe's own unit, `pieces` when it counts pieces; for `batch`, `servings` counts whole recipes as written. */
-export type Portion = { servings: number; pieces: boolean; batch: boolean }
+/**
+ * A recipe's place on the menu. `servings` is what the menu shows: a portion for every guest, pieces when the course
+ * counts pieces, whole recipes as written for `batch`. `made` is how much to make and buy, in the recipe's own unit.
+ */
+export type Portion = { servings: number; made: number; pieces: boolean; batch: boolean }
 
 const ruleOf = (rules: PortionRule[], course: CourseKey, kind: PortionRule['kind']) => rules.find((r) => r.course === course && r.kind === kind)
 
@@ -16,17 +19,25 @@ export function portionOf(r: Candidate, course: CourseKey, counts: CourseCounts,
   const n = Math.max(1, counts[course] ?? 1)
   const split = ruleOf(rules, course, 'split') ? n : 1
   const counted = r.pairing.yield_unit === 'stk'
-  if (course !== 'hovedret' && ruleOf(rules, course, 'batch')) return { servings: 1, pieces: false, batch: true }
+  if (course !== 'hovedret' && ruleOf(rules, course, 'batch')) return { servings: 1, made: 1, pieces: false, batch: true }
   const pieces = ruleOf(rules, course, 'pieces')
-  if (pieces?.per_guest && counted) return { servings: Math.ceil((pieces.per_guest * people) / n), pieces: true, batch: false }
+  if (pieces?.per_guest && counted) {
+    const stk = Math.ceil((pieces.per_guest * people) / n)
+    return { servings: stk, made: stk, pieces: true, batch: false }
+  }
   const kind = r.pairing.portion_kind ? ruleOf(rules, course, r.pairing.portion_kind) : undefined
   const share = counted ? undefined : ruleOf(rules, course, 'share')
   const eating = (people * (kind?.factor ?? 1) * (share?.factor ?? 1)) / split
   if (course !== 'hovedret' && r.pairing.batch) {
     const serves = r.pairing.batch_servings
-    return { servings: serves ? Math.max(1, Math.ceil(eating / serves - 1e-9)) : 1, pieces: false, batch: true }
+    const times = serves ? Math.max(1, Math.ceil(eating / serves - 1e-9)) : 1
+    return { servings: times, made: times, pieces: false, batch: true }
   }
-  return { servings: Math.ceil(eating - 1e-9), pieces: counted, batch: false }
+  if (counted) {
+    const stk = Math.ceil(eating - 1e-9)
+    return { servings: stk, made: stk, pieces: true, batch: false }
+  }
+  return { servings: people, made: eating, pieces: false, batch: false }
 }
 
 export const portionText = (p: Portion) => (p.batch ? `${p.servings} ${p.servings === 1 ? 'opskrift' : 'opskrifter'}` : p.pieces ? `${p.servings} stk.` : `${p.servings} ${p.servings === 1 ? 'portion' : 'portioner'}`)
