@@ -13,13 +13,27 @@ export function InfoTitle({ id, title, info, heading = false, onToggle }: {
   heading?: boolean
   onToggle?: (open: boolean) => void
 }) {
+  const Title = heading ? 'h3' : 'span'
+  return (
+    <Title className="row-title">
+      <span id={infoTitleId(id)}>{title}</span>
+      <InfoButton id={id} label={`Om ${title.toLowerCase()}`} info={info} onToggle={onToggle} />
+    </Title>
+  )
+}
+
+export function InfoButton({ id, label, info, onToggle }: {
+  id: string
+  label: string
+  info: ReactNode
+  onToggle?: (open: boolean) => void
+}) {
   const [place, setPlace] = useState<CSSProperties | null>(null)
   const button = useRef<HTMLButtonElement>(null)
   const pop = useRef<HTMLDivElement>(null)
   const leave = useRef<number | undefined>(undefined)
   const byHover = useRef(false)
   const open = place !== null
-  const Title = heading ? 'h3' : 'span'
 
   const toggle = (next: boolean) => {
     clearTimeout(leave.current)
@@ -38,13 +52,12 @@ export function InfoTitle({ id, title, info, heading = false, onToggle }: {
   useDismiss(open, button, pop, () => toggle(false))
 
   return (
-    <Title className="row-title">
-      <span id={infoTitleId(id)}>{title}</span>
+    <>
       <button
         ref={button}
         type="button"
         className="info-btn"
-        aria-label={`Om ${title.toLowerCase()}`}
+        aria-label={label}
         aria-expanded={open}
         aria-controls={infoTextId(id)}
         onClick={(e) => {
@@ -70,6 +83,6 @@ export function InfoTitle({ id, title, info, heading = false, onToggle }: {
           onPointerEnter={() => clearTimeout(leave.current)} onPointerLeave={(e) => e.pointerType === 'mouse' && byHover.current && hoverOut()}>{info}</div>,
         document.body,
       )}
-    </Title>
+    </>
   )
 }

@@ -96,3 +96,19 @@ describe('stepSections', () => {
     expect(stepSections(['Tip: A.', 'B.'], null, ['tip'])[0].items.map((s) => s.num)).toEqual([1, 2])
   })
 })
+
+describe('step reasons', () => {
+  it('puts a reason on its step, on the last part of a long step, and never on a tip', () => {
+    const long = `${'Kog risene. '.repeat(30)}Sluk.`
+    const sections = stepSections(['Skyl risene.', long, 'Brug en stor gryde.'], null, [null, null, 'tip'], undefined, ['Fjerner klid.', 'Lader dem dampe.', 'Ikke vist.'])
+    const items = sections.flatMap((s) => s.items)
+    expect(items[0].reason).toBe('Fjerner klid.')
+    expect(items.slice(1, -2).every((i) => i.reason === undefined)).toBe(true)
+    expect(items[items.length - 2].reason).toBe('Lader dem dampe.')
+    expect(items[items.length - 1].reason).toBeUndefined()
+  })
+
+  it('ignores reasons that do not line up with the steps', () => {
+    expect(stepSections(['Skyl.', 'Kog.'], null, null, undefined, ['Fjerner klid.'])[0].items[0].reason).toBeUndefined()
+  })
+})

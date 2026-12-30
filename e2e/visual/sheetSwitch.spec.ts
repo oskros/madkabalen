@@ -94,6 +94,17 @@ for (const [name, tweak] of STAPLE_EVENINGS) {
     await expect(sheet.locator('.recipe-meta')).toContainText('Madkabalen')
     await expect(sheet.locator('.ing td.amt').first()).toHaveText('4 dl')
     await expect(sheet.locator('.method')).toContainText('Brug 1½ dl vand pr. dl ris')
+    await expect(sheet.getByRole('button', { name: /^Hvorfor trin/ })).toHaveCount(1)
+    await sheet.getByRole('button', { name: 'Hvorfor trin 1' }).click()
+    await expect(page.getByRole('note')).toContainText('rester af klid')
+    const tap = await sheet.getByRole('button', { name: 'Hvorfor trin 1' }).evaluate((b) => {
+      const r = b.getBoundingClientRect(), before = getComputedStyle(b, '::before')
+      return Math.min(r.width - 2 * parseFloat(before.left), r.height - 2 * parseFloat(before.top))
+    })
+    expect(tap, 'the (i) is a 44 px tap target').toBeGreaterThanOrEqual(44)
+    await sheet.getByRole('button', { name: 'Hvorfor trin 1' }).click()
+    await expect(page.getByRole('note')).toHaveCount(0)
+    await expect(sheet.locator('.source-tips')).toContainText('Mindre arsen')
     await expect(sheet.locator('.dish-photo')).toHaveCount(0)
     await shot(page, info, `staple-${name}-recipe`)
 

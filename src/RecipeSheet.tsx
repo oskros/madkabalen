@@ -23,6 +23,7 @@ import { WIDE_QUERY } from './media'
 import type { Recipe } from './types'
 import { MenuItem, MoreMenu } from './MoreMenu'
 import { ingredientName, useIngredientNames } from './ingredientNames'
+import { InfoButton } from './InfoTitle'
 import { useOwnPhotoUrl } from './OwnPhoto'
 import { capitalise, withKnownName } from './text'
 import { useKcal } from './kcal'
@@ -421,13 +422,13 @@ export function RecipeSheet(props: {
                       <input type="checkbox" role="switch" className="switch" checked={awake} onChange={(e) => setAwake(e.target.checked)} />
                     </label>
                   )}
-                  {stepSections((detail.instructions ?? []).map((step, i) => sourceText('step', i) ?? fixSpelling(step)), detail.step_groups, detail.step_kinds, stepsCorrected).map((section, s) => (
+                  {stepSections((detail.instructions ?? []).map((step, i) => sourceText('step', i) ?? fixSpelling(step)), detail.step_groups, detail.step_kinds, stepsCorrected, detail.step_reasons).map((section, s) => (
                     <Fragment key={s}>
                       {section.heading && <h4 className="step-group">{sentenceCase(section.heading)}</h4>}
                       <ol className="steps">
                         {section.items.map((step, i) => {
                           const key = `step:${step.marked}`
-                          const text = <p>{step.text}{step.marked !== undefined && sourceMark(key)}{step.marked !== undefined && sourceNote(key) && <span className="source-note">{sourceNote(key)}</span>}</p>
+                          const text = <p>{step.text}{step.marked !== undefined && sourceMark(key)}{step.reason && <>{' '}<InfoButton id={`step-reason-${s}-${i}`} label={`Hvorfor trin ${step.num}`} info={step.reason} /></>}{step.marked !== undefined && sourceNote(key) && <span className="source-note">{sourceNote(key)}</span>}</p>
                           return step.num === null
                             ? <li key={i} className="step-tip"><span className="step-tip-mark" role="img" aria-label="Tip"><Bulb /></span>{text}</li>
                             : <li key={i} value={step.num}><span className="step-num">{step.num}</span>{text}</li>

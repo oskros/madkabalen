@@ -96,7 +96,7 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await expect(sheet.getByRole('tab', { selected: true })).toHaveAccessibleName('Tilbehør: Jasminris')
   await expect(sheet.locator('.recipe-meta')).toContainText('Madkabalen')
   await expect(sheet.locator('.ing tr').first()).toContainText('4 dl')
-  await expect(sheet.locator('.method li')).toHaveCount(4)
+  await expect(sheet.locator('.method ol.steps > li')).toHaveCount(4)
   await expect(sheet.getByText('Foreslået af dr.dk')).toBeVisible()
   await shot(page, 'staple-sheet', dark)
   await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()

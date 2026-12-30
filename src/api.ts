@@ -45,6 +45,8 @@ export type RecipeDetail = RecipeDetailRow & {
   meal_type?: string | null
   /** Written by Madkabalen, not taken from a source. */
   house?: boolean
+  /** Why each step in instructions is done, same length, null where a step has none. */
+  step_reasons?: (string | null)[] | null
 }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
