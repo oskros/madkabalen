@@ -73,18 +73,18 @@ async function openRecipe(page: Page, name = DISH): Promise<Locator> {
   return sheet
 }
 
-test('Til listen asks which list, adds the dish for the servings shown, and Fortryd takes exactly those lines off again', async ({ page }, info) => {
+test('Tilføj varer asks which list, adds the dish for the servings shown, and Fortryd takes exactly those lines off again', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, tables } = await boot(page, { tweak: withShopLines, hash: '#opskrifter' }, false)
   const sheet = await openRecipe(page)
-  const button = sheet.getByRole('button', { name: 'Til listen' })
+  const button = sheet.getByRole('button', { name: 'Tilføj varer' })
   await expect(button).toBeEnabled()
   await button.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
   await shoot(page, 'button', dark)
 
   const before = tables.list_items.length
   await button.click()
-  const picker = page.getByRole('dialog', { name: 'Til listen' })
+  const picker = page.getByRole('dialog', { name: 'Tilføj varer' })
   await expect(picker.getByText('Til 4 personer')).toBeVisible()
   await expect(picker.getByRole('radio')).toHaveCount(2)
   await expect(picker.getByRole('radio', { name: /^Indkøb/ })).toBeChecked()
@@ -111,8 +111,8 @@ test('a dish already on the list warns with Ligger allerede på listen, offers T
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, tables } = await boot(page, { tweak: withAdded, hash: '#opskrifter' }, false)
   const sheet = await openRecipe(page)
-  await sheet.getByRole('button', { name: 'Til listen' }).click()
-  const picker = page.getByRole('dialog', { name: 'Til listen' })
+  await sheet.getByRole('button', { name: 'Tilføj varer' }).click()
+  const picker = page.getByRole('dialog', { name: 'Tilføj varer' })
   await expect(picker.getByRole('status')).toContainText('Ligger allerede på listen.')
   await expect(picker.getByRole('radio', { name: /^Indkøb.*Ligger allerede på listen/ })).toBeChecked()
   await expect(picker.getByRole('button', { name: 'Tilføj igen' })).toBeVisible()
@@ -129,8 +129,8 @@ test('a dish already on the list warns with Ligger allerede på listen, offers T
   await toast(page).getByRole('button', { name: 'Fortryd' }).click()
   await expect.poll(() => added(tables).map((i) => i.id).sort()).toEqual(['r-dej', 'r-gedeost', 'r-porre', 'r-salt'])
 
-  await sheet.getByRole('button', { name: 'Til listen' }).click()
-  await page.getByRole('dialog', { name: 'Til listen' }).getByRole('button', { name: 'Tilføj igen' }).click()
+  await sheet.getByRole('button', { name: 'Tilføj varer' }).click()
+  await page.getByRole('dialog', { name: 'Tilføj varer' }).getByRole('button', { name: 'Tilføj igen' }).click()
   await expect(toast(page)).toContainText('3 varer på Indkøb.')
   await expect.poll(() => added(tables).length).toBe(8)
 
@@ -167,8 +167,8 @@ test('a dish the plan already put on the list warns Fra madplanen, with nothing 
   await expect.poll(() => tables.list_items.filter((i) => i.plan_id === 'p-uge50' && i.recipe_id === LAKS).length).toBeGreaterThan(0)
   await settled()
   const sheet = await openRecipe(page, LAKS_DISH)
-  await sheet.getByRole('button', { name: 'Til listen' }).click()
-  const picker = page.getByRole('dialog', { name: 'Til listen' })
+  await sheet.getByRole('button', { name: 'Tilføj varer' }).click()
+  const picker = page.getByRole('dialog', { name: 'Tilføj varer' })
   await expect(picker.getByRole('status')).toContainText('Ligger allerede på listen. Fra madplanen.')
   await expect(picker.getByRole('button', { name: 'Fjern fra listen' })).toHaveCount(0)
   await shoot(page, 'duplicate-plan', dark)
