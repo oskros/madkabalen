@@ -1,29 +1,19 @@
-import { Check, Right } from './icons'
-import { displayName } from './recipeText'
-import type { Recipe } from './types'
+import type { CSSProperties } from 'react'
+import { Check } from './icons'
+import type { DinnerPart, PartTab } from './dinnerParts'
 import './dinnerSwitch.css'
 
-/** The dinner's parts at the top of the recipe sheet on a phone: a Ret and Tilbehør switch when there is a side, and the staple as a line that opens its own sheet. */
-export function DinnerSwitch({ main, side, staple, tab, onTab, onStaple }: {
-  main: Recipe; side: Recipe | null; staple: { name: string; amount: string } | null
-  tab: 'main' | 'side'; onTab: (t: 'main' | 'side') => void; onStaple: () => void
-}) {
+/** The dinner's parts at the top of the recipe sheet on a phone: one tab each for the dish, its side recipe, the staple and the topping. */
+export function DinnerSwitch({ parts, tab, onTab }: { parts: PartTab[]; tab: DinnerPart; onTab: (t: DinnerPart) => void }) {
   return (
     <div className="dinner-switch">
-      {side && (
-        <div className="dish-tabs" role="tablist" aria-label="Retter">
-          {([['main', 'Ret', main], ['side', 'Tilbehør', side]] as const).map(([key, label, r]) => (
-            <button key={key} role="tab" aria-selected={tab === key} aria-label={`${label}: ${displayName(r.name)}`} className="dish-tab" onClick={() => onTab(key)}>
-              {tab === key && <Check />}{label}
-            </button>
-          ))}
-        </div>
-      )}
-      {staple && (
-        <button type="button" className="link-btn with-icon staple-link" aria-label={`Tilbehør: ${staple.name}, ${staple.amount}`} onClick={onStaple}>
-          <span className="staple-link-text">+ {staple.name} · {staple.amount}</span><Right />
-        </button>
-      )}
+      <div className="dish-tabs" role="tablist" aria-label="Retter" style={{ '--dish-tabs': parts.length } as CSSProperties}>
+        {parts.map((p) => (
+          <button key={p.key} role="tab" aria-selected={tab === p.key} aria-label={`${p.part}: ${p.name}`} className="dish-tab" onClick={() => onTab(p.key)}>
+            {tab === p.key && <Check />}<span className="dish-tab-text">{p.tab}</span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

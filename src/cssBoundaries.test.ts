@@ -18,7 +18,7 @@ const OWNED: [RegExp, string[]][] = [
   [/^own-photo(-img|-actions|-error)?$/, ['ownPhoto.css']],
   [/^dish-thumb$/, ['dishThumb.css']],
   [/^kcal-note(-quiet)?$/, ['kcalNote.css']],
-  [/^(dinner-switch|dish-tabs?|staple-link(-text)?)$/, ['dinnerSwitch.css']],
+  [/^(dinner-switch|dish-tabs?|dish-tab-text)$/, ['dinnerSwitch.css']],
   [/^diet-(fold|fixed|value|panel|options|option|check|checks|chips|input|box|sr)$/, ['dietFields.css']],
 ]
 

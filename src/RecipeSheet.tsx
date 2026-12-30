@@ -243,7 +243,7 @@ export function RecipeSheet(props: {
   const [awake, setAwake] = useKeepScreenOn()
   const leads = useLeadWords()
   const wake = wakeLockSupported()
-  const ownImage = useOwnPhotoUrl(recipe.id, !recipe.source_url)
+  const ownImage = useOwnPhotoUrl(recipe.id, !recipe.source_url && !recipe.house)
   const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
@@ -317,6 +317,7 @@ export function RecipeSheet(props: {
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
+              {!link && (recipe.house || detail?.house) && <span>Madkabalen</span>}
             </div>
             {servingsCorrected && !scalable && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
             {translation.length > 0 && (
@@ -331,9 +332,9 @@ export function RecipeSheet(props: {
                 {!readOnly && <FavouriteToggle recipeId={recipe.id} />}
                 {shuffle && (
                   <>
-                    <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>
+                    {props.onShuffle && <button className="btn tiny" onClick={props.onShuffle}><Shuffle />{props.shuffleLabel}</button>}
                     <MoreMenu>
-                      <MenuItem icon={<Search />} onClick={props.onSearch!}>Vælg selv</MenuItem>
+                      {props.onSearch && <MenuItem icon={<Search />} onClick={props.onSearch}>Vælg selv</MenuItem>}
                       {props.dayActions}
                     </MoreMenu>
                   </>

@@ -352,9 +352,4 @@ body.dinner-dragging { cursor: grabbing; overscroll-behavior: none; -webkit-user
 
 .included-sides { margin: 2px 0 0; font-size: var(--fs-meta); color: var(--muted); }
 .dinner-kcal { margin: 6px 0 0; font-size: var(--fs-meta); color: var(--muted); }
-.past-staple { font-size: var(--fs-meta); color: var(--e0-ink); }
-.staple-sheet { display: grid; gap: 6px; }
-.staple-sheet p { margin: 0; }
-.staple-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.staple-amount, .staple-source { color: var(--muted); font-size: var(--fs-meta); }
-.staple-actions { display: flex; align-items: center; gap: 16px; }
+.staple-source { margin: 0; color: var(--muted); font-size: var(--fs-meta); }

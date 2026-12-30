@@ -40,6 +40,8 @@ export type Recipe = {
   off_season?: number | null
   /** Most of the recipe's main ingredients have no amount, so it is shown but never suggested. */
   amounts_missing?: boolean
+  /** Written by Madkabalen: a staple's recipe. */
+  house?: boolean
 }
 
 /** One dinner. `day` is `date` as a day number, for date arithmetic and as the dinner's key, since a household has one dinner per date. */

@@ -177,8 +177,29 @@ function groceryRecipeLines(ids: Set<unknown>): Row[] {
 }
 
 const staple = (id: string, name: string, kind: string, starch_kind: string | null, per_person: number, category: string, note: string, over: Row = {}): Row => ({
-  id, name, kind, starch_kind, ingredient: name, per_person, unit: 'g', note, sort: 0, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true, category, ...over,
+  id, name, kind, starch_kind, ingredient: name, per_person, unit: 'g', note, sort: 0, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true, category,
+  recipe_id: `madkabalen-${id}`, ...over,
 })
+
+/** A staple written out as a recipe for one person, as the staple_recipes migration loads them. */
+export const houseRecipe = (staple: string, name: string, active: number, passive: number | null, lines: string[], steps: string[], over: Row = {}): Row => ({
+  id: `madkabalen-${staple}`, name, source_url: null, active_minutes: active, passive_minutes: passive, tags: ['Tilbehør'], dish_type: [],
+  needs_side: false, is_vegetarian: true, is_vegan: true, is_pescetarian: false, main_protein: 'none', proteins: [], heroes: [], season_hits: [],
+  rating: null, meal_type: 'side', pre_prep_minutes: null, hidden: false, hidden_reason: null, pairing: null, off_season: null, image_url: null,
+  house: true, servings: '1', prep_minutes: active, cook_minutes: null, ingredients: lines.map((item) => ({ item })), instructions: steps, step_groups: null,
+  ...over,
+})
+
+export const STAPLE_RECIPES: Row[] = [
+  houseRecipe('ris', 'Kogte ris', 5, 15, ['70 g ris', '1,5 dl vand', 'salt'], ['Skyl risene i en sigte under koldt vand.', 'Kog dem under låg i ca. 12 min.', 'Lad dem trække 5 min, og løs dem op med en gaffel.']),
+  houseRecipe('jasminris', 'Jasminris', 5, 15, ['70 g jasminris', '1¼ dl vand'], ['Skyl risene.', 'Kog dem under låg i ca. 12 min.', 'Lad dem stå 5-10 min under låg.']),
+  houseRecipe('kartofler', 'Kogte kartofler', 5, 20, ['225 g kartofler', 'salt'], ['Skrub kartoflerne.', 'Kog dem i saltet vand i 15-20 min.', 'Hæld vandet fra, og lad dem dampe af.']),
+  houseRecipe('ovnkartofler', 'Ovnkartofler', 10, 40, ['225 g kartofler', '1 tsk olivenolie', 'salt'], ['Tænd ovnen på 220°.', 'Skær kartoflerne i både, og vend dem med olie og salt.', 'Bag dem i 35-40 min.']),
+  houseRecipe('groft-broed', 'Lunt groft brød', 5, 10, ['100 g groft brød'], ['Tænd ovnen på 200°.', 'Lun brødet i 5-8 min.', 'Skær det i skiver.']),
+  houseRecipe('broed', 'Lunt brød', 5, 10, ['100 g brød'], ['Tænd ovnen på 200°.', 'Lun brødet i 5-8 min.', 'Skær det i skiver.']),
+  houseRecipe('bacon', 'Sprøde baconterninger', 10, null, ['25 g baconterninger'], ['Kom baconterningerne på en kold pande.', 'Steg dem sprøde i 6-8 min.', 'Lad dem dryppe af på køkkenrulle.'], { is_vegetarian: false, is_vegan: false, main_protein: 'pork', proteins: ['bacon'] }),
+  houseRecipe('graeskarkerner', 'Ristede græskarkerner', 5, null, ['10 g græskarkerner'], ['Rist kernerne på en tør pande i 3-4 min.', 'Drys dem over suppen.']),
+]
 
 export const STAPLES: Row[] = [
   staple('ris', 'ris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.'),
@@ -208,7 +229,7 @@ export function composePlates(args: Row, tables: Record<string, Row[]>) {
     if (!main) return []
     const lacks = main.pairing ? gaps(main.pairing as Pairing) : []
     const sides = tables.recipes
-      .filter((r) => r.meal_type === 'side' && r.id !== id && (!only || only.includes(r.id as string)))
+      .filter((r) => r.meal_type === 'side' && !r.house && r.id !== id && (!only || only.includes(r.id as string)))
       .filter((r) => sideFits({ vegan: Boolean(main.is_vegan), vegetarian: Boolean(main.is_vegetarian), pescetarian: Boolean(main.is_pescetarian) }, { vegan: Boolean(r.is_vegan), vegetarian: Boolean(r.is_vegetarian), pescetarian: Boolean(r.is_pescetarian) }, (diets[i] || undefined) as Diet | undefined))
       .map((r, n, all) => ({ id: r.id, score: all.length - n, protein_g: 0, heroes: r.heroes ?? [], proteins: r.proteins ?? [], active_minutes: r.active_minutes ?? 0, fills: [], includes: [] }))
     return [{
@@ -243,7 +264,7 @@ function stapleLines(slots: Row[]): Row[] {
 
 const cards = (args: Row) => {
   const ids = new Set(args.p_ids as string[])
-  return RECIPES.filter((r) => ids.has(r.id as string))
+  return [...RECIPES, ...STAPLE_RECIPES].filter((r) => ids.has(r.id as string))
 }
 
 const browse = (args: Row) => {
@@ -274,7 +295,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     person_prefs: [{ user_id: USER.id, onboarded_at: kind === 'setup' ? null : '2026-10-01T10:00:00Z', chat_off: false, chat_fresh_from: null }],
     plans: empty ? [] : structuredClone(PLANS),
     plan_slots: empty ? [] : structuredClone(SLOTS),
-    recipes: RECIPES.map((r) => ({ ...r, ...DETAIL, name: r.name, id: r.id })),
+    recipes: [...RECIPES.map((r) => ({ ...r, ...DETAIL, name: r.name, id: r.id })), ...structuredClone(STAPLE_RECIPES)],
     shopping_lists: structuredClone(empty ? [LISTS[0]] : LISTS),
     list_items: empty ? [] : structuredClone(ITEMS),
     household_item_categories: [],

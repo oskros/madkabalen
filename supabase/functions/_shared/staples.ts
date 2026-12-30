@@ -25,6 +25,8 @@ export type Staple = {
   /** Meat and fish groups of its ingredient, for the plate's badge. */
   protein_groups?: ('pork' | 'red_meat' | 'poultry' | 'fish')[]
   allowed: boolean
+  /** The staple written out as a recipe for one person, opened like any other recipe. */
+  recipe_id?: string | null
 }
 
 /** A cuisine's staples, best first; soup rows rank the bread a soup takes. */

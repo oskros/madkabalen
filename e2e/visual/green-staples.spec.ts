@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { boot, dialog } from './harness'
-import { RECIPES, STAPLES, type World } from './world'
+import { houseRecipe, RECIPES, STAPLE_RECIPES, STAPLES, type World } from './world'
 
 type Row = Record<string, unknown>
 
@@ -11,10 +11,16 @@ const SHOTS = process.env.GREEN_SHOTS
 
 const green = (id: string, name: string, ingredient: string, per_person: number, note: string, sort: number): Row => ({
   id, name, kind: 'grønt', starch_kind: null, ingredient, per_person, unit: 'g', note, sort, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true,
+  recipe_id: `madkabalen-${id}`,
 })
 const GREENS: Row[] = [
   green('groentsagsstave', 'grøntsagsstave', 'gulerod', 80, 'Gulerod, agurk og peberfrugt skåret i stave.', 30),
   green('simpel-salat', 'simpel salat', 'hjertesalat', 145, 'Hjertesalat og cherrytomater med olie og eddike.', 31),
+]
+const GREEN_RECIPES: Row[] = [
+  houseRecipe('groentsagsstave', 'Grøntsagsstave', 10, null, ['30 g gulerod', '30 g agurk', '20 g rød peberfrugt'], ['Skræl guleroden.', 'Skær grøntsagerne i stave.', 'Server dem til maden.']),
+  houseRecipe('simpel-salat', 'Simpel salat', 10, null, ['85 g hjertesalat', '50 g cherrytomater', '½ spsk olivenolie', '½ tsk hvidvinseddike', 'salt', 'peber'],
+    ['Skyl salaten, og riv den i stykker.', 'Halvér tomaterne.', 'Pisk olie, eddike, salt og peber sammen, og vend salat og tomater i.']),
 ]
 
 const PASTA: Row = {
@@ -33,6 +39,8 @@ function withGreens(w: World) {
   w.tables.recipes.push(PASTA)
   for (const s of GREENS) if (!STAPLES.some((x) => x.id === s.id)) STAPLES.push({ ...s, category: 'vegetable' })
   w.rpc.household_staples = STAPLES.map(({ category: _, ...s }) => s)
+  for (const r of GREEN_RECIPES) if (!STAPLE_RECIPES.some((x) => x.id === r.id)) STAPLE_RECIPES.push(r)
+  w.tables.recipes.push(...structuredClone(GREEN_RECIPES))
   const keep = w.tables.plan_slots.filter((s) => s.plan_id !== 'p-uge51')
   w.tables.plan_slots = [
     ...keep,
@@ -70,11 +78,13 @@ test('a whole meal carries vegetable sticks and a stew a plain salad next to its
 
   await stew.locator('.staple-line', { hasText: 'Simpel salat' }).click()
   const sheet = dialog(page)
-  await expect(sheet.locator('.staple-head')).toContainText('Simpel salat')
-  await expect(sheet.getByText('Hjertesalat og cherrytomater med olie og eddike.')).toBeVisible()
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Simpel salat' })).toBeVisible()
+  await expect(sheet.locator('.ing')).toContainText('hjertesalat')
+  await expect(sheet.getByRole('tab', { selected: true })).toHaveText('Simpel salat')
   await shot(page, 'sheet-salad', dark)
   await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()
   await expect(stew.locator('.staple-line')).toHaveText(['TilbehørKartofler', 'Grøntsagsstave'])
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Grøntsagsstave' })).toBeVisible()
   await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])

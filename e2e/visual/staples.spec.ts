@@ -92,11 +92,12 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
 
   await card(page, '2026-12-15').locator('.staple-line').click()
   const sheet = dialog(page)
-  await expect(sheet.getByRole('heading', { name: 'Tilbehør' })).toBeVisible()
-  await expect(sheet.locator('.staple-head')).toContainText('Jasminris')
-  await expect(sheet.locator('.staple-amount')).toHaveText('300 g')
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Jasminris' })).toBeVisible()
+  await expect(sheet.getByRole('tab', { selected: true })).toHaveAccessibleName('Tilbehør: Jasminris')
+  await expect(sheet.locator('.recipe-meta')).toContainText('Madkabalen')
+  await expect(sheet.locator('.ing tr').first()).toContainText('300 g')
+  await expect(sheet.locator('.method li')).toHaveCount(3)
   await expect(sheet.getByText('Foreslået af dr.dk')).toBeVisible()
-  await expect(sheet.getByText('Basisvare. Kommer på indkøbslisten.')).toHaveCount(0)
   await shot(page, 'staple-sheet', dark)
   await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()
   await expect(page.getByText('Fandt ikke noget andet tilbehør.')).toBeVisible()
@@ -105,9 +106,10 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await card(page, '2026-12-14').locator('.staple-line').click()
   await dialog(page).getByRole('button', { name: 'Byt tilbehør' }).click()
   await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveText('TilbehørKartofler')
-  await expect(dialog(page).locator('.staple-head')).toContainText('Kartofler')
+  await expect(dialog(page).getByRole('heading', { level: 2, name: 'Kogte kartofler' })).toBeVisible()
   await expect(dialog(page).getByText(/Foreslået af/)).toHaveCount(0)
-  await dialog(page).getByRole('button', { name: 'Fjern' }).click()
+  await dialog(page).getByRole('button', { name: 'Mere' }).click()
+  await page.getByRole('menuitem', { name: 'Fjern' }).click()
   await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveCount(0)
   await expect(card(page, '2026-12-14').locator('.side')).toContainText('Agurkesalat med dild')
   await settled()
@@ -152,6 +154,7 @@ test('a three-part evening: main, side recipe and staple on the card and in the 
   if (wide) {
     const parts = sheet.locator('.dinner-cards .dinner-card')
     await expect(parts).toHaveCount(3)
+    await expect(parts.nth(2)).toHaveAttribute('role', 'tab')
     await expect(parts.nth(0)).toHaveAccessibleName('Ret: Cornflakeskylling med honningdip')
     await expect(parts.nth(1)).toHaveAccessibleName('Tilbehør: Agurkesalat med dild')
     await expect(parts.nth(2)).toHaveAccessibleName('Tilbehør: Ris')
@@ -163,7 +166,7 @@ test('a three-part evening: main, side recipe and staple on the card and in the 
     }
   } else {
     const tabs = sheet.getByRole('tablist', { name: 'Retter' })
-    await expect(tabs.getByRole('tab')).toHaveCount(2)
+    await expect(tabs.getByRole('tab')).toHaveText(['Ret', 'Tilbehør', 'Ris'])
     await expect(sheet.locator('.dinner-cards')).toBeHidden()
   }
   await shot(page, `three-part-sheet-${width}`, dark)
@@ -225,7 +228,7 @@ test('the badge counts the bacon on a soup, and a vegetarian day warns about it'
   expect(errors, 'page errors').toEqual([])
 })
 
-test('a vegetable soup shows its topping beside the bread, in its own sheet', async ({ page }, info) => {
+test('a vegetable soup shows its topping beside the bread, and opens it as a recipe', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled, tables } = await boot(page, { tweak: withToppingNoDietDays, hash: '#madplan/p-uge51' }, false)
   const evening = card(page, '2026-12-16')
@@ -237,16 +240,16 @@ test('a vegetable soup shows its topping beside the bread, in its own sheet', as
 
   await evening.locator('.staple-line').nth(1).click()
   const sheet = dialog(page)
-  await expect(sheet.getByRole('heading', { name: 'Topping' })).toBeVisible()
-  await expect(sheet.locator('.staple-head')).toContainText('Sprøde baconterninger')
-  await expect(sheet.locator('.staple-amount')).toHaveText('100 g')
-  await expect(sheet.getByText('Steg sprøde på en tør pande.')).toBeVisible()
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Sprøde baconterninger' })).toBeVisible()
+  await expect(sheet.getByRole('tab', { selected: true })).toHaveAccessibleName('Topping: Sprøde baconterninger')
+  await expect(sheet.locator('.ing tr').first()).toContainText('100 g')
+  await expect(sheet.locator('.method')).toContainText('Steg dem sprøde')
   await expect(sheet.getByRole('button', { name: 'Byt tilbehør' })).toHaveCount(0)
   await shot(page, 'topping-sheet', dark)
-  await sheet.getByRole('button', { name: 'Fjern' }).click()
+  await sheet.getByRole('button', { name: 'Mere' }).click()
+  await page.getByRole('menuitem', { name: 'Fjern' }).click()
   await expect(evening.locator('.staple-line')).toHaveText(['TilbehørGroft brød'])
   await expect(evening.locator('.cat-badge')).toHaveText('Vegetar')
-  await page.keyboard.press('Escape')
   await shot(page, 'topping-card-without', dark, evening)
   await settled()
   expect(tables.plan_slots.find((s) => s.date === '2026-12-16')?.topping_id).toBeNull()

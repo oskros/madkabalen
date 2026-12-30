@@ -63,10 +63,11 @@ import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
 import { stapleAmount } from './staples'
 import { fromSource, isFresh, stapleLabel, type Staple } from '../supabase/functions/_shared/staples'
+import { dinnerParts, useStapleCards, type DinnerPart } from './dinnerParts'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
-type SheetState = null | { staple: number; topping?: boolean } | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: 'main' | 'side' } | { move: number } | { rate: number }
+type SheetState = null | { sauce: number; recipe: Recipe } | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: DinnerPart } | { move: number } | { rate: number }
 
 /** `peek`: Sous stays open over the page, so the card goes to the top, above the popup. */
 export type ShowDay = (day: number, peek?: boolean) => void
@@ -288,6 +289,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
       state.removeSide(day)
     }}>Fjern tilbehør</MenuItem>
   )
+  const stapleCards = useStapleCards((shown ? [shown, ...plans] : plans).flatMap((p) => p.dinners.flatMap((d) => [d.staple?.recipe_id, d.topping?.recipe_id])))
   const find = (day: number) => {
     for (const plan of shown ? [shown, ...plans] : plans) {
       const dinner = plan.dinners.find((s) => s.day === day)
@@ -502,37 +504,6 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           </ConfirmSheet>
         )
       })()}
-      {sheet && 'staple' in sheet && (() => {
-        const hit = find(sheet.staple)
-        const topping = Boolean(sheet.topping)
-        const staple = topping ? hit?.dinner.topping : hit?.dinner.staple
-        if (!hit?.dinner.main || !staple) return null
-        const green = isFresh(staple)
-        const { plan, dinner } = hit
-        const editable = plan.status === 'draft' && dinner.date >= today
-        const source = !topping && fromSource(dinner.main, staple) && host(dinner.main!.source_url)
-        return (
-          <Sheet onClose={() => setSheet(null)} title={topping && !green ? 'Topping' : 'Tilbehør'} size="s" footer={editable && (
-            <div className="staple-actions">
-              {(!topping || green) && <button className="btn" disabled={busy} onClick={() => state.shuffleStaple(dinner.day, topping ? 'topping' : 'staple')}><Shuffle />Byt tilbehør</button>}
-              <button className="link-btn with-icon danger" disabled={busy} onClick={() => {
-                setSheet(null)
-                if (topping) state.removeTopping(dinner.day)
-                else state.removeStaple(dinner.day)
-              }}><Trash />Fjern</button>
-            </div>
-          )}>
-            <div className="staple-sheet">
-              <p className="staple-head">
-                <strong>{capitalise(topping ? staple.name : stapleLabel(dinner.main, staple))}</strong>
-                <span className="staple-amount">{stapleAmount(staple, household.servings, household.adults + household.child_ages.length)}</span>
-              </p>
-              <p className="staple-note">{staple.note}</p>
-              {source && <p className="staple-source">Foreslået af {source}</p>}
-            </div>
-          </Sheet>
-        )
-      })()}
       {sheet && 'sauce' in sheet && find(sheet.sauce) && (
         <RecipeSheet recipe={sheet.recipe} household={household} servings={household.servings} browse onClose={() => setSheet(null)} />
       )}
@@ -545,37 +516,44 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const hit = find(sheet.day)
         if (!hit) return null
         const { plan, dinner } = hit
-        const recipe = sheet.tab === 'side' && dinner.side ? dinner.side : dinner.main
-        if (!recipe) return null
+        const parts = dinnerParts(dinner, stapleCards)
+        const part = parts.find((p) => p.key === sheet.tab)
+        if (!part) return null
+        const recipe = part.recipe
         const past = dinner.date < today
         const editable = plan.status === 'draft' && !past
-        const isSide = recipe === dinner.side
-        const staple = dinner.main && dinner.staple ? { name: capitalise(stapleLabel(dinner.main, dinner.staple)), amount: stapleAmount(dinner.staple, household.servings, household.adults + household.child_ages.length) } : null
+        const isMain = part.key === 'main'
+        const isSide = part.key === 'side'
+        const plain = part.key === 'staple' ? dinner.staple : part.key === 'topping' ? dinner.topping : null
+        const source = part.key === 'staple' && plain && fromSource(dinner.main, plain) && host(dinner.main!.source_url)
+        const shuffle = isMain || isSide ? () => state.shufflePart(sheet.day, isSide ? 'side' : 'main')
+          : part.key === 'staple' || isFresh(plain) ? () => state.shuffleStaple(dinner.day, part.key === 'topping' ? 'topping' : 'staple')
+          : undefined
+        const plainActions = (
+          <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
+            setSheet(null)
+            if (part.key === 'topping') state.removeTopping(dinner.day)
+            else state.removeStaple(dinner.day)
+          }}>Fjern</MenuItem>
+        )
         return (
           <RecipeSheet
             recipe={recipe}
-            addon={!isSide && dinner.addonAdded ? <AddedTip dinner={dinner} servings={household.servings} people={household.adults + household.child_ages.length} /> : undefined}
-            bar={dinner.main && (dinner.side || staple) ? (
+            addon={isMain && dinner.addonAdded ? <AddedTip dinner={dinner} servings={household.servings} people={household.adults + household.child_ages.length} /> : undefined}
+            bar={parts.length > 1 ? (
               <>
-                <DinnerSwitch main={dinner.main} side={dinner.side ?? null} staple={staple} tab={isSide ? 'side' : 'main'} onTab={(tab) => setSheet({ day: sheet.day, tab })} onStaple={() => setSheet({ staple: sheet.day })} />
-                <DinnerCards
-                  main={dinner.main}
-                  side={dinner.side ?? null}
-                  staple={staple && { name: staple.name, note: staple.amount }}
-                  tab={isSide ? 'side' : 'main'}
-                  onTab={(tab) => setSheet({ day: sheet.day, tab })}
-                  onStaple={() => setSheet({ staple: sheet.day })}
-                />
+                <DinnerSwitch parts={parts} tab={part.key} onTab={(tab) => setSheet({ day: sheet.day, tab })} />
+                <DinnerCards parts={parts} tab={part.key} onTab={(tab) => setSheet({ day: sheet.day, tab })} />
               </>
             ) : undefined}
             footer={(
               <>
-                {dinner.side && recipe === dinner.main && (
+                {dinner.side && isMain && (
                   <button className="link-btn next-dish" onClick={() => setSheet({ day: sheet.day, tab: 'side' })}>
                     Tilbehør: <strong>{displayName(dinner.side.name)}</strong>
                   </button>
                 )}
-                {past && (plan.status === 'draft' || (closed && plan === shown)) && (
+                {past && !plain && (plan.status === 'draft' || (closed && plan === shown)) && (
                   <button className="link-btn with-icon danger remove-dinner" onClick={() => {
                     setSheet(null)
                     if (closed && plan === shown) removePastDinner(plan, dinner.day)
@@ -586,22 +564,22 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             )}
             household={household}
             servings={household.servings}
-            thaw={past ? undefined : thaw.get(recipe.id)}
-            preps={dishPreps(dinner, recipe, past, now, household.dinner_time, prePrep, thaw)}
+            thaw={past || plain ? undefined : thaw.get(recipe.id)}
+            preps={plain ? undefined : dishPreps(dinner, recipe, past, now, household.dinner_time, prePrep, thaw)}
             ready={isReady(plan) || past}
             editable={editable}
-            kcalNoSide={!isSide && withoutSide(dinner.main!, dinner.side, dinner.staple)}
+            kcalNoSide={isMain && withoutSide(dinner.main!, dinner.side, dinner.staple)}
             onClose={() => setSheet(null)}
-            dayActions={editable && (isSide ? sideActions(dinner.day) : dayActions(dinner.day))}
-            actions={!isSide && missedMenu(plan, dinner)}
-            notice={retiredText(recipe) && (
+            dayActions={editable && (isMain ? dayActions(dinner.day) : isSide ? sideActions(dinner.day) : plainActions)}
+            actions={isMain && missedMenu(plan, dinner)}
+            notice={plain ? source && <p className="staple-source">Foreslået af {source}</p> : retiredText(recipe) && (
               <p className="retired-note sheet-note">
                 <span>{retiredText(recipe)}</span>
               </p>
             )}
-            shuffleLabel={isSide ? 'Byt tilbehør' : 'Byt ret'}
-            onShuffle={() => state.shufflePart(sheet.day, isSide ? 'side' : 'main')}
-            onSearch={() => {
+            shuffleLabel={isMain ? 'Byt ret' : 'Byt tilbehør'}
+            onShuffle={shuffle}
+            onSearch={plain ? undefined : () => {
               setSheet(null)
               setPicking({ day: sheet.day, part: isSide ? 'side' : 'main' })
             }}
@@ -1145,8 +1123,8 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   const next = added ? null : nextTip(tips.tips, s.addonId)
   const sideLabel = <span className="side-label">{addingSide && <Loader />}Tilbehør</span>
   const plain = s.main ? [
-    s.staple && { key: 'staple', name: capitalise(stapleLabel(s.main, s.staple)), amount: amountOf(s.staple), open: () => onSheet({ staple: s.day }) },
-    s.topping && { key: 'topping', name: capitalise(s.topping.name), amount: amountOf(s.topping), open: () => onSheet({ staple: s.day, topping: true }) },
+    s.staple && { key: 'staple', name: capitalise(stapleLabel(s.main, s.staple)), amount: amountOf(s.staple), open: () => onSheet({ day: s.day, tab: 'staple' }) },
+    s.topping && { key: 'topping', name: capitalise(s.topping.name), amount: amountOf(s.topping), open: () => onSheet({ day: s.day, tab: 'topping' }) },
   ].filter((p) => p != null) : []
   return (
     <li
@@ -1286,8 +1264,8 @@ export function PastDay({ date, dinner: d, flash, onSheet }: { date: string; din
           <button className="past-dish" onClick={() => onSheet({ day: d.day, tab: 'main' })}>{displayName(d.main.name)}</button>
         ) : <span className="empty-day">Ingen ret</span>}
         {stars(d.main)}
-        {d.staple && d.main && <span className="past-staple">+ {stapleLabel(d.main, d.staple)}</span>}
-        {d.topping && d.main && <span className="past-staple">+ {d.topping.name}</span>}
+        {d.staple && d.main && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'staple' })}>+ {stapleLabel(d.main, d.staple)}</button>}
+        {d.topping && d.main && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'topping' })}>+ {d.topping.name}</button>}
         {d.side && <button className="past-side" onClick={() => onSheet({ day: d.day, tab: 'side' })}>+ {displayName(d.side.name)}</button>}
         {stars(d.side)}
       </span>
