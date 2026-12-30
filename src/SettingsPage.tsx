@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 import * as api from './api'
 import type { Household, Member } from './api'
 import { childPortion, formatQty, portions } from './grocery'
@@ -16,7 +16,7 @@ import { disablePush, pushConfigured, pushState, type PushState } from './push'
 import { Reminders } from './Reminders'
 import { useTimedValue } from './Toast'
 import { displayName } from './recipeText'
-import { levelAt, levelOf, levelStep, nudgeLevel, SOURCE_LEVELS, withLevel, type SourceLevel } from './sources'
+import { groupLevel, levelAt, levelOf, levelStep, nudgeLevel, otherSources, SOURCE_LEVELS, withLevels, type SourceLevel } from './sources'
 import { supabase } from './supabase'
 import { resetChatPref, setChatOff, useChatOff } from './chatPref'
 import { resetKcalPref, setShowKcal, useShowKcal } from './kcal'
@@ -519,30 +519,34 @@ function HiddenRecipes() {
 function Sources({ household, onChange }: { household: Household; onChange: () => void }) {
   const [sources, setSources] = useState<{ host: string; recipes: number }[]>([])
   const [weights, save, failed] = useHouseholdField(household, 'source_weights', onChange)
-  const [dragging, setDragging] = useState<{ host: string; level: SourceLevel } | null>(null)
+  const [dragging, setDragging] = useState<{ hosts: readonly string[]; level: SourceLevel } | null>(null)
   useEffect(() => {
     api.recipeSources().then(setSources).catch(() => {})
   }, [])
+  const other = useMemo(() => otherSources(sources), [sources])
   if (!sources.length) return null
-  const shown = (host: string) => (dragging?.host === host ? dragging.level : levelOf(weights, host))
+  const shown = (host: string) => (dragging?.hosts.includes(host) ? dragging.level : levelOf(weights, host))
   const shares = sourceShares(sources, shown)
+  const row = (key: string, hosts: readonly string[], level: SourceLevel, name: ReactNode, label: string) => (
+    <li key={key} className={`row source-row level-${level}`}>
+      <span className="source-name">
+        {name}
+        <small className="row-sub">{shareText(hosts.reduce((sum, h) => sum + (shares.get(h) ?? 0), 0))}</small>
+      </span>
+      <LevelMeter name={label} level={level} mixed={hosts.some((h) => levelOf(weights, h) !== level)} onChange={(next) => save(withLevels(weights, hosts, next))}
+        onDrag={(next) => setDragging(next ? { hosts, level: next } : null)} />
+    </li>
+  )
   return (
     <>
       <div className="group-head"><h3>Opskriftskilder</h3></div>
       <ul className="group sources">
-        {sources.map((x) => {
-          const level = levelOf(weights, x.host)
-          return (
-            <li key={x.host} className={`row source-row level-${level}`}>
-              <span className="source-name">
-                <span>{x.host === OWN_SOURCE ? 'Egne opskrifter' : x.host.split('.').map((part, i) => i ? <Fragment key={i}><wbr />.{part}</Fragment> : part)}</span>
-                <small className="row-sub">{shareText(shares.get(x.host) ?? 0)}</small>
-              </span>
-              <LevelMeter host={x.host} level={level} onChange={(next) => save(withLevel(weights, x.host, next))}
-                onDrag={(next) => setDragging(next ? { host: x.host, level: next } : null)} />
-            </li>
-          )
-        })}
+        {sources.filter((x) => !other.includes(x.host)).map((x) => row(x.host, [x.host], levelOf(weights, x.host),
+          <span>{x.host === OWN_SOURCE ? 'Egne opskrifter' : x.host.split('.').map((part, i) => i ? <Fragment key={i}><wbr />.{part}</Fragment> : part)}</span>,
+          x.host === OWN_SOURCE ? 'egne opskrifter' : x.host))}
+        {other.length > 0 && row('sources-other', other, groupLevel(weights, other),
+          <InfoTitle id="sources-other" title="Andre" info={`${other.length} kilder: ${other.join(', ')}`} />,
+          'andre kilder')}
       </ul>
       {failed && <SaveError />}
     </>
@@ -557,7 +561,7 @@ export function shareText(share: number): string {
 
 const LEVEL_KEYS: Record<string, number> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }
 
-function LevelMeter({ host, level, onChange, onDrag }: { host: string; level: SourceLevel; onChange: (level: SourceLevel) => void; onDrag: (level: SourceLevel | null) => void }) {
+function LevelMeter({ name, level, mixed = false, onChange, onDrag }: { name: string; level: SourceLevel; mixed?: boolean; onChange: (level: SourceLevel) => void; onDrag: (level: SourceLevel | null) => void }) {
   const [dragged, setDraggedLevel] = useState<SourceLevel | null>(null)
   const setDragged = (next: SourceLevel | null) => {
     setDraggedLevel(next)
@@ -570,7 +574,7 @@ function LevelMeter({ host, level, onChange, onDrag }: { host: string; level: So
     return levelAt((e.clientX - r.left) / r.width)
   }
   const pick = (next: SourceLevel) => {
-    if (next !== level) onChange(next)
+    if (next !== level || mixed) onChange(next)
   }
   const end = (e: PointerEvent<HTMLElement>, keep: boolean) => {
     if (drag.current !== e.pointerId) return
@@ -591,7 +595,7 @@ function LevelMeter({ host, level, onChange, onDrag }: { host: string; level: So
       className={`level-meter level-${shown}`}
       role="slider"
       tabIndex={0}
-      aria-label={`Hvor tit ${host === OWN_SOURCE ? 'egne opskrifter' : host} kommer med`}
+      aria-label={`Hvor tit ${name} kommer med`}
       aria-valuemin={1}
       aria-valuemax={SOURCE_LEVELS.length}
       aria-valuenow={levelStep(shown)}

@@ -1,3 +1,5 @@
+import { OWN_SOURCE, sourceShares } from '../supabase/functions/_shared/planning'
+
 export type SourceLevel = 'aldrig' | 'mindre' | 'normal' | 'mere'
 export type SourceWeights = Partial<Record<string, Exclude<SourceLevel, 'normal'>>>
 
@@ -36,4 +38,26 @@ export function withLevel(weights: SourceWeights, host: string, level: SourceLev
 
 export function weightsKey(weights: SourceWeights): string {
   return Object.keys(weights).sort().map((h) => `${h}=${weights[h]}`).join('|')
+}
+
+export const OTHER_MIN = 2
+
+/** Sources whose share reads "under 1 %" with every source at Normal; the household's own recipes always keep their own row. */
+export function otherSources(sources: readonly { host: string; recipes: number }[]): string[] {
+  const shares = sourceShares(sources, () => 'normal')
+  const small = sources.filter((x) => x.host !== OWN_SOURCE && Math.round((shares.get(x.host) ?? 0) * 100) < 1).map((x) => x.host)
+  return small.length >= OTHER_MIN ? small : []
+}
+
+/** The level most of the hosts are at, Normal on a tie. */
+export function groupLevel(weights: SourceWeights, hosts: readonly string[]): SourceLevel {
+  const count = new Map<SourceLevel, number>()
+  for (const h of hosts) count.set(levelOf(weights, h), (count.get(levelOf(weights, h)) ?? 0) + 1)
+  let best: SourceLevel = 'normal'
+  for (const [level, n] of count) if (n > (count.get(best) ?? 0)) best = level
+  return best
+}
+
+export function withLevels(weights: SourceWeights, hosts: readonly string[], level: SourceLevel): SourceWeights {
+  return hosts.reduce((w, h) => withLevel(w, h, level), weights)
 }

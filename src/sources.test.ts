@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cleanWeights, levelAt, levelOf, levelStep, nudgeLevel, weightsKey, withLevel } from './sources'
+import { cleanWeights, groupLevel, levelAt, levelOf, levelStep, nudgeLevel, otherSources, weightsKey, withLevel, withLevels } from './sources'
 
 describe('source weights', () => {
   it('reads a missing host as normal', () => {
@@ -39,5 +39,35 @@ describe('source weights', () => {
   it('keys weights independent of order', () => {
     expect(weightsKey({ b: 'mere', a: 'aldrig' })).toBe(weightsKey({ a: 'aldrig', b: 'mere' }))
     expect(weightsKey({ a: 'aldrig' })).not.toBe(weightsKey({ a: 'mindre' }))
+  })
+})
+
+describe('other sources', () => {
+  const big = [{ host: 'valdemarsro.dk', recipes: 40000 }, { host: 'arla.dk', recipes: 30000 }]
+
+  it('groups the sources that read under 1 % at Normal', () => {
+    const sources = [...big, { host: 'egne', recipes: 1 }, { host: 'a.com', recipes: 1 }, { host: 'b.com', recipes: 2 }, { host: 'c.com', recipes: 100 }]
+    expect(otherSources(sources)).toEqual(['a.com', 'b.com'])
+  })
+
+  it('keeps a lone small source in its own row', () => {
+    expect(otherSources([...big, { host: 'a.com', recipes: 1 }])).toEqual([])
+    expect(otherSources([...big, { host: 'egne', recipes: 1 }, { host: 'a.com', recipes: 1 }])).toEqual([])
+  })
+
+  it('keeps a source that reads ca. 1 % in its own row', () => {
+    const sources = [...big, { host: 'a.com', recipes: 1 }, { host: 'b.com', recipes: 3 }, { host: 'c.com', recipes: 4 }]
+    expect(otherSources(sources)).toEqual(['a.com', 'b.com'])
+  })
+
+  it('shows the level most of the group is at, Normal on a tie', () => {
+    expect(groupLevel({ a: 'aldrig', b: 'aldrig', c: 'mere' }, ['a', 'b', 'c'])).toBe('aldrig')
+    expect(groupLevel({ a: 'aldrig', b: 'mere' }, ['a', 'b', 'c', 'd'])).toBe('normal')
+    expect(groupLevel({ a: 'aldrig' }, ['a', 'b'])).toBe('normal')
+  })
+
+  it('sets every host in the group in one change', () => {
+    expect(withLevels({ a: 'mere', x: 'mindre' }, ['a', 'b'], 'aldrig')).toEqual({ a: 'aldrig', b: 'aldrig', x: 'mindre' })
+    expect(withLevels({ a: 'mere', b: 'aldrig', x: 'mindre' }, ['a', 'b'], 'normal')).toEqual({ x: 'mindre' })
   })
 })

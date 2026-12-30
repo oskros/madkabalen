@@ -37,6 +37,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - [Festmenuer] viser retternes type som på madplanen.
 - Udblødte kikærter og bønner viser den tørrede mængde, også i påmindelsen.
 - Oversatte opskrifter kan vises på engelsk.
+- Små opskriftskilder samles under [Andre] i [Indstillinger › Madplan › Opskriftskilder].
 
 ### Rettet
 - Datofeltet i [Ny menu] klippes ikke længere.
