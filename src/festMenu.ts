@@ -12,7 +12,7 @@ import { today } from './dates'
 export type Loaded = { placed: Placed[]; ctx: Ctx; offline: boolean }
 
 const ctxOf = (menu: Menu, rules: MenuRules, pools: Ctx['pools']): Ctx => ({
-  types: rules.types, pools, focus: rules.focuses.find((f) => f.focus === menu.focus), cuisine: menu.cuisine,
+  types: rules.types, pools, focus: rules.focuses.find((f) => f.focus === menu.focus), cuisine: menu.cuisine, neighbours: rules.neighbours,
   inTime: (r) => aheadInTime(menu.date, menu.serve_at, { pre_prep_minutes: r.pairing.pre_prep_minutes ?? null, pre_prep_note: null, post_prep_minutes: r.pairing.post_prep_minutes ?? null, post_prep_note: null, total: r.active_minutes + (r.passive_minutes ?? 0) }, today()),
 })
 

@@ -12,6 +12,12 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Festmenuens hovedret er en festret, ikke fx wok eller frikadeller.
+- Festmenuen foreslår ikke julemad uden for julen.
+- Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
+- Festmenuens ostret indeholder ost.
+- Festmenuen har højst én mættende forret eller mellemret.
+- Uden valgt køkken kan festmenuen tage retter fra et nabokøkken, fx fransk til nordisk.
+- Festmenuen gentager hellere køkken end kød eller fisk.
 - Uden valgt køkken følger festmenuens retter hovedrettens køkken.
 - En grøntsag som porre bruges kun i én ret på festmenuen.
 - Festmenuens retter vises til antal gæster, mindre retter som små portioner.

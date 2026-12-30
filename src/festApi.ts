@@ -6,6 +6,7 @@ import type { ListItem } from './shoppingLists'
 import { reconcileMenu, type MenuLine } from './shoppingLists'
 import { cachedOrOffline, menusKey } from './offlineStart'
 import { readJson } from './listSync'
+import type { Neighbours } from './festPicker'
 import { COURSE_POOL, type Candidate, type CourseKey, type CourseType, type Focus, type Menu, type MenuCourse, type PortionRule } from './festModel'
 
 /** Live changes to a household's menus, as the plans channel announces them. */
@@ -13,20 +14,22 @@ export const MENUS_CHANGED = 'madplan:menus'
 
 const MENU_COLS = 'id, name, date, serve_at, people, focus, cuisine, courses, avoid_groups, allergies, avoid, list_id'
 
-export type MenuRules = { types: CourseType[]; focuses: Focus[]; portions: PortionRule[] }
+export type MenuRules = { types: CourseType[]; focuses: Focus[]; portions: PortionRule[]; neighbours?: Neighbours }
 
 let rules: Promise<MenuRules> | null = null
 
-/** The stored course, focus and portion rules, fetched once. */
+/** The stored course, focus and portion rules and the kitchens that share a table, fetched once. */
 export function menuRules(): Promise<MenuRules> {
   rules ??= Promise.all([
     supabase.from('menu_course_types').select('*').order('position'),
     supabase.from('menu_focuses').select('*').order('position'),
     supabase.from('course_portion_rules').select('course, kind, factor, per_guest'),
-  ]).then(([t, f, p]) => ({
+    supabase.from('cuisine_neighbours').select('cuisine, neighbour'),
+  ]).then(([t, f, p, n]) => ({
     types: check(t) as CourseType[],
     focuses: check(f) as Focus[],
     portions: (check(p) as PortionRule[]).map((r) => ({ ...r, factor: r.factor === null ? null : Number(r.factor), per_guest: r.per_guest === null ? null : Number(r.per_guest) })),
+    neighbours: check(n) as Neighbours,
   }))
   rules.catch(() => {
     rules = null

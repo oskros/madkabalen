@@ -16,6 +16,13 @@ const LONG: Record<string, Dish[]> = Object.fromEntries(COURSES.map((c, ci) => [
 
 const FEW: Record<string, Dish[]> = { ...POOLS, forret: [], mellemret: [] }
 
+const BENT: Record<string, Dish[]> = {
+  ...POOLS,
+  forret: [{ id: 'gazpacho', name: 'Gazpacho', heroes: ['agurk'], pairing: { veg_off: ['agurk', 'tomat'], starchy: true } }],
+  mellemret: [{ id: 'risotto', name: 'Svamperisotto', heroes: ['svampe'], pairing: { starchy: true } }],
+  ost: [{ id: 'chutney', name: 'Æblechutney', heroes: ['æble'], yield: 'glas', pairing: { needs_met: false } }],
+}
+
 const menu = (over: Row): Row => ({ id: 'm', name: 'Menu', date: '2026-12-31', serve_at: '19:00:00', people: 8, focus: 'blandet', cuisine: null, courses: { forret: 1, hovedret: 1, dessert: 1 }, avoid_groups: [], allergies: [], avoid: [], list_id: null, ...over })
 
 async function shot(page: Page, info: TestInfo, name: string) {
@@ -94,6 +101,20 @@ test('Festmenuer edge: a diet with few dishes leaves courses empty, with no way 
     await settled()
     await noOverflow(page, `few ${w}`)
     await shot(page, info, 'edge-few')
+  }
+})
+
+test('Festmenuer edge: a dish that bends the season, the starch or the ost says so on its card', async ({ page }, info) => {
+  for (const w of widths(info)) {
+    await page.setViewportSize({ width: w, height: 900 })
+    const { settled } = await boot(page, { tweak: (wd) => festWorld(wd, BENT, [menu({ id: 'bent', name: 'Vintermenu', date: '2027-02-13', courses: { forret: 1, mellemret: 1, hovedret: 1, ost: 1 } })]), hash: '#festmenuer/bent' }, w > 900)
+    await expect(page.getByRole('region', { name: 'Forret' }).getByText('Uden for sæson')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Mellemret' }).getByText('Mættende igen')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Ost' }).getByText('Uden ost')).toBeVisible()
+    await settled()
+    await noOverflow(page, `bent ${w}`)
+    await noEmDash(page, 'bent')
+    await shot(page, info, 'edge-bent')
   }
 })
 

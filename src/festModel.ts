@@ -12,6 +12,10 @@ export type CourseType = {
   kitchen_applies: boolean
   heavy: 'never' | 'always' | 'light_main'
   max_count: number
+  /** The ingredient category every dish of the course holds: an ost course is cheese. */
+  needs_category?: string | null
+  /** At most one starch-heavy dish among these courses. */
+  starch_once?: boolean
 }
 
 /** A row of menu_focuses. */
@@ -61,6 +65,12 @@ export type CourseTags = {
   veg_keys?: string[] | null
   /** Every weighed vegetable and fruit of the dish; those not in `veg_keys` are garnish. */
   veg_seen?: string[] | null
+  /** The key vegetables that are neither fresh nor stored in the menu's month. */
+  veg_off?: string[] | null
+  /** A course that needs an ingredient: whether the dish holds it. */
+  needs_met?: boolean | null
+  /** Not the hovedret: the dish brings the starch, as the composer counts it for a side. */
+  starchy?: boolean | null
 }
 
 export type Candidate = Omit<Recipe, 'pairing'> & { pairing: CourseTags }

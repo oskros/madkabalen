@@ -6,7 +6,13 @@ export const TYPES: Row[] = [
   ['snacks', 'Snacks', false, true, 'never'], ['forret', 'Forret', true, true, 'never'], ['mellemret', 'Mellemret', true, true, 'never'],
   ['hovedret', 'Hovedret', true, true, 'always'], ['ost', 'Ost', false, false, 'light_main'], ['dessert', 'Dessert', false, true, 'light_main'],
   ['petit_four', 'Petit four', false, false, 'always'],
-].map(([course, label, focus, kitchen, heavy], i) => ({ course, position: i + 1, label, focus_applies: focus, kitchen_applies: kitchen, heavy, max_count: 3 }))
+].map(([course, label, focus, kitchen, heavy], i) => ({
+  course, position: i + 1, label, focus_applies: focus, kitchen_applies: kitchen, heavy, max_count: 3,
+  needs_category: course === 'ost' ? 'cheese' : null, starch_once: course === 'forret' || course === 'mellemret',
+}))
+
+export const NEIGHBOURS: Row[] = [['fransk', 'nordisk'], ['fransk', 'middelhav'], ['mellemoestlig', 'middelhav'], ['amerikansk', 'latin'], ['indisk', 'mellemoestlig']]
+  .map(([cuisine, neighbour]) => ({ cuisine, neighbour }))
 
 export const FOCUSES: Row[] = [
   { focus: 'blandet', position: 1, label: 'Blandet', main_proteins: null, vegetarian: false },
@@ -24,7 +30,7 @@ export const PORTIONS: Row[] = [
   { course: 'ost', kind: 'batch', factor: null, per_guest: null },
 ]
 
-export type Dish = { id: string; name: string; heroes: string[]; protein?: string; tyngde?: 'heavy' | 'light'; yield?: string; kind?: string; meal?: string; minutes?: number }
+export type Dish = { id: string; name: string; heroes: string[]; protein?: string; tyngde?: 'heavy' | 'light'; yield?: string; kind?: string; meal?: string; minutes?: number; pairing?: Row }
 
 export const POOLS: Record<string, Dish[]> = {
   snacks: [
@@ -74,7 +80,7 @@ export function candidate(d: Dish, course: string): Row {
     id: d.id, name: d.name, source_url: `https://www.valdemarsro.dk/${d.id}/`, active_minutes: d.minutes ?? 30, passive_minutes: 0, tags: [], dish_type: [],
     needs_side: false, is_vegetarian: !d.protein, is_vegan: false, proteins: d.protein ? [d.heroes[0]] : [], heroes: d.heroes, season_hits: [], rating: null,
     main_protein: d.protein ?? 'none', off_season: 0, protein_groups: d.protein ? [d.protein] : [],
-    pairing: { course_fit: 'classic', menu_match: true, tyngde: d.tyngde ?? 'light', cuisine: 'nordisk', meal_type: d.meal ?? 'appetizer', yield_unit: d.yield ?? null, portion_kind: course !== 'hovedret' ? d.kind ?? null : null },
+    pairing: { course_fit: 'classic', menu_match: true, tyngde: d.tyngde ?? 'light', cuisine: 'nordisk', meal_type: d.meal ?? 'appetizer', yield_unit: d.yield ?? null, portion_kind: course !== 'hovedret' ? d.kind ?? null : null, ...d.pairing },
   }
 }
 
@@ -97,7 +103,7 @@ export function festWorld(w: World, pools: Record<string, Dish[]> = POOLS, menus
   const byId = new Map(ALL.map((d) => [d.id, d]))
   w.rpc.is_admin = true
   Object.assign(w.tables, {
-    menus: structuredClone(menus), menu_courses: [], menu_course_types: TYPES, menu_focuses: FOCUSES, course_portion_rules: PORTIONS,
+    menus: structuredClone(menus), menu_courses: [], menu_course_types: TYPES, menu_focuses: FOCUSES, course_portion_rules: PORTIONS, cuisine_neighbours: NEIGHBOURS,
   })
   for (const d of ALL) w.tables.recipes.push({ id: d.id, name: d.name, pre_prep_minutes: null, pre_prep_note: null, post_prep_minutes: null, post_prep_note: null, ...WAITS[d.id] })
   const week = w.rpc.plan_candidates

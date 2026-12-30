@@ -3,27 +3,39 @@ import type { Candidate, CourseCounts, CourseKey, CourseType, Focus } from './fe
 
 export type Placed = { course: CourseKey; slot: number; recipe: Candidate | null }
 /** A rule a dish on the menu breaks, because nothing in its pool kept it. */
-export type Bend = 'theme' | 'kitchen' | 'festive' | 'flow' | 'repeat'
+export type Bend = 'theme' | 'kitchen' | 'festive' | 'role' | 'season' | 'flow' | 'starch' | 'repeat'
 
-/** The hovedret sets the protein and the weight of the meal, so it is chosen first. */
-const FILL_ORDER: CourseKey[] = ['hovedret', 'forret', 'mellemret', 'dessert', 'ost', 'snacks', 'petit_four']
+/** The hovedret sets the protein and the weight of the meal, so it is chosen first; the mellemret, mostly fish, before the forret. */
+const FILL_ORDER: CourseKey[] = ['hovedret', 'mellemret', 'forret', 'dessert', 'ost', 'snacks', 'petit_four']
 
-type Rung = { possible: boolean; overlap: number; protein: boolean; season: boolean; flow: boolean; theme: boolean; kitchen: boolean; veg: boolean; festive: boolean }
+/**
+ * `season`: no hero far from its season; `vegSeason`: no key vegetable out of season in the menu's month. `role`: a
+ * festive hovedret, and a course that needs an ingredient (ost: cheese) holds it. `starch`: one starch-heavy course
+ * before the hovedret.
+ */
+type Rung = { possible: boolean; overlap: number; protein: boolean; season: boolean; vegSeason: boolean; flow: boolean; starch: boolean; theme: boolean; kitchen: boolean; veg: boolean; role: boolean }
 
-const STRICT: Rung = { possible: false, overlap: 0, protein: true, season: true, flow: true, theme: true, kitchen: true, veg: true, festive: true }
+const STRICT: Rung = { possible: false, overlap: 0, protein: true, season: true, vegSeason: true, flow: true, starch: true, theme: true, kitchen: true, veg: true, role: true }
+const LOOSE: Rung = { ...STRICT, season: false, possible: true, overlap: 3 }
 
-/** Each rung lets a little more through; a dish is taken from the first rung anything in its pool fits. A festive hovedret, one kitchen and no repeated vegetable hold longest. */
+/**
+ * Each rung lets a little more through; a dish is taken from the first rung anything in its pool fits. The course's
+ * role holds longest, then the meal's flow, the same meat or fish only once, one starch-heavy course and one kitchen; a
+ * key vegetable in one course and in season give way first.
+ */
 export const RUNGS: readonly Rung[] = [
   STRICT,
   { ...STRICT, season: false },
   { ...STRICT, season: false, possible: true },
   { ...STRICT, season: false, possible: true, overlap: 1 },
-  { ...STRICT, season: false, possible: true, overlap: 3, protein: false },
-  { ...STRICT, season: false, possible: true, overlap: 3, protein: false, veg: false },
-  { ...STRICT, season: false, possible: true, overlap: 3, protein: false, veg: false, theme: false, kitchen: false },
-  { ...STRICT, season: false, possible: true, overlap: 3, protein: false, veg: false, flow: false },
-  { ...STRICT, season: false, possible: true, overlap: Infinity, protein: false, veg: false, flow: false, theme: false, kitchen: false },
-  { possible: true, overlap: Infinity, protein: false, season: false, flow: false, theme: false, kitchen: false, veg: false, festive: false },
+  { ...LOOSE, veg: false },
+  { ...LOOSE, veg: false, vegSeason: false },
+  { ...LOOSE, veg: false, vegSeason: false, theme: false, kitchen: false },
+  { ...LOOSE, veg: false, vegSeason: false, theme: false, kitchen: false, starch: false },
+  { ...LOOSE, veg: false, vegSeason: false, theme: false, kitchen: false, starch: false, protein: false },
+  { ...LOOSE, veg: false, vegSeason: false, protein: false, flow: false, starch: false },
+  { ...LOOSE, overlap: Infinity, veg: false, vegSeason: false, protein: false, flow: false, starch: false, theme: false, kitchen: false },
+  { possible: true, overlap: Infinity, protein: false, season: false, vegSeason: false, flow: false, starch: false, theme: false, kitchen: false, veg: false, role: false },
 ]
 
 const proteinOf = (r: Candidate) => (r.main_protein && r.main_protein !== 'none' && r.main_protein !== 'plant' ? r.main_protein : null)
@@ -51,6 +63,15 @@ export function proteinOnce(r: Candidate, others: Candidate[], focus: Focus | un
 
 const vegOf = (r: Candidate) => r.pairing.veg_keys ?? []
 
+/** A key vegetable that is neither fresh nor stored in the menu's month. */
+export const vegInSeason = (r: Candidate) => (r.pairing.veg_off ?? []).length === 0
+
+/** One starch-heavy dish among the courses before the hovedret. */
+export function starchFits(r: Candidate, type: CourseType, others: { type: CourseType; dish: Candidate }[]): boolean {
+  if (!type.starch_once || !r.pairing.starchy) return true
+  return !others.some((o) => o.type.starch_once && o.dish.pairing.starchy)
+}
+
 /** A dish's heroes without its garnish, then its key vegetables: what makes a course taste of itself. */
 export function festKeys(r: Candidate): { heroes: string[]; proteins: string[] } {
   const seen = new Set(r.pairing.veg_seen ?? [])
@@ -73,22 +94,33 @@ export const vegFits = (r: Candidate, others: Candidate[]) => {
 
 const NEUTRAL = 'neutral'
 
-/** A course that keeps to a kitchen matches it or fits any kitchen. A dish of unknown kitchen counts as one that fits any. */
-export const kitchenFits = (r: Candidate, type: CourseType, kitchen: string | null) =>
-  !type.kitchen_applies || !kitchen || !r.pairing.cuisine || r.pairing.cuisine === kitchen || r.pairing.cuisine === NEUTRAL
+/** Kitchens that share a table, either way round; a menu without a kitchen of its own takes its hovedret's neighbours too. */
+export type Neighbours = readonly { cuisine: string; neighbour: string }[]
+
+const nearOf = (kitchen: string, ctx: Pick<Ctx, 'cuisine' | 'neighbours'>) =>
+  ctx.cuisine ? [] : (ctx.neighbours ?? []).flatMap((n) => (n.cuisine === kitchen ? [n.neighbour] : n.neighbour === kitchen ? [n.cuisine] : []))
+
+/** A course that keeps to a kitchen matches it, a neighbour of it, or fits any kitchen. A dish of unknown kitchen counts as one that fits any. */
+export const kitchenFits = (r: Candidate, type: CourseType, kitchen: string | null, near: readonly string[] = []) =>
+  !type.kitchen_applies || !kitchen || !r.pairing.cuisine || r.pairing.cuisine === kitchen || r.pairing.cuisine === NEUTRAL || near.includes(r.pairing.cuisine)
 
 /** A hovedret is a dish to celebrate with, not an everyday one. */
 export const festiveFits = (r: Candidate, type: CourseType) => type.course !== 'hovedret' || r.pairing.festive !== false
 
-type Placing = { type: CourseType; others: Candidate[]; mains: Candidate[]; after: { type: CourseType; dish: Candidate }[]; kitchen: string | null }
+/** A course that needs an ingredient holds it: an ost course is cheese, not a chutney alone. */
+export const needsFits = (r: Candidate, type: CourseType) => !type.needs_category || r.pairing.needs_met !== false
 
-function fits(r: Candidate, rung: Rung, { type, others, mains, after, kitchen }: Placing, focus: Focus | undefined): boolean {
+type Placing = { type: CourseType; others: Candidate[]; mains: Candidate[]; after: { type: CourseType; dish: Candidate }[]; kitchen: string | null; near: string[] }
+
+function fits(r: Candidate, rung: Rung, { type, others, mains, after, kitchen, near }: Placing, focus: Focus | undefined): boolean {
   if (!rung.possible && r.pairing.course_fit !== 'classic') return false
-  if (rung.festive && !festiveFits(r, type)) return false
+  if (rung.role && !(festiveFits(r, type) && needsFits(r, type))) return false
   if (rung.theme && !r.pairing.menu_match) return false
-  if (rung.kitchen && !kitchenFits(r, type, kitchen)) return false
+  if (rung.kitchen && !kitchenFits(r, type, kitchen, near)) return false
   if (rung.season && (r.off_season ?? 0) > 0) return false
+  if (rung.vegSeason && !vegInSeason(r)) return false
   if (rung.flow && !flowFits(r, type, mains, after)) return false
+  if (rung.starch && !starchFits(r, type, after)) return false
   if (rung.protein && !proteinOnce(r, others, focus)) return false
   if (rung.veg && !vegFits(r, others)) return false
   return keyOverlap(festKeys(r), keysOf(others)) <= rung.overlap
@@ -98,7 +130,7 @@ function fits(r: Candidate, rung: Rung, { type, others, mains, after, kitchen }:
  * `cuisine`: the kitchen the menu was given, if any. `inTime`: whether a dish's do-ahead can still start on time; a
  * dish that cannot is not offered.
  */
-export type Ctx = { types: CourseType[]; pools: Partial<Record<CourseKey, Candidate[]>>; focus: Focus | undefined; cuisine?: string | null; inTime?: (r: Candidate) => boolean }
+export type Ctx = { types: CourseType[]; pools: Partial<Record<CourseKey, Candidate[]>>; focus: Focus | undefined; cuisine?: string | null; neighbours?: Neighbours; inTime?: (r: Candidate) => boolean }
 
 /** The menu's kitchen: the one it was given, else the first kitchen among its dishes, the hovedret first. */
 export function menuKitchen(placed: Placed[], ctx: Pick<Ctx, 'types' | 'cuisine'>, except?: Placed): string | null {
@@ -125,7 +157,8 @@ export function pickFor(at: Placed, placed: Placed[], ctx: Ctx, skip: Set<string
   const others = dishesOf(placed, at)
   const taken = new Set(others.map((d) => d.id))
   const open = (ctx.pools[at.course] ?? []).filter((r) => !taken.has(r.id) && !skip.has(r.id) && (ctx.inTime?.(r) ?? true))
-  const placing: Placing = { type, others, mains: mainsOf(placed, at), after: placedWith(placed, ctx.types, at), kitchen: menuKitchen(placed, ctx, at) }
+  const kitchen = menuKitchen(placed, ctx, at)
+  const placing: Placing = { type, others, mains: mainsOf(placed, at), after: placedWith(placed, ctx.types, at), kitchen, near: kitchen ? nearOf(kitchen, ctx) : [] }
   for (const rung of RUNGS) {
     const hit = open.find((r) => fits(r, rung, placing, ctx.focus))
     if (hit) return hit
@@ -187,12 +220,18 @@ export function bends(at: Placed, placed: Placed[], ctx: Ctx): Bend[] {
   const type = ctx.types.find((t) => t.course === at.course)
   if (!r || !type) return []
   const out: Bend[] = []
+  const kitchen = menuKitchen(placed, ctx)
   if (!festiveFits(r, type)) out.push('festive')
+  if (!needsFits(r, type)) out.push('role')
   if (!r.pairing.menu_match) out.push('theme')
-  else if (!kitchenFits(r, type, menuKitchen(placed, ctx))) out.push('kitchen')
+  else if (!kitchenFits(r, type, kitchen, kitchen ? nearOf(kitchen, ctx) : [])) out.push('kitchen')
+  if (!vegInSeason(r)) out.push('season')
   if (!flowFits(r, type, mainsOf(placed, at), type.heavy === 'light_main' ? placedWith(placed, ctx.types, at) : [])) out.push('flow')
+  if (!starchFits(r, type, placedWith(placed.filter((p) => servedAt(ctx, p) < servedAt(ctx, at)), ctx.types, at))) out.push('starch')
   if (repeatOf(at, placed, ctx)) out.push('repeat')
   return out
 }
 
-export const BEND_TEXT: Record<Exclude<Bend, 'repeat'>, string> = { theme: 'Uden for temaet', kitchen: 'Andet køkken', festive: 'Hverdagsret', flow: 'Tung ret' }
+export const BEND_TEXT: Record<Exclude<Bend, 'repeat'>, string> = {
+  theme: 'Uden for temaet', kitchen: 'Andet køkken', festive: 'Hverdagsret', role: 'Uden ost', season: 'Uden for sæson', flow: 'Tung ret', starch: 'Mættende igen',
+}

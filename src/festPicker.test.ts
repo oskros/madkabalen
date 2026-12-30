@@ -5,9 +5,10 @@ import { bends, bytNext, fillMenu, pickMenu, repeatOf, swap, type Ctx, type Plac
 
 const TYPES: CourseType[] = [
   { course: 'snacks', position: 1, label: 'Snacks', focus_applies: false, kitchen_applies: true, heavy: 'never', max_count: 3 },
-  { course: 'forret', position: 2, label: 'Forret', focus_applies: true, kitchen_applies: true, heavy: 'never', max_count: 3 },
+  { course: 'forret', position: 2, label: 'Forret', focus_applies: true, kitchen_applies: true, heavy: 'never', max_count: 3, starch_once: true },
+  { course: 'mellemret', position: 3, label: 'Mellemret', focus_applies: true, kitchen_applies: true, heavy: 'never', max_count: 3, starch_once: true },
   { course: 'hovedret', position: 4, label: 'Hovedret', focus_applies: true, kitchen_applies: true, heavy: 'always', max_count: 3 },
-  { course: 'ost', position: 5, label: 'Ost', focus_applies: false, kitchen_applies: false, heavy: 'light_main', max_count: 3 },
+  { course: 'ost', position: 5, label: 'Ost', focus_applies: false, kitchen_applies: false, heavy: 'light_main', max_count: 3, needs_category: 'cheese' },
   { course: 'dessert', position: 6, label: 'Dessert', focus_applies: false, kitchen_applies: true, heavy: 'light_main', max_count: 3 },
   { course: 'petit_four', position: 7, label: 'Petit four', focus_applies: false, kitchen_applies: false, heavy: 'always', max_count: 3 },
 ]
@@ -190,6 +191,64 @@ describe('festmenu picker', () => {
     const bent = pickMenu({ forret: 1, hovedret: 1 }, only)
     const lyssej = bent.find((p) => p.course === 'hovedret')!
     expect(repeatOf(lyssej, bent, only)).toEqual({ key: 'porre' })
+  })
+
+  it('gives way on the kitchen before it serves the same meat or fish twice', () => {
+    const k = (id: string, cuisine: string, main_protein: Candidate['main_protein']) => dish(id, { main_protein, pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', cuisine } })
+    const c = ctx({ hovedret: [k('laks', 'nordisk', 'fish')], forret: [k('rejer', 'nordisk', 'fish'), k('carpaccio', 'middelhav', 'red_meat')] })
+    const placed = pickMenu({ forret: 1, hovedret: 1 }, { ...c, cuisine: 'nordisk' })
+    const forret = placed.find((p) => p.course === 'forret')!
+    expect(forret.recipe?.id).toBe('carpaccio')
+    expect(bends(forret, placed, { ...c, cuisine: 'nordisk' })).toEqual(['kitchen'])
+  })
+
+  it('fills the mellemret before the forret, so a mellemret of fish only leaves the forret to change the protein', () => {
+    const p = (id: string, main_protein: Candidate['main_protein']) => dish(id, { main_protein })
+    const placed = pickMenu({ forret: 1, mellemret: 1, hovedret: 1 }, ctx({ hovedret: [p('steg', 'pork')], forret: [p('laks', 'fish'), p('suppe', 'none')], mellemret: [p('kammusling', 'fish')] }))
+    expect(placed.map((x) => x.recipe?.id)).toEqual(['steg', 'kammusling', 'suppe'])
+  })
+
+  it('takes a neighbour of the hovedret\'s kitchen when the menu has none, never when the family chose one', () => {
+    const k = (id: string, cuisine: string) => dish(id, { pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', cuisine } })
+    const neighbours = [{ cuisine: 'fransk', neighbour: 'nordisk' }]
+    const c: Ctx = { ...ctx({ hovedret: [k('and', 'nordisk')], forret: [k('dumplings', 'asiatisk'), k('terrine', 'fransk')] }), neighbours }
+    const placed = pickMenu({ forret: 1, hovedret: 1 }, c)
+    const forret = placed.find((p) => p.course === 'forret')!
+    expect(forret.recipe?.id).toBe('terrine')
+    expect(bends(forret, placed, c)).toEqual([])
+    const chosen = { ...c, cuisine: 'nordisk' }
+    const strict = pickMenu({ forret: 1, hovedret: 1 }, chosen)
+    expect(bends(strict.find((p) => p.course === 'forret')!, strict, chosen)).toEqual(['kitchen'])
+  })
+
+  it('serves cheese as the ost course, a chutney only when nothing else is there', () => {
+    const ost = (id: string, met: boolean) => dish(id, { pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', needs_met: met } })
+    expect(pickMenu({ ost: 1 }, ctx({ ost: [ost('chutney', false), ost('manchego', true)] }))[0].recipe?.id).toBe('manchego')
+    const only = ctx({ ost: [ost('chutney', false)] })
+    const placed = pickMenu({ ost: 1 }, only)
+    expect(placed[0].recipe?.id).toBe('chutney')
+    expect(bends(placed[0], placed, only)).toEqual(['role'])
+  })
+
+  it('serves one starch-heavy course before the hovedret, and names the second', () => {
+    const s = (id: string, starchy: boolean) => dish(id, { pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', starchy } })
+    const c = ctx({ forret: [s('risotto', true), s('tatar', false)], mellemret: [s('pasta', true)], dessert: [s('kage', true)] })
+    const placed = pickMenu({ forret: 1, mellemret: 1, dessert: 1 }, c)
+    expect(Object.fromEntries(placed.map((p) => [p.course, p.recipe?.id]))).toEqual({ forret: 'tatar', mellemret: 'pasta', dessert: 'kage' })
+    const only = ctx({ forret: [s('risotto', true)], mellemret: [s('pasta', true)] })
+    const bent = pickMenu({ forret: 1, mellemret: 1 }, only)
+    expect(bends(bent.find((p) => p.course === 'forret')!, bent, only)).toEqual([])
+    expect(bends(bent.find((p) => p.course === 'mellemret')!, bent, only)).toEqual(['starch'])
+  })
+
+  it('keeps a key vegetable out of season off the menu, but gives way on it before the kitchen', () => {
+    const v = (id: string, cuisine: string, off: string[]) => dish(id, { pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', cuisine, veg_off: off } })
+    const c = { ...ctx({ forret: [v('gazpacho', 'middelhav', ['agurk', 'tomat']), v('suppe', 'nordisk', [])] }), cuisine: 'middelhav' }
+    const placed = pickMenu({ forret: 1 }, c)
+    expect(placed[0].recipe?.id).toBe('gazpacho')
+    expect(bends(placed[0], placed, c)).toEqual(['season'])
+    const two = ctx({ forret: [v('gazpacho', 'middelhav', ['agurk']), v('carpaccio', 'middelhav', [])] })
+    expect(pickMenu({ forret: 1 }, two)[0].recipe?.id).toBe('carpaccio')
   })
 
   it('leaves a place empty when its pool is', () => {
