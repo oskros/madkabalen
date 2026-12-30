@@ -1,7 +1,7 @@
 /**
  * Each ingredient line of a recipe resolved to grams for the calorie estimate: a port of resolve_lines, parse and
  * printed_grams from oar_configs scripts/meal-plans/kcal (model.py, lines.py), whose docstring numbers the rules.
- * src/kcalLines.golden.json holds the cases both copies must give the same row for.
+ * src/kcalLines.cases.json holds the cases both copies must give the same row for.
  */
 
 import { NO_LEAD_WORDS, splitLead, type LeadWords } from './leadWords.ts'

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import goldenText from './kcalLines.golden.json?raw'
+import goldenText from './kcalLines.cases.json?raw'
 import { Facts, parse as parseLine, persons, printedGrams, resolveLines, round1, Vocab, type FactRows, type Line, type LineRow } from '../supabase/functions/_shared/kcalLines'
 import type { LeadWords } from '../supabase/functions/_shared/leadWords'
 
 /** oar_configs scripts/meal-plans/kcal/golden.json, byte for byte; its test_model.py holds the same hash. */
-const GOLDEN_SHA256 = '6d7e80258b30d1d55f4f79d8040c51805b457a37d4ca3c05ad962ef4b075475c'
+const GOLDEN_SHA256 = 'e9a64eeef2673f76dc2eeb1b9ab3f499cb94143a6cf5d0b0817a1eae2bafdea6'
 
 type Case = { kind: string; rules: number[]; servings: string | null; yield_unit?: string; servings_fixed?: boolean; meal_type?: string; steps?: string[]; line: Line; expected: LineRow }
 const golden = JSON.parse(goldenText) as { facts: FactRows; cases: Case[] }
