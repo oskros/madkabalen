@@ -92,8 +92,8 @@ for (const [name, tweak] of STAPLE_EVENINGS) {
     await expect(sheet.getByRole('heading', { level: 2, name: 'Kogte ris' })).toBeVisible()
     await expect(tabs.getByRole('tab', { selected: true })).toHaveText('Ris')
     await expect(sheet.locator('.recipe-meta')).toContainText('Madkabalen')
-    await expect(sheet.locator('.ing td.amt').first()).toHaveText('300 g')
-    await expect(sheet.locator('.method')).toContainText('Skyl risene')
+    await expect(sheet.locator('.ing td.amt').first()).toHaveText('4 dl')
+    await expect(sheet.locator('.method')).toContainText('Brug 1½ dl vand pr. dl ris')
     await expect(sheet.locator('.dish-photo')).toHaveCount(0)
     await shot(page, info, `staple-${name}-recipe`)
 

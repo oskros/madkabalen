@@ -191,8 +191,8 @@ export const houseRecipe = (staple: string, name: string, active: number, passiv
 })
 
 export const STAPLE_RECIPES: Row[] = [
-  houseRecipe('ris', 'Kogte ris', 5, 15, ['70 g ris', '1,5 dl vand', 'salt'], ['Skyl risene i en sigte under koldt vand.', 'Kog dem under låg i ca. 12 min.', 'Lad dem trække 5 min, og løs dem op med en gaffel.']),
-  houseRecipe('jasminris', 'Jasminris', 5, 15, ['70 g jasminris', '1¼ dl vand'], ['Skyl risene.', 'Kog dem under låg i ca. 12 min.', 'Lad dem stå 5-10 min under låg.']),
+  houseRecipe('ris', 'Kogte ris', 5, 20, ['0,9 dl ris', '1,3 dl vand', 'salt'], ['Kom risene i en sigte, og skyl dem under rindende koldt vand, til vandet løber klart.', 'Kom ris, vand og salt i en gryde. Brug 1½ dl vand pr. dl ris. Bring det i kog.', 'Læg låg på, og skru ned til det laveste blus, hvor det stadig koger ganske svagt.', 'Sluk, når vandet er suget op, efter 8-10 min. Lad risene dampe under låg i 10 min, og løs dem op med en gaffel.']),
+  houseRecipe('jasminris', 'Jasminris', 5, 20, ['0,9 dl jasminris', '1,3 dl vand', 'salt'], ['Kom risene i en sigte, og skyl dem under rindende koldt vand, til vandet løber klart.', 'Kom ris, vand og salt i en gryde. Brug 1½ dl vand pr. dl ris. Bring det i kog.', 'Læg låg på, og skru ned til det laveste blus, hvor det stadig koger ganske svagt.', 'Sluk, når vandet er suget op, efter 8-10 min. Lad risene dampe under låg i 10 min, og løs dem op med en gaffel.']),
   houseRecipe('kartofler', 'Kogte kartofler', 5, 20, ['225 g kartofler', 'salt'], ['Skrub kartoflerne.', 'Kog dem i saltet vand i 15-20 min.', 'Hæld vandet fra, og lad dem dampe af.']),
   houseRecipe('ovnkartofler', 'Ovnkartofler', 10, 40, ['225 g kartofler', '1 tsk olivenolie', 'salt'], ['Tænd ovnen på 220°.', 'Skær kartoflerne i både, og vend dem med olie og salt.', 'Bag dem i 35-40 min.']),
   houseRecipe('groft-broed', 'Lunt groft brød', 5, 10, ['100 g groft brød'], ['Tænd ovnen på 200°.', 'Lun brødet i 5-8 min.', 'Skær det i skiver.']),
