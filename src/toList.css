@@ -1,0 +1,10 @@
+.to-list .hint { margin: 0 0 12px; }
+.to-list-dup {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 4px 10px; margin-top: 12px; padding: 10px 12px;
+  border-radius: var(--radius-s); background: color-mix(in srgb, var(--ink) 6%, var(--sheet-bg, var(--e3)));
+}
+.to-list-dup > svg { width: 20px; height: 20px; color: var(--muted); }
+.to-list-dup p { margin: 0; font-size: var(--fs-body); }
+.to-list-dup .link-btn { grid-column: 2; justify-self: start; }
+.toast.over-sheet { z-index: 24; }
+.to-list-row { margin-top: 16px; }

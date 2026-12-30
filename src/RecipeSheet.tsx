@@ -30,6 +30,7 @@ import { KcalNote } from './KcalNote'
 import { isSchemaMismatch, timeLimit } from './errors'
 import { checkNewVersion, hasNewVersion } from './swReload'
 import { driedText, soakNote, type SoakLine } from '../supabase/functions/_shared/soak'
+import { ToList } from './ToList'
 
 export function usePrefetchImages(ids: string[]) {
   const key = [...ids].sort().join(',')
@@ -408,6 +409,7 @@ export function RecipeSheet(props: {
                     </tbody>
                   </table>
                   {props.addon}
+                  {!readOnly && !props.pieces && <ToList recipe={recipe} servings={scalable ? servingsNow : variant ? pick : own} people={peopleNow} />}
                 </section>
               )}
               {detail.instructions && detail.instructions.length > 0 && (

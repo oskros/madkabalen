@@ -340,7 +340,8 @@ export function rowTotal(row: Row): string {
   return total >= 1000 ? `ca. ${formatQty(Math.round(total / 100) / 10)} kg` : `ca. ${roundQty(total, 'g')} g`
 }
 
-export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string>; day?: string }
+/** `recipe`: the card holds what one recipe's sheet put on the list. */
+export type Section = { id: string; label: string; rows: Row[]; tone?: Tone; subs?: Map<string, string>; day?: string; recipe?: string }
 
 // Outside groceries the default category means nobody filed it, so it is not a pantry staple either.
 export const zoneOf = (category: string, grocery = true) => groupOf(!grocery && category === 'other' ? UNFILED : category, grocery)
@@ -394,9 +395,19 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = [], order: S
     if (names.length === tokens.length) tokens.forEach((t, i) => dish.set(`${p.plan_id}|${t}`, names[i]))
   }
   const cards = new Map<string, { date: string; rank: number; label: string; rows: Row[]; subs: Map<string, string> }>()
+  const recipes = new Map<string, { at: string; label: string; rows: Row[]; subs: Map<string, string> }>()
   const rest: Row[] = []
   for (const r of open) {
     const d = dinnerOf(r, planRank)
+    const own = d ? undefined : r.parts.find(fromRecipe)
+    if (own) {
+      const card = recipes.get(own.recipe_id!) ?? { at: own.created_at, label: dishOfNote(own.note), rows: [], subs: new Map<string, string>() }
+      card.rows.push(r)
+      if (card.at > own.created_at) card.at = own.created_at
+      if (r.parts.every((p) => fromRecipe(p) && p.recipe_id === own.recipe_id)) card.subs.set(r.key, [...new Set(r.parts.map((p) => wordsOfNote(p.note)).filter(Boolean))].join(' · '))
+      recipes.set(own.recipe_id!, card)
+      continue
+    }
     if (!d) {
       rest.push(r)
       continue
@@ -413,6 +424,7 @@ export function dinnerSections(rows: Row[], listItems: ListItem[] = [], order: S
   const aisle = new Map(zoneOrder(order).map((g, i) => [g.id, i]))
   const byAisle = (a: Row, b: Row) => aisle.get(groupOf(a.category).id)! - aisle.get(groupOf(b.category).id)! || byShelf(a, b)
   const out: Section[] = [...cards].sort((a, b) => a[1].date.localeCompare(b[1].date) || a[1].rank - b[1].rank).map(([id, c]) => ({ id, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs }))
+  for (const [recipe, c] of [...recipes].sort((a, b) => a[1].at.localeCompare(b[1].at))) out.push({ id: `opskrift-${recipe}`, label: c.label, rows: c.rows.sort(byAisle), subs: c.subs, recipe })
   if (rest.length) out.push({ id: 'other', label: 'Andet', rows: rest.sort(byAisle) })
   return out
 }
@@ -450,7 +462,7 @@ export const toListCount = (rows: Row[]): number => rows.filter((r) => !isHad(r)
 export const planPendingCount = (items: ListItem[], planId: string): number => toListCount(buildRows(items.filter((i) => i.plan_id === planId && isPending(i)), true))
 
 export function partLabel(p: ListItem, who: (userId: string | null) => string): string {
-  if (p.plan_id === null) return who(p.added_by)
+  if (p.plan_id === null) return fromRecipe(p) && p.note ? dishOfNote(p.note) : who(p.added_by)
   return p.note ?? 'madplanen'
 }
 
@@ -534,6 +546,47 @@ export function planLines(planId: string, items: Item[], dishOf: Map<number, str
   })
 }
 
+/** A line put on a list from a recipe's own sheet: no plan or festmenu owns it, only its recipe marks it. */
+export const fromRecipe = (i: Pick<ListItem, 'plan_id' | 'recipe_id' | 'menu_id'>) => i.plan_id === null && !i.menu_id && i.recipe_id !== null
+
+const NOTE_PARTS = ' · '
+const dishOfNote = (note: string | null) => note?.split(NOTE_PARTS)[0] ?? ''
+const wordsOfNote = (note: string | null) => note?.split(NOTE_PARTS).slice(1).join(NOTE_PARTS) ?? ''
+
+export type RecipeLine = Omit<PlanLine, 'plan_id' | 'recipe_id'> & { plan_id: null; recipe_id: string }
+
+/** A recipe's lines for a list, each named after the dish as a plan's line names its dinner. */
+export function recipeLines(recipeId: string, dish: string, items: Item[], frozen: Set<string> = new Set()): RecipeLine[] {
+  return items.map((i) => {
+    const { words, ...fields } = lineFields(i, frozen)
+    return { plan_id: null, plan_date: null, recipe_id: recipeId, ...fields, note: [dish, words].filter(Boolean).join(NOTE_PARTS).slice(0, 300) }
+  })
+}
+
+/** The list rows for a recipe's lines. Staples and kitchen tools arrive as had, as a plan's do, so they stay off the list until unticked. */
+export function recipeRows(lines: RecipeLine[], listId: string, me: string | null, staples: Set<string>, at: string, newId: () => string): ListItem[] {
+  const base = Date.parse(at) / 1000
+  return lines.map((l, n) => ({
+    ...l, id: newId(), list_id: listId, position: base + n / 1000, checked_at: null, checked_by: null, added_by: me, created_at: at,
+    cleared_at: null, pending: false, have_at: startsAsHave(l, staples) ? at : null, family: null, merged_into_key: null, merged_into_name: null, kept_apart: false,
+  }))
+}
+
+const FOOD_KINDS = new Set<ListKind>(['dagligvarer', 'fest', 'rejse', 'andet'])
+
+/** The lists a recipe can go on: those food is bought for, in the household's order. */
+export const foodLists = (lists: ShoppingList[]) => lists.filter((l) => FOOD_KINDS.has(listKind(l)))
+
+export type OnList = { from: 'plan' | 'recipe' | 'menu' | null; added: ListItem[] }
+
+/** Whether a recipe's lines already wait on a list, put there by a plan, a festmenu or the recipe's sheet. Bought lines and those marked had do not count. `added`: the lines its sheet put there that are not bought, which a removal takes off. */
+export function recipeOnList(items: ListItem[], listId: string, recipeId: string): OnList {
+  const mine = items.filter((i) => i.list_id === listId && i.recipe_id === recipeId && !i.cleared_at && !i.checked_at)
+  const waiting = mine.filter((i) => i.pending || !i.have_at)
+  const from = waiting.some((i) => i.plan_id !== null) ? 'plan' : waiting.some(fromRecipe) ? 'recipe' : waiting.some((i) => i.menu_id) ? 'menu' : null
+  return { from, added: mine.filter(fromRecipe) }
+}
+
 export type MenuLine = Omit<PlanLine, 'plan_id'> & { plan_id: null; menu_id: string; buy_on: string | null }
 
 /** A festmenu's lines: each names the dishes that need it, and what does not keep is bought on `date`. */
@@ -569,16 +622,17 @@ export type Reconcile<L extends PlanLine | MenuLine = PlanLine> = {
   remove: string[]
 }
 
-/** `staples` holds the keys of the plan's pantry staples. */
-export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem[], staples: Set<string> = new Set()): Reconcile {
-  return reconcileOwned((i) => i.plan_id === planId, wanted, existing, staples)
+/** `staples` holds the keys of the plan's pantry staples. `added` holds what the sheets of the plan's recipes put on its list: the plan takes such a line over instead of adding its own beside it. */
+export function reconcile(planId: string, wanted: PlanLine[], existing: ListItem[], staples: Set<string> = new Set(), added: ListItem[] = []): Reconcile {
+  return reconcileOwned((i) => i.plan_id === planId, wanted, existing, staples, { items: added, owner: { plan_id: planId } })
 }
 
 export function reconcileMenu(menuId: string, wanted: MenuLine[], existing: ListItem[], staples: Set<string> = new Set()): Reconcile<MenuLine> {
   return reconcileOwned((i) => i.menu_id === menuId, wanted, existing, staples)
 }
 
-function reconcileOwned<L extends PlanLine | MenuLine>(owned: (i: ListItem) => boolean, wanted: L[], existing: ListItem[], staples: Set<string>): Reconcile<L> {
+function reconcileOwned<L extends PlanLine | MenuLine>(owned: (i: ListItem) => boolean, wanted: L[], existing: ListItem[], staples: Set<string>, adopt?: { items: ListItem[]; owner: Partial<ListItem> }): Reconcile<L> {
+  const spare = (adopt?.items ?? []).filter((i) => fromRecipe(i) && i.cleared_at === null && !i.pending)
   const mine = existing.filter((i) => owned(i) && i.cleared_at === null)
   const have = new Map(mine.map((i) => [i.key, i]))
   const want = new Map(wanted.map((l) => [l.key, l]))
@@ -593,7 +647,15 @@ function reconcileOwned<L extends PlanLine | MenuLine>(owned: (i: ListItem) => b
   for (const [k, line] of want) {
     const item = have.get(k)
     if (!item) {
-      if (!cleared.has(k)) out.insert.push({ ...line, have: startsAsHave(line, staples) })
+      if (cleared.has(k)) continue
+      const at = spare.findIndex((i) => i.key === k)
+      if (at < 0) {
+        out.insert.push({ ...line, have: startsAsHave(line, staples) })
+        continue
+      }
+      const [taken] = spare.splice(at, 1)
+      const bought = taken.checked_at !== null
+      out.update.push({ id: taken.id, patch: { ...adopt!.owner, plan_date: line.plan_date, recipe_id: line.recipe_id, note: line.note, ...(!bought && { qty: line.qty, unit: line.unit, amount_text: line.amount_text, name: line.name }) } })
       continue
     }
     const patch: Partial<ListItem> = {}
