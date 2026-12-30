@@ -7,4 +7,5 @@
 .to-list-dup p { margin: 0; font-size: var(--fs-body); }
 .to-list-dup .link-btn { grid-column: 2; justify-self: start; }
 .toast.over-sheet { z-index: 24; }
-.to-list-row { margin-top: 16px; }
+.ing-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.ing-actions .to-list-row { margin-top: 0; }

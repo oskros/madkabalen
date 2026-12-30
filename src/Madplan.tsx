@@ -533,20 +533,20 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           : undefined
         const variant = part.key === 'staple' && plain && stapleKit ? stapleVariant(stapleKit, plain, planDiets(plan.dinners, plan.settings).get(dinner.day)) : null
         const plainActions = (
-          <>
-            {variant && (
-              <MenuItem icon={<Shuffle />} disabled={busy} onClick={() => { state.shuffleStaple(dinner.day, 'variant') }}>{`Byt til ${variant.name}`}</MenuItem>
-            )}
-            <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
-              setSheet(null)
-              if (part.key === 'topping') state.removeTopping(dinner.day)
-              else state.removeStaple(dinner.day)
-            }}>Fjern</MenuItem>
-          </>
+          <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
+            setSheet(null)
+            if (part.key === 'topping') state.removeTopping(dinner.day)
+            else state.removeStaple(dinner.day)
+          }}>Fjern</MenuItem>
         )
         return (
           <RecipeSheet
             recipe={recipe}
+            ingredientAction={variant && editable && (
+              <button type="button" className="btn small variant-swap" disabled={busy} aria-label={`Byt til ${variant.name}`} onClick={() => { state.shuffleStaple(dinner.day, 'variant') }}>
+                <Shuffle />{`Byt til ${variant.name}`}
+              </button>
+            )}
             addon={isMain && dinner.addonAdded ? <AddedTip dinner={dinner} servings={household.servings} people={household.adults + household.child_ages.length} /> : undefined}
             bar={parts.length > 1 ? (
               <>

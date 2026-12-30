@@ -163,6 +163,8 @@ export function RecipeSheet(props: {
   bar?: ReactNode
   /** The plan's protein tip the family added, listed after the ingredients. */
   addon?: ReactNode
+  /** A button beside Tilføj varer under the ingredients, as Byt til sprøde ovnfritter on a staple. */
+  ingredientAction?: ReactNode
   footer?: ReactNode
   status?: ReactNode
   notice?: ReactNode
@@ -417,7 +419,12 @@ export function RecipeSheet(props: {
                     </tbody>
                   </table>
                   {props.addon}
-                  {!readOnly && !props.pieces && <ToList recipe={recipe} servings={scalable ? servingsNow : variant ? pick : own} people={peopleNow} />}
+                  {(props.ingredientAction || (!readOnly && !props.pieces)) && (
+                    <div className="ing-actions">
+                      {!readOnly && !props.pieces && <ToList recipe={recipe} servings={scalable ? servingsNow : variant ? pick : own} people={peopleNow} />}
+                      {props.ingredientAction}
+                    </div>
+                  )}
                 </section>
               )}
               {detail.instructions && detail.instructions.length > 0 && (
