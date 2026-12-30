@@ -8,24 +8,24 @@ import type { World } from './world'
 const SHOTS = process.env.TIP_SHOTS
 
 const ID = 'kylling-rodfrugter'
-const NAME = '[fjernet]'
-const FIRST_TIP = '[fjernet]'
-const MID_TIP = '[fjernet]'
+const NAME = 'Sprøde kyllingestrimler med mangodip'
+const FIRST_TIP = 'Tip: Steg kun få strimler ad gangen, ellers falder oliens temperatur. Hold de færdige lune i ovnen ved 100 grader.'
+const MID_TIP = 'TIP: Et stegetermometer gør det nemt at holde olien på 170 grader.'
 
 function withTips(w: World) {
   const row = w.tables.recipes.find((r) => r.id === ID)!
   Object.assign(row, {
     name: NAME, step_groups: null,
-    ingredients: ['2 stk kyllingebryst', '0.5 spsk karry', '0.5 spsk paprika', '2.5 spsk mel', '2 stk æg', '125 g cornflakes', '0.5 l olivenolie', '[fjernet]', '1 stk lime']
+    ingredients: ['2 stk kyllingebryst', '0.5 spsk karry', '0.5 spsk paprika', '2.5 spsk mel', '2 stk æg', '125 g cornflakes', '0.5 l olivenolie', '1 glas mangochutney', '1 stk lime']
       .map((item) => ({ item })),
     instructions: [
       FIRST_TIP,
-      '[fjernet]',
-      '[fjernet]',
-      '[fjernet]',
-      'TIP:', '[fjernet]',
-      '[fjernet]',
-      '[fjernet]',
+      'Skær kyllingen i strimler og vend dem med karry, paprika, salt og peber. Lad dem stå køligt i 30 minutter.',
+      'Rør mangochutney med limesaft og lidt revet skal til en dip.',
+      'Hæld olien i en tykbundet gryde og varm den op.',
+      'TIP:', 'Et stegetermometer gør det nemt at holde olien på 170 grader.',
+      'Vend strimlerne først i mel, så i sammenpisket æg og til sidst i grofthakkede cornflakes.',
+      'Steg strimlerne gyldne i 4-6 minutter, og lad dem dryppe af på køkkenrulle.',
     ],
     step_kinds: ['tip', null, null, null, 'tip_label', 'tip', null, null],
   })

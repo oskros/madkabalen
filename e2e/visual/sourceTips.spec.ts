@@ -8,20 +8,20 @@ import type { World } from './world'
 const SHOTS = process.env.SOURCE_TIP_SHOTS
 
 const ID = 'laks-citron'
-const NAME = '[fjernet]'
-const TIP = '[fjernet]'
+const NAME = 'Risskål med laks, agurk og ingefær'
+const TIP = 'Rå fisk skal være helt frisk; frys den gerne i 48 timer først.'
 const STEPS = [
-  '[fjernet]',
-  '[fjernet]',
-  '[fjernet]',
+  'Del risene mellem 4 skåle.',
+  'Skær laksen i små tern uden skind og læg den i den ene side af hver skål. Læg agurk, gulerod og ingefær i hver sin bunke ved siden af.',
+  'Top med forårsløg, koriander og en limebåd, og spis med det samme med soya ved siden af.',
 ]
 
-function pokeBowl(tips: string[]) {
+function riceBowl(tips: string[]) {
   return (w: World) => {
     const row = w.tables.recipes.find((r) => r.id === ID)!
     Object.assign(row, {
       name: NAME, step_groups: null, step_kinds: null, instructions: STEPS, tips, servings: '4',
-      ingredients: ['[fjernet]', '[fjernet]', '1 agurk', '2 gulerødder', '[fjernet]', '3 forårsløg', '1 lime', '1 bundt koriander', 'soyasauce']
+      ingredients: ['6 dl kogte, afkølede ris', '400 g laks uden skind', '1 agurk', '2 gulerødder', '1 stk ingefær', '3 forårsløg', '1 lime', '1 bundt koriander', 'soya']
         .map((item) => ({ item })),
     })
     for (const fn of ['recipe_cards', 'browse_recipes'] as const) {
@@ -41,7 +41,7 @@ async function shot(page: Page, info: TestInfo, name: string) {
 }
 
 async function openMethod(page: Page, tips: string[]) {
-  const { unknown, errors, settled } = await boot(page, { tweak: pokeBowl(tips), hash: '#opskrifter' }, false)
+  const { unknown, errors, settled } = await boot(page, { tweak: riceBowl(tips), hash: '#opskrifter' }, false)
   await page.locator('.recipe-card', { hasText: NAME }).first().click()
   const method = dialog(page).locator('section.method')
   await expect(method.getByText(STEPS[0])).toBeVisible()
@@ -61,7 +61,7 @@ test("the source's tip shows under the steps, not numbered as one", async ({ pag
 
   await settled()
   await method.getByRole('heading', { name: 'Fremgangsmåde' }).evaluate((e) => e.scrollIntoView({ block: 'start', behavior: 'instant' }))
-  await shot(page, info, 'poke-bowl-tip')
+  await shot(page, info, 'rice-bowl-tip')
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

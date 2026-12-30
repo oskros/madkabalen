@@ -149,9 +149,9 @@ describe('recipeText', () => {
   })
 
   it("lists the source's tips after the method", () => {
-    const base = { id: 'p', name: '[fjernet]', servings: '4', prep_minutes: null, cook_minutes: null, passive_minutes: null, ingredients: [] }
-    const text = recipeText({ ...base, instructions: ['Fordel risene.'], tips: ['[fjernet]'] })
-    expect(text.split('Fremgangsmåde:\n')[1]).toBe('1. Fordel risene.\nTips fra kilden:\n- [fjernet]')
+    const base = { id: 'p', name: 'Risskål med laks', servings: '4', prep_minutes: null, cook_minutes: null, passive_minutes: null, ingredients: [] }
+    const text = recipeText({ ...base, instructions: ['Fordel risene.'], tips: ['Rå fisk skal være helt frisk; frys den gerne i 48 timer først.'] })
+    expect(text.split('Fremgangsmåde:\n')[1]).toBe('1. Fordel risene.\nTips fra kilden:\n- Rå fisk skal være helt frisk; frys den gerne i 48 timer først.')
     expect(recipeText({ ...base, instructions: ['Fordel risene.'], tips: null })).not.toContain('Tips fra kilden')
   })
 })
