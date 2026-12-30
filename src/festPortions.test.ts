@@ -21,13 +21,15 @@ describe('festmenu portions', () => {
     expect(portionText(portionOf(dish({}), 'hovedret', { hovedret: 1 }, 8, RULES))).toBe('8 portioner')
   })
 
-  it('splits a course over its dishes, each still a portion for every guest', () => {
+  it('splits a course over its dishes, each a small portion for every guest', () => {
+    expect(portionText(portionOf(dish({}), 'dessert', { dessert: 3 }, 8, RULES))).toBe('8 små portioner')
     expect(portionOf(dish({}), 'dessert', { dessert: 3 }, 8, RULES)).toEqual({ servings: 8, made: 8 / 3, pieces: false, batch: false })
   })
 
   it('shows a main soup or fish served as a starter for every guest, made smaller by its sourced factor', () => {
     expect(portionOf(dish({ portion_kind: 'soup' }), 'forret', { forret: 1 }, 8, RULES)).toMatchObject({ servings: 8, made: 8 * 0.56 })
-    expect(portionText(portionOf(dish({ portion_kind: 'fish' }), 'mellemret', { mellemret: 1 }, 10, RULES))).toBe('10 portioner')
+    expect(portionText(portionOf(dish({ portion_kind: 'fish' }), 'mellemret', { mellemret: 1 }, 10, RULES))).toBe('10 små portioner')
+    expect(portionText(portionOf(dish({ portion_kind: 'fish' }), 'hovedret', { hovedret: 1 }, 10, RULES))).toBe('10 portioner')
     expect(portionOf(dish({ portion_kind: 'fish' }), 'mellemret', { mellemret: 1 }, 10, RULES).made).toBeCloseTo(4.3)
   })
 

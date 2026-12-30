@@ -74,7 +74,7 @@ test('Festmenuer edge: a long menu, 3 dishes per course, 20 guests, long names',
     const sn = await page.getByRole('region', { name: 'Snacks' }).locator('.fest-dish-sub').first().innerText()
     expect(sn).toContain('34 stk.')
     const hv = await page.getByRole('region', { name: 'Hovedret' }).locator('.fest-dish-sub').first().innerText()
-    expect(hv).toContain('20 portioner')
+    expect(hv).toContain('20 små portioner')
     expect(await page.getByRole('region', { name: 'Ost' }).locator('.fest-dish-sub').first().innerText()).toContain('1 opskrift')
     await settled()
     await noOverflow(page, `long ${w}`)
@@ -174,9 +174,9 @@ test('Festmenuer edge: a dish gone from the pool leaves a place Byt can fill', a
 test('Festmenuer edge: 40 guests get a portion of every dish, and snacks count in pieces', async ({ page }, info) => {
   await boot(page, { tweak: (wd) => festWorld(wd, POOLS, [menu({ id: 'big', name: 'Stort', people: 40, courses: { snacks: 2, hovedret: 1, dessert: 2 } })]), hash: '#festmenuer/big' }, !info.project.name.startsWith('phone'))
   await expect(page.getByRole('region', { name: 'Snacks' }).getByText('100 stk.')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Snacks' }).getByText('40 portioner')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Snacks' }).getByText('40 små portioner')).toBeVisible()
   await expect(page.getByRole('region', { name: 'Hovedret' }).getByText('40 portioner')).toBeVisible()
-  await expect(page.getByRole('region', { name: 'Dessert' }).getByText('40 portioner')).toHaveCount(2)
+  await expect(page.getByRole('region', { name: 'Dessert' }).getByText('40 små portioner')).toHaveCount(2)
 })
 
 test('Festmenuer edge: a member who is not admin sees no Festmenuer', async ({ page }, info) => {
@@ -214,6 +214,10 @@ test('Festmenuer edge: a recipe opened from a menu shows every guest, with the a
     wd.tables.recipes = [...keep, ...wd.tables.recipes.filter((r) => !['laks-citron', 'linsedal'].includes(String(r.id)))]
   }, hash: '#festmenuer/p' }, !info.project.name.startsWith('phone'))
   const want: Record<string, string> = { Mellemret: '800 g', Hovedret: '1350 g' }
+  const shown: Record<string, string> = { Mellemret: '9 små portioner', Hovedret: '9 portioner' }
+  await expect(page.getByRole('region', { name: 'Mellemret' }).getByText('9 små portioner')).toBeVisible()
+  await settled()
+  await shot(page, info, 'edge-portion-card')
   for (const course of ['Mellemret', 'Hovedret']) {
     const region = page.getByRole('region', { name: course })
     const sub = (await region.locator('.fest-dish-sub').first().innerText()).split(' · ')[0]
@@ -221,9 +225,10 @@ test('Festmenuer edge: a recipe opened from a menu shows every guest, with the a
     const sheet = dialog(page)
     await expect(sheet.getByText('laksefilet', { exact: false }).or(sheet.getByText('Ingredienser')).first()).toBeVisible()
     await settled()
-    expect(sub).toBe('9 portioner')
+    expect(sub).toBe(shown[course])
     await expect(sheet.getByRole('textbox', { name: 'Personer' })).toHaveValue('9')
     await expect(sheet.getByRole('row', { name: /laksefilet/ })).toContainText(want[course])
+    await expect(sheet.getByText('Små portioner: 56 % af opskriftens.')).toHaveCount(course === 'Mellemret' ? 1 : 0)
     await shot(page, info, `edge-portion-${course}`)
     await sheet.getByRole('button', { name: 'Luk' }).first().click()
   }

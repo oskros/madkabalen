@@ -11,7 +11,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Festmenuens hovedret er en festret, ikke fx wok eller frikadeller.
 - Uden valgt køkken følger festmenuens retter hovedrettens køkken.
 - En grøntsag som porre bruges kun i én ret på festmenuen.
-- Alle retter på festmenuen vises til antal gæster.
+- Festmenuens retter vises til antal gæster, mindre retter som små portioner.
 - Hele måltider og gryderetter får grøntsagsstave eller simpel salat i stedet for en tilbehørsret.
 - Sandwich, wraps og retter med egne grøntsager som tilbehør får intet ekstra tilbehør.
 - Asiatiske, mellemøstlige, latinamerikanske og indiske retter får en frisk salat fra samme køkken.

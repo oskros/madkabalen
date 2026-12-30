@@ -40,4 +40,7 @@ export function portionOf(r: Candidate, course: CourseKey, counts: CourseCounts,
   return { servings: people, made: eating, pieces: false, batch: false }
 }
 
-export const portionText = (p: Portion) => (p.batch ? `${p.servings} ${p.servings === 1 ? 'opskrift' : 'opskrifter'}` : p.pieces ? `${p.servings} stk.` : `${p.servings} ${p.servings === 1 ? 'portion' : 'portioner'}`)
+/** A portion made smaller than the recipe's own, as a starter or one of several dishes in a course. */
+export const smaller = (p: Portion) => !p.batch && !p.pieces && p.made < p.servings - 1e-9
+
+export const portionText = (p: Portion) => (p.batch ? `${p.servings} ${p.servings === 1 ? 'opskrift' : 'opskrifter'}` : p.pieces ? `${p.servings} stk.` : `${p.servings} ${smaller(p) ? 'små ' : ''}${p.servings === 1 ? 'portion' : 'portioner'}`)
