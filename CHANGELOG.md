@@ -40,6 +40,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Små opskriftskilder samles under [Andre] i [Indstillinger › Madplan › Opskriftskilder].
 
 ### Rettet
+- Fotokreditten på små opskriftsbilleder vises i fuld længde.
 - Datofeltet i [Ny menu] klippes ikke længere.
 - En festmenu uden fisk og skaldyr gemmes ikke længere med temaet [Fisk og skaldyr].
 - Lange valg deles inden for boksen.
