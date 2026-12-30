@@ -7,6 +7,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 ### Nyt
 - Ris, kartofler, brød og andet tilbehør på madplanen åbner som en opskrift.
 - Et (i) ved et trin fortæller, hvorfor trinnet gøres.
+- Ovnkartofler kan byttes til sprøde ovnfritter.
 
 ### Ændret
 - Hele måltider og gryderetter får grøntsagsstave eller simpel salat i stedet for en tilbehørsret.

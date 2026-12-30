@@ -4,7 +4,7 @@ import { retiredParts } from './retired'
 import { listedNames } from './seasonGroups'
 import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
-import { canServe, isFresh, nextGreen, nextStaple, servable, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
+import { canServe, isFresh, nextGreen, nextStaple, servable, stapleVariant, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
 import { firstByTier } from '../supabase/functions/_shared/variety'
 import { favouriteCount, favouritesShort } from '../supabase/functions/_shared/favourites'
@@ -114,8 +114,8 @@ export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Re
   return { staple: plate.staple, topping: plate.topping, side: plate.side ? pools.sideCards?.get(plate.side.id) ?? sideStub(plate.side) : null }
 }
 
-/** Byt on the staple, or on a plain salad or vegetable sticks: the next in its cycle, or the same dinners when there is no other. */
-export function swapStaple(dinners: Dinner[], day: number, pools: Pools, settings: PlanSettings, part: 'staple' | 'topping' = 'staple'): Dinner[] {
+/** Byt on the staple, or on a plain salad or vegetable sticks: the next in its cycle; or the staple's other way of making it; the same dinners when there is none. */
+export function swapStaple(dinners: Dinner[], day: number, pools: Pools, settings: PlanSettings, part: 'staple' | 'topping' | 'variant' = 'staple'): Dinner[] {
   const current = dinners.find((s) => s.day === day)
   if (!current?.main || !pools.staples) return dinners
   const diet = planDiets(dinners, settings).get(day)
@@ -123,7 +123,8 @@ export function swapStaple(dinners: Dinner[], day: number, pools: Pools, setting
     const green = isFresh(current.topping) ? nextGreen(current.topping!.id, pools.staples, diet) : null
     return green ? dinners.map((s) => (s.day === day ? { ...s, topping: green } : s)) : dinners
   }
-  const next = nextStaple(current.main, current.staple?.id ?? null, pools.staples, diet)
+  const next = part === 'variant' ? current.staple && stapleVariant(pools.staples, current.staple, diet)
+    : nextStaple(current.main, current.staple?.id ?? null, pools.staples, diet)
   return next ? dinners.map((s) => (s.day === day ? { ...s, staple: next } : s)) : dinners
 }
 

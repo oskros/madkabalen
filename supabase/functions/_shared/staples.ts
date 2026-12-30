@@ -27,6 +27,8 @@ export type Staple = {
   allowed: boolean
   /** The staple written out as a recipe for one person, opened like any other recipe. */
   recipe_id?: string | null
+  /** The staple this is another way of making, as sprøde ovnfritter is of ovnkartofler; never ranked for a cuisine itself. */
+  variant_of?: string | null
 }
 
 /** A cuisine's staples, best first; soup rows rank the bread a soup takes. */
@@ -125,6 +127,13 @@ export function stapleCycle(main: Main, kit: StapleKit, diet: Diet | undefined):
     if (s && !out.some((o) => o.id === s.id)) out.push(s)
   }
   return out
+}
+
+/** The other way of making the same staple, as the evening can have it: the variant of a staple, or the staple a variant is of. */
+export function stapleVariant(kit: StapleKit, current: Pick<Staple, 'id' | 'variant_of'>, diet: Diet | undefined): Staple | null {
+  const base = (byId(kit, current.id) ?? current).variant_of ?? current.id
+  const other = kit.staples.find((s) => s.id !== current.id && (s.id === base || s.variant_of === base))
+  return other && canServe(other, diet) ? other : null
 }
 
 /** The staple after `current` in the cycle, back to the start after the last; null when there is no other. */

@@ -62,8 +62,8 @@ import { SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
 import { stapleAmount } from './staples'
-import { fromSource, isFresh, stapleLabel, type Staple } from '../supabase/functions/_shared/staples'
-import { dinnerParts, useStapleCards, type DinnerPart } from './dinnerParts'
+import { fromSource, isFresh, stapleLabel, stapleVariant, type Staple } from '../supabase/functions/_shared/staples'
+import { dinnerParts, useStapleCards, useStapleKit, type DinnerPart } from './dinnerParts'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
@@ -297,6 +297,8 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
     }
     return null
   }
+  const sheetPlan = sheet && 'tab' in sheet ? find(sheet.day)?.plan : undefined
+  const stapleKit = useStapleKit(sheetPlan?.settings.avoid ?? [], Boolean(sheetPlan))
   const missedStart = eaten ? addDays(today, 1) : today
   const recentRated = [...new Set(plans.flatMap((p) => p.dinners)
     .filter((s) => s.date < today && s.date >= addDays(today, -PROMPT_DAYS))
@@ -529,12 +531,18 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const shuffle = isMain || isSide ? () => state.shufflePart(sheet.day, isSide ? 'side' : 'main')
           : part.key === 'staple' || isFresh(plain) ? () => state.shuffleStaple(dinner.day, part.key === 'topping' ? 'topping' : 'staple')
           : undefined
+        const variant = part.key === 'staple' && plain && stapleKit ? stapleVariant(stapleKit, plain, planDiets(plan.dinners, plan.settings).get(dinner.day)) : null
         const plainActions = (
-          <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
-            setSheet(null)
-            if (part.key === 'topping') state.removeTopping(dinner.day)
-            else state.removeStaple(dinner.day)
-          }}>Fjern</MenuItem>
+          <>
+            {variant && (
+              <MenuItem icon={<Shuffle />} disabled={busy} onClick={() => { state.shuffleStaple(dinner.day, 'variant') }}>{`Byt til ${variant.name}`}</MenuItem>
+            )}
+            <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
+              setSheet(null)
+              if (part.key === 'topping') state.removeTopping(dinner.day)
+              else state.removeStaple(dinner.day)
+            }}>Fjern</MenuItem>
+          </>
         )
         return (
           <RecipeSheet

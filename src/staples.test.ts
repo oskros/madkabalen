@@ -3,7 +3,7 @@ import { emptyDinners, fillPlan, pickPlate, recheckStaples, reshufflePart, swapS
 import { buildList } from './grocery'
 import { stapleAmount } from './staples'
 import { planSummary, plateMain } from '../supabase/functions/chat/logic'
-import { fallbackStaple, nextGreen, nextStaple, pickGreen, sourceStaple, stapleCycle, stapleLabel, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
+import { fallbackStaple, nextGreen, nextStaple, pickGreen, sourceStaple, stapleCycle, stapleLabel, stapleVariant, withStaple, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import type { Pairing, ServedTip } from '../supabase/functions/_shared/pairing'
 import type { Dinner, PlanSettings, Pools, Recipe } from './types'
 import { fromDayNo } from './dates'
@@ -20,6 +20,7 @@ const STAPLES: Staple[] = [
   staple('basmatiris'),
   staple('kartofler', { kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 225 }),
   staple('ovnkartofler', { kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 225 }),
+  staple('ovnfritter', { name: 'sprøde ovnfritter', kind: 'kartofler', starch_kind: 'potato', ingredient: 'kartoffel', per_person: 300, variant_of: 'ovnkartofler' }),
   staple('pasta', { kind: 'pasta', starch_kind: 'pasta', per_person: 80, alternatives: ['glutenfri-pasta'] }),
   staple('glutenfri-pasta', { kind: 'pasta', starch_kind: 'pasta', per_person: 80 }),
   staple('couscous', { kind: 'couscous', starch_kind: 'grain', alternatives: ['quinoa'] }),
@@ -140,6 +141,17 @@ describe('Byt', () => {
     const d: Dinner[] = [{ day: 1, date: fromDayNo(1), main: soup, side: null, staple: STAPLES.find((s) => s.id === 'naan')!, kept: false }]
     expect(swapStaple(d, 1, pools(), SETTINGS)).toBe(d)
     expect(nextStaple(soup, 'naan', kit(), undefined)).toBeNull()
+  })
+
+  it('swaps ovnkartofler for its variant and back, never planning the variant itself', () => {
+    const byId = (id: string) => STAPLES.find((s) => s.id === id)!
+    const there = swapStaple(dinners(byId('ovnkartofler')), 1, pools(), SETTINGS, 'variant')
+    expect(there[0].staple?.id).toBe('ovnfritter')
+    expect(swapStaple(there, 1, pools(), SETTINGS, 'variant')[0].staple?.id).toBe('ovnkartofler')
+    expect(stapleVariant(kit(), { id: 'ovnkartofler' }, undefined)?.id).toBe('ovnfritter')
+    expect(stapleVariant(kit(['ovnfritter']), byId('ovnkartofler'), undefined)).toBeNull()
+    expect(stapleVariant(kit(), byId('kartofler'), undefined)).toBeNull()
+    expect(stapleCycle(m, kit(), undefined).map((s) => s.id)).not.toContain('ovnfritter')
   })
 
   it('fills an empty evening with the full plate when Tilbehør is added', () => {

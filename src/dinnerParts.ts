@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import * as api from './api'
 import { displayName } from './recipeText'
 import { capitalise } from './text'
-import { isFresh, stapleLabel, type Staple } from '../supabase/functions/_shared/staples'
+import { isFresh, stapleLabel, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import type { Dinner, Recipe } from './types'
 
 /** The parts of a dinner that open as a recipe: the main, its side recipe, the staple and the topping. */
@@ -30,6 +30,21 @@ export function useStapleCards(ids: (string | null | undefined)[]): ReadonlyMap<
     }
   }, [key])
   return cards
+}
+
+/** The household's staples with these avoided ingredients applied, once `on`; null until loaded. */
+export function useStapleKit(avoid: readonly string[], on: boolean): StapleKit | null {
+  const key = [...avoid].sort().join('|')
+  const [kit, setKit] = useState<{ key: string; kit: StapleKit } | null>(null)
+  useEffect(() => {
+    if (!on) return
+    let live = true
+    api.stapleKit(key ? key.split('|') : []).then((k) => live && setKit({ key, kit: k }), () => {})
+    return () => {
+      live = false
+    }
+  }, [key, on])
+  return kit?.key === key ? kit.kit : null
 }
 
 /** The staple's recipe as its card, or a stand-in carrying the id while the card loads; the sheet fetches the recipe itself. */

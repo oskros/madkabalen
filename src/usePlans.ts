@@ -412,7 +412,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   }
 
   /** Byt on the staple: the next one the source or the cuisine serves. */
-  const shuffleStaple = (day: number, part: 'staple' | 'topping' = 'staple') => {
+  const shuffleStaple = (day: number, part: 'staple' | 'topping' | 'variant' = 'staple') => {
     const plan = planOf(day)
     return plan && !isPastDay(day) && run(async () => {
       const dinners = swapStaple(plan.dinners, day, await getPools(plan.settings, [fromDayNo(day)]), plan.settings, part)

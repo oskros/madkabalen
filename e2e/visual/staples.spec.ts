@@ -118,6 +118,39 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   expect(errors, 'page errors').toEqual([])
 })
 
+test('ovnkartofler swaps to sprøde ovnfritter and back from the staple sheet', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, {
+    tweak: (w) => {
+      withStaples(w)
+      w.tables.plan_slots.push(slot('p-uge51', '2026-12-17', 'cornflakes-kylling', null, 'ovnkartofler'))
+    },
+    hash: '#madplan/p-uge51',
+  }, false)
+  const evening = card(page, '2026-12-17')
+  await expect(evening.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
+  await evening.locator('.staple-line').click()
+  const sheet = dialog(page)
+  await sheet.getByRole('button', { name: 'Mere' }).click()
+  await shot(page, 'variant-menu', dark)
+  await page.getByRole('menuitem', { name: 'Byt til sprøde ovnfritter' }).click()
+  await expect(evening.locator('.staple-line')).toHaveText('TilbehørSprøde ovnfritter')
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Sprøde ovnfritter' })).toBeVisible()
+  await expect(sheet.locator('.method ol.steps > li')).toHaveCount(4)
+  await expect(sheet.getByRole('button', { name: /Hvorfor trin/ })).toHaveCount(2)
+  await sheet.getByRole('button', { name: 'Hvorfor trin 2' }).click()
+  await expect(page.getByRole('note')).toContainText('pektin')
+  await shot(page, 'variant-sheet', dark)
+  await page.keyboard.press('Escape')
+  await sheet.getByRole('button', { name: 'Mere' }).click()
+  await page.getByRole('menuitem', { name: 'Byt til ovnkartofler' }).click()
+  await expect(evening.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
 test('an evening with only a staple offers + Tilbehør', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled } = await boot(page, { tweak: withStaples, hash: '#madplan/p-uge51' }, false)
