@@ -123,6 +123,9 @@ export const Lock = () => <svg {...BASE}><rect x="5" y="11" width="14" height="1
 export const Down = () => <svg {...BASE}><path d="m6 9 6 6 6-6" /></svg>
 export const Up = () => <svg {...BASE}><path d="m6 15 6-6 6 6" /></svg>
 export const Arrow = () => <svg {...BASE}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+export const Cart = () => (
+  <svg {...BASE}><path d="M3 4h2.2l2.3 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.1" /><circle cx="9.5" cy="20" r="1" /><circle cx="17.5" cy="20" r="1" /></svg>
+)
 export const Bag = () => (
   <svg {...BASE}><path d="M5 8h14l-1 11.2a2 2 0 0 1-2 1.8H8a2 2 0 0 1-2-1.8Z" /><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5" /></svg>
 )

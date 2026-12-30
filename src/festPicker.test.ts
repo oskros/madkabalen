@@ -145,6 +145,53 @@ describe('festmenu picker', () => {
     expect(repeatOf({ course: 'hovedret', slot: 1, recipe: laks }, [placed[0], { course: 'hovedret', slot: 1, recipe: laks }], ctx({}))).toEqual({ protein: 'fish' })
   })
 
+  it('keeps every course to the hovedret\'s kitchen when the menu has none, a dish for any kitchen too, and ost free', () => {
+    const k = (id: string, cuisine: string, over = {}) => dish(id, { ...over, pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', cuisine } })
+    const c = ctx({
+      hovedret: [k('wok', 'asiatisk')],
+      forret: [k('jordskok', 'nordisk'), k('dumplings', 'asiatisk')],
+      dessert: [k('æble', 'nordisk'), k('sorbet', 'neutral')],
+      ost: [k('brie', 'fransk')],
+    })
+    const placed = pickMenu({ forret: 1, hovedret: 1, ost: 1, dessert: 1 }, c)
+    expect(placed.map((p) => p.recipe?.id)).toEqual(['wok', 'dumplings', 'sorbet', 'brie'])
+    const given = pickMenu({ forret: 1, hovedret: 1 }, { ...c, cuisine: 'nordisk' })
+    expect(given.find((p) => p.course === 'forret')?.recipe?.id).toBe('jordskok')
+  })
+
+  it('bends the kitchen last of all but the theme, and says so on the card', () => {
+    const k = (id: string, cuisine: string) => dish(id, { pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', cuisine } })
+    const c = ctx({ hovedret: [k('wok', 'asiatisk')], forret: [k('jordskok', 'nordisk')] })
+    const placed = pickMenu({ forret: 1, hovedret: 1 }, c)
+    const forret = placed.find((p) => p.course === 'forret')!
+    expect(forret.recipe?.id).toBe('jordskok')
+    expect(bends(forret, placed, c)).toEqual(['kitchen'])
+    expect(bends(placed.find((p) => p.course === 'hovedret')!, placed, c)).toEqual([])
+  })
+
+  it('takes a festive hovedret before an everyday one, even out of season', () => {
+    const c = ctx({ hovedret: [dish('wok', { pairing: { course_fit: 'classic', menu_match: true, festive: false } }), dish('and', { off_season: 2, pairing: { course_fit: 'classic', menu_match: true, festive: true } })] })
+    expect(pickMenu({ hovedret: 1 }, c)[0].recipe?.id).toBe('and')
+    const only = ctx({ hovedret: [dish('wok', { pairing: { course_fit: 'classic', menu_match: true, festive: false } })] })
+    const placed = pickMenu({ hovedret: 1 }, only)
+    expect(placed[0].recipe?.id).toBe('wok')
+    expect(bends(placed[0], placed, only)).toEqual(['festive'])
+  })
+
+  it('serves a key vegetable in one course only, but lets a garnish repeat', () => {
+    const veg = (id: string, keys: string[], seen: string[], heroes: string[] = seen) => dish(id, { heroes, pairing: { course_fit: 'classic', menu_match: true, veg_keys: keys, veg_seen: seen } })
+    const c = ctx({
+      hovedret: [veg('lyssej', ['porre'], ['porre', 'krydderurter'], ['krydderurter'])],
+      forret: [veg('jordskok-porre', ['jordskok', 'porre'], ['jordskok', 'porre']), veg('rødbede', ['rødbede'], ['rødbede', 'krydderurter'])],
+    })
+    const placed = pickMenu({ forret: 1, hovedret: 1 }, c)
+    expect(placed.find((p) => p.course === 'forret')?.recipe?.id).toBe('rødbede')
+    const only = ctx({ hovedret: c.pools.hovedret, forret: [c.pools.forret![0]] })
+    const bent = pickMenu({ forret: 1, hovedret: 1 }, only)
+    const lyssej = bent.find((p) => p.course === 'hovedret')!
+    expect(repeatOf(lyssej, bent, only)).toEqual({ key: 'porre' })
+  })
+
   it('leaves a place empty when its pool is', () => {
     expect(pickMenu({ snacks: 1 }, ctx({}))[0].recipe).toBeNull()
   })

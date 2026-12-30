@@ -76,14 +76,14 @@ export async function saveCourses(menuId: string, rows: Omit<MenuCourse, 'menu_i
 
 const monthOf = (menu: Menu) => Number(menu.date.slice(5, 7))
 
-/** One course's pool, with the menu's diet, focus and kitchen; the menu's month sets the season. */
-export async function coursePool(menu: Menu, course: CourseKey, exclude: string[] = []): Promise<Candidate[]> {
-  return check(await supabase.rpc('plan_candidates', candidateArgs({ month: monthOf(menu), exclude, limit: COURSE_POOL, menu: menu.id, course }))) as Candidate[]
+/** One course's pool, with the menu's diet, focus and kitchen, or `cuisine` when the menu has none; the menu's month sets the season. */
+export async function coursePool(menu: Menu, course: CourseKey, cuisine: string | null = null): Promise<Candidate[]> {
+  return check(await supabase.rpc('plan_candidates', candidateArgs({ month: monthOf(menu), limit: COURSE_POOL, menu: menu.id, course, cuisine }))) as Candidate[]
 }
 
 /** The menu's own dishes of a course, as the pool would give them. */
-export async function coursePoolOf(menu: Menu, course: CourseKey, ids: string[]): Promise<Candidate[]> {
-  return check(await supabase.rpc('plan_candidates', candidateArgs({ month: monthOf(menu), ids, limit: ids.length, menu: menu.id, course }))) as Candidate[]
+export async function coursePoolOf(menu: Menu, course: CourseKey, ids: string[], cuisine: string | null = null): Promise<Candidate[]> {
+  return check(await supabase.rpc('plan_candidates', candidateArgs({ month: monthOf(menu), ids, limit: ids.length, menu: menu.id, course, cuisine }))) as Candidate[]
 }
 
 export type AheadRow = { id: string; pre_prep_minutes: number | null; pre_prep_note: string | null; post_prep_minutes: number | null; post_prep_note: string | null }

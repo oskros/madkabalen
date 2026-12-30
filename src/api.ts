@@ -530,6 +530,15 @@ export async function prePrep(ids: string[]): Promise<Record<string, Waits>> {
 export async function groceryLines(planId: string): Promise<GroceryLine[]> {
   const lines = check(await supabase.rpc('grocery_items', { p_plan_id: planId })) as GroceryLine[]
   if (lines.some((l) => l.shop === undefined)) throw new Error('grocery_items has no shopping facts')
+  return withFishFlags(lines)
+}
+
+/** One recipe's lines as a plan's dinner buys them. */
+export async function recipeGroceryLines(id: string): Promise<GroceryLine[]> {
+  return withFishFlags(await recipeShopLines(id))
+}
+
+async function withFishFlags(lines: GroceryLine[]): Promise<GroceryLine[]> {
   const ids = [...new Set(lines.map((l) => l.recipe_id))]
   if (!ids.length) return lines
   const [thawRows, fishRows] = await Promise.all([supabase.rpc('recipe_thaw_lines', { p_ids: ids }), supabase.rpc('recipe_fish_flags', { p_ids: ids })])

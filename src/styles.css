@@ -57,6 +57,17 @@
 .sous-tab[aria-expanded='false'] .sous-icon + .sous-icon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
 .sous-tab[aria-expanded='true'] .sous-icon:first-child { opacity: 0; transform: rotate(90deg) scale(0.5); }
 .sous-tab { position: relative; }
+.bar.menu-open { z-index: 21; }
+.menu-tab[aria-expanded='true'] { color: var(--bar-active); }
+@media (max-width: 1023px) {
+  .menu-tab { position: relative; isolation: isolate; }
+  .menu-tab::before {
+    content: ''; position: absolute; z-index: -1; top: 2px; left: 50%; width: 56px; height: 32px; margin-left: -28px;
+    border-radius: var(--radius-pill); background: color-mix(in srgb, var(--bar-active) 18%, var(--bar));
+    opacity: 0; transform: scaleX(0.6); transition: opacity var(--t-fast), transform var(--t-fast);
+  }
+  .menu-tab[aria-expanded='true']::before { opacity: 1; transform: none; }
+}
 @media (min-width: 760px) {
   .tabs { max-width: 26rem; }
   .tabs:has(.sous-tab) { max-width: 32rem; }
@@ -228,6 +239,7 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
   @media (hover: hover) {
     .tab:not([aria-current='page']):hover { background: color-mix(in srgb, var(--bar-ink) 10%, var(--bar)); }
   }
+  .menu-tab[aria-expanded='true'] { background: color-mix(in srgb, var(--bar-active) 16%, var(--bar)); }
 }
 
 /* Sous: a round button bottom-right from 1024px; the chat pops up from it */

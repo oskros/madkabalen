@@ -23,6 +23,7 @@ import { Madplan, type ChatPlanReport, type MarkSous, type ShowDay } from './Mad
 import { Chat } from './Chat'
 import { SousFab } from './SousFab'
 import { askClaude, closeSous, useOpenRecipe, useSousOpen } from './chatBus'
+import { ListsContext } from './ToList'
 import { RecipeSheet } from './RecipeSheet'
 import { dayTarget, planHash, type DinnerRequest } from './planView'
 import type { Recipe } from './types'
@@ -295,8 +296,9 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
   }
   return (
     <DraftScope.Provider value={draftScope}>
+    <ListsContext.Provider value={{ state: lists, frozenFish: household.frozen_fish }}>
     <main className="app">
-      <TabBar current={fest === undefined ? tab : null} page={fest === undefined ? undefined : 'Festmenuer'} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(true)} menuOpen={menuOpen} />
+      <TabBar current={fest === undefined ? tab : null} page={fest === undefined ? undefined : 'Festmenuer'} onSous={sous ? openSous : undefined} sousOpen={sousOpen} onMenu={() => setMenuOpen(!menuOpen)} menuOpen={menuOpen} />
       {sous && <SousFab open={sousOpen} onOpen={openSous} />}
       <BellButton count={(unreadNews ? 1 : 0) + unreadDates.length} onClick={openNotifs} />
       <PlanFeeds plans={openPlans} household={household} onChange={lists.reload} onThaw={onThaw} onFreezable={onFreezable} />
@@ -398,6 +400,7 @@ function HouseholdApp({ household, userId, reload }: { household: Household; use
       )}
       {chatRecipe && <RecipeSheet recipe={chatRecipe} household={household} browse onClose={() => setChatRecipe(null)} />}
     </main>
+    </ListsContext.Provider>
     </DraftScope.Provider>
   )
 }

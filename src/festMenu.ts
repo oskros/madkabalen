@@ -2,7 +2,7 @@ import { loadLeadWords } from './leadWords'
 import * as menuApi from './festApi'
 import type { MenuRules } from './festApi'
 import { menuCourses, type Candidate, type CourseKey, type Menu } from './festModel'
-import { fillMenu, pickMenu, type Ctx, type Placed } from './festPicker'
+import { fillMenu, menuKitchen, pickFor, pickMenu, type Ctx, type Placed } from './festPicker'
 import { menuShopping } from './festShopping'
 import { cachedOrOffline, forget, menusKey, remember } from './offlineStart'
 import { aheadInTime } from './festAhead'
@@ -12,18 +12,30 @@ import { today } from './dates'
 export type Loaded = { placed: Placed[]; ctx: Ctx; offline: boolean }
 
 const ctxOf = (menu: Menu, rules: MenuRules, pools: Ctx['pools']): Ctx => ({
-  types: rules.types, pools, focus: rules.focuses.find((f) => f.focus === menu.focus),
+  types: rules.types, pools, focus: rules.focuses.find((f) => f.focus === menu.focus), cuisine: menu.cuisine,
   inTime: (r) => aheadInTime(menu.date, menu.serve_at, { pre_prep_minutes: r.pairing.pre_prep_minutes ?? null, pre_prep_note: null, post_prep_minutes: r.pairing.post_prep_minutes ?? null, post_prep_note: null, total: r.active_minutes + (r.passive_minutes ?? 0) }, today()),
 })
 
-/** Each course's pool, with the menu's own dishes of `ids` first when the menu's diet still allows them. */
+async function poolOf(menu: Menu, course: CourseKey, mine: string[], cuisine: string | null): Promise<Candidate[]> {
+  const [pool, own] = await Promise.all([menuApi.coursePool(menu, course, cuisine), mine.length ? menuApi.coursePoolOf(menu, course, mine, cuisine) : Promise.resolve([])])
+  const kept = new Set(own.map((r) => r.id))
+  return [...own, ...pool.filter((r) => !kept.has(r.id))]
+}
+
+/**
+ * Each course's pool, with the menu's own dishes of `ids` first when the menu's diet still allows them. A menu without
+ * a kitchen of its own takes its hovedret's: the hovedret is drawn first and the other courses rank by its kitchen.
+ */
 async function poolsFor(menu: Menu, rules: MenuRules, ids: Partial<Record<CourseKey, string[]>>): Promise<Ctx['pools']> {
-  return Object.fromEntries(await Promise.all(menuCourses(rules.types, menu.courses).map(async (t) => {
-    const mine = ids[t.course] ?? []
-    const [pool, own] = await Promise.all([menuApi.coursePool(menu, t.course), mine.length ? menuApi.coursePoolOf(menu, t.course, mine) : Promise.resolve([])])
-    const kept = new Set(own.map((r) => r.id))
-    return [t.course, [...own, ...pool.filter((r) => !kept.has(r.id))]] as const
-  }))) as Partial<Record<CourseKey, Candidate[]>>
+  const courses = menuCourses(rules.types, menu.courses)
+  const lead = !menu.cuisine && courses.some((t) => t.course === 'hovedret')
+  const mains = lead ? await poolOf(menu, 'hovedret', ids.hovedret ?? [], null) : null
+  const main = mains && ((ids.hovedret?.[0] && mains.find((r) => r.id === ids.hovedret![0])) || pickFor({ course: 'hovedret', slot: 1, recipe: null }, [], ctxOf(menu, rules, { hovedret: mains })))
+  const kitchen = main ? menuKitchen([{ course: 'hovedret', slot: 1, recipe: main }], { types: rules.types, cuisine: null }) : null
+  return Object.fromEntries(await Promise.all(courses.map(async (t) => [
+    t.course,
+    t.course === 'hovedret' && mains ? mains : await poolOf(menu, t.course, ids[t.course] ?? [], t.kitchen_applies ? kitchen : null),
+  ] as const))) as Partial<Record<CourseKey, Candidate[]>>
 }
 
 const cacheKey = (householdId: string, menuId: string) => menusKey(householdId, menuId)

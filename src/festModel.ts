@@ -55,6 +55,12 @@ export type CourseTags = {
   batch_servings?: number | null
   pre_prep_minutes?: number | null
   post_prep_minutes?: number | null
+  /** A hovedret only: false for an everyday dish family or dish type, which a festmenu does not celebrate with. */
+  festive?: boolean | null
+  /** The vegetables and fruit each guest gets a real amount of, by ingredient family where there is one. */
+  veg_keys?: string[] | null
+  /** Every weighed vegetable and fruit of the dish; those not in `veg_keys` are garnish. */
+  veg_seen?: string[] | null
 }
 
 export type Candidate = Omit<Recipe, 'pairing'> & { pairing: CourseTags }

@@ -323,6 +323,12 @@ export function useLists(householdId: string, userId: string) {
     deleteList(id: string) {
       run([{ type: 'update', table: 'shopping_lists', id, patch: { deleted_at: now() } }])
     },
+    insert(rows: ListItem[]) {
+      run(rows.map((row): Op => ({ type: 'insert', table: 'list_items', id: row.id, row })))
+    },
+    drop(ids: string[]) {
+      run(ids.map((id): Op => ({ type: 'delete', table: 'list_items', id })))
+    },
     undoChat(ops: ListUndoOp[]) {
       run(ops.map((o): Op => (o.patch
         ? { type: 'update', table: 'list_items', id: o.id, patch: o.patch.checked_at ? { ...o.patch, checked_by: memberNames.me } : o.patch }
@@ -340,7 +346,19 @@ export function useLists(householdId: string, userId: string) {
 
 export type ListsState = ReturnType<typeof useLists>
 
-async function feed(planId: string, wanted: PlanLine[] | null, staples: Set<string>): Promise<boolean> {
+/** What the sheets of the plan's recipes put on the plan's list, for the plan to take over. */
+async function addedFromSheets(recipes: string[]): Promise<ListItem[]> {
+  if (!recipes.length) return []
+  const res = await supabase.from('list_items').select('*').is('plan_id', null).is('menu_id', null).in('recipe_id', recipes).is('cleared_at', null)
+  if (res.error) throw new Error(res.error.message)
+  const added = res.data as ListItem[]
+  if (!added.length) return []
+  const list = await supabase.rpc('ensure_default_list')
+  if (list.error) throw new Error(list.error.message)
+  return added.filter((i) => i.list_id === list.data)
+}
+
+async function feed(planId: string, wanted: PlanLine[] | null, staples: Set<string>, recipes: string[]): Promise<boolean> {
   const res = await supabase.from('list_items').select('*').eq('plan_id', planId)
   if (res.error) throw new Error(res.error.message)
   const existing = res.data as ListItem[]
@@ -350,7 +368,7 @@ async function feed(planId: string, wanted: PlanLine[] | null, staples: Set<stri
     if (keep.length) await supabase.from('list_items').update({ pending: false }).in('id', keep)
     return remove.length + keep.length > 0
   }
-  const r = reconcile(planId, wanted, existing, staples)
+  const r = reconcile(planId, wanted, existing, staples, await addedFromSheets(recipes))
   if (r.remove.length) await supabase.from('list_items').delete().in('id', r.remove)
   for (const u of r.update) await supabase.from('list_items').update(u.patch).eq('id', u.id)
   if (r.insert.length > 0) {
@@ -367,8 +385,8 @@ async function feed(planId: string, wanted: PlanLine[] | null, staples: Set<stri
 
 const feeding = new Map<string, Promise<unknown>>()
 
-function feedInTurn(planId: string, wanted: PlanLine[] | null, staples: Set<string>): Promise<boolean> {
-  const next = (feeding.get(planId) ?? Promise.resolve()).catch(() => {}).then(() => feed(planId, wanted, staples))
+function feedInTurn(planId: string, wanted: PlanLine[] | null, staples: Set<string>, recipes: string[]): Promise<boolean> {
+  const next = (feeding.get(planId) ?? Promise.resolve()).catch(() => {}).then(() => feed(planId, wanted, staples, recipes))
   feeding.set(planId, next)
   return next
 }
@@ -383,11 +401,12 @@ export function usePlanFeed(plan: Plan, { items, dishOf, frozen, loaded }: FeedS
   const today = todayIn()
   const wanted = useMemo(() => (planId && ready && loaded ? planLines(planId, items, dishOf, dateOf, today, frozen) : null), [planId, ready, loaded, items, dishOf, dateOf, today, frozen])
   const staples = useMemo(() => new Set(items.filter((i) => i.facts?.staple).map((i) => i.key)), [items])
+  const recipes = useMemo(() => [...new Set(dinners.flatMap((d) => [d.main?.id, d.side?.id]).filter((id): id is string => Boolean(id)))], [dinners])
   const signature = JSON.stringify(wanted)
   const changed = useRef(onChange)
   changed.current = onChange
   useEffect(() => {
     if (!planId || (ready && !wanted)) return
-    feedInTurn(planId, wanted, staples).then((c) => c && changed.current()).catch((e) => console.error(e))
+    feedInTurn(planId, wanted, staples, recipes).then((c) => c && changed.current()).catch((e) => console.error(e))
   }, [planId, ready, signature])
 }

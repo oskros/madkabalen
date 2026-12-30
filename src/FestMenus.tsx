@@ -674,7 +674,7 @@ function MenuPage({ menu, rules, household, offline: listOffline, onChange, onDe
         </ActionStrip>
       )}
       {recipe?.recipe && (
-        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={household} servings={sheetServingsOf(recipe)} pieces={portion(recipe).pieces} browse onClose={() => setRecipe(null)} />
+        <RecipeSheet recipe={recipe.recipe as unknown as Recipe} household={household} servings={sheetServingsOf(recipe)} share={portion(recipe).batch ? undefined : portion(recipe).made / portion(recipe).servings} pieces={portion(recipe).pieces} browse onClose={() => setRecipe(null)} />
       )}
       {aheadOpen && createPortal(
         <Sheet onClose={() => setAheadOpen(false)} title="Forbered" size="l" page className="fest-ahead-sheet">

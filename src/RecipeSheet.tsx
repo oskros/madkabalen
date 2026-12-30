@@ -31,6 +31,7 @@ import { KcalNote } from './KcalNote'
 import { isSchemaMismatch, timeLimit } from './errors'
 import { checkNewVersion, hasNewVersion } from './swReload'
 import { driedText, soakNote, type SoakLine } from '../supabase/functions/_shared/soak'
+import { ToList } from './ToList'
 
 export function usePrefetchImages(ids: string[]) {
   const key = [...ids].sort().join(',')
@@ -144,6 +145,8 @@ export function RecipeSheet(props: {
   servings?: number
   /** `servings` counts pieces, such as snacks for a festmenu. */
   pieces?: boolean
+  /** Each of `servings` is this share of one of the recipe's own portions, such as a soup served as a forret. */
+  share?: number
   load?: (id: string) => Promise<RecipeDetail>
   readOnly?: boolean
   thaw?: string[]
@@ -267,18 +270,21 @@ export function RecipeSheet(props: {
   const components = new Map((detail?.components ?? []).map((c) => [c.idx, { ...c, lines: c.ingredients.map((i, j) => ({ raw: fixSpelling(i.item), j })).filter((i) => !isMetaLine(i.raw) && !isHeading(i.raw)) }]))
   const hasAmounts = lines.some((l) => !isHeading(l.raw) && splitAmount(l.raw).amount) || [...components.values()].some((c) => c.lines.some((l) => splitAmount(l.raw).amount))
   const own = detail ? (variant ? Math.ceil(pick) : recipeServings(detail.servings)) : null
-  const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && want !== null && own !== want
+  const share = props.share ?? 1
+  const ownCount = own === null ? null : Math.max(1, Math.round(own / share))
+  const scalable = !!detail && !variant && hasAmounts && statesServings(detail.servings) && want !== null && want * share !== own
   const baked = (detail?.meal_type ?? recipe.meal_type) === 'baking'
   const [amounts, setAmounts] = useAmountsShown(recipe.id, baked)
   const [count, setCount] = useState<{ id: string; n: number } | null>(null)
-  const servingsNow = scalable ? (count?.id === recipe.id ? count.n : amounts === 'original' ? own! : want!) : pick
+  const servingsNow = scalable ? (count?.id === recipe.id ? count.n : amounts === 'original' ? ownCount! : want!) : pick
   const chooseServings = (n: number) => {
     setCount({ id: recipe.id, n })
-    setAmounts(n === own ? 'original' : 'scaled')
+    setAmounts(n === ownCount ? 'original' : 'scaled')
   }
-  const scaled = scalable && servingsNow !== own
+  const made = servingsNow * share
+  const scaled = scalable && made !== own
   const soakLines = soak?.id === recipe.id ? soak.lines : []
-  const soakFactor = scaled ? servingsNow / own! : 1
+  const soakFactor = scaled ? made / own! : 1
   const soakNoteNow = soakNote(soakLines, soakFactor)
   const peopleNow = servingsNow === want ? people : undefined
   const sources = new Map(fixes.map((c) => c.target === 'add_line'
@@ -358,9 +364,10 @@ export function RecipeSheet(props: {
               {lines.length > 0 && (
                 <section className="ing">
                   {scalable
-                    ? <ServingsControl heading={<h3>Ingredienser{servingsCorrected && sourceMark('servings')}</h3>} value={servingsNow} own={own!} home={want!} pieces={props.pieces} onChange={chooseServings} />
+                    ? <ServingsControl heading={<h3>Ingredienser{servingsCorrected && sourceMark('servings')}</h3>} value={servingsNow} own={ownCount!} home={want!} pieces={props.pieces} onChange={chooseServings} />
                     : <div className="ing-head"><h3>Ingredienser</h3></div>}
                   {scalable && servingsCorrected && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
+                  {scalable && share < 1 && <p className="retired-note sheet-note"><span>Små portioner: {Math.round(share * 100)} % af opskriftens.</span></p>}
                   {recipe.amounts_missing && <p className="retired-note sheet-note"><span>Mangler mængder.</span></p>}
                   <table className={hasAmounts ? undefined : 'no-amounts'}>
                     <tbody>
@@ -372,10 +379,10 @@ export function RecipeSheet(props: {
                           const share = componentShare(part.factor)
                           return (
                             <Fragment key={n}>
-                              <tr className="ing-group ing-part"><th colSpan={hasAmounts ? 2 : 1}>{displayName(part.name)}<span className="ing-share">{componentShareLabel(scaled ? part.factor * servingsNow / own! : part.factor)}</span></th></tr>
+                              <tr className="ing-group ing-part"><th colSpan={hasAmounts ? 2 : 1}>{displayName(part.name)}<span className="ing-share">{componentShareLabel(scaled ? part.factor * made / own! : part.factor)}</span></th></tr>
                               {part.lines.map((c) => {
                                 const { amount, item } = (scaled
-                                  ? sheetAmount(c.raw, shop.get(COMPONENT_LINE_BASE + part.idx * 100 + c.j), servingsNow, own!, peopleNow, leads) ?? scaleAmount(c.raw, part.factor * servingsNow / own!)
+                                  ? sheetAmount(c.raw, shop.get(COMPONENT_LINE_BASE + part.idx * 100 + c.j), made, own!, peopleNow, leads) ?? scaleAmount(c.raw, part.factor * made / own!)
                                   : share && scaleAmount(c.raw, part.factor)) || splitAmount(c.raw)
                                 return (
                                   <tr key={c.j}>
@@ -387,7 +394,7 @@ export function RecipeSheet(props: {
                             </Fragment>
                           )
                         }
-                        const { amount, item } = (scaled && !l.source && sheetAmount(l.raw, shop.get(l.idx), servingsNow, own!, peopleNow, leads)) || splitAmount(l.raw)
+                        const { amount, item } = (scaled && !l.source && sheetAmount(l.raw, shop.get(l.idx), made, own!, peopleNow, leads)) || splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)
@@ -410,6 +417,7 @@ export function RecipeSheet(props: {
                     </tbody>
                   </table>
                   {props.addon}
+                  {!readOnly && !props.pieces && <ToList recipe={recipe} servings={scalable ? servingsNow : variant ? pick : own} people={peopleNow} />}
                 </section>
               )}
               {detail.instructions && detail.instructions.length > 0 && (
