@@ -390,4 +390,23 @@ describe('plain salad and vegetable sticks', () => {
       expect(nextGreen('simpel-salat', kitOf(honey, agave), undefined)).toBeNull()
     })
   })
+
+  describe('råkost, the third green', () => {
+    const honey = { ...green('simpel-salat', 31), alternatives: ['simpel-salat-vegansk'], is_vegan: false }
+    const k = kitOf(green('groentsagsstave', 30), honey, green('simpel-salat-vegansk', 32), green('raakost', 33))
+
+    it('comes after the salad in the Byt cycle, then back to the sticks, on a vegan evening too', () => {
+      expect(nextGreen('simpel-salat', k, undefined)?.id).toBe('raakost')
+      expect(nextGreen('simpel-salat-vegansk', k, 'vegan')?.id).toBe('raakost')
+      expect(nextGreen('raakost', k, undefined)?.id).toBe('groentsagsstave')
+      expect(nextGreen('raakost', k, 'vegan')?.id).toBe('groentsagsstave')
+    })
+
+    it('is served when the composer offers it and the others are used or near', () => {
+      const offer = ['simpel-salat', 'simpel-salat-vegansk', 'raakost']
+      expect(pickGreen(k, undefined, offer, ['simpel-salat'], [])?.id).toBe('raakost')
+      expect(pickGreen(k, undefined, offer, [], ['simpel-salat'])?.id).toBe('raakost')
+      expect(pickGreen(k, undefined, ['groentsagsstave', 'simpel-salat'], [], ['groentsagsstave', 'simpel-salat'])).toBeNull()
+    })
+  })
 })

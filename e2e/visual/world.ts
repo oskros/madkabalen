@@ -221,11 +221,12 @@ const green = (id: string, name: string, ingredient: string, per_person: number,
   recipe_id: `madkabalen-${id}`, short_name, ...over,
 })
 
-/** The plain salad with honey, its stand-in with agave for an evening without honey, and vegetable sticks, as staples_recipes and 57d0313cc9cf load them. */
+/** Vegetable sticks, the plain salad with honey, its stand-in with agave for an evening without honey, and råkost, as staple_recipes, 57d0313cc9cf and c048e18ec92b load them. */
 export const GREENS: Row[] = [
   green('groentsagsstave', 'grøntsagsstave', 'gulerod', 80, 'Gulerod, agurk og peberfrugt skåret i stave.', 30, 'Grønt'),
   green('simpel-salat', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 31, 'Salat', { alternatives: ['simpel-salat-vegansk'], is_vegan: false }),
   green('simpel-salat-vegansk', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 32, 'Salat'),
+  green('raakost', 'råkost', 'gulerod', 414.5, 'Revet gulerod og æble med citron og rosiner.', 33, 'Råkost'),
 ]
 const SALAD_LINES = (sweet: string) => ['85 g hjertesalat', '50 g cherrytomater', '½ spsk olivenolie', '½ tsk hvidvinseddike', `¼ tsk ${sweet}`, '¼ tsk dijonsennep', 'salt', 'peber']
 const SALAD_STEPS = (sweet: string) => [
@@ -233,10 +234,14 @@ const SALAD_STEPS = (sweet: string) => [
   `Kom olie, eddike, ${sweet}, sennep, salt og peber i en lille beholder med låg, og ryst den i 5 sek.`, 'Vend salat og tomater med dressingen lige før servering.',
 ]
 export const SALAD_REASON = 'Sennep binder olie og eddike, så dressingen bliver tyk og holder sammen i et par timer. Det gør slimstoffer fra sennepsfrøenes skal.'
+export const RAAKOST_LINES = ['340 g gulerødder', '60 g æble', '½ spsk citronsaft', '7 g rosiner']
+export const RAAKOST_STEPS = ['Skræl gulerødderne, og riv dem fint.', 'Riv æblet groft med skrællen på.', 'Vend med citronsaft og rosiner.']
+export const RAAKOST_REASON = 'Syren i citronsaften bremser det enzym, der gør revet æble brunt.'
 export const GREEN_RECIPES: Row[] = [
   houseRecipe('groentsagsstave', 'Grøntsagsstave', 10, null, ['30 g gulerod', '30 g agurk', '20 g rød peberfrugt'], ['Skræl guleroden.', 'Skær grøntsagerne i stave.', 'Server dem til maden.']),
   houseRecipe('simpel-salat', 'Simpel salat', 10, null, SALAD_LINES('honning'), SALAD_STEPS('honning'), { is_vegan: false, step_reasons: [null, null, SALAD_REASON, null] }),
   houseRecipe('simpel-salat-vegansk', 'Simpel salat med agavesirup', 10, null, SALAD_LINES('agavesirup'), SALAD_STEPS('agavesirup'), { step_reasons: [null, null, SALAD_REASON, null] }),
+  houseRecipe('raakost', 'Råkost', 10, null, RAAKOST_LINES, RAAKOST_STEPS, { step_reasons: [null, null, RAAKOST_REASON] }),
 ]
 
 const SOUP_TOPPINGS: Row[] = [

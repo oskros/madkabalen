@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { boot, dialog } from './harness'
-import { GREEN_RECIPES, GREENS, RECIPES, STAPLE_RECIPES, STAPLES, type World } from './world'
+import { GREEN_RECIPES, GREENS, RAAKOST_REASON, RECIPES, STAPLE_RECIPES, STAPLES, type World } from './world'
 
 type Row = Record<string, unknown>
 
@@ -51,7 +51,7 @@ async function shot(page: Page, name: string, dark: boolean, element?: Locator) 
 
 test.use({ viewport: { width: 412, height: 915 } })
 
-test('a whole meal carries vegetable sticks and a stew a plain salad next to its potatoes; Byt turns one into the other', async ({ page }, info) => {
+test('a whole meal carries vegetable sticks and a stew a plain salad next to its potatoes; Byt goes on to råkost, then the sticks', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled } = await boot(page, { tweak: withGreens, hash: '#madplan/p-uge51' }, false)
   const pasta = card(page, '2026-12-14')
@@ -68,6 +68,24 @@ test('a whole meal carries vegetable sticks and a stew a plain salad next to its
   await expect(sheet.locator('.ing')).toContainText('hjertesalat')
   await expect(sheet.getByRole('tab', { selected: true })).toHaveText('Salat')
   await shot(page, 'sheet-salad', dark)
+  await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()
+  await expect(stew.locator('.staple-line')).toHaveText(['TilbehørKartofler', 'Råkost'])
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Råkost' })).toBeVisible()
+  await expect(sheet.getByRole('tab', { selected: true })).toHaveText('Råkost')
+  await expect(sheet.locator('.ing tr')).toHaveText([/1400 g\s*gulerødder/, /250 g\s*æble/, /2 spsk\s*citronsaft/, /30 g\s*rosiner/])
+  await expect(sheet.locator('.method ol.steps > li')).toHaveCount(3)
+  await expect(sheet.locator('.method')).toContainText('Riv æblet groft med skrællen på.')
+  await sheet.getByRole('button', { name: 'Hvorfor trin 3' }).scrollIntoViewIfNeeded()
+  await sheet.getByRole('button', { name: 'Hvorfor trin 3' }).click()
+  await expect(page.getByRole('note')).toHaveText(RAAKOST_REASON)
+  await sheet.getByRole('button', { name: 'Hvorfor trin 3' }).click()
+  await expect(page.getByRole('note')).toHaveCount(0)
+  await sheet.getByRole('button', { name: 'Færre personer' }).click()
+  await expect(sheet.locator('.ing tr')).toHaveText([/1050 g\s*gulerødder/, /200 g\s*æble/, /1½ spsk\s*citronsaft/, /25 g\s*rosiner/])
+  await sheet.getByRole('button', { name: 'Flere personer' }).click()
+  await sheet.locator('.ing').scrollIntoViewIfNeeded()
+  await page.mouse.move(0, 0)
+  await shot(page, 'sheet-raakost', dark)
   await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()
   await expect(stew.locator('.staple-line')).toHaveText(['TilbehørKartofler', 'Grøntsagsstave'])
   await expect(sheet.getByRole('heading', { level: 2, name: 'Grøntsagsstave' })).toBeVisible()

@@ -9,6 +9,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Et (i) ved et trin fortæller, hvorfor trinnet gøres.
 - Ovnkartofler kan byttes til sprøde ovnfritter.
 - Læg en opskrifts varer på indkøbslisten med [Tilføj varer], og fjern dem igen.
+- Råkost med gulerod, æble og rosiner er nyt tilbehør.
 
 ### Ændret
 - Simpel salat får vinaigrette med honning og dijonsennep, rystet i en lille beholder.
