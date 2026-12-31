@@ -3,7 +3,7 @@ import type { Candidate, CourseCounts, CourseKey, CourseType, Focus } from './fe
 
 export type Placed = { course: CourseKey; slot: number; recipe: Candidate | null }
 /** A rule a dish on the menu breaks, because nothing in its pool kept it. */
-export type Bend = 'theme' | 'kitchen' | 'festive' | 'role' | 'season' | 'flow' | 'starch' | 'repeat'
+export type Bend = 'theme' | 'kitchen' | 'festive' | 'role' | 'season' | 'cold' | 'flow' | 'starch' | 'repeat'
 
 /** The hovedret sets the protein and the weight of the meal, so it is chosen first; the mellemret, mostly fish, before the forret. */
 const FILL_ORDER: CourseKey[] = ['hovedret', 'mellemret', 'forret', 'dessert', 'ost', 'snacks', 'petit_four']
@@ -11,17 +11,17 @@ const FILL_ORDER: CourseKey[] = ['hovedret', 'mellemret', 'forret', 'dessert', '
 /**
  * `season`: no hero far from its season; `vegSeason`: no key vegetable out of season in the menu's month. `role`: a
  * festive hovedret, and a course that needs an ingredient (ost: cheese) holds it. `starch`: one starch-heavy course
- * before the hovedret.
+ * before the hovedret. `cold`: no cold forret or mellemret in the months its course wants warm food.
  */
-type Rung = { possible: boolean; overlap: number; protein: boolean; season: boolean; vegSeason: boolean; flow: boolean; starch: boolean; theme: boolean; kitchen: boolean; veg: boolean; role: boolean }
+type Rung = { possible: boolean; overlap: number; protein: boolean; season: boolean; vegSeason: boolean; cold: boolean; flow: boolean; starch: boolean; theme: boolean; kitchen: boolean; veg: boolean; role: boolean }
 
-const STRICT: Rung = { possible: false, overlap: 0, protein: true, season: true, vegSeason: true, flow: true, starch: true, theme: true, kitchen: true, veg: true, role: true }
+const STRICT: Rung = { possible: false, overlap: 0, protein: true, season: true, vegSeason: true, cold: true, flow: true, starch: true, theme: true, kitchen: true, veg: true, role: true }
 const LOOSE: Rung = { ...STRICT, season: false, possible: true, overlap: 3 }
 
 /**
  * Each rung lets a little more through; a dish is taken from the first rung anything in its pool fits. The course's
  * role holds longest, then the meal's flow, the same meat or fish only once, one starch-heavy course and one kitchen; a
- * key vegetable in one course and in season give way first.
+ * key vegetable in one course, in season and a warm dish in winter give way first.
  */
 export const RUNGS: readonly Rung[] = [
   STRICT,
@@ -30,12 +30,13 @@ export const RUNGS: readonly Rung[] = [
   { ...STRICT, season: false, possible: true, overlap: 1 },
   { ...LOOSE, veg: false },
   { ...LOOSE, veg: false, vegSeason: false },
-  { ...LOOSE, veg: false, vegSeason: false, theme: false, kitchen: false },
-  { ...LOOSE, veg: false, vegSeason: false, theme: false, kitchen: false, starch: false },
-  { ...LOOSE, veg: false, vegSeason: false, theme: false, kitchen: false, starch: false, protein: false },
-  { ...LOOSE, veg: false, vegSeason: false, protein: false, flow: false, starch: false },
-  { ...LOOSE, overlap: Infinity, veg: false, vegSeason: false, protein: false, flow: false, starch: false, theme: false, kitchen: false },
-  { possible: true, overlap: Infinity, protein: false, season: false, vegSeason: false, flow: false, starch: false, theme: false, kitchen: false, veg: false, role: false },
+  { ...LOOSE, veg: false, vegSeason: false, cold: false },
+  { ...LOOSE, veg: false, vegSeason: false, cold: false, theme: false, kitchen: false },
+  { ...LOOSE, veg: false, vegSeason: false, cold: false, theme: false, kitchen: false, starch: false },
+  { ...LOOSE, veg: false, vegSeason: false, cold: false, theme: false, kitchen: false, starch: false, protein: false },
+  { ...LOOSE, veg: false, vegSeason: false, cold: false, protein: false, flow: false, starch: false },
+  { ...LOOSE, overlap: Infinity, veg: false, vegSeason: false, cold: false, protein: false, flow: false, starch: false, theme: false, kitchen: false },
+  { possible: true, overlap: Infinity, protein: false, season: false, vegSeason: false, cold: false, flow: false, starch: false, theme: false, kitchen: false, veg: false, role: false },
 ]
 
 const proteinOf = (r: Candidate) => (r.main_protein && r.main_protein !== 'none' && r.main_protein !== 'plant' ? r.main_protein : null)
@@ -65,6 +66,9 @@ const vegOf = (r: Candidate) => r.pairing.veg_keys ?? []
 
 /** A key vegetable that is neither fresh nor stored in the menu's month. */
 export const vegInSeason = (r: Candidate) => (r.pairing.veg_off ?? []).length === 0
+
+/** A cold dish in the months its course wants warm food. */
+export const warmFits = (r: Candidate) => r.pairing.cold_off !== true
 
 /** One starch-heavy dish among the courses before the hovedret. */
 export function starchFits(r: Candidate, type: CourseType, others: { type: CourseType; dish: Candidate }[]): boolean {
@@ -119,6 +123,7 @@ function fits(r: Candidate, rung: Rung, { type, others, mains, after, kitchen, n
   if (rung.kitchen && !kitchenFits(r, type, kitchen, near)) return false
   if (rung.season && (r.off_season ?? 0) > 0) return false
   if (rung.vegSeason && !vegInSeason(r)) return false
+  if (rung.cold && !warmFits(r)) return false
   if (rung.flow && !flowFits(r, type, mains, after)) return false
   if (rung.starch && !starchFits(r, type, after)) return false
   if (rung.protein && !proteinOnce(r, others, focus)) return false
@@ -226,6 +231,7 @@ export function bends(at: Placed, placed: Placed[], ctx: Ctx): Bend[] {
   if (!r.pairing.menu_match) out.push('theme')
   else if (!kitchenFits(r, type, kitchen, kitchen ? nearOf(kitchen, ctx) : [])) out.push('kitchen')
   if (!vegInSeason(r)) out.push('season')
+  if (!warmFits(r)) out.push('cold')
   if (!flowFits(r, type, mainsOf(placed, at), type.heavy === 'light_main' ? placedWith(placed, ctx.types, at) : [])) out.push('flow')
   if (!starchFits(r, type, placedWith(placed.filter((p) => servedAt(ctx, p) < servedAt(ctx, at)), ctx.types, at))) out.push('starch')
   if (repeatOf(at, placed, ctx)) out.push('repeat')
@@ -233,5 +239,5 @@ export function bends(at: Placed, placed: Placed[], ctx: Ctx): Bend[] {
 }
 
 export const BEND_TEXT: Record<Exclude<Bend, 'repeat'>, string> = {
-  theme: 'Uden for temaet', kitchen: 'Andet køkken', festive: 'Hverdagsret', role: 'Uden ost', season: 'Uden for sæson', flow: 'Tung ret', starch: 'Mættende igen',
+  theme: 'Uden for temaet', kitchen: 'Andet køkken', festive: 'Hverdagsret', role: 'Uden ost', season: 'Uden for sæson', cold: 'Kold ret om vinteren', flow: 'Tung ret', starch: 'Mættende igen',
 }

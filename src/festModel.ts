@@ -71,6 +71,10 @@ export type CourseTags = {
   needs_met?: boolean | null
   /** Not the hovedret: the dish brings the starch, as the composer counts it for a side. */
   starchy?: boolean | null
+  /** Not the hovedret: cold, warm or either, where the label is sure. */
+  served?: 'cold' | 'warm' | 'either' | null
+  /** A cold dish of a course that wants warm food in the menu's month. */
+  cold_off?: boolean | null
 }
 
 export type Candidate = Omit<Recipe, 'pairing'> & { pairing: CourseTags }

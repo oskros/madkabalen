@@ -19,7 +19,7 @@ const FEW: Record<string, Dish[]> = { ...POOLS, forret: [], mellemret: [] }
 const BENT: Record<string, Dish[]> = {
   ...POOLS,
   forret: [{ id: 'gazpacho', name: 'Gazpacho', heroes: ['agurk'], pairing: { veg_off: ['agurk', 'tomat'], starchy: true } }],
-  mellemret: [{ id: 'risotto', name: 'Svamperisotto', heroes: ['svampe'], pairing: { starchy: true } }],
+  mellemret: [{ id: 'risotto', name: 'Svamperisotto', heroes: ['svampe'], pairing: { starchy: true, cold_off: true } }],
   ost: [{ id: 'chutney', name: 'Æblechutney', heroes: ['æble'], yield: 'glas', pairing: { needs_met: false } }],
 }
 
@@ -110,6 +110,7 @@ test('Festmenuer edge: a dish that bends the season, the starch or the ost says 
     const { settled } = await boot(page, { tweak: (wd) => festWorld(wd, BENT, [menu({ id: 'bent', name: 'Vintermenu', date: '2027-02-13', courses: { forret: 1, mellemret: 1, hovedret: 1, ost: 1 } })]), hash: '#festmenuer/bent' }, w > 900)
     await expect(page.getByRole('region', { name: 'Forret' }).getByText('Uden for sæson')).toBeVisible()
     await expect(page.getByRole('region', { name: 'Mellemret' }).getByText('Mættende igen')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Mellemret' }).getByText('Kold ret om vinteren')).toBeVisible()
     await expect(page.getByRole('region', { name: 'Ost' }).getByText('Uden ost')).toBeVisible()
     await settled()
     await noOverflow(page, `bent ${w}`)

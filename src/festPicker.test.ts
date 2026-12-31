@@ -251,6 +251,18 @@ describe('festmenu picker', () => {
     expect(pickMenu({ forret: 1 }, two)[0].recipe?.id).toBe('carpaccio')
   })
 
+  it('keeps a cold dish off a winter forret, but gives way on it after the season and before the kitchen', () => {
+    const w = (id: string, cuisine: string, cold: boolean, off: string[] = []) => dish(id, { pairing: { course_fit: 'classic', menu_match: true, tyngde: 'light', cuisine, cold_off: cold, veg_off: off } })
+    const two = ctx({ forret: [w('carpaccio', 'nordisk', true), w('suppe', 'nordisk', false)] })
+    expect(pickMenu({ forret: 1 }, two)[0].recipe?.id).toBe('suppe')
+    const c = { ...ctx({ forret: [w('carpaccio', 'middelhav', true), w('suppe', 'nordisk', false)] }), cuisine: 'middelhav' }
+    const placed = pickMenu({ forret: 1 }, c)
+    expect(placed[0].recipe?.id).toBe('carpaccio')
+    expect(bends(placed[0], placed, c)).toEqual(['cold'])
+    const season = ctx({ forret: [w('carpaccio', 'nordisk', true), w('gazpacho', 'nordisk', false, ['agurk'])] })
+    expect(pickMenu({ forret: 1 }, season)[0].recipe?.id).toBe('gazpacho')
+  })
+
   it('leaves a place empty when its pool is', () => {
     expect(pickMenu({ snacks: 1 }, ctx({}))[0].recipe).toBeNull()
   })

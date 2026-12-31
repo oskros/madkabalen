@@ -20,6 +20,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
 - Festmenuens ostret indeholder ost.
 - Festmenuens ostret har mindst 10 g ost per gæst.
+- Festmenuen foreslår helst varme forretter og mellemretter fra november til februar.
+- Festmenuens hovedret vælges ud fra hver ret, ikke kun dens rettype.
 - Festmenuen foreslår kun julekonfekt, påskeæg, halloweenkager og fastelavnsboller omkring højtiden.
 - Festmenuen har højst én mættende forret eller mellemret.
 - Uden valgt køkken kan festmenuen tage retter fra et nabokøkken, fx fransk til nordisk.
