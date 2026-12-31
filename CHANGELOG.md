@@ -18,7 +18,6 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Festmenuens hovedret er en festret, ikke fx wok eller frikadeller.
 - Festmenuen foreslår ikke julemad uden for julen.
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
-- Festmenuens ostret indeholder ost.
 - Festmenuens ostret har mindst 10 g ost per gæst.
 - Festmenuen foreslår helst varme forretter og mellemretter fra november til februar.
 - Festmenuens hovedret vælges ud fra hver ret, ikke kun dens rettype.
