@@ -19,6 +19,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Festmenuen foreslår ikke julemad uden for julen.
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
 - Festmenuens ostret indeholder ost.
+- Festmenuens ostret har mindst 10 g ost per gæst.
+- Festmenuen foreslår kun julekonfekt, påskeæg, halloweenkager og fastelavnsboller omkring højtiden.
 - Festmenuen har højst én mættende forret eller mellemret.
 - Uden valgt køkken kan festmenuen tage retter fra et nabokøkken, fx fransk til nordisk.
 - Festmenuen gentager hellere køkken end kød eller fisk.
