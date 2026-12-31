@@ -4,13 +4,17 @@ import './servings.css'
 
 const COUNT_MAX = 12
 
-/** The count the ingredient amounts are shown for, with a quiet way to the recipe's own count and back to the household's. */
-export function ServingsControl({ heading, value, own, home, pieces, onChange }: {
+/**
+ * The count the ingredient amounts are shown for, with a quiet way to the recipe's own count and back to the household's.
+ * Madkabalen's own recipes (`house`) are written for one person with no source to compare with, so they offer only the way back.
+ */
+export function ServingsControl({ heading, value, own, home, pieces, house, onChange }: {
   heading: ReactNode
   value: number
   own: number
   home: number
   pieces?: boolean
+  house?: boolean
   onChange: (n: number) => void
 }) {
   const max = Math.max(COUNT_MAX, own, home)
@@ -21,9 +25,10 @@ export function ServingsControl({ heading, value, own, home, pieces, onChange }:
     if (Number.isFinite(n)) onChange(Math.min(max, Math.max(1, n)))
     setDraft(null)
   }
-  const link = value !== own
-    ? <button type="button" className="link-btn small" onClick={() => onChange(own)}>Vis original ({own})</button>
-    : <button type="button" className="link-btn small" onClick={() => onChange(home)}>Til {home} {unitOf(home)}</button>
+  const back = <button type="button" className="link-btn small" onClick={() => onChange(home)}>Til {home} {unitOf(home)}</button>
+  const link = house ? (value !== home ? back : null)
+    : value !== own ? <button type="button" className="link-btn small" onClick={() => onChange(own)}>Vis original ({own})</button>
+    : back
   return (
     <div className="servings">
       <div className="servings-title">{heading}</div>

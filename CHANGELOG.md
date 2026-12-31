@@ -11,6 +11,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Læg en opskrifts varer på indkøbslisten med [Tilføj varer], og fjern dem igen.
 
 ### Ændret
+- Simpel salat får vinaigrette med honning og dijonsennep, rystet i en lille beholder.
+- Veganske aftener får simpel salat med agavesirup i stedet for honning.
 - Forretter, frokostretter og sandwich foreslås ikke længere som aftensmad.
 - Nye og små kartofler regnes med skræl i kcal.
 - Festmenuens hovedret er en festret, ikke fx wok eller frikadeller.
@@ -59,6 +61,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Små opskriftskilder samles under [Andre] i [Indstillinger › Madplan › Opskriftskilder].
 
 ### Rettet
+- Fanerne øverst i en opskrift på madplanen kan læses på en lille telefon.
+- Madkabalens egne opskrifter viser ikke længere [Vis original].
 - Fotokreditten på små opskriftsbilleder vises i fuld længde.
 - Datofeltet i [Ny menu] klippes ikke længere.
 - En festmenu uden fisk og skaldyr gemmes ikke længere med temaet [Fisk og skaldyr].

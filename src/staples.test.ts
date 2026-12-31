@@ -363,4 +363,31 @@ describe('plain salad and vegetable sticks', () => {
     expect(nextGreen('simpel-salat', k, undefined)?.id).toBe('groentsagsstave')
     expect(nextGreen('simpel-salat', kitOf(green('simpel-salat', 31)), undefined)).toBeNull()
   })
+
+  describe('the salad with honey and its stand-in with agave', () => {
+    const honey = { ...green('simpel-salat', 31), alternatives: ['simpel-salat-vegansk'], is_vegan: false }
+    const agave = green('simpel-salat-vegansk', 32)
+    const k = kitOf(green('groentsagsstave', 30), honey, agave)
+    const offer = ['groentsagsstave', 'simpel-salat', 'simpel-salat-vegansk']
+
+    it('serves the salad with honey, and the agave salad on a vegan evening', () => {
+      expect(pickGreen(k, undefined, offer, ['groentsagsstave'], [])?.id).toBe('simpel-salat')
+      expect(pickGreen(k, 'vegan', offer, ['groentsagsstave'], [])?.id).toBe('simpel-salat-vegansk')
+    })
+
+    it('swaps to the agave salad for a vegan household, which the composer offers only the stand-in', () => {
+      const home = kitOf(green('groentsagsstave', 30), { ...honey, allowed: false }, agave)
+      expect(pickGreen(home, undefined, ['groentsagsstave', 'simpel-salat-vegansk'], ['groentsagsstave'], [])?.id).toBe('simpel-salat-vegansk')
+    })
+
+    it('counts the stand-in as the salad, never offering both', () => {
+      expect(pickGreen(k, undefined, offer, [], ['simpel-salat-vegansk'])?.id).toBe('groentsagsstave')
+      expect(pickGreen(k, undefined, ['simpel-salat', 'simpel-salat-vegansk'], ['simpel-salat', 'simpel-salat-vegansk'], [])).toBeNull()
+      expect(nextGreen('groentsagsstave', k, undefined)?.id).toBe('simpel-salat')
+      expect(nextGreen('groentsagsstave', k, 'vegan')?.id).toBe('simpel-salat-vegansk')
+      expect(nextGreen('simpel-salat', k, undefined)?.id).toBe('groentsagsstave')
+      expect(nextGreen('simpel-salat-vegansk', k, 'vegan')?.id).toBe('groentsagsstave')
+      expect(nextGreen('simpel-salat', kitOf(honey, agave), undefined)).toBeNull()
+    })
+  })
 })

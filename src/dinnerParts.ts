@@ -62,7 +62,7 @@ export function dinnerParts(d: Dinner, known: ReadonlyMap<string, Recipe>): Part
   if (d.side) out.push({ key: 'side', part: 'Tilbehør', tab: 'Tilbehør', name: displayName(d.side.name), recipe: d.side })
   const plain = (key: 'staple' | 'topping', s: Staple | null | undefined, name: string) => {
     const recipe = s && stapleRecipe(s, name, known)
-    if (recipe) out.push({ key, part: key === 'topping' && !isFresh(s) ? 'Topping' : 'Tilbehør', tab: name, name, recipe })
+    if (recipe) out.push({ key, part: key === 'topping' && !isFresh(s) ? 'Topping' : 'Tilbehør', tab: s.short_name || name, name, recipe })
   }
   plain('staple', d.staple, d.staple ? capitalise(stapleLabel(d.main, d.staple)) : '')
   plain('topping', d.topping, d.topping ? capitalise(d.topping.name) : '')

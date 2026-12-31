@@ -29,6 +29,8 @@ export type Staple = {
   recipe_id?: string | null
   /** The staple this is another way of making, as sprøde ovnfritter is of ovnkartofler; never ranked for a cuisine itself. */
   variant_of?: string | null
+  /** Its label on the recipe sheet's tab row, beside Ret and Tilbehør ("Salat"). */
+  short_name?: string | null
 }
 
 /** A cuisine's staples, best first; soup rows rank the bread a soup takes. */
@@ -98,24 +100,36 @@ export const isFresh = (s: Pick<Staple, 'kind'> | null | undefined) => s?.kind =
 /** How often one green staple may come in a plan before a side recipe takes its place. */
 export const GREEN_PER_PLAN = 2
 
+/** The staple a stand-in stands in for, as agave salad for the salad with honey; the staple itself when it stands in for none. */
+const baseOf = (kit: StapleKit, id: string) => kit.staples.find((s) => s.alternatives.includes(id))?.id ?? id
+
+/** Each plain salad or vegetable sticks once, as the evening can have it: itself, or its stand-in. */
+function freshServed(kit: StapleKit, diet: Diet | undefined, ids: readonly string[]): Staple[] {
+  const bases = [...new Set(ids.map((id) => baseOf(kit, id)))]
+  return bases.map((id) => servable(kit, id, diet)).filter((s): s is Staple => Boolean(s && isFresh(s)))
+}
+
 /**
  * The evening's plain salad or vegetable sticks among those the composer offers (`greens`, best first): never the one
- * served the evening before or after, at most `GREEN_PER_PLAN` times in the plan, the least used first. Null leaves the
- * evening to a side recipe.
+ * served the evening before or after, at most `GREEN_PER_PLAN` times in the plan, the least used first. A stand-in counts
+ * as the staple it stands in for. Null leaves the evening to a side recipe.
  */
 export function pickGreen(kit: StapleKit, diet: Diet | undefined, greens: readonly string[], used: readonly string[], near: readonly string[]): Staple | null {
-  const count = (id: string) => used.filter((u) => u === id).length
-  const ok = greens
-    .map((id) => byId(kit, id))
-    .filter((s): s is Staple => Boolean(s && isFresh(s) && canServe(s, diet) && !near.includes(s.id) && count(s.id) < GREEN_PER_PLAN))
-  return ok.sort((a, b) => count(a.id) - count(b.id))[0] ?? null
+  const count = (id: string) => used.filter((u) => baseOf(kit, u) === id).length
+  const nearBases = near.map((id) => baseOf(kit, id))
+  const ok = freshServed(kit, diet, greens).filter((s) => {
+    const base = baseOf(kit, s.id)
+    return !nearBases.includes(base) && count(base) < GREEN_PER_PLAN
+  })
+  return ok.sort((a, b) => count(baseOf(kit, a.id)) - count(baseOf(kit, b.id)))[0] ?? null
 }
 
 /** Byt on a plain salad or vegetable sticks: the next green staple the evening can have; null when there is no other. */
 export function nextGreen(current: string, kit: StapleKit, diet: Diet | undefined): Staple | null {
-  const cycle = kit.staples.filter((s) => isFresh(s) && canServe(s, diet)).sort((a, b) => a.sort - b.sort)
-  const next = cycle[(cycle.findIndex((s) => s.id === current) + 1) % Math.max(cycle.length, 1)]
-  return next && next.id !== current ? next : null
+  const cycle = freshServed(kit, diet, kit.staples.filter(isFresh).sort((a, b) => a.sort - b.sort).map((s) => s.id))
+  const at = baseOf(kit, current)
+  const next = cycle[(cycle.findIndex((s) => baseOf(kit, s.id) === at) + 1) % Math.max(cycle.length, 1)]
+  return next && baseOf(kit, next.id) !== at ? next : null
 }
 
 /** Byt on a staple: the source's staple first, then the cuisine's ranking, each as the evening can have it. */

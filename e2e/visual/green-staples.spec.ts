@@ -2,26 +2,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { boot, dialog } from './harness'
-import { houseRecipe, RECIPES, STAPLE_RECIPES, STAPLES, type World } from './world'
+import { GREEN_RECIPES, GREENS, RECIPES, STAPLE_RECIPES, STAPLES, type World } from './world'
 
 type Row = Record<string, unknown>
 
 /** Where the screenshots of a run go, when asked for; the assertions run either way. */
 const SHOTS = process.env.GREEN_SHOTS
-
-const green = (id: string, name: string, ingredient: string, per_person: number, note: string, sort: number): Row => ({
-  id, name, kind: 'grønt', starch_kind: null, ingredient, per_person, unit: 'g', note, sort, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true,
-  recipe_id: `madkabalen-${id}`,
-})
-const GREENS: Row[] = [
-  green('groentsagsstave', 'grøntsagsstave', 'gulerod', 80, 'Gulerod, agurk og peberfrugt skåret i stave.', 30),
-  green('simpel-salat', 'simpel salat', 'hjertesalat', 145, 'Hjertesalat og cherrytomater med olie og eddike.', 31),
-]
-const GREEN_RECIPES: Row[] = [
-  houseRecipe('groentsagsstave', 'Grøntsagsstave', 10, null, ['30 g gulerod', '30 g agurk', '20 g rød peberfrugt'], ['Skræl guleroden.', 'Skær grøntsagerne i stave.', 'Server dem til maden.']),
-  houseRecipe('simpel-salat', 'Simpel salat', 10, null, ['85 g hjertesalat', '50 g cherrytomater', '½ spsk olivenolie', '½ tsk hvidvinseddike', 'salt', 'peber'],
-    ['Skyl salaten, og riv den i stykker.', 'Halvér tomaterne.', 'Pisk olie, eddike, salt og peber sammen, og vend salat og tomater i.']),
-]
 
 const PASTA: Row = {
   id: 'citronpasta-laks', name: 'Citronpasta med laks, broccoli og basilikum', source_url: 'https://spisbedre.dk/opskrifter/citronpasta-med-laks',
@@ -80,7 +66,7 @@ test('a whole meal carries vegetable sticks and a stew a plain salad next to its
   const sheet = dialog(page)
   await expect(sheet.getByRole('heading', { level: 2, name: 'Simpel salat' })).toBeVisible()
   await expect(sheet.locator('.ing')).toContainText('hjertesalat')
-  await expect(sheet.getByRole('tab', { selected: true })).toHaveText('Simpel salat')
+  await expect(sheet.getByRole('tab', { selected: true })).toHaveText('Salat')
   await shot(page, 'sheet-salad', dark)
   await sheet.getByRole('button', { name: 'Byt tilbehør' }).click()
   await expect(stew.locator('.staple-line')).toHaveText(['TilbehørKartofler', 'Grøntsagsstave'])

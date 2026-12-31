@@ -205,15 +205,38 @@ export const STAPLE_RECIPES: Row[] = [
 ]
 
 export const STAPLES: Row[] = [
-  staple('ris', 'ris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.'),
-  staple('jasminris', 'jasminris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.'),
-  staple('kartofler', 'kartofler', 'kartofler', 'potato', 225, 'vegetable', 'Kog i saltet vand, ca. 20 min.', { ingredient: 'kartoffel' }),
-  staple('ovnkartofler', 'ovnkartofler', 'kartofler', 'potato', 225, 'vegetable', 'Bag i ovnen ved 200 grader, ca. 40 min.', { ingredient: 'kartoffel' }),
-  staple('ovnfritter', 'sprøde ovnfritter', 'kartofler', 'potato', 450, 'vegetable', 'Kog med eddike, og bag 60 min ved 210°.', { ingredient: 'kartoffel', variant_of: 'ovnkartofler' }),
-  staple('groft-broed', 'groft brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { is_vegan: true }),
-  staple('broed', 'brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.'),
-  staple('bacon', 'sprøde baconterninger', 'topping', null, 25, 'meat', 'Steg sprøde på en tør pande.', { ingredient: 'bacon', alternatives: ['graeskarkerner'], is_vegetarian: false, is_vegan: false, protein_groups: ['pork'] }),
-  staple('graeskarkerner', 'ristede græskarkerner', 'topping', null, 10, 'preserved', 'Rist på en tør pande.', { ingredient: 'græskarkerner' }),
+  staple('ris', 'ris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.', { short_name: 'Ris' }),
+  staple('jasminris', 'jasminris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.', { short_name: 'Ris' }),
+  staple('kartofler', 'kartofler', 'kartofler', 'potato', 225, 'vegetable', 'Kog i saltet vand, ca. 20 min.', { ingredient: 'kartoffel', short_name: 'Kartofler' }),
+  staple('ovnkartofler', 'ovnkartofler', 'kartofler', 'potato', 225, 'vegetable', 'Bag i ovnen ved 200 grader, ca. 40 min.', { ingredient: 'kartoffel', short_name: 'Kartofler' }),
+  staple('ovnfritter', 'sprøde ovnfritter', 'kartofler', 'potato', 450, 'vegetable', 'Kog med eddike, og bag 60 min ved 210°.', { ingredient: 'kartoffel', variant_of: 'ovnkartofler', short_name: 'Fritter' }),
+  staple('groft-broed', 'groft brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { is_vegan: true, short_name: 'Brød' }),
+  staple('broed', 'brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { short_name: 'Brød' }),
+  staple('bacon', 'sprøde baconterninger', 'topping', null, 25, 'meat', 'Steg sprøde på en tør pande.', { ingredient: 'bacon', alternatives: ['graeskarkerner'], is_vegetarian: false, is_vegan: false, protein_groups: ['pork'], short_name: 'Bacon' }),
+  staple('graeskarkerner', 'ristede græskarkerner', 'topping', null, 10, 'preserved', 'Rist på en tør pande.', { ingredient: 'græskarkerner', short_name: 'Kerner' }),
+]
+
+const green = (id: string, name: string, ingredient: string, per_person: number, note: string, sort: number, short_name: string, over: Row = {}): Row => ({
+  id, name, kind: 'grønt', starch_kind: null, ingredient, per_person, unit: 'g', note, sort, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true,
+  recipe_id: `madkabalen-${id}`, short_name, ...over,
+})
+
+/** The plain salad with honey, its stand-in with agave for an evening without honey, and vegetable sticks, as staples_recipes and 57d0313cc9cf load them. */
+export const GREENS: Row[] = [
+  green('groentsagsstave', 'grøntsagsstave', 'gulerod', 80, 'Gulerod, agurk og peberfrugt skåret i stave.', 30, 'Grønt'),
+  green('simpel-salat', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 31, 'Salat', { alternatives: ['simpel-salat-vegansk'], is_vegan: false }),
+  green('simpel-salat-vegansk', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 32, 'Salat'),
+]
+const SALAD_LINES = (sweet: string) => ['85 g hjertesalat', '50 g cherrytomater', '½ spsk olivenolie', '½ tsk hvidvinseddike', `¼ tsk ${sweet}`, '¼ tsk dijonsennep', 'salt', 'peber']
+const SALAD_STEPS = (sweet: string) => [
+  'Skyl salaten, slyng den tør, og riv den i mundrette stykker.', 'Halvér tomaterne.',
+  `Kom olie, eddike, ${sweet}, sennep, salt og peber i en lille beholder med låg, og ryst den i 5 sek.`, 'Vend salat og tomater med dressingen lige før servering.',
+]
+export const SALAD_REASON = 'Sennep binder olie og eddike, så dressingen bliver tyk og holder sammen i et par timer. Det gør slimstoffer fra sennepsfrøenes skal.'
+export const GREEN_RECIPES: Row[] = [
+  houseRecipe('groentsagsstave', 'Grøntsagsstave', 10, null, ['30 g gulerod', '30 g agurk', '20 g rød peberfrugt'], ['Skræl guleroden.', 'Skær grøntsagerne i stave.', 'Server dem til maden.']),
+  houseRecipe('simpel-salat', 'Simpel salat', 10, null, SALAD_LINES('honning'), SALAD_STEPS('honning'), { is_vegan: false, step_reasons: [null, null, SALAD_REASON, null] }),
+  houseRecipe('simpel-salat-vegansk', 'Simpel salat med agavesirup', 10, null, SALAD_LINES('agavesirup'), SALAD_STEPS('agavesirup'), { step_reasons: [null, null, SALAD_REASON, null] }),
 ]
 
 const SOUP_TOPPINGS: Row[] = [

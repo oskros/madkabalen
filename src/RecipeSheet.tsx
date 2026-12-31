@@ -366,7 +366,7 @@ export function RecipeSheet(props: {
               {lines.length > 0 && (
                 <section className="ing">
                   {scalable
-                    ? <ServingsControl heading={<h3>Ingredienser{servingsCorrected && sourceMark('servings')}</h3>} value={servingsNow} own={ownCount!} home={want!} pieces={props.pieces} onChange={chooseServings} />
+                    ? <ServingsControl heading={<h3>Ingredienser{servingsCorrected && sourceMark('servings')}</h3>} value={servingsNow} own={ownCount!} home={want!} pieces={props.pieces} house={Boolean(recipe.house || detail?.house)} onChange={chooseServings} />
                     : <div className="ing-head"><h3>Ingredienser</h3></div>}
                   {scalable && servingsCorrected && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
                   {scalable && share < 1 && <p className="retired-note sheet-note"><span>Små portioner: {Math.round(share * 100)} % af opskriftens.</span></p>}
