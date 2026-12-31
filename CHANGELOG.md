@@ -11,6 +11,8 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Læg en opskrifts varer på indkøbslisten med [Tilføj varer], og fjern dem igen.
 
 ### Ændret
+- Forretter, frokostretter og sandwich foreslås ikke længere som aftensmad.
+- Nye og små kartofler regnes med skræl i kcal.
 - Festmenuens hovedret er en festret, ikke fx wok eller frikadeller.
 - Festmenuen foreslår ikke julemad uden for julen.
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
