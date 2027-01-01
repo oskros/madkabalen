@@ -53,23 +53,28 @@ test('the photo credit reads in full over a small photo, inside the frame', asyn
   await shot(page, info, 'small-photo')
   await expect(sheet.locator('.dish-photo')).toHaveClass(/\bcontain\b/)
   expect(await credit.evaluate((el) => el.scrollWidth <= el.clientWidth), 'not cut off').toBe(true)
-  const img = (await sheet.locator('img.dish-photo-img').boundingBox())!
-  const frame = (await sheet.locator('.dish-photo').boundingBox())!
-  const pill = (await credit.evaluate((el) => {
+  const { img, frame, pill } = await credit.evaluate((el) => {
+    const photo = el.closest('.dish-photo')!
     const r = el.getBoundingClientRect()
     const b = parseFloat(getComputedStyle(el).borderLeftWidth)
-    return { x: r.x + b, width: r.width - 2 * b, right: r.right - b }
-  }))
+    return {
+      img: photo.querySelector('img.dish-photo-img')!.getBoundingClientRect().toJSON() as DOMRect,
+      frame: photo.getBoundingClientRect().toJSON() as DOMRect,
+      pill: { x: r.x + b, width: r.width - 2 * b, right: r.right - b },
+    }
+  })
   expect(pill.width, 'wider than the photo').toBeGreaterThan(img.width)
   expect(pill.x, 'inside the frame').toBeGreaterThanOrEqual(frame.x)
-  expect(Math.round(pill.right), 'right edge stays on the photo').toBe(Math.round(img.x + img.width - 8))
+  expect(pill.right, 'right edge stays on the photo').toBeCloseTo(img.x + img.width - 8, 0)
 })
 
 test('over a full-size photo the credit keeps its corner of the photo', async ({ page }, info) => {
   const { sheet, credit } = await credited(page, info, 2400, 1600)
   await shot(page, info, 'full-photo')
   if (!wideOf(info)) await expect(sheet.locator('.dish-photo')).toHaveClass(/\bcover\b/)
-  const img = (await sheet.locator('img.dish-photo-img').boundingBox())!
-  const right = await credit.evaluate((el) => el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).borderRightWidth))
-  expect(Math.round(right)).toBe(Math.round(img.x + img.width - 8))
+  const { img, right } = await credit.evaluate((el) => ({
+    img: el.closest('.dish-photo')!.querySelector('img.dish-photo-img')!.getBoundingClientRect().toJSON() as DOMRect,
+    right: el.getBoundingClientRect().right - parseFloat(getComputedStyle(el).borderRightWidth),
+  }))
+  expect(right).toBeCloseTo(img.x + img.width - 8, 0)
 })
