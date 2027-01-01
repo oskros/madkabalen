@@ -63,6 +63,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Udblødte kikærter og bønner viser den tørrede mængde, også i påmindelsen.
 - Oversatte opskrifter kan vises på engelsk.
 - Små opskriftskilder samles under [Andre] i [Indstillinger › Madplan › Opskriftskilder].
+- Nye forretter og desserter kan komme med i festmenuer.
 
 ### Rettet
 - Fanerne øverst i en opskrift på madplanen kan læses på en lille telefon.
@@ -84,6 +85,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Stegte ris, der skal laves af kogte ris fra dagen før, minder om at koge risene.
 - Kalorier og indkøbsliste for udblødte kikærter regner med tørre kikærter.
 - Bønner til blindbagning tæller ikke i kalorier og kommer ikke på indkøbslisten.
+- Kalorier pr. portion er rettet for opskrifter uden antal portioner.
 
 <!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
 
