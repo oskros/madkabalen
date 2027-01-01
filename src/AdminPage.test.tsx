@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 vi.mock('./api', () => ({ isAdmin: async () => false }))
 import { AdminPage, AdminView } from './AdminPage'
@@ -27,6 +27,9 @@ const rowOf = (markup: string, head: string) => markup.match(new RegExp(`<tr[^>]
 const sheet = (markup: string, id: string) => markup.slice(markup.indexOf(`aria-labelledby="${id}"><thead>`))
 
 describe('AdminPage', () => {
+  beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-12-15T12:00:00Z')) })
+  afterAll(() => { vi.useRealTimers() })
+
   it('shows nothing before the database says the account is an admin', () => {
     const page = renderToStaticMarkup(<AdminPage />)
     expect(page).toContain('Admin')
