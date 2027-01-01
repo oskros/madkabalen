@@ -15,7 +15,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Simpel salat får vinaigrette med honning og dijonsennep, rystet i en lille beholder.
 - Veganske aftener får simpel salat med agavesirup i stedet for honning.
 - Forretter, frokostretter og sandwich foreslås ikke længere som aftensmad.
-- Nye og små kartofler regnes med skræl i kcal.
+- Nye, små og uskrællede kartofler regnes med skræl i kcal.
 - Festmenuens hovedret er en festret, ikke fx wok eller frikadeller.
 - Festmenuen foreslår ikke julemad uden for julen.
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
