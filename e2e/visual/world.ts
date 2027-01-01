@@ -226,7 +226,7 @@ export const GREENS: Row[] = [
   green('groentsagsstave', 'grøntsagsstave', 'gulerod', 80, 'Gulerod, agurk og peberfrugt skåret i stave.', 30, 'Grønt'),
   green('simpel-salat', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 31, 'Salat', { alternatives: ['simpel-salat-vegansk'], is_vegan: false }),
   green('simpel-salat-vegansk', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 32, 'Salat'),
-  green('raakost', 'råkost', 'gulerod', 414.5, 'Revet gulerod og æble med citron og rosiner.', 33, 'Råkost'),
+  green('raakost', 'råkost', 'gulerod', 310, 'Revet gulerod og æble med citron og rosiner.', 33, 'Råkost'),
 ]
 const SALAD_LINES = (sweet: string) => ['85 g hjertesalat', '50 g cherrytomater', '½ spsk olivenolie', '½ tsk hvidvinseddike', `¼ tsk ${sweet}`, '¼ tsk dijonsennep', 'salt', 'peber']
 const SALAD_STEPS = (sweet: string) => [
@@ -234,7 +234,7 @@ const SALAD_STEPS = (sweet: string) => [
   `Kom olie, eddike, ${sweet}, sennep, salt og peber i en lille beholder med låg, og ryst den i 5 sek.`, 'Vend salat og tomater med dressingen lige før servering.',
 ]
 export const SALAD_REASON = 'Sennep binder olie og eddike, så dressingen bliver tyk og holder sammen i et par timer. Det gør slimstoffer fra sennepsfrøenes skal.'
-export const RAAKOST_LINES = ['340 g gulerødder', '60 g æble', '½ spsk citronsaft', '7 g rosiner']
+export const RAAKOST_LINES = ['255 g gulerødder', '45 g æble', '1 tsk citronsaft', '5 g rosiner']
 export const RAAKOST_STEPS = ['Skræl gulerødderne, og riv dem fint.', 'Riv æblet groft med skrællen på.', 'Vend med citronsaft og rosiner.']
 export const RAAKOST_REASON = 'Syren i citronsaften bremser det enzym, der gør revet æble brunt.'
 export const GREEN_RECIPES: Row[] = [
