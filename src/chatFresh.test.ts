@@ -44,6 +44,16 @@ describe('chatMessages', () => {
     db.prefs = [{ chat_fresh_from: ago(0.2) }]
     expect((await chatMessages()).map((m) => m.id)).toEqual(['efter'])
   })
+
+  it('puts the question before its answer when both were stored in the same instant', async () => {
+    const at = ago(0.1)
+    const q = { id: 'spørgsmål', role: 'user', content: 'Byt torsdag', changes: [], created_at: at }
+    const a = { id: 'svar', role: 'assistant', content: 'Byttet.', changes: [], created_at: at }
+    db.messages = [a, q, msg('før', 0.2)]
+    expect((await chatMessages()).map((m) => m.id)).toEqual(['før', 'spørgsmål', 'svar'])
+    db.messages = [q, a, msg('før', 0.2)]
+    expect((await chatMessages()).map((m) => m.id)).toEqual(['før', 'spørgsmål', 'svar'])
+  })
 })
 
 describe('startFreshChat', () => {

@@ -78,6 +78,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Rettet
 - Byt-tippet til lasagneplader nævner ikke længere kogning.
+- Sous viser dit spørgsmål før svaret.
 - Fanerne øverst i en opskrift på madplanen kan læses på en lille telefon.
 - Madkabalens egne opskrifter viser ikke længere [Vis original].
 - Fotokreditten på små opskriftsbilleder vises i fuld længde.

@@ -461,6 +461,11 @@ export type ChatLine = { role: 'user' | 'assistant'; content: string; changes?: 
 export const CHAT_IDLE_MS = 3 * 60 * 60 * 1000
 export const CHAT_HISTORY_MAX = 10
 
+/** Oldest first. A turn stores its question and its answer in one insert, so they share a `created_at`, and the question goes first. */
+export function turnOrder<T extends { created_at: string; role: string }>(messages: T[]): T[] {
+  return [...messages].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || (a.role === 'user' ? 0 : 1) - (b.role === 'user' ? 0 : 1))
+}
+
 /** The newest run of messages with no gap over CHAT_IDLE_MS, counting the gap up to now, and nothing from before the person last chose Ny samtale. Messages are oldest first. */
 export function currentConversation<T extends { created_at: string }>(messages: T[], freshFrom: string | null, now = Date.now()): T[] {
   const from = freshFrom ? Date.parse(freshFrom) : -Infinity
