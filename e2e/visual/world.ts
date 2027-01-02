@@ -357,6 +357,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
   const empty = kind === 'empty'
   const tables: Record<string, Row[]> = {
     households: [structuredClone(HOUSEHOLD)],
+    spaced_dish_types: [{ dish_type: 'suppe' }, { dish_type: 'pizza' }, { dish_type: 'tærte' }, { dish_type: 'burger' }, { dish_type: 'risotto' }],
     ingredients: [],
     person_prefs: [{ user_id: USER.id, onboarded_at: kind === 'setup' ? null : '2026-10-01T10:00:00Z', chat_off: false, chat_fresh_from: null }],
     plans: empty ? [] : structuredClone(PLANS),
