@@ -14,6 +14,7 @@ import { count } from './text'
 import { foodLists, recipeLines, recipeOnList, recipeRows, type ListItem, type OnList, type ShoppingList } from './shoppingLists'
 import type { ListsState } from './useLists'
 import type { Recipe } from './types'
+import type { StaplePart } from '../supabase/functions/_shared/staples'
 
 /** The household's lists, for a recipe sheet to put the recipe on one. */
 export type ListsAccess = { state: ListsState; frozenFish: boolean }
@@ -24,7 +25,7 @@ const FROM_TEXT: Record<Exclude<OnList['from'], null>, string | null> = { plan: 
 type Note = { text: string; action: string; run: () => void }
 
 /** Puts the recipe's groceries for `servings` on a list, through the same steps as a plan's dinner. */
-export function ToList({ recipe, servings, people }: { recipe: Recipe; servings: number | null; people?: number }) {
+export function ToList({ recipe, servings, people, parts = [] }: { recipe: Recipe; servings: number | null; people?: number; parts?: StaplePart[] }) {
   const access = useContext(ListsContext)
   const leads = useLeadWords()
   const [picking, setPicking] = useState(false)
@@ -39,7 +40,7 @@ export function ToList({ recipe, servings, people }: { recipe: Recipe; servings:
     if (servings === null) return
     setBusy(true)
     try {
-      const lines = await api.recipeGroceryLines(recipe.id)
+      const lines = (await api.recipeGroceryLines(recipe.id)).map((l) => ({ ...l, piece: parts.find((p) => p.ingredient === l.name)?.piece ?? l.piece }))
       const items = buildList(lines, servings, new Map([[recipe.id, 1]]), people, leads)
       const frozen = frozenFish ? frozenKeys(lines.map((l) => ({ ...l, sold_frozen: l.shop?.sold_frozen }))) : new Set<string>()
       const staples = new Set(items.filter((i) => i.facts?.staple).map((i) => i.key))

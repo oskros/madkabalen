@@ -31,6 +31,28 @@ export type Staple = {
   variant_of?: string | null
   /** Its label on the recipe sheet's tab row, beside Ret and Tilbehør ("Salat"). */
   short_name?: string | null
+  /** What goes into it for one person; null for a staple of its ingredient alone, as rice or bread. */
+  parts?: StaplePart[] | null
+}
+
+/** A vegetable or potato counted in pieces: what one weighs, the step its count is rounded to (½ or 1), and its singular and plural. */
+export type Piece = { g: number; step: number; one: string; many: string }
+
+/** One ingredient of a staple for one person, with its kcal per person; null kcal when the ingredient has no nutrition. */
+export type StaplePart = { ingredient: string; grams: number; kcal: number | null; piece: Piece | null }
+
+/** The pieces `grams` come to: the nearest step, at least one step. */
+export const pieceCount = (grams: number, p: Piece) => Math.max(p.step, Math.round(grams / p.g / p.step + 1e-9) * p.step)
+
+/** What a part weighs for `servings`: its rounded pieces when it is counted in them. */
+export const partGrams = (part: StaplePart, servings: number) =>
+  part.piece ? pieceCount(part.grams * servings, part.piece) * part.piece.g : part.grams * servings
+
+/** kcal per person for `servings`, counting the rounded pieces; null for a staple without pieces or with a part without kcal. */
+export function stapleKcalAt(s: Pick<Staple, 'parts'>, servings: number): number | null {
+  const parts = s.parts ?? []
+  if (!parts.some((p) => p.piece) || parts.some((p) => p.kcal == null) || servings <= 0) return null
+  return parts.reduce((sum, p) => sum + (p.kcal! * partGrams(p, servings)) / (p.grams * servings), 0)
 }
 
 /** A cuisine's staples, best first; soup rows rank the bread a soup takes. */

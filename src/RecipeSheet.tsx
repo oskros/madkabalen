@@ -32,6 +32,8 @@ import { isSchemaMismatch, timeLimit } from './errors'
 import { checkNewVersion, hasNewVersion } from './swReload'
 import { driedText, soakNote, type SoakLine } from '../supabase/functions/_shared/soak'
 import { ToList } from './ToList'
+import { piecesAmount } from './staples'
+import { stapleKcalAt, type Staple } from '../supabase/functions/_shared/staples'
 
 export function usePrefetchImages(ids: string[]) {
   const key = [...ids].sort().join(',')
@@ -172,6 +174,8 @@ export function RecipeSheet(props: {
   extras?: ReactNode
   dayActions?: ReactNode
   kcalNoSide?: boolean
+  /** The dinner's staple this recipe writes out: its vegetables and potatoes are shown and bought in pieces. */
+  staple?: Pick<Staple, 'parts'> | null
 }) {
   useIngredientNames()
   const { recipe, readOnly } = props
@@ -302,6 +306,9 @@ export function RecipeSheet(props: {
   const shuffle = !props.onUse && props.editable
   const kcal = useKcal(readOnly ? [] : [recipe.id])
   const kcalOn = kcal && !readOnly
+  const pieceParts = (props.staple?.parts ?? []).filter((p) => p.piece)
+  const pieceOf = (idx: number) => pieceParts.find((p) => p.ingredient === shop.get(idx)?.name)
+  const stapleKcal = props.staple ? stapleKcalAt(props.staple, made) : null
   const seasonal = recipe.season_hits?.length > 0
   return (
     <Sheet onClose={props.onClose} label={recipe.name} className="recipe-sheet" size="xl" bar={props.bar} footer={props.onUse && (
@@ -322,7 +329,7 @@ export function RecipeSheet(props: {
             <div className="recipe-meta">
               {timeText(recipe) && <span><Clock />{timeText(recipe)}</span>}
               {own !== null && !scalable && <span><Plate />{props.pieces ? `${own} stk.` : `Til ${own} ${own === 1 ? 'person' : 'personer'}`}{servingsCorrected && sourceMark('servings')}</span>}
-              {kcalOn && <KcalNote kcal={kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} row={kcal.rows.get(recipe.id)} />}
+              {kcalOn && <KcalNote kcal={stapleKcal ?? kcal.recipes.get(recipe.id) ?? null} noSide={props.kcalNoSide ?? false} mealType={recipe.meal_type} row={kcal.rows.get(recipe.id)} />}
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
@@ -396,7 +403,8 @@ export function RecipeSheet(props: {
                             </Fragment>
                           )
                         }
-                        const { amount, item } = (scaled && !l.source && sheetAmount(l.raw, shop.get(l.idx), made, own!, peopleNow, leads)) || splitAmount(l.raw)
+                        const piece = !l.source && pieceOf(l.idx)
+                        const { amount, item } = (piece && piecesAmount(piece, made)) || (scaled && !l.source && sheetAmount(l.raw, shop.get(l.idx), made, own!, peopleNow, leads)) || splitAmount(l.raw)
                         const subs = swaps.get(l.idx)
                         const key = `line:${l.idx}`
                         const note = sourceNote(key)
@@ -421,7 +429,7 @@ export function RecipeSheet(props: {
                   {props.addon}
                   {(props.ingredientAction || (!readOnly && !props.pieces)) && (
                     <div className="ing-actions">
-                      {!readOnly && !props.pieces && <ToList recipe={recipe} servings={scalable ? servingsNow : variant ? pick : own} people={peopleNow} />}
+                      {!readOnly && !props.pieces && <ToList recipe={recipe} servings={scalable ? servingsNow : variant ? pick : own} people={peopleNow} parts={pieceParts} />}
                       {props.ingredientAction}
                     </div>
                   )}

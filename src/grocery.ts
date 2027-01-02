@@ -1,6 +1,7 @@
 import { afterLead, NO_LEAD_WORDS, type LeadWords } from '../supabase/functions/_shared/leadWords'
 import { listKeyOf, type CitrusPart, type Facts, type ShopFacts } from '../supabase/functions/_shared/listKey'
 import { countWordUnit } from '../supabase/functions/_shared/kcalLines'
+import { pieceCount, type Piece } from '../supabase/functions/_shared/staples'
 
 export type Line = {
   recipe_id: string
@@ -32,6 +33,8 @@ export type Line = {
   chilled?: boolean
   /** The line's dish eats its fish raw or cured raw. */
   raw_dish?: boolean
+  /** A staple's vegetable or potato, bought in whole pieces (or halves) for the household. */
+  piece?: Piece | null
 }
 
 export type Parsed = { qty: number | null; unit: string | null; item: string }
@@ -409,6 +412,8 @@ export function lineAmount(l: Line, servings: number, factor: number, variant: b
     itemText = p.item
   }
   if (!variant && weighed(l, amount)) amount = { qty: Number(l.grams) * share, unit: 'g' }
+  const pieceOf = l.staple ? amount.qty : l.grams != null ? Number(l.grams) * share : null
+  if (l.piece && pieceOf) amount = { qty: pieceCount(pieceOf, l.piece) * l.piece.g, unit: 'g' }
   const shop = l.shop ?? null
   // A roast bought whole feeds more than the recipe's servings, so a bigger household doesn't need a second one.
   if (shop?.whole_joint && isPieces(amount) && factor > 1) {

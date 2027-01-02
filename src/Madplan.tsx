@@ -61,7 +61,7 @@ import { MenuItem, MoreMenu } from './MoreMenu'
 import { SuitTile } from './Suits'
 import { REDO_TEXT, STAGE_TEXT, STAGES, type Stage } from './progress'
 import { Collapse } from './Collapse'
-import { stapleAmount } from './staples'
+import { stapleAmount, staplesKcal } from './staples'
 import { fromSource, isFresh, stapleLabel, stapleVariant, type Staple } from '../supabase/functions/_shared/staples'
 import { dinnerParts, useStapleCards, useStapleKit, type DinnerPart } from './dinnerParts'
 import { NO_SAUCES, pickSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
@@ -542,6 +542,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         return (
           <RecipeSheet
             recipe={recipe}
+            staple={plain}
             ingredientAction={variant && editable && (
               <button type="button" className="btn small variant-swap" disabled={busy} aria-label={`Byt til ${variant.name}`} onClick={() => { state.shuffleStaple(dinner.day, 'variant') }}>
                 <Shuffle />{`Byt til ${variant.name}`}
@@ -812,7 +813,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple || d.topping))
   const kcalFor = (d: Dinner) => {
     if (!kcal || !d.main) return null
-    const value = dinnerKcal(d, kcal.recipes, kcal.staples)
+    const value = dinnerKcal(d, kcal.recipes, staplesKcal(kcal.staples, [d.staple, d.topping], household.servings))
     return value == null ? null : <KcalNote kcal={value} noSide={withoutSide(d.main, d.side, d.staple)} mealType={d.side || d.staple ? null : d.main.meal_type} />
   }
   const openSauce = (day: number, s: Sauce) =>

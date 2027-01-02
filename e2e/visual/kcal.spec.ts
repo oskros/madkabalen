@@ -29,7 +29,7 @@ function withKcal(on: boolean) {
       { recipe_id: 'porretaerte', kcal: 520 }, { recipe_id: 'pastasalat', kcal: 180 }, { recipe_id: 'torsk-fad', kcal: 310 },
       { recipe_id: 'lasagne', kcal: 640 }, { recipe_id: 'laks-citron', kcal: 450 }, { recipe_id: 'frikadeller', kcal: 780 },
     ]
-    w.tables.staple_kcal = [{ staple_id: 'kartofler', kcal: 190 }, { staple_id: 'ris', kcal: 250 }]
+    w.tables.staple_kcal = [{ staple_id: 'kartofler', kcal: 130 }, { staple_id: 'ris', kcal: 250 }]
   }
 }
 
@@ -101,7 +101,7 @@ test('with Vis kalorier on, each dinner shows the whole plate per person, or not
 
   await expect(kcalOf(page, '2026-12-14')).toHaveText('ca. 700 kcal pr. person')
   await expect(card(page, '2026-12-15').locator('.staple-line')).toHaveText('TilbehørKartofler')
-  await expect(kcalOf(page, '2026-12-15')).toHaveText('ca. 500 kcal pr. person')
+  await expect(kcalOf(page, '2026-12-15')).toHaveText('ca. 450 kcal pr. person')
   await expect(kcalOf(page, '2026-12-16')).toHaveText('ca. 650 kcal pr. person, uden tilbehør')
   await expect(card(page, '2026-12-17').locator('.side')).toContainText('Grøn salat med æble')
   await expect(kcalOf(page, '2026-12-17')).toHaveCount(0)

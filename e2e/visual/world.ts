@@ -178,7 +178,7 @@ function groceryRecipeLines(ids: Set<unknown>): Row[] {
 
 const staple = (id: string, name: string, kind: string, starch_kind: string | null, per_person: number, category: string, note: string, over: Row = {}): Row => ({
   id, name, kind, starch_kind, ingredient: name, per_person, unit: 'g', note, sort: 0, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true, category,
-  recipe_id: `madkabalen-${id}`, ...over,
+  recipe_id: `madkabalen-${id}`, parts: STAPLE_PARTS[id] ?? null, ...over,
 })
 
 /** A staple written out as a recipe for one person, as the staple_recipes migration loads them. */
@@ -204,6 +204,42 @@ export const STAPLE_RECIPES: Row[] = [
   houseRecipe('graeskarkerner', 'Ristede græskarkerner', 5, null, ['10 g græskarkerner'], ['Rist kernerne på en tør pande i 3-4 min.', 'Drys dem over suppen.']),
 ]
 
+const piece = (g: number, one: string, many: string, step = 1) => ({ g, step, one, many })
+const part = (ingredient: string, grams: number, kcal: number, p: Row | null = null) => ({ ingredient, grams, kcal, piece: p })
+const POTATO = piece(70, 'kartoffel', 'kartofler')
+
+/** The staple parts with their pieces and kcal per person, as household_staples gives them after a9d3f1c6b2e8. */
+export const STAPLE_PARTS: Record<string, Row[]> = {
+  kartofler: [part('kartoffel', 225, 129.7, POTATO)],
+  ovnkartofler: [part('kartoffel', 225, 129.7, POTATO), part('olivenolie', 4.5, 40.5)],
+  ovnfritter: [part('kartoffel', 450, 259.3, piece(135, 'stor kartoffel', 'store kartofler')), part('rapsolie', 10.5, 94.5), part('eddike', 22.5, 4.4)],
+  groentsagsstave: [part('gulerod', 30, 9.14, piece(75, 'gulerod', 'gulerødder')), part('agurk', 30, 3.44, piece(300, 'agurk', 'agurker', 0.5)), part('rød peberfrugt', 20, 5.33, piece(200, 'rød peberfrugt', 'røde peberfrugter'))],
+  'simpel-salat': [part('hjertesalat', 85, 7.6, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater')), part('olivenolie', 7, 63), part('hvidvinseddike', 3, 0.6), part('honning', 1.75, 5.6), part('dijonsennep', 1.3, 1.9)],
+  'simpel-salat-vegansk': [part('hjertesalat', 85, 7.6, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater')), part('olivenolie', 7, 63), part('hvidvinseddike', 3, 0.6), part('agavesirup', 1.75, 5.4), part('dijonsennep', 1.3, 1.9)],
+  raakost: [part('gulerod', 255, 77.7, piece(170, 'stor gulerod', 'store gulerødder')), part('æble', 45, 22.4, piece(125, 'æble', 'æbler')), part('citronsaft', 5, 1.1), part('rosiner', 5, 16.9)],
+}
+
+/** The ingredient each line of a house recipe names, as recipe_shop_lines gives them. */
+const HOUSE_INGREDIENTS: Record<string, string[]> = {
+  'madkabalen-kartofler': ['kartoffel', 'salt'],
+  'madkabalen-ovnkartofler': ['kartoffel', 'olivenolie', 'salt'],
+  'madkabalen-ovnfritter': ['kartoffel', 'rapsolie', 'eddike', 'salt', 'flagesalt'],
+  'madkabalen-groentsagsstave': ['gulerod', 'agurk', 'rød peberfrugt'],
+  'madkabalen-simpel-salat': ['hjertesalat', 'cherrytomat', 'olivenolie', 'hvidvinseddike', 'honning', 'dijonsennep', 'salt', 'peber'],
+  'madkabalen-simpel-salat-vegansk': ['hjertesalat', 'cherrytomat', 'olivenolie', 'hvidvinseddike', 'agavesirup', 'dijonsennep', 'salt', 'peber'],
+  'madkabalen-raakost': ['gulerod', 'æble', 'citronsaft', 'rosiner'],
+}
+
+function houseShopLines(id: string, tables: Record<string, Row[]>): Row[] {
+  const names = HOUSE_INGREDIENTS[id]
+  const r = tables.recipes.find((x) => x.id === id)
+  if (!names || !r) return []
+  return (r.ingredients as { item: string }[]).map(({ item }, i) => ({
+    recipe_id: id, ingredient_index: i, raw: item, name: names[i], category: 'vegetable', parsed_item: null, parsed_quantity: null, parsed_unit: null,
+    quantity_basis: null, recipe_servings: '1', list_name: null, extra: false, shop: null, buy: null, staple: false, scale: 1, grams: null,
+  }))
+}
+
 export const STAPLES: Row[] = [
   staple('ris', 'ris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.', { short_name: 'Ris' }),
   staple('jasminris', 'jasminris', 'ris', 'rice', 70, 'grain', 'Kog efter posen, ca. 12 min.', { short_name: 'Ris' }),
@@ -218,7 +254,7 @@ export const STAPLES: Row[] = [
 
 const green = (id: string, name: string, ingredient: string, per_person: number, note: string, sort: number, short_name: string, over: Row = {}): Row => ({
   id, name, kind: 'grønt', starch_kind: null, ingredient, per_person, unit: 'g', note, sort, alternatives: [], is_vegetarian: true, is_vegan: true, allowed: true,
-  recipe_id: `madkabalen-${id}`, short_name, ...over,
+  recipe_id: `madkabalen-${id}`, short_name, parts: STAPLE_PARTS[id] ?? null, ...over,
 })
 
 /** Vegetable sticks, the plain salad with honey, its stand-in with agave for an evening without honey, and råkost, as staple_recipes, 57d0313cc9cf and c048e18ec92b load them. */
@@ -361,7 +397,7 @@ export function makeWorld(kind: WorldKind = 'full'): World {
     },
     trashed_plans: empty ? [] : [{ id: 'p-trash', deleted_at: '2026-12-06T12:00:00Z', status: 'draft', first: '2026-11-23', last: '2026-11-27', dinners: 5 }],
     grocery_items: groceryItems,
-    recipe_shop_lines: [],
+    recipe_shop_lines: (args: Row, tables: Record<string, Row[]>) => houseShopLines(String(args.p_id), tables),
     recipe_thaw_lines: [],
     recipe_soak_lines: [],
     recipe_fish_flags: [],
