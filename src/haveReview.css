@@ -37,7 +37,6 @@
   background: var(--raised); color: var(--ink); font: inherit; font-size: var(--fs-meta); white-space: nowrap; cursor: pointer;
 }
 .have-qty:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.have-qty-have { color: var(--muted); }
 .have-item input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--kale); cursor: pointer; }
 .have-item.on { background: color-mix(in srgb, var(--kale) 10%, var(--raised)); }
 .have-item.on .have-name { color: var(--muted); }

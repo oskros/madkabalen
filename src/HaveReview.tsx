@@ -7,8 +7,8 @@ import {
   type FreezableByPlan, type ReviewSummary, type Stage,
 } from './haveStages'
 import { Check, Jar, Leaf, Snowflake } from './icons'
-import { buildRows, haveAmountOf, haveLeft, isOptionalRow, rowTotal, type HaveAmount, type ListItem, type Row } from './shoppingLists'
-import { HaveSheet } from './HaveAmount'
+import { buildRows, haveAmountOf, haveLeft, isOptionalRow, revertPatches, rowTotal, type HaveAmount, type ListItem, type Row } from './shoppingLists'
+import { HaveSheet, haveText } from './HaveAmount'
 import type { ListsState } from './useLists'
 import { capitalise, count, listText } from './text'
 import { ThawNote } from './Freezer'
@@ -24,7 +24,7 @@ function scrollTop() {
 }
 
 /** New plan items wait here until someone ticks what the household has; the rest goes on the list. */
-export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[]; state: ListsState; freezer: FreezerChoice; onDone: () => void }) {
+export function HaveReview({ items, state, freezer, onDone, onUndoable }: { items: ListItem[]; state: ListsState; freezer: FreezerChoice; onDone: () => void; onUndoable?: (text: string, undo: () => void) => void }) {
   const rows = buildRows(items, true)
   const stages = haveStages(rows)
   const [at, setAt] = useState<Stage | null>(null)
@@ -44,10 +44,18 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
     state.actions.setHave(marked.flatMap((r) => r.parts), on)
     for (const [planId, keys] of freezerChanges(marked, on, freezer.plans, freezer.freezable)) freezer.setFreezer(planId, keys)
   }
+  const setFreezer = (r: Row, on: boolean) => {
+    for (const [planId, keys] of freezerChanges([r], on, freezer.plans, freezer.freezable)) freezer.setFreezer(planId, keys)
+  }
   const saveHave = (r: Row, amount: HaveAmount, have: number) => {
-    state.actions.setHaveAmount(r, have)
+    const patches = state.actions.setHaveAmount(r, have)
     const on = have >= amount.need
-    if (on !== isHad(r)) for (const [planId, keys] of freezerChanges([r], on, freezer.plans, freezer.freezable)) freezer.setFreezer(planId, keys)
+    const flipped = on !== isHad(r)
+    if (flipped) setFreezer(r, on)
+    if (on && flipped) onUndoable?.(haveText(r.name), () => {
+      state.actions.patch(revertPatches(r.parts, patches))
+      setFreezer(r, false)
+    })
   }
   const go = (to: number) => {
     setDir(to > index ? 'next' : 'back')
@@ -111,7 +119,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
                         <button type="button" className="have-qty" aria-label={`Har allerede af ${r.name}`} onClick={(e) => {
                           e.preventDefault()
                           setAsking({ row: r, amount })
-                        }}>{left ? <>{left.buy} <span className="have-qty-have">(har {left.have})</span></> : rowTotal(r)}</button>
+                        }}>{left ?? rowTotal(r)}</button>
                       )}
                       {thaw && <ThawNote date={thaw} />}
                       <input type="checkbox" checked={on} onChange={() => mark([r], !on)} />

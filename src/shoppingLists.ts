@@ -318,11 +318,11 @@ export function haveAmountOf(row: Row): HaveAmount | null {
   return { need, have: Math.min(need, round2(row.parts.reduce((n, p) => n + partHave(p), 0))), unit, step: haveStep(need, unit) }
 }
 
-/** What is left to buy of a row the household has some of, and what it has; null when it has none or all. */
-export function haveLeft(row: Row): { buy: string; have: string } | null {
+/** What is left to buy of a row the household has some of; null when it has none or all. */
+export function haveLeft(row: Row): string | null {
   const a = haveAmountOf(row)
   if (!a || a.have <= 0 || a.have >= a.need) return null
-  return { buy: formatAmount(round2(a.need - a.have), a.unit), have: formatQty(a.have) }
+  return formatAmount(round2(a.need - a.have), a.unit)
 }
 
 /** The amount at home spread over a row's lines, the first dinner's first; a line with all it needs is had. */

@@ -18,10 +18,10 @@ describe('have amount', () => {
     expect(haveAmountOf(rowOf(cucumber({ qty: null, amount_text: '1 stk + 200 g' })))).toBeNull()
     expect(haveAmountOf(rowOf(cucumber(), cucumber({ plan_id: 'Q', unit: 'g', qty: 300 })))).toBeNull()
   })
-  it('shows what is left to buy beside what is at home', () => {
-    expect(haveLeft(rowOf(cucumber({ have_qty: 1 })))).toEqual({ buy: '1 stk', have: '1' })
+  it('shows only what is left to buy', () => {
+    expect(haveLeft(rowOf(cucumber({ have_qty: 1 })))).toBe('1 stk')
     expect(haveLeft(rowOf(cucumber()))).toBeNull()
-    expect(haveLeft(rowOf(cucumber({ qty: 500, unit: 'g', have_qty: 150 })))).toEqual({ buy: '350 g', have: '150' })
+    expect(haveLeft(rowOf(cucumber({ qty: 500, unit: 'g', have_qty: 150 })))).toBe('350 g')
   })
   it('counts in the steps of the unit', () => {
     expect(haveStep(2, 'stk')).toBe(1)
@@ -55,7 +55,7 @@ describe('have amount', () => {
     expect(reconcile('P', [line(3)], [all]).update[0].patch).toMatchObject({ qty: 3, have_at: null })
     expect(reconcile('P', [line(1)], [half]).update[0].patch).toMatchObject({ qty: 1, have_at: expect.any(String) })
     expect(reconcile('P', [line(300, 'g')], [half]).update[0].patch).toMatchObject({ unit: 'g', have_qty: null, have_at: null })
-    expect(haveLeft(rowOf(cucumber({ qty: 3, have_qty: 1 })))).toEqual({ buy: '2 stk', have: '1' })
+    expect(haveLeft(rowOf(cucumber({ qty: 3, have_qty: 1 })))).toBe('2 stk')
   })
   it('keeps a partly answered line when the plan is unlocked', () => {
     const partly = cucumber({ pending: true, have_qty: 1 })

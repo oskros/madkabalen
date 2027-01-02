@@ -12,7 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Læg en opskrifts varer på indkøbslisten med [Tilføj varer], og fjern dem igen.
 - Råkost med gulerod, æble og rosiner er nyt tilbehør.
 - Ris, kartofler, brød og andet tilbehør har et foto i opskriften.
-- Angiv hvor meget du allerede har af en vare fra madplanen: tryk på mængden på listen eller i [Tjek hvad I har].
+- Angiv hvor meget I allerede har af en vare fra madplanen: tryk på mængden.
 
 ### Ændret
 - Grøntsager til tilbehør står i stk., fx ½ agurk og 2 gulerødder.

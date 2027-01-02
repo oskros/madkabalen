@@ -17,7 +17,7 @@ import { cachedMenuName } from './festApi'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
-import { HaveSheet } from './HaveAmount'
+import { HaveSheet, haveText } from './HaveAmount'
 import { KindIcon, ListSheet, MergeSheet, RowSheet } from './ListSheets'
 import { syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
@@ -282,7 +282,7 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
       )}
 
       {list && (inPendingStep ? (
-        factsReady && <HaveReview items={pendingItems} state={state} freezer={freezer} onDone={() => setReviewingPending(false)} />
+        factsReady && <HaveReview items={pendingItems} state={state} freezer={freezer} onDone={() => setReviewingPending(false)} onUndoable={(text, undo) => showToast({ text, undo, names: [], parts: [] })} />
       ) : (
         <>
           {wide && <AddField key={list.id} ref={addField} state={state} listId={list.id} listName={list.name} kind={kind} />}
@@ -380,8 +380,10 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
       )}
       {sheet && typeof sheet === 'object' && 'have' in sheet && (
         <HaveSheet name={sheet.have.name} amount={sheet.amount} onClose={() => setSheet(null)} onSave={(have) => {
-          actions.setHaveAmount(sheet.have, have)
+          const row = sheet.have
+          const patches = actions.setHaveAmount(row, have)
           setSheet(null)
+          if (have >= sheet.amount.need) showToast({ text: haveText(row.name), undo: () => actions.patch(revertPatches(row.parts, patches)), names: [], parts: [] })
         }} />
       )}
       {sheet && typeof sheet === 'object' && 'row' in sheet && (

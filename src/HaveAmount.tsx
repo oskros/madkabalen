@@ -8,6 +8,9 @@ import { capitalise, formatAmount } from './text'
 
 const round2 = (n: number) => Math.round(n * 100) / 100
 
+/** The toast after the amount at home covers an item. */
+export const haveText = (name: string) => `Har ${name}.`
+
 /** How much of a plan row the household has at home; the rest is bought. */
 export function HaveSheet({ name, amount, onClose, onSave }: { name: string; amount: HaveAmount; onClose: () => void; onSave: (have: number) => void }) {
   const { need, unit, step } = amount

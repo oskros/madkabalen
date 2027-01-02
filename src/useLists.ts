@@ -289,8 +289,10 @@ export function useLists(householdId: string, userId: string) {
     setHave(parts: ListItem[], have: boolean) {
       if (parts.length) run(patchParts(parts, { have_at: have ? now() : null, have_qty: null }))
     },
-    setHaveAmount(row: Row, have: number) {
-      run(havePatches(row, have, now()).map((p): Op => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
+    setHaveAmount(row: Row, have: number): Patch[] {
+      const patches = havePatches(row, have, now())
+      run(patches.map((p): Op => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
+      return patches
     },
     toggleHave(row: Row) {
       const have = row.parts.every((p) => p.have_at !== null)
