@@ -22,7 +22,7 @@ function csp(env: Record<string, string>): Plugin {
         "default-src 'none'",
         `script-src ${app}assets/${inline}`,
         `style-src ${app}assets/ 'unsafe-inline'`,
-        'img-src data: https:',
+        `img-src data: https: ${app}staples/`,
         `font-src ${app}assets/`,
         `manifest-src ${app}manifest.webmanifest`,
         `worker-src ${app}sw.js`,

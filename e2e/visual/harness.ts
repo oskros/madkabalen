@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 import { mockBackend } from './mockBackend'
 import { makeWorld, NOW, SESSION, STORAGE_KEY, USER, type World, type WorldKind } from './world'
 
-export const LOCAL_ONLY = /violates the following Content Security Policy directive: "img-src data: https:"/
+export const LOCAL_ONLY = /violates the following Content Security Policy directive: "img-src data: https:[^"]*"/
 
 export type Ctx = { page: Page; wide: boolean }
 /** `pose` runs after the page has settled, for hover and press states that settling would undo. */

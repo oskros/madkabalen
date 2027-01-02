@@ -17,7 +17,7 @@ function rootOnly(page: Page) {
   }
 }
 
-const LOCAL_ONLY = /^Loading the image 'http:\/\/localhost:\d+\/.*violates the following Content Security Policy directive: "img-src data: https:"/
+const LOCAL_ONLY = /^Loading the image 'http:\/\/localhost:\d+\/.*violates the following Content Security Policy directive: "img-src data: https:[^"]*"/
 
 function collectErrors(page: Page, errors: string[], who: string) {
   page.on('pageerror', (e) => errors.push(`${who} pageerror: ${e.message}`))
