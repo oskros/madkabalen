@@ -16,6 +16,8 @@ describe('calorie estimate', () => {
     expect(dinnerKcal({ main, addon: { kcal: 160 } }, recipes, staples)).toBe(580)
     expect(dinnerKcal({ main, addon: null }, recipes, staples)).toBe(420)
     expect(dinnerKcal({ main, addon: { kcal: null } }, recipes, staples)).toBeNull()
+    expect(dinnerKcal({ main, sauce: { kcal: 24 } }, recipes, staples)).toBe(444)
+    expect(dinnerKcal({ main, sauce: { kcal: null } }, recipes, staples)).toBeNull()
   })
 
   it('gives no number when any part served has no estimate', () => {

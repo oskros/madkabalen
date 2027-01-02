@@ -38,20 +38,20 @@ export function categoryOf(r: Recipe): Category {
   return proteinsOf(r)[0]
 }
 
-type Plate = { main: Recipe | null; side?: Part | null; staple?: Part | null; topping?: Part | null; addon?: Part | null }
+type Plate = { main: Recipe | null; side?: Part | null; staple?: Part | null; topping?: Part | null; addon?: Part | null; sauce?: Part | null }
 
 /** An added protein tip as a part of the plate: a pork tip brings pork. */
 export const addonPart = (a: { is_vegetarian: boolean; is_vegan: boolean; kind: string }): Part =>
   ({ is_vegetarian: a.is_vegetarian, is_vegan: a.is_vegan, protein_groups: a.kind === 'pork' ? ['pork'] : [], main_protein: null })
 
 /**
- * The badge describes the whole plate: meat or fish a side, staple, topping or added tip brings joins the main's, ahead
+ * The badge describes the whole plate: meat or fish a side, staple, topping, added tip or added sauce brings joins the main's, ahead
  * of a vegetarian or unknown main; a vegan main with a vegetarian side, staple or topping is vegetarian.
  */
 export function plateProteins(d: Plate): Category[] {
   if (!d.main) return ['other']
   const main = proteinsOf(d.main)
-  const extras = [d.side, d.staple, d.topping, d.addon].filter((p): p is Part => Boolean(p))
+  const extras = [d.side, d.staple, d.topping, d.addon, d.sauce].filter((p): p is Part => Boolean(p))
   const brought = extras.flatMap((p) => (p.is_vegetarian || p.is_vegan ? [] : proteinsOf(p).filter((c) => MEAT_OR_FISH.includes(c))))
   if (brought.length) return [...new Set([...main.filter((c) => MEAT_OR_FISH.includes(c)), ...brought])]
   if (main[0] === 'vegan' && extras.some((p) => p.is_vegetarian && !p.is_vegan)) return ['vegetarian']

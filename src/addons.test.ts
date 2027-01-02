@@ -119,6 +119,12 @@ describe('addonFollowsMain', () => {
     expect(addonFollowsMain(before, [{ date: '2026-12-22', main: { id: 'b' }, addonId: 'feta', addonAdded: true }])[0]).toMatchObject({ addonId: null, addonAdded: false })
   })
 
+  it('drops an added sauce with the main, as it does the tip', () => {
+    const had = [{ date: '2026-12-22', main: { id: 'a' }, sauceId: 'chutney', sauceAdded: true }]
+    expect(addonFollowsMain(had, [{ date: '2026-12-22', main: { id: 'b' }, sauceId: 'chutney', sauceAdded: true }])[0]).toMatchObject({ sauceId: null, sauceAdded: false })
+    expect(addonFollowsMain(had, [{ date: '2026-12-22', main: { id: 'a' }, sauceId: 'chutney', sauceAdded: true }])[0]).toMatchObject({ sauceId: 'chutney', sauceAdded: true })
+  })
+
   it('keeps a tip that moved with its dinner, and a tip on an unchanged main', () => {
     expect(addonFollowsMain(before, [{ date: '2026-12-22', main: { id: 'b' }, addonId: 'parmesan', addonAdded: true }])[0]).toMatchObject({ addonId: 'parmesan', addonAdded: true })
     expect(addonFollowsMain(before, [{ date: '2026-12-22', main: { id: 'a' }, addonId: 'feta', addonAdded: true }])[0]).toMatchObject({ addonId: 'feta', addonAdded: true })

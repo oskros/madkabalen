@@ -165,7 +165,7 @@ export const GROCERY: Record<string, [string, string, string][]> = {
 
 function groceryItems(args: Row, tables: Record<string, Row[]>): Row[] {
   const slots = tables.plan_slots.filter((s) => s.plan_id === args.p_plan_id)
-  const ids = new Set(slots.flatMap((s) => [s.main_id, s.side_id]))
+  const ids = new Set(slots.flatMap((s) => [s.main_id, s.side_id, s.sauce_added ? s.sauce_id : null]))
   return [...stapleLines(slots), ...groceryRecipeLines(ids)]
 }
 

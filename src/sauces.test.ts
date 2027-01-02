@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { NO_SAUCES, pickSauce, sauceFamilies, sauceKit, type Sauce, type SauceKit, type SaucePair } from '../supabase/functions/_shared/sauces'
+import { NO_SAUCES, pickSauce, sauceChoice, sauceFamilies, sauceKit, sauceOptions, type Sauce, type SauceKit, type SaucePair } from '../supabase/functions/_shared/sauces'
 import type { Pairing } from '../supabase/functions/_shared/pairing'
 import { dishDiet, planSummary, type Dinner, type Dish } from '../supabase/functions/chat/logic'
 
@@ -85,6 +85,18 @@ describe('Passer med', () => {
     expect(pickSauce(KIT, xmas, MEAT, 'vegan')?.id).toBe('rodbeder')
     expect(pickSauce(KIT, dinner(main('oksesteak')), MEAT, 'vegan')).toBeNull()
     expect(pickSauce(KIT, dinner(main('oksesteak')), { vegan: false, vegetarian: true, pescetarian: true }, undefined)?.id).toBe('bearnaise')
+  })
+
+  it('offers every fitting sauce, the pick first and the families in turn, and Byt goes round', () => {
+    const xmas = dinner(main('and_vildt_fest'), null, '2026-12-24')
+    const options = sauceOptions(KIT, xmas, MEAT, undefined)
+    expect(options[0]).toEqual(pickSauce(KIT, xmas, MEAT, undefined))
+    expect(new Set(options.map((s) => s.id))).toEqual(new Set(['julesovs', 'rodbeder']))
+    const first = sauceChoice(options, null)
+    expect(first.shown).toEqual(options[0])
+    expect(sauceChoice(options, first.next!.id).next).toEqual(options[0])
+    expect(sauceChoice(options.slice(0, 1), null).next).toBeNull()
+    expect(sauceChoice([], null)).toEqual({ shown: null, next: null })
   })
 
   it('keeps a dinner on the same sauce and varies it between plans', () => {

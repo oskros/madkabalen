@@ -2,7 +2,11 @@ import { sideFits, type Diet, type DishDiet } from './diet.ts'
 import { covers, gaps, type Pairing } from './pairing.ts'
 
 /** A sauce the household may eat, from a sauce family that pairs with something. */
-export type Sauce = { id: string; name: string; family: string; is_vegetarian: boolean; is_vegan: boolean; is_pescetarian: boolean }
+export type Sauce = {
+  id: string; name: string; family: string; is_vegetarian: boolean; is_vegan: boolean; is_pescetarian: boolean
+  /** kcal per person: one portion of its kind; null or absent when unknown. */
+  kcal?: number | null
+}
 
 /**
  * An approved pair: the sauce family beside a dish family or a side family, in `months` only (null: all year).
@@ -81,19 +85,33 @@ function hash(s: string): number {
   return Math.abs(h)
 }
 
+const rotate = <T>(xs: T[], at: number) => [...xs.slice(at), ...xs.slice(0, at)]
+
 /**
- * "Passer med": one sauce for the dinner, or null. A family first, then a recipe of it, so a family with many recipes
- * is not favoured; both picks follow the dinner's date and main, so a dinner keeps its sauce and another plan varies.
- * The sauce must fit the evening's diet the way a side does.
+ * "Passer med": the sauces for the dinner, the pick first. A family first, then a recipe of it, so a family with many
+ * recipes is not favoured; both picks follow the dinner's date and main, so a dinner keeps its sauce and another plan
+ * varies. After the pick the families take turns. A sauce must fit the evening's diet the way a side does.
  */
-export function pickSauce(kit: SauceKit, d: SauceDinner, mainDiet: DishDiet, diet: Diet | undefined): Sauce | null {
-  if (!d.main) return null
+export function sauceOptions(kit: SauceKit, d: SauceDinner, mainDiet: DishDiet, diet: Diet | undefined): Sauce[] {
+  if (!d.main) return []
   const families = sauceFamilies(kit, d)
   const fitting = kit.sauces.filter((s) => families.includes(s.family) && s.id !== d.side?.id && sideFits(mainDiet, sauceDiet(s), diet))
   const usable = [...new Set(fitting.map((s) => s.family))].sort()
-  if (!usable.length) return null
+  if (!usable.length) return []
   const seed = `${d.date}|${d.main.id}`
-  const family = usable[hash(seed) % usable.length]
-  const recipes = fitting.filter((s) => s.family === family).sort((a, b) => a.id.localeCompare(b.id))
-  return recipes[hash(`${seed}|${family}`) % recipes.length]
+  const lists = rotate(usable, hash(seed) % usable.length).map((family) => {
+    const recipes = fitting.filter((s) => s.family === family).sort((a, b) => a.id.localeCompare(b.id))
+    return rotate(recipes, hash(`${seed}|${family}`) % recipes.length)
+  })
+  const longest = Math.max(...lists.map((l) => l.length))
+  return Array.from({ length: longest }, (_, i) => lists.flatMap((l) => (i < l.length ? [l[i]] : []))).flat()
+}
+
+export const pickSauce = (kit: SauceKit, d: SauceDinner, mainDiet: DishDiet, diet: Diet | undefined): Sauce | null =>
+  sauceOptions(kit, d, mainDiet, diet)[0] ?? null
+
+/** The sauce the family rotated to, else the pick, and the one after it, round to the first. */
+export function sauceChoice(options: Sauce[], chosen: string | null | undefined): { shown: Sauce | null; next: Sauce | null } {
+  const at = Math.max(0, options.findIndex((s) => s.id === chosen))
+  return { shown: options[at] ?? null, next: options.length > 1 ? options[(at + 1) % options.length] : null }
 }

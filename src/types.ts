@@ -58,6 +58,12 @@ export type Dinner = {
   addonId?: string | null
   /** The tip is on the shopping list, bought per person as a line of the main. Stored as `plan_slots.addon_added`. */
   addonAdded?: boolean
+  /** The Passer med sauce the family rotated to (null: the first that fits). Stored as `plan_slots.sauce_id`. */
+  sauceId?: string | null
+  /** The sauce is added: on the shopping list as its recipe, and in the dinner's kcal. Stored as `plan_slots.sauce_added`. */
+  sauceAdded?: boolean
+  /** The added sauce's recipe. */
+  sauce?: Recipe | null
   /** Behold: new suggestions leave this dinner alone. Stored as `plan_slots.locked`. */
   kept: boolean
 }
