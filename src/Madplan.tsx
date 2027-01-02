@@ -1146,28 +1146,25 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
     <button className="icon-btn quiet small extra-x" aria-label={`Fjern ${name.toLowerCase()}`} title="Fjern" disabled={busy} onClick={remove}><Close /></button>
   )
   const sauceTip = s.sauceAdded ? null : sauces.shown
-  const adds = editable && (!s.side || tip || sauceTip) && (
+  const adds = editable && !s.side && (
     <span className="extras-add">
-      {!s.side && (
-        <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
-          {addingSide ? <Loader /> : <Plus />}Tilbehør
-        </button>
-      )}
-      {tip && (
-        <button className="add-side" aria-label={`Tilføj ${tip.addon.name}`} disabled={busy} onClick={() => state.setAddon(s.day, tip.addon.id, true)}>
-          <Plus />{capitalise(tip.addon.name)}
-        </button>
-      )}
-      {next && <button className="add-side addon-swap" aria-label="Byt tip" title="Byt tip" disabled={busy} onClick={() => state.setAddon(s.day, next.addon.id, false)}><Shuffle /></button>}
-      {sauceTip && (
-        <span className="extras-pair">
-          <button className="add-side" aria-label={`Tilføj ${displayName(sauceTip.name)}`} disabled={busy} onClick={() => onAddSauce(sauceTip)}>
-            <Plus />{displayName(sauceTip.name)}
-          </button>
-          {sauces.next && <button className="add-side addon-swap" aria-label="Byt sauce" title="Byt sauce" disabled={busy} onClick={() => state.setSauce(s.day, sauces.next!.id, null)}><Shuffle /></button>}
-        </span>
-      )}
+      <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+        {addingSide ? <Loader /> : <Plus />}Tilbehør
+      </button>
     </span>
+  )
+  const suggest = (name: string, add: () => void, swap: (() => void) | null, swapLabel: string) => (
+    <span className="extras-add">
+      <button className="add-side" aria-label={`Tilføj ${name.toLowerCase()}`} disabled={busy} onClick={add}><Plus />{name}</button>
+      {swap && <button className="add-side addon-swap" aria-label={swapLabel} title={swapLabel} disabled={busy} onClick={swap}><Shuffle /></button>}
+    </span>
+  )
+  const suggestions = editable && (tip || sauceTip) && (
+    <div className="side-row extras-suggest">
+      <span className="side-label">Forslag</span>
+      {tip && suggest(capitalise(tip.addon.name), () => state.setAddon(s.day, tip.addon.id, true), next && (() => state.setAddon(s.day, next.addon.id, false)), 'Byt tip')}
+      {sauceTip && suggest(displayName(sauceTip.name), () => onAddSauce(sauceTip), sauces.next && (() => state.setSauce(s.day, sauces.next!.id, null)), 'Byt sauce')}
+    </div>
   )
   return (
     <li
@@ -1224,6 +1221,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
                 {adds}
               </div>
             ) : adds}
+            {suggestions}
             {kcal && <p className="dinner-kcal">{kcal}</p>}
             {sideError && editable && <p className="side-error" role="alert">{sideError}</p>}
             {editable && over && (
