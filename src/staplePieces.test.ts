@@ -18,7 +18,7 @@ const RAAKOST = [
   part('citronsaft', 5, 1.1),
   part('rosiner', 5, 16.9),
 ]
-const SALAD = [part('hjertesalat', 85, 7.6, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater', 5, 'up')), part('olivenolie', 7, 63)]
+const SALAD = [part('hjertesalat', 47.5, 4.25, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater', 5, 'up')), part('olivenolie', 7, 63)]
 
 const texts = (parts: StaplePart[], n: number) => parts.filter((p) => p.piece).map((p) => Object.values(piecesAmount(p, n)!).join(' '))
 
@@ -34,10 +34,10 @@ describe('staple pieces', () => {
     expect(pieceCount(0.1, STICKS[0].piece!)).toBe(1)
   })
 
-  it('rounds cherry tomatoes up to the next five', () => {
+  it('gives half a lettuce heart a person and rounds cherry tomatoes up to the next five', () => {
     expect([1, 2, 3, 4, 5, 6].map((n) => texts(SALAD, n))).toEqual([
-      ['1 hjertesalat', '5 cherrytomater'], ['2 hjertesalater', '10 cherrytomater'], ['3 hjertesalater', '10 cherrytomater'],
-      ['4 hjertesalater', '15 cherrytomater'], ['4 hjertesalater', '20 cherrytomater'], ['5 hjertesalater', '20 cherrytomater'],
+      ['1 hjertesalat', '5 cherrytomater'], ['1 hjertesalat', '10 cherrytomater'], ['2 hjertesalater', '10 cherrytomater'],
+      ['2 hjertesalater', '15 cherrytomater'], ['3 hjertesalater', '20 cherrytomater'], ['3 hjertesalater', '20 cherrytomater'],
     ])
   })
 

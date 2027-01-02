@@ -212,8 +212,8 @@ export const STAPLE_PARTS: Record<string, Row[]> = {
   ovnkartofler: [part('kartoffel', 225, 129.7), part('olivenolie', 4.5, 40.5)],
   ovnfritter: [part('kartoffel', 450, 259.3), part('rapsolie', 10.5, 94.5), part('eddike', 22.5, 4.4)],
   groentsagsstave: [part('gulerod', 30, 9.14, piece(75, 'gulerod', 'gulerødder')), part('agurk', 30, 3.44, piece(300, 'agurk', 'agurker', 0.5)), part('rød peberfrugt', 20, 5.33, piece(200, 'rød peberfrugt', 'røde peberfrugter'))],
-  'simpel-salat': [part('hjertesalat', 85, 7.6, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater', 5, 'up')), part('olivenolie', 7, 63), part('hvidvinseddike', 3, 0.6), part('honning', 1.75, 5.6), part('dijonsennep', 1.3, 1.9)],
-  'simpel-salat-vegansk': [part('hjertesalat', 85, 7.6, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater', 5, 'up')), part('olivenolie', 7, 63), part('hvidvinseddike', 3, 0.6), part('agavesirup', 1.75, 5.4), part('dijonsennep', 1.3, 1.9)],
+  'simpel-salat': [part('hjertesalat', 47.5, 4.25, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater', 5, 'up')), part('olivenolie', 7, 63), part('hvidvinseddike', 3, 0.6), part('honning', 1.75, 5.6), part('dijonsennep', 1.3, 1.9)],
+  'simpel-salat-vegansk': [part('hjertesalat', 47.5, 4.25, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater', 5, 'up')), part('olivenolie', 7, 63), part('hvidvinseddike', 3, 0.6), part('agavesirup', 1.75, 5.4), part('dijonsennep', 1.3, 1.9)],
   raakost: [part('gulerod', 255, 77.7, piece(170, 'stor gulerod', 'store gulerødder')), part('æble', 45, 22.4, piece(125, 'æble', 'æbler')), part('citronsaft', 5, 1.1), part('rosiner', 5, 16.9)],
 }
 
@@ -258,11 +258,11 @@ const green = (id: string, name: string, ingredient: string, per_person: number,
 /** Vegetable sticks, the plain salad with honey, its stand-in with agave for an evening without honey, and råkost, as staple_recipes, 57d0313cc9cf and c048e18ec92b load them. */
 export const GREENS: Row[] = [
   green('groentsagsstave', 'grøntsagsstave', 'gulerod', 80, 'Gulerod, agurk og peberfrugt skåret i stave.', 30, 'Grønt'),
-  green('simpel-salat', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 31, 'Salat', { alternatives: ['simpel-salat-vegansk'], is_vegan: false }),
-  green('simpel-salat-vegansk', 'simpel salat', 'hjertesalat', 148.05, 'Hjertesalat og cherrytomater med vinaigrette.', 32, 'Salat'),
+  green('simpel-salat', 'simpel salat', 'hjertesalat', 110.55, 'Hjertesalat og cherrytomater med vinaigrette.', 31, 'Salat', { alternatives: ['simpel-salat-vegansk'], is_vegan: false }),
+  green('simpel-salat-vegansk', 'simpel salat', 'hjertesalat', 110.55, 'Hjertesalat og cherrytomater med vinaigrette.', 32, 'Salat'),
   green('raakost', 'råkost', 'gulerod', 310, 'Revet gulerod og æble med citron og rosiner.', 33, 'Råkost'),
 ]
-const SALAD_LINES = (sweet: string) => ['85 g hjertesalat', '50 g cherrytomater', '½ spsk olivenolie', '½ tsk hvidvinseddike', `¼ tsk ${sweet}`, '¼ tsk dijonsennep', 'salt', 'peber']
+const SALAD_LINES = (sweet: string) => ['½ hjertesalat', '50 g cherrytomater', '½ spsk olivenolie', '½ tsk hvidvinseddike', `¼ tsk ${sweet}`, '¼ tsk dijonsennep', 'salt', 'peber']
 const SALAD_STEPS = (sweet: string) => [
   'Skyl salaten, slyng den tør, og riv den i mundrette stykker.', 'Halvér tomaterne.',
   `Kom olie, eddike, ${sweet}, sennep, salt og peber i en lille beholder med låg, og ryst den i 5 sek.`, 'Vend salat og tomater med dressingen lige før servering.',
