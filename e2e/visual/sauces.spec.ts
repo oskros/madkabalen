@@ -34,11 +34,17 @@ const EXTRA: Row[] = [
   recipe('kikaertecurry', 'Kikærtecurry', {
     proteins: ['kikærter'], main_protein: 'plant', is_vegetarian: true, is_vegan: true, is_pescetarian: true, pairing: pairing({ dish_family: 'indisk_karry', cuisine: 'indisk' }),
   }),
-  recipe('hokkaido-chutney', 'Hokkaido Chutney', { meal_type: 'condiment', active_minutes: 45, is_vegetarian: true, is_vegan: true, is_pescetarian: true, needs_side: false, pairing: null }),
+  recipe('hokkaido-chutney', 'Hokkaido Chutney', {
+    meal_type: 'condiment', active_minutes: 45, is_vegetarian: true, is_vegan: true, is_pescetarian: true, needs_side: false, pairing: null, servings: '4',
+    ingredients: [{ item: '½ hokkaidogræskar' }, { item: '1 rødløg' }, { item: '1 dl æbleeddike' }, { item: '75 g rørsukker' }], instructions: ['Skær græskar og løg i tern.', 'Kog det hele i 40 min, til det er tykt.'],
+  }),
   recipe('mangochutney', 'Mangochutney', { meal_type: 'condiment', active_minutes: 30, is_vegetarian: true, is_vegan: true, is_pescetarian: true, needs_side: false, pairing: null }),
 ]
 
-const condiment = (id: string, family: string, over: Row = {}) => ({ id, name: EXTRA.find((r) => r.id === id)!.name, family, is_vegetarian: true, is_vegan: false, is_pescetarian: true, ...over })
+const condiment = (id: string, family: string, over: Row = {}) => {
+  const r = EXTRA.find((x) => x.id === id)!
+  return { id, name: r.name, family, is_vegetarian: true, is_vegan: false, is_pescetarian: true, active_minutes: r.active_minutes, passive_minutes: r.passive_minutes, ...over }
+}
 const pair = (family: string, dish_family: string | null, side_family: string | null = null) =>
   ({ family, dish_family, side_family, months: null, ignores_own_sauce: false, needs_gap: null })
 
@@ -191,6 +197,66 @@ test('Forslag lists the sauce and the tip until they are added to Tilbehør; Byt
   await expect(forslag.getByRole('button', { name: `Tilføj ${first}` })).toBeVisible()
   await expect.poll(() => slotOf()?.sauce_added).toBe(false)
   await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('a sauce the evening has no time to make is bought as its family\'s jar; Lav selv and Byt til switch', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  test.skip(!info.project.use.isMobile, 'phone only')
+  const { unknown, errors, settled, tables } = await boot(page, {
+    tweak: (w) => {
+      withKcal(w)
+      w.rpc.sauce_kit = {
+        ...KIT,
+        bought: { chutney: { ingredient: 'mangochutney', name: 'mango chutney', grams: 20, kcal: 120, is_vegetarian: true, is_vegan: true, is_pescetarian: true, allowed: true } },
+      }
+      w.rpc.addon_kit = { addons: [], staples: {} }
+      const plan = w.tables.plans.find((p) => p.id === 'p-uge51')!
+      plan.settings = { ...(plan.settings as Row), limits: { '2026-12-17': 60 } }
+      w.tables.plan_slots = w.tables.plan_slots.map((s) => (s.date === '2026-12-17' ? { ...s, sauce_id: 'hokkaido-chutney', sauce_added: false } : s))
+    },
+    hash: '#madplan/p-uge51',
+  }, false)
+  const curry = card(page, '2026-12-17')
+  const forslag = curry.locator('.extras-suggest')
+  const slotOf = () => tables.plan_slots.find((s) => s.date === '2026-12-17')
+  await expect(forslag.getByRole('button', { name: /^Tilføj / })).toHaveText(['Mango chutney · købt'])
+  await expect(forslag.getByRole('button', { name: 'Lav selv' })).toBeVisible()
+  await settled()
+  await shot(page, 'sauce-bought-suggested', dark, curry)
+
+  await forslag.getByRole('button', { name: 'Lav selv' }).click()
+  await expect(forslag.getByRole('button', { name: /^Tilføj / })).toHaveText(['Hokkaido Chutney'])
+  await page.mouse.move(0, 0)
+  await shot(page, 'sauce-made-suggested', dark, curry)
+  await forslag.getByRole('button', { name: 'Køb færdig' }).click()
+
+  await forslag.getByRole('button', { name: 'Tilføj mango chutney · købt' }).click()
+  await expect(curry.locator('.staple-line')).toHaveText(['TilbehørRis', 'Mango chutney · købt'])
+  await expect(forslag).toHaveCount(0)
+  await expect(curry.locator('.dinner-kcal')).toContainText('850 kcal')
+  await expect.poll(() => slotOf()?.sauce_bought).toBe(true)
+  await settled()
+  await shot(page, 'sauce-bought-added', dark, curry)
+
+  await curry.locator('.staple-line', { hasText: 'Mango chutney' }).click()
+  const sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Hokkaido Chutney' })).toBeVisible()
+  await expect(sheet.getByText('Købes færdig: mango chutney')).toBeVisible()
+  await page.mouse.move(0, 0)
+  await shot(page, 'sauce-bought-sheet', dark)
+  await sheet.getByRole('button', { name: 'Byt til hjemmelavet' }).click()
+  await expect(sheet.getByRole('button', { name: 'Byt til købt' })).toBeVisible()
+  await expect(sheet.getByText('Købes færdig')).toHaveCount(0)
+  await expect.poll(() => slotOf()?.sauce_bought).toBe(false)
+  await page.keyboard.press('Escape')
+  await expect(curry.locator('.staple-line')).toHaveText(['TilbehørRis', 'Hokkaido Chutney'])
+  await expect(curry.locator('.dinner-kcal')).toContainText('750 kcal')
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await settled()
+  await shot(page, 'sauce-made-added', dark, curry)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

@@ -33,10 +33,17 @@ export type Staple = {
   short_name?: string | null
   /** What goes into it for one person; null for a staple of its ingredient alone, as rice or bread. */
   parts?: StaplePart[] | null
-  /** A variant served in its staple's place when the evening has time for it, as hjemmebagte pandebrød for fladbrød. */
+  /**
+   * A homemade way of making the staple it is a variant of, on a ladder above the bought staple (tier 0) that Byt til
+   * climbs: pandebrød, then gærhævede fladbrød. Null on a variant that is only swapped to, as sprøde ovnfritter.
+   */
+  tier?: number | null
+  /** A tier the evening takes by itself when it has time for it, the highest such; the others only by hand. */
   prefer_when_time?: boolean
   /** Working time of its recipe. */
   minutes?: number | null
+  /** Waiting time of its recipe, as a dough rising. */
+  passive_minutes?: number | null
   /** What one and several of a staple counted in stk are called on the plan ("pandebrød"); null says stk. */
   piece_one?: string | null
   piece_many?: string | null
@@ -88,12 +95,16 @@ export const canServe = (s: Staple, diet: Diet | undefined) => s.allowed && fits
 /** Whether the evening has time to make a staple at home. */
 export type HasTime = (s: Staple) => boolean
 
+/** The staple's homemade tiers the evening may take by itself, best first. */
+const tiersOf = (kit: StapleKit, id: string) =>
+  kit.staples.filter((v) => v.variant_of === id && v.tier != null && v.prefer_when_time).sort((a, b) => b.tier! - a.tier!)
+
 /**
- * The staple's homemade variant when the evening has time for it and can have it, else the staple itself when the
- * evening can have it, else the first of its stand-ins that it can, else none.
+ * The staple's highest homemade tier the evening takes by itself, has time for and can have, else the staple itself
+ * when the evening can have it, else the first of its stand-ins that it can, else none.
  */
 export function servable(kit: StapleKit, id: string, diet: Diet | undefined, hasTime?: HasTime): Staple | null {
-  const home = hasTime && kit.staples.find((v) => v.variant_of === id && v.prefer_when_time && canServe(v, diet) && hasTime(v))
+  const home = hasTime && tiersOf(kit, id).find((v) => canServe(v, diet) && hasTime(v))
   if (home) return home
   const s = byId(kit, id)
   if (!s) return null
@@ -186,11 +197,20 @@ export function stapleCycle(main: Main, kit: StapleKit, diet: Diet | undefined):
   return out
 }
 
-/** The other way of making the same staple, as the evening can have it: the variant of a staple, or the staple a variant is of. */
+/**
+ * The next way of making the same staple that the evening can have, back to the first after the last: the staple, then
+ * its tiers from quick to best, then variants without a tier. Null when there is no other.
+ */
 export function stapleVariant(kit: StapleKit, current: Pick<Staple, 'id' | 'variant_of'>, diet: Diet | undefined): Staple | null {
   const base = (byId(kit, current.id) ?? current).variant_of ?? current.id
-  const other = kit.staples.find((s) => s.id !== current.id && (s.id === base || s.variant_of === base))
-  return other && canServe(other, diet) ? other : null
+  const order = (s: Staple) => (s.id === base ? -1 : s.tier ?? Number.MAX_SAFE_INTEGER)
+  const group = kit.staples.filter((s) => s.id === base || s.variant_of === base).sort((a, b) => order(a) - order(b) || a.sort - b.sort)
+  const at = group.findIndex((s) => s.id === current.id)
+  for (let i = 1; i < group.length; i++) {
+    const next = group[(at + i) % group.length]
+    if (canServe(next, diet)) return next
+  }
+  return null
 }
 
 /** The staple after `current` (or the staple `current` is a variant of) in the cycle, back to the start after the last; null when there is no other. */

@@ -274,6 +274,7 @@ export function RecipeSheet(props: {
   const housePhoto = detail?.id === recipe.id ? detail.photo ?? null : null
   const image = ownImage ?? (housePhoto ? appAsset(housePhoto.file) : detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
+  const creditLink = detail?.id === recipe.id ? safeUrl(detail.credit_url ?? null) : null
   const host = link?.hostname.replace(/^www\./, '') ?? ''
   const { want, people } = sheetServings(props)
   const variants = detail?.ingredients ? variantCount(detail.ingredients.map((i) => ({ raw: i.item })), leads) : 0
@@ -353,7 +354,8 @@ export function RecipeSheet(props: {
               {link && (recipe.source_dead
                 ? <span>{host}</span>
                 : <a href={link.href} target="_blank" rel="noreferrer"><External />{host}</a>)}
-              {!link && (recipe.house || detail?.house) && <span>Madkabalen</span>}
+              {!link && creditLink && <a href={creditLink.href} target="_blank" rel="noreferrer"><External />{creditLink.hostname.replace(/^www\./, '')}</a>}
+              {!link && !creditLink && (recipe.house || detail?.house) && <span>Madkabalen</span>}
             </div>
             {servingsCorrected && !scalable && sourceNote('servings') && <p className="source-note">{sourceNote('servings')}</p>}
             {translation.length > 0 && (

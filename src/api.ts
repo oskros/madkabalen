@@ -48,6 +48,8 @@ export type RecipeDetail = RecipeDetailRow & {
   /** Why each step in instructions is done, same length, null where a step has none. */
   step_reasons?: (string | null)[] | null
   photo?: HousePhoto | null
+  /** The page a house recipe is made from, credited in place of Madkabalen. */
+  credit_url?: string | null
 }
 /** A house recipe's stock photo, served by the app below its base; `licence` is set when its terms require the credit. */
 export type HousePhoto = { file: string; photographer: string; site: string; page_url: string; licence: string | null; licence_url: string | null }
@@ -160,7 +162,7 @@ function withDefaults(saved: SavedSettings | null | undefined, dates: string[] =
   return { ...s, limits, days: dates.length || DEFAULT_PLAN_SETTINGS.days, avoid: s.avoid ?? [], include: s.include ?? [] }
 }
 
-type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean; staple_id?: string | null; topping_id?: string | null; addon_id?: string | null; addon_added?: boolean; sauce_id?: string | null; sauce_added?: boolean }
+type DinnerRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null; locked: boolean; staple_id?: string | null; topping_id?: string | null; addon_id?: string | null; addon_added?: boolean; sauce_id?: string | null; sauce_added?: boolean; sauce_bought?: boolean | null }
 type PlanRow = { id: string; status: PlanStatus; settings: SavedSettings | null; freezer: string[] | null; saved_once: boolean; created_at: string }
 
 const kits = new Map<string, Promise<StapleKit>>()
@@ -255,6 +257,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
           sauceId: s.sauce_id ?? null,
           sauceAdded: Boolean(s.sauce_added && s.sauce_id && cards.has(s.sauce_id)),
           sauce: s.sauce_added && s.sauce_id ? cards.get(s.sauce_id) ?? null : null,
+          sauceBought: Boolean(s.sauce_bought),
           kept: s.locked && p.status !== 'draft',
         })),
       }
@@ -262,7 +265,7 @@ async function plansFrom(planRows: PlanRow[], dinnerRows: DinnerRow[]): Promise<
     .filter((p) => p.dinners.length > 0)
 }
 
-const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked, staple_id, topping_id, addon_id, addon_added, sauce_id, sauce_added'
+const DINNER_COLUMNS = 'plan_id, date, main_id, side_id, locked, staple_id, topping_id, addon_id, addon_added, sauce_id, sauce_added, sauce_bought'
 
 async function plansById(ids: string[]): Promise<Plan[]> {
   if (!ids.length) return []
@@ -332,7 +335,7 @@ export async function savePlan(plan: Plan, replace: string[] = []): Promise<stri
     p_plan: plan.id,
     p_status: plan.status,
     p_settings: settings,
-    p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, staple_id: s.main ? s.staple?.id ?? null : null, topping_id: s.main ? s.topping?.id ?? null : null, addon_id: s.main ? s.addonId ?? null : null, addon_added: Boolean(s.main && s.addonId && s.addonAdded), sauce_id: s.main ? s.sauceId ?? null : null, sauce_added: Boolean(s.main && s.sauceId && s.sauceAdded), locked: s.kept })),
+    p_slots: plan.dinners.map((s) => ({ date: s.date, main_id: s.main?.id ?? null, side_id: s.side?.id ?? null, staple_id: s.main ? s.staple?.id ?? null : null, topping_id: s.main ? s.topping?.id ?? null : null, addon_id: s.main ? s.addonId ?? null : null, addon_added: Boolean(s.main && s.addonId && s.addonAdded), sauce_id: s.main ? s.sauceId ?? null : null, sauce_added: Boolean(s.main && s.sauceId && s.sauceAdded), sauce_bought: Boolean(s.main && s.sauceId && s.sauceAdded && s.sauceBought), locked: s.kept })),
     p_replace: replace,
   })
   const known = res.error && PLAN_ERRORS[res.error.code]

@@ -1,11 +1,23 @@
 import { sideFits, type Diet, type DishDiet } from './diet.ts'
 import { covers, gaps, type Pairing } from './pairing.ts'
+import { fitsTime } from './planning.ts'
 
 /** A sauce the household may eat, from a sauce family that pairs with something. */
 export type Sauce = {
   id: string; name: string; family: string; is_vegetarian: boolean; is_vegan: boolean; is_pescetarian: boolean
   /** kcal per person: one portion of its kind; null or absent when unknown. */
   kcal?: number | null
+  active_minutes?: number | null
+  passive_minutes?: number | null
+}
+
+/**
+ * The shop product a sauce family is bought as, standing in for any recipe of the family ("mango chutney" for a
+ * Hokkaido chutney): one portion of the family's kind a person, its kcal, its diet, and whether the household may eat it.
+ */
+export type BoughtSauce = {
+  ingredient: string; name: string; grams: number; kcal: number | null
+  is_vegetarian: boolean; is_vegan: boolean; is_pescetarian: boolean; allowed: boolean
 }
 
 /**
@@ -21,8 +33,8 @@ export type SaucePair = {
   needs_gap: 'friskhed' | null
 }
 
-/** What sauce_kit() gives: the household's sauces, the approved pairs, and each staple's side family. */
-export type SauceKit = { sauces: Sauce[]; pairs: SaucePair[]; staples: Record<string, string> }
+/** What sauce_kit() gives: the household's sauces, the approved pairs, each staple's side family, and each family's product. */
+export type SauceKit = { sauces: Sauce[]; pairs: SaucePair[]; staples: Record<string, string>; bought?: Record<string, BoughtSauce> }
 
 type Dish = { id: string; pairing?: Pairing | null }
 
@@ -31,12 +43,12 @@ export type SauceDinner = { date: string; main: Dish | null; side: Dish | null; 
 /** Stews, soups, pasta, pizza and other dishes that carry their own sauce never get one, whatever the side. */
 const NO_SAUCE_FAMILY = 'anden_ret'
 
-export const NO_SAUCES: SauceKit = { sauces: [], pairs: [], staples: {} }
+export const NO_SAUCES: SauceKit = { sauces: [], pairs: [], staples: {}, bought: {} }
 
 export function sauceKit(data: unknown): SauceKit {
   const d = (data && typeof data === 'object' ? data : {}) as Record<string, unknown>
   return Array.isArray(d.condiments) && Array.isArray(d.pairs)
-    ? { sauces: d.condiments as Sauce[], pairs: d.pairs as SaucePair[], staples: (d.staples ?? {}) as Record<string, string> }
+    ? { sauces: d.condiments as Sauce[], pairs: d.pairs as SaucePair[], staples: (d.staples ?? {}) as Record<string, string>, bought: (d.bought ?? {}) as Record<string, BoughtSauce> }
     : NO_SAUCES
 }
 
@@ -114,4 +126,20 @@ export const pickSauce = (kit: SauceKit, d: SauceDinner, mainDiet: DishDiet, die
 export function sauceChoice(options: Sauce[], chosen: string | null | undefined): { shown: Sauce | null; next: Sauce | null } {
   const at = Math.max(0, options.findIndex((s) => s.id === chosen))
   return { shown: options[at] ?? null, next: options.length > 1 ? options[(at + 1) % options.length] : null }
+}
+
+/** The product the sauce is bought as, when its family has one the evening can have. */
+export function boughtSauce(kit: SauceKit, sauce: Pick<Sauce, 'family'>, mainDiet: DishDiet, diet: Diet | undefined): BoughtSauce | null {
+  const b = kit.bought?.[sauce.family]
+  return b && b.allowed && sideFits(mainDiet, { vegan: b.is_vegan, vegetarian: b.is_vegetarian, pescetarian: b.is_pescetarian }, diet) ? b : null
+}
+
+type Timed = { active_minutes?: number | null; passive_minutes?: number | null }
+
+/**
+ * Whether the sauce is bought unless the family says otherwise: when it has a product and the evening's time limit does
+ * not hold with the main and the sauce's recipe, working times added and waits overlapping, as for a homemade staple.
+ */
+export function boughtByDefault(main: Timed, sauce: Timed, bought: BoughtSauce | null, limit: number | null): boolean {
+  return Boolean(bought) && !fitsTime((main.active_minutes ?? 0) + (sauce.active_minutes ?? 0), Math.max(main.passive_minutes ?? 0, sauce.passive_minutes ?? 0), limit)
 }
