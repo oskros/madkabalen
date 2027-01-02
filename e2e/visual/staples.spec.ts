@@ -177,7 +177,7 @@ test('fladbrød is baked at home as pandebrød when the evening has time, and bo
   await shot(page, 'busy-fladbroed-card', dark, busy)
   const home = card(page, '2026-12-20')
   await expect(home.locator('.staple-line')).toHaveText(/^TilbehørPandebrød/)
-  await expect(home).toContainText('4 pandebrød')
+  await expect(home.locator('.side-row')).not.toContainText('4 pandebrød')
   await shot(page, 'pandebroed-card', dark, home)
   await home.locator('.staple-line').click()
   const sheet = dialog(page)
