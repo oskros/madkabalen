@@ -200,6 +200,9 @@ export const STAPLE_RECIPES: Row[] = [
   houseRecipe('ovnfritter', 'Sprøde ovnfritter', 20, 60, ["450 g store kartofler", "¾ spsk rapsolie", "1½ spsk lagereddike", "salt", "flagesalt"], ["Tænd ovnen på 210° varmluft. Skær lidt af alle seks sider af kartoflerne, så de bliver firkantede, og skær dem til fritter.", "Kom fritterne i en gryde, og fyld op med vand, til de er dækket, og hæld eddiken og lidt salt i. Bring det i kog, og kog dem i 10 min. Hæld dem i et dørslag, og lad dem dampe af.", "Vend fritterne med olie og salt, og fordel dem på bageplader med bagepapir, så de ikke rører hinanden. Brug to plader, hvis der ikke er plads.", "Bag dem i ca. 60 min, og vend dem 2-3 gange undervejs. Kom dem i et fad, og drys flagesalt over."], { step_reasons: [null, "Eddiken bremser nedbrydningen af pektin, så overfladen holder sammen i vandet og bliver sprødere i ovnen.", "Ligger fritterne for tæt, damper de i stedet for at blive sprøde.", null] }),
   houseRecipe('groft-broed', 'Lunt groft brød', 5, 10, ['100 g groft brød'], ['Tænd ovnen på 200°.', 'Lun brødet i 5-8 min.', 'Skær det i skiver.']),
   houseRecipe('broed', 'Lunt brød', 5, 10, ['100 g brød'], ['Tænd ovnen på 200°.', 'Lun brødet i 5-8 min.', 'Skær det i skiver.']),
+  houseRecipe('fladbroed', 'Lunt fladbrød', 5, 5, ['100 g fladbrød'], ['Tænd ovnen på 200°.', 'Lun fladbrødet i ovnen i 3-4 min, til det er varmt og blødt.', 'Skær eller riv det i stykker, og server det lunt.'], { is_vegan: false }),
+  houseRecipe('naan', 'Lun naan', 5, null, ['1 naanbrød'], ['Varm en tør pande op ved middel varme.', 'Lun naanbrødet i ca. 1 min på hver side, til det er varmt og blødt.', 'Skær det i trekanter, og server det lunt.'], { is_vegan: false }),
+  houseRecipe('pita', 'Lunt pitabrød', 5, null, ['1 pitabrød'], ['Lun pitabrødet i brødristeren eller i ovnen ved 200° i 3-4 min, til det puster sig lidt op.', 'Skær det over, og åbn lommen forsigtigt med en kniv.']),
   houseRecipe('bacon', 'Sprøde baconterninger', 10, null, ['25 g baconterninger'], ['Kom baconterningerne på en kold pande.', 'Steg dem sprøde i 6-8 min.', 'Lad dem dryppe af på køkkenrulle.'], { is_vegetarian: false, is_vegan: false, main_protein: 'pork', proteins: ['bacon'] }),
   houseRecipe('graeskarkerner', 'Ristede græskarkerner', 5, null, ['10 g græskarkerner'], ['Rist kernerne på en tør pande i 3-4 min.', 'Drys dem over suppen.']),
 ]
@@ -246,6 +249,9 @@ export const STAPLES: Row[] = [
   staple('ovnfritter', 'sprøde ovnfritter', 'kartofler', 'potato', 450, 'vegetable', 'Kog med eddike, og bag 60 min ved 210°.', { ingredient: 'kartoffel', variant_of: 'ovnkartofler', short_name: 'Fritter' }),
   staple('groft-broed', 'groft brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { is_vegan: true, short_name: 'Brød' }),
   staple('broed', 'brød', 'brød', 'bread', 100, 'bread', 'Lun brødet i ovnen et par minutter.', { short_name: 'Brød' }),
+  staple('fladbroed', 'fladbrød', 'brød', 'bread', 100, 'bread', 'Lun i ovnen 3-4 min ved 200°.', { ingredient: 'fladbrød', is_vegan: false, alternatives: ['pita'], short_name: 'Fladbrød' }),
+  staple('naan', 'naan', 'brød', 'bread', 1, 'bread', 'Lun på tør pande.', { unit: 'stk', is_vegan: false, short_name: 'Naan' }),
+  staple('pita', 'pitabrød', 'brød', 'bread', 1, 'bread', 'Lun i ovnen eller brødristeren.', { ingredient: 'pitabrød', unit: 'stk', short_name: 'Pita' }),
   staple('bacon', 'sprøde baconterninger', 'topping', null, 25, 'meat', 'Steg sprøde på en tør pande.', { ingredient: 'bacon', alternatives: ['graeskarkerner'], is_vegetarian: false, is_vegan: false, protein_groups: ['pork'], short_name: 'Bacon' }),
   staple('graeskarkerner', 'ristede græskarkerner', 'topping', null, 10, 'preserved', 'Rist på en tør pande.', { ingredient: 'græskarkerner', short_name: 'Kerner' }),
 ]

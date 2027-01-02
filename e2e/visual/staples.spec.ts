@@ -33,6 +33,14 @@ const EXTRA: Row[] = [
     is_vegetarian: true, main_protein: 'plant', source_url: 'https://www.arla.dk/opskrifter/tomatsuppe/',
     pairing: pairing({ soup: true, groent: 'full', served_with: [tip('groft brød', 'brød', 'groft-broed')] }),
   }),
+  recipe('kikaertecurry', 'Kikærtecurry', {
+    is_vegetarian: true, main_protein: 'plant', proteins: ['kikærter'], source_url: 'https://samvirke.dk/opskrifter/kikaertecurry',
+    pairing: pairing({ cuisine: 'indisk', served_with: [{ ...tip('naan', 'brød', 'naan'), source_name: 'fladbrød' }] }),
+  }),
+  recipe('shakshuka', 'Shakshuka med feta', {
+    is_vegetarian: true, main_protein: 'plant', proteins: ['æg'],
+    pairing: pairing({ cuisine: 'mellemoestlig', served_with: [tip('lune fladbrød', 'brød', 'fladbroed')] }),
+  }),
   recipe('agurkesalat', 'Agurkesalat med dild', {
     meal_type: 'side', active_minutes: 10, is_vegetarian: true, is_vegan: true, needs_side: false,
     pairing: pairing({ role: 'side', stivelse: 'none', groent: 'some', protein: 'none', friskhed: 'full' }),
@@ -107,11 +115,46 @@ test('the plan card shows the staple, the side recipe and what the dish brings i
   await dialog(page).getByRole('button', { name: 'Byt tilbehør' }).click()
   await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveText('TilbehørKartofler')
   await expect(dialog(page).getByRole('heading', { level: 2, name: 'Kogte kartofler' })).toBeVisible()
-  await expect(dialog(page).getByText(/Foreslået af/)).toHaveCount(0)
+  await expect(dialog(page).getByText(/Foreslået af| foreslår /)).toHaveCount(0)
   await dialog(page).getByRole('button', { name: 'Mere' }).click()
   await page.getByRole('menuitem', { name: 'Fjern' }).click()
   await expect(card(page, '2026-12-14').locator('.staple-line')).toHaveCount(0)
   await expect(card(page, '2026-12-14').locator('.side')).toContainText('Agurkesalat med dild')
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('a source\'s fladbrød is served as fladbrød, beside an Indian dish as naan', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, {
+    tweak: (w) => {
+      withStaples(w)
+      w.tables.plan_slots.push(slot('p-uge51', '2026-12-17', 'shakshuka', null, 'fladbroed'), slot('p-uge51', '2026-12-19', 'kikaertecurry', null, 'naan'))
+    },
+    hash: '#madplan/p-uge51',
+  }, false)
+  const flat = card(page, '2026-12-17')
+  await expect(flat.locator('.staple-line')).toHaveText('TilbehørLune fladbrød')
+  await shot(page, 'fladbroed-card', dark, flat)
+  await flat.locator('.staple-line').click()
+  let sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Lunt fladbrød' })).toBeVisible()
+  await expect(sheet.getByRole('tab', { selected: true })).toHaveAccessibleName('Tilbehør: Lune fladbrød')
+  await expect(sheet.getByText('valdemarsro.dk foreslår lune fladbrød')).toBeVisible()
+  await expect(sheet.locator('.ing tr').first()).toContainText('fladbrød')
+  await shot(page, 'fladbroed-sheet', dark)
+  await page.keyboard.press('Escape')
+
+  const curry = card(page, '2026-12-19')
+  await expect(curry.locator('.staple-line')).toHaveText('TilbehørNaan')
+  await shot(page, 'naan-card', dark, curry)
+  await curry.locator('.staple-line').click()
+  sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Lun naan' })).toBeVisible()
+  await expect(sheet.getByText('Foreslået af samvirke.dk')).toBeVisible()
+  await shot(page, 'naan-sheet', dark)
   await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
