@@ -7,7 +7,8 @@ import {
   type FreezableByPlan, type ReviewSummary, type Stage,
 } from './haveStages'
 import { Check, Jar, Leaf, Snowflake } from './icons'
-import { buildRows, isOptionalRow, rowTotal, type ListItem, type Row } from './shoppingLists'
+import { buildRows, haveAmountOf, haveLeft, isOptionalRow, rowTotal, type HaveAmount, type ListItem, type Row } from './shoppingLists'
+import { HaveSheet } from './HaveAmount'
 import type { ListsState } from './useLists'
 import { capitalise, count, listText } from './text'
 import { ThawNote } from './Freezer'
@@ -29,6 +30,7 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
   const [at, setAt] = useState<Stage | null>(null)
   const [dir, setDir] = useState<'next' | 'back' | null>(null)
   const [summary, setSummary] = useState<ReviewSummary | null>(null)
+  const [asking, setAsking] = useState<{ row: Row; amount: HaveAmount } | null>(null)
   const index = Math.max(0, stages.findIndex((s) => s.stage === at))
   const current = stages[index]
   useEffect(() => {
@@ -41,6 +43,11 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
   const mark = (marked: Row[], on: boolean) => {
     state.actions.setHave(marked.flatMap((r) => r.parts), on)
     for (const [planId, keys] of freezerChanges(marked, on, freezer.plans, freezer.freezable)) freezer.setFreezer(planId, keys)
+  }
+  const saveHave = (r: Row, amount: HaveAmount, have: number) => {
+    state.actions.setHaveAmount(r, have)
+    const on = have >= amount.need
+    if (on !== isHad(r)) for (const [planId, keys] of freezerChanges([r], on, freezer.plans, freezer.freezable)) freezer.setFreezer(planId, keys)
   }
   const go = (to: number) => {
     setDir(to > index ? 'next' : 'back')
@@ -58,9 +65,9 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
   }
   const Icon = STAGE_ICONS[current.stage]
   const thawOn = (r: Row) => (current.stage === 'freezer' && isHad(r) ? firstDinnerDate(r) : null)
-  const meta = (r: Row) => {
+  const meta = (r: Row, amount: boolean) => {
     const day = current.stage === 'freezer' && !thawOn(r) ? dinnerDay(r) : null
-    return [rowTotal(r), isOptionalRow(r) ? 'evt.' : '', day ?? ''].filter(Boolean).join(' · ')
+    return [amount ? '' : rowTotal(r), isOptionalRow(r) ? 'evt.' : '', day ?? ''].filter(Boolean).join(' · ')
   }
 
   return (
@@ -93,11 +100,19 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
               {g.rows.map((r) => {
                 const on = isHad(r)
                 const thaw = thawOn(r)
+                const amount = haveAmountOf(r)
+                const left = amount && haveLeft(r)
                 return (
                   <li key={r.key}>
                     <label className={`have-item${on ? ' on' : ''}`}>
                       <span className="have-name">{capitalise(r.name)}</span>
-                      <span className="have-meta">{meta(r)}</span>
+                      <span className="have-meta">{meta(r, !!amount)}</span>
+                      {amount && (
+                        <button type="button" className="have-qty" aria-label={`Har allerede af ${r.name}`} onClick={(e) => {
+                          e.preventDefault()
+                          setAsking({ row: r, amount })
+                        }}>{left ? <>{left.buy} <span className="have-qty-have">(har {left.have})</span></> : rowTotal(r)}</button>
+                      )}
                       {thaw && <ThawNote date={thaw} />}
                       <input type="checkbox" checked={on} onChange={() => mark([r], !on)} />
                     </label>
@@ -108,6 +123,10 @@ export function HaveReview({ items, state, freezer, onDone }: { items: ListItem[
           </section>
         ))}
       </div>
+      {asking && <HaveSheet name={asking.row.name} amount={asking.amount} onClose={() => setAsking(null)} onSave={(have) => {
+        saveHave(asking.row, asking.amount, have)
+        setAsking(null)
+      }} />}
       <ActionStrip stacked className="have-footer" status={<p className="have-count"><strong key={toList}>{toList}</strong> på listen</p>}>
         {index > 0 && <button type="button" className="btn" onClick={() => go(index - 1)}>Tilbage</button>}
         {last

@@ -42,8 +42,12 @@ function subText(row: Row, label: (p: ListItem) => string): string {
   return [row.parts.length > 1 ? partsText(row.parts, label) : '', ...notes].filter(Boolean).join(' · ')
 }
 
-export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false, swap = false, total }: {
+export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false, swap = false, total, left = null, onAmount }: {
   row: Row
+  /** What is left to buy of a plan row the household has some of. */
+  left?: { buy: string; have: string } | null
+  /** Opens how much of a plan row the household has at home. */
+  onAmount?: () => void
   /** The line can be bought as something else; Ret vare offers it. */
   swap?: boolean
   /** The amount as bought, when it differs from the parts' own (a swapped substitute). */
@@ -136,7 +140,12 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
           <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}{swap && <span className="row-swap" role="img" aria-label="Kan erstattes">⇄</span>}</span>
           {sub && <small className="row-hint">{sub}</small>}
         </button>
-        {amounts && <span className="row-qty">{total ?? rowTotal(row)}</span>}
+        {amounts && (onAmount
+          ? <button type="button" className="row-qty row-qty-btn" aria-label={`Har allerede af ${row.name}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => {
+              e.stopPropagation()
+              onAmount()
+            }}>{left ? <>{left.buy} <span className="row-have">(har {left.have})</span></> : total ?? rowTotal(row)}</button>
+          : <span className="row-qty">{total ?? rowTotal(row)}</span>)}
         {slot && avatar && (
           <span className={`row-avatar${arrived ? ' arrived' : ''}`} role="img" aria-label={`Tilføjet af ${avatar.name}`}>
             {avatar.initial}{arrived && avatar.initial !== '?' && <span className="avatar-rest" aria-hidden>{avatar.name.trim().slice(1)}</span>}

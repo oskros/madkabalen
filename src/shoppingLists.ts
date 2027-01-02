@@ -1,4 +1,4 @@
-import { addAmount, combineMeasures, describeAmounts, formatQty, parseNumber, roundQty, type Amount, type Item, type Use } from './grocery'
+import { addAmount, combineMeasures, describeAmounts, formatQty, haveStep, parseNumber, roundQty, type Amount, type Item, type Use } from './grocery'
 import { FROZEN_SUFFIX, isFrozenName } from './frozen'
 import { isOptionalLine } from './optional'
 import { factsOf, type ShopFacts } from './shopFacts'
@@ -41,6 +41,8 @@ export type ListItem = {
   cleared_at: string | null
   pending: boolean
   have_at: string | null
+  /** How much of the line the household already has, in its unit: it buys the rest. */
+  have_qty?: number | null
   family: string | null
   merged_into_key: string | null
   merged_into_name: string | null
@@ -301,6 +303,45 @@ export function revertPatches(parts: ListItem[], patches: Patch[]): Patch[] {
 }
 
 const pieces = (unit: string | null) => unit === null || unit === 'stk'
+
+/** The amount at home of a plan row counted in one unit, which the household can give instead of a plain yes or no. */
+export type HaveAmount = { need: number; have: number; unit: string | null; step: number }
+
+const round2 = (n: number) => Math.round(n * 100) / 100
+const partHave = (p: ListItem) => p.have_qty ?? (p.have_at !== null && p.qty !== null ? p.qty : 0)
+
+export function haveAmountOf(row: Row): HaveAmount | null {
+  if (row.checked || row.merged || !row.planOnly) return null
+  const unit = row.parts[0].unit
+  if (row.parts.some((p) => p.qty === null || p.amount_text !== null || p.unit !== unit)) return null
+  const need = round2(row.parts.reduce((n, p) => n + p.qty!, 0))
+  return { need, have: Math.min(need, round2(row.parts.reduce((n, p) => n + partHave(p), 0))), unit, step: haveStep(need, unit) }
+}
+
+/** What is left to buy of a row the household has some of, and what it has; null when it has none or all. */
+export function haveLeft(row: Row): { buy: string; have: string } | null {
+  const a = haveAmountOf(row)
+  if (!a || a.have <= 0 || a.have >= a.need) return null
+  return { buy: formatAmount(round2(a.need - a.have), a.unit), have: formatQty(a.have) }
+}
+
+/** The amount at home spread over a row's lines, the first dinner's first; a line with all it needs is had. */
+export function havePatches(row: Row, have: number, at: string): Patch[] {
+  let rest = have
+  const parts = [...row.parts].sort((a, b) => (a.plan_date ?? '').localeCompare(b.plan_date ?? '') || a.created_at.localeCompare(b.created_at))
+  return parts.map((p) => {
+    const share = round2(Math.min(rest, p.qty ?? 0))
+    rest = round2(rest - share)
+    return { id: p.id, patch: { have_qty: share > 0 ? share : null, have_at: share > 0 && share >= (p.qty ?? 0) ? (p.have_at ?? at) : null } }
+  })
+}
+
+/** A line's amount at home after the plan changes its amount: had while it covers the amount, forgotten with a new unit. */
+export function haveAfter(item: Pick<ListItem, 'have_qty' | 'have_at' | 'unit'>, qty: number | null, unit: string | null, at: string): Partial<ListItem> {
+  if (item.have_qty == null) return {}
+  if (qty === null || unit !== item.unit) return { have_qty: null, have_at: null }
+  return { have_at: item.have_qty >= qty ? (item.have_at ?? at) : null }
+}
 
 function amountsOf(p: ListItem): Amount[] | null {
   if (!p.amount_text) return p.qty === null ? [] : [{ qty: p.qty, unit: p.unit }]
@@ -666,7 +707,7 @@ function reconcileOwned<L extends PlanLine | MenuLine>(owned: (i: ListItem) => b
     // What was bought keeps its amount and name; only the dinner it is for follows the plan.
     if (item.checked_at === null) {
       if (item.qty !== line.qty || item.unit !== line.unit || item.amount_text !== line.amount_text) {
-        Object.assign(patch, { qty: line.qty, unit: line.unit, amount_text: line.amount_text })
+        Object.assign(patch, { qty: line.qty, unit: line.unit, amount_text: line.amount_text }, haveAfter(item, line.qty, line.unit, new Date().toISOString()))
       }
       if (item.name !== line.name) patch.name = line.name
       if (isFrozenName(item.name) !== isFrozenName(line.name)) patch.category = line.category
@@ -679,7 +720,7 @@ function reconcileOwned<L extends PlanLine | MenuLine>(owned: (i: ListItem) => b
 /** An unlocked plan takes back what still waits for review. What was marked had or bought stays, no longer waiting, so it is not announced as new. */
 export function releasePending(planId: string, existing: ListItem[]): { remove: string[]; keep: string[] } {
   const waiting = existing.filter((i) => i.plan_id === planId && i.pending && i.cleared_at === null)
-  const untouched = (i: ListItem) => i.checked_at === null && i.have_at === null
+  const untouched = (i: ListItem) => i.checked_at === null && i.have_at === null && i.have_qty == null
   return { remove: waiting.filter(untouched).map((i) => i.id), keep: waiting.filter((i) => !untouched(i)).map((i) => i.id) }
 }
 

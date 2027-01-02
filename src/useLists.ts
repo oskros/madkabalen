@@ -3,7 +3,7 @@ import * as api from './api'
 import { placeOf, readTyped, type Learned, type Past } from './addSearch'
 import { getShopCatalog } from './catalog'
 import type { Plan } from './api'
-import { keepApartPatches, mergePatches, newList, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
+import { havePatches, keepApartPatches, mergePatches, newList, planLines, reconcile, releasePending, splitPatches, type GroupBy, type ListItem, type ListKind, type Patch, type PlanLine, type Row, type ShoppingList } from './shoppingLists'
 import type { Item } from './grocery'
 import { applyBroadcast, applyChange, arrivalOf, asksReload, applyOp, cacheable, EMPTY_DATA, isDuplicate, isNetworkError, readJson, readQueue, store, withQueue, type Data, type Op } from './listSync'
 import { supabase } from './supabase'
@@ -287,11 +287,14 @@ export function useLists(householdId: string, userId: string) {
       run(row.parts.map((p) => ({ type: 'rpc', table: 'list_items', id: p.id, fn: 'set_item_category', args: { p_item: p.id, p_category: category }, patch: { category } })))
     },
     setHave(parts: ListItem[], have: boolean) {
-      if (parts.length) run(patchParts(parts, { have_at: have ? now() : null }))
+      if (parts.length) run(patchParts(parts, { have_at: have ? now() : null, have_qty: null }))
+    },
+    setHaveAmount(row: Row, have: number) {
+      run(havePatches(row, have, now()).map((p): Op => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
     },
     toggleHave(row: Row) {
       const have = row.parts.every((p) => p.have_at !== null)
-      run(patchParts(row.parts, { have_at: have ? null : now() }))
+      run(patchParts(row.parts, { have_at: have ? null : now(), have_qty: null }))
     },
     merge(rows: Row[], target: Row): Patch[] {
       const patches = mergePatches(rows, target)
@@ -310,7 +313,7 @@ export function useLists(householdId: string, userId: string) {
       run(patches.map((p) => ({ type: 'update', table: 'list_items', id: p.id, patch: p.patch })))
     },
     acceptPending(items: ListItem[], all: boolean) {
-      run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null } : { pending: false }))
+      run(patchParts(items.filter((i) => i.pending), all ? { pending: false, have_at: null, have_qty: null } : { pending: false }))
     },
     createList(name: string, kind: ListKind, groupBy: GroupBy, isPrivate = true): string {
       const row = newList(name, kind, groupBy, isPrivate, memberNames.me, crypto.randomUUID(), Date.now())

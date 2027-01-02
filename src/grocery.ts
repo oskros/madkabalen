@@ -212,8 +212,18 @@ export function roundQty(qty: number, unit: string | null): number {
     return ceilTo(qty, 50)
   }
   if (unit === 'kg' || unit === 'l') return ceilTo(qty, 0.25)
-  if (unit === 'spsk' || unit === 'tsk' || unit === 'dl' || unit === 'bundt' || unit === 'håndfuld' || unit === 'stilk' || unit === 'cl') return ceilTo(qty, 0.5)
+  if (unit !== null && HALF_UNITS.has(unit)) return ceilTo(qty, 0.5)
   return ceilTo(qty, 1)
+}
+
+const HALF_UNITS = new Set(['spsk', 'tsk', 'dl', 'bundt', 'håndfuld', 'stilk', 'cl'])
+
+/** The step a household counts what it has at home in: grams by 10, 50 or 100, kilos and litres by the quarter, halves where amounts are rounded to halves, and pieces whole unless the plan asks for a half. */
+export function haveStep(need: number, unit: string | null): number {
+  if (unit === 'g' || unit === 'ml') return need <= 100 ? 10 : need < 1000 ? 50 : 100
+  if (unit === 'kg' || unit === 'l') return 0.25
+  if (unit !== null && HALF_UNITS.has(unit)) return 0.5
+  return Number.isInteger(need) ? 1 : 0.5
 }
 
 export function formatQty(qty: number): string {

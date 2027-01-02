@@ -218,7 +218,7 @@ export function pickList(lists: ListRef[], wanted: unknown, open: string | null)
 
 export type ItemRow = {
   id: string; name: string; key?: string | null; qty: number | null; unit: string | null; amount_text: string | null
-  checked_at: string | null; have_at: string | null; pending: boolean; plan_date: string | null; recipe_id: string | null; plan_id?: string | null
+  checked_at: string | null; have_at: string | null; have_qty?: number | null; pending: boolean; plan_date: string | null; recipe_id: string | null; plan_id?: string | null
 }
 
 export type SlotRow = { plan_id: string; date: string; main_id: string | null; side_id: string | null }
@@ -267,7 +267,8 @@ export function itemDishesText(
 export function itemStatus(i: ItemRow): string {
   if (i.pending) return 'afventer "Hvad har I?"'
   if (i.have_at) return 'har i forvejen'
-  return i.checked_at ? 'købt' : 'mangler'
+  if (i.checked_at) return 'købt'
+  return i.have_qty ? `mangler, har ${String(i.have_qty).replace('.', ',')}${i.unit ? ` ${i.unit}` : ''} i forvejen` : 'mangler'
 }
 
 const amount = (i: ItemRow) => i.amount_text ?? (i.qty !== null ? `${String(i.qty).replace('.', ',')}${i.unit ? ` ${i.unit}` : ''}` : '')

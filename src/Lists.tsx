@@ -6,8 +6,8 @@ import { checkCatalog } from './catalog'
 import { useShopFacts } from './shopFacts'
 import { Calendar, Check, Down, Lock, More, Plus } from './icons'
 import {
-  isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, recipeOnList, revertPatches, rowAvatar,
-  type Block, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
+  haveAmountOf, haveLeft, isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, recipeOnList, revertPatches, rowAvatar,
+  type Block, type HaveAmount, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
 import { dateLabel, rangeLabel } from './dates'
@@ -17,6 +17,7 @@ import { cachedMenuName } from './festApi'
 import type { ListsState } from './useLists'
 import { Toast, useTimedValue } from './Toast'
 import { Family, ItemRow, useSettleQueue } from './ListRows'
+import { HaveSheet } from './HaveAmount'
 import { KindIcon, ListSheet, MergeSheet, RowSheet } from './ListSheets'
 import { syncLabel } from './syncStatus'
 import { usePullToRefresh } from './usePull'
@@ -43,7 +44,7 @@ const KIND_TONES: Record<ListKind, string> = {
 }
 
 type Bought = { text: string; undo: () => void; names: string[]; parts: ListItem[] }
-type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { family: Block & { kind: 'family' } }
+type SheetState = null | 'new' | { edit: ShoppingList } | { row: Row } | { have: Row; amount: HaveAmount } | { family: Block & { kind: 'family' } }
 
 /** `reviewAsked`: Gennemgå after saving a plan, so the review of the plan's new items starts as soon as they are on the list. */
 export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, onReviewTaken, festmenus = false }: { state: ListsState; open?: string; freezer: FreezerChoice; storeOrder: StoreOrder; reviewAsked?: boolean; onReviewTaken?: () => void; festmenus?: boolean }) {
@@ -152,7 +153,12 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
   const rowProps = (r: Row) => ({
     row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null, arrived: r.parts.some((p) => p.id in state.arrived),
     onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide, swap: swapsFor(r, subs) !== null, total: boughtTotal(r, subs),
+    ...haveProps(r),
   })
+  const haveProps = (r: Row) => {
+    const amount = rules.amounts ? haveAmountOf(r) : null
+    return amount ? { left: haveLeft(r), onAmount: () => setSheet({ have: r, amount }) } : {}
+  }
   const boughtPart = (where: string) => bought.length > 0 && (
     <section key={list?.id} className={`bought ${where}${boughtOpen ? '' : ' closed'}`} aria-label="Købt">
       <div className="bought-head">
@@ -371,6 +377,12 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
             showToast({ text: `Køber ${target.name}.`, undo: () => actions.patch(revertPatches(parts, patches)), names: [], parts: [] })
           }}
         />
+      )}
+      {sheet && typeof sheet === 'object' && 'have' in sheet && (
+        <HaveSheet name={sheet.have.name} amount={sheet.amount} onClose={() => setSheet(null)} onSave={(have) => {
+          actions.setHaveAmount(sheet.have, have)
+          setSheet(null)
+        }} />
       )}
       {sheet && typeof sheet === 'object' && 'row' in sheet && (
         <RowSheet

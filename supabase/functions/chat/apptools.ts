@@ -380,7 +380,7 @@ export function appTools(env: AppEnv) {
     return list ?? `Fandt ingen liste "${oneLine(String(wanted ?? ''), 60)}". Listerne er: ${listNames(ls) || 'ingen'}.`
   }
   const itemsOf = (listId: string) =>
-    must<ItemRow[]>(db.from('list_items').select('id, name, key, qty, unit, amount_text, checked_at, have_at, pending, plan_id, plan_date, recipe_id').eq('list_id', listId).is('cleared_at', null).order('position'))
+    must<ItemRow[]>(db.from('list_items').select('id, name, key, qty, unit, amount_text, checked_at, have_at, have_qty, pending, plan_id, plan_date, recipe_id').eq('list_id', listId).is('cleared_at', null).order('position'))
   const slotsOf = (planIds: string[]) =>
     planIds.length ? must<SlotRow[]>(db.from('plan_slots').select('plan_id, date, main_id, side_id').in('plan_id', planIds).order('date')) : Promise.resolve([])
   const recipeNames = async (ids: string[]) => {
