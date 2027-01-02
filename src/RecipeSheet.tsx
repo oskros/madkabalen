@@ -58,11 +58,32 @@ function photoShape(natural: Natural, frame: HTMLElement): PhotoShape {
   return { natural, portrait: false, frame: ratio, cover: cover && fillsSharply(natural, shown, dpr) }
 }
 
-function DishPhoto({ src, alt, credit }: { src: string; alt: string; credit: { host: string; href: string | null } | null }) {
+type Credit = { text: string; href: string | null; licence?: { name: string; href: string } | null }
+
+function PhotoCredit({ credit }: { credit: Credit }) {
+  const by = `Foto: ${credit.text}`
+  if (credit.licence) {
+    return (
+      <span className="photo-credit">
+        {credit.href ? <a href={credit.href} target="_blank" rel="noreferrer">{by}</a> : by}
+        {', '}<a href={credit.licence.href} target="_blank" rel="noreferrer">{credit.licence.name}</a>
+      </span>
+    )
+  }
+  return credit.href
+    ? <a className="photo-credit" href={credit.href} target="_blank" rel="noreferrer">{by}</a>
+    : <span className="photo-credit">{by}</span>
+}
+
+function appAsset(file: string): string {
+  return new URL(`${import.meta.env.BASE_URL}${file}`, location.origin).href
+}
+
+function DishPhoto({ src, alt, credit }: { src: string; alt: string; credit: Credit | null }) {
   const [shape, setShape] = useState<PhotoShape | null>(null)
   const [failed, setFailed] = useState(false)
   const frame = useRef<HTMLDivElement>(null)
-  if (failed || !src.startsWith('https://')) return null
+  if (failed || !(src.startsWith('https://') || src.startsWith(`${location.origin}/`))) return null
   const sized = sizedImage(src, 1600)
   const onLoad = (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget
@@ -84,9 +105,7 @@ function DishPhoto({ src, alt, credit }: { src: string; alt: string; credit: { h
       {shape && !shape.cover && !shape.portrait && <img className="dish-photo-fill" src={sized} alt="" aria-hidden="true" referrerPolicy="no-referrer" />}
       <div className="dish-photo-fit">
         <img className="dish-photo-img" src={sized} alt={alt} decoding="async" referrerPolicy="no-referrer" onLoad={onLoad} onError={() => setFailed(true)} />
-        {credit && (credit.href
-          ? <a className="photo-credit" href={credit.href} target="_blank" rel="noreferrer">Foto: {credit.host}</a>
-          : <span className="photo-credit">Foto: {credit.host}</span>)}
+        {credit && <PhotoCredit credit={credit} />}
       </div>
     </div>
   )
@@ -254,7 +273,8 @@ export function RecipeSheet(props: {
   const leads = useLeadWords()
   const wake = wakeLockSupported()
   const ownImage = useOwnPhotoUrl(recipe.id, !recipe.source_url && !recipe.house)
-  const image = ownImage ?? (detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
+  const housePhoto = detail?.id === recipe.id ? detail.photo ?? null : null
+  const image = ownImage ?? (housePhoto ? appAsset(housePhoto.file) : detail?.id === recipe.id ? detail.image_url : api.knownImage(recipe.id))
   const link = safeUrl(recipe.source_url)
   const host = link?.hostname.replace(/^www\./, '') ?? ''
   const { want, people } = sheetServings(props)
@@ -315,7 +335,9 @@ export function RecipeSheet(props: {
       <button className="btn primary" onClick={props.onUse}>{props.useLabel}</button>
     )}>
       <div className="recipe-main">
-        {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={link && { host, href: recipe.source_dead ? null : link.href }} />}
+        {image && <DishPhoto key={image} src={image} alt={displayName(recipe.name)} credit={housePhoto
+          ? { text: `${housePhoto.photographer} / ${housePhoto.site}`, href: housePhoto.page_url, licence: housePhoto.licence && housePhoto.licence_url ? { name: housePhoto.licence, href: housePhoto.licence_url } : null }
+          : link && { text: host, href: recipe.source_dead ? null : link.href }} />}
         <div className="recipe-text">
           <div className="sheet-head">
             {(badge || props.status || seasonal) && (

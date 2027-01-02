@@ -10,6 +10,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ovnkartofler kan byttes til sprøde ovnfritter.
 - Læg en opskrifts varer på indkøbslisten med [Tilføj varer], og fjern dem igen.
 - Råkost med gulerod, æble og rosiner er nyt tilbehør.
+- Ris, kartofler, brød og andet tilbehør har et foto i opskriften.
 
 ### Ændret
 - Grøntsager til tilbehør står i stk., fx ½ agurk og 2 gulerødder.

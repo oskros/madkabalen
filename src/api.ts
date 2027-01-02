@@ -47,7 +47,10 @@ export type RecipeDetail = RecipeDetailRow & {
   house?: boolean
   /** Why each step in instructions is done, same length, null where a step has none. */
   step_reasons?: (string | null)[] | null
+  photo?: HousePhoto | null
 }
+/** A house recipe's stock photo, served by the app below its base; `licence` is set when its terms require the credit. */
+export type HousePhoto = { file: string; photographer: string; site: string; page_url: string; licence: string | null; licence_url: string | null }
 export type { Line as GroceryLine } from './grocery'
 import type { Line as GroceryLine } from './grocery'
 import type { ShopItem } from './addSearch'
