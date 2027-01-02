@@ -812,7 +812,9 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple || d.topping))
   const kcalFor = (d: Dinner) => {
     if (!kcal || !d.main) return null
-    const value = dinnerKcal(d, kcal.recipes, kcal.staples)
+    const addon = d.addonAdded ? tipsOf(d).shown?.addon : null
+    if (d.addonAdded && !addon) return null
+    const value = dinnerKcal({ ...d, addon }, kcal.recipes, kcal.staples)
     return value == null ? null : <KcalNote kcal={value} noSide={withoutSide(d.main, d.side, d.staple)} mealType={d.side || d.staple ? null : d.main.meal_type} />
   }
   const openSauce = (day: number, s: Sauce) =>

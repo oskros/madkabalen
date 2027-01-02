@@ -36,13 +36,13 @@ const EXTRA: Row[] = [
 ]
 
 const addon = (id: string, ingredient: string, name: string, kind: string, per_person: number, unit: string, protein: number, over: Row = {}): Row => ({
-  id, ingredient, name, kind, per_person, unit, protein, is_vegetarian: true, is_vegan: false, allowed: true, ...over,
+  id, ingredient, name, kind, per_person, unit, protein, is_vegetarian: true, is_vegan: false, allowed: true, kcal: null, ...over,
 })
 
 const KIT = {
   addons: [
     addon('aeg_spejl', 'æg', 'spejlæg', 'egg', 1, 'stk', 6.6),
-    addon('pancetta', 'pancetta', 'sprød pancetta', 'pork', 50, 'g', 7.5, { is_vegetarian: false }),
+    addon('pancetta', 'pancetta', 'sprød pancetta', 'pork', 50, 'g', 7.5, { is_vegetarian: false, kcal: 190 }),
     addon('parmesan', 'parmesan', 'parmesan', 'cheese', 20, 'g', 6.7),
     addon('feta', 'feta', 'feta', 'cheese', 40, 'g', 7.1),
     addon('hvide_boenner', 'hvide bønner', 'hvide bønner', 'legume', 80, 'g', 8.3, { is_vegan: true }),
@@ -182,6 +182,9 @@ test('a topping and an added tip share the Tilbehør list, and the tip turns a v
       withTips(w)
       const pesto = w.tables.plan_slots.find((s) => s.date === '2026-12-15')!
       Object.assign(pesto, { topping_id: 'graeskarkerner', addon_id: 'pancetta', addon_added: true })
+      w.tables.person_prefs = w.tables.person_prefs.map((p) => ({ ...p, show_kcal: true }))
+      w.tables.recipe_kcal = [{ recipe_id: 'pesto-salvie', kcal: 600 }]
+      w.tables.staple_kcal = [{ staple_id: 'graeskarkerner', kcal: 57 }]
     },
     hash: '#madplan/p-uge51',
   }, false)
@@ -190,12 +193,14 @@ test('a topping and an added tip share the Tilbehør list, and the tip turns a v
   await expect(pesto.locator('.side-amount')).toHaveText(['40 g', '200 g'])
   await expect(pesto.locator('.extra-x')).toHaveCount(2)
   await expect(pesto.locator('.cat-badge')).toHaveText('Gris')
+  await expect(pesto.locator('.dinner-kcal')).toContainText('850 kcal')
   await settled()
   await shot(page, process.env.CARD_EXTRAS_STAGE ?? 'card-extras', dark, pesto)
 
   await pesto.getByRole('button', { name: 'Fjern sprød pancetta' }).click()
   await expect(pesto.locator('.staple-line')).toHaveText(['TilbehørRistede græskarkerner'])
   await expect(pesto.locator('.cat-badge')).toHaveText('Vegetar')
+  await expect(pesto.locator('.dinner-kcal')).toContainText('650 kcal')
   await expect(pesto.locator('.extras-add').getByRole('button', { name: 'Tilføj sprød pancetta' })).toBeVisible()
   await pesto.getByRole('button', { name: 'Fjern ristede græskarkerner' }).click()
   await expect(pesto.locator('.staple-line')).toHaveCount(0)

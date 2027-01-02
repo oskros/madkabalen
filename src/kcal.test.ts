@@ -12,6 +12,12 @@ describe('calorie estimate', () => {
     expect(dinnerKcal({ main, side: { id: 'salat' }, staple: { id: 'ris' } }, recipes, staples)).toBe(770)
   })
 
+  it('adds an added tip, and gives no number when the tip has no estimate', () => {
+    expect(dinnerKcal({ main, addon: { kcal: 160 } }, recipes, staples)).toBe(580)
+    expect(dinnerKcal({ main, addon: null }, recipes, staples)).toBe(420)
+    expect(dinnerKcal({ main, addon: { kcal: null } }, recipes, staples)).toBeNull()
+  })
+
   it('gives no number when any part served has no estimate', () => {
     expect(dinnerKcal({ main, side: { id: 'ukendt' } }, recipes, staples)).toBeNull()
     expect(dinnerKcal({ main, staple: { id: 'kartofler' } }, recipes, staples)).toBeNull()

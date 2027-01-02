@@ -195,7 +195,7 @@ export function addonKit(avoid: string[] = []): Promise<AddonKit> {
   if (known) return known
   const loading = Promise.resolve(supabase.rpc('addon_kit', { p_avoid: avoid.length ? avoid : null })).then((res) => {
     const kit = (check(res) as AddonKit | null) ?? { addons: [], staples: {} }
-    return { addons: kit.addons.map((a) => ({ ...a, per_person: Number(a.per_person), protein: Number(a.protein) })), staples: kit.staples }
+    return { addons: kit.addons.map((a) => ({ ...a, per_person: Number(a.per_person), protein: Number(a.protein), kcal: a.kcal == null ? null : Number(a.kcal) })), staples: kit.staples }
   })
   addonKits.set(key, loading)
   loading.catch(() => addonKits.delete(key))
