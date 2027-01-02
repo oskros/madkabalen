@@ -161,7 +161,7 @@ test('a source\'s fladbrød is served as fladbrød, beside an Indian dish as naa
   expect(errors, 'page errors').toEqual([])
 })
 
-test('fladbrød is baked at home as pandebrød when the evening has time, and bought on a busy evening', async ({ page }, info) => {
+test('fladbrød is bought on a busy evening, and Byt til climbs pandebrød, gærhævede fladbrød and back', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled } = await boot(page, {
     tweak: (w) => {
@@ -185,11 +185,26 @@ test('fladbrød is baked at home as pandebrød when the evening has time, and bo
   await expect(sheet.locator('.ing tr').first()).toContainText('hvedemel')
   await expect(sheet.locator('.method ol.steps > li')).toHaveCount(7)
   await expect(sheet.getByRole('button', { name: /Hvorfor trin/ })).toHaveCount(1)
-  const toBought = sheet.getByRole('button', { name: 'Byt til fladbrød' })
-  await expect(toBought).toBeVisible()
+  const toYeast = sheet.getByRole('button', { name: 'Byt til gærhævede fladbrød' })
+  await expect(toYeast).toBeVisible()
   await page.mouse.move(0, 0)
   await shot(page, 'pandebroed-sheet', dark)
-  await toBought.click()
+  await toYeast.click()
+  await expect(home.locator('.staple-line')).toHaveText(/^TilbehørGærhævede fladbrød/)
+  await expect(home).toContainText('8 fladbrød')
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Nemme fladbrød' })).toBeVisible()
+  await expect(sheet.getByRole('link', { name: 'mummum.dk' })).toHaveAttribute('href', 'https://mummum.dk/nemme-fladbroed/')
+  await expect(sheet.getByText('Madkabalen', { exact: true })).toHaveCount(0)
+  await expect(sheet.locator('.method ol.steps > li')).toHaveCount(10)
+  await expect(sheet.getByRole('button', { name: 'Byt til fladbrød' })).toBeVisible()
+  await page.mouse.move(0, 0)
+  await shot(page, 'gaerfladbroed-sheet', dark)
+  await page.keyboard.press('Escape')
+  await expect(sheet).toBeHidden()
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur())
+  await shot(page, 'gaerfladbroed-card', dark, home)
+  await home.locator('.staple-line').click()
+  await dialog(page).getByRole('button', { name: 'Byt til fladbrød' }).click()
   await expect(home.locator('.staple-line')).toHaveText(/^TilbehørLune fladbrød/)
   await expect(sheet.getByRole('button', { name: 'Byt til pandebrød' })).toBeVisible()
   await settled()

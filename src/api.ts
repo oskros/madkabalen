@@ -48,6 +48,8 @@ export type RecipeDetail = RecipeDetailRow & {
   /** Why each step in instructions is done, same length, null where a step has none. */
   step_reasons?: (string | null)[] | null
   photo?: HousePhoto | null
+  /** The page a house recipe is made from, credited in place of Madkabalen. */
+  credit_url?: string | null
 }
 /** A house recipe's stock photo, served by the app below its base; `licence` is set when its terms require the credit. */
 export type HousePhoto = { file: string; photographer: string; site: string; page_url: string; licence: string | null; licence_url: string | null }

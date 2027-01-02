@@ -108,7 +108,7 @@ export const plateNeedsSide = (pools: Pools, main: Recipe, diet: Diet | undefine
 export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet: Diet | undefined, keep?: Set<string>, asked = false, want?: string, limit: DayLimit = null): Plate {
   const composed = composedFor(pools, main, diet)
   if (!composed) return { staple: null, side: null, topping: null }
-  const hasTime = (s: Staple) => fitsTime(main.active_minutes + (s.minutes ?? 0), main.passive_minutes, limit)
+  const hasTime = (s: Staple) => fitsTime(main.active_minutes + (s.minutes ?? 0), Math.max(main.passive_minutes ?? 0, s.passive_minutes ?? 0), limit)
   const ctx: PlateContext = { day, dinners, skip, diet, asked, keep, want, hasTime }
   const sides = composed.sides.filter((x) => pools.sideCards?.has(x.id) || pools.uncarded?.has(x.id))
   const plate = composePlate(main, { ...composed, sides }, pools.staples, ctx)
