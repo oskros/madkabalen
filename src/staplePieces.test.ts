@@ -8,9 +8,9 @@ const piece = (g: number, one: string, many: string, step = 1, round: Piece['rou
 const part = (ingredient: string, grams: number, kcal: number, p: Piece | null = null): StaplePart => ({ ingredient, grams, kcal, piece: p })
 
 const STICKS = [
-  part('gulerod', 30, 9.14, piece(75, 'gulerod', 'gulerødder')),
-  part('agurk', 30, 3.44, piece(300, 'agurk', 'agurker', 0.5)),
-  part('rød peberfrugt', 20, 5.33, piece(200, 'rød peberfrugt', 'røde peberfrugter')),
+  part('gulerod', 50, 15.23, piece(75, 'gulerod', 'gulerødder')),
+  part('agurk', 65, 7.45, piece(300, 'agurk', 'agurker', 0.5)),
+  part('rød peberfrugt', 55, 14.66, piece(200, 'rød peberfrugt', 'røde peberfrugter')),
 ]
 const RAAKOST = [
   part('gulerod', 255, 77.7, piece(170, 'stor gulerod', 'store gulerødder')),
@@ -25,11 +25,10 @@ const texts = (parts: StaplePart[], n: number) => parts.filter((p) => p.piece).m
 describe('staple pieces', () => {
   it('rounds to the nearest step, at least one', () => {
     expect(texts(STICKS, 1)).toEqual(['1 gulerod', '½ agurk', '1 rød peberfrugt'])
-    expect(texts(STICKS, 3)).toEqual(['1 gulerod', '½ agurk', '1 rød peberfrugt'])
-    expect(texts(STICKS, 4)).toEqual(['2 gulerødder', '½ agurk', '1 rød peberfrugt'])
-    expect(texts(STICKS, 6)).toEqual(['2 gulerødder', '½ agurk', '1 rød peberfrugt'])
-    expect(texts(STICKS, 10)).toEqual(['4 gulerødder', '1 agurk', '1 rød peberfrugt'])
-    expect(texts(STICKS, 15)).toEqual(['6 gulerødder', '1½ agurker', '2 røde peberfrugter'])
+    expect(texts(STICKS, 3)).toEqual(['2 gulerødder', '½ agurk', '1 rød peberfrugt'])
+    expect(texts(STICKS, 4)).toEqual(['3 gulerødder', '1 agurk', '1 rød peberfrugt'])
+    expect(texts(STICKS, 6)).toEqual(['4 gulerødder', '1½ agurker', '2 røde peberfrugter'])
+    expect(texts(STICKS, 10)).toEqual(['7 gulerødder', '2 agurker', '3 røde peberfrugter'])
     expect(texts(RAAKOST, 4)).toEqual(['6 store gulerødder', '1 æble'])
     expect(pieceCount(0.1, STICKS[0].piece!)).toBe(1)
   })
@@ -42,26 +41,26 @@ describe('staple pieces', () => {
   })
 
   it('shows a line as its count and the singular or plural', () => {
-    expect(piecesAmount(STICKS[0], 4)).toEqual({ amount: '2', item: 'gulerødder' })
+    expect(piecesAmount(STICKS[0], 4)).toEqual({ amount: '3', item: 'gulerødder' })
     expect(piecesAmount(STICKS[1], 2)).toEqual({ amount: '½', item: 'agurk' })
     expect(piecesAmount(RAAKOST[2], 4)).toBeNull()
   })
 
   it('counts kcal per person from the rounded pieces', () => {
-    expect(partGrams(STICKS[0], 4)).toBe(150)
-    expect(stapleKcalAt({ parts: STICKS }, 4)).toBeCloseTo((9.14 * 150) / 120 + (3.44 * 150) / 120 + (5.33 * 200) / 80)
+    expect(partGrams(STICKS[0], 4)).toBe(225)
+    expect(stapleKcalAt({ parts: STICKS }, 4)).toBeCloseTo((15.23 * 225) / 200 + (7.45 * 300) / 260 + (14.66 * 200) / 220)
     expect(stapleKcalAt({ parts: RAAKOST }, 4)).toBeCloseTo(77.7 + (22.4 * 125) / 180 + 1.1 + 16.9)
     expect(stapleKcalAt({ parts: [part('ris', 70, 240)] }, 4)).toBeNull()
     expect(stapleKcalAt({ parts: null }, 4)).toBeNull()
     expect(stapleKcalAt({ parts: [{ ...STICKS[0], kcal: null }] }, 4)).toBeNull()
     const table = staplesKcal(new Map([['groentsagsstave', 18], ['ris', 240]]), [{ id: 'groentsagsstave', parts: STICKS }, null], 1)
     expect(table.get('ris')).toBe(240)
-    expect(table.get('groentsagsstave')).toBeCloseTo(9.14 * 2.5 + 3.44 * 5 + 5.33 * 10)
+    expect(table.get('groentsagsstave')).toBeCloseTo((15.23 * 75) / 50 + (7.45 * 150) / 65 + (14.66 * 200) / 55)
   })
 
   it('shows vegetables in pieces without an amount on the plan, and potatoes in grams', () => {
     expect(stapleAmount({ per_person: 225, unit: 'g', parts: [part('kartoffel', 225, 129.7)] }, 4, 4)).toBe('900 g')
-    expect(stapleAmount({ per_person: 80, unit: 'g', parts: STICKS }, 3, 3)).toBe('')
+    expect(stapleAmount({ per_person: 170, unit: 'g', parts: STICKS }, 3, 3)).toBe('')
     expect(stapleAmount({ per_person: 70, unit: 'g', parts: null }, 3, 3)).toBe('250 g')
   })
 

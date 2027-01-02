@@ -34,8 +34,9 @@ test.use({ viewport: { width: 412, height: 915 } })
 
 const CASES: [string, string, number, RegExp[]][] = [
   ['groentsagsstave', 'Grøntsagsstave', 1, [/^1\s*gulerod$/, /^½\s*agurk$/, /^1\s*rød peberfrugt$/]],
-  ['groentsagsstave', 'Grøntsagsstave', 3, [/^1\s*gulerod$/, /^½\s*agurk$/, /^1\s*rød peberfrugt$/]],
-  ['groentsagsstave', 'Grøntsagsstave', 4, [/^2\s*gulerødder$/, /^½\s*agurk$/, /^1\s*rød peberfrugt$/]],
+  ['groentsagsstave', 'Grøntsagsstave', 3, [/^2\s*gulerødder$/, /^½\s*agurk$/, /^1\s*rød peberfrugt$/]],
+  ['groentsagsstave', 'Grøntsagsstave', 4, [/^3\s*gulerødder$/, /^1\s*agurk$/, /^1\s*rød peberfrugt$/]],
+  ['groentsagsstave', 'Grøntsagsstave', 6, [/^4\s*gulerødder$/, /^1½\s*agurker$/, /^2\s*røde peberfrugter$/]],
   ['raakost', 'Råkost', 4, [/^6\s*store gulerødder$/, /^1\s*æble$/, /4 tsk\s*citronsaft/, /20 g\s*rosiner/]],
   ['simpel-salat', 'Simpel salat', 4, [/^2\s*hjertesalater$/, /^15\s*cherrytomater$/, /½ spsk\s*olivenolie|2 spsk\s*olivenolie/, /tsk\s*hvidvinseddike/, /tsk\s*honning/, /tsk\s*dijonsennep/, /salt/, /peber/]],
 ]
