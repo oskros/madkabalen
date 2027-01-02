@@ -320,6 +320,7 @@ input[type='search']::-webkit-search-cancel-button { appearance: none; }
 .extras-add { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; flex-basis: 100%; order: 4; }
 .extras-suggest .side-label { flex-basis: 100%; margin: 0 0 1px; }
 .extras-add .addon-swap { min-width: 44px; justify-content: center; margin-left: -14px; color: var(--muted); }
+.extras-add .sauce-form { margin-left: -6px; color: var(--muted); font-weight: 550; }
 .add-side:disabled:not([aria-busy]) { color: var(--disabled-ink); }
 .side-label .spin { width: 12px; height: 12px; margin-right: 4px; vertical-align: -2px; }
 .day-foot { grid-area: foot; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }

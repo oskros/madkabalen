@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { NO_SAUCES, pickSauce, sauceChoice, sauceFamilies, sauceKit, sauceOptions, type Sauce, type SauceKit, type SaucePair } from '../supabase/functions/_shared/sauces'
+import { boughtByDefault, boughtSauce, NO_SAUCES, pickSauce, sauceChoice, sauceFamilies, sauceKit, sauceOptions, type Sauce, type SauceKit, type SaucePair } from '../supabase/functions/_shared/sauces'
 import type { Pairing } from '../supabase/functions/_shared/pairing'
 import { dishDiet, planSummary, type Dinner, type Dish } from '../supabase/functions/chat/logic'
+import { addonFollowsMain } from '../supabase/functions/_shared/addons'
 
 const pairing = (over: Partial<Pairing> = {}): Pairing => ({
   role: 'main', role_confidence: 'sure', stivelse: 'none', groent: 'some', protein: 'full', friskhed: 'some', tyngde: 'light',
@@ -127,5 +128,35 @@ describe('Passer med', () => {
     const lines = planSummary(dinners, dinners, undefined, sauceOf).split('\n')
     expect(lines[0]).toMatch(new RegExp(`Passer med: ${pickSauce(KIT, dinners[0], dishDiet(fish), undefined)!.name}$`))
     expect(lines[1]).not.toContain('Passer med')
+  })
+})
+
+describe('a Passer med sauce bought as its family\'s product', () => {
+  const jar = { ingredient: 'remoulade', name: 'remoulade', grams: 25, kcal: 75, is_vegetarian: true, is_vegan: false, is_pescetarian: true, allowed: true }
+  const kit: SauceKit = { ...KIT, bought: { remoulade: jar, raita: { ...jar, ingredient: 'raita', name: 'raita', allowed: false } } }
+  const VEGAN = { vegan: true, vegetarian: true, pescetarian: true }
+
+  it('stands in for any recipe of its family, when the household and the evening can have it', () => {
+    expect(boughtSauce(kit, sauce('urteremoulade', 'remoulade'), MEAT, undefined)?.name).toBe('remoulade')
+    expect(boughtSauce(kit, sauce('raita', 'raita'), MEAT, undefined)).toBeNull()
+    expect(boughtSauce(kit, sauce('bearnaise', 'bearnaise'), MEAT, undefined)).toBeNull()
+    expect(boughtSauce(kit, sauce('remoulade', 'remoulade'), VEGAN, 'vegan')).toBeNull()
+    expect(boughtSauce(sauceKit({ condiments: [], pairs: [] }), sauce('remoulade', 'remoulade'), MEAT, undefined)).toBeNull()
+  })
+
+  it('is made when the evening has time for the main and its recipe, else bought', () => {
+    const quick = { active_minutes: 15, passive_minutes: 0 }
+    const sauceRecipe = { active_minutes: 10, passive_minutes: 0 }
+    expect(boughtByDefault(quick, sauceRecipe, jar, null)).toBe(false)
+    expect(boughtByDefault(quick, sauceRecipe, jar, 30)).toBe(false)
+    expect(boughtByDefault({ active_minutes: 25, passive_minutes: 0 }, sauceRecipe, jar, 30)).toBe(true)
+    expect(boughtByDefault({ active_minutes: 10, passive_minutes: 30 }, { active_minutes: 10, passive_minutes: 20 }, jar, 45)).toBe(true)
+    expect(boughtByDefault({ active_minutes: 25, passive_minutes: 0 }, sauceRecipe, null, 30)).toBe(false)
+  })
+
+  it('goes with the sauce when a new main takes the evening', () => {
+    const before = [{ date: '2026-11-10', main: { id: 'a' }, sauceId: 'remoulade', sauceAdded: true, sauceBought: true }]
+    const after = addonFollowsMain(before, [{ ...before[0], main: { id: 'b' } }])
+    expect(after[0]).toMatchObject({ sauceId: null, sauceAdded: false, sauceBought: false })
   })
 })

@@ -64,6 +64,8 @@ export type Dinner = {
   sauceAdded?: boolean
   /** The added sauce's recipe. */
   sauce?: Recipe | null
+  /** The added sauce is bought as its family's product, not made. Stored as `plan_slots.sauce_bought`. */
+  sauceBought?: boolean
   /** Behold: new suggestions leave this dinner alone. Stored as `plan_slots.locked`. */
   kept: boolean
 }

@@ -63,7 +63,7 @@ import { Collapse } from './Collapse'
 import { stapleAmount, staplesKcal } from './staples'
 import { fromSource, isFresh, stapleLabel, stapleVariant } from '../supabase/functions/_shared/staples'
 import { dinnerParts, useAddonKit, useStapleCards, useStapleKit, type DinnerPart } from './dinnerParts'
-import { NO_SAUCES, sauceChoice, sauceOptions, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
+import { boughtByDefault, boughtSauce, NO_SAUCES, sauceChoice, sauceOptions, type BoughtSauce, type Sauce, type SauceKit } from '../supabase/functions/_shared/sauces'
 import './madplan.css'
 
 type SheetState = null | { settings: string } | { delete: string } | { discard: string } | { create: true } | { day: number; tab: DinnerPart } | { move: number } | { rate: number }
@@ -298,6 +298,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
   }
   const sheetPlan = sheet && 'tab' in sheet ? find(sheet.day)?.plan : undefined
   const stapleKit = useStapleKit(sheetPlan?.settings.avoid ?? [], Boolean(sheetPlan))
+  const sheetSauces = useSauces(sheetPlan?.settings.avoid ?? [], Boolean(sheetPlan))
   const addons = useAddonKit(sheetPlan?.settings.avoid ?? [], Boolean(sheetPlan))
   const missedStart = eaten ? addDays(today, 1) : today
   const recentRated = [...new Set(plans.flatMap((p) => p.dinners)
@@ -536,6 +537,10 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           : part.key === 'staple' || isFresh(plain) ? () => state.shuffleStaple(dinner.day, part.key === 'topping' ? 'topping' : 'staple')
           : undefined
         const variant = part.key === 'staple' && plain && stapleKit ? stapleVariant(stapleKit, plain, planDiets(plan.dinners, plan.settings).get(dinner.day)) : null
+        const addedSauce = part.key === 'sauce' && dinner.main ? sheetSauces.sauces.find((x) => x.id === dinner.sauceId) ?? null : null
+        const product = addedSauce && boughtSauce(sheetSauces, addedSauce, dishDiet(dinner.main!), planDiets(plan.dinners, plan.settings).get(dinner.day))
+        const bought = Boolean(product && dinner.sauceBought)
+        const formLabel = `Byt til ${bought ? 'hjemmelavet' : 'købt'}`
         const plainActions = (
           <MenuItem icon={<Trash />} danger disabled={busy} onClick={() => {
             setSheet(null)
@@ -565,11 +570,15 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
           <RecipeSheet
             recipe={recipe}
             staple={plain}
-            ingredientAction={variant && editable && (
+            ingredientAction={(variant && editable && (
               <button type="button" className="btn small variant-swap" disabled={busy} aria-label={`Byt til ${variant.name}`} onClick={() => { state.shuffleStaple(dinner.day, 'variant') }}>
                 <Shuffle />{`Byt til ${variant.name}`}
               </button>
-            )}
+            )) || (product && editable && (
+              <button type="button" className="btn small variant-swap" disabled={busy} aria-label={formLabel} onClick={() => { state.setSauce(dinner.day, dinner.sauceId ?? null, dinner.sauce ?? null, !bought) }}>
+                <Shuffle />{formLabel}
+              </button>
+            ))}
             bar={bar}
             footer={(
               <>
@@ -597,7 +606,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             onClose={() => setSheet(null)}
             dayActions={editable && (isMain ? dayActions(dinner.day) : isSide ? sideActions(dinner.day) : plainActions)}
             actions={isMain && missedMenu(plan, dinner)}
-            notice={extra ? source && plain && <p className="staple-source">{sourceWords !== plain.name ? `${source} foreslår ${sourceWords}` : `Foreslået af ${source}`}</p> : retiredText(recipe) && (
+            notice={bought ? <p className="staple-source">Købes færdig: {product!.name}</p> : extra ? source && plain && <p className="staple-source">{sourceWords !== plain.name ? `${source} foreslår ${sourceWords}` : `Foreslået af ${source}`}</p> : retiredText(recipe) && (
               <p className="retired-note sheet-note">
                 <span>{retiredText(recipe)}</span>
               </p>
@@ -826,7 +835,13 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const diets = planDiets(plan.dinners, plan.settings)
   const tipsOf = useAddonTips(plan, diets)
   const sauces = useSauces(plan.settings.avoid)
-  const sauceFor = (d: Dinner) => sauceChoice(d.main ? sauceOptions(sauces, d, dishDiet(d.main), diets.get(d.day)) : [], d.sauceId)
+  const productOf = (d: Dinner, x: Sauce | null) => (x && d.main ? boughtSauce(sauces, x, dishDiet(d.main), diets.get(d.day)) : null)
+  const sauceFor = (d: Dinner): DinnerSauces => {
+    const choice = sauceChoice(d.main ? sauceOptions(sauces, d, dishDiet(d.main), diets.get(d.day)) : [], d.sauceId)
+    const product = productOf(d, choice.shown)
+    const byDefault = Boolean(d.main && choice.shown && boughtByDefault(d.main, choice.shown, product, limitOn(plan.settings, d.date)))
+    return { ...choice, product, byDefault }
+  }
   const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple || d.topping))
   const kcalFor = (d: Dinner) => {
     if (!kcal || !d.main) return null
@@ -834,13 +849,14 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
     if (d.addonAdded && !addon) return null
     const sauce = d.sauceAdded ? sauces.sauces.find((x) => x.id === d.sauceId) ?? null : null
     if (d.sauceAdded && !sauce) return null
-    const value = dinnerKcal({ ...d, addon, sauce }, kcal.recipes, staplesKcal(kcal.staples, [d.staple, d.topping], household.servings))
+    const product = d.sauceBought ? productOf(d, sauce) : null
+    const value = dinnerKcal({ ...d, addon, sauce: product ? { kcal: product.kcal } : sauce }, kcal.recipes, staplesKcal(kcal.staples, [d.staple, d.topping], household.servings))
     return value == null ? null : <KcalNote kcal={value} noSide={withoutSide(d.main, d.side, d.staple)} mealType={d.side || d.staple ? null : d.main.meal_type} />
   }
-  const addSauce = (day: number, s: Sauce) =>
+  const addSauce = (day: number, s: Sauce, bought: boolean) =>
     api.recipeCards([s.id]).then((cards) => {
       const recipe = cards.get(s.id)
-      if (recipe) state.setSauce(day, s.id, recipe)
+      if (recipe) state.setSauce(day, s.id, recipe, bought)
     }).catch(() => {})
   const retired = retiredParts(plan.dinners).filter((h) => h.day >= dayNo(today))
   const retiredKey = retiredDismissKey(plan.id ?? 'new', retired)
@@ -1000,7 +1016,7 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
                 sauces={sauceFor(row.dinner)}
                 kcal={kcalFor(row.dinner)}
                 tips={tipsOf(row.dinner)}
-                onAddSauce={(x) => addSauce(day, x)}
+                onAddSauce={(x, bought) => addSauce(day, x, bought)}
                 onSwap={() => {
                   clearStuck()
                   state.shuffle(day)?.then((r) => r === 'stuck' && showStuck(day))
@@ -1104,6 +1120,9 @@ function Making({ stage: shown }: { stage: Stage }) {
   )
 }
 
+/** The dinner's Passer med sauce and the next for Byt, with the product it is bought as and whether the evening buys it unless told. */
+type DinnerSauces = { shown: Sauce | null; next: Sauce | null; product: BoughtSauce | null; byDefault: boolean }
+
 function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, addingSide, sideError, diet, limit, over, prePrep, thaw, swapped, redoing, flash, movable, dragClass, sauces, kcal, tips, onAddSauce, onSwap, onLoosen, onPick, onRemove, onMenu, menu, state, onSheet, sousMark, onSousUndo }: {
   dinner: Dinner
   now: Date
@@ -1124,10 +1143,10 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   flash: boolean
   movable: boolean
   dragClass: string
-  sauces: { shown: Sauce | null; next: Sauce | null }
+  sauces: DinnerSauces
   kcal: React.ReactNode
   tips: DinnerTips
-  onAddSauce: (s: Sauce) => void
+  onAddSauce: (s: Sauce, bought: boolean) => void
   onSwap: () => void
   onLoosen?: () => void
   onPick: () => void
@@ -1162,6 +1181,9 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
     <button className="icon-btn quiet small extra-x" aria-label={`Fjern ${name.toLowerCase()}`} title="Fjern" disabled={busy} onClick={remove}><Close /></button>
   )
   const sauceTip = s.sauceAdded ? null : sauces.shown
+  const [formPick, setFormPick] = useState<{ id: string; bought: boolean } | null>(null)
+  const tipBought = Boolean(sauceTip && sauces.product && (formPick?.id === sauceTip.id ? formPick.bought : sauces.byDefault))
+  const boughtName = (b: BoughtSauce) => `${capitalise(b.name)} · købt`
   const adds = editable && !s.side && (
     <span className="extras-add">
       <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
@@ -1169,17 +1191,19 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
       </button>
     </span>
   )
-  const suggest = (name: string, add: () => void, swap: (() => void) | null, swapLabel: string) => (
+  const suggest = (name: string, add: () => void, swap: (() => void) | null, swapLabel: string, form?: React.ReactNode) => (
     <span className="extras-add">
       <button className="add-side" aria-label={`Tilføj ${name.toLowerCase()}`} disabled={busy} onClick={add}><Plus />{name}</button>
       {swap && <button className="add-side addon-swap" aria-label={swapLabel} title={swapLabel} disabled={busy} onClick={swap}><Shuffle /></button>}
+      {form}
     </span>
   )
   const suggestions = editable && (tip || sauceTip) && (
     <div className="side-row extras-suggest">
       <span className="side-label">Forslag</span>
       {tip && suggest(capitalise(tip.addon.name), () => state.setAddon(s.day, tip.addon.id, true), next && (() => state.setAddon(s.day, next.addon.id, false)), 'Byt tip')}
-      {sauceTip && suggest(displayName(sauceTip.name), () => onAddSauce(sauceTip), sauces.next && (() => state.setSauce(s.day, sauces.next!.id, null)), 'Byt sauce')}
+      {sauceTip && suggest(tipBought ? boughtName(sauces.product!) : displayName(sauceTip.name), () => onAddSauce(sauceTip, tipBought), sauces.next && (() => state.setSauce(s.day, sauces.next!.id, null)), 'Byt sauce',
+        sauces.product && <button className="add-side sauce-form" disabled={busy} onClick={() => setFormPick({ id: sauceTip.id, bought: !tipBought })}>{tipBought ? 'Lav selv' : 'Køb færdig'}</button>)}
     </div>
   )
   return (
@@ -1219,7 +1243,7 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
               <div className="side-row" aria-busy={addingSide || undefined}>
                 {plain.map((p, i) => (
                   <Fragment key={p.key}>
-                    <button className="staple-line" onClick={() => onSheet({ day: s.day, tab: p.key })}>{i === 0 && sideLabel}{p.name}</button>
+                    <button className="staple-line" onClick={() => onSheet({ day: s.day, tab: p.key })}>{i === 0 && sideLabel}{p.key === 'sauce' && s.sauceBought && sauces.product ? boughtName(sauces.product) : p.name}</button>
                     {removeBtn(p.name, remove[p.key]!)}
                   </Fragment>
                 ))}
@@ -1344,9 +1368,9 @@ function dishPreps(d: Dinner, r: Recipe, past: boolean, now: Date, dinnerTime: s
 }
 
 
-function useSauces(avoid: string[]): SauceKit {
+function useSauces(avoid: readonly string[], on = true): SauceKit {
   const key = [...avoid].sort().join('|')
-  return useLoaded<SauceKit>(() => api.sauces(key ? key.split('|') : []), [key], NO_SAUCES)
+  return useLoaded<SauceKit>(() => (on ? api.sauces(key ? key.split('|') : []) : null), [key, on], NO_SAUCES)
 }
 
 export function usePrePrep(ids: string[]): Record<string, Waits> {

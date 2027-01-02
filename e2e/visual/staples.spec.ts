@@ -191,7 +191,7 @@ test('fladbrød is bought on a busy evening, and Byt til climbs pandebrød, gær
   await shot(page, 'pandebroed-sheet', dark)
   await toYeast.click()
   await expect(home.locator('.staple-line')).toHaveText(/^TilbehørGærhævede fladbrød/)
-  await expect(home).toContainText('8 fladbrød')
+  await expect(home.locator('.side-row')).not.toContainText('8 fladbrød')
   await expect(sheet.getByRole('heading', { level: 2, name: 'Nemme fladbrød' })).toBeVisible()
   await expect(sheet.getByRole('link', { name: 'mummum.dk' })).toHaveAttribute('href', 'https://mummum.dk/nemme-fladbroed/')
   await expect(sheet.getByText('Madkabalen', { exact: true })).toHaveCount(0)

@@ -115,7 +115,7 @@ export function nextTip(tips: AddonTip[], chosen: string | null | undefined): Ad
   return tips[(at + 1) % tips.length]
 }
 
-type Slot = { date: string; main?: { id: string } | null; addonId?: string | null; addonAdded?: boolean; sauceId?: string | null; sauceAdded?: boolean }
+type Slot = { date: string; main?: { id: string } | null; addonId?: string | null; addonAdded?: boolean; sauceId?: string | null; sauceAdded?: boolean; sauceBought?: boolean }
 
 /** A new main on a date takes no tip or sauce with it unless it moved with it, as `plan_slots_addon_follows_main` does in the database. */
 export function addonFollowsMain<T extends Slot>(before: Slot[], after: T[]): T[] {
@@ -127,7 +127,7 @@ export function addonFollowsMain<T extends Slot>(before: Slot[], after: T[]): T[
     const sameSauce = (o.sauceId ?? null) === (s.sauceId ?? null) && Boolean(o.sauceAdded) === Boolean(s.sauceAdded)
     let next = s
     if (sameAddon && (s.addonId || s.addonAdded)) next = { ...next, addonId: null, addonAdded: false }
-    if (sameSauce && (s.sauceId || s.sauceAdded)) next = { ...next, sauceId: null, sauceAdded: false, sauce: null }
+    if (sameSauce && (s.sauceId || s.sauceAdded)) next = { ...next, sauceId: null, sauceAdded: false, sauceBought: false, sauce: null }
     return next
   })
 }

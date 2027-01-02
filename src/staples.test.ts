@@ -33,7 +33,7 @@ const STAPLES: Staple[] = [
   staple('fladbroed', { name: 'fladbrød', kind: 'brød', starch_kind: 'bread', per_person: 100, is_vegan: false, alternatives: ['pita', 'glutenfri-broed'] }),
   staple('pandebroed', {
     name: 'pandebrød', kind: 'brød', starch_kind: 'bread', ingredient: 'hvedemel', per_person: 1, unit: 'stk', alternatives: ['glutenfri-broed'],
-    variant_of: 'fladbroed', tier: 1, minutes: 15, piece_one: 'pandebrød', piece_many: 'pandebrød',
+    variant_of: 'fladbroed', tier: 1, prefer_when_time: true, minutes: 15, piece_one: 'pandebrød', piece_many: 'pandebrød',
   }),
   staple('gaerfladbroed', {
     name: 'gærhævede fladbrød', kind: 'brød', starch_kind: 'bread', ingredient: 'hvedemel', per_person: 2, unit: 'stk', alternatives: ['glutenfri-broed'],
@@ -170,14 +170,14 @@ describe('Byt', () => {
   })
 })
 
-describe('fladbrød: the best of bought, pandebrød and gærhævede fladbrød the evening has time for', () => {
+describe('fladbrød: pandebrød when the evening has time, else bought; gærhævede fladbrød only by hand', () => {
   const flat = [{ name: 'fladbrød', kind: 'brød', staple: 'fladbroed' }]
   const at = (m: Recipe, limit: 30 | 45 | 60 | null, diet?: 'vegan') =>
     pickPlate(pools(SIDES, [], [m]), 1, [], m, new Set(), diet, undefined, false, undefined, limit).staple?.id
 
-  it('bakes gærhævede fladbrød without a limit, pandebrød with room for its 15 minutes, else buys fladbrød', () => {
+  it('bakes pandebrød without a limit or with room for its 15 minutes, else buys fladbrød, and never picks gærhævede fladbrød', () => {
     const m = main({ stivelse: 'none', cuisine: 'mellemoestlig' }, flat, { active_minutes: 25 })
-    expect(at(m, null)).toBe('gaerfladbroed')
+    expect(at(m, null)).toBe('pandebroed')
     expect(at(m, 60)).toBe('pandebroed')
     expect(at(m, 45)).toBe('pandebroed')
     expect(at(m, 30)).toBe('fladbroed')
@@ -191,7 +191,7 @@ describe('fladbrød: the best of bought, pandebrød and gærhævede fladbrød th
 
   it('bakes on a vegan evening with time, else serves pita for the bought fladbrød', () => {
     const m = main({ stivelse: 'none', cuisine: 'mellemoestlig' }, flat, { active_minutes: 25 })
-    expect(at(m, null, 'vegan')).toBe('gaerfladbroed')
+    expect(at(m, null, 'vegan')).toBe('pandebroed')
     expect(at(m, 45, 'vegan')).toBe('pandebroed')
     expect(at(m, 30, 'vegan')).toBe('pita')
   })

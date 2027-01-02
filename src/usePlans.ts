@@ -124,7 +124,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
   /** A new plan takes the id the save gave it, as a reload would show it, without reloading every plan. */
   const adopt = (plan: Plan, id: string) => {
     const settings = { ...plan.settings, limits: limitsFor(plan.dinners, plan.settings.limits ?? {}) }
-    const dinners = plan.dinners.map((s) => ({ ...s, addonId: s.addonId ?? null, addonAdded: Boolean(s.addonAdded), sauceId: s.sauceId ?? null, sauceAdded: Boolean(s.sauceAdded) }))
+    const dinners = plan.dinners.map((s) => ({ ...s, addonId: s.addonId ?? null, addonAdded: Boolean(s.addonAdded), sauceId: s.sauceId ?? null, sauceAdded: Boolean(s.sauceAdded), sauceBought: Boolean(s.sauceAdded && s.sauceBought) }))
     plansRef.current = plansRef.current.map((p) => (p === plan ? { ...plan, id, settings, dinners, freezer: [], createdOn: todayIn() } : p))
     setPlans(plansRef.current)
     rememberOffline(plansKey(userId), plansRef.current)
@@ -433,10 +433,10 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     return plan && !isPastDay(day) && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, addonId, addonAdded: added } : s)) }))
   }
 
-  /** The sauce shown on the dinner (Byt), or added with its recipe card (Tilføj) or taken off (Fjern). */
-  const setSauce = (day: number, sauceId: string | null, sauce: Recipe | null) => {
+  /** The sauce shown on the dinner (Byt), or added with its recipe card (Tilføj), made or bought, or taken off (Fjern). */
+  const setSauce = (day: number, sauceId: string | null, sauce: Recipe | null, bought = false) => {
     const plan = planOf(day)
-    return plan && !isPastDay(day) && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, sauceId, sauceAdded: Boolean(sauce), sauce } : s)) }))
+    return plan && !isPastDay(day) && run(() => persist({ ...plan, dinners: plan.dinners.map((s) => (s.day === day ? { ...s, sauceId, sauceAdded: Boolean(sauce), sauce, sauceBought: Boolean(sauce) && bought } : s)) }))
   }
 
   const removeTopping = (day: number) => {

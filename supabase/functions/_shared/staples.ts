@@ -34,11 +34,12 @@ export type Staple = {
   /** What goes into it for one person; null for a staple of its ingredient alone, as rice or bread. */
   parts?: StaplePart[] | null
   /**
-   * A homemade way of making the staple it is a variant of, on a ladder above the bought staple (tier 0): the evening
-   * takes the highest tier it has time for, as gærhævede fladbrød over pandebrød over bought fladbrød. Null on a variant
-   * that is only swapped to, as sprøde ovnfritter.
+   * A homemade way of making the staple it is a variant of, on a ladder above the bought staple (tier 0) that Byt til
+   * climbs: pandebrød, then gærhævede fladbrød. Null on a variant that is only swapped to, as sprøde ovnfritter.
    */
   tier?: number | null
+  /** A tier the evening takes by itself when it has time for it, the highest such; the others only by hand. */
+  prefer_when_time?: boolean
   /** Working time of its recipe. */
   minutes?: number | null
   /** Waiting time of its recipe, as a dough rising. */
@@ -94,13 +95,13 @@ export const canServe = (s: Staple, diet: Diet | undefined) => s.allowed && fits
 /** Whether the evening has time to make a staple at home. */
 export type HasTime = (s: Staple) => boolean
 
-/** The staple's homemade tiers, best first. */
+/** The staple's homemade tiers the evening may take by itself, best first. */
 const tiersOf = (kit: StapleKit, id: string) =>
-  kit.staples.filter((v) => v.variant_of === id && v.tier != null).sort((a, b) => b.tier! - a.tier!)
+  kit.staples.filter((v) => v.variant_of === id && v.tier != null && v.prefer_when_time).sort((a, b) => b.tier! - a.tier!)
 
 /**
- * The staple's highest homemade tier the evening has time for and can have, else the staple itself when the evening
- * can have it, else the first of its stand-ins that it can, else none.
+ * The staple's highest homemade tier the evening takes by itself, has time for and can have, else the staple itself
+ * when the evening can have it, else the first of its stand-ins that it can, else none.
  */
 export function servable(kit: StapleKit, id: string, diet: Diet | undefined, hasTime?: HasTime): Staple | null {
   const home = hasTime && tiersOf(kit, id).find((v) => canServe(v, diet) && hasTime(v))
