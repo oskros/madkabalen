@@ -528,6 +528,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
         const isSide = part.key === 'side'
         const plain = part.key === 'staple' ? dinner.staple : part.key === 'topping' ? dinner.topping : null
         const source = part.key === 'staple' && plain && fromSource(dinner.main, plain) && host(dinner.main!.source_url)
+        const sourceWords = source && plain ? stapleLabel(dinner.main, plain) : null
         const shuffle = isMain || isSide ? () => state.shufflePart(sheet.day, isSide ? 'side' : 'main')
           : part.key === 'staple' || isFresh(plain) ? () => state.shuffleStaple(dinner.day, part.key === 'topping' ? 'topping' : 'staple')
           : undefined
@@ -581,7 +582,7 @@ export function Madplan({ state, household, open: param, shopping, unratedDinner
             onClose={() => setSheet(null)}
             dayActions={editable && (isMain ? dayActions(dinner.day) : isSide ? sideActions(dinner.day) : plainActions)}
             actions={isMain && missedMenu(plan, dinner)}
-            notice={plain ? source && <p className="staple-source">Foreslået af {source}</p> : retiredText(recipe) && (
+            notice={plain ? source && <p className="staple-source">{sourceWords !== plain.name ? `${source} foreslår ${sourceWords}` : `Foreslået af ${source}`}</p> : retiredText(recipe) && (
               <p className="retired-note sheet-note">
                 <span>{retiredText(recipe)}</span>
               </p>

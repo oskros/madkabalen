@@ -93,6 +93,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Kalorier og indkøbsliste for udblødte kikærter regner med tørre kikærter.
 - Bønner til blindbagning tæller ikke i kalorier og kommer ikke på indkøbslisten.
 - Kalorier pr. portion er rettet for opskrifter uden antal portioner.
+- Fladbrød fra en opskrift serveres som fladbrød, og til indiske retter som naan.
 
 <!-- Til lancering af festmenuer: - Planlæg en festmenu med retter, forberedelse og indkøbsliste under ☰ › Festmenuer. -->
 
