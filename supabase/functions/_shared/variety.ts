@@ -1,6 +1,6 @@
 import type { Diet } from './diet.ts'
 
-export type VarietyDish = { heroes?: readonly string[] | null; proteins?: readonly string[] | null; main_protein?: string | null }
+export type VarietyDish = { heroes?: readonly string[] | null; proteins?: readonly string[] | null; main_protein?: string | null; dish_type?: readonly string[] | null }
 /** `day` counts days as `dayNo` does, so neighbouring evenings differ by one. */
 export type VarietyDinner = { day: number; main: VarietyDish | null; side: VarietyDish | null }
 
@@ -52,21 +52,35 @@ export function proteinFits(r: VarietyDish, day: number, dinners: readonly Varie
   return true
 }
 
+/** Dish types (`spaced_dish_types`) two mains on evenings running never share, such as two soups. */
+export type Spaced = ReadonlySet<string>
+const NONE_SPACED: Spaced = new Set()
+
+/** Held back on the same rungs as a protein repeat: only the last rung lets two soups run on evenings next to each other. */
+export function formFits(r: VarietyDish, day: number, dinners: readonly VarietyDinner[], spaced: Spaced, rule: ProteinRule): boolean {
+  const mine = (r.dish_type ?? []).filter((t) => spaced.has(t))
+  if (rule === 'off' || !mine.length) return true
+  return !dinners.some((s) => Math.abs(s.day - day) === 1 && s.main?.dish_type?.some((t) => mine.includes(t)))
+}
+
+const fits = (r: VarietyDish, day: number, dinners: readonly VarietyDinner[], diet: Diet | undefined, spaced: Spaced, rule: ProteinRule) =>
+  proteinFits(r, day, dinners, diet, rule) && formFits(r, day, dinners, spaced, rule)
+
 const othersThan = (day: number, dinners: readonly VarietyDinner[]) => new Set(dinners.filter((s) => s.day !== day).flatMap(dinnerKeys))
 
 /** The first dish in pool order on the best rung of `TIERS` for this evening, as the planner picks a main. */
-export function firstByTier<T extends VarietyDish>(open: readonly T[], day: number, dinners: readonly VarietyDinner[], diet: Diet | undefined): T | null {
+export function firstByTier<T extends VarietyDish>(open: readonly T[], day: number, dinners: readonly VarietyDinner[], diet: Diet | undefined, spaced = NONE_SPACED): T | null {
   const others = othersThan(day, dinners)
   for (const tier of TIERS) {
-    const hit = open.find((r) => keyOverlap(r, others) <= tier.overlap && proteinFits(r, day, dinners, diet, tier.protein))
+    const hit = open.find((r) => keyOverlap(r, others) <= tier.overlap && fits(r, day, dinners, diet, spaced, tier.protein))
     if (hit) return hit
   }
   return null
 }
 
 /** The rung of `TIERS` a dish reaches on this evening; `TIERS.length` when it fits none. */
-export function tierOf(r: VarietyDish, day: number, dinners: readonly VarietyDinner[], diet: Diet | undefined): number {
+export function tierOf(r: VarietyDish, day: number, dinners: readonly VarietyDinner[], diet: Diet | undefined, spaced = NONE_SPACED): number {
   const overlap = keyOverlap(r, othersThan(day, dinners))
-  const i = TIERS.findIndex((tier) => overlap <= tier.overlap && proteinFits(r, day, dinners, diet, tier.protein))
+  const i = TIERS.findIndex((tier) => overlap <= tier.overlap && fits(r, day, dinners, diet, spaced, tier.protein))
   return i === -1 ? TIERS.length : i
 }

@@ -98,6 +98,8 @@ export type Pools = {
   /** The favourites that pass the household's filters, and every favourite's id. */
   favourites?: Recipe[]
   favouriteIds?: string[]
+  /** Dish types two mains on evenings running never share (`spaced_dish_types`). */
+  spaced?: ReadonlySet<string>
 }
 
 export const DEFAULT_PLAN_SETTINGS: PlanSettings = { days: 5, limits: {}, vegDays: 0, veganDays: 0, pescDays: 0, favDays: 0, avoid: [], include: [] }

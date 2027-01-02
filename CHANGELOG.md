@@ -14,6 +14,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 
 ### Ændret
 - Grøntsager til tilbehør står i stk., fx ½ agurk og 2 gulerødder.
+- Madplanen giver ikke suppe, pizza, tærte, burger eller risotto to aftener i træk, heller ikke ved [Byt] og [Byt alle].
 - Simpel salat får vinaigrette med honning og dijonsennep, rystet i en lille beholder.
 - Veganske aftener får simpel salat med agavesirup i stedet for honning.
 - Forretter, frokostretter og sandwich foreslås ikke længere som aftensmad.

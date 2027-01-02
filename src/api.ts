@@ -443,6 +443,17 @@ export async function withCards(dinners: Dinner[], all = false): Promise<Dinner[
   return dinners.map((s) => ({ ...s, main: card(s.main), side: card(s.side) }))
 }
 
+let spacedTypes: Promise<ReadonlySet<string>> | null = null
+supabase.auth.onAuthStateChange(() => (spacedTypes = null))
+
+/** The dish types two mains on evenings running never share. */
+export function spacedDishTypes(): Promise<ReadonlySet<string>> {
+  spacedTypes ??= Promise.resolve(supabase.from('spaced_dish_types').select('dish_type'))
+    .then((res) => new Set((check(res) as { dish_type: string }[]).map((r) => r.dish_type)))
+  spacedTypes.catch(() => (spacedTypes = null))
+  return spacedTypes
+}
+
 /** Every main any evening may take, the staples, and the seed the composer ranks sides with. */
 export async function loadPools(settings: PlanSettings, exclude: string[], month: number, dates: string[] = []): Promise<Pools> {
   const { avoid, include, days, vegDays, veganDays, pescDays, favDays = 0 } = settings
@@ -456,17 +467,18 @@ export async function loadPools(settings: PlanSettings, exclude: string[], month
   const sorted = [...dates].sort()
   const base = { avoid, exclude, month, ...(sorted.length ? { from: sorted[0], to: sorted[sorted.length - 1] } : {}) }
   const none = Promise.resolve([] as Recipe[])
-  const [mains, veg, vegan, pesc, staples, favourites, ...required] = await Promise.all([
+  const [mains, veg, vegan, pesc, staples, spaced, favourites, ...required] = await Promise.all([
     candidates({ ...base, maxMinutes, include }),
     vegDays > 0 ? candidates({ ...base, maxMinutes, include, vegetarian: true, limit: POOL_LIMITS.veg }) : none,
     veganDays > 0 ? candidates({ ...base, maxMinutes, include, vegan: true, limit: POOL_LIMITS.vegan }) : none,
     pescDays > 0 ? candidates({ ...base, maxMinutes, include, pescetarian: true, limit: POOL_LIMITS.pesc }) : none,
     stapleKit(avoid),
+    spacedDishTypes().catch(() => new Set<string>()),
     (favDays > 0 ? favouriteMains() : Promise.resolve([])).then(async (ids) => ({ ids, recipes: ids.length ? await candidates({ ...base, exclude: [], maxMinutes, ids, limit: CANDIDATE_LIMITS.rows }) : [] })),
     ...include.map((name) => candidates({ ...base, maxMinutes, ...allDiet, require: name, limit: POOL_LIMITS.includeMains })),
   ])
   const byIngredient = Object.fromEntries(include.map((name, i) => [name, { mains: required[i] }]))
-  return { mains, veg, vegan, pesc, staples, include: byIngredient, favourites: favourites.recipes, favouriteIds: favourites.ids, seed: crypto.randomUUID(), month, composed: new Map(), sideCards: new Map() }
+  return { mains, veg, vegan, pesc, staples, include: byIngredient, favourites: favourites.recipes, favouriteIds: favourites.ids, spaced, seed: crypto.randomUUID(), month, composed: new Map(), sideCards: new Map() }
 }
 
 export const shelfCandidates = (maxMinutes?: number) => candidates({ limit: 100, maxMinutes, month: seasonMonth([today()]) })

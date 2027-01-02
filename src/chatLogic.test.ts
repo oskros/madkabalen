@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   budgetLeftPct, CHAT_IDLE_MS, cleanMaxMinutes, currentConversation, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
-  withoutOffSources,
+  withoutOffSources, byVariety, toDish,
   type Dinner, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
 import { addDays, today } from './dates'
@@ -326,5 +326,22 @@ describe('currentConversation', () => {
   it('has nothing for no messages', () => {
     expect(currentConversation([], null, NOW)).toEqual([])
     expect(currentConversation([], new Date(NOW).toISOString(), NOW)).toEqual([])
+  })
+})
+
+describe('Sous ranks a soup beside a soup last', () => {
+  const dish = (id: string, dishType: string[], heroes: string[] = []): Dish => ({ id, name: id, host: null, minutes: 30, proteins: [], heroes, vegetarian: true, vegan: false, dishType })
+  const porre = dish('nem-kartoffel-porre-suppe', ['suppe'])
+  const appelsin = dish('kartoffelsuppe-med-appelsin', ['suppe'], ['appelsin'])
+  const other = dish('pasta', ['pasta'], ['basilikum'])
+  const dinners: Dinner[] = [{ date: '2027-01-03', main: porre, side: null }, { date: '2027-01-04', main: null, side: null }]
+
+  it('puts another dish first on the evening after a soup', () => {
+    expect(byVariety([appelsin, other], dinners, [], ['2027-01-04'], undefined, new Set(['suppe'])).map((d) => d.id)).toEqual(['pasta', 'kartoffelsuppe-med-appelsin'])
+    expect(byVariety([appelsin, other], dinners, [], ['2027-01-04']).map((d) => d.id)).toEqual(['kartoffelsuppe-med-appelsin', 'pasta'])
+  })
+
+  it('reads the dish type from the recipe row', () => {
+    expect(toDish({ id: 'x', name: 'x', source_url: null, active_minutes: 10, proteins: [], is_vegetarian: true, is_vegan: false, dish_type: ['suppe'] }).dishType).toEqual(['suppe'])
   })
 })

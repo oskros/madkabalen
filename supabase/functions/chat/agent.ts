@@ -9,6 +9,7 @@ import { APP_TOOLS, appTools, hiddenLoader, pairedWith, type Db, type Extra } fr
 import { pickSauce, sauceKit } from '../_shared/sauces.ts'
 import { candidateArgs, dinnerRecipeIds, POOL_LIMITS, seasonMonth, suggestable } from '../_shared/planning.ts'
 import { SIDE_MAX_MINUTES } from '../_shared/composer.ts'
+import type { Spaced } from '../_shared/variety.ts'
 import { dropsFavouriteDay, favouriteIds, favouritesShort, type FavouriteHeart } from '../_shared/favourites.ts'
 import { asData, AVOID_MAX, HELP, oneLine, recipeText, settingsText, TAB_NAMES, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
 
@@ -207,8 +208,12 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
   const neighbours = (ctx.neighbours ?? []).slice(0, NEIGHBOURS_MAX).filter((n): n is { date: string; main_id: string } => Boolean(n.main_id))
   const nearIds = neighbours.map((n) => n.main_id)
   const cardIds = [...new Set([...ids, ...nearIds])]
-  const { data: cards, error: cardsError } = cardIds.length ? await db.rpc('recipe_cards', { p_ids: cardIds }) : { data: [], error: null }
+  const [{ data: cards, error: cardsError }, { data: spacedRows }] = await Promise.all([
+    cardIds.length ? db.rpc('recipe_cards', { p_ids: cardIds }) : Promise.resolve({ data: [], error: null }),
+    db.from('spaced_dish_types').select('dish_type'),
+  ])
   if (cardsError) throw cardsError
+  const spaced: Spaced = new Set(((spacedRows ?? []) as { dish_type: string }[]).map((r) => r.dish_type))
   const cardById = new Map<string, Dish>(((cards ?? []) as Row[]).map((r) => [r.id, toDish(r)]))
   const near: Near[] = neighbours.map((n) => ({ date: n.date, main: cardById.get(n.main_id) ?? null }))
   const searched = new Map<string, Dish[]>()
@@ -307,7 +312,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     if (!fav.all.length) return 'Familien har ingen favoritter endnu. De markeres med hjertet Favorit på en opskrift.'
     const date = isIsoDate(input.date) && dinners.some((d) => d.date === input.date) ? input.date : null
     const lines = date
-      ? favouritesFitting(fav.mains, dinners, near, date, settings.limits?.[date] ?? null, need).map((d) => recipeLine(d, 'hovedret'))
+      ? favouritesFitting(fav.mains, dinners, near, date, settings.limits?.[date] ?? null, need, spaced).map((d) => recipeLine(d, 'hovedret'))
       : fav.all.map((f) => recipeLine(f.dish, f.part === 'main' ? 'hovedret' : 'tilbehør'))
     const head = date && !lines.length ? `Ingen favorit passer ${dateLabel(date)}.` : ''
     const count = favDays > 0 ? favouriteDaysText(dinners, fav.ids, favDays) : ''
@@ -364,7 +369,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
     const main = evening ? plateMain(evening) : null
     const paired = (await pairedWith(db, main, kept, main ? sideDietOn(input.date as string) : undefined, month)).map(toDish)
     const evenings = part === 'side' ? [] : date && dinners.some((d) => d.date === date) ? [date] : dinners.filter((d) => !d.past).map((d) => d.date)
-    const hits = byVariety(paired, dinners, near, evenings, need).slice(0, RESULTS)
+    const hits = byVariety(paired, dinners, near, evenings, need, spaced).slice(0, RESULTS)
     if (!hits.length) return 'Ingen opskrifter passede. Prøv andre eller færre ord, eller løsn et krav.'
     for (const d of hits) found.set(d.id, { dish: d, part })
     if (part === 'main') for (const d of hits) searched.set(d.id, hits)
@@ -398,7 +403,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       const chosen = typeof input.recipe_id === 'string' ? found.get(input.recipe_id) : undefined
       const pool = chosen?.part === 'main' && input.part === 'main' && input.requested !== true ? searched.get(chosen.dish.id) : undefined
       if (chosen && pool && day && !day.past && day.main?.id !== chosen.dish.id) {
-        const better = moreVaried(chosen.dish, pool, dinners, near, day.date, settings.limits?.[day.date] ?? null, need).slice(0, VARIED_MAX)
+        const better = moreVaried(chosen.dish, pool, dinners, near, day.date, settings.limits?.[day.date] ?? null, need, spaced).slice(0, VARIED_MAX)
         if (better.length) {
           return {
             text: `${chosen.dish.name} gentager protein eller hovedingrediens fra middagene omkring ${dateLabel(day.date)}. Vælg en af disse fra søgningen, eller sæt requested, hvis familien selv bad om netop denne ret:\n${better.map((d) => recipeLine(d)).join('\n')}`,
@@ -409,7 +414,7 @@ export async function converse(ctx: Converse): Promise<{ reply: string; changes:
       let favouriteNote = ''
       if (favDays > 0 && chosen && day && !day.past && input.part === 'main' && dropsFavouriteDay(dinners, day.main, chosen.dish, favouriteIdsOnPlan, favDays)) {
         const fav = await favourites()
-        const others = favouritesFitting(fav.mains.filter((d) => d.id !== day.main?.id), dinners, near, day.date, settings.limits?.[day.date] ?? null, need).slice(0, VARIED_MAX)
+        const others = favouritesFitting(fav.mains.filter((d) => d.id !== day.main?.id), dinners, near, day.date, settings.limits?.[day.date] ?? null, need, spaced).slice(0, VARIED_MAX)
         if (others.length && input.requested !== true) {
           return {
             text: `${day.main!.name} er en favorit, og planen skal have mindst ${favDays} favoritdage. Vælg en af disse favoritter til ${dateLabel(day.date)}, eller sæt requested, hvis familien selv bad om netop denne ret:\n${others.map((d) => recipeLine(d)).join('\n')}`,

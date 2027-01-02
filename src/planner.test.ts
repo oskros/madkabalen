@@ -491,3 +491,43 @@ describe('season ingredients in the plan', () => {
     expect(seasonInPlan(plan(['rødbede'], ['rødbede']), listedUnder([]))).toEqual(['rødbede'])
   })
 })
+
+describe('dish types two evenings running never share', () => {
+  const spaced = new Set(['suppe'])
+  const porre = () => r({ id: 'nem-kartoffel-porre-suppe', dish_type: ['suppe'], heroes: [] })
+  const appelsin = () => r({ id: 'kartoffelsuppe-med-appelsin', dish_type: ['suppe'], heroes: ['appelsin'] })
+  const others = () => [r({ heroes: ['a'] }), r({ heroes: ['b'] }), r({ heroes: ['c'] })]
+  const three = { ...settings, days: 3 }
+  const soupDays = (plan: { day: number; main: Recipe | null }[]) => plan.filter((s) => s.main?.dish_type?.includes('suppe')).map((s) => s.day)
+
+  it('put the two potato soups on evenings running before the rule', () => {
+    const plan = fillPlan(emptyDinners(3), composedPools({ mains: [porre(), appelsin(), ...others()], veg: [], sides: [] }), three)
+    expect(soupDays(plan)).toEqual([1, 2])
+  })
+
+  it('keeps soups apart when a plan is filled and on Byt alle', () => {
+    const pools = { ...composedPools({ mains: [porre(), appelsin(), ...others()], veg: [], sides: [] }), spaced }
+    expect(soupDays(fillPlan(emptyDinners(3), pools, three))).toEqual([1, 3])
+    const kept = emptyDinners(3)
+    kept[0] = { ...kept[0], main: porre(), kept: true }
+    expect(soupDays(fillPlan(kept, pools, three))).toEqual([1, 3])
+  })
+
+  it('swaps to a dish that is no soup beside a soup on Byt', () => {
+    const pools = { ...composedPools({ mains: [porre(), appelsin(), ...others()], veg: [], sides: [] }), spaced }
+    const plan = [{ ...emptyDinner(1), main: porre() }, { ...emptyDinner(2), main: r({ heroes: ['x'] }) }]
+    expect(reshuffleDay(plan, 2, pools, { ...settings, days: 2 }, new Set())[1].main?.id).not.toBe('kartoffelsuppe-med-appelsin')
+    expect(reshufflePart(plan, 2, 'main', pools, { ...settings, days: 2 }, new Set())[1].main?.id).not.toBe('kartoffelsuppe-med-appelsin')
+  })
+
+  it('counts a soup on the plan before', () => {
+    const pools = { ...composedPools({ mains: [appelsin(), ...others()], veg: [], sides: [] }), spaced }
+    const context = [{ ...emptyDinner(0), main: porre() }]
+    expect(fillPlan(emptyDinners(1), pools, { ...settings, days: 1 }, new Set(), context)[0].main?.id).not.toBe('kartoffelsuppe-med-appelsin')
+  })
+
+  it('lets soups run when nothing else fits', () => {
+    const pools = { ...composedPools({ mains: [porre(), appelsin()], veg: [], sides: [] }), spaced }
+    expect(soupDays(fillPlan(emptyDinners(2), pools, { ...settings, days: 2 }))).toEqual([1, 2])
+  })
+})

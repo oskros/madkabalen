@@ -6,7 +6,7 @@ import { fromDayNo } from './dates'
 import { totalMinutes } from './recipeText'
 import { canServe, isFresh, nextGreen, nextStaple, servable, stapleVariant, type Staple, type StapleKit } from '../supabase/functions/_shared/staples'
 import { dinnerRecipeIds, fitsTime } from '../supabase/functions/_shared/planning'
-import { firstByTier } from '../supabase/functions/_shared/variety'
+import { firstByTier, type Spaced } from '../supabase/functions/_shared/variety'
 import { favouriteCount, favouritesShort } from '../supabase/functions/_shared/favourites'
 import { composeKey, composePlate, type ComposedSide, type PlateContext } from '../supabase/functions/_shared/composer'
 
@@ -54,9 +54,9 @@ function usedIds(dinners: Dinner[]): Set<string> {
   return new Set(dinnerRecipeIds(dinners))
 }
 
-function pickFrom(pool: Recipe[], day: number, dinners: Dinner[], diet: Diet | undefined, skip: Set<string>, limit: DayLimit): Recipe | null {
+function pickFrom(spaced: Spaced | undefined, pool: Recipe[], day: number, dinners: Dinner[], diet: Diet | undefined, skip: Set<string>, limit: DayLimit): Recipe | null {
   const used = usedIds(dinners)
-  return firstByTier(pool.filter((r) => !skip.has(r.id) && !used.has(r.id) && inTime(r, limit) && fitsDiet(dishDiet(r), diet)), day, dinners, diet)
+  return firstByTier(pool.filter((r) => !skip.has(r.id) && !used.has(r.id) && inTime(r, limit) && fitsDiet(dishDiet(r), diet)), day, dinners, diet, spaced)
 }
 
 function poolFor(pools: Pools, diet: Diet | undefined): Recipe[] {
@@ -73,10 +73,10 @@ function poolFor(pools: Pools, diet: Diet | undefined): Recipe[] {
  */
 function pickMain(pools: Pools, day: number, dinners: Dinner[], diet: Diet | undefined, skip: Set<string>, limit: DayLimit, keep = new Set<string>()): Recipe | null {
   const pool = poolFor(pools, diet)
-  const hit = pickFrom(pool, day, dinners, diet, skip, limit) ?? pickFrom(pool, day, dinners, diet, keep, limit)
+  const hit = pickFrom(pools.spaced, pool, day, dinners, diet, skip, limit) ?? pickFrom(pools.spaced, pool, day, dinners, diet, keep, limit)
   if (hit || limit === null) return hit
   const quickest = [...pool].sort((a, b) => totalMinutes(a) - totalMinutes(b))
-  return pickFrom(quickest, day, dinners, diet, skip, null) ?? pickFrom(quickest, day, dinners, diet, keep, null)
+  return pickFrom(pools.spaced, quickest, day, dinners, diet, skip, null) ?? pickFrom(pools.spaced, quickest, day, dinners, diet, keep, null)
 }
 
 /** What goes with an evening's main: at most one plain staple, a side recipe, and a soup's topping. */
@@ -199,7 +199,7 @@ function placeFavourites(dinners: Dinner[], all: Dinner[], pools: Pools, setting
       const dinner = dinners.find((s) => s.day === day)!
       if (left === 0) return
       if (dinner.main) continue
-      const main = pickFrom(pool, day, all, diets.get(day), avoid, limitOn(settings, dinner.date))
+      const main = pickFrom(pools.spaced, pool, day, all, diets.get(day), avoid, limitOn(settings, dinner.date))
       if (main) {
         dinner.main = main
         left--
@@ -212,7 +212,7 @@ function placeFavourites(dinners: Dinner[], all: Dinner[], pools: Pools, setting
 function favouriteFirst(pools: Pools, day: number, plan: Dinner[], all: Dinner[], settings: PlanSettings, diet: Diet | undefined, skip: Set<string>, current: Set<string>, limit: DayLimit): Recipe | null {
   const pool = pools.favourites ?? []
   if (!pool.length || favouritesShort(plan, favouriteSet(pools), settings.favDays ?? 0) <= 0) return null
-  return pickFrom(pool, day, all, diet, skip, limit) ?? pickFrom(pool, day, all, diet, current, limit)
+  return pickFrom(pools.spaced, pool, day, all, diet, skip, limit) ?? pickFrom(pools.spaced, pool, day, all, diet, current, limit)
 }
 
 function placeIncludes(dinners: Dinner[], all: Dinner[], pools: Pools, settings: PlanSettings, diets: Map<number, Diet>, skip: Set<string>) {
@@ -222,7 +222,7 @@ function placeIncludes(dinners: Dinner[], all: Dinner[], pools: Pools, settings:
     const pool = mainsWith(pools, ingredient)
     placing: for (const avoid of [skip, new Set<string>()]) {
       for (const dinner of order) {
-        const main = pickFrom(pool, dinner.day, all, diets.get(dinner.day), avoid, limitOn(settings, dinner.date))
+        const main = pickFrom(pools.spaced, pool, dinner.day, all, diets.get(dinner.day), avoid, limitOn(settings, dinner.date))
         if (main) {
           dinner.main = main
           break placing
@@ -361,7 +361,7 @@ function keepingIncludes(pools: Pools, day: number, dinners: Dinner[], diet: Die
   const covering = (r: Recipe) => lost.filter((i) => uses(r, i)).length
   for (const ingredient of lost) {
     const pool = [...mainsWith(pools, ingredient)].sort((a, b) => covering(b) - covering(a))
-    const hit = pickFrom(pool, day, dinners, diet, skip, limit) ?? pickFrom(pool, day, dinners, diet, current, limit)
+    const hit = pickFrom(pools.spaced, pool, day, dinners, diet, skip, limit) ?? pickFrom(pools.spaced, pool, day, dinners, diet, current, limit)
     if (hit) return hit
   }
   return null

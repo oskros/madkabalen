@@ -20,7 +20,7 @@ const SHARED_RULES = [
   'sauceKit', 'sauceFamilies', 'pickSauce', 'favouriteIds', 'favouriteCount', 'favouritesShort', 'dropsFavouriteDay',
   'dinnerKcal', 'withoutSide', 'roundKcal', 'kcalText', 'kcalParts', 'kcalPer', 'KCAL_PER_PERSON', 'KCAL_PER_PIECE', 'KCAL_PER_100G', 'KCAL_STEP', 'KCAL_PIECE_STEP',
   'TIP_MAX', 'MIN_GAIN', 'EGG_MAIN_G', 'PLANT_MAIN_G', 'dinnerProtein', 'whyNot', 'addonTips', 'shownTip', 'nextTip', 'addonFollowsMain',
-  'keyIngredients', 'dinnerKeys', 'keyOverlap', 'SHARED_PROTEIN_WEIGHT', 'PROTEIN_PER_WEEK', 'WEEK_DAYS', 'TIERS', 'proteinFits', 'firstByTier', 'tierOf',
+  'keyIngredients', 'dinnerKeys', 'keyOverlap', 'SHARED_PROTEIN_WEIGHT', 'PROTEIN_PER_WEEK', 'WEEK_DAYS', 'TIERS', 'proteinFits', 'formFits', 'firstByTier', 'tierOf',
 ]
 
 describe('shared planning logic', () => {
