@@ -120,3 +120,29 @@ test('Tjek hvad I har takes part of an item beside yes and no', async ({ page },
   expect([...unknown]).toEqual([])
   expect(errors).toEqual([])
 })
+
+function withLastAmounts(w: World) {
+  withPlanLines(false)(w)
+  const last = (list: string, id: string, name: string, category: string, qty: number, unit: string): Row => ({
+    ...w.tables.list_items.find((i) => i.list_id === list)!, id, name, key: name.toLowerCase(), category, qty, unit, amount_text: null, note: null,
+    plan_id: null, plan_date: null, checked_at: null, checked_by: null, have_at: null, have_qty: null, pending: false, family: null, position: 999,
+  })
+  w.tables.list_items.push(last('l-indkob', 'last-indkob', 'Skraldeposer', 'household', 2, 'rulle'), last('l-byg', 'last-byg', 'Spartelmasse', 'tools', 1, 'dåse'))
+}
+
+for (const [list, name] of [['l-indkob', 'Skraldeposer'], ['l-byg', 'Spartelmasse']] as const) {
+  test(`the last row's amount on ${list} clears Tilføj at the bottom of the list`, async ({ page }, info) => {
+    await boot(page, { tweak: withLastAmounts, hash: `#lister/${list}` }, false)
+    const pill = amountOf(page, name)
+    await expect(pill).toBeVisible()
+    await page.evaluate(() => document.scrollingElement!.scrollTo({ top: document.scrollingElement!.scrollHeight, behavior: 'instant' }))
+    await settleFrame(page)
+    const fab = page.getByRole('button', { name: 'Tilføj', exact: true })
+    if (info.project.name.startsWith('desktop') && !(await fab.isVisible())) return
+    const a = (await pill.boundingBox())!
+    const b = (await fab.boundingBox())!
+    const apart = a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+    expect(apart, `pill ${JSON.stringify(a)} under Tilføj ${JSON.stringify(b)}`).toBe(true)
+    if (list === 'l-indkob') await shoot(page, 'list-bottom', info.project.name)
+  })
+}
