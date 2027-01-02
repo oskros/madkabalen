@@ -272,7 +272,7 @@ export const RAAKOST_LINES = ['255 g gulerødder', '45 g æble', '1 tsk citronsa
 export const RAAKOST_STEPS = ['Skræl gulerødderne, og riv dem fint.', 'Riv æblet groft med skrællen på.', 'Vend med citronsaft og rosiner.']
 export const RAAKOST_REASON = 'Syren i citronsaften bremser det enzym, der gør revet æble brunt.'
 export const GREEN_RECIPES: Row[] = [
-  houseRecipe('groentsagsstave', 'Grøntsagsstave', 10, null, ['50 g gulerod', '65 g agurk', '55 g rød peberfrugt'], ['Skræl guleroden.', 'Skær grøntsagerne i stave.', 'Server dem til maden.']),
+  houseRecipe('groentsagsstave', 'Grøntsagsstave', 10, null, ['50 g gulerod', '65 g agurk', '55 g rød peberfrugt'], ['Skræl gulerødderne.', 'Skær grøntsagerne i stave.', 'Server dem til maden.']),
   houseRecipe('simpel-salat', 'Simpel salat', 10, null, SALAD_LINES('honning'), SALAD_STEPS('honning'), { is_vegan: false, step_reasons: [null, null, SALAD_REASON, null] }),
   houseRecipe('simpel-salat-vegansk', 'Simpel salat med agavesirup', 10, null, SALAD_LINES('agavesirup'), SALAD_STEPS('agavesirup'), { step_reasons: [null, null, SALAD_REASON, null] }),
   houseRecipe('raakost', 'Råkost', 10, null, RAAKOST_LINES, RAAKOST_STEPS, { step_reasons: [null, null, RAAKOST_REASON] }),
