@@ -74,6 +74,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nye forretter og desserter kan komme med i festmenuer.
 
 ### Rettet
+- Sous viser dit spørgsmål før svaret.
 - Fanerne øverst i en opskrift på madplanen kan læses på en lille telefon.
 - Madkabalens egne opskrifter viser ikke længere [Vis original].
 - Fotokreditten på små opskriftsbilleder vises i fuld længde.

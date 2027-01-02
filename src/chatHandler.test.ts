@@ -175,6 +175,15 @@ describe('conversation history', () => {
     expect(prompt).not.toContain('Gammel')
   })
 
+  it('sends a turn question first when its answer was stored in the same instant', async () => {
+    const at = ago(0.5)
+    const prompt = await ask({ chat_messages: [
+      { ...line('Byt torsdag', 0.5), created_at: at },
+      { ...line('Byttet til fiskefilet.', 0.5), role: 'assistant', created_at: at },
+    ] })
+    expect(prompt.indexOf('Byt torsdag')).toBeLessThan(prompt.indexOf('Byttet til fiskefilet.'))
+  })
+
   it('sends no history after three quiet hours', async () => {
     const prompt = await ask({ chat_messages: [line('I går', 3.2), line('Før det', 3.5)] })
     expect(prompt).not.toContain('I går')

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  budgetLeftPct, CHAT_IDLE_MS, cleanMaxMinutes, currentConversation, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
+  budgetLeftPct, CHAT_IDLE_MS, cleanMaxMinutes, currentConversation, turnOrder, dayRefs, unclearTarget, changesBetween, cleanHost, cleanWords, costMicroUsd, dateLabel, historyDishes, historyText, isIsoDate, offSources, planSummary, ratingsText, replaceDish, toolStatus,
   withoutOffSources, byVariety, toDish,
   type Dinner, type Dish, type Found, type RatingLine,
 } from '../supabase/functions/chat/logic'
@@ -296,6 +296,21 @@ describe('dinner references', () => {
     expect(unclearTarget(dayRefs('dag 4', week, '2026-12-08'), '2026-12-09')).toMatch(/^Ikke byttet/)
     expect(unclearTarget(dayRefs('tirsdag', week, '2026-12-08'), '2026-12-08')).toMatch(/flere middage/)
     expect(unclearTarget(dayRefs('fredag', week, '2026-12-08'), '2026-12-09')).toMatch(/passer ikke/)
+  })
+})
+
+describe('turnOrder', () => {
+  const m = (id: string, role: 'user' | 'assistant', created_at: string) => ({ id, role, created_at })
+
+  it('puts a question before the answer stored with it, whatever order the rows came in', () => {
+    const at = '2026-12-09T14:50:00.123456+00:00'
+    const ids = (rows: ReturnType<typeof m>[]) => turnOrder(rows).map((r) => r.id)
+    expect(ids([m('svar', 'assistant', at), m('spørgsmål', 'user', at)])).toEqual(['spørgsmål', 'svar'])
+    expect(ids([m('spørgsmål', 'user', at), m('svar', 'assistant', at)])).toEqual(['spørgsmål', 'svar'])
+  })
+  it('sorts oldest first across offsets and precisions', () => {
+    const rows = [m('c', 'user', '2026-12-09T15:00:00+00:00'), m('a', 'assistant', '2026-12-09T14:00:00.5Z'), m('b', 'user', '2026-12-09T16:30:00+01:00')]
+    expect(turnOrder(rows).map((r) => r.id)).toEqual(['a', 'c', 'b'])
   })
 })
 

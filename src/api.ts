@@ -22,7 +22,7 @@ import { addDays, dayNo, today } from './dates'
 import { HISTORY_DAYS } from './ratingPrompt'
 import { LISTEN_PROTOCOL } from '../supabase/functions/listen/relay'
 import { budgetFrom, DINNER_DEFAULT, type Budget, type ChatContext, type RecipeDetailRow, type StoredContext } from '../supabase/functions/chat/context'
-import { currentConversation, isPlanChange, isProposal, rowIds, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
+import { currentConversation, isPlanChange, isProposal, rowIds, turnOrder, type AnyChange as ChatChange } from '../supabase/functions/chat/logic'
 import { favouriteIds, type FavouriteHeart } from '../supabase/functions/_shared/favourites'
 import { CANDIDATE_LIMITS, candidateArgs, POOL_LIMITS, seasonMonth, WORD_MAX, type CandidateQuery } from '../supabase/functions/_shared/planning'
 
@@ -745,7 +745,7 @@ export async function chatMessages(): Promise<ChatMessage[]> {
   ])
   const rows = check(messages) as ChatMessage[]
   const freshFrom = (check(prefs) as { chat_fresh_from: string | null }[])[0]?.chat_fresh_from ?? null
-  return currentConversation(rows.reverse(), freshFrom)
+  return currentConversation(turnOrder(rows), freshFrom)
 }
 
 export async function startFreshChat() {

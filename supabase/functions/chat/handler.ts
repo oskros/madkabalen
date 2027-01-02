@@ -1,7 +1,7 @@
 import { addDays, today as todayInCopenhagen } from '../_shared/dates.ts'
 import { NEIGHBOUR_DAYS } from '../_shared/planning.ts'
 import { kcalText, withoutSide, type KcalRow } from '../_shared/kcal.ts'
-import { CHAT_HISTORY_MAX, currentConversation, NO_USAGE, offSources, snapshot, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
+import { CHAT_HISTORY_MAX, currentConversation, NO_USAGE, offSources, snapshot, turnOrder, type ChatLine, type Change, type Snap, type Usage } from './logic.ts'
 import { converse, NEIGHBOURS_MAX, persist, SLOTS_MAX, type Converse, type Neighbour, type DinnerRow } from './agent.ts'
 import type { Db } from './apptools.ts'
 import { budgetFrom, DINNER_DEFAULT, fitChanges, MAX_TEXT, parseContext, readBody, storedContext, textList, type ChatContext, type HouseholdSettings, type RecipeDetailRow } from './context.ts'
@@ -157,7 +157,7 @@ async function answer(ask: Ask, cors: Cors, end: () => Promise<void>, deps: Deps
   ])
   const showKcal = prefs?.show_kcal === true
   const recipeKcal = showKcal && recipe ? await kcalOf(userDb, recipe.id) : null
-  const history = currentConversation(((past ?? []) as (ChatLine & { created_at: string })[]).reverse(), prefs?.chat_fresh_from ?? null)
+  const history = currentConversation(turnOrder((past ?? []) as (ChatLine & { created_at: string })[]), prefs?.chat_fresh_from ?? null)
   let before: unknown = null
   if (ctx.planId) {
     const { data: lastReply } = await userDb.from('chat_messages').select('plan_after').eq('plan_id', ctx.planId).eq('role', 'assistant')
