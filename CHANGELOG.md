@@ -24,6 +24,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tilføjet bacon, feta og lignende står under Tilbehør på madplanen, og hver del fjernes med et kryds.
 - En vegetarret med bacon vises som Gris, ikke Vegetar.
 - Tilføjet bacon, feta og lignende tæller med i aftenens kalorier.
+- Tilføjet bacon, feta og lignende har sin egen fane i opskriften.
+- En tilføjet sauce åbner som en fane i opskriften.
+- Mængder står i opskriften, ikke på madplanen.
 - [Forslag] på madplanen viser en sauce og et proteintip; tilføj dem med +, så de kommer under [Tilbehør], på indkøbslisten og i kalorierne.
 - Festmenuen foreslår ikke julemad uden for julen.
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.

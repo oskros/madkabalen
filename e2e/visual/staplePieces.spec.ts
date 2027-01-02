@@ -57,10 +57,10 @@ for (const [id, name, people, lines] of CASES) {
   })
 }
 
-test('the card gives the potatoes in grams and the vegetables no amount of their own', async ({ page }) => {
+test('the card shows no amounts; the staple\'s recipe gives the potatoes in grams', async ({ page }) => {
   const { unknown, errors, settled } = await boot(page, { tweak: withGreen('raakost', 4), hash: '#madplan/p-uge51' }, false)
   const card = page.locator('li.day[data-date="2026-12-15"]')
-  await expect(card.locator('.side-amount')).toHaveText(['900 g'])
+  await expect(card.locator('.side-row')).not.toContainText('900 g')
   await card.locator('.staple-line', { hasText: 'Kartofler' }).click()
   await expect(dialog(page).locator('.ing tr').first()).toHaveText(/^900 g\s*kartofler$/)
   await settled()

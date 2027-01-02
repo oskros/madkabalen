@@ -29,6 +29,10 @@ const EXTRA: Row[] = [
     dish_type: ['pasta'], pairing: pairing({ cuisine: 'middelhav' }),
     ...detail(['400 g pasta', '1 bundt salvie', '50 g parmesan', '1 dl olivenolie'], ['Kog pastaen.', 'Blend salvie, parmesan og olie.', 'Vend pastaen i pestoen.']),
   }),
+  recipe('kartoffel-porre-suppe', 'Nem kartoffel-porre-suppe', {
+    dish_type: ['suppe'], pairing: pairing({ cuisine: 'nordisk', soup: true }),
+    ...detail(['1 kg kartofler', '3 porrer', '1,5 l grøntsagsbouillon', '1 dl madlavningsfløde'], ['Skær kartofler og porrer i stykker.', 'Kog dem møre i bouillonen, og blend suppen med fløden.']),
+  }),
   recipe('shakshuka', 'Shakshuka med brød', {
     dish_type: ['gryderet'], pairing: pairing({ cuisine: 'mellemoestlig' }),
     ...detail(['2 dåser hakkede tomater', '1 rød peberfrugt', '6 æg', '1 tsk spidskommen'], ['Simr tomater og peberfrugt.', 'Slå æggene ud i saucen og lad dem stivne.']),
@@ -47,6 +51,7 @@ const KIT = {
     addon('feta', 'feta', 'feta', 'cheese', 40, 'g', 7.1),
     addon('hvide_boenner', 'hvide bønner', 'hvide bønner', 'legume', 80, 'g', 8.3, { is_vegan: true }),
     addon('peanuts', 'peanuts', 'peanuts', 'nut', 25, 'g', 6.1, { is_vegan: true }),
+    addon('bacon_tern', 'bacon', 'bacon', 'pork', 37.5, 'g', 8.1, { is_vegetarian: false, kcal: 160 }),
   ],
   staples: {},
 }
@@ -58,6 +63,7 @@ const facts = (recipe_id: string, protein: number, picks: [string, string][], ov
 const FACTS: Row[] = [
   facts('panang-rejer', 14.1, [['peanuts', 'ristede jordnødder over']], { fish_g: 0 }),
   facts('pesto-salvie', 15.5, [['hvide_boenner', 'hvide bønner i pastaen'], ['parmesan', 'revet parmesan over'], ['pancetta', 'sprød pancetta over']], { cheese_g: 12 }),
+  facts('kartoffel-porre-suppe', 7.9, [['bacon_tern', 'sprød bacon over']]),
   facts('shakshuka', 16.2, [['feta', 'smuldret feta over']], { egg_g: 81 }),
 ]
 
@@ -134,16 +140,15 @@ test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj 
 
   await tip(panang).getByRole('button', { name: 'Tilføj peanuts' }).click()
   await expect(panang.locator('.staple-line')).toHaveText(['TilbehørPeanuts'])
-  await expect(panang.locator('.side-amount')).toHaveText(['100 g'])
+  await expect(panang.locator('.side-row .meta')).toHaveCount(0)
   await expect(tip(panang)).toHaveCount(0)
   await shot(page, '4-added', dark, panang)
   await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(true)
 
-  await panang.locator('.dish').click()
-  await expect(dialog(page).locator('.addon-ing')).toContainText('Tilføjet')
-  await expect(dialog(page).locator('.addon-ing .item')).toHaveText('Peanuts')
-  await expect(dialog(page).locator('.addon-ing .amt')).toHaveText('100 g')
-  await dialog(page).locator('.addon-ing').scrollIntoViewIfNeeded()
+  await panang.locator('.staple-line', { hasText: 'Peanuts' }).click()
+  await expect(dialog(page).getByRole('tab', { name: 'Tilføjet: Peanuts' })).toHaveAttribute('aria-selected', 'true')
+  await expect(dialog(page).getByRole('heading', { level: 2 })).toHaveText('Peanuts')
+  await expect(dialog(page).locator('.ing tr')).toHaveText([/^100 g\s*peanuts$/])
   await shot(page, '5-recipe-sheet', dark)
   await page.keyboard.press('Escape')
 
@@ -192,7 +197,7 @@ test('a topping and an added tip share the Tilbehør list, and the tip turns a v
   }, false)
   const pesto = card(page, '2026-12-15')
   await expect(pesto.locator('.staple-line')).toHaveText(['TilbehørRistede græskarkerner', 'Sprød pancetta'])
-  await expect(pesto.locator('.side-amount')).toHaveText(['40 g', '200 g'])
+  await expect(pesto.locator('.side-row .meta')).toHaveCount(0)
   await expect(pesto.locator('.extra-x')).toHaveCount(2)
   await expect(pesto.locator('.cat-badge')).toHaveText('Gris')
   await expect(pesto.locator('.dinner-kcal')).toContainText('850 kcal')
@@ -206,6 +211,47 @@ test('a topping and an added tip share the Tilbehør list, and the tip turns a v
   await expect(pesto.locator('.extras-suggest').getByRole('button', { name: 'Tilføj sprød pancetta' })).toBeVisible()
   await pesto.getByRole('button', { name: 'Fjern ristede græskarkerner' }).click()
   await expect(pesto.locator('.staple-line')).toHaveCount(0)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('a soup\'s topping and added bacon each get a tab in the recipe, and the card shows no amounts', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, {
+    tweak: (w) => {
+      withTips(w)
+      const soup = w.tables.plan_slots.find((s) => s.date === '2026-12-16')!
+      Object.assign(soup, { main_id: 'kartoffel-porre-suppe', topping_id: 'graeskarkerner', addon_id: 'bacon_tern', addon_added: true })
+      w.tables.person_prefs = w.tables.person_prefs.map((p) => ({ ...p, show_kcal: true }))
+      w.tables.recipe_kcal = [{ recipe_id: 'kartoffel-porre-suppe', kcal: 380 }]
+      w.tables.staple_kcal = [{ staple_id: 'graeskarkerner', kcal: 57 }]
+    },
+    hash: '#madplan/p-uge51',
+  }, false)
+  const soup = card(page, '2026-12-16')
+  await expect(soup.locator('.staple-line')).toHaveText(['TilbehørRistede græskarkerner', 'Bacon'])
+  await expect(soup.locator('.extra-x')).toHaveCount(2)
+  await expect(soup.locator('.side-row .meta')).toHaveCount(0)
+  await expect(soup.locator('.side-row')).not.toContainText(/\d+ g/)
+  await settled()
+  await shot(page, 'soup-card', dark, soup)
+
+  await soup.locator('.dish').click()
+  const tabs = dialog(page).locator('.dinner-switch')
+  await expect(tabs.getByRole('tab')).toHaveText(['Ret', 'Kerner', 'Bacon'])
+  await shot(page, 'soup-tabs', dark, tabs)
+
+  await tabs.getByRole('tab', { name: 'Tilføjet: Bacon' }).click()
+  await expect(tabs.getByRole('tab', { name: 'Tilføjet: Bacon' })).toHaveAttribute('aria-selected', 'true')
+  await expect(dialog(page).getByRole('heading', { level: 2 })).toHaveText('Bacon')
+  await expect(dialog(page).locator('.ing tr')).toHaveText([/^150 g\s*bacon$/])
+  await expect(dialog(page).locator('.kcal-note')).toContainText('kcal')
+  await shot(page, 'soup-bacon-tab', dark)
+
+  await tabs.getByRole('tab', { name: /^Topping: / }).click()
+  await expect(dialog(page).getByRole('heading', { level: 2 })).toHaveText('Ristede græskarkerner')
+  await expect(dialog(page).locator('.ing td.amt').first()).toHaveText(/\d+ g/)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

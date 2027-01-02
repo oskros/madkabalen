@@ -26,7 +26,7 @@ import { ingredientName, useIngredientNames } from './ingredientNames'
 import { InfoButton } from './InfoTitle'
 import { useOwnPhotoUrl } from './OwnPhoto'
 import { capitalise, withKnownName } from './text'
-import { useKcal } from './kcal'
+import { useKcal, useShowKcal } from './kcal'
 import { KcalNote } from './KcalNote'
 import { isSchemaMismatch, timeLimit } from './errors'
 import { checkNewVersion, hasNewVersion } from './swReload'
@@ -182,8 +182,6 @@ export function RecipeSheet(props: {
   onUse?: () => void
   useLabel?: string
   bar?: ReactNode
-  /** The plan's protein tip the family added, listed after the ingredients. */
-  addon?: ReactNode
   /** A button beside Tilføj varer under the ingredients, as Byt til sprøde ovnfritter on a staple. */
   ingredientAction?: ReactNode
   footer?: ReactNode
@@ -448,7 +446,6 @@ export function RecipeSheet(props: {
                       })}
                     </tbody>
                   </table>
-                  {props.addon}
                   {(props.ingredientAction || (!readOnly && !props.pieces)) && (
                     <div className="ing-actions">
                       {!readOnly && !props.pieces && <ToList recipe={recipe} servings={scalable ? servingsNow : variant ? pick : own} people={peopleNow} parts={pieceParts} />}
@@ -515,6 +512,46 @@ export function RecipeSheet(props: {
 }
 
 /** An amount breaks only after its number and the word that follows, so "3 store håndfulde" fits a narrow column. */
+/** A dinner part that is one ingredient, not a recipe (an added protein tip): its name, the amount to buy and its kcal per person. */
+export function PlainSheet({ name, amount, item, kcal, bar, editable, dayActions, onClose }: {
+  name: string
+  amount: string
+  item: string
+  kcal: number | null
+  bar?: ReactNode
+  editable?: boolean
+  dayActions?: ReactNode
+  onClose: () => void
+}) {
+  const kcalOn = useShowKcal()
+  return (
+    <Sheet onClose={onClose} label={name} className="recipe-sheet" size="xl" bar={bar}>
+      <div className="recipe-main">
+        <div className="recipe-text">
+          <div className="sheet-head">
+            <h2>{name}</h2>
+            {kcalOn && kcal != null && <div className="recipe-meta"><KcalNote kcal={kcal} noSide={false} /></div>}
+            {editable && dayActions && <div className="recipe-actions"><MoreMenu>{dayActions}</MoreMenu></div>}
+          </div>
+          <div className="recipe-body">
+            <section className="ing">
+              <div className="ing-head"><h3>Ingredienser</h3></div>
+              <table className={amount ? undefined : 'no-amounts'}>
+                <tbody>
+                  <tr>
+                    {amount && <td className="amt"><AmountText text={amount} /></td>}
+                    <td className="item">{item}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      </div>
+    </Sheet>
+  )
+}
+
 function AmountText({ text }: { text: string }) {
   const words = text.split(' ')
   return <><span className="amt-lead">{words.slice(0, 2).join(' ')}</span>{words.length > 2 && ` ${words.slice(2).join(' ')}`}</>

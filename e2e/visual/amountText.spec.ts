@@ -121,13 +121,15 @@ test('a decimal amount in a Sous answer reads as one number', async ({ page }, i
   expect(errors, 'page errors').toEqual([])
 })
 
-test('a decimal amount on the staple line reads as one number', async ({ page }, info) => {
+test('the staple line shows no amount; its recipe does', async ({ page }, info) => {
   await phone(page, info)
   const { unknown, errors } = await boot(page, { tweak: withAmounts, hash: '#madplan/p-uge51' }, false)
-  const amount = page.locator('li.day[data-date="2026-12-16"] .side-amount')
-  await expect(amount).toHaveText('1¾ kg')
+  const evening = page.locator('li.day[data-date="2026-12-16"]')
+  await expect(evening.locator('.side-row')).not.toContainText('1¾ kg')
+  await evening.locator('.staple-line', { hasText: 'Ris' }).click()
+  const amount = dialog(page).locator('.ing td.amt').first()
+  await expect(amount).toHaveText(/^\d+ dl$/)
   await shot(info, 'staple', amount)
-  await expectTight(amount, ['1¾'])
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
 })

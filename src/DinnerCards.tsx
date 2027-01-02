@@ -14,11 +14,11 @@ export function DinnerCards({ parts, tab, onTab }: { parts: PartTab[]; tab: Dinn
           const on = tab === p.key
           return (
             <button key={p.key} type="button" role="tab" aria-selected={on} aria-label={`${p.part}: ${p.name}`} className="dinner-card" onClick={() => onTab(p.key)}>
-              <DishThumb recipe={p.recipe} />
+              <DishThumb recipe={p.recipe} part={p.plain} />
               <span className="dinner-card-text">
                 <span className="dinner-card-part">{p.part}</span>
                 <span className="dinner-card-name">{p.name}</span>
-                {!on && minutes(p.recipe) && <span className="dinner-card-meta">{minutes(p.recipe)}</span>}
+                {!on && p.recipe && minutes(p.recipe) && <span className="dinner-card-meta">{minutes(p.recipe)}</span>}
               </span>
               {on && <span className="dinner-card-check"><Check /></span>}
             </button>

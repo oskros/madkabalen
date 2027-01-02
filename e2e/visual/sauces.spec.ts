@@ -138,21 +138,9 @@ test('a staple and a sauce look like a side recipe on the card', async ({ page }
   const side = await look(fries.locator('.side'))
   const label = await look(fries.locator('.side .side-label'))
   await expect(steak.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
-  await expect(steak.locator('.side-amount')).toHaveText(/^\d+ (g|kg|stk)$/)
+  await expect(steak.locator('.side-row .meta')).toHaveCount(0)
   expect(await look(steak.locator('.staple-line'))).toBe(side)
   expect(await look(steak.locator('.staple-line .side-label'))).toBe(label)
-
-  const gap = async (name: Locator, meta: Locator) => name.evaluate((button, metaEl) => {
-    const text = [...button.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).at(-1)!
-    const range = document.createRange()
-    range.selectNodeContents(text)
-    const lines = range.getClientRects()
-    return metaEl!.getBoundingClientRect().top - lines[lines.length - 1].bottom
-  }, await meta.elementHandle())
-  const sideGap = await gap(fries.locator('.side'), fries.locator('.side-row .dish-meta'))
-  const stapleGap = await gap(steak.locator('.staple-line'), steak.locator('.side-amount'))
-  console.log(`name-to-meta gap ${info.project.name}: side ${sideGap}, staple ${stapleGap}`)
-  expect(Math.abs(stapleGap - sideGap), `staple gap ${stapleGap} vs side gap ${sideGap}`).toBeLessThanOrEqual(1)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
