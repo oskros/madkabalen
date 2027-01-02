@@ -526,6 +526,14 @@ describe('dish types two evenings running never share', () => {
     expect(fillPlan(emptyDinners(1), pools, { ...settings, days: 1 }, new Set(), context)[0].main?.id).not.toBe('kartoffelsuppe-med-appelsin')
   })
 
+  it('spaces every listed type on its own: pizza after pizza, but soup after pizza', () => {
+    const all = new Set(['suppe', 'pizza'])
+    const pizza = (id: string, hero: string) => r({ id, dish_type: ['pizza'], heroes: [hero] })
+    const pools = { ...composedPools({ mains: [pizza('p1', 'x'), pizza('p2', 'y'), porre(), ...others()], veg: [], sides: [] }), spaced: all }
+    const plan = fillPlan(emptyDinners(3), pools, three)
+    expect(plan.map((s) => s.main?.id)).toEqual(['p1', 'nem-kartoffel-porre-suppe', 'p2'])
+  })
+
   it('lets soups run when nothing else fits', () => {
     const pools = { ...composedPools({ mains: [porre(), appelsin()], veg: [], sides: [] }), spaced }
     expect(soupDays(fillPlan(emptyDinners(2), pools, { ...settings, days: 2 }))).toEqual([1, 2])
