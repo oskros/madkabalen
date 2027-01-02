@@ -776,8 +776,3 @@ export function rowAvatar(row: Row, list: Pick<ShoppingList, 'private'>, me: str
   const name = names[by]
   return name ? { initial: name.trim().charAt(0).toLocaleUpperCase('da-DK'), name } : { initial: '?', name: 'en anden' }
 }
-
-/** A list keeps a column for the avatars only while one of its rows shows one, so they line up. */
-export function hasAvatarSlot(rows: Row[], list: Pick<ShoppingList, 'private'>, me: string | null, names: Record<string, string>): boolean {
-  return rows.some((r) => rowAvatar(r, list, me, names) !== null)
-}

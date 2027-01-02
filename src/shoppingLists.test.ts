@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildList, type Line } from './grocery'
-import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, hasAvatarSlot, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, keepApartPatches, mergePatches, newList, revertPatches, onList, parseInput, partsText, planPendingCount, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
+import { blocks, buildRows, cleanOrder, groupChoices, isDefaultOrder, movableZones, movedCategory, orderOf, sections, zoneOrder, rowAvatar, STORE_GROUPS, defaultGroupBy, sameKindLists, dinnerSections, groupOptions, isOptionalRow, canChangePrivacy, kindRules, listGrouping, listKind, openSections, listSummary, listView, keepApartPatches, mergePatches, newList, revertPatches, onList, parseInput, partsText, planPendingCount, planLines, reconcile, releasePending, rowTotal, splitPatches, totalOf, type ListItem, type PlanLine, type ShoppingList } from './shoppingLists'
 import { line as baseLine, listItem } from './testFixtures'
 
 const item = listItem
@@ -505,15 +505,6 @@ describe('avatars', () => {
 
   it('marks a member who has left with a question mark', () => {
     expect(rowAvatar(rowBy({ added_by: 'gone' }), shared, 'me', names)).toEqual({ initial: '?', name: 'en anden' })
-  })
-
-  it('keeps the slot only while a row shows an avatar', () => {
-    const emma = rowBy({ added_by: 'emma' })
-    const mine = rowBy({ added_by: 'me' })
-    expect(hasAvatarSlot([mine, emma], shared, 'me', names)).toBe(true)
-    expect(hasAvatarSlot([mine], shared, 'me', names)).toBe(false)
-    expect(hasAvatarSlot([emma], { private: true }, 'me', names)).toBe(false)
-    expect(hasAvatarSlot([], shared, 'me', names)).toBe(false)
   })
 })
 

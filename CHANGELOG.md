@@ -77,6 +77,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Oversatte opskrifter kan vises på engelsk.
 - Små opskriftskilder samles under [Andre] i [Indstillinger › Madplan › Opskriftskilder].
 - Nye forretter og desserter kan komme med i festmenuer.
+- Forbogstavet på den, der tilføjede en vare, står ved varens navn.
 
 ### Rettet
 - Mængderne på listen står ude i højre side.

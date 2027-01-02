@@ -6,7 +6,7 @@ import { checkCatalog } from './catalog'
 import { useShopFacts } from './shopFacts'
 import { Calendar, Check, Down, Lock, More, Plus } from './icons'
 import {
-  haveAmountOf, haveLeft, isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, hasAvatarSlot, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, recipeOnList, revertPatches, rowAvatar,
+  haveAmountOf, haveLeft, isPending, toListCount, blocks, buildRows, groupOf, canChangePrivacy, checkedRows, kindRules, listGrouping, listKind, listSummary, listView, onList, openSections, partLabel, recipeOnList, revertPatches, rowAvatar,
   type Block, type HaveAmount, type ListItem, type ListKind, type Row, type Section, type ShoppingList, type StoreOrder,
 } from './shoppingLists'
 import { boughtOpenKey, isBoughtOpen, setBoughtOpen } from './listSync'
@@ -149,9 +149,8 @@ export function Lists({ state, open, freezer, storeOrder, reviewAsked = false, o
 
   const label = (p: ListItem) => partLabel(p, state.who)
   const subs = useSubstitutes(state.householdId)
-  const slot = !!list && hasAvatarSlot(rows, list, state.me, state.names)
   const rowProps = (r: Row) => ({
-    row: r, amounts: rules.amounts, label, slot, avatar: list ? rowAvatar(r, list, state.me, state.names) : null, arrived: r.parts.some((p) => p.id in state.arrived),
+    row: r, amounts: rules.amounts, label, avatar: list ? rowAvatar(r, list, state.me, state.names) : null, arrived: r.parts.some((p) => p.id in state.arrived),
     onSettle: settle, onUncheck: () => actions.toggle(r), onMenu: () => setSheet({ row: r }), more: wide, swap: swapsFor(r, subs) !== null, total: boughtTotal(r, subs),
     ...haveProps(r),
   })

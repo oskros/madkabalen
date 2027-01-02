@@ -9,9 +9,11 @@ const SHOTS = process.env.PILL_ALIGN_SHOTS
 
 const BO = '00000000-0000-4000-8000-000000000002'
 
-const byBo = (name: string) => (w: World) => {
-  const row = w.tables.list_items.find((i) => i.name === name)!
-  row.added_by = BO
+const withAvatars = (w: World) => {
+  const typed = w.tables.list_items.find((i) => i.name === 'Æbler')!
+  typed.added_by = BO
+  const noted = w.tables.list_items.find((i) => i.name === 'Mælk')!
+  Object.assign(noted, { added_by: BO, note: 'laktosefri, den fra Arla i den blå karton med skruelåg' })
 }
 
 type Edge = { name: string; pill: number; row: number; section: number }
@@ -35,41 +37,42 @@ async function shoot(page: Page, name: string, project: string) {
   await page.screenshot({ path: join(SHOTS, `${name}-${project.replace('phone-', '')}.png`), animations: 'disabled', caret: 'hide' })
 }
 
-for (const [list, pill] of [['l-indkob', 'Mælk'], ['l-byg', null]] as const) {
-  test(`with no avatars the amounts on ${list} sit at the right edge of their rows`, async ({ page }, info) => {
-    const { unknown, errors } = await boot(page, { hash: `#lister/${list}` }, false)
-    await expect(page.locator('.lists-grid .item-row').first()).toBeVisible()
-    if (pill) await expect(page.getByRole('button', { name: `Mængde af ${pill}` })).toBeVisible()
-    await expect(page.locator('.row-avatar')).toHaveCount(0)
-    const all = await edges(page)
-    if (list === 'l-indkob') expect(all.length).toBeGreaterThan(1)
-    for (const e of all) expect(e.row - e.pill, `${e.name}: pill ${e.pill}, row ${e.row}`).toBeLessThanOrEqual(24)
-    if (list === 'l-indkob') await shoot(page, 'no-avatar', info.project.name)
-    expect([...unknown], 'calls the mock does not answer').toEqual([])
-    expect(errors, 'page errors').toEqual([])
-  })
+for (const [name, tweak] of [['no-avatar', undefined], ['with-avatar', withAvatars]] as const) {
+  for (const list of ['l-indkob', 'l-byg'] as const) {
+    test(`${name}: the amounts on ${list} sit at the right edge of their rows`, async ({ page }, info) => {
+      const { unknown, errors } = await boot(page, { tweak, hash: `#lister/${list}` }, false)
+      await expect(page.locator('.lists-grid .item-row').first()).toBeVisible()
+      if (list === 'l-indkob') await expect(page.getByRole('button', { name: 'Mængde af Æbler' })).toBeVisible()
+      const all = await edges(page)
+      if (list === 'l-indkob') expect(all.length).toBeGreaterThan(1)
+      for (const e of all) expect(e.row - e.pill, `${e.name}: pill ${e.pill}, row ${e.row}`).toBeLessThanOrEqual(24)
+      if (list === 'l-indkob') await shoot(page, name, info.project.name)
+      expect([...unknown], 'calls the mock does not answer').toEqual([])
+      expect(errors, 'page errors').toEqual([])
+    })
+  }
 }
 
-test('with an avatar on one row the amounts keep one right edge, clear of the avatar and the text', async ({ page }, info) => {
-  const { unknown, errors } = await boot(page, { tweak: byBo('Æbler'), hash: '#lister/l-indkob' }, false)
-  const avatar = page.getByRole('img', { name: 'Tilføjet af Bo Visuel' })
-  await expect(avatar).toBeVisible()
-  const all = await edges(page)
-  expect(all.length).toBeGreaterThan(1)
-  for (const s of new Set(all.map((e) => e.section))) {
-    const rights = all.filter((e) => e.section === s).map((e) => Math.round(e.pill))
-    expect(new Set(rights).size, `section ${s}: ${rights.join(', ')}`).toBe(1)
-  }
-  const a = (await avatar.boundingBox())!
-  const apples = (await page.getByRole('button', { name: 'Mængde af Æbler' }).boundingBox())!
-  expect(apples.x + apples.width).toBeLessThanOrEqual(a.x)
-  for (const r of await page.locator('.lists-grid .item-row').all()) {
-    const text = await r.locator('.item-text').boundingBox()
-    const qty = r.locator('.row-qty')
-    if (!text || !(await qty.count())) continue
-    expect(text.x + text.width).toBeLessThanOrEqual((await qty.boundingBox())!.x)
-  }
-  await shoot(page, 'with-avatar', info.project.name)
+test('an avatar sits in the subline, or after the name when there is none, and keeps its name', async ({ page }) => {
+  const { unknown, errors } = await boot(page, { tweak: withAvatars, hash: '#lister/l-indkob' }, false)
+  const row = (name: string) => page.locator('.lists-grid .item-row').filter({ has: page.getByRole('checkbox', { name }) })
+  const inside = (a: { x: number; y: number; width: number; height: number }, b: { x: number; y: number; width: number; height: number }) =>
+    a.x >= b.x - 0.5 && a.y >= b.y - 0.5 && a.x + a.width <= b.x + b.width + 0.5 && a.y + a.height <= b.y + b.height + 0.5
+
+  const milk = row('Mælk')
+  const milkAvatar = milk.getByRole('img', { name: 'Tilføjet af Bo Visuel' })
+  await expect(milkAvatar).toBeVisible()
+  const hint = milk.locator('.row-hint')
+  expect(inside((await milkAvatar.boundingBox())!, (await hint.boundingBox())!), 'avatar inside the subline').toBe(true)
+  expect(await hint.evaluate((e) => e.scrollWidth > e.clientWidth), 'long subline still ends in an ellipsis').toBe(true)
+
+  const apples = row('Æbler')
+  await expect(apples.locator('.row-hint')).toHaveCount(0)
+  const applesAvatar = apples.getByRole('img', { name: 'Tilføjet af Bo Visuel' })
+  expect(inside((await applesAvatar.boundingBox())!, (await apples.locator('.row-name').boundingBox())!), 'avatar on the name line').toBe(true)
+  expect((await applesAvatar.boundingBox())!.x + (await applesAvatar.boundingBox())!.width).toBeLessThanOrEqual((await apples.locator('.row-qty').boundingBox())!.x)
+
+  await expect(page.locator('.row-avatar')).toHaveCount(2)
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])
 })

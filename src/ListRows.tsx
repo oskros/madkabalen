@@ -42,7 +42,7 @@ function subText(row: Row, label: (p: ListItem) => string): string {
   return [row.parts.length > 1 ? partsText(row.parts, label) : '', ...notes].filter(Boolean).join(' · ')
 }
 
-export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, slot = false, avatar = null, arrived = false, more = false, swap = false, total, left = null, onAmount }: {
+export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = true, sub: subOverride, avatar = null, arrived = false, more = false, swap = false, total, left = null, onAmount }: {
   row: Row
   /** What is left to buy of a plan row the household has some of. */
   left?: string | null
@@ -57,7 +57,6 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   amounts?: boolean
   more?: boolean
   sub?: string
-  slot?: boolean
   avatar?: Avatar | null
   label: (p: ListItem) => string
   onSettle: (row: Row, el: HTMLElement) => void
@@ -109,10 +108,15 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
   const on = row.checked || settling
   const amount = left ?? total ?? rowTotal(row)
   const sub = subOverride !== undefined && !row.checked ? subOverride : subText(row, label)
+  const badge = avatar && (
+    <span className={`row-avatar${arrived ? ' arrived' : ''}`} role="img" aria-label={`Tilføjet af ${avatar.name}`}>
+      {avatar.initial}{arrived && avatar.initial !== '?' && <span className="avatar-rest" aria-hidden>{avatar.name.trim().slice(1)}</span>}
+    </span>
+  )
   return (
     <li ref={ref} className={`row item-row${row.checked ? ' done' : ''}${settling ? ' settling' : ''}${row.merged ? ' merged' : ''}${more ? ' with-end' : ''}`}>
       <div
-        className={`item-tap${slot ? ' with-slot' : ''}`}
+        className="item-tap"
         onPointerDown={down}
         onPointerMove={move}
         onPointerUp={up}
@@ -138,19 +142,14 @@ export function ItemRow({ row, label, onSettle, onUncheck, onMenu, amounts = tru
           <span className="tick" aria-hidden><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         </button>
         <button type="button" className="item-text" aria-haspopup="dialog">
-          <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}{swap && <span className="row-swap" role="img" aria-label="Kan erstattes">⇄</span>}</span>
-          {sub && <small className="row-hint">{sub}</small>}
+          <span className="row-name"><span className="strike">{row.name}</span>{isOptionalRow(row) && <span className="row-optional">evt.</span>}{swap && <span className="row-swap" role="img" aria-label="Kan erstattes">⇄</span>}{!sub && badge}</span>
+          {sub && <small className="row-hint">{badge}{sub}</small>}
         </button>
         {amounts && amount && (
           <button type="button" className="row-qty" aria-label={`Mængde af ${row.name}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => {
             e.stopPropagation()
             ;(onAmount ?? onMenu)()
           }}>{amount}</button>
-        )}
-        {slot && avatar && (
-          <span className={`row-avatar${arrived ? ' arrived' : ''}`} role="img" aria-label={`Tilføjet af ${avatar.name}`}>
-            {avatar.initial}{arrived && avatar.initial !== '?' && <span className="avatar-rest" aria-hidden>{avatar.name.trim().slice(1)}</span>}
-          </span>
         )}
       </div>
       {more && <button type="button" className="icon-btn quiet small row-more" aria-label={`Mere om ${row.name}`} onClick={onMenu}><More /></button>}
