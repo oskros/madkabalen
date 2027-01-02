@@ -13,6 +13,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Råkost med gulerod, æble og rosiner er nyt tilbehør.
 - Ris, kartofler, brød og andet tilbehør har et foto i opskriften.
 - Angiv hvor meget I allerede har af en vare fra madplanen: tryk på mængden.
+- Bulgur kan byttes med couscous, quinoa, perlebyg eller perlespelt.
 
 ### Ændret
 - Grøntsager til tilbehør står i stk., fx ½ agurk og 2 gulerødder.
