@@ -1,9 +1,6 @@
 import { formatQty, roundQty } from './grocery'
-import { pieceCount, stapleKcalAt, type Piece, type Staple, type StaplePart } from '../supabase/functions/_shared/staples'
+import { pieceCount, stapleKcalAt, type Staple, type StaplePart } from '../supabase/functions/_shared/staples'
 import type { KcalTable } from '../supabase/functions/_shared/kcal'
-
-/** "1 gulerod", "½ agurk", "2 gulerødder". */
-export const pieceText = (n: number, p: Piece) => `${formatQty(n)} ${n > 1 ? p.many : p.one}`
 
 /** A part counted in pieces as a recipe line shows it for `servings`: "2" and "gulerødder". */
 export function piecesAmount(part: StaplePart, servings: number): { amount: string; item: string } | null {
@@ -13,13 +10,11 @@ export function piecesAmount(part: StaplePart, servings: number): { amount: stri
 }
 
 /**
- * The staple to buy for the household: a staple of one vegetable or potato in pieces; grams by portions, pieces (naan,
- * pita) one per person, children included. A mix of vegetables shows no amount of its own.
+ * The staple to buy for the household: grams by portions, pieces (naan, pita) one per person, children included. A
+ * staple of vegetables counted in pieces shows no amount of its own; its recipe lists them.
  */
 export function stapleAmount(s: Pick<Staple, 'per_person' | 'unit' | 'parts'>, servings: number, people: number): string {
-  const pieces = (s.parts ?? []).filter((p) => p.piece)
-  if (pieces.length === 1) return pieceText(pieceCount(pieces[0].grams * servings, pieces[0].piece!), pieces[0].piece!)
-  if (pieces.length > 1) return ''
+  if ((s.parts ?? []).some((p) => p.piece)) return ''
   if (s.unit === 'stk') return `${Math.ceil(s.per_person * people)} stk`
   const g = roundQty(s.per_person * servings, 'g')
   return g >= 1000 ? `${formatQty(roundQty(g / 1000, 'kg'))} kg` : `${g} g`

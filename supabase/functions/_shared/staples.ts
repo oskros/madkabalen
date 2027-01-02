@@ -35,14 +35,20 @@ export type Staple = {
   parts?: StaplePart[] | null
 }
 
-/** A vegetable or potato counted in pieces: what one weighs, the step its count is rounded to (½ or 1), and its singular and plural. */
-export type Piece = { g: number; step: number; one: string; many: string }
+/**
+ * A vegetable counted in pieces: what one weighs, the step its count is rounded to (½, 1 or 5), whether to the nearest
+ * step or up to the next, and its singular and plural.
+ */
+export type Piece = { g: number; step: number; round: 'nearest' | 'up'; one: string; many: string }
 
 /** One ingredient of a staple for one person, with its kcal per person; null kcal when the ingredient has no nutrition. */
 export type StaplePart = { ingredient: string; grams: number; kcal: number | null; piece: Piece | null }
 
-/** The pieces `grams` come to: the nearest step, at least one step. */
-export const pieceCount = (grams: number, p: Piece) => Math.max(p.step, Math.round(grams / p.g / p.step + 1e-9) * p.step)
+/** The pieces `grams` come to, in steps to the nearest or up to the next, at least one step. */
+export function pieceCount(grams: number, p: Piece): number {
+  const steps = grams / p.g / p.step
+  return Math.max(p.step, (p.round === 'up' ? Math.ceil(steps - 1e-9) : Math.round(steps + 1e-9)) * p.step)
+}
 
 /** What a part weighs for `servings`: its rounded pieces when it is counted in them. */
 export const partGrams = (part: StaplePart, servings: number) =>

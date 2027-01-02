@@ -113,7 +113,7 @@ test('a staple and a sauce look like a side recipe on the card', async ({ page }
   const side = await look(fries.locator('.side'))
   const label = await look(fries.locator('.side .side-label'))
   await expect(steak.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
-  await expect(steak.locator('.side-amount')).toHaveText('13 kartofler')
+  await expect(steak.locator('.side-amount')).toHaveText(/^\d+ (g|kg|stk)$/)
   for (const part of [steak.locator('.staple-line'), steak.locator('.pairs-with'), fries.locator('.pairs-with')]) {
     expect(await look(part)).toBe(side)
     expect(await look(part.locator('.side-label'))).toBe(label)

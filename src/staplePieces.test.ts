@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { buildList } from './grocery'
-import { piecesAmount, pieceText, stapleAmount, staplesKcal } from './staples'
+import { piecesAmount, stapleAmount, staplesKcal } from './staples'
 import { partGrams, pieceCount, stapleKcalAt, type Piece, type StaplePart } from '../supabase/functions/_shared/staples'
 import { line } from './testFixtures'
 
-const piece = (g: number, one: string, many: string, step = 1): Piece => ({ g, step, one, many })
+const piece = (g: number, one: string, many: string, step = 1, round: Piece['round'] = 'nearest'): Piece => ({ g, step, round, one, many })
 const part = (ingredient: string, grams: number, kcal: number, p: Piece | null = null): StaplePart => ({ ingredient, grams, kcal, piece: p })
 
 const STICKS = [
@@ -18,9 +18,9 @@ const RAAKOST = [
   part('citronsaft', 5, 1.1),
   part('rosiner', 5, 16.9),
 ]
-const POTATOES = [part('kartoffel', 225, 129.7, piece(70, 'kartoffel', 'kartofler'))]
+const SALAD = [part('hjertesalat', 85, 7.6, piece(95, 'hjertesalat', 'hjertesalater')), part('cherrytomat', 50, 10.2, piece(15, 'cherrytomat', 'cherrytomater', 5, 'up')), part('olivenolie', 7, 63)]
 
-const texts = (parts: StaplePart[], n: number) => parts.filter((p) => p.piece).map((p) => pieceText(pieceCount(p.grams * n, p.piece!), p.piece!))
+const texts = (parts: StaplePart[], n: number) => parts.filter((p) => p.piece).map((p) => Object.values(piecesAmount(p, n)!).join(' '))
 
 describe('staple pieces', () => {
   it('rounds to the nearest step, at least one', () => {
@@ -31,6 +31,14 @@ describe('staple pieces', () => {
     expect(texts(STICKS, 10)).toEqual(['4 gulerødder', '1 agurk', '1 rød peberfrugt'])
     expect(texts(STICKS, 15)).toEqual(['6 gulerødder', '1½ agurker', '2 røde peberfrugter'])
     expect(texts(RAAKOST, 4)).toEqual(['6 store gulerødder', '1 æble'])
+    expect(pieceCount(0.1, STICKS[0].piece!)).toBe(1)
+  })
+
+  it('rounds cherry tomatoes up to the next five', () => {
+    expect([1, 2, 3, 4, 5, 6].map((n) => texts(SALAD, n))).toEqual([
+      ['1 hjertesalat', '5 cherrytomater'], ['2 hjertesalater', '10 cherrytomater'], ['3 hjertesalater', '10 cherrytomater'],
+      ['4 hjertesalater', '15 cherrytomater'], ['4 hjertesalater', '20 cherrytomater'], ['5 hjertesalater', '20 cherrytomater'],
+    ])
   })
 
   it('shows a line as its count and the singular or plural', () => {
@@ -51,8 +59,8 @@ describe('staple pieces', () => {
     expect(table.get('groentsagsstave')).toBeCloseTo(9.14 * 2.5 + 3.44 * 5 + 5.33 * 10)
   })
 
-  it('shows one vegetable or potato in pieces on the plan, a mix of vegetables without an amount', () => {
-    expect(stapleAmount({ per_person: 225, unit: 'g', parts: POTATOES }, 4, 4)).toBe('13 kartofler')
+  it('shows vegetables in pieces without an amount on the plan, and potatoes in grams', () => {
+    expect(stapleAmount({ per_person: 225, unit: 'g', parts: [part('kartoffel', 225, 129.7)] }, 4, 4)).toBe('900 g')
     expect(stapleAmount({ per_person: 80, unit: 'g', parts: STICKS }, 3, 3)).toBe('')
     expect(stapleAmount({ per_person: 70, unit: 'g', parts: null }, 3, 3)).toBe('250 g')
   })

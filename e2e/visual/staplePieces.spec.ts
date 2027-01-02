@@ -37,6 +37,7 @@ const CASES: [string, string, number, RegExp[]][] = [
   ['groentsagsstave', 'Grøntsagsstave', 3, [/^1\s*gulerod$/, /^½\s*agurk$/, /^1\s*rød peberfrugt$/]],
   ['groentsagsstave', 'Grøntsagsstave', 4, [/^2\s*gulerødder$/, /^½\s*agurk$/, /^1\s*rød peberfrugt$/]],
   ['raakost', 'Råkost', 4, [/^6\s*store gulerødder$/, /^1\s*æble$/, /4 tsk\s*citronsaft/, /20 g\s*rosiner/]],
+  ['simpel-salat', 'Simpel salat', 4, [/^4\s*hjertesalater$/, /^15\s*cherrytomater$/, /½ spsk\s*olivenolie|2 spsk\s*olivenolie/, /tsk\s*hvidvinseddike/, /tsk\s*honning/, /tsk\s*dijonsennep/, /salt/, /peber/]],
 ]
 
 for (const [id, name, people, lines] of CASES) {
@@ -55,12 +56,12 @@ for (const [id, name, people, lines] of CASES) {
   })
 }
 
-test('the potatoes are counted on the card and in their recipe', async ({ page }) => {
+test('the card gives the potatoes in grams and the vegetables no amount of their own', async ({ page }) => {
   const { unknown, errors, settled } = await boot(page, { tweak: withGreen('raakost', 4), hash: '#madplan/p-uge51' }, false)
   const card = page.locator('li.day[data-date="2026-12-15"]')
-  await expect(card.locator('.side-amount').first()).toHaveText('13 kartofler')
+  await expect(card.locator('.side-amount')).toHaveText(['900 g', ''])
   await card.locator('.staple-line', { hasText: 'Kartofler' }).click()
-  await expect(dialog(page).locator('.ing tr').first()).toHaveText(/^13\s*kartofler$/)
+  await expect(dialog(page).locator('.ing tr').first()).toHaveText(/^900 g\s*kartofler$/)
   await settled()
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

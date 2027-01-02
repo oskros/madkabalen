@@ -12,7 +12,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Råkost med gulerod, æble og rosiner er nyt tilbehør.
 
 ### Ændret
-- Grøntsager og kartofler til tilbehør står i stk., fx ½ agurk og 2 gulerødder.
+- Grøntsager til tilbehør står i stk., fx ½ agurk og 2 gulerødder.
 - Simpel salat får vinaigrette med honning og dijonsennep, rystet i en lille beholder.
 - Veganske aftener får simpel salat med agavesirup i stedet for honning.
 - Forretter, frokostretter og sandwich foreslås ikke længere som aftensmad.
