@@ -79,6 +79,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Nye forretter og desserter kan komme med i festmenuer.
 
 ### Rettet
+- Mængderne på listen står ude i højre side.
 - Byt-tippet til lasagneplader nævner ikke længere kogning.
 - Sous viser dit spørgsmål før svaret.
 - Fanerne øverst i en opskrift på madplanen kan læses på en lille telefon.

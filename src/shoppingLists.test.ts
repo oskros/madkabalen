@@ -507,10 +507,13 @@ describe('avatars', () => {
     expect(rowAvatar(rowBy({ added_by: 'gone' }), shared, 'me', names)).toEqual({ initial: '?', name: 'en anden' })
   })
 
-  it('keeps the slot on shared lists of households with other members only', () => {
-    expect(hasAvatarSlot(shared, 'me', names)).toBe(true)
-    expect(hasAvatarSlot({ private: true }, 'me', names)).toBe(false)
-    expect(hasAvatarSlot(shared, 'me', { me: 'Oskar' })).toBe(false)
+  it('keeps the slot only while a row shows an avatar', () => {
+    const emma = rowBy({ added_by: 'emma' })
+    const mine = rowBy({ added_by: 'me' })
+    expect(hasAvatarSlot([mine, emma], shared, 'me', names)).toBe(true)
+    expect(hasAvatarSlot([mine], shared, 'me', names)).toBe(false)
+    expect(hasAvatarSlot([emma], { private: true }, 'me', names)).toBe(false)
+    expect(hasAvatarSlot([], shared, 'me', names)).toBe(false)
   })
 })
 

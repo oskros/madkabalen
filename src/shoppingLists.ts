@@ -777,7 +777,7 @@ export function rowAvatar(row: Row, list: Pick<ShoppingList, 'private'>, me: str
   return name ? { initial: name.trim().charAt(0).toLocaleUpperCase('da-DK'), name } : { initial: '?', name: 'en anden' }
 }
 
-/** Shared lists in a household with more than one member keep a column free for the avatars, so they line up. */
-export function hasAvatarSlot(list: Pick<ShoppingList, 'private'>, me: string | null, names: Record<string, string>): boolean {
-  return !list.private && Object.keys(names).some((id) => id !== me)
+/** A list keeps a column for the avatars only while one of its rows shows one, so they line up. */
+export function hasAvatarSlot(rows: Row[], list: Pick<ShoppingList, 'private'>, me: string | null, names: Record<string, string>): boolean {
+  return rows.some((r) => rowAvatar(r, list, me, names) !== null)
 }
