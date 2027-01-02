@@ -2,7 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react'
 import * as api from './api'
 import type { Household, Plan } from './api'
 import { CategoryBadge, CategoryTile } from './CategoryBadge'
-import { dietDiffers, plateCategory, plateProteins } from './category'
+import { addonPart, dietDiffers, plateCategory, plateProteins } from './category'
 import { Explore } from './Explore'
 import { Calendar, ChefHat, Check, ChevronsRight, Clock, Close, Info, Loader, Plus, Right, Search, Shuffle, Trash } from './icons'
 import { Logo } from './Logo'
@@ -813,7 +813,9 @@ function PlanDetail({ plan, household, state, editing, editChanged, onCancelEdit
   const kcal = useKcal(plan.dinners.flatMap((d) => [d.main?.id, d.side?.id]), plan.dinners.some((d) => d.staple || d.topping))
   const kcalFor = (d: Dinner) => {
     if (!kcal || !d.main) return null
-    const value = dinnerKcal(d, kcal.recipes, staplesKcal(kcal.staples, [d.staple, d.topping], household.servings))
+    const addon = d.addonAdded ? tipsOf(d).shown?.addon : null
+    if (d.addonAdded && !addon) return null
+    const value = dinnerKcal({ ...d, addon }, kcal.recipes, staplesKcal(kcal.staples, [d.staple, d.topping], household.servings))
     return value == null ? null : <KcalNote kcal={value} noSide={withoutSide(d.main, d.side, d.staple)} mealType={d.side || d.staple ? null : d.main.meal_type} />
   }
   const openSauce = (day: number, s: Sauce) =>
@@ -1118,23 +1120,43 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
   onSheet: (s: SheetState) => void
   sousMark?: SousMark
   onSousUndo?: () => void
-  amountOf: (s: Staple) => string
+  amountOf: (s: Pick<Staple, 'per_person' | 'unit'>) => string
 }) {
   const past = s.date < today || (s.date === today && eaten)
   const editable = draft && !past
-  const cats = plateProteins(s)
+  const added = s.addonAdded ? tips.shown : null
+  const cats = plateProteins({ ...s, addon: added && addonPart(added.addon) })
   const when = dayWhen(s.date, now)
   const tonight = when === 'I aften' ? tonightState(s, now, dinnerTime, prePrep) : null
   const label = shortDate(s.date)
   const prepOf = (r: Recipe) => dishPreps(s, r, past, now, dinnerTime, prePrep, thaw)
   const drags = movable && !past
-  const added = s.addonAdded ? tips.shown : null
-  const next = added ? null : nextTip(tips.tips, s.addonId)
+  const tip = added ? null : tips.shown
+  const next = tip && nextTip(tips.tips, s.addonId)
   const sideLabel = <span className="side-label">{addingSide && <Loader />}Tilbehør</span>
   const plain = s.main ? [
-    s.staple && { key: 'staple', name: capitalise(stapleLabel(s.main, s.staple)), amount: amountOf(s.staple), open: () => onSheet({ day: s.day, tab: 'staple' }) },
-    s.topping && { key: 'topping', name: capitalise(s.topping.name), amount: amountOf(s.topping), open: () => onSheet({ day: s.day, tab: 'topping' }) },
+    s.staple && { key: 'staple', name: capitalise(stapleLabel(s.main, s.staple)), amount: amountOf(s.staple), open: () => onSheet({ day: s.day, tab: 'staple' }), remove: () => state.removeStaple(s.day) },
+    s.topping && { key: 'topping', name: capitalise(s.topping.name), amount: amountOf(s.topping), open: () => onSheet({ day: s.day, tab: 'topping' }), remove: () => state.removeTopping(s.day) },
+    added && { key: 'addon', name: capitalise(added.addon.name), amount: amountOf(added.addon), open: () => onSheet({ day: s.day, tab: 'main' }), remove: () => state.setAddon(s.day, added.addon.id, false) },
   ].filter((p) => p != null) : []
+  const removeBtn = (name: string, remove: () => void) => editable && (
+    <button className="icon-btn quiet small extra-x" aria-label={`Fjern ${name.toLowerCase()}`} title="Fjern" disabled={busy} onClick={remove}><Close /></button>
+  )
+  const adds = editable && (!s.side || tip) && (
+    <span className="extras-add">
+      {!s.side && (
+        <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
+          {addingSide ? <Loader /> : <Plus />}Tilbehør
+        </button>
+      )}
+      {tip && (
+        <button className="add-side" aria-label={`Tilføj ${tip.addon.name}`} disabled={busy} onClick={() => state.setAddon(s.day, tip.addon.id, true)}>
+          <Plus />{capitalise(tip.addon.name)}
+        </button>
+      )}
+      {next && <button className="add-side addon-swap" aria-label="Byt tip" title="Byt tip" disabled={busy} onClick={() => state.setAddon(s.day, next.addon.id, false)}><Shuffle /></button>}
+    </span>
+  )
   return (
     <li
       data-day={s.day}
@@ -1168,11 +1190,12 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
             <DishMeta recipe={s.main} prep={prepOf(s.main)} limit={draft && !past ? limit : null} />
             {tonight?.start && <p className="tonight-start start-at">Start kl. {tonight.start}</p>}
             {(s.main.pairing?.included_sides ?? []).length > 0 && <p className="included-sides">Med {listText(s.main.pairing!.included_sides!)}</p>}
-            {s.side || s.staple || s.topping ? (
+            {s.side || plain.length ? (
               <div className="side-row" aria-busy={addingSide || undefined}>
                 {plain.map((p, i) => (
                   <Fragment key={p.key}>
                     <button className="staple-line" onClick={p.open}>{i === 0 && sideLabel}{p.name}</button>
+                    {removeBtn(p.name, p.remove)}
                     <span className="meta side-amount">{p.amount}</span>
                   </Fragment>
                 ))}
@@ -1181,32 +1204,14 @@ function DinnerCard({ dinner: s, now, dinnerTime, today, eaten, draft, busy, add
                     <button className="side" onClick={() => onSheet({ day: s.day, tab: 'side' })}>
                       {!plain.length && sideLabel}{displayName(s.side.name)}
                     </button>
+                    {removeBtn(displayName(s.side.name), () => state.removeSide(s.day))}
                     {s.side.rating != null && !draft && <StarsShown value={s.side.rating} />}
                     <DishMeta recipe={s.side} prep={prepOf(s.side)} />
                   </>
                 )}
-                {!s.side && editable && (
-                  <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
-                    {addingSide ? <Loader /> : <Plus />}Tilbehør
-                  </button>
-                )}
+                {adds}
               </div>
-            ) : editable && (
-              <button className="add-side" aria-busy={addingSide || undefined} disabled={busy} onClick={() => state.shufflePart(s.day, 'side')}>
-                {addingSide ? <Loader /> : <Plus />}Tilbehør
-              </button>
-            )}
-            {added ? (
-              <p className="addon-row added">
-                <Check /><span>{capitalise(added.addon.name)} tilføjet</span>
-                {editable && <button className="add-side" disabled={busy} onClick={() => state.setAddon(s.day, added.addon.id, false)}>Fjern</button>}
-              </p>
-            ) : editable && tips.shown && (
-              <p className="addon-row">
-                <button className="add-side" disabled={busy} onClick={() => state.setAddon(s.day, tips.shown!.addon.id, true)}><Plus />Tilføj {tips.shown.addon.name}</button>
-                {next && <button className="add-side addon-swap" aria-label="Byt tip" title="Byt tip" disabled={busy} onClick={() => state.setAddon(s.day, next.addon.id, false)}><Shuffle /></button>}
-              </p>
-            )}
+            ) : adds}
             {kcal && <p className="dinner-kcal">{kcal}</p>}
             {sauce && !past && (
               <div className="side-row">

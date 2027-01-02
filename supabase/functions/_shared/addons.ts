@@ -26,6 +26,8 @@ export type Addon = {
   is_vegetarian: boolean
   is_vegan: boolean
   allowed: boolean
+  /** kcal per person at `per_person`; null when the ingredient has no estimate. */
+  kcal: number | null
 }
 
 /** `staples`: protein per person of each staple by id. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addonFollowsMain, addonTips, dinnerProtein, nextTip, shownTip, whyNot, type Addon, type AddonFacts, type AddonKit } from '../supabase/functions/_shared/addons'
 
 const addon = (id: string, kind: Addon['kind'], protein: number, over: Partial<Addon> = {}): Addon => ({
-  id, ingredient: id, name: id, kind, per_person: 20, unit: 'g', protein, is_vegetarian: true, is_vegan: false, allowed: true, ...over,
+  id, ingredient: id, name: id, kind, per_person: 20, unit: 'g', protein, is_vegetarian: true, is_vegan: false, allowed: true, kcal: null, ...over,
 })
 
 const KIT: AddonKit = {

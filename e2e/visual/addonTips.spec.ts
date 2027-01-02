@@ -36,13 +36,13 @@ const EXTRA: Row[] = [
 ]
 
 const addon = (id: string, ingredient: string, name: string, kind: string, per_person: number, unit: string, protein: number, over: Row = {}): Row => ({
-  id, ingredient, name, kind, per_person, unit, protein, is_vegetarian: true, is_vegan: false, allowed: true, ...over,
+  id, ingredient, name, kind, per_person, unit, protein, is_vegetarian: true, is_vegan: false, allowed: true, kcal: null, ...over,
 })
 
 const KIT = {
   addons: [
     addon('aeg_spejl', 'æg', 'spejlæg', 'egg', 1, 'stk', 6.6),
-    addon('pancetta', 'pancetta', 'sprød pancetta', 'pork', 50, 'g', 7.5, { is_vegetarian: false }),
+    addon('pancetta', 'pancetta', 'sprød pancetta', 'pork', 50, 'g', 7.5, { is_vegetarian: false, kcal: 190 }),
     addon('parmesan', 'parmesan', 'parmesan', 'cheese', 20, 'g', 6.7),
     addon('feta', 'feta', 'feta', 'cheese', 40, 'g', 7.1),
     addon('hvide_boenner', 'hvide bønner', 'hvide bønner', 'legume', 80, 'g', 8.3, { is_vegan: true }),
@@ -109,31 +109,31 @@ async function shot(page: Page, name: string, dark: boolean, element?: Locator) 
 }
 
 test.use({ viewport: { width: 412, height: 915 } })
-test.skip(({ isMobile }) => !isMobile, 'phone only')
+test.skip(({ isMobile }) => !isMobile && !process.env.ADDON_DESKTOP, 'phone only')
 
 test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj adds it and Fjern takes it back', async ({ page, }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled, tables } = await boot(page, { tweak: withTips, hash: '#madplan/p-uge51' }, false)
   const panang = card(page, '2026-12-14')
   const pesto = card(page, '2026-12-15')
-  const tip = (c: Locator) => c.locator('.addon-row')
-  await expect(tip(panang)).toHaveText('Tilføj peanuts')
-  await expect(tip(pesto)).toHaveText('Tilføj hvide bønner')
-  await expect(tip(card(page, '2026-12-16'))).toHaveText('Tilføj feta')
+  const tip = (c: Locator) => c.locator('.extras-add')
+  await expect(tip(panang).getByRole('button')).toHaveText(['Tilbehør', 'Peanuts'])
+  await expect(tip(pesto).getByRole('button', { name: 'Tilføj hvide bønner' })).toHaveText('Hvide bønner')
+  await expect(tip(card(page, '2026-12-16')).getByRole('button', { name: 'Tilføj feta' })).toBeVisible()
   await expect(tip(panang).getByRole('button', { name: 'Byt tip' })).toHaveCount(0)
   await shot(page, '1-plan', dark)
   await shot(page, '2-card', dark, panang)
 
   await tip(pesto).getByRole('button', { name: 'Byt tip' }).click()
-  await expect(tip(pesto)).toHaveText('Tilføj sprød pancetta')
+  await expect(tip(pesto).getByRole('button', { name: 'Tilføj sprød pancetta' })).toBeVisible()
   await shot(page, '3-rotated', dark, pesto)
   await tip(pesto).getByRole('button', { name: 'Byt tip' }).click()
-  await expect(tip(pesto)).toHaveText('Tilføj hvide bønner')
+  await expect(tip(pesto).getByRole('button', { name: 'Tilføj hvide bønner' })).toBeVisible()
 
   await tip(panang).getByRole('button', { name: 'Tilføj peanuts' }).click()
-  await expect(tip(panang)).toHaveText('Peanuts tilføjetFjern')
-  await expect(panang.locator('.staple-line')).toHaveCount(0)
-  await expect(panang.locator('.add-side', { hasText: 'Tilbehør' })).toHaveCount(1)
+  await expect(panang.locator('.staple-line')).toHaveText(['TilbehørPeanuts'])
+  await expect(panang.locator('.side-amount')).toHaveText(['100 g'])
+  await expect(tip(panang).getByRole('button')).toHaveText(['Tilbehør'])
   await shot(page, '4-added', dark, panang)
   await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(true)
 
@@ -145,8 +145,9 @@ test('a dinner low on protein offers an add-on; the shuffle rotates it, Tilføj 
   await shot(page, '5-recipe-sheet', dark)
   await page.keyboard.press('Escape')
 
-  await tip(panang).getByRole('button', { name: 'Fjern' }).click()
-  await expect(tip(panang)).toHaveText('Tilføj peanuts')
+  await panang.getByRole('button', { name: 'Fjern peanuts' }).click()
+  await expect(tip(panang).getByRole('button', { name: 'Tilføj peanuts' })).toBeVisible()
+  await expect(panang.locator('.staple-line')).toHaveCount(0)
   await expect.poll(() => tables.plan_slots.find((s) => s.date === '2026-12-14')?.addon_added).toBe(false)
   await settled()
 
@@ -169,6 +170,40 @@ test('an added tip lands on the shopping list under its dinner', async ({ page }
   await expect(row).toContainText('Shakshuka')
   await shot(page, '6-list', dark)
   await shot(page, '7-list-row', dark, row)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('a topping and an added tip share the Tilbehør list, and the tip turns a vegetarian plate to pork', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, {
+    tweak: (w) => {
+      withTips(w)
+      const pesto = w.tables.plan_slots.find((s) => s.date === '2026-12-15')!
+      Object.assign(pesto, { topping_id: 'graeskarkerner', addon_id: 'pancetta', addon_added: true })
+      w.tables.person_prefs = w.tables.person_prefs.map((p) => ({ ...p, show_kcal: true }))
+      w.tables.recipe_kcal = [{ recipe_id: 'pesto-salvie', kcal: 600 }]
+      w.tables.staple_kcal = [{ staple_id: 'graeskarkerner', kcal: 57 }]
+    },
+    hash: '#madplan/p-uge51',
+  }, false)
+  const pesto = card(page, '2026-12-15')
+  await expect(pesto.locator('.staple-line')).toHaveText(['TilbehørRistede græskarkerner', 'Sprød pancetta'])
+  await expect(pesto.locator('.side-amount')).toHaveText(['40 g', '200 g'])
+  await expect(pesto.locator('.extra-x')).toHaveCount(2)
+  await expect(pesto.locator('.cat-badge')).toHaveText('Gris')
+  await expect(pesto.locator('.dinner-kcal')).toContainText('850 kcal')
+  await settled()
+  await shot(page, process.env.CARD_EXTRAS_STAGE ?? 'card-extras', dark, pesto)
+
+  await pesto.getByRole('button', { name: 'Fjern sprød pancetta' }).click()
+  await expect(pesto.locator('.staple-line')).toHaveText(['TilbehørRistede græskarkerner'])
+  await expect(pesto.locator('.cat-badge')).toHaveText('Vegetar')
+  await expect(pesto.locator('.dinner-kcal')).toContainText('650 kcal')
+  await expect(pesto.locator('.extras-add').getByRole('button', { name: 'Tilføj sprød pancetta' })).toBeVisible()
+  await pesto.getByRole('button', { name: 'Fjern ristede græskarkerner' }).click()
+  await expect(pesto.locator('.staple-line')).toHaveCount(0)
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

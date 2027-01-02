@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { categoryOf, dietDiffers, plateProteins, proteinsOf } from './category'
+import { addonPart, categoryOf, dietDiffers, plateProteins, proteinsOf } from './category'
 import type { Recipe } from './types'
 
 function r(over: Partial<Recipe>): Recipe {
@@ -71,6 +71,14 @@ describe('plateProteins', () => {
     expect(plateProteins({ main: r({ is_vegan: true, is_vegetarian: true }), staple: bread })).toEqual(['vegetarian'])
     expect(plateProteins({ main: r({ is_vegan: true, is_vegetarian: true }), staple: seeds })).toEqual(['vegan'])
     expect(plateProteins({ main: soup, side: r({}) })).toEqual(['vegetarian'])
+  })
+
+  it('counts an added tip by its stored flags: pork turns the plate to pork, cheese or egg keeps it vegetarian', () => {
+    const pancetta = addonPart({ kind: 'pork', is_vegetarian: false, is_vegan: false })
+    expect(plateProteins({ main: soup, topping: seeds, addon: pancetta })).toEqual(['pork'])
+    expect(plateProteins({ main: soup, addon: addonPart({ kind: 'cheese', is_vegetarian: true, is_vegan: false }) })).toEqual(['vegetarian'])
+    expect(plateProteins({ main: r({ is_vegan: true, is_vegetarian: true }), addon: addonPart({ kind: 'egg', is_vegetarian: true, is_vegan: false }) })).toEqual(['vegetarian'])
+    expect(dietDiffers('veg', plateProteins({ main: soup, addon: pancetta }))).toBe(true)
   })
 
   it('warns on a fish day when the topping is bacon', () => {

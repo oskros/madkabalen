@@ -18,6 +18,9 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Forretter, frokostretter og sandwich foreslås ikke længere som aftensmad.
 - Nye, små og uskrællede kartofler regnes med skræl i kcal.
 - Festmenuens hovedret er en festret, ikke fx wok eller frikadeller.
+- Tilføjet bacon, feta og lignende står under Tilbehør på madplanen, og hver del fjernes med et kryds.
+- En vegetarret med bacon vises som Gris, ikke Vegetar.
+- Tilføjet bacon, feta og lignende tæller med i aftenens kalorier.
 - Festmenuen foreslår ikke julemad uden for julen.
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
 - Festmenuens ostret har mindst 10 g ost per gæst.
