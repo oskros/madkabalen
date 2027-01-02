@@ -99,8 +99,8 @@ span.sync-line { cursor: default; }
   -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
 }
 .item-tap .row-qty {
-  grid-column: 3; min-height: 36px; max-width: 14em; padding: 4px 10px; border: 1px solid var(--card-edge); border-radius: var(--radius-pill);
-  background: var(--raised); color: var(--ink); font: inherit; font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis;
+  grid-column: 3; min-height: 32px; max-width: 14em; padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--card-edge) 80%, transparent); border-radius: var(--radius-pill);
+  background: var(--raised); color: color-mix(in srgb, var(--ink) 85%, var(--muted)); font: inherit; font-size: var(--fs-meta); overflow: hidden; text-overflow: ellipsis;
   cursor: pointer; touch-action: manipulation;
 }
 .item-tap .row-qty:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
