@@ -8,6 +8,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Ris, kartofler, brød og andet tilbehør på madplanen åbner som en opskrift.
 - Et (i) ved et trin fortæller, hvorfor trinnet gøres.
 - Ovnkartofler kan byttes til sprøde ovnfritter.
+- Fladbrød bages som hjemmebagte pandebrød, når aftenen har tid, ellers købes det. Skift med [Byt til].
 - Læg en opskrifts varer på indkøbslisten med [Tilføj varer], og fjern dem igen.
 - Råkost med gulerod, æble og rosiner er nyt tilbehør.
 - Ris, kartofler, brød og andet tilbehør har et foto i opskriften.

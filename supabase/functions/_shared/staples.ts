@@ -33,6 +33,13 @@ export type Staple = {
   short_name?: string | null
   /** What goes into it for one person; null for a staple of its ingredient alone, as rice or bread. */
   parts?: StaplePart[] | null
+  /** A variant served in its staple's place when the evening has time for it, as hjemmebagte pandebrød for fladbrød. */
+  prefer_when_time?: boolean
+  /** Working time of its recipe. */
+  minutes?: number | null
+  /** What one and several of a staple counted in stk are called on the plan ("pandebrød"); null says stk. */
+  piece_one?: string | null
+  piece_many?: string | null
 }
 
 /**
@@ -78,8 +85,16 @@ const byId = (kit: StapleKit, id: string) => kit.staples.find((s) => s.id === id
 /** The household may eat it, and it keeps the evening's diet: naan is not vegan. */
 export const canServe = (s: Staple, diet: Diet | undefined) => s.allowed && fitsDiet(stapleDiet(s), diet)
 
-/** The staple itself when the evening can have it, else the first of its stand-ins that it can, else none. */
-export function servable(kit: StapleKit, id: string, diet: Diet | undefined): Staple | null {
+/** Whether the evening has time to make a staple at home. */
+export type HasTime = (s: Staple) => boolean
+
+/**
+ * The staple's homemade variant when the evening has time for it and can have it, else the staple itself when the
+ * evening can have it, else the first of its stand-ins that it can, else none.
+ */
+export function servable(kit: StapleKit, id: string, diet: Diet | undefined, hasTime?: HasTime): Staple | null {
+  const home = hasTime && kit.staples.find((v) => v.variant_of === id && v.prefer_when_time && canServe(v, diet) && hasTime(v))
+  if (home) return home
   const s = byId(kit, id)
   if (!s) return null
   if (canServe(s, diet)) return s
@@ -93,9 +108,9 @@ export function servable(kit: StapleKit, id: string, diet: Diet | undefined): St
 const tipsOf = (main: Main): ServedTip[] => main.pairing?.served_with ?? []
 
 /** The first staple the source serves the dish with, as the evening can have it. */
-export function sourceStaple(main: Main, kit: StapleKit, diet: Diet | undefined): Staple | null {
+export function sourceStaple(main: Main, kit: StapleKit, diet: Diet | undefined, hasTime?: HasTime): Staple | null {
   const tip = tipsOf(main).find((t) => t.staple)
-  return tip ? servable(kit, tip.staple!, diet) : null
+  return tip ? servable(kit, tip.staple!, diet, hasTime) : null
 }
 
 /**
@@ -116,10 +131,10 @@ export function cuisineStaples(main: Main, kit: StapleKit): string[] {
  * ranked. When the evening cannot have it, only its stand-ins replace it; otherwise the gap goes to a starchy side
  * recipe, so a family avoiding potatoes is not handed rice for a Danish dinner.
  */
-export function fallbackStaple(main: Main, kit: StapleKit, diet: Diet | undefined, near: readonly string[] = []): Staple | null {
+export function fallbackStaple(main: Main, kit: StapleKit, diet: Diet | undefined, near: readonly string[] = [], hasTime?: HasTime): Staple | null {
   const ranked = cuisineStaples(main, kit)
   const pick = ranked.find((id) => !near.includes(id)) ?? ranked[0]
-  return pick ? servable(kit, pick, diet) : null
+  return pick ? servable(kit, pick, diet, hasTime) : null
 }
 
 /** A plain salad or vegetable sticks: the light side of a whole meal, or of a stew whose staple brings the starch. Kept as the plate's `topping`. */
@@ -178,11 +193,12 @@ export function stapleVariant(kit: StapleKit, current: Pick<Staple, 'id' | 'vari
   return other && canServe(other, diet) ? other : null
 }
 
-/** The staple after `current` in the cycle, back to the start after the last; null when there is no other. */
+/** The staple after `current` (or the staple `current` is a variant of) in the cycle, back to the start after the last; null when there is no other. */
 export function nextStaple(main: Main, current: string | null, kit: StapleKit, diet: Diet | undefined): Staple | null {
   const cycle = stapleCycle(main, kit, diet)
-  const next = cycle[(cycle.findIndex((s) => s.id === current) + 1) % Math.max(cycle.length, 1)]
-  return next && next.id !== current ? next : null
+  const base = (current && byId(kit, current)?.variant_of) || current
+  const next = cycle[(cycle.findIndex((s) => s.id === base) + 1) % Math.max(cycle.length, 1)]
+  return next && next.id !== base ? next : null
 }
 
 /** The main as a side recipe sees it once a staple is on the plate: it has its starch, so no starchy side goes on top. */

@@ -4,7 +4,7 @@ import { userMessage } from './errors'
 import { forDiet, type FoodGroup } from './diet'
 import type { Plan, PlanStatus } from './api'
 import * as adjust from './adjust'
-import { addSides, fillPlan, limitsFor, pickPlate, planDiets, recheckStaples, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, swapStaple, type Plate, type Repairs } from './planner'
+import { addSides, fillPlan, limitOn, limitsFor, pickPlate, planDiets, recheckStaples, replaceRetired, reshuffleDay, reshufflePart, setDates, settingsRepairs, swapStaple, type Plate, type Repairs } from './planner'
 import { retiredParts } from './retired'
 import { dropSnapshot, planChanged, readSnapshot, writeSnapshot } from './editSnapshot'
 import { addDays, dayNo, fromDayNo, today as todayIn } from './dates'
@@ -548,7 +548,7 @@ export function usePlans(userId: string, poolKeyParts: string[], sourcesKey: str
     const p = await getPools(plan.settings, [fromDayNo(day)])
     const diet = planDiets(dinners, plan.settings).get(day)
     await api.compose(p, plan.settings, [{ main: recipe, diet }])
-    return pickPlate(p, day, [...dinners, ...around(plan)], recipe, seen.current, diet)
+    return pickPlate(p, day, [...dinners, ...around(plan)], recipe, seen.current, diet, undefined, false, undefined, limitOn(plan.settings, fromDayNo(day)))
   }
 
   const setMain = (day: number, recipe: Recipe) => {

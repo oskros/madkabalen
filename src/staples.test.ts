@@ -29,6 +29,12 @@ const STAPLES: Staple[] = [
   staple('groft-broed', { name: 'groft brød', kind: 'brød', starch_kind: 'bread', ingredient: 'groft brød', per_person: 100, alternatives: ['glutenfri-broed'] }),
   staple('glutenfri-broed', { name: 'glutenfrit brød', kind: 'brød', starch_kind: 'bread', per_person: 100, is_vegan: false }),
   staple('naan', { kind: 'brød', starch_kind: 'bread', per_person: 1, unit: 'stk', is_vegan: false, alternatives: ['basmatiris'] }),
+  staple('pita', { name: 'pitabrød', kind: 'brød', starch_kind: 'bread', per_person: 1, unit: 'stk', alternatives: ['glutenfri-broed'] }),
+  staple('fladbroed', { name: 'fladbrød', kind: 'brød', starch_kind: 'bread', per_person: 100, is_vegan: false, alternatives: ['pita', 'glutenfri-broed'] }),
+  staple('pandebroed', {
+    name: 'pandebrød', kind: 'brød', starch_kind: 'bread', ingredient: 'hvedemel', per_person: 1, unit: 'stk', alternatives: ['glutenfri-broed'],
+    variant_of: 'fladbroed', prefer_when_time: true, minutes: 15, piece_one: 'pandebrød', piece_many: 'pandebrød',
+  }),
 ]
 
 const rank = (cuisine: string, ids: string[], soup = false) => ids.map((staple_id, i) => ({ cuisine, staple_id, rank: i + 1, soup }))
@@ -157,6 +163,40 @@ describe('Byt', () => {
   it('fills an empty evening with the full plate when Tilbehør is added', () => {
     const next = reshufflePart(dinners(null), 1, 'side', pools(SIDES, [], [m]), SETTINGS, new Set())
     expect(next[0].staple?.id).toBe('ris')
+  })
+})
+
+describe('fladbrød made at home when the evening has time', () => {
+  const flat = [{ name: 'fladbrød', kind: 'brød', staple: 'fladbroed' }]
+  const at = (m: Recipe, limit: 30 | 45 | 60 | null, diet?: 'vegan') =>
+    pickPlate(pools(SIDES, [], [m]), 1, [], m, new Set(), diet, undefined, false, undefined, limit).staple?.id
+
+  it('bakes pandebrød on an evening without a limit or with room for its 15 minutes, else buys fladbrød', () => {
+    const m = main({ stivelse: 'none', cuisine: 'mellemoestlig' }, flat, { active_minutes: 25 })
+    expect(at(m, null)).toBe('pandebroed')
+    expect(at(m, 45)).toBe('pandebroed')
+    expect(at(m, 30)).toBe('fladbroed')
+  })
+
+  it('bakes pandebrød on a vegan evening with time, else serves pita for the bought fladbrød', () => {
+    const m = main({ stivelse: 'none', cuisine: 'mellemoestlig' }, flat, { active_minutes: 25 })
+    expect(at(m, null, 'vegan')).toBe('pandebroed')
+    expect(at(m, 30, 'vegan')).toBe('pita')
+  })
+
+  it('swaps between pandebrød and fladbrød on the evening, and Byt goes on past both', () => {
+    const m = main({ stivelse: 'none', cuisine: 'mellemoestlig' }, flat)
+    const home = STAPLES.find((s) => s.id === 'pandebroed')!
+    const d: Dinner[] = [{ day: 1, date: fromDayNo(1), main: m, side: null, staple: home, kept: false }]
+    expect(swapStaple(d, 1, pools(), SETTINGS, 'variant')[0].staple?.id).toBe('fladbroed')
+    expect(stapleVariant(kit(), STAPLES.find((s) => s.id === 'fladbroed')!, undefined)?.id).toBe('pandebroed')
+    expect(nextStaple(m, 'pandebroed', kit(), undefined)?.id).toBe('couscous')
+  })
+
+  it('counts pandebrød in whole breads', () => {
+    expect(stapleAmount(STAPLES.find((s) => s.id === 'pandebroed')!, 4, 1)).toBe('1 pandebrød')
+    expect(stapleAmount(STAPLES.find((s) => s.id === 'pandebroed')!, 4, 4)).toBe('4 pandebrød')
+    expect(stapleAmount(STAPLES.find((s) => s.id === 'naan')!, 4, 4)).toBe('4 stk')
   })
 })
 

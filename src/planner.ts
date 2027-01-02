@@ -105,10 +105,11 @@ export const plateNeedsSide = (pools: Pools, main: Recipe, diet: Diet | undefine
  * The evening's staple, side recipe and topping from the composer's ranking for its main (`composePlate`); empty until
  * the main is composed. `keep` is never picked; `asked` gives the evening a side even when it lacks nothing.
  */
-export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet: Diet | undefined, keep?: Set<string>, asked = false, want?: string): Plate {
+export function pickPlate(pools: Pools, day: number, dinners: Dinner[], main: Recipe, skip: Set<string>, diet: Diet | undefined, keep?: Set<string>, asked = false, want?: string, limit: DayLimit = null): Plate {
   const composed = composedFor(pools, main, diet)
   if (!composed) return { staple: null, side: null, topping: null }
-  const ctx: PlateContext = { day, dinners, skip, diet, asked, keep, want }
+  const hasTime = (s: Staple) => fitsTime(main.active_minutes + (s.minutes ?? 0), main.passive_minutes, limit)
+  const ctx: PlateContext = { day, dinners, skip, diet, asked, keep, want, hasTime }
   const sides = composed.sides.filter((x) => pools.sideCards?.has(x.id) || pools.uncarded?.has(x.id))
   const plate = composePlate(main, { ...composed, sides }, pools.staples, ctx)
   return { staple: plate.staple, topping: plate.topping, side: plate.side ? pools.sideCards?.get(plate.side.id) ?? sideStub(plate.side) : null }
@@ -319,7 +320,7 @@ export function addSides(dinners: Dinner[], days: Iterable<number>, pools: Pools
   const all = [...out, ...context]
   const diets = planDiets(out, settings)
   for (const dinner of [...out].sort((a, b) => a.day - b.day)) {
-    if (redo.has(dinner.day) && dinner.main) Object.assign(dinner, pickPlate(pools, dinner.day, all, dinner.main, skip, diets.get(dinner.day)))
+    if (redo.has(dinner.day) && dinner.main) Object.assign(dinner, pickPlate(pools, dinner.day, all, dinner.main, skip, diets.get(dinner.day), undefined, false, undefined, limitOn(settings, dinner.date)))
   }
   placeIncludeSides(out.filter((s) => redo.has(s.day)), all, pools, settings, diets, skip)
   return out
@@ -353,7 +354,7 @@ export function reshuffleDay(dinners: Dinner[], day: number, pools: Pools, setti
   const main = keepingIncludes(pools, day, all, diet, seen, current, lost, limit) ?? favouriteFirst(pools, day, others, all, settings, diet, seen, current, limit) ?? pickMain(pools, day, all, diet, seen, limit, current)
   const target = others.find((s) => s.day === day)!
   target.main = main
-  Object.assign(target, main ? pickPlate(pools, day, all, main, seen, diet) : {})
+  Object.assign(target, main ? pickPlate(pools, day, all, main, seen, diet, undefined, false, undefined, limit) : {})
   return others
 }
 
@@ -378,7 +379,7 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
     const others = dinners.map((s) => (s.day === day ? { ...s, side: null } : s))
     const all = [...others, ...context]
     const here = dayIds(dinners, day)
-    const pick = (avoid: Set<string>, want?: string) => pickPlate(pools, day, all, current.main!, avoid, diet, here, true, want)
+    const pick = (avoid: Set<string>, want?: string) => pickPlate(pools, day, all, current.main!, avoid, diet, here, true, want, limitOn(settings, current.date))
     const plate = (lost.length ? pick(skip, lost[0]).side && pick(skip, lost[0]) : null) ?? pick(skip)
     if (!plate.side && !(plate.staple && !current.staple)) return dinners
     const fresh = !current.side && !current.staple
@@ -391,7 +392,7 @@ export function reshufflePart(dinners: Dinner[], day: number, part: 'main' | 'si
   const here = dayIds(dinners, day)
   const main = keepingIncludes(pools, day, all, diet, skip, here, lost, limit) ?? favouriteFirst(pools, day, others, all, settings, diet, skip, here, limit) ?? pickMain(pools, day, all, diet, skip, limit, here)
   if (!main) return dinners
-  const plate = pickPlate(pools, day, all, main, seen, diet)
+  const plate = pickPlate(pools, day, all, main, seen, diet, undefined, false, undefined, limit)
   return others.map((s) => (s.day === day ? { ...s, main, ...plate } : s))
 }
 

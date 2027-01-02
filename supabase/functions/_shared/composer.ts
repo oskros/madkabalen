@@ -1,5 +1,5 @@
 import type { Diet } from './diet.ts'
-import { fallbackStaple, pickGreen, soupTopping, sourceStaple, type Staple, type StapleKit } from './staples.ts'
+import { fallbackStaple, pickGreen, soupTopping, sourceStaple, type HasTime, type Staple, type StapleKit } from './staples.ts'
 import { keyOverlap, type VarietyDinner, dinnerKeys } from './variety.ts'
 import type { Pairing } from './pairing.ts'
 
@@ -93,6 +93,8 @@ export type PlateContext = {
   keep?: ReadonlySet<string>
   /** An ingredient the family wants in the plan: only sides using it. */
   want?: string
+  /** Whether the evening has time for a staple made at home; none makes no staple at home. */
+  hasTime?: HasTime
 }
 
 /** The best-ranked side not on the plan already that repeats no key ingredient of the dinners around it; a recent side only when no other is left. */
@@ -118,7 +120,7 @@ export function pickComposedSide<S extends ComposedSide>(main: Main, sides: read
 export function composePlate(main: Main, composed: Composed, kit: StapleKit | undefined, ctx: PlateContext): ComposedPlate {
   const { needs, sides } = composed
   const near = ctx.dinners.filter((d) => Math.abs(d.day - ctx.day) === 1 && d.staple).map((d) => d.staple!.id)
-  const staple = kit && needs.starch_gap ? sourceStaple(main, kit, ctx.diet) ?? fallbackStaple(main, kit, ctx.diet, near) : null
+  const staple = kit && needs.starch_gap ? sourceStaple(main, kit, ctx.diet, ctx.hasTime) ?? fallbackStaple(main, kit, ctx.diet, near, ctx.hasTime) : null
   const topping = kit ? soupTopping(main, kit, ctx.diet) : null
   if (ctx.asked && main.pairing?.soup && !staple && kit) {
     const bread = fallbackStaple(main, kit, ctx.diet, near)

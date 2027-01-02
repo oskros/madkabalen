@@ -161,6 +161,43 @@ test('a source\'s fladbrød is served as fladbrød, beside an Indian dish as naa
   expect(errors, 'page errors').toEqual([])
 })
 
+test('fladbrød is baked at home as pandebrød when the evening has time, and bought on a busy evening', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  const { unknown, errors, settled } = await boot(page, {
+    tweak: (w) => {
+      withStaples(w)
+      const plan = w.tables.plans.find((p) => p.id === 'p-uge51')!
+      plan.settings = { ...(plan.settings as Row), limits: { '2026-12-14': 30, '2026-12-17': 30 } }
+      w.tables.plan_slots.push(slot('p-uge51', '2026-12-17', 'shakshuka', null, 'fladbroed'), slot('p-uge51', '2026-12-20', 'shakshuka', null, 'pandebroed'))
+    },
+    hash: '#madplan/p-uge51',
+  }, false)
+  const busy = card(page, '2026-12-17')
+  await expect(busy.locator('.staple-line')).toHaveText(/^TilbehørLune fladbrød/)
+  await shot(page, 'busy-fladbroed-card', dark, busy)
+  const home = card(page, '2026-12-20')
+  await expect(home.locator('.staple-line')).toHaveText(/^TilbehørPandebrød/)
+  await expect(home).toContainText('4 pandebrød')
+  await shot(page, 'pandebroed-card', dark, home)
+  await home.locator('.staple-line').click()
+  const sheet = dialog(page)
+  await expect(sheet.getByRole('heading', { level: 2, name: 'Hjemmebagte pandebrød' })).toBeVisible()
+  await expect(sheet.locator('.ing tr').first()).toContainText('hvedemel')
+  await expect(sheet.locator('.method ol.steps > li')).toHaveCount(7)
+  await expect(sheet.getByRole('button', { name: /Hvorfor trin/ })).toHaveCount(1)
+  const toBought = sheet.getByRole('button', { name: 'Byt til fladbrød' })
+  await expect(toBought).toBeVisible()
+  await page.mouse.move(0, 0)
+  await shot(page, 'pandebroed-sheet', dark)
+  await toBought.click()
+  await expect(home.locator('.staple-line')).toHaveText(/^TilbehørLune fladbrød/)
+  await expect(sheet.getByRole('button', { name: 'Byt til pandebrød' })).toBeVisible()
+  await settled()
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
 test('ovnkartofler swaps to sprøde ovnfritter and back from the staple sheet', async ({ page }, info) => {
   const dark = info.project.use.colorScheme === 'dark'
   const { unknown, errors, settled } = await boot(page, {
