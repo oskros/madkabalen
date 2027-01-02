@@ -31,15 +31,23 @@ const EXTRA: Row[] = [
   }),
   recipe('bearnaise', 'Bearnaisesauce', { meal_type: 'condiment', active_minutes: 20, is_vegetarian: true, is_pescetarian: true, needs_side: false, pairing: null }),
   recipe('remoulade', 'Hjemmelavet remoulade', { meal_type: 'condiment', active_minutes: 15, is_vegetarian: true, is_pescetarian: true, needs_side: false, pairing: null }),
+  recipe('kikaertecurry', 'Kikærtecurry', {
+    proteins: ['kikærter'], main_protein: 'plant', is_vegetarian: true, is_vegan: true, is_pescetarian: true, pairing: pairing({ dish_family: 'indisk_karry', cuisine: 'indisk' }),
+  }),
+  recipe('hokkaido-chutney', 'Hokkaido Chutney', { meal_type: 'condiment', active_minutes: 45, is_vegetarian: true, is_vegan: true, is_pescetarian: true, needs_side: false, pairing: null }),
+  recipe('mangochutney', 'Mangochutney', { meal_type: 'condiment', active_minutes: 30, is_vegetarian: true, is_vegan: true, is_pescetarian: true, needs_side: false, pairing: null }),
 ]
 
-const condiment = (id: string, family: string) => ({ id, name: EXTRA.find((r) => r.id === id)!.name, family, is_vegetarian: true, is_vegan: false, is_pescetarian: true })
+const condiment = (id: string, family: string, over: Row = {}) => ({ id, name: EXTRA.find((r) => r.id === id)!.name, family, is_vegetarian: true, is_vegan: false, is_pescetarian: true, ...over })
 const pair = (family: string, dish_family: string | null, side_family: string | null = null) =>
   ({ family, dish_family, side_family, months: null, ignores_own_sauce: false, needs_gap: null })
 
 const KIT = {
-  condiments: [condiment('bearnaise', 'bearnaise'), condiment('remoulade', 'remoulade')],
-  pairs: [pair('bearnaise', 'oksesteak'), pair('remoulade', 'fisk_paneret_pande'), pair('remoulade', null, 'pommes_frites')],
+  condiments: [
+    condiment('bearnaise', 'bearnaise'), condiment('remoulade', 'remoulade'),
+    condiment('hokkaido-chutney', 'chutney', { is_vegan: true, kcal: 24 }), condiment('mangochutney', 'chutney', { is_vegan: true, kcal: 31 }),
+  ],
+  pairs: [pair('bearnaise', 'oksesteak'), pair('remoulade', 'fisk_paneret_pande'), pair('remoulade', null, 'pommes_frites'), pair('chutney', 'indisk_karry')],
   staples: { kartofler: 'kogte_kartofler', ovnkartofler: 'ovnkartofler' },
 }
 
@@ -54,7 +62,20 @@ function withSauces(w: World) {
     slot('p-uge51', '2026-12-14', 'rib-eye', null, 'ovnkartofler'),
     slot('p-uge51', '2026-12-15', 'fish-and-chips', 'pommes-frites', null),
     slot('p-uge51', '2026-12-16', 'fiskefilet', null, 'kartofler'),
+    slot('p-uge51', '2026-12-17', 'kikaertecurry', null, 'ris'),
   ]
+  w.rpc.save_plan_dinners = (args: Row, tables: Record<string, Row[]>) => {
+    const id = args.p_plan as string
+    tables.plan_slots = [...tables.plan_slots.filter((s) => s.plan_id !== id), ...(args.p_slots as Row[]).map((s) => ({ plan_id: id, ...s }))]
+    return id
+  }
+}
+
+const withKcal = (w: World) => {
+  withSauces(w)
+  w.tables.person_prefs = w.tables.person_prefs.map((p) => ({ ...p, show_kcal: true }))
+  w.tables.recipe_kcal = [{ recipe_id: 'kikaertecurry', kcal: 500 }]
+  w.tables.staple_kcal = [{ staple_id: 'ris', kcal: 215 }]
 }
 
 const card = (page: Page, date: string) => page.locator(`li.day[data-date="${date}"]`)
@@ -73,19 +94,16 @@ test('the plan card suggests a sauce from the dish or its side, and opens it', a
   const { unknown, errors, settled } = await boot(page, { tweak: withSauces, hash: '#madplan/p-uge51' }, false)
   const steak = card(page, '2026-12-14')
   await expect(steak.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
-  await expect(steak.locator('.pairs-with')).toHaveText('Passer medBearnaisesauce')
+  const suggested = (c: Locator, name: string) => c.locator('.extras-add').getByRole('button', { name: `Tilføj ${name}` })
+  await expect(suggested(steak, 'Bearnaisesauce')).toHaveText('Bearnaisesauce')
   const fries = card(page, '2026-12-15')
   await expect(fries.locator('.side')).toContainText('Hjemmelavede pommes frites')
-  await expect(fries.locator('.pairs-with')).toHaveText('Passer medHjemmelavet remoulade')
+  await expect(suggested(fries, 'Hjemmelavet remoulade')).toBeVisible()
   await expect(card(page, '2026-12-16').locator('.staple-line')).toHaveText('TilbehørKartofler')
-  await expect(card(page, '2026-12-16').locator('.pairs-with')).toHaveCount(0)
+  await expect(card(page, '2026-12-16').locator('.extras-pair')).toHaveCount(0)
   await shot(page, 'passer-med-plan', dark)
   await shot(page, 'passer-med-steak', dark, steak)
   await shot(page, 'passer-med-fries', dark, fries)
-
-  await fries.locator('.pairs-with').click()
-  await expect(dialog(page).getByRole('heading', { name: 'Hjemmelavet remoulade' })).toBeVisible()
-  await page.keyboard.press('Escape')
   await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
@@ -100,7 +118,7 @@ test('a staple and a sauce look like a side recipe on the card', async ({ page }
   const steak = card(page, '2026-12-14')
   const fries = card(page, '2026-12-15')
   await expect(fries.locator('.side')).toContainText('Hjemmelavede pommes frites')
-  await expect(steak.locator('.pairs-with')).toBeVisible()
+  await expect(steak.locator('.extras-pair')).toBeVisible()
   const size = wide ? 'desktop' : 'phone'
   await shot(page, `look-plan-${size}`, dark)
   await shot(page, `look-steak-${size}`, dark, steak)
@@ -114,10 +132,8 @@ test('a staple and a sauce look like a side recipe on the card', async ({ page }
   const label = await look(fries.locator('.side .side-label'))
   await expect(steak.locator('.staple-line')).toHaveText('TilbehørOvnkartofler')
   await expect(steak.locator('.side-amount')).toHaveText(/^\d+ (g|kg|stk)$/)
-  for (const part of [steak.locator('.staple-line'), steak.locator('.pairs-with'), fries.locator('.pairs-with')]) {
-    expect(await look(part)).toBe(side)
-    expect(await look(part.locator('.side-label'))).toBe(label)
-  }
+  expect(await look(steak.locator('.staple-line'))).toBe(side)
+  expect(await look(steak.locator('.staple-line .side-label'))).toBe(label)
 
   const gap = async (name: Locator, meta: Locator) => name.evaluate((button, metaEl) => {
     const text = [...button.childNodes].filter((n) => n.nodeType === Node.TEXT_NODE).at(-1)!
@@ -130,6 +146,49 @@ test('a staple and a sauce look like a side recipe on the card', async ({ page }
   const stapleGap = await gap(steak.locator('.staple-line'), steak.locator('.side-amount'))
   console.log(`name-to-meta gap ${info.project.name}: side ${sideGap}, staple ${stapleGap}`)
   expect(Math.abs(stapleGap - sideGap), `staple gap ${stapleGap} vs side gap ${sideGap}`).toBeLessThanOrEqual(1)
+
+  expect([...unknown], 'calls the mock does not answer').toEqual([])
+  expect(errors, 'page errors').toEqual([])
+})
+
+test('Passer med is a suggestion: + adds the sauce as a Tilbehør row with its kcal, Byt goes on, × takes it off', async ({ page }, info) => {
+  const dark = info.project.use.colorScheme === 'dark'
+  test.skip(!info.project.use.isMobile, 'phone only')
+  const { unknown, errors, settled, tables } = await boot(page, { tweak: withKcal, hash: '#madplan/p-uge51' }, false)
+  const curry = card(page, '2026-12-17')
+  const pair = curry.locator('.extras-pair')
+  const slotOf = () => tables.plan_slots.find((s) => s.date === '2026-12-17')
+  await expect(curry.locator('.staple-line')).toHaveText(['TilbehørRis'])
+  await expect(pair.getByRole('button', { name: /^Tilføj / })).toHaveText(/chutney/i)
+  await expect(curry.locator('.dinner-kcal')).toContainText('700 kcal')
+  const first = (await pair.getByRole('button', { name: /^Tilføj / }).textContent())!
+  const second = first === 'Hokkaido Chutney' ? 'Mangochutney' : 'Hokkaido Chutney'
+  await settled()
+  await shot(page, process.env.PASSER_STAGE ? `${process.env.PASSER_STAGE}-suggested` : 'sauce-suggested', dark, curry)
+
+  await pair.getByRole('button', { name: 'Byt sauce' }).click()
+  await expect(pair.getByRole('button', { name: `Tilføj ${second}` })).toBeVisible()
+  await expect.poll(() => slotOf()?.sauce_added).toBe(false)
+  await pair.getByRole('button', { name: 'Byt sauce' }).click()
+  await expect(pair.getByRole('button', { name: `Tilføj ${first}` })).toBeVisible()
+
+  await pair.getByRole('button', { name: `Tilføj ${first}` }).click()
+  await expect(curry.locator('.staple-line')).toHaveText(['TilbehørRis', first])
+  await expect(curry.locator('.extras-pair')).toHaveCount(0)
+  await expect(curry.locator('.dinner-kcal')).toContainText('750 kcal')
+  await expect.poll(() => slotOf()?.sauce_added).toBe(true)
+  await settled()
+  await shot(page, process.env.PASSER_STAGE ? `${process.env.PASSER_STAGE}-added` : 'sauce-added', dark, curry)
+
+  await curry.locator('.staple-line', { hasText: first }).click()
+  await expect(dialog(page).getByRole('heading', { name: first })).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await curry.getByRole('button', { name: `Fjern ${first.toLowerCase()}` }).click()
+  await expect(curry.locator('.staple-line')).toHaveText(['TilbehørRis'])
+  await expect(pair.getByRole('button', { name: `Tilføj ${first}` })).toBeVisible()
+  await expect.poll(() => slotOf()?.sauce_added).toBe(false)
+  await settled()
 
   expect([...unknown], 'calls the mock does not answer').toEqual([])
   expect(errors, 'page errors').toEqual([])

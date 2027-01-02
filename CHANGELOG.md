@@ -22,6 +22,7 @@ Alle ændringer, nyeste først. Versioner følger [SemVer](https://semver.org/la
 - Tilføjet bacon, feta og lignende står under Tilbehør på madplanen, og hver del fjernes med et kryds.
 - En vegetarret med bacon vises som Gris, ikke Vegetar.
 - Tilføjet bacon, feta og lignende tæller med i aftenens kalorier.
+- Tilføj en foreslået sauce under Tilbehør, så den kommer på indkøbslisten og i kalorierne.
 - Festmenuen foreslår ikke julemad uden for julen.
 - Festmenuen undgår grøntsager uden for sæson, fx gazpacho om vinteren.
 - Festmenuens ostret har mindst 10 g ost per gæst.

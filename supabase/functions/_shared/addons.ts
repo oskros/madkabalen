@@ -115,14 +115,19 @@ export function nextTip(tips: AddonTip[], chosen: string | null | undefined): Ad
   return tips[(at + 1) % tips.length]
 }
 
-type Slot = { date: string; main?: { id: string } | null; addonId?: string | null; addonAdded?: boolean }
+type Slot = { date: string; main?: { id: string } | null; addonId?: string | null; addonAdded?: boolean; sauceId?: string | null; sauceAdded?: boolean }
 
-/** A new main on a date takes no tip with it unless the tip moved with it, as `plan_slots_addon_follows_main` does in the database. */
+/** A new main on a date takes no tip or sauce with it unless it moved with it, as `plan_slots_addon_follows_main` does in the database. */
 export function addonFollowsMain<T extends Slot>(before: Slot[], after: T[]): T[] {
   const old = new Map(before.map((s) => [s.date, s]))
   return after.map((s) => {
     const o = old.get(s.date)
-    const sameAddon = o && (o.addonId ?? null) === (s.addonId ?? null) && Boolean(o.addonAdded) === Boolean(s.addonAdded)
-    return o && sameAddon && (o.main?.id ?? null) !== (s.main?.id ?? null) && (s.addonId || s.addonAdded) ? { ...s, addonId: null, addonAdded: false } : s
+    if (!o || (o.main?.id ?? null) === (s.main?.id ?? null)) return s
+    const sameAddon = (o.addonId ?? null) === (s.addonId ?? null) && Boolean(o.addonAdded) === Boolean(s.addonAdded)
+    const sameSauce = (o.sauceId ?? null) === (s.sauceId ?? null) && Boolean(o.sauceAdded) === Boolean(s.sauceAdded)
+    let next = s
+    if (sameAddon && (s.addonId || s.addonAdded)) next = { ...next, addonId: null, addonAdded: false }
+    if (sameSauce && (s.sauceId || s.sauceAdded)) next = { ...next, sauceId: null, sauceAdded: false, sauce: null }
+    return next
   })
 }
