@@ -91,7 +91,7 @@ test('a staple sheet shows its own photo with the photographer credited; a stapl
 
   const sticks = await openStaple(page, '2026-12-16', 'Grøntsagsstave')
   await expect(sticks.getByRole('heading', { level: 2, name: 'Grøntsagsstave' })).toBeVisible()
-  await expect(sticks.locator('.ing')).toContainText('gulerod')
+  await expect(sticks.locator('.ing')).toContainText('gulerødder')
   await expect(sticks.locator('.dish-photo')).toHaveCount(0)
   await shot(page, 'staple-groentsagsstave-no-photo', dark)
 
