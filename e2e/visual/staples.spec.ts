@@ -332,7 +332,7 @@ test('the shopping list buys the staple under its own name, and Har allerede ask
 
   const row = (name: string) => page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name, exact: true }) })
   await expect(row('groft brød')).toContainText('400 g')
-  await expect(row('groft brød').getByRole('button')).toHaveAccessibleName('groft brød tor 10.: Tomatsuppe med basilikum')
+  await expect(row('groft brød').getByRole('button').first()).toHaveAccessibleName('groft brød tor 10.: Tomatsuppe med basilikum')
   await expect(row('jasminris')).toContainText('300 g')
   await shot(page, 'list', dark)
 
@@ -402,7 +402,7 @@ test('the shopping list buys the topping as its ingredient, under the soup', asy
 
   const row = page.getByRole('listitem').filter({ has: page.getByRole('checkbox', { name: 'bacon', exact: true }) })
   await expect(row).toContainText('100 g')
-  await expect(row.getByRole('button')).toHaveAccessibleName('bacon tor 10.: Tomatsuppe med basilikum')
+  await expect(row.getByRole('button').first()).toHaveAccessibleName('bacon tor 10.: Tomatsuppe med basilikum')
   await row.scrollIntoViewIfNeeded()
   await shot(page, 'topping-list', dark)
 
